@@ -1740,7 +1740,8 @@
         "ui/src/api.ts:8"
       ],
       "reads": [
-        "ui/src/api.ts:8"
+        "ui/src/api.ts:8",
+        "ui/src/serviceWorker.ts:29"
       ]
     },
     {
@@ -1750,7 +1751,9 @@
         "ui/public/index.html:53"
       ],
       "reads": [
-        "ui/public/index.html:53"
+        "ui/public/index.html:53",
+        "ui/src/serviceWorker.ts:32",
+        "ui/src/serviceWorker.ts:43"
       ]
     },
     {
@@ -1810,6 +1813,35 @@
       "reads": [
         "Dockerfile:47",
         "Makefile:15"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/release.yml:34",
+        ".github/workflows/release.yml:49"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:34",
+        ".github/workflows/release.yml:49"
+      ]
+    },
+    {
+      "key": "DOCKER_USERNAME",
+      "declared_in": [
+        ".github/workflows/docker-image-publish.yml:33"
+      ],
+      "reads": [
+        ".github/workflows/docker-image-publish.yml:33"
+      ]
+    },
+    {
+      "key": "DOCKER_PASSWORD",
+      "declared_in": [
+        ".github/workflows/docker-image-publish.yml:34"
+      ],
+      "reads": [
+        ".github/workflows/docker-image-publish.yml:34"
       ]
     }
   ],

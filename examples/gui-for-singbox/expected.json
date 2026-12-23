@@ -65,6 +65,26 @@
     {
       "path": "build/appicon.png",
       "why": "binary"
+    },
+    {
+      "path": "build/README.md",
+      "why": "documentation"
+    },
+    {
+      "path": "build/windows/icon.ico",
+      "why": "binary"
+    },
+    {
+      "path": "frontend/public/favicon.ico",
+      "why": "binary"
+    },
+    {
+      "path": "frontend/public/icons",
+      "why": "binary"
+    },
+    {
+      "path": "frontend/public/imgs",
+      "why": "binary"
     }
   ],
   "units": [
@@ -120,6 +140,11 @@
       "tool": "pnpm",
       "version": "latest",
       "declared_in": ".github/workflows/release.yml#jobs.Build-Frontend.steps"
+    },
+    {
+      "tool": "wails",
+      "version": "latest",
+      "declared_in": ".github/workflows/release.yml#L49"
     }
   ],
   "dependencies": [
@@ -127,7 +152,7 @@
       "unit": "guiforcores",
       "name": "github.com/energye/systray",
       "declared": "v1.0.3",
-      "resolved": null,
+      "resolved": "v1.0.1",
       "scope": "runtime",
       "declared_in": "go.mod#L6"
     },
@@ -135,7 +160,7 @@
       "unit": "guiforcores",
       "name": "github.com/oschwald/geoip2-golang",
       "declared": "v1.13.0",
-      "resolved": null,
+      "resolved": "v1.13.0",
       "scope": "runtime",
       "declared_in": "go.mod#L7"
     },
@@ -143,7 +168,7 @@
       "unit": "guiforcores",
       "name": "github.com/pkg/browser",
       "declared": "v0.0.0-20240102092130-5ac0b6a4141c",
-      "resolved": null,
+      "resolved": "v0.0.0-20240102092130-5ac0b6a4141c",
       "scope": "runtime",
       "declared_in": "go.mod#L8"
     },
@@ -151,7 +176,7 @@
       "unit": "guiforcores",
       "name": "github.com/shirou/gopsutil/v3",
       "declared": "v3.24.5",
-      "resolved": null,
+      "resolved": "v3.24.5",
       "scope": "runtime",
       "declared_in": "go.mod#L9"
     },
@@ -159,7 +184,7 @@
       "unit": "guiforcores",
       "name": "github.com/wailsapp/wails/v2",
       "declared": "v2.17.0",
-      "resolved": null,
+      "resolved": "v2.17.0",
       "scope": "runtime",
       "declared_in": "go.mod#L10"
     },
@@ -167,7 +192,7 @@
       "unit": "guiforcores",
       "name": "golang.org/x/sys",
       "declared": "v0.49.0",
-      "resolved": null,
+      "resolved": "v0.49.0",
       "scope": "runtime",
       "declared_in": "go.mod#L11"
     },
@@ -175,7 +200,7 @@
       "unit": "guiforcores",
       "name": "gopkg.in/yaml.v3",
       "declared": "v3.0.1",
-      "resolved": null,
+      "resolved": "v3.0.1",
       "scope": "runtime",
       "declared_in": "go.mod#L12"
     },
@@ -520,9 +545,45 @@
       "name": "Pinia",
       "unit": "frontend",
       "evidence": "frontend/src/main.ts#L18"
+    },
+    {
+      "name": "Vue Router",
+      "unit": "frontend",
+      "evidence": "frontend/src/main.ts#L19"
+    },
+    {
+      "name": "vue-i18n",
+      "unit": "frontend",
+      "evidence": "frontend/src/main.ts#L20"
     }
   ],
-  "services": [],
+  "services": [
+    {
+      "name": "sing-box core",
+      "kind": "proxy core",
+      "evidence": "frontend/src/stores/kernelApi.ts#L276"
+    },
+    {
+      "name": "GitHub",
+      "kind": "release hosting",
+      "evidence": "frontend/src/hooks/useCoreBranch.ts#L34"
+    },
+    {
+      "name": "jsDelivr",
+      "kind": "rule set download",
+      "evidence": "frontend/src/constant/profile.ts#L461"
+    },
+    {
+      "name": "WinGet",
+      "kind": "package distribution",
+      "evidence": ".github/workflows/winget.yml#L32"
+    },
+    {
+      "name": "Github Actions",
+      "kind": "ci",
+      "evidence": ".github/workflows/release.yml#L1"
+    }
+  ],
   "needs": {
     "container": false,
     "reason": "The Windows, macOS and Linux packaging jobs use native OS runners and platform webview prerequisites."

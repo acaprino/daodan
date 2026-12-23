@@ -3,7 +3,7 @@
  "root": "express",
  "scope": "sistema",
  "commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Express",
@@ -146,7 +146,7 @@
    "members": [
     "examples"
    ],
-   "what": "Twenty-five small Express servers, one per folder, each started with node and listening on port 3000.",
+   "what": "Twenty-five folders of small Express servers, twenty-six programs since session has two, each started with node and listening on port 3000.",
    "proof": [
     {
      "at": "Readme.md:146",
@@ -226,7 +226,7 @@
    "members": [
     "examples/cookies"
    ],
-   "what": "Remember-me checkbox form that sets, reads and clears a signed cookie.",
+   "what": "Remember-me checkbox form that sets, reads and clears a plain (unsigned) one-minute cookie; cookie-parser is given a signing secret that nothing signs with.",
    "routes": [
     "GET /",
     "GET /forget",
@@ -429,7 +429,7 @@
    "members": [
     "examples/online"
    ],
-   "what": "Tracks visitors by user agent in Redis with the online package and lists the last five.",
+   "what": "Tracks visitors by user agent in Redis with the online package and lists the ids online.last(5) returns.",
    "routes": [
     "GET /"
    ],
@@ -563,7 +563,7 @@
    "members": [
     "examples/search"
    ],
-   "what": "Search page whose script asks the server for the names stored in a Redis set seeded at start.",
+   "what": "Search page whose script asks the server for the members of a Redis set (ferret or cat) seeded at start.",
    "routes": [
     "GET /search/{:query}",
     "GET /client.js"
@@ -672,7 +672,7 @@
    "members": [
     "examples/view-locals"
    ],
-   "what": "Passes data to views through render locals, req properties and res.locals.",
+   "what": "Shows three ways to give a view the count and the ferrets of an in-memory user list: nested callbacks, req properties and res.locals.",
    "routes": [
     "GET /",
     "GET /middleware",
@@ -735,6 +735,51 @@
     {
      "at": "examples/mvc/db.js:12",
      "has": "var users = exports.users = []"
+    }
+   ]
+  },
+  {
+   "name": "Login account",
+   "type": "entità",
+   "inside": "Auth example",
+   "members": [
+    "examples/auth/index.js::users"
+   ],
+   "what": "The one seeded account (tj) of the auth example: a name with the salt and hash computed when the program starts, in memory.",
+   "proof": [
+    {
+     "at": "examples/auth/index.js:43",
+     "has": "var users = {"
+    }
+   ]
+  },
+  {
+   "name": "Resource user",
+   "type": "entità",
+   "inside": "Resource example",
+   "members": [
+    "examples/resource/index.js::users"
+   ],
+   "what": "A user name in the in-memory list the resource example lists, shows and deletes.",
+   "proof": [
+    {
+     "at": "examples/resource/index.js:30",
+     "has": "var users = ["
+    }
+   ]
+  },
+  {
+   "name": "Route separation user",
+   "type": "entità",
+   "inside": "Route separation example",
+   "members": [
+    "examples/route-separation/user.js::users"
+   ],
+   "what": "A user with a name and an email, held in memory and changed by the edit form of the route separation example.",
+   "proof": [
+    {
+     "at": "examples/route-separation/user.js:5",
+     "has": "var users = ["
     }
    ]
   },
@@ -878,7 +923,7 @@
     ".github/workflows/ci.yml",
     ".github/workflows/legacy.yml"
    ],
-   "what": "Lint, the test matrix over Node.js versions on Ubuntu and Windows, and the merged coverage upload.",
+   "what": "Lint, the test matrix over Node.js 16 to 26 on Ubuntu and Windows, and the merged coverage upload.",
    "proof": [
     {
      "at": ".github/workflows/ci.yml:80",
@@ -897,7 +942,7 @@
    "members": [
     ".github/workflows/npm-publish.yml"
    ],
-   "what": "Publishes the package to npm when a GitHub release is published, with a dist-tag derived from the version.",
+   "what": "Stages the package on npm when a GitHub release is published, with a dist-tag derived from the version in package.json and npm's current latest.",
    "proof": [
     {
      "at": ".github/workflows/npm-publish.yml:78",
@@ -913,7 +958,7 @@
     ".github/workflows/codeql.yml",
     ".github/workflows/scorecard.yml"
    ],
-   "what": "CodeQL analysis and the OpenSSF Scorecard, weekly and on pushes to master.",
+   "what": "CodeQL analysis, weekly, on pushes and pull requests to master and by hand, and the OpenSSF Scorecard, weekly, on pushes to master and when a branch protection rule changes.",
    "proof": [
     {
      "at": ".github/workflows/codeql.yml:21",
@@ -1161,9 +1206,9 @@
   {
    "name": "Download files",
    "type": "filesystem",
-   "position": "external",
-   "evidence": [
-    "examples/downloads/index.js:13"
+   "inside": "Downloads example",
+   "members": [
+    "examples/downloads/files"
    ],
    "what": "The files folder the downloads example sends from.",
    "proof": [
@@ -1176,11 +1221,15 @@
   {
    "name": "Static assets",
    "type": "filesystem",
-   "position": "external",
-   "evidence": [
-    "examples/static-files/index.js:22"
+   "inside": "Examples",
+   "members": [
+    "examples/static-files/public",
+    "examples/ejs/public",
+    "examples/mvc/public",
+    "examples/route-separation/public",
+    "examples/search/public"
    ],
-   "what": "The public folders that express.static serves.",
+   "what": "The public folders that five examples serve with express.static.",
    "proof": [
     {
      "at": "examples/static-files/index.js:22",
@@ -1191,12 +1240,19 @@
   {
    "name": "View templates",
    "type": "filesystem",
-   "position": "external",
-   "evidence": [
-    "lib/application.js:135",
-    "lib/view.js:201"
+   "inside": "Examples",
+   "members": [
+    "examples/auth/views",
+    "examples/ejs/views",
+    "examples/error-pages/views",
+    "examples/markdown/views",
+    "examples/mvc/views",
+    "examples/mvc/controllers/pet/views",
+    "examples/mvc/controllers/user/views",
+    "examples/route-separation/views",
+    "examples/view-locals/views"
    ],
-   "what": "The views folders whose template files are looked up and read at render time.",
+   "what": "The views folders of the examples, whose EJS, Handlebars and markdown files the core looks up under the views setting and the engine reads.",
    "proof": [
     {
      "at": "lib/application.js:135",
@@ -1285,7 +1341,7 @@
     {
      "node": "Browser",
      "kind": "returned value",
-     "what": "Hello World response, or a 404 from finalhandler"
+     "what": "Hello World response"
     }
    ]
   },
@@ -1306,16 +1362,48 @@
      "to": "Application",
      "data": "express() call",
      "kind": "attiva",
-     "cite": "lib/express.js:36",
-     "has": "function createApplication"
+     "cite": "Readme.md:39",
+     "has": "const app = express()"
     },
     {
      "from": "Application",
      "to": "Shared utilities",
-     "data": "etag, query parser and trust proxy settings",
+     "data": "etag setting",
+     "kind": "chiama",
+     "cite": "lib/application.js:365",
+     "has": "compileETag(val)"
+    },
+    {
+     "from": "Application",
+     "to": "Shared utilities",
+     "data": "query parser setting",
      "kind": "chiama",
      "cite": "lib/application.js:368",
      "has": "compileQueryParser(val)"
+    },
+    {
+     "from": "Application",
+     "to": "Shared utilities",
+     "data": "trust proxy setting",
+     "kind": "chiama",
+     "cite": "lib/application.js:371",
+     "has": "compileTrust(val)"
+    },
+    {
+     "from": "Shared utilities",
+     "to": "Application",
+     "data": "compiled functions, stored as etag fn, query parser fn and trust proxy fn",
+     "kind": "trasferisce",
+     "cite": "lib/application.js:371",
+     "has": "this.set('trust proxy fn'"
+    },
+    {
+     "from": "Application",
+     "to": "Application",
+     "data": "setting name and value stored in app.settings",
+     "kind": "trasforma",
+     "cite": "lib/application.js:360",
+     "has": "this.settings[setting] = val"
     }
    ],
    "entries": [
@@ -1327,9 +1415,9 @@
    ],
    "effects": [
     {
-     "node": "Shared utilities",
+     "node": "Application",
      "kind": "state change",
-     "what": "compiled setting functions kept in app.settings"
+     "what": "the settings and their compiled functions kept in app.settings"
     }
    ]
   },
@@ -1381,12 +1469,28 @@
      "has": "view = new View(name"
     },
     {
+     "from": "Application",
+     "to": "Application",
+     "data": "View object kept in the view cache when it is enabled",
+     "kind": "trasforma",
+     "cite": "lib/application.js:569",
+     "has": "cache[name] = view"
+    },
+    {
      "from": "View templates",
      "to": "View lookup and rendering",
      "data": "template file found under the views root",
      "kind": "legge",
      "cite": "lib/view.js:201",
      "has": "fs.statSync(path)"
+    },
+    {
+     "from": "View lookup and rendering",
+     "to": "View lookup and rendering",
+     "data": "template and locals turned into HTML by the engine",
+     "kind": "trasforma",
+     "cite": "lib/view.js:139",
+     "has": "this.engine(this.path, options"
     },
     {
      "from": "View lookup and rendering",
@@ -1464,6 +1568,22 @@
      "kind": "trasferisce",
      "cite": "lib/response.js:1011",
      "has": "file.pipe(res)"
+    },
+    {
+     "from": "Response extensions",
+     "to": "Downloads example",
+     "data": "outcome of the transfer, given to the callback",
+     "kind": "trasferisce",
+     "cite": "lib/response.js:409",
+     "has": "if (done) return done(err)"
+    },
+    {
+     "from": "Downloads example",
+     "to": "Browser",
+     "data": "404 message when the file is missing",
+     "kind": "trasferisce",
+     "cite": "examples/downloads/index.js:32",
+     "has": "res.send('Cant find that file"
     }
    ],
    "entries": [
@@ -1498,24 +1618,24 @@
      "to": "Static files example",
      "data": "GET of a public path",
      "kind": "attiva",
-     "cite": "examples/static-files/index.js:22",
-     "has": "app.use(express.static"
+     "cite": "examples/static-files/index.js:41",
+     "has": "GET /hello.txt"
     },
     {
      "from": "Static assets",
      "to": "Static files example",
-     "data": "public file",
+     "data": "public file, at / or under /static",
      "kind": "legge",
-     "cite": "examples/static-files/index.js:30",
-     "has": "app.use('/static', express.static"
+     "cite": "examples/static-files/index.js:22",
+     "has": "express.static(path.join(__dirname, 'public'))"
     },
     {
      "from": "Static files example",
      "to": "Browser",
-     "data": "file with its content type",
+     "data": "file sent by serve-static",
      "kind": "trasferisce",
-     "cite": "examples/static-files/index.js:36",
-     "has": "express.static(path.join(__dirname, 'public', 'css'))"
+     "cite": "lib/express.js:79",
+     "has": "exports.static = require('serve-static')"
     }
    ],
    "entries": [
@@ -1541,7 +1661,8 @@
    ],
    "nodes": [
     "Browser",
-    "Auth example"
+    "Auth example",
+    "Login account"
    ],
    "arrows": [
     {
@@ -1551,6 +1672,30 @@
      "kind": "attiva",
      "cite": "examples/auth/views/login.ejs:7",
      "has": "action=\"/login\""
+    },
+    {
+     "from": "Login account",
+     "to": "Auth example",
+     "data": "stored salt and hash of the named account",
+     "kind": "legge",
+     "cite": "examples/auth/index.js:62",
+     "has": "users[name]"
+    },
+    {
+     "from": "Auth example",
+     "to": "Auth example",
+     "data": "submitted password hashed and compared",
+     "kind": "trasforma",
+     "cite": "examples/auth/index.js:70",
+     "has": "hash === user.hash"
+    },
+    {
+     "from": "Auth example",
+     "to": "Browser",
+     "data": "redirect to /login with an error in the session when the check fails",
+     "kind": "trasferisce",
+     "cite": "examples/auth/index.js:125",
+     "has": "res.redirect('/login')"
     },
     {
      "from": "Auth example",
@@ -1567,6 +1712,22 @@
      "kind": "attiva",
      "cite": "examples/auth/index.js:88",
      "has": "app.get('/restricted', restrict"
+    },
+    {
+     "from": "Auth example",
+     "to": "Browser",
+     "data": "restricted page",
+     "kind": "trasferisce",
+     "cite": "examples/auth/index.js:89",
+     "has": "restricted area"
+    },
+    {
+     "from": "Auth example",
+     "to": "Browser",
+     "data": "redirect to /login when the session has no user",
+     "kind": "trasferisce",
+     "cite": "examples/auth/index.js:80",
+     "has": "res.redirect('/login')"
     }
    ],
    "entries": [
@@ -1605,8 +1766,24 @@
     },
     {
      "from": "Web service example",
+     "to": "Web service example",
+     "data": "key looked up in the list of valid keys",
+     "kind": "trasforma",
+     "cite": "examples/web-service/index.js:37",
+     "has": "apiKeys.indexOf(key) === -1"
+    },
+    {
+     "from": "Web service example",
      "to": "API client",
-     "data": "JSON data, or a JSON 400 or 401 error",
+     "data": "JSON data",
+     "kind": "trasferisce",
+     "cite": "examples/web-service/index.js:76",
+     "has": "res.send(users)"
+    },
+    {
+     "from": "Web service example",
+     "to": "API client",
+     "data": "JSON 400 or 401 error",
      "kind": "trasferisce",
      "cite": "examples/web-service/index.js:102",
      "has": "res.send({ error: err.message })"
@@ -1701,6 +1878,14 @@
     {
      "from": "Search example",
      "to": "Redis",
+     "data": "client connection; the program exits with code 1 when it fails",
+     "kind": "chiama",
+     "cite": "examples/search/index.js:33",
+     "has": "await db.connect()"
+    },
+    {
+     "from": "Search example",
+     "to": "Redis",
      "data": "ferret and cat sets",
      "kind": "scrive",
      "cite": "examples/search/index.js:37",
@@ -1753,7 +1938,7 @@
     {
      "from": "Redis",
      "to": "Online example",
-     "data": "last five active visitors",
+     "data": "ids returned by online.last(5)",
      "kind": "legge",
      "cite": "examples/online/index.js:51",
      "has": "online.last(5"
@@ -1803,12 +1988,20 @@
      "has": "app.get('/'"
     },
     {
+     "from": "Redis",
+     "to": "Session example",
+     "data": "session with its view count",
+     "kind": "legge",
+     "cite": "examples/session/redis.js:29",
+     "has": "req.session.views"
+    },
+    {
      "from": "Session example",
      "to": "Redis",
-     "data": "session with its view count",
+     "data": "session with the new view count",
      "kind": "scrive",
-     "cite": "examples/session/redis.js:24",
-     "has": "store: new RedisStore"
+     "cite": "examples/session/redis.js:30",
+     "has": "++req.session.views"
     },
     {
      "from": "Session example",
@@ -1840,7 +2033,7 @@
    ]
   },
   {
-   "name": "Markdown view from GitHub",
+   "name": "Rendering of a markdown file fetched from GitHub",
    "area": "integrazioni esterne",
    "types": [
     "funzionale"
@@ -1848,7 +2041,9 @@
    "nodes": [
     "Browser",
     "View constructor example",
-    "GitHub"
+    "GitHub",
+    "Response extensions",
+    "Application"
    ],
    "arrows": [
     {
@@ -1858,6 +2053,30 @@
      "kind": "attiva",
      "cite": "examples/view-constructor/index.js:39",
      "has": "app.get('/Readme.md'"
+    },
+    {
+     "from": "View constructor example",
+     "to": "Response extensions",
+     "data": "name of the markdown file",
+     "kind": "chiama",
+     "cite": "examples/view-constructor/index.js:41",
+     "has": "res.render('Readme.md')"
+    },
+    {
+     "from": "Response extensions",
+     "to": "Application",
+     "data": "view name, locals and callback",
+     "kind": "chiama",
+     "cite": "lib/response.js:920",
+     "has": "app.render(view, opts, done)"
+    },
+    {
+     "from": "Application",
+     "to": "View constructor example",
+     "data": "view name, repository and engines, given to the view class set by the example",
+     "kind": "chiama",
+     "cite": "lib/application.js:552",
+     "has": "view = new View(name"
     },
     {
      "from": "View constructor example",
@@ -1877,11 +2096,27 @@
     },
     {
      "from": "View constructor example",
-     "to": "Browser",
-     "data": "HTML rendered by marked",
+     "to": "View constructor example",
+     "data": "markdown turned into HTML by marked",
+     "kind": "trasforma",
+     "cite": "examples/view-constructor/index.js:16",
+     "has": "var html = md(str)"
+    },
+    {
+     "from": "View constructor example",
+     "to": "Response extensions",
+     "data": "HTML given to the render callback",
      "kind": "trasferisce",
      "cite": "examples/view-constructor/index.js:20",
      "has": "fn(null, html)"
+    },
+    {
+     "from": "Response extensions",
+     "to": "Browser",
+     "data": "HTTP response",
+     "kind": "trasferisce",
+     "cite": "lib/response.js:218",
+     "has": "this.end(chunk, encoding)"
     }
    ],
    "entries": [
@@ -1920,6 +2155,14 @@
      "has": "_method=put"
     },
     {
+     "from": "Pet",
+     "to": "MVC example",
+     "data": "pet with the id of the path",
+     "kind": "legge",
+     "cite": "examples/mvc/controllers/pet/index.js:12",
+     "has": "db.pets[req.params.pet_id]"
+    },
+    {
      "from": "MVC example",
      "to": "Pet",
      "data": "pet name",
@@ -1948,6 +2191,11 @@
      "node": "Pet",
      "kind": "state change",
      "what": "the pet renamed in memory"
+    },
+    {
+     "node": "Browser",
+     "kind": "returned value",
+     "what": "the pet page"
     }
    ]
   },
@@ -1973,6 +2221,14 @@
      "has": "/pet\" method=\"post\""
     },
     {
+     "from": "User",
+     "to": "MVC example",
+     "data": "user with the id of the path",
+     "kind": "legge",
+     "cite": "examples/mvc/controllers/user-pet/index.js:14",
+     "has": "db.users[id]"
+    },
+    {
      "from": "MVC example",
      "to": "Pet",
      "data": "new pet",
@@ -1987,6 +2243,14 @@
      "kind": "scrive",
      "cite": "examples/mvc/controllers/user-pet/index.js:19",
      "has": "user.pets.push(pet)"
+    },
+    {
+     "from": "MVC example",
+     "to": "Browser",
+     "data": "redirect to the user page",
+     "kind": "trasferisce",
+     "cite": "examples/mvc/controllers/user-pet/index.js:21",
+     "has": "res.redirect('/user/'"
     }
    ],
    "entries": [
@@ -2006,6 +2270,11 @@
      "node": "User",
      "kind": "state change",
      "what": "the user owns it"
+    },
+    {
+     "node": "Browser",
+     "kind": "returned value",
+     "what": "the user page with the new pet"
     }
    ]
   },
@@ -2022,7 +2291,12 @@
     "Acceptance tests",
     "Application",
     "Examples",
-    "Coveralls"
+    "Coveralls",
+    "npm registry",
+    "Request extensions",
+    "Response extensions",
+    "Shared utilities",
+    "View lookup and rendering"
    ],
    "arrows": [
     {
@@ -2032,6 +2306,22 @@
      "kind": "attiva",
      "cite": ".github/workflows/ci.yml:4",
      "has": "push:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Test and coverage workflows",
+     "data": "the same events for Node.js 16 and 17",
+     "kind": "attiva",
+     "cite": ".github/workflows/legacy.yml:4",
+     "has": "push:"
+    },
+    {
+     "from": "npm registry",
+     "to": "Test and coverage workflows",
+     "data": "dependencies",
+     "kind": "legge",
+     "cite": ".github/workflows/ci.yml:71",
+     "has": "npm install"
     },
     {
      "from": "Test and coverage workflows",
@@ -2058,12 +2348,68 @@
      "has": "var app = express();"
     },
     {
+     "from": "Unit tests",
+     "to": "Request extensions",
+     "data": "calls of req.accepts and the other request members",
+     "kind": "chiama",
+     "cite": "test/req.accepts.js:12",
+     "has": "req.accepts('json')"
+    },
+    {
+     "from": "Unit tests",
+     "to": "Response extensions",
+     "data": "calls of res.send and the other response members",
+     "kind": "chiama",
+     "cite": "test/res.send.js:18",
+     "has": "res.send()"
+    },
+    {
+     "from": "Unit tests",
+     "to": "Shared utilities",
+     "data": "direct calls of the helpers",
+     "kind": "chiama",
+     "cite": "test/utils.js:5",
+     "has": "require('../lib/utils')"
+    },
+    {
+     "from": "Unit tests",
+     "to": "View lookup and rendering",
+     "data": "direct calls of View",
+     "kind": "chiama",
+     "cite": "test/view.js:4",
+     "has": "require('../lib/view')"
+    },
+    {
      "from": "Acceptance tests",
      "to": "Examples",
      "data": "requests to the required example apps",
      "kind": "chiama",
      "cite": "test/acceptance/auth.js:1",
      "has": "require('../../examples/auth')"
+    },
+    {
+     "from": "Test and coverage workflows",
+     "to": "Github Actions",
+     "data": "lcov report of each matrix job kept as an artifact",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/ci.yml:83",
+     "has": "actions/upload-artifact"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Test and coverage workflows",
+     "data": "artifacts of the matrix read by the coverage job",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/ci.yml:105",
+     "has": "actions/download-artifact"
+    },
+    {
+     "from": "Test and coverage workflows",
+     "to": "Test and coverage workflows",
+     "data": "reports merged into one lcov.info",
+     "kind": "trasforma",
+     "cite": ".github/workflows/ci.yml:112",
+     "has": "xargs lcov -o ./lcov.info"
     },
     {
      "from": "Test and coverage workflows",
@@ -2078,7 +2424,7 @@
     {
      "node": "Github Actions",
      "kind": "evento del repository",
-     "what": "push to master, develop, 4.x, 5.x or 5.0, or a pull request"
+     "what": "push to master, develop, 4.x, 5.x or 5.0, a pull request or a manual run"
     }
    ],
    "effects": [
@@ -2112,10 +2458,26 @@
     {
      "from": "npm registry",
      "to": "npm release workflow",
+     "data": "latest npm, needed by npm stage publish",
+     "kind": "legge",
+     "cite": ".github/workflows/npm-publish.yml:35",
+     "has": "npm install -g npm@latest"
+    },
+    {
+     "from": "npm registry",
+     "to": "npm release workflow",
      "data": "current latest version of express",
      "kind": "legge",
      "cite": ".github/workflows/npm-publish.yml:58",
      "has": "execFileSync('npm', ['view', name, 'version']"
+    },
+    {
+     "from": "npm release workflow",
+     "to": "npm release workflow",
+     "data": "dist-tag chosen from the package version and the latest major",
+     "kind": "trasforma",
+     "cite": ".github/workflows/npm-publish.yml:68",
+     "has": "tag = 'latest'"
     },
     {
      "from": "npm release workflow",
@@ -2142,7 +2504,7 @@
    ]
   },
   {
-   "name": "Security analysis",
+   "name": "Code scan with CodeQL",
    "area": "esercizio",
    "types": [
     "devops"
@@ -2150,38 +2512,143 @@
    "nodes": [
     "Github Actions",
     "Security analysis workflows",
-    "GitHub CodeQL",
-    "OpenSSF Scorecard"
+    "GitHub CodeQL"
    ],
    "arrows": [
     {
      "from": "Github Actions",
      "to": "Security analysis workflows",
-     "data": "weekly schedule or push to master",
+     "data": "Monday schedule",
      "kind": "attiva",
      "cite": ".github/workflows/codeql.yml:21",
      "has": "cron:"
     },
     {
+     "from": "Github Actions",
+     "to": "Security analysis workflows",
+     "data": "push to master",
+     "kind": "attiva",
+     "cite": ".github/workflows/codeql.yml:15",
+     "has": "push:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Security analysis workflows",
+     "data": "pull request to master",
+     "kind": "attiva",
+     "cite": ".github/workflows/codeql.yml:17",
+     "has": "pull_request:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Security analysis workflows",
+     "data": "manual run",
+     "kind": "attiva",
+     "cite": ".github/workflows/codeql.yml:22",
+     "has": "workflow_dispatch:"
+    },
+    {
      "from": "Security analysis workflows",
      "to": "GitHub CodeQL",
-     "data": "JavaScript and Actions sources",
+     "data": "CodeQL set up for javascript and actions, test folder left out",
      "kind": "chiama",
      "cite": ".github/workflows/codeql.yml:48",
      "has": "github/codeql-action/init"
     },
     {
      "from": "Security analysis workflows",
+     "to": "GitHub CodeQL",
+     "data": "analysis with its results",
+     "kind": "chiama",
+     "cite": ".github/workflows/codeql.yml:74",
+     "has": "github/codeql-action/analyze"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "orario",
+     "what": "Monday cron of codeql.yml"
+    },
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "push or pull request to master, or a manual run"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub CodeQL",
+     "kind": "state change",
+     "what": "code scanning alerts updated"
+    }
+   ]
+  },
+  {
+   "name": "Supply-chain score with OpenSSF Scorecard",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Security analysis workflows",
+    "OpenSSF Scorecard",
+    "GitHub CodeQL"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Security analysis workflows",
+     "data": "Monday schedule",
+     "kind": "attiva",
+     "cite": ".github/workflows/scorecard.yml:13",
+     "has": "cron:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Security analysis workflows",
+     "data": "push to master",
+     "kind": "attiva",
+     "cite": ".github/workflows/scorecard.yml:14",
+     "has": "push:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Security analysis workflows",
+     "data": "change of a branch protection rule",
+     "kind": "attiva",
+     "cite": ".github/workflows/scorecard.yml:9",
+     "has": "branch_protection_rule:"
+    },
+    {
+     "from": "Security analysis workflows",
      "to": "OpenSSF Scorecard",
-     "data": "repository checkout",
+     "data": "run of the Scorecard checks, written to results.sarif",
      "kind": "chiama",
      "cite": ".github/workflows/scorecard.yml:40",
      "has": "ossf/scorecard-action"
     },
     {
      "from": "Security analysis workflows",
+     "to": "OpenSSF Scorecard",
+     "data": "published score",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/scorecard.yml:57",
+     "has": "publish_results: true"
+    },
+    {
+     "from": "Security analysis workflows",
+     "to": "Github Actions",
+     "data": "results.sarif kept as an artifact for five days",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/scorecard.yml:62",
+     "has": "actions/upload-artifact"
+    },
+    {
+     "from": "Security analysis workflows",
      "to": "GitHub CodeQL",
-     "data": "Scorecard SARIF results",
+     "data": "SARIF results for the code scanning page",
      "kind": "trasferisce",
      "cite": ".github/workflows/scorecard.yml:70",
      "has": "upload-sarif"
@@ -2191,14 +2658,24 @@
     {
      "node": "Github Actions",
      "kind": "orario",
-     "what": "Monday cron of codeql.yml and scorecard.yml"
+     "what": "Monday cron of scorecard.yml"
+    },
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "push to master or a changed branch protection rule"
     }
    ],
    "effects": [
     {
+     "node": "OpenSSF Scorecard",
+     "kind": "state change",
+     "what": "the published score updated"
+    },
+    {
      "node": "GitHub CodeQL",
      "kind": "state change",
-     "what": "code scanning alerts updated"
+     "what": "the Scorecard findings shown among the code scanning alerts"
     }
    ]
   },
@@ -2217,7 +2694,7 @@
      "from": "Dependabot configuration",
      "to": "Dependabot",
      "data": "monthly schedule for actions and npm, majors ignored",
-     "kind": "usa",
+     "kind": "legge",
      "cite": ".github/dependabot.yml:12",
      "has": "package-ecosystem: npm"
     }
@@ -2234,6 +2711,1599 @@
      "node": "Dependabot",
      "kind": "state change",
      "what": "update pull requests opened"
+    }
+   ]
+  },
+  {
+   "name": "HTTP server start",
+   "area": "funzioni principali",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Hello world example",
+    "Application"
+   ],
+   "entries": [
+    {
+     "node": "Hello world example",
+     "kind": "avvio di un processo",
+     "what": "node examples/hello-world"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application",
+     "kind": "state change",
+     "what": "an HTTP server listening on port 3000"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Hello world example",
+     "to": "Application",
+     "data": "port 3000",
+     "kind": "chiama",
+     "cite": "examples/hello-world/index.js:13",
+     "has": "app.listen(3000)"
+    },
+    {
+     "from": "Application",
+     "to": "Application",
+     "data": "app function wrapped in a node:http server",
+     "kind": "trasforma",
+     "cite": "lib/application.js:599",
+     "has": "http.createServer(this)"
+    },
+    {
+     "from": "Application",
+     "to": "Application",
+     "data": "server bound to the port; a listen error reaches the callback once",
+     "kind": "trasforma",
+     "cite": "lib/application.js:605",
+     "has": "server.listen.apply(server, args)"
+    }
+   ]
+  },
+  {
+   "name": "Default answer to an unmatched or failed request",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Browser",
+    "Application"
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "rotta",
+     "what": "a request no route answers, or one whose error no handler takes"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "returned value",
+     "what": "404 page or the error status written by finalhandler"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Application",
+     "data": "HTTP request",
+     "kind": "attiva",
+     "cite": "lib/application.js:152",
+     "has": "app.handle = function handle"
+    },
+    {
+     "from": "Application",
+     "to": "Application",
+     "data": "finalhandler set as the last handler of the router",
+     "kind": "trasforma",
+     "cite": "lib/application.js:154",
+     "has": "finalhandler(req, res, {"
+    },
+    {
+     "from": "Application",
+     "to": "Application",
+     "data": "error written to the console unless env is test",
+     "kind": "trasforma",
+     "cite": "lib/application.js:617",
+     "has": "console.error(err)"
+    },
+    {
+     "from": "Application",
+     "to": "Browser",
+     "data": "404 or error response from finalhandler after the router ends",
+     "kind": "trasferisce",
+     "cite": "lib/application.js:177",
+     "has": "this.router.handle(req, res, done)"
+    }
+   ]
+  },
+  {
+   "name": "Conditional answer to a cached page",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Browser",
+    "Hello world example",
+    "Response extensions",
+    "Shared utilities",
+    "Request extensions"
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "rotta",
+     "what": "GET with If-None-Match or If-Modified-Since"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "returned value",
+     "what": "304 without a body when the copy is fresh, the page otherwise"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Hello world example",
+     "data": "GET / with a validator",
+     "kind": "attiva",
+     "cite": "examples/hello-world/index.js:7",
+     "has": "app.get('/'"
+    },
+    {
+     "from": "Hello world example",
+     "to": "Response extensions",
+     "data": "response text",
+     "kind": "chiama",
+     "cite": "examples/hello-world/index.js:8",
+     "has": "res.send('Hello World')"
+    },
+    {
+     "from": "Response extensions",
+     "to": "Shared utilities",
+     "data": "body whose ETag is generated",
+     "kind": "chiama",
+     "cite": "lib/response.js:190",
+     "has": "etagFn(chunk, encoding)"
+    },
+    {
+     "from": "Shared utilities",
+     "to": "Response extensions",
+     "data": "ETag value",
+     "kind": "trasferisce",
+     "cite": "lib/response.js:191",
+     "has": "this.set('ETag', etag)"
+    },
+    {
+     "from": "Response extensions",
+     "to": "Request extensions",
+     "data": "response ETag and Last-Modified compared with the request headers",
+     "kind": "chiama",
+     "cite": "lib/response.js:196",
+     "has": "req.fresh"
+    },
+    {
+     "from": "Request extensions",
+     "to": "Response extensions",
+     "data": "fresh or stale",
+     "kind": "trasferisce",
+     "cite": "lib/request.js:479",
+     "has": "return fresh(this.headers"
+    },
+    {
+     "from": "Response extensions",
+     "to": "Response extensions",
+     "data": "body and content headers dropped for 304",
+     "kind": "trasforma",
+     "cite": "lib/response.js:199",
+     "has": "304 === this.statusCode"
+    },
+    {
+     "from": "Response extensions",
+     "to": "Browser",
+     "data": "304 or full response",
+     "kind": "trasferisce",
+     "cite": "lib/response.js:218",
+     "has": "this.end(chunk, encoding)"
+    }
+   ]
+  },
+  {
+   "name": "Request error handling by a custom handler",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "API client",
+    "Error example"
+   ],
+   "entries": [
+    {
+     "node": "API client",
+     "kind": "rotta",
+     "what": "GET / or GET /next"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API client",
+     "kind": "returned value",
+     "what": "500 Internal Server Error"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client",
+     "to": "Error example",
+     "data": "GET /next",
+     "kind": "attiva",
+     "cite": "examples/error/index.js:34",
+     "has": "app.get('/next'"
+    },
+    {
+     "from": "Error example",
+     "to": "Error example",
+     "data": "error passed to next in a later tick",
+     "kind": "trasforma",
+     "cite": "examples/error/index.js:40",
+     "has": "next(new Error('oh no!'))"
+    },
+    {
+     "from": "Error example",
+     "to": "Error example",
+     "data": "error logged by the four-argument handler",
+     "kind": "trasforma",
+     "cite": "examples/error/index.js:22",
+     "has": "console.error(err.stack)"
+    },
+    {
+     "from": "Error example",
+     "to": "API client",
+     "data": "500 with a fixed text",
+     "kind": "trasferisce",
+     "cite": "examples/error/index.js:26",
+     "has": "res.send('Internal Server Error')"
+    }
+   ]
+  },
+  {
+   "name": "Error page rendering",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "Error pages example",
+    "Response extensions"
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "rotta",
+     "what": "GET /403, /404, /500 or an unknown path"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "returned value",
+     "what": "an error page, or a JSON or text 404"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Error pages example",
+     "data": "GET /403",
+     "kind": "attiva",
+     "cite": "examples/error-pages/index.js:41",
+     "has": "app.get('/403'"
+    },
+    {
+     "from": "Error pages example",
+     "to": "Error pages example",
+     "data": "error with its status passed to next",
+     "kind": "trasforma",
+     "cite": "examples/error-pages/index.js:45",
+     "has": "next(err)"
+    },
+    {
+     "from": "Error pages example",
+     "to": "Response extensions",
+     "data": "500 view with the error",
+     "kind": "chiama",
+     "cite": "examples/error-pages/index.js:96",
+     "has": "res.render('500'"
+    },
+    {
+     "from": "Error pages example",
+     "to": "Response extensions",
+     "data": "404 as HTML, JSON or text by the Accept header",
+     "kind": "chiama",
+     "cite": "examples/error-pages/index.js:66",
+     "has": "res.format({"
+    },
+    {
+     "from": "Response extensions",
+     "to": "Browser",
+     "data": "HTTP response",
+     "kind": "trasferisce",
+     "cite": "lib/response.js:218",
+     "has": "this.end(chunk, encoding)"
+    }
+   ]
+  },
+  {
+   "name": "User list in the format the client accepts",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client",
+    "Content negotiation example",
+    "Response extensions",
+    "Request extensions"
+   ],
+   "entries": [
+    {
+     "node": "API client",
+     "kind": "rotta",
+     "what": "GET / or GET /users with an Accept header"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API client",
+     "kind": "returned value",
+     "what": "the user list as HTML, text or JSON"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client",
+     "to": "Content negotiation example",
+     "data": "GET /",
+     "kind": "attiva",
+     "cite": "examples/content-negotiation/index.js:9",
+     "has": "app.get('/'"
+    },
+    {
+     "from": "Content negotiation example",
+     "to": "Response extensions",
+     "data": "one renderer per type",
+     "kind": "chiama",
+     "cite": "examples/content-negotiation/index.js:10",
+     "has": "res.format({"
+    },
+    {
+     "from": "Response extensions",
+     "to": "Request extensions",
+     "data": "offered types",
+     "kind": "chiama",
+     "cite": "lib/response.js:582",
+     "has": "req.accepts(keys)"
+    },
+    {
+     "from": "Request extensions",
+     "to": "Response extensions",
+     "data": "best type for the Accept header",
+     "kind": "trasferisce",
+     "cite": "lib/request.js:129",
+     "has": "accept.types.apply(accept, arguments)"
+    },
+    {
+     "from": "Response extensions",
+     "to": "Content negotiation example",
+     "data": "call of the chosen renderer, or a 406 error",
+     "kind": "chiama",
+     "cite": "lib/response.js:589",
+     "has": "obj[key](req, this, next)"
+    },
+    {
+     "from": "Content negotiation example",
+     "to": "API client",
+     "data": "user list",
+     "kind": "trasferisce",
+     "cite": "examples/content-negotiation/index.js:24",
+     "has": "res.json(users)"
+    }
+   ]
+  },
+  {
+   "name": "Page view count in a signed cookie",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "Cookie sessions example"
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "rotta",
+     "what": "GET /"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "returned value",
+     "what": "the number of views and the updated session cookie"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Cookie sessions example",
+     "data": "page request with the session cookie",
+     "kind": "attiva",
+     "cite": "examples/cookie-sessions/index.js:16",
+     "has": "app.get('/'"
+    },
+    {
+     "from": "Cookie sessions example",
+     "to": "Cookie sessions example",
+     "data": "count of the session raised by one",
+     "kind": "trasforma",
+     "cite": "examples/cookie-sessions/index.js:17",
+     "has": "req.session.count"
+    },
+    {
+     "from": "Cookie sessions example",
+     "to": "Browser",
+     "data": "view count, with the session written back in the cookie",
+     "kind": "trasferisce",
+     "cite": "examples/cookie-sessions/index.js:18",
+     "has": "res.send('viewed '"
+    }
+   ]
+  },
+  {
+   "name": "Page view count in a memory session",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "Session example"
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "rotta",
+     "what": "GET / on examples/session/index.js"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "returned value",
+     "what": "the count shown"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Session example",
+     "data": "page request with the session cookie",
+     "kind": "attiva",
+     "cite": "examples/session/index.js:22",
+     "has": "app.get('/'"
+    },
+    {
+     "from": "Session example",
+     "to": "Session example",
+     "data": "count of the session raised by one",
+     "kind": "trasforma",
+     "cite": "examples/session/index.js:25",
+     "has": "++req.session.views"
+    },
+    {
+     "from": "Session example",
+     "to": "Browser",
+     "data": "view count",
+     "kind": "trasferisce",
+     "cite": "examples/session/index.js:30",
+     "has": "res.send(body"
+    }
+   ]
+  },
+  {
+   "name": "Remember-me cookie setting",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "Cookies example",
+    "Response extensions"
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "controllo dell'interfaccia",
+     "what": "Submit of the remember me form"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "state change",
+     "what": "the remember cookie kept for one minute"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Cookies example",
+     "data": "form with the remember checkbox",
+     "kind": "attiva",
+     "cite": "examples/cookies/index.js:39",
+     "has": "app.post('/'"
+    },
+    {
+     "from": "Cookies example",
+     "to": "Cookies example",
+     "data": "form body parsed into req.body",
+     "kind": "trasforma",
+     "cite": "examples/cookies/index.js:22",
+     "has": "express.urlencoded()"
+    },
+    {
+     "from": "Cookies example",
+     "to": "Response extensions",
+     "data": "cookie remember with a one-minute max age",
+     "kind": "chiama",
+     "cite": "examples/cookies/index.js:43",
+     "has": "res.cookie('remember', 1"
+    },
+    {
+     "from": "Response extensions",
+     "to": "Browser",
+     "data": "Set-Cookie header",
+     "kind": "trasferisce",
+     "cite": "lib/response.js:778",
+     "has": "this.append('Set-Cookie'"
+    },
+    {
+     "from": "Cookies example",
+     "to": "Browser",
+     "data": "redirect to the page the form was sent from",
+     "kind": "trasferisce",
+     "cite": "examples/cookies/index.js:46",
+     "has": "res.redirect(req.get('Referrer')"
+    }
+   ]
+  },
+  {
+   "name": "Remember-me cookie clearing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "Cookies example",
+    "Response extensions"
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "controllo dell'interfaccia",
+     "what": "forget link"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "state change",
+     "what": "the remember cookie expired"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Cookies example",
+     "data": "GET /forget",
+     "kind": "attiva",
+     "cite": "examples/cookies/index.js:34",
+     "has": "app.get('/forget'"
+    },
+    {
+     "from": "Cookies example",
+     "to": "Response extensions",
+     "data": "name of the cookie to clear",
+     "kind": "chiama",
+     "cite": "examples/cookies/index.js:35",
+     "has": "res.clearCookie('remember')"
+    },
+    {
+     "from": "Response extensions",
+     "to": "Response extensions",
+     "data": "cookie emptied with an expiry in the past",
+     "kind": "trasforma",
+     "cite": "lib/response.js:717",
+     "has": "expires: new Date(1)"
+    },
+    {
+     "from": "Response extensions",
+     "to": "Browser",
+     "data": "Set-Cookie header",
+     "kind": "trasferisce",
+     "cite": "lib/response.js:778",
+     "has": "this.append('Set-Cookie'"
+    },
+    {
+     "from": "Cookies example",
+     "to": "Browser",
+     "data": "redirect to the page of the link",
+     "kind": "trasferisce",
+     "cite": "examples/cookies/index.js:36",
+     "has": "res.redirect(req.get('Referrer')"
+    }
+   ]
+  },
+  {
+   "name": "Logout",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "Auth example"
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "controllo dell'interfaccia",
+     "what": "logout link"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "returned value",
+     "what": "redirect to /, which leads to the login form"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Auth example",
+     "data": "GET /logout with the session cookie",
+     "kind": "attiva",
+     "cite": "examples/auth/index.js:92",
+     "has": "app.get('/logout'"
+    },
+    {
+     "from": "Auth example",
+     "to": "Auth example",
+     "data": "session destroyed",
+     "kind": "trasforma",
+     "cite": "examples/auth/index.js:95",
+     "has": "req.session.destroy"
+    },
+    {
+     "from": "Auth example",
+     "to": "Browser",
+     "data": "redirect to /",
+     "kind": "trasferisce",
+     "cite": "examples/auth/index.js:96",
+     "has": "res.redirect('/')"
+    }
+   ]
+  },
+  {
+   "name": "Permission check on a user record",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client",
+    "Route middleware example"
+   ],
+   "entries": [
+    {
+     "node": "API client",
+     "kind": "rotta",
+     "what": "GET /user/:id/edit or DELETE /user/:id"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API client",
+     "kind": "returned value",
+     "what": "the action done, or an Unauthorized error"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client",
+     "to": "Route middleware example",
+     "data": "GET /user/:id/edit",
+     "kind": "attiva",
+     "cite": "examples/route-middleware/index.js:78",
+     "has": "app.get('/user/:id/edit', loadUser, andRestrictToSelf"
+    },
+    {
+     "from": "API client",
+     "to": "Route middleware example",
+     "data": "DELETE /user/:id",
+     "kind": "attiva",
+     "cite": "examples/route-middleware/index.js:82",
+     "has": "app.delete('/user/:id'"
+    },
+    {
+     "from": "Route middleware example",
+     "to": "Route middleware example",
+     "data": "the first user of the list set as the authenticated one",
+     "kind": "trasforma",
+     "cite": "examples/route-middleware/index.js:66",
+     "has": "req.authenticatedUser = users[0]"
+    },
+    {
+     "from": "Route middleware example",
+     "to": "Route middleware example",
+     "data": "user of the path loaded, or an error",
+     "kind": "trasforma",
+     "cite": "examples/route-middleware/index.js:27",
+     "has": "users[req.params.id]"
+    },
+    {
+     "from": "Route middleware example",
+     "to": "Route middleware example",
+     "data": "edit allowed only on the own record",
+     "kind": "trasforma",
+     "cite": "examples/route-middleware/index.js:39",
+     "has": "req.authenticatedUser.id === req.user.id"
+    },
+    {
+     "from": "Route middleware example",
+     "to": "Route middleware example",
+     "data": "delete allowed only to the admin role, which the fixed first user does not have",
+     "kind": "trasforma",
+     "cite": "examples/route-middleware/index.js:52",
+     "has": "req.authenticatedUser.role === role"
+    },
+    {
+     "from": "Route middleware example",
+     "to": "API client",
+     "data": "text of the allowed action",
+     "kind": "trasferisce",
+     "cite": "examples/route-middleware/index.js:79",
+     "has": "res.send('Editing user '"
+    },
+    {
+     "from": "Route middleware example",
+     "to": "API client",
+     "data": "Unauthorized error through the default handler",
+     "kind": "trasferisce",
+     "cite": "examples/route-middleware/index.js:46",
+     "has": "next(new Error('Unauthorized'))"
+    }
+   ]
+  },
+  {
+   "name": "Markdown page rendering",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "Markdown example",
+    "Response extensions",
+    "Application",
+    "View lookup and rendering",
+    "View templates"
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "rotta",
+     "what": "GET /"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "returned value",
+     "what": "the markdown view as HTML"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Markdown example",
+     "data": "GET /",
+     "kind": "attiva",
+     "cite": "examples/markdown/index.js:32",
+     "has": "app.get('/'"
+    },
+    {
+     "from": "Markdown example",
+     "to": "Response extensions",
+     "data": "view name and title",
+     "kind": "chiama",
+     "cite": "examples/markdown/index.js:33",
+     "has": "res.render('index'"
+    },
+    {
+     "from": "Response extensions",
+     "to": "Application",
+     "data": "view name, locals and callback",
+     "kind": "chiama",
+     "cite": "lib/response.js:920",
+     "has": "app.render(view, opts, done)"
+    },
+    {
+     "from": "Application",
+     "to": "View lookup and rendering",
+     "data": "view name, views root and engines",
+     "kind": "chiama",
+     "cite": "lib/application.js:552",
+     "has": "view = new View(name"
+    },
+    {
+     "from": "View lookup and rendering",
+     "to": "Markdown example",
+     "data": "path of the .md file, given to the registered engine",
+     "kind": "chiama",
+     "cite": "lib/view.js:139",
+     "has": "this.engine(this.path, options"
+    },
+    {
+     "from": "View templates",
+     "to": "Markdown example",
+     "data": "markdown text",
+     "kind": "legge",
+     "cite": "examples/markdown/index.js:18",
+     "has": "fs.readFile(path, 'utf8'"
+    },
+    {
+     "from": "Markdown example",
+     "to": "Markdown example",
+     "data": "markdown turned into HTML and {name} replaced by the escaped local",
+     "kind": "trasforma",
+     "cite": "examples/markdown/index.js:20",
+     "has": "marked.parse(str)"
+    },
+    {
+     "from": "Markdown example",
+     "to": "Response extensions",
+     "data": "HTML",
+     "kind": "trasferisce",
+     "cite": "examples/markdown/index.js:23",
+     "has": "fn(null, html)"
+    },
+    {
+     "from": "Response extensions",
+     "to": "Browser",
+     "data": "HTTP response",
+     "kind": "trasferisce",
+     "cite": "lib/response.js:218",
+     "has": "this.end(chunk, encoding)"
+    }
+   ]
+  },
+  {
+   "name": "Versioned API request",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client",
+    "Multi router example"
+   ],
+   "entries": [
+    {
+     "node": "API client",
+     "kind": "rotta",
+     "what": "GET /api/v1/users or /api/v2/users"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API client",
+     "kind": "returned value",
+     "what": "the answer of the version asked for"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client",
+     "to": "Multi router example",
+     "data": "GET /api/v1/users",
+     "kind": "attiva",
+     "cite": "examples/multi-router/index.js:7",
+     "has": "app.use('/api/v1'"
+    },
+    {
+     "from": "Multi router example",
+     "to": "API client",
+     "data": "users of version 1",
+     "kind": "trasferisce",
+     "cite": "examples/multi-router/controllers/api_v1.js:12",
+     "has": "res.send('List of APIv1 users.')"
+    },
+    {
+     "from": "Multi router example",
+     "to": "API client",
+     "data": "users of version 2",
+     "kind": "trasferisce",
+     "cite": "examples/multi-router/controllers/api_v2.js:12",
+     "has": "res.send('List of APIv2 users.')"
+    }
+   ]
+  },
+  {
+   "name": "User loading from a route parameter",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client",
+    "Params example"
+   ],
+   "entries": [
+    {
+     "node": "API client",
+     "kind": "rotta",
+     "what": "GET /user/:user"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API client",
+     "kind": "returned value",
+     "what": "the user name, or a 404 error"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client",
+     "to": "Params example",
+     "data": "user id in the path",
+     "kind": "attiva",
+     "cite": "examples/params/index.js:55",
+     "has": "app.get('/user/:user'"
+    },
+    {
+     "from": "Params example",
+     "to": "Params example",
+     "data": "id turned into a user before the handler, or a 404 error",
+     "kind": "trasforma",
+     "cite": "examples/params/index.js:35",
+     "has": "req.user = users[id]"
+    },
+    {
+     "from": "Params example",
+     "to": "API client",
+     "data": "user name",
+     "kind": "trasferisce",
+     "cite": "examples/params/index.js:56",
+     "has": "res.send('user ' + req.user.name)"
+    }
+   ]
+  },
+  {
+   "name": "User range listing through the resource helper",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client",
+    "Resource example",
+    "Resource user"
+   ],
+   "entries": [
+    {
+     "node": "API client",
+     "kind": "rotta",
+     "what": "GET /users/1..3 or /users/1..3.json"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API client",
+     "kind": "returned value",
+     "what": "the users of the range as HTML or JSON"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client",
+     "to": "Resource example",
+     "data": "start, end and optional format",
+     "kind": "attiva",
+     "cite": "examples/resource/index.js:15",
+     "has": "this.get(path + '/:a..:b{.:format}'"
+    },
+    {
+     "from": "Resource user",
+     "to": "Resource example",
+     "data": "users of the range",
+     "kind": "legge",
+     "cite": "examples/resource/index.js:54",
+     "has": "users.slice(a, b + 1)"
+    },
+    {
+     "from": "Resource example",
+     "to": "API client",
+     "data": "JSON array",
+     "kind": "trasferisce",
+     "cite": "examples/resource/index.js:57",
+     "has": "res.send(range)"
+    },
+    {
+     "from": "Resource example",
+     "to": "API client",
+     "data": "HTML list",
+     "kind": "trasferisce",
+     "cite": "examples/resource/index.js:64",
+     "has": "res.send(html)"
+    }
+   ]
+  },
+  {
+   "name": "User deletion through the resource helper",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client",
+    "Resource example",
+    "Resource user"
+   ],
+   "entries": [
+    {
+     "node": "API client",
+     "kind": "rotta",
+     "what": "DELETE /users/:id"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Resource user",
+     "kind": "state change",
+     "what": "the user removed from memory"
+    },
+    {
+     "node": "API client",
+     "kind": "returned value",
+     "what": "destroyed, or Cannot find user"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client",
+     "to": "Resource example",
+     "data": "user id",
+     "kind": "attiva",
+     "cite": "examples/resource/index.js:22",
+     "has": "this.delete(path + '/:id'"
+    },
+    {
+     "from": "Resource example",
+     "to": "Resource user",
+     "data": "removal of the id",
+     "kind": "scrive",
+     "cite": "examples/resource/index.js:50",
+     "has": "delete users[id]"
+    },
+    {
+     "from": "Resource example",
+     "to": "API client",
+     "data": "result text",
+     "kind": "trasferisce",
+     "cite": "examples/resource/index.js:51",
+     "has": "res.send(destroyed"
+    }
+   ]
+  },
+  {
+   "name": "Request to a route built from a route map",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Route map example",
+    "Application",
+    "API client"
+   ],
+   "entries": [
+    {
+     "node": "Route map example",
+     "kind": "avvio di un processo",
+     "what": "start of examples/route-map"
+    },
+    {
+     "node": "API client",
+     "kind": "rotta",
+     "what": "GET or DELETE under /users"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API client",
+     "kind": "returned value",
+     "what": "the text of the matched user or pet route"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Route map example",
+     "to": "Route map example",
+     "data": "nested object walked into full paths",
+     "kind": "trasforma",
+     "cite": "examples/route-map/index.js:20",
+     "has": "app.map(a[key], route + key)"
+    },
+    {
+     "from": "Route map example",
+     "to": "Application",
+     "data": "one route per function of the object",
+     "kind": "chiama",
+     "cite": "examples/route-map/index.js:25",
+     "has": "app[key](route, a[key])"
+    },
+    {
+     "from": "API client",
+     "to": "Application",
+     "data": "GET /users/:uid",
+     "kind": "attiva",
+     "cite": "lib/application.js:152",
+     "has": "app.handle = function handle"
+    },
+    {
+     "from": "Application",
+     "to": "Route map example",
+     "data": "request matched to the handler",
+     "kind": "chiama",
+     "cite": "lib/application.js:177",
+     "has": "this.router.handle(req, res, done)"
+    },
+    {
+     "from": "Route map example",
+     "to": "API client",
+     "data": "user text with the id escaped",
+     "kind": "trasferisce",
+     "cite": "examples/route-map/index.js:37",
+     "has": "escapeHtml(req.params.uid)"
+    }
+   ]
+  },
+  {
+   "name": "Controller route generation at start",
+   "area": "funzioni principali",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "MVC example",
+    "Application"
+   ],
+   "entries": [
+    {
+     "node": "MVC example",
+     "kind": "avvio di un processo",
+     "what": "start of examples/mvc"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application",
+     "kind": "state change",
+     "what": "one mounted sub-application per controller folder, with its routes"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "MVC example",
+     "to": "MVC example",
+     "data": "controller folders read from disk",
+     "kind": "trasforma",
+     "cite": "examples/mvc/lib/boot.js:14",
+     "has": "fs.readdirSync(dir)"
+    },
+    {
+     "from": "MVC example",
+     "to": "Application",
+     "data": "one route per exported function name, after the before middleware",
+     "kind": "chiama",
+     "cite": "examples/mvc/lib/boot.js:72",
+     "has": "app[method](url, obj.before, handler)"
+    },
+    {
+     "from": "MVC example",
+     "to": "Application",
+     "data": "sub-application of the controller",
+     "kind": "chiama",
+     "cite": "examples/mvc/lib/boot.js:81",
+     "has": "parent.use(app)"
+    },
+    {
+     "from": "Application",
+     "to": "Application",
+     "data": "mount event sent to the sub-application",
+     "kind": "trasforma",
+     "cite": "lib/application.js:240",
+     "has": "fn.emit('mount', this)"
+    },
+    {
+     "from": "Application",
+     "to": "Application",
+     "data": "settings, engines and prototypes of the parent inherited",
+     "kind": "trasforma",
+     "cite": "lib/application.js:121",
+     "has": "Object.setPrototypeOf(this.settings, parent.settings)"
+    }
+   ]
+  },
+  {
+   "name": "User renaming",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "MVC example",
+    "User"
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "controllo dell'interfaccia",
+     "what": "Update button of the user edit form"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User",
+     "kind": "state change",
+     "what": "the user renamed in memory"
+    },
+    {
+     "node": "Browser",
+     "kind": "returned value",
+     "what": "the user page with a flash message"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "MVC example",
+     "data": "new user name",
+     "kind": "attiva",
+     "cite": "examples/mvc/controllers/user/views/edit.hbs:11",
+     "has": "_method=put"
+    },
+    {
+     "from": "User",
+     "to": "MVC example",
+     "data": "user with the id of the path",
+     "kind": "legge",
+     "cite": "examples/mvc/controllers/user/index.js:16",
+     "has": "db.users[id]"
+    },
+    {
+     "from": "MVC example",
+     "to": "User",
+     "data": "user name",
+     "kind": "scrive",
+     "cite": "examples/mvc/controllers/user/index.js:38",
+     "has": "req.user.name = body.user.name"
+    },
+    {
+     "from": "MVC example",
+     "to": "MVC example",
+     "data": "flash message kept in the session",
+     "kind": "trasforma",
+     "cite": "examples/mvc/index.js:29",
+     "has": "sess.messages.push(msg)"
+    },
+    {
+     "from": "MVC example",
+     "to": "Browser",
+     "data": "redirect to the user page",
+     "kind": "trasferisce",
+     "cite": "examples/mvc/controllers/user/index.js:40",
+     "has": "res.redirect('/user/'"
+    }
+   ]
+  },
+  {
+   "name": "User editing in separate route modules",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "Route separation example",
+    "Route separation user"
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "controllo dell'interfaccia",
+     "what": "Save button of the user edit form"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Route separation user",
+     "kind": "state change",
+     "what": "name and email changed in memory"
+    },
+    {
+     "node": "Browser",
+     "kind": "returned value",
+     "what": "redirect to the page the form was sent from"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Route separation example",
+     "data": "name and email, sent as POST with _method=put",
+     "kind": "attiva",
+     "cite": "examples/route-separation/views/users/edit.ejs:6",
+     "has": "_method=put"
+    },
+    {
+     "from": "Route separation example",
+     "to": "Route separation example",
+     "data": "POST turned into PUT",
+     "kind": "trasforma",
+     "cite": "examples/route-separation/index.js:29",
+     "has": "methodOverride('_method')"
+    },
+    {
+     "from": "Route separation user",
+     "to": "Route separation example",
+     "data": "user with the id of the path, or a 404 error",
+     "kind": "legge",
+     "cite": "examples/route-separation/user.js:16",
+     "has": "req.user = users[id]"
+    },
+    {
+     "from": "Route separation example",
+     "to": "Route separation user",
+     "data": "new name",
+     "kind": "scrive",
+     "cite": "examples/route-separation/user.js:44",
+     "has": "req.user.name = user.name"
+    },
+    {
+     "from": "Route separation example",
+     "to": "Route separation user",
+     "data": "new email",
+     "kind": "scrive",
+     "cite": "examples/route-separation/user.js:45",
+     "has": "req.user.email = user.email"
+    },
+    {
+     "from": "Route separation example",
+     "to": "Browser",
+     "data": "redirect to the referrer",
+     "kind": "trasferisce",
+     "cite": "examples/route-separation/user.js:46",
+     "has": "req.get('Referrer')"
+    }
+   ]
+  },
+  {
+   "name": "Subdomain redirect to the main host",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "Vhost example"
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "rotta",
+     "what": "any path on a subdomain of example.com"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "returned value",
+     "what": "the main app page that names the subdomain"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Vhost example",
+     "data": "request for foo.example.com",
+     "kind": "attiva",
+     "cite": "examples/vhost/index.js:46",
+     "has": "vhost('*.example.com', redirect)"
+    },
+    {
+     "from": "Vhost example",
+     "to": "Browser",
+     "data": "redirect to example.com:3000/<subdomain>",
+     "kind": "trasferisce",
+     "cite": "examples/vhost/index.js:39",
+     "has": "res.redirect('http://example.com:3000/'"
+    },
+    {
+     "from": "Browser",
+     "to": "Vhost example",
+     "data": "request for example.com",
+     "kind": "attiva",
+     "cite": "examples/vhost/index.js:47",
+     "has": "vhost('example.com', main)"
+    },
+    {
+     "from": "Vhost example",
+     "to": "Browser",
+     "data": "text with the subdomain",
+     "kind": "trasferisce",
+     "cite": "examples/vhost/index.js:30",
+     "has": "res.send('requested '"
+    }
+   ]
+  },
+  {
+   "name": "Ferret list rendering through middleware data",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "View locals example",
+    "Response extensions"
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "rotta",
+     "what": "GET /, /middleware or /middleware-locals"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "returned value",
+     "what": "the page with the ferrets of the user list"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "View locals example",
+     "data": "GET /middleware",
+     "kind": "attiva",
+     "cite": "examples/view-locals/index.js:64",
+     "has": "app.get('/middleware', count, users"
+    },
+    {
+     "from": "View locals example",
+     "to": "View locals example",
+     "data": "count and users loaded into the request by middleware",
+     "kind": "trasforma",
+     "cite": "examples/view-locals/index.js:59",
+     "has": "req.users = users"
+    },
+    {
+     "from": "View locals example",
+     "to": "View locals example",
+     "data": "users filtered by species",
+     "kind": "trasforma",
+     "cite": "examples/view-locals/index.js:68",
+     "has": "req.users.filter(ferrets)"
+    },
+    {
+     "from": "View locals example",
+     "to": "Response extensions",
+     "data": "view name, count and ferrets",
+     "kind": "chiama",
+     "cite": "examples/view-locals/index.js:65",
+     "has": "res.render('index'"
+    },
+    {
+     "from": "Response extensions",
+     "to": "Browser",
+     "data": "HTTP response",
+     "kind": "trasferisce",
+     "cite": "lib/response.js:218",
+     "has": "this.end(chunk, encoding)"
+    }
+   ]
+  },
+  {
+   "name": "Lint check in CI",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Test and coverage workflows",
+    "npm registry",
+    "Framework core"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "push to a release branch, a pull request or a manual run"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "kind": "state change",
+     "what": "the lint job passes or fails"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Test and coverage workflows",
+     "data": "push, pull request or manual run",
+     "kind": "attiva",
+     "cite": ".github/workflows/ci.yml:13",
+     "has": "pull_request:"
+    },
+    {
+     "from": "npm registry",
+     "to": "Test and coverage workflows",
+     "data": "ESLint and the other dependencies",
+     "kind": "legge",
+     "cite": ".github/workflows/ci.yml:39",
+     "has": "npm install --ignore-scripts"
+    },
+    {
+     "from": "Framework core",
+     "to": "Test and coverage workflows",
+     "data": "sources checked by eslint",
+     "kind": "legge",
+     "cite": "package.json:92",
+     "has": "eslint ."
+    },
+    {
+     "from": "Test and coverage workflows",
+     "to": "Github Actions",
+     "data": "result of npm run lint",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/ci.yml:42",
+     "has": "npm run lint"
     }
    ]
   }
@@ -2289,24 +4359,32 @@
    "why": "They are dependencies, not parts of the system; the arrows stop at the lib/ line that calls them."
   },
   {
-   "what": "Flows of the other fourteen examples (cookies, cookie sessions, content negotiation, error pages, params, route map and the rest) are not drawn one by one.",
-   "why": "Each repeats Request dispatch with its own handler; their routes are listed on their nodes."
+   "what": "The branches of an example that differ only in the text or the way the data is passed have no flow of their own: GET /users of content negotiation, GET /fail of markdown, GET / of error, GET / and /middleware-locals of view locals, and the read-only pages of auth, cookies, params, resource, route map, route separation and MVC.",
+   "why": "They repeat the steps of the flow drawn for the same example; their routes are listed one by one on the nodes and in graph.json."
+  },
+  {
+   "what": "Library functions with no flow: express.json, express.raw and express.text; res.jsonp, res.links, res.attachment, res.append and res.vary called on their own; the request getters ip, ips, protocol, secure, host, hostname, subdomains, path, xhr and stale, req.is and req.range.",
+   "why": "No example of the repository calls them directly (searched in examples/): only an application that uses express, or the unit tests, reaches them. They are listed in graph.json entry_points.library_api."
   },
   {
    "what": "The arrows from each acceptance test to its example are drawn once, to Examples.",
-   "why": "Eighteen files repeat the same require-and-request pattern (119 request(app) calls); the graph lists them."
+   "why": "Eighteen files repeat the same require-and-request pattern (119 request(app) calls); graph.json lists the eighteen files under entry_points.test."
   },
   {
-   "what": "The online and search examples cannot run after npm install alone.",
-   "why": "They require the packages redis and online, which package.json does not declare (examples/online/index.js:7 says to install them), and a local Redis server."
+   "what": "The online and search examples cannot run after npm install alone: online requires redis and online, search requires redis, which package.json does not declare, and both need a Redis server at the client's default address.",
+   "why": "No version of the two packages is declared anywhere, so what their calls do cannot be read here: whether the 5 of online.last(5) (examples/online/index.js:51) counts visitors or minutes, and whether a client created without connect() (examples/online/index.js:17) works."
   },
   {
    "what": "Whether examples/session/redis.js works with the declared connect-redis ^8.0.1 is not established.",
-   "why": "It calls require('connect-redis')(session), the factory of older majors; the installed package was not read."
+   "why": "It calls require('connect-redis')(session) (examples/session/redis.js:13) and passes the store no client (:24), while package.json:66 asks for connect-redis ^8.0.1; the repository has no lockfile and no copy of the package, no test loads this file, and only a run can tell."
   },
   {
    "what": "The memory session store of express-session used by the auth, MVC and session examples has no node.",
-   "why": "It is the dependency's default in-process store; no file of the project names it."
+   "why": "It is the dependency's default in-process store, kept because no store option is given (examples/auth/index.js:22, examples/mvc/index.js:40, examples/session/index.js:16); no file of the project defines it, so a node would have no member. graph.json lists the session keys the examples write and read."
+  },
+  {
+   "what": "What turns the staged version into a published one is not in the repository.",
+   "why": "The release workflow ends with npm stage publish (.github/workflows/npm-publish.yml:78); no workflow, script or document of the repository names an approval or a later publish step (searched for stage and approve in .github and Readme.md)."
   }
  ]
 }

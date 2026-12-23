@@ -181,6 +181,106 @@
    "name": "Let's Encrypt",
    "kind": "certificates",
    "evidence": "config/runtime.exs#L482"
+  },
+  {
+   "name": "Prometheus",
+   "kind": "monitoring",
+   "evidence": "mix.exs#L143"
+  },
+  {
+   "name": "bunny.net",
+   "kind": "cdn",
+   "evidence": "lib/workers/purge_cdn_cache.ex#L54"
+  },
+  {
+   "name": "DuckDuckGo Icons",
+   "kind": "api",
+   "evidence": "lib/plausible_web/plugs/favicon.ex#L143"
+  },
+  {
+   "name": "Gravatar",
+   "kind": "api",
+   "evidence": "lib/plausible_web/controllers/avatar_controller.ex#L18"
+  },
+  {
+   "name": "Open Exchange Rates",
+   "kind": "api",
+   "evidence": "config/runtime.exs#L744"
+  },
+  {
+   "name": "DB-IP",
+   "kind": "api",
+   "evidence": "lib/mix/tasks/download_country_database.ex#L20"
+  },
+  {
+   "name": "Google OAuth",
+   "kind": "authentication",
+   "evidence": "lib/plausible/google/api.ex#L22"
+  },
+  {
+   "name": "Blacksmith",
+   "kind": "ci",
+   "evidence": ".github/workflows/build-private-images-ghcr.yml#L17"
+  },
+  {
+   "name": "Github Actions",
+   "kind": "ci",
+   "evidence": ".github/workflows/elixir.yml#L1"
+  },
+  {
+   "name": "GitHub",
+   "kind": "api",
+   "evidence": ".github/workflows/hex-audit.yml#L41"
+  },
+  {
+   "name": "GitHub Container Registry",
+   "kind": "registry",
+   "evidence": ".github/workflows/build-public-images-ghcr.yml#L16"
+  },
+  {
+   "name": "npm",
+   "kind": "registry",
+   "evidence": ".github/workflows/tracker-script-npm-release.yml#L55"
+  },
+  {
+   "name": "Github Pages",
+   "kind": "hosting",
+   "evidence": ".github/workflows/publish-docs.yml#L56"
+  },
+  {
+   "name": "PagerDuty",
+   "kind": "notification",
+   "evidence": "test/e2e/main.tf#L335"
+  },
+  {
+   "name": "Checkly",
+   "kind": "monitoring",
+   "evidence": "test/e2e/main.tf#L37"
+  },
+  {
+   "name": "Instatus",
+   "kind": "notification",
+   "evidence": "test/e2e/main.tf#L343"
+  },
+  {
+   "name": "Terraform",
+   "kind": "api",
+   "evidence": "test/e2e/main.tf#L9"
+  },
+  {
+   "name": "IANA",
+   "kind": "api",
+   "evidence": "lib/mix/tasks/download_ip_registries.ex#L16"
+  },
+  {
+   "name": "jsDelivr",
+   "kind": "cdn",
+   "evidence": "mix.exs#L244"
+  },
+  {
+   "name": "Nolt",
+   "kind": "api",
+   "evidence": "lib/plausible_web/views/layout_view.ex#L33"
   }
  ],
  "unknown": [

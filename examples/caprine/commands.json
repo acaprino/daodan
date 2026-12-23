@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "caprine",
   "commit": "c3cbcf94e0c2f964fc9a709a8192625e57ce5206",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -688,6 +688,93 @@
         "conditional": true,
         "command": "curl"
       }
+    },
+    {
+      "kind": "prepares",
+      "unit": "caprine",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/deb/addRepo.sh:82",
+      "has": "sudo apt update",
+      "what": "Update APT after adding the repository to the source list.",
+      "in_daodan": "not measured",
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "apt",
+            "at": "packages/deb/addRepo.sh:52"
+          },
+          {
+            "name": "sudo",
+            "at": "packages/deb/addRepo.sh:82"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "caprine",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "-y",
+        "caprine"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/deb/addRepo.sh:94",
+      "has": "sudo apt install -y caprine",
+      "what": "Install Caprine if the user chooses installation in the repository helper.",
+      "in_daodan": "not measured",
+      "platform": "linux",
+      "before": [
+        {
+          "argv": [
+            "sudo",
+            "apt",
+            "update"
+          ],
+          "root": ".",
+          "declared_in": "packages/deb/addRepo.sh:82"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "caprine",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:29",
+      "has": "np --no-publish",
+      "what": "Prepare a release with np --no-publish. This script explicitly disables package publication to npm.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "package.json:29"
+          },
+          {
+            "name": "np",
+            "at": "package.json:29"
+          }
+        ]
+      }
     }
   ],
   "environment": [
@@ -907,8 +994,8 @@
     {
       "class": "other_kind",
       "unit": "caprine",
-      "what": "npm test (package.json:23), npm run lint (package.json:21), npm run lint:xo / xo (package.json:19, .github/workflows/tests.yml:49), npm run lint:stylelint / stylelint \"css/**/*.css\" (package.json:20, .github/workflows/tests.yml:63), EyeCantCU/rpmlint-action (.github/workflows/tests.yml:69), npm run release / np --no-publish (package.json:29, readme.md:396), husky pre-push hook (package.json:191), and packages/deb/addRepo.sh end-user APT installer",
-      "why": "Lint, hooks, local release preparation and installation."
+      "what": "npm test (package.json:23), npm run lint (package.json:21), npm run lint:xo / xo (package.json:19, .github/workflows/tests.yml:49), npm run lint:stylelint / stylelint \"css/**/*.css\" (package.json:20, .github/workflows/tests.yml:63), EyeCantCU/rpmlint-action (.github/workflows/tests.yml:69), husky pre-push hook (package.json:191)",
+      "why": "The test alias runs checks. Lint and pre-push hooks do not implement an automated product test or deployment."
     },
     {
       "class": "not_established",
@@ -921,6 +1008,12 @@
       "unit": "caprine",
       "what": "Homebrew, Arch Linux Community, Flathub Flatpak, Fedora Copr RPM build jobs, and Chocolatey packaging definitions",
       "why": "readme.md documents those third-party distribution channels, whose build recipes are maintained outside this repository"
+    },
+    {
+      "what": "No declared debugger invocation for this checkout.",
+      "why": "Checked tracked editor profiles, task definitions, workflows and setup instructions. Debug builds or logging alone do not declare how to attach a debugger.",
+      "class": "no_debug",
+      "unit": "caprine"
     }
   ]
 }

@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "bank-of-anthos",
   "commit": "db35fea9fd090150e2398106aadb475576f80d94",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -183,10 +183,6 @@
           {
             "name": "ROLLOUT",
             "at": ".github/cloudbuild/ci-pr.yaml:77"
-          },
-          {
-            "name": "ARTIFACTS_BUCKET_NAME",
-            "at": ".github/cloudbuild/ci-pr.yaml:83"
           }
         ],
         "tools": [
@@ -201,7 +197,8 @@
         ]
       },
       "what": "Runs the containerized Cypress E2E UI verification suite against the deployed PR frontend.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The .env file handed to the test container holds only CYPRESS_baseUrl and ROLLOUT (.github/cloudbuild/ci-pr.yaml:75-78): ARTIFACTS_BUCKET_NAME is set on the build step (line 83) and is not in it."
     },
     {
       "kind": "tests",
@@ -238,10 +235,21 @@
             "name": "docker",
             "at": "Makefile:84"
           }
+        ],
+        "env": [
+          {
+            "name": "E2E_PATH",
+            "at": "Makefile:84"
+          },
+          {
+            "name": "E2E_FLAGS",
+            "at": "Makefile:84"
+          }
         ]
       },
       "what": "Launches Cypress in Docker against the Kubernetes frontend LoadBalancer IP.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The target runs the specs in cypress/included:5.0.0, while the suite's own image is Cypress 13.17.0 (.github/workflows/ui-tests/Dockerfile:12) and its configuration is a cypress.config.js."
     },
     {
       "kind": "builds",
@@ -365,7 +373,7 @@
           }
         ]
       },
-      "what": "Fetches GKE cluster credentials and runs skaffold dev for continuous deployment of the full stack.",
+      "what": "Fetches GKE cluster credentials and runs skaffold dev: a development loop that rebuilds and redeploys the full stack on every change.",
       "in_daodan": "not measured"
     },
     {
@@ -454,7 +462,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "starts",
+      "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "interface": "Web frontend",
@@ -532,11 +540,12 @@
           }
         ]
       },
-      "what": "Fetches GKE cluster credentials and runs skaffold run to deploy the full stack once.",
-      "in_daodan": "not measured"
+      "what": "Fetches GKE cluster credentials, then builds the images and deploys the full stack once with skaffold run.",
+      "in_daodan": "not measured",
+      "note": "No profile is given: each Skaffold module declares its manifests only in profiles, and development is activated by skaffold dev alone (src/frontend/skaffold.yaml:46-53). docs/development.md:142 passes --profile development."
     },
     {
-      "kind": "starts",
+      "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "interface": "Web frontend",
@@ -620,10 +629,11 @@
         ]
       },
       "what": "Builds and deploys the full Bank of Anthos stack once to a GKE cluster.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "No profile is given: each Skaffold module declares its manifests only in profiles, and development is activated by skaffold dev alone (src/frontend/skaffold.yaml:46-53). docs/development.md:142 passes --profile development."
     },
     {
-      "kind": "starts",
+      "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "interface": "Web frontend",
@@ -663,7 +673,10 @@
         ]
       },
       "what": "Deploys pre-built release images of all services and databases directly to a Kubernetes cluster.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/troubleshooting.md:47"
+      ]
     },
     {
       "kind": "prepares",
@@ -724,10 +737,28 @@
             "name": "skaffold",
             "at": "src/frontend/cloudbuild.yaml:18"
           }
+        ],
+        "env": [
+          {
+            "name": "_CONTAINER_REGISTRY",
+            "at": "src/frontend/cloudbuild.yaml:23"
+          },
+          {
+            "name": "_CACHE",
+            "at": "src/frontend/cloudbuild.yaml:24"
+          },
+          {
+            "name": "_TEAM",
+            "at": "src/frontend/cloudbuild.yaml:25"
+          }
         ]
       },
-      "what": "Builds and pushes the frontend Docker image in Cloud Build.",
-      "in_daodan": "not measured"
+      "what": "Builds and pushes the frontend image, and the e2e-tests image its Skaffold module requires (src/frontend/skaffold.yaml:19-22), in the frontend Cloud Build pipeline.",
+      "in_daodan": "not measured",
+      "targets": [
+        "frontend",
+        ".github/workflows/ui-tests"
+      ]
     },
     {
       "kind": "starts",
@@ -892,6 +923,8 @@
       "argv": [
         "uv",
         "run",
+        "--with",
+        "debugpy",
         "python",
         "-m",
         "debugpy",
@@ -905,7 +938,7 @@
         "src/frontend/frontend.py:768",
         "src/frontend/Dockerfile:49"
       ],
-      "why": "No debug configuration is declared; debugpy is the standard Python remote debugger for launching frontend.py.",
+      "why": "The project declares no debug command of its own for this service and does not depend on debugpy, so uv adds it for the run; debugpy is the standard Python debugger, here on the __main__ entry point of frontend.py.",
       "what": "Runs the frontend Flask app with a debugpy server listening on port 5678.",
       "in_daodan": "not measured"
     },
@@ -1130,6 +1163,8 @@
       "argv": [
         "uv",
         "run",
+        "--with",
+        "debugpy",
         "python",
         "-m",
         "debugpy",
@@ -1143,7 +1178,7 @@
         "src/accounts/userservice/userservice.py:252",
         "src/accounts/userservice/Dockerfile:49"
       ],
-      "why": "No debug configuration is declared; debugpy is the standard Python debugger for userservice.py.",
+      "why": "The project declares no debug command of its own for this service and does not depend on debugpy, so uv adds it for the run; debugpy is the standard Python debugger, here on the __main__ entry point of userservice.py.",
       "what": "Runs userservice with debugpy listening on port 5678.",
       "in_daodan": "not measured"
     },
@@ -1364,6 +1399,8 @@
       "argv": [
         "uv",
         "run",
+        "--with",
+        "debugpy",
         "python",
         "-m",
         "debugpy",
@@ -1377,28 +1414,38 @@
         "src/accounts/contacts/contacts.py:227",
         "src/accounts/contacts/Dockerfile:48"
       ],
-      "why": "No debug configuration is declared; debugpy is the standard Python debugger for contacts.py.",
+      "why": "The project declares no debug command of its own for this service and does not depend on debugpy, so uv adds it for the run; debugpy is the standard Python debugger, here on the __main__ entry point of contacts.py.",
       "what": "Runs contacts with debugpy listening on port 5678.",
       "in_daodan": "not measured"
     },
     {
       "kind": "builds",
       "unit": "accounts-db",
-      "root": "src/accounts/accounts-db",
+      "root": ".",
       "argv": [
-        "docker",
+        "skaffold",
         "build",
-        "-t",
-        "accounts-db",
-        "."
+        "--profile",
+        "development",
+        "--module",
+        "accounts-db"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "src/accounts/accounts-db/Dockerfile:15",
-        "src/accounts/accounts-db/skaffold.yaml:27"
-      ],
-      "why": "Skaffold builds the accounts-db container image from src/accounts/accounts-db/Dockerfile.",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/accounts/accounts-db/skaffold.yaml:27",
+      "has": "- image: accounts-db",
+      "needs": {
+        "tools": [
+          {
+            "name": "skaffold",
+            "at": "docs/development.md:25"
+          },
+          {
+            "name": "docker",
+            "at": "docs/development.md:23"
+          }
+        ]
+      },
       "what": "Builds the PostgreSQL accounts-db container image with schema and seed init scripts.",
       "in_daodan": "not measured"
     },
@@ -1941,28 +1988,38 @@
       "grade": "dichiarato",
       "declared_in": "src/ledger/transactionhistory/pom.xml:23",
       "has": "<packaging>jar</packaging>",
-      "note": "pom.xml:193 specifies mainClass TransActionHistoryApplication (capital A typo), which causes spring-boot:repackage to fail unless overridden.",
+      "note": "pom.xml:193 names as main class TransActionHistoryApplication, which does not exist (the class is TransactionHistoryApplication, TransactionHistoryApplication.java:39), so the packaged JAR cannot be started with it. The deployed image is built by Jib and does not use this JAR.",
       "what": "Packages the transactionhistory JAR using Maven.",
       "in_daodan": "not measured"
     },
     {
       "kind": "builds",
       "unit": "ledger-db",
-      "root": "src/ledger/ledger-db",
+      "root": ".",
       "argv": [
-        "docker",
+        "skaffold",
         "build",
-        "-t",
-        "ledger-db",
-        "."
+        "--profile",
+        "development",
+        "--module",
+        "ledger-db"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "src/ledger/ledger-db/Dockerfile:15",
-        "src/ledger/ledger-db/skaffold.yaml:27"
-      ],
-      "why": "Skaffold builds the ledger-db container image from src/ledger/ledger-db/Dockerfile.",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/ledger/ledger-db/skaffold.yaml:27",
+      "has": "- image: ledger-db",
+      "needs": {
+        "tools": [
+          {
+            "name": "skaffold",
+            "at": "docs/development.md:25"
+          },
+          {
+            "name": "docker",
+            "at": "docs/development.md:23"
+          }
+        ]
+      },
       "what": "Builds the PostgreSQL ledger-db container image with schema and transaction seed scripts.",
       "in_daodan": "not measured"
     },
@@ -2023,7 +2080,7 @@
           }
         ]
       },
-      "what": "Starts the ledger-db PostgreSQL container locally on port 5432 with schema and optional demo transactions.",
+      "what": "Starts the ledger-db PostgreSQL container locally on port 5432 with schema and optional demo transactions (1_create_transactions.sh:27 skips them only when USE_DEMO_DATA is empty).",
       "in_daodan": "not measured"
     },
     {
@@ -2115,7 +2172,8 @@
         ]
       },
       "what": "Starts the packaged ledgermonolith Spring Boot JAR via systemd on a GCE VM.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "Runs on the Compute Engine VM, from /opt/monolith, through the systemd unit the same script writes and starts (src/ledgermonolith/init/install-script.sh:122-133); root is the folder of the module in the repository."
     },
     {
       "kind": "debug",
@@ -2214,6 +2272,8 @@
       "argv": [
         "uv",
         "run",
+        "--with",
+        "debugpy",
         "python",
         "-m",
         "debugpy",
@@ -2234,7 +2294,7 @@
         "src/loadgenerator/Dockerfile:43",
         "src/loadgenerator/Dockerfile:49"
       ],
-      "why": "Dockerfile sets GEVENT_SUPPORT=True for debugger compatibility but declares no debug command; debugpy attaches to Python/gevent.",
+      "why": "The Dockerfile sets GEVENT_SUPPORT=True for debugger compatibility but declares no debug command; debugpy is not a dependency, so uv adds it for the run.",
       "what": "Runs the Locust loadgenerator under debugpy with gevent debugging enabled.",
       "in_daodan": "not measured"
     },
@@ -2335,6 +2395,70 @@
       ]
     },
     {
+      "kind": "tests",
+      "unit": ".github/workflows/ui-tests",
+      "interface": "Web frontend",
+      "surface": "web",
+      "port": 80,
+      "port_in": "kubernetes-manifests/frontend.yaml:27",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-it",
+        "-v",
+        "${E2E_PATH}:/e2e",
+        "-w",
+        "/e2e",
+        "-e",
+        "CYPRESS_baseUrl=${E2E_URL}",
+        "-e",
+        "CYPRESS_CI=false",
+        "cypress/included:4.3.0"
+      ],
+      "shell": true,
+      "runner": "cypress",
+      "scope": "ui",
+      "from_docs": true,
+      "also_in": [
+        ".github/workflows/ui-tests/README.md:52"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ui-tests/README.md:34",
+      "has": "docker run -it -v ${E2E_PATH}:/e2e -w /e2e -e CYPRESS_baseUrl=${E2E_URL}",
+      "needs": {
+        "services": [
+          {
+            "name": "frontend",
+            "at": ".github/workflows/ui-tests/README.md:33"
+          }
+        ],
+        "env": [
+          {
+            "name": "E2E_PATH",
+            "at": ".github/workflows/ui-tests/README.md:34"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/ui-tests/README.md:34"
+          },
+          {
+            "name": "kubectl",
+            "at": ".github/workflows/ui-tests/README.md:33"
+          }
+        ]
+      },
+      "what": "Runs the Cypress specs in the public Cypress image against the address of the deployed frontend, without make.",
+      "note": "Line 52 gives the same command for one spec file, with the image 5.0.0. Both are older than the image of the suite, Cypress 13.17.0 (.github/workflows/ui-tests/Dockerfile:12).",
+      "in_daodan": "not measured",
+      "targets": [
+        "frontend"
+      ]
+    },
+    {
       "kind": "prepares",
       "unit": "iac/tf-anthos-gke",
       "root": "iac/tf-anthos-gke",
@@ -2370,133 +2494,101 @@
       "kind": "deploys",
       "unit": null,
       "whole_system": true,
-      "root": ".",
-      "argv": [],
-      "launcher": {
-        "tool": "shell",
-        "type": "script",
-        "file": "extras/tls-ip-selfsigned/setup.sh",
-        "command": "kubectl apply"
-      },
+      "root": "extras/tls-ip-selfsigned",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "../../extras/jwt/jwt-secret.yaml"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "extras/tls-ip-selfsigned/setup.sh:37",
-      "has": "kubectl apply",
-      "what": "Apply the Kubernetes resources from the script.",
-      "in_daodan": "not measured"
+      "has": "kubectl apply -f ../../extras/jwt/jwt-secret.yaml",
+      "what": "Creates the Secret with the sample JWT key pair, first step of the deployment the script does.",
+      "in_daodan": "not measured",
+      "inside": "extras/tls-ip-selfsigned/README.md:23"
     },
     {
       "kind": "deploys",
       "unit": null,
       "whole_system": true,
-      "root": ".",
-      "argv": [],
-      "launcher": {
-        "tool": "shell",
-        "type": "script",
-        "file": "extras/tls-ip-selfsigned/setup.sh",
-        "command": "kubectl apply"
-      },
+      "root": "extras/tls-ip-selfsigned",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "../../kubernetes-manifests"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "extras/tls-ip-selfsigned/setup.sh:38",
-      "has": "kubectl apply",
-      "what": "Apply the Kubernetes resources from the script.",
-      "in_daodan": "not measured"
+      "has": "kubectl apply -f ../../kubernetes-manifests",
+      "what": "Deploys all the services and databases from the release manifests.",
+      "in_daodan": "not measured",
+      "inside": "extras/tls-ip-selfsigned/README.md:23"
     },
     {
       "kind": "deploys",
       "unit": null,
       "whole_system": true,
-      "root": ".",
-      "argv": [],
-      "launcher": {
-        "tool": "shell",
-        "type": "script",
-        "file": "extras/tls-ip-selfsigned/setup.sh",
-        "command": "kubectl apply"
-      },
+      "root": "extras/tls-ip-selfsigned",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "frontend-service.yaml"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "extras/tls-ip-selfsigned/setup.sh:41",
-      "has": "kubectl apply",
-      "what": "Apply the Kubernetes resources from the script.",
-      "in_daodan": "not measured"
+      "has": "kubectl apply -f frontend-service.yaml",
+      "what": "Replaces the frontend Service with an internal one, so that public traffic enters only by the Ingress.",
+      "in_daodan": "not measured",
+      "inside": "extras/tls-ip-selfsigned/README.md:23"
     },
     {
       "kind": "deploys",
       "unit": null,
       "whole_system": true,
-      "root": ".",
-      "argv": [],
-      "launcher": {
-        "tool": "shell",
-        "type": "script",
-        "file": "extras/tls-ip-selfsigned/setup.sh",
-        "command": "kubectl apply"
-      },
+      "root": "extras/tls-ip-selfsigned",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "frontend-config.yaml"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "extras/tls-ip-selfsigned/setup.sh:44",
-      "has": "kubectl apply",
-      "what": "Apply the Kubernetes resources from the script.",
-      "in_daodan": "not measured"
+      "has": "kubectl apply -f frontend-config.yaml",
+      "what": "Applies the FrontendConfig that redirects HTTP to HTTPS.",
+      "in_daodan": "not measured",
+      "inside": "extras/tls-ip-selfsigned/README.md:23"
     },
     {
       "kind": "deploys",
       "unit": null,
       "whole_system": true,
-      "root": ".",
-      "argv": [],
-      "launcher": {
-        "tool": "shell",
-        "type": "script",
-        "file": "extras/tls-ip-selfsigned/setup.sh",
-        "command": "kubectl apply"
-      },
+      "root": "extras/tls-ip-selfsigned",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "frontend-ingress.yaml"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "extras/tls-ip-selfsigned/setup.sh:47",
-      "has": "kubectl apply",
-      "what": "Apply the Kubernetes resources from the script.",
-      "in_daodan": "not measured"
+      "has": "kubectl apply -f frontend-ingress.yaml",
+      "what": "Creates the HTTPS Ingress of the frontend with the self-signed certificate.",
+      "in_daodan": "not measured",
+      "inside": "extras/tls-ip-selfsigned/README.md:23",
+      "interface": "Web frontend"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
-      "root": ".",
-      "argv": [
-        "make",
-        "deploy"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "Makefile:27",
-      "has": "deploy:",
-      "what": "Run Skaffold on the configured Kubernetes cluster.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
-      "root": ".",
-      "argv": [
-        "make",
-        "deploy-continuous"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "Makefile:32",
-      "has": "deploy-continuous:",
-      "what": "Use Skaffold dev for continuous deployment.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "ledgermonolith",
       "root": ".",
       "argv": [
         "make",
@@ -2506,7 +2598,1568 @@
       "grade": "dichiarato",
       "declared_in": "Makefile:67",
       "has": "monolith-deploy:",
-      "what": "Run the monolith deployment target.",
+      "what": "Recreates the Compute Engine VM of the monolith, whose startup script installs PostgreSQL and the service from the artifacts in the storage bucket (the canonical ones when GCS_BUCKET is not set).",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "PROJECT_ID",
+            "at": "Makefile:101"
+          },
+          {
+            "name": "ZONE",
+            "at": "Makefile:103"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gcloud",
+            "at": "src/ledgermonolith/scripts/deploy-monolith.sh:60"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "bank-of-anthos",
+      "root": ".",
+      "argv": [
+        "./mvnw",
+        "jib:_skaffold-fail-if-jib-out-of-date",
+        "-Djib.requiredVersion=1.4.0",
+        "--projects",
+        "src/ledger/balancereader",
+        "--also-make",
+        "jib:_skaffold-files-v2",
+        "--quiet",
+        "--batch-mode"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/cloudbuild/ci-pr.yaml:45",
+      "has": "./mvnw jib:_skaffold-fail-if-jib-out-of-date -Djib.requiredVersion=1.4.0 --projects src/ledger/balancereader --also-make jib:_skaffold-files-v2 --quiet --batch-mode",
+      "needs": {
+        "env": [
+          {
+            "name": "MAVEN_USER_HOME",
+            "at": ".github/cloudbuild/ci-pr.yaml:45"
+          }
+        ]
+      },
+      "what": "Downloads Maven, Jib and the dependencies of balancereader before skaffold build runs the Java builds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "skaffold",
+        "deploy",
+        "--namespace=$NAMESPACE",
+        "--build-artifacts=/workspace/artifacts.json",
+        "--assume-yes",
+        "--profile=development",
+        "--iterative-status-check=false"
+      ],
+      "shell": true,
+      "interface": "Web frontend",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "gcloud",
+            "container",
+            "fleet",
+            "memberships",
+            "get-credentials"
+          ],
+          "declared_in": ".github/cloudbuild/ci-pr.yaml:67"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "kubectl",
+            "create",
+            "namespace",
+            "$NAMESPACE"
+          ],
+          "declared_in": ".github/cloudbuild/ci-pr.yaml:68"
+        }
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/cloudbuild/ci-pr.yaml:69",
+      "has": "skaffold deploy --namespace=$NAMESPACE --build-artifacts=/workspace/artifacts.json --assume-yes --profile=development --iterative-status-check=false",
+      "needs": {
+        "env": [
+          {
+            "name": "NAMESPACE",
+            "at": ".github/cloudbuild/ci-pr.yaml:69"
+          }
+        ],
+        "tools": [
+          {
+            "name": "skaffold",
+            "at": ".github/cloudbuild/ci-pr.yaml:62"
+          }
+        ]
+      },
+      "what": "Deploys the images of the pull request in a namespace of its own (pr<number>) of the development cluster; the last step of the pipeline deletes it (line 89).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "frontend",
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "deploy",
+        "releases",
+        "create",
+        "$_TEAM-$SHORT_SHA-$$DATE-$$TIME",
+        "--delivery-pipeline=$_TEAM",
+        "--build-artifacts=/workspace/artifacts.json",
+        "--skaffold-file=src/$_TEAM/skaffold.yaml",
+        "--region=$LOCATION",
+        "--gcs-source-staging-dir=$_SOURCE_STAGING_BUCKET/$SHORT_SHA"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "src/frontend/cloudbuild.yaml:40",
+      "has": "- \"deploy\"",
+      "needs": {
+        "env": [
+          {
+            "name": "_TEAM",
+            "at": "src/frontend/cloudbuild.yaml:43"
+          },
+          {
+            "name": "_SOURCE_STAGING_BUCKET",
+            "at": "src/frontend/cloudbuild.yaml:48"
+          }
+        ]
+      },
+      "what": "Creates the Cloud Deploy release of the frontend. Cloud Deploy releases it to staging and, after a promotion by hand (docs/releasing/README.md:108-112), to production, where the UI tests verify it (iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-deploy.tf:21-28).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "deploy",
+        "releases",
+        "create",
+        "$_SERVICE-$SHORT_SHA",
+        "--delivery-pipeline=$_SERVICE",
+        "--build-artifacts=/workspace/artifacts.json",
+        "--skaffold-file=src/$_TEAM/$_SERVICE/skaffold.yaml",
+        "--region=$LOCATION",
+        "--gcs-source-staging-dir=$_SOURCE_STAGING_BUCKET/$SHORT_SHA"
+      ],
+      "shell": true,
+      "targets": [
+        "userservice",
+        "contacts"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "src/accounts/cloudbuild.yaml:45",
+      "has": "- \"deploy\"",
+      "needs": {
+        "env": [
+          {
+            "name": "_SERVICE",
+            "at": "src/accounts/cloudbuild.yaml:48"
+          },
+          {
+            "name": "_TEAM",
+            "at": "src/accounts/cloudbuild.yaml:51"
+          },
+          {
+            "name": "_SOURCE_STAGING_BUCKET",
+            "at": "src/accounts/cloudbuild.yaml:53"
+          }
+        ]
+      },
+      "what": "Creates the Cloud Deploy release of the accounts service the trigger names in _SERVICE. Cloud Deploy releases it to staging and, after a promotion by hand (docs/releasing/README.md:108-112), to production, where the UI tests verify it (iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-deploy.tf:21-28).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "deploy",
+        "releases",
+        "create",
+        "$_SERVICE-$SHORT_SHA",
+        "--delivery-pipeline=$_SERVICE",
+        "--build-artifacts=/workspace/artifacts.json",
+        "--skaffold-file=src/$_TEAM/$_SERVICE/skaffold.yaml",
+        "--region=$LOCATION",
+        "--gcs-source-staging-dir=$_SOURCE_STAGING_BUCKET/$SHORT_SHA"
+      ],
+      "shell": true,
+      "targets": [
+        "balancereader",
+        "ledgerwriter",
+        "transactionhistory"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "src/ledger/cloudbuild.yaml:42",
+      "has": "- \"deploy\"",
+      "needs": {
+        "env": [
+          {
+            "name": "_SERVICE",
+            "at": "src/ledger/cloudbuild.yaml:45"
+          },
+          {
+            "name": "_TEAM",
+            "at": "src/ledger/cloudbuild.yaml:48"
+          },
+          {
+            "name": "_SOURCE_STAGING_BUCKET",
+            "at": "src/ledger/cloudbuild.yaml:50"
+          }
+        ]
+      },
+      "what": "Creates the Cloud Deploy release of the ledger service the trigger names in _SERVICE. Cloud Deploy releases it to staging and, after a promotion by hand (docs/releasing/README.md:108-112), to production, where the UI tests verify it (iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-deploy.tf:21-28).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "bash",
+        "./docs/releasing/make-release.sh"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "gcloud",
+            "auth",
+            "configure-docker",
+            "$REGISTRY"
+          ],
+          "declared_in": ".github/workflows/make-release.yaml:82"
+        }
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/make-release.yaml:93",
+      "has": "bash ./docs/releasing/make-release.sh",
+      "needs": {
+        "env": [
+          {
+            "name": "NEW_VERSION",
+            "at": ".github/workflows/make-release.yaml:86"
+          },
+          {
+            "name": "REPO_PREFIX",
+            "at": ".github/workflows/make-release.yaml:87"
+          },
+          {
+            "name": "GCP_WORKLOAD_IDENTITY_PROVIDER",
+            "at": ".github/workflows/make-release.yaml:70"
+          },
+          {
+            "name": "GCP_SERVICE_ACCOUNT",
+            "at": ".github/workflows/make-release.yaml:71"
+          },
+          {
+            "name": "GCP_CREDENTIALS_JSON",
+            "at": ".github/workflows/make-release.yaml:72"
+          },
+          {
+            "name": "RELEASE_PAT",
+            "at": ".github/workflows/make-release.yaml:44"
+          }
+        ],
+        "tools": [
+          {
+            "name": "skaffold",
+            "at": ".github/workflows/make-release.yaml:62"
+          },
+          {
+            "name": "java",
+            "at": ".github/workflows/make-release.yaml:54"
+          },
+          {
+            "name": "gcloud",
+            "at": ".github/workflows/make-release.yaml:77"
+          }
+        ]
+      },
+      "what": "Publishes a release, started by hand with the version: pushes the tagged images to Artifact Registry, renders kubernetes-manifests/, pushes the release branch and the tag. The next step opens the pull request (line 109).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "./docs/releasing/make-release.sh"
+      ],
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "gcloud",
+            "auth",
+            "login"
+          ],
+          "declared_in": "docs/releasing/README.md:41"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "gcloud",
+            "auth",
+            "configure-docker",
+            "us-central1-docker.pkg.dev"
+          ],
+          "declared_in": "docs/releasing/README.md:42"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/releasing/README.md:67",
+      "has": "./docs/releasing/make-release.sh",
+      "needs": {
+        "env": [
+          {
+            "name": "NEW_VERSION",
+            "at": "docs/releasing/README.md:65"
+          },
+          {
+            "name": "REPO_PREFIX",
+            "at": "docs/releasing/README.md:66"
+          }
+        ],
+        "tools": [
+          {
+            "name": "skaffold",
+            "at": "docs/releasing/README.md:35"
+          },
+          {
+            "name": "gcloud",
+            "at": "docs/releasing/README.md:36"
+          }
+        ]
+      },
+      "what": "The same release from a computer signed in with gcloud; the pull request and the GitHub release notes are then made by hand (lines 88-104).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "skaffold",
+        "build",
+        "--file-output=artifacts.json",
+        "--profile",
+        "${PROFILE}",
+        "--default-repo=${REPO_PREFIX}",
+        "--tag=${NEW_VERSION}"
+      ],
+      "shell": true,
+      "inside": ".github/workflows/make-release.yaml:93",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/releasing/make-release.sh:81",
+      "has": "skaffold build --file-output=\"artifacts.json\"",
+      "needs": {
+        "env": [
+          {
+            "name": "REPO_PREFIX",
+            "at": "docs/releasing/make-release.sh:82"
+          },
+          {
+            "name": "NEW_VERSION",
+            "at": "docs/releasing/make-release.sh:82"
+          }
+        ]
+      },
+      "what": "Builds the images of all the services and databases and pushes them to Artifact Registry with the version as tag.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "skaffold",
+        "render",
+        "--build-artifacts=artifacts.json",
+        "--profile",
+        "${PROFILE}",
+        "--module=${module}"
+      ],
+      "shell": true,
+      "inside": ".github/workflows/make-release.yaml:93",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/releasing/make-release.sh:89",
+      "has": "skaffold render --build-artifacts=\"artifacts.json\"",
+      "what": "Writes the manifests of kubernetes-manifests/ with the released images, one module at a time (also at lines 93 and 96 for the two databases).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "--set-upstream",
+        "origin",
+        "release/${NEW_VERSION}"
+      ],
+      "shell": true,
+      "inside": ".github/workflows/make-release.yaml:93",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/releasing/make-release.sh:117",
+      "has": "git push --set-upstream origin",
+      "needs": {
+        "env": [
+          {
+            "name": "NEW_VERSION",
+            "at": "docs/releasing/make-release.sh:117"
+          }
+        ]
+      },
+      "what": "Pushes the release branch with the rendered manifests and the new sync_branch of the Terraform sample.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "--tags"
+      ],
+      "inside": ".github/workflows/make-release.yaml:93",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/releasing/make-release.sh:118",
+      "has": "git push --tags",
+      "what": "Publishes the version tag.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "make",
+        "cluster"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:20",
+      "has": "cluster: check-env",
+      "needs": {
+        "env": [
+          {
+            "name": "PROJECT_ID",
+            "at": "Makefile:101"
+          },
+          {
+            "name": "ZONE",
+            "at": "Makefile:103"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gcloud",
+            "at": "Makefile:21"
+          }
+        ]
+      },
+      "what": "Creates the GKE cluster bank-of-anthos (4 nodes) the other targets deploy to.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ledgermonolith",
+      "root": ".",
+      "argv": [
+        "make",
+        "monolith-fw-rule"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:36",
+      "has": "monolith-fw-rule: check-env",
+      "needs": {
+        "env": [
+          {
+            "name": "PROJECT_ID",
+            "at": "Makefile:101"
+          },
+          {
+            "name": "ZONE",
+            "at": "Makefile:103"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gcloud",
+            "at": "Makefile:37"
+          }
+        ]
+      },
+      "what": "Creates the firewall rule that lets the pods of the cluster reach port 8080 of the monolith VM.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "make",
+        "monolith"
+      ],
+      "interface": "Web frontend",
+      "targets": [
+        "ledgermonolith",
+        "accounts-db",
+        "userservice",
+        "contacts",
+        "frontend",
+        "loadgenerator"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "cluster"
+          ],
+          "declared_in": "src/ledgermonolith/README.md:79"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "monolith-fw-rule"
+          ],
+          "declared_in": "src/ledgermonolith/README.md:80"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:40",
+      "has": "monolith: check-env",
+      "needs": {
+        "env": [
+          {
+            "name": "PROJECT_ID",
+            "at": "Makefile:101"
+          },
+          {
+            "name": "ZONE",
+            "at": "Makefile:103"
+          }
+        ],
+        "tools": [
+          {
+            "name": "mvn",
+            "at": "Makefile:46"
+          },
+          {
+            "name": "gcloud",
+            "at": "Makefile:50"
+          },
+          {
+            "name": "kubectl",
+            "at": "Makefile:51"
+          }
+        ]
+      },
+      "note": "Line 49 writes the project id in src/ledgermonolith/config.yaml with sed. Without GCS_BUCKET the build-artifacts script stops before the upload and the VM takes the canonical artifacts.",
+      "what": "Packages the monolith, publishes its artifacts, creates its VM and applies the manifests of the services that are not in it (config, JWT Secret, accounts-db, userservice, contacts, frontend, loadgenerator).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ledgermonolith",
+      "root": ".",
+      "argv": [
+        "make",
+        "monolith-build"
+      ],
+      "also_in": [
+        "src/ledgermonolith/README.md:115",
+        "docs/releasing/README.md:127"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:59",
+      "has": "monolith-build: check-env",
+      "needs": {
+        "env": [
+          {
+            "name": "PROJECT_ID",
+            "at": "Makefile:101"
+          },
+          {
+            "name": "ZONE",
+            "at": "Makefile:103"
+          },
+          {
+            "name": "GCS_BUCKET",
+            "at": "Makefile:60"
+          }
+        ],
+        "tools": [
+          {
+            "name": "mvn",
+            "at": "Makefile:64"
+          },
+          {
+            "name": "gcloud",
+            "at": "src/ledgermonolith/scripts/build-artifacts.sh:44"
+          }
+        ]
+      },
+      "what": "Packages the monolith JAR, then uploads it with its init files to the bucket GCS_BUCKET.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "ledgermonolith",
+      "root": ".",
+      "argv": [
+        "src/ledgermonolith/scripts/build-artifacts.sh"
+      ],
+      "inside": "Makefile:59",
+      "also_in": [
+        "Makefile:47"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:65",
+      "has": "src/ledgermonolith/scripts/build-artifacts.sh",
+      "needs": {
+        "env": [
+          {
+            "name": "PROJECT_ID",
+            "at": "src/ledgermonolith/scripts/build-artifacts.sh:21"
+          },
+          {
+            "name": "GCS_BUCKET",
+            "at": "src/ledgermonolith/scripts/build-artifacts.sh:24"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gcloud",
+            "at": "src/ledgermonolith/scripts/build-artifacts.sh:37"
+          }
+        ]
+      },
+      "note": "Line 49 of the script copies ../../ledger-db/initdb, that is src/ledger-db/initdb, which does not exist: the folder is src/ledger/ledger-db/initdb.",
+      "what": "Publishes to Cloud Storage what the VM installs: the JAR, the init folder and the JWT Secret manifest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "ledgermonolith",
+      "root": ".",
+      "argv": [
+        "src/ledgermonolith/scripts/deploy-monolith.sh"
+      ],
+      "inside": "Makefile:67",
+      "also_in": [
+        "Makefile:48"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:73",
+      "has": "src/ledgermonolith/scripts/deploy-monolith.sh",
+      "needs": {
+        "env": [
+          {
+            "name": "PROJECT_ID",
+            "at": "src/ledgermonolith/scripts/deploy-monolith.sh:19"
+          },
+          {
+            "name": "ZONE",
+            "at": "src/ledgermonolith/scripts/deploy-monolith.sh:22"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gcloud",
+            "at": "src/ledgermonolith/scripts/deploy-monolith.sh:60"
+          }
+        ]
+      },
+      "what": "Deletes the VM ledgermonolith-service when it exists and creates it again with install-script.sh as startup script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "skaffold",
+        "dev",
+        "--profile",
+        "development",
+        "--default-repo=us-central1-docker.pkg.dev/${PROJECT_ID}/bank-of-anthos"
+      ],
+      "shell": true,
+      "from_docs": true,
+      "interface": "Web frontend",
+      "surface": "web",
+      "port": 80,
+      "port_in": "kubernetes-manifests/frontend.yaml:27",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/development.md:132",
+      "has": "skaffold dev --profile development --default-repo=us-central1-docker.pkg.dev/${PROJECT_ID}/bank-of-anthos",
+      "needs": {
+        "env": [
+          {
+            "name": "PROJECT_ID",
+            "at": "docs/development.md:124"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/development.md:23"
+          },
+          {
+            "name": "kubectl",
+            "at": "docs/development.md:24"
+          },
+          {
+            "name": "skaffold",
+            "at": "docs/development.md:25"
+          },
+          {
+            "name": "uv",
+            "at": "docs/development.md:29"
+          }
+        ]
+      },
+      "what": "Documented development loop: builds, tests and deploys all the services to the current cluster again at every change.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "frontend",
+      "root": ".",
+      "argv": [
+        "skaffold",
+        "dev",
+        "--profile",
+        "development",
+        "--default-repo=us-central1-docker.pkg.dev/${PROJECT_ID}/bank-of-anthos",
+        "--module",
+        "frontend"
+      ],
+      "shell": true,
+      "from_docs": true,
+      "interface": "Web frontend",
+      "surface": "web",
+      "port": 80,
+      "port_in": "kubernetes-manifests/frontend.yaml:27",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/development.md:155",
+      "has": "skaffold dev --profile development --default-repo=us-central1-docker.pkg.dev/${PROJECT_ID}/bank-of-anthos --module frontend",
+      "needs": {
+        "env": [
+          {
+            "name": "PROJECT_ID",
+            "at": "docs/development.md:124"
+          }
+        ],
+        "tools": [
+          {
+            "name": "skaffold",
+            "at": "docs/development.md:25"
+          }
+        ]
+      },
+      "what": "The same loop for the frontend alone.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "skaffold",
+        "run",
+        "--profile",
+        "development",
+        "--default-repo=us-central1-docker.pkg.dev/${PROJECT_ID}/bank-of-anthos"
+      ],
+      "shell": true,
+      "from_docs": true,
+      "interface": "Web frontend",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/development.md:142",
+      "has": "skaffold run --profile development --default-repo=us-central1-docker.pkg.dev/${PROJECT_ID}/bank-of-anthos",
+      "needs": {
+        "env": [
+          {
+            "name": "PROJECT_ID",
+            "at": "docs/development.md:124"
+          }
+        ],
+        "tools": [
+          {
+            "name": "skaffold",
+            "at": "docs/development.md:25"
+          }
+        ]
+      },
+      "what": "Builds the images and deploys the full stack to the current cluster once.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "skaffold",
+        "debug",
+        "--profile",
+        "development"
+      ],
+      "targets": [
+        "frontend",
+        "userservice",
+        "contacts",
+        "balancereader",
+        "ledgerwriter",
+        "transactionhistory",
+        "loadgenerator"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "skaffold.yaml:15",
+      "has": "kind: Config",
+      "note": "No file of the project writes this command. The Cloud Shell tutorial says that the apps deployed with Cloud Code, which uses this skaffold.yaml, can be debugged from the Debug view (extras/cloudshell/tutorial.md:94,113).",
+      "what": "Skaffold's own debug command: deploys the modules this file lists with the language debuggers of the Java and Python images switched on.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "services",
+        "enable",
+        "container.googleapis.com",
+        "--project=${PROJECT_ID}"
+      ],
+      "shell": true,
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:63",
+      "has": "gcloud services enable container.googleapis.com",
+      "needs": {
+        "env": [
+          {
+            "name": "PROJECT_ID",
+            "at": "README.md:61"
+          }
+        ]
+      },
+      "what": "Switches on the Kubernetes Engine API of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "container",
+        "clusters",
+        "create-auto",
+        "bank-of-anthos",
+        "--project=${PROJECT_ID}",
+        "--region=${REGION}",
+        "--labels",
+        "dev-tutorial=bank-of-anthos"
+      ],
+      "shell": true,
+      "from_docs": true,
+      "also_in": [
+        "docs/development.md:12"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:72",
+      "has": "gcloud container clusters create-auto bank-of-anthos",
+      "needs": {
+        "env": [
+          {
+            "name": "PROJECT_ID",
+            "at": "README.md:73"
+          },
+          {
+            "name": "REGION",
+            "at": "README.md:73"
+          }
+        ]
+      },
+      "what": "Creates the GKE Autopilot cluster of the quick start.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "create",
+        "secret",
+        "generic",
+        "pubsub-key",
+        "--from-file=key.json=PATH-TO-KEY-FILE.json"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/environments.md:24",
+      "has": "kubectl create secret generic pubsub-key",
+      "what": "Creates the Secret with the Google service account key that a cluster outside GKE needs to export metrics, logs and traces.",
+      "note": "The key file comes from a Google Cloud service account made by hand (docs/environments.md:16-18) and is not in the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "./extras/jwt/jwt-secret.yaml"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:82",
+      "has": "kubectl apply -f ./extras/jwt/jwt-secret.yaml",
+      "what": "Creates the Secret jwt-key with the sample RSA key pair every service mounts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "openssl",
+        "genrsa",
+        "-out",
+        "jwtRS256.key",
+        "4096"
+      ],
+      "from_docs": true,
+      "also_in": [
+        "extras/jwt/README.md:15"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/development.md:107",
+      "has": "openssl genrsa -out jwtRS256.key 4096",
+      "needs": {
+        "tools": [
+          {
+            "name": "openssl",
+            "at": "docs/development.md:107"
+          },
+          {
+            "name": "kubectl",
+            "at": "docs/development.md:109"
+          }
+        ]
+      },
+      "what": "Generates an RSA key pair of your own for the login tokens; lines 108-109 write the public key and create the Secret jwt-key from the two files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "iac/tf-multienv-cicd-anthos-autopilot",
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "storage",
+        "buckets",
+        "create",
+        "gs://${PROJECT_ID}-boa-tf-state"
+      ],
+      "shell": true,
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/ci-cd-pipeline.md:123",
+      "has": "gcloud storage buckets create gs://${PROJECT_ID}-boa-tf-state",
+      "needs": {
+        "env": [
+          {
+            "name": "PROJECT_ID",
+            "at": "docs/ci-cd-pipeline.md:69"
+          }
+        ]
+      },
+      "what": "Creates the bucket of the Terraform state; line 124 switches on its versioning.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "iac/tf-multienv-cicd-anthos-autopilot",
+      "root": "iac/tf-multienv-cicd-anthos-autopilot",
+      "argv": [
+        "terraform",
+        "init"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/ci-cd-pipeline.md:130",
+      "has": "terraform init",
+      "what": "Downloads the providers and modules and connects the gcs backend of the state.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "iac/tf-multienv-cicd-anthos-autopilot",
+      "root": "iac/tf-multienv-cicd-anthos-autopilot",
+      "argv": [
+        "terraform",
+        "apply"
+      ],
+      "from_docs": true,
+      "before": [
+        {
+          "root": "iac/tf-multienv-cicd-anthos-autopilot",
+          "argv": [
+            "terraform",
+            "init"
+          ],
+          "declared_in": "docs/ci-cd-pipeline.md:130"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/ci-cd-pipeline.md:131",
+      "has": "terraform apply",
+      "what": "Creates the development, staging and production clusters, the Cloud SQL databases, the Cloud Build triggers and the Cloud Deploy pipelines.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "accounts-db",
+      "root": ".",
+      "argv": [
+        "skaffold",
+        "run",
+        "--profile=init-db-staging",
+        "--module=accounts-db"
+      ],
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "gcloud",
+            "container",
+            "fleet",
+            "memberships",
+            "get-credentials",
+            "staging-membership"
+          ],
+          "declared_in": "docs/ci-cd-pipeline.md:142"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "skaffold",
+            "config",
+            "set",
+            "default-repo",
+            "$REGION-docker.pkg.dev/$PROJECT_ID/bank-of-anthos"
+          ],
+          "declared_in": "docs/ci-cd-pipeline.md:144"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/ci-cd-pipeline.md:145",
+      "has": "skaffold run --profile=init-db-staging --module=accounts-db",
+      "what": "Runs in the staging cluster the Kubernetes job that creates the schema and the demo data of accounts-db in Cloud SQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ledger-db",
+      "root": ".",
+      "argv": [
+        "skaffold",
+        "run",
+        "--profile=init-db-staging",
+        "--module=ledger-db"
+      ],
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "gcloud",
+            "container",
+            "fleet",
+            "memberships",
+            "get-credentials",
+            "staging-membership"
+          ],
+          "declared_in": "docs/ci-cd-pipeline.md:142"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "skaffold",
+            "config",
+            "set",
+            "default-repo",
+            "$REGION-docker.pkg.dev/$PROJECT_ID/bank-of-anthos"
+          ],
+          "declared_in": "docs/ci-cd-pipeline.md:144"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/ci-cd-pipeline.md:146",
+      "has": "skaffold run --profile=init-db-staging --module=ledger-db",
+      "what": "Runs in the staging cluster the Kubernetes job that creates the schema and the demo data of ledger-db in Cloud SQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "accounts-db",
+      "root": ".",
+      "argv": [
+        "skaffold",
+        "run",
+        "--profile=init-db-production",
+        "--module=accounts-db"
+      ],
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "gcloud",
+            "container",
+            "fleet",
+            "memberships",
+            "get-credentials",
+            "production-membership"
+          ],
+          "declared_in": "docs/ci-cd-pipeline.md:154"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "skaffold",
+            "config",
+            "set",
+            "default-repo",
+            "$REGION-docker.pkg.dev/$PROJECT_ID/bank-of-anthos"
+          ],
+          "declared_in": "docs/ci-cd-pipeline.md:156"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/ci-cd-pipeline.md:157",
+      "has": "skaffold run --profile=init-db-production --module=accounts-db",
+      "what": "Runs in the production cluster the Kubernetes job that creates the schema and the demo data of accounts-db in Cloud SQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ledger-db",
+      "root": ".",
+      "argv": [
+        "skaffold",
+        "run",
+        "--profile=init-db-production",
+        "--module=ledger-db"
+      ],
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "gcloud",
+            "container",
+            "fleet",
+            "memberships",
+            "get-credentials",
+            "production-membership"
+          ],
+          "declared_in": "docs/ci-cd-pipeline.md:154"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "skaffold",
+            "config",
+            "set",
+            "default-repo",
+            "$REGION-docker.pkg.dev/$PROJECT_ID/bank-of-anthos"
+          ],
+          "declared_in": "docs/ci-cd-pipeline.md:156"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/ci-cd-pipeline.md:158",
+      "has": "skaffold run --profile=init-db-production --module=ledger-db",
+      "what": "Runs in the production cluster the Kubernetes job that creates the schema and the demo data of ledger-db in Cloud SQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "skaffold",
+        "run",
+        "-p",
+        "staging",
+        "--skip-tests=true"
+      ],
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "gcloud",
+            "container",
+            "fleet",
+            "memberships",
+            "get-credentials",
+            "staging-membership"
+          ],
+          "declared_in": "docs/ci-cd-pipeline.md:170"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/ci-cd-pipeline.md:171",
+      "has": "skaffold run -p staging --skip-tests=true",
+      "what": "First deployment by hand to the staging cluster, before the pipelines take over.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "skaffold",
+        "run",
+        "-p",
+        "production",
+        "--skip-tests=true"
+      ],
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "gcloud",
+            "container",
+            "fleet",
+            "memberships",
+            "get-credentials",
+            "production-membership"
+          ],
+          "declared_in": "docs/ci-cd-pipeline.md:177"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/ci-cd-pipeline.md:178",
+      "has": "skaffold run -p production --skip-tests=true",
+      "what": "First deployment by hand to the production cluster, before the pipelines take over.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "frontend",
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "beta",
+        "builds",
+        "triggers",
+        "run",
+        "frontend-ci",
+        "--region",
+        "$REGION"
+      ],
+      "shell": true,
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/ci-cd-pipeline.md:185",
+      "has": "gcloud beta builds triggers run frontend-ci --region $REGION",
+      "needs": {
+        "env": [
+          {
+            "name": "REGION",
+            "at": "docs/ci-cd-pipeline.md:70"
+          }
+        ]
+      },
+      "what": "Starts by hand the Cloud Build pipeline of frontend, which builds, tests and creates its Cloud Deploy release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "contacts",
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "beta",
+        "builds",
+        "triggers",
+        "run",
+        "accounts-contacts-ci",
+        "--region",
+        "$REGION"
+      ],
+      "shell": true,
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/ci-cd-pipeline.md:186",
+      "has": "gcloud beta builds triggers run accounts-contacts-ci --region $REGION",
+      "needs": {
+        "env": [
+          {
+            "name": "REGION",
+            "at": "docs/ci-cd-pipeline.md:70"
+          }
+        ]
+      },
+      "what": "Starts by hand the Cloud Build pipeline of contacts, which builds, tests and creates its Cloud Deploy release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "userservice",
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "beta",
+        "builds",
+        "triggers",
+        "run",
+        "accounts-userservice-ci",
+        "--region",
+        "$REGION"
+      ],
+      "shell": true,
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/ci-cd-pipeline.md:187",
+      "has": "gcloud beta builds triggers run accounts-userservice-ci --region $REGION",
+      "needs": {
+        "env": [
+          {
+            "name": "REGION",
+            "at": "docs/ci-cd-pipeline.md:70"
+          }
+        ]
+      },
+      "what": "Starts by hand the Cloud Build pipeline of userservice, which builds, tests and creates its Cloud Deploy release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "balancereader",
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "beta",
+        "builds",
+        "triggers",
+        "run",
+        "ledger-balancereader-ci",
+        "--region",
+        "$REGION"
+      ],
+      "shell": true,
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/ci-cd-pipeline.md:188",
+      "has": "gcloud beta builds triggers run ledger-balancereader-ci --region $REGION",
+      "needs": {
+        "env": [
+          {
+            "name": "REGION",
+            "at": "docs/ci-cd-pipeline.md:70"
+          }
+        ]
+      },
+      "what": "Starts by hand the Cloud Build pipeline of balancereader, which builds, tests and creates its Cloud Deploy release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "ledgerwriter",
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "beta",
+        "builds",
+        "triggers",
+        "run",
+        "ledger-ledgerwriter-ci",
+        "--region",
+        "$REGION"
+      ],
+      "shell": true,
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/ci-cd-pipeline.md:189",
+      "has": "gcloud beta builds triggers run ledger-ledgerwriter-ci --region $REGION",
+      "needs": {
+        "env": [
+          {
+            "name": "REGION",
+            "at": "docs/ci-cd-pipeline.md:70"
+          }
+        ]
+      },
+      "what": "Starts by hand the Cloud Build pipeline of ledgerwriter, which builds, tests and creates its Cloud Deploy release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "transactionhistory",
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "beta",
+        "builds",
+        "triggers",
+        "run",
+        "ledger-transactionhistory-ci",
+        "--region",
+        "$REGION"
+      ],
+      "shell": true,
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/ci-cd-pipeline.md:190",
+      "has": "gcloud beta builds triggers run ledger-transactionhistory-ci --region $REGION",
+      "needs": {
+        "env": [
+          {
+            "name": "REGION",
+            "at": "docs/ci-cd-pipeline.md:70"
+          }
+        ]
+      },
+      "what": "Starts by hand the Cloud Build pipeline of transactionhistory, which builds, tests and creates its Cloud Deploy release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "create",
+        "--namespace=${PROD_K8S_NAMESPACE}",
+        "configmap",
+        "backend-adc",
+        "--from-file=backend-adc.json"
+      ],
+      "shell": true,
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/fleet-workload-identity.md:120",
+      "has": "kubectl create --namespace=${PROD_K8S_NAMESPACE} configmap backend-adc --from-file=backend-adc.json",
+      "what": "Creates the ConfigMap with the workload identity configuration the backend pods sign in to Google Cloud with; line 137 creates the one of the frontend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "skaffold",
+        "run",
+        "--profile",
+        "production,production-fwi",
+        "--skip-tests=true"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/fleet-workload-identity.md:143",
+      "has": "skaffold run",
+      "what": "Deploys to production with fleet workload identity in place of GKE workload identity.",
       "in_daodan": "not measured"
     },
     {
@@ -2517,16 +4170,990 @@
       "argv": [
         "kubectl",
         "apply",
+        "-n",
+        "${NAMESPACE}",
         "-f",
-        "./kubernetes-manifests"
+        "./wi-kubernetes-manifests"
+      ],
+      "shell": true,
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/workload-identity.md:44",
+      "has": "kubectl apply -n ${NAMESPACE} -f ./wi-kubernetes-manifests",
+      "needs": {
+        "env": [
+          {
+            "name": "NAMESPACE",
+            "at": "docs/workload-identity.md:43"
+          }
+        ]
+      },
+      "what": "Deploys the manifests rewritten by the script of lines 30-37 to run with a Kubernetes service account that has Google Cloud roles.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "iac/tf-anthos-gke",
+      "root": "iac/tf-anthos-gke",
+      "argv": [
+        "terraform",
+        "init"
+      ],
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "gcloud",
+            "auth",
+            "application-default",
+            "login",
+            "--no-launch-browser"
+          ],
+          "declared_in": "iac/tf-anthos-gke/README.md:18"
+        }
       ],
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": "README.md:83",
-      "has": "kubectl apply -f ./kubernetes-manifests",
-      "what": "Deploy the bank services from the Kubernetes manifests.",
-      "in_daodan": "not measured",
-      "from_docs": true
+      "declared_in": "iac/tf-anthos-gke/README.md:22",
+      "has": "terraform init",
+      "what": "Downloads the providers and the registry modules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "iac/tf-anthos-gke",
+      "root": "iac/tf-anthos-gke",
+      "argv": [
+        "terraform",
+        "apply"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "iac/tf-anthos-gke/README.md:26",
+      "has": "terraform apply",
+      "needs": {
+        "env": [
+          {
+            "name": "TF_VAR_project",
+            "at": "iac/tf-anthos-gke/README.md:16"
+          }
+        ],
+        "tools": [
+          {
+            "name": "terraform",
+            "at": "iac/tf-anthos-gke/README.md:22"
+          }
+        ]
+      },
+      "what": "Creates the Anthos cluster and deploys Bank of Anthos on it: Config Management syncs kubernetes-manifests/ of the release branch, kubectl applies the JWT Secret.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": "extras/asm-multicluster",
+      "argv": [
+        "./cluster-setup.sh"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/asm-multicluster/README.md:47",
+      "has": "./cluster-setup.sh",
+      "needs": {
+        "env": [
+          {
+            "name": "PROJECT_ID",
+            "at": "extras/asm-multicluster/cluster-setup.sh:20"
+          }
+        ],
+        "tools": [
+          {
+            "name": "kubectx",
+            "at": "extras/asm-multicluster/cluster-setup.sh:33"
+          },
+          {
+            "name": "gcloud",
+            "at": "extras/asm-multicluster/cluster-setup.sh:43"
+          },
+          {
+            "name": "kubectl",
+            "at": "extras/asm-multicluster/cluster-setup.sh:148"
+          }
+        ]
+      },
+      "what": "Creates two GKE clusters, joins them with Anthos Service Mesh and installs the ingress gateway.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": "extras/asm-multicluster",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "services-all.yaml"
+      ],
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "kubectx",
+            "cluster-1"
+          ],
+          "declared_in": "extras/asm-multicluster/README.md:72"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/asm-multicluster/README.md:73",
+      "has": "kubectl apply -f services-all.yaml",
+      "what": "Splits the bank on the two clusters of the mesh: this line starts the list of cluster-1 (frontend, accounts, load generator, ingress, lines 73-81), line 84 the one of cluster-2 (ledger, lines 84-90).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "beta",
+        "container",
+        "clusters",
+        "create",
+        "source-cluster",
+        "--region=us-central1",
+        "--addons=BackupRestore,HttpLoadBalancing"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/backup/README.md:12",
+      "has": "gcloud beta container clusters create \"source-cluster\"",
+      "what": "Creates the source cluster of the backup example, with the backup add-on on; lines 20 and 27 create the destination cluster and switch the add-on on there.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "--context=gke_${PROJECT_ID}_us-central1_source-cluster",
+        "apply",
+        "-f",
+        "extras/backup/kubernetes-manifests/"
+      ],
+      "shell": true,
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/backup/README.md:44",
+      "has": "apply -f extras/backup/kubernetes-manifests/",
+      "needs": {
+        "env": [
+          {
+            "name": "PROJECT_ID",
+            "at": "extras/backup/README.md:44"
+          }
+        ]
+      },
+      "what": "Deploys on the source cluster of the backup example the databases with persistent volumes and the ingress, over the release manifests (lines 41-43).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": "extras/cloudsql",
+      "argv": [
+        "gcloud",
+        "container",
+        "clusters",
+        "create",
+        "$CLUSTER",
+        "--project=$PROJECT_ID",
+        "--zone=$ZONE",
+        "--machine-type=e2-standard-4",
+        "--num-nodes=4",
+        "--workload-pool=$PROJECT_ID.svc.id.goog",
+        "--labels",
+        "dev-tutorial=bank-of-anthos"
+      ],
+      "shell": true,
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/cloudsql/README.md:38",
+      "has": "gcloud container clusters create $CLUSTER",
+      "needs": {
+        "env": [
+          {
+            "name": "CLUSTER",
+            "at": "extras/cloudsql/README.md:38"
+          },
+          {
+            "name": "PROJECT_ID",
+            "at": "extras/cloudsql/README.md:39"
+          },
+          {
+            "name": "ZONE",
+            "at": "extras/cloudsql/README.md:39"
+          }
+        ]
+      },
+      "what": "Creates the GKE cluster of the Cloud SQL example, with Workload Identity on.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": "extras/cloudsql",
+      "argv": [
+        "./setup_workload_identity.sh"
+      ],
+      "from_docs": true,
+      "also_in": [
+        "extras/cloudsql-multicluster/README.md:84"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/cloudsql/README.md:48",
+      "has": "./setup_workload_identity.sh",
+      "needs": {
+        "env": [
+          {
+            "name": "PROJECT_ID",
+            "at": "extras/cloudsql/setup_workload_identity.sh:20"
+          },
+          {
+            "name": "NAMESPACE",
+            "at": "extras/cloudsql/setup_workload_identity.sh:23"
+          }
+        ]
+      },
+      "what": "Creates the namespace, the Kubernetes and Google service accounts, and gives them the trace, metrics and Cloud SQL client roles.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": "extras/cloudsql",
+      "argv": [
+        "./create_cloudsql_instance.sh"
+      ],
+      "from_docs": true,
+      "also_in": [
+        "extras/cloudsql-multicluster/README.md:94"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/cloudsql/README.md:54",
+      "has": "./create_cloudsql_instance.sh",
+      "needs": {
+        "env": [
+          {
+            "name": "PROJECT_ID",
+            "at": "extras/cloudsql/create_cloudsql_instance.sh:19"
+          },
+          {
+            "name": "DB_REGION",
+            "at": "extras/cloudsql/create_cloudsql_instance.sh:27"
+          }
+        ]
+      },
+      "what": "Creates the Cloud SQL instance, its admin user and the two databases.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": "extras/cloudsql",
+      "argv": [
+        "kubectl",
+        "create",
+        "secret",
+        "-n",
+        "$NAMESPACE",
+        "generic",
+        "cloud-sql-admin"
+      ],
+      "shell": true,
+      "from_docs": true,
+      "also_in": [
+        "extras/cloudsql-multicluster/README.md:108",
+        "extras/cloudsql-multicluster/README.md:113"
+      ],
+      "before": [
+        {
+          "root": "extras/cloudsql",
+          "argv": [
+            "./create_cloudsql_instance.sh"
+          ],
+          "declared_in": "extras/cloudsql/README.md:54"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/cloudsql/README.md:63",
+      "has": "kubectl create secret -n $NAMESPACE generic",
+      "needs": {
+        "env": [
+          {
+            "name": "NAMESPACE",
+            "at": "extras/cloudsql/README.md:63"
+          }
+        ]
+      },
+      "what": "Creates the Secret cloud-sql-admin that the services and the populate jobs read to reach the Cloud SQL database.",
+      "note": "Lines 64 and 65 add three --from-literal keys: username, password and connectionName. The values are left out here.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": "extras/cloudsql",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-n",
+        "$NAMESPACE",
+        "-f",
+        "./populate-jobs"
+      ],
+      "shell": true,
+      "from_docs": true,
+      "targets": [
+        "accounts-db",
+        "ledger-db"
+      ],
+      "also_in": [
+        "extras/cloudsql-multicluster/README.md:123"
+      ],
+      "before": [
+        {
+          "root": "extras/cloudsql",
+          "argv": [
+            "kubectl",
+            "apply",
+            "-n",
+            "$NAMESPACE",
+            "-f",
+            "./kubernetes-manifests/config.yaml"
+          ],
+          "declared_in": "extras/cloudsql/README.md:73"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/cloudsql/README.md:74",
+      "has": "kubectl apply -n $NAMESPACE -f ./populate-jobs",
+      "needs": {
+        "env": [
+          {
+            "name": "NAMESPACE",
+            "at": "extras/cloudsql/README.md:26"
+          }
+        ]
+      },
+      "note": "It needs the Secret cloud-sql-admin with user, password and connection name, created at lines 63-65.",
+      "what": "Runs the jobs that create the schema and the demo data in Cloud SQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": "extras/cloudsql",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-n",
+        "$NAMESPACE",
+        "-f",
+        "./kubernetes-manifests"
+      ],
+      "shell": true,
+      "from_docs": true,
+      "interface": "Web frontend",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/cloudsql/README.md:75",
+      "has": "kubectl apply -n $NAMESPACE -f ./kubernetes-manifests",
+      "needs": {
+        "env": [
+          {
+            "name": "NAMESPACE",
+            "at": "extras/cloudsql/README.md:26"
+          }
+        ]
+      },
+      "what": "Deploys the services with a Cloud SQL proxy beside each, in place of the two database pods.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": "extras/cloudsql-multicluster",
+      "argv": [
+        "gcloud",
+        "container",
+        "clusters",
+        "create",
+        "${CLUSTER_1_NAME}",
+        "--project=${PROJECT_ID}",
+        "--zone=${CLUSTER_1_ZONE}",
+        "--machine-type=e2-standard-4",
+        "--num-nodes=4",
+        "--workload-pool=${PROJECT_ID}.svc.id.goog",
+        "--enable-ip-alias",
+        "--labels",
+        "dev-tutorial=bank-of-anthos"
+      ],
+      "shell": true,
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/cloudsql-multicluster/README.md:55",
+      "has": "gcloud container clusters create ${CLUSTER_1_NAME}",
+      "needs": {
+        "env": [
+          {
+            "name": "CLUSTER_1_NAME",
+            "at": "extras/cloudsql-multicluster/README.md:55"
+          },
+          {
+            "name": "PROJECT_ID",
+            "at": "extras/cloudsql-multicluster/README.md:56"
+          },
+          {
+            "name": "CLUSTER_1_ZONE",
+            "at": "extras/cloudsql-multicluster/README.md:56"
+          }
+        ]
+      },
+      "what": "Creates the first of the two clusters of the Cloud SQL multi-cluster example; line 61 creates the second one in another region.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": "extras/cloudsql-multicluster",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-n",
+        "${NAMESPACE}",
+        "-f",
+        "../cloudsql/kubernetes-manifests"
+      ],
+      "shell": true,
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "kubectx",
+            "cluster1"
+          ],
+          "declared_in": "extras/cloudsql-multicluster/README.md:140"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/cloudsql-multicluster/README.md:141",
+      "has": "kubectl apply  -n ${NAMESPACE} -f ../cloudsql/kubernetes-manifests",
+      "needs": {
+        "env": [
+          {
+            "name": "NAMESPACE",
+            "at": "extras/cloudsql-multicluster/README.md:44"
+          }
+        ]
+      },
+      "what": "Deploys the whole bank on the first of two clusters that share a Cloud SQL database; line 144 repeats it on the second.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": "extras/cloudsql-multicluster",
+      "argv": [
+        "./register_clusters.sh"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/cloudsql-multicluster/README.md:161",
+      "has": "./register_clusters.sh",
+      "needs": {
+        "env": [
+          {
+            "name": "PROJECT_ID",
+            "at": "extras/cloudsql-multicluster/register_clusters.sh:16"
+          },
+          {
+            "name": "CLUSTER_1_NAME",
+            "at": "extras/cloudsql-multicluster/register_clusters.sh:50"
+          },
+          {
+            "name": "CLUSTER_1_ZONE",
+            "at": "extras/cloudsql-multicluster/register_clusters.sh:50"
+          },
+          {
+            "name": "CLUSTER_2_NAME",
+            "at": "extras/cloudsql-multicluster/register_clusters.sh:58"
+          },
+          {
+            "name": "CLUSTER_2_ZONE",
+            "at": "extras/cloudsql-multicluster/register_clusters.sh:58"
+          }
+        ]
+      },
+      "what": "Registers the two clusters in the fleet and switches on Multi Cluster Ingress.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": "extras/cloudsql-multicluster",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-n",
+        "${NAMESPACE}",
+        "-f",
+        "multicluster-ingress.yaml"
+      ],
+      "shell": true,
+      "from_docs": true,
+      "interface": "Web frontend",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/cloudsql-multicluster/README.md:169",
+      "has": "kubectl apply -n ${NAMESPACE} -f multicluster-ingress.yaml",
+      "needs": {
+        "env": [
+          {
+            "name": "NAMESPACE",
+            "at": "extras/cloudsql-multicluster/README.md:44"
+          }
+        ]
+      },
+      "what": "Publishes the frontend of the two clusters behind one global address.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": "extras/cloudsql-multicluster",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-n",
+        "${NAMESPACE}",
+        "-f",
+        "multicluster-ingress-https.yaml"
+      ],
+      "shell": true,
+      "from_docs": true,
+      "interface": "Web frontend",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/cloudsql-multicluster/tls-for-mci.md:57",
+      "has": "kubectl apply -n ${NAMESPACE} -f multicluster-ingress-https.yaml",
+      "needs": {
+        "env": [
+          {
+            "name": "NAMESPACE",
+            "at": "extras/cloudsql-multicluster/README.md:44"
+          }
+        ]
+      },
+      "what": "The same global address with HTTPS and a self-signed certificate; the file is written from its template with envsubst (line 52).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": "extras/istio",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "frontend-ingress.yaml"
+      ],
+      "from_docs": true,
+      "interface": "Web frontend",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/istio/README.md:3",
+      "has": "kubectl apply -f frontend-ingress.yaml",
+      "what": "Exposes the frontend through the Istio ingress gateway.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": "extras/metrics-dashboard",
+      "argv": [
+        "gcloud",
+        "monitoring",
+        "dashboards",
+        "create",
+        "--config-from-file=dashboard.json"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/metrics-dashboard/README.md:19",
+      "has": "gcloud monitoring dashboards create --config-from-file=dashboard.json",
+      "what": "Creates the Cloud Monitoring dashboard of the metrics of the Java services.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": "extras/postgres-hpa",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "hpa"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/postgres-hpa/README.md:29",
+      "has": "kubectl apply -f hpa",
+      "what": "Applies the autoscalers of the frontend, of userservice and of PostgreSQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "loadgenerator",
+      "root": "extras/postgres-hpa",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "loadgenerator.yaml"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/postgres-hpa/README.md:45",
+      "has": "kubectl apply -f loadgenerator.yaml",
+      "note": "FRONTEND_IP_ADDRESS is replaced first in the file with the address of the ingress (lines 37-39).",
+      "what": "Deploys the load generator of the autoscaling example, with 250 users and the Locust web page on port 8080.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "loadgenerator",
+      "root": "src/loadgenerator",
+      "argv": [
+        "locust",
+        "--autostart"
+      ],
+      "port": 8080,
+      "port_in": "extras/postgres-hpa/loadgenerator.yaml:77",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/postgres-hpa/loadgenerator.yaml:72",
+      "has": "command: [locust, \"--autostart\"]",
+      "needs": {
+        "env": [
+          {
+            "name": "LOCUST_HOST",
+            "at": "extras/postgres-hpa/loadgenerator.yaml:20"
+          },
+          {
+            "name": "LOCUST_USERS",
+            "at": "extras/postgres-hpa/loadgenerator.yaml:21"
+          },
+          {
+            "name": "LOCUST_SPAWN_RATE",
+            "at": "extras/postgres-hpa/loadgenerator.yaml:22"
+          },
+          {
+            "name": "LOCUST_LOGLEVEL",
+            "at": "extras/postgres-hpa/loadgenerator.yaml:23"
+          },
+          {
+            "name": "LOCUST_WEB_PORT",
+            "at": "extras/postgres-hpa/loadgenerator.yaml:24"
+          }
+        ]
+      },
+      "note": "Runs in the published loadgenerator image (v0.5.11); root is the folder of the image context.",
+      "what": "Starts Locust with its web page and the test already running, against the address in LOCUST_HOST.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": "extras/postgres-hpa/helm-postgres-ha/pgpool-operator",
+      "argv": [
+        "kopf",
+        "run",
+        "pgpool.py",
+        "--standalone",
+        "--namespace=default",
+        "--log-format=plain",
+        "--liveness=http://0.0.0.0:8080/healthz"
+      ],
+      "from_docs": true,
+      "port": 8080,
+      "port_in": "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/README.md:11",
+      "before": [
+        {
+          "root": "extras/postgres-hpa/helm-postgres-ha/pgpool-operator",
+          "argv": [
+            "python3",
+            "-m",
+            "venv",
+            ".venv"
+          ],
+          "declared_in": "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/README.md:8"
+        },
+        {
+          "root": "extras/postgres-hpa/helm-postgres-ha/pgpool-operator",
+          "argv": [
+            "pip3",
+            "install",
+            "kopf",
+            "kubernetes"
+          ],
+          "declared_in": "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/README.md:10"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/README.md:11",
+      "has": "kopf run pgpool.py --standalone --namespace=default --log-format=plain --liveness=http://0.0.0.0:8080/healthz",
+      "note": "The operator is a script without a manifest and is no module of the graph, so the entry has no unit.",
+      "what": "Runs outside the cluster the operator that keeps the Pgpool backends in step with the PostgreSQL replicas; it needs a kubeconfig.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": "extras/postgres-hpa/helm-postgres-ha/pgpool-operator",
+      "argv": [
+        "/bin/sh",
+        "-c",
+        "pip3 install kopf kubernetes && kopf run /app/pgpool.py --standalone --namespace=$(NAMESPACE) --log-format=plain --liveness=http://0.0.0.0:8080/healthz"
+      ],
+      "shell": true,
+      "port": 8080,
+      "port_in": "extras/postgres-hpa/kubernetes-manifests/pgpool-operator.yaml:206",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/postgres-hpa/kubernetes-manifests/pgpool-operator.yaml:199",
+      "has": "kopf run /app/pgpool.py --standalone",
+      "needs": {
+        "env": [
+          {
+            "name": "NAMESPACE",
+            "at": "extras/postgres-hpa/kubernetes-manifests/pgpool-operator.yaml:195"
+          }
+        ]
+      },
+      "note": "Runs in the image python:3.13-bullseye; root is the folder of the script in the repository.",
+      "what": "Runs the same operator in the cluster, from the copy of the script in a ConfigMap of this manifest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": "extras/prometheus/gmp",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "blackbox-exporter.yaml"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/prometheus/gmp/README.md:28",
+      "has": "kubectl apply -f blackbox-exporter.yaml",
+      "what": "Deploys the Blackbox exporter that probes the services for Google Managed Prometheus.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": "extras/prometheus/gmp",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "probes.yaml"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/prometheus/gmp/README.md:34",
+      "has": "kubectl apply -f probes.yaml",
+      "what": "Creates the probes of the services; line 35 applies the alert rules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": "extras/prometheus/oss",
+      "argv": [
+        "helm",
+        "install",
+        "tutorial",
+        "bitnami/kube-prometheus",
+        "--version",
+        "8.2.2",
+        "--values",
+        "values.yaml",
+        "--wait"
+      ],
+      "from_docs": true,
+      "before": [
+        {
+          "root": "extras/prometheus/oss",
+          "argv": [
+            "helm",
+            "repo",
+            "add",
+            "bitnami",
+            "https://charts.bitnami.com/bitnami"
+          ],
+          "declared_in": "extras/prometheus/oss/README.md:16"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/prometheus/oss/README.md:17",
+      "has": "helm install tutorial bitnami/kube-prometheus",
+      "what": "Installs the open source Prometheus stack in the cluster.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": "extras/prometheus/oss",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "alertmanagerconfig.yaml"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/prometheus/oss/README.md:33",
+      "has": "kubectl apply -f alertmanagerconfig.yaml",
+      "note": "The Secret with the webhook address is created at line 27.",
+      "what": "Sends the alerts to Slack; lines 34-35 apply the probes and the alert rules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": "extras/tls-domain-managedcerts",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "./managed-certificates.yaml"
+      ],
+      "from_docs": true,
+      "interface": "Web frontend",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "gcloud",
+            "compute",
+            "addresses",
+            "create",
+            "bank-address",
+            "--global"
+          ],
+          "declared_in": "extras/tls-domain-managedcerts/README.md:9"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/tls-domain-managedcerts/README.md:18",
+      "has": "kubectl apply -f ./managed-certificates.yaml",
+      "what": "Creates the HTTPS ingress of the frontend with a certificate Google manages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": "extras/tls-ip-selfsigned",
+      "argv": [
+        "./setup.sh"
+      ],
+      "from_docs": true,
+      "interface": "Web frontend",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extras/tls-ip-selfsigned/README.md:23",
+      "has": "./setup.sh",
+      "needs": {
+        "env": [
+          {
+            "name": "PROJECT_ID",
+            "at": "extras/tls-ip-selfsigned/README.md:17"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gcloud",
+            "at": "extras/tls-ip-selfsigned/setup.sh:16"
+          },
+          {
+            "name": "openssl",
+            "at": "extras/tls-ip-selfsigned/setup.sh:25"
+          },
+          {
+            "name": "kubectl",
+            "at": "extras/tls-ip-selfsigned/setup.sh:34"
+          }
+        ]
+      },
+      "what": "Reserves a static address, creates a self-signed certificate and its Secret, then deploys the bank with an HTTPS ingress.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2559,37 +5186,37 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/frontend.yaml:68",
+          "at": "kubernetes-manifests/frontend.yaml:67",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/userservice.yaml:68",
+          "at": "kubernetes-manifests/userservice.yaml:67",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/contacts.yaml:68",
+          "at": "kubernetes-manifests/contacts.yaml:67",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/balance-reader.yaml:68",
+          "at": "kubernetes-manifests/balance-reader.yaml:67",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/ledger-writer.yaml:68",
+          "at": "kubernetes-manifests/ledger-writer.yaml:67",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/transaction-history.yaml:68",
+          "at": "kubernetes-manifests/transaction-history.yaml:67",
           "how": "literal"
         },
         {
           "where": "env file",
-          "at": "src/ledgermonolith/init/ledgermonolith.env",
+          "at": "src/ledgermonolith/init/ledgermonolith.env:1",
           "how": "literal"
         }
       ],
@@ -2624,37 +5251,37 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/frontend.yaml:70",
+          "at": "kubernetes-manifests/frontend.yaml:69",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/userservice.yaml:70",
+          "at": "kubernetes-manifests/userservice.yaml:69",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/contacts.yaml:70",
+          "at": "kubernetes-manifests/contacts.yaml:69",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/balance-reader.yaml:70",
+          "at": "kubernetes-manifests/balance-reader.yaml:69",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/ledger-writer.yaml:70",
+          "at": "kubernetes-manifests/ledger-writer.yaml:69",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/transaction-history.yaml:70",
+          "at": "kubernetes-manifests/transaction-history.yaml:69",
           "how": "literal"
         },
         {
           "where": "env file",
-          "at": "src/ledgermonolith/init/ledgermonolith.env",
+          "at": "src/ledgermonolith/init/ledgermonolith.env:2",
           "how": "literal"
         }
       ],
@@ -2685,7 +5312,8 @@
         "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:47",
         "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:48",
         "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:47",
-        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:41"
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:41",
+        "src/accounts/accounts-db/k8s/components/init-db-job/init-db-job.yaml:178"
       ],
       "required": true,
       "default_in": null,
@@ -2702,7 +5330,7 @@
         },
         {
           "where": "env file",
-          "at": "src/ledgermonolith/init/ledgermonolith.env",
+          "at": "src/ledgermonolith/init/ledgermonolith.env:4",
           "how": "literal"
         }
       ],
@@ -2747,7 +5375,7 @@
         },
         {
           "where": "env file",
-          "at": "src/ledgermonolith/init/ledgermonolith.env",
+          "at": "src/ledgermonolith/init/ledgermonolith.env:5",
           "how": "literal"
         }
       ],
@@ -2770,7 +5398,7 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/userservice.yaml:76",
+          "at": "kubernetes-manifests/userservice.yaml:75",
           "how": "literal"
         }
       ],
@@ -2793,7 +5421,7 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/userservice.yaml:74",
+          "at": "kubernetes-manifests/userservice.yaml:73",
           "how": "literal"
         }
       ],
@@ -2995,7 +5623,7 @@
         },
         {
           "where": "env file",
-          "at": "src/ledgermonolith/init/ledgermonolith.env",
+          "at": "src/ledgermonolith/init/ledgermonolith.env:9",
           "how": "literal"
         }
       ],
@@ -3029,7 +5657,7 @@
         },
         {
           "where": "env file",
-          "at": "src/ledgermonolith/init/ledgermonolith.env",
+          "at": "src/ledgermonolith/init/ledgermonolith.env:10",
           "how": "literal"
         }
       ],
@@ -3063,7 +5691,7 @@
         },
         {
           "where": "env file",
-          "at": "src/ledgermonolith/init/ledgermonolith.env",
+          "at": "src/ledgermonolith/init/ledgermonolith.env:11",
           "how": "literal"
         }
       ],
@@ -3083,7 +5711,8 @@
       ],
       "read_in": [
         "src/accounts/accounts-db/initdb/1-load-testdata.sh:28",
-        "src/ledger/ledger-db/initdb/1_create_transactions.sh:35"
+        "src/ledger/ledger-db/initdb/1_create_transactions.sh:35",
+        "src/ledgermonolith/init/install-script.sh:64"
       ],
       "required": true,
       "default_in": null,
@@ -3100,7 +5729,7 @@
         },
         {
           "where": "env file",
-          "at": "src/ledgermonolith/init/ledgermonolith.env",
+          "at": "src/ledgermonolith/init/ledgermonolith.env:6",
           "how": "literal"
         }
       ],
@@ -3120,7 +5749,8 @@
       ],
       "read_in": [
         "src/accounts/accounts-db/initdb/1-load-testdata.sh:29",
-        "src/ledger/ledger-db/initdb/1_create_transactions.sh:36"
+        "src/ledger/ledger-db/initdb/1_create_transactions.sh:36",
+        "src/ledgermonolith/init/install-script.sh:75"
       ],
       "required": true,
       "default_in": null,
@@ -3137,7 +5767,7 @@
         },
         {
           "where": "env file",
-          "at": "src/ledgermonolith/init/ledgermonolith.env",
+          "at": "src/ledgermonolith/init/ledgermonolith.env:7",
           "how": "literal"
         }
       ],
@@ -3156,7 +5786,8 @@
         "prepares"
       ],
       "read_in": [
-        "src/ledger/ledger-db/initdb/1_create_transactions.sh:37"
+        "src/ledger/ledger-db/initdb/1_create_transactions.sh:37",
+        "src/ledgermonolith/init/install-script.sh:75"
       ],
       "required": true,
       "default_in": null,
@@ -3173,7 +5804,7 @@
         },
         {
           "where": "env file",
-          "at": "src/ledgermonolith/init/ledgermonolith.env",
+          "at": "src/ledgermonolith/init/ledgermonolith.env:8",
           "how": "literal"
         }
       ],
@@ -3193,7 +5824,10 @@
       ],
       "read_in": [
         "src/accounts/accounts-db/initdb/1-load-testdata.sh:20",
-        "src/ledger/ledger-db/initdb/1_create_transactions.sh:27"
+        "src/ledger/ledger-db/initdb/1_create_transactions.sh:27",
+        "src/ledgermonolith/init/install-script.sh:71",
+        "src/accounts/accounts-db/k8s/components/init-db-job/init-db-job.yaml:143",
+        "src/ledger/ledger-db/k8s/components/init-db-job/init-db-job.yaml:141"
       ],
       "required": false,
       "feature": "demo user and transaction seeding",
@@ -3211,11 +5845,11 @@
         },
         {
           "where": "env file",
-          "at": "src/ledgermonolith/init/ledgermonolith.env",
+          "at": "src/ledgermonolith/init/ledgermonolith.env:12",
           "how": "literal"
         }
       ],
-      "what": "Enables seeding demo users, contacts, and historical transactions when set to True."
+      "what": "Seeds the demo users, contacts and transactions. accounts-db seeds only when it is True; the test of ledger-db (line 27) skips the transactions only when it is empty, so any other value seeds them."
     },
     {
       "name": "ENABLE_TRACING",
@@ -3246,37 +5880,37 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/frontend.yaml:72",
+          "at": "kubernetes-manifests/frontend.yaml:71",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/userservice.yaml:72",
+          "at": "kubernetes-manifests/userservice.yaml:71",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/contacts.yaml:72",
+          "at": "kubernetes-manifests/contacts.yaml:71",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/balance-reader.yaml:72",
+          "at": "kubernetes-manifests/balance-reader.yaml:71",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/ledger-writer.yaml:72",
+          "at": "kubernetes-manifests/ledger-writer.yaml:71",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/transaction-history.yaml:72",
+          "at": "kubernetes-manifests/transaction-history.yaml:71",
           "how": "literal"
         },
         {
           "where": "env file",
-          "at": "src/ledgermonolith/init/ledgermonolith.env",
+          "at": "src/ledgermonolith/init/ledgermonolith.env:13",
           "how": "literal"
         }
       ],
@@ -3304,26 +5938,26 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/balance-reader.yaml:74",
+          "at": "kubernetes-manifests/balance-reader.yaml:73",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/ledger-writer.yaml:74",
+          "at": "kubernetes-manifests/ledger-writer.yaml:73",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/transaction-history.yaml:74",
+          "at": "kubernetes-manifests/transaction-history.yaml:73",
           "how": "literal"
         },
         {
           "where": "env file",
-          "at": "src/ledgermonolith/init/ledgermonolith.env",
+          "at": "src/ledgermonolith/init/ledgermonolith.env:14",
           "how": "literal"
         }
       ],
-      "what": "Controls whether Java microservices push Micrometer metrics to Google Cloud Stackdriver."
+      "what": "Whether the Java microservices push Micrometer metrics to Google Cloud Monitoring: they do unless it is false. The monolith sets it in its environment file, but no code of the monolith reads it."
     },
     {
       "name": "LOG_LEVEL",
@@ -3352,7 +5986,7 @@
         "src/ledgermonolith/src/main/resources/log4j2.xml:29"
       ],
       "required": false,
-      "default_in": "src/frontend/Dockerfile:40",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -3376,37 +6010,37 @@
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/frontend.yaml:76",
+          "at": "kubernetes-manifests/frontend.yaml:75",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/userservice.yaml:78",
+          "at": "kubernetes-manifests/userservice.yaml:77",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/contacts.yaml:74",
+          "at": "kubernetes-manifests/contacts.yaml:73",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/balance-reader.yaml:82",
+          "at": "kubernetes-manifests/balance-reader.yaml:81",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/ledger-writer.yaml:78",
+          "at": "kubernetes-manifests/ledger-writer.yaml:77",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/transaction-history.yaml:86",
+          "at": "kubernetes-manifests/transaction-history.yaml:85",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/loadgenerator.yaml:48",
+          "at": "kubernetes-manifests/loadgenerator.yaml:47",
           "how": "literal"
         }
       ],
@@ -3429,7 +6063,7 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/frontend.yaml:74",
+          "at": "kubernetes-manifests/frontend.yaml:73",
           "how": "literal"
         }
       ],
@@ -3550,7 +6184,7 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "extras/postgres-hpa/kubernetes-manifests/frontend.yaml:75",
+          "at": "extras/postgres-hpa/kubernetes-manifests/frontend.yaml:74",
           "how": "literal"
         }
       ],
@@ -3680,12 +6314,12 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/balance-reader.yaml:76",
+          "at": "kubernetes-manifests/balance-reader.yaml:75",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/transaction-history.yaml:76",
+          "at": "kubernetes-manifests/transaction-history.yaml:75",
           "how": "literal"
         }
       ],
@@ -3712,12 +6346,12 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/balance-reader.yaml:78",
+          "at": "kubernetes-manifests/balance-reader.yaml:77",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/transaction-history.yaml:78",
+          "at": "kubernetes-manifests/transaction-history.yaml:77",
           "how": "literal"
         }
       ],
@@ -3742,7 +6376,7 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/transaction-history.yaml:80",
+          "at": "kubernetes-manifests/transaction-history.yaml:79",
           "how": "literal"
         }
       ],
@@ -3767,7 +6401,7 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/transaction-history.yaml:82",
+          "at": "kubernetes-manifests/transaction-history.yaml:81",
           "how": "literal"
         }
       ],
@@ -3794,53 +6428,13 @@
       "what": "Optional sleep duration in milliseconds injected into GET /transactions/{accountId}."
     },
     {
-      "name": "JVM_OPTS",
-      "secret": false,
-      "units": [
-        "balancereader",
-        "ledgerwriter",
-        "transactionhistory",
-        "ledgermonolith"
-      ],
-      "used_for": [
-        "starts"
-      ],
-      "read_in": [
-        "kubernetes-manifests/balance-reader.yaml:79"
-      ],
-      "required": false,
-      "default_in": null,
-      "set_in": [
-        {
-          "where": "deployment",
-          "at": "kubernetes-manifests/balance-reader.yaml:80",
-          "how": "literal"
-        },
-        {
-          "where": "deployment",
-          "at": "kubernetes-manifests/ledger-writer.yaml:76",
-          "how": "literal"
-        },
-        {
-          "where": "deployment",
-          "at": "kubernetes-manifests/transaction-history.yaml:84",
-          "how": "literal"
-        },
-        {
-          "where": "env file",
-          "at": "src/ledgermonolith/init/ledgermonolith.env",
-          "how": "literal"
-        }
-      ],
-      "what": "JVM heap and GC flags configured on Java microservice containers and monolith."
-    },
-    {
       "name": "NAMESPACE",
       "secret": false,
       "units": [
         "balancereader",
         "ledgerwriter",
-        "transactionhistory"
+        "transactionhistory",
+        "bank-of-anthos"
       ],
       "used_for": [
         "starts",
@@ -3851,7 +6445,9 @@
         "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:127",
         "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:133",
         "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:127",
-        ".github/cloudbuild/ci-pr.yaml:68"
+        ".github/cloudbuild/ci-pr.yaml:68",
+        "extras/cloudsql/setup_workload_identity.sh:23",
+        "extras/postgres-hpa/kubernetes-manifests/pgpool-operator.yaml:199"
       ],
       "required": false,
       "feature": "Kubernetes namespace label on Stackdriver metrics and PR CI namespace",
@@ -3876,9 +6472,14 @@
           "where": "ci",
           "at": ".github/cloudbuild/ci-pr.yaml:93",
           "how": "variable"
+        },
+        {
+          "where": "docs",
+          "at": "extras/cloudsql/README.md:26",
+          "how": "literal"
         }
       ],
-      "what": "Kubernetes pod namespace used for Stackdriver resource labels and ephemeral PR deployments."
+      "what": "Kubernetes namespace: the label of the metrics the Java services export, the namespace of a pull request deployment, and the one the Cloud SQL scripts and the Pgpool operator work in."
     },
     {
       "name": "HOSTNAME",
@@ -3919,7 +6520,7 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/loadgenerator.yaml:44",
+          "at": "kubernetes-manifests/loadgenerator.yaml:43",
           "how": "literal"
         }
       ],
@@ -3942,7 +6543,7 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/loadgenerator.yaml:46",
+          "at": "kubernetes-manifests/loadgenerator.yaml:45",
           "how": "literal"
         }
       ],
@@ -3973,6 +6574,11 @@
           "where": "script",
           "at": "Makefile:84",
           "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": ".github/workflows/ui-tests/README.md:34",
+          "how": "reference"
         }
       ],
       "what": "Base URL of the deployed Bank of Anthos frontend under Cypress E2E testing."
@@ -3997,6 +6603,11 @@
           "where": "ci",
           "at": ".github/cloudbuild/ci-pr.yaml:82",
           "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/cloudbuild/ci-pr.yaml:77",
+          "how": "reference"
         }
       ],
       "what": "Release/PR rollout identifier used when uploading failed Cypress screenshots."
@@ -4023,7 +6634,7 @@
           "how": "variable"
         }
       ],
-      "what": "Google Cloud Storage bucket URI where Cypress failure screenshots are uploaded."
+      "what": "Cloud Storage address the screenshots of failed Cypress runs are copied to. The script builds it from PIPELINE and PROJECT when CYPRESS_baseUrl is not set. The pull request pipeline sets it on its step, but the .env file it hands to the test container does not carry it."
     },
     {
       "name": "ANTHOS_MEMBERSHIP",
@@ -4113,12 +6724,20 @@
       "used_for": [
         "starts",
         "builds",
+        "prepares",
         "release"
       ],
       "read_in": [
         "Makefile:101",
         "src/ledgermonolith/scripts/build-artifacts.sh:21",
-        "src/ledgermonolith/scripts/deploy-monolith.sh:19"
+        "src/ledgermonolith/scripts/deploy-monolith.sh:19",
+        "Makefile:22",
+        "README.md:73",
+        "extras/asm-multicluster/cluster-setup.sh:20",
+        "extras/cloudsql/setup_workload_identity.sh:20",
+        "extras/cloudsql/create_cloudsql_instance.sh:19",
+        "extras/cloudsql-multicluster/register_clusters.sh:16",
+        "extras/tls-ip-selfsigned/setup.sh:16"
       ],
       "required": true,
       "default_in": null,
@@ -4126,6 +6745,21 @@
         {
           "where": "docs",
           "at": "docs/development.md:10",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:61",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/ci-cd-pipeline.md:69",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "extras/tls-ip-selfsigned/README.md:17",
           "how": "literal"
         }
       ],
@@ -4140,6 +6774,7 @@
       ],
       "used_for": [
         "starts",
+        "prepares",
         "release"
       ],
       "read_in": [
@@ -4148,7 +6783,13 @@
       ],
       "required": true,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "src/ledgermonolith/README.md:78",
+          "how": "literal"
+        }
+      ],
       "what": "Google Cloud compute zone for GKE cluster operations and ledgermonolith VM creation."
     },
     {
@@ -4164,11 +6805,18 @@
       ],
       "read_in": [
         "src/ledgermonolith/scripts/build-artifacts.sh:24",
-        "src/ledgermonolith/scripts/deploy-monolith.sh:32"
+        "src/ledgermonolith/scripts/deploy-monolith.sh:32",
+        "src/ledgermonolith/init/install-script.sh:160"
       ],
       "required": false,
       "default_in": "src/ledgermonolith/scripts/deploy-monolith.sh:34",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "src/ledgermonolith/README.md:114",
+          "how": "literal"
+        }
+      ],
       "what": "Google Cloud Storage bucket holding built ledgermonolith JAR and init artifacts."
     },
     {
@@ -4388,6 +7036,1469 @@
         }
       ],
       "what": "Optional GitHub personal access token for pushing release branches and creating PRs."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [
+        "bank-of-anthos"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/make-release.yaml:44",
+        ".github/workflows/make-release.yaml:97"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/make-release.yaml:44",
+          "how": "secret"
+        }
+      ],
+      "what": "Token that GitHub gives to each workflow run; the release workflow checks out the code and opens the pull request with it when RELEASE_PAT is not set."
+    },
+    {
+      "name": "CLUSTER",
+      "secret": false,
+      "units": [
+        "bank-of-anthos"
+      ],
+      "used_for": [
+        "starts",
+        "prepares",
+        "release"
+      ],
+      "read_in": [
+        "Makefile:21",
+        "Makefile:29",
+        "extras/cloudsql/README.md:38"
+      ],
+      "required": false,
+      "default_in": "Makefile:17",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "extras/cloudsql/README.md:25",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "src/ledgermonolith/README.md:170",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the GKE cluster the Makefile creates and deploys to (bank-of-anthos); the Cloud SQL and monolith guides use the same name."
+    },
+    {
+      "name": "E2E_PATH",
+      "secret": false,
+      "units": [
+        ".github/workflows/ui-tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "Makefile:84",
+        ".github/workflows/ui-tests/README.md:34"
+      ],
+      "required": false,
+      "default_in": "Makefile:18",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": ".github/workflows/ui-tests/README.md:32",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder of the Cypress suite that make test-e2e mounts in the container."
+    },
+    {
+      "name": "CYPRESS_CI",
+      "secret": false,
+      "units": [
+        ".github/workflows/ui-tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/ui-tests/README.md:34"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": ".github/workflows/ui-tests/README.md:34",
+          "how": "literal"
+        }
+      ],
+      "what": "Documented for the run with docker of the UI tests. Cypress turns a variable that starts with CYPRESS_ into a configuration value; no file of the suite reads this one by name."
+    },
+    {
+      "name": "NO_COLOR",
+      "secret": false,
+      "units": [
+        ".github/workflows/ui-tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/ui-tests/run_for_env.sh:36"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": ".github/workflows/ui-tests/run_for_env.sh:36",
+          "how": "literal"
+        }
+      ],
+      "what": "Switches off the colours in the output of Cypress."
+    },
+    {
+      "name": "USE_GKE_GCLOUD_AUTH_PLUGIN",
+      "secret": false,
+      "units": [
+        ".github/workflows/ui-tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/ui-tests/Dockerfile:29"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".github/workflows/ui-tests/Dockerfile:29",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes gcloud and kubectl of the test image use the GKE sign-in plugin the image installs."
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "secret": false,
+      "units": [
+        ".github/workflows/ui-tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/ui-tests/Dockerfile:30"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".github/workflows/ui-tests/Dockerfile:30",
+          "how": "literal"
+        }
+      ],
+      "what": "Configuration folder of the programs in the test image."
+    },
+    {
+      "name": "GEVENT_SUPPORT",
+      "secret": false,
+      "units": [
+        "loadgenerator"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": [
+        "src/loadgenerator/Dockerfile:43"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "src/loadgenerator/Dockerfile:43",
+          "how": "literal"
+        }
+      ],
+      "what": "Lets the debugger work with the gevent threads of Locust."
+    },
+    {
+      "name": "LOCUST_HOST",
+      "secret": false,
+      "units": [
+        "loadgenerator"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "extras/postgres-hpa/loadgenerator.yaml:72"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "extras/postgres-hpa/loadgenerator.yaml:20",
+          "how": "literal"
+        }
+      ],
+      "what": "Address Locust sends the traffic to; the placeholder in the file is replaced by hand. Locust itself reads it."
+    },
+    {
+      "name": "LOCUST_USERS",
+      "secret": false,
+      "units": [
+        "loadgenerator"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "extras/postgres-hpa/loadgenerator.yaml:72"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "extras/postgres-hpa/loadgenerator.yaml:21",
+          "how": "literal"
+        }
+      ],
+      "what": "Users Locust simulates in the autoscaling example (250). Locust itself reads it."
+    },
+    {
+      "name": "LOCUST_SPAWN_RATE",
+      "secret": false,
+      "units": [
+        "loadgenerator"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "extras/postgres-hpa/loadgenerator.yaml:72"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "extras/postgres-hpa/loadgenerator.yaml:22",
+          "how": "literal"
+        }
+      ],
+      "what": "Users added every second in the autoscaling example. Locust itself reads it."
+    },
+    {
+      "name": "LOCUST_LOGLEVEL",
+      "secret": false,
+      "units": [
+        "loadgenerator"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "extras/postgres-hpa/loadgenerator.yaml:72"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "extras/postgres-hpa/loadgenerator.yaml:23",
+          "how": "literal"
+        }
+      ],
+      "what": "Log level of Locust in the autoscaling example. Locust itself reads it."
+    },
+    {
+      "name": "LOCUST_WEB_PORT",
+      "secret": false,
+      "units": [
+        "loadgenerator"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "extras/postgres-hpa/loadgenerator.yaml:72"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "extras/postgres-hpa/loadgenerator.yaml:24",
+          "how": "literal"
+        }
+      ],
+      "what": "Port of the web page of Locust (8080). Locust itself reads it."
+    },
+    {
+      "name": "GOOGLE_APPLICATION_CREDENTIALS",
+      "secret": false,
+      "units": [
+        "frontend",
+        "userservice",
+        "contacts",
+        "balancereader",
+        "ledgerwriter",
+        "transactionhistory"
+      ],
+      "used_for": [
+        "starts",
+        "release"
+      ],
+      "read_in": [
+        "docs/environments.md:9"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "src/components/backend-fwi/add-fwi.yaml:18",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "src/components/frontend-fwi/add-fwi.yaml:18",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "src/components/cloud-sql-fwi/add-fwi.yaml:24",
+          "how": "literal"
+        }
+      ],
+      "what": "Path of the file the Google Cloud libraries sign in with, for traces and metrics. The fleet workload identity components set it, also on the Cloud SQL proxy; outside GKE the guide mounts a service account key.",
+      "feature": "export of traces and metrics, access to Cloud SQL"
+    },
+    {
+      "name": "CSQL_PROXY_INSTANCE_CONNECTION_NAME",
+      "secret": false,
+      "units": [
+        "userservice",
+        "contacts",
+        "balancereader",
+        "ledgerwriter",
+        "transactionhistory",
+        "accounts-db",
+        "ledger-db"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": [
+        "src/components/cloud-sql/cloud-sql-proxy/add-container.yaml:21"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "src/components/cloud-sql/cloud-sql-proxy/add-container.yaml:21",
+          "how": "reference"
+        }
+      ],
+      "what": "Cloud SQL instance the proxy container of the staging and production deployments connects to. The proxy program reads it.",
+      "feature": "Cloud SQL databases"
+    },
+    {
+      "name": "CONNECTION_NAME",
+      "secret": false,
+      "units": [
+        "userservice",
+        "contacts",
+        "balancereader",
+        "ledgerwriter",
+        "transactionhistory",
+        "accounts-db",
+        "ledger-db"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": [
+        "extras/cloudsql/kubernetes-manifests/balance-reader.yaml:102",
+        "extras/cloudsql/kubernetes-manifests/contacts.yaml:80",
+        "extras/cloudsql/kubernetes-manifests/ledger-writer.yaml:91",
+        "extras/cloudsql/kubernetes-manifests/transaction-history.yaml:107",
+        "extras/cloudsql/kubernetes-manifests/userservice.yaml:86",
+        "extras/cloudsql/populate-jobs/populate-accounts-db.yaml:329",
+        "extras/cloudsql/populate-jobs/populate-ledger-db.yaml:326"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "extras/cloudsql/kubernetes-manifests/userservice.yaml:80",
+          "how": "secret"
+        },
+        {
+          "where": "deployment",
+          "at": "extras/cloudsql/populate-jobs/populate-accounts-db.yaml:323",
+          "how": "secret"
+        }
+      ],
+      "what": "Cloud SQL instance in the command of the proxy container of the Cloud SQL example, from the Secret cloud-sql-admin.",
+      "feature": "Cloud SQL databases"
+    },
+    {
+      "name": "PGHOSTADDR",
+      "secret": false,
+      "units": [
+        "accounts-db",
+        "ledger-db"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "src/accounts/accounts-db/k8s/components/init-db-job/init-db-job.yaml:248",
+        "src/ledger/ledger-db/k8s/components/init-db-job/init-db-job.yaml:245"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "src/accounts/accounts-db/k8s/components/init-db-job/init-db-job.yaml:248",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "src/ledger/ledger-db/k8s/components/init-db-job/init-db-job.yaml:245",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "extras/cloudsql/populate-jobs/populate-accounts-db.yaml:302",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "extras/cloudsql/populate-jobs/populate-ledger-db.yaml:299",
+          "how": "literal"
+        }
+      ],
+      "what": "Address psql connects to in the jobs that fill Cloud SQL: the proxy in the same pod."
+    },
+    {
+      "name": "PGUSER",
+      "secret": false,
+      "units": [
+        "accounts-db",
+        "ledger-db"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "src/accounts/accounts-db/k8s/components/init-db-job/init-db-job.yaml:255",
+        "src/ledger/ledger-db/k8s/components/init-db-job/init-db-job.yaml:252"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "src/accounts/accounts-db/k8s/components/init-db-job/init-db-job.yaml:255",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "src/ledger/ledger-db/k8s/components/init-db-job/init-db-job.yaml:252",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "extras/cloudsql/populate-jobs/populate-accounts-db.yaml:279",
+          "how": "secret"
+        },
+        {
+          "where": "deployment",
+          "at": "extras/cloudsql/populate-jobs/populate-ledger-db.yaml:276",
+          "how": "secret"
+        }
+      ],
+      "what": "User psql connects with in the jobs that fill Cloud SQL."
+    },
+    {
+      "name": "PGPASSWORD",
+      "secret": true,
+      "units": [
+        "accounts-db",
+        "ledger-db"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": [
+        "src/ledger/ledger-db/initdb/1_create_transactions.sh:45",
+        "src/accounts/accounts-db/k8s/components/init-db-job/init-db-job.yaml:250",
+        "src/ledger/ledger-db/k8s/components/init-db-job/init-db-job.yaml:247"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/ledger/ledger-db/initdb/1_create_transactions.sh:45",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "src/accounts/accounts-db/k8s/components/init-db-job/init-db-job.yaml:250",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "src/ledger/ledger-db/k8s/components/init-db-job/init-db-job.yaml:247",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "extras/cloudsql/populate-jobs/populate-accounts-db.yaml:284",
+          "how": "secret"
+        },
+        {
+          "where": "deployment",
+          "at": "extras/cloudsql/populate-jobs/populate-ledger-db.yaml:281",
+          "how": "secret"
+        }
+      ],
+      "what": "Password psql connects with: set by the ledger seeding script from POSTGRES_PASSWORD, and by the jobs that fill Cloud SQL."
+    },
+    {
+      "name": "PGPOOL_BACKEND_NODES",
+      "secret": false,
+      "units": [
+        "accounts-db"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py:75"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py:77",
+          "how": "literal"
+        }
+      ],
+      "what": "List of the PostgreSQL nodes of the Pgpool deployment. The operator writes it again when the number of replicas changes.",
+      "feature": "PostgreSQL with autoscaling"
+    },
+    {
+      "name": "REGION",
+      "secret": false,
+      "units": [
+        "bank-of-anthos"
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "read_in": [
+        "README.md:73",
+        "docs/ci-cd-pipeline.md:144",
+        "docs/ci-cd-pipeline.md:185"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:62",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/ci-cd-pipeline.md:70",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/development.md:11",
+          "how": "literal"
+        }
+      ],
+      "what": "Google Cloud region of the clusters, of Artifact Registry and of the Cloud Build triggers in the guides."
+    },
+    {
+      "name": "DOMAIN",
+      "secret": false,
+      "units": [
+        "iac/tf-multienv-cicd-anthos-autopilot"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "docs/ci-cd-pipeline.md:110"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/ci-cd-pipeline.md:71",
+          "how": "literal"
+        }
+      ],
+      "what": "Domain written with sed in place of the one of the demo, when the pipeline is set up in another project.",
+      "feature": "own copy of the CI/CD pipeline"
+    },
+    {
+      "name": "TF_VAR_project",
+      "secret": false,
+      "units": [
+        "iac/tf-anthos-gke"
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "read_in": [
+        "iac/tf-anthos-gke/variables.tf:17"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "iac/tf-anthos-gke/README.md:16",
+          "how": "literal"
+        }
+      ],
+      "what": "Google Cloud project of the Terraform sample: Terraform reads it as the variable project."
+    },
+    {
+      "name": "SAMPLE_DIR",
+      "secret": false,
+      "units": [
+        "iac/tf-anthos-gke",
+        "iac/tf-multienv-cicd-anthos-autopilot"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".github/workflows/terraform-validate-ci.yaml:46"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/terraform-validate-ci.yaml:44",
+          "how": "variable"
+        }
+      ],
+      "what": "Terraform folder the validation workflow enters."
+    },
+    {
+      "name": "DB_REGION",
+      "secret": false,
+      "units": [
+        "bank-of-anthos"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "extras/cloudsql/create_cloudsql_instance.sh:27"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "extras/cloudsql/README.md:23",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "extras/cloudsql-multicluster/README.md:39",
+          "how": "literal"
+        }
+      ],
+      "what": "Region of the Cloud SQL instance."
+    },
+    {
+      "name": "CLUSTER_1_NAME",
+      "secret": false,
+      "units": [
+        "bank-of-anthos"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "extras/cloudsql-multicluster/register_clusters.sh:50",
+        "extras/asm-multicluster/cluster-setup.sh:48"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "extras/cloudsql-multicluster/README.md:40",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "extras/asm-multicluster/cluster-setup.sh:25",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the first cluster in the two multi-cluster examples."
+    },
+    {
+      "name": "CLUSTER_1_ZONE",
+      "secret": false,
+      "units": [
+        "bank-of-anthos"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "extras/cloudsql-multicluster/register_clusters.sh:50",
+        "extras/asm-multicluster/cluster-setup.sh:51"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "extras/cloudsql-multicluster/README.md:41",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "extras/asm-multicluster/cluster-setup.sh:26",
+          "how": "literal"
+        }
+      ],
+      "what": "Zone of the first cluster in the two multi-cluster examples."
+    },
+    {
+      "name": "CLUSTER_2_NAME",
+      "secret": false,
+      "units": [
+        "bank-of-anthos"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "extras/cloudsql-multicluster/register_clusters.sh:58",
+        "extras/asm-multicluster/cluster-setup.sh:59"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "extras/cloudsql-multicluster/README.md:42",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "extras/asm-multicluster/cluster-setup.sh:28",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the second cluster in the two multi-cluster examples."
+    },
+    {
+      "name": "CLUSTER_2_ZONE",
+      "secret": false,
+      "units": [
+        "bank-of-anthos"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "extras/cloudsql-multicluster/register_clusters.sh:58",
+        "extras/asm-multicluster/cluster-setup.sh:62"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "extras/cloudsql-multicluster/README.md:43",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "extras/asm-multicluster/cluster-setup.sh:29",
+          "how": "literal"
+        }
+      ],
+      "what": "Zone of the second cluster in the two multi-cluster examples."
+    },
+    {
+      "name": "SLACK_WEBHOOK_URL",
+      "secret": true,
+      "units": [
+        "bank-of-anthos"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "extras/prometheus/gmp/README.md:19"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "extras/prometheus/gmp/README.md:17",
+          "how": "literal"
+        }
+      ],
+      "what": "Slack address the alerts of the managed Prometheus go to; the guide writes it in alertmanager.yaml with sed.",
+      "feature": "alerts on Slack"
+    },
+    {
+      "name": "NETWORK",
+      "secret": false,
+      "units": [
+        "ledgermonolith"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "src/ledgermonolith/scripts/deploy-monolith.sh:63"
+      ],
+      "required": false,
+      "default_in": "src/ledgermonolith/scripts/deploy-monolith.sh:63",
+      "set_in": [],
+      "what": "Network of the monolith VM."
+    },
+    {
+      "name": "SUBNET",
+      "secret": false,
+      "units": [
+        "ledgermonolith"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "src/ledgermonolith/scripts/deploy-monolith.sh:64"
+      ],
+      "required": false,
+      "default_in": "src/ledgermonolith/scripts/deploy-monolith.sh:64",
+      "set_in": [],
+      "what": "Subnetwork of the monolith VM."
+    },
+    {
+      "name": "POSTGRES_VERSION",
+      "secret": false,
+      "units": [
+        "ledgermonolith"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "src/ledgermonolith/init/install-script.sh:50",
+        "src/ledgermonolith/init/install-script.sh:194"
+      ],
+      "required": false,
+      "default_in": "src/ledgermonolith/init/install-script.sh:194",
+      "set_in": [],
+      "what": "Version of PostgreSQL the startup script installs on the VM (14)."
+    },
+    {
+      "name": "COMPONENT",
+      "secret": false,
+      "units": [
+        "ledgermonolith"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "src/ledgermonolith/init/install-script.sh:52",
+        "src/ledgermonolith/init/install-script.sh:203"
+      ],
+      "required": false,
+      "default_in": "src/ledgermonolith/init/install-script.sh:201",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/ledgermonolith/init/install-script.sh:199",
+          "how": "reference"
+        }
+      ],
+      "what": "What the startup script installs on the VM: database, service, or both when it is empty. It comes from the instance metadata."
+    },
+    {
+      "name": "POSTGRESQL_CONF",
+      "secret": false,
+      "units": [
+        "ledgermonolith"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "src/ledgermonolith/init/install-script.sh:54"
+      ],
+      "required": false,
+      "default_in": "src/ledgermonolith/init/install-script.sh:54",
+      "set_in": [],
+      "what": "Other place of postgresql.conf on a VM that holds only the database."
+    },
+    {
+      "name": "POSTGRESQL_HBA_CONF_FILE",
+      "secret": false,
+      "units": [
+        "ledgermonolith"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "src/ledgermonolith/init/install-script.sh:56"
+      ],
+      "required": false,
+      "default_in": "src/ledgermonolith/init/install-script.sh:56",
+      "set_in": [],
+      "what": "Other place of pg_hba.conf on a VM that holds only the database."
+    },
+    {
+      "name": "JAVA_HOME",
+      "secret": false,
+      "units": [
+        "bank-of-anthos",
+        "balancereader",
+        "ledgerwriter",
+        "transactionhistory",
+        "ledgermonolith"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "starts"
+      ],
+      "read_in": [
+        "mvnw:69",
+        "mvnw:140"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "src/ledgermonolith/init/install-script.sh:116",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/development.md:52",
+          "how": "literal"
+        }
+      ],
+      "what": "Java installation the Maven wrapper uses; it looks for java on the path when it is not set. The startup script of the VM sets it for the monolith."
+    },
+    {
+      "name": "M2_HOME",
+      "secret": false,
+      "units": [
+        "bank-of-anthos",
+        "balancereader",
+        "ledgerwriter",
+        "transactionhistory"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "starts"
+      ],
+      "read_in": [
+        "mvnw:75"
+      ],
+      "required": false,
+      "default_in": "mvnw:95",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/development.md:53",
+          "how": "literal"
+        }
+      ],
+      "what": "Maven installation folder; the wrapper works it out when it is not set."
+    },
+    {
+      "name": "MAVEN_OPTS",
+      "secret": false,
+      "units": [
+        "bank-of-anthos",
+        "balancereader",
+        "ledgerwriter",
+        "transactionhistory"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "starts"
+      ],
+      "read_in": [
+        "mvnw:285",
+        "mvnw:307"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Java options of Maven, added to those of .mvn/jvm.config."
+    },
+    {
+      "name": "MAVEN_SKIP_RC",
+      "secret": false,
+      "units": [
+        "bank-of-anthos",
+        "balancereader",
+        "ledgerwriter",
+        "transactionhistory"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "starts"
+      ],
+      "read_in": [
+        "mvnw:37"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Any value makes the wrapper skip /etc/mavenrc and ~/.mavenrc."
+    },
+    {
+      "name": "MAVEN_BASEDIR",
+      "secret": false,
+      "units": [
+        "bank-of-anthos",
+        "balancereader",
+        "ledgerwriter",
+        "transactionhistory"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "starts"
+      ],
+      "read_in": [
+        "mvnw:281"
+      ],
+      "required": false,
+      "default_in": "mvnw:281",
+      "set_in": [],
+      "what": "Project folder of Maven, when it is not the one the wrapper finds."
+    },
+    {
+      "name": "MVNW_REPOURL",
+      "secret": false,
+      "units": [
+        "bank-of-anthos",
+        "balancereader",
+        "ledgerwriter",
+        "transactionhistory"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "starts"
+      ],
+      "read_in": [
+        "mvnw:214"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Maven repository the wrapper downloads its own JAR from."
+    },
+    {
+      "name": "MVNW_USERNAME",
+      "secret": false,
+      "units": [
+        "bank-of-anthos",
+        "balancereader",
+        "ledgerwriter",
+        "transactionhistory"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "starts"
+      ],
+      "read_in": [
+        "mvnw:235",
+        "mvnw:244"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "User for the download of the wrapper JAR."
+    },
+    {
+      "name": "MVNW_PASSWORD",
+      "secret": true,
+      "units": [
+        "bank-of-anthos",
+        "balancereader",
+        "ledgerwriter",
+        "transactionhistory"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "starts"
+      ],
+      "read_in": [
+        "mvnw:235",
+        "mvnw:244"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Password for the download of the wrapper JAR."
+    },
+    {
+      "name": "MVNW_VERBOSE",
+      "secret": false,
+      "units": [
+        "bank-of-anthos",
+        "balancereader",
+        "ledgerwriter",
+        "transactionhistory"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "starts"
+      ],
+      "read_in": [
+        "mvnw:207"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "true makes the wrapper say what it does."
+    },
+    {
+      "name": "SERVICE",
+      "secret": false,
+      "units": [
+        "userservice",
+        "contacts",
+        "balancereader",
+        "ledgerwriter",
+        "transactionhistory"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "src/accounts/cloudbuild.yaml:38",
+        "src/ledger/cloudbuild.yaml:33"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "src/accounts/cloudbuild.yaml:41",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": "src/ledger/cloudbuild.yaml:36",
+          "how": "variable"
+        }
+      ],
+      "what": "Service the test step of Cloud Build works on."
+    },
+    {
+      "name": "TEAM",
+      "secret": false,
+      "units": [
+        "frontend"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "src/frontend/cloudbuild.yaml:34"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "src/frontend/cloudbuild.yaml:37",
+          "how": "variable"
+        }
+      ],
+      "what": "Folder of src/ the test step of the frontend pipeline enters."
+    },
+    {
+      "name": "_SERVICE",
+      "secret": false,
+      "units": [
+        "userservice",
+        "contacts",
+        "balancereader",
+        "ledgerwriter",
+        "transactionhistory"
+      ],
+      "used_for": [
+        "builds",
+        "tests",
+        "release"
+      ],
+      "read_in": [
+        "src/accounts/cloudbuild.yaml:27",
+        "src/accounts/cloudbuild.yaml:48",
+        "src/ledger/cloudbuild.yaml:27",
+        "src/ledger/cloudbuild.yaml:45"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-build-trigger.tf:32",
+          "how": "variable"
+        }
+      ],
+      "what": "Cloud Build substitution, set by the trigger Terraform creates: the service to build, test and release."
+    },
+    {
+      "name": "_TEAM",
+      "secret": false,
+      "units": [
+        "frontend",
+        "userservice",
+        "contacts",
+        "balancereader",
+        "ledgerwriter",
+        "transactionhistory"
+      ],
+      "used_for": [
+        "builds",
+        "tests",
+        "release"
+      ],
+      "read_in": [
+        "src/frontend/cloudbuild.yaml:25",
+        "src/frontend/cloudbuild.yaml:43",
+        "src/accounts/cloudbuild.yaml:51",
+        "src/ledger/cloudbuild.yaml:48"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-build-trigger.tf:33",
+          "how": "variable"
+        }
+      ],
+      "what": "Cloud Build substitution, set by the trigger Terraform creates: the team folder of src/."
+    },
+    {
+      "name": "_CACHE_URI",
+      "secret": false,
+      "units": [
+        "bank-of-anthos",
+        "frontend",
+        "userservice",
+        "contacts",
+        "balancereader",
+        "ledgerwriter",
+        "transactionhistory"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/cloudbuild/ci-pr.yaml:40",
+        "src/frontend/cloudbuild.yaml:17",
+        "src/accounts/cloudbuild.yaml:18",
+        "src/ledger/cloudbuild.yaml:18"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-build-trigger.tf:34",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": "iac/tf-multienv-cicd-anthos-autopilot/pipelines.tf:174",
+          "how": "variable"
+        }
+      ],
+      "what": "Cloud Build substitution, set by the trigger Terraform creates: the Cloud Storage object with the Skaffold cache."
+    },
+    {
+      "name": "_CONTAINER_REGISTRY",
+      "secret": false,
+      "units": [
+        "bank-of-anthos",
+        "frontend",
+        "userservice",
+        "contacts",
+        "balancereader",
+        "ledgerwriter",
+        "transactionhistory"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/cloudbuild/ci-pr.yaml:96",
+        "src/frontend/cloudbuild.yaml:23",
+        "src/accounts/cloudbuild.yaml:25",
+        "src/ledger/cloudbuild.yaml:25"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-build-trigger.tf:35",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": "iac/tf-multienv-cicd-anthos-autopilot/pipelines.tf:175",
+          "how": "variable"
+        }
+      ],
+      "what": "Cloud Build substitution, set by the trigger Terraform creates: the Artifact Registry repository the images are pushed to."
+    },
+    {
+      "name": "_SOURCE_STAGING_BUCKET",
+      "secret": false,
+      "units": [
+        "frontend",
+        "userservice",
+        "contacts",
+        "balancereader",
+        "ledgerwriter",
+        "transactionhistory"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "src/frontend/cloudbuild.yaml:48",
+        "src/accounts/cloudbuild.yaml:53",
+        "src/ledger/cloudbuild.yaml:50"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-build-trigger.tf:36",
+          "how": "variable"
+        }
+      ],
+      "what": "Cloud Build substitution, set by the trigger Terraform creates: the bucket Cloud Deploy takes the sources of the release from."
+    },
+    {
+      "name": "_CACHE",
+      "secret": false,
+      "units": [
+        "bank-of-anthos",
+        "frontend",
+        "userservice",
+        "contacts",
+        "balancereader",
+        "ledgerwriter",
+        "transactionhistory"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/cloudbuild/ci-pr.yaml:97",
+        "src/frontend/cloudbuild.yaml:24",
+        "src/accounts/cloudbuild.yaml:26",
+        "src/ledger/cloudbuild.yaml:26"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-build-trigger.tf:37",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": "iac/tf-multienv-cicd-anthos-autopilot/pipelines.tf:176",
+          "how": "variable"
+        }
+      ],
+      "what": "Cloud Build substitution, set by the trigger Terraform creates: the name of the Skaffold cache file; any name other than cache builds without it."
+    },
+    {
+      "name": "_PR_NUMBER",
+      "secret": false,
+      "units": [
+        "bank-of-anthos"
+      ],
+      "used_for": [
+        "builds",
+        "tests",
+        "release"
+      ],
+      "read_in": [
+        ".github/cloudbuild/ci-pr.yaml:93",
+        ".github/cloudbuild/ci-pr.yaml:82"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Cloud Build substitution with the number of the pull request, filled in by Cloud Build for a trigger on pull requests: it names the namespace and the rollout."
     }
   ],
   "logins": [
@@ -4409,12 +8520,15 @@
         "documented_in": "kubernetes-manifests/config.yaml:40"
       },
       "needed_for": [
-        "tests of .github/workflows/ui-tests",
+        "Customer sign-in",
         "Account overview display",
+        "Account overview with a backend that does not answer",
+        "Rejection of an invalid payment or deposit",
         "Payment to a contact",
         "External funds deposit",
         "Customer sign-out",
-        "OAuth authorization and consent"
+        "OAuth authorization and consent",
+        "End-to-end UI verification"
       ],
       "what": "Sign in via the web login form using the seeded demo customer account (testuser, alice, bob, or eve)."
     },
@@ -4432,8 +8546,8 @@
       },
       "needed_for": [
         "Customer registration",
-        "Customer sign-in",
-        "Synthetic load generation"
+        "Synthetic load generation",
+        "End-to-end UI verification"
       ],
       "what": "Self-register a new bank customer account via /signup, which immediately signs in and sets the JWT token cookie."
     },
@@ -4546,15 +8660,52 @@
         "Monolith balance and history lookup"
       ],
       "what": "RS256 Bearer JWT verified by LedgerMonolithController for transactions, balances, and history endpoints."
+    },
+    {
+      "interface": "OAuth consent screen",
+      "unit": "frontend",
+      "method": "form",
+      "at": "src/frontend/frontend.py:373",
+      "has": "@app.route(\"/login\", methods=['GET'])",
+      "external": "External OAuth client",
+      "checked_at": "src/frontend/frontend.py:389",
+      "account": {
+        "from": "seed",
+        "user": "testuser",
+        "env": [
+          "REGISTERED_OAUTH_CLIENT_ID",
+          "ALLOWED_OAUTH_REDIRECT_URI"
+        ],
+        "at": "src/accounts/accounts-db/initdb/1-load-testdata.sh:64"
+      },
+      "needed_for": [
+        "OAuth authorization and consent"
+      ],
+      "what": "Authorization code request of a registered client (response_type=code with client id, redirect address and state): the customer signs in, consents, and the frontend posts the login token to the allowed address. It works only with the two variables set."
+    },
+    {
+      "interface": "Github Actions",
+      "unit": null,
+      "external": "Cloud Artifact Registry",
+      "method": "external provider",
+      "at": ".github/workflows/make-release.yaml:67",
+      "has": "google-github-actions/auth@v2",
+      "account": {
+        "from": "external",
+        "env": [
+          "GCP_WORKLOAD_IDENTITY_PROVIDER",
+          "GCP_SERVICE_ACCOUNT",
+          "GCP_CREDENTIALS_JSON"
+        ],
+        "at": ".github/workflows/make-release.yaml:70"
+      },
+      "needed_for": [
+        "Manual release build and pull request"
+      ],
+      "what": "The release workflow signs in to Google Cloud with workload identity federation, or with a service account key, to push the images."
     }
   ],
   "gaps": [
-    {
-      "class": "no_debug",
-      "unit": "bank-of-anthos",
-      "what": "No whole-system debug command is declared.",
-      "why": "Debug configurations are absent from Makefile, Skaffold configs, and repository dotfiles."
-    },
     {
       "class": "no_unit_tests",
       "unit": "frontend",
@@ -4618,25 +8769,25 @@
     {
       "class": "other_kind",
       "unit": "bank-of-anthos",
-      "what": "Non-test/build/start commands: make checkstyle, make cluster, make monolith-fw-rule, make upgrade-py-deps, docs/releasing/make-release.sh, addlicense check in ci-pr.yaml.",
-      "why": "Linting, dependency upgrades, infrastructure provisioning, and release automation fall outside the five command kinds."
+      "what": "Lint, maintenance and clean-up commands: make checkstyle (Makefile:75), make upgrade-py-deps (Makefile:93), uv add (docs/development.md:77), addlicense (.github/cloudbuild/ci-pr.yaml:32), skaffold delete (.github/cloudbuild/ci-pr.yaml:89, docs/development.md:168), gcloud container clusters delete (README.md:118), gh pr create (.github/workflows/make-release.yaml:109), the backup and restore plans (extras/backup/README.md:59-102).",
+      "why": "Checking style and licences, updating dependencies, removing deployments, opening a pull request and backing up a cluster have no kind among tests, starts, builds, prepares, debug and deploys."
     },
     {
       "class": "other_kind",
       "unit": "iac/tf-anthos-gke",
-      "what": "terraform validate (.github/workflows/terraform-validate-ci.yaml:48); terraform plan, terraform apply and terraform destroy (iac/tf-anthos-gke/README.md:24,26,32).",
-      "why": "Validating, planning, provisioning and tearing down Google Cloud infrastructure fall outside the five command kinds."
+      "what": "terraform validate (.github/workflows/terraform-validate-ci.yaml:48), terraform plan and terraform destroy (iac/tf-anthos-gke/README.md:24,32).",
+      "why": "Validating, previewing and removing infrastructure have no kind of their own."
     },
     {
       "class": "other_kind",
       "unit": "iac/tf-multienv-cicd-anthos-autopilot",
-      "what": "terraform validate (.github/workflows/terraform-validate-ci.yaml:48); terraform init with the gcs backend and terraform apply (docs/ci-cd-pipeline.md:130-131).",
-      "why": "Validating and provisioning Google Cloud infrastructure fall outside the five command kinds."
+      "what": "terraform validate (.github/workflows/terraform-validate-ci.yaml:48).",
+      "why": "A check of the configuration has no kind of its own."
     },
     {
       "class": "other_kind",
       "unit": "frontend",
-      "what": "Lint command: uv run pylint --rcfile=../../.pylintrc *.py (src/frontend/skaffold.yaml:34, Makefile:78).",
+      "what": "Lint command: uv run pylint --rcfile=../../.pylintrc *.py (src/frontend/skaffold.yaml:34, Makefile:78). It is all that skaffold test runs in the frontend pipeline (src/frontend/cloudbuild.yaml:35).",
       "why": "Static code style check rather than unit/integration/UI test."
     },
     {
@@ -4655,25 +8806,25 @@
       "class": "other_kind",
       "unit": "balancereader",
       "what": "Style and coverage commands: ../../../mvnw checkstyle:check and ../../../mvnw jacoco:report (src/ledger/balancereader/skaffold.yaml:39,50).",
-      "why": "Code style and coverage reporting commands fall outside the five command kinds."
+      "why": "Code style and coverage reporting have no kind of their own."
     },
     {
       "class": "other_kind",
       "unit": "ledgerwriter",
       "what": "Style and coverage commands: ../../../mvnw checkstyle:check and ../../../mvnw jacoco:report (src/ledger/ledgerwriter/skaffold.yaml:39,50).",
-      "why": "Code style and coverage reporting commands fall outside the five command kinds."
+      "why": "Code style and coverage reporting have no kind of their own."
     },
     {
       "class": "other_kind",
       "unit": "transactionhistory",
       "what": "Style and coverage commands: ../../../mvnw checkstyle:check and ../../../mvnw jacoco:report (src/ledger/transactionhistory/skaffold.yaml:39,50).",
-      "why": "Code style and coverage reporting commands fall outside the five command kinds."
+      "why": "Code style and coverage reporting have no kind of their own."
     },
     {
       "class": "other_kind",
       "unit": "ledgermonolith",
-      "what": "Deployment and cleanup scripts: src/ledgermonolith/scripts/build-artifacts.sh, deploy-monolith.sh, delete-artifacts.sh, teardown-monolith.sh, and mvn checkstyle:check.",
-      "why": "GCS artifact upload, GCE VM provisioning/teardown, and code style checks fall outside the five command kinds."
+      "what": "Clean-up scripts: src/ledgermonolith/scripts/delete-artifacts.sh and teardown-monolith.sh (src/ledgermonolith/README.md:67,69).",
+      "why": "Deleting the artifacts of the bucket and the VM has no kind of its own."
     },
     {
       "class": "environment_file",
@@ -4684,8 +8835,8 @@
     {
       "class": "secret_in_source",
       "unit": null,
-      "what": "Literal demo passwords and database credentials committed in kubernetes-manifests/config.yaml:42, kubernetes-manifests/accounts-db.yaml:17,19, kubernetes-manifests/ledger-db.yaml:18,20, src/ledgermonolith/config.yaml:45, src/loadgenerator/locustfile.py:28, and .github/workflows/ui-tests/cypress.config.js:51.",
-      "why": "Values are literal demo credentials in tracked configuration/test files and were masked and omitted."
+      "what": "Literal demo passwords, database passwords and addresses with a password committed in manifests, Terraform, scripts, code, tests and guides: secrets.json lists each place and key.",
+      "why": "The values are literal credentials of a sample and were masked and omitted."
     },
     {
       "class": "secret_in_source",
@@ -4696,14 +8847,26 @@
     {
       "class": "outside_repository",
       "unit": "bank-of-anthos",
-      "what": "Cloud Deploy delivery pipelines, GKE cluster credentials, and optional Apigee OAuth authorization server.",
-      "why": "Referenced by cloudbuild.yaml, run_for_env.sh, and frontend OAuth configuration, but hosted in external GCP projects."
+      "what": "The Apigee server of the OAuth example, the running Cloud Deploy pipelines, the clusters and the canonical monolith artifacts of the bucket bank-of-anthos-ci.",
+      "why": "The repository configures them (iac/, extras/apigee, src/ledgermonolith/scripts/deploy-monolith.sh:34) but they live in Google Cloud projects."
     },
     {
       "class": "no_start_outside_containers",
       "unit": "transactionhistory",
-      "what": "no start from source",
+      "what": "transactionhistory has no start from source.",
       "why": "pom.xml:193 sets the spring-boot-maven-plugin mainClass to TransActionHistoryApplication, a class that does not exist (TransactionHistoryApplication.java:39), and POM configuration overrides -Dspring-boot.run.main-class; the service runs only from its Jib image (skaffold.yaml)."
+    },
+    {
+      "class": "not_established",
+      "unit": "bank-of-anthos",
+      "what": "JVM_OPTS is not in environment.",
+      "why": "The manifests of the Java services (kubernetes-manifests/balance-reader.yaml:79, ledger-writer.yaml:75, transaction-history.yaml:83) and src/ledgermonolith/init/ledgermonolith.env:3 set it, but a search of the tracked files finds no command, script or code that reads it: the images have the entry point Jib writes, and the VM runs java -jar without it (src/ledgermonolith/init/install-script.sh:118)."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "accounts-db",
+      "what": "The command that installs the PostgreSQL HA chart with extras/postgres-hpa/helm-postgres-ha/values.yaml, and the variables of its metrics sidecars (lines 47-98).",
+      "why": "The guide (extras/postgres-hpa/README.md) and the README beside the values name no chart version nor helm command, and the images that read the variables are third-party."
     }
   ]
 }

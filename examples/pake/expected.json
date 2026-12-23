@@ -866,7 +866,7 @@
    "evidence": ".github/workflows/release.yml#L21"
   },
   {
-   "name": "npm",
+   "name": "npm registry",
    "kind": "registry",
    "evidence": ".github/workflows/npm-publish.yml#L109"
   },
@@ -891,7 +891,7 @@
    "evidence": "bin/options/icon.ts#L534"
   },
   {
-   "name": "Google Favicons",
+   "name": "Google favicon service",
    "kind": "api",
    "evidence": "bin/options/icon.ts#L535"
   },
@@ -924,6 +924,31 @@
    "name": "uBlock Origin",
    "kind": "data",
    "evidence": "scripts/update-filter-lists.mjs#L28"
+  },
+  {
+   "name": "crates.io",
+   "kind": "registry",
+   "evidence": "src-tauri/Cargo.lock#L8"
+  },
+  {
+   "name": "Docker Hub",
+   "kind": "registry",
+   "evidence": "Dockerfile#L3"
+  },
+  {
+   "name": "npmmirror",
+   "kind": "registry",
+   "evidence": "bin/builders/env.ts#L189"
+  },
+  {
+   "name": "rsProxy",
+   "kind": "registry",
+   "evidence": "bin/helpers/rust.ts#L96"
+  },
+  {
+   "name": "WinGet",
+   "kind": "installer",
+   "evidence": "bin/helpers/rust.ts#L76"
   }
  ],
  "needs": {
@@ -938,13 +963,28 @@
   "rust-toolchain.toml at the repository root pins Rust 1.95.0 for the crate in src-tauri, Cargo.toml asks rust-version 1.85.0, and CI installs stable",
   "NODE_VERSION and PNPM_VERSION are set in the env of four workflows and read by no step: the composite action .github/actions/setup-env hardcodes node 22 and pnpm 10.26.2",
   "icns2png.py is a standalone maintenance script with no manifest; it imports PIL and pip-installs Pillow when it is missing; tests/browser/*.mjs import Playwright, which no manifest declares",
-  ".agents/skills/pake, .claude/skills/pake and .claude/skills/release are symbolic links",
+  ".agents/skills/pake, .claude/skills/pake, .claude/skills/release and .github/copilot-instructions.md are symbolic links",
   "bin/options/icon.ts writes API keys of icon services in the source"
  ],
  "connections": [
   {
    "kind": "config-file",
    "key": "src-tauri/.pake/pake.json",
+   "provided_by": [
+    "pake-cli"
+   ],
+   "used_by": [
+    "pake"
+   ],
+   "evidence": [
+    "bin/helpers/merge.ts",
+    "src-tauri/src/util.rs",
+    "src-tauri/build.rs"
+   ]
+  },
+  {
+   "kind": "config-file",
+   "key": "src-tauri/.pake/tauri.conf.json",
    "provided_by": [
     "pake-cli"
    ],
@@ -968,6 +1008,34 @@
    ],
    "evidence": [
     "bin/builders/BaseBuilder.ts"
+   ]
+  },
+  {
+   "kind": "static-assets",
+   "key": "dist",
+   "provided_by": [
+    "pake-cli"
+   ],
+   "used_by": [
+    "pake"
+   ],
+   "evidence": [
+    "bin/helpers/merge.ts",
+    "src-tauri/tauri.conf.json"
+   ]
+  },
+  {
+   "kind": "embedded-assets",
+   "key": "filters/*.txt.gz",
+   "provided_by": [
+    "pake-cli"
+   ],
+   "used_by": [
+    "pake"
+   ],
+   "evidence": [
+    "scripts/update-filter-lists.mjs",
+    "src-tauri/src/app/content_blocking.rs"
    ]
   }
  ],

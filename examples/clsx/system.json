@@ -3,126 +3,226 @@
   "root": "clsx",
   "scope": "sistema",
   "commit": "925494cf31bcd97d3337aacd34e659e80cae7fe2",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "clsx",
       "type": "altro",
-      "members": ["."],
+      "members": [
+        "."
+      ],
       "what": "Tiny zero-dependency JavaScript and TypeScript utility library for conditionally joining className strings, shipped in full (clsx) and string-only (clsx/lite) modes with a custom Terser bundler, uvu test suite, and benchmark harness.",
       "proof": [
-        { "at": "package.json:2", "has": "\"name\": \"clsx\"" },
-        { "at": "src/index.js:30", "has": "export function clsx()" }
+        {
+          "at": "package.json:2",
+          "has": "\"name\": \"clsx\""
+        },
+        {
+          "at": "src/index.js:30",
+          "has": "export function clsx()"
+        }
       ]
     },
     {
       "name": "ClassName utility library",
       "type": "funzionalità",
       "inside": "clsx",
-      "members": ["src", "clsx.d.ts", "clsx.d.mts", "package.json"],
+      "members": [
+        "src",
+        "clsx.d.ts",
+        "clsx.d.mts",
+        "package.json"
+      ],
       "what": "Core JavaScript runtime and dual CommonJS/ESM TypeScript declarations exposing full clsx and string-only clsx/lite entrypoints.",
       "proof": [
-        { "at": "package.json:11", "has": "\"exports\": {" },
-        { "at": "src/index.js:30", "has": "export function clsx()" }
+        {
+          "at": "package.json:11",
+          "has": "\"exports\": {"
+        },
+        {
+          "at": "src/index.js:30",
+          "has": "export function clsx()"
+        }
       ]
     },
     {
       "name": "Full clsx module",
       "type": "funzionalità",
       "inside": "ClassName utility library",
-      "members": ["src/index.js", "clsx.d.ts", "clsx.d.mts"],
+      "members": [
+        "src/index.js",
+        "clsx.d.ts",
+        "clsx.d.mts"
+      ],
       "what": "Default clsx entrypoint recursively flattening truthy strings, numbers, object keys, and nested arrays into a space-delimited className string.",
       "proof": [
-        { "at": "src/index.js:1", "has": "function toVal(mix)" },
-        { "at": "src/index.js:30", "has": "export function clsx()" }
+        {
+          "at": "src/index.js:1",
+          "has": "function toVal(mix)"
+        },
+        {
+          "at": "src/index.js:30",
+          "has": "export function clsx()"
+        }
       ]
     },
     {
       "name": "Lite clsx module",
       "type": "funzionalità",
       "inside": "ClassName utility library",
-      "members": ["src/lite.js", "clsx.d.ts", "clsx.d.mts"],
+      "members": [
+        "src/lite.js",
+        "clsx.d.ts",
+        "clsx.d.mts"
+      ],
       "what": "Lightweight clsx/lite entrypoint joining only truthy string arguments and ignoring all non-string values.",
       "proof": [
-        { "at": "src/lite.js:1", "has": "export function clsx()" },
-        { "at": "package.json:22", "has": "\"./lite\": {" }
+        {
+          "at": "src/lite.js:1",
+          "has": "export function clsx()"
+        },
+        {
+          "at": "package.json:22",
+          "has": "\"./lite\": {"
+        }
       ]
     },
     {
       "name": "Distribution bundler",
       "type": "altro",
       "inside": "clsx",
-      "members": ["bin"],
+      "members": [
+        "bin"
+      ],
       "what": "Custom Node.js build script (bin/index.js) that reads src/index.js and src/lite.js, transforms ESM into CommonJS and UMD variants, minifies with Terser, and prints gzipped byte sizes.",
       "proof": [
-        { "at": "package.json:42", "has": "\"build\": \"node bin\"" },
-        { "at": "bin/index.js:43", "has": "function bundle(file, entry)" }
+        {
+          "at": "package.json:42",
+          "has": "\"build\": \"node bin\""
+        },
+        {
+          "at": "bin/index.js:43",
+          "has": "function bundle(file, entry)"
+        }
       ]
     },
     {
       "name": "Unit and compatibility test suite",
       "type": "altro",
       "inside": "clsx",
-      "members": ["test"],
+      "members": [
+        "test"
+      ],
       "what": "uvu test suite verifying full clsx behavior, clsx/lite string-only filtering, and drop-in compatibility with classnames using the esm loader.",
       "proof": [
-        { "at": "package.json:43", "has": "\"test\": \"uvu -r esm test\"" },
-        { "at": "test/index.js:8", "has": "test('exports', () => {" }
+        {
+          "at": "package.json:43",
+          "has": "\"test\": \"uvu -r esm test\""
+        },
+        {
+          "at": "test/index.js:8",
+          "has": "test('exports', () => {"
+        }
       ]
     },
     {
       "name": "Benchmark suite",
       "type": "altro",
       "inside": "clsx",
-      "members": ["bench/index.js", "bench/package.json"],
+      "members": [
+        "bench/index.js",
+        "bench/package.json"
+      ],
       "what": "Standalone Benchmark.js harness comparing local built clsx and clsx/lite bundles against published clsx 1.1.0, classnames, and classcat.",
       "proof": [
-        { "at": "bench/index.js:8", "has": "function bench(name, ...args)" },
-        { "at": "bench/package.json:4", "has": "\"benchmark\": \"^2.1.4\"" }
+        {
+          "at": "bench/index.js:8",
+          "has": "function bench(name, ...args)"
+        },
+        {
+          "at": "bench/package.json:4",
+          "has": "\"benchmark\": \"^2.1.4\""
+        }
       ]
     },
     {
       "name": "CI automation",
       "type": "altro",
       "inside": "clsx",
-      "members": [".github/workflows/ci.yml"],
+      "members": [
+        ".github/workflows/ci.yml"
+      ],
       "what": "GitHub Actions workflow installing dependencies, building dist bundles, running uvu tests across Node.js 8-18, and generating c8 coverage reports on Node.js 18.",
       "proof": [
-        { "at": ".github/workflows/ci.yml:1", "has": "name: CI" },
-        { "at": ".github/workflows/ci.yml:32", "has": "run: npm run build" }
+        {
+          "at": ".github/workflows/ci.yml:1",
+          "has": "name: CI"
+        },
+        {
+          "at": ".github/workflows/ci.yml:32",
+          "has": "run: npm run build"
+        }
       ]
     },
     {
       "name": "Consuming application",
       "type": "attore",
       "position": "external",
-      "evidence": ["readme.md:22", "package.json:11"],
+      "evidence": [
+        "readme.md:22",
+        "package.json:11"
+      ],
       "what": "JavaScript or TypeScript application importing clsx or clsx/lite to construct conditional className strings.",
       "proof": [
-        { "at": "readme.md:22", "has": "import clsx from 'clsx';" },
-        { "at": "readme.md:95", "has": "import { clsx } from 'clsx/lite';" }
+        {
+          "at": "readme.md:22",
+          "has": "import clsx from 'clsx';"
+        },
+        {
+          "at": "readme.md:95",
+          "has": "import { clsx } from 'clsx/lite';"
+        }
       ]
     },
     {
       "name": "Developer",
       "type": "attore",
       "position": "external",
-      "evidence": ["package.json:42", "bench/index.js:8"],
+      "evidence": [
+        "package.json:42",
+        "bench/index.js:8"
+      ],
       "what": "Maintainer or contributor building dist bundles, executing uvu tests, or running local performance benchmarks.",
       "proof": [
-        { "at": "package.json:42", "has": "\"build\": \"node bin\"" },
-        { "at": "package.json:43", "has": "\"test\": \"uvu -r esm test\"" }
+        {
+          "at": "package.json:42",
+          "has": "\"build\": \"node bin\""
+        },
+        {
+          "at": "package.json:43",
+          "has": "\"test\": \"uvu -r esm test\""
+        }
       ]
     },
     {
       "name": "dist output directory",
       "type": "filesystem",
       "position": "external",
-      "evidence": ["bin/index.js:44", "bin/index.js:19", "bench/index.js:4"],
+      "evidence": [
+        "bin/index.js:44",
+        "bin/index.js:19",
+        "bench/index.js:4"
+      ],
       "what": "Gitignored dist/ output directory holding minified ESM, CommonJS, and UMD bundle files produced by bin/index.js.",
       "proof": [
-        { "at": "bin/index.js:44", "has": "fs.existsSync('dist') || fs.mkdirSync('dist');" },
-        { "at": "bin/index.js:19", "has": "fs.writeFileSync(file, result.code);" }
+        {
+          "at": "bin/index.js:44",
+          "has": "fs.existsSync('dist') || fs.mkdirSync('dist');"
+        },
+        {
+          "at": "bin/index.js:19",
+          "has": "fs.writeFileSync(file, result.code);"
+        }
       ]
     },
     {
@@ -133,11 +233,19 @@
       "family": "provider",
       "role": "continuous integration runner",
       "mode": "push and pull request workflow triggers",
-      "evidence": [".github/workflows/ci.yml:1"],
+      "evidence": [
+        ".github/workflows/ci.yml:1"
+      ],
       "what": "GitHub Actions CI platform executing the Node.js 8-18 build, test, and coverage matrix on every push and pull request.",
       "proof": [
-        { "at": ".github/workflows/ci.yml:3", "has": "on: [push, pull_request]" },
-        { "at": ".github/workflows/ci.yml:11", "has": "nodejs: [8, 10, 12, 14, 16, 18]" }
+        {
+          "at": ".github/workflows/ci.yml:3",
+          "has": "on: [push, pull_request]"
+        },
+        {
+          "at": ".github/workflows/ci.yml:11",
+          "has": "nodejs: [8, 10, 12, 14, 16, 18]"
+        }
       ]
     },
     {
@@ -148,11 +256,19 @@
       "family": "provider",
       "role": "code coverage reporting service",
       "mode": "HTTPS bash uploader script invoked from CI",
-      "evidence": [".github/workflows/ci.yml:46"],
+      "evidence": [
+        ".github/workflows/ci.yml:46"
+      ],
       "what": "External code coverage platform receiving coverage.lcov reports generated by c8 in the Node.js 18 CI job.",
       "proof": [
-        { "at": ".github/workflows/ci.yml:45", "has": "c8 report --reporter=text-lcov > coverage.lcov" },
-        { "at": ".github/workflows/ci.yml:46", "has": "bash <(curl -s https://codecov.io/bash)" }
+        {
+          "at": ".github/workflows/ci.yml:45",
+          "has": "c8 report --reporter=text-lcov > coverage.lcov"
+        },
+        {
+          "at": ".github/workflows/ci.yml:46",
+          "has": "bash <(curl -s https://codecov.io/bash)"
+        }
       ]
     }
   ],
@@ -160,8 +276,13 @@
     {
       "name": "Conditional className construction (full mode)",
       "area": "funzioni principali",
-      "types": ["funzionale"],
-      "nodes": ["Consuming application", "Full clsx module"],
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Consuming application",
+        "Full clsx module"
+      ],
       "entries": [
         {
           "node": "Consuming application",
@@ -179,18 +300,23 @@
         {
           "from": "Consuming application",
           "to": "Full clsx module",
-          "data": "variadic strings, numbers, objects, and nested arrays",
+          "data": "Process each argument of the full utility",
           "kind": "chiama",
-          "cite": "src/index.js:30",
-          "has": "export function clsx()"
+          "cite": "src/index.js:33",
+          "has": "arguments[i]"
         }
       ]
     },
     {
       "name": "String-only className construction (lite mode)",
       "area": "funzioni principali",
-      "types": ["funzionale"],
-      "nodes": ["Consuming application", "Lite clsx module"],
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Consuming application",
+        "Lite clsx module"
+      ],
       "entries": [
         {
           "node": "Consuming application",
@@ -208,17 +334,19 @@
         {
           "from": "Consuming application",
           "to": "Lite clsx module",
-          "data": "variadic string arguments",
+          "data": "Process each argument of the string-only utility",
           "kind": "chiama",
-          "cite": "src/lite.js:1",
-          "has": "export function clsx()"
+          "cite": "src/lite.js:4",
+          "has": "arguments[i]"
         }
       ]
     },
     {
       "name": "ESM, CJS, and UMD bundle build",
       "area": "esercizio",
-      "types": ["devops"],
+      "types": [
+        "devops"
+      ],
       "nodes": [
         "Developer",
         "Distribution bundler",
@@ -277,7 +405,9 @@
     {
       "name": "Unit and compatibility test execution",
       "area": "esercizio",
-      "types": ["devops"],
+      "types": [
+        "devops"
+      ],
       "nodes": [
         "Developer",
         "Unit and compatibility test suite",
@@ -309,25 +439,27 @@
         {
           "from": "Unit and compatibility test suite",
           "to": "Full clsx module",
-          "data": "unit and classnames compatibility test inputs",
+          "data": "Call the full utility with a string in a test assertion",
           "kind": "chiama",
-          "cite": "test/index.js:4",
-          "has": "import * as mod from '../src';"
+          "cite": "test/index.js:19",
+          "has": "fn('foo')"
         },
         {
           "from": "Unit and compatibility test suite",
           "to": "Lite clsx module",
-          "data": "string and non-string test inputs",
+          "data": "Call the lite utility with a string in a test assertion",
           "kind": "chiama",
-          "cite": "test/lite.js:4",
-          "has": "import * as mod from '../src/lite';"
+          "cite": "test/lite.js:19",
+          "has": "fn('foo')"
         }
       ]
     },
     {
       "name": "Local performance benchmark comparison",
       "area": "esercizio",
-      "types": ["devops"],
+      "types": [
+        "devops"
+      ],
       "nodes": [
         "Developer",
         "Benchmark suite",
@@ -350,10 +482,10 @@
         {
           "from": "Developer",
           "to": "Benchmark suite",
-          "data": "Benchmark.js suite execution",
+          "data": "Benchmark the current implementation against earlier versions",
           "kind": "attiva",
-          "cite": "bench/index.js:8",
-          "has": "function bench(name, ...args)"
+          "cite": "bench/index.js:14",
+          "has": "clsx.apply"
         },
         {
           "from": "dist output directory",
@@ -368,7 +500,9 @@
     {
       "name": "Continuous integration matrix and coverage upload",
       "area": "esercizio",
-      "types": ["devops"],
+      "types": [
+        "devops"
+      ],
       "nodes": [
         "Github Actions",
         "CI automation",
@@ -409,7 +543,15 @@
         {
           "from": "CI automation",
           "to": "Unit and compatibility test suite",
-          "data": "npm test (Node <18) and c8 --include=src npm test (Node >=18)",
+          "data": "run npm test without coverage below Node 18",
+          "kind": "chiama",
+          "cite": ".github/workflows/ci.yml:35",
+          "has": "run: npm test"
+        },
+        {
+          "from": "CI automation",
+          "to": "Unit and compatibility test suite",
+          "data": "run tests with coverage on Node 18 or newer",
           "kind": "chiama",
           "cite": ".github/workflows/ci.yml:39",
           "has": "run: c8 --include=src npm test"
@@ -426,18 +568,50 @@
     }
   ],
   "areas": [
-    { "name": "accesso e identità", "present": false },
-    { "name": "funzioni principali", "present": true },
-    { "name": "pagamenti e abbonamenti", "present": false },
-    { "name": "dati dell'utente", "present": false },
-    { "name": "integrazioni esterne", "present": false },
-    { "name": "comunicazioni", "present": false },
-    { "name": "amministrazione", "present": false },
-    { "name": "esercizio", "present": true }
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": false
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
   ],
   "packages": [
-    { "path": ".", "manifest": "package.json", "kind": "npm-package" },
-    { "path": "bench", "manifest": "bench/package.json", "kind": "npm-package" }
+    {
+      "path": ".",
+      "manifest": "package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "bench",
+      "manifest": "bench/package.json",
+      "kind": "npm-package"
+    }
   ],
   "gaps": [
     {

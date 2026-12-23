@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "voting-app",
   "commit": "63e9150ca17af4ed05880d4245e486481f73fcb4",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "starts",
@@ -86,7 +86,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "starts",
+      "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "root": ".",
@@ -132,7 +132,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "starts",
+      "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "root": ".",
@@ -1026,6 +1026,60 @@
       "what": "Writes the files posta and postb, the request bodies that ab sends.",
       "note": "A RUN step of the Dockerfile: the two files are made while the image is built.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "vote",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/call-docker-build-vote.yaml:26",
+      "has": "dockersamples/.github/.github/workflows/reusable-docker-build.yaml@main",
+      "what": "Delegate the vote image build to the reusable Docker workflow. Publication is conditional on the event. Pull requests are for builds only.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dockersamples/.github/.github/workflows/reusable-docker-build.yaml@main",
+        "job": "call-docker-build",
+        "conditional": true
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "result",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/call-docker-build-result.yaml:26",
+      "has": "dockersamples/.github/.github/workflows/reusable-docker-build.yaml@main",
+      "what": "Delegate the result image build to the reusable Docker workflow. Publication is conditional on the event. Pull requests are for builds only.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dockersamples/.github/.github/workflows/reusable-docker-build.yaml@main",
+        "job": "call-docker-build",
+        "conditional": true
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "Worker",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/call-docker-build-worker.yaml:26",
+      "has": "dockersamples/.github/.github/workflows/reusable-docker-build.yaml@main",
+      "what": "Delegate the worker image build to the reusable Docker workflow. Publication is conditional on the event. Pull requests are for builds only.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dockersamples/.github/.github/workflows/reusable-docker-build.yaml@main",
+        "job": "call-docker-build",
+        "conditional": true
+      }
     }
   ],
   "environment": [
@@ -1295,6 +1349,27 @@
         }
       ],
       "what": "The Docker Hub token for the publication of the images: a secret of the repository, passed by the three workflows."
+    },
+    {
+      "name": "FLASK_ENV",
+      "secret": false,
+      "required": false,
+      "read_in": "vote/Dockerfile:19",
+      "default_in": null,
+      "what": "The vote image sets the Flask environment flag. The effect depends on the Flask version.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [
+        "vote"
+      ],
+      "set_in": [
+        {
+          "at": "vote/Dockerfile:19",
+          "where": "dockerfile",
+          "how": "literal"
+        }
+      ]
     }
   ],
   "logins": [],
@@ -1338,8 +1413,8 @@
     {
       "class": "outside_repository",
       "unit": null,
-      "what": "no CI command: the three workflows have no run steps",
-      "why": "they call the reusable workflow dockersamples/.github/.github/workflows/reusable-docker-build.yaml@main with the context, the image names, the tags and the platforms: the build and push commands are outside the repository"
+      "what": "Implementation of the reusable Docker build and push job",
+      "why": "The three workflow calls specify contexts, images and tag rules, but the job body and exact publication conditions reside in another repository at a mutable ref."
     },
     {
       "class": "other_kind",

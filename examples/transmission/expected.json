@@ -217,6 +217,17 @@
       }
     },
     {
+      "name": "transmission-gtk-po",
+      "kind": "cmake-target",
+      "root": "po",
+      "manifest": "po/CMakeLists.txt",
+      "source_roots": ["po"],
+      "depends_on": [],
+      "config": {
+        "build_tags": ["ENABLE_NLS"]
+      }
+    },
+    {
       "name": "vdkqueue",
       "kind": "cmake-target",
       "root": "macosx/VDKQueue",
@@ -270,6 +281,15 @@
       "config": {
         "include_dirs": ["third-party/wildmat"]
       }
+    },
+    {
+      "name": "pack-msi",
+      "kind": "cmake-target",
+      "root": "dist/msi",
+      "manifest": "dist/msi/CMakeLists.txt",
+      "source_roots": ["dist/msi"],
+      "depends_on": ["transmission-daemon", "transmission-qt", "transmission-remote", "transmission-create", "transmission-edit", "transmission-show", "transmission-web"],
+      "config": {}
     },
     {
       "name": "subprocess-test",
@@ -476,19 +496,22 @@
     "members": [
       "cli",
       "daemon",
+      "dist/msi",
       "gtk",
       "libtransmission",
       "libtransmission-app",
       "macosx",
       "macosx/QuickLookExtension",
       "macosx/VDKQueue",
+      "po",
       "qt",
       "tests/libtransmission",
       "tests/libtransmission-app",
       "tests/qt",
       "third-party/madler-crcany",
       "third-party/wildmat",
-      "utils"
+      "utils",
+      "web"
     ]
   },
   "toolchains": [
@@ -576,11 +599,15 @@
   "services": [
     { "name": "Transmission Port Check", "kind": "http-service", "evidence": "libtransmission/rpcimpl.cc#L1530" },
     { "name": "Transmission Sparkle Appcast", "kind": "update-feed", "evidence": "macosx/Info.plist.in#L87" },
-    { "name": "BitTorrent Trackers", "kind": "peer-discovery", "evidence": "libtransmission/announcer-http.cc#L260" },
-    { "name": "BitTorrent DHT Network", "kind": "peer-discovery", "evidence": "libtransmission/tr-dht.cc#L145" },
-    { "name": "UPnP / NAT-PMP Router", "kind": "network-gateway", "evidence": "libtransmission/port-forwarding.cc#L14" },
-    { "name": "Blocklist HTTP Feed", "kind": "http-service", "evidence": "libtransmission/rpcimpl.cc#L2835" },
-    { "name": "Web Seeds", "kind": "http-service", "evidence": "libtransmission/webseed.cc#L512" }
+    { "name": "BitTorrent Trackers", "kind": "peer-discovery", "evidence": "libtransmission/announcer-http.cc#L289" },
+    { "name": "BitTorrent DHT Network", "kind": "peer-discovery", "evidence": "libtransmission/tr-dht.cc#L116" },
+    { "name": "UPnP / NAT-PMP Router", "kind": "network-gateway", "evidence": "libtransmission/port-forwarding-upnp.cc#L175" },
+    { "name": "Blocklist HTTP Feed", "kind": "http-service", "evidence": "libtransmission/rpcimpl.cc#L1658" },
+    { "name": "Web Seeds", "kind": "http-service", "evidence": "libtransmission/webseed.cc#L512" },
+    { "name": "Torrent File Web Servers", "kind": "http-service", "evidence": "libtransmission/rpcimpl.cc#L1878" },
+    { "name": "Public IP Address Lookup", "kind": "http-service", "evidence": "libtransmission/session-settings.h#L124" },
+    { "name": "DuckDuckGo Icons", "kind": "http-service", "evidence": "macosx/TrackerCell.mm#L203" },
+    { "name": "Tracker Site Favicons", "kind": "http-service", "evidence": "libtransmission-app/favicon-cache.h#L97" }
   ],
   "connections": [
     {

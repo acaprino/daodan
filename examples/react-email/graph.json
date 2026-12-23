@@ -9,25 +9,103 @@
       "tool": "pnpm",
       "lockfile": "pnpm-lock.yaml",
       "languages": [
-        "typescript"
+        "typescript",
+        "javascript"
       ],
       "technologies": [
         "pnpm",
-        "Turborepo",
-        "Vitest",
-        "Playwright",
-        "React",
-        "Next.js",
+        "turborepo",
+        "vitest",
+        "playwright",
         "biomejs",
+        "changesets",
+        "pkg-pr-new",
+        "octokit",
+        "tsx",
+        "tsdown",
         "rollup",
         "typescript",
-        "vite"
+        "vite",
+        "renovate",
+        "github.actions"
       ],
       "runnable": false,
-      "description": "Root of the pnpm and Turborepo workspace: shared scripts for build, test, lint and release.",
+      "description": "Root of the pnpm and Turborepo workspace: shared scripts for build, test, lint and the versioning and publication of the packages (scripts/).",
       "category": "support",
       "kind": "workspace",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "pnpm",
+          "version": "12.18.0",
+          "declared_in": "package.json:49"
+        },
+        {
+          "tool": "node",
+          "version": "24",
+          "declared_in": ".github/workflows/tests.yml:30"
+        },
+        {
+          "tool": "turborepo",
+          "version": "2.9.14",
+          "declared_in": "package.json:44"
+        },
+        {
+          "tool": "vitest",
+          "version": "4.1.12",
+          "declared_in": "package.json:47"
+        },
+        {
+          "tool": "playwright",
+          "version": "1.59.1",
+          "declared_in": "package.json:38"
+        },
+        {
+          "tool": "biomejs",
+          "version": "2.4.12",
+          "declared_in": "package.json:25"
+        },
+        {
+          "tool": "changesets",
+          "version": "2.31.0",
+          "declared_in": "package.json:26"
+        },
+        {
+          "tool": "pkg-pr-new",
+          "version": "0.0.91",
+          "declared_in": "package.json:37"
+        },
+        {
+          "tool": "octokit",
+          "version": "7.0.6",
+          "declared_in": "package.json:29"
+        },
+        {
+          "tool": "tsx",
+          "version": "4.23.15",
+          "declared_in": "pnpm-workspace.yaml:67"
+        },
+        {
+          "tool": "tsdown",
+          "version": "0.21.9",
+          "declared_in": "pnpm-workspace.yaml:66"
+        },
+        {
+          "tool": "rollup",
+          "version": "4.60.1",
+          "declared_in": "package.json:40"
+        },
+        {
+          "tool": "typescript",
+          "version": "5.9.3",
+          "declared_in": "pnpm-workspace.yaml:68"
+        },
+        {
+          "tool": "vite",
+          "version": "7.3.7",
+          "declared_in": "pnpm-workspace.yaml:69"
+        }
+      ]
     },
     {
       "name": "demo",
@@ -36,11 +114,9 @@
       "tool": "pnpm",
       "lockfile": "pnpm-lock.yaml",
       "languages": [
-        "typescript",
-        "javascript"
+        "typescript"
       ],
       "technologies": [
-        "React Email demo",
         "react",
         "react-dom",
         "tailwind",
@@ -50,7 +126,29 @@
       "description": "Preview app of the checked-in example email templates, served by the email CLI run from source.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "react",
+          "version": "19.2.4",
+          "declared_in": "pnpm-workspace.yaml:60"
+        },
+        {
+          "tool": "react-dom",
+          "version": "19.2.4",
+          "declared_in": "pnpm-workspace.yaml:61"
+        },
+        {
+          "tool": "tailwind",
+          "version": "^4.1.18",
+          "declared_in": "pnpm-workspace.yaml:64"
+        },
+        {
+          "tool": "nextjs",
+          "version": "16.4.6",
+          "declared_in": "pnpm-workspace.yaml:55"
+        }
+      ]
     },
     {
       "name": "docs",
@@ -59,17 +157,24 @@
       "tool": "pnpm",
       "lockfile": "pnpm-lock.yaml",
       "languages": [
-        "typescript",
-        "javascript"
+        "mdx",
+        "css"
       ],
       "technologies": [
-        "Mintlify"
+        "mintlify"
       ],
       "runnable": false,
       "description": "The Mintlify documentation site of React Email.",
       "category": "support",
       "kind": "docs",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "mint",
+          "version": "4.2.1158",
+          "declared_in": "apps/docs/package.json:6"
+        }
+      ]
     },
     {
       "name": "web",
@@ -79,25 +184,128 @@
       "lockfile": "pnpm-lock.yaml",
       "languages": [
         "typescript",
-        "javascript"
+        "javascript",
+        "css"
       ],
       "technologies": [
-        "Next.js",
-        "tiptap",
+        "nextjs",
         "react",
         "react-dom",
-        "postcss",
+        "tiptap",
         "tailwind",
+        "postcss",
         "typescript",
-        "webpack",
-        "zod"
+        "zod",
+        "babel",
+        "radixui",
+        "lucideicons",
+        "threejs",
+        "react-three-fiber",
+        "framer-motion",
+        "ioredis",
+        "rate-limiter-flexible",
+        "supabase-js",
+        "resend-sdk",
+        "vitest"
       ],
       "runnable": true,
-      "description": "The react.email website, a Next.js app with the component gallery and editor examples.",
+      "description": "The react.email website, a Next.js app with the component gallery, the editor examples, the templates list and the two APIs that send a test email and score a message for spam.",
       "category": "module",
       "kind": "app",
       "surfaces": [
         "web"
+      ],
+      "toolchains": [
+        {
+          "tool": "nextjs",
+          "version": "16.4.6",
+          "declared_in": "pnpm-workspace.yaml:55"
+        },
+        {
+          "tool": "react",
+          "version": "19.2.4",
+          "declared_in": "pnpm-workspace.yaml:60"
+        },
+        {
+          "tool": "react-dom",
+          "version": "19.2.4",
+          "declared_in": "pnpm-workspace.yaml:61"
+        },
+        {
+          "tool": "tiptap",
+          "version": "3.32.2",
+          "declared_in": "apps/web/package.json:30"
+        },
+        {
+          "tool": "tailwind",
+          "version": "^4.1.18",
+          "declared_in": "pnpm-workspace.yaml:64"
+        },
+        {
+          "tool": "postcss",
+          "version": "8.5.29",
+          "declared_in": "pnpm-workspace.yaml:58"
+        },
+        {
+          "tool": "typescript",
+          "version": "5.9.3",
+          "declared_in": "pnpm-workspace.yaml:68"
+        },
+        {
+          "tool": "zod",
+          "version": "4.6.7",
+          "declared_in": "pnpm-workspace.yaml:71"
+        },
+        {
+          "tool": "babel",
+          "version": "7.29.2",
+          "declared_in": "pnpm-workspace.yaml:29"
+        },
+        {
+          "tool": "radixui",
+          "version": "1.1.13",
+          "declared_in": "pnpm-workspace.yaml:34"
+        },
+        {
+          "tool": "lucideicons",
+          "version": "0.577.0",
+          "declared_in": "apps/web/package.json:37"
+        },
+        {
+          "tool": "threejs",
+          "version": "0.170.0",
+          "declared_in": "apps/web/package.json:46"
+        },
+        {
+          "tool": "react-three-fiber",
+          "version": "9.6.0",
+          "declared_in": "apps/web/package.json:23"
+        },
+        {
+          "tool": "framer-motion",
+          "version": "12.38.0",
+          "declared_in": "pnpm-workspace.yaml:51"
+        },
+        {
+          "tool": "ioredis",
+          "version": "5.10.1",
+          "declared_in": "apps/web/package.json:36"
+        },
+        {
+          "tool": "rate-limiter-flexible",
+          "version": "11.1.0",
+          "declared_in": "apps/web/package.json:40"
+        },
+        {
+          "tool": "supabase-js",
+          "version": "2.103.3",
+          "declared_in": "apps/web/package.json:25"
+        },
+        {
+          "tool": "resend-sdk",
+          "version": "6.12.0",
+          "declared_in": "pnpm-workspace.yaml:62"
+        }
       ]
     },
     {
@@ -111,15 +319,33 @@
         "javascript"
       ],
       "technologies": [
-        "Tailwind CSS",
         "react",
-        "react-dom"
+        "react-dom",
+        "tinybench"
       ],
       "runnable": false,
       "description": "tinybench benchmarks that measure the rendering cost of the Tailwind component.",
       "category": "support",
       "kind": "benchmark",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "react",
+          "version": "19.2.4",
+          "declared_in": "pnpm-workspace.yaml:60"
+        },
+        {
+          "tool": "react-dom",
+          "version": "19.2.4",
+          "declared_in": "pnpm-workspace.yaml:61"
+        },
+        {
+          "tool": "tinybench",
+          "version": "3.1.0",
+          "declared_in": "pnpm-workspace.yaml:65"
+        }
+      ],
+      "note": "The script flamegraph-render-tailwind names src/tailwind-render, a file that is not in the repository."
     },
     {
       "name": "@benchmarks/ui",
@@ -128,18 +354,30 @@
       "tool": "pnpm",
       "lockfile": "pnpm-lock.yaml",
       "languages": [
-        "typescript",
-        "javascript"
+        "typescript"
       ],
       "technologies": [
-        "React",
+        "tinybench",
         "typescript"
       ],
       "runnable": false,
       "description": "tinybench benchmarks that time email previews served by the preview server.",
       "category": "support",
       "kind": "benchmark",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "tinybench",
+          "version": "3.1.0",
+          "declared_in": "pnpm-workspace.yaml:65"
+        },
+        {
+          "tool": "typescript",
+          "version": "5.9.3",
+          "declared_in": "pnpm-workspace.yaml:68"
+        }
+      ],
+      "note": "Both benchmarks start node_modules/react-email/dist/cli/index.js, while the bin of react-email is dist/cli/index.mjs, and open /preview/magic-links/notion-magic-link, while the template of apps/demo is in emails/Community/magic-links."
     },
     {
       "name": "create-email",
@@ -148,19 +386,37 @@
       "tool": "pnpm",
       "lockfile": "pnpm-lock.yaml",
       "languages": [
-        "typescript",
-        "javascript"
+        "javascript",
+        "typescript"
       ],
       "technologies": [
-        "Node.js",
-        "react",
-        "typescript"
+        "nodejs",
+        "commander",
+        "typescript",
+        "vitest"
       ],
       "runnable": true,
       "description": "Command line that scaffolds a new React Email project from a template.",
       "category": "module",
       "kind": "cli",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": ">=20.0.0",
+          "declared_in": "packages/create-email/package.json:33"
+        },
+        {
+          "tool": "commander",
+          "version": "^13.0.0",
+          "declared_in": "pnpm-workspace.yaml:49"
+        },
+        {
+          "tool": "typescript",
+          "version": "5.9.3",
+          "declared_in": "pnpm-workspace.yaml:68"
+        }
+      ]
     },
     {
       "name": "@react-email/editor",
@@ -170,23 +426,78 @@
       "lockfile": "pnpm-lock.yaml",
       "languages": [
         "typescript",
-        "javascript"
+        "css"
       ],
       "technologies": [
-        "React editor",
         "react",
         "react-dom",
         "tiptap",
+        "prismjs",
+        "radixui",
         "testinglibrary",
         "playwright",
         "postcss",
-        "typescript"
+        "tsdown",
+        "typescript",
+        "vitest"
       ],
       "runnable": false,
       "description": "A rich text editor for editing and building email templates.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": ">=20.0.0",
+          "declared_in": "packages/editor/package.json:99"
+        },
+        {
+          "tool": "react",
+          "version": "^18.0 || ^19.0 || ^19.0.0-rc",
+          "declared_in": "packages/editor/package.json:102"
+        },
+        {
+          "tool": "react-dom",
+          "version": "^18.0 || ^19.0 || ^19.0.0-rc",
+          "declared_in": "packages/editor/package.json:103"
+        },
+        {
+          "tool": "tiptap",
+          "version": "^3.32.2",
+          "declared_in": "packages/editor/package.json:133"
+        },
+        {
+          "tool": "prismjs",
+          "version": "^1.30.0",
+          "declared_in": "packages/editor/package.json:137"
+        },
+        {
+          "tool": "radixui",
+          "version": "^1.0.0",
+          "declared_in": "packages/editor/package.json:108"
+        },
+        {
+          "tool": "testinglibrary",
+          "version": "16.3.2",
+          "declared_in": "packages/editor/package.json:140"
+        },
+        {
+          "tool": "playwright",
+          "version": "1.59.1",
+          "declared_in": "packages/editor/package.json:145"
+        },
+        {
+          "tool": "postcss",
+          "version": "8.5.29",
+          "declared_in": "packages/editor/package.json:146"
+        },
+        {
+          "tool": "typescript",
+          "version": "5.9.3",
+          "declared_in": "packages/editor/package.json:150"
+        }
+      ]
     },
     {
       "name": "react-email",
@@ -195,25 +506,121 @@
       "tool": "pnpm",
       "lockfile": "pnpm-lock.yaml",
       "languages": [
-        "typescript",
-        "javascript"
+        "typescript"
       ],
       "technologies": [
-        "React Email CLI",
+        "nodejs",
         "react",
         "react-dom",
+        "commander",
         "esbuild",
-        "marked",
+        "chokidar",
         "socketio",
+        "conf",
+        "jiti",
+        "nypm",
+        "marked",
+        "prismjs",
         "tailwind",
+        "css-tree",
+        "babel",
         "nextjs",
-        "typescript"
+        "tsdown",
+        "typescript",
+        "vitest"
       ],
       "runnable": true,
       "description": "The email command line (dev, build, start, export of a live preview of email templates) and the React Email components.",
       "category": "module",
       "kind": "cli",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": ">=20.19.0",
+          "declared_in": "packages/react-email/package.json:44"
+        },
+        {
+          "tool": "react",
+          "version": "^18.0 || ^19.0 || ^19.0.0-rc",
+          "declared_in": "packages/react-email/package.json:47"
+        },
+        {
+          "tool": "react-dom",
+          "version": "^18.0 || ^19.0 || ^19.0.0-rc",
+          "declared_in": "packages/react-email/package.json:48"
+        },
+        {
+          "tool": "commander",
+          "version": "^13.0.0",
+          "declared_in": "pnpm-workspace.yaml:49"
+        },
+        {
+          "tool": "esbuild",
+          "version": "^0.28.0",
+          "declared_in": "packages/react-email/package.json:58"
+        },
+        {
+          "tool": "chokidar",
+          "version": "^5.0.0",
+          "declared_in": "packages/react-email/package.json:54"
+        },
+        {
+          "tool": "socketio",
+          "version": "^4.8.1",
+          "declared_in": "packages/react-email/package.json:67"
+        },
+        {
+          "tool": "conf",
+          "version": "^15.0.2",
+          "declared_in": "packages/react-email/package.json:56"
+        },
+        {
+          "tool": "jiti",
+          "version": "2.6.1",
+          "declared_in": "packages/react-email/package.json:59"
+        },
+        {
+          "tool": "nypm",
+          "version": "0.6.6",
+          "declared_in": "pnpm-workspace.yaml:56"
+        },
+        {
+          "tool": "marked",
+          "version": "^15.0.12",
+          "declared_in": "packages/react-email/package.json:61"
+        },
+        {
+          "tool": "prismjs",
+          "version": "^1.30.0",
+          "declared_in": "packages/react-email/package.json:65"
+        },
+        {
+          "tool": "tailwind",
+          "version": "^4.1.18",
+          "declared_in": "pnpm-workspace.yaml:64"
+        },
+        {
+          "tool": "css-tree",
+          "version": "3.2.1",
+          "declared_in": "packages/react-email/package.json:57"
+        },
+        {
+          "tool": "babel",
+          "version": "7.29.2",
+          "declared_in": "pnpm-workspace.yaml:29"
+        },
+        {
+          "tool": "nextjs",
+          "version": "16.4.6",
+          "declared_in": "pnpm-workspace.yaml:55"
+        },
+        {
+          "tool": "typescript",
+          "version": "5.9.3",
+          "declared_in": "pnpm-workspace.yaml:68"
+        }
+      ]
     },
     {
       "name": "@react-email/render",
@@ -222,22 +629,66 @@
       "tool": "pnpm",
       "lockfile": "pnpm-lock.yaml",
       "languages": [
-        "typescript",
-        "javascript"
+        "typescript"
       ],
       "technologies": [
-        "React DOM streaming",
-        "prettier",
         "react",
+        "react-dom",
+        "prettier",
+        "html-to-text",
         "jsdom",
         "playwright",
-        "typescript"
+        "tsdown",
+        "typescript",
+        "vitest"
       ],
       "runnable": false,
       "description": "Transforms React components into HTML email templates.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": ">=20.19.0",
+          "declared_in": "packages/render/package.json:119"
+        },
+        {
+          "tool": "react",
+          "version": "^18.0 || ^19.0 || ^19.0.0-rc",
+          "declared_in": "packages/render/package.json:128"
+        },
+        {
+          "tool": "react-dom",
+          "version": "^18.0 || ^19.0 || ^19.0.0-rc",
+          "declared_in": "packages/render/package.json:129"
+        },
+        {
+          "tool": "prettier",
+          "version": "^3.5.3",
+          "declared_in": "packages/render/package.json:125"
+        },
+        {
+          "tool": "html-to-text",
+          "version": "^10.0.1",
+          "declared_in": "packages/render/package.json:123"
+        },
+        {
+          "tool": "jsdom",
+          "version": "26.1.0",
+          "declared_in": "packages/render/package.json:137"
+        },
+        {
+          "tool": "playwright",
+          "version": "1.59.1",
+          "declared_in": "packages/render/package.json:138"
+        },
+        {
+          "tool": "typescript",
+          "version": "5.9.3",
+          "declared_in": "pnpm-workspace.yaml:68"
+        }
+      ]
     },
     {
       "name": "tsconfig",
@@ -246,17 +697,17 @@
       "tool": "pnpm",
       "lockfile": "pnpm-lock.yaml",
       "languages": [
-        "typescript",
-        "javascript"
+        "json"
       ],
       "technologies": [
-        "TypeScript config"
+        "typescript"
       ],
       "runnable": false,
       "description": "Shared TypeScript configuration files of the workspace.",
       "category": "support",
       "kind": "config",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": []
     },
     {
       "name": "@react-email/ui",
@@ -266,26 +717,110 @@
       "lockfile": "pnpm-lock.yaml",
       "languages": [
         "typescript",
-        "javascript"
+        "javascript",
+        "css"
       ],
       "technologies": [
-        "React",
-        "esbuild",
         "nextjs",
-        "babel",
-        "postcss",
+        "react",
         "react-dom",
+        "esbuild",
+        "jiti",
+        "babel",
         "socketio",
+        "next-safe-action",
+        "resend-sdk",
+        "radixui",
+        "framer-motion",
         "tailwind",
+        "postcss",
         "typescript",
-        "zod"
+        "zod",
+        "vitest"
       ],
       "runnable": true,
-      "description": "The Next.js preview app that shows email templates live in the browser.",
+      "description": "The Next.js preview app that shows email templates live in the browser, checks them and uploads them to Resend. The react-email command line starts or builds it.",
       "category": "module",
       "kind": "app",
       "surfaces": [
         "web"
+      ],
+      "toolchains": [
+        {
+          "tool": "nextjs",
+          "version": "16.4.6",
+          "declared_in": "pnpm-workspace.yaml:55"
+        },
+        {
+          "tool": "react",
+          "version": "19.2.4",
+          "declared_in": "pnpm-workspace.yaml:60"
+        },
+        {
+          "tool": "react-dom",
+          "version": "19.2.4",
+          "declared_in": "pnpm-workspace.yaml:61"
+        },
+        {
+          "tool": "esbuild",
+          "version": "0.28.2",
+          "declared_in": "pnpm-workspace.yaml:50"
+        },
+        {
+          "tool": "jiti",
+          "version": "2.6.1",
+          "declared_in": "packages/ui/package.json:30"
+        },
+        {
+          "tool": "babel",
+          "version": "7.29.2",
+          "declared_in": "pnpm-workspace.yaml:29"
+        },
+        {
+          "tool": "socketio",
+          "version": "4.8.3",
+          "declared_in": "packages/ui/package.json:77"
+        },
+        {
+          "tool": "next-safe-action",
+          "version": "8.7.3",
+          "declared_in": "packages/ui/package.json:66"
+        },
+        {
+          "tool": "resend-sdk",
+          "version": "6.12.0",
+          "declared_in": "pnpm-workspace.yaml:62"
+        },
+        {
+          "tool": "radixui",
+          "version": "1.1.13",
+          "declared_in": "pnpm-workspace.yaml:34"
+        },
+        {
+          "tool": "framer-motion",
+          "version": "12.38.0",
+          "declared_in": "pnpm-workspace.yaml:51"
+        },
+        {
+          "tool": "tailwind",
+          "version": "^4.1.18",
+          "declared_in": "pnpm-workspace.yaml:64"
+        },
+        {
+          "tool": "postcss",
+          "version": "8.5.29",
+          "declared_in": "pnpm-workspace.yaml:58"
+        },
+        {
+          "tool": "typescript",
+          "version": "5.9.3",
+          "declared_in": "pnpm-workspace.yaml:68"
+        },
+        {
+          "tool": "zod",
+          "version": "4.6.7",
+          "declared_in": "pnpm-workspace.yaml:71"
+        }
       ]
     },
     {
@@ -295,17 +830,18 @@
       "tool": "pnpm",
       "lockfile": "pnpm-lock.yaml",
       "languages": [
-        "typescript",
         "javascript"
       ],
       "technologies": [
+        "nodejs",
         "tsx"
       ],
       "runnable": false,
       "description": "Private wrapper that runs the email command line from its TypeScript source with tsx.",
       "category": "support",
       "kind": "tooling",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": []
     },
     {
       "name": "playground",
@@ -314,19 +850,1018 @@
       "tool": "pnpm",
       "lockfile": "pnpm-lock.yaml",
       "languages": [
-        "typescript",
-        "javascript"
+        "typescript"
       ],
       "technologies": [
-        "React Email preview",
         "react",
         "react-dom"
       ],
       "runnable": false,
-      "description": "Playground to experiment with the components from source in the live preview.",
+      "description": "Playground to experiment with the components from source in the live preview (stub.ts re-exports the sources of packages/react-email).",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "react",
+          "version": "19.2.4",
+          "declared_in": "pnpm-workspace.yaml:60"
+        },
+        {
+          "tool": "react-dom",
+          "version": "19.2.4",
+          "declared_in": "pnpm-workspace.yaml:61"
+        }
+      ]
+    },
+    {
+      "name": "react-email-starter",
+      "root": "packages/create-email/template",
+      "manifest": "packages/create-email/template/package.json",
+      "tool": "npm",
+      "lockfile": null,
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "react",
+        "react-dom"
+      ],
+      "runnable": false,
+      "description": "Project template that create-email copies into a new folder: four sample emails and the dev, build and export scripts of the email command.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "react",
+          "version": "19.2.4",
+          "declared_in": "packages/create-email/template/package.json:13"
+        },
+        {
+          "tool": "react-dom",
+          "version": "19.2.4",
+          "declared_in": "packages/create-email/template/package.json:12"
+        }
+      ],
+      "note": "INSERT_REACT_EMAIL_VERSION in its manifest is replaced by create-email with the version it reads from the npm registry."
+    },
+    {
+      "name": "nextjs-with-tailwind",
+      "root": "packages/react-email/src/components/tailwind/e2e/nextjs",
+      "manifest": "packages/react-email/src/components/tailwind/e2e/nextjs/package.json",
+      "tool": "npm",
+      "lockfile": null,
+      "languages": [
+        "typescript",
+        "javascript"
+      ],
+      "technologies": [
+        "nextjs",
+        "react",
+        "react-dom",
+        "typescript"
+      ],
+      "runnable": false,
+      "description": "Next.js fixture that the end-to-end test of react-email installs and builds with the locally published package.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "nextjs",
+          "version": "^16",
+          "declared_in": "packages/react-email/src/components/tailwind/e2e/nextjs/package.json:13"
+        },
+        {
+          "tool": "react",
+          "version": "^19",
+          "declared_in": "packages/react-email/src/components/tailwind/e2e/nextjs/package.json:14"
+        },
+        {
+          "tool": "react-dom",
+          "version": "^19",
+          "declared_in": "packages/react-email/src/components/tailwind/e2e/nextjs/package.json:15"
+        },
+        {
+          "tool": "typescript",
+          "version": "^5",
+          "declared_in": "packages/react-email/src/components/tailwind/e2e/nextjs/package.json:21"
+        }
+      ]
+    },
+    {
+      "name": "vite-with-tailwind",
+      "root": "packages/react-email/src/components/tailwind/e2e/vite",
+      "manifest": "packages/react-email/src/components/tailwind/e2e/vite/package.json",
+      "tool": "npm",
+      "lockfile": null,
+      "languages": [
+        "typescript",
+        "html"
+      ],
+      "technologies": [
+        "vite",
+        "react",
+        "react-dom",
+        "typescript"
+      ],
+      "runnable": false,
+      "description": "Vite fixture that the end-to-end test of react-email installs and builds with the locally published package.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "vite",
+          "version": "^7.3.1",
+          "declared_in": "packages/react-email/src/components/tailwind/e2e/vite/package.json:22"
+        },
+        {
+          "tool": "react",
+          "version": "^19",
+          "declared_in": "packages/react-email/src/components/tailwind/e2e/vite/package.json:14"
+        },
+        {
+          "tool": "react-dom",
+          "version": "^19",
+          "declared_in": "packages/react-email/src/components/tailwind/e2e/vite/package.json:15"
+        },
+        {
+          "tool": "typescript",
+          "version": "^5.2.2",
+          "declared_in": "packages/react-email/src/components/tailwind/e2e/vite/package.json:21"
+        }
+      ]
+    },
+    {
+      "name": "render-nextjs-integration",
+      "root": "packages/render/e2e/nextjs",
+      "manifest": "packages/render/e2e/nextjs/package.json",
+      "tool": "npm",
+      "lockfile": null,
+      "languages": [
+        "typescript",
+        "javascript",
+        "css"
+      ],
+      "technologies": [
+        "nextjs",
+        "react",
+        "react-dom",
+        "tailwind",
+        "typescript"
+      ],
+      "runnable": false,
+      "description": "Next.js fixture that renders an email in a client page, a Node.js route and an edge route for the end-to-end test of @react-email/render.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "nextjs",
+          "version": "^16.4.6",
+          "declared_in": "packages/render/e2e/nextjs/package.json:13"
+        },
+        {
+          "tool": "react",
+          "version": "^19.2.6",
+          "declared_in": "packages/render/e2e/nextjs/package.json:14"
+        },
+        {
+          "tool": "react-dom",
+          "version": "^19.2.6",
+          "declared_in": "packages/render/e2e/nextjs/package.json:15"
+        },
+        {
+          "tool": "tailwind",
+          "version": "^4",
+          "declared_in": "packages/render/e2e/nextjs/package.json:22"
+        },
+        {
+          "tool": "typescript",
+          "version": "^5",
+          "declared_in": "packages/render/e2e/nextjs/package.json:23"
+        }
+      ]
+    },
+    {
+      "name": "render-vite-integration",
+      "root": "packages/render/e2e/vite",
+      "manifest": "packages/render/e2e/vite/package.json",
+      "tool": "npm",
+      "lockfile": null,
+      "languages": [
+        "typescript",
+        "html"
+      ],
+      "technologies": [
+        "vite",
+        "react",
+        "react-dom",
+        "typescript"
+      ],
+      "runnable": false,
+      "description": "Vite fixture that renders an email in the browser for the end-to-end test of @react-email/render.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "vite",
+          "version": "^8.0.11",
+          "declared_in": "packages/render/e2e/vite/package.json:28"
+        },
+        {
+          "tool": "react",
+          "version": "^19.2.6",
+          "declared_in": "packages/render/e2e/vite/package.json:14"
+        },
+        {
+          "tool": "react-dom",
+          "version": "^19.2.6",
+          "declared_in": "packages/render/e2e/vite/package.json:15"
+        },
+        {
+          "tool": "typescript",
+          "version": "~5.7.2",
+          "declared_in": "packages/render/e2e/vite/package.json:26"
+        }
+      ]
+    },
+    {
+      "name": "react-email-with-aws-ses",
+      "root": "examples/aws-ses",
+      "manifest": "examples/aws-ses/package.json",
+      "tool": "npm",
+      "lockfile": null,
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "tsdown",
+        "react",
+        "@aws-sdk/client-ses",
+        "typescript"
+      ],
+      "runnable": false,
+      "description": "Example script that renders a template with react-email and sends it with AWS Simple Email Service.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "tsdown",
+          "version": "0.21.9",
+          "declared_in": "examples/aws-ses/package.json:23"
+        },
+        {
+          "tool": "react",
+          "version": "19.2.4",
+          "declared_in": "examples/aws-ses/package.json:19"
+        },
+        {
+          "tool": "@aws-sdk/client-ses",
+          "version": "3.1038.0",
+          "declared_in": "examples/aws-ses/package.json:17"
+        },
+        {
+          "tool": "typescript",
+          "version": "5.9.3",
+          "declared_in": "examples/aws-ses/package.json:24"
+        }
+      ]
+    },
+    {
+      "name": "react-email-with-azure-communication-email",
+      "root": "examples/azure-communication-email",
+      "manifest": "examples/azure-communication-email/package.json",
+      "tool": "npm",
+      "lockfile": null,
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "tsdown",
+        "react",
+        "@azure/communication-email",
+        "typescript"
+      ],
+      "runnable": false,
+      "description": "Example script that renders a template with react-email and sends it with Azure Communication Services Email.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "tsdown",
+          "version": "0.21.9",
+          "declared_in": "examples/azure-communication-email/package.json:23"
+        },
+        {
+          "tool": "react",
+          "version": "19.2.4",
+          "declared_in": "examples/azure-communication-email/package.json:19"
+        },
+        {
+          "tool": "@azure/communication-email",
+          "version": "1.1.0",
+          "declared_in": "examples/azure-communication-email/package.json:17"
+        },
+        {
+          "tool": "typescript",
+          "version": "5.9.3",
+          "declared_in": "examples/azure-communication-email/package.json:24"
+        }
+      ]
+    },
+    {
+      "name": "react-email-with-brevo",
+      "root": "examples/brevo",
+      "manifest": "examples/brevo/package.json",
+      "tool": "npm",
+      "lockfile": null,
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "tsdown",
+        "react",
+        "@getbrevo/brevo",
+        "typescript"
+      ],
+      "runnable": false,
+      "description": "Example script that renders a template with react-email and sends it with Brevo.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "tsdown",
+          "version": "0.21.9",
+          "declared_in": "examples/brevo/package.json:23"
+        },
+        {
+          "tool": "react",
+          "version": "19.2.4",
+          "declared_in": "examples/brevo/package.json:19"
+        },
+        {
+          "tool": "@getbrevo/brevo",
+          "version": "6.0.2",
+          "declared_in": "examples/brevo/package.json:17"
+        },
+        {
+          "tool": "typescript",
+          "version": "5.9.3",
+          "declared_in": "examples/brevo/package.json:24"
+        }
+      ]
+    },
+    {
+      "name": "react-email-with-eusend",
+      "root": "examples/eusend",
+      "manifest": "examples/eusend/package.json",
+      "tool": "npm",
+      "lockfile": null,
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "tsdown",
+        "react",
+        "@eusend_dev/sdk",
+        "typescript"
+      ],
+      "runnable": false,
+      "description": "Example script that renders a template with react-email and sends it with Eusend.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "tsdown",
+          "version": "0.21.9",
+          "declared_in": "examples/eusend/package.json:23"
+        },
+        {
+          "tool": "react",
+          "version": "19.2.4",
+          "declared_in": "examples/eusend/package.json:19"
+        },
+        {
+          "tool": "@eusend_dev/sdk",
+          "version": "0.15.1",
+          "declared_in": "examples/eusend/package.json:17"
+        },
+        {
+          "tool": "typescript",
+          "version": "5.9.3",
+          "declared_in": "examples/eusend/package.json:24"
+        }
+      ]
+    },
+    {
+      "name": "react-email-with-lettermint",
+      "root": "examples/lettermint",
+      "manifest": "examples/lettermint/package.json",
+      "tool": "npm",
+      "lockfile": null,
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "tsdown",
+        "react",
+        "lettermint",
+        "typescript"
+      ],
+      "runnable": false,
+      "description": "Example script that renders a template with react-email and sends it with Lettermint.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "tsdown",
+          "version": "0.21.9",
+          "declared_in": "examples/lettermint/package.json:23"
+        },
+        {
+          "tool": "react",
+          "version": "19.2.4",
+          "declared_in": "examples/lettermint/package.json:19"
+        },
+        {
+          "tool": "lettermint",
+          "version": "2.6.0",
+          "declared_in": "examples/lettermint/package.json:17"
+        },
+        {
+          "tool": "typescript",
+          "version": "5.9.3",
+          "declared_in": "examples/lettermint/package.json:24"
+        }
+      ]
+    },
+    {
+      "name": "react-email-with-mailchimp-transactional",
+      "root": "examples/mailchimp-transactional",
+      "manifest": "examples/mailchimp-transactional/package.json",
+      "tool": "npm",
+      "lockfile": null,
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "tsdown",
+        "react",
+        "@mailchimp/mailchimp_transactional",
+        "typescript"
+      ],
+      "runnable": false,
+      "description": "Example script that renders a template with react-email and sends it with Mailchimp Transactional.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "tsdown",
+          "version": "0.21.9",
+          "declared_in": "examples/mailchimp-transactional/package.json:24"
+        },
+        {
+          "tool": "react",
+          "version": "19.2.4",
+          "declared_in": "examples/mailchimp-transactional/package.json:19"
+        },
+        {
+          "tool": "@mailchimp/mailchimp_transactional",
+          "version": "1.4.1",
+          "declared_in": "examples/mailchimp-transactional/package.json:17"
+        },
+        {
+          "tool": "typescript",
+          "version": "5.9.3",
+          "declared_in": "examples/mailchimp-transactional/package.json:25"
+        }
+      ]
+    },
+    {
+      "name": "react-email-with-mailersend",
+      "root": "examples/mailersend",
+      "manifest": "examples/mailersend/package.json",
+      "tool": "npm",
+      "lockfile": null,
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "tsdown",
+        "react",
+        "mailersend",
+        "typescript"
+      ],
+      "runnable": false,
+      "description": "Example script that renders a template with react-email and sends it with MailerSend.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "tsdown",
+          "version": "0.21.9",
+          "declared_in": "examples/mailersend/package.json:23"
+        },
+        {
+          "tool": "react",
+          "version": "19.2.4",
+          "declared_in": "examples/mailersend/package.json:19"
+        },
+        {
+          "tool": "mailersend",
+          "version": "2.8.0",
+          "declared_in": "examples/mailersend/package.json:18"
+        },
+        {
+          "tool": "typescript",
+          "version": "5.9.3",
+          "declared_in": "examples/mailersend/package.json:24"
+        }
+      ]
+    },
+    {
+      "name": "react-email-with-mailgun",
+      "root": "examples/mailgun",
+      "manifest": "examples/mailgun/package.json",
+      "tool": "npm",
+      "lockfile": null,
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "tsdown",
+        "react",
+        "mailgun.js",
+        "typescript"
+      ],
+      "runnable": false,
+      "description": "Example script that renders a template with react-email and sends it with Mailgun.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "tsdown",
+          "version": "0.19.0",
+          "declared_in": "examples/mailgun/package.json:24"
+        },
+        {
+          "tool": "react",
+          "version": "19.0.0",
+          "declared_in": "examples/mailgun/package.json:20"
+        },
+        {
+          "tool": "mailgun.js",
+          "version": "^12.7.1",
+          "declared_in": "examples/mailgun/package.json:17"
+        },
+        {
+          "tool": "typescript",
+          "version": "5.9.3",
+          "declared_in": "examples/mailgun/package.json:25"
+        }
+      ]
+    },
+    {
+      "name": "react-email-with-mailtrap",
+      "root": "examples/mailtrap",
+      "manifest": "examples/mailtrap/package.json",
+      "tool": "npm",
+      "lockfile": null,
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "tsdown",
+        "react",
+        "mailtrap",
+        "typescript"
+      ],
+      "runnable": false,
+      "description": "Example script that renders a template with react-email and sends it with Mailtrap.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "tsdown",
+          "version": "0.21.9",
+          "declared_in": "examples/mailtrap/package.json:23"
+        },
+        {
+          "tool": "react",
+          "version": "19.2.4",
+          "declared_in": "examples/mailtrap/package.json:19"
+        },
+        {
+          "tool": "mailtrap",
+          "version": "4.9.0",
+          "declared_in": "examples/mailtrap/package.json:17"
+        },
+        {
+          "tool": "typescript",
+          "version": "5.9.3",
+          "declared_in": "examples/mailtrap/package.json:24"
+        }
+      ]
+    },
+    {
+      "name": "react-email-with-nodemailer",
+      "root": "examples/nodemailer",
+      "manifest": "examples/nodemailer/package.json",
+      "tool": "npm",
+      "lockfile": null,
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "tsdown",
+        "react",
+        "nodemailer",
+        "typescript"
+      ],
+      "runnable": false,
+      "description": "Example script that renders a template with react-email and sends it with Forward Email SMTP.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "tsdown",
+          "version": "0.21.9",
+          "declared_in": "examples/nodemailer/package.json:24"
+        },
+        {
+          "tool": "react",
+          "version": "19.2.4",
+          "declared_in": "examples/nodemailer/package.json:19"
+        },
+        {
+          "tool": "nodemailer",
+          "version": "10.1.7",
+          "declared_in": "examples/nodemailer/package.json:18"
+        },
+        {
+          "tool": "typescript",
+          "version": "5.9.3",
+          "declared_in": "examples/nodemailer/package.json:25"
+        }
+      ]
+    },
+    {
+      "name": "react-email-with-plunk",
+      "root": "examples/plunk",
+      "manifest": "examples/plunk/package.json",
+      "tool": "npm",
+      "lockfile": null,
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "tsdown",
+        "react",
+        "@plunk/node",
+        "typescript"
+      ],
+      "runnable": false,
+      "description": "Example script that renders a template with react-email and sends it with Plunk.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "tsdown",
+          "version": "0.21.9",
+          "declared_in": "examples/plunk/package.json:23"
+        },
+        {
+          "tool": "react",
+          "version": "19.2.4",
+          "declared_in": "examples/plunk/package.json:19"
+        },
+        {
+          "tool": "@plunk/node",
+          "version": "3.0.3",
+          "declared_in": "examples/plunk/package.json:17"
+        },
+        {
+          "tool": "typescript",
+          "version": "5.9.3",
+          "declared_in": "examples/plunk/package.json:24"
+        }
+      ]
+    },
+    {
+      "name": "react-email-with-postmark",
+      "root": "examples/postmark",
+      "manifest": "examples/postmark/package.json",
+      "tool": "npm",
+      "lockfile": null,
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "tsdown",
+        "react",
+        "postmark",
+        "typescript"
+      ],
+      "runnable": false,
+      "description": "Example script that renders a template with react-email and sends it with Postmark.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "tsdown",
+          "version": "0.21.9",
+          "declared_in": "examples/postmark/package.json:23"
+        },
+        {
+          "tool": "react",
+          "version": "19.2.4",
+          "declared_in": "examples/postmark/package.json:19"
+        },
+        {
+          "tool": "postmark",
+          "version": "3.11.0",
+          "declared_in": "examples/postmark/package.json:17"
+        },
+        {
+          "tool": "typescript",
+          "version": "5.9.3",
+          "declared_in": "examples/postmark/package.json:24"
+        }
+      ]
+    },
+    {
+      "name": "react-email-with-rasket",
+      "root": "examples/rasket",
+      "manifest": "examples/rasket/package.json",
+      "tool": "npm",
+      "lockfile": null,
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "tsdown",
+        "react",
+        "rasket",
+        "typescript"
+      ],
+      "runnable": false,
+      "description": "Example script that renders a template with react-email and sends it with Rasket.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "tsdown",
+          "version": "0.21.9",
+          "declared_in": "examples/rasket/package.json:23"
+        },
+        {
+          "tool": "react",
+          "version": "19.2.4",
+          "declared_in": "examples/rasket/package.json:19"
+        },
+        {
+          "tool": "rasket",
+          "version": "0.7.0",
+          "declared_in": "examples/rasket/package.json:17"
+        },
+        {
+          "tool": "typescript",
+          "version": "5.9.3",
+          "declared_in": "examples/rasket/package.json:24"
+        }
+      ]
+    },
+    {
+      "name": "react-email-with-resend",
+      "root": "examples/resend",
+      "manifest": "examples/resend/package.json",
+      "tool": "npm",
+      "lockfile": null,
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "nextjs",
+        "react",
+        "resend-sdk",
+        "typescript"
+      ],
+      "runnable": false,
+      "description": "Next.js example whose API route renders a template and sends it with Resend.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "nextjs",
+          "version": "16.4.6",
+          "declared_in": "examples/resend/package.json:12"
+        },
+        {
+          "tool": "react",
+          "version": "19.2.4",
+          "declared_in": "examples/resend/package.json:14"
+        },
+        {
+          "tool": "resend-sdk",
+          "version": "6.4.0",
+          "declared_in": "examples/resend/package.json:16"
+        },
+        {
+          "tool": "typescript",
+          "version": "5.9.3",
+          "declared_in": "examples/resend/package.json:22"
+        }
+      ]
+    },
+    {
+      "name": "react-email-with-next-scaleway",
+      "root": "examples/scaleway/next",
+      "manifest": "examples/scaleway/next/package.json",
+      "tool": "npm",
+      "lockfile": null,
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "nextjs",
+        "react",
+        "@scaleway/sdk",
+        "typescript"
+      ],
+      "runnable": false,
+      "description": "Next.js example whose API route renders a template and sends it with Scaleway Transactional Email.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "nextjs",
+          "version": "16.4.6",
+          "declared_in": "examples/scaleway/next/package.json:13"
+        },
+        {
+          "tool": "react",
+          "version": "19.2.4",
+          "declared_in": "examples/scaleway/next/package.json:15"
+        },
+        {
+          "tool": "@scaleway/sdk",
+          "version": "1.42.0",
+          "declared_in": "examples/scaleway/next/package.json:12"
+        },
+        {
+          "tool": "typescript",
+          "version": "5.9.3",
+          "declared_in": "examples/scaleway/next/package.json:22"
+        }
+      ]
+    },
+    {
+      "name": "react-email-with-node-scaleway",
+      "root": "examples/scaleway/node",
+      "manifest": "examples/scaleway/node/package.json",
+      "tool": "npm",
+      "lockfile": null,
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "tsdown",
+        "react",
+        "@scaleway/sdk",
+        "typescript"
+      ],
+      "runnable": false,
+      "description": "Example script that renders a template with react-email and sends it with Scaleway Transactional Email.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "tsdown",
+          "version": "0.21.9",
+          "declared_in": "examples/scaleway/node/package.json:22"
+        },
+        {
+          "tool": "react",
+          "version": "19.2.4",
+          "declared_in": "examples/scaleway/node/package.json:18"
+        },
+        {
+          "tool": "@scaleway/sdk",
+          "version": "1.42.0",
+          "declared_in": "examples/scaleway/node/package.json:16"
+        },
+        {
+          "tool": "typescript",
+          "version": "5.9.3",
+          "declared_in": "examples/scaleway/node/package.json:23"
+        }
+      ]
+    },
+    {
+      "name": "react-email-with-sendgrid",
+      "root": "examples/sendgrid",
+      "manifest": "examples/sendgrid/package.json",
+      "tool": "npm",
+      "lockfile": null,
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "tsdown",
+        "react",
+        "@sendgrid/mail",
+        "typescript"
+      ],
+      "runnable": false,
+      "description": "Example script that renders a template with react-email and sends it with Sendgrid.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "tsdown",
+          "version": "0.21.9",
+          "declared_in": "examples/sendgrid/package.json:23"
+        },
+        {
+          "tool": "react",
+          "version": "19.2.4",
+          "declared_in": "examples/sendgrid/package.json:19"
+        },
+        {
+          "tool": "@sendgrid/mail",
+          "version": "7.7.0",
+          "declared_in": "examples/sendgrid/package.json:17"
+        },
+        {
+          "tool": "typescript",
+          "version": "5.9.3",
+          "declared_in": "examples/sendgrid/package.json:24"
+        }
+      ]
+    },
+    {
+      "name": "react-email-with-zeptomail",
+      "root": "examples/zeptomail",
+      "manifest": "examples/zeptomail/package.json",
+      "tool": "npm",
+      "lockfile": null,
+      "languages": [
+        "typescript"
+      ],
+      "technologies": [
+        "tsdown",
+        "react",
+        "zeptomail",
+        "typescript"
+      ],
+      "runnable": false,
+      "description": "Example script that renders a template with react-email and sends it with ZeptoMail.",
+      "category": "support",
+      "kind": "example",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "tsdown",
+          "version": "0.21.9",
+          "declared_in": "examples/zeptomail/package.json:23"
+        },
+        {
+          "tool": "react",
+          "version": "19.2.4",
+          "declared_in": "examples/zeptomail/package.json:19"
+        },
+        {
+          "tool": "zeptomail",
+          "version": "8.0.1",
+          "declared_in": "examples/zeptomail/package.json:17"
+        },
+        {
+          "tool": "typescript",
+          "version": "5.9.3",
+          "declared_in": "examples/zeptomail/package.json:24"
+        }
+      ]
     }
   ],
   "module_edges": [
@@ -334,182 +1869,182 @@
       "from": "demo",
       "to": "react-email",
       "kind": "dependency",
-      "at": "apps/demo/package.json",
+      "at": "apps/demo/package.json:12",
       "via": "workspace-dependency"
     },
     {
       "from": "demo",
       "to": "email-dev",
       "kind": "dependency",
-      "at": "apps/demo/package.json",
+      "at": "apps/demo/package.json:13",
       "via": "workspace-dependency"
     },
     {
       "from": "demo",
       "to": "tsconfig",
-      "kind": "dependency",
-      "at": "apps/demo/package.json",
+      "kind": "dev-dependency",
+      "at": "apps/demo/package.json:19",
       "via": "workspace-dependency"
     },
     {
       "from": "demo",
       "to": "@react-email/ui",
-      "kind": "dependency",
-      "at": "apps/demo/package.json",
+      "kind": "dev-dependency",
+      "at": "apps/demo/package.json:20",
       "via": "workspace-dependency"
     },
     {
       "from": "web",
       "to": "@react-email/editor",
       "kind": "dependency",
-      "at": "apps/web/package.json",
+      "at": "apps/web/package.json:20",
       "via": "workspace-dependency"
     },
     {
       "from": "web",
       "to": "@react-email/render",
       "kind": "dependency",
-      "at": "apps/web/package.json",
+      "at": "apps/web/package.json:21",
       "via": "workspace-dependency"
     },
     {
       "from": "web",
       "to": "email-dev",
       "kind": "dependency",
-      "at": "apps/web/package.json",
+      "at": "apps/web/package.json:34",
       "via": "workspace-dependency"
     },
     {
       "from": "web",
       "to": "react-email",
       "kind": "dependency",
-      "at": "apps/web/package.json",
+      "at": "apps/web/package.json:43",
       "via": "workspace-dependency"
     },
     {
       "from": "web",
       "to": "@react-email/ui",
-      "kind": "dependency",
-      "at": "apps/web/package.json",
+      "kind": "dev-dependency",
+      "at": "apps/web/package.json:56",
       "via": "workspace-dependency"
     },
     {
       "from": "web",
       "to": "tsconfig",
-      "kind": "dependency",
-      "at": "apps/web/package.json",
+      "kind": "dev-dependency",
+      "at": "apps/web/package.json:67",
       "via": "workspace-dependency"
     },
     {
       "from": "@benchmarks/tailwind-component",
       "to": "@react-email/render",
       "kind": "dependency",
-      "at": "benchmarks/tailwind/package.json",
+      "at": "benchmarks/tailwind/package.json:17",
       "via": "workspace-dependency"
     },
     {
       "from": "@benchmarks/tailwind-component",
       "to": "react-email",
       "kind": "dependency",
-      "at": "benchmarks/tailwind/package.json",
+      "at": "benchmarks/tailwind/package.json:18",
       "via": "workspace-dependency"
     },
     {
       "from": "@benchmarks/tailwind-component",
       "to": "tsconfig",
-      "kind": "dependency",
-      "at": "benchmarks/tailwind/package.json",
+      "kind": "dev-dependency",
+      "at": "benchmarks/tailwind/package.json:25",
       "via": "workspace-dependency"
     },
     {
       "from": "@benchmarks/ui",
       "to": "react-email",
       "kind": "dependency",
-      "at": "benchmarks/ui/package.json",
+      "at": "benchmarks/ui/package.json:16",
       "via": "workspace-dependency"
     },
     {
       "from": "@benchmarks/ui",
       "to": "tsconfig",
-      "kind": "dependency",
-      "at": "benchmarks/ui/package.json",
+      "kind": "dev-dependency",
+      "at": "benchmarks/ui/package.json:20",
       "via": "workspace-dependency"
     },
     {
       "from": "create-email",
       "to": "tsconfig",
-      "kind": "dependency",
-      "at": "packages/create-email/package.json",
+      "kind": "dev-dependency",
+      "at": "packages/create-email/package.json:41",
       "via": "workspace-dependency"
     },
     {
       "from": "@react-email/editor",
       "to": "react-email",
       "kind": "dependency",
-      "at": "packages/editor/package.json",
+      "at": "packages/editor/package.json:107",
       "via": "workspace-dependency"
     },
     {
       "from": "@react-email/editor",
       "to": "tsconfig",
-      "kind": "dependency",
-      "at": "packages/editor/package.json",
+      "kind": "dev-dependency",
+      "at": "packages/editor/package.json:148",
       "via": "workspace-dependency"
     },
     {
       "from": "react-email",
       "to": "@react-email/render",
       "kind": "dependency",
-      "at": "packages/react-email/package.json",
+      "at": "packages/react-email/package.json:53",
       "via": "workspace-dependency"
     },
     {
       "from": "@react-email/render",
       "to": "tsconfig",
-      "kind": "dependency",
-      "at": "packages/render/package.json",
+      "kind": "dev-dependency",
+      "at": "packages/render/package.json:140",
       "via": "workspace-dependency"
     },
     {
       "from": "@react-email/ui",
       "to": "react-email",
-      "kind": "dependency",
-      "at": "packages/ui/package.json",
+      "kind": "dev-dependency",
+      "at": "packages/ui/package.json:47",
       "via": "workspace-dependency"
     },
     {
       "from": "playground",
       "to": "react-email",
       "kind": "dependency",
-      "at": "playground/package.json",
+      "at": "playground/package.json:14",
       "via": "workspace-dependency"
     },
     {
       "from": "playground",
       "to": "email-dev",
-      "kind": "dependency",
-      "at": "playground/package.json",
+      "kind": "dev-dependency",
+      "at": "playground/package.json:17",
       "via": "workspace-dependency"
     },
     {
       "from": "playground",
       "to": "@react-email/ui",
-      "kind": "dependency",
-      "at": "playground/package.json",
+      "kind": "dev-dependency",
+      "at": "playground/package.json:18",
       "via": "workspace-dependency"
     },
     {
       "from": "playground",
       "to": "tsconfig",
-      "kind": "dependency",
-      "at": "playground/package.json",
+      "kind": "dev-dependency",
+      "at": "playground/package.json:19",
       "via": "workspace-dependency"
     },
     {
       "from": "react-email-monorepo",
       "to": "tsconfig",
-      "kind": "dependency",
-      "at": "package.json",
+      "kind": "dev-dependency",
+      "at": "package.json:41",
       "via": "workspace-dependency"
     },
     {
@@ -525,6 +2060,14 @@
       "kind": "http",
       "at": "packages/ui/src/components/toolbar/spam-assassin.tsx:51",
       "via": "POST /api/check-spam on react.email"
+    },
+    {
+      "from": "@react-email/ui",
+      "to": "web",
+      "kind": "http",
+      "at": "packages/ui/src/app/preview/[...slug]/page.tsx:105",
+      "via": "POST /api/check-spam on react.email",
+      "note": "Only while the preview is built as a static site; a failure is a warning."
     },
     {
       "from": "react-email-monorepo",
@@ -603,6 +2146,266 @@
       "to": "playground",
       "kind": "workspace-member",
       "at": "pnpm-workspace.yaml:7"
+    },
+    {
+      "from": "react-email",
+      "to": "@react-email/ui",
+      "kind": "launches",
+      "at": "packages/react-email/src/cli/utils/preview/start-dev-server.ts:171",
+      "via": "Next.js server created in the CLI process on the folder of @react-email/ui",
+      "note": "The package is not a declared dependency: get-ui-location.ts resolves it from the project of the user and offers to install it."
+    },
+    {
+      "from": "react-email",
+      "to": "@react-email/ui",
+      "kind": "embeds",
+      "at": "packages/react-email/src/cli/commands/build.ts:223",
+      "via": "copy of the preview app into .react-email, then its build script"
+    },
+    {
+      "from": "react-email",
+      "to": "@react-email/ui",
+      "kind": "message",
+      "at": "packages/react-email/src/cli/utils/preview/hot-reloading/setup-hot-reloading.ts:37",
+      "via": "Socket.IO event reload"
+    },
+    {
+      "from": "email-dev",
+      "to": "react-email",
+      "kind": "launches",
+      "at": "packages/react-email/dev/index.js:13",
+      "via": "child process: tsx on src/cli/index.ts"
+    },
+    {
+      "from": "create-email",
+      "to": "react-email-starter",
+      "kind": "assets",
+      "at": "packages/create-email/src/index.js:75",
+      "via": "copy of the template folder"
+    },
+    {
+      "from": "@benchmarks/ui",
+      "to": "react-email",
+      "kind": "launches",
+      "at": "benchmarks/ui/src/utils/run-server.ts:13",
+      "via": "child process: the built CLI with dev"
+    },
+    {
+      "from": "@benchmarks/ui",
+      "to": "demo",
+      "kind": "assets",
+      "at": "benchmarks/ui/src/utils/run-server.ts:14",
+      "via": "working folder of the preview server"
+    },
+    {
+      "from": "@benchmarks/ui",
+      "to": "@react-email/ui",
+      "kind": "http",
+      "at": "benchmarks/ui/src/email-previews.ts:19",
+      "via": "GET /preview/magic-links/notion-magic-link"
+    },
+    {
+      "from": "web",
+      "to": "docs",
+      "kind": "http",
+      "at": "apps/web/next.config.ts:32",
+      "via": "rewrite of /docs/* to the documentation hosted by Mintlify"
+    },
+    {
+      "from": "react-email-starter",
+      "to": "react-email",
+      "kind": "dependency",
+      "at": "packages/create-email/template/package.json:11",
+      "via": "npm package, version written by create-email"
+    },
+    {
+      "from": "react-email-starter",
+      "to": "@react-email/ui",
+      "kind": "dev-dependency",
+      "at": "packages/create-email/template/package.json:16",
+      "via": "npm package, version written by create-email"
+    },
+    {
+      "from": "nextjs-with-tailwind",
+      "to": "react-email",
+      "kind": "dependency",
+      "at": "packages/react-email/src/components/tailwind/e2e/nextjs/package.json:12",
+      "via": "file dependency on the copy that yalc publishes"
+    },
+    {
+      "from": "nextjs-with-tailwind",
+      "to": "react-email",
+      "kind": "tests",
+      "at": "packages/react-email/src/components/tailwind/e2e/integrations.spec.ts:34",
+      "via": "end-to-end test that builds the fixture with the published copy"
+    },
+    {
+      "from": "vite-with-tailwind",
+      "to": "react-email",
+      "kind": "dependency",
+      "at": "packages/react-email/src/components/tailwind/e2e/vite/package.json:13",
+      "via": "file dependency on the copy that yalc publishes"
+    },
+    {
+      "from": "vite-with-tailwind",
+      "to": "react-email",
+      "kind": "tests",
+      "at": "packages/react-email/src/components/tailwind/e2e/integrations.spec.ts:42",
+      "via": "end-to-end test that builds the fixture with the published copy"
+    },
+    {
+      "from": "render-nextjs-integration",
+      "to": "@react-email/render",
+      "kind": "dependency",
+      "at": "packages/render/e2e/nextjs/package.json:12",
+      "via": "file dependency on the copy that yalc publishes"
+    },
+    {
+      "from": "render-nextjs-integration",
+      "to": "@react-email/render",
+      "kind": "tests",
+      "at": "packages/render/e2e/integrations.spec.ts:212",
+      "via": "end-to-end test that builds the fixture with the published copy"
+    },
+    {
+      "from": "render-vite-integration",
+      "to": "@react-email/render",
+      "kind": "dependency",
+      "at": "packages/render/e2e/vite/package.json:13",
+      "via": "file dependency on the copy that yalc publishes"
+    },
+    {
+      "from": "render-vite-integration",
+      "to": "@react-email/render",
+      "kind": "tests",
+      "at": "packages/render/e2e/integrations.spec.ts:267",
+      "via": "end-to-end test that builds the fixture with the published copy"
+    },
+    {
+      "from": "react-email-with-aws-ses",
+      "to": "react-email",
+      "kind": "dependency",
+      "at": "examples/aws-ses/package.json:18",
+      "via": "npm package react-email 6.0.3, not the workspace source"
+    },
+    {
+      "from": "react-email-with-azure-communication-email",
+      "to": "react-email",
+      "kind": "dependency",
+      "at": "examples/azure-communication-email/package.json:18",
+      "via": "npm package react-email 6.0.3, not the workspace source"
+    },
+    {
+      "from": "react-email-with-brevo",
+      "to": "react-email",
+      "kind": "dependency",
+      "at": "examples/brevo/package.json:18",
+      "via": "npm package react-email 6.0.3, not the workspace source"
+    },
+    {
+      "from": "react-email-with-eusend",
+      "to": "react-email",
+      "kind": "dependency",
+      "at": "examples/eusend/package.json:18",
+      "via": "npm package react-email 6.0.3, not the workspace source"
+    },
+    {
+      "from": "react-email-with-lettermint",
+      "to": "react-email",
+      "kind": "dependency",
+      "at": "examples/lettermint/package.json:18",
+      "via": "npm package react-email 6.0.3, not the workspace source"
+    },
+    {
+      "from": "react-email-with-mailchimp-transactional",
+      "to": "react-email",
+      "kind": "dependency",
+      "at": "examples/mailchimp-transactional/package.json:18",
+      "via": "npm package react-email 6.0.3, not the workspace source"
+    },
+    {
+      "from": "react-email-with-mailersend",
+      "to": "react-email",
+      "kind": "dependency",
+      "at": "examples/mailersend/package.json:17",
+      "via": "npm package react-email 6.0.3, not the workspace source"
+    },
+    {
+      "from": "react-email-with-mailgun",
+      "to": "react-email",
+      "kind": "dependency",
+      "at": "examples/mailgun/package.json:19",
+      "via": "npm package react-email 6.0.3, not the workspace source"
+    },
+    {
+      "from": "react-email-with-mailtrap",
+      "to": "react-email",
+      "kind": "dependency",
+      "at": "examples/mailtrap/package.json:18",
+      "via": "npm package react-email 6.0.3, not the workspace source"
+    },
+    {
+      "from": "react-email-with-nodemailer",
+      "to": "react-email",
+      "kind": "dependency",
+      "at": "examples/nodemailer/package.json:17",
+      "via": "npm package react-email 6.0.3, not the workspace source"
+    },
+    {
+      "from": "react-email-with-plunk",
+      "to": "react-email",
+      "kind": "dependency",
+      "at": "examples/plunk/package.json:18",
+      "via": "npm package react-email 6.0.3, not the workspace source"
+    },
+    {
+      "from": "react-email-with-postmark",
+      "to": "react-email",
+      "kind": "dependency",
+      "at": "examples/postmark/package.json:18",
+      "via": "npm package react-email 6.0.3, not the workspace source"
+    },
+    {
+      "from": "react-email-with-rasket",
+      "to": "react-email",
+      "kind": "dependency",
+      "at": "examples/rasket/package.json:18",
+      "via": "npm package react-email 6.0.3, not the workspace source"
+    },
+    {
+      "from": "react-email-with-resend",
+      "to": "react-email",
+      "kind": "dependency",
+      "at": "examples/resend/package.json:13",
+      "via": "npm package react-email 6.0.3, not the workspace source"
+    },
+    {
+      "from": "react-email-with-next-scaleway",
+      "to": "react-email",
+      "kind": "dependency",
+      "at": "examples/scaleway/next/package.json:14",
+      "via": "npm package react-email 6.0.3, not the workspace source"
+    },
+    {
+      "from": "react-email-with-node-scaleway",
+      "to": "react-email",
+      "kind": "dependency",
+      "at": "examples/scaleway/node/package.json:17",
+      "via": "npm package react-email 6.0.3, not the workspace source"
+    },
+    {
+      "from": "react-email-with-sendgrid",
+      "to": "react-email",
+      "kind": "dependency",
+      "at": "examples/sendgrid/package.json:18",
+      "via": "npm package react-email 6.0.3, not the workspace source"
+    },
+    {
+      "from": "react-email-with-zeptomail",
+      "to": "react-email",
+      "kind": "dependency",
+      "at": "examples/zeptomail/package.json:18",
+      "via": "npm package react-email 6.0.3, not the workspace source"
     }
   ],
   "externals": [
@@ -611,20 +2414,32 @@
       "registry": "github",
       "type": "servizio o API",
       "declared_in": [
-        "apps/web/src/components/topbar.tsx:8"
+        "apps/web/src/components/topbar.tsx:8",
+        "package.json:29"
       ],
       "used_by": [
-        "apps/web/src/components/topbar.tsx:8"
+        "apps/web/src/components/topbar.tsx:8",
+        "scripts/release.mts:101",
+        "scripts/release.mts:133",
+        "scripts/backfill-changelog-entries.mts:204",
+        ".github/workflows/sync-skills.yml:21",
+        ".github/workflows/bump.yml:40"
       ]
     },
     {
       "name": "npm registry",
+      "registry": "npm",
       "type": "servizio o API",
       "declared_in": [
         "packages/create-email/src/index.js:19"
       ],
       "used_by": [
-        "packages/create-email/src/index.js:19"
+        "packages/create-email/src/index.js:19",
+        "scripts/release.mts:198",
+        "scripts/publish-tarballs.mjs:103",
+        "scripts/publish-tarballs.mjs:117",
+        "packages/react-email/src/cli/utils/get-ui-location.ts:19",
+        "packages/react-email/src/cli/commands/build.ts:272"
       ]
     },
     {
@@ -632,10 +2447,16 @@
       "registry": "resend",
       "type": "servizio o API",
       "declared_in": [
-        "apps/web/src/app/api/send/test/route.ts:89"
+        "apps/web/package.json:44",
+        "packages/ui/package.json:74",
+        "examples/resend/package.json:16"
       ],
       "used_by": [
-        "apps/web/src/app/api/send/test/route.ts:89"
+        "apps/web/src/app/api/send/test/route.ts:89",
+        "packages/ui/src/actions/upload-template-to-resend.ts:22",
+        "packages/ui/src/actions/upload-template-to-resend.ts:34",
+        "packages/ui/src/actions/upload-template-to-resend.ts:44",
+        "examples/resend/src/pages/api/send.tsx:10"
       ]
     },
     {
@@ -643,7 +2464,7 @@
       "registry": "supabase",
       "type": "servizio o API",
       "declared_in": [
-        "apps/web/src/app/api/send/test/route.ts:77"
+        "apps/web/package.json:25"
       ],
       "used_by": [
         "apps/web/src/app/api/send/test/route.ts:77"
@@ -653,10 +2474,388 @@
       "name": "SpamAssassin daemon",
       "type": "servizio o API",
       "declared_in": [
-        "apps/web/src/utils/spam-assassin/send-to-spamd.ts:24"
+        "apps/web/src/utils/spam-assassin/send-to-spamd.ts:4"
       ],
       "used_by": [
         "apps/web/src/utils/spam-assassin/send-to-spamd.ts:24"
+      ]
+    },
+    {
+      "name": "Redis",
+      "registry": "redis",
+      "type": "database",
+      "declared_in": [
+        "apps/web/package.json:36",
+        "apps/web/src/lib/rate-limiter.ts:6"
+      ],
+      "used_by": [
+        "apps/web/src/lib/rate-limiter.ts:11",
+        "apps/web/src/lib/rate-limiter.ts:44"
+      ]
+    },
+    {
+      "name": "Vercel Firewall",
+      "registry": "vercel",
+      "type": "servizio o API",
+      "declared_in": [
+        "apps/web/package.json:62"
+      ],
+      "used_by": [
+        "apps/web/src/app/api/send/test/route.ts:24"
+      ]
+    },
+    {
+      "name": "Vercel Analytics",
+      "registry": "vercel.analytics",
+      "type": "servizio o API",
+      "declared_in": [
+        "apps/web/package.json:32"
+      ],
+      "used_by": [
+        "apps/web/src/app/layout.tsx:134"
+      ]
+    },
+    {
+      "name": "Mintlify",
+      "registry": "mintlify",
+      "type": "servizio o API",
+      "declared_in": [
+        "apps/docs/docs.json:2",
+        "apps/docs/package.json:6"
+      ],
+      "used_by": [
+        "apps/web/next.config.ts:28",
+        "apps/web/next.config.ts:32"
+      ]
+    },
+    {
+      "name": "Google Analytics",
+      "registry": "google.analytics",
+      "type": "servizio o API",
+      "declared_in": [
+        "apps/docs/docs.json:246"
+      ],
+      "used_by": [
+        "apps/docs/docs.json:246"
+      ],
+      "note": "Declared as an integration of the documentation that Mintlify serves."
+    },
+    {
+      "name": "Can I Email",
+      "type": "servizio o API",
+      "declared_in": [
+        "packages/ui/scripts/fill-caniemail-data.mts:6"
+      ],
+      "used_by": [
+        "packages/ui/scripts/fill-caniemail-data.mts:8"
+      ]
+    },
+    {
+      "name": "Linked sites and image hosts",
+      "type": "servizio o API",
+      "declared_in": [
+        "packages/ui/src/actions/email-validation/quick-fetch.ts:9"
+      ],
+      "used_by": [
+        "packages/ui/src/actions/email-validation/check-links.ts:73",
+        "packages/ui/src/actions/email-validation/check-images.ts:108"
+      ],
+      "note": "Any host named by a link or an image of the checked template."
+    },
+    {
+      "name": "pkg.pr.new",
+      "type": "servizio o API",
+      "declared_in": [
+        "package.json:37"
+      ],
+      "used_by": [
+        ".github/workflows/preview-release.yml:48"
+      ]
+    },
+    {
+      "name": "Linear",
+      "registry": "linear",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/sync-prs-to-linear.yml:23"
+      ],
+      "used_by": [
+        ".github/workflows/sync-prs-to-linear.yml:20"
+      ]
+    },
+    {
+      "name": "Anthropic Claude Code",
+      "registry": "anthropic",
+      "type": "servizio o API",
+      "declared_in": [
+        "scripts/backfill-changelog-entries.mts:162"
+      ],
+      "used_by": [
+        "scripts/backfill-changelog-entries.mts:162"
+      ],
+      "note": "The claude command line, run on the machine of the maintainer."
+    },
+    {
+      "name": "Turborepo remote cache",
+      "registry": "turborepo",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/tests.yml:41"
+      ],
+      "used_by": [
+        ".github/workflows/tests.yml:41",
+        ".github/workflows/e2e.yml:43",
+        ".github/workflows/typecheck.yml:32",
+        ".github/workflows/preview-release.yml:41"
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/release.yml:12"
+      ],
+      "used_by": [
+        ".github/workflows/release.yml:36",
+        ".github/workflows/release.yml:65"
+      ]
+    },
+    {
+      "name": "Depot.dev",
+      "registry": "depotdev",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/bump.yml:10",
+        ".github/workflows/e2e.yml:18",
+        ".github/workflows/lint.yml:17",
+        ".github/workflows/pin-dependencies-check.yml:17",
+        ".github/workflows/preview-release.yml:12",
+        ".github/workflows/pull-request-title-check.yml:10",
+        ".github/workflows/sync-skills.yml:15",
+        ".github/workflows/tests.yml:18",
+        ".github/workflows/typecheck.yml:17"
+      ],
+      "used_by": [
+        ".github/workflows/bump.yml:10",
+        ".github/workflows/e2e.yml:18",
+        ".github/workflows/lint.yml:17",
+        ".github/workflows/pin-dependencies-check.yml:17",
+        ".github/workflows/preview-release.yml:12",
+        ".github/workflows/pull-request-title-check.yml:10",
+        ".github/workflows/sync-skills.yml:15",
+        ".github/workflows/tests.yml:18",
+        ".github/workflows/typecheck.yml:17"
+      ],
+      "note": "Runners of nine of the eleven workflows."
+    },
+    {
+      "name": "Docker Hub",
+      "registry": "docker-hub",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/bump.yml:15",
+        ".github/workflows/lint.yml:19",
+        ".github/workflows/pin-dependencies-check.yml:19",
+        ".github/workflows/preview-release.yml:17",
+        ".github/workflows/pull-request-title-check.yml:12",
+        ".github/workflows/release.yml:17",
+        ".github/workflows/typecheck.yml:19"
+      ],
+      "used_by": [
+        ".github/workflows/bump.yml:15",
+        ".github/workflows/lint.yml:19",
+        ".github/workflows/pin-dependencies-check.yml:19",
+        ".github/workflows/preview-release.yml:17",
+        ".github/workflows/pull-request-title-check.yml:12",
+        ".github/workflows/release.yml:17",
+        ".github/workflows/typecheck.yml:19"
+      ],
+      "note": "Official node images in which the other jobs run."
+    },
+    {
+      "name": "Microsoft container registry",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/tests.yml:20",
+        ".github/workflows/e2e.yml:20"
+      ],
+      "used_by": [
+        ".github/workflows/tests.yml:20",
+        ".github/workflows/e2e.yml:20"
+      ],
+      "note": "Playwright image in which the tests run."
+    },
+    {
+      "name": "AWS Simple Email Service",
+      "registry": "aws.ses",
+      "type": "servizio o API",
+      "declared_in": [
+        "examples/aws-ses/package.json:17"
+      ],
+      "used_by": [
+        "examples/aws-ses/src/index.tsx:29"
+      ]
+    },
+    {
+      "name": "Azure Communication Services Email",
+      "registry": "azure",
+      "type": "servizio o API",
+      "declared_in": [
+        "examples/azure-communication-email/package.json:17"
+      ],
+      "used_by": [
+        "examples/azure-communication-email/src/index.tsx:21"
+      ]
+    },
+    {
+      "name": "Brevo",
+      "registry": "brevo",
+      "type": "servizio o API",
+      "declared_in": [
+        "examples/brevo/package.json:17"
+      ],
+      "used_by": [
+        "examples/brevo/src/index.tsx:9"
+      ]
+    },
+    {
+      "name": "Eusend",
+      "type": "servizio o API",
+      "declared_in": [
+        "examples/eusend/package.json:17"
+      ],
+      "used_by": [
+        "examples/eusend/src/index.tsx:6"
+      ]
+    },
+    {
+      "name": "Lettermint",
+      "type": "servizio o API",
+      "declared_in": [
+        "examples/lettermint/package.json:17"
+      ],
+      "used_by": [
+        "examples/lettermint/src/index.tsx:14"
+      ]
+    },
+    {
+      "name": "Mailchimp Transactional",
+      "registry": "mailchimp",
+      "type": "servizio o API",
+      "declared_in": [
+        "examples/mailchimp-transactional/package.json:17"
+      ],
+      "used_by": [
+        "examples/mailchimp-transactional/src/index.tsx:9"
+      ]
+    },
+    {
+      "name": "MailerSend",
+      "type": "servizio o API",
+      "declared_in": [
+        "examples/mailersend/package.json:18"
+      ],
+      "used_by": [
+        "examples/mailersend/src/index.tsx:20"
+      ]
+    },
+    {
+      "name": "Mailgun",
+      "registry": "mailgun",
+      "type": "servizio o API",
+      "declared_in": [
+        "examples/mailgun/package.json:17"
+      ],
+      "used_by": [
+        "examples/mailgun/src/index.tsx:14"
+      ]
+    },
+    {
+      "name": "Mailtrap",
+      "registry": "mailtrap",
+      "type": "servizio o API",
+      "declared_in": [
+        "examples/mailtrap/package.json:17"
+      ],
+      "used_by": [
+        "examples/mailtrap/src/index.tsx:11"
+      ]
+    },
+    {
+      "name": "Forward Email SMTP",
+      "type": "servizio o API",
+      "declared_in": [
+        "examples/nodemailer/package.json:18",
+        "examples/nodemailer/src/index.tsx:6"
+      ],
+      "used_by": [
+        "examples/nodemailer/src/index.tsx:24"
+      ]
+    },
+    {
+      "name": "Plunk",
+      "type": "servizio o API",
+      "declared_in": [
+        "examples/plunk/package.json:17"
+      ],
+      "used_by": [
+        "examples/plunk/src/index.tsx:16"
+      ]
+    },
+    {
+      "name": "Postmark",
+      "registry": "postmark",
+      "type": "servizio o API",
+      "declared_in": [
+        "examples/postmark/package.json:17"
+      ],
+      "used_by": [
+        "examples/postmark/src/index.tsx:16"
+      ]
+    },
+    {
+      "name": "Rasket",
+      "type": "servizio o API",
+      "declared_in": [
+        "examples/rasket/package.json:17"
+      ],
+      "used_by": [
+        "examples/rasket/src/index.tsx:9"
+      ]
+    },
+    {
+      "name": "Scaleway Transactional Email",
+      "registry": "scaleway",
+      "type": "servizio o API",
+      "declared_in": [
+        "examples/scaleway/next/package.json:12",
+        "examples/scaleway/node/package.json:16"
+      ],
+      "used_by": [
+        "examples/scaleway/next/src/pages/api/send.tsx:13",
+        "examples/scaleway/node/src/index.tsx:43"
+      ]
+    },
+    {
+      "name": "Sendgrid",
+      "registry": "sendgrid",
+      "type": "servizio o API",
+      "declared_in": [
+        "examples/sendgrid/package.json:17"
+      ],
+      "used_by": [
+        "examples/sendgrid/src/index.tsx:16"
+      ]
+    },
+    {
+      "name": "ZeptoMail",
+      "type": "servizio o API",
+      "declared_in": [
+        "examples/zeptomail/package.json:17"
+      ],
+      "used_by": [
+        "examples/zeptomail/src/index.tsx:12"
       ]
     }
   ],
@@ -671,14 +2870,35 @@
         "module": "email-dev",
         "at": "packages/react-email/dev/index.js:12",
         "name": "Source development CLI wrapper"
+      },
+      {
+        "module": "create-email",
+        "at": "packages/create-email/src/index.js:111",
+        "name": "create-email command"
+      },
+      {
+        "module": "@react-email/render",
+        "at": "packages/render/src/node/render.tsx:10",
+        "name": "render() for Node.js; src/browser and src/edge hold the variants for the browser and the edge runtime"
+      },
+      {
+        "module": "react-email",
+        "at": "packages/react-email/src/index.ts:1",
+        "name": "Library entry: the components and the render functions"
+      },
+      {
+        "module": "@react-email/editor",
+        "at": "packages/editor/src/email-editor/email-editor.tsx:118",
+        "name": "EmailEditor component"
       }
     ],
     "server": [
       {
         "module": "react-email",
-        "at": "packages/react-email/src/cli/commands/dev.ts:23",
+        "at": "packages/react-email/src/cli/utils/preview/start-dev-server.ts:50",
         "name": "Email preview development server",
-        "port": 3000
+        "port": 3000,
+        "note": "Tries the next port when the port is in use."
       }
     ],
     "test": [
@@ -696,6 +2916,41 @@
         "module": "@react-email/render",
         "at": ".github/workflows/e2e.yml:46",
         "name": "Tailwind and render browser integration"
+      },
+      {
+        "module": "web",
+        "runner": "vitest",
+        "at": "apps/web/vitest.config.ts"
+      },
+      {
+        "module": "create-email",
+        "runner": "vitest",
+        "at": "packages/create-email/vitest.config.ts"
+      },
+      {
+        "module": "@react-email/editor",
+        "runner": "vitest",
+        "at": "packages/editor/vitest.config.ts"
+      },
+      {
+        "module": "react-email",
+        "runner": "vitest",
+        "at": "packages/react-email/vitest.config.ts"
+      },
+      {
+        "module": "@react-email/ui",
+        "runner": "vitest",
+        "at": "packages/ui/vitest.config.ts"
+      },
+      {
+        "module": "react-email-monorepo",
+        "runner": "vitest",
+        "at": "scripts/release.spec.mts"
+      },
+      {
+        "module": "react-email-monorepo",
+        "runner": "vitest",
+        "at": "scripts/publish-tarballs.spec.mts"
       }
     ],
     "route": [
@@ -714,6 +2969,581 @@
         "handler": "apps/web/src/app/api/check-spam/route.ts::POST",
         "at": "apps/web/src/app/api/check-spam/route.ts:14",
         "literal": "POST"
+      },
+      {
+        "module": "web",
+        "method": "OPTIONS",
+        "path": "/api/send/test",
+        "handler": "apps/web/src/app/api/send/test/route.ts::OPTIONS",
+        "at": "apps/web/src/app/api/send/test/route.ts:13",
+        "literal": "OPTIONS"
+      },
+      {
+        "module": "web",
+        "method": "OPTIONS",
+        "path": "/api/check-spam",
+        "handler": "apps/web/src/app/api/check-spam/route.ts::OPTIONS",
+        "at": "apps/web/src/app/api/check-spam/route.ts:5",
+        "literal": "OPTIONS"
+      },
+      {
+        "module": "web",
+        "method": "GET",
+        "path": "/api/markdown/components",
+        "handler": "apps/web/src/app/api/markdown/components/route.ts::GET",
+        "at": "apps/web/src/app/api/markdown/components/route.ts:7",
+        "literal": "GET"
+      },
+      {
+        "module": "web",
+        "method": "GET",
+        "path": "/api/markdown/components/[slug]",
+        "handler": "apps/web/src/app/api/markdown/components/[slug]/route.ts::GET",
+        "at": "apps/web/src/app/api/markdown/components/[slug]/route.ts:12",
+        "literal": "GET"
+      },
+      {
+        "module": "web",
+        "method": "GET",
+        "path": "/api/markdown/templates",
+        "handler": "apps/web/src/app/api/markdown/templates/route.ts::GET",
+        "at": "apps/web/src/app/api/markdown/templates/route.ts:11",
+        "literal": "GET"
+      },
+      {
+        "module": "web",
+        "method": "GET",
+        "path": "/llms.txt",
+        "handler": "apps/web/src/app/llms.txt/route.ts::GET",
+        "at": "apps/web/src/app/llms.txt/route.ts:42",
+        "literal": "GET"
+      },
+      {
+        "module": "web",
+        "method": "GET",
+        "path": "/llms-full.txt",
+        "handler": "apps/web/src/app/llms-full.txt/route.ts::GET",
+        "at": "apps/web/src/app/llms-full.txt/route.ts:5",
+        "literal": "GET"
+      },
+      {
+        "module": "web",
+        "method": "GET",
+        "path": "/robots.txt",
+        "handler": "apps/web/src/app/robots.txt/route.ts::GET",
+        "at": "apps/web/src/app/robots.txt/route.ts:25",
+        "literal": "GET"
+      },
+      {
+        "module": "web",
+        "method": "GET",
+        "path": "/sitemap.xml",
+        "handler": "apps/web/src/app/sitemap.ts::Sitemap",
+        "at": "apps/web/src/app/sitemap.ts:30",
+        "literal": "Sitemap"
+      },
+      {
+        "module": "react-email",
+        "method": "ALL",
+        "path": "/static/*",
+        "handler": "packages/react-email/src/cli/utils/preview/serve-static-file.ts::serveStaticFile",
+        "at": "packages/react-email/src/cli/utils/preview/start-dev-server.ts:68",
+        "literal": "static/"
+      },
+      {
+        "module": "render-nextjs-integration",
+        "method": "GET",
+        "path": "/api",
+        "handler": "packages/render/e2e/nextjs/app/api/route.tsx::GET",
+        "at": "packages/render/e2e/nextjs/app/api/route.tsx:3",
+        "literal": "GET"
+      },
+      {
+        "module": "render-nextjs-integration",
+        "method": "GET",
+        "path": "/edge",
+        "handler": "packages/render/e2e/nextjs/app/edge/route.tsx::GET",
+        "at": "packages/render/e2e/nextjs/app/edge/route.tsx:5",
+        "literal": "GET"
+      },
+      {
+        "module": "react-email-with-resend",
+        "method": "GET",
+        "path": "/api/send",
+        "handler": "examples/resend/src/pages/api/send.tsx::send",
+        "at": "examples/resend/src/pages/api/send.tsx:5",
+        "literal": "send"
+      },
+      {
+        "module": "react-email-with-next-scaleway",
+        "method": "POST",
+        "path": "/api/send",
+        "handler": "examples/scaleway/next/src/pages/api/send.tsx::send",
+        "at": "examples/scaleway/next/src/pages/api/send.tsx:6",
+        "literal": "send"
+      }
+    ],
+    "cli": [
+      {
+        "module": "react-email",
+        "command": "email dev",
+        "at": "packages/react-email/src/cli/index.ts:69",
+        "handler": "packages/react-email/src/cli/commands/dev.ts::dev"
+      },
+      {
+        "module": "react-email",
+        "command": "email build",
+        "at": "packages/react-email/src/cli/index.ts:89",
+        "handler": "packages/react-email/src/cli/commands/build.ts::build"
+      },
+      {
+        "module": "react-email",
+        "command": "email start",
+        "at": "packages/react-email/src/cli/index.ts:107",
+        "handler": "packages/react-email/src/cli/commands/start.ts::start"
+      },
+      {
+        "module": "react-email",
+        "command": "email export",
+        "at": "packages/react-email/src/cli/index.ts:112",
+        "handler": "packages/react-email/src/cli/commands/export.ts::exportTemplates"
+      },
+      {
+        "module": "react-email",
+        "command": "email resend setup",
+        "at": "packages/react-email/src/cli/index.ts:157",
+        "handler": "packages/react-email/src/cli/commands/resend/setup.ts::resendSetup"
+      },
+      {
+        "module": "react-email",
+        "command": "email resend reset",
+        "at": "packages/react-email/src/cli/index.ts:164",
+        "handler": "packages/react-email/src/cli/commands/resend/reset.ts::resendReset"
+      },
+      {
+        "module": "create-email",
+        "command": "create-email [dir] --tag <tag>",
+        "at": "packages/create-email/src/index.js:105",
+        "handler": "packages/create-email/src/index.js::init"
+      }
+    ],
+    "page": [
+      {
+        "module": "web",
+        "route": "/components/[slug]",
+        "template": "apps/web/src/app/components/[slug]/page.tsx",
+        "at": "apps/web/src/app/components/[slug]/page.tsx:61"
+      },
+      {
+        "module": "web",
+        "route": "/components",
+        "template": "apps/web/src/app/components/page.tsx",
+        "at": "apps/web/src/app/components/page.tsx:25"
+      },
+      {
+        "module": "web",
+        "route": "/editor/basic-editor",
+        "template": "apps/web/src/app/editor/basic-editor/page.tsx",
+        "at": "apps/web/src/app/editor/basic-editor/page.tsx:12"
+      },
+      {
+        "module": "web",
+        "route": "/editor/bubble-menu",
+        "template": "apps/web/src/app/editor/bubble-menu/page.tsx",
+        "at": "apps/web/src/app/editor/bubble-menu/page.tsx:13"
+      },
+      {
+        "module": "web",
+        "route": "/editor/buttons",
+        "template": "apps/web/src/app/editor/buttons/page.tsx",
+        "at": "apps/web/src/app/editor/buttons/page.tsx:12"
+      },
+      {
+        "module": "web",
+        "route": "/editor/column-layouts",
+        "template": "apps/web/src/app/editor/column-layouts/page.tsx",
+        "at": "apps/web/src/app/editor/column-layouts/page.tsx:12"
+      },
+      {
+        "module": "web",
+        "route": "/editor/custom-bubble-menu",
+        "template": "apps/web/src/app/editor/custom-bubble-menu/page.tsx",
+        "at": "apps/web/src/app/editor/custom-bubble-menu/page.tsx:12"
+      },
+      {
+        "module": "web",
+        "route": "/editor/custom-extensions",
+        "template": "apps/web/src/app/editor/custom-extensions/page.tsx",
+        "at": "apps/web/src/app/editor/custom-extensions/page.tsx:13"
+      },
+      {
+        "module": "web",
+        "route": "/editor/custom-theme",
+        "template": "apps/web/src/app/editor/custom-theme/page.tsx",
+        "at": "apps/web/src/app/editor/custom-theme/page.tsx:12"
+      },
+      {
+        "module": "web",
+        "route": "/editor/email-export",
+        "template": "apps/web/src/app/editor/email-export/page.tsx",
+        "at": "apps/web/src/app/editor/email-export/page.tsx:13"
+      },
+      {
+        "module": "web",
+        "route": "/editor/email-theming",
+        "template": "apps/web/src/app/editor/email-theming/page.tsx",
+        "at": "apps/web/src/app/editor/email-theming/page.tsx:13"
+      },
+      {
+        "module": "web",
+        "route": "/editor/full-email-builder",
+        "template": "apps/web/src/app/editor/full-email-builder/page.tsx",
+        "at": "apps/web/src/app/editor/full-email-builder/page.tsx:13"
+      },
+      {
+        "module": "web",
+        "route": "/editor/image-upload",
+        "template": "apps/web/src/app/editor/image-upload/page.tsx",
+        "at": "apps/web/src/app/editor/image-upload/page.tsx:13"
+      },
+      {
+        "module": "web",
+        "route": "/editor/inspector-composed",
+        "template": "apps/web/src/app/editor/inspector-composed/page.tsx",
+        "at": "apps/web/src/app/editor/inspector-composed/page.tsx:13"
+      },
+      {
+        "module": "web",
+        "route": "/editor/inspector-custom",
+        "template": "apps/web/src/app/editor/inspector-custom/page.tsx",
+        "at": "apps/web/src/app/editor/inspector-custom/page.tsx:13"
+      },
+      {
+        "module": "web",
+        "route": "/editor/inspector-defaults",
+        "template": "apps/web/src/app/editor/inspector-defaults/page.tsx",
+        "at": "apps/web/src/app/editor/inspector-defaults/page.tsx:13"
+      },
+      {
+        "module": "web",
+        "route": "/editor/link-editing",
+        "template": "apps/web/src/app/editor/link-editing/page.tsx",
+        "at": "apps/web/src/app/editor/link-editing/page.tsx:13"
+      },
+      {
+        "module": "web",
+        "route": "/editor",
+        "template": "apps/web/src/app/editor/page.tsx",
+        "at": "apps/web/src/app/editor/page.tsx:26"
+      },
+      {
+        "module": "web",
+        "route": "/editor/slash-commands",
+        "template": "apps/web/src/app/editor/slash-commands/page.tsx",
+        "at": "apps/web/src/app/editor/slash-commands/page.tsx:13"
+      },
+      {
+        "module": "web",
+        "route": "/editor/standalone-editor-full",
+        "template": "apps/web/src/app/editor/standalone-editor-full/page.tsx",
+        "at": "apps/web/src/app/editor/standalone-editor-full/page.tsx:13"
+      },
+      {
+        "module": "web",
+        "route": "/editor/standalone-editor-inspector",
+        "template": "apps/web/src/app/editor/standalone-editor-inspector/page.tsx",
+        "at": "apps/web/src/app/editor/standalone-editor-inspector/page.tsx:12"
+      },
+      {
+        "module": "web",
+        "route": "/editor/standalone-editor",
+        "template": "apps/web/src/app/editor/standalone-editor/page.tsx",
+        "at": "apps/web/src/app/editor/standalone-editor/page.tsx:12"
+      },
+      {
+        "module": "web",
+        "route": "/",
+        "template": "apps/web/src/app/page.tsx",
+        "at": "apps/web/src/app/page.tsx:29"
+      },
+      {
+        "module": "web",
+        "route": "/templates",
+        "template": "apps/web/src/app/templates/page.tsx",
+        "at": "apps/web/src/app/templates/page.tsx:19"
+      },
+      {
+        "module": "@react-email/ui",
+        "route": "/",
+        "template": "packages/ui/src/app/page.tsx",
+        "at": "packages/ui/src/app/page.tsx:9"
+      },
+      {
+        "module": "@react-email/ui",
+        "route": "/preview/[...slug]",
+        "template": "packages/ui/src/app/preview/[...slug]/page.tsx",
+        "at": "packages/ui/src/app/preview/[...slug]/page.tsx:34"
+      }
+    ],
+    "hook": [
+      {
+        "module": "web",
+        "symbol": "apps/web/src/proxy.ts::proxy",
+        "at": "apps/web/src/proxy.ts:22",
+        "runs": "before /, /components, /components/:slug and /templates: serves Markdown for a .md path or an Accept header with text/markdown"
+      }
+    ],
+    "server_action": [
+      {
+        "module": "@react-email/ui",
+        "symbol": "packages/ui/src/actions/render-email-by-path.tsx::renderEmailByPath",
+        "at": "packages/ui/src/actions/render-email-by-path.tsx:143",
+        "used_by": [
+          "packages/ui/src/hooks/use-email-rendering-result.ts:45",
+          "packages/ui/src/hooks/use-email-rendering-result.ts:75",
+          "packages/ui/src/app/preview/[...slug]/page.tsx:60",
+          "packages/ui/src/components/toolbar/resend.tsx:120"
+        ]
+      },
+      {
+        "module": "@react-email/ui",
+        "symbol": "packages/ui/src/actions/render-email-by-path.tsx::invalidateEmailRenderingCache",
+        "at": "packages/ui/src/actions/render-email-by-path.tsx:76",
+        "used_by": [
+          "packages/ui/src/hooks/use-email-rendering-result.ts:67"
+        ]
+      },
+      {
+        "module": "@react-email/ui",
+        "symbol": "packages/ui/src/actions/get-email-path-from-slug.ts::getEmailPathFromSlug",
+        "at": "packages/ui/src/actions/get-email-path-from-slug.ts:13",
+        "used_by": [
+          "packages/ui/src/app/preview/[...slug]/page.tsx:55",
+          "packages/ui/src/components/toolbar/resend.tsx:114"
+        ]
+      },
+      {
+        "module": "@react-email/ui",
+        "symbol": "packages/ui/src/actions/get-emails-directory-metadata-action.ts::getEmailsDirectoryMetadataAction",
+        "at": "packages/ui/src/actions/get-emails-directory-metadata-action.ts:7",
+        "used_by": [
+          "packages/ui/src/contexts/emails.tsx:37"
+        ]
+      },
+      {
+        "module": "@react-email/ui",
+        "symbol": "packages/ui/src/actions/export-single-template.ts::exportSingleTemplate",
+        "at": "packages/ui/src/actions/export-single-template.ts:9",
+        "used_by": [
+          "packages/ui/src/components/toolbar/resend.tsx:133"
+        ]
+      },
+      {
+        "module": "@react-email/ui",
+        "symbol": "packages/ui/src/actions/email-validation/check-links.ts::checkLinks",
+        "at": "packages/ui/src/actions/email-validation/check-links.ts:33",
+        "used_by": [
+          "packages/ui/src/utils/linting.ts:36"
+        ]
+      },
+      {
+        "module": "@react-email/ui",
+        "symbol": "packages/ui/src/actions/email-validation/check-images.ts::checkImages",
+        "at": "packages/ui/src/actions/email-validation/check-images.ts:53",
+        "used_by": [
+          "packages/ui/src/utils/linting.ts:23"
+        ]
+      },
+      {
+        "module": "@react-email/ui",
+        "symbol": "packages/ui/src/actions/email-validation/check-compatibility.ts::checkCompatibility",
+        "at": "packages/ui/src/actions/email-validation/check-compatibility.ts:106",
+        "used_by": [
+          "packages/ui/src/components/toolbar/compatibility.tsx:39",
+          "packages/ui/src/app/preview/[...slug]/page.tsx:95"
+        ]
+      }
+    ],
+    "socket": [
+      {
+        "module": "react-email",
+        "what": "Socket.IO server on the HTTP server of the preview",
+        "at": "packages/react-email/src/cli/utils/preview/hot-reloading/setup-hot-reloading.ts:13",
+        "client": "packages/ui/src/hooks/use-hot-reload.ts:18"
+      }
+    ],
+    "event": [
+      {
+        "module": "react-email",
+        "event": "reload",
+        "at": "packages/react-email/src/cli/utils/preview/hot-reloading/setup-hot-reloading.ts:37",
+        "handler": "packages/ui/src/hooks/use-hot-reload.ts:25",
+        "what": "files of the emails folder that changed, sent 150 ms after the last change"
+      },
+      {
+        "module": "react-email",
+        "event": "file change",
+        "at": "packages/react-email/src/cli/utils/preview/hot-reloading/setup-hot-reloading.ts:98",
+        "what": "chokidar watcher on the emails folder and on the files outside it that a template imports"
+      }
+    ],
+    "worker": [
+      {
+        "module": "react-email",
+        "at": "packages/react-email/src/cli/commands/export.ts:302",
+        "what": "worker thread of email export: renders a batch of 25 bundled templates and writes the files"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "react-email-monorepo",
+        "what": "sync of the open pull requests to Linear",
+        "at": ".github/workflows/sync-prs-to-linear.yml:5",
+        "schedule": "0 10 * * *"
+      }
+    ],
+    "workflow": [
+      {
+        "module": "react-email-monorepo",
+        "name": "Bump",
+        "at": ".github/workflows/bump.yml:1",
+        "triggers": [
+          "push (canary)"
+        ]
+      },
+      {
+        "module": "react-email-monorepo",
+        "name": "E2E Tests",
+        "at": ".github/workflows/e2e.yml:1",
+        "triggers": [
+          "push (main, canary)",
+          "pull_request"
+        ]
+      },
+      {
+        "module": "react-email-monorepo",
+        "name": "Lint",
+        "at": ".github/workflows/lint.yml:1",
+        "triggers": [
+          "push (main, canary)",
+          "pull_request"
+        ]
+      },
+      {
+        "module": "react-email-monorepo",
+        "name": "Pin Dependencies Check",
+        "at": ".github/workflows/pin-dependencies-check.yml:1",
+        "triggers": [
+          "push (main, canary)",
+          "pull_request"
+        ]
+      },
+      {
+        "module": "react-email-monorepo",
+        "name": "Preview Release",
+        "at": ".github/workflows/preview-release.yml:1",
+        "triggers": [
+          "pull_request"
+        ]
+      },
+      {
+        "module": "react-email-monorepo",
+        "name": "Pull Request Title Check",
+        "at": ".github/workflows/pull-request-title-check.yml:1",
+        "triggers": [
+          "pull_request (opened, edited, synchronize)"
+        ]
+      },
+      {
+        "module": "react-email-monorepo",
+        "name": "Release",
+        "at": ".github/workflows/release.yml:1",
+        "triggers": [
+          "push (main, canary)"
+        ]
+      },
+      {
+        "module": "react-email-monorepo",
+        "name": "Sync Open PRs to Linear",
+        "at": ".github/workflows/sync-prs-to-linear.yml:1",
+        "triggers": [
+          "schedule",
+          "workflow_dispatch"
+        ]
+      },
+      {
+        "module": "react-email-monorepo",
+        "name": "Sync Skills",
+        "at": ".github/workflows/sync-skills.yml:1",
+        "triggers": [
+          "push (main, skills/**)",
+          "workflow_dispatch"
+        ]
+      },
+      {
+        "module": "react-email-monorepo",
+        "name": "Tests",
+        "at": ".github/workflows/tests.yml:1",
+        "triggers": [
+          "push (main, canary)",
+          "pull_request"
+        ]
+      },
+      {
+        "module": "react-email-monorepo",
+        "name": "Typecheck",
+        "at": ".github/workflows/typecheck.yml:1",
+        "triggers": [
+          "push (main, canary)",
+          "pull_request"
+        ]
+      }
+    ],
+    "script": [
+      {
+        "module": "react-email-monorepo",
+        "at": "scripts/release.mts:535",
+        "what": "versions to publish, tarballs, tags and GitHub Releases (--dry-run, --pack, --github-releases)"
+      },
+      {
+        "module": "react-email-monorepo",
+        "at": "scripts/publish-tarballs.mjs:45",
+        "what": "npm publish of the packed tarballs in the order of their dependencies"
+      },
+      {
+        "module": "react-email-monorepo",
+        "at": "scripts/backfill-changelog-entries.mts:257",
+        "what": "missing changelog entries of the documentation from the GitHub Releases"
+      },
+      {
+        "module": "react-email-monorepo",
+        "at": "scripts/check-dependency-versions.ts:1",
+        "what": "check that the dependency versions are pinned"
+      },
+      {
+        "module": "react-email-monorepo",
+        "at": "scripts/pull-request-title-check.ts:1",
+        "what": "check of the title of a pull request"
+      },
+      {
+        "module": "@react-email/ui",
+        "at": "packages/ui/scripts/build.mts:7",
+        "what": "build of the preview app and removal of its cache"
+      },
+      {
+        "module": "@react-email/ui",
+        "at": "packages/ui/scripts/dev.mts:33",
+        "what": "development server of the preview app on seeded templates"
+      },
+      {
+        "module": "@react-email/ui",
+        "at": "packages/ui/scripts/seed.mts:1",
+        "what": "copy of the seed templates into the emails folder"
+      },
+      {
+        "module": "@react-email/ui",
+        "at": "packages/ui/scripts/fill-caniemail-data.mts:8",
+        "what": "refresh of the Can I Email support data"
       }
     ]
   },
@@ -741,6 +3571,130 @@
         "packages/ui/src/app/preview/[...slug]/page.tsx:105",
         "packages/ui/src/components/toolbar/spam-assassin.tsx:51"
       ]
+    },
+    {
+      "module": "web",
+      "method": "OPTIONS",
+      "path": "/api/send/test",
+      "handler": "apps/web/src/app/api/send/test/route.ts::OPTIONS",
+      "at": "apps/web/src/app/api/send/test/route.ts:13",
+      "literal": "OPTIONS"
+    },
+    {
+      "module": "web",
+      "method": "OPTIONS",
+      "path": "/api/check-spam",
+      "handler": "apps/web/src/app/api/check-spam/route.ts::OPTIONS",
+      "at": "apps/web/src/app/api/check-spam/route.ts:5",
+      "literal": "OPTIONS"
+    },
+    {
+      "module": "web",
+      "method": "GET",
+      "path": "/api/markdown/components",
+      "handler": "apps/web/src/app/api/markdown/components/route.ts::GET",
+      "at": "apps/web/src/app/api/markdown/components/route.ts:7",
+      "literal": "GET",
+      "caller": [
+        "apps/web/src/proxy.ts:10"
+      ]
+    },
+    {
+      "module": "web",
+      "method": "GET",
+      "path": "/api/markdown/components/[slug]",
+      "handler": "apps/web/src/app/api/markdown/components/[slug]/route.ts::GET",
+      "at": "apps/web/src/app/api/markdown/components/[slug]/route.ts:12",
+      "literal": "GET",
+      "caller": [
+        "apps/web/src/proxy.ts:17"
+      ]
+    },
+    {
+      "module": "web",
+      "method": "GET",
+      "path": "/api/markdown/templates",
+      "handler": "apps/web/src/app/api/markdown/templates/route.ts::GET",
+      "at": "apps/web/src/app/api/markdown/templates/route.ts:11",
+      "literal": "GET",
+      "caller": [
+        "apps/web/src/proxy.ts:13"
+      ]
+    },
+    {
+      "module": "web",
+      "method": "GET",
+      "path": "/llms.txt",
+      "handler": "apps/web/src/app/llms.txt/route.ts::GET",
+      "at": "apps/web/src/app/llms.txt/route.ts:42",
+      "literal": "GET",
+      "caller": [
+        "apps/web/src/proxy.ts:7"
+      ]
+    },
+    {
+      "module": "web",
+      "method": "GET",
+      "path": "/llms-full.txt",
+      "handler": "apps/web/src/app/llms-full.txt/route.ts::GET",
+      "at": "apps/web/src/app/llms-full.txt/route.ts:5",
+      "literal": "GET"
+    },
+    {
+      "module": "web",
+      "method": "GET",
+      "path": "/robots.txt",
+      "handler": "apps/web/src/app/robots.txt/route.ts::GET",
+      "at": "apps/web/src/app/robots.txt/route.ts:25",
+      "literal": "GET"
+    },
+    {
+      "module": "web",
+      "method": "GET",
+      "path": "/sitemap.xml",
+      "handler": "apps/web/src/app/sitemap.ts::Sitemap",
+      "at": "apps/web/src/app/sitemap.ts:30",
+      "literal": "Sitemap"
+    },
+    {
+      "module": "react-email",
+      "method": "ALL",
+      "path": "/static/*",
+      "handler": "packages/react-email/src/cli/utils/preview/serve-static-file.ts::serveStaticFile",
+      "at": "packages/react-email/src/cli/utils/preview/start-dev-server.ts:68",
+      "literal": "static/"
+    },
+    {
+      "module": "render-nextjs-integration",
+      "method": "GET",
+      "path": "/api",
+      "handler": "packages/render/e2e/nextjs/app/api/route.tsx::GET",
+      "at": "packages/render/e2e/nextjs/app/api/route.tsx:3",
+      "literal": "GET"
+    },
+    {
+      "module": "render-nextjs-integration",
+      "method": "GET",
+      "path": "/edge",
+      "handler": "packages/render/e2e/nextjs/app/edge/route.tsx::GET",
+      "at": "packages/render/e2e/nextjs/app/edge/route.tsx:5",
+      "literal": "GET"
+    },
+    {
+      "module": "react-email-with-resend",
+      "method": "GET",
+      "path": "/api/send",
+      "handler": "examples/resend/src/pages/api/send.tsx::send",
+      "at": "examples/resend/src/pages/api/send.tsx:5",
+      "literal": "send"
+    },
+    {
+      "module": "react-email-with-next-scaleway",
+      "method": "POST",
+      "path": "/api/send",
+      "handler": "examples/scaleway/next/src/pages/api/send.tsx::send",
+      "at": "examples/scaleway/next/src/pages/api/send.tsx:6",
+      "literal": "send"
     }
   ],
   "external_calls": [
@@ -760,7 +3714,7 @@
       "caller": "apps/web/src/app/api/send/test/route.ts:89",
       "to": "Resend",
       "kind": "http",
-      "what": "Send the test email requested through the preview"
+      "what": "Send the test email requested from the website or the preview"
     },
     {
       "caller": "apps/web/src/app/api/send/test/route.ts:77",
@@ -773,9 +3727,394 @@
       "to": "SpamAssassin daemon",
       "kind": "tcp",
       "what": "Open a TCP connection to spamd to score a rendered message"
+    },
+    {
+      "caller": "apps/web/src/app/api/send/test/route.ts:24",
+      "to": "Vercel Firewall",
+      "kind": "http",
+      "what": "Ask the firewall rule test-email-sending whether the request is over its limit"
+    },
+    {
+      "caller": "apps/web/src/lib/rate-limiter.ts:44",
+      "to": "Redis",
+      "kind": "tcp",
+      "what": "Consume a point of the IP address or of the recipient, 3 in 60 seconds"
+    },
+    {
+      "caller": "apps/web/src/app/layout.tsx:134",
+      "to": "Vercel Analytics",
+      "kind": "http",
+      "what": "Page views of the website"
+    },
+    {
+      "caller": "packages/ui/src/actions/upload-template-to-resend.ts:22",
+      "to": "Resend",
+      "kind": "http",
+      "what": "Look for a template with the same name"
+    },
+    {
+      "caller": "packages/ui/src/actions/upload-template-to-resend.ts:34",
+      "to": "Resend",
+      "kind": "http",
+      "what": "Update the template found by name"
+    },
+    {
+      "caller": "packages/ui/src/actions/upload-template-to-resend.ts:44",
+      "to": "Resend",
+      "kind": "http",
+      "what": "Create the template"
+    },
+    {
+      "caller": "packages/ui/src/actions/email-validation/check-links.ts:73",
+      "to": "Linked sites and image hosts",
+      "kind": "http",
+      "what": "Request the target of a link and read its status"
+    },
+    {
+      "caller": "packages/ui/src/actions/email-validation/check-images.ts:108",
+      "to": "Linked sites and image hosts",
+      "kind": "http",
+      "what": "Request an image and read its status and size"
+    },
+    {
+      "caller": "packages/ui/scripts/fill-caniemail-data.mts:8",
+      "to": "Can I Email",
+      "kind": "http",
+      "what": "Download the support data of the email clients"
+    },
+    {
+      "caller": "packages/react-email/src/cli/utils/get-ui-location.ts:19",
+      "to": "npm registry",
+      "kind": "command",
+      "what": "Install @react-email/ui in the project after a confirmation"
+    },
+    {
+      "caller": "packages/react-email/src/cli/commands/build.ts:272",
+      "to": "npm registry",
+      "kind": "command",
+      "what": "Install the dependencies of the built preview with npm"
+    },
+    {
+      "caller": "scripts/release.mts:198",
+      "to": "npm registry",
+      "kind": "command",
+      "what": "Read the versions already published"
+    },
+    {
+      "caller": "scripts/publish-tarballs.mjs:117",
+      "to": "npm registry",
+      "kind": "command",
+      "what": "Publish a packed tarball with provenance"
+    },
+    {
+      "caller": "scripts/release.mts:133",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Create the tag of a published package"
+    },
+    {
+      "caller": "scripts/release.mts:101",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Create the GitHub Release of a published package"
+    },
+    {
+      "caller": "scripts/backfill-changelog-entries.mts:204",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Read the releases to summarize in the changelog"
+    },
+    {
+      "caller": "scripts/backfill-changelog-entries.mts:162",
+      "to": "Anthropic Claude Code",
+      "kind": "command",
+      "what": "Rewrite the release notes in the style of the changelog"
+    },
+    {
+      "caller": ".github/workflows/sync-skills.yml:21",
+      "to": "GitHub",
+      "kind": "command",
+      "what": "Start the workflow of resend/resend-skills that copies the agent skill"
+    },
+    {
+      "caller": ".github/workflows/preview-release.yml:48",
+      "to": "pkg.pr.new",
+      "kind": "command",
+      "what": "Publish the packages a pull request changes"
+    },
+    {
+      "caller": ".github/workflows/sync-prs-to-linear.yml:20",
+      "to": "Linear",
+      "kind": "action",
+      "what": "Shared action that syncs the open pull requests"
+    },
+    {
+      "caller": "examples/aws-ses/src/index.tsx:29",
+      "to": "AWS Simple Email Service",
+      "kind": "http",
+      "what": "Send the sample email with @aws-sdk/client-ses (examples/aws-ses)"
+    },
+    {
+      "caller": "examples/azure-communication-email/src/index.tsx:21",
+      "to": "Azure Communication Services Email",
+      "kind": "http",
+      "what": "Send the sample email with @azure/communication-email (examples/azure-communication-email)"
+    },
+    {
+      "caller": "examples/brevo/src/index.tsx:9",
+      "to": "Brevo",
+      "kind": "http",
+      "what": "Send the sample email with @getbrevo/brevo (examples/brevo)"
+    },
+    {
+      "caller": "examples/eusend/src/index.tsx:6",
+      "to": "Eusend",
+      "kind": "http",
+      "what": "Send the sample email with @eusend_dev/sdk (examples/eusend)"
+    },
+    {
+      "caller": "examples/lettermint/src/index.tsx:14",
+      "to": "Lettermint",
+      "kind": "http",
+      "what": "Send the sample email with lettermint (examples/lettermint)"
+    },
+    {
+      "caller": "examples/mailchimp-transactional/src/index.tsx:9",
+      "to": "Mailchimp Transactional",
+      "kind": "http",
+      "what": "Send the sample email with @mailchimp/mailchimp_transactional (examples/mailchimp-transactional)"
+    },
+    {
+      "caller": "examples/mailersend/src/index.tsx:20",
+      "to": "MailerSend",
+      "kind": "http",
+      "what": "Send the sample email with mailersend (examples/mailersend)"
+    },
+    {
+      "caller": "examples/mailgun/src/index.tsx:14",
+      "to": "Mailgun",
+      "kind": "http",
+      "what": "Send the sample email with mailgun.js (examples/mailgun)"
+    },
+    {
+      "caller": "examples/mailtrap/src/index.tsx:11",
+      "to": "Mailtrap",
+      "kind": "http",
+      "what": "Send the sample email with mailtrap (examples/mailtrap)"
+    },
+    {
+      "caller": "examples/nodemailer/src/index.tsx:24",
+      "to": "Forward Email SMTP",
+      "kind": "smtp",
+      "what": "Send the sample email with nodemailer (examples/nodemailer)"
+    },
+    {
+      "caller": "examples/plunk/src/index.tsx:16",
+      "to": "Plunk",
+      "kind": "http",
+      "what": "Send the sample email with @plunk/node (examples/plunk)"
+    },
+    {
+      "caller": "examples/postmark/src/index.tsx:16",
+      "to": "Postmark",
+      "kind": "http",
+      "what": "Send the sample email with postmark (examples/postmark)"
+    },
+    {
+      "caller": "examples/rasket/src/index.tsx:9",
+      "to": "Rasket",
+      "kind": "http",
+      "what": "Send the sample email with rasket (examples/rasket)"
+    },
+    {
+      "caller": "examples/resend/src/pages/api/send.tsx:10",
+      "to": "Resend",
+      "kind": "http",
+      "what": "Send the sample email with resend (examples/resend)"
+    },
+    {
+      "caller": "examples/scaleway/next/src/pages/api/send.tsx:13",
+      "to": "Scaleway Transactional Email",
+      "kind": "http",
+      "what": "Send the sample email with @scaleway/sdk (examples/scaleway/next)"
+    },
+    {
+      "caller": "examples/scaleway/node/src/index.tsx:43",
+      "to": "Scaleway Transactional Email",
+      "kind": "http",
+      "what": "Send the sample email with @scaleway/sdk (examples/scaleway/node)"
+    },
+    {
+      "caller": "examples/sendgrid/src/index.tsx:16",
+      "to": "Sendgrid",
+      "kind": "http",
+      "what": "Send the sample email with @sendgrid/mail (examples/sendgrid)"
+    },
+    {
+      "caller": "examples/zeptomail/src/index.tsx:12",
+      "to": "ZeptoMail",
+      "kind": "http",
+      "what": "Send the sample email with zeptomail (examples/zeptomail)"
     }
   ],
-  "stores": {},
+  "stores": {
+    "supabase/test emails": {
+      "node_type": "entità",
+      "kind": "Supabase table",
+      "declared_in": [
+        "apps/web/src/app/api/send/test/route.ts:62"
+      ],
+      "writes": [
+        "apps/web/src/app/api/send/test/route.ts:77"
+      ],
+      "reads": [],
+      "note": "The name of the table comes from SUPABASE_TABLE_NAME. Fields written: to, subject, html, ip, latitude, longitude, city, country, country_region. No code of the repository reads it."
+    },
+    "redis/react-email:send-test:ip": {
+      "node_type": "entità",
+      "kind": "Redis key prefix",
+      "declared_in": [
+        "apps/web/src/lib/rate-limiter.ts:27"
+      ],
+      "writes": [
+        "apps/web/src/lib/rate-limiter.ts:44"
+      ],
+      "reads": [
+        "apps/web/src/lib/rate-limiter.ts:44"
+      ],
+      "note": "3 points in 60 seconds for an IP address."
+    },
+    "redis/react-email:send-test:recipient": {
+      "node_type": "entità",
+      "kind": "Redis key prefix",
+      "declared_in": [
+        "apps/web/src/lib/rate-limiter.ts:34"
+      ],
+      "writes": [
+        "apps/web/src/lib/rate-limiter.ts:44"
+      ],
+      "reads": [
+        "apps/web/src/lib/rate-limiter.ts:44"
+      ],
+      "note": "3 points in 60 seconds for a recipient."
+    },
+    "file/react-email settings": {
+      "node_type": "filesystem",
+      "kind": "JSON file of the conf package in the configuration folder of the user",
+      "declared_in": [
+        "packages/react-email/src/cli/utils/conf.ts:7"
+      ],
+      "writes": [
+        "packages/react-email/src/cli/commands/resend/setup.ts:21",
+        "packages/react-email/src/cli/commands/resend/reset.ts:5"
+      ],
+      "reads": [
+        "packages/react-email/src/cli/commands/resend/setup.ts:7",
+        "packages/react-email/src/cli/utils/preview/start-dev-server.ts:143"
+      ],
+      "note": "Holds the Resend API key."
+    },
+    "file/.react-email": {
+      "node_type": "filesystem",
+      "kind": "folder",
+      "declared_in": [
+        "packages/react-email/src/cli/commands/build.ts:215"
+      ],
+      "writes": [
+        "packages/react-email/src/cli/commands/build.ts:223",
+        "packages/react-email/src/cli/commands/build.ts:291"
+      ],
+      "reads": [
+        "packages/react-email/src/cli/commands/start.ts:22"
+      ],
+      "note": "Copy of the preview app built for the project of the user."
+    },
+    "file/out": {
+      "node_type": "filesystem",
+      "kind": "folder",
+      "declared_in": [
+        "packages/react-email/src/cli/index.ts:114"
+      ],
+      "writes": [
+        "packages/react-email/src/cli/commands/export.ts:131",
+        "packages/react-email/src/cli/commands/export.ts:362"
+      ],
+      "reads": [],
+      "note": "Default output folder of email export."
+    },
+    "memory/rendered emails": {
+      "node_type": "entità",
+      "kind": "in-memory map of the preview server",
+      "declared_in": [
+        "packages/ui/src/actions/render-email-by-path.tsx:54"
+      ],
+      "writes": [
+        "packages/ui/src/actions/render-email-by-path.tsx:202",
+        "packages/ui/src/actions/render-email-by-path.tsx:304",
+        "packages/ui/src/actions/render-email-by-path.tsx:67"
+      ],
+      "reads": [
+        "packages/ui/src/actions/render-email-by-path.tsx:164"
+      ]
+    },
+    "localStorage/react-email-data": {
+      "node_type": "entità",
+      "kind": "browser local storage",
+      "declared_in": [
+        "packages/ui/src/utils/workspace-storage.ts:10"
+      ],
+      "writes": [
+        "packages/ui/src/utils/workspace-storage.ts:53"
+      ],
+      "reads": [
+        "packages/ui/src/utils/workspace-storage.ts:25"
+      ],
+      "note": "Results of the checks and last recipient and subject, by project."
+    },
+    "localStorage/code-variant and code-language": {
+      "node_type": "entità",
+      "kind": "browser local storage",
+      "declared_in": [
+        "apps/web/src/hooks/use-stored-state.ts:3"
+      ],
+      "writes": [
+        "apps/web/src/hooks/use-stored-state.ts:19"
+      ],
+      "reads": [
+        "apps/web/src/hooks/use-stored-state.ts:9"
+      ],
+      "note": "Choices of the website for the code samples."
+    },
+    "file/caniemail-data.ts": {
+      "node_type": "filesystem",
+      "kind": "generated TypeScript module",
+      "declared_in": [
+        "packages/ui/src/actions/email-validation/caniemail-data.ts"
+      ],
+      "writes": [
+        "packages/ui/scripts/fill-caniemail-data.mts:24"
+      ],
+      "reads": [
+        "packages/ui/src/actions/email-validation/check-compatibility.ts:136"
+      ]
+    },
+    "file/release-artifacts": {
+      "node_type": "filesystem",
+      "kind": "folder",
+      "declared_in": [
+        ".github/workflows/release.yml:33"
+      ],
+      "writes": [
+        "scripts/release.mts:447",
+        "scripts/publish-tarballs.mjs:154"
+      ],
+      "reads": [
+        "scripts/publish-tarballs.mjs:164",
+        "scripts/release.mts:487"
+      ],
+      "note": "Tarballs, manifest.json and results.json, passed between the jobs of the release as artifacts."
+    }
+  },
   "config": [
     {
       "name": "Default preview HTTP port",
@@ -788,12 +4127,627 @@
     {
       "name": "CI Redis URL is a runner setting",
       "at": ".github/workflows/tests.yml:47"
+    },
+    {
+      "name": "Workspace members, catalog versions and overrides",
+      "at": "pnpm-workspace.yaml:1"
+    },
+    {
+      "name": "Task graph and environment of Turborepo",
+      "at": "turbo.json:1"
+    },
+    {
+      "name": "Changesets: react-email and @react-email/ui always share the version",
+      "at": ".changeset/config.json:7"
+    },
+    {
+      "name": "Redirects of /examples and /editor/examples",
+      "at": "apps/web/next.config.ts:5"
+    },
+    {
+      "name": "Rewrites of /docs to Mintlify",
+      "at": "apps/web/next.config.ts:24"
+    },
+    {
+      "name": "CORS headers of /api, open to every origin",
+      "at": "apps/web/next.config.ts:39"
+    },
+    {
+      "name": "Paths served as Markdown on request",
+      "at": "apps/web/src/proxy.ts:70"
+    },
+    {
+      "name": "Limits of the test emails: 3 in 60 seconds by IP address and by recipient",
+      "at": "apps/web/src/lib/rate-limiter.ts:28"
+    },
+    {
+      "name": "Environment the CLI gives to the preview app",
+      "at": "packages/react-email/src/cli/utils/preview/get-env-variables-for-preview-app.ts:12"
+    },
+    {
+      "name": "Navigation and integrations of the documentation",
+      "at": "apps/docs/docs.json:1"
+    },
+    {
+      "name": "Dependency updates by Renovate",
+      "at": "renovate.json:1"
+    },
+    {
+      "key": "REDIS_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e.yml:40",
+        ".github/workflows/e2e.yml:48",
+        ".github/workflows/preview-release.yml:43",
+        ".github/workflows/tests.yml:38",
+        ".github/workflows/tests.yml:47"
+      ],
+      "reads": [
+        "apps/web/src/lib/rate-limiter.ts:6"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/bump.yml:47",
+        ".github/workflows/release.yml:108"
+      ],
+      "reads": [
+        "scripts/release.mts:16",
+        "scripts/backfill-changelog-entries.mts:17"
+      ]
+    },
+    {
+      "key": "SPAM_ASSASSIN_HOST",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e.yml:41",
+        ".github/workflows/e2e.yml:49",
+        ".github/workflows/preview-release.yml:39",
+        ".github/workflows/tests.yml:39",
+        ".github/workflows/tests.yml:48"
+      ],
+      "reads": [
+        "apps/web/src/utils/spam-assassin/send-to-spamd.ts:4"
+      ]
+    },
+    {
+      "key": "SPAM_ASSASSIN_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e.yml:42",
+        ".github/workflows/e2e.yml:50",
+        ".github/workflows/preview-release.yml:40",
+        ".github/workflows/tests.yml:40",
+        ".github/workflows/tests.yml:49"
+      ],
+      "reads": [
+        "apps/web/src/utils/spam-assassin/send-to-spamd.ts:5"
+      ]
+    },
+    {
+      "key": "RESEND_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/web/src/app/api/send/test/route.ts:59"
+      ],
+      "reads": [
+        "apps/web/src/app/api/send/test/route.ts:59",
+        "examples/resend/src/lib/resend.ts:3"
+      ]
+    },
+    {
+      "key": "SUPABASE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/web/src/app/api/send/test/route.ts:60"
+      ],
+      "reads": [
+        "apps/web/src/app/api/send/test/route.ts:60"
+      ]
+    },
+    {
+      "key": "SUPABASE_ANON_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/web/src/app/api/send/test/route.ts:61"
+      ],
+      "reads": [
+        "apps/web/src/app/api/send/test/route.ts:61"
+      ]
+    },
+    {
+      "key": "SUPABASE_TABLE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/web/src/app/api/send/test/route.ts:62"
+      ],
+      "reads": [
+        "apps/web/src/app/api/send/test/route.ts:62"
+      ]
+    },
+    {
+      "key": "URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/web/src/components/sections/playground/code-example.tsx:70"
+      ],
+      "reads": [
+        "apps/web/src/components/sections/playground/code-example.tsx:70"
+      ]
+    },
+    {
+      "key": "VERCEL_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/demo/emails/01-Barebone/activation.tsx:23"
+      ],
+      "reads": [
+        "apps/demo/emails/01-Barebone/activation.tsx:23",
+        "packages/create-email/template/emails/notion-magic-link.tsx:17",
+        "benchmarks/tailwind/src/emails/with-tailwind.tsx:17",
+        "packages/react-email/src/components/tailwind/e2e/nextjs/emails/vercel-invite-user.tsx:31",
+        "packages/react-email/src/components/tailwind/e2e/vite/emails/vercel-invite-user.tsx:31"
+      ]
+    },
+    {
+      "key": "REACT_EMAIL_INTERNAL_EMAILS_DIR_ABSOLUTE_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/react-email/src/cli/utils/preview/get-env-variables-for-preview-app.ts:14",
+        "packages/react-email/src/cli/commands/build.ts:47",
+        "packages/ui/scripts/dev.mts:26"
+      ],
+      "reads": [
+        "packages/ui/src/app/env.ts:11",
+        "packages/ui/src/utils/is-path-within-emails-directory.ts:21"
+      ]
+    },
+    {
+      "key": "REACT_EMAIL_INTERNAL_USER_PROJECT_LOCATION",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/react-email/src/cli/utils/preview/get-env-variables-for-preview-app.ts:19",
+        "packages/react-email/src/cli/commands/build.ts:49",
+        "packages/ui/scripts/dev.mts:27"
+      ],
+      "reads": [
+        "packages/ui/src/app/env.ts:3"
+      ]
+    },
+    {
+      "key": "REACT_EMAIL_INTERNAL_PREVIEW_SERVER_LOCATION",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/react-email/src/cli/utils/preview/get-env-variables-for-preview-app.ts:18",
+        "packages/react-email/src/cli/commands/build.ts:48",
+        "packages/ui/scripts/dev.mts:28"
+      ],
+      "reads": [
+        "packages/ui/src/app/env.ts:7"
+      ]
+    },
+    {
+      "key": "REACT_EMAIL_INTERNAL_RESEND_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/react-email/src/cli/utils/preview/get-env-variables-for-preview-app.ts:20"
+      ],
+      "reads": [
+        "packages/ui/src/app/env.ts:14"
+      ]
+    },
+    {
+      "key": "REACT_EMAIL_INTERNAL_ESBUILD_PLUGINS_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/react-email/src/cli/utils/preview/get-env-variables-for-preview-app.ts:26",
+        "packages/react-email/src/cli/commands/build.ts:52"
+      ],
+      "reads": [
+        "packages/ui/src/app/env.ts:18"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_IS_BUILDING",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/react-email/src/cli/commands/build.ts:45"
+      ],
+      "reads": [
+        "packages/ui/src/app/env.ts:20"
+      ]
+    },
+    {
+      "key": "NEXT_PUBLIC_IS_PREVIEW_DEVELOPMENT",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/ui/scripts/dev.mts:29"
+      ],
+      "reads": [
+        "packages/ui/src/app/env.ts:23"
+      ]
+    },
+    {
+      "key": "COMPATIBILITY_EMAIL_CLIENTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/react-email/src/cli/utils/preview/get-env-variables-for-preview-app.ts:23"
+      ],
+      "reads": [
+        "packages/ui/src/utils/caniemail/email-clients.ts:39"
+      ]
+    },
+    {
+      "key": "NODE_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/react-email/src/cli/utils/preview/start-dev-server.ts:135"
+      ],
+      "reads": [
+        "packages/react-email/src/cli/utils/preview/start-dev-server.ts:135"
+      ]
+    },
+    {
+      "key": "ESBUILD_BINARY_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/react-email/src/cli/utils/preview/start-dev-server.ts:148"
+      ],
+      "reads": [
+        "packages/react-email/src/cli/utils/preview/start-dev-server.ts:148"
+      ]
+    },
+    {
+      "key": "NPM_CONFIG_INCLUDE",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/react-email/src/cli/commands/build.ts:269"
+      ],
+      "reads": [
+        "packages/react-email/src/cli/commands/build.ts:268"
+      ]
+    },
+    {
+      "key": "TERM",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/react-email/src/cli/utils/spinner.ts:61"
+      ],
+      "reads": [
+        "packages/react-email/src/cli/utils/spinner.ts:61",
+        "packages/ui/src/utils/spinner.ts:61",
+        "packages/create-email/src/index.js:46"
+      ]
+    },
+    {
+      "key": "CI",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/react-email/src/cli/utils/spinner.ts:62"
+      ],
+      "reads": [
+        "packages/react-email/src/cli/utils/spinner.ts:62",
+        "packages/ui/src/utils/spinner.ts:62",
+        "packages/create-email/src/index.js:47"
+      ]
+    },
+    {
+      "key": "SKIP_NPM_PUBLISH",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/release.mts:458"
+      ],
+      "reads": [
+        "scripts/release.mts:458"
+      ]
+    },
+    {
+      "key": "GITHUB_EVENT_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/pull-request-title-check.ts:3"
+      ],
+      "reads": [
+        "scripts/pull-request-title-check.ts:3"
+      ]
+    },
+    {
+      "key": "CHANGED_PACKAGES",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/preview-release.yml:47"
+      ],
+      "reads": [
+        ".github/workflows/preview-release.yml:48"
+      ]
+    },
+    {
+      "key": "TURBO_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e.yml:43",
+        ".github/workflows/e2e.yml:51",
+        ".github/workflows/preview-release.yml:41",
+        ".github/workflows/tests.yml:41",
+        ".github/workflows/tests.yml:50",
+        ".github/workflows/typecheck.yml:32"
+      ],
+      "reads": [
+        ".github/workflows/tests.yml:41"
+      ]
+    },
+    {
+      "key": "TURBO_TEAM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/e2e.yml:44",
+        ".github/workflows/e2e.yml:52",
+        ".github/workflows/preview-release.yml:42",
+        ".github/workflows/tests.yml:42",
+        ".github/workflows/tests.yml:51",
+        ".github/workflows/typecheck.yml:33"
+      ],
+      "reads": [
+        ".github/workflows/tests.yml:42"
+      ]
+    },
+    {
+      "key": "BOT_APP_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/bump.yml:21"
+      ],
+      "reads": [
+        ".github/workflows/bump.yml:21"
+      ]
+    },
+    {
+      "key": "BOT_APP_PRIVATE_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/bump.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/bump.yml:22"
+      ]
+    },
+    {
+      "key": "LINEAR_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/sync-prs-to-linear.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/sync-prs-to-linear.yml:22"
+      ]
+    },
+    {
+      "key": "LINEAR_TEAM_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/sync-prs-to-linear.yml:23"
+      ],
+      "reads": [
+        ".github/workflows/sync-prs-to-linear.yml:23"
+      ]
+    },
+    {
+      "key": "AWS_SES_REGION",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/aws-ses/src/index.tsx:6"
+      ],
+      "reads": [
+        "examples/aws-ses/src/index.tsx:6"
+      ]
+    },
+    {
+      "key": "AZURE_EMAIL_CONNECTION_STRING",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/azure-communication-email/src/index.tsx:5"
+      ],
+      "reads": [
+        "examples/azure-communication-email/src/index.tsx:5"
+      ]
+    },
+    {
+      "key": "BREVO_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/brevo/src/index.tsx:5"
+      ],
+      "reads": [
+        "examples/brevo/src/index.tsx:5"
+      ]
+    },
+    {
+      "key": "EUSEND_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/eusend/src/index.tsx:4"
+      ],
+      "reads": [
+        "examples/eusend/src/index.tsx:4"
+      ]
+    },
+    {
+      "key": "LETTERMINT_SENDING_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/lettermint/src/index.tsx:5"
+      ],
+      "reads": [
+        "examples/lettermint/src/index.tsx:5"
+      ]
+    },
+    {
+      "key": "MAILCHIMP_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/mailchimp-transactional/src/index.tsx:5"
+      ],
+      "reads": [
+        "examples/mailchimp-transactional/src/index.tsx:5"
+      ]
+    },
+    {
+      "key": "MAILERSEND_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/mailersend/src/index.tsx:6"
+      ],
+      "reads": [
+        "examples/mailersend/src/index.tsx:6"
+      ]
+    },
+    {
+      "key": "MAILGUN_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/mailgun/src/index.tsx:9"
+      ],
+      "reads": [
+        "examples/mailgun/src/index.tsx:9"
+      ]
+    },
+    {
+      "key": "MAILGUN_DOMAIN",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/mailgun/src/index.tsx:14"
+      ],
+      "reads": [
+        "examples/mailgun/src/index.tsx:14"
+      ]
+    },
+    {
+      "key": "MAILTRAP_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/mailtrap/src/index.tsx:6"
+      ],
+      "reads": [
+        "examples/mailtrap/src/index.tsx:6"
+      ]
+    },
+    {
+      "key": "PLUNK_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/plunk/src/index.tsx:12"
+      ],
+      "reads": [
+        "examples/plunk/src/index.tsx:12"
+      ]
+    },
+    {
+      "key": "POSTMARK_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/postmark/src/index.tsx:5"
+      ],
+      "reads": [
+        "examples/postmark/src/index.tsx:5"
+      ]
+    },
+    {
+      "key": "RASKET_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/rasket/src/index.tsx:5"
+      ],
+      "reads": [
+        "examples/rasket/src/index.tsx:5"
+      ]
+    },
+    {
+      "key": "ACCESS_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/scaleway/next/src/lib/scaleway.ts:4"
+      ],
+      "reads": [
+        "examples/scaleway/next/src/lib/scaleway.ts:4",
+        "examples/scaleway/node/src/index.tsx:6"
+      ]
+    },
+    {
+      "key": "SECRET_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/scaleway/next/src/lib/scaleway.ts:5"
+      ],
+      "reads": [
+        "examples/scaleway/next/src/lib/scaleway.ts:5",
+        "examples/scaleway/node/src/index.tsx:7"
+      ]
+    },
+    {
+      "key": "PROJECT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/scaleway/next/src/lib/scaleway.ts:6"
+      ],
+      "reads": [
+        "examples/scaleway/next/src/lib/scaleway.ts:6",
+        "examples/scaleway/node/src/index.tsx:8"
+      ]
+    },
+    {
+      "key": "SENDGRID_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/sendgrid/src/index.tsx:5"
+      ],
+      "reads": [
+        "examples/sendgrid/src/index.tsx:5"
+      ]
+    },
+    {
+      "key": "ZEPTOMAIL_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/zeptomail/src/index.tsx:7"
+      ],
+      "reads": [
+        "examples/zeptomail/src/index.tsx:7"
+      ]
+    },
+    {
+      "key": "GITHUB_WORKSPACE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/bump.yml:30"
+      ],
+      "reads": [
+        ".github/workflows/bump.yml:30",
+        ".github/workflows/e2e.yml:26",
+        ".github/workflows/preview-release.yml:23",
+        ".github/workflows/release.yml:26",
+        ".github/workflows/release.yml:95",
+        ".github/workflows/tests.yml:26"
+      ]
     }
   ],
   "gaps": [
     {
       "what": "Delivery and spam scores for a specific preview",
-      "why": "The web handlers call Resend and spamd. Delivery and the score depend on the configured services and the submitted message. The examples directory contains independent consumers outside the workspace."
+      "why": "The web handlers call Resend and spamd. Delivery and the score depend on the configured services and the submitted message, which only a run can show."
+    },
+    {
+      "what": "Where the website, the demo and the documentation are deployed",
+      "why": "No vercel.json, Dockerfile or deployment workflow is in the repository. apps/web reads Vercel headers and uses three @vercel packages and its rewrite names react-email.mintlify.dev, so the deployments are set in those services and not declared here."
+    },
+    {
+      "what": "What the shared Linear action does",
+      "why": "sync-prs-to-linear.yml calls an action of resend/public-shared-workflows at a pinned commit. Its code is not in this repository, so only its inputs are known."
+    },
+    {
+      "what": "Whether the two preview benchmarks still run",
+      "why": "They start dist/cli/index.js, while the bin and the ESM output of react-email are index.mjs, and open a slug without the folder Community of apps/demo. Only a build shows the files that exist."
     }
   ]
 }

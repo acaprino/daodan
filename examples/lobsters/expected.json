@@ -28,11 +28,6 @@
    "evidence": "config/database.yml.sample#L3"
   },
   {
-   "name": "Redis",
-   "kind": "cache",
-   "evidence": "config/cable.yml#L9"
-  },
-  {
    "name": "SMTP",
    "kind": "mail",
    "evidence": "config/initializers/email.rb#L3"
@@ -66,12 +61,46 @@
    "name": "Internet Archive",
    "kind": "api",
    "evidence": "app/models/story.rb#L537"
+  },
+  {
+   "name": "Gravatar",
+   "kind": "avatars",
+   "evidence": "app/models/user.rb#L393"
+  },
+  {
+   "name": "IANA",
+   "kind": "api",
+   "evidence": "app/jobs/fetch_iana_tlds_job.rb#L6"
+  },
+  {
+   "name": "RIPEstat",
+   "kind": "api",
+   "evidence": "script/ban-asn#L42"
+  },
+  {
+   "name": "PostShiba",
+   "kind": "mail",
+   "evidence": "hatchbox/main.cf#L74"
+  },
+  {
+   "name": "Hatchbox",
+   "kind": "hosting",
+   "evidence": "config/puma.rb#L26"
+  },
+  {
+   "name": "GitHub Actions",
+   "kind": "ci",
+   "evidence": ".github/workflows/check.yml#L20"
+  },
+  {
+   "name": "Dependabot",
+   "kind": "dependency updates",
+   "evidence": ".github/dependabot.yml#L3"
   }
  ],
  "unknown": [
   "languages",
   "excluded",
-  "units",
   "workspace",
   "toolchains",
   "dependencies",
@@ -80,7 +109,7 @@
  "traps": [
   "the Gemfile has no gemspec and names no unit, so the frameworks belong to the root folder",
   "the database is SQLite (config/database.yml.sample); Solid Cache and Solid Queue keep cache and jobs in further SQLite databases, not in Redis",
-  "Redis is used only by Action Cable in production (config/cable.yml)",
+  "config/cable.yml names Redis, but Action Cable is not loaded (config/application.rb:14), so Redis is not a service of the project",
   "error reports go to Telebugs through the sentry-rails gem: the DSN is credentials.telebugs.dsn, so naming the service Sentry is wrong",
   "GitHub, Mastodon, Pushover and Diffbot are plain classes in extras/ with their keys in Rails credentials; there is no SDK gem for them",
   "JavaScript is pinned through importmap-rails with Tom Select vendored in vendor/javascript: there is no package.json",
@@ -95,7 +124,7 @@
  "units": [
   {
    "name": ".",
-   "kind": "ruby-gem",
+   "kind": "ruby-bundle",
    "root": ".",
    "manifest": "Gemfile",
    "source_roots": [

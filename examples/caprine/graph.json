@@ -2445,7 +2445,9 @@
       ],
       "reads": [
         "patches/electron-debug++electron-is-dev+1.2.0.patch:13",
-        "patches/electron-util++electron-is-dev+1.2.0.patch:13"
+        "patches/electron-util++electron-is-dev+1.2.0.patch:13",
+        "patches/electron-debug++electron-is-dev+1.2.0.patch:12",
+        "patches/electron-util++electron-is-dev+1.2.0.patch:12"
       ]
     },
     {
@@ -2455,7 +2457,8 @@
         ".github/workflows/build.yml:43"
       ],
       "reads": [
-        ".github/workflows/build.yml:41"
+        ".github/workflows/build.yml:41",
+        ".github/workflows/build.yml:43"
       ]
     },
     {
@@ -2465,7 +2468,8 @@
         ".github/workflows/build.yml:44"
       ],
       "reads": [
-        ".github/workflows/build.yml:41"
+        ".github/workflows/build.yml:41",
+        ".github/workflows/build.yml:44"
       ]
     },
     {

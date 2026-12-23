@@ -3,7 +3,7 @@
  "root": "stack-wger-d4cc7d77",
  "scope": "sistema",
  "commit": "d4cc7d7769e6d77354242510a08cac89e8704c69",
- "made": "2026-11-29",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "wger",
@@ -4234,18 +4234,11 @@
     "funzionale"
    ],
    "nodes": [
-    "User",
-    "Email address",
     "User profile API",
     "Accounts and sign-in",
     "Outgoing email"
    ],
    "entries": [
-    {
-     "node": "Email address",
-     "kind": "controllo dell'interfaccia",
-     "what": "email form"
-    },
     {
      "node": "User profile API",
      "kind": "rotta",
@@ -4256,22 +4249,14 @@
     {
      "node": "Outgoing email",
      "kind": "evento emesso",
-     "what": "the confirmation email"
+     "what": "A confirmation is requested only for an unverified address. An absent or already verified address returns a status without sending."
     }
    ],
    "arrows": [
     {
-     "from": "User",
-     "to": "Email address",
-     "data": "email address",
-     "kind": "usa",
-     "cite": "wger/core/templates/account/email_change.html:50",
-     "has": "account_email"
-    },
-    {
      "from": "User profile API",
      "to": "Accounts and sign-in",
-     "data": "request to verify",
+     "data": "Request to send a confirmation only if the account has an email and it is not already verified.",
      "kind": "chiama",
      "cite": "wger/core/api/views.py:172",
      "has": "send_confirmation"
@@ -5028,20 +5013,12 @@
     "funzionale"
    ],
    "nodes": [
-    "User",
-    "Routines",
-    "React components",
     "Routine API",
     "Routine",
     "Routine cache reset",
     "Application cache"
    ],
    "entries": [
-    {
-     "node": "Routines",
-     "kind": "rotta",
-     "what": "GET /routine/overview"
-    },
     {
      "node": "Routine API",
      "kind": "rotta",
@@ -5056,22 +5033,6 @@
     }
    ],
    "arrows": [
-    {
-     "from": "User",
-     "to": "Routines",
-     "data": "routine page",
-     "kind": "usa",
-     "cite": "wger/core/templates/navigation.html:31",
-     "has": "manager:routine:overview"
-    },
-    {
-     "from": "Routines",
-     "to": "React components",
-     "data": "page to draw",
-     "kind": "chiama",
-     "cite": "wger/core/templates/react/react-page.html:32",
-     "has": "div_id"
-    },
     {
      "from": "Routine API",
      "to": "Routine",
@@ -5783,18 +5744,18 @@
     {
      "from": "Equipment list",
      "to": "Exercise classification",
-     "data": "equipment",
+     "data": "Input fields of the equipment creation form",
      "kind": "scrive",
-     "cite": "wger/exercises/views/equipment.py:85",
-     "has": "class EquipmentAddView"
+     "cite": "wger/exercises/views/equipment.py:91",
+     "has": "fields = ('name',)"
     },
     {
      "from": "Muscle overview",
      "to": "Exercise classification",
-     "data": "muscle",
+     "data": "Input fields of the muscles creation form",
      "kind": "scrive",
-     "cite": "wger/exercises/views/muscles.py:60",
-     "has": "class MuscleAddView"
+     "cite": "wger/exercises/views/muscles.py:66",
+     "has": "fields = ('name', 'is_front', 'name_en')"
     },
     {
      "from": "Categories",
@@ -6106,19 +6067,11 @@
     "funzionale"
    ],
    "nodes": [
-    "User",
-    "Nutrition plans",
-    "React components",
     "Nutrition API",
     "Nutrition plan",
     "Application cache"
    ],
    "entries": [
-    {
-     "node": "Nutrition plans",
-     "kind": "rotta",
-     "what": "GET /nutrition/overview/"
-    },
     {
      "node": "Nutrition API",
      "kind": "rotta",
@@ -6133,22 +6086,6 @@
     }
    ],
    "arrows": [
-    {
-     "from": "User",
-     "to": "Nutrition plans",
-     "data": "plan page",
-     "kind": "usa",
-     "cite": "wger/core/templates/navigation.html:149",
-     "has": "nutrition:plan:overview"
-    },
-    {
-     "from": "Nutrition plans",
-     "to": "React components",
-     "data": "page to draw",
-     "kind": "chiama",
-     "cite": "wger/core/templates/react/react-page.html:32",
-     "has": "div_id"
-    },
     {
      "from": "Nutrition API",
      "to": "Nutrition plan",
@@ -8333,7 +8270,8 @@
     "Expired OIDC token cleanup",
     "Database",
     "Long-lived session",
-    "Application grant"
+    "Application grant",
+    "Background worker"
    ],
    "entries": [
     {
@@ -8356,7 +8294,7 @@
     {
      "node": "Database",
      "kind": "cambio di stato",
-     "what": "no expired tokens or sessions are left"
+     "what": "The tasks invoke the JWT and OIDC expiry commands and delete expired sessions and orphaned session index rows."
     }
    ],
    "arrows": [
@@ -8383,6 +8321,38 @@
      "kind": "scrive",
      "cite": "wger/core/tasks.py:93",
      "has": "oidc_cleartokens"
+    },
+    {
+     "from": "Background worker",
+     "to": "Expired JWT token cleanup",
+     "data": "Daily Celery signature registered after finalization at a randomized hour and minute.",
+     "kind": "attiva",
+     "cite": "wger/core/tasks.py:103",
+     "has": ".s()"
+    },
+    {
+     "from": "Background worker",
+     "to": "Expired session cleanup",
+     "data": "Daily Celery signature registered after finalization at a randomized hour and minute.",
+     "kind": "attiva",
+     "cite": "wger/core/tasks.py:111",
+     "has": ".s()"
+    },
+    {
+     "from": "Background worker",
+     "to": "Expired OIDC token cleanup",
+     "data": "Daily Celery signature registered after finalization at a randomized hour and minute.",
+     "kind": "attiva",
+     "cite": "wger/core/tasks.py:119",
+     "has": ".s()"
+    },
+    {
+     "from": "Expired session cleanup",
+     "to": "Database",
+     "data": "Expired database sessions before cleanup of dangling index rows.",
+     "kind": "scrive",
+     "cite": "wger/core/tasks.py:76",
+     "has": "SessionStore.clear_expired()"
     }
    ]
   },
@@ -8983,6 +8953,129 @@
      "has": "cache.set(key"
     }
    ]
+  },
+  {
+   "name": "Email change form",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Email address"
+   ],
+   "entries": [
+    {
+     "node": "Email address",
+     "kind": "controllo dell'interfaccia",
+     "what": "email form"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Email address",
+     "kind": "valore mostrato",
+     "what": "The account email form presents an address field and a button to submit to account_email."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Email address",
+     "data": "email address",
+     "kind": "usa",
+     "cite": "wger/core/templates/account/email_change.html:50",
+     "has": "account_email"
+    }
+   ]
+  },
+  {
+   "name": "Opening the routines page",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Routines",
+    "React components"
+   ],
+   "entries": [
+    {
+     "node": "Routines",
+     "kind": "rotta",
+     "what": "GET /routine/overview"
+    }
+   ],
+   "effects": [
+    {
+     "node": "React components",
+     "kind": "valore mostrato",
+     "what": "The overview exposes a mount point for the React interface."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Routines",
+     "data": "routine page",
+     "kind": "usa",
+     "cite": "wger/core/templates/navigation.html:31",
+     "has": "manager:routine:overview"
+    },
+    {
+     "from": "Routines",
+     "to": "React components",
+     "data": "page to draw",
+     "kind": "chiama",
+     "cite": "wger/core/templates/react/react-page.html:32",
+     "has": "div_id"
+    }
+   ]
+  },
+  {
+   "name": "Opening nutrition plans",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Nutrition plans",
+    "React components"
+   ],
+   "entries": [
+    {
+     "node": "Nutrition plans",
+     "kind": "rotta",
+     "what": "GET /nutrition/overview/"
+    }
+   ],
+   "effects": [
+    {
+     "node": "React components",
+     "kind": "valore mostrato",
+     "what": "The nutrition overview exposes a mount point for the React interface."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Nutrition plans",
+     "data": "plan page",
+     "kind": "usa",
+     "cite": "wger/core/templates/navigation.html:149",
+     "has": "nutrition:plan:overview"
+    },
+    {
+     "from": "Nutrition plans",
+     "to": "React components",
+     "data": "page to draw",
+     "kind": "chiama",
+     "cite": "wger/core/templates/react/react-page.html:32",
+     "has": "div_id"
+    }
+   ]
   }
  ],
  "areas": [
@@ -9079,6 +9172,10 @@
   {
    "what": "AGENTS.md, AUTHORS.md, CHANGELOG.md, SECURITY.md, README.md and LICENSE.txt have no node",
    "why": "documentation"
+  },
+  {
+   "what": "SQLite as an independent flow step",
+   "why": "SQLite is a host for 1 node(s) through the on field, including Database. The flows already refer to the hosted nodes. A second call to the host itself is not established by settings/local_dev.py:111."
   }
  ]
 }

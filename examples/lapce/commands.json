@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "lapce",
   "commit": "fbd06b35ba353d19e09a211509d902a2eb3ca294",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "starts",
@@ -33,6 +33,10 @@
       },
       "what": "Builds Lapce's own crates in dev mode and its dependencies optimised, then launches the desktop editor.",
       "note": "Written in a comment of the root manifest above [profile.fastdev] (Cargo.toml:148). A local workspace runs the proxy in a thread of the editor (lapce-app/src/proxy.rs:80); the editor listens on no TCP port, only on the single-instance local socket (lapce-core/src/directory.rs:146).",
+      "targets": [
+        "lapce-app",
+        "lapce-proxy"
+      ],
       "in_daodan": "not measured"
     },
     {
@@ -59,7 +63,11 @@
         ]
       },
       "what": "Builds and launches the desktop editor, the root package's default-run binary lapce.",
-      "note": "default-run = \"lapce\" at Cargo.toml:8 picks the editor among the root package's two binaries (Cargo.toml:19 and Cargo.toml:23).",
+      "note": "default-run = \"lapce\" at Cargo.toml:8 picks the editor among the root package's two binaries (Cargo.toml:19 and Cargo.toml:23). For a local workspace the proxy's Dispatcher runs in a thread of the editor (lapce-app/src/proxy.rs:80), so this one command starts the whole local system.",
+      "targets": [
+        "lapce-app",
+        "lapce-proxy"
+      ],
       "in_daodan": "not measured"
     },
     {
@@ -89,32 +97,87 @@
       },
       "what": "Builds and launches the editor from the lapce-app member, whose only binary is the auto-discovered src/bin/lapce.rs.",
       "note": "The same file lapce-app/src/bin/lapce.rs is also the [[bin]] lapce of the root package (Cargo.toml:19).",
+      "targets": [
+        "lapce-proxy"
+      ],
       "in_daodan": "not measured"
     },
     {
       "kind": "starts",
-      "unit": null,
-      "whole_system": true,
+      "unit": "lapce-app",
+      "root": ".",
+      "argv": [
+        "lapce",
+        "%F"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/linux/dev.lapce.lapce.desktop:12",
+      "has": "Exec=lapce %F",
+      "targets": [
+        "lapce-proxy"
+      ],
       "interface": "Desktop editor",
+      "surface": "desktop",
+      "port": null,
+      "platform": "linux",
+      "what": "Starts the installed editor from the Linux desktop menu, or with the files and folders the person opens.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "lapce-app",
+      "root": ".",
+      "argv": [
+        "lapce",
+        "--new",
+        "%F"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/linux/dev.lapce.lapce.desktop:19",
+      "has": "Exec=lapce --new %F",
+      "targets": [
+        "lapce-proxy"
+      ],
+      "interface": "Desktop editor",
+      "surface": "desktop",
+      "port": null,
+      "platform": "linux",
+      "what": "Opens a new window of the installed editor even when Lapce already runs, from the menu of its desktop entry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "lapce-proxy",
       "root": ".",
       "argv": [
         "cargo",
         "run",
         "--bin",
-        "lapce"
+        "lapce-proxy",
+        "--",
+        "--proxy"
       ],
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Cargo.toml:22",
+      "has": "name = \"lapce-proxy\"",
       "port": null,
-      "surface": "desktop",
-      "rests_on": [
-        "Cargo.toml:8",
-        "Cargo.toml:19",
-        "lapce-app/src/proxy.rs:80",
-        "lapce-app/src/proxy.rs:82"
+      "evidence": [
+        "lapce-proxy/src/lib.rs:34",
+        "lapce-proxy/src/lib.rs:60"
       ],
-      "why": "For a local workspace the editor creates the proxy's Dispatcher and runs its mainloop in its own process, so starting the editor starts the whole system; only SSH and WSL workspaces start a separate lapce-proxy --proxy.",
-      "what": "Starts the desktop editor together with its in-process proxy.",
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "Cargo.toml:1"
+          }
+        ]
+      },
+      "note": "--proxy is a hidden option of the program (lapce-proxy/src/lib.rs:34); without it the program hands its paths to a running editor and exits (lib.rs:48). A person needs it only to develop the proxy: the editor runs the proxy in-process for a local workspace (lapce-app/src/proxy.rs:80) and runs the installed file with --proxy over SSH or WSL (lapce-app/src/proxy/remote.rs:158).",
+      "what": "Builds and runs the proxy as a process of its own, which speaks the RPC protocol on standard input and output.",
       "in_daodan": "not measured"
     },
     {
@@ -182,7 +245,7 @@
           }
         ]
       },
-      "what": "Runs only the documentation tests of the four workspace members on Ubuntu, macOS and Windows.",
+      "what": "Runs only the documentation tests of the workspace on Ubuntu, macOS and Windows: one example is compiled and run (lapce-proxy/src/plugin/wasi.rs:334) and one is marked ignore (lapce-rpc/src/file.rs:327).",
       "note": "--doc skips the 46 #[test] functions; CI runs no unit test. The ci profile is declared in .cargo/config.toml:5 (inherits dev, opt-level 0). The make ubuntu-deps step runs only on Ubuntu (ci.yml:42).",
       "in_daodan": "not measured"
     },
@@ -312,6 +375,38 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "tests",
+      "unit": "lapce-app",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "bench",
+        "-p",
+        "lapce-app",
+        "--bench",
+        "visual_line"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "lapce-app/Cargo.toml:84",
+      "has": "\"visual_line\"",
+      "runner": "criterion",
+      "evidence": [
+        "lapce-app/benches/visual_line.rs:278",
+        "lapce-app/Cargo.toml:81"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "lapce-app/Cargo.toml:1"
+          }
+        ]
+      },
+      "what": "Benchmark: measures with criterion the mapping between text offsets and visual lines of the editor.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "builds",
       "unit": "lapce",
       "root": ".",
@@ -331,15 +426,6 @@
         {
           "root": ".",
           "argv": [
-            "sudo",
-            "make",
-            "ubuntu-deps"
-          ],
-          "declared_in": ".github/workflows/ci.yml:43"
-        },
-        {
-          "root": ".",
-          "argv": [
             "cargo",
             "fetch",
             "--locked"
@@ -356,7 +442,8 @@
         ]
       },
       "what": "Builds the root package's lapce and lapce-proxy binaries with the ci profile on Ubuntu, macOS and Windows and uploads target/ci/lapce*.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "On Ubuntu only, run sudo make ubuntu-deps before fetching the locked dependencies (.github/workflows/ci.yml:42-43)."
     },
     {
       "kind": "builds",
@@ -376,6 +463,18 @@
       "declared_in": ".github/workflows/ci.yml:67",
       "has": "--features lapce-app/portable",
       "what": "Builds the portable variant on Windows only (ci.yml:66), which keeps configuration next to the executable.",
+      "platform": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "fetch",
+            "--locked"
+          ],
+          "declared_in": ".github/workflows/ci.yml:53"
+        }
+      ],
       "in_daodan": "not measured"
     },
     {
@@ -402,6 +501,18 @@
         ]
       },
       "what": "Builds the Windows release binaries with link-time optimisation in the release workflow.",
+      "platform": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "fetch",
+            "--locked"
+          ],
+          "declared_in": ".github/workflows/release.yml:70"
+        }
+      ],
       "in_daodan": "not measured"
     },
     {
@@ -440,6 +551,7 @@
         ]
       },
       "what": "Compiles the WiX installer source into lapce.wixobj.",
+      "platform": "windows",
       "in_daodan": "not measured"
     },
     {
@@ -464,6 +576,59 @@
       "declared_in": ".github/workflows/release.yml:80",
       "has": "light.exe -ext WixUIExtension",
       "what": "Links lapce.wixobj into the Lapce-windows.msi installer.",
+      "platform": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "fetch",
+            "--locked"
+          ],
+          "declared_in": ".github/workflows/release.yml:70"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "build",
+            "--frozen",
+            "--profile",
+            "release-lto"
+          ],
+          "declared_in": ".github/workflows/release.yml:73"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "candle.exe",
+            "-arch",
+            "x64",
+            "-ext",
+            "WixUIExtension",
+            "-ext",
+            "WixUtilExtension",
+            "-out",
+            "./lapce.wixobj",
+            "extra/windows/wix/lapce.wxs"
+          ],
+          "declared_in": ".github/workflows/release.yml:77"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "target/release-lto/lapce.exe",
+            "at": "extra/windows/wix/lapce.wxs:32"
+          }
+        ],
+        "tools": [
+          {
+            "name": "WiX Toolset",
+            "at": ".github/workflows/release.yml:80"
+          }
+        ]
+      },
       "in_daodan": "not measured"
     },
     {
@@ -482,12 +647,21 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:87",
       "has": "cargo build --profile release-lto --features lapce-app/portable",
-      "what": "Builds the portable Windows release, then zipped by Compress-Archive (release.yml:88).",
+      "what": "Builds the portable Windows release, which keeps its data in lapce-data beside the executable (lapce-core/src/directory.rs:24).",
+      "platform": "windows",
+      "needs": {
+        "env": [
+          {
+            "name": "RELEASE_TAG_NAME",
+            "at": ".github/workflows/release.yml:57"
+          }
+        ]
+      },
       "in_daodan": "not measured"
     },
     {
       "kind": "builds",
-      "unit": "lapce",
+      "unit": "lapce-app",
       "root": ".",
       "argv": [
         "docker",
@@ -533,32 +707,25 @@
           }
         ]
       },
-      "what": "Builds the generic Linux lapce binaries (amd64 and arm64) in the Ubuntu builder container and packs them as tarballs.",
+      "what": "Builds the generic Linux lapce binaries (amd64 and arm64) from lapce-app in the Ubuntu builder container; they are then packed as tarballs.",
       "in_daodan": "not measured"
     },
     {
       "kind": "builds",
-      "unit": "lapce",
+      "unit": "lapce-app",
       "root": ".",
       "argv": [
         "docker",
         "buildx",
         "bake",
         "--pull",
-        "${{",
-        "matrix.os-name",
-        "}}-${{",
-        "matrix.os-version",
-        "}}-package"
+        "${{ matrix.os-name }}-${{ matrix.os-version }}-package"
       ],
       "shell": true,
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:180",
       "has": "}}-package",
-      "also_in": [
-        ".github/workflows/release.yml:211"
-      ],
       "needs": {
         "files": [
           {
@@ -571,9 +738,29 @@
             "name": "RELEASE_TAG_NAME",
             "at": ".github/workflows/release.yml:156"
           }
+        ],
+        "tools": [
+          {
+            "name": "docker buildx",
+            "at": ".github/workflows/release.yml:179"
+          }
         ]
       },
-      "what": "Builds the .deb packages for Debian bookworm and bullseye and Ubuntu jammy, noble and plucky (release.yml:164, targeting lapce-app), and the .rpm packages for Fedora 42 and 43 (release.yml:201, targeting root bin lapce).",
+      "what": "Builds the .deb packages of lapce-app for Debian bookworm and bullseye and Ubuntu jammy, noble and plucky (matrix at release.yml:164), for amd64 and arm64.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "buildx",
+            "create",
+            "--driver=docker-container",
+            "--use"
+          ],
+          "declared_in": ".github/workflows/release.yml:179"
+        }
+      ],
+      "note": "The job deb may fail without stopping the release (continue-on-error, release.yml:159).",
       "in_daodan": "not measured"
     },
     {
@@ -585,11 +772,7 @@
         "buildx",
         "bake",
         "--pull",
-        "${{",
-        "matrix.os-name",
-        "}}-${{",
-        "matrix.os-version",
-        "}}"
+        "${{ matrix.os-name }}-${{ matrix.os-version }}"
       ],
       "shell": true,
       "source": "ci",
@@ -608,9 +791,32 @@
             "name": "RELEASE_TAG_NAME",
             "at": ".github/workflows/release.yml:224"
           }
+        ],
+        "tools": [
+          {
+            "name": "docker buildx",
+            "at": ".github/workflows/release.yml:241"
+          }
         ]
       },
-      "what": "Builds the statically linked lapce-proxy for Linux in the Alpine container (matrix at release.yml:231).",
+      "what": "Builds the statically linked lapce-proxy for Linux amd64 and arm64 in the Alpine container (matrix at release.yml:231).",
+      "targets": [
+        "lapce-proxy"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "buildx",
+            "create",
+            "--driver=docker-container",
+            "--use"
+          ],
+          "declared_in": ".github/workflows/release.yml:241"
+        }
+      ],
+      "note": "The matrix version is empty, so the target is alpine- (docker-bake.hcl:216), on the newest Alpine Rust image.",
       "in_daodan": "not measured"
     },
     {
@@ -634,11 +840,37 @@
           {
             "name": "MACOS_CERTIFICATE_PWD",
             "at": ".github/workflows/release.yml:276"
+          },
+          {
+            "name": "RELEASE_TAG_NAME",
+            "at": ".github/workflows/release.yml:260"
           }
         ]
       },
       "what": "Builds, signs and packs the universal macOS Lapce.dmg in the release workflow.",
       "note": "The signing certificate is imported by Apple-Actions/import-codesign-certs (release.yml:273) before the Makefile signs with its own CODESIGN_IDENTITY (Makefile:48).",
+      "platform": "macos",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "rustup",
+            "target",
+            "add",
+            "x86_64-apple-darwin"
+          ],
+          "declared_in": ".github/workflows/release.yml:270"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "fetch",
+            "--locked"
+          ],
+          "declared_in": ".github/workflows/release.yml:279"
+        }
+      ],
       "in_daodan": "not measured"
     },
     {
@@ -688,6 +920,7 @@
         ]
       },
       "what": "Builds a native macOS release binary of lapce.",
+      "platform": "macos",
       "in_daodan": "not measured"
     },
     {
@@ -709,6 +942,7 @@
       "has": "MACOSX_DEPLOYMENT_TARGET=\"10.11\" cargo build --profile release-lto",
       "inside": "Makefile",
       "what": "Compiles the native macOS release binaries for make binary.",
+      "platform": "macos",
       "in_daodan": "not measured"
     },
     {
@@ -736,6 +970,7 @@
         ]
       },
       "what": "Builds x86_64 and aarch64 macOS binaries, joins them with lipo and signs the result.",
+      "platform": "macos",
       "in_daodan": "not measured"
     },
     {
@@ -758,6 +993,7 @@
       "has": "--target=x86_64-apple-darwin",
       "inside": "Makefile",
       "what": "Compiles the Intel macOS release binaries for the universal build.",
+      "platform": "macos",
       "in_daodan": "not measured"
     },
     {
@@ -780,6 +1016,7 @@
       "has": "--target=aarch64-apple-darwin",
       "inside": "Makefile",
       "what": "Compiles the Apple silicon macOS release binaries for the universal build.",
+      "platform": "macos",
       "in_daodan": "not measured"
     },
     {
@@ -795,6 +1032,7 @@
       "declared_in": "Makefile:50",
       "has": "app: $(APP_NAME)-native",
       "what": "Creates a signed native Lapce.app bundle from the template in extra/macos.",
+      "platform": "macos",
       "in_daodan": "not measured"
     },
     {
@@ -810,6 +1048,7 @@
       "declared_in": "Makefile:51",
       "has": "app-universal: $(APP_NAME)-universal",
       "what": "Creates a signed universal Lapce.app bundle from the template in extra/macos.",
+      "platform": "macos",
       "in_daodan": "not measured"
     },
     {
@@ -825,6 +1064,7 @@
       "declared_in": "Makefile:63",
       "has": "dmg: $(DMG_NAME)-native",
       "what": "Packs the native Lapce.app into a signed Lapce.dmg disk image.",
+      "platform": "macos",
       "in_daodan": "not measured"
     },
     {
@@ -840,6 +1080,7 @@
       "declared_in": "Makefile:64",
       "has": "dmg-universal: $(DMG_NAME)-universal",
       "what": "Packs the universal Lapce.app into a signed Lapce.dmg disk image.",
+      "platform": "macos",
       "in_daodan": "not measured"
     },
     {
@@ -867,12 +1108,13 @@
       "has": "@hdiutil create $(DMG_DIR)/$(DMG_NAME)",
       "inside": "Makefile",
       "what": "Creates the compressed disk image for the dmg targets.",
+      "platform": "macos",
       "in_daodan": "not measured"
     },
     {
       "kind": "builds",
       "unit": "lapce-app",
-      "root": "extra/linux/docker/ubuntu",
+      "root": ".",
       "argv": [
         "xx-cargo",
         "build",
@@ -903,7 +1145,7 @@
     {
       "kind": "builds",
       "unit": "lapce-app",
-      "root": "extra/linux/docker/debian",
+      "root": ".",
       "argv": [
         "xx-cargo",
         "build",
@@ -921,12 +1163,20 @@
       "inside": "extra/linux/docker/debian/Dockerfile",
       "what": "Cross-compiles the editor binary of lapce-app without default features in the Debian builder image.",
       "note": "Runs with image WORKDIR /source (Dockerfile:28) on build context '.' (docker-bake.hcl:16).",
+      "needs": {
+        "env": [
+          {
+            "name": "RELEASE_TAG_NAME",
+            "at": "docker-bake.hcl:21"
+          }
+        ]
+      },
       "in_daodan": "not measured"
     },
     {
       "kind": "builds",
       "unit": "lapce",
-      "root": "extra/linux/docker/fedora",
+      "root": ".",
       "argv": [
         "xx-cargo",
         "build",
@@ -943,12 +1193,20 @@
       "inside": "extra/linux/docker/fedora/Dockerfile",
       "what": "Cross-compiles the lapce binary in the %build section of the RPM spec that the Fedora Dockerfile writes (Dockerfile:123).",
       "note": "Runs with image WORKDIR /source (Dockerfile:40) on build context '.' (docker-bake.hcl:16). With no --package, --bin lapce selects the root package's [[bin]], so this build keeps default features, unlike the deb builds.",
+      "needs": {
+        "env": [
+          {
+            "name": "RELEASE_TAG_NAME",
+            "at": "extra/linux/docker/fedora/Dockerfile:142"
+          }
+        ]
+      },
       "in_daodan": "not measured"
     },
     {
       "kind": "builds",
       "unit": "lapce",
-      "root": "extra/linux/docker/alpine",
+      "root": ".",
       "argv": [
         "xx-cargo",
         "build",
@@ -967,12 +1225,23 @@
       "inside": "extra/linux/docker/alpine/Dockerfile",
       "what": "Cross-compiles the lapce-proxy binary against musl in the Alpine builder image.",
       "note": "Runs with image WORKDIR /source (Dockerfile:29) on build context '.' (docker-bake.hcl:16).",
+      "needs": {
+        "env": [
+          {
+            "name": "RELEASE_TAG_NAME",
+            "at": "extra/linux/docker/alpine/Dockerfile:73"
+          }
+        ]
+      },
+      "targets": [
+        "lapce-proxy"
+      ],
       "in_daodan": "not measured"
     },
     {
       "kind": "builds",
       "unit": "lapce-app",
-      "root": "extra/linux/docker/ubuntu",
+      "root": ".",
       "argv": [
         "dpkg-deb",
         "--root-owner-group",
@@ -991,12 +1260,28 @@
       "inside": "extra/linux/docker/ubuntu/Dockerfile",
       "what": "Packs the built editor, desktop file, metainfo and icon into a .deb package.",
       "note": "Runs in the package-prepare / build stage with image WORKDIR /output (ubuntu/Dockerfile:149, debian/Dockerfile:114).",
+      "needs": {
+        "env": [
+          {
+            "name": "PACKAGE_NAME",
+            "at": "extra/linux/docker/ubuntu/Dockerfile:88"
+          },
+          {
+            "name": "OUTPUT_DIR",
+            "at": "extra/linux/docker/ubuntu/Dockerfile:90"
+          },
+          {
+            "name": "RELEASE_TAG_NAME",
+            "at": "extra/linux/docker/ubuntu/Dockerfile:105"
+          }
+        ]
+      },
       "in_daodan": "not measured"
     },
     {
       "kind": "builds",
       "unit": "lapce",
-      "root": "extra/linux/docker/fedora",
+      "root": ".",
       "argv": [
         "/usr/bin/rpmbuild",
         "--build-in-place",
@@ -1017,6 +1302,18 @@
       "inside": "extra/linux/docker/fedora/Dockerfile",
       "what": "Builds the .rpm package from the spec written at Dockerfile:123, which overwrites the repository's lapce.spec in the build context.",
       "note": "Runs with image WORKDIR /source (Dockerfile:40) on build context '.' (docker-bake.hcl:16).",
+      "needs": {
+        "env": [
+          {
+            "name": "PACKAGE_NAME",
+            "at": "extra/linux/docker/fedora/Dockerfile:80"
+          },
+          {
+            "name": "RELEASE_TAG_NAME",
+            "at": "extra/linux/docker/fedora/Dockerfile:91"
+          }
+        ]
+      },
       "in_daodan": "not measured"
     },
     {
@@ -1066,7 +1363,7 @@
     },
     {
       "kind": "builds",
-      "unit": "lapce",
+      "unit": "lapce-app",
       "root": ".",
       "argv": [
         "docker",
@@ -1083,12 +1380,26 @@
       "declared_in": "docs/building-from-source.md:43",
       "has": "RELEASE_TAG_NAME=nightly docker buildx bake ubuntu",
       "configured_in": "docker-bake.hcl:119",
-      "what": "Builds the Ubuntu packages of every Ubuntu version of the bake matrix in containers.",
+      "what": "Builds the packages of every Ubuntu version of the bake matrix, and the plain Focal binary, in containers.",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker buildx",
+            "at": "docs/building-from-source.md:43"
+          }
+        ],
+        "env": [
+          {
+            "name": "RELEASE_TAG_NAME",
+            "at": "docker-bake.hcl:13"
+          }
+        ]
+      },
       "in_daodan": "not measured"
     },
     {
       "kind": "builds",
-      "unit": "lapce",
+      "unit": "lapce-app",
       "root": ".",
       "argv": [
         "docker",
@@ -1106,6 +1417,509 @@
       "has": "RELEASE_TAG_NAME=nightly docker buildx bake ubuntu-focal",
       "configured_in": "docker-bake.hcl:119",
       "what": "Builds only the Ubuntu Focal package in a container.",
+      "note": "The bake file names its targets <system>-<version>-<type> (docker-bake.hcl:121): it has ubuntu-focal-package and ubuntu-focal-binary, and none called ubuntu-focal.",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker buildx",
+            "at": "docs/building-from-source.md:44"
+          }
+        ],
+        "env": [
+          {
+            "name": "RELEASE_TAG_NAME",
+            "at": "docker-bake.hcl:13"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "bake",
+        "--pull",
+        "${{ matrix.os-name }}-${{ matrix.os-version }}-package"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:211",
+      "has": "docker buildx bake --pull",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "buildx",
+            "create",
+            "--driver=docker-container",
+            "--use"
+          ],
+          "declared_in": ".github/workflows/release.yml:210"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker buildx",
+            "at": ".github/workflows/release.yml:210"
+          }
+        ],
+        "files": [
+          {
+            "name": "docker-bake.hcl",
+            "at": "docker-bake.hcl:161"
+          }
+        ],
+        "env": [
+          {
+            "name": "RELEASE_TAG_NAME",
+            "at": ".github/workflows/release.yml:193"
+          }
+        ]
+      },
+      "note": "The job rpm may fail without stopping the release (continue-on-error, release.yml:196).",
+      "what": "Builds the .rpm packages for Fedora 42 and 43 (matrix at release.yml:201), for amd64 only (docker-bake.hcl:173).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "Compress-Archive",
+        "./target/release-lto/lapce.exe",
+        "./Lapce-windows-portable.zip"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:88",
+      "has": "Compress-Archive ./target/release-lto/lapce.exe",
+      "platform": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "build",
+            "--profile",
+            "release-lto",
+            "--features",
+            "lapce-app/portable"
+          ],
+          "declared_in": ".github/workflows/release.yml:87"
+        }
+      ],
+      "what": "Zips the portable Windows editor for the release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:95",
+      "has": "[System.IO.Compression.GZipStream]::new",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "[System.IO.Compression.GZipStream]::new",
+        "job": "windows",
+        "step": 7
+      },
+      "targets": [
+        "lapce-proxy"
+      ],
+      "platform": "windows",
+      "what": "Compresses target/release-lto/lapce-proxy.exe into lapce-proxy-windows-x86_64.gz for the release, with .NET calls in PowerShell.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "lapce-app",
+      "root": ".",
+      "argv": [
+        "tar",
+        "-zcvf",
+        "./lapce-linux-amd64.tar.gz",
+        "Lapce"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:127",
+      "has": "tar -zcvf ./lapce-linux-amd64.tar.gz Lapce",
+      "needs": {
+        "files": [
+          {
+            "name": "target/linux_amd64/lapce",
+            "at": ".github/workflows/release.yml:126"
+          }
+        ]
+      },
+      "what": "Packs the amd64 Linux editor for the release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "lapce-app",
+      "root": ".",
+      "argv": [
+        "tar",
+        "-zcvf",
+        "./lapce-linux-arm64.tar.gz",
+        "Lapce"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:133",
+      "has": "tar -zcvf ./lapce-linux-arm64.tar.gz Lapce",
+      "needs": {
+        "files": [
+          {
+            "name": "target/linux_arm64/lapce",
+            "at": ".github/workflows/release.yml:132"
+          }
+        ]
+      },
+      "what": "Packs the arm64 Linux editor for the release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "tar",
+        "-zcf",
+        "vendor.tar.gz",
+        "./vendor/"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:142",
+      "has": "tar -zcf vendor.tar.gz ./vendor/",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "vendor",
+            "--frozen"
+          ],
+          "declared_in": ".github/workflows/release.yml:140"
+        }
+      ],
+      "what": "Packs the vendored dependencies with their Cargo configuration for the release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "gzip",
+        "-c",
+        "./target/linux_amd64/lapce-proxy",
+        ">",
+        "./lapce-proxy-linux-x86_64.gz"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:246",
+      "has": "gzip -c ./target/linux_amd64/lapce-proxy",
+      "shell": true,
+      "targets": [
+        "lapce-proxy"
+      ],
+      "platform": "linux",
+      "what": "Compresses the x86_64 Linux proxy into the file that the install script downloads (extra/proxy.sh:74).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "gzip",
+        "-c",
+        "./target/linux_arm64/lapce-proxy",
+        ">",
+        "./lapce-proxy-linux-aarch64.gz"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:247",
+      "has": "gzip -c ./target/linux_arm64/lapce-proxy",
+      "shell": true,
+      "targets": [
+        "lapce-proxy"
+      ],
+      "platform": "linux",
+      "what": "Compresses the aarch64 Linux proxy into the file that the install script downloads (extra/proxy.sh:74).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "gzip",
+        "-c",
+        "./target/x86_64-apple-darwin/release-lto/lapce-proxy",
+        ">",
+        "./target/release-lto/macos/lapce-proxy-darwin-x86_64.gz"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:290",
+      "has": "gzip -c ./target/x86_64-apple-darwin/release-lto/lapce-proxy",
+      "shell": true,
+      "targets": [
+        "lapce-proxy"
+      ],
+      "platform": "macos",
+      "what": "Compresses the x86_64 macOS proxy into the file that the install script downloads (extra/proxy.sh:74).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "gzip",
+        "-c",
+        "./target/aarch64-apple-darwin/release-lto/lapce-proxy",
+        ">",
+        "./target/release-lto/macos/lapce-proxy-darwin-aarch64.gz"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:291",
+      "has": "gzip -c ./target/aarch64-apple-darwin/release-lto/lapce-proxy",
+      "shell": true,
+      "targets": [
+        "lapce-proxy"
+      ],
+      "platform": "macos",
+      "what": "Compresses the aarch64 macOS proxy into the file that the install script downloads (extra/proxy.sh:74).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:294",
+      "has": "lando/notarize-action@b5c3ef16cf2fbcf2af26dc58c90255ec242abeed",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "lando/notarize-action@b5c3ef16cf2fbcf2af26dc58c90255ec242abeed",
+        "job": "macos",
+        "step": 8
+      },
+      "platform": "macos",
+      "needs": {
+        "env": [
+          {
+            "name": "NOTARIZE_USERNAME",
+            "at": ".github/workflows/release.yml:297"
+          },
+          {
+            "name": "NOTARIZE_PASSWORD",
+            "at": ".github/workflows/release.yml:298"
+          }
+        ]
+      },
+      "what": "Sends the signed Lapce-macos.dmg to Apple for notarization before the release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:304",
+      "has": "lapce/xcode-staple@062485d6eeafe841c18a412f012e80f49e23c517",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "lapce/xcode-staple@062485d6eeafe841c18a412f012e80f49e23c517",
+        "job": "macos",
+        "step": 9
+      },
+      "platform": "macos",
+      "what": "Staples Apple's notarization ticket to Lapce-macos.dmg.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "lapce-app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "bake",
+        "debian"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "docker-bake.hcl:96",
+      "has": "target \"debian\" {",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker buildx",
+            "at": ".github/workflows/release.yml:120"
+          }
+        ],
+        "env": [
+          {
+            "name": "RELEASE_TAG_NAME",
+            "at": "docker-bake.hcl:13"
+          }
+        ]
+      },
+      "what": "Builds the .deb packages of lapce-app for Debian bullseye and bookworm in containers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "bake",
+        "fedora"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "docker-bake.hcl:161",
+      "has": "target \"fedora\" {",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker buildx",
+            "at": ".github/workflows/release.yml:120"
+          }
+        ],
+        "env": [
+          {
+            "name": "RELEASE_TAG_NAME",
+            "at": "docker-bake.hcl:13"
+          }
+        ]
+      },
+      "what": "Builds the .rpm packages of every Fedora version of the bake matrix, 39 to 43 and rawhide, in containers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "bake",
+        "alpine"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "docker-bake.hcl:214",
+      "has": "target \"alpine\" {",
+      "targets": [
+        "lapce-proxy"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker buildx",
+            "at": ".github/workflows/release.yml:120"
+          }
+        ],
+        "env": [
+          {
+            "name": "RELEASE_TAG_NAME",
+            "at": "docker-bake.hcl:13"
+          }
+        ]
+      },
+      "what": "Builds the static lapce-proxy on every Alpine version of the bake matrix, for amd64 and arm64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "bake",
+        "cross-alpine"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "docker-bake.hcl:235",
+      "has": "target \"cross-alpine\" {",
+      "targets": [
+        "lapce-proxy"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker buildx",
+            "at": ".github/workflows/release.yml:120"
+          }
+        ],
+        "env": [
+          {
+            "name": "RELEASE_TAG_NAME",
+            "at": "docker-bake.hcl:13"
+          }
+        ]
+      },
+      "what": "Builds the static lapce-proxy on Alpine 3.20 for amd64 and arm64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "bake",
+        "alpine-dev"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "docker-bake.hcl:239",
+      "has": "target \"alpine-dev\" {",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker buildx",
+            "at": ".github/workflows/release.yml:120"
+          }
+        ],
+        "env": [
+          {
+            "name": "RELEASE_TAG_NAME",
+            "at": "docker-bake.hcl:13"
+          }
+        ]
+      },
+      "what": "Builds the local development image lapce/lapce:dev from the dev stage of the Alpine Dockerfile (line 117) and loads it into Docker.",
       "in_daodan": "not measured"
     },
     {
@@ -1125,6 +1939,7 @@
         ".github/workflows/ci.yml:110"
       ],
       "what": "Installs the native Linux build libraries on the Ubuntu CI runners.",
+      "platform": "linux",
       "in_daodan": "not measured"
     },
     {
@@ -1140,7 +1955,9 @@
       "declared_in": "Makefile:35",
       "has": "ubuntu-deps:",
       "what": "Installs clang, xkbcommon, Vulkan, GTK 3, Wayland, X.org and XCB development packages with apt-get (Makefile:36-37).",
-      "in_daodan": "not measured"
+      "platform": "linux",
+      "in_daodan": "not measured",
+      "note": "The Ubuntu CI job runs this target with sudo (.github/workflows/ci.yml:43) because it updates and installs system packages."
     },
     {
       "kind": "prepares",
@@ -1177,7 +1994,9 @@
         }
       ],
       "what": "Installs the native libraries the editor links against on Ubuntu.",
-      "in_daodan": "not measured"
+      "platform": "linux",
+      "in_daodan": "not measured",
+      "note": "The Ubuntu CI job runs this target with sudo (.github/workflows/ci.yml:43) because it updates and installs system packages."
     },
     {
       "kind": "prepares",
@@ -1204,7 +2023,7 @@
     {
       "kind": "prepares",
       "unit": "lapce",
-      "root": "extra/linux/docker/ubuntu",
+      "root": ".",
       "argv": [
         "cargo",
         "fetch",
@@ -1243,7 +2062,7 @@
     {
       "kind": "prepares",
       "unit": "lapce",
-      "root": "extra/linux/docker/alpine",
+      "root": ".",
       "argv": [
         "xx-cargo",
         "fetch",
@@ -1285,7 +2104,7 @@
           "declared_in": ".github/workflows/release.yml:136"
         }
       ],
-      "what": "Vendors every dependency into ./vendor and packs it as vendor.tar.gz for offline builds of the release.",
+      "what": "Writes every dependency into ./vendor, which the next lines pack as vendor.tar.gz for offline builds of the release.",
       "in_daodan": "not measured"
     },
     {
@@ -1311,6 +2130,7 @@
       "declared_in": "docs/building-from-source.md:11",
       "has": "sudo apt install clang libxkbcommon-x11-dev",
       "what": "Installs the native build dependencies on Ubuntu before building from source.",
+      "platform": "linux",
       "in_daodan": "not measured"
     },
     {
@@ -1335,6 +2155,7 @@
       "declared_in": "docs/building-from-source.md:15",
       "has": "sudo dnf install clang libxkbcommon-x11-devel",
       "what": "Installs the native build dependencies on Fedora before building from source.",
+      "platform": "linux",
       "in_daodan": "not measured"
     },
     {
@@ -1357,6 +2178,585 @@
       "declared_in": "docs/building-from-source.md:19",
       "has": "sudo xbps-install -S base-devel clang",
       "what": "Installs the native build dependencies on Void Linux before building from source.",
+      "platform": "linux",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "rustup",
+        "update",
+        "--no-self-update"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:47",
+      "has": "rustup update --no-self-update",
+      "also_in": [
+        ".github/workflows/ci.yml:105",
+        ".github/workflows/release.yml:67"
+      ],
+      "what": "Updates the Rust toolchain of the runner before the build, Clippy and Windows release jobs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "rustup",
+        "update",
+        "&&",
+        "rustup",
+        "target",
+        "add",
+        "x86_64-apple-darwin"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:270",
+      "has": "rustup target add x86_64-apple-darwin",
+      "shell": true,
+      "platform": "macos",
+      "what": "Updates Rust and adds the Intel target for the universal macOS build on an Apple silicon runner.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:273",
+      "has": "Apple-Actions/import-codesign-certs@b610f78488812c1e56b20e6df63ec42d833f2d14",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "Apple-Actions/import-codesign-certs@b610f78488812c1e56b20e6df63ec42d833f2d14",
+        "job": "macos",
+        "step": 3
+      },
+      "platform": "macos",
+      "needs": {
+        "env": [
+          {
+            "name": "MACOS_CERTIFICATE",
+            "at": ".github/workflows/release.yml:275"
+          },
+          {
+            "name": "MACOS_CERTIFICATE_PWD",
+            "at": ".github/workflows/release.yml:276"
+          }
+        ]
+      },
+      "what": "Imports the Apple signing certificate into the keychain of the runner before make dmg-universal.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:237",
+      "has": "docker/setup-qemu-action@ce360397dd3f832beb865e1373c09c0e9f86d70a",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/setup-qemu-action@ce360397dd3f832beb865e1373c09c0e9f86d70a",
+        "job": "lapce-proxy",
+        "step": 2
+      },
+      "platform": "linux",
+      "what": "Sets up QEMU emulation on the runner before the static lapce-proxy is built for amd64 and arm64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "create",
+        "--driver=docker-container",
+        "--use"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:120",
+      "has": "docker buildx create --driver=docker-container --use",
+      "also_in": [
+        ".github/workflows/release.yml:179",
+        ".github/workflows/release.yml:210",
+        ".github/workflows/release.yml:241"
+      ],
+      "what": "Creates the container builder that the bake commands of the release use.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lapce-proxy",
+      "root": ".",
+      "argv": [
+        "sh",
+        "extra/proxy.sh",
+        "<version tag>",
+        "<proxy directory>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/proxy.sh:12",
+      "has": "lapce_new_ver=\"${1}\"",
+      "evidence": [
+        "extra/proxy.sh:15",
+        "extra/proxy.sh:83"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "tar, gzip, uname",
+            "at": "extra/proxy.sh:46"
+          },
+          {
+            "name": "curl or wget",
+            "at": "extra/proxy.sh:80"
+          }
+        ]
+      },
+      "note": "The editor embeds the script (lapce-app/src/proxy/remote.rs:22) and pipes it to sh on the remote host over SSH or WSL (remote.rs:307).",
+      "what": "Downloads the lapce-proxy of a release from GitHub into the proxy folder of a Linux or macOS host and makes it executable.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lapce-proxy",
+      "root": ".",
+      "argv": [
+        "powershell",
+        "extra/proxy.ps1",
+        "-version",
+        "<version>",
+        "-directory",
+        "<proxy directory>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/proxy.ps1:3",
+      "has": "[string]$version",
+      "evidence": [
+        "extra/proxy.ps1:4",
+        "extra/proxy.ps1:27"
+      ],
+      "platform": "windows",
+      "needs": {
+        "env": [
+          {
+            "name": "PROCESSOR_ARCHITECTURE",
+            "at": "extra/proxy.ps1:20"
+          },
+          {
+            "name": "TMP",
+            "at": "extra/proxy.ps1:28"
+          }
+        ]
+      },
+      "note": "The editor embeds the script (lapce-app/src/proxy/remote.rs:23), copies it to the remote host with scp and runs it there with powershell (remote.rs:276).",
+      "what": "Downloads the lapce-proxy of a release from GitHub into the proxy folder of a Windows host.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "apk",
+        "add",
+        "--no-cache",
+        "bash",
+        "clang",
+        "lld",
+        "llvm",
+        "file",
+        "git",
+        "sccache",
+        "cmake",
+        "pkgconf",
+        "build-base",
+        "abuild",
+        "curl",
+        "mold",
+        "${DISTRIBUTION_PACKAGES}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/linux/docker/alpine/Dockerfile:21",
+      "has": "apk add --no-cache",
+      "shell": true,
+      "inside": "extra/linux/docker/alpine/Dockerfile",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "apk",
+            "upgrade",
+            "-Ua"
+          ],
+          "declared_in": "extra/linux/docker/alpine/Dockerfile:20"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DISTRIBUTION_PACKAGES",
+            "at": "extra/linux/docker/alpine/Dockerfile:14"
+          }
+        ]
+      },
+      "note": "Runs as root in the build-base stage; the build context is the repository folder (docker-bake.hcl:16).",
+      "what": "Installs the host build tools and libraries in the Alpine builder image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "xx-apk",
+        "add",
+        "xx-cxx-essentials",
+        "${DISTRIBUTION_PACKAGES}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/linux/docker/alpine/Dockerfile:57",
+      "has": "xx-apk add",
+      "shell": true,
+      "inside": "extra/linux/docker/alpine/Dockerfile",
+      "needs": {
+        "env": [
+          {
+            "name": "DISTRIBUTION_PACKAGES",
+            "at": "extra/linux/docker/alpine/Dockerfile:49"
+          }
+        ]
+      },
+      "note": "Runs as root in the build-prep stage; the build context is the repository folder (docker-bake.hcl:16).",
+      "what": "Installs the libraries of the target architecture in the Alpine builder image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lapce-app",
+      "root": ".",
+      "argv": [
+        "apt-get",
+        "install",
+        "-y",
+        "bash",
+        "clang",
+        "lld",
+        "llvm",
+        "file",
+        "cmake",
+        "pkg-config",
+        "dpkg-dev",
+        "${DISTRIBUTION_PACKAGES}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/linux/docker/debian/Dockerfile:23",
+      "has": "apt-get install -y",
+      "shell": true,
+      "inside": "extra/linux/docker/debian/Dockerfile",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "apt-get",
+            "update",
+            "-y"
+          ],
+          "declared_in": "extra/linux/docker/debian/Dockerfile:22"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DISTRIBUTION_PACKAGES",
+            "at": "extra/linux/docker/debian/Dockerfile:16"
+          }
+        ]
+      },
+      "note": "Runs as root in the build-base stage; the build context is the repository folder (docker-bake.hcl:16).",
+      "what": "Installs the host build tools and libraries in the Debian builder image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lapce-app",
+      "root": ".",
+      "argv": [
+        "apt-get",
+        "install",
+        "-y",
+        "bash",
+        "clang",
+        "lld",
+        "llvm",
+        "file",
+        "cmake",
+        "pkg-config",
+        "curl",
+        "git",
+        "dpkg-dev",
+        "${DISTRIBUTION_PACKAGES}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/linux/docker/ubuntu/Dockerfile:35",
+      "has": "apt-get install -y",
+      "shell": true,
+      "inside": "extra/linux/docker/ubuntu/Dockerfile",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "apt-get",
+            "update",
+            "-y"
+          ],
+          "declared_in": "extra/linux/docker/ubuntu/Dockerfile:33"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "apt-get",
+            "upgrade",
+            "-y"
+          ],
+          "declared_in": "extra/linux/docker/ubuntu/Dockerfile:34"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DISTRIBUTION_PACKAGES",
+            "at": "extra/linux/docker/ubuntu/Dockerfile:25"
+          }
+        ]
+      },
+      "note": "Runs as root in the build-base stage; the build context is the repository folder (docker-bake.hcl:16).",
+      "what": "Installs the host build tools and libraries in the Ubuntu builder image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lapce-app",
+      "root": ".",
+      "argv": [
+        "xx-apt-get",
+        "install",
+        "-y",
+        "xx-cxx-essentials",
+        "${DISTRIBUTION_PACKAGES}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/linux/docker/ubuntu/Dockerfile:81",
+      "has": "xx-apt-get install -y",
+      "shell": true,
+      "also_in": [
+        "extra/linux/docker/debian/Dockerfile:56"
+      ],
+      "inside": "extra/linux/docker/ubuntu/Dockerfile",
+      "needs": {
+        "env": [
+          {
+            "name": "DISTRIBUTION_PACKAGES",
+            "at": "extra/linux/docker/ubuntu/Dockerfile:73"
+          }
+        ]
+      },
+      "note": "Runs as root in the build-prep stage; the build context is the repository folder (docker-bake.hcl:16).",
+      "what": "Installs the libraries of the target architecture in the Ubuntu and Debian builder images.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "dnf",
+        "install",
+        "-y",
+        "bash",
+        "clang",
+        "lld",
+        "llvm",
+        "file",
+        "cmake",
+        "pkg-config",
+        "curl",
+        "git",
+        "rpm-build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/linux/docker/fedora/Dockerfile:23",
+      "has": "dnf install -y",
+      "inside": "extra/linux/docker/fedora/Dockerfile",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dnf",
+            "update",
+            "-y"
+          ],
+          "declared_in": "extra/linux/docker/fedora/Dockerfile:22"
+        }
+      ],
+      "note": "Runs as root in the build-base stage; the build context is the repository folder (docker-bake.hcl:16).",
+      "what": "Installs the host build tools in the Fedora builder image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "xx-dnf",
+        "install",
+        "-y",
+        "xx-cxx-essentials",
+        "${DISTRIBUTION_PACKAGES}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/linux/docker/fedora/Dockerfile:73",
+      "has": "xx-dnf install -y",
+      "shell": true,
+      "env": {
+        "XX_DEBUG_DNF": "1"
+      },
+      "inside": "extra/linux/docker/fedora/Dockerfile",
+      "needs": {
+        "env": [
+          {
+            "name": "DISTRIBUTION_PACKAGES",
+            "at": "extra/linux/docker/fedora/Dockerfile:63"
+          }
+        ]
+      },
+      "note": "Runs as root in the build-prep stage; the build context is the repository folder (docker-bake.hcl:16).",
+      "what": "Installs the libraries of the target architecture in the Fedora builder image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lapce",
+      "root": ".",
+      "argv": [
+        "curl",
+        "--proto",
+        "'=https'",
+        "--tlsv1.2",
+        "-sSf",
+        "https://sh.rustup.rs",
+        "|",
+        "sh",
+        "-s",
+        "--",
+        "-y"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "extra/linux/docker/fedora/Dockerfile:35",
+      "has": "https://sh.rustup.rs | sh -s -- -y",
+      "shell": true,
+      "also_in": [
+        "extra/linux/docker/ubuntu/Dockerfile:48"
+      ],
+      "inside": "extra/linux/docker/fedora/Dockerfile",
+      "targets": [
+        "lapce-app"
+      ],
+      "note": "Runs as root in the build-base stage; the build context is the repository folder (docker-bake.hcl:16).",
+      "what": "Installs Rust with rustup in the Fedora and Ubuntu builder images; the Alpine and Debian ones start from the rust image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "lapce-app",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "dnf",
+        "install",
+        "lapce"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/installing-with-package-manager.md:19",
+      "has": "sudo dnf install lapce",
+      "from_docs": true,
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "dnf",
+            "copr",
+            "enable",
+            "titaniumtown/lapce"
+          ],
+          "declared_in": "docs/installing-with-package-manager.md:18"
+        }
+      ],
+      "what": "Installs the unofficial Fedora package of the published editor from a copr repository; it builds nothing from this checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:358",
+      "has": "gh release delete nightly --yes",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release delete nightly",
+        "job": "publish",
+        "step": 7,
+        "conditional": true
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/release.yml:327"
+          },
+          {
+            "name": "GH_REPO",
+            "at": ".github/workflows/release.yml:326"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gh",
+            "at": ".github/workflows/release.yml:358"
+          }
+        ]
+      },
+      "what": "Deletes the previous nightly release and its tag on GitHub (release.yml:359), so that the next step publishes nightly again. Not on a pull request; an error is ignored.",
       "in_daodan": "not measured"
     },
     {
@@ -1377,7 +2777,46 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:373",
       "has": "gh release create",
-      "what": "Create the GitHub release.",
+      "what": "Creates the GitHub release of the tag and uploads the macOS, Linux, .deb, .rpm, lapce-proxy and Windows files the other jobs built; nightly is a prerelease. Skipped on a pull request (release.yml:369).",
+      "needs": {
+        "env": [
+          {
+            "name": "TAG_NAME",
+            "at": ".github/workflows/release.yml:373"
+          },
+          {
+            "name": "PRERELEASE",
+            "at": ".github/workflows/release.yml:373"
+          },
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/release.yml:327"
+          },
+          {
+            "name": "GH_REPO",
+            "at": ".github/workflows/release.yml:326"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gh",
+            "at": ".github/workflows/release.yml:373"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "gh",
+            "release",
+            "delete",
+            "nightly",
+            "--yes"
+          ],
+          "declared_in": ".github/workflows/release.yml:358"
+        }
+      ],
       "in_daodan": "not measured"
     }
   ],
@@ -1428,7 +2867,7 @@
       "feature": "loading the login shell environment",
       "default_in": null,
       "set_in": [],
-      "what": "Shell whose environment the editor loads on non-Windows systems; without it the error is logged and start-up goes on."
+      "what": "Shell whose login environment the editor loads on non-Windows systems when its standard input is not a terminal (app.rs:3826); without it the error is logged and start-up goes on."
     },
     {
       "name": "WSL_DISTRO_NAME",
@@ -1480,7 +2919,8 @@
       "name": "PATH",
       "secret": false,
       "units": [
-        "lapce-proxy"
+        "lapce-proxy",
+        "lapce-app"
       ],
       "used_for": [
         "starts"
@@ -1490,13 +2930,119 @@
       "feature": "registering the lapce binary folder on PATH",
       "default_in": null,
       "set_in": [],
-      "what": "Search path that the proxy extends with its own executable's folder (lib.rs:156) so the lapce command is found; if unset, register_lapce_path logs the error (lib.rs:132-134) and mainloop goes on."
+      "what": "Search path that register_lapce_path, called by the proxy (lib.rs:132) and by the editor (lapce-app/src/app.rs:3894), extends with the folder of the running program (lib.rs:156); if it is unset the error is logged and the program goes on."
+    },
+    {
+      "name": "PROCESSOR_ARCHITECTURE",
+      "secret": false,
+      "units": [
+        "lapce-app"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": [
+        "extra/proxy.ps1:20",
+        "lapce-app/src/proxy/remote.rs:414",
+        "lapce-app/src/proxy/remote.rs:428"
+      ],
+      "required": false,
+      "feature": "remote workspaces on Windows hosts",
+      "default_in": null,
+      "set_in": [],
+      "what": "Architecture of a remote Windows host: the editor asks for it to recognise the host and the install script to choose the proxy file. Windows sets it."
+    },
+    {
+      "name": "OS",
+      "secret": false,
+      "units": [
+        "lapce-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "lapce-app/src/proxy/remote.rs:414",
+        "lapce-app/src/proxy/remote.rs:428"
+      ],
+      "required": false,
+      "feature": "remote workspaces on Windows hosts",
+      "default_in": null,
+      "set_in": [],
+      "what": "Name of the system of a remote Windows host, asked when uname gives no answer. Windows sets it."
+    },
+    {
+      "name": "TEMP",
+      "secret": false,
+      "units": [
+        "lapce-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "lapce-app/src/proxy/remote.rs:270",
+      "required": false,
+      "feature": "remote workspaces on Windows hosts",
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of a remote Windows host where the editor copies the proxy install script. Windows sets it."
+    },
+    {
+      "name": "TMP",
+      "secret": false,
+      "units": [
+        "lapce-app"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "extra/proxy.ps1:28",
+      "required": false,
+      "feature": "remote workspaces on Windows hosts",
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder where the Windows install script keeps the downloaded archive. Windows sets it."
+    },
+    {
+      "name": "HOMEDRIVE",
+      "secret": false,
+      "units": [
+        "lapce-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "lapce-app/src/proxy/remote.rs:103",
+      "required": false,
+      "feature": "remote workspaces on Windows hosts",
+      "default_in": null,
+      "set_in": [],
+      "what": "Drive of the home folder on a remote Windows host, first part of the proxy folder. Windows sets it."
+    },
+    {
+      "name": "HOMEPATH",
+      "secret": false,
+      "units": [
+        "lapce-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "lapce-app/src/proxy/remote.rs:103",
+      "required": false,
+      "feature": "remote workspaces on Windows hosts",
+      "default_in": null,
+      "set_in": [],
+      "what": "Home folder on a remote Windows host, second part of the proxy folder. Windows sets it."
     },
     {
       "name": "RELEASE_TAG_NAME",
       "secret": false,
       "units": [
-        "lapce-core"
+        "lapce-core",
+        "lapce-app",
+        "lapce"
       ],
       "used_for": [
         "builds",
@@ -1504,7 +3050,10 @@
       ],
       "read_in": [
         "lapce-core/build.rs:52",
-        "docker-bake.hcl:21"
+        "docker-bake.hcl:21",
+        "extra/linux/docker/ubuntu/Dockerfile:172",
+        "extra/linux/docker/debian/Dockerfile:136",
+        "extra/linux/docker/fedora/Dockerfile:105"
       ],
       "required": false,
       "feature": "release name and version baked into the binary",
@@ -1541,12 +3090,37 @@
           "how": "reference"
         },
         {
+          "where": "script",
+          "at": "docker-bake.hcl:21",
+          "how": "variable"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/alpine/Dockerfile:74",
+          "how": "variable"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/debian/Dockerfile:82",
+          "how": "variable"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/fedora/Dockerfile:92",
+          "how": "variable"
+        },
+        {
           "where": "docs",
           "at": "docs/building-from-source.md:43",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/building-from-source.md:44",
+          "how": "literal"
         }
       ],
-      "what": "Release tag read by the core build script; a plain cargo build goes on with an empty value, while the docs call it required for the Docker Bake builds."
+      "what": "Release tag. The core build script takes a value that starts with v as a stable release and any other value, or none, as a nightly or debug one; the Linux images also make the package version from it. A plain cargo build goes on without it, while the docs call it required for the Docker Bake builds."
     },
     {
       "name": "CARGO_FEATURE_DISTRIBUTION",
@@ -1743,6 +3317,910 @@
       "what": "Minimum macOS deployment target (10.11) passed to Cargo release-lto builds in the Makefile."
     },
     {
+      "name": "PACKAGE_NAME",
+      "secret": false,
+      "units": [
+        "lapce",
+        "lapce-app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "docker-bake.hcl:20",
+        "extra/linux/docker/ubuntu/Dockerfile:166",
+        "extra/linux/docker/debian/Dockerfile:130",
+        "extra/linux/docker/fedora/Dockerfile:124"
+      ],
+      "required": false,
+      "default_in": "docker-bake.hcl:10",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "docker-bake.hcl:20",
+          "how": "variable"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/alpine/Dockerfile:65",
+          "how": "variable"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/debian/Dockerfile:64",
+          "how": "variable"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/fedora/Dockerfile:81",
+          "how": "variable"
+        }
+      ],
+      "what": "Name of the .deb and .rpm package: lapce-nightly when RELEASE_TAG_NAME is nightly, otherwise lapce."
+    },
+    {
+      "name": "RUST_VERSION",
+      "secret": false,
+      "units": [
+        "lapce",
+        "lapce-app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "docker-bake.hcl:22",
+        "extra/linux/docker/alpine/Dockerfile:8",
+        "extra/linux/docker/debian/Dockerfile:8"
+      ],
+      "required": false,
+      "default_in": "docker-bake.hcl:2",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "docker-bake.hcl:22",
+          "how": "variable"
+        }
+      ],
+      "what": "Version of the rust image the Alpine and Debian builders start from, 1 by default; the Fedora and Ubuntu ones install Rust with rustup and ignore it."
+    },
+    {
+      "name": "XX_VERSION",
+      "secret": false,
+      "units": [
+        "lapce",
+        "lapce-app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "docker-bake.hcl:23",
+        "extra/linux/docker/alpine/Dockerfile:7",
+        "extra/linux/docker/debian/Dockerfile:7",
+        "extra/linux/docker/fedora/Dockerfile:7",
+        "extra/linux/docker/ubuntu/Dockerfile:7"
+      ],
+      "required": false,
+      "default_in": "docker-bake.hcl:6",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "docker-bake.hcl:23",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "docker-bake.hcl:166",
+          "how": "literal"
+        }
+      ],
+      "what": "Tag of the xx image with the cross-compilation helpers: master from the bake file, test for Fedora."
+    },
+    {
+      "name": "DISTRIBUTION_VERSION",
+      "secret": false,
+      "units": [
+        "lapce",
+        "lapce-app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "extra/linux/docker/alpine/Dockerfile:8",
+        "extra/linux/docker/debian/Dockerfile:8",
+        "extra/linux/docker/fedora/Dockerfile:8",
+        "extra/linux/docker/ubuntu/Dockerfile:8"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "docker-bake.hcl:102",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "docker-bake.hcl:125",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "docker-bake.hcl:169",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "docker-bake.hcl:220",
+          "how": "variable"
+        }
+      ],
+      "what": "Version of the Linux distribution whose image builds the package; the bake matrix gives it. Empty means the newest Alpine."
+    },
+    {
+      "name": "DISTRIBUTION_PACKAGES",
+      "secret": false,
+      "units": [
+        "lapce",
+        "lapce-app"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        "extra/linux/docker/alpine/Dockerfile:24",
+        "extra/linux/docker/debian/Dockerfile:25",
+        "extra/linux/docker/fedora/Dockerfile:75",
+        "extra/linux/docker/ubuntu/Dockerfile:37"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "docker-bake.hcl:103",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "docker-bake.hcl:126",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "docker-bake.hcl:170",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "docker-bake.hcl:221",
+          "how": "variable"
+        }
+      ],
+      "what": "Native libraries to install in the builder images, joined from the package lists of the bake file."
+    },
+    {
+      "name": "OUTPUT_DIR",
+      "secret": false,
+      "units": [
+        "lapce-app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "extra/linux/docker/ubuntu/Dockerfile:206",
+        "extra/linux/docker/debian/Dockerfile:170"
+      ],
+      "required": false,
+      "default_in": "extra/linux/docker/ubuntu/Dockerfile:90",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/alpine/Dockerfile:68",
+          "how": "variable"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/debian/Dockerfile:67",
+          "how": "variable"
+        }
+      ],
+      "what": "Folder of the image where dpkg-deb writes the package."
+    },
+    {
+      "name": "CARGO_BUILD_INCREMENTAL",
+      "secret": false,
+      "units": [
+        "lapce",
+        "lapce-app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "extra/linux/docker/alpine/Dockerfile:70",
+        "extra/linux/docker/debian/Dockerfile:72",
+        "extra/linux/docker/fedora/Dockerfile:83",
+        "extra/linux/docker/ubuntu/Dockerfile:92"
+      ],
+      "required": false,
+      "default_in": "extra/linux/docker/ubuntu/Dockerfile:92",
+      "set_in": [],
+      "what": "Turns Cargo's incremental compilation off in the builder images."
+    },
+    {
+      "name": "CARGO_TARGET_DIR",
+      "secret": false,
+      "units": [
+        "lapce",
+        "lapce-app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "extra/linux/docker/alpine/Dockerfile:111",
+        "extra/linux/docker/debian/Dockerfile:106",
+        "extra/linux/docker/fedora/Dockerfile:144",
+        "extra/linux/docker/ubuntu/Dockerfile:131"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/alpine/Dockerfile:35",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/alpine/Dockerfile:71",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/debian/Dockerfile:34",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/debian/Dockerfile:73",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/fedora/Dockerfile:45",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/ubuntu/Dockerfile:58",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder of Cargo's output in the builder images, a cache mount on Alpine and Debian."
+    },
+    {
+      "name": "CARGO_BUILD_TARGET",
+      "secret": false,
+      "units": [
+        "lapce-app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "extra/linux/docker/debian/Dockerfile:98",
+        "extra/linux/docker/ubuntu/Dockerfile:121"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/debian/Dockerfile:98",
+          "how": "variable"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/ubuntu/Dockerfile:121",
+          "how": "variable"
+        }
+      ],
+      "what": "Target triple Cargo compiles for in the Debian and Ubuntu builder images."
+    },
+    {
+      "name": "RUSTFLAGS",
+      "secret": false,
+      "units": [
+        "lapce",
+        "lapce-app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "extra/linux/docker/alpine/Dockerfile:101",
+        "extra/linux/docker/debian/Dockerfile:96",
+        "extra/linux/docker/fedora/Dockerfile:139",
+        "extra/linux/docker/ubuntu/Dockerfile:119"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/alpine/Dockerfile:101",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/debian/Dockerfile:96",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/fedora/Dockerfile:139",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/ubuntu/Dockerfile:119",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes rustc link with clang and lld, or on Alpine with mold and a static C runtime."
+    },
+    {
+      "name": "PKG_CONFIG",
+      "secret": false,
+      "units": [
+        "lapce",
+        "lapce-app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "extra/linux/docker/alpine/Dockerfile:102",
+        "extra/linux/docker/debian/Dockerfile:97",
+        "extra/linux/docker/fedora/Dockerfile:140",
+        "extra/linux/docker/ubuntu/Dockerfile:120"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/alpine/Dockerfile:102",
+          "how": "variable"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/debian/Dockerfile:97",
+          "how": "variable"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/fedora/Dockerfile:140",
+          "how": "variable"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/ubuntu/Dockerfile:120",
+          "how": "variable"
+        }
+      ],
+      "what": "pkg-config program of the target architecture, which the build scripts of the native crates use."
+    },
+    {
+      "name": "CC",
+      "secret": false,
+      "units": [
+        "lapce",
+        "lapce-app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "extra/linux/docker/debian/Dockerfile:75",
+        "extra/linux/docker/fedora/Dockerfile:85",
+        "extra/linux/docker/ubuntu/Dockerfile:94"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/debian/Dockerfile:75",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/fedora/Dockerfile:85",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/ubuntu/Dockerfile:94",
+          "how": "literal"
+        }
+      ],
+      "what": "C compiler wrapper for cross-compilation in the builder images."
+    },
+    {
+      "name": "CXX",
+      "secret": false,
+      "units": [
+        "lapce",
+        "lapce-app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "extra/linux/docker/debian/Dockerfile:76",
+        "extra/linux/docker/fedora/Dockerfile:86",
+        "extra/linux/docker/ubuntu/Dockerfile:95"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/debian/Dockerfile:76",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/fedora/Dockerfile:86",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/ubuntu/Dockerfile:95",
+          "how": "literal"
+        }
+      ],
+      "what": "C++ compiler wrapper for cross-compilation in the builder images."
+    },
+    {
+      "name": "OPENSSL_NO_VENDOR",
+      "secret": false,
+      "units": [
+        "lapce",
+        "lapce-app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "extra/linux/docker/alpine/Dockerfile:99",
+        "extra/linux/docker/debian/Dockerfile:78",
+        "extra/linux/docker/fedora/Dockerfile:88",
+        "extra/linux/docker/ubuntu/Dockerfile:102"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "docker-bake.hcl:51",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "docker-bake.hcl:70",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/alpine/Dockerfile:99",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/debian/Dockerfile:78",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/fedora/Dockerfile:88",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes openssl-sys use the OpenSSL of the system instead of compiling its own copy; the bake file sets it to 0 for binaries and 1 for packages."
+    },
+    {
+      "name": "ZSTD_SYS_USE_PKG_CONFIG",
+      "secret": false,
+      "units": [
+        "lapce",
+        "lapce-app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "extra/linux/docker/alpine/Dockerfile:100",
+        "extra/linux/docker/debian/Dockerfile:79",
+        "extra/linux/docker/fedora/Dockerfile:89",
+        "extra/linux/docker/ubuntu/Dockerfile:97"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "docker-bake.hcl:46",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "docker-bake.hcl:65",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/alpine/Dockerfile:100",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/debian/Dockerfile:79",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/fedora/Dockerfile:89",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes zstd-sys use the zstd library of the system."
+    },
+    {
+      "name": "LIBGIT2_STATIC",
+      "secret": false,
+      "units": [
+        "lapce",
+        "lapce-app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "extra/linux/docker/alpine/Dockerfile:96",
+        "extra/linux/docker/ubuntu/Dockerfile:98"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "docker-bake.hcl:47",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "docker-bake.hcl:66",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/alpine/Dockerfile:96",
+          "how": "literal"
+        }
+      ],
+      "what": "Links libgit2 statically on Alpine and in the binary targets of the bake file, dynamically in the package ones."
+    },
+    {
+      "name": "LIBSSH2_STATIC",
+      "secret": false,
+      "units": [
+        "lapce",
+        "lapce-app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "extra/linux/docker/alpine/Dockerfile:95",
+        "extra/linux/docker/ubuntu/Dockerfile:99"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "docker-bake.hcl:48",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "docker-bake.hcl:67",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/alpine/Dockerfile:95",
+          "how": "literal"
+        }
+      ],
+      "what": "Links libssh2 statically on Alpine and in the binary targets of the bake file, dynamically in the package ones."
+    },
+    {
+      "name": "LIBZ_SYS_STATIC",
+      "secret": false,
+      "units": [
+        "lapce",
+        "lapce-app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "extra/linux/docker/alpine/Dockerfile:94",
+        "extra/linux/docker/ubuntu/Dockerfile:100"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "docker-bake.hcl:49",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "docker-bake.hcl:68",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/alpine/Dockerfile:94",
+          "how": "literal"
+        }
+      ],
+      "what": "Links zlib statically on Alpine and in the binary targets of the bake file, dynamically in the package ones."
+    },
+    {
+      "name": "OPENSSL_STATIC",
+      "secret": false,
+      "units": [
+        "lapce",
+        "lapce-app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "extra/linux/docker/alpine/Dockerfile:97",
+        "extra/linux/docker/ubuntu/Dockerfile:101"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "docker-bake.hcl:50",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "docker-bake.hcl:69",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/alpine/Dockerfile:97",
+          "how": "literal"
+        }
+      ],
+      "what": "Links OpenSSL statically on Alpine and in the binary targets of the bake file, dynamically in the package ones."
+    },
+    {
+      "name": "PKG_CONFIG_ALL_STATIC",
+      "secret": false,
+      "units": [
+        "lapce",
+        "lapce-app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "extra/linux/docker/alpine/Dockerfile:98",
+        "extra/linux/docker/ubuntu/Dockerfile:103"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "docker-bake.hcl:52",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "docker-bake.hcl:71",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/alpine/Dockerfile:98",
+          "how": "literal"
+        }
+      ],
+      "what": "Links every library found with pkg-config statically on Alpine and in the binary targets of the bake file, dynamically in the package ones."
+    },
+    {
+      "name": "OPENSSL_DIR",
+      "secret": false,
+      "units": [
+        "lapce"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "extra/linux/docker/alpine/Dockerfile:89",
+        "extra/linux/docker/alpine/Dockerfile:91"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/alpine/Dockerfile:89",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/alpine/Dockerfile:91",
+          "how": "variable"
+        }
+      ],
+      "what": "Folder of the static OpenSSL of the target architecture in the Alpine builder image."
+    },
+    {
+      "name": "CARGO_HOME",
+      "secret": false,
+      "units": [
+        "lapce",
+        "lapce-app"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        "extra/linux/docker/fedora/Dockerfile:38",
+        "extra/linux/docker/ubuntu/Dockerfile:51"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/fedora/Dockerfile:27",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/ubuntu/Dockerfile:40",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder of Cargo and its registry in the Fedora and Ubuntu builder images, also put on PATH."
+    },
+    {
+      "name": "RUSTUP_HOME",
+      "secret": false,
+      "units": [
+        "lapce",
+        "lapce-app"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        "extra/linux/docker/fedora/Dockerfile:28",
+        "extra/linux/docker/ubuntu/Dockerfile:41"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/fedora/Dockerfile:28",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/ubuntu/Dockerfile:41",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder of the rustup toolchains in the Fedora and Ubuntu builder images."
+    },
+    {
+      "name": "CARGO_NET_GIT_FETCH_WITH_CLI",
+      "secret": false,
+      "units": [
+        "lapce"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "extra/linux/docker/fedora/Dockerfile:46",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/fedora/Dockerfile:46",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes Cargo fetch git dependencies with the git program in the Fedora builder image."
+    },
+    {
+      "name": "DEBIAN_FRONTEND",
+      "secret": false,
+      "units": [
+        "lapce-app"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "extra/linux/docker/debian/Dockerfile:13",
+        "extra/linux/docker/ubuntu/Dockerfile:13"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/debian/Dockerfile:13",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/ubuntu/Dockerfile:13",
+          "how": "literal"
+        }
+      ],
+      "what": "Stops apt from asking questions in the Debian and Ubuntu builder images."
+    },
+    {
+      "name": "XX_DEBUG_DNF",
+      "secret": false,
+      "units": [
+        "lapce"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "extra/linux/docker/fedora/Dockerfile:72",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "extra/linux/docker/fedora/Dockerfile:72",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes the xx-dnf helper print what it does."
+    },
+    {
       "name": "GITHUB_TOKEN",
       "secret": true,
       "units": [],
@@ -1750,7 +4228,7 @@
         "release"
       ],
       "read_in": ".github/workflows/release.yml:24",
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -1759,7 +4237,7 @@
           "how": "secret"
         }
       ],
-      "what": "Workflow-level GitHub token of the release workflow."
+      "what": "GitHub token given to every job of the release workflow. No step reads it by name: the gh commands of the publish job have GH_TOKEN, which gh prefers."
     },
     {
       "name": "GH_TOKEN",
@@ -1768,7 +4246,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release.yml:373",
+      "read_in": [
+        ".github/workflows/release.yml:358",
+        ".github/workflows/release.yml:373"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -1788,7 +4269,7 @@
         "release"
       ],
       "read_in": ".github/workflows/release.yml:373",
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -1797,7 +4278,7 @@
           "how": "reference"
         }
       ],
-      "what": "Repository the gh command publishes the release to."
+      "what": "Repository the gh commands publish to; the job also checks the repository out, from which gh can tell it."
     },
     {
       "name": "TAG_NAME",
@@ -1844,7 +4325,7 @@
           "how": "reference"
         }
       ],
-      "what": "Tag of the published release: the dispatch input, pushed tag, or nightly on the schedule."
+      "what": "Tag of the release: the input of a manual run, the pushed tag, or for the schedule nightly in the publish job and nightly-<commit> in the build jobs."
     },
     {
       "name": "PRERELEASE",
@@ -1925,7 +4406,7 @@
           "how": "secret"
         }
       ],
-      "what": "Apple app-specific password for notarizing the macOS disk image."
+      "what": "Password of the Apple account that notarizes the macOS disk image, given to the notarization action."
     },
     {
       "name": "MACOS_CERTIFICATE",
@@ -1964,15 +4445,81 @@
         }
       ],
       "what": "Password of the macOS signing certificate."
+    },
+    {
+      "name": "GITHUB_SHA",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/release.yml:37",
+        ".github/workflows/release.yml:373"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_SHA provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/release.yml:37",
+        ".github/workflows/release.yml:51"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/release.yml:40",
+        ".github/workflows/release.yml:43",
+        ".github/workflows/release.yml:48",
+        ".github/workflows/release.yml:338",
+        ".github/workflows/release.yml:341",
+        ".github/workflows/release.yml:346",
+        ".github/workflows/release.yml:353",
+        ".github/workflows/release.yml:366"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": "Desktop editor",
+      "unit": "lapce-app",
+      "external": "SSH remote host",
+      "method": "external provider",
+      "at": "lapce-app/src/proxy/ssh.rs:52",
+      "has": "new_command(\"ssh\")",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "lapce-app/src/proxy/ssh.rs:59"
+      },
+      "needed_for": [
+        "Workspace connection"
+      ],
+      "what": "To open an SSH workspace the ssh command of the system signs in to the host with the user name of the chosen address; scp (line 32) copies files the same way. Keys and passwords are those of ssh: Lapce never sees them."
+    }
+  ],
   "gaps": [
     {
       "class": "no_login",
       "unit": null,
-      "what": "The editor has no login of its own",
-      "why": "Remote workspaces authenticate through the system ssh client (lapce-app/src/proxy/ssh.rs:52) and the plugin registry is read anonymously (lapce-app/src/plugin.rs:298); no form, token or key is checked by Lapce."
+      "what": "The editor has no account or login of its own",
+      "why": "Remote hosts are reached with the system's ssh client, recorded as a login, or with wsl; the plugin registry and the GitHub releases are read anonymously (lapce-app/src/plugin.rs:298, lapce-app/src/update.rs:33). No form, token or key is checked by Lapce."
     },
     {
       "class": "no_tests",
@@ -1987,16 +4534,10 @@
       "why": "The 18 tests of lapce-app are unit tests of themes, key handling, debug and snippets; no UI driver is declared."
     },
     {
-      "class": "not_started",
-      "unit": "lapce-proxy",
-      "what": "The proxy is not started by a person for local use",
-      "why": "The editor runs it in-process for local workspaces (lapce-app/src/proxy.rs:80) and starts lapce-proxy --proxy over SSH or WSL (lapce-app/src/proxy/remote.rs:151)."
-    },
-    {
       "class": "no_debug",
       "unit": "lapce",
       "what": "No debug command or configuration",
-      "why": "No .vscode, launch configuration or debugger script is tracked; the fastdev profile comment (Cargo.toml:137-144) is the only debugging advice."
+      "why": "No .vscode, .idea, launch configuration or debugger script is tracked, .gitignore excludes both folders, and no document names a debugger; the fastdev profile comment (Cargo.toml:137-144) is the only debugging advice."
     },
     {
       "class": "no_debug",
@@ -2005,22 +4546,28 @@
       "why": "As for the root package: no debugger configuration is tracked."
     },
     {
-      "class": "other_kind",
-      "unit": "lapce",
-      "what": "cargo fmt --all --check (ci.yml:88), crate-ci/typos (ci.yml:91), cargo clippy --profile ci (ci.yml:119), cargo fmt --all and cargo clippy (CONTRIBUTING.md:41), cargo clean (ci.yml:71, Makefile:84), make install (Makefile:76), gzip of the macOS proxies (release.yml:290), notarization (release.yml:294), stapling (release.yml:304) and gh release create (release.yml:373)",
-      "why": "Lint, format, spelling, cleaning, mounting and release steps are none of the five kinds."
+      "class": "no_debug",
+      "unit": "lapce-proxy",
+      "what": "No debug command or configuration",
+      "why": "As for the root package: no debugger configuration is tracked, and no document says how to attach to a proxy on a remote host."
     },
     {
       "class": "other_kind",
-      "unit": "lapce-app",
-      "what": "Criterion bench visual_line (lapce-app/Cargo.toml:83, lapce-app/benches/visual_line.rs:278)",
-      "why": "A benchmark is none of the five kinds; no file declares a cargo bench command."
+      "unit": "lapce",
+      "what": "cargo fmt --all --check (ci.yml:88), crate-ci/typos (ci.yml:91), cargo clippy --profile ci (ci.yml:119) with the rustfmt and clippy components they install (ci.yml:85, :106), cargo fmt --all and cargo clippy (CONTRIBUTING.md:41), cargo clean (ci.yml:71, Makefile:84), make help and make all, which only runs it (Makefile:32, :30), make install and install-universal (Makefile:76, :77)",
+      "why": "Format, spelling, lint, cleaning, the help text and opening the built disk image in Finder are none of the kinds."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "lapce-proxy",
+      "what": "Who reads VOLT_OS, VOLT_ARCH, VOLT_LIBC and VOLT_URI",
+      "why": "The proxy sets them in the WASI environment of each plugin (lapce-proxy/src/plugin/wasi.rs:469-473) and never reads them; the readers are the third-party plugins, which are not in this repository."
     },
     {
       "class": "not_established",
-      "unit": null,
-      "what": "How many documentation tests the CI doc-test step runs",
-      "why": "Code blocks in doc comments exist in lapce-proxy/src/plugin/wasi.rs and lapce-rpc/src/file.rs; which of them compile as tests is known only by running them."
+      "unit": "lapce",
+      "what": "Whether the bake targets default, binary, cross-binary, package, cross-package, cross-debian, cross-ubuntu and cross-fedora of docker-bake.hcl build anything",
+      "why": "No workflow or document runs them. binary and package name no Dockerfile (docker-bake.hcl:42, :61) and the repository root has none; cross-debian, cross-ubuntu and cross-fedora inherit from targets that a matrix renames (docker-bake.hcl:115, :146, :187). Only docker buildx bake tells how it resolves them."
     }
   ]
 }

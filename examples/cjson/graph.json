@@ -8,18 +8,20 @@
       "tool": "cmake",
       "manifest": "CMakeLists.txt",
       "also_manifests": [
-        "tests/CMakeLists.txt",
-        "fuzzing/CMakeLists.txt",
         "Makefile"
       ],
       "lockfile": null,
       "languages": [
         "c",
         "cmake",
-        "makefile",
-        "shell"
+        "makefile"
       ],
       "toolchains": [
+        {
+          "tool": "c",
+          "version": "c89",
+          "declared_in": "CMakeLists.txt:22"
+        },
         {
           "tool": "cmake",
           "version": "3.5",
@@ -39,6 +41,11 @@
           "tool": "msvc",
           "version": "Visual Studio 9 2008 to 14 2015",
           "declared_in": "appveyor.yml:15"
+        },
+        {
+          "tool": "make",
+          "version": null,
+          "declared_in": "README.md:139"
         }
       ],
       "technologies": [
@@ -46,17 +53,12 @@
         "cmake",
         "ctest",
         "make",
-        "unity",
-        "valgrind",
         "addresssanitizer",
         "undefinedbehaviorsanitizer",
-        "afl",
-        "libfuzzer",
         "pkg-config",
         "github.actions",
         "travis-ci",
         "appveyor",
-        "oss-fuzz",
         "apt",
         "msvc",
         "safestack",
@@ -70,6 +72,61 @@
         "cJSON_test",
         "check",
         "uninstall",
+        "libcjson.a",
+        "libcjson_utils.a",
+        "libcjson.so.1.7.19",
+        "libcjson_utils.so.1.7.19"
+      ],
+      "build": {
+        "command": "cmake --build .",
+        "declared_in": ".github/workflows/CI.yml:58"
+      },
+      "test": {
+        "command": "make test",
+        "declared_in": ".github/workflows/CI.yml:60",
+        "runner": "ctest"
+      },
+      "runnable": false,
+      "description": "Ultralightweight JSON parser and printer in ANSI C, with the optional cJSON_Utils library for JSON Pointer, Patch and Merge Patch, built with CMake or Make.",
+      "category": "module",
+      "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": null,
+      "root": "tests",
+      "tool": "cmake",
+      "manifest": "tests/CMakeLists.txt",
+      "lockfile": null,
+      "languages": [
+        "c",
+        "cmake"
+      ],
+      "toolchains": [
+        {
+          "tool": "cmake",
+          "version": "3.5",
+          "declared_in": "CMakeLists.txt:2"
+        },
+        {
+          "tool": "unity",
+          "version": "2.4.3",
+          "declared_in": "tests/unity/release/version.info:1"
+        },
+        {
+          "tool": "valgrind",
+          "version": null,
+          "declared_in": "tests/CMakeLists.txt:65"
+        }
+      ],
+      "technologies": [
+        "c",
+        "cmake",
+        "ctest",
+        "unity",
+        "valgrind"
+      ],
+      "targets": [
         "unity",
         "parse_examples",
         "parse_number",
@@ -91,32 +148,129 @@
         "minify_tests",
         "json_patch_tests",
         "old_utils_tests",
-        "misc_utils_tests",
-        "afl-main",
-        "afl",
-        "fuzz_main",
-        "libcjson.a",
-        "libcjson_utils.a",
-        "libcjson.so.1.7.19",
-        "libcjson_utils.so.1.7.19"
+        "misc_utils_tests"
       ],
-      "build": {
-        "command": "cmake --build .",
-        "declared_in": ".github/workflows/CI.yml:58"
-      },
       "test": {
-        "command": "make test",
-        "declared_in": ".github/workflows/CI.yml:60",
+        "command": "ctest --output-on-failure",
+        "declared_in": "CMakeLists.txt:261",
         "runner": "ctest"
       },
       "runnable": false,
-      "description": "Ultralightweight JSON parser and printer in ANSI C, with the optional cJSON_Utils library for JSON Pointer, Patch and Merge Patch, built with CMake or Make.",
-      "category": "module",
-      "kind": "library",
+      "description": "CMake subdirectory of the root project with the vendored Unity library and 21 CTest executables that check the core library and, with ENABLE_CJSON_UTILS, the utils library.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
+    },
+    {
+      "name": null,
+      "root": "fuzzing",
+      "tool": "cmake",
+      "manifest": "fuzzing/CMakeLists.txt",
+      "lockfile": null,
+      "languages": [
+        "c",
+        "cmake",
+        "shell"
+      ],
+      "toolchains": [
+        {
+          "tool": "cmake",
+          "version": "3.5",
+          "declared_in": "CMakeLists.txt:2"
+        },
+        {
+          "tool": "afl-fuzz",
+          "version": null,
+          "declared_in": "fuzzing/CMakeLists.txt:3"
+        },
+        {
+          "tool": "afl-clang-fast",
+          "version": null,
+          "declared_in": "fuzzing/afl.sh:8"
+        }
+      ],
+      "technologies": [
+        "c",
+        "cmake",
+        "afl",
+        "libfuzzer",
+        "oss-fuzz",
+        "addresssanitizer",
+        "undefinedbehaviorsanitizer"
+      ],
+      "targets": [
+        "afl-main",
+        "afl",
+        "fuzz_main"
+      ],
+      "test": {
+        "command": "make afl",
+        "declared_in": "fuzzing/afl.sh:9",
+        "runner": "afl-fuzz"
+      },
+      "runnable": false,
+      "description": "CMake subdirectory of the root project with the AFL driver, the libFuzzer target that OSS-Fuzz builds, a driver that replays one input file, the seed corpus and the fuzzing scripts.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
+    },
+    {
+      "name": "json-patch-test-suite",
+      "root": "tests/json-patch-tests",
+      "tool": "npm",
+      "manifest": "tests/json-patch-tests/package.json",
+      "lockfile": null,
+      "languages": [
+        "json"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "npm"
+      ],
+      "runnable": false,
+      "description": "Vendored data-only npm package 1.1.0 of the json-patch project: JSON documents with RFC 6902 patches and their expected results, plus cJSON's own cjson-utils-tests.json; it has no code, scripts or dependencies.",
+      "category": "support",
+      "kind": "test",
       "surfaces": []
     }
   ],
-  "module_edges": [],
+  "module_edges": [
+    {
+      "from": "cJSON",
+      "to": "tests",
+      "kind": "workspace-member",
+      "declared_in": "CMakeLists.txt:278",
+      "via": "add_subdirectory(tests); the targets exist only with ENABLE_CJSON_TEST"
+    },
+    {
+      "from": "cJSON",
+      "to": "fuzzing",
+      "kind": "workspace-member",
+      "declared_in": "CMakeLists.txt:279",
+      "via": "add_subdirectory(fuzzing); afl-main only with ENABLE_FUZZING, fuzz_main with ENABLE_CJSON_TEST"
+    },
+    {
+      "from": "tests",
+      "to": "cJSON",
+      "kind": "tests",
+      "declared_in": "tests/CMakeLists.txt:79",
+      "via": "the executables link cjson (and cjson_utils at tests/CMakeLists.txt:104) and tests/common.h:26 includes ../cJSON.c to reach its static functions"
+    },
+    {
+      "from": "fuzzing",
+      "to": "cJSON",
+      "kind": "tests",
+      "declared_in": "fuzzing/CMakeLists.txt:9",
+      "via": "afl-main and fuzz_main (fuzzing/CMakeLists.txt:32) link cjson; fuzzing/ossfuzz.sh:13 links the static library the script builds from the root project"
+    },
+    {
+      "from": "tests",
+      "to": "json-patch-test-suite",
+      "kind": "assets",
+      "declared_in": "tests/CMakeLists.txt:94",
+      "via": "CMake copies the JSON files into the build folder and json_patch_tests reads three of them (tests/json_patch_tests.c:185, 202 and 219)"
+    }
+  ],
   "externals": [
     {
       "registry": "github.actions",
@@ -186,13 +340,13 @@
         "how": "demo program cJSON_test, built by both build systems and run by make test and ctest"
       },
       {
-        "module": "cJSON",
+        "module": "fuzzing",
         "symbol": "fuzzing/afl.c::main",
         "at": "fuzzing/afl.c:85",
         "how": "afl-main, run by afl-fuzz through the afl target with an input file and an optional yes/no printing flag"
       },
       {
-        "module": "cJSON",
+        "module": "fuzzing",
         "symbol": "fuzzing/fuzz_main.c::main",
         "at": "fuzzing/fuzz_main.c:9",
         "how": "fuzz_main, replays one input file through LLVMFuzzerTestOneInput; built with the tests, run by hand"
@@ -200,7 +354,7 @@
     ],
     "fuzz": [
       {
-        "module": "cJSON",
+        "module": "fuzzing",
         "symbol": "fuzzing/cjson_read_fuzzer.c::LLVMFuzzerTestOneInput",
         "at": "fuzzing/cjson_read_fuzzer.c:13",
         "how": "libFuzzer target cjson_read_fuzzer built by fuzzing/ossfuzz.sh for OSS-Fuzz"
@@ -214,127 +368,127 @@
         "runner": "ctest"
       },
       {
-        "module": "cJSON",
+        "module": "tests",
         "at": "tests/parse_examples.c:280",
         "symbol": "tests/parse_examples.c::main",
         "runner": "ctest"
       },
       {
-        "module": "cJSON",
+        "module": "tests",
         "at": "tests/parse_number.c:118",
         "symbol": "tests/parse_number.c::main",
         "runner": "ctest"
       },
       {
-        "module": "cJSON",
+        "module": "tests",
         "at": "tests/parse_hex4.c:67",
         "symbol": "tests/parse_hex4.c::main",
         "runner": "ctest"
       },
       {
-        "module": "cJSON",
+        "module": "tests",
         "at": "tests/parse_string.c:122",
         "symbol": "tests/parse_string.c::main",
         "runner": "ctest"
       },
       {
-        "module": "cJSON",
+        "module": "tests",
         "at": "tests/parse_array.c:156",
         "symbol": "tests/parse_array.c::main",
         "runner": "ctest"
       },
       {
-        "module": "cJSON",
+        "module": "tests",
         "at": "tests/parse_object.c:165",
         "symbol": "tests/parse_object.c::main",
         "runner": "ctest"
       },
       {
-        "module": "cJSON",
+        "module": "tests",
         "at": "tests/parse_value.c:99",
         "symbol": "tests/parse_value.c::main",
         "runner": "ctest"
       },
       {
-        "module": "cJSON",
+        "module": "tests",
         "at": "tests/print_string.c:68",
         "symbol": "tests/print_string.c::main",
         "runner": "ctest"
       },
       {
-        "module": "cJSON",
+        "module": "tests",
         "at": "tests/print_number.c:112",
         "symbol": "tests/print_number.c::main",
         "runner": "ctest"
       },
       {
-        "module": "cJSON",
+        "module": "tests",
         "at": "tests/print_array.c:90",
         "symbol": "tests/print_array.c::main",
         "runner": "ctest"
       },
       {
-        "module": "cJSON",
+        "module": "tests",
         "at": "tests/print_object.c:91",
         "symbol": "tests/print_object.c::main",
         "runner": "ctest"
       },
       {
-        "module": "cJSON",
+        "module": "tests",
         "at": "tests/print_value.c:93",
         "symbol": "tests/print_value.c::main",
         "runner": "ctest"
       },
       {
-        "module": "cJSON",
+        "module": "tests",
         "at": "tests/misc_tests.c:802",
         "symbol": "tests/misc_tests.c::main",
         "runner": "ctest"
       },
       {
-        "module": "cJSON",
+        "module": "tests",
         "at": "tests/parse_with_opts.c:100",
         "symbol": "tests/parse_with_opts.c::main",
         "runner": "ctest"
       },
       {
-        "module": "cJSON",
+        "module": "tests",
         "at": "tests/compare_tests.c:192",
         "symbol": "tests/compare_tests.c::main",
         "runner": "ctest"
       },
       {
-        "module": "cJSON",
+        "module": "tests",
         "at": "tests/cjson_add.c:425",
         "symbol": "tests/cjson_add.c::main",
         "runner": "ctest"
       },
       {
-        "module": "cJSON",
+        "module": "tests",
         "at": "tests/readme_examples.c:249",
         "symbol": "tests/readme_examples.c::main",
         "runner": "ctest"
       },
       {
-        "module": "cJSON",
+        "module": "tests",
         "at": "tests/minify_tests.c:161",
         "symbol": "tests/minify_tests.c::main",
         "runner": "ctest"
       },
       {
-        "module": "cJSON",
+        "module": "tests",
         "at": "tests/json_patch_tests.c:234",
         "symbol": "tests/json_patch_tests.c::main",
         "runner": "ctest"
       },
       {
-        "module": "cJSON",
+        "module": "tests",
         "at": "tests/old_utils_tests.c:247",
         "symbol": "tests/old_utils_tests.c::main",
         "runner": "ctest"
       },
       {
-        "module": "cJSON",
+        "module": "tests",
         "at": "tests/misc_utils_tests.c:73",
         "symbol": "tests/misc_utils_tests.c::main",
         "runner": "ctest"
@@ -346,7 +500,7 @@
         "runner": "make"
       },
       {
-        "module": "cJSON",
+        "module": "fuzzing",
         "at": "fuzzing/CMakeLists.txt:23",
         "symbol": "fuzzing/afl.c::main",
         "runner": "afl-fuzz"
@@ -556,6 +710,378 @@
         "symbol": "cJSON_Utils.c::cJSONUtils_SortObject",
         "at": "cJSON_Utils.c:1311",
         "what": "sorts object members by key"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_GetArraySize",
+        "at": "cJSON.c:1899",
+        "what": "counts the elements of an array or object"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_HasObjectItem",
+        "at": "cJSON.c:1993",
+        "what": "says whether an object has a member, ignoring case"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_GetStringValue",
+        "at": "cJSON.c:99",
+        "what": "returns the text of a string item, or NULL for another type"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_GetNumberValue",
+        "at": "cJSON.c:109",
+        "what": "returns the number of a number item, or NaN for another type"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_IsInvalid",
+        "at": "cJSON.c:2972",
+        "what": "checks for the invalid type"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_IsFalse",
+        "at": "cJSON.c:2982",
+        "what": "checks for false"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_IsTrue",
+        "at": "cJSON.c:2992",
+        "what": "checks for true"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_IsBool",
+        "at": "cJSON.c:3003",
+        "what": "checks for true or false"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_IsNull",
+        "at": "cJSON.c:3012",
+        "what": "checks for null"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_IsNumber",
+        "at": "cJSON.c:3022",
+        "what": "checks for a number"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_IsString",
+        "at": "cJSON.c:3032",
+        "what": "checks for a string"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_IsArray",
+        "at": "cJSON.c:3042",
+        "what": "checks for an array"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_IsObject",
+        "at": "cJSON.c:3052",
+        "what": "checks for an object"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_IsRaw",
+        "at": "cJSON.c:3062",
+        "what": "checks for a raw JSON item"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_CreateNull",
+        "at": "cJSON.c:2461",
+        "what": "creates a null item"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_CreateTrue",
+        "at": "cJSON.c:2472",
+        "what": "creates a true item"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_CreateFalse",
+        "at": "cJSON.c:2483",
+        "what": "creates a false item"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_CreateBool",
+        "at": "cJSON.c:2494",
+        "what": "creates a true or false item from a boolean"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_CreateRaw",
+        "at": "cJSON.c:2581",
+        "what": "creates an item that holds JSON text printed as it is"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_CreateStringReference",
+        "at": "cJSON.c:2548",
+        "what": "creates a string item that points to text the library never frees"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_CreateObjectReference",
+        "at": "cJSON.c:2560",
+        "what": "creates an object that borrows the children of another"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_CreateArrayReference",
+        "at": "cJSON.c:2571",
+        "what": "creates an array that borrows the children of another"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_CreateIntArray",
+        "at": "cJSON.c:2621",
+        "what": "creates an array from C ints"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_CreateFloatArray",
+        "at": "cJSON.c:2661",
+        "what": "creates an array from C floats"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_CreateDoubleArray",
+        "at": "cJSON.c:2701",
+        "what": "creates an array from C doubles"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_CreateStringArray",
+        "at": "cJSON.c:2741",
+        "what": "creates an array from C strings"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_AddItemToObjectCS",
+        "at": "cJSON.c:2125",
+        "what": "adds an item under a constant key that is not copied"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_AddItemReferenceToArray",
+        "at": "cJSON.c:2130",
+        "what": "appends a reference to an item owned elsewhere"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_AddItemReferenceToObject",
+        "at": "cJSON.c:2140",
+        "what": "adds a member that references an item owned elsewhere"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_DetachItemFromArray",
+        "at": "cJSON.c:2294",
+        "what": "detaches an array element by index and returns it"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_DeleteItemFromArray",
+        "at": "cJSON.c:2304",
+        "what": "detaches an array element by index and frees it"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_DetachItemFromObject",
+        "at": "cJSON.c:2309",
+        "what": "detaches a member by key, ignoring case, and returns it"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_DetachItemFromObjectCaseSensitive",
+        "at": "cJSON.c:2316",
+        "what": "detaches a member by exact key and returns it"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_DeleteItemFromObject",
+        "at": "cJSON.c:2323",
+        "what": "detaches a member by key, ignoring case, and frees it"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_DeleteItemFromObjectCaseSensitive",
+        "at": "cJSON.c:2328",
+        "what": "detaches a member by exact key and frees it"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_InsertItemInArray",
+        "at": "cJSON.c:2334",
+        "what": "inserts an element at an index and shifts the following ones"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_ReplaceItemInArray",
+        "at": "cJSON.c:2417",
+        "what": "replaces an array element by index"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_ReplaceItemInObject",
+        "at": "cJSON.c:2450",
+        "what": "replaces a member by key, ignoring case"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_ReplaceItemInObjectCaseSensitive",
+        "at": "cJSON.c:2455",
+        "what": "replaces a member by exact key"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_AddNullToObject",
+        "at": "cJSON.c:2150",
+        "what": "creates a null member and returns it"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_AddTrueToObject",
+        "at": "cJSON.c:2162",
+        "what": "creates a true member and returns it"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_AddFalseToObject",
+        "at": "cJSON.c:2174",
+        "what": "creates a false member and returns it"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_AddBoolToObject",
+        "at": "cJSON.c:2186",
+        "what": "creates a boolean member and returns it"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_AddNumberToObject",
+        "at": "cJSON.c:2198",
+        "what": "creates a number member and returns it"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_AddStringToObject",
+        "at": "cJSON.c:2210",
+        "what": "creates a string member and returns it"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_AddRawToObject",
+        "at": "cJSON.c:2222",
+        "what": "creates a raw JSON member and returns it"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_AddObjectToObject",
+        "at": "cJSON.c:2234",
+        "what": "creates an empty object member and returns it"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_AddArrayToObject",
+        "at": "cJSON.c:2246",
+        "what": "creates an empty array member and returns it"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_SetNumberHelper",
+        "at": "cJSON.c:411",
+        "what": "sets the double and integer values of a number; the macro cJSON_SetNumberValue calls it"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_SetValuestring",
+        "at": "cJSON.c:435",
+        "what": "changes the text of a string item"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_malloc",
+        "at": "cJSON.c:3197",
+        "what": "allocates with the current allocator"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.c::cJSON_free",
+        "at": "cJSON.c:3202",
+        "what": "frees with the current allocator"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON_Utils.c::cJSONUtils_GetPointerCaseSensitive",
+        "at": "cJSON_Utils.c:353",
+        "what": "resolves a JSON Pointer with exact keys"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON_Utils.c::cJSONUtils_GeneratePatchesCaseSensitive",
+        "at": "cJSON_Utils.c:1296",
+        "what": "generates a JSON Patch comparing keys exactly"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON_Utils.c::cJSONUtils_ApplyPatchesCaseSensitive",
+        "at": "cJSON_Utils.c:1067",
+        "what": "applies a JSON Patch with exact keys"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON_Utils.c::cJSONUtils_MergePatchCaseSensitive",
+        "at": "cJSON_Utils.c:1390",
+        "what": "applies a merge patch with exact keys"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON_Utils.c::cJSONUtils_GenerateMergePatchCaseSensitive",
+        "at": "cJSON_Utils.c:1482",
+        "what": "generates a merge patch comparing keys exactly in the outer object; nested objects go through the case-insensitive cJSONUtils_GenerateMergePatch (cJSON_Utils.c:1459)"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON_Utils.c::cJSONUtils_SortObjectCaseSensitive",
+        "at": "cJSON_Utils.c:1316",
+        "what": "sorts object members by key, distinguishing case"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.h::cJSON_SetIntValue",
+        "at": "cJSON.h:281",
+        "what": "macro that sets the integer and double values of an item"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.h::cJSON_SetNumberValue",
+        "at": "cJSON.h:284",
+        "what": "macro that sets the number of an item through cJSON_SetNumberHelper"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.h::cJSON_SetBoolValue",
+        "at": "cJSON.h:289",
+        "what": "macro that switches a boolean item between true and false"
+      },
+      {
+        "module": "cJSON",
+        "symbol": "cJSON.h::cJSON_ArrayForEach",
+        "at": "cJSON.h:296",
+        "what": "macro that iterates over the children of an array or object"
       }
     ],
     "workflow": [
@@ -589,6 +1115,11 @@
       "what": "installs clang-14 and valgrind on the Linux runner"
     },
     {
+      "caller": ".travis.yml:13",
+      "to": "Ubuntu APT repositories",
+      "what": "the apt addon installs valgrind, llvm and the AddressSanitizer runtimes on the Travis machine"
+    },
+    {
       "caller": ".github/workflows/ci-fuzz.yml:8",
       "to": "OSS-Fuzz",
       "what": "builds the cjson fuzzers through the CIFuzz action"
@@ -615,10 +1146,40 @@
         "cJSON.c::cJSON_InitHooks"
       ],
       "reads": [
-        "cJSON.c::cJSON_New_Item",
+        "cJSON.c::cJSON_Delete",
+        "cJSON.c::cJSON_SetValuestring",
         "cJSON.c::cJSON_ParseWithLengthOpts",
         "cJSON.c::cJSON_Print",
-        "cJSON.c::cJSON_Delete",
+        "cJSON.c::cJSON_PrintUnformatted",
+        "cJSON.c::cJSON_PrintBuffered",
+        "cJSON.c::cJSON_PrintPreallocated",
+        "cJSON.c::cJSON_AddItemToObject",
+        "cJSON.c::cJSON_AddItemToObjectCS",
+        "cJSON.c::cJSON_AddItemReferenceToArray",
+        "cJSON.c::cJSON_AddItemReferenceToObject",
+        "cJSON.c::cJSON_AddNullToObject",
+        "cJSON.c::cJSON_AddTrueToObject",
+        "cJSON.c::cJSON_AddFalseToObject",
+        "cJSON.c::cJSON_AddBoolToObject",
+        "cJSON.c::cJSON_AddNumberToObject",
+        "cJSON.c::cJSON_AddStringToObject",
+        "cJSON.c::cJSON_AddRawToObject",
+        "cJSON.c::cJSON_AddObjectToObject",
+        "cJSON.c::cJSON_AddArrayToObject",
+        "cJSON.c::replace_item_in_object",
+        "cJSON.c::cJSON_CreateNull",
+        "cJSON.c::cJSON_CreateTrue",
+        "cJSON.c::cJSON_CreateFalse",
+        "cJSON.c::cJSON_CreateBool",
+        "cJSON.c::cJSON_CreateNumber",
+        "cJSON.c::cJSON_CreateString",
+        "cJSON.c::cJSON_CreateStringReference",
+        "cJSON.c::cJSON_CreateObjectReference",
+        "cJSON.c::cJSON_CreateArrayReference",
+        "cJSON.c::cJSON_CreateRaw",
+        "cJSON.c::cJSON_CreateArray",
+        "cJSON.c::cJSON_CreateObject",
+        "cJSON.c::cJSON_Duplicate_rec",
         "cJSON.c::cJSON_malloc",
         "cJSON.c::cJSON_free"
       ]
@@ -650,7 +1211,9 @@
       "reads": [
         "tests/common.h::read_file",
         "tests/parse_examples.c::do_test",
-        "tests/json_patch_tests.c::parse_test_file"
+        "tests/json_patch_tests.c::parse_test_file",
+        "tests/parse_examples.c:34",
+        "tests/parse_examples.c:139"
       ]
     },
     "files/fuzz_corpus": {
@@ -682,7 +1245,7 @@
     },
     "files/build_output": {
       "node_type": "filesystem",
-      "kind": "libraries, executables, generated libcjson.pc, libcjson_utils.pc, cJSONConfig.cmake and AFL findings",
+      "kind": "libraries, executables, generated libcjson.pc, libcjson_utils.pc and cJSONConfig.cmake, the install manifest, AFL findings, and the fuzzer binary, seed zip and dictionary that ossfuzz.sh leaves in $OUT",
       "declared_in": [
         "CMakeLists.txt:143",
         "CMakeLists.txt:228",
@@ -696,15 +1259,29 @@
         "CMakeLists.txt:229",
         "Makefile:93",
         "Makefile:101",
-        "fuzzing/CMakeLists.txt:24"
+        "fuzzing/CMakeLists.txt:24",
+        "Makefile:88",
+        "Makefile:104",
+        "fuzzing/ossfuzz.sh:12",
+        "fuzzing/ossfuzz.sh:16",
+        "fuzzing/ossfuzz.sh:18"
       ],
       "reads": [
-        "CMakeLists.txt:235"
+        "CMakeLists.txt:235",
+        "CMakeLists.txt:146",
+        "CMakeLists.txt:211",
+        "library_config/uninstall.cmake:9",
+        "CMakeLists.txt:147",
+        "CMakeLists.txt:196",
+        "Makefile:130",
+        "Makefile:134",
+        "Makefile:80",
+        "fuzzing/ossfuzz.sh:13"
       ]
     },
     "files/install_prefix": {
       "node_type": "filesystem",
-      "kind": "installed headers, libraries, pkg-config and CMake package files",
+      "kind": "installed headers, libraries, pkg-config and CMake package files; the uninstall targets remove them",
       "declared_in": [
         "CMakeLists.txt:145",
         "Makefile:18"
@@ -713,10 +1290,31 @@
         "CMakeLists.txt:145",
         "CMakeLists.txt:147",
         "Makefile:129",
-        "Makefile:130"
+        "Makefile:130",
+        "CMakeLists.txt:146",
+        "CMakeLists.txt:163",
+        "CMakeLists.txt:196",
+        "CMakeLists.txt:210",
+        "CMakeLists.txt:235",
+        "Makefile:133",
+        "Makefile:134",
+        "library_config/uninstall.cmake:14",
+        "Makefile:141",
+        "Makefile:148",
+        "CMakeLists.txt:155",
+        "CMakeLists.txt:204",
+        "CMakeLists.txt:211",
+        "CMakeLists.txt:214",
+        "Makefile:142",
+        "Makefile:143",
+        "Makefile:144",
+        "Makefile:149",
+        "Makefile:150",
+        "Makefile:151"
       ],
       "reads": [
-        "library_config/uninstall.cmake:9"
+        "library_config/cJSONConfig.cmake.in:14",
+        "library_config/cJSONConfig.cmake.in:24"
       ]
     }
   },
@@ -793,7 +1391,9 @@
       "reads": [
         "CMakeLists.txt:161",
         "CMakeLists.txt:212",
-        "CMakeLists.txt:233"
+        "CMakeLists.txt:233",
+        "library_config/cJSONConfig.cmake.in:12",
+        "library_config/cJSONConfig.cmake.in:22"
       ]
     },
     {
@@ -848,7 +1448,8 @@
       ],
       "reads": [
         "CMakeLists.txt:175",
-        "tests/CMakeLists.txt:91"
+        "tests/CMakeLists.txt:91",
+        "library_config/cJSONConfig.cmake.in:2"
       ]
     },
     {
@@ -888,7 +1489,7 @@
     },
     {
       "key": "ENABLE_VALGRIND",
-      "kind": "CMake option, default OFF",
+      "kind": "CMake option, OFF unless set: the option() call has its description and its default the wrong way round, and a sentence is not a true value",
       "declared_in": [
         "tests/CMakeLists.txt:63"
       ],
@@ -1056,28 +1657,137 @@
         "Makefile:101",
         "Makefile:104"
       ]
+    },
+    {
+      "key": "CMAKE_INSTALL_PREFIX",
+      "kind": "CMake variable, default /usr/local",
+      "declared_in": [
+        "README.md:119"
+      ],
+      "reads": [
+        "CMakeLists.txt:145",
+        "CMakeLists.txt:149"
+      ]
+    },
+    {
+      "key": "EVENT_CMAKE_OPTIONS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/CI.yml:39",
+        ".github/workflows/CI.yml:41",
+        ".github/workflows/CI.yml:43",
+        ".github/workflows/CI.yml:81",
+        ".github/workflows/CI.yml:83",
+        ".github/workflows/CI.yml:85"
+      ],
+      "reads": [
+        ".github/workflows/CI.yml:57",
+        ".github/workflows/CI.yml:99"
+      ]
+    },
+    {
+      "key": "VALGRIND",
+      "kind": "environment variable",
+      "declared_in": [
+        ".travis.yml:6",
+        ".travis.yml:7",
+        ".travis.yml:8"
+      ],
+      "reads": [
+        ".travis.yml:26"
+      ]
+    },
+    {
+      "key": "SANITIZERS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".travis.yml:6",
+        ".travis.yml:7",
+        ".travis.yml:8"
+      ],
+      "reads": [
+        ".travis.yml:26"
+      ]
+    },
+    {
+      "key": "CXX",
+      "kind": "environment variable",
+      "declared_in": [
+        "fuzzing/ossfuzz.sh:11"
+      ],
+      "reads": [
+        "fuzzing/ossfuzz.sh:11"
+      ]
+    },
+    {
+      "key": "CXXFLAGS",
+      "kind": "environment variable",
+      "declared_in": [
+        "fuzzing/ossfuzz.sh:11"
+      ],
+      "reads": [
+        "fuzzing/ossfuzz.sh:11"
+      ]
+    },
+    {
+      "key": "SRC",
+      "kind": "environment variable",
+      "declared_in": [
+        "fuzzing/ossfuzz.sh:11"
+      ],
+      "reads": [
+        "fuzzing/ossfuzz.sh:11",
+        "fuzzing/ossfuzz.sh:15",
+        "fuzzing/ossfuzz.sh:18"
+      ]
+    },
+    {
+      "key": "OUT",
+      "kind": "environment variable",
+      "declared_in": [
+        "fuzzing/ossfuzz.sh:12"
+      ],
+      "reads": [
+        "fuzzing/ossfuzz.sh:12",
+        "fuzzing/ossfuzz.sh:16",
+        "fuzzing/ossfuzz.sh:18"
+      ]
+    },
+    {
+      "key": "LIB_FUZZING_ENGINE",
+      "kind": "environment variable",
+      "declared_in": [
+        "fuzzing/ossfuzz.sh:13"
+      ],
+      "reads": [
+        "fuzzing/ossfuzz.sh:13"
+      ]
     }
   ],
   "gaps": [
     {
-      "what": "Two build systems at the root (CMakeLists.txt with tests/ and fuzzing/ as subdirectories, and the deprecated Makefile) compile the same cJSON.c and cJSON_Utils.c; they are one module, cJSON, rather than one module per build system or per target.",
+      "what": "Two build systems at the root (CMakeLists.txt and the deprecated Makefile) compile the same cJSON.c and cJSON_Utils.c; they are one module, cJSON, rather than one module per build system or per target. expected.json keeps the targets apart.",
       "class": "shared_root"
     },
     {
-      "what": "tests/unity and tests/json-patch-tests are vendored; only tests/unity/src/unity.c is built (tests/CMakeLists.txt:2) and the json-patch-tests package.json is not a module.",
-      "class": "vendored"
+      "what": "tests/unity, the vendored Unity 2.4.3, is not a module of its own although it has makefiles and rakefiles for its own tests and examples.",
+      "class": "vendored",
+      "why": "The project compiles only tests/unity/src/unity.c, as the target unity of tests/CMakeLists.txt:2, and no file outside tests/unity calls those makefiles, rakefiles or its Ruby and Python helpers; the folder has no package or CMake manifest."
     },
     {
-      "what": "entry_points.library_api lists 34 principal functions; the remaining exported variants declared in cJSON.h and cJSON_Utils.h (cJSON_Is*, cJSON_Add*ToObject, cJSON_Create*Array, cJSON_*CaseSensitive, cJSON_SetValuestring, ...) are not enumerated.",
-      "class": "not_enumerated"
+      "what": "Whether the CMake tests build with MSVC at this commit is not established.",
+      "class": "needs_build",
+      "why": "tests/unity_setup.c exists for MSVC (tests/CMakeLists.txt:77), but the only Windows CI turns the tests off (appveyor.yml:17), and nothing was run."
     },
     {
-      "what": "The library reads no environment variable (no getenv in the C sources); the variables of commands.json are read by CI files and build scripts only.",
-      "class": "note"
+      "what": "The library reads no environment variable and has no route, socket, database, queue, thread, timer or subprocess, so routes is empty; the variables of commands.json are read by CI files and build scripts only.",
+      "class": "note",
+      "why": "Searched cJSON.c, cJSON_Utils.c, test.c and the C files of fuzzing and tests: only the C standard library is called, and only the fuzz drivers and the tests open files."
     },
     {
-      "what": "fuzzing/ossfuzz.sh is run by the OSS-Fuzz project Dockerfile, and the CIFuzz actions are defined, in the google/oss-fuzz repository.",
-      "class": "outside_repository"
+      "what": "The OSS-Fuzz project image that runs fuzzing/ossfuzz.sh, the CIFuzz actions and the vcpkg port of cJSON are not mapped.",
+      "class": "outside_repository",
+      "why": "They are kept in google/oss-fuzz (fuzzing/ossfuzz.sh:4, .github/workflows/ci-fuzz.yml:8) and in microsoft/vcpkg (README.md:177); no file here publishes to vcpkg or to another registry."
     }
   ]
 }

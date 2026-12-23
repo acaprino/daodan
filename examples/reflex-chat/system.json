@@ -3,7 +3,7 @@
   "root": "reflex-chat",
   "scope": "sistema",
   "commit": "b5c02280292a5e9550974cc242a3096ba67099b0",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Reflex Chat",
@@ -277,7 +277,8 @@
         "Chat page",
         "Chat state controller",
         "Chat session store",
-        "OpenAI"
+        "OpenAI",
+        "Browser"
       ],
       "arrows": [
         {
@@ -295,6 +296,14 @@
           "kind": "chiama",
           "cite": "chat/components/chat.py:89",
           "has": "on_submit=State.process_question"
+        },
+        {
+          "from": "Chat state controller",
+          "to": "Chat state controller",
+          "data": "ignore an empty question before requesting a completion",
+          "kind": "trasforma",
+          "cite": "chat/state.py:111",
+          "has": "if not question"
         },
         {
           "from": "Chat state controller",
@@ -343,6 +352,22 @@
           "kind": "legge",
           "cite": "chat/components/chat.py:55",
           "has": "rx.foreach(State.selected_chat, message)"
+        },
+        {
+          "from": "Chat state controller",
+          "to": "Chat state controller",
+          "data": "clear the processing flag after the stream ends normally",
+          "kind": "trasforma",
+          "cite": "chat/state.py:170",
+          "has": "self.processing = False"
+        },
+        {
+          "from": "Chat page",
+          "to": "Browser",
+          "data": "render the conversation in the Reflex page",
+          "kind": "trasferisce",
+          "cite": "chat/chat.py:12",
+          "has": "chat.chat()"
         }
       ],
       "entries": [
@@ -537,7 +562,7 @@
         {
           "from": "Chat state controller",
           "to": "Chat session store",
-          "data": "removal of chat, fallback to Intros if empty, and updated current_chat",
+          "data": "Remove the named chat when it exists.",
           "kind": "scrive",
           "cite": "chat/state.py:70",
           "has": "del self._chats[chat_name]"
@@ -557,6 +582,38 @@
           "kind": "legge",
           "cite": "chat/components/chat.py:55",
           "has": "rx.foreach(State.selected_chat, message)"
+        },
+        {
+          "from": "Chat state controller",
+          "to": "Chat state controller",
+          "kind": "trasforma",
+          "data": "Return without changing state if the name is absent.",
+          "cite": "chat/state.py:68",
+          "has": "if chat_name not in self._chats:"
+        },
+        {
+          "from": "Chat state controller",
+          "to": "Chat session store",
+          "kind": "scrive",
+          "data": "Recreate the introductory conversation when deletion leaves the dictionary empty.",
+          "cite": "chat/state.py:72",
+          "has": "self._chats = {"
+        },
+        {
+          "from": "Chat state controller",
+          "to": "Chat session store",
+          "kind": "scrive",
+          "data": "Select the first remaining title if the active conversation is gone.",
+          "cite": "chat/state.py:76",
+          "has": "self.current_chat = list(self._chats.keys())[0]"
+        },
+        {
+          "from": "Chat state controller",
+          "to": "Chat session store",
+          "kind": "scrive",
+          "data": "Select the first available chat when the current name no longer exists.",
+          "cite": "chat/state.py:76",
+          "has": "self.current_chat = list(self._chats.keys())[0]"
         }
       ],
       "entries": [
@@ -569,7 +626,7 @@
       "effects": [
         {
           "node": "Chat session store",
-          "what": "selected chat is deleted and default Intros chat is recreated if none remain"
+          "what": "A missing name leaves state unchanged. After deletion the last empty list is replaced by the Intros chat. If the current chat no longer exists, select the first remaining chat."
         }
       ]
     },

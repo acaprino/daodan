@@ -3,7 +3,7 @@
  "root": "svc-robot-shop-55292e21",
  "scope": "sistema",
  "commit": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
- "made": "2026-11-29",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Stan's Robot Shop",
@@ -582,7 +582,7 @@
     "ratings/html/src/Controller/HealthController.php",
     "ratings/html/src/Service/HealthCheckService.php"
    ],
-   "what": "The route /_health: it answers 200 when a trial query to MySQL succeeds, 400 otherwise.",
+   "what": "The route /_health: it answers 200 when a trial query to MySQL succeeds, 400 when the query fails; when the connection itself cannot be opened the code does not catch the error, and the framework answers with its own.",
    "routes": [
     "ANY /_health"
    ],
@@ -637,7 +637,7 @@
   },
   {
    "name": "Order publisher",
-   "type": "coda",
+   "type": "servizio o API",
    "inside": "Payment service",
    "members": [
     "payment/rabbitmq.py"
@@ -656,7 +656,7 @@
   },
   {
    "name": "Dispatch service",
-   "type": "coda",
+   "type": "servizio o API",
    "inside": "Stan's Robot Shop",
    "members": [
     "dispatch"
@@ -815,7 +815,7 @@
     "shipping/src/main/java/com/instana/robotshop/shipping/Code.java",
     "store:mysql/cities.codes"
    ],
-   "what": "A country with its code and its name, in the table codes.",
+   "what": "A country with its unique two-letter code and its name, in the table codes.",
    "proof": [
     {
      "at": "shipping/src/main/java/com/instana/robotshop/shipping/Code.java:13",
@@ -937,7 +937,7 @@
    "members": [
     ".github/workflows/push.yml"
    ],
-   "what": "The only workflow: at every push to master it builds the images with docker-compose build.",
+   "what": "The only workflow: at a push to master that touches more than DCOS, K8s, load-gen, OpenShift or Swarm it builds the images with docker-compose build.",
    "proof": [
     {
      "at": ".github/workflows/push.yml:19",
@@ -961,6 +961,25 @@
     {
      "at": "K8s/helm/templates/web-deployment.yaml:22",
      "has": "rs-web:{{ .Values.image.version }}"
+    }
+   ]
+  },
+  {
+   "name": "OpenShift setup",
+   "type": "altro",
+   "inside": "Deployment",
+   "members": [
+    "OpenShift"
+   ],
+   "what": "The script that creates the project robot-shop on OpenShift and gives its service account the permissions the containers need, with the instructions to install the chart there.",
+   "proof": [
+    {
+     "at": "OpenShift/setup.sh:6",
+     "has": "oc adm new-project robot-shop"
+    },
+    {
+     "at": "OpenShift/README.md:9",
+     "has": "run the `setup.sh` script to create the project"
     }
    ]
   },
@@ -1277,11 +1296,62 @@
     "K8s/helm/templates/web-deployment.yaml:2",
     "K8s/autoscale.sh:8"
    ],
-   "what": "The cluster the chart installs the shop on; OpenShift and Istio are variants of the same chart.",
+   "what": "The cluster the chart installs the shop on, with the scripts that scale it and the DaemonSet that reads its logs.",
    "proof": [
     {
      "at": "K8s/helm/templates/web-deployment.yaml:2",
      "has": "kind: Deployment"
+    }
+   ]
+  },
+  {
+   "name": "Red Hat OpenShift",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "red-hat-openshift",
+   "family": "provider",
+   "role": "platform that runs the containers",
+   "mode": "the oc command and the same Helm chart with openshift=true",
+   "evidence": [
+    "OpenShift/setup.sh:6",
+    "OpenShift/README.md:19",
+    "K8s/helm/values.yaml:23",
+    "K8s/helm/templates/web-service.yaml:21"
+   ],
+   "what": "The OpenShift cluster, also as Minishift, the chart installs the shop on.",
+   "proof": [
+    {
+     "at": "OpenShift/setup.sh:6",
+     "has": "oc adm new-project robot-shop"
+    },
+    {
+     "at": "K8s/helm/templates/web-service.yaml:21",
+     "has": "route.openshift.io/v1"
+    }
+   ]
+  },
+  {
+   "name": "Istio",
+   "type": "altro",
+   "position": "external",
+   "registry": "istio",
+   "family": "provider",
+   "role": "entry gateway and traffic split of the shop on Kubernetes",
+   "mode": "Gateway, VirtualService and DestinationRule applied with kubectl",
+   "evidence": [
+    "K8s/Istio/gateway.yaml",
+    "K8s/Istio/canary.yaml",
+    "K8s/README.md:31"
+   ],
+   "what": "The service mesh the shop can run on: its gateway takes the requests on port 80 and a rule can send a share of the payments to a canary.",
+   "proof": [
+    {
+     "at": "K8s/Istio/gateway.yaml:3",
+     "has": "kind: Gateway"
+    },
+    {
+     "at": "K8s/Istio/canary.yaml:5",
+     "has": "kind: DestinationRule"
     }
    ]
   },
@@ -1302,6 +1372,26 @@
     {
      "at": "Swarm/create-swarm.sh:49",
      "has": "docker swarm init"
+    }
+   ]
+  },
+  {
+   "name": "AWS Compute",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "aws.ec2",
+   "family": "provider",
+   "role": "machines of the swarm",
+   "mode": "docker-machine with the amazonec2 driver",
+   "evidence": [
+    "Swarm/create-swarm.sh:15",
+    "Swarm/create-swarm.sh:32"
+   ],
+   "what": "Amazon EC2, where the script creates the three machines of the swarm when its argument is aws; with local it uses VirtualBox.",
+   "proof": [
+    {
+     "at": "Swarm/create-swarm.sh:15",
+     "has": "DRIVER=amazonec2"
     }
    ]
   },
@@ -1779,8 +1869,8 @@
      "to": "Catalogue service",
      "data": "check that the sku exists",
      "kind": "chiama",
-     "cite": "ratings/html/src/Service/CatalogueService.php:27",
-     "has": "sprintf('%s/product/%s', $this->catalogueUrl, $sku)"
+     "cite": "ratings/html/src/Service/CatalogueService.php:35",
+     "has": "curl_exec($curl)"
     },
     {
      "from": "Product",
@@ -1801,7 +1891,15 @@
     {
      "from": "Rating routes",
      "to": "Rating",
-     "data": "first vote, or new average and count",
+     "data": "first vote for the product",
+     "kind": "scrive",
+     "cite": "ratings/html/src/Controller/RatingsApiController.php:60",
+     "has": "addRatingForSKU($sku, $score)"
+    },
+    {
+     "from": "Rating routes",
+     "to": "Rating",
+     "data": "new average and count",
      "kind": "scrive",
      "cite": "ratings/html/src/Controller/RatingsApiController.php:64",
      "has": "updateRatingForSKU($sku, $newAvg"
@@ -1891,6 +1989,14 @@
      "kind": "legge",
      "cite": "catalogue/server.js:87",
      "has": "collection.findOne({sku: req.params.sku})"
+    },
+    {
+     "from": "Cart",
+     "to": "Cart service",
+     "data": "cart already saved, or none",
+     "kind": "legge",
+     "cite": "cart/server.js:165",
+     "has": "redisClient.get(req.params.id"
     },
     {
      "from": "Cart service",
@@ -1993,6 +2099,14 @@
      "has": "'/SHIP/0'"
     },
     {
+     "from": "Cart",
+     "to": "Cart service",
+     "data": "cart with the shipping row to remove",
+     "kind": "legge",
+     "cite": "cart/server.js:227",
+     "has": "redisClient.get(req.params.id"
+    },
+    {
      "from": "Cart service",
      "to": "Cart",
      "data": "cart saved without the SHIP row",
@@ -2067,6 +2181,14 @@
      "kind": "chiama",
      "cite": "web/default.conf.template:69",
      "has": "proxy_pass http://${CART_HOST}:8080/"
+    },
+    {
+     "from": "Cart",
+     "to": "Cart service",
+     "data": "cart with the row to change",
+     "kind": "legge",
+     "cite": "cart/server.js:227",
+     "has": "redisClient.get(req.params.id"
     },
     {
      "from": "Cart service",
@@ -2269,6 +2391,14 @@
      "has": "proxy_pass http://${CART_HOST}:8080/"
     },
     {
+     "from": "Cart",
+     "to": "Cart service",
+     "data": "cart of the anonymous id",
+     "kind": "legge",
+     "cite": "cart/server.js:118",
+     "has": "redisClient.get(req.params.from"
+    },
+    {
      "from": "Cart service",
      "to": "Cart",
      "data": "anonymous cart copied under the user's name",
@@ -2283,6 +2413,85 @@
      "kind": "chiama",
      "cite": "web/static/js/controller.js:545",
      "has": "url: '/api/user/history/' + id"
+    },
+    {
+     "from": "Order",
+     "to": "User service",
+     "data": "the user's order history",
+     "kind": "legge",
+     "cite": "user/server.js:239",
+     "has": "ordersCollection.findOne({"
+    }
+   ]
+  },
+  {
+   "name": "Order history view",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Customer",
+    "Shop frame",
+    "Login / Register",
+    "Web gateway",
+    "User service",
+    "Order"
+   ],
+   "entries": [
+    {
+     "node": "Shop frame",
+     "kind": "controllo dell'interfaccia",
+     "what": "link Login / Register, when the user is already signed in"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Login / Register",
+     "kind": "value shown",
+     "what": "greeting, email and the orders with their products and total"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Customer",
+     "to": "Shop frame",
+     "data": "click on Login / Register",
+     "kind": "attiva",
+     "cite": "web/static/index.html:32",
+     "has": "Login / Register"
+    },
+    {
+     "from": "Shop frame",
+     "to": "Login / Register",
+     "data": "view of the route /login",
+     "kind": "attiva",
+     "cite": "web/static/js/controller.js:30",
+     "has": "templateUrl: 'login.html'"
+    },
+    {
+     "from": "Shop frame",
+     "to": "Login / Register",
+     "data": "user signed in, from the shared state",
+     "kind": "trasferisce",
+     "cite": "web/static/js/controller.js:557",
+     "has": "$scope.data.user = currentUser.user"
+    },
+    {
+     "from": "Login / Register",
+     "to": "Web gateway",
+     "data": "user's name",
+     "kind": "chiama",
+     "cite": "web/static/js/controller.js:545",
+     "has": "url: '/api/user/history/' + id"
+    },
+    {
+     "from": "Web gateway",
+     "to": "User service",
+     "data": "forwarded request",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:65",
+     "has": "proxy_pass http://${USER_HOST}:8080/"
     },
     {
      "from": "Order",
@@ -2492,8 +2701,16 @@
      "to": "Cart service",
      "data": "distance, cost and location for the user's cart",
      "kind": "chiama",
-     "cite": "shipping/src/main/java/com/instana/robotshop/shipping/CartHelper.java:40",
-     "has": "new HttpPost(baseUrl + id)"
+     "cite": "shipping/src/main/java/com/instana/robotshop/shipping/CartHelper.java:44",
+     "has": "httpClient.execute(postRequest)"
+    },
+    {
+     "from": "Cart",
+     "to": "Cart service",
+     "data": "cart the shipping row goes into",
+     "kind": "legge",
+     "cite": "cart/server.js:276",
+     "has": "redisClient.get(req.params.id"
     },
     {
      "from": "Cart service",
@@ -2629,6 +2846,14 @@
      "has": "basic_publish(exchange=self.EXCHANGE"
     },
     {
+     "from": "Order publisher",
+     "to": "RabbitMQ",
+     "data": "the same message again after a new connection, when the old one had dropped",
+     "kind": "scrive",
+     "cite": "payment/rabbitmq.py:44",
+     "has": "self._publish(msg, headers)"
+    },
+    {
      "from": "Pay route",
      "to": "User service",
      "data": "order number and cart for the history of the registered user",
@@ -2637,12 +2862,36 @@
      "has": "requests.post('http://{user}:8080/order/{id}'"
     },
     {
+     "from": "User",
+     "to": "User service",
+     "data": "registered user the order belongs to",
+     "kind": "legge",
+     "cite": "user/server.js:187",
+     "has": "usersCollection.findOne({"
+    },
+    {
+     "from": "Order",
+     "to": "User service",
+     "data": "the user's history so far",
+     "kind": "legge",
+     "cite": "user/server.js:193",
+     "has": "ordersCollection.findOne({"
+    },
+    {
      "from": "User service",
      "to": "Order",
      "data": "order appended to the user's list",
      "kind": "scrive",
      "cite": "user/server.js:199",
      "has": "ordersCollection.updateOne("
+    },
+    {
+     "from": "User service",
+     "to": "Order",
+     "data": "first order: the user's document created",
+     "kind": "scrive",
+     "cite": "user/server.js:210",
+     "has": "ordersCollection.insertOne({"
     },
     {
      "from": "Pay route",
@@ -2797,7 +3046,7 @@
     {
      "node": "Ratings health check",
      "kind": "value returned",
-     "what": "200 or 400 by the connection to MySQL"
+     "what": "200 when the trial query to MySQL succeeds, an error otherwise"
     },
     {
      "node": "Catalogue service",
@@ -2920,6 +3169,7 @@
     "operativo"
    ],
    "nodes": [
+    "Operator",
     "Load generator",
     "Web gateway",
     "User service",
@@ -2941,10 +3191,18 @@
     {
      "node": "Pay route",
      "kind": "state change",
-     "what": "sample orders like a customer's, and 400 errors when ERROR is 1"
+     "what": "sample orders like a customer's, and a request that payment answers with an error 500 when ERROR is 1, because its cart has no items"
     }
    ],
    "arrows": [
+    {
+     "from": "Operator",
+     "to": "Load generator",
+     "data": "script load-gen.sh, with the address of the shop and the number of clients",
+     "kind": "attiva",
+     "cite": "load-gen/README.md:12",
+     "has": "./load-gen.sh"
+    },
     {
      "from": "Load generator",
      "to": "Web gateway",
@@ -3012,7 +3270,7 @@
     {
      "from": "Load generator",
      "to": "Web gateway",
-     "data": "payment with a cart that is not valid, when ERROR is 1",
+     "data": "payment of a cart without items, when ERROR is 1",
      "kind": "chiama",
      "cite": "load-gen/robot-shop.py:96",
      "has": "self.client.post('/api/payment/pay/partner-57'"
@@ -3237,6 +3495,14 @@
    "arrows": [
     {
      "from": "Web gateway",
+     "to": "Instana",
+     "data": "request at start to see whether the reporting address redirects",
+     "kind": "chiama",
+     "cite": "web/entrypoint.sh:18",
+     "has": "curl -kv"
+    },
+    {
+     "from": "Web gateway",
      "to": "EUM page fragment",
      "data": "fragment with the key and the reporting address, or an empty comment",
      "kind": "scrive",
@@ -3252,17 +3518,107 @@
      "has": "include file=\"eum.html\""
     },
     {
+     "from": "Instana",
+     "to": "Shop frame",
+     "data": "script eum.min.js from the reporting address",
+     "kind": "legge",
+     "cite": "web/static/eum-tmpl.html:11",
+     "has": "eum.min.js"
+    },
+    {
      "from": "Shop frame",
      "to": "Instana",
-     "data": "view changes, and the user's id, name and email",
+     "data": "view changes",
      "kind": "trasferisce",
      "cite": "web/static/js/controller.js:62",
      "has": "ineum('page', next.loadedTemplateUrl)"
+    },
+    {
+     "from": "Shop frame",
+     "to": "Instana",
+     "data": "anonymous id of the visitor",
+     "kind": "trasferisce",
+     "cite": "web/static/js/controller.js:138",
+     "has": "ineum('user', id)"
+    },
+    {
+     "from": "Shop frame",
+     "to": "Instana",
+     "data": "id, name and email of the user after a login",
+     "kind": "trasferisce",
+     "cite": "web/static/js/controller.js:155",
+     "has": "ineum('user', currentUser.uniqueid"
     }
    ]
   },
   {
-   "name": "Database initialisation",
+   "name": "Metrics reading",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Operator",
+    "Web gateway",
+    "Cart service",
+    "Payment service"
+   ],
+   "entries": [
+    {
+     "node": "Web gateway",
+     "kind": "rotta",
+     "what": "GET /api/cart/metrics and GET /api/payment/metrics"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Cart service",
+     "kind": "value returned",
+     "what": "number of items added to the carts"
+    },
+    {
+     "node": "Payment service",
+     "kind": "value returned",
+     "what": "items sold, and the sizes and values of the paid carts"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Operator",
+     "to": "Web gateway",
+     "data": "request for the metrics of cart",
+     "kind": "chiama",
+     "cite": "README.md:125",
+     "has": "/api/cart/metrics"
+    },
+    {
+     "from": "Operator",
+     "to": "Web gateway",
+     "data": "request for the metrics of payment",
+     "kind": "chiama",
+     "cite": "README.md:126",
+     "has": "/api/payment/metrics"
+    },
+    {
+     "from": "Web gateway",
+     "to": "Cart service",
+     "data": "forwarded request",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:69",
+     "has": "proxy_pass http://${CART_HOST}:8080/"
+    },
+    {
+     "from": "Web gateway",
+     "to": "Payment service",
+     "data": "forwarded request",
+     "kind": "chiama",
+     "cite": "web/default.conf.template:77",
+     "has": "proxy_pass http://${PAYMENT_HOST}:8080/"
+    }
+   ]
+  },
+  {
+   "name": "MongoDB initialisation",
    "area": "esercizio",
    "types": [
     "tecnico"
@@ -3270,21 +3626,13 @@
    "nodes": [
     "MongoDB database",
     "Product",
-    "User",
-    "MySQL database",
-    "City",
-    "Rating"
+    "User"
    ],
    "entries": [
     {
      "node": "MongoDB database",
      "kind": "avvio di un processo",
      "what": "first start of the container: the scripts in docker-entrypoint-initdb.d"
-    },
-    {
-     "node": "MySQL database",
-     "kind": "avvio di un processo",
-     "what": "first start of the container: the scripts in docker-entrypoint-initdb.d, in order of name"
     }
    ],
    "effects": [
@@ -3297,16 +3645,6 @@
      "node": "User",
      "kind": "state change",
      "what": "sample users"
-    },
-    {
-     "node": "City",
-     "kind": "state change",
-     "what": "cities loaded"
-    },
-    {
-     "node": "Rating",
-     "kind": "state change",
-     "what": "table created"
     }
    ],
    "arrows": [
@@ -3325,11 +3663,58 @@
      "kind": "scrive",
      "cite": "mongo/users.js:5",
      "has": "db.users.insertMany("
+    }
+   ]
+  },
+  {
+   "name": "MySQL initialisation",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "MySQL database",
+    "City",
+    "Country",
+    "Rating"
+   ],
+   "entries": [
+    {
+     "node": "MySQL database",
+     "kind": "avvio di un processo",
+     "what": "first start of the container: the scripts in docker-entrypoint-initdb.d, in order of name"
+    }
+   ],
+   "effects": [
+    {
+     "node": "City",
+     "kind": "state change",
+     "what": "cities loaded"
     },
+    {
+     "node": "Country",
+     "kind": "state change",
+     "what": "countries loaded"
+    },
+    {
+     "node": "Rating",
+     "kind": "state change",
+     "what": "table created"
+    }
+   ],
+   "arrows": [
     {
      "from": "MySQL database",
      "to": "City",
-     "data": "compressed dump of the database cities",
+     "data": "table cities, from the compressed dump",
+     "kind": "scrive",
+     "cite": "mysql/Dockerfile:14",
+     "has": "COPY scripts/* /docker-entrypoint-initdb.d/"
+    },
+    {
+     "from": "MySQL database",
+     "to": "Country",
+     "data": "table codes, from the same dump",
      "kind": "scrive",
      "cite": "mysql/Dockerfile:14",
      "has": "COPY scripts/* /docker-entrypoint-initdb.d/"
@@ -3341,6 +3726,223 @@
      "kind": "scrive",
      "cite": "mysql/scripts/20-ratings.sql:6",
      "has": "CREATE TABLE ratings"
+    }
+   ]
+  },
+  {
+   "name": "MongoDB and Redis connection",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Catalogue service",
+    "MongoDB database",
+    "User service",
+    "Redis",
+    "Cart service"
+   ],
+   "entries": [
+    {
+     "node": "Catalogue service",
+     "kind": "avvio di un processo",
+     "what": "start of node server.js"
+    },
+    {
+     "node": "User service",
+     "kind": "avvio di un processo",
+     "what": "start of node server.js"
+    },
+    {
+     "node": "Cart service",
+     "kind": "avvio di un processo",
+     "what": "start of node server.js"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Catalogue service",
+     "kind": "state change",
+     "what": "mongoConnected true: until then the routes answer 500"
+    },
+    {
+     "node": "User service",
+     "kind": "state change",
+     "what": "mongoConnected true, shown by /health"
+    },
+    {
+     "node": "Cart service",
+     "kind": "state change",
+     "what": "redisConnected true, shown by /health"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Catalogue service",
+     "to": "MongoDB database",
+     "data": "connection to the database catalogue, tried again every two seconds until it succeeds",
+     "kind": "chiama",
+     "cite": "catalogue/server.js:158",
+     "has": "mongoClient.connect(mongoURL"
+    },
+    {
+     "from": "User service",
+     "to": "MongoDB database",
+     "data": "connection to the database users, tried again every two seconds until it succeeds",
+     "kind": "chiama",
+     "cite": "user/server.js:273",
+     "has": "mongoClient.connect(mongoURL"
+    },
+    {
+     "from": "User service",
+     "to": "Redis",
+     "data": "connection to REDIS_HOST",
+     "kind": "chiama",
+     "cite": "user/server.js:258",
+     "has": "redis.createClient({"
+    },
+    {
+     "from": "Cart service",
+     "to": "Redis",
+     "data": "connection to REDIS_HOST",
+     "kind": "chiama",
+     "cite": "cart/server.js:390",
+     "has": "redis.createClient({"
+    }
+   ]
+  },
+  {
+   "name": "MySQL connection",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Shipping service",
+    "MySQL database",
+    "Ratings service"
+   ],
+   "entries": [
+    {
+     "node": "Shipping service",
+     "kind": "avvio di un processo",
+     "what": "start of the Spring application"
+    },
+    {
+     "node": "Ratings service",
+     "kind": "rotta",
+     "what": "every request that reads or writes a rating, and the health check"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Shipping service",
+     "kind": "state change",
+     "what": "data source ready, after ten attempts at most"
+    },
+    {
+     "node": "Ratings service",
+     "kind": "value returned",
+     "what": "an error when the connection fails: there is no second attempt"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Shipping service",
+     "to": "MySQL database",
+     "data": "connection to the database cities, up to ten attempts with a growing wait",
+     "kind": "chiama",
+     "cite": "shipping/src/main/java/com/instana/robotshop/shipping/RetryableDataSource.java:21",
+     "has": "delegate.getConnection()"
+    },
+    {
+     "from": "Ratings service",
+     "to": "MySQL database",
+     "data": "connection to the database ratings",
+     "kind": "chiama",
+     "cite": "ratings/html/src/Database.php:47",
+     "has": "new PDO($this->dsn"
+    }
+   ]
+  },
+  {
+   "name": "Order queue connection",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Dispatch service",
+    "Order publisher",
+    "RabbitMQ"
+   ],
+   "entries": [
+    {
+     "node": "Dispatch service",
+     "kind": "avvio di un processo",
+     "what": "start of dispatch, and every loss of the connection"
+    },
+    {
+     "node": "Order publisher",
+     "kind": "messaggio",
+     "what": "an order to publish while no connection is open: the first one, or one after the connection has dropped"
+    }
+   ],
+   "effects": [
+    {
+     "node": "RabbitMQ",
+     "kind": "state change",
+     "what": "exchange robot-shop and queue orders declared and bound"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Dispatch service",
+     "to": "RabbitMQ",
+     "data": "connection to AMQP_HOST, tried again every second until it succeeds",
+     "kind": "chiama",
+     "cite": "dispatch/main.go:41",
+     "has": "amqp.Dial(uri)"
+    },
+    {
+     "from": "Dispatch service",
+     "to": "RabbitMQ",
+     "data": "declaration of the durable direct exchange robot-shop",
+     "kind": "chiama",
+     "cite": "dispatch/main.go:72",
+     "has": "rabbitChan.ExchangeDeclare(\"robot-shop\""
+    },
+    {
+     "from": "Dispatch service",
+     "to": "RabbitMQ",
+     "data": "declaration of the durable queue orders",
+     "kind": "chiama",
+     "cite": "dispatch/main.go:76",
+     "has": "rabbitChan.QueueDeclare(\"orders\""
+    },
+    {
+     "from": "Dispatch service",
+     "to": "RabbitMQ",
+     "data": "queue orders bound to the exchange with the key orders",
+     "kind": "chiama",
+     "cite": "dispatch/main.go:80",
+     "has": "rabbitChan.QueueBind("
+    },
+    {
+     "from": "Order publisher",
+     "to": "RabbitMQ",
+     "data": "connection to AMQP_HOST",
+     "kind": "chiama",
+     "cite": "payment/rabbitmq.py:23",
+     "has": "pika.BlockingConnection(self._params)"
+    },
+    {
+     "from": "Order publisher",
+     "to": "RabbitMQ",
+     "data": "declaration of the same exchange",
+     "kind": "chiama",
+     "cite": "payment/rabbitmq.py:25",
+     "has": "exchange_declare(exchange=self.EXCHANGE"
     }
    ]
   },
@@ -3384,6 +3986,67 @@
      "data": "the containers' log lines with image and container id",
      "kind": "trasferisce",
      "cite": "fluentd/Docker-Compose/fluent.conf:16",
+     "has": "host cloud.humio.com"
+    }
+   ]
+  },
+  {
+   "name": "Log collection on Kubernetes",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Operator",
+    "Log shipper",
+    "Kubernetes",
+    "Humio"
+   ],
+   "entries": [
+    {
+     "node": "Log shipper",
+     "kind": "comando",
+     "what": "kubectl apply -f fluentd.yaml"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Humio",
+     "kind": "event emitted",
+     "what": "logs of every container but those of kube-system, indexed in logstash format"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Operator",
+     "to": "Log shipper",
+     "data": "DaemonSet of Fluentd in the namespace logging",
+     "kind": "attiva",
+     "cite": "fluentd/Kubernetes/README.md:8",
+     "has": "kubectl apply -f fluentd.yaml"
+    },
+    {
+     "from": "Kubernetes",
+     "to": "Log shipper",
+     "data": "files of the containers' logs on each node",
+     "kind": "legge",
+     "cite": "fluentd/Kubernetes/fluentd.yaml:55",
+     "has": "path /var/log/containers/*.log"
+    },
+    {
+     "from": "Kubernetes",
+     "to": "Log shipper",
+     "data": "pod and namespace of each log line",
+     "kind": "legge",
+     "cite": "fluentd/Kubernetes/fluentd.yaml:65",
+     "has": "@type kubernetes_metadata"
+    },
+    {
+     "from": "Log shipper",
+     "to": "Humio",
+     "data": "log lines with their pod and namespace",
+     "kind": "trasferisce",
+     "cite": "fluentd/Kubernetes/fluentd.yaml:82",
      "has": "host cloud.humio.com"
     }
    ]
@@ -3433,6 +4096,76 @@
    ]
   },
   {
+   "name": "Service image publication",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Operator",
+    "Compose files",
+    "Web gateway",
+    "Instana",
+    "Docker Hub"
+   ],
+   "entries": [
+    {
+     "node": "Compose files",
+     "kind": "comando",
+     "what": "docker-compose build, then docker-compose push"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Docker Hub",
+     "kind": "state change",
+     "what": "images of the ten services in the registry of REPO"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Operator",
+     "to": "Compose files",
+     "data": "command docker-compose build",
+     "kind": "attiva",
+     "cite": "README.md:36",
+     "has": "docker-compose build"
+    },
+    {
+     "from": "Compose files",
+     "to": "Web gateway",
+     "data": "build of the web image with the agent key as argument",
+     "kind": "attiva",
+     "cite": "docker-compose.yaml:145",
+     "has": "args:"
+    },
+    {
+     "from": "Instana",
+     "to": "Web gateway",
+     "data": "nginx tracing module, downloaded only when the key is given",
+     "kind": "legge",
+     "cite": "web/Dockerfile:11",
+     "has": "wget"
+    },
+    {
+     "from": "Operator",
+     "to": "Compose files",
+     "data": "command docker-compose push",
+     "kind": "attiva",
+     "cite": "README.md:42",
+     "has": "docker-compose push"
+    },
+    {
+     "from": "Compose files",
+     "to": "Docker Hub",
+     "data": "images with the name ${REPO}/rs-<service>:${TAG}",
+     "kind": "trasferisce",
+     "cite": "docker-compose.yaml:148",
+     "has": "${REPO}/rs-web:${TAG}"
+    }
+   ]
+  },
+  {
    "name": "Local start with Docker Compose",
    "area": "esercizio",
    "types": [
@@ -3441,7 +4174,8 @@
    "nodes": [
     "Operator",
     "Compose files",
-    "Web gateway"
+    "Web gateway",
+    "Docker Hub"
    ],
    "entries": [
     {
@@ -3458,6 +4192,14 @@
     }
    ],
    "arrows": [
+    {
+     "from": "Docker Hub",
+     "to": "Compose files",
+     "data": "published images, when they are not built here",
+     "kind": "legge",
+     "cite": "README.md:51",
+     "has": "docker-compose pull"
+    },
     {
      "from": "Operator",
      "to": "Compose files",
@@ -3530,6 +4272,305 @@
    ]
   },
   {
+   "name": "Load generator release on Kubernetes",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Operator",
+    "Helm chart",
+    "Kubernetes",
+    "Docker Hub",
+    "Load generator"
+   ],
+   "entries": [
+    {
+     "node": "Helm chart",
+     "kind": "comando",
+     "what": "kubectl apply of K8s/load-deployment.yaml, a file outside the chart"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Kubernetes",
+     "kind": "state change",
+     "what": "deployment load in the namespace robot-shop, that starts the load on http://web:8080/ with 15 clients and the wrong payments"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Operator",
+     "to": "Helm chart",
+     "data": "command kubectl apply",
+     "kind": "attiva",
+     "cite": "load-gen/README.md:46",
+     "has": "apply -f K8s/load-deployment.yaml"
+    },
+    {
+     "from": "Helm chart",
+     "to": "Kubernetes",
+     "data": "deployment of one pod",
+     "kind": "trasferisce",
+     "cite": "K8s/load-deployment.yaml:2",
+     "has": "kind: Deployment"
+    },
+    {
+     "from": "Helm chart",
+     "to": "Docker Hub",
+     "data": "name of the image robotshop/rs-load",
+     "kind": "usa",
+     "cite": "K8s/load-deployment.yaml:28",
+     "has": "robotshop/rs-load:latest"
+    },
+    {
+     "from": "Kubernetes",
+     "to": "Load generator",
+     "data": "start of the container with HOST, NUM_CLIENTS, SILENT and ERROR",
+     "kind": "attiva",
+     "cite": "K8s/load-deployment.yaml:18",
+     "has": "- name: load"
+    }
+   ]
+  },
+  {
+   "name": "Scaling on Kubernetes",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Operator",
+    "Helm chart",
+    "Kubernetes"
+   ],
+   "entries": [
+    {
+     "node": "Helm chart",
+     "kind": "comando",
+     "what": "K8s/autoscale.sh, and kubectl apply of resource-quota.yaml"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Kubernetes",
+     "kind": "state change",
+     "what": "eight deployments that scale from one to two pods at half of the CPU, and a quota on the namespace"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Operator",
+     "to": "Helm chart",
+     "data": "resource quota of the namespace",
+     "kind": "attiva",
+     "cite": "K8s/README.md:19",
+     "has": "apply -f resource-quota.yaml"
+    },
+    {
+     "from": "Operator",
+     "to": "Helm chart",
+     "data": "script autoscale.sh",
+     "kind": "attiva",
+     "cite": "K8s/README.md:24",
+     "has": "`autoscale.sh`"
+    },
+    {
+     "from": "Helm chart",
+     "to": "Kubernetes",
+     "data": "one autoscaler for each stateless deployment",
+     "kind": "attiva",
+     "cite": "K8s/autoscale.sh:8",
+     "has": "autoscale deployment $DEP"
+    },
+    {
+     "from": "Helm chart",
+     "to": "Kubernetes",
+     "data": "quota of CPU, memory and pods of the namespace",
+     "kind": "trasferisce",
+     "cite": "K8s/resource-quota.yaml:2",
+     "has": "kind: ResourceQuota"
+    }
+   ]
+  },
+  {
+   "name": "Release on OpenShift",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Operator",
+    "OpenShift setup",
+    "Red Hat OpenShift",
+    "Helm chart",
+    "Docker Hub"
+   ],
+   "entries": [
+    {
+     "node": "OpenShift setup",
+     "kind": "comando",
+     "what": "OpenShift/setup.sh"
+    },
+    {
+     "node": "Helm chart",
+     "kind": "comando",
+     "what": "helm install with openshift=true"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Red Hat OpenShift",
+     "kind": "state change",
+     "what": "project robot-shop with its permissions and the shop installed in it"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Operator",
+     "to": "OpenShift setup",
+     "data": "script setup.sh",
+     "kind": "attiva",
+     "cite": "OpenShift/README.md:9",
+     "has": "run the `setup.sh` script"
+    },
+    {
+     "from": "OpenShift setup",
+     "to": "Red Hat OpenShift",
+     "data": "project robot-shop, role of the developer and security context constraints",
+     "kind": "attiva",
+     "cite": "OpenShift/setup.sh:6",
+     "has": "oc adm new-project robot-shop"
+    },
+    {
+     "from": "Operator",
+     "to": "Helm chart",
+     "data": "command helm install with openshift=true and nodeport=true",
+     "kind": "attiva",
+     "cite": "OpenShift/README.md:19",
+     "has": "--set openshift=true"
+    },
+    {
+     "from": "Helm chart",
+     "to": "Red Hat OpenShift",
+     "data": "the workloads of the shop and, with ocCreateRoute, a Route to the web service",
+     "kind": "trasferisce",
+     "cite": "K8s/helm/templates/web-service.yaml:21",
+     "has": "route.openshift.io/v1"
+    },
+    {
+     "from": "Helm chart",
+     "to": "Docker Hub",
+     "data": "names of the images robotshop/rs-*",
+     "kind": "usa",
+     "cite": "K8s/helm/values.yaml:4",
+     "has": "repo: robotshop"
+    }
+   ]
+  },
+  {
+   "name": "Shop access through Istio",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Operator",
+    "Helm chart",
+    "Istio",
+    "Web gateway"
+   ],
+   "entries": [
+    {
+     "node": "Helm chart",
+     "kind": "comando",
+     "what": "kubectl apply -f Istio/gateway.yaml"
+    },
+    {
+     "node": "Istio",
+     "kind": "rotta",
+     "what": "any request on port 80 of the gateway"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Web gateway",
+     "kind": "value returned",
+     "what": "the shop's pages, through the address of the Istio gateway"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Operator",
+     "to": "Helm chart",
+     "data": "configuration of the Istio ingress",
+     "kind": "attiva",
+     "cite": "K8s/README.md:31",
+     "has": "apply -f Istio/gateway.yaml"
+    },
+    {
+     "from": "Helm chart",
+     "to": "Istio",
+     "data": "Gateway and VirtualService robotshop",
+     "kind": "trasferisce",
+     "cite": "K8s/Istio/gateway.yaml:3",
+     "has": "kind: Gateway"
+    },
+    {
+     "from": "Istio",
+     "to": "Web gateway",
+     "data": "every request, to port 8080 of the web service",
+     "kind": "chiama",
+     "cite": "K8s/Istio/gateway.yaml:30",
+     "has": "host: web.robot-shop.svc.cluster.local"
+    }
+   ]
+  },
+  {
+   "name": "Payment canary with Istio",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Helm chart",
+    "Istio",
+    "Payment service"
+   ],
+   "entries": [
+    {
+     "node": "Istio",
+     "kind": "rotta",
+     "what": "request to the payment service inside the cluster"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Payment service",
+     "kind": "value returned",
+     "what": "ninety-nine requests out of a hundred; the other goes to the deployment payment-fix"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Helm chart",
+     "to": "Istio",
+     "data": "DestinationRule with the subsets production and canary, and the VirtualService with their weights",
+     "kind": "trasferisce",
+     "cite": "K8s/Istio/canary.yaml:5",
+     "has": "kind: DestinationRule"
+    },
+    {
+     "from": "Istio",
+     "to": "Payment service",
+     "data": "ninety-nine per cent of the requests, to the subset production",
+     "kind": "chiama",
+     "cite": "K8s/Istio/canary.yaml:31",
+     "has": "weight: 99"
+    }
+   ]
+  },
+  {
    "name": "Release on Docker Swarm",
    "area": "esercizio",
    "types": [
@@ -3540,7 +4581,8 @@
     "Swarm scripts",
     "Compose files",
     "Docker Swarm",
-    "Instana"
+    "Instana",
+    "AWS Compute"
    ],
    "entries": [
     {
@@ -3554,6 +4596,11 @@
      "node": "Docker Swarm",
      "kind": "state change",
      "what": "shop running on the swarm, on port 8080 of the master"
+    },
+    {
+     "node": "AWS Compute",
+     "kind": "state change",
+     "what": "machines master, worker-1 and worker-2, with the argument aws"
     }
    ],
    "arrows": [
@@ -3564,6 +4611,14 @@
      "kind": "attiva",
      "cite": "Swarm/create-swarm.sh:6",
      "has": "Usage: create-machines.sh [local|aws]"
+    },
+    {
+     "from": "Swarm scripts",
+     "to": "AWS Compute",
+     "data": "creation of the three machines, with the argument aws",
+     "kind": "attiva",
+     "cite": "Swarm/create-swarm.sh:32",
+     "has": "docker-machine create"
     },
     {
      "from": "Swarm scripts",
@@ -3608,7 +4663,8 @@
    "nodes": [
     "Operator",
     "Marathon manifests",
-    "DC/OS"
+    "DC/OS",
+    "Docker Hub"
    ],
    "entries": [
     {
@@ -3640,6 +4696,49 @@
      "kind": "trasferisce",
      "cite": "DCOS/deploy.sh:4",
      "has": "dcos marathon app add $i"
+    },
+    {
+     "from": "Marathon manifests",
+     "to": "Docker Hub",
+     "data": "names of the images robotshop/rs-*",
+     "kind": "usa",
+     "cite": "DCOS/manifest/web.json:18",
+     "has": "robotshop/rs-web:latest"
+    }
+   ]
+  },
+  {
+   "name": "Removal from DC/OS",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Marathon manifests",
+    "DC/OS"
+   ],
+   "entries": [
+    {
+     "node": "Marathon manifests",
+     "kind": "comando",
+     "what": "DCOS/destroy.sh"
+    }
+   ],
+   "effects": [
+    {
+     "node": "DC/OS",
+     "kind": "state change",
+     "what": "the applications under /robotshop removed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Marathon manifests",
+     "to": "DC/OS",
+     "data": "removal of each application",
+     "kind": "attiva",
+     "cite": "DCOS/destroy.sh:3",
+     "has": "dcos marathon app remove"
     }
    ]
   },
@@ -3684,6 +4783,85 @@
      "kind": "trasferisce",
      "cite": "load-gen/build.sh:14",
      "has": "docker push ${REPO}/rs-load:${TAG}"
+    }
+   ]
+  },
+  {
+   "name": "Fluentd image publication",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Operator",
+    "Log shipper",
+    "Docker Hub"
+   ],
+   "entries": [
+    {
+     "node": "Log shipper",
+     "kind": "comando",
+     "what": "fluentd/build.sh push"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Docker Hub",
+     "kind": "state change",
+     "what": "image robotshop/fluentd:elastic published"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Operator",
+     "to": "Log shipper",
+     "data": "script build.sh with the argument push",
+     "kind": "attiva",
+     "cite": "fluentd/build.sh:8",
+     "has": "\"push\""
+    },
+    {
+     "from": "Log shipper",
+     "to": "Docker Hub",
+     "data": "image robotshop/fluentd:elastic",
+     "kind": "trasferisce",
+     "cite": "fluentd/build.sh:10",
+     "has": "docker push \"$IMAGE_NAME\""
+    }
+   ]
+  },
+  {
+   "name": "Base image download",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Docker Hub",
+    "Deployment"
+   ],
+   "entries": [
+    {
+     "node": "Deployment",
+     "kind": "comando",
+     "what": "pullbaseimages.sh"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Deployment",
+     "kind": "state change",
+     "what": "base images present on the machine"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Docker Hub",
+     "to": "Deployment",
+     "data": "every image named by a FROM line of the Dockerfiles",
+     "kind": "legge",
+     "cite": "pullbaseimages.sh:9",
+     "has": "docker pull $IMAGE"
     }
    ]
   }
@@ -3766,24 +4944,16 @@
  ],
  "gaps": [
   {
-   "what": "dispatch, web, mongo and mysql are not in packages",
-   "why": "they are units without a manifest: dispatch gets its go.mod only inside the Dockerfile (go mod init), web is nginx with static files, mongo and mysql are images with initialisation scripts; packages asks for a manifest file."
+   "what": "dispatch, web, mongo, mysql and fluentd are not in packages",
+   "why": "they are units without a manifest: dispatch gets its go.mod only inside the Dockerfile (go mod init), web is nginx with static files, mongo and mysql are images with initialisation scripts, fluentd is an image with two configurations; packages asks for a manifest file."
   },
   {
-   "what": "the values of REPO and TAG, that is the registry and the version of the images",
-   "why": "they are in the file .env of the root, which is not a template: only the names of its variables (REPO and TAG) were read, not the values; docker-compose.yaml, load-gen/build.sh, load-gen/load-gen.sh and Swarm/deploy.sh read them. That the registry is Docker Hub is said by README.md and K8s/helm/values.yaml."
-  },
-  {
-   "what": "the schema of the tables cities and codes of the database cities",
-   "why": "it is only in the compressed dump mysql/scripts/10-dump.sql.gz, binary and not read; the columns come from City.java, Code.java and mysql/convert.sh."
-  },
-  {
-   "what": "who reads /metrics of the cart and payment services",
-   "why": "the two Prometheus routes exist, but no file of the project configures a Prometheus server: there is neither a node nor an arrow."
+   "what": "which monitoring server reads /metrics of the cart and payment services",
+   "why": "no file of the project configures a Prometheus server: the only reader written is the operator's curl of README.md:125, the flow Metrics reading."
   },
   {
    "what": "how the containers' logs reach Fluentd with Docker Compose",
-   "why": "docker-compose.yaml uses the json-file driver; switching to fluentd is an edit by hand that only fluentd/Docker-Compose/README.md describes. On Kubernetes the DaemonSet of fluentd/Kubernetes/fluentd.yaml does it, and it has no node of its own."
+   "why": "docker-compose.yaml uses the json-file driver; switching to fluentd is an edit by hand that only fluentd/Docker-Compose/README.md describes."
   },
   {
    "what": "the Instana agent with Docker Compose",
@@ -3794,10 +4964,6 @@
    "why": "the code makes one GET to the address of PAYMENT_GATEWAY with no data and looks at the status code: there is no real payment and no webhook."
   },
   {
-   "what": "OpenShift and Istio are not nodes",
-   "why": "they are variants of the release on Kubernetes: OpenShift/setup.sh prepares the project and the permissions, the values openshift and ocCreateRoute change the chart, K8s/Istio adds a gateway and a canary; they are in the members of Deployment and of Helm chart."
-  },
-  {
    "what": "whether the DC/OS manifests still match the rest",
    "why": "DCOS/manifest has no application for ratings and names the image rs-shipping-db where Compose and Helm use rs-mysql-db; the source cannot say whether that release still works."
   },
@@ -3806,16 +4972,20 @@
    "why": "no file of the project calls them: they are debug and status routes for who gives the demonstration or for the monitoring agent."
   },
   {
-   "what": "the port of the cart service as the shipping service sees it outside the container",
-   "why": "Controller.java uses CART_ENDPOINT with the default cart, without a port; it is shipping/Dockerfile that gives cart:8080."
-  },
-  {
    "what": "payment/docker-compose.yaml and dispatch/docker-compose.yaml",
    "why": "they are partial Compose files to try the two services with RabbitMQ 3.7; no script or document uses them, and they stay in the members of the two services."
   },
   {
    "what": "web/static/js/auto-complete.js and web/static/css/auto-complete.css",
    "why": "code of others copied into the repository; it is in the members of Storefront and has no node."
+  },
+  {
+   "what": "the Browser has no arrow",
+   "why": "it is the device the storefront and its screens run on, given by their field on; the actions of who uses it start from Customer."
+  },
+  {
+   "what": "which source the canary of the payment runs",
+   "why": "K8s/Istio/payment-deployment-fix.yaml:22 takes the image rs-payment-fix, that no Dockerfile of the project builds, and no document or script applies the two files of the canary."
   }
  ]
 }

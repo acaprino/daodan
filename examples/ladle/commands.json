@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "ladle",
   "commit": "592a3fc3bb83a2fe945cb0d8ab2c3ef35d19bc3e",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -31,7 +31,10 @@
             "at": "package.json:9"
           }
         ]
-      }
+      },
+      "also_in": [
+        ".github/workflows/release.yml:47"
+      ]
     },
     {
       "kind": "prepares",
@@ -116,6 +119,9 @@
           "declared_in": ".github/workflows/ci.yml:37",
           "root": "."
         }
+      ],
+      "also_in": [
+        "CONTRIBUTING.md:47"
       ]
     },
     {
@@ -179,7 +185,10 @@
           "root": "."
         }
       ],
-      "runner": "Turbo (Vitest and Playwright)"
+      "runner": "Turbo (Vitest and Playwright)",
+      "also_in": [
+        "CONTRIBUTING.md:48"
+      ]
     },
     {
       "kind": "starts",
@@ -281,7 +290,7 @@
       "grade": "dichiarato",
       "declared_in": "packages/ladle/package.json:33",
       "has": "\"serve\": \"node ./lib/cli/cli.js serve\"",
-      "what": "Start the source-package CLI in this working directory. Story discovery uses cwd and requires a matching story glob.",
+      "what": "Start the CLI from its source in this working directory. Stories are looked for under src of the working directory and packages/ladle tracks no src folder, so the page opens with the message that there are no stories.",
       "in_daodan": "not measured",
       "before": [
         {
@@ -410,7 +419,7 @@
       "grade": "dichiarato",
       "declared_in": "packages/ladle/package.json:36",
       "has": "\"types\": \"tsc --project tsconfig.typesoutput.json && cp ./typings-for-build/app/exports.d.ts ./typings-for-build/app/exports.d.cts && cp -r -n ./lib/app ./typings-for-build/ || true && ./scripts/update-index-path.js\"",
-      "what": "Build and stage TypeScript declarations for the distributable package.",
+      "what": "Compile lib with tsc into typings-for-build, with declarations, copy the remaining files of lib/app beside them and point the copied index.html at the compiled scripts. The published package holds this folder.",
       "in_daodan": "not measured",
       "before": [
         {
@@ -475,7 +484,11 @@
         ]
       },
       "surface": "web",
-      "interface": "Documentation website"
+      "interface": "Documentation website",
+      "also_in": [
+        "CONTRIBUTING.md:67",
+        "packages/website/README.md:14"
+      ]
     },
     {
       "kind": "builds",
@@ -515,7 +528,10 @@
           }
         ]
       },
-      "interface": "Documentation website"
+      "interface": "Documentation website",
+      "also_in": [
+        "packages/website/README.md:22"
+      ]
     },
     {
       "kind": "starts",
@@ -608,7 +624,7 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61100,
-      "port_in": "e2e/addons/playwright.config.ts:4"
+      "port_in": "e2e/addons/package.json:8"
     },
     {
       "kind": "builds",
@@ -700,7 +716,7 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61100,
-      "port_in": "e2e/addons/playwright.config.ts:4"
+      "port_in": "e2e/addons/package.json:9"
     },
     {
       "kind": "tests",
@@ -764,7 +780,10 @@
       "port_in": "e2e/addons/playwright.config.ts:4",
       "env": {
         "TYPE": "dev"
-      }
+      },
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "tests",
@@ -837,7 +856,10 @@
       "port_in": "e2e/addons/playwright.config.ts:4",
       "env": {
         "TYPE": "prod"
-      }
+      },
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "tests",
@@ -953,7 +975,7 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61109,
-      "port_in": "e2e/babel/playwright.config.ts:4"
+      "port_in": "e2e/babel/package.json:7"
     },
     {
       "kind": "builds",
@@ -1045,7 +1067,7 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61109,
-      "port_in": "e2e/babel/playwright.config.ts:4"
+      "port_in": "e2e/babel/package.json:8"
     },
     {
       "kind": "tests",
@@ -1109,7 +1131,10 @@
       "port_in": "e2e/babel/playwright.config.ts:4",
       "env": {
         "TYPE": "dev"
-      }
+      },
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "tests",
@@ -1182,7 +1207,10 @@
       "port_in": "e2e/babel/playwright.config.ts:4",
       "env": {
         "TYPE": "prod"
-      }
+      },
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "tests",
@@ -1298,7 +1326,7 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61107,
-      "port_in": "e2e/config/playwright.config.ts:4"
+      "port_in": "e2e/config/package.json:7"
     },
     {
       "kind": "builds",
@@ -1390,7 +1418,7 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61107,
-      "port_in": "e2e/config/playwright.config.ts:4"
+      "port_in": "e2e/config/package.json:8"
     },
     {
       "kind": "tests",
@@ -1454,7 +1482,10 @@
       "port_in": "e2e/config/playwright.config.ts:4",
       "env": {
         "TYPE": "dev"
-      }
+      },
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "tests",
@@ -1527,7 +1558,10 @@
       "port_in": "e2e/config/playwright.config.ts:4",
       "env": {
         "TYPE": "prod"
-      }
+      },
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "tests",
@@ -1643,7 +1677,7 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61108,
-      "port_in": "e2e/config-ts/playwright.config.ts:4"
+      "port_in": "e2e/config-ts/package.json:7"
     },
     {
       "kind": "builds",
@@ -1735,7 +1769,7 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61108,
-      "port_in": "e2e/config-ts/playwright.config.ts:4"
+      "port_in": "e2e/config-ts/package.json:8"
     },
     {
       "kind": "tests",
@@ -1799,7 +1833,10 @@
       "port_in": "e2e/config-ts/playwright.config.ts:4",
       "env": {
         "TYPE": "dev"
-      }
+      },
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "tests",
@@ -1872,7 +1909,10 @@
       "port_in": "e2e/config-ts/playwright.config.ts:4",
       "env": {
         "TYPE": "prod"
-      }
+      },
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "tests",
@@ -1988,7 +2028,7 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61102,
-      "port_in": "e2e/css/playwright.config.ts:4"
+      "port_in": "e2e/css/package.json:7"
     },
     {
       "kind": "builds",
@@ -2080,7 +2120,7 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61102,
-      "port_in": "e2e/css/playwright.config.ts:4"
+      "port_in": "e2e/css/package.json:8"
     },
     {
       "kind": "tests",
@@ -2144,7 +2184,10 @@
       "port_in": "e2e/css/playwright.config.ts:4",
       "env": {
         "TYPE": "dev"
-      }
+      },
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "tests",
@@ -2217,7 +2260,10 @@
       "port_in": "e2e/css/playwright.config.ts:4",
       "env": {
         "TYPE": "prod"
-      }
+      },
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "tests",
@@ -2333,7 +2379,7 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61103,
-      "port_in": "e2e/decorators/playwright.config.ts:4"
+      "port_in": "e2e/decorators/package.json:7"
     },
     {
       "kind": "builds",
@@ -2425,7 +2471,7 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61103,
-      "port_in": "e2e/decorators/playwright.config.ts:4"
+      "port_in": "e2e/decorators/package.json:8"
     },
     {
       "kind": "tests",
@@ -2489,7 +2535,10 @@
       "port_in": "e2e/decorators/playwright.config.ts:4",
       "env": {
         "TYPE": "dev"
-      }
+      },
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "tests",
@@ -2562,7 +2611,10 @@
       "port_in": "e2e/decorators/playwright.config.ts:4",
       "env": {
         "TYPE": "prod"
-      }
+      },
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "tests",
@@ -2678,7 +2730,7 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61110,
-      "port_in": "e2e/playwright/playwright.config.ts:4"
+      "port_in": "e2e/playwright/package.json:7"
     },
     {
       "kind": "builds",
@@ -2770,7 +2822,7 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61110,
-      "port_in": "e2e/playwright/playwright.config.ts:4"
+      "port_in": "e2e/playwright/package.json:8"
     },
     {
       "kind": "tests",
@@ -2834,7 +2886,10 @@
       "port_in": "e2e/playwright/playwright.config.ts:4",
       "env": {
         "TYPE": "dev"
-      }
+      },
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "tests",
@@ -2907,7 +2962,10 @@
       "port_in": "e2e/playwright/playwright.config.ts:4",
       "env": {
         "TYPE": "prod"
-      }
+      },
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "tests",
@@ -3023,7 +3081,7 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61105,
-      "port_in": "e2e/programmatic/playwright.config.ts:4"
+      "port_in": "e2e/programmatic/serve.js:4"
     },
     {
       "kind": "builds",
@@ -3115,7 +3173,7 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61105,
-      "port_in": "e2e/programmatic/playwright.config.ts:4"
+      "port_in": "e2e/programmatic/preview.js:4"
     },
     {
       "kind": "tests",
@@ -3179,7 +3237,10 @@
       "port_in": "e2e/programmatic/playwright.config.ts:4",
       "env": {
         "TYPE": "dev"
-      }
+      },
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "tests",
@@ -3252,7 +3313,10 @@
       "port_in": "e2e/programmatic/playwright.config.ts:4",
       "env": {
         "TYPE": "prod"
-      }
+      },
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "tests",
@@ -3368,7 +3432,7 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61106,
-      "port_in": "e2e/provider/playwright.config.ts:4"
+      "port_in": "e2e/provider/package.json:7"
     },
     {
       "kind": "builds",
@@ -3460,7 +3524,7 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61106,
-      "port_in": "e2e/provider/playwright.config.ts:4"
+      "port_in": "e2e/provider/package.json:8"
     },
     {
       "kind": "tests",
@@ -3524,7 +3588,10 @@
       "port_in": "e2e/provider/playwright.config.ts:4",
       "env": {
         "TYPE": "dev"
-      }
+      },
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "tests",
@@ -3597,7 +3664,10 @@
       "port_in": "e2e/provider/playwright.config.ts:4",
       "env": {
         "TYPE": "prod"
-      }
+      },
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "tests",
@@ -3713,7 +3783,7 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61111,
-      "port_in": "e2e/baseweb/playwright.config.ts:4"
+      "port_in": "e2e/baseweb/package.json:7"
     },
     {
       "kind": "builds",
@@ -3805,7 +3875,7 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61111,
-      "port_in": "e2e/baseweb/playwright.config.ts:4"
+      "port_in": "e2e/baseweb/package.json:8"
     },
     {
       "kind": "tests",
@@ -3869,7 +3939,10 @@
       "port_in": "e2e/baseweb/playwright.config.ts:4",
       "env": {
         "TYPE": "dev"
-      }
+      },
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "tests",
@@ -3942,7 +4015,10 @@
       "port_in": "e2e/baseweb/playwright.config.ts:4",
       "env": {
         "TYPE": "prod"
-      }
+      },
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "tests",
@@ -4058,7 +4134,7 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61112,
-      "port_in": "e2e/msw/playwright.config.ts:4"
+      "port_in": "e2e/msw/package.json:7"
     },
     {
       "kind": "builds",
@@ -4150,7 +4226,7 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61112,
-      "port_in": "e2e/msw/playwright.config.ts:4"
+      "port_in": "e2e/msw/package.json:8"
     },
     {
       "kind": "tests",
@@ -4214,7 +4290,10 @@
       "port_in": "e2e/msw/playwright.config.ts:4",
       "env": {
         "TYPE": "dev"
-      }
+      },
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "tests",
@@ -4287,7 +4366,10 @@
       "port_in": "e2e/msw/playwright.config.ts:4",
       "env": {
         "TYPE": "prod"
-      }
+      },
+      "targets": [
+        "@ladle/react"
+      ]
     },
     {
       "kind": "tests",
@@ -4424,46 +4506,10 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61110,
-      "port_in": "e2e/playwright/playwright.config.ts:4"
-    },
-    {
-      "kind": "prepares",
-      "unit": "test-programmatic",
-      "root": "e2e/programmatic",
-      "argv": [
-        "pnpm",
-        "run",
-        "meta"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "e2e/programmatic/package.json:10",
-      "has": "\"meta\": \"node get-meta.js\"",
-      "what": "Call the programmatic metadata export for this workspace fixture.",
-      "in_daodan": "not measured",
-      "before": [
-        {
-          "argv": [
-            "pnpm",
-            "install",
-            "--frozen-lockfile"
-          ],
-          "declared_in": ".github/workflows/ci.yml:37",
-          "root": "."
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "Node.js >=22.12.0",
-            "at": "package.json:58"
-          },
-          {
-            "name": "pnpm 11.9.0",
-            "at": "package.json:9"
-          }
-        ]
-      }
+      "port_in": "e2e/playwright/playwright.config.ts:4",
+      "also_in": [
+        "e2e/playwright/README.md:15"
+      ]
     },
     {
       "kind": "prepares",
@@ -4494,7 +4540,11 @@
             "at": "README.md:34"
           }
         ]
-      }
+      },
+      "also_in": [
+        "packages/ladle/README.md:18",
+        "packages/website/docs/setup.mdx:148"
+      ]
     },
     {
       "kind": "starts",
@@ -4540,7 +4590,11 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61000,
-      "port_in": "packages/ladle/lib/shared/default-config.js:14"
+      "port_in": "packages/ladle/lib/shared/default-config.js:14",
+      "also_in": [
+        "packages/ladle/README.md:21",
+        "packages/website/docs/setup.mdx:61"
+      ]
     },
     {
       "kind": "builds",
@@ -4669,7 +4723,11 @@
             "at": "README.md:46"
           }
         ]
-      }
+      },
+      "also_in": [
+        "packages/ladle/README.md:30",
+        "packages/website/docs/setup.mdx:161"
+      ]
     },
     {
       "kind": "starts",
@@ -4715,7 +4773,11 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61000,
-      "port_in": "packages/ladle/lib/shared/default-config.js:14"
+      "port_in": "packages/ladle/lib/shared/default-config.js:14",
+      "also_in": [
+        "packages/ladle/README.md:33",
+        "packages/website/docs/setup.mdx:75"
+      ]
     },
     {
       "kind": "builds",
@@ -4844,7 +4906,11 @@
             "at": "README.md:58"
           }
         ]
-      }
+      },
+      "also_in": [
+        "packages/ladle/README.md:42",
+        "packages/website/docs/setup.mdx:174"
+      ]
     },
     {
       "kind": "starts",
@@ -4890,7 +4956,11 @@
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61000,
-      "port_in": "packages/ladle/lib/shared/default-config.js:14"
+      "port_in": "packages/ladle/lib/shared/default-config.js:14",
+      "also_in": [
+        "packages/ladle/README.md:45",
+        "packages/website/docs/setup.mdx:68"
+      ]
     },
     {
       "kind": "builds",
@@ -4992,33 +5062,36 @@
     },
     {
       "kind": "debug",
-      "unit": "example",
-      "root": "packages/example",
+      "unit": "@ladle/react",
+      "root": ".",
       "argv": [
         "pnpm",
-        "run",
+        "ladle",
         "serve"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "what": "Start the workspace example with Ladle CLI and Vite plugin debug logging enabled.",
-      "why": "The serve script invokes the CLI and the relevant modules register debug namespaces.",
-      "rests_on": [
-        "packages/example/package.json:7",
-        "packages/ladle/lib/cli/debug.js:3",
-        "packages/ladle/lib/cli/vite-plugin/vite-plugin.js:11"
-      ],
       "env": {
-        "DEBUG": "ladle:*"
+        "DEBUG": "ladle*"
       },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/website/docs/troubleshooting.md:9",
+      "has": "DEBUG=ladle* pnpm ladle serve",
+      "also_in": [
+        ".github/ISSUE_TEMPLATE/bug_report.md:20"
+      ],
+      "from_docs": true,
+      "what": "Starts the development story browser with the verbose output of the CLI and of its Vite plugin (the namespaces ladle:cli and ladle:vite). Run in the separate consumer project.",
+      "in_daodan": "not measured",
       "before": [
         {
           "argv": [
             "pnpm",
-            "install",
-            "--frozen-lockfile"
+            "add",
+            "@ladle/react",
+            "react",
+            "react-dom"
           ],
-          "declared_in": ".github/workflows/ci.yml:37",
+          "declared_in": "README.md:34",
           "root": "."
         }
       ],
@@ -5029,20 +5102,63 @@
             "at": "package.json:58"
           },
           {
-            "name": "pnpm 11.9.0",
-            "at": "package.json:9"
-          },
-          {
-            "name": "Web browser",
-            "at": "packages/website/docs/setup.mdx:81"
+            "name": "pnpm",
+            "at": "README.md:34"
           }
         ]
       },
-      "in_daodan": "not measured",
       "surface": "web",
       "interface": "Ladle story browser",
       "port": 61000,
       "port_in": "packages/ladle/lib/shared/default-config.js:14"
+    },
+    {
+      "kind": "debug",
+      "unit": "@ladle/react",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "ladle",
+        "build"
+      ],
+      "env": {
+        "DEBUG": "ladle*"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/website/docs/troubleshooting.md:10",
+      "has": "DEBUG=ladle* pnpm ladle build",
+      "also_in": [
+        ".github/ISSUE_TEMPLATE/bug_report.md:21"
+      ],
+      "from_docs": true,
+      "what": "Builds the consumer project's catalogue with the verbose output of the CLI and of its Vite plugin. Run in the separate consumer project.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "add",
+            "@ladle/react",
+            "react",
+            "react-dom"
+          ],
+          "declared_in": "README.md:34",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm",
+            "at": "README.md:34"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -5071,9 +5187,33 @@
         "test-baseweb",
         "test-msw"
       ],
-      "what": "Runs the build script of every workspace package through Turbo.",
+      "what": "Runs the build script of every workspace package that has one through Turbo, dependencies first. @ladle/react declares none and the one of @ladle/playwright-config only prints a message.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "configured_in": "turbo.json:4"
     },
     {
       "kind": "tests",
@@ -5103,13 +5243,60 @@
         "test-baseweb",
         "test-msw"
       ],
-      "what": "Runs the test script of every workspace package through Turbo, one at a time: Vitest in packages/ladle and Playwright in the e2e fixtures.",
+      "what": "Runs the test script of every workspace package through Turbo, one at a time: Vitest in packages/ladle and Playwright in the 11 fixture packages. The scripts of example, website and @ladle/playwright-config only print a message.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "build"
+          ],
+          "declared_in": ".github/workflows/ci.yml:49",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "configured_in": "turbo.json:8"
     },
     {
       "kind": "starts",
-      "unit": "@ladle/react",
+      "unit": "example",
       "root": "packages/example",
       "argv": [
         "pnpm",
@@ -5126,7 +5313,33 @@
       "port_in": "packages/ladle/lib/shared/default-config.js:14",
       "what": "Runs the workspace @ladle/react CLI from source on the example stories, the contributor's development start.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "@ladle/react"
+      ],
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -5140,13 +5353,39 @@
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "e2e/playwright/package.json:9",
-      "has": "\"build-preview\":",
-      "what": "Builds and serves the Ladle browser fixture for Playwright.",
+      "has": "\"build-preview\": \"ladle build && ladle preview -p 61110\"",
+      "what": "Builds the visual snapshot fixture and serves the result with ladle preview; Playwright starts it when TYPE is update.",
       "in_daodan": "not measured",
       "interface": "Ladle story browser",
       "surface": "web",
       "port": 61110,
-      "port_in": "e2e/playwright/package.json:9"
+      "port_in": "e2e/playwright/package.json:9",
+      "also_in": [
+        "e2e/playwright-config/src/index.ts:10"
+      ],
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -5158,38 +5397,137 @@
         "tool": "github-actions",
         "type": "changesets/action@v1",
         "job": "release",
-        "step": 7
+        "step": 7,
+        "publish-script": "pnpm release"
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:51",
       "has": "changesets/action@v1",
-      "what": "Delegate package publishing to the configured Changesets release command when ready.",
-      "in_daodan": "not measured"
+      "what": "On every push to main, opens or updates the version pull request while changesets are pending, otherwise runs pnpm release, which publishes to npm. npm accepts the run through OIDC (trusted publishing), with no npm token.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@ladle/react"
+      ],
+      "configured_in": ".changeset/config.json:7",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "install",
+            "-g",
+            "npm@latest"
+          ],
+          "declared_in": ".github/workflows/release.yml:44",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/release.yml:47",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "npm >=11.5.1",
+            "at": ".github/workflows/release.yml:42"
+          }
+        ],
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:55"
+          },
+          {
+            "name": "RELEASE_BOT_APP_ID",
+            "at": ".github/workflows/release.yml:23"
+          },
+          {
+            "name": "RELEASE_BOT_PRIVATE_KEY",
+            "at": ".github/workflows/release.yml:24"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "ladle",
       "root": ".",
-      "argv": [],
-      "launcher": {
-        "tool": "shell",
-        "type": "script",
-        "file": "release.sh",
-        "command": "changeset publish"
-      },
+      "argv": [
+        "changeset",
+        "publish"
+      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "release.sh:17",
       "has": "changeset publish",
-      "what": "Publish the versioned packages with Changesets from the script.",
-      "in_daodan": "not measured"
+      "what": "Publishes to npm the versions that are not there yet, with public access. @ladle/react is the only workspace package that is not private. The script then puts the original package.json back (release.sh:20).",
+      "in_daodan": "not measured",
+      "targets": [
+        "@ladle/react"
+      ],
+      "inside": "release.sh",
+      "configured_in": ".changeset/config.json:7",
+      "before": [
+        {
+          "argv": [
+            "turbo",
+            "run",
+            "build",
+            "--filter=@ladle/react"
+          ],
+          "declared_in": "release.sh:8",
+          "root": "."
+        },
+        {
+          "argv": [
+            "node",
+            "./packages/ladle/scripts/update-package-types.js"
+          ],
+          "declared_in": "release.sh:11",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "--filter",
+            "@ladle/react",
+            "types"
+          ],
+          "declared_in": "release.sh:14",
+          "root": "."
+        }
+      ],
+      "note": "The first step finds no build script in packages/ladle/package.json; the types step makes what is published.",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "ladle",
       "root": ".",
       "argv": [
         "pnpm",
@@ -5199,9 +5537,38 @@
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:16",
-      "has": "\"release\"",
-      "what": "Run the release script that publishes with Changesets.",
-      "in_daodan": "not measured"
+      "has": "\"release\": \"./release.sh\"",
+      "what": "Runs release.sh: switches package.json to the built types, makes them, publishes with Changesets and restores package.json.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@ladle/react"
+      ],
+      "also_in": [
+        ".github/workflows/release.yml:53"
+      ],
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/release.yml:47",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -5215,8 +5582,503 @@
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/website/package.json:10",
-      "has": "\"deploy\"",
-      "what": "Deploy the Docusaurus website.",
+      "has": "\"deploy\": \"docusaurus deploy\"",
+      "what": "Builds the documentation site and pushes it to the gh-pages branch of tajo/ladle for GitHub Pages, by hand: no workflow calls it.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "packages/website/README.md:30"
+      ],
+      "configured_in": "packages/website/docusaurus.config.js:13",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ],
+        "env": [
+          {
+            "name": "GIT_USER",
+            "at": "packages/website/README.md:30"
+          },
+          {
+            "name": "USE_SSH",
+            "at": "packages/website/README.md:30"
+          }
+        ]
+      },
+      "note": "The README writes pnpm deploy, which is also the name of a command of pnpm itself: the script is the one called with run."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install"
+      ],
+      "declared_in": "CONTRIBUTING.md:16",
+      "has": "pnpm install",
+      "also_in": [
+        "packages/website/README.md:8",
+        "e2e/playwright/README.md:12"
+      ],
+      "from_docs": true,
+      "what": "Installs the workspace after cloning, for a contributor. It also runs the husky prepare script.",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "exec",
+        "playwright",
+        "install"
+      ],
+      "declared_in": "CONTRIBUTING.md:22",
+      "has": "pnpm exec playwright install",
+      "from_docs": true,
+      "what": "Installs the browsers of Playwright on a contributor's machine, without the system packages that CI adds.",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": "CONTRIBUTING.md:16",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "-g",
+        "pnpm@9"
+      ],
+      "declared_in": "CONTRIBUTING.md:10",
+      "has": "npm install -g pnpm@9",
+      "from_docs": true,
+      "what": "Installs the package manager. The guide names pnpm 9 while the root manifest pins pnpm 11.9.0 (package.json:9).",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "npm",
+            "at": "CONTRIBUTING.md:10"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ladle",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "prepare"
+      ],
+      "declared_in": "package.json:15",
+      "has": "\"prepare\": \"husky\"",
+      "what": "Installs the git hooks of .husky; pnpm runs it by itself after an install. The only hook is lint-staged before a commit.",
+      "configured_in": ".husky/pre-commit:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "-g",
+        "npm@latest"
+      ],
+      "source": "ci",
+      "declared_in": ".github/workflows/release.yml:44",
+      "has": "npm install -g npm@latest",
+      "what": "Updates npm in the release job, because trusted publishing needs npm 11.5.1 or later.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".devcontainer",
+      "argv": [],
+      "launcher": {
+        "tool": "devcontainer",
+        "type": "dockerfile",
+        "request": "Dockerfile",
+        "args": {
+          "VARIANT": "v1.23.0-focal"
+        }
+      },
+      "declared_in": ".devcontainer/devcontainer.json:4",
+      "has": "\"dockerfile\": \"Dockerfile\"",
+      "also_in": [
+        "CONTRIBUTING.md:25"
+      ],
+      "configured_in": ".devcontainer/Dockerfile:2",
+      "what": "Builds the development container of VS Code and GitHub Codespaces on Playwright's image and opens the folder in it as pwuser. It starts no program of Ladle and installs no dependency of the workspace.",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".devcontainer",
+      "argv": [
+        "npm",
+        "install",
+        "--location=global",
+        "npm@8",
+        "pnpm@9"
+      ],
+      "declared_in": ".devcontainer/Dockerfile:63",
+      "has": "npm install --location=global npm@8 pnpm@9",
+      "inside": ".devcontainer/Dockerfile",
+      "what": "Installs the package managers in the image of the development container.",
+      "note": "A RUN of the image that .devcontainer/devcontainer.json:4 builds; package.json:9 pins pnpm 11.9.0.",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@ladle/react",
+      "root": ".",
+      "argv": [
+        "mkcert",
+        "localhost"
+      ],
+      "declared_in": "packages/website/docs/http2.md:23",
+      "has": "mkcert localhost",
+      "from_docs": true,
+      "what": "Makes a locally trusted certificate, which the Vite configuration of the consumer project passes to the development server to serve over HTTP/2. Run in the separate consumer project.",
+      "before": [
+        {
+          "argv": [
+            "brew",
+            "install",
+            "mkcert"
+          ],
+          "declared_in": "packages/website/docs/http2.md:21",
+          "root": "."
+        },
+        {
+          "argv": [
+            "mkcert",
+            "-install"
+          ],
+          "declared_in": "packages/website/docs/http2.md:22",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "mkcert",
+            "at": "packages/website/docs/http2.md:14"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "example",
+      "targets": [
+        "@ladle/react"
+      ],
+      "root": "packages/example",
+      "argv": [
+        "pnpm",
+        "ladle",
+        "build"
+      ],
+      "declared_in": "CONTRIBUTING.md:34",
+      "has": "pnpm ladle build",
+      "from_docs": true,
+      "interface": "Ladle story browser",
+      "what": "Builds the example's catalogue with the workspace CLI from source, the contributor's check of a change.",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "test-addons",
+      "targets": [
+        "@ladle/react"
+      ],
+      "root": "e2e/addons",
+      "argv": [
+        "pnpm",
+        "run",
+        "test-dev",
+        "--headed"
+      ],
+      "declared_in": "CONTRIBUTING.md:54",
+      "has": "pnpm run test-dev --headed",
+      "from_docs": true,
+      "env": {
+        "TYPE": "dev"
+      },
+      "what": "Runs the Playwright tests of a fixture against its development server with the browser window open, to debug them.",
+      "note": "The guide writes e2e/{ANY_FOLDER}: the same command works in the 11 fixture folders. addons is the folder of the test the guide shows.",
+      "configured_in": "e2e/addons/playwright.config.ts:3",
+      "surface": "web",
+      "interface": "Ladle story browser",
+      "port": 61100,
+      "port_in": "e2e/addons/playwright.config.ts:4",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/ci.yml:37",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:40",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "Playwright browsers",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@ladle/react",
+      "root": ".",
+      "argv": [
+        "cd",
+        "packages/ladle",
+        "&&",
+        "pnpm",
+        "types",
+        "&&",
+        "./publish-next.js"
+      ],
+      "shell": true,
+      "source": "ci",
+      "declared_in": ".github/workflows/release.yml:58",
+      "has": "cd packages/ladle && pnpm types && ./publish-next.js",
+      "what": "On every push to main, makes the types and publishes @ladle/react to npm as 0.0.0-next-<short commit> under the tag next.",
+      "note": "The script catches a failed npm publish and only logs it (packages/ladle/publish-next.js:23), so the step stays green.",
+      "before": [
+        {
+          "argv": [
+            "npm",
+            "install",
+            "-g",
+            "npm@latest"
+          ],
+          "declared_in": ".github/workflows/release.yml:44",
+          "root": "."
+        },
+        {
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/release.yml:47",
+          "root": "."
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "pnpm 11.9.0",
+            "at": "package.json:9"
+          },
+          {
+            "name": "npm >=11.5.1",
+            "at": ".github/workflows/release.yml:42"
+          },
+          {
+            "name": "git",
+            "at": "packages/ladle/publish-next.js:10"
+          }
+        ]
+      },
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@ladle/react",
+      "root": "packages/ladle",
+      "argv": [
+        "npm",
+        "publish",
+        "--tag",
+        "next"
+      ],
+      "declared_in": "packages/ladle/publish-next.js:22",
+      "has": "npm publish --tag next",
+      "inside": "packages/ladle/publish-next.js",
+      "what": "Publishes the preview version to npm, after the script has written the version and the published types in package.json. The script then restores the file.",
+      "configured_in": "packages/ladle/package.json:18",
+      "before": [
+        {
+          "argv": [
+            "pnpm",
+            "types"
+          ],
+          "declared_in": ".github/workflows/release.yml:58",
+          "root": "packages/ladle"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js >=22.12.0",
+            "at": "package.json:58"
+          },
+          {
+            "name": "npm >=11.5.1",
+            "at": ".github/workflows/release.yml:42"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
       "in_daodan": "not measured"
     }
   ],
@@ -5234,7 +6096,8 @@
         "test-programmatic",
         "test-provider",
         "test-baseweb",
-        "test-msw"
+        "test-msw",
+        "@ladle/playwright-config"
       ],
       "secret": false,
       "required": true,
@@ -5242,10 +6105,128 @@
         "tests"
       ],
       "read_in": [
-        "e2e/playwright-config/src/index.ts:32"
+        "e2e/playwright-config/src/index.ts:32",
+        "e2e/provider/tests/hmr.spec.ts:33"
       ],
       "default_in": null,
-      "what": "Fixture scripts choose a managed development, production preview or snapshot update server."
+      "what": "Chooses the server Playwright starts: dev, prod or update (any other value is an error). The hot reload test of the provider fixture runs only with dev. The fixture scripts set it.",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "e2e/addons/package.json:12",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/addons/package.json:13",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/babel/package.json:11",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/babel/package.json:12",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/config/package.json:11",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/config/package.json:12",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/config-ts/package.json:11",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/config-ts/package.json:12",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/css/package.json:11",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/css/package.json:12",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/decorators/package.json:11",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/decorators/package.json:12",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/playwright/package.json:12",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/playwright/package.json:13",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/playwright/package.json:15",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/programmatic/package.json:13",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/programmatic/package.json:14",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/provider/package.json:11",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/provider/package.json:12",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/baseweb/package.json:11",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/baseweb/package.json:12",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/msw/package.json:11",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "e2e/msw/package.json:12",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "IMPORT_ROOT",
@@ -5261,7 +6242,19 @@
         "packages/ladle/lib/cli/vite-plugin/utils.js:2"
       ],
       "default_in": "packages/ladle/lib/cli/vite-plugin/utils.js:2",
-      "what": "Unit tests set a relative story import root to remove machine paths from snapshots."
+      "what": "Unit tests set a relative story import root to remove machine paths from snapshots.",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/ladle/package.json:34",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/ladle/package.json:35",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "CI",
@@ -5277,7 +6270,8 @@
         "test-programmatic",
         "test-provider",
         "test-baseweb",
-        "test-msw"
+        "test-msw",
+        "@ladle/playwright-config"
       ],
       "secret": false,
       "required": false,
@@ -5290,7 +6284,14 @@
         "e2e/playwright-config/src/index.ts:27"
       ],
       "default_in": null,
-      "what": "CI forbids focused tests, uses one worker and enables retries."
+      "what": "CI forbids focused tests, uses one worker and enables retries.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:17",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "BROWSER",
@@ -5307,7 +6308,8 @@
         "packages/ladle/lib/cli/open-browser.js:26"
       ],
       "default_in": null,
-      "what": "Select a browser or disable automatic opening with none."
+      "what": "Browser that serve and preview open, a .js script to run instead, or none to open nothing.",
+      "set_in": []
     },
     {
       "name": "BROWSER_ARGS",
@@ -5321,10 +6323,12 @@
         "starts"
       ],
       "read_in": [
-        "packages/ladle/lib/cli/open-browser.js:27"
+        "packages/ladle/lib/cli/open-browser.js:27",
+        "packages/ladle/lib/cli/open-browser.js:28"
       ],
       "default_in": "packages/ladle/lib/cli/open-browser.js:29",
-      "what": "Optional arguments for the automatically opened browser."
+      "what": "Optional arguments for the automatically opened browser.",
+      "set_in": []
     },
     {
       "name": "VITE_LADLE_APP_ID",
@@ -5341,7 +6345,19 @@
         "packages/ladle/lib/app/src/local-storage.tsx:7"
       ],
       "default_in": null,
-      "what": "The CLI sets the application identifier for browser storage namespacing."
+      "what": "Short hash of the working directory and package name, written by the serve and build commands themselves; the page uses it to name its settings in the browser's storage. A person does not set it.",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/ladle/lib/cli/serve.js:13",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "packages/ladle/lib/cli/build.js:21",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "DEBUG",
@@ -5355,10 +6371,33 @@
         "debug"
       ],
       "read_in": [
-        "packages/ladle/lib/cli/debug.js:3"
+        "packages/ladle/lib/cli/debug.js:3",
+        "packages/ladle/lib/cli/vite-plugin/vite-plugin.js:11"
       ],
       "default_in": null,
-      "what": "The debug library selects Ladle logging namespaces."
+      "what": "The debug library selects Ladle logging namespaces.",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "packages/website/docs/troubleshooting.md:9",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "packages/website/docs/troubleshooting.md:10",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": ".github/ISSUE_TEMPLATE/bug_report.md:20",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": ".github/ISSUE_TEMPLATE/bug_report.md:21",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "TURBO_TOKEN",
@@ -5375,7 +6414,14 @@
         ".github/workflows/ci.yml:15"
       ],
       "default_in": null,
-      "what": "CI can provide the remote cache token through a secret reference."
+      "what": "Token of the Turborepo remote cache; turbo reads it. Without it the tasks run with the local cache.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:15",
+          "how": "secret"
+        }
+      ]
     },
     {
       "name": "TURBO_TEAM",
@@ -5392,7 +6438,251 @@
         ".github/workflows/ci.yml:16"
       ],
       "default_in": null,
-      "what": "CI can provide the remote cache team through a workflow secret reference."
+      "what": "Team of the Turborepo remote cache; turbo reads it. CI keeps it among the secrets of the repository.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:16",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "VITE_PUBLIC_LADLE_THEME",
+      "units": [
+        "@ladle/react"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "packages/ladle/lib/app/src/addons/theme.tsx:17"
+      ],
+      "default_in": "packages/ladle/lib/shared/default-config.js:50",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "packages/ladle/lib/cli/apply-cli-config.js:26",
+          "how": "variable"
+        }
+      ],
+      "what": "Default theme of the story browser. The CLI writes it from --theme or from the theme addon of the configuration, over any value given from outside."
+    },
+    {
+      "name": "BASE_URL",
+      "units": [
+        "test-msw"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts",
+        "builds",
+        "tests"
+      ],
+      "read_in": [
+        "e2e/msw/src/posts.stories.tsx:7",
+        "e2e/msw/src/todos.stories.tsx:7"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Base path of the page, which Vite puts in import.meta.env from its base option (packages/ladle/lib/cli/vite-base.js:125); the stories build the address of their JSON files with it. It is not read from the process environment."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "units": [
+        "ladle"
+      ],
+      "secret": true,
+      "required": true,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:55"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:55",
+          "how": "reference"
+        }
+      ],
+      "what": "Token of the release GitHub App, made in the first step of the job; changesets/action uses it for the version pull request, the tags and the GitHub releases."
+    },
+    {
+      "name": "RELEASE_BOT_APP_ID",
+      "units": [
+        "ladle"
+      ],
+      "secret": true,
+      "required": true,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:23"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:23",
+          "how": "secret"
+        }
+      ],
+      "what": "Id of the GitHub App that signs the release job in, kept among the secrets of the repository. It is an input of actions/create-github-app-token, not an environment variable of a process."
+    },
+    {
+      "name": "RELEASE_BOT_PRIVATE_KEY",
+      "units": [
+        "ladle"
+      ],
+      "secret": true,
+      "required": true,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:24"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:24",
+          "how": "secret"
+        }
+      ],
+      "what": "Private key of the same GitHub App, an input of actions/create-github-app-token."
+    },
+    {
+      "name": "GIT_USER",
+      "units": [
+        "website"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "packages/website/README.md:30"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "packages/website/README.md:30",
+          "how": "literal"
+        }
+      ],
+      "what": "GitHub user with which docusaurus deploy pushes to gh-pages; Docusaurus reads it."
+    },
+    {
+      "name": "USE_SSH",
+      "units": [
+        "website"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "packages/website/README.md:30"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "packages/website/README.md:30",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes docusaurus deploy push over SSH; Docusaurus reads it."
+    },
+    {
+      "name": "VARIANT",
+      "units": [],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".devcontainer/Dockerfile:2"
+      ],
+      "default_in": ".devcontainer/Dockerfile:1",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".devcontainer/devcontainer.json:6",
+          "how": "literal"
+        }
+      ],
+      "what": "Tag of the Playwright image the development container is built on, a build argument."
+    },
+    {
+      "name": "USER_UID",
+      "units": [],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".devcontainer/Dockerfile:12",
+        ".devcontainer/Dockerfile:42"
+      ],
+      "default_in": ".devcontainer/Dockerfile:11",
+      "set_in": [],
+      "what": "User id given to pwuser in the development container, a build argument to match the user of the host."
+    },
+    {
+      "name": "USER_GID",
+      "units": [],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".devcontainer/Dockerfile:41"
+      ],
+      "default_in": ".devcontainer/Dockerfile:12",
+      "set_in": [],
+      "what": "Group id given to pwuser in the development container, a build argument that follows USER_UID."
+    },
+    {
+      "name": "DEBIAN_FRONTEND",
+      "units": [],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".devcontainer/Dockerfile:15"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".devcontainer/Dockerfile:5",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": ".devcontainer/Dockerfile:54",
+          "how": "empty"
+        }
+      ],
+      "what": "Keeps apt-get from asking questions while the development image is built."
     }
   ],
   "logins": [],
@@ -5401,19 +6691,97 @@
       "class": "no_login",
       "unit": "@ladle/react",
       "what": "Local story catalogue login",
-      "why": "Ladle serves local stories without an application account."
+      "why": "No route, page or CLI option asks for an identity: the development server answers every request (packages/ladle/lib/cli/vite-dev.js:63), and a search of packages/ladle/lib for authorization, password, session and cookie finds only the memory limit of HTTP/2 sessions (:147). HTTPS uses a server certificate only."
     },
     {
       "class": "outside_repository",
       "unit": "@ladle/react",
-      "what": "Consumer project setup",
-      "why": "The documented install, serve, build and preview commands apply to the consumer project root. Its files depend on the caller."
+      "what": "Consumer project of the documented install, serve, build and preview commands",
+      "why": "They run in a project of the reader, not in this repository; root . stands for its folder. The Playwright scripts and settings of packages/website/docs/visual-snapshots.md:53 and of the blog post packages/website/blog/2022-08-08-visual-snapshots.md:96 are text to copy there, so they have no entry. The working copy of that example is e2e/playwright."
     },
     {
       "class": "other_kind",
+      "unit": "ladle",
+      "what": "The lint and typecheck scripts, the pre-commit hook and commitlint",
+      "why": "package.json:11 and :14 run ESLint and tsc, CI calls them at .github/workflows/ci.yml:43 and :46, and .husky/pre-commit:1 runs lint-staged: outside the six command kinds. tsc also checks the expected type errors of type-tests/, which no test runner executes. No hook calls commitlint. The lint scripts of the example, of the 11 fixtures and of e2e/playwright-config only print a message (e2e/addons/package.json:11, packages/example/package.json:9)."
+    },
+    {
+      "class": "other_kind",
+      "unit": "@ladle/react",
+      "what": "The cli and clean scripts (packages/ladle/package.json:31, :32)",
+      "why": "cli is the bare command line and needs a subcommand, whose uses have their own entries; clean deletes generated folders."
+    },
+    {
+      "class": "other_kind",
+      "unit": "test-programmatic",
+      "what": "The meta script (e2e/programmatic/package.json:10)",
+      "why": "It calls getMeta() and drops the result (e2e/programmatic/get-meta.js:3): nothing is printed, written or checked, and no other script or test calls it."
+    },
+    {
+      "class": "other_kind",
+      "unit": "website",
+      "what": "The docusaurus, swizzle, clear and lint scripts (packages/website/package.json:6, :9, :12, :13)",
+      "why": "Bare command, copy of a theme component, cleaning, and a lint that only prints a message."
+    },
+    {
+      "class": "other_kind",
+      "unit": "ladle",
+      "what": "pnpm changeset (CONTRIBUTING.md:75)",
+      "why": "It asks questions and writes a release note file in .changeset, which the release job reads later."
+    },
+    {
+      "class": "no_tests",
+      "unit": "website",
+      "what": "The documentation site has no tests.",
+      "why": "Its test script only prints a message (packages/website/package.json:14) and no spec names it. The build fails on broken links (packages/website/docusaurus.config.js:6)."
+    },
+    {
+      "class": "no_tests",
+      "unit": "example",
+      "what": "The example has no tests.",
+      "why": "Its test script only prints a message (packages/example/package.json:10)."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@ladle/playwright-config",
+      "what": "The shared Playwright settings have no tests of their own.",
+      "why": "The build and test scripts only print a message (e2e/playwright-config/package.json:9, :11); the 11 fixtures use the settings each time they run."
+    },
+    {
+      "class": "no_debug",
+      "unit": "@ladle/react",
+      "what": "No debugger to launch or attach.",
+      "why": ".gitignore:3 excludes .vscode, the commit tracks no launch or .idea file, and a search for inspect and debugger ports finds none. The debug entries are the verbose output and the visible browser the documents describe."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "website",
+      "what": "The port of the documentation site in development and of its built preview.",
+      "why": "Neither the scripts (packages/website/package.json:7, :11) nor docusaurus.config.js names one: Docusaurus uses its own default."
+    },
+    {
+      "class": "environment_file",
+      "unit": "@ladle/react",
+      "what": "The .env files of a consumer project.",
+      "why": "Vite loads them from the working directory or from envDir (packages/ladle/lib/cli/vite-base.js:141), by mode (packages/website/docs/config.md:202). The repository tracks no .env file or template, so their variables depend on the reader's project."
+    },
+    {
+      "class": "external_account_required",
       "unit": null,
-      "what": "CI lint and type checking run separately from executable tests.",
-      "why": ".github/workflows/ci.yml:43–46 runs ESLint and TypeScript checks before the build and test commands."
+      "what": "A release needs the GitHub App of the maintainers and the trusted publisher set for @ladle/react on npm.",
+      "why": "The app id and key are secrets of the repository (.github/workflows/release.yml:23, :24) and npm accepts the job through OIDC (.github/workflows/release.yml:17, :42). The settings on npm are not in the repository."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "website",
+      "what": "How www.ladle.dev is published.",
+      "why": "docusaurus.config.js:4 names the address, but no workflow builds or uploads the site and no CNAME, Netlify, Vercel or Cloudflare file is tracked. The deploy script pushes to gh-pages; nothing says that the domain is served from there."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "Whether the development container still installs and tests the workspace.",
+      "why": "It starts from Playwright's v1.23.0 image and installs pnpm 9 and npm 8 (.devcontainer/Dockerfile:1, :63), while the workspace asks for Playwright 1.61, pnpm 11.9.0 and Node.js 22.12 with engine-strict (package.json:42, :9, :58, .npmrc:1). The versions inside the image are not in the repository: only a build of it can tell."
     }
   ]
 }

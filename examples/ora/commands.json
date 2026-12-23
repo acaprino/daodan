@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "ora",
   "commit": "413994cb92cc3e895203ac02dae7aa7b75c01e76",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -83,7 +83,7 @@
         ]
       },
       "what": "Lints with xo, then runs the 223 tests of test.js (210 top-level test() calls and 13 more from four parameterized loops) with node --test and NODE_ENV=test.",
-      "note": "NODE_ENV=test is written in front of node only, not of xo; it makes the Ora constructor expose the private-state accessors the tests read (index.js:186-231). The tests drive spinners on PassThrough streams and a fake terminal, so no real terminal is needed.",
+      "note": "NODE_ENV=test is written in front of node only, not of xo; it makes the Ora constructor expose the private-state accessors the tests read (index.js:186-231). The tests drive spinners on PassThrough streams and a fake terminal, so no real terminal is needed. The NODE_ENV=test prefix is shell syntax: cmd.exe, the default script shell of npm on Windows, does not read it.",
       "in_daodan": "not measured"
     },
     {
@@ -114,6 +114,32 @@
       },
       "what": "Installs the dependencies and devDependencies before the tests in CI.",
       "note": ".npmrc turns the lockfile off, so versions resolve from the ranges of package.json at each install.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "ora",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "ora"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "readme.md:14",
+      "has": "npm install ora",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "readme.md:14"
+          }
+        ]
+      },
+      "what": "Installs the published package from a separate program that uses it.",
+      "note": "It runs in the folder of the program that uses ora, not in this repository.",
       "in_daodan": "not measured"
     },
     {
@@ -152,6 +178,80 @@
       "what": "Runs two spinners for 14 seconds through color, indent, spinner, prefix and suffix changes, then stops with an info line.",
       "note": "Only a comment of the script writes the command; nameOfSpinner is a placeholder for a cli-spinners name and may be left out (the default spinner is used); written literally it throws 'There is no built-in spinner named' (index.js:509-511), so a real name replaces it. readme.md:66 points to example.js for trying spinners.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "ora",
+      "interface": "Overflow demo",
+      "root": ".",
+      "argv": [
+        "node",
+        "example-overflow.js"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "example-overflow.js:1",
+      "has": "#!/usr/bin/env node",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/main.yml:20"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": "package.json:16"
+          }
+        ]
+      },
+      "what": "Shows a spinner ten lines taller than the terminal, updates it three times and ends by itself with a success line after about four seconds.",
+      "note": "The shebang names the interpreter. The file is checked in with mode 100644, so it is given to node and not run by its path.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "ora",
+      "interface": "Console integration demo",
+      "root": ".",
+      "argv": [
+        "node",
+        "example-console-integration.js"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "example-console-integration.js:4",
+        "example-console-integration.js:2",
+        "package.json:9",
+        "package.json:16"
+      ],
+      "why": "The file is an ESM script with top-level code that runs as it is; no script, document, comment or shebang names the command.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/main.yml:20"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": "package.json:16"
+          }
+        ]
+      },
+      "what": "Runs three spinners one after the other while it writes console.error and console.warn lines, then prints a summary and ends by itself after about 6.6 seconds.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -175,6 +275,27 @@
         }
       ],
       "what": "Set to test by the npm test script, so the Ora constructor defines the private-state accessors that test.js reads; any other value leaves them out."
+    },
+    {
+      "name": "TERM",
+      "secret": false,
+      "units": [
+        "ora"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "test.js:425",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "test.js:426",
+          "how": "literal"
+        }
+      ],
+      "what": "A test helper saves it, sets it to linux so that is-unicode-supported reports no Unicode, and restores it; nobody has to set it."
     }
   ],
   "logins": [],
@@ -183,13 +304,13 @@
       "class": "no_debug",
       "unit": "ora",
       "what": "no debug command declared for ora or its examples",
-      "why": "No launch configuration or --inspect script exists; the module is a library, and the examples are short scripts with no documented way to attach."
+      "why": "The tracked files hold no .vscode, .idea or .run folder, no --inspect flag and no debugging instructions; the module is a library, and the examples are short scripts."
     },
     {
       "class": "no_ui_tests",
       "unit": "ora",
-      "what": "Spinner showcase has no test",
-      "why": "No test imports or runs example.js."
+      "what": "Spinner showcase, Overflow demo and Console integration demo have no test",
+      "why": "test.js imports only index.js (test.js:11), and no test imports or runs an example script."
     },
     {
       "class": "no_login",
@@ -201,13 +322,19 @@
       "class": "other_kind",
       "unit": "ora",
       "what": "xo lint inside the test script (package.json:19)",
-      "why": "Linting is none of the five kinds; it runs as the first part of npm test."
+      "why": "Linting is none of the command kinds; it runs as the first part of npm test, whose entry names it."
     },
     {
       "class": "not_established",
       "unit": "ora",
       "what": "how ora is released and published to npm",
-      "why": "No workflow, script or release file in the repository publishes the package."
+      "why": "The one workflow (.github/workflows/main.yml) only tests, test is the only script of package.json, and no release tool, document or registry credential is in the tracked files. readme.md:14 and the exports, files and version fields only show that the package is made to be published."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "ora",
+      "what": "Variables that only the dependencies read are not listed.",
+      "why": "is-interactive, is-unicode-supported, chalk and log-symbols decide on CI, Unicode and color (index.js:3, 6, 8, 9) and their source is not in the checkout. The tracked code reads only NODE_ENV (index.js:186) and, in the tests, TERM (test.js:425); readme.md:121 speaks of a CI environment and readme.md:347 of WT_SESSION without a line that reads them."
     }
   ]
 }

@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "lldap",
   "commit": "99c510a7a603df1cdaca00a9ffff95ec73b296eb",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -3545,7 +3545,7 @@
       "default_in": "scripts/bootstrap.sh:6",
       "set_in": [
         {
-          "where": "deployment",
+          "where": "docs",
           "at": "example_configs/podman-quadlets/lldap.container:63",
           "how": "literal"
         },
@@ -3596,7 +3596,7 @@
       "default_in": "scripts/bootstrap.sh:7",
       "set_in": [
         {
-          "where": "deployment",
+          "where": "docs",
           "at": "example_configs/podman-quadlets/lldap.container:64",
           "how": "literal"
         },
@@ -3678,7 +3678,7 @@
       "default_in": null,
       "set_in": [
         {
-          "where": "deployment",
+          "where": "docs",
           "at": "example_configs/podman-quadlets/lldap.container:65",
           "how": "literal"
         },
@@ -3902,7 +3902,7 @@
       ],
       "read_in": "docker-entrypoint.sh:25",
       "required": false,
-      "default_in": ".github/workflows/Dockerfile.ci.alpine-base:67",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -3938,7 +3938,7 @@
       ],
       "read_in": "docker-entrypoint.sh:25",
       "required": true,
-      "default_in": ".github/workflows/Dockerfile.ci.alpine-base:68",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -3995,7 +3995,7 @@
       ],
       "read_in": "Dockerfile:94",
       "required": false,
-      "default_in": "Dockerfile:91",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -4016,7 +4016,7 @@
       ],
       "read_in": "Dockerfile:94",
       "required": false,
-      "default_in": "Dockerfile:92",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -4037,7 +4037,7 @@
       ],
       "read_in": "Dockerfile:57",
       "required": false,
-      "default_in": "Dockerfile:46",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -4068,7 +4068,7 @@
       ],
       "read_in": ".github/workflows/Dockerfile.ci.alpine-base:82",
       "required": false,
-      "default_in": ".github/workflows/Dockerfile.ci.alpine-base:69",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -4136,7 +4136,7 @@
       ],
       "read_in": ".github/workflows/rust.yml:42",
       "required": false,
-      "default_in": ".github/workflows/rust.yml:11",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -4849,6 +4849,42 @@
         }
       ],
       "what": "Token of the coverage upload, which fails the job when it fails."
+    },
+    {
+      "name": "GITHUB_WORKSPACE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/docker-build-static.yml:136"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Working directory assigned to the checked-out project by the runner."
+    },
+    {
+      "name": "CARGO_PKG_VERSION",
+      "secret": false,
+      "units": [
+        "lldap_app",
+        "lldap_ldap",
+        "lldap"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "app/src/components/app.rs:295",
+        "crates/ldap/src/search.rs:131",
+        "server/src/main.rs:130"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Package version supplied by Cargo during compilation."
     }
   ],
   "logins": [
@@ -4959,9 +4995,7 @@
         "at": "server/tests/common/fixture.rs:237",
         "user": "admin"
       },
-      "needed_for": [
-        "tests of lldap"
-      ],
+      "needed_for": [],
       "what": "The plain login of the HTTP API, as the integration tests use it: their fixture starts the server with the administrator's password, and the client reads the two variables with its own defaults."
     },
     {
@@ -4988,8 +5022,7 @@
         "LDAP schema discovery",
         "LDAP entry creation",
         "LDAP entry deletion",
-        "LDAP password change",
-        "tests of lldap"
+        "LDAP password change"
       ],
       "what": "The simple bind of the LDAP port, with the administrator; anonymous and SASL binds are refused."
     },

@@ -999,6 +999,55 @@
       "reads": [
         "logger.go:253"
       ]
+    },
+    {
+      "key": "GO",
+      "declared_in": [],
+      "reads": [
+        "Makefile:16",
+        "Makefile:18"
+      ]
+    },
+    {
+      "key": "GO111MODULE",
+      "declared_in": [
+        ".github/workflows/gin.yml:56"
+      ],
+      "reads": [
+        ".github/workflows/gin.yml:56"
+      ]
+    },
+    {
+      "key": "GOPROXY",
+      "declared_in": [
+        ".github/workflows/gin.yml:58"
+      ],
+      "reads": [
+        ".github/workflows/gin.yml:58"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:31"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:31"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/goreleaser.yml:36"
+      ]
+    },
+    {
+      "key": "GITHUB_REF_NAME",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/goreleaser.yml:36"
+      ]
     }
   ],
   "gaps": [

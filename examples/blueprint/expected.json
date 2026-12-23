@@ -294,7 +294,9 @@
   {"name": "Chromatic", "kind": "visual testing", "evidence": "chromatic.config.json"},
   {"name": "CodeSandbox", "kind": "online editor", "evidence": "packages/docs-theme/src/components/codeExample.tsx#L96"},
   {"name": "Dependabot", "kind": "dependency updates", "evidence": ".github/dependabot.yml"},
-  {"name": "Policy Bot", "kind": "pull request approval", "evidence": ".circleci/config.yml#L31"}
+  {"name": "Policy Bot", "kind": "pull request approval", "evidence": ".circleci/config.yml#L31"},
+  {"name": "Autorelease", "kind": "release automation", "evidence": ".palantir/autorelease.yml#L12"},
+  {"name": "Google Analytics", "kind": "web analytics", "evidence": "packages/docs-app/src/index.html#L21"}
  ],
  "needs": {"container": true, "reason": "an index needs node_modules and the generated sources: the main entry of @blueprintjs/icons points into src/generated, written by node scripts/generate-icon-*.mjs from resources/icons, and @blueprintjs/docs-data exports src/generated/docs.json and npm-data.json, written by running compile-docs-data.mts with tsx; pnpm install also runs the root prepare script (husky). Daodan runs such code only in a container"},
  "traps": [
@@ -311,7 +313,8 @@
   "CI is CircleCI (.circleci/config.yml); the only GitHub workflow posts preview links when CircleCI reports a status",
   "@blueprintjs/tslint-config, @blueprintjs/test-commons and @blueprintjs/webpack-build-scripts are private yet versioned by the release tooling",
   "@blueprintjs/stylelint-plugin lists itself among its devDependencies (workspace:^), and @blueprintjs/datetime2 lists @blueprintjs/colors both as a dependency and as a dev dependency",
-  "the root eslint.config.js requires packages/eslint-config/index.js by path, and .storybook aliases the libraries to their src folders: links that no manifest declares"
+  "the root eslint.config.js requires packages/eslint-config/index.js by path, and .storybook aliases the libraries to their src folders: links that no manifest declares",
+  "47 story files of @blueprintjs/core import @blueprintjs/labs, which its package.json does not declare: only the Storybook alias resolves it, and labs depends on core"
  ],
  "unknown": [
   {"facet": "dependencies", "known": ["@blueprintjs/colors", "@blueprintjs/core", "@blueprintjs/select", "@blueprintjs/docs-data"]}
@@ -319,7 +322,9 @@
  "connections": [
   {"kind": "file", "key": "packages/{core,datetime,datetime2,icons,select,table,labs,docs-app}/src: mdx, scss, index.ts and package.json read by documentalist", "provided_by": ["@blueprintjs/core", "@blueprintjs/datetime", "@blueprintjs/datetime2", "@blueprintjs/icons", "@blueprintjs/select", "@blueprintjs/table", "@blueprintjs/labs", "@blueprintjs/docs-app"], "used_by": ["@blueprintjs/docs-data"], "evidence": ["packages/docs-data/compile-docs-data.mts"]},
   {"kind": "file", "key": "packages/docs-data/src/generated/docs.json and npm-data.json", "provided_by": ["@blueprintjs/docs-data"], "used_by": ["@blueprintjs/docs-app"], "evidence": ["packages/docs-data/src/index.js", "packages/docs-app/src/index.tsx"]},
-  {"kind": "file", "key": "resources/icons/{16px,20px,next}/*.svg", "provided_by": ["@blueprintjs/root"], "used_by": ["@blueprintjs/icons"], "evidence": ["packages/icons/scripts/common.mjs"]}
+  {"kind": "file", "key": "resources/icons/{16px,20px,next}/*.svg", "provided_by": ["@blueprintjs/root"], "used_by": ["@blueprintjs/icons", "@blueprintjs/node-build-scripts"], "evidence": ["packages/icons/scripts/common.mjs", "packages/node-build-scripts/src/sass/sassCustomFunctions.mjs"]},
+  {"kind": "file", "key": ".stylelintrc", "provided_by": ["@blueprintjs/root"], "used_by": ["@blueprintjs/node-build-scripts"], "evidence": ["packages/node-build-scripts/sass-lint.mjs"]},
+  {"kind": "file", "key": "packages/{docs-app,landing-app}/dist copied into site/", "provided_by": ["@blueprintjs/docs-app", "@blueprintjs/landing-app"], "used_by": ["@blueprintjs/root"], "evidence": ["package.json"]}
  ],
  "cases": [
   "workspace-glob", "version-disagree", "version-range", "locked-versions", "transitive-not-direct", "version-indirect",

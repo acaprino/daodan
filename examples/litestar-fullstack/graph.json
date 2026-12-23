@@ -19,7 +19,8 @@
         "ini",
         "toml",
         "rst",
-        "markdown"
+        "markdown",
+        "json"
       ],
       "toolchains": [
         {
@@ -92,7 +93,8 @@
         "kubernetes",
         "nginx",
         "railway",
-        "uv"
+        "uv",
+        "jinja"
       ],
       "start": {
         "command": "uv run app run",
@@ -124,7 +126,8 @@
         "html",
         "css",
         "json",
-        "markdown"
+        "markdown",
+        "toml"
       ],
       "toolchains": [
         {
@@ -143,25 +146,24 @@
         "react",
         "vite",
         "litestar-vite-plugin",
-        "tanstack-router",
-        "tanstack-query",
+        "tanstackrouter",
+        "tanstackquery",
         "tanstack-table",
         "tailwind",
-        "radix-ui",
+        "radixui",
         "react-hook-form",
         "zod",
         "zustand",
         "framer-motion",
-        "lucide-react",
+        "lucideicons",
         "sonner",
         "simplewebauthn",
         "qrcode.react",
         "openapi-ts",
-        "biome",
         "vitest",
-        "testing-library",
+        "testinglibrary",
         "jsdom",
-        "bun",
+        "bunsh",
         "react-dom",
         "biomejs"
       ],
@@ -206,7 +208,7 @@
         "typescript",
         "react",
         "react-email",
-        "bun",
+        "bunsh",
         "react-dom"
       ],
       "start": null,
@@ -223,22 +225,29 @@
       "from": "litestar-fullstack-spa",
       "to": "app",
       "kind": "http",
+      "via": "src/js/web/src/lib/auth.ts:78",
+      "what": "The SPA calls the backend REST endpoints with the generated SDK functions, such as the sign-in call here, and streams queue events with the generated channel client (src/js/web/src/components/queues/queue-activity-monitor.tsx:99)."
+    },
+    {
+      "from": "litestar-fullstack-spa",
+      "to": "app",
+      "kind": "codegen",
       "via": "src/js/web/openapi-ts.config.ts:4",
-      "what": "SPA calls backend REST endpoints via OpenAPI-generated Hey API hooks and streams AsyncAPI queue events from /api/queues/events."
+      "what": "The TypeScript SDK, query hooks, and channel metadata of the SPA are generated from the OpenAPI and AsyncAPI schemas that the backend exports with app assets generate-types (Makefile:364)."
     },
     {
       "from": "app",
       "to": "litestar-fullstack-spa",
       "kind": "assets",
       "via": "src/py/app/lib/settings.py:442",
-      "what": "VitePlugin generates the TypeScript SDK and channel metadata under src/js/web/src/lib/generated/ and serves the built SPA bundle from src/py/app/server/static/web/."
+      "what": "The Vite plugin of the backend serves the built SPA bundle from src/py/app/server/static/web/, or proxies the Vite development server when VITE_DEV_MODE is on."
     },
     {
-      "from": "@litestar-spa/email-templates",
-      "to": "app",
-      "kind": "build-dependency",
-      "via": "src/js/templates/build-emails.ts:17",
-      "what": "build-emails.ts compiles React Email TSX components to static HTML files under src/py/app/server/static/email/ loaded by AppEmailService."
+      "from": "app",
+      "to": "@litestar-spa/email-templates",
+      "kind": "assets",
+      "via": "src/py/app/lib/email/service.py:257",
+      "what": "AppEmailService loads the static HTML files that build-emails.ts renders from the React Email components into src/py/app/server/static/email/."
     }
   ],
   "externals": [
@@ -276,7 +285,7 @@
       "declared_in": [
         "src/py/app/lib/settings.py:511",
         "src/py/app/lib/settings.py:531",
-        "tools/deploy/railway/.env.railway.example:33"
+        "tools/deploy/railway/env-setup.sh:68"
       ],
       "used_by": [
         "src/py/app/lib/email/service.py::AppEmailService.send_email"
@@ -330,7 +339,7 @@
       ]
     },
     {
-      "name": "Google Fonts",
+      "registry": "googlefonts",
       "type": "servizio o API",
       "url": "https://fonts.googleapis.com",
       "declared_in": [
@@ -401,13 +410,21 @@
       "declared_in": [
         "tools/deploy/docker/Dockerfile:7",
         "tools/deploy/docker/Dockerfile:24",
-        "tools/deploy/docker/docker-compose.yml:3"
+        "tools/deploy/docker/docker-compose.yml:3",
+        "tools/deploy/docker/docker-compose.infra.yml:48",
+        "tools/deploy/docker/docker-compose.infra.yml:75",
+        "tools/deploy/k8s/templates/db-statefulset.yaml.j2:32",
+        "tools/deploy/k8s/templates/web-deployment.yaml.j2:26"
       ],
       "used_by": [
         "tools/deploy/docker/Dockerfile",
         "tools/deploy/docker/Dockerfile.dev",
         "tools/deploy/docker/Dockerfile.distroless",
-        "tools/deploy/docker/Dockerfile.worker"
+        "tools/deploy/docker/Dockerfile.worker",
+        "tools/deploy/docker/docker-compose.infra.yml",
+        "tools/deploy/k8s/templates/db-statefulset.yaml.j2",
+        "tools/deploy/k8s/templates/web-deployment.yaml.j2",
+        "tools/deploy/docker/docker-compose.yml"
       ]
     },
     {
@@ -476,10 +493,12 @@
       "type": "servizio o API",
       "url": "https://github.com",
       "declared_in": [
-        "tools/post_builds.py:12"
+        "tools/post_builds.py:12",
+        ".github/workflows/pr-title.yaml:20"
       ],
       "used_by": [
-        "tools/post_builds.py::package_standalone_app"
+        "tools/post_builds.py::package_standalone_app",
+        ".github/workflows/pr-title.yaml"
       ]
     }
   ],
@@ -2466,7 +2485,7 @@
     {
       "caller": "src/py/app/domain/accounts/services/_user.py:456",
       "to": "aws.s3",
-      "what": "deletes orphaned or removed avatar objects from S3 uploads bucket"
+      "what": "deletes the avatar object just uploaded when the database commit fails; replaced and removed avatars are deleted by the file type of Advanced Alchemy after the commit"
     },
     {
       "caller": "tools/deploy/docker/docker-compose.infra.yml:88",
@@ -2477,7 +2496,7 @@
     },
     {
       "caller": "src/js/web/index.html:9",
-      "to": "Google Fonts",
+      "to": "googlefonts",
       "method": "GET",
       "what": "loads Inter and Syne web font stylesheets in the browser"
     },
@@ -2487,7 +2506,7 @@
       "what": "copies pinned uv binary from ghcr.io/astral-sh/uv:0.13.8"
     },
     {
-      "caller": "tools/deploy/docker/Dockerfile.distroless:8",
+      "caller": "tools/deploy/docker/Dockerfile.distroless:117",
       "to": "google-container-registry",
       "what": "pulls gcr.io/distroless/cc-debian12:nonroot base image"
     },
@@ -2505,10 +2524,10 @@
     {
       "caller": "tools/deploy/railway/deploy.sh:175",
       "to": "railway",
-      "what": "deploys application and worker containers via Railway CLI"
+      "what": "Deploy the application service via Railway CLI."
     },
     {
-      "caller": "tools/deploy/k8s/deploy.py:42",
+      "caller": "tools/deploy/k8s/deploy.py:263",
       "to": "kubernetes",
       "what": "applies rendered Kubernetes manifests via kubectl"
     },
@@ -2516,6 +2535,16 @@
       "caller": ".github/workflows/docs.yaml:51",
       "to": "github.pages",
       "what": "publishes built Sphinx docs to gh-pages branch"
+    },
+    {
+      "caller": "tools/deploy/docker/Dockerfile.worker:121",
+      "to": "google-container-registry",
+      "what": "pulls gcr.io/distroless/cc-debian12:nonroot base image"
+    },
+    {
+      "caller": "tools/deploy/railway/deploy.sh:179",
+      "to": "railway",
+      "what": "Deploy the separate queue worker via Railway CLI."
     }
   ],
   "stores": {
@@ -2533,7 +2562,11 @@
         "src/py/app/domain/accounts/services/_user.py::UserService.upload_avatar",
         "src/py/app/domain/accounts/controllers/_user.py::UserController.create_user",
         "src/py/app/domain/admin/controllers/_user.py::AdminUsersController.update_user",
-        "src/py/app/cli/commands.py::_create_user_async"
+        "src/py/app/cli/commands.py::_create_user_async",
+        "src/py/app/domain/accounts/services/_user.py::UserService.provision",
+        "src/py/app/domain/accounts/controllers/_user.py::UserController.update_user",
+        "src/py/app/domain/accounts/controllers/_user.py::UserController.delete_user",
+        "src/py/app/domain/admin/controllers/_user.py::AdminUsersController.delete_user"
       ],
       "reads": [
         "src/py/app/domain/accounts/security/_account.py::AccountStore.find_for_login",
@@ -2551,7 +2584,10 @@
       ],
       "writes": [
         "src/py/app/domain/accounts/controllers/_role.py::RoleController.create_role",
-        "src/py/app/cli/commands.py::load_database_fixtures"
+        "src/py/app/cli/commands.py::load_database_fixtures",
+        "src/py/app/domain/accounts/controllers/_role.py::RoleController.update_role",
+        "src/py/app/domain/accounts/controllers/_role.py::RoleController.delete_role",
+        "src/py/app/domain/accounts/services/_role.py::RoleService.ensure_default_access_role"
       ],
       "reads": [
         "src/py/app/domain/accounts/controllers/_role.py::RoleController.list_roles",
@@ -2568,7 +2604,10 @@
       "writes": [
         "src/py/app/domain/accounts/controllers/_role.py::RoleController.assign_role",
         "src/py/app/domain/accounts/controllers/_role.py::RoleController.revoke_role",
-        "src/py/app/cli/commands.py::_create_default_roles_async"
+        "src/py/app/cli/commands.py::_create_default_roles_async",
+        "src/py/app/domain/accounts/services/_user.py::UserService.provision",
+        "src/py/app/domain/accounts/services/_group.py::AccountServices.assign_role",
+        "src/py/app/domain/accounts/services/_group.py::AccountServices.revoke_role"
       ],
       "reads": [
         "src/py/app/domain/accounts/security/_authorization.py::RoleResolver.resolve"
@@ -2592,7 +2631,7 @@
     },
     "postgres/app_store": {
       "node_type": "entità",
-      "kind": "PostgreSQL key-value store for sessions and rate limiting",
+      "kind": "PostgreSQL key-value store for sessions, rate limiting, and recorded login methods",
       "declared_in": [
         "src/py/app/db/models/_security.py:21",
         "src/py/app/db/migrations/versions/2026-11-28_initial_35c8b934d863.py:67"
@@ -2600,11 +2639,14 @@
       "writes": [
         "src/py/app/domain/accounts/security/_config.py::build_session_store",
         "src/py/app/domain/accounts/security/_rate_limit.py::build_rate_limiter",
-        "src/py/app/domain/system/jobs/_maintenance.py::_delete_expired_store_entries"
+        "src/py/app/domain/system/jobs/_maintenance.py::_delete_expired_store_entries",
+        "src/py/app/domain/accounts/services/_session.py::LoginMethodService.record",
+        "src/py/app/domain/accounts/services/_group.py::AccountSecurityServices.revoke_login_method"
       ],
       "reads": [
         "src/py/app/domain/accounts/security/_config.py::build_session_store",
-        "src/py/app/domain/accounts/security/_rate_limit.py::build_rate_limiter"
+        "src/py/app/domain/accounts/security/_rate_limit.py::build_rate_limiter",
+        "src/py/app/domain/accounts/services/_session.py::LoginMethodService.list_for_account"
       ]
     },
     "postgres/auth_session": {
@@ -2791,7 +2833,9 @@
         "src/py/app/domain/teams/controllers/_team_member.py::TeamMemberController.add_member_to_team",
         "src/py/app/domain/teams/controllers/_team_member.py::TeamMemberController.remove_member_from_team",
         "src/py/app/domain/teams/controllers/_team_member.py::TeamMemberController.update_team_member",
-        "src/py/app/domain/teams/controllers/_team_invitation.py::TeamInvitationController.accept_team_invitation"
+        "src/py/app/domain/teams/controllers/_team_invitation.py::TeamInvitationController.accept_team_invitation",
+        "src/py/app/domain/teams/services/_team.py::TeamService._populate_with_owner_and_tags",
+        "src/py/app/domain/teams/services/_team.py::TeamService._transfer_ownership"
       ],
       "reads": [
         "src/py/app/domain/accounts/security/_authorization.py::RoleResolver.resolve",
@@ -2825,7 +2869,8 @@
       "writes": [
         "src/py/app/domain/tags/controllers/_tag.py::TagController.create_tag",
         "src/py/app/domain/tags/controllers/_tag.py::TagController.update_tag",
-        "src/py/app/domain/tags/controllers/_tag.py::TagController.delete_tag"
+        "src/py/app/domain/tags/controllers/_tag.py::TagController.delete_tag",
+        "src/py/app/domain/teams/services/_team.py::TeamService._populate_with_owner_and_tags"
       ],
       "reads": [
         "src/py/app/domain/tags/controllers/_tag.py::TagController.list_tags",
@@ -2859,11 +2904,19 @@
         "src/py/app/domain/admin/controllers/_user.py::AdminUsersController.delete_user",
         "src/py/app/domain/admin/controllers/_team.py::AdminTeamsController.update_team",
         "src/py/app/domain/admin/controllers/_team.py::AdminTeamsController.delete_team",
-        "src/py/app/server/core.py::build_mcp_audit_hooks"
+        "src/py/app/server/core.py::build_mcp_audit_hooks",
+        "src/py/app/domain/accounts/security/_account.py::AccountStore",
+        "src/py/app/domain/accounts/security/_mfa.py::MFAFactorStore._activate",
+        "src/py/app/domain/accounts/security/_passkey.py::PasskeyStore.add_credential",
+        "src/py/app/domain/accounts/services/_group.py::AccountServices._record_role_change"
       ],
       "reads": [
         "src/py/app/domain/admin/controllers/_audit.py::AuditController.list_logs",
-        "src/py/app/domain/admin/controllers/_dashboard.py::DashboardController.get_activity"
+        "src/py/app/domain/admin/controllers/_dashboard.py::DashboardController.get_activity",
+        "src/py/app/domain/admin/services/_dashboard.py:44",
+        "src/py/app/domain/admin/controllers/_audit.py:58",
+        "src/py/app/domain/admin/controllers/_audit.py:75",
+        "src/py/app/domain/admin/controllers/_audit.py:98"
       ]
     },
     "postgres/queue_task": {
@@ -3058,7 +3111,15 @@
       "reads": [
         "src/py/app/domain/accounts/security/_config.py:156",
         "src/py/app/domain/accounts/security/_config.py:249",
-        "src/py/app/domain/accounts/security/_config.py:442"
+        "src/py/app/domain/accounts/security/_config.py:442",
+        "src/py/app/domain/accounts/security/_config.py:252",
+        "src/py/app/domain/accounts/security/_config.py:278",
+        "src/py/app/domain/accounts/security/_config.py:376",
+        "src/py/app/domain/accounts/security/_mfa.py:59",
+        "src/py/app/domain/accounts/security/_oauth.py:78",
+        "src/py/app/lib/settings.py:572",
+        "tools/deploy/k8s/deploy.py:336",
+        "tools/deploy/k8s/deploy.py:615"
       ]
     },
     {
@@ -3067,7 +3128,8 @@
         "src/py/app/lib/settings.py:96"
       ],
       "reads": [
-        "src/py/app/lib/settings.py:124"
+        "src/py/app/lib/settings.py:124",
+        "src/py/app/lib/settings.py:96"
       ]
     },
     {
@@ -3078,7 +3140,11 @@
       "reads": [
         "src/py/app/lib/email/service.py:63",
         "src/py/app/domain/teams/controllers/_team_invitation.py:67",
-        "src/py/app/domain/accounts/security/_config.py:411"
+        "src/py/app/domain/accounts/security/_config.py:411",
+        "src/py/app/lib/settings.py:569",
+        "src/py/app/domain/accounts/security/_config.py:223",
+        "src/py/app/domain/accounts/security/_config.py:303",
+        "src/py/app/domain/accounts/security/_config.py:332"
       ]
     },
     {
@@ -3086,14 +3152,18 @@
       "declared_in": [
         "src/py/app/lib/settings.py:474"
       ],
-      "reads": []
+      "reads": [
+        "src/py/app/lib/settings.py:474"
+      ]
     },
     {
       "key": "LITESTAR_PORT",
       "declared_in": [
         "src/py/app/lib/settings.py:475"
       ],
-      "reads": []
+      "reads": [
+        "src/py/app/lib/settings.py:475"
+      ]
     },
     {
       "key": "LITESTAR_DEBUG",
@@ -3101,7 +3171,8 @@
         "src/py/app/lib/settings.py:570"
       ],
       "reads": [
-        "src/py/app/server/core.py:193"
+        "src/py/app/server/core.py:193",
+        "src/py/app/lib/settings.py:570"
       ]
     },
     {
@@ -3111,7 +3182,8 @@
       ],
       "reads": [
         "src/py/app/server/core.py:210",
-        "src/py/app/domain/accounts/security/_config.py:244"
+        "src/py/app/domain/accounts/security/_config.py:244",
+        "src/py/app/lib/settings.py:479"
       ]
     },
     {
@@ -3121,7 +3193,8 @@
       ],
       "reads": [
         "src/py/app/lib/settings.py:597",
-        "src/py/app/domain/accounts/security/_config.py:455"
+        "src/py/app/domain/accounts/security/_config.py:455",
+        "src/py/app/lib/settings.py:574"
       ]
     },
     {
@@ -3131,7 +3204,9 @@
         "src/py/app/lib/settings.py:575"
       ],
       "reads": [
-        "src/py/app/domain/accounts/security/_config.py:234"
+        "src/py/app/domain/accounts/security/_config.py:234",
+        "src/py/app/lib/settings.py:356",
+        "src/py/app/lib/settings.py:575"
       ]
     },
     {
@@ -3140,7 +3215,8 @@
         "src/py/app/lib/settings.py:357"
       ],
       "reads": [
-        "src/py/app/domain/accounts/security/_config.py:140"
+        "src/py/app/domain/accounts/security/_config.py:140",
+        "src/py/app/lib/settings.py:357"
       ]
     },
     {
@@ -3149,7 +3225,8 @@
         "src/py/app/lib/settings.py:359"
       ],
       "reads": [
-        "src/py/app/domain/accounts/security/_config.py:303"
+        "src/py/app/domain/accounts/security/_config.py:303",
+        "src/py/app/lib/settings.py:359"
       ]
     },
     {
@@ -3158,7 +3235,8 @@
         "src/py/app/lib/settings.py:362"
       ],
       "reads": [
-        "src/py/app/domain/accounts/security/_config.py:332"
+        "src/py/app/domain/accounts/security/_config.py:332",
+        "src/py/app/lib/settings.py:362"
       ]
     },
     {
@@ -3168,7 +3246,8 @@
       ],
       "reads": [
         "src/py/app/domain/accounts/security/_config.py:261",
-        "src/py/app/domain/system/controllers/_system.py:78"
+        "src/py/app/domain/system/controllers/_system.py:78",
+        "src/py/app/lib/settings.py:364"
       ]
     },
     {
@@ -3177,7 +3256,8 @@
         "src/py/app/lib/settings.py:168"
       ],
       "reads": [
-        "src/py/app/lib/settings.py:249"
+        "src/py/app/lib/settings.py:249",
+        "src/py/app/lib/settings.py:168"
       ]
     },
     {
@@ -3186,7 +3266,8 @@
         "src/py/app/lib/settings.py:170"
       ],
       "reads": [
-        "src/py/app/lib/settings.py:250"
+        "src/py/app/lib/settings.py:250",
+        "src/py/app/lib/settings.py:170"
       ]
     },
     {
@@ -3195,7 +3276,8 @@
         "src/py/app/lib/settings.py:172"
       ],
       "reads": [
-        "src/py/app/lib/settings.py:252"
+        "src/py/app/lib/settings.py:252",
+        "src/py/app/lib/settings.py:172"
       ]
     },
     {
@@ -3205,7 +3287,8 @@
       ],
       "reads": [
         "src/py/app/config.py:54",
-        "src/py/app/lib/settings.py:282"
+        "src/py/app/lib/settings.py:282",
+        "src/py/app/lib/settings.py:177"
       ]
     },
     {
@@ -3215,7 +3298,8 @@
       ],
       "reads": [
         "src/py/app/server/core.py:205",
-        "src/py/app/server/plugins.py:63"
+        "src/py/app/server/plugins.py:63",
+        "src/py/app/lib/settings.py:371"
       ]
     },
     {
@@ -3224,7 +3308,8 @@
         "src/py/app/lib/settings.py:372"
       ],
       "reads": [
-        "src/py/app/lib/settings.py:405"
+        "src/py/app/lib/settings.py:405",
+        "src/py/app/lib/settings.py:372"
       ]
     },
     {
@@ -3233,7 +3318,8 @@
         "src/py/app/lib/settings.py:501"
       ],
       "reads": [
-        "src/py/app/lib/settings.py:520"
+        "src/py/app/lib/settings.py:520",
+        "src/py/app/lib/settings.py:501"
       ]
     },
     {
@@ -3242,7 +3328,8 @@
         "src/py/app/lib/settings.py:504"
       ],
       "reads": [
-        "src/py/app/lib/settings.py:522"
+        "src/py/app/lib/settings.py:522",
+        "src/py/app/lib/settings.py:504"
       ]
     },
     {
@@ -3251,7 +3338,8 @@
         "src/py/app/lib/settings.py:505"
       ],
       "reads": [
-        "src/py/app/lib/settings.py:523"
+        "src/py/app/lib/settings.py:523",
+        "src/py/app/lib/settings.py:505"
       ]
     },
     {
@@ -3260,7 +3348,8 @@
         "src/py/app/lib/settings.py:506"
       ],
       "reads": [
-        "src/py/app/lib/settings.py:524"
+        "src/py/app/lib/settings.py:524",
+        "src/py/app/lib/settings.py:506"
       ]
     },
     {
@@ -3269,7 +3358,8 @@
         "src/py/app/lib/settings.py:507"
       ],
       "reads": [
-        "src/py/app/lib/settings.py:525"
+        "src/py/app/lib/settings.py:525",
+        "src/py/app/lib/settings.py:507"
       ]
     },
     {
@@ -3278,7 +3368,8 @@
         "src/py/app/lib/settings.py:511"
       ],
       "reads": [
-        "src/py/app/lib/settings.py:531"
+        "src/py/app/lib/settings.py:531",
+        "src/py/app/lib/settings.py:511"
       ]
     },
     {
@@ -3288,7 +3379,9 @@
       ],
       "reads": [
         "src/py/app/domain/accounts/security/_config.py:406",
-        "src/py/app/domain/accounts/jobs/_oauth_refresh.py:113"
+        "src/py/app/domain/accounts/jobs/_oauth_refresh.py:113",
+        "src/py/app/lib/settings.py:581",
+        "tools/deploy/railway/env-setup.sh:85"
       ]
     },
     {
@@ -3298,7 +3391,9 @@
       ],
       "reads": [
         "src/py/app/domain/accounts/security/_config.py:407",
-        "src/py/app/domain/accounts/jobs/_oauth_refresh.py:113"
+        "src/py/app/domain/accounts/jobs/_oauth_refresh.py:113",
+        "src/py/app/lib/settings.py:582",
+        "tools/deploy/railway/env-setup.sh:86"
       ]
     },
     {
@@ -3307,7 +3402,8 @@
         "src/py/app/lib/settings.py:547"
       ],
       "reads": [
-        "src/py/app/lib/storage.py:35"
+        "src/py/app/lib/storage.py:35",
+        "src/py/app/lib/settings.py:547"
       ]
     },
     {
@@ -3316,7 +3412,9 @@
         "src/py/app/lib/settings.py:548"
       ],
       "reads": [
-        "src/py/app/lib/storage.py:43"
+        "src/py/app/lib/storage.py:43",
+        "src/py/app/lib/settings.py:548",
+        "tools/deploy/docker/docker-compose.infra.yml:90"
       ]
     },
     {
@@ -3325,7 +3423,9 @@
         "src/py/app/lib/settings.py:549"
       ],
       "reads": [
-        "src/py/app/lib/storage.py:44"
+        "src/py/app/lib/storage.py:44",
+        "src/py/app/lib/settings.py:549",
+        "tools/deploy/docker/docker-compose.infra.yml:90"
       ]
     },
     {
@@ -3334,7 +3434,10 @@
         "src/py/app/lib/settings.py:550"
       ],
       "reads": [
-        "src/py/app/lib/storage.py:41"
+        "src/py/app/lib/storage.py:41",
+        "src/py/app/lib/settings.py:550",
+        "tools/deploy/docker/docker-compose.infra.yml:91",
+        "tools/deploy/docker/docker-compose.infra.yml:93"
       ]
     },
     {
@@ -3344,7 +3447,9 @@
         "src/py/app/lib/settings.py:579"
       ],
       "reads": [
-        "src/py/app/lib/settings.py:439"
+        "src/py/app/lib/settings.py:439",
+        "src/py/app/lib/settings.py:426",
+        "src/py/app/lib/settings.py:579"
       ]
     },
     {
@@ -3362,7 +3467,702 @@
       "declared_in": [
         "src/py/app/lib/settings.py:727"
       ],
-      "reads": []
+      "reads": [
+        "src/py/app/lib/settings.py:730"
+      ]
+    },
+    {
+      "key": "DATABASE_ECHO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.local.example:10",
+        "src/py/tests/.env.testing:3",
+        "tools/deploy/docker/.env.docker:11",
+        "tools/deploy/k8s/templates/configmap.yaml.j2:27",
+        "src/py/tests/conftest.py:13",
+        "tools/deploy/railway/deploy.sh:130",
+        "tools/deploy/railway/deploy.sh:159"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:88"
+      ]
+    },
+    {
+      "key": "DATABASE_ECHO_POOL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.local.example:11",
+        "src/py/tests/.env.testing:4",
+        "tools/deploy/docker/.env.docker:12",
+        "src/py/tests/conftest.py:14"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:89"
+      ]
+    },
+    {
+      "key": "DATABASE_POOL_DISABLED",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.local.example:12",
+        "tools/deploy/docker/.env.docker:13",
+        "tools/deploy/docker/Dockerfile:40",
+        "tools/deploy/docker/Dockerfile.distroless:37",
+        "tools/deploy/docker/Dockerfile.worker:50"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:90"
+      ]
+    },
+    {
+      "key": "DATABASE_MAX_POOL_OVERFLOW",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.local.example:13",
+        "tools/deploy/railway/.env.railway.example:21",
+        "tools/deploy/docker/.env.docker:14",
+        "tools/deploy/k8s/templates/configmap.yaml.j2:26"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:91"
+      ]
+    },
+    {
+      "key": "DATABASE_POOL_SIZE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.local.example:14",
+        "tools/deploy/railway/.env.railway.example:20",
+        "tools/deploy/docker/.env.docker:15",
+        "tools/deploy/k8s/templates/configmap.yaml.j2:25"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:92"
+      ]
+    },
+    {
+      "key": "DATABASE_POOL_TIMEOUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.local.example:15",
+        "tools/deploy/railway/.env.railway.example:22",
+        "tools/deploy/docker/.env.docker:16"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:93"
+      ]
+    },
+    {
+      "key": "DATABASE_POOL_RECYCLE",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:94"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:94"
+      ]
+    },
+    {
+      "key": "DATABASE_PRE_POOL_PING",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:95"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:95"
+      ]
+    },
+    {
+      "key": "DATABASE_MIGRATION_CONFIG",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:98"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:98"
+      ]
+    },
+    {
+      "key": "DATABASE_MIGRATION_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:100"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:100"
+      ]
+    },
+    {
+      "key": "DATABASE_MIGRATION_DDL_VERSION_TABLE",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:102"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:102"
+      ]
+    },
+    {
+      "key": "DATABASE_FIXTURE_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:104"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:104"
+      ]
+    },
+    {
+      "key": "DATABASE_USER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.local.example:16",
+        "tools/deploy/docker/.env.docker:17",
+        "tools/deploy/k8s/templates/configmap.yaml.j2:24"
+      ],
+      "reads": [
+        ".env.local.example:21",
+        "tools/deploy/docker/.env.docker:22"
+      ]
+    },
+    {
+      "key": "DATABASE_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.local.example:17",
+        "tools/deploy/docker/.env.docker:18",
+        "tools/deploy/k8s/templates/secrets.yaml.j2:12"
+      ],
+      "reads": [
+        ".env.local.example:21",
+        "tools/deploy/docker/.env.docker:22",
+        "tools/deploy/k8s/deploy.py:337",
+        "tools/deploy/k8s/deploy.py:340",
+        "tools/deploy/k8s/deploy.py:614"
+      ]
+    },
+    {
+      "key": "DATABASE_HOST",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.local.example:18",
+        "tools/deploy/docker/.env.docker:19",
+        "tools/deploy/k8s/templates/configmap.yaml.j2:21"
+      ],
+      "reads": [
+        ".env.local.example:21",
+        "tools/deploy/docker/.env.docker:22"
+      ]
+    },
+    {
+      "key": "DATABASE_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.local.example:19",
+        "tools/deploy/docker/.env.docker:20",
+        "tools/deploy/k8s/templates/configmap.yaml.j2:22"
+      ],
+      "reads": [
+        ".env.local.example:21",
+        "tools/deploy/docker/.env.docker:22"
+      ]
+    },
+    {
+      "key": "DATABASE_DB",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.local.example:20",
+        "tools/deploy/docker/.env.docker:21"
+      ],
+      "reads": [
+        ".env.local.example:21",
+        "tools/deploy/docker/.env.docker:22"
+      ]
+    },
+    {
+      "key": "QUEUES_EXECUTION_BACKEND",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:169"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:169"
+      ]
+    },
+    {
+      "key": "QUEUES_BATCH_SIZE",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:171"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:171"
+      ]
+    },
+    {
+      "key": "QUEUES_NAMES",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:174"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:174"
+      ]
+    },
+    {
+      "key": "QUEUES_STREAM_ENABLED",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:176"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:176"
+      ]
+    },
+    {
+      "key": "QUEUES_TERMINAL_RETENTION_SECONDS",
+      "kind": "environment variable",
+      "declared_in": [
+        "tools/deploy/railway/.env.railway.example:29",
+        "tools/deploy/railway/deploy.sh:133",
+        "tools/deploy/railway/deploy.sh:162"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:179"
+      ]
+    },
+    {
+      "key": "QUEUES_ENABLE_PROMETHEUS",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:181"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:181"
+      ]
+    },
+    {
+      "key": "QUEUES_WORKER_WAKEUPS",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:182"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:182"
+      ]
+    },
+    {
+      "key": "MFA_ISSUER",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:358"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:358"
+      ]
+    },
+    {
+      "key": "PASSKEY_RP_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:360"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:360"
+      ]
+    },
+    {
+      "key": "MCP_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:373"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:373"
+      ]
+    },
+    {
+      "key": "MCP_ALLOWED_ORIGINS",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:383"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:383"
+      ]
+    },
+    {
+      "key": "VITE_BUNDLE_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:427"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:427"
+      ]
+    },
+    {
+      "key": "ASSET_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:428"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:428"
+      ]
+    },
+    {
+      "key": "LITESTAR_APP",
+      "kind": "environment variable",
+      "declared_in": [
+        "tools/deploy/docker/Dockerfile:96",
+        "tools/deploy/docker/Dockerfile.dev:22",
+        "tools/deploy/docker/Dockerfile.distroless:128",
+        "tools/deploy/docker/Dockerfile.worker:132",
+        "tools/deploy/docker/Dockerfile:87",
+        "tools/deploy/docker/Dockerfile.dev:11",
+        "tools/deploy/docker/Dockerfile.distroless:119",
+        "tools/deploy/docker/Dockerfile.worker:123"
+      ],
+      "reads": [
+        "src/py/app/__main__.py:25"
+      ]
+    },
+    {
+      "key": "LITESTAR_KEEPALIVE",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:476"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:476"
+      ]
+    },
+    {
+      "key": "LITESTAR_RELOAD",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:477"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:477"
+      ]
+    },
+    {
+      "key": "LITESTAR_RELOAD_DIRS",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:478"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:478"
+      ]
+    },
+    {
+      "key": "STATIC_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:576"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:576"
+      ]
+    },
+    {
+      "key": "STATIC_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:577"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:577"
+      ]
+    },
+    {
+      "key": "ENV_SECRETS",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:583"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:583"
+      ]
+    },
+    {
+      "key": "EMAIL_FROM_ADDRESS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.local.example:46",
+        "tools/deploy/k8s/templates/configmap.yaml.j2:44",
+        "tools/deploy/railway/env-setup.sh:69",
+        "tools/deploy/railway/.env.railway.example:34"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:502"
+      ]
+    },
+    {
+      "key": "EMAIL_FROM_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.local.example:47",
+        "tools/deploy/k8s/templates/configmap.yaml.j2:45",
+        "tools/deploy/railway/env-setup.sh:70",
+        "tools/deploy/railway/.env.railway.example:35"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:503"
+      ]
+    },
+    {
+      "key": "EMAIL_USE_TLS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.local.example:44"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:508"
+      ]
+    },
+    {
+      "key": "EMAIL_USE_SSL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.local.example:45"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:509"
+      ]
+    },
+    {
+      "key": "EMAIL_TIMEOUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.local.example:48"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:510"
+      ]
+    },
+    {
+      "key": "STORAGE_S3_REGION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.local.example:64"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:551"
+      ]
+    },
+    {
+      "key": "STORAGE_S3_ALLOW_HTTP",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.local.example:65"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:552"
+      ]
+    },
+    {
+      "key": "STORAGE_S3_VIRTUAL_HOSTED_STYLE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.local.example:66"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:553"
+      ]
+    },
+    {
+      "key": "LOG_LEVEL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.local.example:7",
+        "tools/deploy/railway/.env.railway.example:44",
+        "tools/deploy/docker/.env.docker:9",
+        "tools/deploy/k8s/templates/configmap.yaml.j2:13"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:617"
+      ]
+    },
+    {
+      "key": "QUEUES_LOG_LEVEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:643"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:643"
+      ]
+    },
+    {
+      "key": "SQLALCHEMY_LOG_LEVEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "tools/deploy/railway/.env.railway.example:45",
+        "tools/deploy/railway/deploy.sh:131",
+        "tools/deploy/railway/deploy.sh:160",
+        "tools/deploy/k8s/templates/configmap.yaml.j2:48"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:644"
+      ]
+    },
+    {
+      "key": "ASGI_ACCESS_LOG_LEVEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:645"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:645"
+      ]
+    },
+    {
+      "key": "ASGI_ERROR_LOG_LEVEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/lib/settings.py:646"
+      ],
+      "reads": [
+        "src/py/app/lib/settings.py:646"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/pr-title.yaml:22"
+      ],
+      "reads": [
+        ".github/workflows/pr-title.yaml:22"
+      ]
+    },
+    {
+      "key": "LITESTAR_APP_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/py/app/__main__.py:26"
+      ],
+      "reads": [
+        "src/py/app/__main__.py:26"
+      ]
+    },
+    {
+      "key": "APP_SERVICE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "tools/deploy/railway/deploy.sh:19"
+      ],
+      "reads": [
+        "tools/deploy/railway/deploy.sh:19",
+        "tools/deploy/railway/env-setup.sh:12"
+      ]
+    },
+    {
+      "key": "WORKER_SERVICE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "tools/deploy/railway/deploy.sh:20"
+      ],
+      "reads": [
+        "tools/deploy/railway/deploy.sh:20"
+      ]
+    },
+    {
+      "key": "UV_INSTALL_ARGS",
+      "kind": "environment variable",
+      "declared_in": [
+        "tools/deploy/docker/Dockerfile:28",
+        "tools/deploy/docker/Dockerfile.dev:41",
+        "tools/deploy/docker/Dockerfile.distroless:25",
+        "tools/deploy/docker/Dockerfile.worker:38"
+      ],
+      "reads": [
+        "tools/deploy/docker/Dockerfile:67",
+        "tools/deploy/docker/Dockerfile:68",
+        "tools/deploy/docker/Dockerfile:80",
+        "tools/deploy/docker/Dockerfile.dev:64",
+        "tools/deploy/docker/Dockerfile.dev:76",
+        "tools/deploy/docker/Dockerfile.distroless:61",
+        "tools/deploy/docker/Dockerfile.distroless:62",
+        "tools/deploy/docker/Dockerfile.distroless:73",
+        "tools/deploy/docker/Dockerfile.worker:69",
+        "tools/deploy/docker/Dockerfile.worker:70",
+        "tools/deploy/docker/Dockerfile.worker:79"
+      ]
+    },
+    {
+      "key": "PYTHON_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "tools/deploy/docker/Dockerfile:5",
+        "tools/deploy/docker/Dockerfile.dev:5",
+        "tools/deploy/docker/Dockerfile.distroless:5",
+        "tools/deploy/docker/Dockerfile.worker:18"
+      ],
+      "reads": [
+        "tools/deploy/docker/Dockerfile:7",
+        "tools/deploy/docker/Dockerfile.dev:7",
+        "tools/deploy/docker/Dockerfile.distroless:7",
+        "tools/deploy/docker/Dockerfile.worker:20"
+      ]
+    },
+    {
+      "key": "DEBIAN_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "tools/deploy/docker/Dockerfile:6",
+        "tools/deploy/docker/Dockerfile.dev:6",
+        "tools/deploy/docker/Dockerfile.distroless:6",
+        "tools/deploy/docker/Dockerfile.worker:19"
+      ],
+      "reads": [
+        "tools/deploy/docker/Dockerfile:7",
+        "tools/deploy/docker/Dockerfile.dev:7",
+        "tools/deploy/docker/Dockerfile.distroless:7",
+        "tools/deploy/docker/Dockerfile.worker:20"
+      ]
+    },
+    {
+      "key": "BUILDER_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "tools/deploy/docker/Dockerfile:7",
+        "tools/deploy/docker/Dockerfile.dev:7",
+        "tools/deploy/docker/Dockerfile.distroless:7",
+        "tools/deploy/docker/Dockerfile.worker:20"
+      ],
+      "reads": [
+        "tools/deploy/docker/Dockerfile:11",
+        "tools/deploy/docker/Dockerfile.dev:9",
+        "tools/deploy/docker/Dockerfile.distroless:10",
+        "tools/deploy/docker/Dockerfile.worker:23"
+      ]
+    },
+    {
+      "key": "RUN_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "tools/deploy/docker/Dockerfile.distroless:8",
+        "tools/deploy/docker/Dockerfile.worker:21"
+      ],
+      "reads": [
+        "tools/deploy/docker/Dockerfile.distroless:117",
+        "tools/deploy/docker/Dockerfile.worker:121"
+      ]
+    },
+    {
+      "key": "PR_NUMBER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:200"
+      ],
+      "reads": [
+        ".github/workflows/ci.yaml:201"
+      ]
     }
   ],
   "gaps": [
@@ -3371,7 +4171,7 @@
       "class": "dynamic_dispatch"
     },
     {
-      "what": "27 routes under /api/access/*, /api/auth/*, /api/queues/events*, /asyncapi/asyncapi.json, and /mcp are registered inside first-party Litestar plugins rather than repository controller modules.",
+      "what": "27 routes under /api/access/*, /api/auth/*, /api/queues/events*, /asyncapi/asyncapi.json, and /mcp are registered inside first-party Litestar plugins rather than repository controller modules. The list holds only the routes that the configuration, the SPA, or the tests name. The password change route of litestar-security appears only as the path fragment /api/access/password/change in src/js/web/src/lib/api-client.ts:14, so its method is not proved here. The paths of the Scalar documentation pages (src/py/app/server/core.py:198) and of the SPA fallback (src/py/app/server/plugins.py:61) are also chosen by the libraries.",
       "class": "address_in_library"
     },
     {
@@ -3391,12 +4191,16 @@
       "class": "generated_code"
     },
     {
-      "what": "Values in committed non-template environment files src/py/tests/.env.testing and tools/deploy/docker/.env.docker were not read; only variable names were extracted.",
-      "class": "environment_file"
+      "what": "All 79 unique environment variables read in src/py/app/lib/settings.py are catalogued in commands.json together with the compose, deployment, CI, and frontend variables; graph.json config highlights the primary architectural keys.",
+      "class": "note"
     },
     {
-      "what": "All 79 unique environment variables read in src/py/app/lib/settings.py (95 total including compose, deployment, CI, and frontend variables) are catalogued in commands.json; graph.json config highlights the primary architectural keys.",
-      "class": "note"
+      "what": "LITESTAR_HOST and LITESTAR_PORT are declared in ServerSettings (src/py/app/lib/settings.py:474-475), but no application code reads the two fields: the same variables are read by the Litestar command line that starts the server, inside the library.",
+      "class": "address_in_library"
+    },
+    {
+      "what": "The tasks email.send_welcome and email.send_password_reset_confirmation (src/py/app/domain/accounts/jobs/_email.py) have no producer in the application: an integration test enqueues the first, and the second appears only in the notification map of src/py/app/domain/accounts/security/_config.py:110, whose sender is litestar-security.",
+      "class": "no_caller_in_repository"
     }
   ]
 }

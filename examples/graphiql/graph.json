@@ -29,7 +29,7 @@
       ],
       "technologies": [
         "pnpm workspace",
-        "turbo",
+        "turborepo",
         "changesets",
         "babel",
         "typescript",
@@ -44,8 +44,10 @@
         "js-green-licenses",
         "wgutils",
         "netlify",
-        "github actions",
-        "jsdom"
+        "github.actions",
+        "jsdom",
+        "vsce",
+        "ovsx"
       ],
       "note": "the private root of the pnpm workspace: Turbo scripts that forward to the members, the repository scripts under scripts/ with their node:test specs, and the shared configuration under resources/",
       "runnable": false,
@@ -118,13 +120,14 @@
         "react",
         "vite",
         "babel-plugin-react-compiler",
-        "cypress",
+        "cypressci",
         "cypress-axe",
         "start-server-and-test",
         "concurrently",
         "typescript",
         "react-dom",
-        "babel"
+        "babel",
+        "graphql-ws"
       ],
       "runnable": false,
       "description": "The GraphiQL demo page built with Vite and its Cypress end-to-end and accessibility suite against GraphiQL.",
@@ -201,7 +204,7 @@
         "react",
         "vite",
         "zustand",
-        "headless ui",
+        "headlessui",
         "storybook",
         "vitest",
         "jsdom",
@@ -288,8 +291,8 @@
       "technologies": [
         "react",
         "zustand",
-        "monaco-editor",
-        "radix ui",
+        "monacoeditor",
+        "radixui",
         "framer-motion",
         "markdown-it",
         "prettier",
@@ -401,12 +404,14 @@
         "@graphql-tools/load",
         "@babel/parser",
         "vue",
-        "svelte",
-        "astro compiler",
+        "sveltejs",
+        "astro-compiler",
         "dotenv",
         "vitest",
         "msw",
-        "typescript"
+        "typescript",
+        "svelte2tsx",
+        "lru-cache"
       ],
       "runnable": false,
       "description": "The GraphQL language server process logic over the Language Server Protocol, used by the CLI and the VS Code extension.",
@@ -429,7 +434,6 @@
         "graphql",
         "vitest",
         "benchmark",
-        "lodash",
         "typescript"
       ],
       "runnable": false,
@@ -449,12 +453,13 @@
       ],
       "toolchains": [],
       "technologies": [
-        "monaco-editor",
+        "monacoeditor",
         "web workers",
         "minimatch",
         "vitest",
         "prettier",
-        "vite"
+        "vite",
+        "typescript"
       ],
       "runnable": false,
       "description": "GraphQL language mode for the Monaco editor, with a web worker running the language service.",
@@ -488,9 +493,8 @@
         "esbuild",
         "vsce",
         "ovsx",
-        "dotenv",
-        "sveltejs",
-        "typescript"
+        "typescript",
+        "ws"
       ],
       "runnable": false,
       "description": "VS Code extension that executes GraphQL operations embedded in source code.",
@@ -519,7 +523,8 @@
         "textmate grammars",
         "vscode-textmate",
         "vitest",
-        "vsce"
+        "vsce",
+        "ovsx"
       ],
       "runnable": false,
       "description": "VS Code extension with TextMate grammars for GraphQL files and GraphQL embedded in other languages.",
@@ -570,7 +575,7 @@
       ],
       "toolchains": [],
       "technologies": [
-        "netlify functions",
+        "netlify-functions",
         "graphql-helix",
         "graphql"
       ],
@@ -616,7 +621,7 @@
       ],
       "toolchains": [],
       "technologies": [
-        "parcel",
+        "parceljs",
         "codemirror 6",
         "codemirror-graphql",
         "codemirror",
@@ -641,7 +646,7 @@
       ],
       "toolchains": [],
       "technologies": [
-        "parcel",
+        "parceljs",
         "codemirror 6",
         "cm6-graphql",
         "typescript"
@@ -690,14 +695,13 @@
         {
           "tool": "node",
           "version": "^22.0.0 || >=24.0.0",
-          "declared_in": "examples/graphiql-nextjs/package.json"
+          "declared_in": "examples/graphiql-nextjs/package.json:27"
         }
       ],
       "technologies": [
-        "next.js",
+        "nextjs",
         "react",
         "graphiql",
-        "graphql-ws",
         "react-dom",
         "typescript"
       ],
@@ -720,7 +724,7 @@
       ],
       "toolchains": [],
       "technologies": [
-        "react router",
+        "reactrouterdom",
         "vite",
         "react",
         "graphiql",
@@ -775,8 +779,7 @@
         "react-hot-loader",
         "workbox",
         "graphiql",
-        "react-dom",
-        "postcss"
+        "react-dom"
       ],
       "runnable": false,
       "description": "Webpack example that renders GraphiQL with plugins.",
@@ -798,13 +801,13 @@
         {
           "tool": "node",
           "version": "^22.0.0 || >=24.0.0",
-          "declared_in": "examples/monaco-graphql-nextjs/package.json"
+          "declared_in": "examples/monaco-graphql-nextjs/package.json:7"
         }
       ],
       "technologies": [
-        "next.js",
+        "nextjs",
         "react",
-        "monaco-editor",
+        "monacoeditor",
         "monaco-graphql",
         "react-dom",
         "typescript"
@@ -830,7 +833,7 @@
       "technologies": [
         "vite",
         "react",
-        "monaco-editor",
+        "monacoeditor",
         "monaco-graphql",
         "react-dom"
       ],
@@ -856,11 +859,10 @@
       "technologies": [
         "webpack",
         "babel",
-        "monaco-editor",
+        "monacoeditor",
         "monaco-graphql",
         "fork-ts-checker",
         "prettier",
-        "postcss",
         "typescript"
       ],
       "runnable": false,
@@ -1002,7 +1004,7 @@
       "declared_in": [
         "packages/graphiql-react/package.json:67"
       ],
-      "at": "packages/graphiql-react/src/stores/monaco.ts:85",
+      "at": "packages/graphiql-react/src/stores/monaco.ts:75",
       "via": "workspace dependency"
     },
     {
@@ -1022,7 +1024,7 @@
       "declared_in": [
         "packages/graphiql/package.json:47"
       ],
-      "at": "packages/graphiql/src/GraphiQL.tsx:51",
+      "at": "packages/graphiql/src/GraphiQL.tsx:52",
       "via": "workspace dependency"
     },
     {
@@ -1107,7 +1109,7 @@
     {
       "from": "vscode-graphql",
       "to": "graphql-language-service-server",
-      "kind": "assets",
+      "kind": "dependency",
       "declared_in": [
         "packages/vscode-graphql/package.json:192"
       ],
@@ -1317,6 +1319,16 @@
       "via": "build output copied into the module's folder"
     },
     {
+      "from": "graphiql-e2e",
+      "to": "graphiql",
+      "kind": "tests",
+      "declared_in": [
+        "packages/graphiql-e2e/cypress.config.ts:17"
+      ],
+      "at": "packages/graphiql-e2e/cypress/e2e/init.cy.ts:41",
+      "via": "the Cypress suite drives the GraphiQL page in the browser"
+    },
+    {
       "from": "example-graphiql-webpack",
       "to": "graphiql",
       "kind": "build-dependency",
@@ -1335,6 +1347,427 @@
       ],
       "at": "scripts/stage-demo.mts:20",
       "via": "build output copied into the module's folder"
+    },
+    {
+      "from": "vscode-graphql",
+      "to": "graphql-language-service-server",
+      "kind": "ipc",
+      "declared_in": [
+        "packages/vscode-graphql/src/extension.ts:58",
+        "packages/vscode-graphql/src/serverIpc/index.ts:11",
+        "packages/vscode-graphql/src/serverStdio/index.ts:11"
+      ],
+      "at": "packages/vscode-graphql/src/extension.ts:121",
+      "via": "Language Server Protocol over node IPC, or stdio with vscode-graphql.transport: the client starts out/serverIpc or out/serverStdio, which call startServer"
+    },
+    {
+      "from": "vscode-graphql",
+      "to": "vscode-graphql-syntax",
+      "kind": "dependency",
+      "declared_in": [],
+      "at": "packages/vscode-graphql/package.json:53",
+      "via": "extensionDependencies: VS Code installs and activates the syntax extension with it"
+    },
+    {
+      "from": "graphiql-e2e",
+      "to": "test-server",
+      "kind": "http",
+      "declared_in": [
+        "packages/graphiql-e2e/vite.config.mts:73",
+        "packages/graphiql-e2e/vite.config.mts:75",
+        "packages/graphiql-e2e/src/e2e.ts:95"
+      ],
+      "at": "packages/graphiql-e2e/src/e2e.ts:75",
+      "via": "operations over /graphql and subscriptions over the /subscriptions WebSocket; the Vite dev server forwards both to port 8080"
+    },
+    {
+      "from": "graphiql-e2e",
+      "to": "test-server",
+      "kind": "launches",
+      "declared_in": [
+        "packages/graphiql-e2e/package.json:14"
+      ],
+      "at": "packages/graphiql-e2e/package.json:13",
+      "via": "node test/e2e-server in the scripts server:source and server:built"
+    },
+    {
+      "from": "graphiql-e2e",
+      "to": "netlify-function",
+      "kind": "http",
+      "declared_in": [],
+      "at": "packages/graphiql-e2e/src/e2e.ts:77",
+      "via": "POST of the operations when the page is not on localhost"
+    },
+    {
+      "from": "test-server",
+      "to": "graphiql-e2e",
+      "kind": "assets",
+      "declared_in": [],
+      "at": "packages/graphiql-e2e/test/e2e-server.js:72",
+      "via": "with GRAPHIQL_E2E_TARGET=built it serves the built page of the module"
+    },
+    {
+      "from": "test-server",
+      "to": "graphiql",
+      "kind": "assets",
+      "declared_in": [],
+      "at": "packages/graphiql-e2e/test/e2e-server.js:68",
+      "via": "serves packages/graphiql/resources under /resources"
+    },
+    {
+      "from": "graphql-language-service-server",
+      "to": "test-server",
+      "kind": "tests",
+      "declared_in": [],
+      "at": "packages/graphql-language-service-server/src/__tests__/MessageProcessor.spec.ts:21",
+      "via": "relative source import of the test schema, undeclared"
+    },
+    {
+      "from": "@graphiql/react",
+      "to": "@graphiql/plugin-history",
+      "kind": "tests",
+      "declared_in": [
+        "packages/graphiql-react/vitest.config.mts:34"
+      ],
+      "at": "packages/graphiql-react/.storybook/main.ts:6",
+      "via": "the Storybook of the SDK, and its storybook test project, take the plugin's stories"
+    },
+    {
+      "from": "@graphiql/react",
+      "to": "@graphiql/plugin-query-builder",
+      "kind": "tests",
+      "declared_in": [
+        "packages/graphiql-react/vitest.config.mts:34"
+      ],
+      "at": "packages/graphiql-react/.storybook/main.ts:7",
+      "via": "the Storybook of the SDK, and its storybook test project, take the plugin's stories"
+    },
+    {
+      "from": "@graphiql/plugin-history",
+      "to": "graphiql",
+      "kind": "tests",
+      "declared_in": [],
+      "at": "packages/graphiql-plugin-history/vitest.config.mts:9",
+      "via": "test setup file of graphiql; the __mocks__ files are symbolic links into packages/graphiql/__mocks__"
+    },
+    {
+      "from": "@graphiql/plugin-doc-explorer",
+      "to": "graphiql",
+      "kind": "tests",
+      "declared_in": [],
+      "at": "packages/graphiql-plugin-doc-explorer/__mocks__/zustand.mts",
+      "via": "the __mocks__ files are symbolic links into packages/graphiql/__mocks__"
+    },
+    {
+      "from": "@graphiql/react",
+      "to": "graphiql",
+      "kind": "tests",
+      "declared_in": [],
+      "at": "packages/graphiql-react/__mocks__/monaco-editor.ts",
+      "via": "the __mocks__ file is a symbolic link into packages/graphiql/__mocks__"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "vscode-graphql-execution",
+      "kind": "tests",
+      "declared_in": [
+        "scripts/execution-config.spec.mts:10",
+        "scripts/websocket-transport.spec.mts:83"
+      ],
+      "at": "scripts/fetch-fallback.spec.mts:8",
+      "via": "node:test specs of scripts/ import or bundle the sources of the extension"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "graphiql",
+      "kind": "tests",
+      "declared_in": [],
+      "at": "scripts/check-package-consumers.mts:20",
+      "via": "check-package-consumers packs the package and uses it from a temporary project"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "@graphiql/toolkit",
+      "kind": "tests",
+      "declared_in": [],
+      "at": "scripts/check-package-consumers.mts:21",
+      "via": "check-package-consumers packs the package and uses it from a temporary project"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "codemirror-graphql",
+      "kind": "tests",
+      "declared_in": [],
+      "at": "scripts/check-package-consumers.mts:22",
+      "via": "check-package-consumers packs the package and uses it from a temporary project"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "monaco-graphql",
+      "kind": "tests",
+      "declared_in": [],
+      "at": "scripts/check-package-consumers.mts:23",
+      "via": "check-package-consumers packs the package and uses it from a temporary project"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "graphql-language-service",
+      "kind": "tests",
+      "declared_in": [],
+      "at": "scripts/check-package-consumers.mts:24",
+      "via": "check-package-consumers packs the package and uses it from a temporary project"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "graphql-language-service-server",
+      "kind": "tests",
+      "declared_in": [],
+      "at": "scripts/check-package-consumers.mts:25",
+      "via": "check-package-consumers packs the package and uses it from a temporary project"
+    },
+    {
+      "from": "graphiql-monorepo",
+      "to": "graphql-language-service-cli",
+      "kind": "tests",
+      "declared_in": [],
+      "at": "scripts/check-package-consumers.mts:26",
+      "via": "check-package-consumers packs the package and uses it from a temporary project"
+    },
+    {
+      "from": "example-graphiql-cdn",
+      "to": "graphiql-monorepo",
+      "kind": "codegen",
+      "declared_in": [
+        ".github/workflows/update-cdn-example.yml:29"
+      ],
+      "at": ".github/scripts/update-cdn-versions.mjs:131",
+      "via": "index.html is generated from resources/index.html.template by the weekly workflow"
+    },
+    {
+      "from": "@graphiql/plugin-code-exporter",
+      "to": "@graphiql/react",
+      "kind": "config",
+      "declared_in": [],
+      "at": "packages/graphiql-plugin-code-exporter/tsconfig.json:2",
+      "via": "shared configuration: tsconfig extends"
+    },
+    {
+      "from": "@graphiql/plugin-collections",
+      "to": "@graphiql/react",
+      "kind": "config",
+      "declared_in": [],
+      "at": "packages/graphiql-plugin-collections/tsconfig.json:2",
+      "via": "shared configuration: tsconfig extends"
+    },
+    {
+      "from": "@graphiql/plugin-doc-explorer",
+      "to": "@graphiql/react",
+      "kind": "config",
+      "declared_in": [
+        "packages/graphiql-plugin-doc-explorer/vite.config.mts:7"
+      ],
+      "at": "packages/graphiql-plugin-doc-explorer/tsconfig.json:2",
+      "via": "shared configuration: tsconfig extends, and reactCompilerConfig of its vite.config.mts"
+    },
+    {
+      "from": "@graphiql/plugin-history",
+      "to": "@graphiql/react",
+      "kind": "config",
+      "declared_in": [
+        "packages/graphiql-plugin-history/vite.config.mts:7"
+      ],
+      "at": "packages/graphiql-plugin-history/tsconfig.json:2",
+      "via": "shared configuration: tsconfig extends, and reactCompilerConfig of its vite.config.mts"
+    },
+    {
+      "from": "@graphiql/plugin-query-builder",
+      "to": "@graphiql/react",
+      "kind": "config",
+      "declared_in": [
+        "packages/graphiql-plugin-query-builder/vite.config.mts:6"
+      ],
+      "at": "packages/graphiql-plugin-query-builder/tsconfig.json:2",
+      "via": "shared configuration: tsconfig extends, and reactCompilerConfig of its vite.config.mts"
+    },
+    {
+      "from": "graphiql",
+      "to": "@graphiql/react",
+      "kind": "config",
+      "declared_in": [
+        "packages/graphiql/vite.config.mts:6"
+      ],
+      "at": "packages/graphiql/tsconfig.json:2",
+      "via": "shared configuration: tsconfig extends, and reactCompilerConfig of its vite.config.mts"
+    },
+    {
+      "from": "graphiql-e2e",
+      "to": "@graphiql/react",
+      "kind": "config",
+      "declared_in": [
+        "packages/graphiql-e2e/vite.config.mts:7"
+      ],
+      "at": "packages/graphiql-e2e/tsconfig.json:2",
+      "via": "shared configuration: tsconfig extends, and reactCompilerConfig of its vite.config.mts"
+    },
+    {
+      "from": "cm6-graphql",
+      "to": "graphiql-monorepo",
+      "kind": "config",
+      "declared_in": [],
+      "at": "packages/cm6-graphql/tsconfig.json:2",
+      "via": "shared configuration: tsconfig extends from resources/"
+    },
+    {
+      "from": "codemirror-graphql",
+      "to": "graphiql-monorepo",
+      "kind": "config",
+      "declared_in": [
+        "packages/codemirror-graphql/babel.config.js:1"
+      ],
+      "at": "packages/codemirror-graphql/tsconfig.json:2",
+      "via": "shared configuration: tsconfig extends from resources/, and babel.config.js"
+    },
+    {
+      "from": "graphql-language-service-cli",
+      "to": "graphiql-monorepo",
+      "kind": "config",
+      "declared_in": [],
+      "at": "packages/graphql-language-service-cli/tsconfig.json:2",
+      "via": "shared configuration: tsconfig extends from resources/"
+    },
+    {
+      "from": "graphql-language-service-server",
+      "to": "graphiql-monorepo",
+      "kind": "config",
+      "declared_in": [],
+      "at": "packages/graphql-language-service-server/tsconfig.json:2",
+      "via": "shared configuration: tsconfig extends from resources/"
+    },
+    {
+      "from": "graphql-language-service",
+      "to": "graphiql-monorepo",
+      "kind": "config",
+      "declared_in": [],
+      "at": "packages/graphql-language-service/tsconfig.json:2",
+      "via": "shared configuration: tsconfig extends from resources/"
+    },
+    {
+      "from": "monaco-graphql",
+      "to": "graphiql-monorepo",
+      "kind": "config",
+      "declared_in": [],
+      "at": "packages/monaco-graphql/tsconfig.json:2",
+      "via": "shared configuration: tsconfig extends from resources/"
+    },
+    {
+      "from": "vscode-graphql-execution",
+      "to": "graphiql-monorepo",
+      "kind": "config",
+      "declared_in": [],
+      "at": "packages/vscode-graphql-execution/tsconfig.json:2",
+      "via": "shared configuration: tsconfig extends from resources/"
+    },
+    {
+      "from": "vscode-graphql",
+      "to": "graphiql-monorepo",
+      "kind": "config",
+      "declared_in": [],
+      "at": "packages/vscode-graphql/tsconfig.json:2",
+      "via": "shared configuration: tsconfig extends from resources/"
+    },
+    {
+      "from": "example-graphiql-webpack",
+      "to": "graphiql-monorepo",
+      "kind": "config",
+      "declared_in": [],
+      "at": "examples/graphiql-webpack/babel.config.js:1",
+      "via": "shared configuration: resources/babel.config.js"
+    },
+    {
+      "from": "example-cm6-graphql-parcel",
+      "to": "cm6-graphql",
+      "kind": "dependency",
+      "declared_in": [
+        "examples/cm6-graphql-parcel/package.json:34"
+      ],
+      "at": "examples/cm6-graphql-parcel/src/index.ts:7",
+      "via": "version published on npm, installed from the registry: the example is outside the workspace"
+    },
+    {
+      "from": "example-cm6-graphql-parcel",
+      "to": "graphiql",
+      "kind": "build-dependency",
+      "declared_in": [],
+      "at": "examples/cm6-graphql-parcel/package.json:10",
+      "via": "build output copied into the module's folder; no root script runs it"
+    },
+    {
+      "from": "example-cm6-graphql-legacy-parcel",
+      "to": "codemirror-graphql",
+      "kind": "dependency",
+      "declared_in": [
+        "examples/cm6-graphql-legacy-parcel/package.json:29"
+      ],
+      "at": "examples/cm6-graphql-legacy-parcel/src/index.ts:4",
+      "via": "version published on npm, installed from the registry: the example is outside the workspace"
+    },
+    {
+      "from": "example-graphiql-nextjs",
+      "to": "graphiql",
+      "kind": "dependency",
+      "declared_in": [
+        "examples/graphiql-nextjs/package.json:13"
+      ],
+      "at": "examples/graphiql-nextjs/src/app/graphiql.tsx:4",
+      "via": "version published on npm, installed from the registry: the example is outside the workspace"
+    },
+    {
+      "from": "example-graphiql-nextjs",
+      "to": "@graphiql/toolkit",
+      "kind": "dependency",
+      "declared_in": [
+        "examples/graphiql-nextjs/package.json:12"
+      ],
+      "at": "examples/graphiql-nextjs/src/app/graphiql.tsx:5",
+      "via": "version published on npm, installed from the registry: the example is outside the workspace"
+    },
+    {
+      "from": "example-graphiql-cdn",
+      "to": "graphiql",
+      "kind": "dependency",
+      "declared_in": [
+        "examples/graphiql-cdn/index.html:83"
+      ],
+      "at": "examples/graphiql-cdn/index.html:106",
+      "via": "import map to the version published on npm, served by esm.sh"
+    },
+    {
+      "from": "example-graphiql-cdn",
+      "to": "@graphiql/react",
+      "kind": "dependency",
+      "declared_in": [
+        "examples/graphiql-cdn/index.html:86"
+      ],
+      "at": "examples/graphiql-cdn/index.html:86",
+      "via": "import map to the version published on npm, served by esm.sh"
+    },
+    {
+      "from": "example-graphiql-cdn",
+      "to": "@graphiql/toolkit",
+      "kind": "dependency",
+      "declared_in": [
+        "examples/graphiql-cdn/index.html:87"
+      ],
+      "at": "examples/graphiql-cdn/index.html:107",
+      "via": "import map to the version published on npm, served by esm.sh"
+    },
+    {
+      "from": "example-graphiql-cdn",
+      "to": "graphiql",
+      "kind": "build-dependency",
+      "declared_in": [],
+      "at": "examples/graphiql-cdn/package.json:8",
+      "via": "index.html copied into the module's folder; no root script runs it"
     },
     {
       "from": "graphiql-monorepo",
@@ -1500,10 +1933,12 @@
       "declared_in": [],
       "used_by": [
         "packages/graphiql-toolkit/src/create-fetcher/lib.ts:194",
+        "packages/graphiql-toolkit/src/create-fetcher/lib.ts:209",
         "packages/graphiql-toolkit/src/create-transport/createTransport.ts:350",
         "packages/graphiql-toolkit/src/create-transport/createTransport.ts:422",
         "packages/vscode-graphql-execution/src/helpers/network.ts:76",
-        "packages/graphql-language-service-server/src/GraphQLCache.ts:635"
+        "packages/graphql-language-service-server/src/GraphQLCache.ts:635",
+        "packages/vscode-graphql-execution/src/helpers/network.ts:55"
       ],
       "note": "whatever endpoint the host page passes to createTransport, or graphql-config names; nothing in the libraries fixes an address"
     },
@@ -1513,12 +1948,15 @@
       "declared_in": [
         "examples/graphiql-webpack/src/index.jsx:13",
         "examples/graphiql-cdn/index.html:111",
-        "examples/monaco-graphql-nextjs/src/constants.ts:8"
+        "examples/monaco-graphql-nextjs/src/constants.ts:8",
+        "packages/graphiql-plugin-code-exporter/example/index.html:79"
       ],
       "used_by": [
         "examples/graphiql-webpack/src/index.jsx:62",
         "examples/graphiql-cdn/index.html:111",
-        "examples/monaco-graphql-nextjs/src/editor.tsx:30"
+        "examples/monaco-graphql-nextjs/src/editor.tsx:30",
+        "packages/graphiql-plugin-code-exporter/example/index.html:79",
+        "examples/monaco-graphql-react-vite/src/editor.tsx"
       ]
     },
     {
@@ -1554,27 +1992,31 @@
         "examples/monaco-graphql-webpack/src/schema.ts:24"
       ],
       "used_by": [
-        "examples/monaco-graphql-webpack/src/schema.ts:83"
+        "examples/monaco-graphql-webpack/src/schema.ts:83",
+        "examples/monaco-graphql-webpack/src/index.ts:158"
       ]
     },
     {
       "name": "esm.sh",
       "type": "servizio o API",
       "declared_in": [
-        "examples/graphiql-cdn/index.html:76"
+        "examples/graphiql-cdn/index.html:83",
+        "packages/graphiql-plugin-code-exporter/example/index.html:53",
+        ".github/scripts/update-cdn-versions.mjs:72"
       ],
       "used_by": [
         "examples/graphiql-cdn/index.html:83",
         ".github/scripts/update-cdn-versions.mjs:58",
-        "packages/graphiql-react/src/setup-workers/esm.sh.ts"
+        "packages/graphiql-react/src/setup-workers/esm.sh.ts:2",
+        "packages/graphiql-plugin-code-exporter/example/index.html:53"
       ]
     },
     {
       "name": "npm registry",
       "type": "servizio o API",
       "declared_in": [
-        ".changeset/config.json",
-        ".npmrc"
+        ".changeset/config.json:6",
+        ".github/scripts/update-cdn-versions.mjs:40"
       ],
       "used_by": [
         "package.json:45",
@@ -1593,7 +2035,8 @@
         "functions/graphql.ts:137",
         "packages/graphiql-e2e/src/e2e.ts:77",
         "examples/monaco-graphql-webpack/src/index.ts:307"
-      ]
+      ],
+      "note": "hosts the demo site and its function; the Monaco webpack example also uses its OAuth provider for the GitHub login (netlify-auth-providers)"
     },
     {
       "name": "Github Actions",
@@ -1619,6 +2062,20 @@
       "used_by": [
         "scripts/release-vscode.mts:93"
       ]
+    },
+    {
+      "name": "GitHub pull requests",
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/release.yml:57",
+        ".github/workflows/update-cdn-example.yml:42"
+      ],
+      "used_by": [
+        ".github/workflows/release.yml:57",
+        ".github/workflows/update-cdn-example.yml:42"
+      ],
+      "note": "where the release workflow opens the version pull request and the CDN workflow the refreshed example"
     },
     {
       "name": "Visual Studio Marketplace",
@@ -1649,6 +2106,39 @@
       "used_by": [
         ".github/workflows/pr.yml:221"
       ]
+    },
+    {
+      "name": "unpkg",
+      "type": "servizio o API",
+      "declared_in": [
+        "examples/monaco-graphql-webpack/src/index.html.ejs:31"
+      ],
+      "used_by": [
+        "examples/monaco-graphql-webpack/src/index.html.ejs:31"
+      ],
+      "note": "CDN that serves the netlify-auth-providers script to the Monaco webpack example, without a pinned version"
+    },
+    {
+      "name": "Dependabot",
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/dependabot.yml:3"
+      ],
+      "used_by": [
+        ".github/dependabot.yml:3"
+      ],
+      "note": "monthly npm version updates, minor and patch releases grouped in one pull request except for the packages listed under exclude-patterns for the non-major group (.github/dependabot.yml:14)."
+    },
+    {
+      "name": "Image hosts",
+      "type": "servizio o API",
+      "declared_in": [],
+      "used_by": [
+        "packages/graphiql-react/src/components/image-preview.tsx:29",
+        "packages/graphiql-react/src/components/image-preview.tsx:49"
+      ],
+      "note": "whatever server holds an image whose address is in a response; no line of the project fixes an address"
     }
   ],
   "entry_points": {
@@ -1883,6 +2373,7 @@
         "module": "example-graphiql-webpack",
         "template": "examples/graphiql-webpack/index.html.ejs",
         "route": "/",
+        "title": "GraphiQL Webpack Example!",
         "rendered_by": "examples/graphiql-webpack/src/index.jsx"
       },
       {
@@ -1922,6 +2413,7 @@
         "module": "example-monaco-graphql-webpack",
         "template": "examples/monaco-graphql-webpack/src/index.html.ejs",
         "route": "/",
+        "title": "Monaco Example!",
         "rendered_by": "examples/monaco-graphql-webpack/src/index.ts::render"
       },
       {
@@ -1935,7 +2427,14 @@
         "module": "example-cm6-graphql-legacy-parcel",
         "template": "examples/cm6-graphql-legacy-parcel/src/index.html",
         "route": "/",
+        "title": "CM6 GraphQL Editor Example",
         "rendered_by": "examples/cm6-graphql-legacy-parcel/src/index.ts"
+      },
+      {
+        "module": "@graphiql/plugin-code-exporter",
+        "template": "packages/graphiql-plugin-code-exporter/example/index.html",
+        "route": "/",
+        "title": "GraphiQL 6 with React 19 and GraphiQL Code Exporter"
       }
     ],
     "action": [
@@ -1982,7 +2481,7 @@
         "does": "command vscode-graphql-execution.contentProvider"
       },
       {
-        "label": "GraphQL: Restart",
+        "label": "VSCode GraphQL: Manual Restart",
         "in": "packages/vscode-graphql/src/extension.ts",
         "at": "packages/vscode-graphql/src/extension.ts:141",
         "does": "command vscode-graphql.restart restarts the language client and server"
@@ -1992,6 +2491,24 @@
         "in": "examples/monaco-graphql-webpack/src/index.ts",
         "at": "examples/monaco-graphql-webpack/src/index.ts:308",
         "does": "authenticates with GitHub OAuth via Netlify and stores the token in localStorage ghapi"
+      },
+      {
+        "label": "VSCode GraphQL: Show output channel",
+        "in": "packages/vscode-graphql/src/extension.ts",
+        "at": "packages/vscode-graphql/src/extension.ts:135",
+        "does": "opens the output channel of the language server"
+      },
+      {
+        "label": "GraphQL Exec: Show output channel",
+        "in": "packages/vscode-graphql-execution/src/extension.ts",
+        "at": "packages/vscode-graphql-execution/src/extension.ts:35",
+        "does": "opens the output channel of the operation runs"
+      },
+      {
+        "label": "Run Operation",
+        "in": "examples/monaco-graphql-nextjs/src/editor.tsx",
+        "at": "examples/monaco-graphql-nextjs/src/editor.tsx:119",
+        "does": "sends the operation of the editor to the Countries API; the Vite example has the same file through a symbolic link"
       }
     ],
     "main": [
@@ -2034,6 +2551,11 @@
         "module": "graphiql-e2e",
         "symbol": "packages/graphiql-e2e/src/e2e.ts::App",
         "how": "the module script of index.html"
+      },
+      {
+        "module": "vscode-graphql",
+        "symbol": "packages/vscode-graphql/src/serverStdio/index.ts::start",
+        "how": "the language server process when vscode-graphql.transport is stdio"
       }
     ],
     "event": [
@@ -2050,6 +2572,20 @@
         "from": "Language server",
         "at": "packages/graphql-language-service-server/src/startServer.ts:166",
         "handler": "packages/graphql-language-service-server/src/startServer.ts::reportDiagnostics"
+      },
+      {
+        "module": "vscode-graphql-execution",
+        "what": "workspaceContains:**/.graphqlrc and other graphql-config files",
+        "from": "VS Code",
+        "at": "packages/vscode-graphql-execution/package.json:30",
+        "handler": "packages/vscode-graphql-execution/src/extension.ts::activate"
+      },
+      {
+        "module": "graphiql-monorepo",
+        "what": "release published (types: released) or a run by hand",
+        "from": "GitHub Releases",
+        "at": ".github/workflows/update-cdn-example.yml:9",
+        "handler": ".github/scripts/update-cdn-versions.mjs::main"
       }
     ],
     "scheduled": [
@@ -2058,6 +2594,13 @@
         "cron": "0 10 * * 1",
         "at": ".github/workflows/update-cdn-example.yml:6",
         "runs": "node .github/scripts/update-cdn-versions.mjs > examples/graphiql-cdn/index.html, then a pull request"
+      },
+      {
+        "module": "monaco-graphql",
+        "what": "every 30 seconds in the page: stops the GraphQL worker after 2 minutes without use",
+        "symbol": "packages/monaco-graphql/src/workerManager.ts::_checkIfIdle",
+        "at": "packages/monaco-graphql/src/workerManager.ts:25",
+        "declared_in": "packages/monaco-graphql/src/workerManager.ts:13"
       }
     ],
     "test": [
@@ -2228,12 +2771,12 @@
       "note": "used when the page is not on localhost or 127.0.0.1"
     },
     {
-      "caller": "packages/vscode-graphql/src/extension.ts:121",
+      "caller": "packages/vscode-graphql/src/extension.ts:131",
       "module": "graphql-language-service-server",
       "method": "RPC",
       "path": "initialize",
       "handler": "packages/graphql-language-service-server/src/MessageProcessor.ts::handleInitializeRequest",
-      "note": "vscode-languageclient sends the standard LSP messages; the other RPC routes have the same caller"
+      "note": "vscode-languageclient sends the standard LSP messages of the capabilities the server declares; the other RPC routes have the constructor of the client as caller"
     },
     {
       "caller": "packages/vscode-graphql/src/extension.ts:121",
@@ -2262,18 +2805,102 @@
       "method": "RPC",
       "path": "textDocument/definition",
       "handler": "packages/graphql-language-service-server/src/MessageProcessor.ts::handleDefinitionRequest"
+    },
+    {
+      "caller": "packages/vscode-graphql/src/extension.ts:121",
+      "module": "graphql-language-service-server",
+      "method": "RPC",
+      "path": "textDocument/didSave",
+      "handler": "packages/graphql-language-service-server/src/MessageProcessor.ts::handleDidOpenOrSaveNotification"
+    },
+    {
+      "caller": "packages/vscode-graphql/src/extension.ts:121",
+      "module": "graphql-language-service-server",
+      "method": "RPC",
+      "path": "textDocument/didChange",
+      "handler": "packages/graphql-language-service-server/src/MessageProcessor.ts::handleDidChangeNotification"
+    },
+    {
+      "caller": "packages/vscode-graphql/src/extension.ts:121",
+      "module": "graphql-language-service-server",
+      "method": "RPC",
+      "path": "textDocument/didClose",
+      "handler": "packages/graphql-language-service-server/src/MessageProcessor.ts::handleDidCloseNotification"
+    },
+    {
+      "caller": "packages/vscode-graphql/src/extension.ts:121",
+      "module": "graphql-language-service-server",
+      "method": "RPC",
+      "path": "completionItem/resolve"
+    },
+    {
+      "caller": "packages/vscode-graphql/src/extension.ts:121",
+      "module": "graphql-language-service-server",
+      "method": "RPC",
+      "path": "textDocument/documentSymbol",
+      "handler": "packages/graphql-language-service-server/src/MessageProcessor.ts::handleDocumentSymbolRequest"
+    },
+    {
+      "caller": "packages/vscode-graphql/src/extension.ts:121",
+      "module": "graphql-language-service-server",
+      "method": "RPC",
+      "path": "workspace/symbol",
+      "handler": "packages/graphql-language-service-server/src/MessageProcessor.ts::handleWorkspaceSymbolRequest"
+    },
+    {
+      "caller": "packages/vscode-graphql/src/extension.ts:87",
+      "module": "graphql-language-service-server",
+      "method": "RPC",
+      "path": "workspace/didChangeWatchedFiles",
+      "handler": "packages/graphql-language-service-server/src/MessageProcessor.ts::handleWatchedFilesChangedNotification",
+      "note": "the file watchers of the client options"
+    },
+    {
+      "caller": "packages/vscode-graphql/src/extension.ts:143",
+      "module": "graphql-language-service-server",
+      "method": "RPC",
+      "path": "shutdown",
+      "handler": "packages/graphql-language-service-server/src/MessageProcessor.ts::handleShutdownRequest",
+      "note": "on the restart command, and on deactivate"
+    },
+    {
+      "caller": "packages/vscode-graphql/src/extension.ts:143",
+      "module": "graphql-language-service-server",
+      "method": "RPC",
+      "path": "exit",
+      "handler": "packages/graphql-language-service-server/src/MessageProcessor.ts::handleExitNotification"
     }
   ],
   "external_calls": [
     {
       "caller": "packages/graphiql-toolkit/src/create-fetcher/lib.ts:194",
       "to": "GraphQL API",
-      "what": "POST or GET of an operation (simple HTTP transport)"
+      "what": "GET of an operation (simple HTTP transport)"
+    },
+    {
+      "caller": "packages/graphiql-toolkit/src/create-fetcher/lib.ts:209",
+      "to": "GraphQL API",
+      "what": "POST or QUERY of an operation (simple HTTP transport)"
+    },
+    {
+      "caller": "packages/graphiql-toolkit/src/create-fetcher/lib.ts:238",
+      "to": "GraphQL API",
+      "what": "POST of the legacy fetcher"
     },
     {
       "caller": "packages/graphiql-toolkit/src/create-fetcher/lib.ts:348",
       "to": "GraphQL API",
-      "what": "multipart request for @defer and @stream"
+      "what": "GET with a multipart answer for @defer and @stream"
+    },
+    {
+      "caller": "packages/graphiql-toolkit/src/create-fetcher/lib.ts:359",
+      "to": "GraphQL API",
+      "what": "POST or QUERY with a multipart answer for @defer and @stream"
+    },
+    {
+      "caller": "packages/graphiql-toolkit/src/create-fetcher/lib.ts:263",
+      "to": "GraphQL API",
+      "what": "WebSocket of the legacy fetcher when it gets a subscriptionUrl"
     },
     {
       "caller": "packages/graphiql-toolkit/src/create-transport/createTransport.ts:350",
@@ -2293,7 +2920,17 @@
     {
       "caller": "packages/vscode-graphql-execution/src/helpers/network.ts:166",
       "to": "GraphQL API",
-      "what": "urql query or mutation to the endpoint of graphql-config"
+      "what": "urql query to the endpoint of graphql-config"
+    },
+    {
+      "caller": "packages/vscode-graphql-execution/src/helpers/network.ts:171",
+      "to": "GraphQL API",
+      "what": "urql mutation to the endpoint of graphql-config"
+    },
+    {
+      "caller": "packages/vscode-graphql-execution/src/helpers/network.ts:161",
+      "to": "GraphQL API",
+      "what": "subscription over graphql-ws to the same endpoint with the ws scheme"
     },
     {
       "caller": "examples/graphiql-vite/src/App.jsx:5",
@@ -2369,6 +3006,56 @@
       "caller": "package.json:45",
       "to": "npm registry",
       "what": "changeset publish"
+    },
+    {
+      "caller": "examples/monaco-graphql-react-vite/src/editor.tsx",
+      "to": "Countries GraphQL API",
+      "what": "createTransport for introspection and operations, in the file linked from the Next.js example"
+    },
+    {
+      "caller": "packages/graphiql-plugin-code-exporter/example/index.html:79",
+      "to": "Countries GraphQL API",
+      "what": "createTransport of the code exporter example page"
+    },
+    {
+      "caller": "examples/monaco-graphql-webpack/src/schema.ts:83",
+      "to": "SpaceX GraphQL API",
+      "what": "introspection when the schema picker chooses it"
+    },
+    {
+      "caller": "examples/monaco-graphql-webpack/src/index.ts:158",
+      "to": "SpaceX GraphQL API",
+      "what": "operation of the editor when the schema picker chooses it"
+    },
+    {
+      "caller": "examples/monaco-graphql-webpack/src/index.ts:308",
+      "to": "Netlify",
+      "what": "GitHub OAuth login through the Netlify provider of the site"
+    },
+    {
+      "caller": "examples/monaco-graphql-webpack/src/index.html.ejs:31",
+      "to": "unpkg",
+      "what": "netlify-auth-providers script of the page"
+    },
+    {
+      "caller": "packages/graphiql-react/src/setup-workers/esm.sh.ts:2",
+      "to": "esm.sh",
+      "what": "web workers of Monaco and monaco-graphql"
+    },
+    {
+      "caller": ".github/workflows/release.yml:57",
+      "to": "GitHub pull requests",
+      "what": "changesets/action opens or updates the version pull request"
+    },
+    {
+      "caller": ".github/workflows/update-cdn-example.yml:42",
+      "to": "GitHub pull requests",
+      "what": "create-pull-request opens the pull request with the regenerated CDN example"
+    },
+    {
+      "caller": "packages/graphiql-react/src/components/image-preview.tsx:29",
+      "to": "Image hosts",
+      "what": "HEAD request for the media type of an image found in the response"
     }
   ],
   "stores": {
@@ -2379,7 +3066,9 @@
         "packages/graphiql-react/src/constants.ts:55"
       ],
       "writes": [
-        "packages/graphiql-react/src/stores/editor.ts:554"
+        "packages/graphiql-react/src/stores/editor.ts:437",
+        "packages/graphiql-react/src/stores/editor.ts:554",
+        "packages/graphiql-react/src/utility/tabs.ts:307"
       ],
       "reads": [
         "packages/graphiql-react/src/utility/tabs.ts:101",
@@ -2407,6 +3096,7 @@
         "packages/graphiql-react/src/constants.ts:54"
       ],
       "writes": [
+        "packages/graphiql-react/src/utility/hooks.ts:25",
         "packages/graphiql-react/src/stores/editor.ts:648"
       ],
       "reads": [
@@ -2420,8 +3110,10 @@
         "packages/graphiql-react/src/constants.ts:51"
       ],
       "writes": [
+        "packages/graphiql-react/src/utility/hooks.ts:25",
         "packages/graphiql-react/src/stores/editor.ts:549",
-        "packages/graphiql-react/src/stores/editor.ts:650"
+        "packages/graphiql-react/src/stores/editor.ts:650",
+        "packages/graphiql-react/src/stores/editor.ts:556"
       ],
       "reads": [
         "packages/graphiql-react/src/components/provider.tsx:248"
@@ -2447,7 +3139,8 @@
         "packages/graphiql-react/src/constants.ts:57"
       ],
       "writes": [
-        "packages/graphiql-react/src/stores/theme.ts:58"
+        "packages/graphiql-react/src/stores/theme.ts:58",
+        "packages/graphiql-react/src/components/provider.tsx:226"
       ],
       "reads": [
         "packages/graphiql-react/src/components/provider.tsx:217"
@@ -2460,7 +3153,8 @@
         "packages/graphiql-react/src/constants.ts:52"
       ],
       "writes": [
-        "packages/graphiql-react/src/stores/plugin.ts:126"
+        "packages/graphiql-react/src/stores/plugin.ts:126",
+        "packages/graphiql-react/src/components/provider.tsx:211"
       ],
       "reads": [
         "packages/graphiql-react/src/components/provider.tsx:203"
@@ -2473,7 +3167,8 @@
         "packages/graphiql-react/src/constants.ts:58"
       ],
       "writes": [
-        "packages/graphiql-react/src/stores/execution.ts:324"
+        "packages/graphiql-react/src/stores/execution.ts:324",
+        "packages/graphiql-react/src/components/provider.tsx:238"
       ],
       "reads": [
         "packages/graphiql-react/src/components/provider.tsx:233"
@@ -2516,8 +3211,33 @@
       ],
       "reads": [
         "packages/graphiql-react/src/utility/resize.ts:62"
+      ]
+    },
+    "localStorage/graphiql:editorFlex": {
+      "node_type": "entità",
+      "kind": "browser localStorage, through StorageAPI: size of a pane",
+      "declared_in": [
+        "packages/graphiql/src/GraphiQL.tsx:308"
       ],
-      "note": "editorFlex (packages/graphiql/src/GraphiQL.tsx:308) and secondaryEditorFlex (packages/graphiql/src/GraphiQL.tsx:329) go through the same lines"
+      "writes": [
+        "packages/graphiql-react/src/utility/resize.ts:154"
+      ],
+      "reads": [
+        "packages/graphiql-react/src/utility/resize.ts:62"
+      ]
+    },
+    "localStorage/graphiql:secondaryEditorFlex": {
+      "node_type": "entità",
+      "kind": "browser localStorage, through StorageAPI: size of a pane",
+      "declared_in": [
+        "packages/graphiql/src/GraphiQL.tsx:329"
+      ],
+      "writes": [
+        "packages/graphiql-react/src/utility/resize.ts:154"
+      ],
+      "reads": [
+        "packages/graphiql-react/src/utility/resize.ts:62"
+      ]
     },
     "localStorage/graphiql:queries": {
       "node_type": "entità",
@@ -2578,10 +3298,83 @@
         "examples/monaco-graphql-webpack/src/schema.ts:14"
       ],
       "writes": [
-        "examples/monaco-graphql-webpack/src/schema.ts:69"
+        "examples/monaco-graphql-webpack/src/schema.ts:69",
+        "examples/monaco-graphql-webpack/src/schema.ts:73"
       ],
       "reads": [
         "examples/monaco-graphql-webpack/src/schema.ts:12"
+      ]
+    },
+    "localStorage/operations": {
+      "node_type": "entità",
+      "kind": "browser localStorage, raw: text of an editor of the Monaco webpack, Next.js and Vite examples",
+      "declared_in": [
+        "examples/monaco-graphql-nextjs/src/constants.ts:19"
+      ],
+      "writes": [
+        "examples/monaco-graphql-webpack/src/index.ts:82",
+        "examples/monaco-graphql-nextjs/src/editor.tsx:137"
+      ],
+      "reads": [
+        "examples/monaco-graphql-webpack/src/editors.ts:6",
+        "examples/monaco-graphql-nextjs/src/constants.ts:26"
+      ]
+    },
+    "localStorage/variables": {
+      "node_type": "entità",
+      "kind": "browser localStorage, raw: text of an editor of the Monaco webpack, Next.js and Vite examples",
+      "declared_in": [
+        "examples/monaco-graphql-nextjs/src/constants.ts:20"
+      ],
+      "writes": [
+        "examples/monaco-graphql-webpack/src/index.ts:87",
+        "examples/monaco-graphql-nextjs/src/editor.tsx:150"
+      ],
+      "reads": [
+        "examples/monaco-graphql-webpack/src/editors.ts:25",
+        "examples/monaco-graphql-nextjs/src/constants.ts:59"
+      ]
+    },
+    "localStorage/schema-sdl": {
+      "node_type": "entità",
+      "kind": "browser localStorage, raw: schema text edited in the Monaco webpack example",
+      "declared_in": [
+        "examples/monaco-graphql-webpack/src/index.ts:93"
+      ],
+      "writes": [
+        "examples/monaco-graphql-webpack/src/index.ts:93"
+      ],
+      "reads": [
+        "examples/monaco-graphql-webpack/src/editors.ts:33"
+      ]
+    },
+    "localStorage/graphiql:lastURL": {
+      "node_type": "entità",
+      "kind": "browser localStorage, through StorageAPI: endpoint chosen in the server picker of the webpack example",
+      "declared_in": [
+        "examples/graphiql-webpack/src/select-server-plugin.jsx:4"
+      ],
+      "writes": [
+        "examples/graphiql-webpack/src/select-server-plugin.jsx:53",
+        "examples/graphiql-webpack/src/select-server-plugin.jsx:98"
+      ],
+      "reads": [
+        "examples/graphiql-webpack/src/select-server-plugin.jsx:18",
+        "examples/graphiql-webpack/src/index.jsx:88"
+      ]
+    },
+    "localStorage/graphiql:previousURLs": {
+      "node_type": "entità",
+      "kind": "browser localStorage, through StorageAPI: endpoints used before in the webpack example",
+      "declared_in": [
+        "examples/graphiql-webpack/src/select-server-plugin.jsx:6"
+      ],
+      "writes": [
+        "examples/graphiql-webpack/src/select-server-plugin.jsx:57",
+        "examples/graphiql-webpack/src/select-server-plugin.jsx:117"
+      ],
+      "reads": [
+        "examples/graphiql-webpack/src/select-server-plugin.jsx:22"
       ]
     },
     "file/graphiql-collections.json": {
@@ -2635,6 +3428,19 @@
       "reads": [
         "netlify.toml:4"
       ]
+    },
+    "fs/packages/graphiql-e2e/cypress/.a11y-baseline.json": {
+      "node_type": "filesystem",
+      "kind": "committed list of the known accessibility violations, rewritten by cypress:a11y:update",
+      "declared_in": [
+        "packages/graphiql-e2e/cypress/e2e/a11y.cy.ts:79"
+      ],
+      "writes": [
+        "packages/graphiql-e2e/cypress.config.ts:32"
+      ],
+      "reads": [
+        "packages/graphiql-e2e/cypress/e2e/a11y.cy.ts:4"
+      ]
     }
   },
   "config": [
@@ -2654,7 +3460,8 @@
     {
       "key": "PORT",
       "declared_in": [
-        "packages/graphiql-e2e/package.json:13"
+        "packages/graphiql-e2e/package.json:13",
+        "packages/graphiql-e2e/package.json:14"
       ],
       "reads": [
         "packages/graphiql-e2e/test/e2e-server.js:82"
@@ -2675,7 +3482,8 @@
       "declared_in": [
         ".github/workflows/pr-graphql-compat-check.yml:70"
       ],
-      "reads": []
+      "reads": [],
+      "note": "read by Cypress, which takes the CYPRESS_ variables as configuration"
     },
     {
       "key": "NODE_ENV",
@@ -2690,7 +3498,8 @@
         "examples/monaco-graphql-webpack/webpack.config.js:7",
         "examples/monaco-graphql-webpack/webpack.config.js:13"
       ],
-      "default": "development"
+      "default": "development",
+      "note": "the default is the one of the graphiql webpack example; the Monaco one passes the variable as it is"
     },
     {
       "key": "WEBPACK_SERVE",
@@ -2723,10 +3532,14 @@
     },
     {
       "key": "USE_IMPORT",
-      "declared_in": [],
+      "declared_in": [
+        "packages/graphiql-toolkit/tsup.config.ts:18",
+        "packages/graphiql-toolkit/tsup.config.ts:26"
+      ],
       "reads": [
         "packages/graphiql-toolkit/src/create-fetcher/lib.ts:258"
-      ]
+      ],
+      "note": "replaced at build time: the CommonJS build requires graphql-ws, the ES build imports it"
     },
     {
       "key": "GRAPHQL_NO_NAME_WARNING",
@@ -2781,18 +3594,101 @@
       "declared_in": [
         "netlify.toml:8"
       ],
-      "reads": [],
+      "reads": [
+        "netlify.toml:8"
+      ],
       "note": "read by Netlify's build image"
     },
     {
-      "key": "graphql-config.load.*, graphql-config.dotEnvPath, vscode-graphql.*",
+      "key": "graphql-config.load.*, graphql-config.dotEnvPath",
       "declared_in": [
-        "packages/vscode-graphql/package.json"
+        "packages/vscode-graphql/package.json:126",
+        "packages/vscode-graphql/package.json:153"
       ],
       "reads": [
-        "packages/graphql-language-service-server/src/MessageProcessor.ts:214"
+        "packages/graphql-language-service-server/src/MessageProcessor.ts:205",
+        "packages/graphql-language-service-server/src/MessageProcessor.ts:219"
       ],
-      "note": "VS Code settings of the extension, passed to the server; dotEnvPath loads a .env of the user's project with dotenv"
+      "note": "VS Code settings the server asks the client for; dotEnvPath loads a .env of the user's project with dotenv"
+    },
+    {
+      "key": "vscode-graphql.*",
+      "declared_in": [
+        "packages/vscode-graphql/package.json:82",
+        "packages/vscode-graphql/package.json:90",
+        "packages/vscode-graphql/package.json:96",
+        "packages/vscode-graphql/package.json:103",
+        "packages/vscode-graphql/package.json:110",
+        "packages/vscode-graphql/package.json:117"
+      ],
+      "reads": [
+        "packages/vscode-graphql/src/extension.ts:28",
+        "packages/graphql-language-service-server/src/MessageProcessor.ts:209",
+        "packages/vscode-graphql-execution/src/helpers/network.ts:46"
+      ],
+      "note": "VS Code settings; rejectUnauthorized is read by the execution extension only"
+    },
+    {
+      "key": "vscode-graphql-execution.*",
+      "declared_in": [
+        "packages/vscode-graphql-execution/package.json:53",
+        "packages/vscode-graphql-execution/package.json:61",
+        "packages/vscode-graphql-execution/package.json:68"
+      ],
+      "reads": [
+        "packages/vscode-graphql-execution/src/extension.ts:29"
+      ],
+      "note": "only debug is read: the read of showExecCodelens is commented out and rejectUnauthorized is taken from the vscode-graphql section"
+    },
+    {
+      "key": "graphql-config extensions.endpoints",
+      "declared_in": [],
+      "reads": [
+        "packages/vscode-graphql-execution/src/providers/exec-content.ts:135"
+      ],
+      "note": "endpoints and headers of the user's graphql-config; without them the schema value is tried as the address"
+    },
+    {
+      "key": "CI",
+      "declared_in": [],
+      "reads": [
+        "scripts/prepublish.sh:12"
+      ],
+      "note": "prepublishOnly stops outside a CI environment; GitHub Actions sets it"
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:77",
+        ".github/workflows/update-cdn-example.yml:44"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:77",
+        ".github/workflows/update-cdn-example.yml:44"
+      ]
+    },
+    {
+      "key": "OPEN_VSX_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:127"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:127"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:66"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:66",
+        ".github/workflows/update-cdn-example.yml:35",
+        ".github/workflows/update-cdn-example.yml:37"
+      ]
     }
   ],
   "gaps": [
@@ -2805,20 +3701,20 @@
       "class": "configured_endpoint"
     },
     {
-      "what": "the LSP messages are joined to their caller by the vscode-languageclient constructor only; the client library sends them, no line of the project names each method",
+      "what": "the LSP messages are joined to their caller by vscode-languageclient: no line of the project names each method, the pairing rests on the capabilities the server declares (packages/graphql-language-service-server/src/MessageProcessor.ts:166). $/cancelRequest has an empty handler (startServer.ts:248) and can be sent by the language client. workspace/didChangeConfiguration has no established caller: the client options (packages/vscode-graphql/src/extension.ts:73) name no configurationSection",
       "class": "library_protocol"
     },
     {
-      "what": "the React Router example's route comes from flatRoutes() over app/routes, and the Next.js examples' routes from app/ folders: no line writes the path /",
+      "what": "the React Router example's route comes from flatRoutes() (examples/graphiql-vite-react-router/app/routes.ts:3) over app/routes, and the Next.js examples' routes from app/ folders: no line writes the path /",
       "class": "file_based_routing"
     },
     {
-      "what": "the other StorageAPI keys written by utility/hooks.ts (a caller-chosen storageKey) were not enumerated beyond the three pane sizes of GraphiQL.tsx",
-      "class": "dynamic_store_key"
+      "what": "the image preview sends a HEAD request to the address of any image found in the response (packages/graphiql-react/src/components/image-preview.tsx:29): the host is data of the user, so the call goes to one generic external",
+      "class": "configured_endpoint"
     },
     {
-      "what": "stories of @graphiql/react counted from git ls-files (20 in graphiql-react plus the history and query builder stories that .storybook/main.ts adds); the exact set the Storybook test project runs depends on the globs",
-      "class": "count_estimated"
+      "what": ".codecov.yml:1 configures Codecov, but no workflow, script or manifest sends it a coverage report, so Codecov is not an external",
+      "class": "unused_configuration"
     }
   ]
 }

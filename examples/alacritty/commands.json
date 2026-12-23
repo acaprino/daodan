@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "alacritty",
   "commit": "791efff6d74c66bee390c259e322626ca93aadb6",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -64,39 +64,8 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:50",
       "has": "run: cargo test --release",
-      "also_in": [
-        ".github/workflows/release.yml:81"
-      ],
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "sudo",
-            "apt",
-            "update"
-          ],
-          "declared_in": ".github/workflows/release.yml:77"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "sudo",
-            "apt",
-            "install",
-            "cmake",
-            "pkg-config",
-            "libfreetype6-dev",
-            "libfontconfig1-dev",
-            "libxcb-xfixes0-dev",
-            "libxkbcommon-dev",
-            "python3",
-            "scdoc"
-          ],
-          "declared_in": ".github/workflows/release.yml:78"
-        }
-      ],
-      "what": "Runs the workspace tests in release mode before the Windows and Linux release builds.",
-      "note": "The apt step is the Linux job's (release.yml:77-79); the Windows job runs it with no preparation.",
+      "what": "Run workspace tests in release mode in the Windows job.",
+      "note": "The Windows job runs after checkout without Linux system packages.",
       "in_daodan": "not measured"
     },
     {
@@ -1076,6 +1045,110 @@
         "tool": "shell",
         "type": "script"
       }
+    },
+    {
+      "kind": "prepares",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "make",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:77",
+      "has": "install:",
+      "what": "Open the macOS disk image. The recipe selects the native prerequisite even for install-universal.",
+      "in_daodan": "not measured",
+      "platform": "macos",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:77"
+          },
+          {
+            "name": "open",
+            "at": "Makefile:80"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "alacritty",
+      "root": ".",
+      "argv": [
+        "make",
+        "install-universal"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:78",
+      "has": "install-universal:",
+      "what": "Open the macOS disk image. The recipe selects the native prerequisite even for install-universal.",
+      "in_daodan": "not measured",
+      "platform": "macos",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:78"
+          },
+          {
+            "name": "open",
+            "at": "Makefile:80"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "--release"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:81",
+      "has": "run: cargo test --release",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt",
+            "update"
+          ],
+          "declared_in": ".github/workflows/release.yml:77"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt",
+            "install",
+            "cmake",
+            "pkg-config",
+            "libfreetype6-dev",
+            "libfontconfig1-dev",
+            "libxcb-xfixes0-dev",
+            "libxkbcommon-dev",
+            "python3",
+            "scdoc"
+          ],
+          "declared_in": ".github/workflows/release.yml:78"
+        }
+      ],
+      "what": "Run workspace tests in release mode in the Linux job.",
+      "note": "The Linux job installs the system packages before testing.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1513,6 +1586,98 @@
         }
       ],
       "what": "Version embedded in the binary by the build script, including the commit when available."
+    },
+    {
+      "name": "CARGO_MANIFEST_DIR",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "alacritty_terminal/tests/ref.rs:22"
+      ],
+      "default_in": null,
+      "units": [
+        "alacritty_terminal"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Cargo supplies the base path of the terminal reference fixtures."
+    },
+    {
+      "name": "CARGO_PKG_NAME",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "alacritty_config_derive/src/config_deserialize/de_struct.rs:11",
+        "alacritty_config_derive/tests/config.rs:156"
+      ],
+      "default_in": null,
+      "units": [
+        "alacritty_config_derive"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Cargo supplies the crate name used by the configuration derive code."
+    },
+    {
+      "name": "CARGO_PKG_VERSION",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "alacritty/build.rs:9",
+        "alacritty_terminal/src/term/mod.rs:1266",
+        "alacritty_terminal/src/term/mod.rs:3296"
+      ],
+      "default_in": null,
+      "units": [
+        "alacritty",
+        "alacritty_terminal"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Cargo supplies the crate version embedded by the build and consuming code."
+    },
+    {
+      "name": "OUT_DIR",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "alacritty/build.rs:15",
+        "alacritty/src/main.rs:53"
+      ],
+      "default_in": null,
+      "units": [
+        "alacritty"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Cargo supplies the Cargo output directory for generated files."
+    },
+    {
+      "name": "WINDOWID",
+      "secret": false,
+      "units": [
+        "alacritty_terminal"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "alacritty_terminal/src/tty/unix.rs:234"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": "alacritty_terminal/src/tty/unix.rs:234",
+          "where": "script",
+          "how": "variable"
+        }
+      ],
+      "what": "Window identifier exported to the spawned Unix process under the platform-specific condition in the PTY setup."
     }
   ],
   "logins": [],

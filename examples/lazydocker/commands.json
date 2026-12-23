@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "lazydocker",
   "commit": "596fd59df6b088bb1e38c5bb08cd4fbf28b3ebfb",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "root": ".",
@@ -17,7 +17,7 @@
       "grade": "dichiarato",
       "has": "go install",
       "from_docs": true,
-      "what": "Installs the pinned local CLI in the Go binary directory.",
+      "what": "Compiles the program from a clone of the repository and puts it in the Go binary directory.",
       "in_daodan": "not measured"
     },
     {
@@ -54,7 +54,11 @@
       "env": {
         "GOFLAGS": "-mod=vendor"
       },
-      "scope": "unit"
+      "scope": "unit",
+      "also_in": [
+        "test.sh:19"
+      ],
+      "note": "The job runs on ubuntu-latest and windows-latest (.github/workflows/ci.yml:18, 19). The script skips scripts/ and vendor/ and writes coverage.txt."
     },
     {
       "kind": "tests",
@@ -68,7 +72,7 @@
       ],
       "source": "ci",
       "grade": "dichiarato",
-      "what": "Run the verbose Go package suite from the CircleCI configuration.",
+      "what": "Runs every Go package test of the module in the CircleCI build.",
       "in_daodan": "not measured",
       "declared_in": ".circleci/config.yml:26",
       "has": "go test -v ./...",
@@ -84,7 +88,38 @@
       "env": {
         "GOFLAGS": "-mod=vendor"
       },
-      "scope": "unit"
+      "scope": "unit",
+      "note": "Two jobs run it, in the images circleci/golang:1.17 and circleci/golang:latest (.circleci/config.yml:50, 55). The first is older than the Go version of go.mod:3."
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CLAUDE.md:5",
+      "has": "GOFLAGS=-mod=vendor go test ./...",
+      "from_docs": true,
+      "runner": "go test",
+      "scope": "unit",
+      "env": {
+        "GOFLAGS": "-mod=vendor"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Go toolchain satisfying the manifest version",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "what": "Runs every Go package test of the module on the computer of who develops, without the race detector and the coverage of test.sh.",
+      "in_daodan": "not measured"
     },
     {
       "kind": "builds",
@@ -180,7 +215,7 @@
       ],
       "source": "project",
       "grade": "dichiarato",
-      "what": "Start the terminal UI and write application debug output to development.log inside the selected config directory.",
+      "what": "Starts the terminal interface with debug logging: JSON lines go to development.log in the configuration directory. DEBUG=TRUE has the same effect.",
       "in_daodan": "not measured",
       "declared_in": "main.go:53",
       "has": "flaggy.Bool(&debuggingFlag, \"d\", \"debug\"",
@@ -250,7 +285,8 @@
         ]
       },
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "interface": "Terminal display"
     },
     {
       "kind": "starts",
@@ -263,11 +299,52 @@
       "grade": "dichiarato",
       "declared_in": "Dockerfile:47",
       "has": "ENTRYPOINT",
-      "what": "Starts the terminal Docker client. The container needs access to a Docker daemon.",
+      "what": "Starts the terminal interface inside the image, which also carries a docker command built from the docker/cli sources.",
       "in_daodan": "not measured",
       "surface": "tui",
       "interactive": true,
-      "port": null
+      "port": null,
+      "note": "The program is /bin/lazydocker inside the image built from Dockerfile. The Docker socket of the host has to be mounted (README.md:190).",
+      "interface": "Terminal display",
+      "needs": {
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "pkg/gui/gui.go:275"
+          }
+        ],
+        "services": [
+          {
+            "name": "Docker Engine through a mounted socket",
+            "at": "README.md:190"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:189"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "build",
+            "-t",
+            "lazyteam/lazydocker",
+            "--build-arg",
+            "BUILD_DATE=`date -u +\"%Y-%m-%dT%H:%M:%SZ\"`",
+            "--build-arg",
+            "VCS_REF=`git rev-parse --short HEAD`",
+            "--build-arg",
+            "VERSION=`git describe --abbrev=0 --tag`",
+            "."
+          ],
+          "declared_in": "README.md:210"
+        }
+      ]
     },
     {
       "kind": "deploys",
@@ -278,26 +355,1143 @@
         "tool": "github-actions",
         "type": "goreleaser/goreleaser-action@v1",
         "job": "goreleaser",
-        "step": 4
+        "step": 4,
+        "args": "release --clean"
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/cd.yml:21",
       "has": "goreleaser/goreleaser-action@v1",
-      "what": "Publish the GoReleaser distribution.",
+      "what": "On a tag v*, builds the Windows, macOS and Linux archives with GoReleaser, publishes them as a GitHub Release with their checksums and updates the formula in the Homebrew tap repository homebrew-lazydocker.",
+      "in_daodan": "not measured",
+      "configured_in": ".goreleaser.yml:8",
+      "also_in": [
+        ".goreleaser.yml:63"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "fetch",
+            "--prune",
+            "--unshallow"
+          ],
+          "declared_in": ".github/workflows/cd.yml:15"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "GoReleaser v1.17.2",
+            "at": ".github/workflows/cd.yml:24"
+          },
+          {
+            "name": "Go 1.24.x",
+            "at": ".github/workflows/cd.yml:19"
+          }
+        ],
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/cd.yml:27"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": ".github/workflows/cd.yml:27"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "scripts/cheatsheet/main.go",
+        "check"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:92",
+      "has": "go run scripts/cheatsheet/main.go check",
+      "runner": "go run",
+      "env": {
+        "GOFLAGS": "-mod=vendor",
+        "GOARCH": "amd64"
+      },
+      "evidence": "pkg/cheatsheet/validate.go:38",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go 1.24.x used by GitHub Actions",
+            "at": ".github/workflows/ci.yml:80"
+          }
+        ]
+      },
+      "note": "It opens the application on a fake screen (pkg/cheatsheet/generate.go:44), so it also runs the application wiring.",
+      "what": "Generates the key binding pages of every language in a temporary folder and fails when they differ from docs/keybindings.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "scripts/cheatsheet/main.go",
+        "generate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pkg/cheatsheet/generate.go:23",
+      "has": "go run scripts/cheatsheet/main.go generate",
+      "also_in": [
+        "pkg/cheatsheet/generate.go:7",
+        "docs/keybindings/Keybindings_en.md:1"
+      ],
+      "evidence": "pkg/cheatsheet/generate.go:46",
+      "what": "Writes docs/keybindings/Keybindings_<language>.md for every translation from the key bindings of the program.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "-mod=vendor",
+        "main.go"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:47",
+      "has": "go run -mod=vendor main.go",
+      "from_docs": true,
+      "surface": "tui",
+      "interface": "Terminal display",
+      "needs": {
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "pkg/gui/gui.go:275"
+          }
+        ],
+        "services": [
+          {
+            "name": "Authorized Docker Engine connection for resource views",
+            "at": "pkg/commands/docker.go:378"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Docker Compose CLI for project and service views",
+            "at": "pkg/commands/docker.go:182"
+          }
+        ]
+      },
+      "what": "Compiles and runs the terminal interface with the vendored dependencies, without GOFLAGS in the shell.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "lazydocker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:235",
+      "has": "Call `lazydocker` in your terminal",
+      "from_docs": true,
+      "surface": "tui",
+      "interface": "Terminal display",
+      "also_in": [
+        "main.go:54",
+        "main.go:55"
+      ],
+      "needs": {
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "pkg/gui/gui.go:275"
+          }
+        ],
+        "services": [
+          {
+            "name": "Authorized Docker Engine connection for resource views",
+            "at": "pkg/commands/docker.go:378"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Docker Compose CLI for project and service views",
+            "at": "pkg/commands/docker.go:182"
+          }
+        ]
+      },
+      "what": "Starts the installed terminal interface in the current folder; -f chooses the Compose files and -p the Compose project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "lazydocker",
+        "--config"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "main.go:52",
+      "has": "\"config\", \"Print the current default config\"",
+      "evidence": "main.go:60",
+      "what": "Prints the default configuration as YAML and ends, without a terminal interface or a Docker connection.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-it",
+        "-v",
+        "/var/run/docker.sock:/var/run/docker.sock",
+        "-v",
+        "/yourpath:/.config/jesseduffield/lazydocker",
+        "lazyteam/lazydocker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:189",
+      "has": "docker run --rm -it -v",
+      "from_docs": true,
+      "surface": "tui",
+      "interface": "Terminal display",
+      "also_in": [
+        "README.md:200"
+      ],
+      "needs": {
+        "devices": [
+          {
+            "name": "Interactive terminal",
+            "at": "pkg/gui/gui.go:275"
+          }
+        ],
+        "services": [
+          {
+            "name": "Docker Engine through a mounted socket",
+            "at": "README.md:190"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:189"
+          }
+        ]
+      },
+      "note": "/yourpath stands for a folder the person creates (README.md:195).",
+      "what": "Runs the published image in the current terminal, with the Docker socket of the host and a folder for the settings.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "up"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "docker-compose.yml:2",
+      "has": "lazydocker:",
+      "surface": "tui",
+      "interface": "Terminal display",
+      "evidence": "README.md:196",
+      "needs": {
+        "services": [
+          {
+            "name": "Docker Engine through a mounted socket",
+            "at": "docker-compose.yml:14"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker compose",
+            "at": "docker-compose.yml:1"
+          }
+        ]
+      },
+      "note": "The build context is the GitHub repository (docker-compose.yml:4), not this checkout. The service asks for a terminal (docker-compose.yml:11, 12): to use the keys, attach to the container lazydocker.",
+      "what": "Builds the image and starts the one service lazydocker, with the Docker socket of the host and ./config as settings folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "test",
+      "root": "test",
+      "argv": [
+        "docker",
+        "compose",
+        "up"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "test/docker-compose.yml:2",
+      "has": "services:",
+      "port": null,
+      "evidence": "test/print-random-stuff.sh:5",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker compose",
+            "at": "test/docker-compose.yml:1"
+          }
+        ]
+      },
+      "note": "The ports 123:321 and 12345:12345 are published (test/docker-compose.yml:11, 19), but the script of the containers listens on none.",
+      "what": "Starts three sample containers that print a random number every second: something for lazydocker to show. It does not start lazydocker.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "test/docker-compose.yml:13",
+        "test/docker-compose.yml:21"
+      ]
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "tail",
+        "-f",
+        "development.log",
+        "|",
+        "humanlog"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pkg/log/log.go:22",
+      "has": "tail -f development.log | humanlog",
+      "also_in": [
+        "pkg/gui/layout.go:112"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "lazydocker",
+            "--debug"
+          ],
+          "declared_in": "main.go:53"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "humanlog",
+            "at": "pkg/log/log.go:23"
+          }
+        ]
+      },
+      "note": "The file is in the configuration directory (pkg/log/log.go:46), not in the checkout.",
+      "what": "Follows the debug log of a running lazydocker in a second terminal, as readable text.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "gox",
+        "-parallel",
+        "10",
+        "-os",
+        "linux freebsd",
+        "-osarch",
+        "darwin/i386 darwin/amd64 windows/i386 windows/amd64"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:36",
+      "has": "gox -parallel 10",
+      "env": {
+        "GOFLAGS": "-mod=vendor"
+      },
+      "before": [
+        {
+          "root": "/tmp",
+          "argv": [
+            "go",
+            "get",
+            "github.com/mitchellh/gox"
+          ],
+          "declared_in": ".circleci/config.yml:32"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "gox",
+            "at": ".circleci/config.yml:32"
+          }
+        ]
+      },
+      "what": "Compiles the program for Linux, FreeBSD, macOS and Windows in the CircleCI build, only to prove that it compiles.",
+      "in_daodan": "not measured",
+      "note": "CircleCI fetches gox in /tmp (.circleci/config.yml:30), outside the module. The Go 1.17 image predates the version in go.mod:3."
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "go",
+        "build",
+        "-a",
+        "-mod=vendor",
+        "-ldflags=-s -w -X main.commit=${VCS_REF} -X main.version=${VERSION} -X main.buildSource=Docker"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:13",
+      "has": "go build -a -mod=vendor",
+      "env": {
+        "CGO_ENABLED": "0",
+        "GOOS": "linux",
+        "GOARCH": "${GOARCH}",
+        "GOARM": "${GOARM}"
+      },
+      "note": "Runs in the builder stage, in /tmp/gobuild.",
+      "needs": {
+        "files": [
+          {
+            "name": "vendor",
+            "at": "Dockerfile:13"
+          }
+        ]
+      },
+      "what": "Compiles the static Linux program of the image and writes its version and commit into it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "./scripts/build/binary"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:30",
+      "has": "./scripts/build/binary",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "clone",
+            "--branch",
+            "${DOCKER_VERSION}",
+            "--single-branch",
+            "--depth",
+            "1",
+            "https://github.com/docker/cli.git",
+            "."
+          ],
+          "declared_in": "Dockerfile:25"
+        }
+      ],
+      "note": "Runs in the docker-builder stage, in /go/src/github.com/docker/cli. The script belongs to docker/cli and is not in this repository.",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_VERSION",
+            "at": "Dockerfile:22"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "Dockerfile:25"
+          }
+        ],
+        "tools": [
+          {
+            "name": "git, bash, coreutils, gcc and musl-dev",
+            "at": "Dockerfile:23"
+          }
+        ]
+      },
+      "what": "Compiles the docker command line that the image carries beside lazydocker, from the docker/cli sources at DOCKER_VERSION.",
+      "in_daodan": "not measured",
+      "env": {
+        "CGO_ENABLED": "0",
+        "GOARCH": "${GOARCH}",
+        "GOARM": "${GOARM}",
+        "DISABLE_WARN_OUTSIDE_CONTAINER": "1"
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "-t",
+        "lazyteam/lazydocker",
+        "--build-arg",
+        "BUILD_DATE=`date -u +\"%Y-%m-%dT%H:%M:%SZ\"`",
+        "--build-arg",
+        "VCS_REF=`git rev-parse --short HEAD`",
+        "--build-arg",
+        "VERSION=`git describe --abbrev=0 --tag`",
+        "."
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:210",
+      "has": "docker build -t lazyteam/lazydocker",
+      "from_docs": true,
+      "needs": {
+        "files": [
+          {
+            "name": "Dockerfile",
+            "at": "Dockerfile:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:210"
+          }
+        ]
+      },
+      "note": "When the bundled docker does not match the host, README.md:218 adds the build argument DOCKER_VERSION.",
+      "what": "Builds the container image from the checkout, with its date, commit and version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "--build-arg",
+        "BUILD_DATE=`date -u +\"%Y-%m-%dT%H:%M:%SZ\"`",
+        "--build-arg",
+        "VCS_REF=`git rev-parse --short HEAD`",
+        "--build-arg",
+        "VERSION=`git describe --abbrev=0 --tag`",
+        "-t",
+        "$IMAGE_NAME",
+        "."
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "hooks/build:3",
+      "has": "docker build --build-arg BUILD_DATE",
+      "needs": {
+        "env": [
+          {
+            "name": "IMAGE_NAME",
+            "at": "hooks/build:6"
+          }
+        ],
+        "files": [
+          {
+            "name": "Dockerfile",
+            "at": "Dockerfile:1"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "hooks/build:3"
+          }
+        ]
+      },
+      "what": "Build hook of the Docker Hub automated build of lazyteam/lazydocker. The script only builds: Docker Hub pushes the image.",
+      "in_daodan": "not measured",
+      "evidence": "README.md:151"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "-t",
+        "lazyteam/lazydocker",
+        "--build-arg",
+        "BASE_IMAGE_BUILDER=arm32v6/golang",
+        "--build-arg",
+        "GOARCH=arm",
+        "--build-arg",
+        "GOARM=6",
+        "https://github.com/jesseduffield/lazydocker.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:158",
+      "has": "docker build -t lazyteam/lazydocker",
+      "from_docs": true,
+      "evidence": "README.md:159",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:158"
+          }
+        ]
+      },
+      "what": "Builds the container image for an ARM 32 bit v6 device from the GitHub repository, without a clone.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "-t",
+        "lazyteam/lazydocker",
+        "--build-arg",
+        "BASE_IMAGE_BUILDER=arm32v7/golang",
+        "--build-arg",
+        "GOARCH=arm",
+        "--build-arg",
+        "GOARM=7",
+        "https://github.com/jesseduffield/lazydocker.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:168",
+      "has": "docker build -t lazyteam/lazydocker",
+      "from_docs": true,
+      "evidence": "README.md:169",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:168"
+          }
+        ]
+      },
+      "what": "Builds the container image for an ARM 32 bit v7 device from the GitHub repository, without a clone.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "-t",
+        "lazyteam/lazydocker",
+        "--build-arg",
+        "BASE_IMAGE_BUILDER=arm64v8/golang",
+        "--build-arg",
+        "GOARCH=arm64",
+        "https://github.com/jesseduffield/lazydocker.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:178",
+      "has": "docker build -t lazyteam/lazydocker",
+      "from_docs": true,
+      "evidence": "README.md:179",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "README.md:178"
+          }
+        ]
+      },
+      "what": "Builds the container image for an ARM 64 bit v8 device from the GitHub repository, without a clone.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "jesseduffield/lazydocker/lazydocker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:77",
+      "has": "brew install jesseduffield/lazydocker/lazydocker",
+      "from_docs": true,
+      "what": "Installs the release from the tap that the GoReleaser job updates.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "lazydocker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:82",
+      "has": "brew install lazydocker",
+      "from_docs": true,
+      "what": "Installs the release from Homebrew core.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "scoop",
+        "install",
+        "lazydocker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:90",
+      "has": "scoop install lazydocker",
+      "from_docs": true,
+      "platform": "windows",
+      "what": "Installs the release on Windows with Scoop.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "choco",
+        "install",
+        "lazydocker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:97",
+      "has": "choco install lazydocker",
+      "from_docs": true,
+      "platform": "windows",
+      "what": "Installs the release on Windows with Chocolatey.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "asdf",
+        "install",
+        "lazydocker",
+        "latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:110",
+      "has": "asdf install lazydocker latest",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "asdf",
+            "plugin",
+            "add",
+            "lazydocker",
+            "https://github.com/comdotlinux/asdf-lazydocker.git"
+          ],
+          "declared_in": "README.md:104"
+        }
+      ],
+      "what": "Installs the latest release with asdf; asdf global then makes it the version in use (README.md:111).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "curl",
+        "https://raw.githubusercontent.com/jesseduffield/lazydocker/master/scripts/install_update_linux.sh",
+        "|",
+        "bash"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:121",
+      "has": "scripts/install_update_linux.sh | bash",
+      "from_docs": true,
+      "also_in": [
+        "scripts/install_update_linux.sh:21",
+        "scripts/install_update_linux.sh:23"
+      ],
+      "what": "Downloads the latest GitHub release for this system and architecture and installs or updates the program in ~/.local/bin, or in DIR.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "go",
+        "install",
+        "github.com/jesseduffield/lazydocker@latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:130",
+      "has": "go install github.com/jesseduffield/lazydocker@latest",
+      "from_docs": true,
+      "what": "Compiles and installs the latest published version, with Go 1.19 or later as the README asks.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "go",
+        "get",
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:136",
+      "has": "go get github.com/jesseduffield/lazydocker",
+      "from_docs": true,
+      "note": "The versions the README names are older than the Go version of go.mod:3.",
+      "what": "Installs the program with Go 1.8 to 1.17, the old way.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "yay",
+        "-S",
+        "lazydocker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:144",
+      "has": "yay -S lazydocker",
+      "from_docs": true,
+      "platform": "linux",
+      "what": "Installs the package of the Arch User Repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "go",
+        "get",
+        "-u",
+        "github.com/jesseduffield/gocui@master"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:39",
+      "has": "go get -u github.com/jesseduffield/gocui@master",
+      "from_docs": true,
+      "env": {
+        "GOFLAGS": ""
+      },
+      "also_in": [
+        "CONTRIBUTING.md:51"
+      ],
+      "what": "Example of an update of one dependency, here gocui. GOFLAGS is emptied because the vendor folder cannot be updated through -mod=vendor.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "tidy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:40",
+      "has": "go mod tidy",
+      "from_docs": true,
+      "also_in": [
+        "CONTRIBUTING.md:52"
+      ],
+      "what": "Aligns go.mod and go.sum after a dependency update.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "vendor"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:41",
+      "has": "go mod vendor",
+      "from_docs": true,
+      "also_in": [
+        "CONTRIBUTING.md:53",
+        ".github/workflows/ci.yml:96"
+      ],
+      "note": "The job check-codebase runs it too and fails when the committed vendor folder changes.",
+      "what": "Writes the dependencies again into the vendor folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "GOPROXY=direct",
+        "go",
+        "get",
+        "-u",
+        "github.com/jesseduffield/gocui@awesome",
+        "&&",
+        "go",
+        "mod",
+        "vendor",
+        "&&",
+        "go",
+        "mod",
+        "tidy"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/bump_gocui.sh:3",
+      "has": "GOPROXY=direct go get -u",
+      "inside": "scripts/bump_gocui.sh",
+      "what": "Updates the vendored gocui to the branch awesome, read directly from GitHub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "go",
+        "get",
+        "-u",
+        "github.com/jesseduffield/lazycore@master",
+        "&&",
+        "go",
+        "mod",
+        "vendor",
+        "&&",
+        "go",
+        "mod",
+        "tidy"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/bump_lazycore.sh:3",
+      "has": "go get -u github.com/jesseduffield/lazycore@master",
+      "env": {
+        "GOPROXY": "direct"
+      },
+      "inside": "scripts/bump_lazycore.sh",
+      "what": "Updates the vendored lazycore to the branch master, read directly from GitHub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "go",
+        "get",
+        "github.com/mitchellh/gox"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:32",
+      "has": "go get github.com/mitchellh/gox",
+      "note": "Runs in /tmp (.circleci/config.yml:30), outside the module.",
+      "what": "Installs the cross compiler gox in the CircleCI job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "./.circleci/update_docs.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:70",
+      "has": "./.circleci/update_docs.sh",
+      "evidence": ".circleci/update_docs.sh:7",
+      "note": "As written it stops at .circleci/update_docs.sh:7: scripts/generate_cheatsheet.go is not in the repository and the script runs with set -e. The commit and the push are at lines 23 and 24.",
+      "what": "Meant to write the key binding pages again and push them to master after a CircleCI release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "bash",
+        ".circleci/install_snapcraft.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/install_snapcraft.sh:21",
+      "has": "sudo pip3 install",
+      "platform": "linux",
+      "also_in": [
+        ".circleci/install_snapcraft.sh:5"
+      ],
+      "note": "No workflow and no script calls it, and the snapcraft section of .goreleaser.yml:75 is commented out. The package installation requires elevated privileges via sudo.",
+      "what": "Installs snapcraft and its Python packages on a Debian or Ubuntu runner.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "sudo",
+            "at": ".circleci/install_snapcraft.sh:3"
+          },
+          {
+            "name": "apt-get",
+            "at": ".circleci/install_snapcraft.sh:5"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".devcontainer",
+      "argv": [
+        "go",
+        "install",
+        "mvdan.cc/gofumpt@latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".devcontainer/Dockerfile:8",
+      "has": "go install mvdan.cc/gofumpt@latest",
+      "note": "A RUN of the development container that .devcontainer/devcontainer.json:4 builds.",
+      "what": "Installs the formatter gofumpt in the image of the development container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".devcontainer",
+      "argv": [
+        "curl",
+        "-sSfL",
+        "https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh",
+        "|",
+        "sh",
+        "-s",
+        "--",
+        "-b",
+        "$(go env GOPATH)/bin",
+        "v1.50.0"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".devcontainer/Dockerfile:10",
+      "has": "golangci-lint/master/install.sh | sh",
+      "note": "A RUN of the development container that .devcontainer/devcontainer.json:4 builds.",
+      "what": "Installs golangci-lint 1.50.0 in the image of the development container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-sL",
+        "https://git.io/goreleaser",
+        "|",
+        "bash"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:66",
+      "has": "curl -sL https://git.io/goreleaser | bash",
+      "configured_in": ".goreleaser.yml:8",
+      "env": {
+        "GOFLAGS": "-mod=vendor"
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".goreleaser.yml:63"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Go 1.17 image",
+            "at": ".circleci/config.yml:60"
+          }
+        ]
+      },
+      "note": "The filter of .circleci/config.yml:84 selects tags that .github/workflows/cd.yml:6 also selects. The file does not say where the job takes its GitHub token.",
+      "what": "CircleCI release job on a version tag: downloads GoReleaser and runs a release with .goreleaser.yml.",
       "in_daodan": "not measured"
     }
   ],
   "environment": [
     {
       "name": "DOCKER_HOST",
-      "what": "Selects the managed Docker endpoint before context metadata and platform defaults.",
+      "what": "Docker endpoint: it wins over the context and the platform default. With an ssh:// address the program opens a tunnel and writes the local socket back into the variable, for itself and for the docker commands it starts. The platform default is the local socket, or the named pipe on Windows (pkg/commands/docker_host_windows.go:4).",
       "secret": false,
       "required": false,
       "read_in": [
-        "pkg/commands/docker.go:534"
+        "pkg/commands/docker.go:534",
+        "pkg/commands/docker.go:123",
+        "pkg/commands/ssh/ssh.go:50"
       ],
-      "default_in": "pkg/commands/docker.go:552",
+      "default_in": "pkg/commands/docker_host_unix.go:6",
       "units": [
         "github.com/jesseduffield/lazydocker"
       ],
@@ -314,7 +1508,7 @@
       "read_in": [
         "pkg/commands/docker.go:538"
       ],
-      "default_in": "pkg/commands/docker.go:540",
+      "default_in": "pkg/commands/docker.go:544",
       "units": [
         "github.com/jesseduffield/lazydocker"
       ],
@@ -325,13 +1519,14 @@
     },
     {
       "name": "DOCKER_CERT_PATH",
-      "what": "Optional local certificate directory for the separately configured Docker TLS transport.",
+      "what": "Folder with ca.pem, cert.pem and key.pem for a Docker daemon that asks for a client certificate. Unset, no TLS configuration is made.",
       "secret": false,
       "required": false,
       "read_in": [
+        "pkg/commands/docker.go:96",
         "vendor/github.com/docker/docker/client/options.go:172"
       ],
-      "default_in": "vendor/github.com/docker/docker/client/options.go:173",
+      "default_in": null,
       "units": [
         "github.com/jesseduffield/lazydocker"
       ],
@@ -342,13 +1537,14 @@
     },
     {
       "name": "DOCKER_TLS_VERIFY",
-      "what": "Optional Docker SDK TLS verification setting when using certificate-based transport.",
+      "what": "Any value makes the client verify the certificate of the daemon; it counts only together with DOCKER_CERT_PATH.",
       "secret": false,
       "required": false,
       "read_in": [
+        "pkg/commands/docker.go:96",
         "vendor/github.com/docker/docker/client/options.go:180"
       ],
-      "default_in": "vendor/github.com/docker/docker/client/options.go:169",
+      "default_in": null,
       "units": [
         "github.com/jesseduffield/lazydocker"
       ],
@@ -359,7 +1555,7 @@
     },
     {
       "name": "DOCKER_API_VERSION",
-      "what": "The test uses this to verify that the application client still negotiates the API version. The production client enables negotiation explicitly.",
+      "what": "Set to an old version by the test, which checks that the client of the program still negotiates the API version. The program leaves it out on purpose (pkg/commands/docker.go:88).",
       "secret": false,
       "required": false,
       "read_in": [
@@ -375,13 +1571,13 @@
     },
     {
       "name": "CONFIG_DIR",
-      "what": "Overrides the per-user configuration directory.",
+      "what": "Whole path of the configuration directory: it holds config.yml and development.log. Unset, the XDG folder of the user is used.",
       "secret": false,
       "required": false,
       "read_in": [
         "pkg/config/app_config.go:528"
       ],
-      "default_in": "pkg/config/app_config.go:533",
+      "default_in": "pkg/config/app_config.go:532",
       "units": [
         "github.com/jesseduffield/lazydocker"
       ],
@@ -426,13 +1622,13 @@
     },
     {
       "name": "GOFLAGS",
-      "what": "Forces vendored dependency lookup in the configured CI jobs, test wrapper and GoReleaser build.",
+      "what": "-mod=vendor makes the go command use the vendored dependencies: in the CI jobs, in the test wrapper, in GoReleaser and, by the contributing guide, in the shell of who develops.",
       "secret": false,
       "required": false,
       "read_in": [
-        "test.sh:6",
-        ".github/workflows/ci.yml:23",
-        ".goreleaser.yml:5"
+        ".github/workflows/ci.yml:62",
+        "test.sh:19",
+        ".circleci/config.yml:26"
       ],
       "default_in": null,
       "units": [
@@ -440,7 +1636,9 @@
       ],
       "used_for": [
         "tests",
+        "starts",
         "builds",
+        "prepares",
         "release"
       ],
       "set_in": [
@@ -450,21 +1648,62 @@
           "at": ".github/workflows/ci.yml:23"
         },
         {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/ci.yml:44"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/ci.yml:72"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/ci.yml:100"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".circleci/config.yml:7"
+        },
+        {
           "where": "script",
           "how": "literal",
           "at": "test.sh:6"
+        },
+        {
+          "where": "deployment",
+          "how": "literal",
+          "at": ".goreleaser.yml:5"
+        },
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "CONTRIBUTING.md:34"
+        },
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "CLAUDE.md:5"
+        },
+        {
+          "where": "docs",
+          "how": "empty",
+          "at": "CONTRIBUTING.md:39"
         }
       ]
     },
     {
       "name": "GOOS",
-      "what": "Selects the CI binary operating system for each cross-build command.",
+      "what": "Operating system the go command compiles for: linux, windows and darwin in the CI builds, linux in the image.",
       "secret": false,
       "required": false,
       "read_in": [
         ".github/workflows/ci.yml:62",
         ".github/workflows/ci.yml:65",
-        ".github/workflows/ci.yml:68"
+        ".github/workflows/ci.yml:68",
+        "Dockerfile:13"
       ],
       "default_in": null,
       "units": [
@@ -478,17 +1717,33 @@
           "where": "ci",
           "how": "literal",
           "at": ".github/workflows/ci.yml:62"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/ci.yml:65"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/ci.yml:68"
+        },
+        {
+          "where": "dockerfile",
+          "how": "literal",
+          "at": "Dockerfile:12"
         }
       ]
     },
     {
       "name": "GOARCH",
-      "what": "CI cross-builds target amd64. The Dockerfile also has its own architecture argument.",
+      "what": "Architecture the go command compiles for: amd64 in CI. It is also a build argument of the image, for lazydocker and for the docker command.",
       "secret": false,
       "required": false,
       "read_in": [
-        ".github/workflows/ci.yml:45",
-        "Dockerfile:12"
+        ".github/workflows/ci.yml:62",
+        "Dockerfile:12",
+        "Dockerfile:27"
       ],
       "default_in": "Dockerfile:6",
       "units": [
@@ -504,20 +1759,50 @@
           "at": ".github/workflows/ci.yml:45"
         },
         {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/ci.yml:73"
+        },
+        {
           "where": "dockerfile",
           "how": "literal",
           "at": "Dockerfile:6"
+        },
+        {
+          "where": "dockerfile",
+          "how": "literal",
+          "at": "Dockerfile:20"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "docker-compose.yml:7"
+        },
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:160"
+        },
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:170"
+        },
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:180"
         }
       ]
     },
     {
       "name": "CGO_ENABLED",
-      "what": "The Dockerfile and GoReleaser compile the distributable binary with cgo disabled. The race-enabled test wrapper has different compiler requirements.",
+      "what": "0 compiles the released program, the program of the image and its docker command without cgo. The race detector of test.sh needs cgo.",
       "secret": false,
       "required": false,
       "read_in": [
-        "Dockerfile:12",
-        ".goreleaser.yml:4"
+        "Dockerfile:13",
+        "Dockerfile:30"
       ],
       "default_in": null,
       "units": [
@@ -534,7 +1819,12 @@
           "at": "Dockerfile:12"
         },
         {
-          "where": "script",
+          "where": "dockerfile",
+          "how": "literal",
+          "at": "Dockerfile:26"
+        },
+        {
+          "where": "deployment",
           "how": "literal",
           "at": ".goreleaser.yml:4"
         }
@@ -543,42 +1833,766 @@
     {
       "name": "TOKEN_GITHUB",
       "secret": true,
-      "required": false,
-      "units": [],
-      "read_in": ".github/workflows/cd.yml:27",
+      "required": true,
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "read_in": [
+        ".github/workflows/cd.yml:27",
+        ".github/workflows/sponsors.yml:17"
+      ],
       "default_in": null,
       "set_in": [
         {
           "where": "ci",
-          "at": ".github/workflows/cd.yml:27",
-          "how": "secret"
+          "how": "secret",
+          "at": ".github/workflows/cd.yml:27"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/sponsors.yml:17"
         }
       ],
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Repository secret with a GitHub token. The release job hands it to GoReleaser as GITHUB_TOKEN; the sponsors job uses it to read the sponsors."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "what": "Token with which GoReleaser creates the GitHub Release and writes the formula into the tap repository.",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/cd.yml:27"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/cd.yml:27"
+        }
+      ]
+    },
+    {
+      "name": "GO111MODULE",
+      "what": "auto in the GoReleaser build: go decides on module mode from go.mod.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".goreleaser.yml:6"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "deployment",
+          "how": "literal",
+          "at": ".goreleaser.yml:6"
+        }
+      ]
+    },
+    {
+      "name": "GOPROXY",
+      "what": "direct makes go get read the repositories instead of the module proxy, which lags behind.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts/bump_gocui.sh:3",
+        "scripts/bump_lazycore.sh:3"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "scripts/bump_gocui.sh:3"
+        },
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "scripts/bump_lazycore.sh:3"
+        }
+      ]
+    },
+    {
+      "name": "GO_VERSION",
+      "what": "Go version of the base image, as a build argument. The variable of the same name of the CI workflow (.github/workflows/ci.yml:4) is read by no step: the jobs write 1.24.x themselves.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Dockerfile:5",
+        "Dockerfile:19"
+      ],
+      "default_in": "Dockerfile:3",
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "how": "literal",
+          "at": "Dockerfile:3"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/ci.yml:4"
+        }
+      ]
+    },
+    {
+      "name": "BASE_IMAGE_BUILDER",
+      "what": "Build argument: Go image of both builder stages, replaced for ARM devices.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Dockerfile:5",
+        "Dockerfile:19"
+      ],
+      "default_in": "Dockerfile:1",
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "how": "literal",
+          "at": "Dockerfile:1"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "docker-compose.yml:6"
+        },
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:159"
+        },
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:169"
+        },
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:179"
+        }
+      ]
+    },
+    {
+      "name": "ALPINE_VERSION",
+      "what": "Build argument: Alpine version in the tag of the Go image.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Dockerfile:5",
+        "Dockerfile:19"
+      ],
+      "default_in": "Dockerfile:2",
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "how": "literal",
+          "at": "Dockerfile:2"
+        }
+      ]
+    },
+    {
+      "name": "GOARM",
+      "what": "ARM version for a 32 bit build, as a build argument. The Compose file passes it without a value, so Compose takes it from the shell when it is set there.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Dockerfile:12",
+        "Dockerfile:28"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "empty",
+          "at": "docker-compose.yml:8"
+        },
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:161"
+        },
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:171"
+        }
+      ]
+    },
+    {
+      "name": "DOCKER_VERSION",
+      "what": "Build argument: tag of docker/cli that the image compiles and carries.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Dockerfile:25"
+      ],
+      "default_in": "Dockerfile:22",
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "how": "literal",
+          "at": "Dockerfile:22"
+        },
+        {
+          "where": "docs",
+          "how": "variable",
+          "at": "README.md:218"
+        }
+      ]
+    },
+    {
+      "name": "VERSION",
+      "what": "Build argument: version written into the program and into the label of the image. Without it the program shows an empty version.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Dockerfile:16",
+        "Dockerfile:40"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "hooks/build:5"
+        },
+        {
+          "where": "docs",
+          "how": "variable",
+          "at": "README.md:213"
+        }
+      ]
+    },
+    {
+      "name": "VCS_REF",
+      "what": "Build argument: commit written into the program and into the label of the image.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Dockerfile:15",
+        "Dockerfile:41"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "hooks/build:4"
+        },
+        {
+          "where": "docs",
+          "how": "variable",
+          "at": "README.md:212"
+        }
+      ]
+    },
+    {
+      "name": "BUILD_DATE",
+      "what": "Build argument: creation date in the label of the image.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Dockerfile:39"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "hooks/build:3"
+        },
+        {
+          "where": "docs",
+          "how": "variable",
+          "at": "README.md:211"
+        }
+      ]
+    },
+    {
+      "name": "DISABLE_WARN_OUTSIDE_CONTAINER",
+      "what": "Set for the build of docker/cli, whose scripts the Dockerfile clones and this repository does not hold; by its name it turns off their warning about a build outside a container.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "Dockerfile:30"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "how": "literal",
+          "at": "Dockerfile:29"
+        }
+      ]
+    },
+    {
+      "name": "IMAGE_NAME",
+      "what": "Name and tag of the image that the build hook writes. Docker Hub gives it to its hooks.",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        "hooks/build:6"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "DIR",
+      "what": "Folder where the install script puts the program.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "scripts/install_update_linux.sh:4"
+      ],
+      "default_in": "scripts/install_update_linux.sh:4",
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "VISUAL",
+      "what": "Editor that opens the configuration file, asked before EDITOR.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/commands/os.go:183"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "set_in": [],
+      "feature": "editing the configuration from the project panel"
+    },
+    {
+      "name": "EDITOR",
+      "what": "Editor that opens the configuration file when VISUAL is empty. With neither, vi is used if it is installed, otherwise the program reports an error.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/commands/os.go:185"
+      ],
+      "default_in": "pkg/commands/os.go:189",
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "set_in": [],
+      "feature": "editing the configuration from the project panel"
+    },
+    {
+      "name": "TERM_PROGRAM",
+      "what": "The value vscode, set by the terminal of Visual Studio Code, turns off the underscores that this terminal draws badly.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/gui/views.go:21"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "set_in": [],
+      "feature": "rendering in the terminal of Visual Studio Code"
+    },
+    {
+      "name": "DOCKER_CONFIG",
+      "what": "Folder of the Docker CLI configuration, where the current context and the context store are read when DOCKER_HOST and DOCKER_CONTEXT are unset.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/commands/docker.go:540",
+        "vendor/github.com/docker/cli/cli/config/config.go:75"
+      ],
+      "default_in": "vendor/github.com/docker/cli/cli/config/config.go:77",
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "HTTP_PROXY",
+      "what": "Proxy of the requests to a daemon without TLS. Go reads it, or its lowercase name, through http.ProxyFromEnvironment. It counts only for a Docker host reached over tcp or http, not for the local socket, the named pipe or the ssh tunnel.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/commands/docker.go:98",
+        "vendor/github.com/docker/go-connections/sockets/sockets.go:30"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "set_in": [],
+      "feature": "remote Docker daemon behind a proxy"
+    },
+    {
+      "name": "HTTPS_PROXY",
+      "what": "Proxy of the requests to a daemon with TLS. Go reads it, or its lowercase name, through http.ProxyFromEnvironment. It counts only for a Docker host reached over tcp or http, not for the local socket, the named pipe or the ssh tunnel.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/commands/docker.go:98",
+        "vendor/github.com/docker/go-connections/sockets/sockets.go:30"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "set_in": [],
+      "feature": "remote Docker daemon behind a proxy"
+    },
+    {
+      "name": "NO_PROXY",
+      "what": "Hosts reached without the proxy. Go reads it, or its lowercase name, through http.ProxyFromEnvironment. It counts only for a Docker host reached over tcp or http, not for the local socket, the named pipe or the ssh tunnel.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/commands/docker.go:98",
+        "vendor/github.com/docker/go-connections/sockets/sockets.go:30"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "set_in": [],
+      "feature": "remote Docker daemon behind a proxy"
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "what": "Base of the configuration directory when CONFIG_DIR is unset.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/config/app_config.go:532",
+        "vendor/github.com/OpenPeeDeeP/xdg/xdg.go:136"
+      ],
+      "default_in": "vendor/github.com/OpenPeeDeeP/xdg/xdg.go:138",
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "HOME",
+      "what": "Home of the user: base of the default configuration directory on Linux and macOS, of the .docker folder when DOCKER_CONFIG is unset, and of the install folder of the script. On Windows the .docker folder is found through USERPROFILE.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "vendor/github.com/OpenPeeDeeP/xdg/xdg_linux.go:21",
+        "vendor/github.com/OpenPeeDeeP/xdg/xdg_darwin.go:21",
+        "scripts/install_update_linux.sh:4",
+        "vendor/github.com/docker/cli/cli/config/config.go:63"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "starts",
+        "debug",
+        "prepares"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "APPDATA",
+      "what": "Base of the default configuration directory on Windows.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "vendor/github.com/OpenPeeDeeP/xdg/xdg_windows.go:18"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "set_in": [],
+      "feature": "Windows"
+    },
+    {
+      "name": "LC_ALL",
+      "what": "Locale from which the language of the interface is chosen when gui.language is auto. The key binding generator sets it to each language in turn.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/i18n/i18n.go:21",
+        "vendor/github.com/cloudfoundry/jibber_jabber/jibber_jabber_unix.go:12"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "starts",
+        "debug",
+        "prepares",
+        "tests"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "pkg/cheatsheet/generate.go:42"
+        }
+      ]
+    },
+    {
+      "name": "LANG",
+      "what": "Locale used for the language of the interface when LC_ALL is empty, on Linux and macOS.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "pkg/i18n/i18n.go:21",
+        "vendor/github.com/cloudfoundry/jibber_jabber/jibber_jabber_unix.go:14"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "pkg/cheatsheet/generate.go:7"
+        }
+      ]
+    },
+    {
+      "name": "TERM",
+      "what": "Terminal type: tcell looks up its capabilities and, on Linux and macOS, does not open the screen for an unknown one. The terminal sets it.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "vendor/github.com/gdamore/tcell/v2/tscreen.go:76"
+      ],
+      "default_in": null,
+      "units": [
+        "github.com/jesseduffield/lazydocker"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "set_in": []
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": "Terminal display",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "external": "Docker Engine",
+      "method": "certificate",
+      "at": "pkg/commands/docker.go:96",
+      "has": "client.WithTLSClientConfigFromEnv()",
+      "account": {
+        "from": "external",
+        "env": [
+          "DOCKER_CERT_PATH",
+          "DOCKER_TLS_VERIFY"
+        ],
+        "at": "vendor/github.com/docker/docker/client/options.go:172"
+      },
+      "needed_for": [
+        "Initialize the terminal and Docker client"
+      ],
+      "what": "Client certificate for a daemon reached over TLS. It is optional: with the local socket the permission on the socket file decides."
+    },
+    {
+      "interface": "Terminal display",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "external": "SSH remote host",
+      "method": "external provider",
+      "at": "pkg/commands/ssh/ssh.go:152",
+      "has": "exec.CommandContext(ctx, \"ssh\", \"-L\"",
+      "account": {
+        "from": "external",
+        "env": [
+          "DOCKER_HOST"
+        ],
+        "at": "pkg/commands/ssh/ssh.go:57"
+      },
+      "needed_for": [
+        "Connect to a Docker host over SSH"
+      ],
+      "what": "For an ssh:// address, from DOCKER_HOST or from the current Docker context, the ssh command of the system signs in to the remote host and forwards its Docker socket. Keys and passwords are those of ssh: lazydocker never sees them. Only the host is passed on (pkg/commands/ssh/ssh.go:58): a user name written in the address is dropped, so the user is the one of the ssh configuration."
+    }
+  ],
   "gaps": [
     {
       "class": "other_kind",
       "unit": "github.com/jesseduffield/lazydocker",
-      "what": "Linting is a separate CI diagnostics step.",
-      "why": ".github/workflows/ci.yml:126 invokes golangci-lint without running the Go tests."
+      "what": "Lint, format, the vendor check and two repository helpers have no command kind.",
+      "why": "Lint: the golangci-lint action (.github/workflows/ci.yml:116), and golangci-lint run after a failure (.github/workflows/ci.yml:126). Format: gofmt in two CI systems (.github/workflows/ci.yml:121, .circleci/config.yml:16) and gofumpt in the Claude Code hook (.claude/settings.json:9). Vendor check: git diff --exit-code after go mod vendor (.github/workflows/ci.yml:96). Sponsors: the workflow writes the list into README.md and opens a pull request (.github/workflows/sponsors.yml:15, 22). Translations: scripts/translations/get_required_translations.go:10 prints the missing texts, and no file says how to run it."
     },
     {
       "class": "outside_repository",
       "unit": "github.com/jesseduffield/lazydocker",
-      "what": "Docker daemon setup and access",
-      "why": "The application connects to an existing Docker Engine through the configured socket, context or endpoint. It does not enroll Docker users."
+      "what": "Docker daemon setup and access.",
+      "why": "No file of the repository installs a daemon or grants access to it: README.md:66 only states the required version. The program connects to an existing Docker Engine through the configured socket, context or endpoint, and does not enroll Docker users."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "what": "When and from what the image lazyteam/lazydocker is pushed to Docker Hub.",
+      "why": "hooks/build only builds the image. No workflow or script of the repository has a docker push or a Docker Hub login: the automated build named at README.md:151 is configured in Docker Hub."
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "what": "Whether the CircleCI jobs still run.",
+      "why": "CircleCI accepts a v followed by numeric components (.circleci/config.yml:84). GitHub Actions uses the broader v* glob (.github/workflows/cd.yml:6). The repository cannot establish whether the CircleCI integration is active. Its Go 1.17 image predates the module requirement. The documentation step references an absent Go source file (.circleci/update_docs.sh:7)."
     },
     {
       "class": "no_ui_tests",
       "unit": "github.com/jesseduffield/lazydocker",
-      "what": "Dedicated end-to-end TUI test launcher",
-      "why": "The declared suite tests packages and panel models. The sample Compose project is available separately for manual viewing."
+      "what": "No test drives the running terminal interface.",
+      "why": "The tests are the _test.go files of pkg/commands, pkg/commands/ssh, pkg/config, pkg/gui, pkg/gui/panels and pkg/utils: they call functions and panel models. The fake screen of SetupFakeGui is used only by the key binding generator (pkg/cheatsheet/generate.go:44)."
+    },
+    {
+      "class": "no_debug",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "what": "No debugger configuration: only debug logging is declared.",
+      "why": "No tracked file holds a launch configuration, dlv or a debug port. .vscode and .idea are ignored by .gitignore."
+    },
+    {
+      "class": "no_login",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "what": "lazydocker has no login of its own.",
+      "why": "main.go:52-56 has no account option and the settings hold no credential field. The two entries of logins are how the Docker daemon accepts the client."
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/jesseduffield/lazydocker",
+      "what": "Variables that only the vendored terminal, colour and telemetry libraries read are not listed one by one.",
+      "why": "A search for Getenv and LookupEnv in vendor/ finds, among others, COLORTERM, NO_COLOR, FORCE_COLOR, CLICOLOR, LINES, COLUMNS, LC_CTYPE, RUNEWIDTH_EASTASIAN, TERMINFO, OTEL_HTTP_CLIENT_COMPATIBILITY_MODE and the TCELL_ names (vendor/github.com/gdamore/tcell/v2/tscreen.go:192). No file of the project names them, and which of them change the screen has to be seen in a run."
     }
   ]
 }

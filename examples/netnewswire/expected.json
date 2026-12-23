@@ -81,7 +81,8 @@
         "RSParser",
         "RSCore",
         "RSTree",
-        "RSDatabase"
+        "RSDatabase",
+        "CloudKitSync"
       ],
       "config": {
         "entry_files": ["Mac/AppDelegate.swift"]
@@ -93,7 +94,7 @@
       "root": ".",
       "manifest": "NetNewsWire.xcodeproj/project.pbxproj",
       "source_roots": ["Tests/NetNewsWireTests"],
-      "depends_on": ["NetNewsWire", "Articles", "RSCore", "RSParser"],
+      "depends_on": ["NetNewsWire", "Articles", "RSCore", "RSParser", "Images"],
       "config": {}
     },
     {
@@ -428,6 +429,8 @@
     {"name": "SwiftUI", "unit": "NetNewsWire", "evidence": "Mac/Preferences/Accounts/AddAccountsView.swift"},
     {"name": "WebKit", "unit": "NetNewsWire", "evidence": "Mac/MainWindow/Detail/DetailWebViewController.swift"},
     {"name": "Sparkle", "unit": "NetNewsWire", "evidence": "Mac/AppDelegate.swift#L22"},
+    {"name": "CloudKit", "unit": "NetNewsWire", "evidence": "Mac/CloudKitStats/Scan/CloudKitStatsScanViewController.swift#L9"},
+    {"name": "Core Spotlight", "unit": "NetNewsWire", "evidence": "Shared/Activity/ActivityManager.swift#L302"},
     {"name": "PLCrashReporter", "unit": "NetNewsWire", "evidence": "Mac/AppDelegate.swift#L21"},
     {"name": "UserNotifications", "unit": "NetNewsWire", "evidence": "Mac/AppDelegate.swift#L10"},
     {"name": "UIKit", "unit": "NetNewsWire-iOS", "evidence": "iOS/AppDelegate.swift#L9"},
@@ -437,6 +440,10 @@
     {"name": "BackgroundTasks", "unit": "NetNewsWire-iOS", "evidence": "iOS/AppDelegate.swift#L10"},
     {"name": "AppIntents", "unit": "NetNewsWire-iOS", "evidence": "iOS/AppIntents/AddFeedAppIntent.swift#L10"},
     {"name": "UserNotifications", "unit": "NetNewsWire-iOS", "evidence": "Shared/UserNotifications/UserNotificationManager.swift#L12"},
+    {"name": "SafariServices", "unit": "NetNewsWire-iOS", "evidence": "iOS/SceneCoordinator.swift#L17"},
+    {"name": "MessageUI", "unit": "NetNewsWire-iOS", "evidence": "iOS/Article/WebViewController.swift#L16"},
+    {"name": "AuthenticationServices", "unit": "NetNewsWire-iOS", "evidence": "iOS/Settings/AddAccountView.swift#L9"},
+    {"name": "Core Spotlight", "unit": "NetNewsWire-iOS", "evidence": "Shared/Activity/ActivityManager.swift#L302"},
     {"name": "SafariServices", "unit": "Subscribe to Feed", "evidence": "Mac/SafariExtension/SafariExtensionHandler.swift#L9"},
     {"name": "AppKit", "unit": "NetNewsWire Share Extension", "evidence": "Mac/ShareExtension/ShareViewController.swift#L9"},
     {"name": "UIKit", "unit": "NetNewsWire iOS Share Extension", "evidence": "iOS/ShareExtension/ShareViewController.swift#L9"},
@@ -445,6 +452,13 @@
     {"name": "CloudKit", "unit": "Account", "evidence": "Modules/Account/Sources/Account/CloudKit/CloudKitAccountDelegate.swift#L115"},
     {"name": "AuthenticationServices", "unit": "Account", "evidence": "Modules/Account/Sources/Account/Feedly/OAuthAccountAuthorizationOperation.swift#L10"},
     {"name": "CloudKit", "unit": "CloudKitSync", "evidence": "Modules/CloudKitSync/Sources/CloudKitSync/CloudKitZone.swift"},
+    {"name": "AppKit", "unit": "RSCore", "evidence": "Modules/RSCore/Sources/RSCore/RSImage.swift#L14"},
+    {"name": "UIKit", "unit": "RSCore", "evidence": "Modules/RSCore/Sources/RSCore/RSImage.swift#L20"},
+    {"name": "AppKit", "unit": "Images", "evidence": "Modules/Images/Sources/Images/ThumbnailDownloader.swift#L9"},
+    {"name": "UIKit", "unit": "Images", "evidence": "Modules/Images/Sources/Images/ThumbnailDownloader.swift#L11"},
+    {"name": "AppKit", "unit": "RSTree", "evidence": "Modules/RSTree/Sources/RSTree/NSOutlineView+RSTree.swift#L11"},
+    {"name": "AppKit", "unit": "RSWeb", "evidence": "Modules/RSWeb/Sources/RSWeb/MacWebBrowser.swift#L10"},
+    {"name": "UIKit", "unit": "Account", "evidence": "Modules/Account/Sources/Account/Account.swift#L10"},
     {"name": "XCTest", "unit": "NetNewsWireTests", "evidence": "Tests/NetNewsWireTests/ScriptingTests/AppleScriptXCTestCase.swift"},
     {"name": "Swift Testing", "unit": "NetNewsWireTests", "evidence": "Tests/NetNewsWireTests/ArticleSorterTests.swift"},
     {"name": "Swift Testing", "unit": "NetNewsWire-iOSTests", "evidence": "Tests/NetNewsWire-iOSTests/ActivityItemSourceTests.swift"},
@@ -480,30 +494,38 @@
     {"name": "Inoreader", "kind": "sync", "evidence": "Modules/Account/Sources/Account/ReaderAPI/ReaderAPIVariant.swift#L20"},
     {"name": "BazQux", "kind": "sync", "evidence": "Modules/Account/Sources/Account/ReaderAPI/ReaderAPIVariant.swift#L22"},
     {"name": "The Old Reader", "kind": "sync", "evidence": "Modules/Account/Sources/Account/ReaderAPI/ReaderAPIVariant.swift#L24"},
+    {"name": "YouTube", "kind": "embed", "evidence": "Shared/Article Rendering/ArticleRenderingSpecialCases.swift#L196"},
     {"name": "Ranchero Crash Reporter", "kind": "telemetry", "evidence": "Mac/CrashReporter/CrashReporter.swift#L49"},
     {"name": "Ranchero Software Appcast", "kind": "updates", "evidence": "Mac/Resources/Info.plist#L81"}
   ],
   "connections": [
     {
       "kind": "url-scheme",
-      "key": "feed:",
-      "provided_by": ["NetNewsWire", "NetNewsWire-iOS"],
+      "key": "x-netnewswire-feed:",
+      "provided_by": ["NetNewsWire"],
       "used_by": ["Subscribe to Feed"],
-      "evidence": ["Mac/SafariExtension/SafariExtensionHandler.swift#L24", "Mac/Scripting/AppDelegate+Scriptability.swift#L46", "iOS/SceneDelegate.swift#L146"]
+      "evidence": ["Mac/SafariExtension/SafariExtensionHandler.swift#L94", "Mac/Resources/Info.plist#L41", "Mac/Scripting/AppDelegate+Scriptability.swift#L46"]
+    },
+    {
+      "kind": "shared-file",
+      "key": "subscribeToFeedsInDefaultBrowser (app group user defaults)",
+      "provided_by": ["NetNewsWire"],
+      "used_by": ["Subscribe to Feed"],
+      "evidence": ["Mac/AppDefaults+Mac.swift#L109", "Mac/SafariExtension/SafariExtensionHandler.swift#L81"]
     },
     {
       "kind": "shared-file",
       "key": "extension_containers.plist",
       "provided_by": ["NetNewsWire", "NetNewsWire-iOS"],
       "used_by": ["NetNewsWire Share Extension", "NetNewsWire iOS Share Extension"],
-      "evidence": ["Shared/ShareExtension/ExtensionContainersFile.swift#L23", "Mac/ShareExtension/ShareViewController.swift#L39", "iOS/ShareExtension/ShareViewController.swift"]
+      "evidence": ["Shared/ShareExtension/ExtensionContainersFile.swift#L23", "Mac/ShareExtension/ShareViewController.swift#L39", "iOS/ShareExtension/ShareViewController.swift#L64"]
     },
     {
       "kind": "shared-file",
       "key": "extension_feed_add_request.plist",
       "provided_by": ["NetNewsWire Share Extension", "NetNewsWire iOS Share Extension"],
       "used_by": ["NetNewsWire", "NetNewsWire-iOS"],
-      "evidence": ["Shared/ShareExtension/ExtensionFeedAddRequestFile.swift#L23", "Mac/AppDelegate.swift#L247", "iOS/AppDelegate.swift#L105"]
+      "evidence": ["Shared/ShareExtension/ExtensionFeedAddRequestFile.swift#L23", "Mac/ShareExtension/ShareViewController.swift#L104", "iOS/ShareExtension/ShareViewController.swift#L90", "Mac/AppDelegate.swift#L247", "iOS/AppDelegate.swift#L105"]
     },
     {
       "kind": "shared-file",
@@ -517,7 +539,7 @@
       "key": "nnw://",
       "provided_by": ["NetNewsWire-iOS"],
       "used_by": ["NetNewsWire iOS Widget Extension"],
-      "evidence": ["Shared/Widget/WidgetDeepLinks.swift", "iOS/SceneDelegate.swift#L155"]
+      "evidence": ["Shared/Widget/WidgetDeepLinks.swift#L24", "Widget/Widget Views/UnreadWidget.swift#L21", "iOS/SceneDelegate.swift#L155"]
     }
   ],
   "needs": {"container": false, "reason": ""},
@@ -528,7 +550,7 @@
     "xcconfig/ files optionally include ../../SharedXcodeSettings/ProjectSettings.xcconfig and DeveloperSettings.xcconfig outside the repository (created locally by setup.sh); CI overrides signing via .github/macos-ci-no-signing.xcconfig and .github/ios-ci-no-signing.xcconfig.",
     "Modules/RSDatabase/Sources/RSDatabaseObjC vendors FMDB (FMDatabase, FMDatabaseAdditions, FMResultSet) directly alongside Ranchero extensions.",
     "NetNewsWire.xctestplan and NetNewsWire-CI.xctestplan omit CloudKitSyncTests and NewsBlurTests (and CI also omits ImagesTests and ScriptingTests) even though those test targets exist in Modules/.",
-    "The Windows sparse checkout omits AppStore/NetNewsWire7/Screenshots/ because upstream screenshot folder names contain double-quote characters (e.g. 6.1\") rejected by NTFS; AppStore/NetNewsWire7/AppStoreText.md remains present.",
+    "AppStore/NetNewsWire7/Screenshots/ has folder names with double-quote characters (e.g. 6.1\"), which NTFS rejects, so a full checkout fails on Windows.",
     "Several source folders and scheme/theme names contain spaces (Shared/Article Extractor, Shared/Article Rendering, Widget/Widget Views, NetNewsWire iOS Share Extension.xcscheme)."
   ],
   "cases": [

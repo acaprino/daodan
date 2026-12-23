@@ -19,22 +19,22 @@
         {
           "tool": "pnpm",
           "version": "12.3.4",
-          "declared_in": "package.json"
+          "declared_in": "package.json:14"
         },
         {
           "tool": "node",
           "version": "22.23.4-alpine",
-          "declared_in": "Dockerfile"
+          "declared_in": "Dockerfile:1"
         },
         {
           "tool": "node",
           "version": "22",
-          "declared_in": ".github/workflows/ci.yml"
+          "declared_in": ".github/workflows/ci.yml:29"
         },
         {
           "tool": "typescript",
           "version": "^6.0.3",
-          "declared_in": "package.json"
+          "declared_in": "package.json:170"
         }
       ],
       "technologies": [
@@ -59,7 +59,9 @@
         "dotenv",
         "zustand",
         "jsdom",
-        "postcss"
+        "postcss",
+        "chartjs",
+        "openapi"
       ],
       "start": {
         "command": "next start",
@@ -91,7 +93,7 @@
         {
           "tool": "typescript",
           "version": "^6.0.3",
-          "declared_in": "packages/api-client/package.json"
+          "declared_in": "packages/api-client/package.json:29"
         }
       ],
       "technologies": [
@@ -124,12 +126,12 @@
         {
           "tool": "node",
           "version": ">=20",
-          "declared_in": "packages/mcp/package.json"
+          "declared_in": "packages/mcp/package.json:22"
         },
         {
           "tool": "typescript",
           "version": "^6.0.3",
-          "declared_in": "packages/mcp/package.json"
+          "declared_in": "packages/mcp/package.json:43"
         }
       ],
       "technologies": [
@@ -197,6 +199,26 @@
       ]
     },
     {
+      "from": "@umami/mcp",
+      "to": "@umami/api-client",
+      "kind": "dependency",
+      "at": "packages/mcp/src/stdio.ts:2",
+      "via": "^0.81.0",
+      "declared_in": [
+        "packages/mcp/package.json:36"
+      ]
+    },
+    {
+      "from": "@umami/mcp",
+      "to": "umami",
+      "kind": "http",
+      "at": "packages/mcp/src/tools/websites.ts:25",
+      "via": "UMAMI_URL or UMAMI_API_URL, through the API client",
+      "declared_in": [
+        "packages/mcp/src/stdio.ts:44"
+      ]
+    },
+    {
       "from": "umami",
       "to": "@umami/api-client",
       "kind": "workspace-member",
@@ -220,8 +242,9 @@
         "app.json:7"
       ],
       "used_by": [
-        "src/lib/prisma.ts",
-        "scripts/check-db.js:18",
+        "src/lib/prisma.ts:891",
+        "src/lib/prisma.ts:761",
+        "scripts/check-db.js:47",
         "scripts/seed/index.ts:273"
       ]
     },
@@ -276,11 +299,15 @@
       "declared_in": [
         "scripts/build-geo.js:31",
         "scripts/download-country-names.js:13",
-        "scripts/download-language-names.js:13"
+        "scripts/download-language-names.js:13",
+        ".github/workflows/gitleaks.yml:32"
       ],
       "used_by": [
         "scripts/build-geo.js:47",
-        "scripts/download-language-names.js:25"
+        "scripts/download-language-names.js:25",
+        "scripts/download-country-names.js:24",
+        ".github/workflows/gitleaks.yml:32",
+        ".github/workflows/stale-issues.yml:13"
       ]
     },
     {
@@ -293,7 +320,13 @@
         ".github/workflows/gitleaks.yml",
         ".github/workflows/stale-issues.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/ci.yml:3",
+        ".github/workflows/cd.yml:3",
+        ".github/workflows/cd-cloud.yml:3",
+        ".github/workflows/gitleaks.yml:3",
+        ".github/workflows/stale-issues.yml:4"
+      ]
     },
     {
       "registry": "docker-hub",
@@ -302,7 +335,11 @@
         ".github/workflows/cd.yml:118",
         ".github/workflows/cd-cloud.yml:27"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/cd.yml:47",
+        ".github/workflows/cd.yml:120",
+        ".github/workflows/cd-cloud.yml:21"
+      ]
     },
     {
       "name": "GitHub Container Registry",
@@ -312,7 +349,12 @@
         "docker-compose.yml:4",
         "podman/podman-compose.yml:6"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/cd.yml:39",
+        ".github/workflows/cd.yml:109",
+        "docker-compose.yml:4",
+        "podman/podman-compose.yml:6"
+      ]
     },
     {
       "registry": "duckduckgo-icons",
@@ -325,7 +367,7 @@
       ]
     },
     {
-      "name": "Google Fonts",
+      "registry": "googlefonts",
       "type": "servizio o API",
       "declared_in": [
         "src/app/layout.tsx:3"
@@ -346,7 +388,9 @@
         "src/components/hooks/queries/useGoogleAdsQuery.ts:71",
         "src/components/hooks/queries/useSearchConsoleQuery.ts:57",
         "src/app/(main)/App.tsx:54",
-        "packages/api-client/src/client.ts:57"
+        "next.config.ts:204",
+        "packages/api-client/src/client.ts:57",
+        "packages/api-client/src/http.ts"
       ]
     },
     {
@@ -380,7 +424,10 @@
         "vercel.json:2",
         "src/app/.well-known/vercel/flags/route.ts:6"
       ],
-      "used_by": []
+      "used_by": [
+        "src/app/.well-known/vercel/flags/route.ts:6",
+        "next.config.ts:226"
+      ]
     },
     {
       "registry": "netlify",
@@ -389,7 +436,9 @@
         "netlify.toml:5",
         "package.json:145"
       ],
-      "used_by": []
+      "used_by": [
+        "netlify.toml:5"
+      ]
     },
     {
       "registry": "heroku",
@@ -397,7 +446,48 @@
       "declared_in": [
         "app.json:7"
       ],
-      "used_by": []
+      "used_by": [
+        "app.json:7"
+      ]
+    },
+    {
+      "registry": "npm",
+      "type": "servizio o API",
+      "declared_in": [
+        "scripts/bump-components.js:39",
+        "Dockerfile:22"
+      ],
+      "used_by": [
+        "scripts/bump-components.js:39",
+        "Dockerfile:18",
+        "Dockerfile:22",
+        ".github/workflows/ci.yml:31"
+      ]
+    },
+    {
+      "name": "Blacksmith",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/ci.yml:16"
+      ],
+      "used_by": [
+        ".github/workflows/ci.yml:16",
+        ".github/workflows/cd.yml:22",
+        ".github/workflows/cd-cloud.yml:12",
+        ".github/workflows/gitleaks.yml:14",
+        ".github/workflows/stale-issues.yml:8"
+      ]
+    },
+    {
+      "name": "Custom geolocation download server",
+      "type": "servizio o API",
+      "declared_in": [
+        "scripts/build-geo.js:22"
+      ],
+      "used_by": [
+        "scripts/build-geo.js:47",
+        "scripts/build-geo.js:55"
+      ]
     }
   ],
   "entry_points": {
@@ -3235,6 +3325,48 @@
         "name": "page hidden or left, for the Web Vitals",
         "symbol": "src/tracker/index.ts",
         "at": "src/tracker/index.ts:727"
+      },
+      {
+        "module": "umami",
+        "name": "JavaScript error nobody caught, where data-errors is set",
+        "symbol": "src/tracker/errors.ts",
+        "at": "src/tracker/errors.ts:185"
+      },
+      {
+        "module": "umami",
+        "name": "promise rejection nobody handled, where data-errors is set",
+        "symbol": "src/tracker/errors.ts",
+        "at": "src/tracker/errors.ts:197"
+      },
+      {
+        "module": "umami",
+        "name": "change of address through the history of the browser",
+        "symbol": "src/tracker/index.ts",
+        "at": "src/tracker/index.ts:409"
+      },
+      {
+        "module": "umami",
+        "name": "click, for the heatmap",
+        "symbol": "src/recorder/index.js",
+        "at": "src/recorder/index.js:625"
+      },
+      {
+        "module": "umami",
+        "name": "scroll, for the heatmap",
+        "symbol": "src/recorder/index.js",
+        "at": "src/recorder/index.js:624"
+      },
+      {
+        "module": "umami",
+        "name": "page hidden, for the heatmap",
+        "symbol": "src/recorder/index.js",
+        "at": "src/recorder/index.js:637"
+      },
+      {
+        "module": "umami",
+        "name": "page hidden or left, for the replay",
+        "symbol": "src/recorder/index.js",
+        "at": "src/recorder/index.js:677"
       }
     ],
     "test": [
@@ -3997,6 +4129,38 @@
       "path": "/api/websites/[websiteId]/goals/[goalId]",
       "handler": "src/app/api/websites/[websiteId]/goals/[goalId]/route.ts::GET",
       "through": "src/components/hooks/queries/useSavedDefinitionsQuery.ts:26"
+    },
+    {
+      "caller": "src/app/(main)/boards/[boardId]/BoardComponentSelect.tsx:178",
+      "module": "umami",
+      "method": "GET",
+      "path": "/api/websites/[websiteId]/goals",
+      "handler": "src/app/api/websites/[websiteId]/goals/route.ts::GET",
+      "through": "the report type 'goal' of src/app/(main)/boards/boardComponentRegistry.tsx:167"
+    },
+    {
+      "caller": "src/app/(main)/boards/[boardId]/BoardComponentSelect.tsx:178",
+      "module": "umami",
+      "method": "GET",
+      "path": "/api/websites/[websiteId]/funnels",
+      "handler": "src/app/api/websites/[websiteId]/funnels/route.ts::GET",
+      "through": "the report type 'funnel' of src/app/(main)/boards/boardComponentRegistry.tsx:185"
+    },
+    {
+      "caller": "src/components/input/SavedDefinitionEditButton.tsx:48",
+      "module": "umami",
+      "method": "DELETE",
+      "path": "/api/websites/[websiteId]/goals/[goalId]",
+      "handler": "src/app/api/websites/[websiteId]/goals/[goalId]/route.ts::DELETE",
+      "through": "the type of the saved goal, given by src/app/(main)/websites/[websiteId]/(reports)/goals/Goal.tsx:65"
+    },
+    {
+      "caller": "src/components/input/SavedDefinitionEditButton.tsx:48",
+      "module": "umami",
+      "method": "DELETE",
+      "path": "/api/websites/[websiteId]/funnels/[funnelId]",
+      "handler": "src/app/api/websites/[websiteId]/funnels/[funnelId]/route.ts::DELETE",
+      "through": "the type of the saved funnel, given by src/app/(main)/websites/[websiteId]/(reports)/funnels/Funnel.tsx:49"
     },
     {
       "caller": "src/components/hooks/queries/useFunnelQuery.ts:12",
@@ -5028,6 +5192,13 @@
       "what": "redirect of a refused session in cloud mode"
     },
     {
+      "caller": "next.config.ts:204",
+      "to": "Umami Cloud",
+      "method": "GET",
+      "path": "/script.js",
+      "what": "the hosted tracker, a rewrite of /script.js in cloud mode in production"
+    },
+    {
       "caller": "packages/api-client/src/http.ts:179",
       "to": "Umami Cloud",
       "method": null,
@@ -5070,18 +5241,39 @@
       "what": "country names"
     },
     {
-      "caller": "src/lib/prisma.ts:869",
+      "caller": ".github/workflows/gitleaks.yml:32",
+      "to": "github",
+      "method": "GET",
+      "path": "/gitleaks/gitleaks/releases/download/",
+      "what": "the release of the secret scanner"
+    },
+    {
+      "caller": ".github/workflows/stale-issues.yml:13",
+      "to": "github",
+      "method": null,
+      "path": null,
+      "what": "labels and closes the inactive issues"
+    },
+    {
+      "caller": "scripts/bump-components.js:39",
+      "to": "npm",
+      "method": null,
+      "path": null,
+      "what": "npm view: the newest published version of @umami/components"
+    },
+    {
+      "caller": "src/lib/prisma.ts:891",
       "to": "postgresql",
       "method": null,
       "path": null,
       "what": "every relational query; replicas of DATABASE_REPLICA_URL for reads"
     },
     {
-      "caller": "src/lib/clickhouse.ts:56",
+      "caller": "src/lib/clickhouse.ts:721",
       "to": "clickhouse",
       "method": null,
       "path": null,
-      "what": "analytics queries and inserts, where CLICKHOUSE_URL is set"
+      "what": "Run analytics queries on a configured ClickHouse client."
     },
     {
       "caller": "src/lib/redis.ts:17",
@@ -5095,7 +5287,35 @@
       "to": "apache_kafka",
       "method": null,
       "path": null,
-      "what": "messages of the topics event, event_data, session_data, session_link, session_replay and heatmap_event"
+      "what": "Send accumulated messages for event, event_data, session_data, session_link, session_replay or heatmap_event if the next accepted message would exceed the batch limit."
+    },
+    {
+      "caller": "src/lib/kafka.ts:128",
+      "to": "apache_kafka",
+      "method": null,
+      "path": null,
+      "what": "Send the remaining Kafka batch if it still contains messages."
+    },
+    {
+      "caller": "src/lib/clickhouse.ts:737",
+      "to": "clickhouse",
+      "method": null,
+      "path": null,
+      "what": "Insert rows into the target ClickHouse table on a configured client."
+    },
+    {
+      "caller": "scripts/build-geo.js:47",
+      "to": "Custom geolocation download server",
+      "method": "GET",
+      "path": "from GEO_DATABASE_URL",
+      "what": "Stream the configured compressed archive."
+    },
+    {
+      "caller": "scripts/build-geo.js:55",
+      "to": "Custom geolocation download server",
+      "method": "GET",
+      "path": "from GEO_DATABASE_URL",
+      "what": "Download a configured .mmdb directly and follow 301 or 302 responses."
     }
   ],
   "stores": {
@@ -5754,7 +5974,8 @@
         "src/queries/prisma/share.ts::deleteShare",
         "src/queries/prisma/share.ts::deleteSharesByEntityId",
         "src/queries/prisma/website.ts::deleteWebsite",
-        "src/queries/prisma/user.ts::deleteUser"
+        "src/queries/prisma/user.ts::deleteUser",
+        "src/queries/prisma/team.ts::deleteTeam"
       ],
       "reads": [
         "src/queries/prisma/share.ts::findShare",
@@ -5850,7 +6071,7 @@
     },
     "redis/session:{id}": {
       "node_type": "entità",
-      "kind": "redis key, one day",
+      "kind": "redis key, one day; nothing in the checkout calls fetchSession, its only writer and reader",
       "declared_in": [
         "src/lib/load.ts:27"
       ],
@@ -5859,6 +6080,19 @@
       ],
       "reads": [
         "src/lib/load.ts::fetchSession"
+      ]
+    },
+    "redis/session:claim:{websiteId}:{sessionId}": {
+      "node_type": "entità",
+      "kind": "redis key, with a lifetime; the identity that owns an anonymous session",
+      "declared_in": [
+        "src/queries/sql/sessions/tryClaimAnonymousSession.ts:139"
+      ],
+      "writes": [
+        "src/queries/sql/sessions/tryClaimAnonymousSession.ts::clickhouseQuery"
+      ],
+      "reads": [
+        "src/queries/sql/sessions/tryClaimAnonymousSession.ts::clickhouseQuery"
       ]
     },
     "redis/link:{slug}": {
@@ -6041,10 +6275,182 @@
         "src/lib/constants.ts:10"
       ],
       "writes": [
-        "src/app/(main)/App.tsx:39"
+        "src/app/(main)/App.tsx:39",
+        "src/app/(main)/App.tsx:47",
+        "src/components/input/TeamsButton.tsx:45"
       ],
       "reads": [
         "src/app/page.tsx:12"
+      ]
+    },
+    "localStorage/umami.locale": {
+      "node_type": "entità",
+      "kind": "browser local storage",
+      "declared_in": [
+        "src/lib/constants.ts:3"
+      ],
+      "writes": [
+        "src/components/hooks/useLocale.ts:47"
+      ],
+      "reads": [
+        "src/store/app.ts:19"
+      ]
+    },
+    "localStorage/umami.timezone": {
+      "node_type": "entità",
+      "kind": "browser local storage",
+      "declared_in": [
+        "src/lib/constants.ts:4"
+      ],
+      "writes": [
+        "src/components/hooks/useTimezone.ts:16"
+      ],
+      "reads": [
+        "src/store/app.ts:21"
+      ]
+    },
+    "localStorage/umami.date-range": {
+      "node_type": "entità",
+      "kind": "browser local storage",
+      "declared_in": [
+        "src/lib/constants.ts:5"
+      ],
+      "writes": [
+        "src/app/(main)/settings/preferences/DateRangeSetting.tsx:13",
+        "src/app/(main)/settings/preferences/DateRangeSetting.tsx:18"
+      ],
+      "reads": [
+        "src/store/app.ts:23",
+        "src/app/(main)/settings/preferences/DateRangeSetting.tsx:10",
+        "src/components/hooks/useDateRange.ts:16",
+        "src/components/input/UnitFilter.tsx:38"
+      ]
+    },
+    "localStorage/umami.timeFormat": {
+      "node_type": "entità",
+      "kind": "browser local storage",
+      "declared_in": [
+        "src/lib/constants.ts:6"
+      ],
+      "writes": [
+        "src/app/(main)/settings/preferences/TimeFormatSetting.tsx:14"
+      ],
+      "reads": [
+        "src/store/app.ts:22"
+      ]
+    },
+    "localStorage/umami.theme": {
+      "node_type": "entità",
+      "kind": "browser local storage",
+      "declared_in": [
+        "src/lib/constants.ts:7"
+      ],
+      "writes": [],
+      "reads": [
+        "src/store/app.ts:20"
+      ]
+    },
+    "localStorage/umami.currency": {
+      "node_type": "entità",
+      "kind": "browser local storage",
+      "declared_in": [
+        "src/lib/constants.ts:8"
+      ],
+      "writes": [
+        "src/app/(main)/websites/[websiteId]/(reports)/revenue/Revenue.tsx:60"
+      ],
+      "reads": [
+        "src/app/(main)/websites/[websiteId]/(reports)/revenue/Revenue.tsx:48",
+        "src/app/(main)/websites/[websiteId]/(reports)/revenue/useBoardRevenueCurrency.ts:5"
+      ]
+    },
+    "localStorage/umami.dashboard": {
+      "node_type": "entità",
+      "kind": "browser local storage, of a store no other file imports",
+      "declared_in": [
+        "src/lib/constants.ts:9"
+      ],
+      "writes": [
+        "src/store/dashboard.ts:19"
+      ],
+      "reads": [
+        "src/store/dashboard.ts:14"
+      ]
+    },
+    "localStorage/umami.events.tab": {
+      "node_type": "entità",
+      "kind": "browser local storage",
+      "declared_in": [
+        "src/app/(main)/websites/[websiteId]/events/EventsPage.tsx:15"
+      ],
+      "writes": [
+        "src/app/(main)/websites/[websiteId]/events/EventsPage.tsx:22"
+      ],
+      "reads": [
+        "src/app/(main)/websites/[websiteId]/events/EventsPage.tsx:18"
+      ]
+    },
+    "localStorage/umami.sessions.tab": {
+      "node_type": "entità",
+      "kind": "browser local storage",
+      "declared_in": [
+        "src/app/(main)/websites/[websiteId]/sessions/SessionsPage.tsx:12"
+      ],
+      "writes": [
+        "src/app/(main)/websites/[websiteId]/sessions/SessionsPage.tsx:19"
+      ],
+      "reads": [
+        "src/app/(main)/websites/[websiteId]/sessions/SessionsPage.tsx:15"
+      ]
+    },
+    "localStorage/umami.replays.tab": {
+      "node_type": "entità",
+      "kind": "browser local storage",
+      "declared_in": [
+        "src/app/(main)/websites/[websiteId]/replays/ReplaysPage.tsx:16"
+      ],
+      "writes": [
+        "src/app/(main)/websites/[websiteId]/replays/ReplaysPage.tsx:26"
+      ],
+      "reads": [
+        "src/app/(main)/websites/[websiteId]/replays/ReplaysPage.tsx:19"
+      ]
+    },
+    "localStorage/umami.datagrid.displayMode": {
+      "node_type": "entità",
+      "kind": "browser local storage",
+      "declared_in": [
+        "src/components/common/DataGrid.tsx:31"
+      ],
+      "writes": [
+        "src/components/common/DataGrid.tsx:74"
+      ],
+      "reads": [
+        "src/components/common/DataGrid.tsx:66"
+      ]
+    },
+    "localStorage/share:navCollapsed": {
+      "node_type": "entità",
+      "kind": "browser local storage",
+      "declared_in": [
+        "src/app/share/[slug]/[[...path]]/SharePage.tsx:64"
+      ],
+      "writes": [
+        "src/app/share/[slug]/[[...path]]/SharePage.tsx:68"
+      ],
+      "reads": [
+        "src/app/share/[slug]/[[...path]]/SharePage.tsx:64"
+      ]
+    },
+    "localStorage/umami.disabled": {
+      "node_type": "entità",
+      "kind": "browser local storage of the tracked website; a visitor or the website sets it to stop the tracker",
+      "declared_in": [
+        "src/tracker/index.ts:459"
+      ],
+      "writes": [],
+      "reads": [
+        "src/tracker/index.ts:459"
       ]
     },
     "sessionStorage/umami.partial-token": {
@@ -6059,6 +6465,19 @@
       ],
       "reads": [
         "src/app/login/two-factor/LoginTwoFactorPage.tsx:35"
+      ]
+    },
+    "sessionStorage/umami.return-url": {
+      "node_type": "entità",
+      "kind": "browser session storage; nothing in the checkout calls its writer",
+      "declared_in": [
+        "src/lib/return-url.ts:3"
+      ],
+      "writes": [
+        "src/lib/return-url.ts::setReturnUrl"
+      ],
+      "reads": [
+        "src/lib/return-url.ts::consumeReturnUrl"
       ]
     },
     "filesystem/geo/GeoLite2-City.mmdb": {
@@ -6085,7 +6504,22 @@
         "scripts/update-tracker.js:13"
       ],
       "reads": [
-        "scripts/update-tracker.js:11"
+        "scripts/update-tracker.js:11",
+        "src/app/(main)/App.tsx:134"
+      ]
+    },
+    "filesystem/public/recorder.js": {
+      "node_type": "filesystem",
+      "kind": "built file",
+      "declared_in": [
+        "rollup.recorder.config.js:10"
+      ],
+      "writes": [
+        "rollup.recorder.config.js:10"
+      ],
+      "reads": [
+        "src/app/(main)/App.tsx:145",
+        "src/app/(main)/console/[websiteId]/TestConsolePage.tsx:123"
       ]
     },
     "filesystem/public/openapi.json": {
@@ -6187,20 +6621,1031 @@
       "reads": [
         "src/lib/detect.ts:96"
       ]
+    },
+    {
+      "key": "DATABASE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:10",
+        "docker-compose.yml:8",
+        "docker-compose.test.yml:34",
+        "podman/podman-compose.yml:10",
+        "podman/env.sample:5",
+        "Dockerfile:40",
+        "README.md:46"
+      ],
+      "reads": [
+        "src/lib/prisma.ts:869"
+      ]
+    },
+    {
+      "key": "DIRECT_DATABASE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/check-db.js:74"
+      ],
+      "reads": [
+        "scripts/check-db.js:74"
+      ]
+    },
+    {
+      "key": "DATABASE_REPLICA_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/prisma.ts:882"
+      ],
+      "reads": [
+        "src/lib/prisma.ts:882"
+      ]
+    },
+    {
+      "key": "DATABASE_TYPE",
+      "kind": "environment variable",
+      "declared_in": [
+        "podman/podman-compose.yml:11",
+        "podman/env.sample:8"
+      ],
+      "reads": [
+        "scripts/check-env.js:21"
+      ]
+    },
+    {
+      "key": "APP_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:9",
+        "docker-compose.yml:10",
+        "docker-compose.test.yml:35",
+        "podman/podman-compose.yml:12",
+        "podman/env.sample:11",
+        "app.json:9",
+        "README.md:47"
+      ],
+      "reads": [
+        "src/lib/app-secret.ts:2"
+      ]
+    },
+    {
+      "key": "TWO_FACTOR_ENCRYPTION_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:12",
+        "docker-compose.test.yml:36"
+      ],
+      "reads": [
+        "src/lib/two-factor/crypto.ts:12"
+      ]
+    },
+    {
+      "key": "CLICKHOUSE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.test.yml:103"
+      ],
+      "reads": [
+        "src/lib/clickhouse.ts:41"
+      ]
+    },
+    {
+      "key": "REDIS_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/redis.ts:109"
+      ],
+      "reads": [
+        "src/lib/redis.ts:109"
+      ]
+    },
+    {
+      "key": "KAFKA_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/kafka.ts:41"
+      ],
+      "reads": [
+        "src/lib/kafka.ts:41"
+      ]
+    },
+    {
+      "key": "KAFKA_BROKER",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/kafka.ts:42"
+      ],
+      "reads": [
+        "src/lib/kafka.ts:42"
+      ]
+    },
+    {
+      "key": "KAFKA_SASL_MECHANISM",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/kafka.ts:44"
+      ],
+      "reads": [
+        "src/lib/kafka.ts:44"
+      ]
+    },
+    {
+      "key": "KAFKA_SSL_ALLOW_UNAUTHORIZED",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/kafka.ts:50"
+      ],
+      "reads": [
+        "src/lib/kafka.ts:50"
+      ]
+    },
+    {
+      "key": "KAFKA_MAX_MESSAGE_BYTES",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/kafka.ts:21"
+      ],
+      "reads": [
+        "src/lib/kafka.ts:21"
+      ]
+    },
+    {
+      "key": "API_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "podman/env.sample:16"
+      ],
+      "reads": [
+        "next.config.ts:14"
+      ]
+    },
+    {
+      "key": "BASE_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:38"
+      ],
+      "reads": [
+        "next.config.ts:15"
+      ]
+    },
+    {
+      "key": "CLOUD_MODE",
+      "kind": "environment variable",
+      "declared_in": [
+        "next.config.ts:16"
+      ],
+      "reads": [
+        "next.config.ts:16"
+      ]
+    },
+    {
+      "key": "CLOUD_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "next.config.ts:17"
+      ],
+      "reads": [
+        "next.config.ts:17"
+      ]
+    },
+    {
+      "key": "COLLECT_API_ENDPOINT",
+      "kind": "environment variable",
+      "declared_in": [
+        "rollup.tracker.config.js:16"
+      ],
+      "reads": [
+        "rollup.tracker.config.js:16"
+      ]
+    },
+    {
+      "key": "COLLECT_API_HOST",
+      "kind": "environment variable",
+      "declared_in": [
+        "rollup.tracker.config.js:15"
+      ],
+      "reads": [
+        "rollup.tracker.config.js:15"
+      ]
+    },
+    {
+      "key": "CORS_MAX_AGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "next.config.ts:19"
+      ],
+      "reads": [
+        "next.config.ts:19"
+      ]
+    },
+    {
+      "key": "DEFAULT_CURRENCY",
+      "kind": "environment variable",
+      "declared_in": [
+        "next.config.ts:20"
+      ],
+      "reads": [
+        "next.config.ts:20"
+      ]
+    },
+    {
+      "key": "DEFAULT_LOCALE",
+      "kind": "environment variable",
+      "declared_in": [
+        "next.config.ts:21"
+      ],
+      "reads": [
+        "next.config.ts:21"
+      ]
+    },
+    {
+      "key": "FORCE_SSL",
+      "kind": "environment variable",
+      "declared_in": [
+        "next.config.ts:22"
+      ],
+      "reads": [
+        "next.config.ts:22"
+      ]
+    },
+    {
+      "key": "TRACKER_SCRIPT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "next.config.ts:23"
+      ],
+      "reads": [
+        "next.config.ts:23"
+      ]
+    },
+    {
+      "key": "TRACKER_SCRIPT_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "next.config.ts:24"
+      ],
+      "reads": [
+        "next.config.ts:24"
+      ]
+    },
+    {
+      "key": "UMAMI_SELF_TRACK",
+      "kind": "environment variable",
+      "declared_in": [
+        "next.config.ts:25"
+      ],
+      "reads": [
+        "next.config.ts:25"
+      ]
+    },
+    {
+      "key": "UMAMI_SELF_RECORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "next.config.ts:26"
+      ],
+      "reads": [
+        "next.config.ts:26"
+      ]
+    },
+    {
+      "key": "ALLOWED_FRAME_URLS",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/csp.ts:15"
+      ],
+      "reads": [
+        "src/lib/csp.ts:15"
+      ]
+    },
+    {
+      "key": "CLIENT_IP_HEADER",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/ip.ts:180"
+      ],
+      "reads": [
+        "src/lib/ip.ts:180"
+      ]
+    },
+    {
+      "key": "TRUSTED_PROXIES",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/ip.ts:73"
+      ],
+      "reads": [
+        "src/lib/ip.ts:73"
+      ]
+    },
+    {
+      "key": "DISABLE_BOT_CHECK",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.test.yml:38"
+      ],
+      "reads": [
+        "src/app/api/send/route.ts:97"
+      ]
+    },
+    {
+      "key": "DISABLE_LOGIN",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/app/login/page.tsx:7"
+      ],
+      "reads": [
+        "src/app/login/page.tsx:7",
+        "docker/proxy.ts:78"
+      ]
+    },
+    {
+      "key": "DISABLE_TELEMETRY",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.test.yml:39"
+      ],
+      "reads": [
+        "scripts/postbuild.js:5"
+      ]
+    },
+    {
+      "key": "DISABLE_UI",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/app/layout.tsx:21"
+      ],
+      "reads": [
+        "src/app/layout.tsx:21"
+      ]
+    },
+    {
+      "key": "DISABLE_UPDATES",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.test.yml:40"
+      ],
+      "reads": [
+        "src/lib/config.ts:29"
+      ]
+    },
+    {
+      "key": "ENABLE_CLIENT_SALT",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/collection-session.ts:109"
+      ],
+      "reads": [
+        "src/lib/collection-session.ts:109"
+      ]
+    },
+    {
+      "key": "ENABLE_TEST_CONSOLE",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/app/(main)/console/[websiteId]/page.tsx:5"
+      ],
+      "reads": [
+        "src/app/(main)/console/[websiteId]/page.tsx:5"
+      ]
+    },
+    {
+      "key": "ERRORS_PER_MINUTE",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/queries/sql/errors/store.ts:8"
+      ],
+      "reads": [
+        "src/queries/sql/errors/store.ts:8"
+      ]
+    },
+    {
+      "key": "FAVICON_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/config.ts:22"
+      ],
+      "reads": [
+        "src/lib/config.ts:22"
+      ]
+    },
+    {
+      "key": "FEATURE_FLAGS",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/flags.ts:8"
+      ],
+      "reads": [
+        "src/lib/flags.ts:8"
+      ]
+    },
+    {
+      "key": "GEOLITE_DB_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/detect.ts:117"
+      ],
+      "reads": [
+        "src/lib/detect.ts:117"
+      ]
+    },
+    {
+      "key": "IGNORE_IP",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/detect.ts:151"
+      ],
+      "reads": [
+        "src/lib/detect.ts:151"
+      ]
+    },
+    {
+      "key": "LINKS_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/config.ts:23"
+      ],
+      "reads": [
+        "src/lib/config.ts:23"
+      ]
+    },
+    {
+      "key": "PIXELS_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/config.ts:24"
+      ],
+      "reads": [
+        "src/lib/config.ts:24"
+      ]
+    },
+    {
+      "key": "PRIVATE_MODE",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/config.ts:25"
+      ],
+      "reads": [
+        "src/lib/config.ts:25"
+      ]
+    },
+    {
+      "key": "LOG_QUERY",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/prisma.ts:734"
+      ],
+      "reads": [
+        "src/lib/prisma.ts:734",
+        "src/lib/prisma.ts:883",
+        "src/lib/clickhouse.ts:715"
+      ]
+    },
+    {
+      "key": "MCP_ENABLED",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.test.yml:41",
+        "packages/mcp/README.md:73"
+      ],
+      "reads": [
+        "src/app/mcp/route.ts:44"
+      ]
+    },
+    {
+      "key": "REMOVE_TRAILING_SLASH",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/app/api/send/route.ts:170"
+      ],
+      "reads": [
+        "src/app/api/send/route.ts:170"
+      ]
+    },
+    {
+      "key": "SALT_ROTATION",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/collection-session.ts:106"
+      ],
+      "reads": [
+        "src/lib/collection-session.ts:106"
+      ]
+    },
+    {
+      "key": "SKIP_LOCATION_HEADERS",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/detect.ts:95"
+      ],
+      "reads": [
+        "src/lib/detect.ts:95"
+      ]
+    },
+    {
+      "key": "USE_UUIDV7",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/crypto.ts:66"
+      ],
+      "reads": [
+        "src/lib/crypto.ts:66"
+      ]
+    },
+    {
+      "key": "PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:106"
+      ],
+      "reads": [
+        "scripts/start-env.js:5"
+      ]
+    },
+    {
+      "key": "HOSTNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:105",
+        "scripts/start-docker.sh:20"
+      ],
+      "reads": [
+        "scripts/start-env.js:6"
+      ]
+    },
+    {
+      "key": "NODE_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:55"
+      ],
+      "reads": [
+        "next.config.ts:11"
+      ]
+    },
+    {
+      "key": "NEXT_PHASE",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/instrumentation.ts:6"
+      ],
+      "reads": [
+        "src/instrumentation.ts:6"
+      ]
+    },
+    {
+      "key": "NODE_OPTIONS",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:57"
+      ],
+      "reads": [
+        "Dockerfile:57"
+      ]
+    },
+    {
+      "key": "NODE_IMAGE_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:7"
+      ],
+      "reads": [
+        "Dockerfile:7"
+      ]
+    },
+    {
+      "key": "PNPM_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:18"
+      ],
+      "reads": [
+        "Dockerfile:18"
+      ]
+    },
+    {
+      "key": "PRISMA_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:79"
+      ],
+      "reads": [
+        "Dockerfile:79"
+      ]
+    },
+    {
+      "key": "VERCEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "next.config.ts:12"
+      ],
+      "reads": [
+        "next.config.ts:12"
+      ]
+    },
+    {
+      "key": "NETLIFY",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/seed-data.ts:99"
+      ],
+      "reads": [
+        "scripts/seed-data.ts:99"
+      ]
+    },
+    {
+      "key": "RAILWAY_ENVIRONMENT",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/seed-data.ts:99"
+      ],
+      "reads": [
+        "scripts/seed-data.ts:99"
+      ]
+    },
+    {
+      "key": "SKIP_BUILD_GEO",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.test.yml:22",
+        "Dockerfile:43"
+      ],
+      "reads": [
+        "scripts/build-geo.js:9"
+      ]
+    },
+    {
+      "key": "BUILD_GEO",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/build-geo.js:14"
+      ],
+      "reads": [
+        "scripts/build-geo.js:14"
+      ]
+    },
+    {
+      "key": "GEO_DATABASE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/build-geo.js:22"
+      ],
+      "reads": [
+        "scripts/build-geo.js:22"
+      ]
+    },
+    {
+      "key": "MAXMIND_LICENSE_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/build-geo.js:29"
+      ],
+      "reads": [
+        "scripts/build-geo.js:29"
+      ]
+    },
+    {
+      "key": "SKIP_DB_CHECK",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:11"
+      ],
+      "reads": [
+        "scripts/check-db.js:11"
+      ]
+    },
+    {
+      "key": "SKIP_DB_MIGRATION",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/check-db.js:73"
+      ],
+      "reads": [
+        "scripts/check-db.js:73"
+      ]
+    },
+    {
+      "key": "OPENAPI_REQUIRE_EXPLICIT",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/check-openapi.ts:11"
+      ],
+      "reads": [
+        "scripts/check-openapi.ts:11"
+      ]
+    },
+    {
+      "key": "CI",
+      "kind": "environment variable",
+      "declared_in": [
+        "playwright.config.ts:10"
+      ],
+      "reads": [
+        "playwright.config.ts:10"
+      ]
+    },
+    {
+      "key": "TZ",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/app/(main)/websites/[websiteId]/(reports)/retention/Retention.test.tsx:40"
+      ],
+      "reads": [
+        "src/app/(main)/websites/[websiteId]/(reports)/retention/Retention.test.tsx:40"
+      ]
+    },
+    {
+      "key": "PLAYWRIGHT_BASE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/test-api.ts:365"
+      ],
+      "reads": [
+        "playwright.config.ts:5"
+      ]
+    },
+    {
+      "key": "PLAYWRIGHT_SKIP_WEB_SERVER",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/test-api.ts:365"
+      ],
+      "reads": [
+        "playwright.config.ts:22"
+      ]
+    },
+    {
+      "key": "PLAYWRIGHT_WEB_SERVER_COMMAND",
+      "kind": "environment variable",
+      "declared_in": [
+        "playwright.config.ts:25"
+      ],
+      "reads": [
+        "playwright.config.ts:25"
+      ]
+    },
+    {
+      "key": "UMAMI_USER",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/e2e/helpers.ts:13"
+      ],
+      "reads": [
+        "tests/e2e/helpers.ts:13"
+      ]
+    },
+    {
+      "key": "UMAMI_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/e2e/helpers.ts:14"
+      ],
+      "reads": [
+        "tests/e2e/helpers.ts:14"
+      ]
+    },
+    {
+      "key": "UMAMI_USER_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/e2e/helpers.ts:15"
+      ],
+      "reads": [
+        "tests/e2e/helpers.ts:15"
+      ]
+    },
+    {
+      "key": "UMAMI_TEST_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/test-api.ts:33"
+      ],
+      "reads": [
+        "scripts/test-api.ts:31"
+      ]
+    },
+    {
+      "key": "UMAMI_TEST_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.test.yml:18"
+      ],
+      "reads": [
+        "docker-compose.test.yml:18"
+      ]
+    },
+    {
+      "key": "COMPOSE_PROJECT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/test-api.ts:30"
+      ],
+      "reads": [
+        "scripts/test-api.ts:30"
+      ]
+    },
+    {
+      "key": "UMAMI_TEST_DB",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/test-api.ts:374"
+      ],
+      "reads": [
+        "tests/api/seed/setup.ts:198"
+      ]
+    },
+    {
+      "key": "API_COVERAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/test-api.ts:375"
+      ],
+      "reads": [
+        "tests/api/coverage/reporter.ts:20"
+      ]
+    },
+    {
+      "key": "API_SKIP_SEED",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/api/global-setup.ts:99"
+      ],
+      "reads": [
+        "tests/api/global-setup.ts:99"
+      ]
+    },
+    {
+      "key": "API_ALLOW_DESTRUCTIVE",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/api/paths.ts:40"
+      ],
+      "reads": [
+        "tests/api/paths.ts:40"
+      ]
+    },
+    {
+      "key": "UMAMI_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/mcp/README.md:84"
+      ],
+      "reads": [
+        "packages/mcp/src/stdio.ts:28"
+      ]
+    },
+    {
+      "key": "UMAMI_API_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/mcp/README.md:95"
+      ],
+      "reads": [
+        "packages/mcp/src/stdio.ts:27"
+      ]
+    },
+    {
+      "key": "UMAMI_API_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/mcp/README.md:85"
+      ],
+      "reads": [
+        "packages/mcp/src/stdio.ts:29"
+      ]
+    },
+    {
+      "key": "UMAMI_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/mcp/README.md:107"
+      ],
+      "reads": [
+        "packages/mcp/src/stdio.ts:30"
+      ]
+    },
+    {
+      "key": "DOCKER_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:48",
+        ".github/workflows/cd-cloud.yml:28"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:48"
+      ]
+    },
+    {
+      "key": "DOCKER_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:49",
+        ".github/workflows/cd-cloud.yml:29"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:49"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd.yml:41",
+        ".github/workflows/stale-issues.yml:24"
+      ],
+      "reads": [
+        ".github/workflows/cd.yml:41"
+      ]
+    },
+    {
+      "key": "GITLEAKS_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/gitleaks.yml:25"
+      ],
+      "reads": [
+        ".github/workflows/gitleaks.yml:32"
+      ]
+    },
+    {
+      "key": "GITLEAKS_SHA256",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/gitleaks.yml:26"
+      ],
+      "reads": [
+        ".github/workflows/gitleaks.yml:34"
+      ]
+    },
+    {
+      "key": "BASE_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/gitleaks.yml:40"
+      ],
+      "reads": [
+        ".github/workflows/gitleaks.yml:45"
+      ]
+    },
+    {
+      "key": "HEAD_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/gitleaks.yml:41"
+      ],
+      "reads": [
+        ".github/workflows/gitleaks.yml:50"
+      ]
+    },
+    {
+      "key": "DEFAULT_BRANCH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/gitleaks.yml:42"
+      ],
+      "reads": [
+        ".github/workflows/gitleaks.yml:46"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd-cloud.yml:19"
+      ],
+      "reads": [
+        ".github/workflows/cd-cloud.yml:19",
+        ".github/workflows/cd.yml:103",
+        ".github/workflows/cd.yml:104"
+      ]
+    },
+    {
+      "key": "RUNNER_TEMP",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/gitleaks.yml:28"
+      ],
+      "reads": [
+        ".github/workflows/gitleaks.yml:28"
+      ]
+    },
+    {
+      "key": "GITHUB_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/gitleaks.yml:36"
+      ],
+      "reads": [
+        ".github/workflows/gitleaks.yml:36"
+      ]
     }
   ],
   "gaps": [
     {
-      "what": "The routes and pages are files: no line writes a path, so every entry carries the method's name as its literal.",
+      "what": "Next derives paths from files. Route handlers declare HTTP methods, while page components are identified by their file location and export.",
       "class": "file_based_routing"
     },
     {
-      "what": "Every page reaches the API through useApi, which adds /api or API_URL and the base path, and through useUpdateQuery (POST) and useDeleteQuery (DELETE): the joined caller is the line that writes the path.",
+      "what": "The joined caller often supplies the path to useApi, useUpdateQuery (POST) or useDeleteQuery (DELETE). In src/lib/api-url.ts:34–44, absolute URLs pass through unchanged and app routes bypass the configured API URL.",
       "class": "wrapper_call"
-    },
-    {
-      "what": "Two callers whose path holds a property are not joined: src/app/(main)/boards/[boardId]/BoardComponentSelect.tsx:178 (GET /websites/{id}/{type}s) and src/components/input/SavedDefinitionEditButton.tsx:48 (DELETE /websites/{id}/{type}s/{id}); goals and funnels are the routes of that shape.",
-      "class": "dynamic_path"
     },
     {
       "what": "src/app/(main)/teams/[teamId]/TeamWebsiteRemoveButton.tsx:7 calls DELETE /api/teams/[teamId]/websites/[websiteId], which no route of the project serves.",
@@ -6211,19 +7656,19 @@
       "class": "forbidden_link"
     },
     {
-      "what": "Routes without a caller in the checkout: POST /api/auth/sso, POST /api/batch, GET /api/me, GET /api/me/teams, POST /api/share, GET /api/teams, GET /api/teams/[teamId]/users/[userId], GET /api/websites/[websiteId]/annotations/[annotationId], /event-data, /event-data/events, OPTIONS of /api/record and of the recorder configuration (browser preflights), the 16 routes of /compat, /mcp and /.well-known/vercel/flags. They are the public API.",
+      "what": "Routes without a caller in the checkout: GET /q/[slug] and GET /p/[slug] (the addresses visitors open), POST /api/auth/sso, POST /api/batch, GET /api/me, GET /api/me/teams, POST /api/share, GET /api/teams, GET /api/teams/[teamId]/users/[userId], GET /api/websites/[websiteId]/annotations/[annotationId], /event-data, /event-data/events, OPTIONS of /api/record and of the recorder configuration (browser preflights), the 16 routes of /compat, /mcp and /.well-known/vercel/flags. They are the public API.",
       "class": "no_caller"
     },
     {
-      "what": "The 176 operations of packages/api-client/src/generated/operations.ts are generated from the routes; only the ones the MCP tools call are joined.",
+      "what": "The 174 operations of packages/api-client/src/generated/operations.ts are generated from the routes; only the ones the MCP tools call are joined.",
       "class": "generated_client"
     },
     {
-      "what": "The callers of the tests (25 API specs, 9 browser specs and the unit tests) are not enumerated beyond the health check.",
+      "what": "The callers of the tests (25 API specs, 8 browser specs with their setup file and the unit tests) are not enumerated beyond the health check.",
       "class": "not_enumerated"
     },
     {
-      "what": "Links between pages (96 lines with an href or a router call) and buttons that only change the view are not enumerated as actions; the 62 actions are those that write to the API or export from it.",
+      "what": "Links between pages (158 lines of the .tsx files with an href, router.push or router.replace, addresses outside the app included) and buttons that only change the view are not enumerated as actions; the 62 actions are those that write to the API or export from it.",
       "class": "not_enumerated"
     },
     {
@@ -6231,7 +7676,7 @@
       "class": "dynamic_import"
     },
     {
-      "what": "@umami/mcp declares @umami/api-client ^0.81.0 and the lockfile resolves it from the registry, not from the workspace (pnpm-lock.yaml:347): no module edge is drawn between them, although the two are the same package by name and the embedded server passes the workspace copy.",
+      "what": "@umami/mcp declares @umami/api-client ^0.81.0 and the lockfile resolves it to 0.81.0 of the registry, not to the workspace (pnpm-lock.yaml:347): the module edge is the declared dependency, whose prepack also builds the workspace package (packages/mcp/package.json:29), while the installed copy is the published one.",
       "class": "version_split"
     },
     {
@@ -6257,6 +7702,10 @@
     {
       "what": "484 files of public/intl and public/images, 106 generated contracts beside the routes and the SVG components are data or generated and were not read.",
       "class": "data_and_generated"
+    },
+    {
+      "what": "No line of the checkout writes localStorage/umami.theme: the useTheme of @umami/react-zen, which is not in the checkout, is what ThemeSetting.tsx calls. umami.disabled is only read by the tracker.",
+      "class": "unwritten_store"
     }
   ]
 }

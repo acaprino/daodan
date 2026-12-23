@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "anything-llm",
   "commit": "b01447009150507ae0cfd1304e3492fcaf2a92d8",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -124,7 +124,7 @@
           }
         ]
       },
-      "what": "Installs the root dependencies (Jest, concurrently) from the lockfile in CI.",
+      "what": "Installs the root dependencies (Jest, concurrently) in CI; no root yarn.lock is committed (.gitignore:10), so --frozen-lockfile has no lockfile to hold to there.",
       "in_daodan": "not measured"
     },
     {
@@ -223,9 +223,7 @@
       "kind": "prepares",
       "unit": "anything-llm",
       "targets": [
-        "anything-llm-server",
-        "anything-llm-frontend",
-        "anything-llm-document-collector"
+        "anything-llm-server"
       ],
       "root": ".",
       "argv": [
@@ -281,8 +279,9 @@
           }
         ]
       },
-      "what": "Creates the env files and the SQLite database (generate, migrate, seed) before the tests.",
-      "in_daodan": "not measured"
+      "what": "Generates the Prisma client, applies the migrations and seeds the database in CI; yarn setup:envs creates the env files on the same line.",
+      "in_daodan": "not measured",
+      "note": "The three install steps run only on a cache miss for the corresponding package. The collector step also sets PUPPETEER_SKIP_DOWNLOAD and SHARP_IGNORE_GLOBAL_LIBVIPS at lines 69–70."
     },
     {
       "kind": "prepares",
@@ -309,9 +308,13 @@
           }
         ]
       },
-      "note": "CONTRIBUTING.md:76 tells the same command to contributors.",
       "what": "Installs the dependencies of server, collector and frontend, copies the env templates and creates the database.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "CONTRIBUTING.md:76",
+        "README.md:205",
+        "server/utils/prisma/PRISMA.md:10"
+      ]
     },
     {
       "kind": "prepares",
@@ -338,6 +341,14 @@
           },
           {
             "name": "frontend/.env.example",
+            "at": "package.json:25"
+          },
+          {
+            "name": "collector/.env.example",
+            "at": "package.json:25"
+          },
+          {
+            "name": "docker/.env.example",
             "at": "package.json:25"
           }
         ]
@@ -415,7 +426,10 @@
       "declared_in": "package.json:33",
       "has": "\"prisma:setup\":",
       "what": "Runs prisma generate, migrate and seed in order.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "server/utils/prisma/PRISMA.md:27"
+      ]
     },
     {
       "kind": "prepares",
@@ -469,7 +483,10 @@
       "targets": [
         "anything-llm-server"
       ],
-      "whole_system": true
+      "whole_system": true,
+      "also_in": [
+        "README.md:207"
+      ]
     },
     {
       "kind": "starts",
@@ -490,7 +507,10 @@
       "targets": [
         "anything-llm-document-collector"
       ],
-      "whole_system": true
+      "whole_system": true,
+      "also_in": [
+        "README.md:209"
+      ]
     },
     {
       "kind": "starts",
@@ -521,7 +541,10 @@
       "targets": [
         "anything-llm-frontend"
       ],
-      "whole_system": true
+      "whole_system": true,
+      "also_in": [
+        "README.md:208"
+      ]
     },
     {
       "kind": "starts",
@@ -624,7 +647,10 @@
       },
       "note": "Open http://localhost:3000; the frontend talks to the server at the VITE_API_BASE of frontend/.env.",
       "what": "Runs server, frontend and collector together in development mode with concurrently.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "CONTRIBUTING.md:83"
+      ]
     },
     {
       "kind": "starts",
@@ -723,7 +749,8 @@
       "declared_in": "server/package.json:17",
       "has": "./swagger/init.js",
       "what": "Generates the OpenAPI document of the developer API.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The package script swagger (server/package.json:17) runs it; nodemon calls that script."
     },
     {
       "kind": "prepares",
@@ -769,7 +796,10 @@
       "port_in": "server/index.js:198",
       "note": "The configuration comment says nodemon and yarn are avoided because they break breakpoints.",
       "what": "Starts index.js under the VS Code Node debugger with NODE_ENV=development.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        ".devcontainer/README.md:70"
+      ]
     },
     {
       "kind": "starts",
@@ -825,7 +855,15 @@
       "port": 3000,
       "port_in": "frontend/vite.config.js:21",
       "what": "Starts the Vite dev server and opens the browser.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "yarn setup",
+            "at": "package.json:24"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -860,7 +898,10 @@
       "declared_in": "frontend/package.json:9",
       "has": "\"build\":",
       "also_in": [
-        "docker/Dockerfile:150"
+        "docker/Dockerfile:150",
+        "cloud-deployments/openshift/Dockerfile:176",
+        "BARE_METAL.md:45",
+        "BARE_METAL.md:87"
       ],
       "what": "Builds the frontend with vite build and renames dist/index.html to _index.html in the postbuild script.",
       "in_daodan": "not measured"
@@ -880,7 +921,10 @@
       "declared_in": "docker/Dockerfile:148",
       "has": "yarn install --network-timeout 100000",
       "what": "Installs the frontend dependencies in the frontend-build stage of the Docker image.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "cloud-deployments/openshift/Dockerfile:174"
+      ]
     },
     {
       "kind": "debug",
@@ -911,7 +955,10 @@
       "port": 3000,
       "port_in": "frontend/vite.config.js:21",
       "what": "Starts the Vite dev server under the VS Code Node debugger with NODE_ENV=development.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        ".devcontainer/README.md:71"
+      ]
     },
     {
       "kind": "debug",
@@ -935,7 +982,10 @@
       "port": 3000,
       "port_in": ".vscode/launch.json:63",
       "what": "Opens Edge on http://localhost:3000 under the VS Code browser debugger.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        ".devcontainer/README.md:71"
+      ]
     },
     {
       "kind": "debug",
@@ -959,7 +1009,10 @@
       "port": 3000,
       "port_in": ".vscode/launch.json:70",
       "what": "Opens Chrome on http://localhost:3000 under the VS Code browser debugger.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        ".devcontainer/README.md:71"
+      ]
     },
     {
       "kind": "starts",
@@ -1026,7 +1079,10 @@
         ]
       },
       "what": "Installs the production dependencies of the collector in the Docker image.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "cloud-deployments/openshift/Dockerfile:191"
+      ]
     },
     {
       "kind": "debug",
@@ -1053,7 +1109,10 @@
       "port": 8888,
       "port_in": "collector/utils/http/index.js:4",
       "what": "Starts index.js under the VS Code Node debugger with NODE_ENV=development.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        ".devcontainer/README.md:69"
+      ]
     },
     {
       "kind": "prepares",
@@ -1071,7 +1130,10 @@
       "declared_in": "docker/Dockerfile:158",
       "has": "yarn install --production",
       "what": "Installs the production dependencies of the server in the Docker image.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "cloud-deployments/openshift/Dockerfile:184"
+      ]
     },
     {
       "kind": "starts",
@@ -1098,9 +1160,12 @@
           }
         ]
       },
-      "note": "The script is copied to /usr/local/bin by the Dockerfile; the container runs it as the anythingllm user.",
+      "note": "The script is copied to /usr/local/bin by the Dockerfile; the container runs it as the anythingllm user. The OpenShift image has its own copy of the script, which first adds a passwd entry for an arbitrary user id (cloud-deployments/openshift/docker-entrypoint.sh:6-10).",
       "what": "Container entrypoint: prisma generate and migrate deploy, then the server and the collector side by side.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "cloud-deployments/openshift/Dockerfile:225"
+      ]
     },
     {
       "kind": "prepares",
@@ -1122,7 +1187,11 @@
       "inside": "docker/docker-entrypoint.sh",
       "note": "The script runs it in /app/server, which is the server folder of the repository.",
       "what": "Generates the Prisma client inside the container at every start.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "cloud-deployments/openshift/docker-entrypoint.sh:33",
+        "cloud-deployments/k8/manifest.yaml:117"
+      ]
     },
     {
       "kind": "prepares",
@@ -1144,7 +1213,11 @@
       "has": "npx prisma migrate deploy",
       "inside": "docker/docker-entrypoint.sh",
       "what": "Applies the pending migrations to the database inside the container at every start.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "cloud-deployments/openshift/docker-entrypoint.sh:34",
+        "cloud-deployments/k8/manifest.yaml:118"
+      ]
     },
     {
       "kind": "starts",
@@ -1162,9 +1235,37 @@
       "inside": "docker/docker-entrypoint.sh",
       "surface": "web",
       "port": 3001,
-      "port_in": "docker/docker-compose.yml:25",
+      "port_in": "server/index.js:198",
       "what": "Starts the server inside the container.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "cloud-deployments/openshift/docker-entrypoint.sh:35",
+        "cloud-deployments/k8/manifest.yaml:119"
+      ],
+      "before": [
+        {
+          "root": "server",
+          "argv": [
+            "npx",
+            "prisma",
+            "generate",
+            "--schema=./prisma/schema.prisma"
+          ],
+          "declared_in": "docker/docker-entrypoint.sh:23"
+        },
+        {
+          "root": "server",
+          "argv": [
+            "npx",
+            "prisma",
+            "migrate",
+            "deploy",
+            "--schema=./prisma/schema.prisma"
+          ],
+          "declared_in": "docker/docker-entrypoint.sh:24"
+        }
+      ],
+      "note": "The container entrypoint disables Prisma telemetry, generates the client and applies migrations before Node starts. The HTTP port defaults to 3001 unless SERVER_PORT overrides it. Compose publishes it at docker/docker-compose.yml:25. The collector starts in parallel."
     },
     {
       "kind": "starts",
@@ -1182,7 +1283,11 @@
       "port": 8888,
       "port_in": "collector/utils/http/index.js:4",
       "what": "Starts the collector inside the container, in the background next to the server.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "cloud-deployments/openshift/docker-entrypoint.sh:37",
+        "cloud-deployments/k8/manifest.yaml:123"
+      ]
     },
     {
       "kind": "starts",
@@ -1275,12 +1380,19 @@
           {
             "name": "STORAGE_DIR",
             "at": "docker/HOW_TO_USE_DOCKER.md:62"
+          },
+          {
+            "name": "STORAGE_LOCATION",
+            "at": "docker/HOW_TO_USE_DOCKER.md:55"
           }
         ]
       },
-      "note": "The documentation prepares STORAGE_LOCATION and an empty .env file first (lines 55-57).",
+      "note": "The documentation prepares STORAGE_LOCATION and an empty .env file first (lines 55-57); line 79 is the same run for PowerShell. Two examples of a Docker Compose file for the same image (the services at lines 97 and 227) come without the command that starts them.",
       "what": "Runs the published image with a mounted storage folder.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docker/HOW_TO_USE_DOCKER.md:79"
+      ]
     },
     {
       "kind": "prepares",
@@ -1301,10 +1413,13 @@
       "has": "cp -R frontend/dist server/public",
       "from_docs": true,
       "what": "Copies the built frontend into the folder the server serves.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "BARE_METAL.md:91"
+      ]
     },
     {
-      "kind": "starts",
+      "kind": "deploys",
       "unit": "anythingllm",
       "interface": "Web app",
       "root": "cloud-deployments/helm/charts",
@@ -1336,11 +1451,20 @@
             "name": "values-secret.yaml",
             "at": "cloud-deployments/helm/charts/anythingllm/README.md:82"
           }
+        ],
+        "services": [
+          {
+            "name": "Kubernetes cluster",
+            "at": "cloud-deployments/helm/charts/anythingllm/README.md:21"
+          }
         ]
       },
-      "note": "The chart pins the image tag 1.20.0 (values.yaml:11) and the container port comes from service.port.",
+      "note": "The chart pins the image tag 1.20.0 (values.yaml:11) and the container port comes from service.port. The default probes ask port 8888 for /v1/api/health (values.yaml:211-221), a port only the collector answers, so they do not check the server.",
       "what": "Installs the chart on a Kubernetes cluster with a user-written values file.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "cloud-deployments/helm/charts/anythingllm/README.md.gotmpl:92"
+      ]
     },
     {
       "kind": "tests",
@@ -1349,7 +1473,7 @@
       "argv": [
         "helm",
         "test",
-        "anythingllm"
+        "my-anythingllm"
       ],
       "runner": "helm test",
       "scope": "integration",
@@ -1374,7 +1498,7 @@
           "declared_in": "cloud-deployments/helm/charts/anythingllm/README.md:82"
         }
       ],
-      "note": "helm test takes the release name; the chart name is written here as in the finished helm cases, the README names the release my-anythingllm.",
+      "note": "helm test takes the release name, my-anythingllm in the README of the chart (README.md:82).",
       "what": "Runs the chart test pod, a curl container that requests the service on its port.",
       "in_daodan": "not measured"
     },
@@ -1403,7 +1527,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "starts",
+      "kind": "deploys",
       "unit": "cloud-deployments/digitalocean/terraform",
       "interface": "Web app",
       "root": "cloud-deployments/digitalocean/terraform",
@@ -1438,13 +1562,17 @@
         ],
         "files": [
           {
+            "name": "docker/.env",
+            "at": "cloud-deployments/digitalocean/terraform/main.tf:30"
+          },
+          {
             "name": "main.tf provider token",
             "at": "cloud-deployments/digitalocean/terraform/main.tf:14"
           }
         ]
       },
       "note": "Needs a DigitalOcean account; the person writes the API token into main.tf by hand (DEPLOY.md:18).",
-      "what": "Creates a DigitalOcean droplet that installs Docker and runs the AnythingLLM image on port 3001.",
+      "what": "Creates a DigitalOcean droplet whose start script pulls the published image and runs it on port 3001 with the variables of docker/.env.",
       "in_daodan": "not measured"
     },
     {
@@ -1463,8 +1591,27 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build-and-push-image-semver.yaml:67",
       "has": "docker/build-push-action@v6",
-      "what": "Build and push the container image.",
-      "in_daodan": "not measured"
+      "what": "Build the published release for amd64 and arm64 and push version and major.minor tags to GHCR. Include Docker Hub only when the dockerhub step enables it.",
+      "in_daodan": "not measured",
+      "note": "Runs when a GitHub release is published (line 9). Docker Hub is used only when the secret DOCKER_USERNAME exists (line 43).",
+      "configured_in": "docker/Dockerfile:1",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_USERNAME",
+            "at": ".github/workflows/build-and-push-image-semver.yaml:45"
+          },
+          {
+            "name": "DOCKER_PASSWORD",
+            "at": ".github/workflows/build-and-push-image-semver.yaml:46"
+          },
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/build-and-push-image-semver.yaml:53"
+          }
+        ]
+      },
+      "interface": "CI/CD workflows"
     },
     {
       "kind": "deploys",
@@ -1482,8 +1629,27 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build-and-push-image.yaml:88",
       "has": "docker/build-push-action@v6",
-      "what": "Build and push the container image.",
-      "in_daodan": "not measured"
+      "what": "Builds the image for amd64 and arm64 and pushes it to Docker Hub (mintplexlabs/anythingllm) and to the GitHub container registry with the tag latest and the name of the branch.",
+      "in_daodan": "not measured",
+      "note": "Runs on a push to master, except for changes to documentation, cloud-deployments, images, extras and similar paths (lines 14-28). Docker Hub is used only when the secret DOCKER_USERNAME exists (line 62).",
+      "configured_in": "docker/Dockerfile:1",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_USERNAME",
+            "at": ".github/workflows/build-and-push-image.yaml:64"
+          },
+          {
+            "name": "DOCKER_PASSWORD",
+            "at": ".github/workflows/build-and-push-image.yaml:65"
+          },
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/build-and-push-image.yaml:72"
+          }
+        ]
+      },
+      "interface": "CI/CD workflows"
     },
     {
       "kind": "deploys",
@@ -1502,7 +1668,1241 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build-qa-tag.yaml:59",
       "has": "docker/build-push-action@v6",
-      "what": "Build and push the container image.",
+      "what": "Builds the image for arm64 only and pushes it to the GitHub container registry with the tag pr-<number> of the pull request.",
+      "in_daodan": "not measured",
+      "note": "Runs only for a pull request with the label \"PR: Ready for QA\" (line 34).",
+      "configured_in": "docker/Dockerfile:1",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/build-qa-tag.yaml:53"
+          }
+        ]
+      },
+      "interface": "CI/CD workflows"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "devcontainer",
+        "type": "updateContentCommand"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".devcontainer/devcontainer.json:82",
+      "has": "\"updateContentCommand\"",
+      "needs": {
+        "env": [
+          {
+            "name": "PUPPETEER_DOWNLOAD_BASE_URL",
+            "at": ".devcontainer/devcontainer.json:82"
+          }
+        ]
+      },
+      "targets": [
+        "anything-llm-server",
+        "anything-llm-frontend",
+        "anything-llm-document-collector"
+      ],
+      "note": "The container starts from the image mcr.microsoft.com/devcontainers/javascript-node:24-bookworm (line 15).",
+      "what": "Installs the dependencies of server, collector and frontend in the dev container, then runs yarn setup:envs and yarn prisma:setup.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "devcontainer",
+        "type": "postCreateCommand",
+        "conditional": true
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".devcontainer/devcontainer.json:85",
+      "has": "\"postCreateCommand\"",
+      "needs": {
+        "env": [
+          {
+            "name": "CODESPACES",
+            "at": ".devcontainer/devcontainer.json:85"
+          },
+          {
+            "name": "CODESPACE_NAME",
+            "at": ".devcontainer/devcontainer.json:85"
+          },
+          {
+            "name": "GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN",
+            "at": ".devcontainer/devcontainer.json:85"
+          }
+        ]
+      },
+      "targets": [
+        "anything-llm-frontend"
+      ],
+      "what": "In GitHub Codespaces writes the public address of the server into frontend/.env and installs the gh command line; elsewhere it does nothing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "anything-llm-server",
+      "root": ".",
+      "argv": [
+        "cp",
+        "server/.env.example",
+        "server/.env"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "BARE_METAL.md:26",
+      "has": "cp server/.env.example server/.env",
+      "from_docs": true,
+      "what": "Creates the production env file of the server for an installation without Docker.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "anything-llm-server",
+      "root": "server",
+      "argv": [
+        "npx",
+        "prisma",
+        "generate",
+        "--schema=./prisma/schema.prisma"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "BARE_METAL.md:52",
+      "has": "npx prisma generate --schema=./prisma/schema.prisma",
+      "from_docs": true,
+      "what": "Generates the Prisma client for an installation without Docker.",
+      "in_daodan": "not measured",
+      "note": "BARE_METAL.md:102 and server/utils/prisma/PRISMA.md:35 show the shorter npx prisma generate form without the explicit schema argument."
+    },
+    {
+      "kind": "prepares",
+      "unit": "anything-llm-frontend",
+      "root": "frontend",
+      "argv": [
+        "yarn"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "BARE_METAL.md:87",
+      "has": "cd $HOME/anything-llm/frontend && yarn && yarn build",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "yarn",
+            "at": "BARE_METAL.md:87"
+          }
+        ]
+      },
+      "what": "Installs the dependencies of the frontend again when an installation without Docker is updated.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "anything-llm-document-collector",
+      "root": "collector",
+      "argv": [
+        "yarn"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "BARE_METAL.md:97",
+      "has": "cd $HOME/anything-llm/collector && yarn",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "yarn",
+            "at": "BARE_METAL.md:97"
+          }
+        ]
+      },
+      "what": "Installs the dependencies of the collector again when an installation without Docker is updated.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "anything-llm-server",
+      "root": "server",
+      "argv": [
+        "yarn"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "BARE_METAL.md:100",
+      "has": "cd $HOME/anything-llm/server && yarn",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "yarn",
+            "at": "BARE_METAL.md:100"
+          }
+        ]
+      },
+      "what": "Installs the dependencies of the server again when an installation without Docker is updated.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "anything-llm-server",
+      "root": "server",
+      "argv": [
+        "npx",
+        "prisma",
+        "migrate",
+        "deploy",
+        "--schema=./prisma/schema.prisma"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "BARE_METAL.md:53",
+      "has": "npx prisma migrate deploy --schema=./prisma/schema.prisma",
+      "from_docs": true,
+      "also_in": [
+        "BARE_METAL.md:101"
+      ],
+      "what": "Applies the migrations to the database of an installation without Docker.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "anything-llm-server",
+      "interface": "Web app",
+      "root": "server",
+      "argv": [
+        "node",
+        "index.js"
+      ],
+      "env": {
+        "NODE_ENV": "production"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "BARE_METAL.md:57",
+      "has": "NODE_ENV=production node index.js",
+      "from_docs": true,
+      "surface": "web",
+      "port": 3001,
+      "port_in": "BARE_METAL.md:62",
+      "also_in": [
+        "BARE_METAL.md:109"
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "server/.env",
+            "at": "BARE_METAL.md:26"
+          }
+        ],
+        "env": [
+          {
+            "name": "STORAGE_DIR",
+            "at": "BARE_METAL.md:30"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cp",
+            "-R",
+            "frontend/dist",
+            "server/public"
+          ],
+          "declared_in": "BARE_METAL.md:47"
+        },
+        {
+          "root": "server",
+          "argv": [
+            "npx",
+            "prisma",
+            "migrate",
+            "deploy",
+            "--schema=./prisma/schema.prisma"
+          ],
+          "declared_in": "BARE_METAL.md:53"
+        }
+      ],
+      "what": "Starts the server in production without Docker, in the background.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "anything-llm-document-collector",
+      "root": "collector",
+      "argv": [
+        "node",
+        "index.js"
+      ],
+      "env": {
+        "NODE_ENV": "production"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "BARE_METAL.md:60",
+      "has": "NODE_ENV=production node index.js",
+      "from_docs": true,
+      "port": 8888,
+      "port_in": "collector/utils/http/index.js:4",
+      "also_in": [
+        "BARE_METAL.md:112"
+      ],
+      "what": "Starts the document collector in production without Docker, as a second process beside the server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "anything-llm-server",
+      "root": "server",
+      "argv": [
+        "npx",
+        "prisma",
+        "introspect"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/utils/prisma/PRISMA.md:34",
+      "has": "npx prisma introspect",
+      "from_docs": true,
+      "also_in": [
+        "server/utils/prisma/index.js:3"
+      ],
+      "what": "Rewrites the Prisma schema from the tables of an existing database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "anything-llm-server",
+      "root": "server",
+      "argv": [
+        "npx",
+        "prisma",
+        "migrate",
+        "dev",
+        "--name",
+        "init"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/utils/prisma/PRISMA.md:36",
+      "has": "npx prisma migrate dev --name init",
+      "from_docs": true,
+      "also_in": [
+        "server/utils/prisma/index.js:5"
+      ],
+      "what": "Creates and applies the development migration of the server; yarn prisma:migrate runs the same words.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "anything-llm-server",
+      "root": "server",
+      "argv": [
+        "npx",
+        "prisma",
+        "migrate",
+        "reset"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/utils/prisma/PRISMA.md:37",
+      "has": "npx prisma migrate reset",
+      "from_docs": true,
+      "also_in": [
+        "server/utils/prisma/index.js:6"
+      ],
+      "note": "Destroys the local database content.",
+      "what": "Deletes the data of the server database and creates its tables again.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "anything-llm-server",
+      "root": "server/utils/agents/aibitat/example/websocket",
+      "argv": [
+        "node",
+        "websock-branding-collab.js"
+      ],
+      "env": {
+        "NODE_ENV": "development"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/utils/agents/aibitat/example/websocket/websock-branding-collab.js:2",
+      "has": "NODE_ENV=development node websock-branding-collab.js",
+      "port": 3000,
+      "port_in": "server/utils/agents/aibitat/example/websocket/websock-branding-collab.js:14",
+      "needs": {
+        "files": [
+          {
+            "name": "server/.env.development",
+            "at": "server/utils/agents/aibitat/example/websocket/websock-branding-collab.js:17"
+          }
+        ]
+      },
+      "note": "The comment asks to run it from the websocket folder; port 3000 is also the port of the Vite dev server.",
+      "what": "Starts the development example of the agent library over a WebSocket, with several agents that work together on a brand.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "anything-llm-server",
+      "root": "server/utils/agents/aibitat/example/websocket",
+      "argv": [
+        "node",
+        "websock-multi-turn-chat.js"
+      ],
+      "env": {
+        "NODE_ENV": "development"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/utils/agents/aibitat/example/websocket/websock-multi-turn-chat.js:2",
+      "has": "NODE_ENV=development node websock-multi-turn-chat.js",
+      "port": 3000,
+      "port_in": "server/utils/agents/aibitat/example/websocket/websock-multi-turn-chat.js:14",
+      "needs": {
+        "files": [
+          {
+            "name": "server/.env.development",
+            "at": "server/utils/agents/aibitat/example/websocket/websock-multi-turn-chat.js:17"
+          }
+        ]
+      },
+      "note": "The comment asks to run it from the websocket folder; port 3000 is also the port of the Vite dev server.",
+      "what": "Starts the development example of the agent library over a WebSocket, with an agent in a conversation of several turns.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "pull",
+        "mintplexlabs/anythingllm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/HOW_TO_USE_DOCKER.md:41",
+      "has": "docker pull mintplexlabs/anythingllm",
+      "from_docs": true,
+      "also_in": [
+        "cloud-deployments/aws/cloudformation/cloudformation_create_anythingllm.json:92",
+        "cloud-deployments/gcp/deployment/gcp_deploy_anything_llm.yaml:37",
+        "cloud-deployments/digitalocean/terraform/user_data.tp1:16"
+      ],
+      "note": "The start scripts of the AWS, Google Cloud and DigitalOcean machines run it too.",
+      "what": "Downloads the latest published image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "-p",
+        "3001:3001",
+        "--cap-add",
+        "SYS_ADMIN",
+        "-v",
+        "${STORAGE_LOCATION}:/app/server/storage",
+        "-v",
+        "${STORAGE_LOCATION}/.env:/app/server/.env",
+        "-e",
+        "STORAGE_DIR=/app/server/storage",
+        "-e",
+        "ENABLE_BUILT_IN_LLM=true",
+        "mintplexlabs/anythingllm"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/HOW_TO_USE_DOCKER.md:171",
+      "has": "docker run -d -p 3001:3001",
+      "from_docs": true,
+      "surface": "web",
+      "port": 3001,
+      "port_in": "docker/HOW_TO_USE_DOCKER.md:171",
+      "needs": {
+        "env": [
+          {
+            "name": "STORAGE_LOCATION",
+            "at": "docker/HOW_TO_USE_DOCKER.md:168"
+          },
+          {
+            "name": "STORAGE_DIR",
+            "at": "docker/HOW_TO_USE_DOCKER.md:175"
+          },
+          {
+            "name": "ENABLE_BUILT_IN_LLM",
+            "at": "docker/HOW_TO_USE_DOCKER.md:176"
+          }
+        ]
+      },
+      "what": "Runs the published image with the built-in Lemonade model engine on the CPU.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "-p",
+        "3001:3001",
+        "--cap-add",
+        "SYS_ADMIN",
+        "--device",
+        "/dev/dri",
+        "--group-add",
+        "$(getent group render | cut -d: -f3)",
+        "-v",
+        "${STORAGE_LOCATION}:/app/server/storage",
+        "-v",
+        "${STORAGE_LOCATION}/.env:/app/server/.env",
+        "-e",
+        "STORAGE_DIR=/app/server/storage",
+        "-e",
+        "ENABLE_BUILT_IN_LLM=true",
+        "mintplexlabs/anythingllm"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/HOW_TO_USE_DOCKER.md:194",
+      "has": "docker run -d -p 3001:3001",
+      "from_docs": true,
+      "surface": "web",
+      "port": 3001,
+      "port_in": "docker/HOW_TO_USE_DOCKER.md:194",
+      "needs": {
+        "env": [
+          {
+            "name": "STORAGE_LOCATION",
+            "at": "docker/HOW_TO_USE_DOCKER.md:168"
+          },
+          {
+            "name": "STORAGE_DIR",
+            "at": "docker/HOW_TO_USE_DOCKER.md:200"
+          },
+          {
+            "name": "ENABLE_BUILT_IN_LLM",
+            "at": "docker/HOW_TO_USE_DOCKER.md:201"
+          }
+        ]
+      },
+      "what": "Runs the published image with the built-in Lemonade model engine on an AMD or Intel GPU of a Linux host.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "-p",
+        "3001:3001",
+        "--cap-add",
+        "SYS_ADMIN",
+        "--gpus",
+        "all",
+        "-v",
+        "${STORAGE_LOCATION}:/app/server/storage",
+        "-v",
+        "${STORAGE_LOCATION}/.env:/app/server/.env",
+        "-e",
+        "STORAGE_DIR=/app/server/storage",
+        "-e",
+        "ENABLE_BUILT_IN_LLM=true",
+        "mintplexlabs/anythingllm"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/HOW_TO_USE_DOCKER.md:212",
+      "has": "docker run -d -p 3001:3001",
+      "from_docs": true,
+      "surface": "web",
+      "port": 3001,
+      "port_in": "docker/HOW_TO_USE_DOCKER.md:212",
+      "needs": {
+        "env": [
+          {
+            "name": "STORAGE_LOCATION",
+            "at": "docker/HOW_TO_USE_DOCKER.md:168"
+          },
+          {
+            "name": "STORAGE_DIR",
+            "at": "docker/HOW_TO_USE_DOCKER.md:217"
+          },
+          {
+            "name": "ENABLE_BUILT_IN_LLM",
+            "at": "docker/HOW_TO_USE_DOCKER.md:218"
+          }
+        ]
+      },
+      "note": "On Linux it needs the NVIDIA Container Toolkit (line 208).",
+      "what": "Runs the published image with the built-in Lemonade model engine on an NVIDIA GPU.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "-p",
+        "3001:3001",
+        "--cap-add",
+        "SYS_ADMIN",
+        "-v",
+        "/home/anythingllm:/app/server/storage",
+        "-v",
+        "/home/anythingllm/.env:/app/server/.env",
+        "-e",
+        "STORAGE_DIR=/app/server/storage",
+        "mintplexlabs/anythingllm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cloud-deployments/digitalocean/terraform/user_data.tp1:17",
+      "has": "docker run -d -p 3001:3001",
+      "surface": "web",
+      "port": 3001,
+      "port_in": "cloud-deployments/digitalocean/terraform/user_data.tp1:17",
+      "needs": {
+        "env": [
+          {
+            "name": "STORAGE_DIR",
+            "at": "cloud-deployments/digitalocean/terraform/user_data.tp1:17"
+          }
+        ],
+        "commands": [
+          {
+            "name": "docker pull mintplexlabs/anythingllm",
+            "at": "cloud-deployments/digitalocean/terraform/user_data.tp1:16"
+          }
+        ]
+      },
+      "note": "The start scripts of the machines run it with sudo; on AWS the storage folder is /home/ec2-user/anythingllm.",
+      "what": "Runs the published image on the virtual machine that the DigitalOcean, Google Cloud or AWS template creates.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "cloud-deployments/gcp/deployment/gcp_deploy_anything_llm.yaml:38",
+        "cloud-deployments/aws/cloudformation/cloudformation_create_anythingllm.json:93"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "anything-llm-server",
+      "root": ".",
+      "argv": [
+        "touch",
+        "server/storage/anythingllm.db"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/HOW_TO_USE_DOCKER.md:290",
+      "has": "touch server/storage/anythingllm.db",
+      "from_docs": true,
+      "what": "Creates the empty SQLite file before the image is built from source.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": "docker",
+      "argv": [
+        "cp",
+        ".env.example",
+        ".env"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/HOW_TO_USE_DOCKER.md:292",
+      "has": "cp .env.example .env",
+      "from_docs": true,
+      "also_in": [
+        "cloud-deployments/digitalocean/terraform/DEPLOY.md:16"
+      ],
+      "what": "Creates the env file that Docker Compose mounts and reads.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": "docker",
+      "argv": [
+        "docker-compose",
+        "up",
+        "-d",
+        "--build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/HOW_TO_USE_DOCKER.md:293",
+      "has": "docker-compose up -d --build",
+      "from_docs": true,
+      "surface": "web",
+      "port": 3001,
+      "port_in": "docker/docker-compose.yml:25",
+      "configured_in": "docker/docker-compose.yml:7",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "touch",
+            "server/storage/anythingllm.db"
+          ],
+          "declared_in": "docker/HOW_TO_USE_DOCKER.md:290"
+        },
+        {
+          "root": "docker",
+          "argv": [
+            "cp",
+            ".env.example",
+            ".env"
+          ],
+          "declared_in": "docker/HOW_TO_USE_DOCKER.md:292"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "docker/.env",
+            "at": "docker/HOW_TO_USE_DOCKER.md:292"
+          }
+        ]
+      },
+      "what": "Builds the image from source and starts the anything-llm service in the background.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "cloud-deployments/openshift/Dockerfile",
+        "-t",
+        "anythingllm:openshift",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cloud-deployments/openshift/README.md:46",
+      "has": "docker build -f cloud-deployments/openshift/Dockerfile -t anythingllm:openshift .",
+      "from_docs": true,
+      "configured_in": "cloud-deployments/openshift/Dockerfile:1",
+      "what": "Builds the variant of the image that runs under the arbitrary user ids of OpenShift.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "build",
+        "--platform",
+        "linux/amd64,linux/arm64",
+        "-f",
+        "cloud-deployments/openshift/Dockerfile",
+        "-t",
+        "your-registry/anythingllm:openshift",
+        "--push",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cloud-deployments/openshift/README.md:52",
+      "has": "docker buildx build",
+      "from_docs": true,
+      "configured_in": "cloud-deployments/openshift/Dockerfile:1",
+      "note": "your-registry stands for the address of the person's registry.",
+      "what": "Builds the OpenShift image for amd64 and arm64 and pushes it to the registry of the person who deploys.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "oc",
+        "new-project",
+        "anythingllm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cloud-deployments/openshift/README.md:65",
+      "has": "oc new-project anythingllm",
+      "from_docs": true,
+      "needs": {
+        "services": [
+          {
+            "name": "OpenShift cluster",
+            "at": "cloud-deployments/openshift/README.md:61"
+          }
+        ],
+        "tools": [
+          {
+            "name": "oc",
+            "at": "cloud-deployments/openshift/README.md:61"
+          }
+        ]
+      },
+      "what": "Creates the project (namespace) of the application on the OpenShift cluster.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "oc",
+        "new-app",
+        "your-registry/anythingllm:openshift"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cloud-deployments/openshift/README.md:68",
+      "has": "oc new-app your-registry/anythingllm:openshift",
+      "from_docs": true,
+      "needs": {
+        "services": [
+          {
+            "name": "OpenShift cluster",
+            "at": "cloud-deployments/openshift/README.md:61"
+          }
+        ],
+        "tools": [
+          {
+            "name": "oc",
+            "at": "cloud-deployments/openshift/README.md:61"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "oc",
+            "new-project",
+            "anythingllm"
+          ],
+          "declared_in": "cloud-deployments/openshift/README.md:65"
+        }
+      ],
+      "what": "Deploys the image pushed before on the OpenShift cluster.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "oc",
+        "expose",
+        "svc/anythingllm",
+        "--port=3001"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cloud-deployments/openshift/README.md:71",
+      "has": "oc expose svc/anythingllm --port=3001",
+      "from_docs": true,
+      "port": 3001,
+      "port_in": "cloud-deployments/openshift/README.md:71",
+      "needs": {
+        "services": [
+          {
+            "name": "OpenShift cluster",
+            "at": "cloud-deployments/openshift/README.md:61"
+          }
+        ],
+        "tools": [
+          {
+            "name": "oc",
+            "at": "cloud-deployments/openshift/README.md:61"
+          }
+        ]
+      },
+      "what": "Gives the service of the OpenShift deployment a public route.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "oc",
+        "set",
+        "env",
+        "deployment/anythingllm",
+        "STORAGE_DIR=/app/server/storage",
+        "JWT_SECRET=$(openssl rand -hex 32)"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cloud-deployments/openshift/README.md:74",
+      "has": "oc set env deployment/anythingllm",
+      "from_docs": true,
+      "needs": {
+        "services": [
+          {
+            "name": "OpenShift cluster",
+            "at": "cloud-deployments/openshift/README.md:61"
+          }
+        ],
+        "tools": [
+          {
+            "name": "oc",
+            "at": "cloud-deployments/openshift/README.md:61"
+          }
+        ],
+        "env": [
+          {
+            "name": "STORAGE_DIR",
+            "at": "cloud-deployments/openshift/README.md:75"
+          },
+          {
+            "name": "JWT_SECRET",
+            "at": "cloud-deployments/openshift/README.md:76"
+          }
+        ]
+      },
+      "what": "Sets the storage folder and a newly generated signing key on the OpenShift deployment, which starts it again.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": "cloud-deployments/huggingface-spaces",
+      "argv": [],
+      "launcher": {
+        "tool": "huggingface-spaces",
+        "type": "docker"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cloud-deployments/huggingface-spaces/Dockerfile:17",
+      "has": "Upload this file or create a file named `Dockerfile`",
+      "surface": "web",
+      "port": 7860,
+      "port_in": "cloud-deployments/huggingface-spaces/Dockerfile:29",
+      "configured_in": "cloud-deployments/huggingface-spaces/Dockerfile:21",
+      "what": "Deploys AnythingLLM as a Docker Space of Hugging Face: the person uploads this Dockerfile to the Space, which builds and starts it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": "cloud-deployments/huggingface-spaces",
+      "argv": [
+        "/bin/bash",
+        "/usr/local/bin/render-entrypoint.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cloud-deployments/huggingface-spaces/Dockerfile:31",
+      "has": "render-entrypoint.sh",
+      "surface": "web",
+      "port": 7860,
+      "port_in": "cloud-deployments/huggingface-spaces/Dockerfile:29",
+      "needs": {
+        "env": [
+          {
+            "name": "STORAGE_DIR",
+            "at": "cloud-deployments/huggingface-spaces/Dockerfile:28"
+          },
+          {
+            "name": "SERVER_PORT",
+            "at": "cloud-deployments/huggingface-spaces/Dockerfile:29"
+          }
+        ]
+      },
+      "note": "The script comes with the base image mintplexlabs/anythingllm:render (line 21); this repository does not hold it.",
+      "what": "Entrypoint of the Hugging Face Space container, which serves the application on port 7860.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "kubernetes",
+        "type": "container command"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cloud-deployments/k8/manifest.yaml:104",
+      "has": "command:",
+      "surface": "web",
+      "port": 3001,
+      "port_in": "cloud-deployments/k8/manifest.yaml:156",
+      "needs": {
+        "env": [
+          {
+            "name": "SERVER_PORT",
+            "at": "cloud-deployments/k8/manifest.yaml:155"
+          },
+          {
+            "name": "JWT_SECRET",
+            "at": "cloud-deployments/k8/manifest.yaml:157"
+          },
+          {
+            "name": "STORAGE_DIR",
+            "at": "cloud-deployments/k8/manifest.yaml:159"
+          },
+          {
+            "name": "NODE_ENV",
+            "at": "cloud-deployments/k8/manifest.yaml:161"
+          }
+        ]
+      },
+      "note": "It replaces the entrypoint of the image mintplexlabs/anythingllm:render (line 95).",
+      "what": "Command of the container of the plain Kubernetes manifest: Prisma generate and migrate deploy, then the server and the collector side by side.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "aws-cloudformation",
+        "type": "console template"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cloud-deployments/aws/cloudformation/DEPLOY.md:13",
+      "has": "cloudformation_create_anythingllm.json",
+      "from_docs": true,
+      "surface": "web",
+      "port": 3001,
+      "port_in": "cloud-deployments/aws/cloudformation/cloudformation_create_anythingllm.json:93",
+      "configured_in": "cloud-deployments/aws/cloudformation/cloudformation_create_anythingllm.json:2",
+      "needs": {
+        "services": [
+          {
+            "name": "AWS account",
+            "at": "cloud-deployments/aws/cloudformation/DEPLOY.md:32"
+          }
+        ]
+      },
+      "note": "The document tells the steps in the AWS console, no command line.",
+      "what": "Creates an EC2 instance and its security group from the CloudFormation template; the start script of the instance pulls the published image and runs it on port 3001.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "auth",
+        "login"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cloud-deployments/gcp/deployment/DEPLOY.md:26",
+      "has": "gcloud auth login",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "gcloud",
+            "at": "cloud-deployments/gcp/deployment/DEPLOY.md:26"
+          }
+        ],
+        "services": [
+          {
+            "name": "GCP account",
+            "at": "cloud-deployments/gcp/deployment/DEPLOY.md:20"
+          }
+        ]
+      },
+      "what": "Signs the person in to Google Cloud before the deployment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "deployment-manager",
+        "deployments",
+        "create",
+        "anything-llm-deployment",
+        "--config",
+        "cloud-deployments/gcp/deployment/gcp_deploy_anything_llm.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cloud-deployments/gcp/deployment/DEPLOY.md:33",
+      "has": "gcloud deployment-manager deployments create anything-llm-deployment",
+      "from_docs": true,
+      "surface": "web",
+      "port": 3001,
+      "port_in": "cloud-deployments/gcp/deployment/gcp_deploy_anything_llm.yaml:38",
+      "configured_in": "cloud-deployments/gcp/deployment/gcp_deploy_anything_llm.yaml:1",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "gcloud",
+            "auth",
+            "login"
+          ],
+          "declared_in": "cloud-deployments/gcp/deployment/DEPLOY.md:26"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "gcloud",
+            "at": "cloud-deployments/gcp/deployment/DEPLOY.md:26"
+          }
+        ],
+        "services": [
+          {
+            "name": "GCP account",
+            "at": "cloud-deployments/gcp/deployment/DEPLOY.md:20"
+          }
+        ]
+      },
+      "what": "Creates a Compute Engine instance whose start script pulls the published image and runs it on port 3001.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gcloud",
+        "compute",
+        "firewall-rules",
+        "create",
+        "anything-llm-3001",
+        "--network",
+        "default",
+        "--allow",
+        "tcp:3001"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cloud-deployments/gcp/deployment/DEPLOY.md:13",
+      "has": "gcloud compute firewall-rules create anything-llm-3001",
+      "from_docs": true,
+      "port": 3001,
+      "port_in": "cloud-deployments/gcp/deployment/DEPLOY.md:14",
+      "needs": {
+        "tools": [
+          {
+            "name": "gcloud",
+            "at": "cloud-deployments/gcp/deployment/DEPLOY.md:26"
+          }
+        ],
+        "services": [
+          {
+            "name": "GCP account",
+            "at": "cloud-deployments/gcp/deployment/DEPLOY.md:20"
+          }
+        ]
+      },
+      "what": "Opens port 3001 of the default network, without which a browser cannot reach the Google Cloud instance.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "anythingllm",
+      "root": "cloud-deployments/helm/charts",
+      "argv": [
+        "kubectl",
+        "create",
+        "secret",
+        "generic",
+        "openai-secret",
+        "--from-literal=OPENAI_KEY=<your key>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cloud-deployments/helm/charts/anythingllm/README.md:26",
+      "has": "kubectl create secret generic openai-secret",
+      "from_docs": true,
+      "also_in": [
+        "cloud-deployments/helm/charts/anythingllm/README.md.gotmpl:36"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "kubectl",
+            "at": "cloud-deployments/helm/charts/anythingllm/README.md:26"
+          }
+        ]
+      },
+      "note": "The last argument is written here with a stand-in for the example value. The name OPENAI_KEY of the example is not the one the server reads, OPEN_AI_KEY.",
+      "what": "Creates the Kubernetes Secret with the provider key that the example values of the chart load into the container.",
       "in_daodan": "not measured"
     }
   ],
@@ -1519,7 +2919,7 @@
       "read_in": "server/models/systemSettings.js:630",
       "required": false,
       "feature": "AnySearch web search agent skill",
-      "default_in": "server/utils/agents/aibitat/plugins/web-browsing.js:1735",
+      "default_in": null,
       "set_in": [
         {
           "where": "template",
@@ -1541,7 +2941,8 @@
         "anything-llm-server"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "server/utils/helpers/agents.js:13",
       "required": false,
@@ -1697,7 +3098,7 @@
       "read_in": "server/models/systemSettings.js:632",
       "required": false,
       "feature": "DeepSeek web search agent skill",
-      "default_in": "server/utils/agents/aibitat/plugins/web-browsing.js:1907",
+      "default_in": null,
       "set_in": [
         {
           "where": "template",
@@ -1751,7 +3152,7 @@
       "read_in": "server/models/systemSettings.js:631",
       "required": false,
       "feature": "Firecrawl web search agent skill",
-      "default_in": "server/utils/agents/aibitat/plugins/web-browsing.js:1819",
+      "default_in": null,
       "set_in": [
         {
           "where": "template",
@@ -1778,7 +3179,7 @@
       "read_in": "server/models/systemSettings.js:628",
       "required": false,
       "feature": "Keenable web search agent skill",
-      "default_in": "server/utils/agents/aibitat/plugins/web-browsing.js:1509",
+      "default_in": null,
       "set_in": [
         {
           "where": "template",
@@ -1832,7 +3233,7 @@
       "read_in": "server/utils/agents/aibitat/index.js:89",
       "required": false,
       "feature": "agent tool-call limit",
-      "default_in": null,
+      "default_in": "server/utils/agents/aibitat/index.js:92",
       "set_in": [
         {
           "where": "template",
@@ -2070,12 +3471,16 @@
         "anything-llm-server"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
-      "read_in": "server/utils/agents/aibitat/utils/toolReranker.js:34",
+      "read_in": [
+        "server/utils/agents/aibitat/utils/toolReranker.js:34",
+        "server/utils/agents/aibitat/utils/toolReranker.js:33"
+      ],
       "required": false,
       "feature": "agent tool reranker",
-      "default_in": null,
+      "default_in": "server/utils/agents/aibitat/utils/toolReranker.js:33",
       "set_in": [
         {
           "where": "template",
@@ -2097,12 +3502,13 @@
         "anything-llm-server"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "server/utils/agents/aibitat/utils/toolReranker.js:43",
       "required": false,
       "feature": "agent tool reranker",
-      "default_in": null,
+      "default_in": "server/utils/agents/aibitat/utils/toolReranker.js:13",
       "set_in": [
         {
           "where": "template",
@@ -2280,7 +3686,7 @@
       "read_in": "server/utils/collectorApi/index.js:81",
       "required": false,
       "feature": "collector browser arguments",
-      "default_in": null,
+      "default_in": "server/utils/collectorApi/index.js:81",
       "set_in": [
         {
           "where": "template",
@@ -2307,7 +3713,7 @@
       "read_in": "server/utils/boot/patchSdkTimeouts.js:17",
       "required": false,
       "feature": "SDK request timeout",
-      "default_in": null,
+      "default_in": "server/utils/boot/patchSdkTimeouts.js:2",
       "set_in": [],
       "what": "Request timeout applied to the LLM SDK clients when the server boots."
     },
@@ -2323,7 +3729,7 @@
       "read_in": "server/utils/boot/patchSdkTimeouts.js:18",
       "required": false,
       "feature": "SDK retry limit",
-      "default_in": null,
+      "default_in": "server/utils/boot/patchSdkTimeouts.js:3",
       "set_in": [],
       "what": "Maximum retries applied to the LLM SDK clients when the server boots."
     },
@@ -2343,6 +3749,16 @@
         {
           "where": "dockerfile",
           "at": "docker/Dockerfile:177",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "cloud-deployments/openshift/Dockerfile:213",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": ".devcontainer/devcontainer.json:102",
           "how": "literal"
         }
       ],
@@ -2387,7 +3803,7 @@
       "read_in": "server/endpoints/utils.js:204",
       "required": false,
       "feature": "APIpie LLM provider",
-      "default_in": null,
+      "default_in": "server/utils/AiProviders/apipie/index.js:39",
       "set_in": [
         {
           "where": "template",
@@ -2495,7 +3911,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "cloud-deployments/k8/manifest.yaml:149",
+      "read_in": "cloud-deployments/k8/manifest.yaml:111",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2505,7 +3921,7 @@
           "how": "reference"
         }
       ],
-      "what": "AWS region the Kubernetes manifest passes to the AnythingLLM container from a template reference; no code of the project names it."
+      "what": "AWS region the Kubernetes manifest passes to the container from a template reference; the container command prints it and no code of the project reads it."
     },
     {
       "name": "AWS_ACCESS_KEY_ID",
@@ -2584,7 +4000,7 @@
       "read_in": "server/utils/AiProviders/bedrock/endpoints.js:100",
       "required": false,
       "feature": "AWS Bedrock LLM provider",
-      "default_in": null,
+      "default_in": "server/utils/AiProviders/bedrock/endpoints.js:101",
       "set_in": [
         {
           "where": "template",
@@ -2611,7 +4027,7 @@
       "read_in": "server/utils/AiProviders/bedrock/endpoints.js:76",
       "required": false,
       "feature": "AWS Bedrock LLM provider",
-      "default_in": null,
+      "default_in": "server/utils/AiProviders/bedrock/endpoints.js:77",
       "set_in": [
         {
           "where": "template",
@@ -2746,7 +4162,7 @@
       "read_in": "server/utils/AiProviders/bedrock/endpoints.js:88",
       "required": false,
       "feature": "AWS Bedrock LLM provider",
-      "default_in": null,
+      "default_in": "server/utils/AiProviders/bedrock/endpoints.js:89",
       "set_in": [
         {
           "where": "template",
@@ -2838,6 +4254,16 @@
           "where": "template",
           "at": "docker/.env.example:22",
           "how": "empty"
+        },
+        {
+          "where": "template",
+          "at": "docker/.env.example:221",
+          "how": "empty"
+        },
+        {
+          "where": "template",
+          "at": "server/.env.example:220",
+          "how": "empty"
         }
       ],
       "what": "Endpoint of the Azure OpenAI LLM provider."
@@ -2865,6 +4291,16 @@
           "where": "template",
           "at": "docker/.env.example:23",
           "how": "empty"
+        },
+        {
+          "where": "template",
+          "at": "docker/.env.example:222",
+          "how": "empty"
+        },
+        {
+          "where": "template",
+          "at": "server/.env.example:221",
+          "how": "empty"
         }
       ],
       "what": "Credential of the Azure OpenAI LLM provider."
@@ -2876,12 +4312,13 @@
         "anything-llm-server"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "server/endpoints/utils.js:168",
       "required": false,
       "feature": "Azure OpenAI LLM provider",
-      "default_in": null,
+      "default_in": "server/endpoints/utils.js:168",
       "set_in": [
         {
           "where": "template",
@@ -2894,7 +4331,7 @@
           "how": "literal"
         }
       ],
-      "what": "Model the Azure OpenAI LLM provider uses."
+      "what": "Model the Azure OpenAI LLM provider uses; OPEN_MODEL_PREF is read when it is unset."
     },
     {
       "name": "AZURE_OPENAI_MODEL_TYPE",
@@ -2903,7 +4340,8 @@
         "anything-llm-server"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "server/models/systemSettings.js:913",
       "required": false,
@@ -2994,7 +4432,7 @@
       "read_in": "server/utils/AiProviders/cerebras/index.js:100",
       "required": false,
       "feature": "Cerebras LLM provider",
-      "default_in": null,
+      "default_in": "server/utils/AiProviders/cerebras/index.js:102",
       "set_in": [],
       "what": "Context window, in tokens, of the model of the Cerebras LLM provider."
     },
@@ -3012,6 +4450,11 @@
         {
           "where": "script",
           "at": "docker/docker-entrypoint.sh:22",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "cloud-deployments/openshift/docker-entrypoint.sh:32",
           "how": "literal"
         }
       ],
@@ -3202,6 +4645,16 @@
           "where": "template",
           "at": "docker/.env.example:108",
           "how": "empty"
+        },
+        {
+          "where": "template",
+          "at": "docker/.env.example:241",
+          "how": "empty"
+        },
+        {
+          "where": "template",
+          "at": "server/.env.example:240",
+          "how": "empty"
         }
       ],
       "what": "Credential of the Cohere LLM provider."
@@ -3361,7 +4814,7 @@
       "read_in": "server/models/systemSettings.js:1049",
       "required": false,
       "feature": "CometAPI LLM provider",
-      "default_in": null,
+      "default_in": "server/utils/AiProviders/cometapi/index.js:25",
       "set_in": [
         {
           "where": "template",
@@ -3431,7 +4884,7 @@
       "read_in": "server/utils/agents/aibitat/providers/deepseek.js:30",
       "required": false,
       "feature": "DeepSeek LLM provider",
-      "default_in": null,
+      "default_in": "server/utils/agents/aibitat/providers/deepseek.js:32",
       "set_in": [],
       "what": "Maximum number of tokens the DeepSeek LLM provider may generate in one answer."
     },
@@ -3478,6 +4931,11 @@
         {
           "where": "dockerfile",
           "at": "docker/Dockerfile:178",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "cloud-deployments/openshift/Dockerfile:214",
           "how": "literal"
         }
       ],
@@ -3598,12 +5056,13 @@
         "anything-llm-server"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "server/models/documentSyncQueue.js:35",
       "required": false,
       "feature": "document sync queue",
-      "default_in": null,
+      "default_in": "server/models/documentSyncQueue.js:33",
       "set_in": [
         {
           "where": "template",
@@ -3625,7 +5084,8 @@
         "anything-llm-server"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "server/utils/AiProviders/embeddedLemonade/engine.js:263",
       "required": false,
@@ -3669,7 +5129,8 @@
         "anything-llm-server"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "server/utils/AiProviders/embeddedLemonade/config.js:174",
       "required": false,
@@ -3707,12 +5168,13 @@
         "anything-llm-server"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "server/utils/AiProviders/embeddedLemonade/index.js:489",
       "required": false,
       "feature": "embedded Lemonade LLM engine",
-      "default_in": null,
+      "default_in": "server/utils/AiProviders/embeddedLemonade/index.js:491",
       "set_in": [
         {
           "where": "template",
@@ -3745,6 +5207,11 @@
           "where": "template",
           "at": "docker/.env.example:226",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:113",
+          "how": "literal"
         }
       ],
       "what": "Base URL of the embedding engine."
@@ -3770,6 +5237,11 @@
         {
           "where": "template",
           "at": "docker/.env.example:212",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:112",
           "how": "literal"
         }
       ],
@@ -3798,6 +5270,11 @@
           "where": "template",
           "at": "docker/.env.example:228",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:115",
+          "how": "literal"
         }
       ],
       "what": "Maximum chunk length of the embedding model."
@@ -3824,6 +5301,11 @@
         {
           "where": "template",
           "at": "docker/.env.example:26",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:114",
           "how": "literal"
         }
       ],
@@ -3879,7 +5361,8 @@
         "anything-llm-server"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "server/utils/AiProviders/embeddedLemonade/config.js:74",
       "required": false,
@@ -3889,6 +5372,26 @@
         {
           "where": "template",
           "at": "docker/.env.example:201",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:176",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:201",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:218",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:238",
           "how": "literal"
         }
       ],
@@ -4181,7 +5684,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/endpoints/utils.js:219",
+      "read_in": [
+        "server/endpoints/utils.js:219",
+        "server/utils/AiProviders/gemini/index.js:52"
+      ],
       "required": false,
       "feature": "Google Gemini LLM provider",
       "default_in": "server/models/systemSettings.js:925",
@@ -4197,7 +5703,7 @@
           "how": "literal"
         }
       ],
-      "what": "Model the Google Gemini LLM provider uses."
+      "what": "Gemini model used when no local model preference is given. The provider and settings supply a fallback."
     },
     {
       "name": "GEMINI_SAFETY_SETTING",
@@ -4454,12 +5960,13 @@
         "anything-llm-server"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "server/models/systemSettings.js:1007",
       "required": false,
       "feature": "generic OpenAI-compatible LLM provider",
-      "default_in": null,
+      "default_in": "server/utils/AiProviders/genericOpenAi/index.js:45",
       "set_in": [],
       "what": "Maximum number of tokens the generic OpenAI-compatible LLM provider may generate in one answer."
     },
@@ -4470,7 +5977,8 @@
         "anything-llm-server"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "server/utils/AiProviders/genericOpenAi/index.js:74",
       "required": false,
@@ -4583,6 +6091,11 @@
           "where": "deployment",
           "at": "cloud-deployments/helm/charts/anythingllm/values.yaml:122",
           "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "cloud-deployments/k8/manifest.yaml:165",
+          "how": "literal"
         }
       ],
       "what": "Group id of the container user; 1000 by default."
@@ -4626,7 +6139,7 @@
       "read_in": "server/endpoints/utils.js:228",
       "required": false,
       "feature": "Gitee AI LLM provider",
-      "default_in": "server/utils/AiProviders/giteeai/index.js:33",
+      "default_in": null,
       "set_in": [
         {
           "where": "template",
@@ -4736,7 +6249,7 @@
       "feature": "Groq speech-to-text",
       "default_in": null,
       "set_in": [],
-      "what": "Credential of the Groq speech-to-text."
+      "what": "Name under which the model list of Groq saves a working key (server/utils/helpers/customModels.js:464); nothing reads it back, because speech-to-text reads STT_GROQ_API_KEY."
     },
     {
       "name": "HTTPS_CERT_PATH",
@@ -5206,7 +6719,11 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/endpoints/agentSkillWhitelist.js:64",
+      "read_in": [
+        "server/endpoints/agentSkillWhitelist.js:64",
+        "server/utils/helpers/index.js:374",
+        "server/models/systemSettings.js:515"
+      ],
       "required": false,
       "feature": "image generation",
       "default_in": null,
@@ -5263,7 +6780,7 @@
       "read_in": "server/endpoints/system.js:299",
       "required": false,
       "feature": "login sessions",
-      "default_in": null,
+      "default_in": "server/utils/http/index.js:25",
       "set_in": [
         {
           "where": "template",
@@ -5576,6 +7093,16 @@
           "where": "template",
           "at": "docker/.env.example:95",
           "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": "docker/.env.example:251",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": "server/.env.example:250",
+          "how": "literal"
         }
       ],
       "what": "Base URL of the LiteLLM provider."
@@ -5646,7 +7173,7 @@
       "read_in": "server/models/systemSettings.js:1065",
       "required": false,
       "feature": "LLMMan LLM provider",
-      "default_in": "server/utils/AiProviders/llmman/index.js:112",
+      "default_in": null,
       "set_in": [],
       "what": "Credential of the LLMMan LLM provider."
     },
@@ -5659,7 +7186,11 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/models/systemSettings.js:1061",
+      "read_in": [
+        "server/models/systemSettings.js:1061",
+        "server/utils/AiProviders/llmman/index.js:22",
+        "server/utils/AiProviders/llmman/index.js:27"
+      ],
       "required": false,
       "feature": "LLMMan LLM provider",
       "default_in": null,
@@ -5675,7 +7206,7 @@
           "how": "literal"
         }
       ],
-      "what": "Base URL of the LLMMan LLM provider."
+      "what": "Base URL required by the LLMMan constructor when that provider is selected."
     },
     {
       "name": "LLMMAN_KEEP_ALIVE_TIMEOUT",
@@ -5770,7 +7301,8 @@
         "anything-llm-server"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "server/endpoints/api/openai/index.js:63",
       "required": false,
@@ -5784,6 +7316,11 @@
         {
           "where": "template",
           "at": "docker/.env.example:13",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:108",
           "how": "literal"
         }
       ],
@@ -5801,7 +7338,7 @@
       "read_in": "server/models/systemSettings.js:933",
       "required": false,
       "feature": "LM Studio LLM provider",
-      "default_in": "server/utils/AiProviders/lmStudio/index.js:70",
+      "default_in": "server/utils/agents/aibitat/providers/ai-provider.js:503",
       "set_in": [
         {
           "where": "template",
@@ -5909,7 +7446,7 @@
       "read_in": "server/models/systemSettings.js:936",
       "required": false,
       "feature": "LocalAI LLM provider",
-      "default_in": "server/utils/AiProviders/localAi/index.js:59",
+      "default_in": "server/utils/agents/aibitat/providers/ai-provider.js:520",
       "set_in": [
         {
           "where": "template",
@@ -5990,7 +7527,7 @@
       "read_in": "server/models/systemSettings.js:939",
       "required": false,
       "feature": "LocalAI LLM provider",
-      "default_in": null,
+      "default_in": "server/utils/AiProviders/localAi/index.js:181",
       "set_in": [
         {
           "where": "template",
@@ -6370,7 +7907,8 @@
         "anything-llm-document-collector"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "server/index.js:132",
@@ -6412,6 +7950,46 @@
         {
           "where": "deployment",
           "at": "cloud-deployments/helm/charts/anythingllm/values.yaml:119",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "cloud-deployments/openshift/Dockerfile:212",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "cloud-deployments/k8/manifest.yaml:161",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": ".devcontainer/devcontainer.json:100",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": ".vscode/launch.json:12",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": ".vscode/launch.json:29",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": ".vscode/launch.json:46",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "BARE_METAL.md:57",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "BARE_METAL.md:60",
           "how": "literal"
         }
       ],
@@ -6483,7 +8061,7 @@
       "read_in": "server/models/systemSettings.js:951",
       "required": false,
       "feature": "Novita LLM provider",
-      "default_in": null,
+      "default_in": "server/utils/AiProviders/novita/index.js:24",
       "set_in": [],
       "what": "Request timeout, in milliseconds, of the Novita LLM provider."
     },
@@ -6569,7 +8147,7 @@
       "read_in": "server/models/systemSettings.js:942",
       "required": false,
       "feature": "Ollama LLM provider",
-      "default_in": "server/utils/AiProviders/ollama/index.js:98",
+      "default_in": null,
       "set_in": [
         {
           "where": "template",
@@ -6593,7 +8171,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/models/systemSettings.js:943",
+      "read_in": [
+        "server/models/systemSettings.js:943",
+        "server/utils/AiProviders/ollama/index.js:29"
+      ],
       "required": false,
       "feature": "Ollama LLM provider",
       "default_in": null,
@@ -6606,6 +8187,11 @@
         {
           "where": "template",
           "at": "docker/.env.example:46",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:109",
           "how": "literal"
         }
       ],
@@ -6636,7 +8222,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/models/systemSettings.js:946",
+      "read_in": [
+        "server/models/systemSettings.js:946",
+        "server/utils/AiProviders/ollama/index.js:31"
+      ],
       "required": false,
       "feature": "Ollama LLM provider",
       "default_in": "server/models/systemSettings.js:946",
@@ -6666,6 +8255,11 @@
           "where": "template",
           "at": "docker/.env.example:47",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:110",
+          "how": "literal"
         }
       ],
       "what": "Model the Ollama LLM provider uses."
@@ -6682,7 +8276,7 @@
       "read_in": "server/models/systemSettings.js:945",
       "required": false,
       "feature": "Ollama LLM provider",
-      "default_in": null,
+      "default_in": "server/utils/AiProviders/ollama/index.js:194",
       "set_in": [
         {
           "where": "template",
@@ -6692,6 +8286,11 @@
         {
           "where": "template",
           "at": "docker/.env.example:48",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:111",
           "how": "literal"
         }
       ],
@@ -6736,7 +8335,7 @@
       "read_in": "server/models/systemSettings.js:1102",
       "required": false,
       "feature": "oMLX LLM provider",
-      "default_in": "server/utils/AiProviders/omlx/index.js:69",
+      "default_in": null,
       "set_in": [
         {
           "where": "template",
@@ -6787,7 +8386,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/endpoints/utils.js:255",
+      "read_in": [
+        "server/endpoints/utils.js:255",
+        "server/utils/AiProviders/omlx/index.js:30"
+      ],
       "required": false,
       "feature": "oMLX LLM provider",
       "default_in": null,
@@ -6803,7 +8405,7 @@
           "how": "literal"
         }
       ],
-      "what": "Model the oMLX LLM provider uses."
+      "what": "Model for oMLX when no local model preference is provided. The provider refuses to start without either selection."
     },
     {
       "name": "OMLX_LLM_TOKEN_LIMIT",
@@ -6817,7 +8419,7 @@
       "read_in": "server/models/systemSettings.js:1104",
       "required": false,
       "feature": "oMLX LLM provider",
-      "default_in": null,
+      "default_in": "server/utils/AiProviders/omlx/index.js:127",
       "set_in": [
         {
           "where": "template",
@@ -6871,6 +8473,16 @@
           "where": "script",
           "at": "server/__tests__/utils/agents/aibitat/index.test.js:231",
           "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": "docker/.env.example:270",
+          "how": "empty"
+        },
+        {
+          "where": "template",
+          "at": "server/.env.example:269",
+          "how": "empty"
         }
       ],
       "what": "Credential of the OpenRouter LLM provider."
@@ -6909,7 +8521,8 @@
         "anything-llm-server"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "server/models/systemSettings.js:970",
       "required": false,
@@ -6941,7 +8554,7 @@
       "read_in": "server/models/systemSettings.js:969",
       "required": false,
       "feature": "OpenRouter LLM provider",
-      "default_in": null,
+      "default_in": "server/utils/AiProviders/openRouter/index.js:47",
       "set_in": [],
       "what": "Request timeout, in milliseconds, of the OpenRouter LLM provider."
     },
@@ -6991,7 +8604,7 @@
           "how": "literal"
         },
         {
-          "where": "deployment",
+          "where": "template",
           "at": "cloud-deployments/helm/charts/anythingllm/values.yaml:128",
           "how": "secret"
         },
@@ -7030,7 +8643,8 @@
         "anything-llm-server"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "server/endpoints/utils.js:149",
       "required": false,
@@ -7126,6 +8740,11 @@
         {
           "where": "template",
           "at": "docker/.env.example:436",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:119",
           "how": "literal"
         }
       ],
@@ -7611,6 +9230,11 @@
           "where": "script",
           "at": ".devcontainer/devcontainer.json:82",
           "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "cloud-deployments/openshift/Dockerfile:190",
+          "how": "literal"
         }
       ],
       "what": "Mirror from which Puppeteer downloads Chrome; the Dockerfile and the dev container set it."
@@ -7682,7 +9306,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/models/systemSettings.js:878",
+      "read_in": [
+        "server/models/systemSettings.js:878",
+        "server/utils/vectorDbProviders/qdrant/index.js:24"
+      ],
       "required": false,
       "feature": "Qdrant vector database",
       "default_in": null,
@@ -7817,7 +9444,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/index.js:93",
+      "read_in": [
+        "server/index.js:93",
+        "docker/docker-healthcheck.sh:5"
+      ],
       "required": false,
       "default_in": "server/index.js:93",
       "set_in": [
@@ -7834,6 +9464,11 @@
         {
           "where": "deployment",
           "at": "cloud-deployments/k8/manifest.yaml:155",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "cloud-deployments/huggingface-spaces/Dockerfile:29",
           "how": "literal"
         }
       ],
@@ -7874,7 +9509,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/utils/EncryptionManager/index.js:38",
+      "read_in": [
+        "server/utils/EncryptionManager/index.js:7",
+        "server/utils/EncryptionManager/index.js:46"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -7900,7 +9538,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/utils/EncryptionManager/index.js:38",
+      "read_in": [
+        "server/utils/EncryptionManager/index.js:8",
+        "server/utils/EncryptionManager/index.js:47"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -8006,11 +9647,13 @@
         "anything-llm-document-collector"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "server/utils/files/index.js:10",
-        "collector/utils/files/index.js:12"
+        "collector/utils/files/index.js:12",
+        "docker/docker-entrypoint.sh:4"
       ],
       "required": true,
       "default_in": null,
@@ -8034,9 +9677,79 @@
           "where": "deployment",
           "at": "cloud-deployments/k8/manifest.yaml:159",
           "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "cloud-deployments/huggingface-spaces/Dockerfile:28",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:62",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:83",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:106",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:175",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:200",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:217",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:237",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "BARE_METAL.md:30",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "cloud-deployments/aws/cloudformation/cloudformation_create_anythingllm.json:93",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "cloud-deployments/gcp/deployment/gcp_deploy_anything_llm.yaml:38",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "cloud-deployments/digitalocean/terraform/user_data.tp1:17",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "cloud-deployments/openshift/README.md:75",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "cloud-deployments/openshift/README.md:102",
+          "how": "literal"
         }
       ],
-      "what": "Folder where the server keeps its database, documents and vector cache; outside development the server cannot resolve its paths without it."
+      "what": "Folder where the server keeps its database, documents and vector cache; outside development most paths cannot be resolved without it, and a few modules fall back to server/storage (collector/utils/comKey/index.js:9, server/utils/MCP/hypervisor/index.js:84)."
     },
     {
       "name": "STT_DEEPGRAM_API_KEY",
@@ -8397,7 +10110,11 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/models/systemSettings.js:987",
+      "read_in": [
+        "server/models/systemSettings.js:987",
+        "server/utils/AiProviders/textGenWebUI/index.js:16",
+        "server/utils/AiProviders/textGenWebUI/index.js:22"
+      ],
       "required": false,
       "feature": "Text Generation Web UI LLM provider",
       "default_in": null,
@@ -8413,7 +10130,7 @@
           "how": "literal"
         }
       ],
-      "what": "Base URL of the Text Generation Web UI LLM provider."
+      "what": "Base URL required by the Text Generation Web UI constructor when that provider is selected."
     },
     {
       "name": "TEXT_GEN_WEB_UI_MODEL_TOKEN_LIMIT",
@@ -8497,7 +10214,7 @@
       "read_in": "server/endpoints/utils.js:164",
       "required": false,
       "feature": "Together AI LLM provider",
-      "default_in": null,
+      "default_in": "server/utils/agents/index.js:345",
       "set_in": [
         {
           "where": "template",
@@ -8510,7 +10227,7 @@
           "how": "literal"
         }
       ],
-      "what": "Model the Together AI LLM provider uses."
+      "what": "Model the Together AI LLM provider uses; only the agents have a default model (server/utils/agents/index.js:345)."
     },
     {
       "name": "TOOL_CALL_APPROVAL_TIMEOUT_MS",
@@ -8519,12 +10236,13 @@
         "anything-llm-server"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "server/utils/agents/aibitat/plugins/websocket.js:50",
       "required": false,
       "feature": "agent tool-call approval",
-      "default_in": null,
+      "default_in": "server/utils/agents/aibitat/plugins/websocket.js:51",
       "set_in": [],
       "what": "Time in milliseconds an agent waits for the approval of a tool call."
     },
@@ -8850,7 +10568,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/endpoints/api/openai/index.js:152",
+      "read_in": [
+        "server/endpoints/api/openai/index.js:152",
+        "server/utils/TextToSpeech/index.js:2"
+      ],
       "required": false,
       "default_in": "server/endpoints/api/openai/index.js:152",
       "set_in": [
@@ -8863,9 +10584,14 @@
           "where": "template",
           "at": "docker/.env.example:380",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:118",
+          "how": "literal"
         }
       ],
-      "what": "Selects the text-to-speech provider; native by default."
+      "what": "Text-to-speech provider. The OpenAI-compatible endpoint reports native by default. The getTTSProvider factory independently defaults to openai at server/utils/TextToSpeech/index.js:2."
     },
     {
       "name": "UID",
@@ -8890,6 +10616,11 @@
           "where": "deployment",
           "at": "cloud-deployments/helm/charts/anythingllm/values.yaml:121",
           "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "cloud-deployments/k8/manifest.yaml:163",
+          "how": "literal"
         }
       ],
       "what": "User id of the container user; 1000 by default."
@@ -8903,7 +10634,10 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "server/endpoints/api/openai/index.js:151",
+      "read_in": [
+        "server/endpoints/api/openai/index.js:151",
+        "server/utils/vectorDbProviders/qdrant/index.js:20"
+      ],
       "required": false,
       "default_in": "server/endpoints/api/openai/index.js:151",
       "set_in": [
@@ -8915,6 +10649,16 @@
         {
           "where": "template",
           "at": "docker/.env.example:308",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": "server/.env.example:329",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:116",
           "how": "literal"
         }
       ],
@@ -8959,7 +10703,7 @@
       "read_in": "server/utils/agents/aibitat/providers/vertex.js:36",
       "required": false,
       "feature": "Google Vertex AI LLM provider",
-      "default_in": null,
+      "default_in": "server/utils/agents/aibitat/providers/vertex.js:38",
       "set_in": [],
       "what": "Maximum number of tokens the Google Vertex AI LLM provider may generate in one answer."
     },
@@ -9081,7 +10825,10 @@
         "starts",
         "builds"
       ],
-      "read_in": "frontend/src/utils/constants.js:1",
+      "read_in": [
+        "frontend/src/utils/constants.js:1",
+        "frontend/src/utils/chat/agent.js:107"
+      ],
       "required": false,
       "default_in": "frontend/src/utils/constants.js:1",
       "set_in": [
@@ -9089,9 +10836,34 @@
           "where": "template",
           "at": "frontend/.env.example:1",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": ".devcontainer/devcontainer.json:85",
+          "how": "variable"
+        },
+        {
+          "where": "docs",
+          "at": "BARE_METAL.md:37",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:333",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": "frontend/.env.example:2",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": "frontend/.env.example:3",
+          "how": "literal"
         }
       ],
-      "what": "Base URL of the API the frontend calls; /api by default."
+      "what": "Base URL of the API the frontend calls; /api by default. The build writes the value into the bundle, and the agent WebSocket takes its host from it."
     },
     {
       "name": "VOYAGEAI_API_KEY",
@@ -9218,7 +10990,7 @@
       "read_in": "server/models/systemSettings.js:874",
       "required": false,
       "feature": "Weaviate vector database",
-      "default_in": null,
+      "default_in": "server/utils/vectorDbProviders/weaviate/index.js:59",
       "set_in": [
         {
           "where": "template",
@@ -9245,7 +11017,7 @@
       "read_in": "server/models/systemSettings.js:875",
       "required": false,
       "feature": "Weaviate vector database",
-      "default_in": null,
+      "default_in": "server/utils/vectorDbProviders/weaviate/index.js:60",
       "set_in": [
         {
           "where": "template",
@@ -9379,6 +11151,11 @@
           "where": "template",
           "at": "docker/.env.example:365",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:117",
+          "how": "literal"
         }
       ],
       "what": "Selects the Whisper provider; local by default."
@@ -9390,7 +11167,8 @@
         "anything-llm-server"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "server/utils/middleware/workspaceDeletionProtection.js:9",
       "required": false,
@@ -9619,13 +11397,17 @@
         "anything-llm-server"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "prepares"
       ],
-      "read_in": ".vscode/tasks.json:49",
+      "read_in": [
+        ".vscode/tasks.json:49",
+        ".devcontainer/devcontainer.json:85"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "The VS Code task checks whether it runs in GitHub Codespaces before changing port visibility."
+      "what": "Set by GitHub Codespaces; the VS Code server task and the dev container check it before they use the public address of the codespace."
     },
     {
       "name": "CODESPACE_NAME",
@@ -9634,13 +11416,616 @@
         "anything-llm-server"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "prepares"
       ],
-      "read_in": ".vscode/tasks.json:49",
+      "read_in": [
+        ".vscode/tasks.json:49",
+        ".devcontainer/devcontainer.json:85"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Identifies the codespace when the VS Code task checks and publishes port 3001."
+      "what": "Name of the codespace, supplied by GitHub Codespaces: the VS Code task publishes port 3001 of it and the dev container builds the address of the API with it."
+    },
+    {
+      "name": "DOCKER_USERNAME",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build-and-push-image-semver.yaml:45",
+        ".github/workflows/build-and-push-image.yaml:64"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-and-push-image-semver.yaml:45",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-and-push-image.yaml:64",
+          "how": "secret"
+        }
+      ],
+      "what": "Docker Hub account of the two image workflows; without it they publish only on the GitHub container registry."
+    },
+    {
+      "name": "DOCKER_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build-and-push-image-semver.yaml:46",
+        ".github/workflows/build-and-push-image.yaml:65"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-and-push-image-semver.yaml:46",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-and-push-image.yaml:65",
+          "how": "secret"
+        }
+      ],
+      "what": "Password or access token of the Docker Hub account of the two image workflows."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build-and-push-image-semver.yaml:53",
+        ".github/workflows/build-and-push-image.yaml:72",
+        ".github/workflows/build-qa-tag.yaml:53",
+        ".github/workflows/sponsors.yaml:37"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-and-push-image-semver.yaml:53",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-and-push-image.yaml:72",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-qa-tag.yaml:53",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/sponsors.yaml:37",
+          "how": "secret"
+        }
+      ],
+      "what": "Token of the workflow run: it signs in to the GitHub container registry to push the images and opens the pull request with the sponsors list."
+    },
+    {
+      "name": "ALLM_RW_PACKAGES",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/cleanup-qa-tag.yaml:23",
+        ".github/workflows/cleanup-qa-tag.yaml:61"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cleanup-qa-tag.yaml:23",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cleanup-qa-tag.yaml:61",
+          "how": "secret"
+        }
+      ],
+      "what": "Token with write access to the packages; the cleanup workflow passes it to the gh command line as GH_TOKEN to delete the image tag of a closed pull request."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/cleanup-qa-tag.yaml:34",
+        ".github/workflows/cleanup-qa-tag.yaml:69"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cleanup-qa-tag.yaml:23",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cleanup-qa-tag.yaml:61",
+          "how": "secret"
+        }
+      ],
+      "what": "Credential the gh command line reads in the cleanup workflow; it holds the value of ALLM_RW_PACKAGES."
+    },
+    {
+      "name": "PR_NUMBER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/cleanup-qa-tag.yaml:38",
+        ".github/workflows/cleanup-qa-tag.yaml:73"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cleanup-qa-tag.yaml:24",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cleanup-qa-tag.yaml:62",
+          "how": "reference"
+        }
+      ],
+      "what": "Number of the pull request whose image tag the cleanup workflow deletes: the input of a manual run, or the pull request of the event."
+    },
+    {
+      "name": "SPONSOR_PAT",
+      "secret": true,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/sponsors.yaml:20",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/sponsors.yaml:20",
+          "how": "secret"
+        }
+      ],
+      "what": "Personal access token with which the weekly workflow reads the sponsors of the organization."
+    },
+    {
+      "name": "GITHUB_REPOSITORY_OWNER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build-qa-tag.yaml:56",
+        ".github/workflows/cleanup-qa-tag.yaml:27",
+        ".github/workflows/cleanup-qa-tag.yaml:65"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Owner of the repository, given by GitHub Actions; in lower case it is the namespace of the QA images on the GitHub container registry."
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/cleanup-qa-tag.yaml:28",
+        ".github/workflows/cleanup-qa-tag.yaml:66"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Owner and name of the repository, given by GitHub Actions; the cleanup workflow takes the package name from it."
+    },
+    {
+      "name": "REPO_OWNER_LC",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/build-qa-tag.yaml:67",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-qa-tag.yaml:56",
+          "how": "variable"
+        }
+      ],
+      "what": "Repository owner in lower case, for the address of the QA image; a step of the same workflow writes it into the job environment."
+    },
+    {
+      "name": "STORAGE_LOCATION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "docker/HOW_TO_USE_DOCKER.md:60",
+        "docker/HOW_TO_USE_DOCKER.md:81",
+        "docker/HOW_TO_USE_DOCKER.md:173",
+        "docker/HOW_TO_USE_DOCKER.md:234"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:55",
+          "how": "variable"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:76",
+          "how": "variable"
+        },
+        {
+          "where": "docs",
+          "at": "docker/HOW_TO_USE_DOCKER.md:168",
+          "how": "variable"
+        }
+      ],
+      "what": "Folder of the host that the documented docker run and compose examples mount as the storage of the container."
+    },
+    {
+      "name": "RENDER_GID",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docker/HOW_TO_USE_DOCKER.md:243",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Id of the render group of the host, for the compose example that gives the container an AMD or Intel GPU."
+    },
+    {
+      "name": "TARGETARCH",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "docker/Dockerfile:135",
+        "cloud-deployments/openshift/Dockerfile:161"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Architecture of the image being built, given by BuildKit; it chooses the amd64 or arm64 stage."
+    },
+    {
+      "name": "BUILDPLATFORM",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "docker/Dockerfile:145",
+        "cloud-deployments/openshift/Dockerfile:171"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Platform of the machine that builds, given by BuildKit; the stage that builds the frontend runs on it."
+    },
+    {
+      "name": "ARG_UID",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "docker/Dockerfile:5",
+        "cloud-deployments/openshift/Dockerfile:17"
+      ],
+      "required": false,
+      "default_in": "docker/Dockerfile:5",
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker/docker-compose.yml:14",
+          "how": "variable"
+        }
+      ],
+      "what": "User id of the anythingllm user created in the image; 1000 by default."
+    },
+    {
+      "name": "ARG_GID",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "docker/Dockerfile:6",
+        "cloud-deployments/openshift/Dockerfile:18"
+      ],
+      "required": false,
+      "default_in": "docker/Dockerfile:6",
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "docker/docker-compose.yml:15",
+          "how": "variable"
+        }
+      ],
+      "what": "Group id of the anythingllm user created in the image; 1000 by default."
+    },
+    {
+      "name": "PUPPETEER_SKIP_CHROMIUM_DOWNLOAD",
+      "secret": false,
+      "units": [
+        "anything-llm-document-collector"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "docker/Dockerfile:70",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "docker/Dockerfile:70",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "cloud-deployments/openshift/Dockerfile:89",
+          "how": "literal"
+        }
+      ],
+      "what": "Asks Puppeteer to skip its own Chromium, for which there is no arm64 build; the arm64 image sets it."
+    },
+    {
+      "name": "CHROME_PATH",
+      "secret": false,
+      "units": [
+        "anything-llm-document-collector"
+      ],
+      "used_for": [
+        "prepares",
+        "starts"
+      ],
+      "read_in": "docker/Dockerfile:71",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "docker/Dockerfile:71",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "cloud-deployments/openshift/Dockerfile:90",
+          "how": "literal"
+        }
+      ],
+      "what": "Path of the Chromium that the arm64 image installs by itself."
+    },
+    {
+      "name": "PUPPETEER_EXECUTABLE_PATH",
+      "secret": false,
+      "units": [
+        "anything-llm-document-collector"
+      ],
+      "used_for": [
+        "prepares",
+        "starts"
+      ],
+      "read_in": "docker/Dockerfile:72",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "docker/Dockerfile:72",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "cloud-deployments/openshift/Dockerfile:91",
+          "how": "literal"
+        }
+      ],
+      "what": "Path of the browser that Puppeteer opens in the arm64 image."
+    },
+    {
+      "name": "GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN",
+      "secret": false,
+      "units": [
+        "anything-llm-frontend"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".devcontainer/devcontainer.json:85",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Domain of the forwarded ports, supplied by GitHub Codespaces: the dev container writes the public address of the API with it."
+    },
+    {
+      "name": "ESLINT_USE_FLAT_CONFIG",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".devcontainer/devcontainer.json:101",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": ".devcontainer/devcontainer.json:101",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes ESLint read the flat configuration files; the dev container sets it for its editor and terminals."
+    },
+    {
+      "name": "GITHUB_ACTIONS",
+      "secret": false,
+      "units": [
+        "anything-llm-document-collector"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "collector/__tests__/utils/WhisperProviders/ffmpeg/index.test.js:15",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by the GitHub runner: the ffmpeg tests of the collector are skipped when it is present, so CI does not run them."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "units": [
+        "anything-llm-server",
+        "anything-llm-document-collector"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/utils/helpers/shell.js:14",
+        "collector/utils/shell.js:14",
+        "server/utils/MCP/hypervisor/index.js:382"
+      ],
+      "required": false,
+      "default_in": "server/utils/MCP/hypervisor/index.js:383",
+      "set_in": [],
+      "what": "Search path of the operating system: both services clean its value at start, and the server gives it to the MCP servers it starts."
+    },
+    {
+      "name": "NTBA_FIX_350",
+      "secret": false,
+      "units": [
+        "anything-llm-server"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "server/utils/telegramBot/index.js:3",
+        "server/jobs/handle-telegram-chat.js:3"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "server/utils/telegramBot/index.js:3",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "server/jobs/handle-telegram-chat.js:3",
+          "how": "literal"
+        }
+      ],
+      "what": "Switch of the node-telegram-bot-api library for the content type of the files it sends; the server sets it before it loads the library."
+    },
+    {
+      "name": "NODE_TLS_REJECT_UNAUTHORIZED",
+      "secret": false,
+      "units": [
+        "anything-llm-document-collector"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "collector/utils/extensions/Confluence/ConfluenceLoader/index.js:67",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "collector/utils/extensions/Confluence/ConfluenceLoader/index.js:67",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "collector/utils/extensions/Confluence/ConfluenceLoader/index.js:79",
+          "how": "literal"
+        }
+      ],
+      "what": "Node switch for the check of server certificates: the Confluence loader turns it off for the whole process while it reads a site with SSL bypass, then on again (line 79)."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build-and-push-image-semver.yaml:28",
+        ".github/workflows/build-and-push-image-semver.yaml:31",
+        ".github/workflows/build-and-push-image.yaml:47",
+        ".github/workflows/build-and-push-image.yaml:50"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/build-qa-tag.yaml:56",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [
@@ -9660,9 +12045,7 @@
         "at": "server/utils/helpers/updateENV.js:636"
       },
       "needed_for": [
-        "User sign-in",
-        "yarn dev",
-        "yarn start"
+        "User sign-in"
       ],
       "what": "Single-user mode: one password form, shown only when both AUTH_TOKEN and JWT_SECRET are set; a fresh install opens without any login (PrivateRoute/index.jsx:35, validatedRequest.js:15-18), and the server passes every request in development."
     },
@@ -9690,16 +12073,18 @@
       "method": "token",
       "at": "frontend/src/pages/Login/SSO/simple.jsx:23",
       "has": "simpleSSOLogin",
-      "checked_at": "server/endpoints/system.js:361",
+      "checked_at": "server/endpoints/system.js:366",
       "account": {
-        "from": "none",
-        "env": [],
-        "at": "server/utils/middleware/simpleSSOEnabled.js:12"
+        "from": "registration",
+        "env": [
+          "SIMPLE_SSO_ENABLED"
+        ],
+        "at": "server/endpoints/api/userManagement/index.js:68"
       },
       "needed_for": [
         "Simple SSO sign-in"
       ],
-      "what": "Temporary auth token passed in the query string of the login URL; it exists only in multi-user mode with SIMPLE_SSO_ENABLED set."
+      "what": "Temporary auth token passed in the query string of the login URL; it exists only in multi-user mode with SIMPLE_SSO_ENABLED set, and a holder of a developer API key issues it for an existing user."
     },
     {
       "interface": null,
@@ -9715,7 +12100,12 @@
       },
       "needed_for": [
         "OpenAI-compatible developer API chat",
-        "External connector document ingestion"
+        "Document upload through the developer API",
+        "Workspace chat through the developer API",
+        "Vector search and embeddings through the developer API",
+        "Image generation through the developer API",
+        "User administration through the developer API",
+        "Issue a temporary sign-in token through the developer API"
       ],
       "what": "Developer API: a bearer API key an administrator generates in the settings."
     },
@@ -9732,7 +12122,9 @@
         "at": "server/models/browserExtensionApiKey.js:22"
       },
       "needed_for": [
-        "Browser extension and mobile pairing"
+        "Web page clipping from the browser extension",
+        "Chat from the browser extension side panel",
+        "Agent approval and question answered in the browser extension"
       ],
       "what": "Browser extension: a bearer key created by the pairing step in the settings."
     },
@@ -9746,7 +12138,7 @@
       "account": {
         "from": "registration",
         "env": [],
-        "at": "server/endpoints/mobile/middleware/index.js:61"
+        "at": "server/endpoints/mobile/index.js:90"
       },
       "needed_for": [
         "Browser extension and mobile pairing"
@@ -9766,9 +12158,76 @@
         "at": "collector/middleware/verifyIntegrity.js:7"
       },
       "needed_for": [
-        "Document upload and collector parsing"
+        "Document upload and collector parsing",
+        "External connector document ingestion",
+        "Watched document live re-sync",
+        "Telegram voice message with a spoken answer",
+        "Web page clipping from the browser extension",
+        "Web link ingestion",
+        "Audio and video transcription into a document",
+        "Chat attachment parsing",
+        "Web page reading by an agent",
+        "Document upload through the developer API",
+        "GitLab repository import",
+        "Gitea repository import",
+        "Website crawl into documents",
+        "DrupalWiki import",
+        "Paperless-ngx import",
+        "Obsidian vault import"
       ],
       "what": "The server signs each request to the collector with the RSA-SHA256 private key it generates at boot (server/utils/comKey/index.js:73); the collector verifies the X-Integrity header with the public key and skips the check when NODE_ENV is development."
+    },
+    {
+      "interface": null,
+      "unit": "anything-llm-server",
+      "method": "token",
+      "at": "server/endpoints/mobile/middleware/index.js:14",
+      "has": "x-anythingllm-mobile-device-token",
+      "checked_at": "server/endpoints/mobile/middleware/index.js:18",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "server/endpoints/mobile/index.js:127"
+      },
+      "needed_for": [
+        "Use of workspaces from the mobile app"
+      ],
+      "what": "Paired mobile device: a token sent in its own header, accepted only after a person approves the device (line 24) and while its user is not suspended (line 30)."
+    },
+    {
+      "interface": "Web app",
+      "unit": "anything-llm-server",
+      "method": "form",
+      "at": "frontend/src/components/Modals/Password/MultiUserAuth.jsx:223",
+      "has": "resetToken",
+      "checked_at": "server/utils/PasswordRecovery/index.js:34",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "server/endpoints/system.js:302"
+      },
+      "needed_for": [
+        "Account recovery with recovery codes"
+      ],
+      "what": "Forgotten password in multi-user mode: the user name and two of the recovery codes shown at the first sign-in give a token that allows a new password."
+    },
+    {
+      "interface": null,
+      "unit": "anything-llm-server",
+      "method": "token",
+      "at": "server/utils/telegramBot/index.js:445",
+      "has": "isVerified(this.#config.approved_users, msg.chat.id)",
+      "checked_at": "server/utils/telegramBot/utils/verification.js:47",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "server/utils/telegramBot/index.js:400"
+      },
+      "needed_for": [
+        "Telegram bot conversation",
+        "Telegram voice message with a spoken answer"
+      ],
+      "what": "Telegram chat: the bot answers only a chat id in the approved list; an unknown chat receives a six-digit pairing code that an administrator approves in the settings."
     }
   ],
   "gaps": [
@@ -9782,7 +12241,7 @@
       "class": "no_ui_tests",
       "unit": "anything-llm-frontend",
       "what": "The Web app has no UI tests.",
-      "why": "No Playwright, Cypress or similar runner is configured in the repository."
+      "why": "No Playwright, Cypress or similar runner is in any package.json, and the repository has no configuration file or test of one."
     },
     {
       "class": "port_not_declared",
@@ -9793,50 +12252,44 @@
     {
       "class": "other_kind",
       "unit": "anything-llm",
-      "what": "Root scripts and workflows that are none of the five kinds: lint, lint:ci, translations:verify, translations:normalize, translations:prune, translations:create, and the workflows check-package-versions (node verifyPackageVersions.mjs), check-translations (node verifyTranslations.mjs), build-and-push-image, build-and-push-image-semver and build-qa-tag, cleanup-qa-tag (deletes QA image tags from GHCR) and sponsors (regenerates the sponsors README).",
-      "why": "Lint, translation checks and image releases are not tests, starts, builds, prepares or debug."
+      "what": "Root scripts and workflows of no command kind: lint and lint:ci; translations:verify, translations:normalize, translations:prune and translations:create (package.json:37-40), which check or rewrite the locale files; node findUnusedTranslations.mjs in frontend/src/locales, which lists the unused texts (findUnusedTranslations.mjs:7); extras/translator/index.mjs with its env file and its Ollama model (extras/translator/README.md:8-21); check-package-versions (node verifyPackageVersions.mjs), check-translations (node verifyTranslations.mjs), cleanup-qa-tag (deletes the QA image tags from the GitHub container registry with gh api) and sponsors (writes the sponsors list into README.md).",
+      "why": "Lint, checks of texts and versions, translation and cleanup of a registry are not tests, starts, builds, preparation, debug or publication."
     },
     {
       "class": "other_kind",
       "unit": "anything-llm-server",
-      "what": "yarn lint and yarn lint:check of the server (server/package.json:15-16).",
-      "why": "Linting is none of the five kinds."
+      "what": "yarn lint and yarn lint:check of the server (server/package.json:15-16), two scripts that write sample documents to look at by eye, node utils/agents/aibitat/plugins/create-files/docx/test-themes.js from server and node server/utils/agents/aibitat/plugins/create-files/pptx/test-themes.js from the root (line 4 of the first, line 7 of the second), and two maintenance scripts run by hand that rewrite model lists: node syncStaticLists.mjs (server/utils/AiProviders/gemini/syncStaticLists.mjs:6) and node parse.mjs (server/utils/AiProviders/perplexity/scripts/parse.mjs:7).",
+      "why": "Linting, previews that assert nothing and the refresh of model lists have no command kind."
     },
     {
       "class": "other_kind",
       "unit": "anything-llm-frontend",
       "what": "yarn lint and yarn lint:check of the frontend (frontend/package.json:10-11).",
-      "why": "Linting is none of the five kinds."
+      "why": "Linting has no command kind."
     },
     {
       "class": "other_kind",
       "unit": "anything-llm-document-collector",
       "what": "yarn lint and yarn lint:check of the collector (collector/package.json:15-16).",
-      "why": "Linting is none of the five kinds."
+      "why": "Linting has no command kind."
     },
     {
       "class": "other_kind",
       "unit": "cloud-deployments/digitalocean/terraform",
       "what": "terraform plan (DEPLOY.md:22) and terraform destroy (DEPLOY.md:31).",
-      "why": "Reviewing and deleting infrastructure are none of the five kinds."
+      "why": "Reviewing and deleting infrastructure have no command kind."
+    },
+    {
+      "class": "other_kind",
+      "unit": "anything-llm",
+      "what": "The HEALTHCHECK of the two Dockerfiles (docker/Dockerfile:181-182, cloud-deployments/openshift/Dockerfile:218-219) runs docker/docker-healthcheck.sh, which asks /api/ping on SERVER_PORT.",
+      "why": "A health check has no command kind."
     },
     {
       "class": "not_established",
-      "unit": "anything-llm",
-      "what": "The image build of the release workflows uses docker/build-push-action with file ./docker/Dockerfile and platforms linux/amd64,linux/arm64 (build-and-push-image.yaml:91-95).",
-      "why": "The action carries no command words, so it cannot be written as an argv; docker compose build is the nearest declared build."
-    },
-    {
-      "class": "not_established",
-      "unit": "anything-llm",
-      "what": "The HEALTHCHECK of the Dockerfile (lines 181-182) runs docker/docker-healthcheck.sh, which curls /api/ping on SERVER_PORT.",
-      "why": "A health check is none of the five kinds."
-    },
-    {
-      "class": "not_established",
-      "unit": "anything-llm",
-      "what": "cloud-deployments/aws, gcp, huggingface-spaces, k8 and openshift hold manifests and templates that are not modules of the graph.",
-      "why": "They were not modelled as commands."
+      "unit": null,
+      "what": "No command applies cloud-deployments/k8/manifest.yaml, whose namespace, region and credentials are {{ }} references to fill first; its image, mintplexlabs/anythingllm:render, has no build in this repository either.",
+      "why": "No document, script or workflow names the manifest or the tool that fills it, and no workflow writes the tag render: the three image workflows write version, latest, branch and pr-<number> tags."
     },
     {
       "class": "secret_in_source",
@@ -9857,12 +12310,6 @@
       "why": "server/prisma/seed.js writes system settings only; no fixture or script creates a user."
     },
     {
-      "class": "not_established",
-      "unit": "anything-llm",
-      "what": ".vscode/tasks.json runs cd collector/ && yarn dev, cd server/ && yarn dev and the frontend equivalent as VS Code tasks.",
-      "why": "They repeat the package scripts already written as entries."
-    },
-    {
       "class": "external_account_required",
       "unit": "anything-llm-server",
       "what": "A chat answer needs an LLM provider chosen by LLM_PROVIDER; hosted providers need an account and a key, local ones (Ollama, LM Studio) need a running service.",
@@ -9872,7 +12319,55 @@
       "class": "outside_repository",
       "unit": "anything-llm",
       "what": "The embed widget and the browser extension are git submodules whose content is not in the checkout.",
-      "why": ".gitmodules names them; their commands cannot be read here."
+      "why": ".gitmodules names them and their folders are empty in the checkout; their commands, variables and secrets cannot be read here."
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "Commands of the documents that inspect, repair or remove a running installation: docker exec to see the backend of the built-in model (docker/HOW_TO_USE_DOCKER.md:275), three docker container exec lines that create folders and give them back to the container user (server/storage/README.md:20-22), gcloud serial output, ssh and delete (cloud-deployments/gcp/deployment/DEPLOY.md:40-51), and the kubectl lines of the chart notes (cloud-deployments/helm/charts/anythingllm/templates/NOTES.txt:11-25).",
+      "why": "They neither start, build, prepare nor publish the project."
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "The README links one-click templates on Render, Railway, RepoCloud, Elestio, Northflank, Sealos and Easypanel (README.md:316-330); Render builds from the branch render.",
+      "why": "The templates live on those services and the branch render is not in this checkout, so their commands and variables cannot be read."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "anything-llm-server",
+      "what": "The setup pages of the vector databases start third-party services on the machine of the person: PostgreSQL with pgvector through brew (server/utils/vectorDbProviders/pgvector/SETUP.md:14-20) and Milvus with a compose file downloaded from its own repository (server/utils/vectorDbProviders/milvus/MILVUS_SETUP.md:28-30).",
+      "why": "They install and run software of others, and the compose file is not in this repository."
+    },
+    {
+      "class": "not_established",
+      "unit": "anything-llm-server",
+      "what": "How server/endpoints/api/openai/compatibility-test-script.cjs is meant to be run: it calls the OpenAI-compatible API of a server on port 3001 with a key written by hand and prints the answers.",
+      "why": "No package script, workflow or document names it, and its file name is not one that Jest collects by default."
+    },
+    {
+      "class": "not_established",
+      "unit": "anything-llm-server",
+      "what": "The command that runs the two agent examples server/utils/agents/aibitat/example/beginner-chat.js and blog-post-coding.js.",
+      "why": "The first says only that it must run from the example folder (beginner-chat.js:1), the second says nothing, and no package script or document names them."
+    },
+    {
+      "class": "not_established",
+      "unit": "anything-llm-server",
+      "what": "What TEXT_GEN_WEB_UI_TOKEN_LIMIT, AGENT_GSE_KEY and AGENT_GSE_CTX do: the two env templates write them (docker/.env.example:81, 460-461; server/.env.example:87, 458-459), so a person may set them.",
+      "why": "A search of server and collector finds no read of the three names; the code reads TEXT_GEN_WEB_UI_MODEL_TOKEN_LIMIT instead of the first, and only two comments of the agent examples name AGENT_GSE_."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "What LLMMAN_BASE_PATH and LLMMAN_MODEL_TOKEN_LIMIT do in extras/translator/.env.example (lines 1-2).",
+      "why": "extras/translator/index.mjs reads neither and calls the fixed address 127.0.0.1:11434 (line 173)."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "set_in of LLM_PROVIDER, EMBEDDING_ENGINE, EMBEDDING_BASE_PATH, EMBEDDING_MODEL_PREF, EMBEDDING_MODEL_MAX_CHUNK_LENGTH, VECTOR_DB, STT_PROVIDER, TTS_PROVIDER and WHISPER_PROVIDER names the active or first line of each template, not each commented alternative of the same name.",
+      "why": "The templates repeat these names once for each provider as a commented example; the repeated lines set nothing until a person chooses one."
     }
   ]
 }

@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "saaskit-deno",
   "commit": "bc8043e85a1e8ba8d097ce21af3b7b49e7dfc5ad",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -878,6 +878,7 @@
         "documented_in": "README.md:51"
       },
       "needed_for": [
+        "GitHub OAuth sign-in",
         "Project submission",
         "Project upvoting",
         "User sign-out",
@@ -900,7 +901,7 @@
         "at": "e2e_test.ts:253"
       },
       "needed_for": [
-        "tests of ."
+        "Session resolution and access guard"
       ],
       "what": "In-process e2e tests insert a random User into in-memory Deno KV and send its sessionId via the site-session request cookie."
     }
@@ -941,6 +942,11 @@
       "unit": ".",
       "what": "Executable migration steps of deno task db:migrate",
       "why": "tasks/db_migrate.ts contains only a JSDoc comment and no migration code at this commit."
+    },
+    {
+      "what": "No declared debugger launch or attach command.",
+      "why": "Deno tasks, the Dockerfile and .vscode/settings.json do not configure an inspector or an attach profile. The debug entry is a proposal.",
+      "class": "no_debug"
     }
   ]
 }

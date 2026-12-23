@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "bluesky-social-app",
   "commit": "b742690c4f83873a75f46b8f44c007ffae50ae61",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -21,7 +21,11 @@
         ".github/workflows/lint.yml:144",
         ".github/workflows/icons.yml:55",
         ".github/workflows/publish-web-statics.yml:66",
-        ".github/actions/setup-expo-project/action.yml:40"
+        ".github/actions/setup-expo-project/action.yml:40",
+        "Dockerfile:56",
+        ".github/workflows/nightly-e2e.yml:462",
+        ".github/workflows/nightly-update-source-languages.yaml:36",
+        "paseo.json:4"
       ],
       "needs": {
         "tools": [
@@ -89,7 +93,10 @@
       "declared_in": ".github/workflows/lint.yml:98",
       "has": "run: pnpm intl:build",
       "also_in": [
-        ".github/workflows/lint.yml:146"
+        ".github/workflows/lint.yml:146",
+        "Dockerfile:58",
+        ".github/actions/compile-i18n/action.yml:10",
+        "docs/build.md:122"
       ],
       "what": "Extracts and compiles the translation catalogues.",
       "in_daodan": "not measured"
@@ -771,7 +778,7 @@
     {
       "kind": "starts",
       "unit": "bskylink",
-      "root": "bskylink",
+      "root": ".",
       "argv": [
         "node",
         "--heapsnapshot-signal=SIGUSR2",
@@ -798,7 +805,7 @@
       ],
       "before": [
         {
-          "root": "bskylink",
+          "root": ".",
           "argv": [
             "pnpm",
             "build"
@@ -820,6 +827,7 @@
           }
         ]
       },
+      "note": "runs in the image, in /app",
       "what": "Starts the link service (migrations if a migration URL is set, safelink sync if enabled, HTTP server).",
       "in_daodan": "not measured"
     },
@@ -912,7 +920,7 @@
     {
       "kind": "starts",
       "unit": "bskyogcard",
-      "root": "bskyogcard",
+      "root": ".",
       "argv": [
         "node",
         "--heapsnapshot-signal=SIGUSR2",
@@ -927,7 +935,7 @@
       "port_in": "Dockerfile.bskyogcard:35",
       "before": [
         {
-          "root": "bskyogcard",
+          "root": ".",
           "argv": [
             "pnpm",
             "install-fonts",
@@ -938,6 +946,7 @@
           "declared_in": "Dockerfile.bskyogcard:18"
         }
       ],
+      "note": "runs in the image, in /app",
       "what": "The card service of the container image.",
       "in_daodan": "not measured"
     },
@@ -954,7 +963,8 @@
       "grade": "dichiarato",
       "declared_in": "bskyembed/package.json:21",
       "has": "\"dev\": \"vite\"",
-      "port": null,
+      "port": 5173,
+      "port_in": "bskyembed/README.md:16",
       "what": "Vite dev server of the embed pages; a dev-only middleware serves post.html on /embed/*.",
       "in_daodan": "not measured"
     },
@@ -1163,8 +1173,24 @@
         "e2e:build"
       ],
       "surface": "ios",
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/testing.md:29",
+      "has": "pnpm e2e:build",
+      "from_docs": true,
+      "also_in": [
+        "docs/build.md:103"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "e2e:mock-server"
+          ],
+          "declared_in": "docs/testing.md:28"
+        }
+      ],
       "needs": {
         "services": [
           {
@@ -1173,14 +1199,7 @@
           }
         ]
       },
-      "rests_on": [
-        "docs/testing.md:28",
-        "docs/testing.md:29",
-        "package.json:85",
-        "package.json:86"
-      ],
-      "why": "No file starts the parts together; the only local whole-system run is the documented e2e sequence: the mock AT Protocol network first, then the e2e development build, which expo run:ios builds, installs and serves with Metro.",
-      "what": "Runs the app against a local AT Protocol network.",
+      "what": "Runs the app against a local AT Protocol network: the mock network first, then the e2e development build, which expo run:ios builds, installs and serves with Metro.",
       "in_daodan": "not measured"
     },
     {
@@ -1235,7 +1254,12 @@
         }
       ],
       "what": "Builds the web statics that the workflow publishes to S3.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/pull-request-commit.yml:65",
+        ".github/workflows/pull-request-commit.yml:130",
+        ".github/workflows/pull-request-commit.yml:165"
+      ]
     },
     {
       "kind": "builds",
@@ -1262,6 +1286,7 @@
           }
         ]
       },
+      "note": "runs in the image, in /app",
       "what": "First stage of the bskyweb image: the web bundle.",
       "in_daodan": "not measured"
     },
@@ -1526,7 +1551,7 @@
     {
       "kind": "prepares",
       "unit": "github.com/bluesky-social/social-app/bskyweb",
-      "root": "bskyweb",
+      "root": ".",
       "argv": [
         "go",
         "mod",
@@ -1539,13 +1564,14 @@
       "also_in": [
         "Dockerfile.embedr:56"
       ],
+      "note": "runs in the image, in /usr/src/social-app/bskyweb",
       "what": "Downloads the Go modules in the image build.",
       "in_daodan": "not measured"
     },
     {
       "kind": "builds",
       "unit": "github.com/bluesky-social/social-app/bskyweb",
-      "root": "bskyweb",
+      "root": ".",
       "argv": [
         "go",
         "build",
@@ -1571,14 +1597,14 @@
           "declared_in": "Dockerfile:64"
         }
       ],
-      "note": "the words span Dockerfile:94-99; Dockerfile:79-82 set GOOS, GOARCH, CGO_ENABLED and GOEXPERIMENT",
+      "note": "the words span Dockerfile:94-99; Dockerfile:79-82 set GOOS, GOARCH, CGO_ENABLED and GOEXPERIMENT; runs in the image, in /usr/src/social-app/bskyweb",
       "what": "Builds the bskyweb binary of the image, with the web build embedded.",
       "in_daodan": "not measured"
     },
     {
       "kind": "builds",
       "unit": "github.com/bluesky-social/social-app/bskyweb",
-      "root": "bskyweb",
+      "root": ".",
       "argv": [
         "go",
         "build",
@@ -1594,7 +1620,7 @@
       "grade": "dichiarato",
       "declared_in": "Dockerfile.embedr:60",
       "has": "go build",
-      "note": "the words span Dockerfile.embedr:60-65; GOARCH comes from TARGETARCH (Dockerfile.embedr:43)",
+      "note": "the words span Dockerfile.embedr:60-65; GOARCH comes from TARGETARCH (Dockerfile.embedr:43); runs in the image, in /usr/src/social-app/bskyweb",
       "what": "Builds the embedr binary of the image, with the bskyembed build embedded.",
       "in_daodan": "not measured"
     },
@@ -1683,7 +1709,7 @@
     {
       "kind": "prepares",
       "unit": "bskylink",
-      "root": "bskylink",
+      "root": ".",
       "argv": [
         "pnpm",
         "install",
@@ -1693,6 +1719,7 @@
       "grade": "dichiarato",
       "declared_in": "Dockerfile.bskylink:10",
       "has": "pnpm install --frozen-lockfile",
+      "note": "runs in the image, in /app",
       "what": "Installs the link service dependencies.",
       "in_daodan": "not measured"
     },
@@ -1939,7 +1966,7 @@
     {
       "kind": "prepares",
       "unit": "bskyembed",
-      "root": "bskyembed",
+      "root": ".",
       "argv": [
         "pnpm",
         "install",
@@ -1950,6 +1977,7 @@
       "grade": "dichiarato",
       "declared_in": "Dockerfile.embedr:28",
       "has": "pnpm install --frozen-lockfile --ignore-scripts",
+      "note": "runs in the image, in /app/bskyembed",
       "what": "Installs the embed dependencies.",
       "in_daodan": "not measured"
     },
@@ -2012,14 +2040,15 @@
       "unit": "bsky.app",
       "root": ".",
       "argv": [
-        "bundle",
+        "bundler",
         "install"
       ],
-      "source": "convention",
+      "source": "project",
       "grade": "dichiarato",
-      "declared_in": "Gemfile:6",
-      "has": "gem 'cocoapods'",
-      "note": "no Gemfile.lock; .bundle/config installs into vendor/bundle",
+      "declared_in": "docs/build.md:56",
+      "has": "bundler install",
+      "note": "Gemfile:6 names cocoapods; no Gemfile.lock; .bundle/config installs into vendor/bundle",
+      "from_docs": true,
       "what": "Installs CocoaPods for the generated iOS project.",
       "in_daodan": "not measured"
     },
@@ -2152,8 +2181,7 @@
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "github.com/bluesky-social/social-app/bskyweb",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -2167,13 +2195,33 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build-and-push-bskyweb-aws.yaml:79",
       "has": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
-      "what": "Build and push the container image when the workflow enables publishing.",
+      "what": "Builds the bskyweb image, with the web bundle of the app inside, and pushes it to the Amazon ECR registry of us-east-2 as bskyweb, tagged with the commit SHA; on a push to main or by hand for a chosen ref.",
+      "configured_in": "Dockerfile:1",
+      "needs": {
+        "env": [
+          {
+            "name": "REGISTRY",
+            "at": ".github/workflows/build-and-push-bskyweb-aws.yaml:15"
+          },
+          {
+            "name": "USERNAME",
+            "at": ".github/workflows/build-and-push-bskyweb-aws.yaml:16"
+          },
+          {
+            "name": "PASSWORD",
+            "at": ".github/workflows/build-and-push-bskyweb-aws.yaml:17"
+          },
+          {
+            "name": "SENTRY_AUTH_TOKEN",
+            "at": ".github/workflows/build-and-push-bskyweb-aws.yaml:93"
+          }
+        ]
+      },
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "github.com/bluesky-social/social-app/bskyweb",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -2187,13 +2235,29 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build-and-push-bskyweb-ghcr.yaml:102",
       "has": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
-      "what": "Build and push the container image when the workflow enables publishing.",
+      "what": "Builds the bskyweb image, with the web bundle of the app inside, and pushes it to the GitHub container registry with a tag that joins bskyweb and the commit SHA; on a push to main.",
+      "configured_in": "Dockerfile:1",
+      "needs": {
+        "env": [
+          {
+            "name": "REGISTRY",
+            "at": ".github/workflows/build-and-push-bskyweb-ghcr.yaml:15"
+          },
+          {
+            "name": "USERNAME",
+            "at": ".github/workflows/build-and-push-bskyweb-ghcr.yaml:16"
+          },
+          {
+            "name": "PASSWORD",
+            "at": ".github/workflows/build-and-push-bskyweb-ghcr.yaml:17"
+          }
+        ]
+      },
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "github.com/bluesky-social/social-app/bskyweb",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -2207,13 +2271,29 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build-and-push-embedr-aws.yaml:55",
       "has": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
-      "what": "Build and push the container image when the workflow enables publishing.",
+      "what": "Builds the embedr image, with the bskyembed pages inside, and pushes it to the Amazon ECR registry of us-east-2 as embed, tagged with the commit SHA; on a push to main.",
+      "configured_in": "Dockerfile.embedr:1",
+      "needs": {
+        "env": [
+          {
+            "name": "REGISTRY",
+            "at": ".github/workflows/build-and-push-embedr-aws.yaml:9"
+          },
+          {
+            "name": "USERNAME",
+            "at": ".github/workflows/build-and-push-embedr-aws.yaml:10"
+          },
+          {
+            "name": "PASSWORD",
+            "at": ".github/workflows/build-and-push-embedr-aws.yaml:11"
+          }
+        ]
+      },
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "bskylink",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -2227,13 +2307,29 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build-and-push-link-aws.yaml:55",
       "has": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
-      "what": "Build and push the container image.",
+      "what": "Builds the link service image and pushes it to the Amazon ECR registry of us-east-2 as bskylink, tagged with the commit SHA; on a push to main or by hand.",
+      "configured_in": "Dockerfile.bskylink:1",
+      "needs": {
+        "env": [
+          {
+            "name": "REGISTRY",
+            "at": ".github/workflows/build-and-push-link-aws.yaml:9"
+          },
+          {
+            "name": "USERNAME",
+            "at": ".github/workflows/build-and-push-link-aws.yaml:10"
+          },
+          {
+            "name": "PASSWORD",
+            "at": ".github/workflows/build-and-push-link-aws.yaml:11"
+          }
+        ]
+      },
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "bskyogcard",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -2247,15 +2343,38 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build-and-push-ogcard-aws.yaml:55",
       "has": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
-      "what": "Build and push the container image.",
+      "what": "Builds the card service image and pushes it to the Amazon ECR registry of us-east-2 as bskyogcard, tagged with the commit SHA; on a push to main or by hand.",
+      "configured_in": "Dockerfile.bskyogcard:1",
+      "needs": {
+        "env": [
+          {
+            "name": "REGISTRY",
+            "at": ".github/workflows/build-and-push-ogcard-aws.yaml:9"
+          },
+          {
+            "name": "USERNAME",
+            "at": ".github/workflows/build-and-push-ogcard-aws.yaml:10"
+          },
+          {
+            "name": "PASSWORD",
+            "at": ".github/workflows/build-and-push-ogcard-aws.yaml:11"
+          }
+        ]
+      },
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "bsky.app",
       "root": ".",
-      "argv": [],
+      "argv": [
+        "gh",
+        "release",
+        "upload",
+        "\"$TAG\"",
+        "\"$APK\"",
+        "--clobber"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
@@ -2268,15 +2387,48 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build-submit-android.yml:400",
       "has": "gh release upload",
-      "what": "Upload assets to the GitHub release.",
+      "what": "Attaches the signed universal APK to the GitHub release of the tag, when that release exists.",
+      "shell": true,
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/build-submit-android.yml:395"
+          },
+          {
+            "name": "GH_REPO",
+            "at": ".github/workflows/build-submit-android.yml:396"
+          },
+          {
+            "name": "TAG",
+            "at": ".github/workflows/build-submit-android.yml:397"
+          },
+          {
+            "name": "APK",
+            "at": ".github/workflows/build-submit-android.yml:398"
+          }
+        ]
+      },
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "bsky.app",
       "root": ".",
-      "argv": [],
+      "argv": [
+        "gh",
+        "release",
+        "create",
+        "\"$VERSION\"",
+        "--verify-tag",
+        "--target",
+        "\"$PREPARED_SHA\"",
+        "--draft",
+        "--title",
+        "\"Release $VERSION\"",
+        "--notes-file",
+        "\"$RUNNER_TEMP/notes.md\""
+      ],
       "launcher": {
         "tool": "shell",
         "type": "script",
@@ -2287,7 +2439,1473 @@
       "grade": "dichiarato",
       "declared_in": "scripts/release/run.sh:26",
       "has": "gh release create",
-      "what": "Create the GitHub release as a draft from the script.",
+      "what": "Creates the draft GitHub release of a prepared version, after the tag (line 20); with START_BUILDS it then dispatches the iOS, Android and web build workflows (line 61).",
+      "shell": true,
+      "needs": {
+        "env": [
+          {
+            "name": "VERSION",
+            "at": "scripts/release/run.sh:26"
+          },
+          {
+            "name": "PREPARED_SHA",
+            "at": "scripts/release/run.sh:4"
+          },
+          {
+            "name": "BASE_SHA",
+            "at": "scripts/release/run.sh:6"
+          },
+          {
+            "name": "GH_REPO",
+            "at": "scripts/release/common.sh:6"
+          },
+          {
+            "name": "START_BUILDS",
+            "at": "scripts/release/run.sh:35"
+          }
+        ]
+      },
+      "note": "no workflow of the repository calls run.sh; scripts/release/create.sh:9 names a run-release.yml that is not here",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "eas",
+        "submit",
+        "-p",
+        "android",
+        "--profile",
+        "$PROFILE",
+        "--non-interactive",
+        "--path",
+        "build.aab"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm eas submit",
+        "job": "submit",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-submit-android.yml:230",
+      "has": "pnpm eas submit -p android",
+      "shell": true,
+      "configured_in": "eas.json:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "eas-cli 25.3.0",
+            "at": ".github/workflows/build-submit-android.yml:220"
+          }
+        ],
+        "env": [
+          {
+            "name": "PROFILE",
+            "at": ".github/workflows/build-submit-android.yml:229"
+          },
+          {
+            "name": "EXPO_TOKEN",
+            "at": ".github/actions/setup-expo-project/action.yml:22"
+          }
+        ]
+      },
+      "what": "Submits the Android bundle built by the same workflow to Google Play through EAS Submit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "eas",
+        "submit",
+        "-p",
+        "ios",
+        "--non-interactive",
+        "--path",
+        "ios-build/Bluesky.ipa"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm eas submit",
+        "job": "submit",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-submit-ios.yml:286",
+      "has": "pnpm eas submit -p ios",
+      "configured_in": "eas.json:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "eas-cli 25.3.0",
+            "at": ".github/workflows/build-submit-ios.yml:277"
+          }
+        ],
+        "env": [
+          {
+            "name": "EXPO_TOKEN",
+            "at": ".github/actions/setup-expo-project/action.yml:22"
+          }
+        ]
+      },
+      "what": "Submits the iOS build to App Store Connect through EAS Submit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "fastlane",
+        "run",
+        "upload_to_testflight",
+        "api_key_path:\"asc_api_key.json\"",
+        "distribute_only:true",
+        "app_platform:\"ios\"",
+        "app_identifier:\"xyz.blueskyweb.app\"",
+        "app_version:\"$APP_VERSION\"",
+        "build_number:\"$BUILD_NUMBER\""
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "fastlane run upload_to_testflight",
+        "job": "distribute",
+        "step": 1,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-submit-ios.yml:370",
+      "has": "fastlane run upload_to_testflight",
+      "shell": true,
+      "platform": "macos",
+      "needs": {
+        "env": [
+          {
+            "name": "TESTFLIGHT_GROUP",
+            "at": ".github/workflows/build-submit-ios.yml:342"
+          },
+          {
+            "name": "CHANGELOG",
+            "at": ".github/workflows/build-submit-ios.yml:343"
+          },
+          {
+            "name": "ASC_KEY_ID",
+            "at": ".github/workflows/build-submit-ios.yml:344"
+          },
+          {
+            "name": "ASC_ISSUER_ID",
+            "at": ".github/workflows/build-submit-ios.yml:345"
+          },
+          {
+            "name": "ASC_KEY_P8_BASE64",
+            "at": ".github/workflows/build-submit-ios.yml:346"
+          },
+          {
+            "name": "APP_VERSION",
+            "at": ".github/workflows/build-submit-ios.yml:347"
+          },
+          {
+            "name": "BUILD_NUMBER",
+            "at": ".github/workflows/build-submit-ios.yml:348"
+          }
+        ]
+      },
+      "note": "the changelog option is added on line 366 only when a changelog is given",
+      "what": "Assigns the iOS build already submitted to a TestFlight group, when the run names one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "use-build-number",
+        "bash",
+        "scripts/denisPublish.sh"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "bash scripts/denisPublish.sh",
+        "job": "bundleDeploy",
+        "step": 25,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/bundle-deploy-eas-update.yml:303",
+      "has": "bash scripts/denisPublish.sh",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "export"
+          ],
+          "declared_in": ".github/workflows/bundle-deploy-eas-update.yml:238"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "denis",
+            "at": ".github/actions/setup-denis/action.yml:41"
+          }
+        ],
+        "env": [
+          {
+            "name": "RUNTIME_VERSION",
+            "at": ".github/workflows/bundle-deploy-eas-update.yml:305"
+          },
+          {
+            "name": "CHANNEL_NAME",
+            "at": ".github/workflows/bundle-deploy-eas-update.yml:306"
+          },
+          {
+            "name": "BSKY_IOS_BUILD_NUMBER",
+            "at": ".github/workflows/bundle-deploy-eas-update.yml:309"
+          },
+          {
+            "name": "BSKY_ANDROID_VERSION_CODE",
+            "at": ".github/workflows/bundle-deploy-eas-update.yml:310"
+          }
+        ]
+      },
+      "note": "AWS access comes from the role assumed at .github/workflows/bundle-deploy-eas-update.yml:245, without a stored key",
+      "what": "Publishes the iOS and Android JavaScript bundle as an over-the-air update to the testflight or production channel, on S3 behind updates.bsky.app; skipped when the native fingerprint or the version changed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "use-build-number",
+        "bash",
+        "scripts/denisPublish.sh"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "bash scripts/denisPublish.sh",
+        "job": "publish-pr-ota",
+        "step": 10,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pull-request-commit.yml:417",
+      "has": "bash scripts/denisPublish.sh",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "export"
+          ],
+          "declared_in": ".github/workflows/pull-request-commit.yml:375"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "denis",
+            "at": ".github/actions/setup-denis/action.yml:41"
+          }
+        ],
+        "env": [
+          {
+            "name": "RUNTIME_VERSION",
+            "at": ".github/workflows/pull-request-commit.yml:419"
+          },
+          {
+            "name": "CHANNEL_NAME",
+            "at": ".github/workflows/pull-request-commit.yml:420"
+          },
+          {
+            "name": "BSKY_IOS_BUILD_NUMBER",
+            "at": ".github/workflows/pull-request-commit.yml:422"
+          },
+          {
+            "name": "BSKY_ANDROID_VERSION_CODE",
+            "at": ".github/workflows/pull-request-commit.yml:423"
+          }
+        ]
+      },
+      "note": "AWS access comes from the role assumed at .github/workflows/pull-request-commit.yml:380, without a stored key",
+      "what": "Publishes the bundle of a pull request as an over-the-air update to the channel of that pull request, on S3 behind updates.bsky.app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "denis",
+        "publish",
+        "--bundle-dir",
+        "bundleTempDir",
+        "--runtime-version",
+        "\"$RUNTIME_VERSION\"",
+        "--bundle-version",
+        "\"$BUNDLE_VERSION\"",
+        "--channel",
+        "\"$CHANNEL_NAME\"",
+        "--ios-build-number",
+        "\"$BSKY_IOS_BUILD_NUMBER\"",
+        "--android-build-number",
+        "\"$BSKY_ANDROID_VERSION_CODE\"",
+        "--cdn-domain",
+        "\"$DENIS_CDN_DOMAIN\"",
+        "--s3-bucket",
+        "\"$DENIS_S3_BUCKET\""
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/denisPublish.sh:34",
+      "has": "denis publish",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "node",
+            "scripts/bundleUpdate.js"
+          ],
+          "declared_in": "scripts/denisPublish.sh:15"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "denis",
+            "at": "scripts/denisPublish.sh:8"
+          },
+          {
+            "name": "jq",
+            "at": "scripts/denisPublish.sh:18"
+          }
+        ],
+        "env": [
+          {
+            "name": "RUNTIME_VERSION",
+            "at": "scripts/denisPublish.sh:17"
+          },
+          {
+            "name": "CHANNEL_NAME",
+            "at": "scripts/denisPublish.sh:28"
+          },
+          {
+            "name": "BSKY_IOS_BUILD_NUMBER",
+            "at": "scripts/denisPublish.sh:39"
+          },
+          {
+            "name": "BSKY_ANDROID_VERSION_CODE",
+            "at": "scripts/denisPublish.sh:40"
+          },
+          {
+            "name": "DENIS_CDN_DOMAIN",
+            "at": "scripts/denisPublish.sh:22"
+          },
+          {
+            "name": "DENIS_S3_BUCKET",
+            "at": "scripts/denisPublish.sh:23"
+          }
+        ]
+      },
+      "note": "run by the two workflows that call scripts/denisPublish.sh",
+      "what": "Uploads the assembled update to the S3 bucket of the over-the-air service.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "aws",
+        "s3",
+        "cp",
+        "bskyweb/static/_expo",
+        "\"$DEST/_expo\"",
+        "--recursive",
+        "--no-overwrite",
+        "--only-show-errors"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "aws s3 cp",
+        "job": "publish",
+        "step": 12
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-web-statics.yml:111",
+      "has": "aws s3 cp bskyweb/static/_expo",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build-web"
+          ],
+          "declared_in": ".github/workflows/publish-web-statics.yml:95"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "aws",
+            "at": ".github/workflows/publish-web-statics.yml:103"
+          }
+        ],
+        "env": [
+          {
+            "name": "DEST",
+            "at": ".github/workflows/publish-web-statics.yml:109"
+          }
+        ]
+      },
+      "note": "lines 112 to 114 copy the assets and the two template fragments in the same step; AWS access comes from the role assumed at line 100, without a stored key. A person then changes BSKY_APP_VERSION in the separate deploy repository (docs/deploy-ota.md:123)",
+      "what": "Publishes the web build to the S3 bucket bsky-app-web-statics-prod, in a folder named after the commit SHA.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+        "job": "verify-containers",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-and-push-bskyweb-ghcr.yaml:53",
+      "has": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+      "evidence": [
+        ".github/workflows/build-and-push-bskyweb-ghcr.yaml:33",
+        ".github/workflows/build-and-push-bskyweb-ghcr.yaml:35",
+        ".github/workflows/build-and-push-bskyweb-ghcr.yaml:37",
+        ".github/workflows/build-and-push-bskyweb-ghcr.yaml:39",
+        ".github/workflows/build-and-push-bskyweb-ghcr.yaml:58"
+      ],
+      "what": "Builds the four images (bskyweb, bskylink, bskyogcard, embedr) on a pull request that touches a Dockerfile, without pushing them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "assembleRelease",
+        "--max-workers=2",
+        "--no-daemon",
+        "-PreactNativeArchitectures=arm64-v8a"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/buildAndroidRelease.sh:46",
+      "has": "./gradlew assembleRelease",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "intl:compile"
+          ],
+          "declared_in": "scripts/buildAndroidRelease.sh:41"
+        }
+      ],
+      "interface": "App",
+      "note": "runs in the android folder that expo prebuild generates; the script stops when android/settings.gradle does not name Bluesky",
+      "what": "Builds the release APK for arm64 from the generated Android project and renames it with the branch and the commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "bundletool",
+        "build-apks",
+        "--bundle=build.aab",
+        "--output=universal.apks",
+        "--mode=universal",
+        "--ks=keystore.jks"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "bundletool build-apks",
+        "job": "universalApk",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-submit-android.yml:307",
+      "has": "bundletool build-apks",
+      "shell": true,
+      "interface": "App",
+      "needs": {
+        "tools": [
+          {
+            "name": "bundletool 1.18.3",
+            "at": ".github/workflows/build-submit-android.yml:294"
+          },
+          {
+            "name": "java 17",
+            "at": ".github/workflows/build-submit-android.yml:289"
+          }
+        ],
+        "env": [
+          {
+            "name": "ANDROID_KEYSTORE_BASE64",
+            "at": ".github/workflows/build-submit-android.yml:298"
+          },
+          {
+            "name": "ANDROID_KEYSTORE_PASSWORD",
+            "at": ".github/workflows/build-submit-android.yml:303"
+          },
+          {
+            "name": "ANDROID_KEY_ALIAS",
+            "at": ".github/workflows/build-submit-android.yml:304"
+          },
+          {
+            "name": "ANDROID_KEY_PASSWORD",
+            "at": ".github/workflows/build-submit-android.yml:305"
+          }
+        ]
+      },
+      "note": "the options that carry the keystore password, the key alias and the key password (lines 312 to 314) are left out of argv",
+      "what": "Builds the signed universal APK from the Android bundle.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "./.github/actions/eas-local-build",
+        "job": "build",
+        "step": 8
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-submit-android.yml:141",
+      "has": ".github/actions/eas-local-build",
+      "interface": "App",
+      "platform": "linux",
+      "configured_in": "eas.json:1",
+      "needs": {
+        "env": [
+          {
+            "name": "EXPO_TOKEN",
+            "at": ".github/actions/setup-expo-project/action.yml:22"
+          },
+          {
+            "name": "SENTRY_AUTH_TOKEN",
+            "at": ".github/workflows/build-submit-android.yml:147"
+          }
+        ]
+      },
+      "note": "the composite action runs pnpm eas build --local (.github/actions/eas-local-build/action.yml:69)",
+      "what": "Builds the Android bundle of the release on the runner, with the chosen profile and a raised version code.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "./.github/actions/eas-local-build",
+        "job": "build",
+        "step": 9
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-submit-ios.yml:167",
+      "has": ".github/actions/eas-local-build",
+      "interface": "App",
+      "platform": "macos",
+      "configured_in": "eas.json:1",
+      "needs": {
+        "env": [
+          {
+            "name": "EXPO_TOKEN",
+            "at": ".github/actions/setup-expo-project/action.yml:22"
+          },
+          {
+            "name": "SENTRY_AUTH_TOKEN",
+            "at": ".github/workflows/build-submit-ios.yml:173"
+          }
+        ]
+      },
+      "note": "the composite action runs pnpm eas build --local (.github/actions/eas-local-build/action.yml:69)",
+      "what": "Builds the iOS app of the release on the runner, with the chosen profile and a raised build number.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "./.github/actions/eas-local-build",
+        "job": "ios",
+        "step": 11
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly-e2e.yml:125",
+      "has": ".github/actions/eas-local-build",
+      "interface": "App",
+      "platform": "macos",
+      "configured_in": "eas.json:1",
+      "needs": {
+        "env": [
+          {
+            "name": "EXPO_TOKEN",
+            "at": ".github/actions/setup-expo-project/action.yml:22"
+          }
+        ]
+      },
+      "note": "the composite action runs pnpm eas build --local (.github/actions/eas-local-build/action.yml:69)",
+      "what": "Builds the iOS development client of the nightly end-to-end tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "./.github/actions/eas-local-build",
+        "job": "android",
+        "step": 11
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly-e2e.yml:322",
+      "has": ".github/actions/eas-local-build",
+      "interface": "App",
+      "platform": "linux",
+      "configured_in": "eas.json:1",
+      "needs": {
+        "env": [
+          {
+            "name": "EXPO_TOKEN",
+            "at": ".github/actions/setup-expo-project/action.yml:22"
+          }
+        ]
+      },
+      "note": "the composite action runs pnpm eas build --local (.github/actions/eas-local-build/action.yml:69)",
+      "what": "Builds the Android development client of the nightly end-to-end tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "export"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm export",
+        "job": "bundleDeploy",
+        "step": 21,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/bundle-deploy-eas-update.yml:238",
+      "has": "pnpm export",
+      "needs": {
+        "env": [
+          {
+            "name": "SENTRY_AUTH_TOKEN",
+            "at": ".github/workflows/bundle-deploy-eas-update.yml:235"
+          },
+          {
+            "name": "SENTRY_RELEASE",
+            "at": ".github/workflows/bundle-deploy-eas-update.yml:236"
+          },
+          {
+            "name": "SENTRY_DIST",
+            "at": ".github/workflows/bundle-deploy-eas-update.yml:237"
+          }
+        ]
+      },
+      "note": "the variables stand before the command on lines 235 to 237",
+      "what": "Exports the iOS and Android bundles with their source maps before the over-the-air publication.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "export"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "pnpm export",
+        "job": "publish-pr-ota",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pull-request-commit.yml:375",
+      "has": "pnpm export",
+      "needs": {
+        "env": [
+          {
+            "name": "SENTRY_AUTH_TOKEN",
+            "at": ".github/workflows/pull-request-commit.yml:372"
+          },
+          {
+            "name": "SENTRY_RELEASE",
+            "at": ".github/workflows/pull-request-commit.yml:373"
+          },
+          {
+            "name": "SENTRY_DIST",
+            "at": ".github/workflows/pull-request-commit.yml:374"
+          }
+        ]
+      },
+      "note": "the variables stand before the command on lines 372 to 374",
+      "what": "Exports the iOS and Android bundles of a pull request before its over-the-air publication.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "build-web"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:109",
+      "has": "EXPO_ATLAS=1 pnpm build-web",
+      "env": {
+        "EXPO_ATLAS": "1"
+      },
+      "interface": "App",
+      "what": "Builds the web app and writes the Expo Atlas file with the size of its modules.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "bskyembed",
+      "root": "bskyembed",
+      "argv": [
+        "vite",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bskyembed/package.json:25",
+      "has": "ANALYZE=1 vite build",
+      "env": {
+        "ANALYZE": "1"
+      },
+      "what": "Builds the embed pages with the bundle analyzer report.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/bluesky-social/social-app/bskyweb",
+      "root": "bskyweb",
+      "argv": [
+        "go",
+        "build",
+        "-v",
+        "-tags",
+        "timetzdata",
+        "-o",
+        "bskyweb",
+        "./cmd/bskyweb"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/build.md:161",
+      "has": "go build -v -tags timetzdata -o bskyweb ./cmd/bskyweb",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "&&",
+            "pnpm",
+            "build-web"
+          ],
+          "declared_in": "docs/build.md:158"
+        }
+      ],
+      "what": "Builds the web server binary, as the build guide writes it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/bluesky-social/social-app/bskyweb",
+      "root": "bskyweb",
+      "argv": [
+        "go",
+        "build",
+        "-o",
+        "bskyweb",
+        "./cmd/bskyweb/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bskyweb/README.md:40",
+      "has": "go build -o bskyweb ./cmd/bskyweb/",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build-web"
+          ],
+          "declared_in": "bskyweb/README.md:26"
+        }
+      ],
+      "what": "Builds the web server binary, as its README writes it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "node",
+        "tooling/scripts/release/prepare.mjs",
+        "\"$RELEASE_VERSION\"",
+        "source",
+        "release-preparation"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "node tooling/scripts/release/prepare.mjs",
+        "job": "prepare",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/prepare-cactus-release.yml:60",
+      "has": "scripts/release/prepare.mjs",
+      "shell": true,
+      "needs": {
+        "env": [
+          {
+            "name": "RELEASE_VERSION",
+            "at": ".github/workflows/prepare-cactus-release.yml:55"
+          }
+        ]
+      },
+      "note": "the workflow checks the repository out twice, in tooling and in source",
+      "what": "Dry run of a release: checks the version and writes the report and the notes, kept as a CI artifact; publishes nothing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "node",
+        "tooling/scripts/release/plan.mjs",
+        "release-preparation",
+        "\"$RELEASE_REPOSITORY\""
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "node tooling/scripts/release/plan.mjs",
+        "job": "prepare",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/prepare-cactus-release.yml:65",
+      "has": "scripts/release/plan.mjs",
+      "shell": true,
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/prepare-cactus-release.yml:63"
+          },
+          {
+            "name": "RELEASE_REPOSITORY",
+            "at": ".github/workflows/prepare-cactus-release.yml:64"
+          }
+        ]
+      },
+      "note": "the workflow checks the repository out twice, in tooling and in source",
+      "what": "Dry run of a release: lists the requests a release would send to GitHub and reads the current state again; writes nothing there.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/bluesky-social/social-app/bskyweb",
+      "root": "bskyweb",
+      "argv": [
+        "./bskyweb",
+        "serve",
+        "--appview-host=https://public.api.bsky.app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/build.md:162",
+      "has": "./bskyweb serve --appview-host",
+      "from_docs": true,
+      "surface": "web",
+      "interface": "App",
+      "port": 8100,
+      "port_in": "docs/build.md:165",
+      "before": [
+        {
+          "root": "bskyweb",
+          "argv": [
+            "go",
+            "build",
+            "-v",
+            "-tags",
+            "timetzdata",
+            "-o",
+            "bskyweb",
+            "./cmd/bskyweb"
+          ],
+          "declared_in": "docs/build.md:161"
+        }
+      ],
+      "what": "Starts the built web server against the public AppView.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/bluesky-social/social-app/bskyweb",
+      "root": "bskyweb",
+      "argv": [
+        "go",
+        "run",
+        "./cmd/bskyweb",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bskyweb/README.md:37",
+      "has": "go run ./cmd/bskyweb serve",
+      "from_docs": true,
+      "surface": "web",
+      "interface": "App",
+      "port": 8100,
+      "port_in": "bskyweb/cmd/bskyweb/main.go:77",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "build-web"
+          ],
+          "declared_in": "bskyweb/README.md:26"
+        }
+      ],
+      "what": "Builds and starts the web server, as its README writes it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "web",
+        "--port",
+        "$PASEO_PORT"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "paseo.json:11",
+      "has": "pnpm web --port $PASEO_PORT",
+      "shell": true,
+      "surface": "web",
+      "interface": "App",
+      "port": null,
+      "needs": {
+        "env": [
+          {
+            "name": "PASEO_PORT",
+            "at": "paseo.json:11"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": "paseo.json:4"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cp",
+            "google-services.json.example",
+            "google-services.json"
+          ],
+          "declared_in": "paseo.json:5"
+        }
+      ],
+      "what": "Starts the web development server for a Paseo worktree, on the port Paseo gives.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "dev-env",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "$compose_file",
+        "up",
+        "--wait",
+        "--force-recreate",
+        "${services}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "dev-env/dev-infra/_common.sh:72",
+      "has": "docker compose -f $compose_file up",
+      "shell": true,
+      "configured_in": "dev-env/dev-infra/docker-compose.yaml:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "dev-env/dev-infra/_common.sh:72"
+          },
+          {
+            "name": "jq",
+            "at": "dev-env/dev-infra/_common.sh:12"
+          }
+        ],
+        "env": [
+          {
+            "name": "SERVICES",
+            "at": "dev-env/dev-infra/_common.sh:40"
+          }
+        ]
+      },
+      "port": 5433,
+      "port_in": "dev-env/dev-infra/docker-compose.yaml:10",
+      "ports": [
+        {
+          "service": "PostgreSQL",
+          "port": 5433,
+          "port_in": "dev-env/dev-infra/docker-compose.yaml:10"
+        },
+        {
+          "service": "Redis",
+          "port": 6380,
+          "port_in": "dev-env/dev-infra/docker-compose.yaml:30"
+        }
+      ],
+      "what": "Starts the test Postgres and Redis containers of the mock network when they are not running; the script removes them at the end.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "bskylink",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "--file",
+        "$compose_file",
+        "up",
+        "--wait",
+        "--force-recreate",
+        "${services}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bskylink/tests/infra/_common.sh:130",
+      "has": "docker compose --file $compose_file up",
+      "shell": true,
+      "configured_in": "bskylink/tests/infra/docker-compose.yaml:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "bskylink/tests/infra/_common.sh:130"
+          },
+          {
+            "name": "jq",
+            "at": "bskylink/tests/infra/_common.sh:16"
+          }
+        ],
+        "env": [
+          {
+            "name": "SERVICES",
+            "at": "bskylink/tests/infra/_common.sh:92"
+          }
+        ]
+      },
+      "port": 5433,
+      "port_in": "bskylink/tests/infra/docker-compose.yaml:10",
+      "what": "Starts the test Postgres container of the end-to-end tests when it is not running; the script removes it at the end.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "is-ci",
+        "||",
+        "husky"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:50",
+      "has": "is-ci || husky",
+      "shell": true,
+      "what": "Installs the git hooks after an install, outside CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "cp",
+        "google-services.json.example",
+        "google-services.json"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly-e2e.yml:48",
+      "has": "cp google-services.json.example google-services.json",
+      "also_in": [
+        ".github/workflows/nightly-e2e.yml:186",
+        "paseo.json:5"
+      ],
+      "what": "Puts the example Firebase file where the Android build expects the real one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "cp",
+        ".env.example",
+        ".env"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly-e2e.yml:45",
+      "has": "cp .env.example .env",
+      "also_in": [
+        ".github/workflows/nightly-e2e.yml:183"
+      ],
+      "note": "docs/build.md:89 asks for the same copy in words, and docs/testing.md:3 for a copy named .env.test",
+      "what": "Creates the environment file from its template.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "cp",
+        ".env.e2e",
+        ".env.development"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly-e2e.yml:47",
+      "has": "cp .env.e2e .env.development",
+      "also_in": [
+        ".github/workflows/nightly-e2e.yml:185"
+      ],
+      "what": "Makes the end-to-end environment the one that Expo loads in development.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/bluesky-social/social-app/bskyweb",
+      "root": "bskyweb",
+      "argv": [
+        "cp",
+        "example.dev.env",
+        ".env"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bskyweb/Makefile:42",
+      "has": "cp example.dev.env .env",
+      "what": "Creates the environment file of the web server from its development template, when it is missing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "lex",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:78",
+      "has": "lex install",
+      "note": "pnpm lexicons:update is the same command with --update (package.json:79)",
+      "what": "Downloads the lexicons that the lexicon manifest names.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bskyogcard",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install",
+        "--frozen-lockfile"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile.bskyogcard:13",
+      "has": "pnpm install --frozen-lockfile",
+      "note": "runs in the image, in /app",
+      "what": "Installs the card service dependencies in the image build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "dev-env",
+      "root": ".",
+      "argv": [
+        "cd",
+        "dev-env",
+        "&&",
+        "pnpm",
+        "i"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/testing.md:9",
+      "has": "cd dev-env && pnpm i",
+      "shell": true,
+      "from_docs": true,
+      "what": "Installs the dependencies of the mock network, as the testing guide writes it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/bluesky-social/social-app/bskyweb",
+      "root": "bskyweb",
+      "argv": [
+        "go",
+        "mod",
+        "tidy"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/build.md:160",
+      "has": "go mod tidy",
+      "from_docs": true,
+      "what": "Aligns the Go modules before the documented build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/bluesky-social/social-app/bskyweb",
+      "root": "bskyweb",
+      "argv": [
+        "go",
+        "test",
+        "./...",
+        "-coverpkg=./...",
+        "-coverprofile=test-coverage.out"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bskyweb/Makefile:25",
+      "has": "go test ./... -coverpkg",
+      "runner": "go test",
+      "scope": "unit",
+      "what": "Runs the Go tests with coverage; line 26 opens the report in a browser.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "flashlight",
+        "measure"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:94",
+      "has": "flashlight measure",
+      "runner": "flashlight",
+      "env": {
+        "NODE_ENV": "test"
+      },
+      "interactive": true,
+      "interface": "App",
+      "what": "Benchmark: measures the performance of the running Android app by hand, with Flashlight.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "bskylink",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile.bskylink:18",
+      "has": "pnpm build",
+      "note": "runs in the image, in /app",
+      "what": "Compiles the link service in the image build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "bskyogcard",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install-fonts",
+        "&&",
+        "pnpm",
+        "build"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile.bskyogcard:18",
+      "has": "pnpm install-fonts && pnpm build",
+      "note": "runs in the image, in /app",
+      "what": "Downloads the fonts and compiles the card service in the image build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "bskyembed",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "build",
+        "&&",
+        "pnpm",
+        "build-snippet",
+        "&&",
+        "node_modules/.bin/node",
+        "../scripts/post-embed-build.js"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile.embedr:29",
+      "has": "pnpm build",
+      "note": "runs in the image, in /app/bskyembed",
+      "what": "Builds the embed pages and the snippet in the image build and copies them into the web server folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "patch:react-native"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:53",
+      "has": "\"patch:react-native\":",
+      "what": "Apply local patches to the React Native package, commit the patch and refresh the dependency.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "lexicons:update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:79",
+      "has": "\"lexicons:update\":",
+      "what": "Update installed lexicon definitions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bsky.app",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "lexicons:verify"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:80",
+      "has": "\"lexicons:verify\":",
+      "what": "Install lexicons in CI mode.",
       "in_daodan": "not measured"
     }
   ],
@@ -2298,14 +3916,16 @@
       "units": [
         "bsky.app",
         "bskylink",
-        "dev-env"
+        "dev-env",
+        "bskyogcard"
       ],
       "used_for": [
         "tests",
         "starts"
       ],
       "read_in": [
-        "index.ts:9"
+        "index.ts:9",
+        "bskylink/src/routes/preview.ts:7"
       ],
       "required": false,
       "default_in": null,
@@ -2333,6 +3953,71 @@
         {
           "where": "script",
           "at": "package.json:92",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:71",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:72",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:73",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:86",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:87",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:88",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:93",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:94",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "bskylink/package.json:8",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "dev-env/package.json:13",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "dev-env/package.json:14",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile.bskyogcard:37",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "eas.json:37",
           "how": "literal"
         }
       ],
@@ -2380,6 +4065,66 @@
           "where": "dockerfile",
           "at": "Dockerfile:32",
           "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "package.json:86",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:87",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "eas.json:36",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "eas.json:49",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "eas.json:64",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "eas.json:78",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "eas.json:92",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/write-env/action.yml:53",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-and-push-bskyweb-aws.yaml:89",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-web-statics.yml:80",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": ".github/scripts/run-nightly-e2e.sh:138",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/release/validate.cjs:14",
+          "how": "literal"
         }
       ],
       "what": "The environment of the app: development, testflight, production or e2e."
@@ -2401,6 +4146,26 @@
         {
           "where": "script",
           "at": "package.json:88",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:86",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:87",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "eas.json:38",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": ".github/scripts/run-nightly-e2e.sh:140",
           "how": "literal"
         }
       ],
@@ -2514,6 +4279,21 @@
           "where": "dockerfile",
           "at": "Dockerfile:34",
           "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/write-env/action.yml:55",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-and-push-bskyweb-aws.yaml:90",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-web-statics.yml:81",
+          "how": "reference"
         }
       ],
       "what": "The release version; falls back to package.json."
@@ -2541,6 +4321,21 @@
           "where": "dockerfile",
           "at": "Dockerfile:37",
           "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/write-env/action.yml:57",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-and-push-bskyweb-aws.yaml:91",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-web-statics.yml:82",
+          "how": "reference"
         }
       ],
       "what": "The commit the bundle was built from."
@@ -2567,6 +4362,16 @@
           "where": "dockerfile",
           "at": "Dockerfile:53",
           "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/write-env/action.yml:59",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-web-statics.yml:83",
+          "how": "reference"
         }
       ],
       "what": "Build date as YYMMDDHH."
@@ -2747,7 +4552,7 @@
     },
     {
       "name": "EXPO_PUBLIC_GROWTHBOOK_CLIENT_KEY",
-      "secret": true,
+      "secret": false,
       "units": [
         "bsky.app",
         "github.com/bluesky-social/social-app/bskyweb"
@@ -2761,21 +4566,16 @@
         "bskyweb/cmd/bskyweb/main.go:52"
       ],
       "required": false,
-      "default_in": "bskyweb/cmd/bskyweb/main.go:51",
+      "default_in": "src/env/common.ts:102",
       "set_in": [
         {
           "where": "template",
           "at": ".env.example:42",
-          "how": "literal"
-        },
-        {
-          "where": "ci",
-          "at": ".github/actions/write-env/action.yml:42",
-          "how": "secret"
+          "how": "empty"
         }
       ],
       "feature": "feature gates",
-      "what": "GrowthBook client key."
+      "what": "GrowthBook client key; a public SDK key, sent to every browser."
     },
     {
       "name": "EXPO_PUBLIC_SENTRY_DSN",
@@ -2799,6 +4599,21 @@
         {
           "where": "dockerfile",
           "at": "Dockerfile:44",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/write-env/action.yml:60",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-and-push-bskyweb-aws.yaml:92",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-web-statics.yml:84",
           "how": "reference"
         }
       ],
@@ -2826,8 +4641,8 @@
         },
         {
           "where": "ci",
-          "at": ".github/actions/write-env/action.yml:45",
-          "how": "secret"
+          "at": ".github/actions/write-env/action.yml:61",
+          "how": "reference"
         }
       ],
       "feature": "Bitdrift logging",
@@ -2848,8 +4663,8 @@
       "set_in": [
         {
           "where": "ci",
-          "at": ".github/workflows/bundle-deploy-eas-update.yml:333",
-          "how": "secret"
+          "at": ".github/actions/write-env/action.yml:62",
+          "how": "reference"
         }
       ],
       "feature": "native device attestation",
@@ -2931,7 +4746,13 @@
       "read_in": "app.config.js:20",
       "required": false,
       "default_in": "app.config.js:20",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/release/validate.cjs:15",
+          "how": "literal"
+        }
+      ],
       "what": "Platform of the EAS build, web by default."
     },
     {
@@ -2946,7 +4767,13 @@
       "read_in": "app.config.js:46",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "eas.json:27",
+          "how": "literal"
+        }
+      ],
       "what": "Turns OTA updates off in a testflight or production profile."
     },
     {
@@ -2959,7 +4786,10 @@
         "builds",
         "release"
       ],
-      "read_in": "app.config.js:48",
+      "read_in": [
+        "app.config.js:48",
+        "scripts/post-web-build.js:172"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2976,6 +4806,31 @@
         {
           "where": "ci",
           "at": ".github/workflows/build-submit-ios.yml:314",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-and-push-bskyweb-aws.yaml:93",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-submit-android.yml:147",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-submit-ios.yml:173",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/bundle-deploy-eas-update.yml:235",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pull-request-commit.yml:372",
           "how": "secret"
         }
       ],
@@ -3021,6 +4876,16 @@
           "where": "ci",
           "at": ".github/workflows/publish-web-statics.yml:93",
           "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/bundle-deploy-eas-update.yml:236",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pull-request-commit.yml:373",
+          "how": "reference"
         }
       ],
       "what": "Sentry release name of uploaded source maps."
@@ -3047,6 +4912,16 @@
         {
           "where": "ci",
           "at": ".github/workflows/publish-web-statics.yml:94",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/bundle-deploy-eas-update.yml:237",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pull-request-commit.yml:374",
           "how": "reference"
         }
       ],
@@ -3136,7 +5011,7 @@
           "how": "literal"
         }
       ],
-      "what": "AppView the servers read posts and profiles from."
+      "what": "AppView the servers read posts and profiles from; bskyweb defaults to a local server and embedr to the public AppView (bskyweb/cmd/embedr/main.go:39)."
     },
     {
       "name": "GOLOG_LOG_LEVEL",
@@ -3401,7 +5276,7 @@
     },
     {
       "name": "GROWTHBOOK_CLIENT_KEY",
-      "secret": true,
+      "secret": false,
       "units": [
         "github.com/bluesky-social/social-app/bskyweb"
       ],
@@ -3413,7 +5288,7 @@
       "default_in": "bskyweb/cmd/bskyweb/main.go:51",
       "set_in": [],
       "feature": "feature gate bootstrap",
-      "what": "GrowthBook client key of the feature gate cache."
+      "what": "GrowthBook client key of the feature gate cache; a public SDK key."
     },
     {
       "name": "LINK_PORT",
@@ -3873,7 +5748,8 @@
       "name": "PGPORT",
       "secret": false,
       "units": [
-        "dev-env"
+        "dev-env",
+        "bskylink"
       ],
       "used_for": [
         "starts",
@@ -3886,6 +5762,16 @@
         {
           "where": "script",
           "at": "dev-env/package.json:14",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "dev-env/dev-infra/_common.sh:24",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "bskylink/tests/infra/_common.sh:28",
           "how": "literal"
         }
       ],
@@ -3895,7 +5781,8 @@
       "name": "PGHOST",
       "secret": false,
       "units": [
-        "dev-env"
+        "dev-env",
+        "bskylink"
       ],
       "used_for": [
         "starts",
@@ -3909,6 +5796,16 @@
           "where": "script",
           "at": "dev-env/package.json:14",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "dev-env/dev-infra/_common.sh:25",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "bskylink/tests/infra/_common.sh:29",
+          "how": "literal"
         }
       ],
       "what": "Postgres host."
@@ -3917,7 +5814,8 @@
       "name": "PGUSER",
       "secret": false,
       "units": [
-        "dev-env"
+        "dev-env",
+        "bskylink"
       ],
       "used_for": [
         "starts",
@@ -3936,6 +5834,11 @@
           "where": "script",
           "at": "dev-env/dev-infra/_common.sh:26",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "bskylink/tests/infra/_common.sh:30",
+          "how": "literal"
         }
       ],
       "what": "Postgres user."
@@ -3944,7 +5847,8 @@
       "name": "PGPASSWORD",
       "secret": true,
       "units": [
-        "dev-env"
+        "dev-env",
+        "bskylink"
       ],
       "used_for": [
         "starts",
@@ -3963,6 +5867,11 @@
           "where": "script",
           "at": "dev-env/dev-infra/_common.sh:27",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "bskylink/tests/infra/_common.sh:31",
+          "how": "literal"
         }
       ],
       "what": "Postgres password of the test database."
@@ -3971,7 +5880,8 @@
       "name": "PGDATABASE",
       "secret": false,
       "units": [
-        "dev-env"
+        "dev-env",
+        "bskylink"
       ],
       "used_for": [
         "starts",
@@ -3984,6 +5894,16 @@
         {
           "where": "script",
           "at": "dev-env/package.json:14",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "dev-env/dev-infra/_common.sh:28",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "bskylink/tests/infra/_common.sh:32",
           "how": "literal"
         }
       ],
@@ -4043,6 +5963,11 @@
           "where": "script",
           "at": "dev-env/package.json:14",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "dev-env/dev-infra/_common.sh:34",
+          "how": "literal"
         }
       ],
       "what": "Redis of the test network."
@@ -4050,7 +5975,10 @@
     {
       "name": "POSTGRES_USER",
       "secret": false,
-      "units": [],
+      "units": [
+        "dev-env",
+        "bskylink"
+      ],
       "used_for": [
         "starts",
         "tests"
@@ -4078,7 +6006,10 @@
     {
       "name": "POSTGRES_PASSWORD",
       "secret": true,
-      "units": [],
+      "units": [
+        "dev-env",
+        "bskylink"
+      ],
       "used_for": [
         "starts",
         "tests"
@@ -4194,7 +6125,9 @@
     {
       "name": "SENTRY_DSN",
       "secret": true,
-      "units": [],
+      "units": [
+        "bsky.app"
+      ],
       "used_for": [
         "builds",
         "release"
@@ -4220,7 +6153,9 @@
     {
       "name": "ENV_TOKEN",
       "secret": true,
-      "units": [],
+      "units": [
+        "bsky.app"
+      ],
       "used_for": [
         "builds",
         "release"
@@ -4240,7 +6175,9 @@
     {
       "name": "BITDRIFT_API_KEY",
       "secret": true,
-      "units": [],
+      "units": [
+        "bsky.app"
+      ],
       "used_for": [
         "builds",
         "release"
@@ -4261,7 +6198,9 @@
     {
       "name": "GOOGLE_SERVICES_TOKEN",
       "secret": true,
-      "units": [],
+      "units": [
+        "bsky.app"
+      ],
       "used_for": [
         "builds",
         "release"
@@ -4281,7 +6220,9 @@
     {
       "name": "ASC_KEY_ID",
       "secret": false,
-      "units": [],
+      "units": [
+        "bsky.app"
+      ],
       "used_for": [
         "release"
       ],
@@ -4300,7 +6241,9 @@
     {
       "name": "ASC_ISSUER_ID",
       "secret": false,
-      "units": [],
+      "units": [
+        "bsky.app"
+      ],
       "used_for": [
         "release"
       ],
@@ -4319,7 +6262,9 @@
     {
       "name": "ASC_KEY_P8_BASE64",
       "secret": true,
-      "units": [],
+      "units": [
+        "bsky.app"
+      ],
       "used_for": [
         "release"
       ],
@@ -4338,7 +6283,9 @@
     {
       "name": "ANDROID_KEYSTORE_BASE64",
       "secret": true,
-      "units": [],
+      "units": [
+        "bsky.app"
+      ],
       "used_for": [
         "release"
       ],
@@ -4357,7 +6304,9 @@
     {
       "name": "ANDROID_KEYSTORE_PASSWORD",
       "secret": true,
-      "units": [],
+      "units": [
+        "bsky.app"
+      ],
       "used_for": [
         "release"
       ],
@@ -4376,7 +6325,9 @@
     {
       "name": "ANDROID_KEY_ALIAS",
       "secret": false,
-      "units": [],
+      "units": [
+        "bsky.app"
+      ],
       "used_for": [
         "release"
       ],
@@ -4395,7 +6346,9 @@
     {
       "name": "ANDROID_KEY_PASSWORD",
       "secret": true,
-      "units": [],
+      "units": [
+        "bsky.app"
+      ],
       "used_for": [
         "release"
       ],
@@ -4414,7 +6367,9 @@
     {
       "name": "CROWDIN_PERSONAL_TOKEN",
       "secret": true,
-      "units": [],
+      "units": [
+        "bsky.app"
+      ],
       "used_for": [
         "release"
       ],
@@ -4433,7 +6388,9 @@
     {
       "name": "SLACK_CLIENT_ALERT_WEBHOOK",
       "secret": true,
-      "units": [],
+      "units": [
+        "bsky.app"
+      ],
       "used_for": [
         "release"
       ],
@@ -4453,7 +6410,9 @@
     {
       "name": "SLACK_CHANNEL_ID",
       "secret": false,
-      "units": [],
+      "units": [
+        "bsky.app"
+      ],
       "used_for": [
         "tests"
       ],
@@ -4473,7 +6432,11 @@
     {
       "name": "REGISTRY",
       "secret": false,
-      "units": [],
+      "units": [
+        "github.com/bluesky-social/social-app/bskyweb",
+        "bskylink",
+        "bskyogcard"
+      ],
       "used_for": [
         "release"
       ],
@@ -4490,6 +6453,21 @@
           "where": "ci",
           "at": ".github/workflows/build-and-push-bskyweb-aws.yaml:15",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-and-push-bskyweb-ghcr.yaml:15",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-and-push-embedr-aws.yaml:9",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-and-push-ogcard-aws.yaml:9",
+          "how": "secret"
         }
       ],
       "what": "Address of the AWS container registry."
@@ -4497,7 +6475,11 @@
     {
       "name": "USERNAME",
       "secret": false,
-      "units": [],
+      "units": [
+        "github.com/bluesky-social/social-app/bskyweb",
+        "bskylink",
+        "bskyogcard"
+      ],
       "used_for": [
         "release"
       ],
@@ -4514,6 +6496,21 @@
           "where": "ci",
           "at": ".github/workflows/build-and-push-bskyweb-aws.yaml:16",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-and-push-bskyweb-ghcr.yaml:16",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-and-push-embedr-aws.yaml:10",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-and-push-ogcard-aws.yaml:10",
+          "how": "secret"
         }
       ],
       "what": "User of the AWS container registry."
@@ -4521,7 +6518,11 @@
     {
       "name": "PASSWORD",
       "secret": true,
-      "units": [],
+      "units": [
+        "github.com/bluesky-social/social-app/bskyweb",
+        "bskylink",
+        "bskyogcard"
+      ],
       "used_for": [
         "release"
       ],
@@ -4538,9 +6539,1918 @@
           "where": "ci",
           "at": ".github/workflows/build-and-push-bskyweb-aws.yaml:17",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-and-push-bskyweb-ghcr.yaml:17",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-and-push-embedr-aws.yaml:11",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-and-push-ogcard-aws.yaml:11",
+          "how": "secret"
         }
       ],
       "what": "Password of the AWS container registry."
+    },
+    {
+      "name": "ATP_PDS_HOST",
+      "secret": false,
+      "units": [
+        "github.com/bluesky-social/social-app/bskyweb"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bskyweb/cmd/bskyweb/main.go:59",
+      "required": false,
+      "default_in": "bskyweb/cmd/bskyweb/main.go:57",
+      "set_in": [],
+      "what": "Old name of ATP_APPVIEW_HOST, still read by bskyweb."
+    },
+    {
+      "name": "AWS_REGION",
+      "secret": false,
+      "units": [
+        "bskylink"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bskylink/src/db/awsIamAuth.ts:129",
+      "required": false,
+      "default_in": "bskylink/src/db/awsIamAuth.ts:129",
+      "set_in": [],
+      "feature": "RDS IAM database authentication",
+      "what": "Region of the RDS token signer; without it the region comes from the host name of the database."
+    },
+    {
+      "name": "AWS_ROLE_ARN",
+      "secret": false,
+      "units": [
+        "bskylink"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bskylink/README.md:37",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "feature": "RDS IAM database authentication",
+      "what": "Read by the AWS credential provider chain of the RDS token signer; one of the ways to give it an identity."
+    },
+    {
+      "name": "AWS_WEB_IDENTITY_TOKEN_FILE",
+      "secret": false,
+      "units": [
+        "bskylink"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bskylink/README.md:37",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "feature": "RDS IAM database authentication",
+      "what": "Read by the AWS credential provider chain of the RDS token signer; one of the ways to give it an identity."
+    },
+    {
+      "name": "ANALYZE",
+      "secret": false,
+      "units": [
+        "bskyembed"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "bskyembed/vite.config.ts:46",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "bskyembed/package.json:25",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns the bundle analyzer of the embed pages on."
+    },
+    {
+      "name": "EXPO_ATLAS",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "package.json:109",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "package.json:109",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes the Expo export write the Atlas file with the size of the modules; read by Expo."
+    },
+    {
+      "name": "BSKY_IOS_BUILD_NUMBER",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "plugins/starterPackAppClipExtension/withXcodeTarget.js:64",
+        "scripts/useBuildNumberEnv.sh:10",
+        "scripts/denisPublish.sh:39"
+      ],
+      "required": false,
+      "default_in": "plugins/starterPackAppClipExtension/withXcodeTarget.js:64",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/bundle-deploy-eas-update.yml:309",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pull-request-commit.yml:422",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "scripts/useBuildNumberEnvWithBump.sh:14",
+          "how": "reference"
+        }
+      ],
+      "what": "iOS build number of the app clip target and of an over-the-air update; without it the EAS counter is asked."
+    },
+    {
+      "name": "BSKY_ANDROID_VERSION_CODE",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "scripts/useBuildNumberEnv.sh:15",
+        "scripts/denisPublish.sh:40"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/bundle-deploy-eas-update.yml:310",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pull-request-commit.yml:423",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "scripts/useBuildNumberEnvWithBump.sh:14",
+          "how": "reference"
+        }
+      ],
+      "what": "Android version code an over-the-air update targets; without it the EAS counter is asked."
+    },
+    {
+      "name": "RUNTIME_VERSION",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "scripts/denisPublish.sh:17",
+      "required": false,
+      "default_in": "scripts/denisPublish.sh:18",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/bundle-deploy-eas-update.yml:305",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pull-request-commit.yml:419",
+          "how": "empty"
+        }
+      ],
+      "what": "Runtime version of an over-the-air update; when empty the version of package.json is used."
+    },
+    {
+      "name": "CHANNEL_NAME",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "scripts/denisPublish.sh:38",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/bundle-deploy-eas-update.yml:306",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pull-request-commit.yml:420",
+          "how": "reference"
+        }
+      ],
+      "what": "Channel of an over-the-air update."
+    },
+    {
+      "name": "DENIS_CDN_DOMAIN",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "scripts/denisPublish.sh:22",
+      "required": false,
+      "default_in": "scripts/denisPublish.sh:22",
+      "set_in": [],
+      "what": "Domain that serves the over-the-air updates."
+    },
+    {
+      "name": "DENIS_S3_BUCKET",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "scripts/denisPublish.sh:23",
+      "required": false,
+      "default_in": "scripts/denisPublish.sh:23",
+      "set_in": [],
+      "what": "Bucket that keeps the over-the-air updates."
+    },
+    {
+      "name": "DENIS_RELEASE_TAG",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/bundle-deploy-eas-update.yml:253",
+        ".github/workflows/pull-request-commit.yml:408"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/bundle-deploy-eas-update.yml:36",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pull-request-commit.yml:24",
+          "how": "literal"
+        }
+      ],
+      "what": "Release of the denis command that CI downloads."
+    },
+    {
+      "name": "RELEASE_TAG",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/actions/setup-denis/action.yml:41",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/setup-denis/action.yml:36",
+          "how": "reference"
+        }
+      ],
+      "what": "The same release tag inside the action that installs denis."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "scripts/release/check-github.mjs:238",
+        "scripts/release/plan.mjs:272"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-submit-android.yml:395",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-submit-android.yml:366",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/prepare-cactus-release.yml:63",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/bundle-deploy-eas-update.yml:138",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/bundle-deploy-eas-update.yml:263",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pull-request-commit.yml:285",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pull-request-commit.yml:293",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly-changelog.yml:42",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly-e2e.yml:407",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/claude-review.yml:30",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/setup-denis/action.yml:35",
+          "how": "reference"
+        }
+      ],
+      "what": "Token of the GitHub command and of the release checks; the job token of Actions, or an app token for the denis download."
+    },
+    {
+      "name": "GH_REPO",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "scripts/release/common.sh:6",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-submit-android.yml:396",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/claude-review.yml:31",
+          "how": "reference"
+        }
+      ],
+      "what": "Repository the GitHub command works on."
+    },
+    {
+      "name": "TAG",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/build-submit-android.yml:400",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-submit-android.yml:397",
+          "how": "reference"
+        }
+      ],
+      "what": "Release tag that receives the APK."
+    },
+    {
+      "name": "APK",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/build-submit-android.yml:400",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-submit-android.yml:398",
+          "how": "reference"
+        }
+      ],
+      "what": "Name of the APK file attached to the release."
+    },
+    {
+      "name": "RELEASE_VERSION",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/prepare-cactus-release.yml:60",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/prepare-cactus-release.yml:55",
+          "how": "reference"
+        }
+      ],
+      "what": "Version the release dry run prepares."
+    },
+    {
+      "name": "RELEASE_REPOSITORY",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/prepare-cactus-release.yml:65",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/prepare-cactus-release.yml:64",
+          "how": "reference"
+        }
+      ],
+      "what": "Repository the release dry run plans for."
+    },
+    {
+      "name": "VERSION",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "scripts/release/run.sh:26",
+        "scripts/release/create.sh:30"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Version the release scripts create."
+    },
+    {
+      "name": "BASE_SHA",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "scripts/release/common.sh:27",
+        "scripts/release/run.sh:6"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/release/create.sh:4",
+          "how": "reference"
+        }
+      ],
+      "what": "Commit a release is prepared from."
+    },
+    {
+      "name": "PREPARED_SHA",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "scripts/release/run.sh:4",
+        "scripts/release/common.sh:50"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/release/create.sh:32",
+          "how": "reference"
+        }
+      ],
+      "what": "Commit prepared for a release."
+    },
+    {
+      "name": "TOOLING_SHA",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "scripts/release/common.sh:28",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Trusted commit of the release scripts, which must descend from the source commit."
+    },
+    {
+      "name": "DRY_RUN",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "scripts/release/create.sh:19",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "When true, create.sh stops after the checks."
+    },
+    {
+      "name": "START_BUILDS",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "scripts/release/run.sh:35",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "When true, run.sh also dispatches the build workflows."
+    },
+    {
+      "name": "REQUIRE_TAG",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "scripts/release/common.sh:54",
+      "required": false,
+      "default_in": "scripts/release/common.sh:54",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/release/run.sh:23",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes the release check fail when the tag is missing."
+    },
+    {
+      "name": "REQUIRE_DRAFT",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "scripts/release/common.sh:62",
+      "required": false,
+      "default_in": "scripts/release/common.sh:62",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/release/run.sh:31",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes the release check fail when the draft release is missing."
+    },
+    {
+      "name": "SENTRY_ORG",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/build-submit-ios.yml:312",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-submit-ios.yml:312",
+          "how": "literal"
+        }
+      ],
+      "what": "Sentry organisation that receives the iOS debug symbols; read by sentry-cli."
+    },
+    {
+      "name": "SENTRY_PROJECT",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/build-submit-ios.yml:313",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-submit-ios.yml:313",
+          "how": "literal"
+        }
+      ],
+      "what": "Sentry project that receives the iOS debug symbols; read by sentry-cli."
+    },
+    {
+      "name": "TESTFLIGHT_GROUP",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/build-submit-ios.yml:377",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-submit-ios.yml:342",
+          "how": "reference"
+        }
+      ],
+      "what": "TestFlight group that receives the iOS build."
+    },
+    {
+      "name": "CHANGELOG",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/build-submit-ios.yml:365",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-submit-ios.yml:343",
+          "how": "reference"
+        }
+      ],
+      "what": "Notes for the TestFlight testers."
+    },
+    {
+      "name": "APP_VERSION",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/build-submit-ios.yml:375",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-submit-ios.yml:347",
+          "how": "reference"
+        }
+      ],
+      "what": "Version of the iOS build given to a TestFlight group."
+    },
+    {
+      "name": "BUILD_NUMBER",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build-submit-ios.yml:376",
+        ".github/workflows/build-submit-ios.yml:297"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-submit-ios.yml:348",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-submit-ios.yml:293",
+          "how": "reference"
+        }
+      ],
+      "what": "Build number of the iOS build given to a TestFlight group, and recorded for later updates."
+    },
+    {
+      "name": "BUMP_BUILD_NUMBER",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": ".github/actions/eas-local-build/action.yml:79",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/eas-local-build/action.yml:62",
+          "how": "variable"
+        }
+      ],
+      "what": "Makes the EAS build action raise the build number."
+    },
+    {
+      "name": "LOG_PATH",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/actions/eas-local-build/action.yml:77",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/eas-local-build/action.yml:61",
+          "how": "variable"
+        }
+      ],
+      "what": "File that keeps the log of the EAS build."
+    },
+    {
+      "name": "GCP_PROJECT_ID",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": ".github/actions/write-env/action.yml:62",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/write-env/action.yml:46",
+          "how": "variable"
+        }
+      ],
+      "what": "Google Cloud project written into .env as EXPO_PUBLIC_GCP_PROJECT_ID."
+    },
+    {
+      "name": "DEST",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish-web-statics.yml:111",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-web-statics.yml:109",
+          "how": "reference"
+        }
+      ],
+      "what": "S3 address of the published web build."
+    },
+    {
+      "name": "PASEO_PORT",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "paseo.json:11",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "feature": "Paseo worktrees",
+      "what": "Port that Paseo gives to the web development server."
+    },
+    {
+      "name": "BLUESKY_TEST_DID",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "scripts/push-notification/send.sh:19",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "scripts/push-notification/README.md:51",
+          "how": "literal"
+        }
+      ],
+      "feature": "push notification simulator script",
+      "what": "DID of the account that receives a simulated push notification."
+    },
+    {
+      "name": "MAESTRO_VERSION",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/nightly-e2e.yml:72",
+        ".github/workflows/nightly-e2e.yml:210"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly-e2e.yml:18",
+          "how": "literal"
+        }
+      ],
+      "what": "Version of Maestro that the nightly tests install."
+    },
+    {
+      "name": "MAESTRO_DRIVER_STARTUP_TIMEOUT",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/nightly-e2e.yml:19",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly-e2e.yml:19",
+          "how": "literal"
+        }
+      ],
+      "what": "Time Maestro waits for its driver; read by Maestro."
+    },
+    {
+      "name": "MAESTRO_CLI_NO_ANALYTICS",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/nightly-e2e.yml:20",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly-e2e.yml:20",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns the analytics of Maestro off; read by Maestro."
+    },
+    {
+      "name": "MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/nightly-e2e.yml:21",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly-e2e.yml:21",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns a notice of Maestro off; read by Maestro."
+    },
+    {
+      "name": "MAESTRO_DISABLE_UPDATE_CHECK",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/nightly-e2e.yml:22",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly-e2e.yml:22",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns the update check of Maestro off; read by Maestro."
+    },
+    {
+      "name": "ANDROID_HOME",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "builds",
+        "tests",
+        "starts"
+      ],
+      "read_in": [
+        ".github/workflows/nightly-e2e.yml:221",
+        ".github/actions/eas-local-build/action.yml:49"
+      ],
+      "required": false,
+      "default_in": ".github/workflows/nightly-e2e.yml:221",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly-e2e.yml:240",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "docs/build.md:81",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder of the Android SDK."
+    },
+    {
+      "name": "ANDROID_SDK_ROOT",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/nightly-e2e.yml:221",
+      "required": false,
+      "default_in": ".github/workflows/nightly-e2e.yml:221",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly-e2e.yml:241",
+          "how": "reference"
+        }
+      ],
+      "what": "Older name of the Android SDK folder, looked at first by the nightly tests."
+    },
+    {
+      "name": "ANDROID_AVD_HOME",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/nightly-e2e.yml:251",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly-e2e.yml:252",
+          "how": "reference"
+        }
+      ],
+      "what": "Folder of the Android emulator that the nightly tests create."
+    },
+    {
+      "name": "JAVA_HOME",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": "docs/build.md:41",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/build.md:41",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder of the JDK 17 for the Android build; read by Gradle."
+    },
+    {
+      "name": "NODE_OPTIONS",
+      "secret": false,
+      "units": [
+        "bsky.app",
+        "bskylink",
+        "bskyogcard"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": [
+        "Dockerfile:22",
+        "Dockerfile.bskylink:38"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:22",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile.bskylink:38",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile.bskyogcard:38",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-web-statics.yml:91",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pull-request-commit.yml:25",
+          "how": "literal"
+        }
+      ],
+      "what": "Memory limit of Node in the builds, and a module loaded before the two Node services; read by Node."
+    },
+    {
+      "name": "RENDER_GIT_COMMIT",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "Dockerfile:37",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:26",
+          "how": "variable"
+        }
+      ],
+      "feature": "builds on Render",
+      "what": "Commit SHA that Render gives to an image build, used as bundle identifier when none is given."
+    },
+    {
+      "name": "pnpm_config_pm_on_fail",
+      "secret": false,
+      "units": [
+        "bsky.app",
+        "bskyembed"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        "Dockerfile:18",
+        "Dockerfile.embedr:18"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:18",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile.embedr:18",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes pnpm download the version package.json asks for; read by pnpm."
+    },
+    {
+      "name": "GOEXPERIMENT",
+      "secret": false,
+      "units": [
+        "github.com/bluesky-social/social-app/bskyweb"
+      ],
+      "used_for": [
+        "builds",
+        "tests",
+        "starts"
+      ],
+      "read_in": [
+        "bskyweb/Makefile:6",
+        "Dockerfile:82"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "bskyweb/Makefile:6",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:82",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile.embedr:45",
+          "how": "literal"
+        }
+      ],
+      "what": "Loop variable semantics of the Go build; read by the Go toolchain."
+    },
+    {
+      "name": "GODEBUG",
+      "secret": false,
+      "units": [
+        "github.com/bluesky-social/social-app/bskyweb"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": [
+        "Dockerfile:106",
+        "Dockerfile.embedr:72"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:78",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:106",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile.embedr:40",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile.embedr:72",
+          "how": "literal"
+        }
+      ],
+      "what": "Name resolution of the Go programs in the images; read by the Go runtime."
+    },
+    {
+      "name": "GOOS",
+      "secret": false,
+      "units": [
+        "github.com/bluesky-social/social-app/bskyweb"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Dockerfile:79",
+        "Dockerfile.embedr:41"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:79",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile.embedr:41",
+          "how": "literal"
+        }
+      ],
+      "what": "Target system of the Go build in the images; read by the Go toolchain."
+    },
+    {
+      "name": "GOARCH",
+      "secret": false,
+      "units": [
+        "github.com/bluesky-social/social-app/bskyweb"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Dockerfile:80",
+        "Dockerfile.embedr:43"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:80",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile.embedr:43",
+          "how": "reference"
+        }
+      ],
+      "what": "Target architecture of the Go build in the images; read by the Go toolchain."
+    },
+    {
+      "name": "CGO_ENABLED",
+      "secret": false,
+      "units": [
+        "github.com/bluesky-social/social-app/bskyweb"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Dockerfile:81",
+        "Dockerfile.embedr:44"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:81",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile.embedr:44",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns cgo on in the image builds; read by the Go toolchain."
+    },
+    {
+      "name": "SERVICES",
+      "secret": false,
+      "units": [
+        "dev-env",
+        "bskylink"
+      ],
+      "used_for": [
+        "tests",
+        "starts"
+      ],
+      "read_in": [
+        "dev-env/dev-infra/_common.sh:40",
+        "bskylink/tests/infra/_common.sh:92"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "dev-env/dev-infra/with-test-db.sh:9",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "dev-env/dev-infra/with-test-redis-and-db.sh:10",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "bskylink/tests/infra/with-test-db.sh:9",
+          "how": "literal"
+        }
+      ],
+      "what": "Compose services that the test scripts start."
+    },
+    {
+      "name": "DB_TEST_POSTGRES_URL",
+      "secret": true,
+      "units": [
+        "bskylink"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "bskylink/tests/infra/_common.sh:53",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "feature": "tests on a native Postgres",
+      "what": "Address of a Postgres already running, for the end-to-end tests without Docker."
+    },
+    {
+      "name": "SYNC_INTERNAL_APP_ID",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/sync-internal.yaml:34",
+        ".github/workflows/bundle-deploy-eas-update.yml:254",
+        ".github/workflows/pull-request-commit.yml:409"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/sync-internal.yaml:34",
+          "how": "variable"
+        }
+      ],
+      "what": "GitHub App that signs the copy to the internal repository and the denis download; a repository variable."
+    },
+    {
+      "name": "SYNC_INTERNAL_PK",
+      "secret": true,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/sync-internal.yaml:35",
+        ".github/workflows/bundle-deploy-eas-update.yml:255",
+        ".github/workflows/pull-request-commit.yml:410"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/sync-internal.yaml:35",
+          "how": "secret"
+        }
+      ],
+      "what": "Private key of the same GitHub App."
+    },
+    {
+      "name": "TOKEN",
+      "secret": true,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/sync-internal.yaml:49",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/sync-internal.yaml:45",
+          "how": "reference"
+        }
+      ],
+      "what": "Short-lived app token that pushes main to the internal repository."
+    },
+    {
+      "name": "GH_ACTION_DEPLOY_KEY",
+      "secret": true,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/nightly-update-source-languages.yaml:28",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly-update-source-languages.yaml:28",
+          "how": "secret"
+        }
+      ],
+      "what": "SSH deploy key that lets the nightly job push the extracted strings."
+    },
+    {
+      "name": "NIGHTLY_BUILDS_SLACK_WEBHOOK",
+      "secret": true,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/nightly-changelog.yml:104",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly-changelog.yml:104",
+          "how": "secret"
+        }
+      ],
+      "what": "Slack webhook that receives the nightly changelog."
+    },
+    {
+      "name": "E2E_FAILURES_SLACK_BOT_TOKEN",
+      "secret": true,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/nightly-e2e.yml:503",
+        ".github/workflows/nightly-e2e.yml:534",
+        ".github/workflows/nightly-e2e.yml:547",
+        ".github/workflows/nightly-e2e.yml:584"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly-e2e.yml:503",
+          "how": "secret"
+        }
+      ],
+      "what": "Slack bot token that reports the failures of the nightly tests."
+    },
+    {
+      "name": "AGENT_GATEWAY_CLAUDE_GH_REVIEW_KEY",
+      "secret": true,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/claude-review.yml:65",
+        ".github/workflows/claude-mention.yml:29"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/claude-review.yml:65",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/claude-mention.yml:29",
+          "how": "secret"
+        }
+      ],
+      "feature": "automatic pull request review",
+      "what": "Key of the model gateway used by the review workflows."
+    },
+    {
+      "name": "JEST_WORKER_ID",
+      "secret": false,
+      "units": [
+        "bsky.app"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "src/lib/strings/embed-player.ts:9",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by Jest itself; the player addresses then use the public host instead of the local one."
+    },
+    {
+      "name": "RUNNER_TEMP",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/actions/eas-local-build/action.yml:49",
+        ".github/actions/eas-local-build/action.yml:50",
+        ".github/actions/setup-denis/action.yml:38",
+        ".github/scripts/cleanup-nightly-e2e.sh:42",
+        ".github/scripts/run-nightly-e2e.sh:104",
+        ".github/scripts/run-nightly-e2e.sh:111",
+        ".github/scripts/run-nightly-e2e.sh:72",
+        ".github/scripts/run-nightly-e2e.sh:74",
+        ".github/scripts/run-nightly-e2e.sh:97",
+        ".github/scripts/run-nightly-e2e.sh:98",
+        ".github/workflows/nightly-e2e.yml:134",
+        ".github/workflows/nightly-e2e.yml:136",
+        ".github/workflows/nightly-e2e.yml:209",
+        ".github/workflows/nightly-e2e.yml:211",
+        ".github/workflows/nightly-e2e.yml:213",
+        ".github/workflows/nightly-e2e.yml:214",
+        ".github/workflows/nightly-e2e.yml:215",
+        ".github/workflows/nightly-e2e.yml:216",
+        ".github/workflows/nightly-e2e.yml:250",
+        ".github/workflows/nightly-e2e.yml:331",
+        ".github/workflows/nightly-e2e.yml:71",
+        ".github/workflows/nightly-e2e.yml:73",
+        ".github/workflows/nightly-e2e.yml:75",
+        ".github/workflows/nightly-e2e.yml:76",
+        ".github/workflows/nightly-e2e.yml:77",
+        ".github/workflows/nightly-e2e.yml:78",
+        ".github/workflows/pull-request-commit.yml:132",
+        ".github/workflows/pull-request-commit.yml:154"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "release",
+        "starts",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the temporary directory on the runner to the cited steps."
+    },
+    {
+      "name": "GITHUB_PATH",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/actions/setup-denis/action.yml:50",
+        ".github/workflows/nightly-e2e.yml:214",
+        ".github/workflows/nightly-e2e.yml:242",
+        ".github/workflows/nightly-e2e.yml:243",
+        ".github/workflows/nightly-e2e.yml:76"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the file used to extend PATH for later steps to the cited steps."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/actions/write-env/action.yml:56",
+        ".github/actions/write-env/action.yml:58",
+        ".github/workflows/build-and-push-bskyweb-aws.yaml:48",
+        ".github/workflows/build-and-push-bskyweb-aws.yaml:74",
+        ".github/workflows/build-and-push-bskyweb-aws.yaml:75",
+        ".github/workflows/build-submit-android.yml:113",
+        ".github/workflows/build-submit-android.yml:173",
+        ".github/workflows/build-submit-android.yml:324",
+        ".github/workflows/build-submit-android.yml:375",
+        ".github/workflows/build-submit-android.yml:378",
+        ".github/workflows/build-submit-android.yml:402",
+        ".github/workflows/build-submit-ios.yml:120",
+        ".github/workflows/build-submit-ios.yml:235",
+        ".github/workflows/bundle-deploy-eas-update.yml:123",
+        ".github/workflows/bundle-deploy-eas-update.yml:156",
+        ".github/workflows/bundle-deploy-eas-update.yml:294",
+        ".github/workflows/claude-review.yml:54",
+        ".github/workflows/nightly-changelog.yml:71",
+        ".github/workflows/nightly-changelog.yml:82",
+        ".github/workflows/nightly-changelog.yml:98",
+        ".github/workflows/nightly-e2e.yml:446",
+        ".github/workflows/publish-web-statics.yml:54",
+        ".github/workflows/publish-web-statics.yml:55",
+        ".github/workflows/pull-request-commit.yml:115"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "release",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the file used to pass step outputs to subsequent steps or jobs to the cited steps."
+    },
+    {
+      "name": "GITHUB_WORKSPACE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/scripts/cleanup-nightly-e2e.sh:7",
+        ".github/scripts/run-nightly-e2e.sh:13"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the checkout workspace path to the cited steps."
+    },
+    {
+      "name": "GITHUB_STEP_SUMMARY",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/build-submit-android.yml:193",
+        ".github/workflows/build-submit-ios.yml:257",
+        ".github/workflows/nightly-e2e.yml:448",
+        ".github/workflows/prepare-cactus-release.yml:68"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "release",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the file used to append the job summary to the cited steps."
+    },
+    {
+      "name": "GITHUB_API_URL",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/build-submit-android.yml:372"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "what": "GitHub Actions supplies the GitHub REST API base URL to the cited steps."
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/build-submit-android.yml:372",
+        ".github/workflows/bundle-deploy-eas-update.yml:142",
+        ".github/workflows/bundle-deploy-eas-update.yml:271",
+        ".github/workflows/bundle-deploy-eas-update.yml:280",
+        ".github/workflows/nightly-changelog.yml:47",
+        ".github/workflows/nightly-e2e.yml:409",
+        ".github/workflows/nightly-e2e.yml:411",
+        ".github/workflows/nightly-e2e.yml:413",
+        ".github/workflows/nightly-e2e.yml:439",
+        ".github/workflows/nightly-e2e.yml:440",
+        ".github/workflows/nightly-e2e.yml:490",
+        ".github/workflows/nightly-e2e.yml:491",
+        ".github/workflows/nightly-e2e.yml:571",
+        ".github/workflows/nightly-e2e.yml:572"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "release",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the repository owner and name to the cited steps."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/build-submit-ios.yml:206",
+        ".github/workflows/nightly-e2e.yml:112",
+        ".github/workflows/nightly-e2e.yml:240",
+        ".github/workflows/nightly-e2e.yml:241",
+        ".github/workflows/nightly-e2e.yml:252"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "release",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the file used to export variables to later steps to the cited steps."
+    },
+    {
+      "name": "GITHUB_SHA",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/nightly-changelog.yml:112",
+        ".github/workflows/nightly-e2e.yml:438",
+        ".github/workflows/nightly-e2e.yml:440",
+        ".github/workflows/nightly-e2e.yml:489",
+        ".github/workflows/nightly-e2e.yml:491",
+        ".github/workflows/nightly-e2e.yml:570",
+        ".github/workflows/nightly-e2e.yml:572"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the revision of the triggering event to the cited steps."
+    },
+    {
+      "name": "GITHUB_SERVER_URL",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/nightly-e2e.yml:409",
+        ".github/workflows/nightly-e2e.yml:413",
+        ".github/workflows/nightly-e2e.yml:439",
+        ".github/workflows/nightly-e2e.yml:440",
+        ".github/workflows/nightly-e2e.yml:490",
+        ".github/workflows/nightly-e2e.yml:491",
+        ".github/workflows/nightly-e2e.yml:571",
+        ".github/workflows/nightly-e2e.yml:572"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the GitHub server URL to the cited steps."
+    },
+    {
+      "name": "GITHUB_RUN_ID",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/nightly-e2e.yml:409",
+        ".github/workflows/nightly-e2e.yml:411",
+        ".github/workflows/nightly-e2e.yml:413",
+        ".github/workflows/nightly-e2e.yml:439",
+        ".github/workflows/nightly-e2e.yml:490",
+        ".github/workflows/nightly-e2e.yml:571"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the identifier of this workflow run to the cited steps."
+    },
+    {
+      "name": "GITHUB_EVENT_NAME",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/prepare-cactus-release.yml:57"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "what": "GitHub Actions supplies the triggering event name to the cited steps."
     }
   ],
   "logins": [
@@ -4593,12 +8503,13 @@
         "from": "none",
         "env": [
           "BASIC_AUTH_PASSWORD"
-        ]
+        ],
+        "user": "admin"
       },
       "needed_for": [
         "starts of bskyweb when BASIC_AUTH_PASSWORD is set"
       ],
-      "what": "Optional HTTP basic auth in front of every bskyweb page."
+      "what": "Optional HTTP basic auth in front of every bskyweb page; the user name is fixed in the code (bskyweb/cmd/bskyweb/server.go:240)."
     },
     {
       "interface": null,
@@ -4616,19 +8527,55 @@
         "the card routes when CARD_ORIGIN_VERIFY is set"
       ],
       "what": "The CDN in front of the card service must send the x-origin-verify header."
+    },
+    {
+      "interface": null,
+      "unit": "bskylink",
+      "method": "form",
+      "at": "bskylink/src/cache/safelinkClient.ts:466",
+      "has": "this.session.login",
+      "account": {
+        "from": "external",
+        "env": [
+          "LINK_SAFELINK_AGENT_IDENTIFIER",
+          "LINK_SAFELINK_AGENT_PASS"
+        ]
+      },
+      "needed_for": [
+        "Safelink rule synchronisation"
+      ],
+      "what": "The link service signs in to a PDS as the moderation agent and then reads the rules from Ozone with the session token."
+    },
+    {
+      "interface": null,
+      "unit": "bskylink",
+      "method": "token",
+      "at": "bskylink/src/db/awsIamAuth.ts:137",
+      "has": "new Signer",
+      "account": {
+        "from": "external",
+        "env": [
+          "AWS_ROLE_ARN",
+          "AWS_WEB_IDENTITY_TOKEN_FILE"
+        ]
+      },
+      "needed_for": [
+        "starts of bskylink when LINK_DB_POSTGRES_AWS_IAM_AUTH is set"
+      ],
+      "what": "Signs in to the RDS database with a short-lived IAM token instead of a password."
     }
   ],
   "gaps": [
     {
       "class": "other_kind",
       "unit": "bsky.app",
-      "what": "lint, lint-native, lint-native:fix, prettier, typecheck, typecheck:ios, typecheck:android, typecheck:web, intl:lint, intl:extract, intl:pull, intl:push-sources, intl:dangerously-push-translations, intl:release, lexicons:install, lexicons:update, lexicons:verify, check-web-browser-support, icons:check, nuke, update-extensions, patch:react-native, upload-native-sourcemaps, generate-web-stats, open-analyzer, perf:test:results, perf:measure, use-build-number, use-build-number-with-bump",
-      "why": "declared in package.json:53-114 and run by .github/workflows/lint.yml:100; they lint, format, typecheck, sync translations, release or measure performance"
+      "what": "lint, lint-native, lint-native:fix, prettier, typecheck, typecheck:ios, typecheck:android, typecheck:web, intl:lint, intl:extract, intl:pull, intl:push-sources, intl:dangerously-push-translations, intl:release, check-web-browser-support, icons:check, nuke, update-extensions, upload-native-sourcemaps, open-analyzer, perf:test:results, use-build-number, use-build-number-with-bump",
+      "why": "declared in package.json:53-114; they lint, format, typecheck, exchange translations with Crowdin, send source maps to Sentry, clean, open a report or wrap another command. CI runs the checks from .github/workflows/lint.yml:100, .github/workflows/icons.yml:57 and .github/workflows/pull-request-commit.yml:135"
     },
     {
       "class": "other_kind",
       "unit": "github.com/bluesky-social/social-app/bskyweb",
-      "what": "make lint, make fmt, make coverage-html, make help",
+      "what": "make lint, make fmt, make help",
       "why": "bskyweb/Makefile:8-36; lint is run by .github/workflows/golang-test-lint.yml:68"
     },
     {
@@ -4640,14 +8587,14 @@
     {
       "class": "other_kind",
       "unit": "bskyembed",
-      "what": "lint, typecheck, format, analyze",
-      "why": "bskyembed/package.json:25-28"
+      "what": "lint, typecheck, format",
+      "why": "bskyembed/package.json:26-28"
     },
     {
       "class": "no_debug",
       "unit": "bsky.app",
       "what": "no debug command for the app",
-      "why": "nothing declares one; React Native and Expo debug through the dev tools opened from Metro, not through an attach convention of the brief's list"
+      "why": "nothing declares one: no .vscode/launch.json, no inspector flag in package.json. docs/build.md:171 only points to the React Native guide on debugging Hermes with the Chrome tools, and docs/build.md:175 to the developer menu of the running app"
     },
     {
       "class": "no_debug",
@@ -4659,13 +8606,7 @@
       "class": "port_not_declared",
       "unit": "bsky.app",
       "what": "expo start, expo start --web and the e2e start listen on Metro's default port",
-      "why": "only the nightly script names 8081 (.github/scripts/run-nightly-e2e.sh:141); package.json passes no port"
-    },
-    {
-      "class": "port_not_declared",
-      "unit": "bskyembed",
-      "what": "the vite dev server listens on Vite's default port",
-      "why": "bskyembed/vite.config.ts sets no server.port"
+      "why": "package.json passes no port; only the nightly script names one, 8081 (.github/scripts/run-nightly-e2e.sh:141), and paseo.json:11 takes it from PASEO_PORT"
     },
     {
       "class": "no_tests",
@@ -4728,12 +8669,6 @@
       "why": "Dockerfile:119 and Dockerfile.embedr:85 run the binaries without the `serve` subcommand; both apps define only `serve` and no default action (bskyweb/cmd/bskyweb/main.go:30-34, bskyweb/cmd/embedr/main.go:30-34), so the image command as written prints the help and exits; no file of the repository passes `serve`"
     },
     {
-      "class": "outside_repository",
-      "unit": "bsky.app",
-      "what": "OTA publication and native submission",
-      "why": "scripts/denisPublish.sh runs the `denis` CLI downloaded by .github/actions/setup-denis; EAS Submit, App Store Connect and Google Play need accounts and secrets of the CI"
-    },
-    {
       "class": "secret_in_source",
       "unit": "dev-env",
       "what": "dev-env/package.json:14 and dev-env/dev-infra/_common.sh:27 and :29 write the test Postgres password in PGPASSWORD and in DB_POSTGRES_URL; dev-env/dev-infra/docker-compose.yaml:8 writes it in POSTGRES_PASSWORD",
@@ -4746,18 +8681,6 @@
       "why": "a throwaway database credential of the e2e tests written in a script and a compose file instead of coming from a variable"
     },
     {
-      "class": "other_kind",
-      "unit": null,
-      "what": "container image builds and pushes: build-and-push-bskyweb-aws, -bskyweb-ghcr (also a build check of the four Dockerfiles on pull requests), -embedr-aws, -link-aws and -ogcard-aws",
-      "why": "docker/build-push-action steps (.github/workflows/build-and-push-bskyweb-ghcr.yaml:53, .github/workflows/build-and-push-link-aws.yaml:55) that write no command words; the RUN lines of the Dockerfiles are entries"
-    },
-    {
-      "class": "environment_file",
-      "unit": "bsky.app",
-      "what": ".env.e2e is a tracked file of values: its one name, EXPO_PUBLIC_ENV, was read and its value was not",
-      "why": "a committed .env file"
-    },
-    {
       "class": "external_account_required",
       "unit": "bskylink",
       "what": "the safelink sync signs in to a PDS with LINK_SAFELINK_AGENT_IDENTIFIER and LINK_SAFELINK_AGENT_PASS to read Ozone",
@@ -4766,14 +8689,74 @@
     {
       "class": "external_account_required",
       "unit": "bsky.app",
-      "what": "native release builds and submission",
-      "why": "eas build and eas submit need Expo, Apple and Google Play accounts (.github/workflows/build-submit-ios.yml:286)"
+      "what": "the native builds, the store submissions and the over-the-air publication cannot run without the accounts of Bluesky: Expo, App Store Connect, Google Play, and the AWS roles denis-ci-publish, denis-ci-publish-pr and social-app-web-statics-ci-publish",
+      "why": ".github/actions/setup-expo-project/action.yml:22, .github/workflows/build-submit-ios.yml:344, .github/workflows/bundle-deploy-eas-update.yml:245, .github/workflows/pull-request-commit.yml:380 and .github/workflows/publish-web-statics.yml:100; the credentials are secrets of the repository or roles given to its workflows"
+    },
+    {
+      "class": "outside_repository",
+      "unit": "bsky.app",
+      "what": "the denis command that publishes the over-the-air updates",
+      "why": ".github/actions/setup-denis/action.yml:41 downloads it from the releases of the private repository bluesky-social/tango, with a token of a GitHub App; its source and its server are not here"
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "the deployment of the published images and of the published web build on the servers",
+      "why": "the workflows stop at the registries and at the bucket; docs/deploy-ota.md:123 sends the person to a separate deploy repository to change BSKY_APP_VERSION. No cluster, Compose or hosting file of production is in the repository; Dockerfile:24 speaks of builds on Render, but there is no render.yaml"
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "the whole AT Protocol backend that docs/build.md:124 explains how to run locally",
+      "why": "docs/build.md:129 to 137 clone and start bluesky-social/atproto; those commands belong to that repository. The one-command local network of this repository is the dev-env entry"
+    },
+    {
+      "class": "outside_repository",
+      "unit": "bsky.app",
+      "what": "the workflow run-release.yml that would run the release scripts",
+      "why": "scripts/release/create.sh:9 asks GitHub for it, and it is not among the files of .github/workflows; no file calls create.sh or run.sh, so who runs them and with which values of DRY_RUN and START_BUILDS is not written"
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "CI steps that check, comment or notify: the licence notices of the assets, the lockfile check, the zizmor scan of the workflows, the Node version check, the bundle size and native fingerprint comments, the Claude reviews, the Slack messages",
+      "why": ".github/workflows/asset-notices.yml:48, .github/workflows/verify-pnpm-lock.yml:48, .github/workflows/zizmor.yml:36, .github/workflows/lint.yml:38, .github/workflows/pull-request-commit.yml:202 and :250, .github/workflows/claude-review.yml:59, .github/workflows/claude-mention.yml:23, .github/workflows/nightly-changelog.yml:102"
+    },
+    {
+      "class": "other_kind",
+      "unit": "bsky.app",
+      "what": "CI steps that send something out without publishing the product: the source strings to Crowdin, the iOS debug symbols to Sentry, the main branch to an internal copy of the repository",
+      "why": ".github/workflows/nightly-update-source-languages.yaml:45, .github/workflows/build-submit-ios.yml:315 and .github/workflows/sync-internal.yaml:50; no kind of command fits them, and system.json tells the flows"
+    },
+    {
+      "class": "other_kind",
+      "unit": "bsky.app",
+      "what": "scripts without a kind: scripts/push-notification/send.sh (sends a test notification to the iOS simulator), scripts/release/cli.mjs (reads and writes release documents), scripts/release/create.sh (prepares the release commit and branch), scripts/measure-web-bundle.js (measures the web bundle), scripts/migrate-patches.mjs",
+      "why": "scripts/push-notification/README.md:45, scripts/release/cli.mjs:17, scripts/release/create.sh:35, .github/workflows/pull-request-commit.yml:66, scripts/migrate-patches.mjs:26"
     },
     {
       "class": "not_established",
       "unit": "bsky.app",
-      "what": "the 20 screens of system.json are parts of the App interface",
-      "why": "they are started by the App commands; the Maestro command is their UI test where a flow covers them"
+      "what": "how the two test files of .github/scripts are run",
+      "why": "frame-slack-screenshots.test.mjs:5 and maestro-slack.test.mjs:2 use node:test, but no script of package.json and no workflow names them, and Jest does not take .mjs files (package.json:346)"
+    },
+    {
+      "class": "not_established",
+      "unit": "dev-env",
+      "what": "when the persistent db and redis services of the compose file are used",
+      "why": "dev-env/dev-infra/docker-compose.yaml:18 and :38 define them; the two scripts start only db_test and redis_test (dev-env/dev-infra/with-test-redis-and-db.sh:10), and no document names the others"
+    },
+    {
+      "class": "not_established",
+      "unit": "bskylink",
+      "what": "when the persistent db service of the compose file is used",
+      "why": "bskylink/tests/infra/docker-compose.yaml:18 defines it; the script starts only db_test (bskylink/tests/infra/with-test-db.sh:9), and no document names it"
+    },
+    {
+      "class": "not_established",
+      "unit": "bsky.app",
+      "what": "which Maestro and Android versions the end-to-end tests want",
+      "why": "docs/testing.md:40 says Maestro 2.6.1 and docs/testing.md:44 API 35, while the workflow installs 2.10.0 (.github/workflows/nightly-e2e.yml:18) and an API 34 image (.github/workflows/nightly-e2e.yml:227); the workflow is what runs"
     }
   ]
 }

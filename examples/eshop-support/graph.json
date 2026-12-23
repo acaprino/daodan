@@ -22,16 +22,15 @@
       "technologies": [
         "csharp",
         "dotnet",
-        "aspire",
+        "dotnet-aspire",
         "docker",
         "postgresql",
         "qdrant",
         "redis",
-        "azure-blob-storage",
+        "azure.blobstorage",
         "azurite",
         "ollama",
-        "uvicorn",
-        "dotnet-aspire"
+        "uvicorn"
       ],
       "start": {
         "command": "dotnet run --project src/AppHost",
@@ -65,12 +64,12 @@
         "csharp",
         "dotnet",
         "aspnetcore",
-        "efcore",
+        "entity-framework-core",
         "npgsql",
         "postgresql",
         "qdrant",
         "redis",
-        "azure-blob-storage",
+        "azure.blobstorage",
         "semantic-kernel",
         "smart-components",
         "jwt-bearer",
@@ -154,7 +153,7 @@
         "dotnet",
         "aspnetcore",
         "blazor",
-        "fluentui-blazor",
+        "fluentui",
         "quickgrid",
         "stateful-reconnection",
         "redis",
@@ -203,7 +202,9 @@
         "duende-identityserver",
         "openid-connect",
         "oauth2",
-        "serilog"
+        "serilog",
+        "bootstrap",
+        "jquery"
       ],
       "start": {
         "command": "dotnet run",
@@ -237,12 +238,12 @@
       "technologies": [
         "csharp",
         "dotnet",
-        "aspire",
+        "dotnet-aspire",
         "opentelemetry",
         "microsoft-extensions-ai",
         "ollama",
         "openai",
-        "azure-openai",
+        "azure.openai",
         "identitymodel",
         "service-discovery",
         "http-resilience"
@@ -275,7 +276,6 @@
         "pdfpig",
         "semantic-kernel",
         "smart-components",
-        "aspire",
         "dotnet-aspire"
       ],
       "runnable": false,
@@ -304,7 +304,7 @@
       "technologies": [
         "csharp",
         "dotnet",
-        "azure-openai",
+        "azure.openai",
         "microsoft-extensions-ai"
       ],
       "runnable": false,
@@ -370,7 +370,7 @@
       "technologies": [
         "csharp",
         "dotnet",
-        "azure-openai",
+        "azure.openai",
         "microsoft-extensions-ai",
         "markdown2pdf",
         "smart-components"
@@ -403,7 +403,7 @@
         "dotnet",
         "xunit",
         "playwright",
-        "aspire-testing"
+        "dotnet-aspire"
       ],
       "test": {
         "command": "dotnet test",
@@ -438,7 +438,7 @@
         "csharp",
         "dotnet",
         "xunit",
-        "azure-openai",
+        "azure.openai",
         "azure-identity",
         "microsoft-extensions-ai-evaluation"
       ],
@@ -483,9 +483,9 @@
     {
       "from": "AppHost",
       "to": "PythonInference",
-      "kind": "dependency",
-      "declared_in": "src/AppHost/Program.cs:46",
-      "via": "aspire-resource"
+      "kind": "launches",
+      "at": "src/AppHost/Program.cs:46",
+      "via": "Aspire executable resource running python -m uvicorn main:app behind the endpoint on port 62394"
     },
     {
       "from": "Backend",
@@ -564,6 +564,167 @@
       "to": "ServiceDefaults",
       "kind": "project-reference",
       "declared_in": "test/EvaluationTests/EvaluationTests.csproj:14"
+    },
+    {
+      "from": "AppHost",
+      "to": "IdentityServer",
+      "kind": "launches",
+      "at": "src/AppHost/Program.cs:20",
+      "via": "Aspire project resource identity-server"
+    },
+    {
+      "from": "AppHost",
+      "to": "Backend",
+      "kind": "launches",
+      "at": "src/AppHost/Program.cs:51",
+      "via": "Aspire project resource backend"
+    },
+    {
+      "from": "AppHost",
+      "to": "StaffWebUI",
+      "kind": "launches",
+      "at": "src/AppHost/Program.cs:61",
+      "via": "Aspire project resource staffwebui"
+    },
+    {
+      "from": "AppHost",
+      "to": "CustomerWebUI",
+      "kind": "launches",
+      "at": "src/AppHost/Program.cs:67",
+      "via": "Aspire project resource customerwebui"
+    },
+    {
+      "from": "CustomerWebUI",
+      "to": "Backend",
+      "kind": "http",
+      "at": "src/CustomerWebUI/Program.cs:19",
+      "via": "CustomerBackendClient at http://backend/ with the user access token"
+    },
+    {
+      "from": "StaffWebUI",
+      "to": "Backend",
+      "kind": "http",
+      "at": "src/StaffWebUI/Program.cs:21",
+      "via": "StaffBackendClient at http://backend/ with the user access token"
+    },
+    {
+      "from": "CustomerWebUI",
+      "to": "IdentityServer",
+      "kind": "http",
+      "at": "src/CustomerWebUI/Program.cs:36",
+      "via": "OpenID Connect authority IdentityUrl, authorization code flow"
+    },
+    {
+      "from": "StaffWebUI",
+      "to": "IdentityServer",
+      "kind": "http",
+      "at": "src/StaffWebUI/Program.cs:34",
+      "via": "OpenID Connect authority IdentityUrl, authorization code flow"
+    },
+    {
+      "from": "Backend",
+      "to": "IdentityServer",
+      "kind": "http",
+      "at": "src/Backend/Program.cs:38",
+      "via": "JWT bearer authority IdentityUrl: discovery document and signing keys"
+    },
+    {
+      "from": "Backend",
+      "to": "PythonInference",
+      "kind": "http",
+      "at": "src/Backend/Api/TicketApi.cs:176",
+      "via": "POST /classify through PythonInferenceClient at http://python-inference"
+    },
+    {
+      "from": "Backend",
+      "to": "StaffWebUI",
+      "kind": "message",
+      "at": "src/Backend/Api/TicketApi.cs:150",
+      "via": "Redis pub/sub channel ticket:{ticketId}, subscribed in RedisSubscribingComponent.cs:43"
+    },
+    {
+      "from": "Evaluator",
+      "to": "IdentityServer",
+      "kind": "http",
+      "at": "src/Evaluator/Program.cs:30",
+      "via": "client credentials token at https://localhost:7275/"
+    },
+    {
+      "from": "Evaluator",
+      "to": "Backend",
+      "kind": "http",
+      "at": "src/Evaluator/Program.cs:154",
+      "via": "POST /api/assistant/chat at https://localhost:7223/"
+    },
+    {
+      "from": "EvaluationTests",
+      "to": "IdentityServer",
+      "kind": "http",
+      "at": "test/EvaluationTests/EvaluationTests.cs:29",
+      "via": "client credentials token at https://localhost:7275/"
+    },
+    {
+      "from": "EvaluationTests",
+      "to": "Backend",
+      "kind": "http",
+      "at": "test/EvaluationTests/EvaluationTests.cs:156",
+      "via": "POST /api/assistant/chat at https://localhost:7223/"
+    },
+    {
+      "from": "EvaluationTests",
+      "to": "Backend",
+      "kind": "tests",
+      "at": "test/EvaluationTests/EvaluationTests.cs:175",
+      "via": "evaluates the answers of the assistant endpoint"
+    },
+    {
+      "from": "E2ETest",
+      "to": "AppHost",
+      "kind": "launches",
+      "at": "test/E2ETest/Infrastructure/AppHostFixture.cs:25",
+      "via": "DistributedApplicationTestingBuilder starts the whole AppHost"
+    },
+    {
+      "from": "E2ETest",
+      "to": "StaffWebUI",
+      "kind": "tests",
+      "at": "test/E2ETest/Infrastructure/LoginExtensions.cs:10",
+      "via": "headless Chromium opens the staff site"
+    },
+    {
+      "from": "E2ETest",
+      "to": "IdentityServer",
+      "kind": "http",
+      "at": "test/E2ETest/Infrastructure/AppHostFixture.cs:30",
+      "via": "client credentials token for the readiness check"
+    },
+    {
+      "from": "E2ETest",
+      "to": "Backend",
+      "kind": "http",
+      "at": "test/E2ETest/Infrastructure/AppHostFixture.cs:33",
+      "via": "POST /tickets once after start, expecting a seeded ticket"
+    },
+    {
+      "from": "DataIngestor",
+      "to": "DataGenerator",
+      "kind": "shared-storage",
+      "at": "src/DataIngestor/DataIngestor.csproj:9",
+      "via": "reads the JSON and PDF files DataGenerator leaves in seeddata/DataGenerator/output"
+    },
+    {
+      "from": "Backend",
+      "to": "DataIngestor",
+      "kind": "shared-storage",
+      "at": "src/Backend/Data/AppDbContext.cs:52",
+      "via": "imports the seeddata/dev files DataIngestor writes"
+    },
+    {
+      "from": "Evaluator",
+      "to": "DataIngestor",
+      "kind": "shared-storage",
+      "at": "src/Evaluator/Program.cs:142",
+      "via": "reads seeddata/dev/evalquestions.json, which DataIngestor writes"
     }
   ],
   "externals": [
@@ -660,7 +821,8 @@
         "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs::AddOpenAIChatClient",
         "seeddata/DataGenerator/ChatCompletionServiceExtensions.cs::AddOpenAIChatCompletion",
         "src/Evaluator/Program.cs::GetChatCompletionService",
-        "test/EvaluationTests/EvaluationTests.cs::EvaluationTests"
+        "test/EvaluationTests/EvaluationTests.cs::EvaluationTests",
+        "seeddata/DataGenerator/Generators/GeneratorBase.cs"
       ]
     },
     {
@@ -686,6 +848,17 @@
       "used_by": [
         "src/AppHost/Program.cs",
         "src/AppHost/Ollama/OllamaResourceExtensions.cs::AddOllama"
+      ]
+    },
+    {
+      "registry": "microsoft-entra-oauth",
+      "type": "autenticazione",
+      "declared_in": [
+        "test/EvaluationTests/EvaluationTests.cs:31",
+        "test/EvaluationTests/EvaluationTests.cs:62"
+      ],
+      "used_by": [
+        "test/EvaluationTests/EvaluationTests.cs::EvaluationTests"
       ]
     }
   ],
@@ -845,20 +1018,6 @@
         "path": "/embed",
         "handler": "src/PythonInference/routers/embedder.py::embed_sentences",
         "at": "src/PythonInference/routers/embedder.py:11"
-      },
-      {
-        "module": "ServiceDefaults",
-        "method": "GET",
-        "path": "/health",
-        "handler": "src/ServiceDefaults/Extensions.cs::MapDefaultEndpoints",
-        "at": "src/ServiceDefaults/Extensions.cs:106"
-      },
-      {
-        "module": "ServiceDefaults",
-        "method": "GET",
-        "path": "/alive",
-        "handler": "src/ServiceDefaults/Extensions.cs::MapDefaultEndpoints",
-        "at": "src/ServiceDefaults/Extensions.cs:109"
       }
     ],
     "page": [
@@ -977,6 +1136,83 @@
         "rendered_by": "src/IdentityServer/Pages/Index.cshtml.cs::Index",
         "route": "/",
         "at": "src/IdentityServer/Pages/Index.cshtml:1"
+      },
+      {
+        "module": "IdentityServer",
+        "template": "src/IdentityServer/Pages/Ciba/All.cshtml",
+        "rendered_by": "src/IdentityServer/Pages/Ciba/All.cshtml.cs::AllModel",
+        "route": "/Ciba/All",
+        "at": "src/IdentityServer/Pages/Ciba/All.cshtml:1"
+      },
+      {
+        "module": "IdentityServer",
+        "template": "src/IdentityServer/Pages/Ciba/Consent.cshtml",
+        "rendered_by": "src/IdentityServer/Pages/Ciba/Consent.cshtml.cs::Consent",
+        "route": "/Ciba/Consent",
+        "at": "src/IdentityServer/Pages/Ciba/Consent.cshtml:1"
+      },
+      {
+        "module": "IdentityServer",
+        "template": "src/IdentityServer/Pages/Ciba/Index.cshtml",
+        "rendered_by": "src/IdentityServer/Pages/Ciba/Index.cshtml.cs::IndexModel",
+        "route": "/Ciba",
+        "at": "src/IdentityServer/Pages/Ciba/Index.cshtml:1"
+      },
+      {
+        "module": "IdentityServer",
+        "template": "src/IdentityServer/Pages/Device/Index.cshtml",
+        "rendered_by": "src/IdentityServer/Pages/Device/Index.cshtml.cs::Index",
+        "route": "/Device",
+        "at": "src/IdentityServer/Pages/Device/Index.cshtml:1"
+      },
+      {
+        "module": "IdentityServer",
+        "template": "src/IdentityServer/Pages/Device/Success.cshtml",
+        "rendered_by": "src/IdentityServer/Pages/Device/Success.cshtml.cs::SuccessModel",
+        "route": "/Device/Success",
+        "at": "src/IdentityServer/Pages/Device/Success.cshtml:1"
+      },
+      {
+        "module": "IdentityServer",
+        "template": "src/IdentityServer/Pages/Diagnostics/Index.cshtml",
+        "rendered_by": "src/IdentityServer/Pages/Diagnostics/Index.cshtml.cs::Index",
+        "route": "/Diagnostics",
+        "at": "src/IdentityServer/Pages/Diagnostics/Index.cshtml:1"
+      },
+      {
+        "module": "IdentityServer",
+        "template": "src/IdentityServer/Pages/ExternalLogin/Callback.cshtml",
+        "rendered_by": "src/IdentityServer/Pages/ExternalLogin/Callback.cshtml.cs::Callback",
+        "route": "/ExternalLogin/Callback",
+        "at": "src/IdentityServer/Pages/ExternalLogin/Callback.cshtml:1"
+      },
+      {
+        "module": "IdentityServer",
+        "template": "src/IdentityServer/Pages/ExternalLogin/Challenge.cshtml",
+        "rendered_by": "src/IdentityServer/Pages/ExternalLogin/Challenge.cshtml.cs::Challenge",
+        "route": "/ExternalLogin/Challenge",
+        "at": "src/IdentityServer/Pages/ExternalLogin/Challenge.cshtml:1"
+      },
+      {
+        "module": "IdentityServer",
+        "template": "src/IdentityServer/Pages/Home/Error/Index.cshtml",
+        "rendered_by": "src/IdentityServer/Pages/Home/Error/Index.cshtml.cs::Index",
+        "route": "/Home/Error",
+        "at": "src/IdentityServer/Pages/Home/Error/Index.cshtml:1"
+      },
+      {
+        "module": "IdentityServer",
+        "template": "src/IdentityServer/Pages/Redirect/Index.cshtml",
+        "rendered_by": "src/IdentityServer/Pages/Redirect/Index.cshtml.cs::IndexModel",
+        "route": "/Redirect",
+        "at": "src/IdentityServer/Pages/Redirect/Index.cshtml:1"
+      },
+      {
+        "module": "IdentityServer",
+        "template": "src/IdentityServer/Pages/ServerSideSessions/Index.cshtml",
+        "rendered_by": "src/IdentityServer/Pages/ServerSideSessions/Index.cshtml.cs::IndexModel",
+        "route": "/ServerSideSessions",
+        "at": "src/IdentityServer/Pages/ServerSideSessions/Index.cshtml:1"
       }
     ],
     "main": [
@@ -1246,9 +1482,94 @@
   ],
   "external_calls": [
     {
-      "caller": "src/Backend/Program.cs:16",
+      "caller": "src/Backend/Data/AppDbContext.cs:39",
       "to": "postgresql",
-      "what": "EF Core Npgsql connection to backenddb"
+      "what": "Create the backenddb schema at startup, retried with Polly"
+    },
+    {
+      "caller": "src/Backend/Data/AppDbContext.cs:88",
+      "to": "postgresql",
+      "what": "Insert the seed customers, categories, products, tickets and messages"
+    },
+    {
+      "caller": "src/Backend/Data/AppDbContext.cs:93",
+      "to": "postgresql",
+      "what": "Drop the database when the seed import fails"
+    },
+    {
+      "caller": "src/Backend/Api/TicketApi.cs:65",
+      "to": "postgresql",
+      "what": "Count open and closed tickets"
+    },
+    {
+      "caller": "src/Backend/Api/TicketApi.cs:109",
+      "to": "postgresql",
+      "what": "Read the filtered, sorted page of tickets"
+    },
+    {
+      "caller": "src/Backend/Api/TicketApi.cs:119",
+      "to": "postgresql",
+      "what": "Read one ticket with its messages, product and customer"
+    },
+    {
+      "caller": "src/Backend/Api/TicketApi.cs:139",
+      "to": "postgresql",
+      "what": "Read the ticket to update"
+    },
+    {
+      "caller": "src/Backend/Api/TicketApi.cs:148",
+      "to": "postgresql",
+      "what": "Save product, type and status of a ticket"
+    },
+    {
+      "caller": "src/Backend/Api/TicketApi.cs:160",
+      "to": "postgresql",
+      "what": "Read the ticket the customer closes"
+    },
+    {
+      "caller": "src/Backend/Api/TicketApi.cs:168",
+      "to": "postgresql",
+      "what": "Save the Closed status"
+    },
+    {
+      "caller": "src/Backend/Api/TicketApi.cs:195",
+      "to": "postgresql",
+      "what": "Look up the product by brand and model"
+    },
+    {
+      "caller": "src/Backend/Api/TicketApi.cs:207",
+      "to": "postgresql",
+      "what": "Insert the new ticket and its first message"
+    },
+    {
+      "caller": "src/Backend/Api/TicketMessagingApi.cs:21",
+      "to": "postgresql",
+      "what": "Read the ticket to check it belongs to the customer"
+    },
+    {
+      "caller": "src/Backend/Api/TicketMessagingApi.cs:41",
+      "to": "postgresql",
+      "what": "Insert a customer or staff message"
+    },
+    {
+      "caller": "src/Backend/Api/AssistantApi.cs:23",
+      "to": "postgresql",
+      "what": "Read the product of the ticket for the assistant prompt"
+    },
+    {
+      "caller": "src/Backend/Api/CatalogApi.cs:36",
+      "to": "postgresql",
+      "what": "Read the product categories"
+    },
+    {
+      "caller": "src/Backend/Services/TicketSummarizer.cs:55",
+      "to": "postgresql",
+      "what": "Read the ticket, product and messages to summarize"
+    },
+    {
+      "caller": "src/Backend/Services/TicketSummarizer.cs:120",
+      "to": "postgresql",
+      "what": "Update summaries and satisfaction score"
     },
     {
       "caller": "src/Backend/Services/ProductSemanticSearch.cs:15",
@@ -1316,21 +1637,6 @@
       "what": "AzureOpenAIClient optional chat completion requests"
     },
     {
-      "caller": "seeddata/DataGenerator/ChatCompletionServiceExtensions.cs:29",
-      "to": "azure.openai",
-      "what": "AzureOpenAIClient synthetic dataset generation"
-    },
-    {
-      "caller": "src/Evaluator/Program.cs:205",
-      "to": "azure.openai",
-      "what": "AzureOpenAIClient answer grading in Evaluator CLI"
-    },
-    {
-      "caller": "test/EvaluationTests/EvaluationTests.cs:31",
-      "to": "azure.openai",
-      "what": "AzureOpenAIClient with DefaultAzureCredential for quality evaluation"
-    },
-    {
       "caller": "src/PythonInference/routers/classifier.py:6",
       "to": "huggingface",
       "what": "Download cross-encoder/nli-MiniLM2-L6-H768 zero-shot classifier"
@@ -1339,6 +1645,71 @@
       "caller": "src/PythonInference/routers/embedder.py:6",
       "to": "huggingface",
       "what": "Download sentence-transformers/all-MiniLM-L6-v2 embedder"
+    },
+    {
+      "caller": "src/Backend/Services/ProductSemanticSearch.cs:36",
+      "to": "qdrant",
+      "what": "List the collections before the product import"
+    },
+    {
+      "caller": "src/Backend/Services/ProductSemanticSearch.cs:43",
+      "to": "qdrant",
+      "what": "Create the products collection"
+    },
+    {
+      "caller": "src/Backend/Services/ProductSemanticSearch.cs:51",
+      "to": "qdrant",
+      "what": "Batch upsert of product vectors at startup"
+    },
+    {
+      "caller": "src/Backend/Services/ProductManualSemanticSearch.cs:79",
+      "to": "qdrant",
+      "what": "List the collections before the manual import"
+    },
+    {
+      "caller": "src/Backend/Services/ProductManualSemanticSearch.cs:83",
+      "to": "qdrant",
+      "what": "Create the manuals collection"
+    },
+    {
+      "caller": "src/Backend/Api/CatalogApi.cs:73",
+      "to": "azure.blobstorage",
+      "what": "Check that the requested manual PDF exists"
+    },
+    {
+      "caller": "src/Backend/Services/ProductManualSemanticSearch.cs:60",
+      "to": "azure.blobstorage",
+      "what": "Check whether the manuals container exists"
+    },
+    {
+      "caller": "src/Backend/Services/ProductManualSemanticSearch.cs:65",
+      "to": "azure.blobstorage",
+      "what": "Create the manuals container"
+    },
+    {
+      "caller": "seeddata/DataGenerator/Generators/GeneratorBase.cs:62",
+      "to": "azure.openai",
+      "what": "Text completion for the synthetic data set"
+    },
+    {
+      "caller": "seeddata/DataGenerator/Generators/GeneratorBase.cs:78",
+      "to": "azure.openai",
+      "what": "JSON completion for the synthetic data set, up to five attempts"
+    },
+    {
+      "caller": "src/Evaluator/Program.cs:117",
+      "to": "azure.openai",
+      "what": "Score a batch of assistant answers"
+    },
+    {
+      "caller": "test/EvaluationTests/EvaluationTests.cs:175",
+      "to": "azure.openai",
+      "what": "Score one assistant answer with the five evaluators"
+    },
+    {
+      "caller": "test/EvaluationTests/EvaluationTests.cs:62",
+      "to": "microsoft-entra-oauth",
+      "what": "DefaultAzureCredential obtains the token of the Azure OpenAI evaluation client"
     }
   ],
   "stores": {
@@ -1475,7 +1846,8 @@
       "declared_in": [
         "src/Backend/Api/TicketApi.cs:151",
         "src/Backend/Services/TicketSummarizer.cs:126",
-        "src/StaffWebUI/Components/Pages/Tickets/Tickets.razor:68"
+        "src/StaffWebUI/Components/Pages/Tickets/Tickets.razor:68",
+        "src/StaffWebUI/Components/Pages/Ticket/Ticket.razor:64"
       ],
       "writes": [
         "src/Backend/Api/TicketApi.cs::UpdateTicketAsync",
@@ -1494,8 +1866,12 @@
         "seeddata/test/tickets.json"
       ],
       "writes": [
-        "src/DataIngestor/Program.cs",
-        "src/DataIngestor/ManualIngestor.cs::RunAsync"
+        "src/DataIngestor/TicketIngestor.cs::RunAsync",
+        "src/DataIngestor/ProductCategoryIngestor.cs::RunAsync",
+        "src/DataIngestor/ProductIngestor.cs::RunAsync",
+        "src/DataIngestor/EvalQuestionIngestor.cs::RunAsync",
+        "src/DataIngestor/ManualIngestor.cs::RunAsync",
+        "src/DataIngestor/ManualZipIngestor.cs::RunAsync"
       ],
       "reads": [
         "src/Backend/Data/AppDbContext.cs::ImportInitialData",
@@ -1519,6 +1895,90 @@
       "reads": [
         "src/ServiceDefaults/Clients/ChatCompletion/TestCachingChatClientBuilderExtensions.cs::GetAsync"
       ]
+    },
+    "filesystem/data_generator_output": {
+      "node_type": "filesystem",
+      "kind": "Generated JSON, Markdown and PDF files, outside the repository",
+      "declared_in": [
+        "seeddata/DataGenerator/Generators/GeneratorBase.cs:16",
+        "src/DataIngestor/DataIngestor.csproj:9"
+      ],
+      "writes": [
+        "seeddata/DataGenerator/Generators/GeneratorBase.cs::WriteAsync",
+        "seeddata/DataGenerator/Generators/ManualGenerator.cs::WriteAsync",
+        "seeddata/DataGenerator/Generators/ManualPdfConverter.cs::ConvertAsync"
+      ],
+      "reads": [
+        "seeddata/DataGenerator/Generators/GeneratorBase.cs::Read",
+        "src/DataIngestor/TicketIngestor.cs::RunAsync",
+        "src/DataIngestor/ProductIngestor.cs::RunAsync",
+        "src/DataIngestor/ProductCategoryIngestor.cs::RunAsync",
+        "src/DataIngestor/EvalQuestionIngestor.cs::RunAsync",
+        "src/DataIngestor/ManualIngestor.cs::RunAsync",
+        "src/DataIngestor/ManualZipIngestor.cs::RunAsync"
+      ]
+    },
+    "filesystem/evaluator_log": {
+      "node_type": "filesystem",
+      "kind": "Evaluator log file log.txt",
+      "declared_in": [
+        "src/Evaluator/Program.cs:34"
+      ],
+      "writes": [
+        "src/Evaluator/Program.cs"
+      ],
+      "reads": []
+    },
+    "filesystem/evaluation_reports": {
+      "node_type": "filesystem",
+      "kind": "Disk-based evaluation report store under StorageRootPath",
+      "declared_in": [
+        "test/EvaluationTests/EvaluationTests.cs:67",
+        "test/EvaluationTests/appsettings.json:5"
+      ],
+      "writes": [
+        "test/EvaluationTests/EvaluationTests.cs::EvaluateQuestion"
+      ],
+      "reads": []
+    },
+    "browser/localStorage/theme": {
+      "node_type": "entità",
+      "kind": "browser localStorage key",
+      "declared_in": [
+        "src/StaffWebUI/Components/Layout/ThemePicker.razor:6"
+      ],
+      "writes": [
+        "src/StaffWebUI/Components/Layout/ThemePicker.razor"
+      ],
+      "reads": [
+        "src/StaffWebUI/Components/Layout/ThemePicker.razor"
+      ]
+    },
+    "localStorage/pdfjs.preferences": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "src/StaffWebUI/wwwroot/pdfjs-4.2.67-dist/web/viewer.mjs:5391"
+      ],
+      "writes": [
+        "src/StaffWebUI/wwwroot/pdfjs-4.2.67-dist/web/viewer.mjs:5391"
+      ],
+      "reads": [
+        "src/StaffWebUI/wwwroot/pdfjs-4.2.67-dist/web/viewer.mjs:5395"
+      ]
+    },
+    "localStorage/pdfjs.history": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "src/StaffWebUI/wwwroot/pdfjs-4.2.67-dist/web/viewer.mjs:14954"
+      ],
+      "writes": [
+        "src/StaffWebUI/wwwroot/pdfjs-4.2.67-dist/web/viewer.mjs:14954"
+      ],
+      "reads": [
+        "src/StaffWebUI/wwwroot/pdfjs-4.2.67-dist/web/viewer.mjs:14957"
+      ]
     }
   },
   "config": [
@@ -1536,7 +1996,7 @@
       "key": "Parameters:PostgresPassword",
       "declared_in": [
         "src/AppHost/Program.cs:10",
-        "src/AppHost/appsettings.json:9"
+        "src/AppHost/appsettings.json:10"
       ],
       "reads": [
         "src/AppHost/Program.cs:10"
@@ -1600,7 +2060,7 @@
         "src/AppHost/Python/PythonUvicornAppResourceBuilderExtensions.cs:9"
       ],
       "reads": [
-        "src/AppHost/Python/PythonUvicornAppResourceBuilderExtensions.cs:9"
+        "src/AppHost/Python/PythonUvicornAppResourceBuilderExtensions.cs:8"
       ]
     },
     {
@@ -1624,9 +2084,9 @@
     {
       "key": "ConnectionStrings:chatcompletion",
       "declared_in": [
-        "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs:59",
-        "src/Evaluator/Program.cs:193",
-        "seeddata/DataGenerator/ChatCompletionServiceExtensions.cs:17"
+        "src/AppHost/appsettings.Development.json:18",
+        "src/Evaluator/appsettings.json:6",
+        "seeddata/DataGenerator/appsettings.json:6"
       ],
       "reads": [
         "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs:59",
@@ -1637,7 +2097,7 @@
     {
       "key": "ConnectionStrings:vector-db_http",
       "declared_in": [
-        "src/ServiceDefaults/Clients/QdrantHttpClientExtensions.cs:18"
+        "src/AppHost/Program.cs:55"
       ],
       "reads": [
         "src/ServiceDefaults/Clients/QdrantHttpClientExtensions.cs:18"
@@ -1696,11 +2156,128 @@
       "reads": [
         "test/EvaluationTests/Settings.cs:23"
       ]
+    },
+    {
+      "key": "ConnectionStrings:backenddb",
+      "declared_in": [
+        "src/AppHost/Program.cs:52"
+      ],
+      "reads": [
+        "src/Backend/Program.cs:16"
+      ]
+    },
+    {
+      "key": "ConnectionStrings:eshopsupport-blobs",
+      "declared_in": [
+        "src/AppHost/Program.cs:54"
+      ],
+      "reads": [
+        "src/Backend/Program.cs:29"
+      ]
+    },
+    {
+      "key": "ConnectionStrings:redis",
+      "declared_in": [
+        "src/AppHost/Program.cs:57",
+        "src/AppHost/Program.cs:64"
+      ],
+      "reads": [
+        "src/Backend/Program.cs:32",
+        "src/StaffWebUI/Program.cs:51"
+      ]
+    },
+    {
+      "key": "DOTNET_ENVIRONMENT",
+      "declared_in": [
+        "src/AppHost/Properties/launchSettings.json:11",
+        "src/AppHost/Properties/launchSettings.json:23"
+      ],
+      "reads": [
+        "src/AppHost/Program.cs:33"
+      ]
+    },
+    {
+      "key": "ASPNETCORE_ENVIRONMENT",
+      "declared_in": [
+        "src/AppHost/Properties/launchSettings.json:10",
+        "src/AppHost/Properties/launchSettings.json:22",
+        "src/Backend/Properties/launchSettings.json:18",
+        "src/Backend/Properties/launchSettings.json:27",
+        "src/Backend/Properties/launchSettings.json:34",
+        "src/CustomerWebUI/Properties/launchSettings.json:10",
+        "src/StaffWebUI/Properties/launchSettings.json:10",
+        "src/IdentityServer/Properties/launchSettings.json:7"
+      ],
+      "reads": [
+        "src/CustomerWebUI/Program.cs:52",
+        "src/StaffWebUI/Program.cs:56",
+        "src/IdentityServer/HostingExtensions.cs:32",
+        "src/IdentityServer/Pages/Home/Error/Index.cshtml.cs:33",
+        "src/ServiceDefaults/Extensions.cs:103"
+      ]
+    },
+    {
+      "key": "DOTNET_DASHBOARD_OTLP_ENDPOINT_URL",
+      "declared_in": [
+        "src/AppHost/Properties/launchSettings.json:12",
+        "src/AppHost/Properties/launchSettings.json:24"
+      ],
+      "reads": [
+        "src/AppHost/Program.cs:5"
+      ]
+    },
+    {
+      "key": "DOTNET_RESOURCE_SERVICE_ENDPOINT_URL",
+      "declared_in": [
+        "src/AppHost/Properties/launchSettings.json:13",
+        "src/AppHost/Properties/launchSettings.json:25"
+      ],
+      "reads": [
+        "src/AppHost/Program.cs:5"
+      ]
+    },
+    {
+      "key": "services__backend__http__0",
+      "declared_in": [
+        "src/AppHost/Program.cs:63",
+        "src/AppHost/Program.cs:68"
+      ],
+      "reads": [
+        "src/CustomerWebUI/Program.cs:19",
+        "src/StaffWebUI/Program.cs:21"
+      ]
+    },
+    {
+      "key": "services__python-inference__http__0",
+      "declared_in": [
+        "src/AppHost/Program.cs:56"
+      ],
+      "reads": [
+        "src/Backend/Program.cs:28"
+      ]
+    },
+    {
+      "key": "services__chatcompletion__http__0",
+      "declared_in": [
+        "src/AppHost/Ollama/OllamaResourceExtensions.cs:58"
+      ],
+      "reads": [
+        "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs:30"
+      ]
+    },
+    {
+      "key": "Serilog",
+      "declared_in": [
+        "src/IdentityServer/appsettings.json:2"
+      ],
+      "reads": [
+        "src/IdentityServer/Program.cs:19"
+      ]
     }
   ],
   "gaps": [
     {
-      "what": "Duende IdentityServer registers OIDC/OAuth2 protocol endpoints (/.well-known/openid-configuration, /connect/authorize, /connect/token, /connect/userinfo, /connect/endsession) inside app.UseIdentityServer() (src/IdentityServer/HostingExtensions.cs:40) rather than explicit route declarations",
+      "what": "Duende IdentityServer registers OIDC/OAuth2 protocol endpoints (/.well-known/openid-configuration, /connect/authorize, /connect/token, /connect/userinfo, /connect/endsession) inside app.UseIdentityServer() (src/IdentityServer/HostingExtensions.cs:40) rather than explicit route declarations. The sign-in callbacks /signin-oidc and /signout-callback-oidc of the two web UIs (src/IdentityServer/Config.cs:39-40, 55-56) are served the same way, by the OpenID Connect handler, and are not listed as routes either",
       "class": "framework_routing"
     },
     {
@@ -1708,12 +2285,8 @@
       "class": "uncalled_route"
     },
     {
-      "what": "ServiceDefaults.MapDefaultEndpoints defines /health and /alive (src/ServiceDefaults/Extensions.cs:106-109), but none of the web hosts invoke app.MapDefaultEndpoints()",
+      "what": "ServiceDefaults.MapDefaultEndpoints defines /health and /alive (src/ServiceDefaults/Extensions.cs:106-109), but no web host calls it, so no program serves them and they are not in entry_points.route",
       "class": "uncalled_route"
-    },
-    {
-      "what": "Additional Duende quickstart Razor Pages under src/IdentityServer/Pages/ (Ciba, Device, Diagnostics, ExternalLogin, Home/Error, Redirect, ServerSideSessions) are part of the scaffolded UI template and not individually listed in entry_points.page",
-      "class": "quickstart_scaffold"
     }
   ]
 }

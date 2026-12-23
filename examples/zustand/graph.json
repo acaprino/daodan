@@ -9,7 +9,8 @@
       "tool": "pnpm",
       "lockfile": "pnpm-lock.yaml",
       "languages": [
-        "typescript"
+        "typescript",
+        "javascript"
       ],
       "technologies": [
         "react",
@@ -21,49 +22,116 @@
         "eslint",
         "prettier",
         "jsdom",
-        "redux",
         "esbuild",
         "testinglibrary",
-        "react-dom"
+        "react-dom",
+        "use-sync-external-store",
+        "immer",
+        "@redux-devtools/extension",
+        "shelljs"
       ],
       "runnable": false,
-      "description": "State management library for React, with a vanilla store and optional middleware such as persistence.",
+      "description": "State management library for React, with a vanilla store that needs no React and optional middleware: persistence, Redux DevTools, Immer, Redux-style reducers and selector subscriptions.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "pnpm",
+          "version": "11.3.0",
+          "declared_in": "package.json:179"
+        },
+        {
+          "tool": "node",
+          "version": ">=12.20.0",
+          "declared_in": "package.json:90"
+        },
+        {
+          "tool": "node (CI)",
+          "version": "lts/*",
+          "declared_in": ".github/workflows/test.yml:22"
+        },
+        {
+          "tool": "typescript",
+          "version": "^6.0.3",
+          "declared_in": "package.json:154"
+        },
+        {
+          "tool": "rollup",
+          "version": "^4.67.5",
+          "declared_in": "package.json:149"
+        },
+        {
+          "tool": "esbuild",
+          "version": "^0.28.2",
+          "declared_in": "package.json:134"
+        },
+        {
+          "tool": "vitest",
+          "version": "^5.1.0",
+          "declared_in": "package.json:157"
+        },
+        {
+          "tool": "eslint",
+          "version": "9.39.4",
+          "declared_in": "package.json:135"
+        },
+        {
+          "tool": "prettier",
+          "version": "^3.9.10",
+          "declared_in": "package.json:145"
+        }
+      ]
     },
     {
-      "name": "zustand-demo",
+      "name": "demo",
       "root": "examples/demo",
       "manifest": "examples/demo/package.json",
       "tool": "pnpm",
       "lockfile": null,
       "languages": [
-        "javascript",
-        "typescript"
+        "javascript"
       ],
       "technologies": [
         "react",
+        "react-dom",
         "vite",
         "swc",
         "eslint",
         "zustand",
-        "react-dom"
+        "three",
+        "@react-three/fiber",
+        "@react-three/drei",
+        "@react-three/postprocessing",
+        "postprocessing",
+        "meshline",
+        "prism-react-renderer"
       ],
       "runnable": false,
       "description": "Vite and React demo page of Zustand, with a 3D scene and the code snippets.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "vite",
+          "version": "^4.4.0",
+          "declared_in": "examples/demo/package.json:40"
+        },
+        {
+          "tool": "eslint",
+          "version": "^9.17.0",
+          "declared_in": "examples/demo/package.json:35"
+        }
+      ]
     },
     {
-      "name": "zustand-starter",
+      "name": "starter",
       "root": "examples/starter",
       "manifest": "examples/starter/package.json",
       "tool": "pnpm",
       "lockfile": null,
       "languages": [
-        "javascript",
         "typescript"
       ],
       "technologies": [
@@ -79,25 +147,65 @@
       "description": "Vite and React starter example: a counter kept in a Zustand store.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "vite",
+          "version": "^5.3.4",
+          "declared_in": "examples/starter/package.json:21"
+        },
+        {
+          "tool": "typescript",
+          "version": "^5.0.0",
+          "declared_in": "examples/starter/package.json:20"
+        }
+      ]
     }
   ],
-  "module_edges": [],
+  "module_edges": [
+    {
+      "from": "demo",
+      "to": "zustand",
+      "kind": "dependency",
+      "declared_in": [
+        "examples/demo/package.json:28"
+      ],
+      "at": "examples/demo/src/App.jsx:1",
+      "scope": "runtime",
+      "via": "version published on npm, installed from the registry: the example is outside any workspace and its range ^4.3.9 excludes the 5.1.0 of this repository"
+    },
+    {
+      "from": "starter",
+      "to": "zustand",
+      "kind": "dependency",
+      "declared_in": [
+        "examples/starter/package.json:12"
+      ],
+      "at": "examples/starter/src/index.tsx:3",
+      "scope": "runtime",
+      "via": "version published on npm, installed from the registry: the example is outside any workspace"
+    }
+  ],
   "externals": [
     {
       "name": "npm registry",
       "type": "servizio o API",
       "declared_in": ".github/workflows/publish.yml:24",
       "used_by": [
-        ".github/workflows/publish.yml"
-      ]
+        ".github/workflows/publish.yml:28",
+        ".github/workflows/test-multiple-versions.yml:40",
+        ".github/workflows/test-old-typescript.yml:66"
+      ],
+      "registry": "npm"
     },
     {
       "name": "Redux DevTools",
       "type": "applicazione",
       "declared_in": "src/middleware/devtools.ts:253",
       "used_by": [
-        "src/middleware/devtools.ts"
+        "src/middleware/devtools.ts:189",
+        "src/middleware/devtools.ts:282",
+        "src/middleware/devtools.ts:386"
       ]
     },
     {
@@ -105,7 +213,79 @@
       "type": "servizio o API",
       "declared_in": "examples/starter/index.html:9",
       "used_by": [
-        "examples/starter/index.html"
+        "examples/starter/index.html:9"
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "type": "servizio o API",
+      "registry": "github.actions",
+      "declared_in": [
+        ".github/workflows/compressed-size.yml:3",
+        ".github/workflows/docs.yml:3",
+        ".github/workflows/preview-release.yml:3",
+        ".github/workflows/publish.yml:3",
+        ".github/workflows/test-multiple-builds.yml:3",
+        ".github/workflows/test-multiple-versions.yml:3",
+        ".github/workflows/test-old-typescript.yml:3",
+        ".github/workflows/test.yml:3"
+      ],
+      "used_by": [
+        ".github/workflows/test.yml:14",
+        ".github/workflows/publish.yml:12",
+        ".github/workflows/docs.yml:29",
+        ".github/workflows/preview-release.yml:14",
+        ".github/workflows/compressed-size.yml:12"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "registry": "github",
+      "declared_in": [
+        ".github/workflows/publish.yml:4",
+        ".github/workflows/compressed-size.yml:15",
+        ".github/workflows/preview-release.yml:17"
+      ],
+      "used_by": [
+        ".github/workflows/publish.yml:5",
+        ".github/workflows/compressed-size.yml:25"
+      ]
+    },
+    {
+      "name": "Github Pages",
+      "type": "servizio o API",
+      "registry": "github.pages",
+      "declared_in": ".github/workflows/docs.yml:38",
+      "used_by": [
+        ".github/workflows/docs.yml:43"
+      ]
+    },
+    {
+      "name": "pkg.pr.new",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/preview-release.yml:29",
+      "used_by": [
+        ".github/workflows/preview-release.yml:29"
+      ]
+    },
+    {
+      "name": "pmndrs/docs build workflow",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/docs.yml:18",
+      "used_by": [
+        ".github/workflows/docs.yml:18"
+      ],
+      "note": "Reusable workflow of another repository, taken at the tag v4: it builds the site from the docs folder."
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "registry": "dependabot",
+      "declared_in": ".github/dependabot.yml:1",
+      "used_by": [
+        ".github/dependabot.yml:3",
+        ".github/dependabot.yml:13"
       ]
     }
   ],
@@ -117,12 +297,12 @@
         "name": "React store hook"
       },
       {
-        "module": "zustand-demo",
+        "module": "demo",
         "at": "examples/demo/src/main.jsx:6",
         "name": "Demo browser entry"
       },
       {
-        "module": "zustand-starter",
+        "module": "starter",
         "at": "examples/starter/src/index.tsx:57",
         "name": "Starter browser entry"
       },
@@ -147,6 +327,225 @@
         "module": "zustand",
         "at": "tests/devtools.test.tsx:132",
         "name": "DevTools connection test"
+      },
+      {
+        "module": "zustand",
+        "at": "tests/persistSync.test.tsx:35",
+        "name": "Persistence with a synchronous storage"
+      },
+      {
+        "module": "zustand",
+        "at": "tests/persistAsync.test.tsx:43",
+        "name": "Persistence with an asynchronous storage"
+      },
+      {
+        "module": "zustand",
+        "at": "tests/persistPromiseLike.test.ts:47",
+        "name": "Persistence with a PromiseLike storage"
+      },
+      {
+        "module": "zustand",
+        "at": "tests/immer.test.tsx:6",
+        "name": "Immer middleware"
+      },
+      {
+        "module": "zustand",
+        "at": "tests/ssr.test.tsx:34",
+        "name": "Server rendering and hydration"
+      },
+      {
+        "module": "zustand",
+        "at": "tests/shallow.test.tsx:35",
+        "name": "useShallow hook"
+      },
+      {
+        "module": "zustand",
+        "at": "tests/subscribe.test.tsx:5",
+        "name": "Selector subscriptions"
+      },
+      {
+        "module": "zustand",
+        "at": "tests/types.test.tsx:11",
+        "name": "Types of the API"
+      },
+      {
+        "module": "zustand",
+        "at": "tests/middlewareTypes.test.tsx:40",
+        "name": "Types of the middleware combinations"
+      },
+      {
+        "module": "zustand",
+        "at": "tests/vanilla/basic.test.ts:13",
+        "name": "Vanilla store"
+      },
+      {
+        "module": "zustand",
+        "at": "tests/vanilla/shallow.test.tsx:4",
+        "name": "Vanilla shallow comparison"
+      },
+      {
+        "module": "zustand",
+        "at": "tests/vanilla/subscribe.test.tsx:5",
+        "name": "Vanilla subscriptions"
+      }
+    ],
+    "library": [
+      {
+        "module": "zustand",
+        "symbol": "src/index.ts",
+        "at": "src/index.ts:1",
+        "what": "Main entry zustand: the vanilla store and the React binding together."
+      },
+      {
+        "module": "zustand",
+        "symbol": "src/vanilla.ts::createStore",
+        "at": "src/vanilla.ts:99",
+        "what": "Entry zustand/vanilla: a store with no React."
+      },
+      {
+        "module": "zustand",
+        "symbol": "src/react.ts::create",
+        "at": "src/react.ts:63",
+        "what": "Entry zustand/react: a store bound to a hook."
+      },
+      {
+        "module": "zustand",
+        "symbol": "src/react.ts::useStore",
+        "at": "src/react.ts:26",
+        "what": "Entry zustand/react: reads a slice of any vanilla store in a component."
+      },
+      {
+        "module": "zustand",
+        "symbol": "src/traditional.ts::createWithEqualityFn",
+        "at": "src/traditional.ts:82",
+        "what": "Entry zustand/traditional: a bound store with a default equality function."
+      },
+      {
+        "module": "zustand",
+        "symbol": "src/traditional.ts::useStoreWithEqualityFn",
+        "at": "src/traditional.ts:31",
+        "what": "Entry zustand/traditional: reads a slice with a custom equality function."
+      },
+      {
+        "module": "zustand",
+        "symbol": "src/vanilla/shallow.ts::shallow",
+        "at": "src/vanilla/shallow.ts:48",
+        "what": "Entries zustand/shallow and zustand/vanilla/shallow: one-level comparison of objects, maps, sets and other iterables."
+      },
+      {
+        "module": "zustand",
+        "symbol": "src/react/shallow.ts::useShallow",
+        "at": "src/react/shallow.ts:4",
+        "what": "Entries zustand/shallow and zustand/react/shallow: keeps the previous selection while it is shallow-equal."
+      },
+      {
+        "module": "zustand",
+        "symbol": "src/middleware/redux.ts::redux",
+        "at": "src/middleware.ts:1",
+        "what": "Entry zustand/middleware: state updated by a reducer."
+      },
+      {
+        "module": "zustand",
+        "symbol": "src/middleware/devtools.ts::devtools",
+        "at": "src/middleware.ts:3",
+        "what": "Entry zustand/middleware: connection to the Redux DevTools extension."
+      },
+      {
+        "module": "zustand",
+        "symbol": "src/middleware/subscribeWithSelector.ts::subscribeWithSelector",
+        "at": "src/middleware.ts:7",
+        "what": "Entry zustand/middleware: subscriptions to a selected slice."
+      },
+      {
+        "module": "zustand",
+        "symbol": "src/middleware/combine.ts::combine",
+        "at": "src/middleware.ts:8",
+        "what": "Entry zustand/middleware: joins an initial state and the actions, with the types inferred."
+      },
+      {
+        "module": "zustand",
+        "symbol": "src/middleware/persist.ts::persist",
+        "at": "src/middleware.ts:10",
+        "what": "Entry zustand/middleware: persistence and rehydration."
+      },
+      {
+        "module": "zustand",
+        "symbol": "src/middleware/persist.ts::createJSONStorage",
+        "at": "src/middleware.ts:11",
+        "what": "Entry zustand/middleware: JSON layer over a string storage."
+      },
+      {
+        "module": "zustand",
+        "symbol": "src/middleware/ssrSafe.ts::ssrSafe",
+        "at": "src/middleware.ts:17",
+        "what": "Entry zustand/middleware, exported as unstable_ssrSafe: refuses updates during server rendering."
+      },
+      {
+        "module": "zustand",
+        "symbol": "src/middleware/immer.ts::immer",
+        "at": "src/middleware/immer.ts:87",
+        "what": "Entry zustand/middleware/immer: updates written as mutations of an Immer draft."
+      }
+    ],
+    "workflow": [
+      {
+        "module": "zustand",
+        "at": ".github/workflows/test.yml:3",
+        "name": "Format, types, lint, tests and build on main and on pull requests"
+      },
+      {
+        "module": "zustand",
+        "at": ".github/workflows/test-multiple-builds.yml:3",
+        "name": "Tests against the built CommonJS and ES module files"
+      },
+      {
+        "module": "zustand",
+        "at": ".github/workflows/test-multiple-versions.yml:3",
+        "name": "Tests with nine versions of React"
+      },
+      {
+        "module": "zustand",
+        "at": ".github/workflows/test-old-typescript.yml:3",
+        "name": "Type check with fifteen versions of TypeScript"
+      },
+      {
+        "module": "zustand",
+        "at": ".github/workflows/compressed-size.yml:3",
+        "name": "Compressed bundle size of a pull request"
+      },
+      {
+        "module": "zustand",
+        "at": ".github/workflows/preview-release.yml:3",
+        "name": "Preview package of a commit"
+      },
+      {
+        "module": "zustand",
+        "at": ".github/workflows/publish.yml:3",
+        "name": "Publication on npm when a GitHub release is published"
+      },
+      {
+        "module": "zustand",
+        "at": ".github/workflows/docs.yml:3",
+        "name": "Build and deployment of the documentation, on main or by hand"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "zustand",
+        "at": ".github/dependabot.yml:6",
+        "name": "Daily check of the npm dependencies, major versions only"
+      },
+      {
+        "module": "zustand",
+        "at": ".github/dependabot.yml:16",
+        "name": "Weekly check of the GitHub Actions, major versions only"
+      }
+    ],
+    "event": [
+      {
+        "module": "zustand",
+        "at": "src/middleware/devtools.ts:386",
+        "name": "Message from the Redux DevTools extension"
       }
     ]
   },
@@ -154,27 +553,232 @@
   "external_calls": [
     {
       "caller": ".github/workflows/publish.yml:28",
-      "to": "npm registry"
+      "to": "npm registry",
+      "what": "Publishes the dist folder"
     },
     {
       "caller": "src/middleware/devtools.ts:282",
-      "to": "Redux DevTools"
+      "to": "Redux DevTools",
+      "what": "Sends the action and the new state of a store with a connection of its own"
     },
     {
       "caller": "examples/starter/index.html:9",
-      "to": "Tailwind Play CDN"
+      "to": "Tailwind Play CDN",
+      "what": "Loads the Tailwind script in the browser"
+    },
+    {
+      "caller": "src/middleware/devtools.ts:189",
+      "to": "Redux DevTools",
+      "what": "Opens a connection for one store"
+    },
+    {
+      "caller": "src/middleware/devtools.ts:197",
+      "to": "Redux DevTools",
+      "what": "Opens a connection shared by the stores of one name"
+    },
+    {
+      "caller": "src/middleware/devtools.ts:285",
+      "to": "Redux DevTools",
+      "what": "Sends the action and the combined state of a shared connection"
+    },
+    {
+      "caller": "src/middleware/devtools.ts:308",
+      "to": "Redux DevTools",
+      "what": "Closes the connection"
+    },
+    {
+      "caller": "src/middleware/devtools.ts:345",
+      "to": "Redux DevTools",
+      "what": "Gives the initial state"
+    },
+    {
+      "caller": "src/middleware/devtools.ts:348",
+      "to": "Redux DevTools",
+      "what": "Gives the combined initial state of a shared connection"
+    },
+    {
+      "caller": "src/middleware/devtools.ts:386",
+      "to": "Redux DevTools",
+      "what": "Listens to the messages of the extension"
+    },
+    {
+      "caller": "src/middleware/devtools.ts:499",
+      "to": "Redux DevTools",
+      "what": "Restarts the history after a reset"
+    },
+    {
+      "caller": "src/middleware/devtools.ts:501",
+      "to": "Redux DevTools",
+      "what": "Restarts the history of a shared connection after a reset"
+    },
+    {
+      "caller": "src/middleware/devtools.ts:505",
+      "to": "Redux DevTools",
+      "what": "Restarts the history after a commit"
+    },
+    {
+      "caller": "src/middleware/devtools.ts:508",
+      "to": "Redux DevTools",
+      "what": "Restarts the history of a shared connection after a commit"
+    },
+    {
+      "caller": "src/middleware/devtools.ts:514",
+      "to": "Redux DevTools",
+      "what": "Restarts the history after a rollback"
+    },
+    {
+      "caller": "src/middleware/devtools.ts:518",
+      "to": "Redux DevTools",
+      "what": "Restarts the history of a shared connection after a rollback"
+    },
+    {
+      "caller": "src/middleware/devtools.ts:546",
+      "to": "Redux DevTools",
+      "what": "Returns the imported history"
+    },
+    {
+      "caller": ".github/workflows/test-multiple-versions.yml:40",
+      "to": "npm registry",
+      "what": "Installs the React version of the matrix"
+    },
+    {
+      "caller": ".github/workflows/test-old-typescript.yml:66",
+      "to": "npm registry",
+      "what": "Installs the TypeScript version of the matrix"
+    },
+    {
+      "caller": ".github/workflows/test-old-typescript.yml:63",
+      "to": "npm registry",
+      "what": "Installs older Node.js types for the oldest TypeScript versions"
+    },
+    {
+      "caller": ".github/workflows/test-old-typescript.yml:64",
+      "to": "npm registry",
+      "what": "Installs an older Vitest for the oldest TypeScript versions"
+    },
+    {
+      "caller": ".github/workflows/preview-release.yml:29",
+      "to": "pkg.pr.new",
+      "what": "Publishes the dist folder and the example templates as a preview"
+    },
+    {
+      "caller": ".github/workflows/compressed-size.yml:25",
+      "to": "GitHub",
+      "what": "Reports the compressed size on the pull request"
+    },
+    {
+      "caller": ".github/workflows/docs.yml:18",
+      "to": "pmndrs/docs build workflow",
+      "what": "Builds the documentation site"
+    },
+    {
+      "caller": ".github/workflows/docs.yml:43",
+      "to": "Github Pages",
+      "what": "Deploys the documentation site"
     }
   ],
   "stores": {
     "Application storage": {
-      "kind": "caller-selected storage",
+      "kind": "caller-selected storage, window.localStorage by default, one key per store with the state and its version as JSON",
       "declared_in": "src/middleware/persist.ts:179",
       "reads": [
+        "src/middleware/persist.ts:50",
         "src/middleware/persist.ts:259"
       ],
       "writes": [
+        "src/middleware/persist.ts:57",
         "src/middleware/persist.ts:212",
+        "src/middleware/persist.ts:58",
         "src/middleware/persist.ts:342"
+      ],
+      "node_type": "filesystem",
+      "note": "Lines 58 and 342 remove the key."
+    },
+    "memory/store-state": {
+      "node_type": "entità",
+      "kind": "in-memory state of a store, held in the closure of createStore",
+      "declared_in": [
+        "src/vanilla.ts:63"
+      ],
+      "writes": [
+        "src/vanilla.ts:75",
+        "src/vanilla.ts:95"
+      ],
+      "reads": [
+        "src/vanilla.ts:71",
+        "src/vanilla.ts:83"
+      ]
+    },
+    "memory/store-listeners": {
+      "node_type": "entità",
+      "kind": "in-memory set of the listeners of a store",
+      "declared_in": [
+        "src/vanilla.ts:64"
+      ],
+      "writes": [
+        "src/vanilla.ts:89",
+        "src/vanilla.ts:91"
+      ],
+      "reads": [
+        "src/vanilla.ts:79"
+      ]
+    },
+    "memory/devtools-connections": {
+      "node_type": "entità",
+      "kind": "in-memory map of the shared Redux DevTools connections by name, one for the whole module",
+      "declared_in": [
+        "src/middleware/devtools.ts:164"
+      ],
+      "writes": [
+        "src/middleware/devtools.ts:200",
+        "src/middleware/devtools.ts:212",
+        "src/middleware/devtools.ts:214",
+        "src/middleware/devtools.ts:347"
+      ],
+      "reads": [
+        "src/middleware/devtools.ts:169",
+        "src/middleware/devtools.ts:192",
+        "src/middleware/devtools.ts:210"
+      ]
+    },
+    "memory/demo-counter": {
+      "node_type": "entità",
+      "kind": "in-memory Zustand store of the demo counter",
+      "declared_in": [
+        "examples/demo/src/App.jsx:6"
+      ],
+      "writes": [
+        "examples/demo/src/App.jsx:8"
+      ],
+      "reads": [
+        "examples/demo/src/App.jsx:12"
+      ]
+    },
+    "memory/demo-snippet-language": {
+      "node_type": "entità",
+      "kind": "in-memory Zustand store of the language of the demo snippet",
+      "declared_in": [
+        "examples/demo/src/components/CodePreview.jsx:8"
+      ],
+      "writes": [
+        "examples/demo/src/components/CodePreview.jsx:10"
+      ],
+      "reads": [
+        "examples/demo/src/components/CodePreview.jsx:12",
+        "examples/demo/src/components/CodePreview.jsx:16"
+      ]
+    },
+    "memory/starter-counter": {
+      "node_type": "entità",
+      "kind": "in-memory Zustand store of the starter counter",
+      "declared_in": [
+        "examples/starter/src/index.tsx:14"
+      ],
+      "writes": [
+        "examples/starter/src/index.tsx:16"
+      ],
+      "reads": [
+        "examples/starter/src/index.tsx:20"
       ]
     }
   },
@@ -184,7 +788,7 @@
       "at": "rollup.config.mjs"
     },
     {
-      "name": "Browser examples use Vite defaults",
+      "name": "React SWC plugin in the starter, the rest of Vite at its defaults",
       "at": "examples/starter/vite.config.ts:5"
     },
     {
@@ -202,12 +806,148 @@
     {
       "name": "React SWC plugin in the demo",
       "at": "examples/demo/vite.config.js:6"
+    },
+    {
+      "name": "Package entry points for CommonJS, ES modules and React Native",
+      "at": "package.json:27"
+    },
+    {
+      "name": "Install scripts of esbuild and unrs-resolver not allowed",
+      "at": "pnpm-workspace.yaml:1"
+    },
+    {
+      "name": "Path aliases of zustand to the source files",
+      "at": "tsconfig.json:18"
+    },
+    {
+      "name": "Aliases of zustand to the source files in the tests",
+      "at": "vitest.config.mts:6"
+    },
+    {
+      "name": "import.meta.env MODE replaced by process.env.NODE_ENV in CommonJS",
+      "at": "rollup.config.mjs:84"
+    },
+    {
+      "name": "persist option storage, window.localStorage by default",
+      "at": "src/middleware/persist.ts:179"
+    },
+    {
+      "name": "persist option version, 0 by default",
+      "at": "src/middleware/persist.ts:181"
+    },
+    {
+      "name": "persist option merge, a shallow merge by default",
+      "at": "src/middleware/persist.ts:182"
+    },
+    {
+      "name": "persist option migrate, none by default",
+      "at": "src/middleware/persist.ts:266"
+    },
+    {
+      "name": "persist option skipHydration",
+      "at": "src/middleware/persist.ts:369"
+    },
+    {
+      "name": "persist option partialize, the whole state by default",
+      "at": "src/middleware/persist.ts:180"
+    },
+    {
+      "name": "persist option onRehydrateStorage, none by default",
+      "at": "src/middleware/persist.ts:256"
+    },
+    {
+      "name": "createJSONStorage options reviver and replacer",
+      "at": "src/middleware/persist.ts:27"
+    },
+    {
+      "name": "devtools option enabled, on by default outside production",
+      "at": "src/middleware/devtools.ts:252"
+    },
+    {
+      "name": "devtools option store, which joins several stores in one connection",
+      "at": "src/middleware/devtools.ts:186"
+    },
+    {
+      "name": "devtools option anonymousActionType",
+      "at": "src/middleware/devtools.ts:274"
+    },
+    {
+      "name": "devtools option actionCreators",
+      "at": "src/middleware/devtools.ts:323"
+    },
+    {
+      "name": "devtools option serialize, whose reviver reads the messages of the extension",
+      "at": "src/middleware/devtools.ts:388"
+    },
+    {
+      "name": "Documentation folder, name and first page",
+      "at": ".github/workflows/docs.yml:20"
+    },
+    {
+      "name": "Dependabot takes major versions only",
+      "at": ".github/dependabot.yml:7"
+    },
+    {
+      "key": "NODE_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test-multiple-builds.yml:51",
+        ".github/workflows/test-multiple-builds.yml:56"
+      ],
+      "reads": [
+        "rollup.config.mjs:84",
+        ".github/workflows/test-multiple-builds.yml:49"
+      ]
+    },
+    {
+      "key": "MODE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test-multiple-builds.yml:49"
+      ],
+      "reads": [
+        "rollup.config.mjs:62"
+      ]
+    },
+    {
+      "key": "GITHUB_ACTIONS",
+      "kind": "environment variable",
+      "declared_in": [
+        "vitest.config.mts:18"
+      ],
+      "reads": [
+        "vitest.config.mts:18"
+      ]
+    },
+    {
+      "key": "REACT_VER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test-multiple-versions.yml:43"
+      ],
+      "reads": [
+        ".github/workflows/test-multiple-versions.yml:40"
+      ]
+    },
+    {
+      "key": "TS_VER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test-old-typescript.yml:68"
+      ],
+      "reads": [
+        ".github/workflows/test-old-typescript.yml:66"
+      ]
     }
   ],
   "gaps": [
     {
       "what": "Repository has no docs server package.",
-      "why": "Local preview is provided by the separate pmndrs/docs repository documented in CONTRIBUTING.md."
+      "why": "The docs folder holds only Markdown and two images. The site is built by the workflow of the separate pmndrs/docs repository (.github/workflows/docs.yml:18), and CONTRIBUTING.md:80 asks to clone that repository for a local preview."
+    },
+    {
+      "what": "Which version of zustand the two examples install",
+      "why": "Neither example has a lockfile: .gitignore:13 to :16 ignores them. The ranges are ^4.3.9 for the demo (examples/demo/package.json:28) and ^5.0.2 for the starter (examples/starter/package.json:12); the registry decides at the installation."
     }
   ]
 }

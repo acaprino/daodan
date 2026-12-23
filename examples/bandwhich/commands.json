@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "bandwhich",
   "commit": "1899870cea8bb377948f05cfea64733ec6ea2cd6",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -199,13 +199,11 @@
       "declared_in": "README.md:151",
       "has": "sudo bandwhich",
       "needs": {
-        "commands": [
-          {
-            "name": "cargo build --release",
-            "at": "README.md:99"
-          }
-        ],
         "tools": [
+          {
+            "name": "bandwhich installed on the machine, for example with cargo install bandwhich",
+            "at": "INSTALL.md:82"
+          },
           {
             "name": "sudo",
             "at": "README.md:151"
@@ -245,10 +243,10 @@
         }
       ],
       "needs": {
-        "commands": [
+        "tools": [
           {
-            "name": "cargo build --release",
-            "at": "README.md:99"
+            "name": "bandwhich installed on the machine, for example with cargo install bandwhich",
+            "at": "INSTALL.md:82"
           }
         ]
       },
@@ -260,26 +258,23 @@
       "kind": "starts",
       "unit": "bandwhich",
       "interface": "Raw text output",
+      "port": null,
       "root": ".",
       "argv": [
-        "cargo",
-        "run",
-        "--",
+        "bandwhich",
         "--raw"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "src/cli.rs:17",
-        "src/main.rs:58",
-        "CONTRIBUTING.md:5"
-      ],
-      "why": "CONTRIBUTING.md documents cargo run for development and src/cli.rs:17 defines --raw for non-interactive pipeable output, but no file writes the combined invocation.",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "src/cli.rs:17",
+      "declared_in": "README.md:175",
+      "has": "-r, --raw",
       "needs": {
         "tools": [
           {
-            "name": "Rust toolchain with Cargo (rust-version 1.88.0)",
-            "at": "Cargo.toml:20"
+            "name": "bandwhich installed on the machine, for example with cargo install bandwhich",
+            "at": "INSTALL.md:82"
           },
           {
             "name": "elevated packet-capture privileges",
@@ -287,7 +282,8 @@
           }
         ]
       },
-      "what": "Runs bandwhich in non-interactive --raw mode printing timestamped process, connection, and remote-address bandwidth lines to stdout.",
+      "what": "Runs the installed program in non-interactive --raw mode, which prints timestamped process, connection and remote-address bandwidth lines to stdout every second.",
+      "note": "README.md:171 gives the form bandwhich [OPTIONS]; from the sources the arguments go after cargo run -- (CONTRIBUTING.md:5). src/main.rs:64 advises this mode when the output is piped.",
       "in_daodan": "not measured"
     },
     {
@@ -332,7 +328,7 @@
           }
         ]
       },
-      "what": "Builds the debug bandwhich binary and runs build.rs across the 10-target CI matrix.",
+      "what": "Builds the debug bandwhich binary and runs build.rs across the 10-target CI matrix. The binary is kept only as an artifact of the CI run.",
       "in_daodan": "not measured"
     },
     {
@@ -478,6 +474,10 @@
           {
             "name": "NPCAP_OEM_URL",
             "at": ".github/workflows/ci.yaml:166"
+          },
+          {
+            "name": "TEMP",
+            "at": ".github/workflows/ci.yaml:168"
           }
         ]
       },
@@ -529,13 +529,11 @@
       "declared_in": "README.md:136",
       "has": "sudo setcap cap_sys_ptrace,cap_dac_read_search,cap_net_raw,cap_net_admin+ep",
       "needs": {
-        "commands": [
-          {
-            "name": "cargo build --release",
-            "at": "README.md:99"
-          }
-        ],
         "tools": [
+          {
+            "name": "bandwhich installed on the machine, for example with cargo install bandwhich",
+            "at": "INSTALL.md:82"
+          },
           {
             "name": "setcap and sudo on Linux",
             "at": "README.md:136"
@@ -571,7 +569,15 @@
       ],
       "what": "Silently installs Npcap OEM on Windows CI runners.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "TEMP",
+            "at": ".github/workflows/ci.yaml:171"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -629,13 +635,11 @@
       "declared_in": "README.md:161",
       "has": "sudo env \"PATH=$PATH\" bandwhich",
       "needs": {
-        "commands": [
-          {
-            "name": "cargo build --release",
-            "at": "README.md:99"
-          }
-        ],
         "tools": [
+          {
+            "name": "bandwhich installed on the machine, for example with cargo install bandwhich",
+            "at": "INSTALL.md:82"
+          },
           {
             "name": "sudo",
             "at": "README.md:151"
@@ -664,13 +668,11 @@
       "declared_in": "README.md:162",
       "has": "sudo $(command -v bandwhich)",
       "needs": {
-        "commands": [
-          {
-            "name": "cargo build --release",
-            "at": "README.md:99"
-          }
-        ],
         "tools": [
+          {
+            "name": "bandwhich installed on the machine, for example with cargo install bandwhich",
+            "at": "INSTALL.md:82"
+          },
           {
             "name": "sudo",
             "at": "README.md:151"
@@ -702,7 +704,7 @@
         "tools": [
           {
             "name": "cross",
-            "at": "README.md:111"
+            "at": "README.md:110"
           }
         ]
       },
@@ -734,14 +736,32 @@
       "argv": [],
       "launcher": {
         "tool": "github-actions",
-        "type": "actions/upload-release-asset@v1"
+        "type": "actions/upload-release-asset@v1",
+        "job": "build-release",
+        "step": 8
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yaml:150",
       "has": "actions/upload-release-asset@v1",
-      "what": "Publish the release assets on GitHub.",
-      "in_daodan": "not measured"
+      "what": "Uploads the archive of each of the 10 targets to the draft GitHub release that the create-release job made; a person then publishes the draft.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yaml:152"
+          },
+          {
+            "name": "PKGDIR",
+            "at": ".github/workflows/release.yaml:156"
+          },
+          {
+            "name": "ARCHIVE_EXT",
+            "at": ".github/workflows/release.yaml:156"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -750,14 +770,24 @@
       "argv": [],
       "launcher": {
         "tool": "github-actions",
-        "type": "katyo/publish-crates@v2"
+        "type": "katyo/publish-crates@v2",
+        "job": "publish-to-crates-io",
+        "step": 3
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish-crate.yaml:28",
       "has": "katyo/publish-crates@v2",
-      "what": "Publish the tagged Rust crate.",
-      "in_daodan": "not measured"
+      "what": "Publishes the bandwhich crate on crates.io when a stable GitHub release is published, or by hand.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "CARGO_REGISTRY_TOKEN",
+            "at": ".github/workflows/publish-crate.yaml:30"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -774,7 +804,460 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yaml:33",
       "has": "actions/create-release@v1",
-      "what": "Create a GitHub release as a draft.",
+      "what": "Creates the GitHub release of a pushed vX.Y.Z tag, or of the ref of a run by hand, as a draft with no assets yet.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yaml:35"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": [
+        "tar",
+        "cvfz",
+        "bandwhich-${{ github.ref_name }}-${{ matrix.target }}.tar.gz",
+        "*"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:142",
+      "has": "tar cvfz bandwhich-",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "\"$PKGDIR\""
+          ],
+          "declared_in": ".github/workflows/release.yaml:135"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mv",
+            "target/${{ matrix.target }}/release/$BANDWHICH_BIN",
+            "$PKGDIR"
+          ],
+          "declared_in": ".github/workflows/release.yaml:136"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mv",
+            "$BANDWHICH_GEN_DIR",
+            "$PKGDIR"
+          ],
+          "declared_in": ".github/workflows/release.yaml:137"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "PKGDIR",
+            "at": ".github/workflows/release.yaml:141"
+          },
+          {
+            "name": "BANDWHICH_BIN",
+            "at": ".github/workflows/release.yaml:136"
+          },
+          {
+            "name": "BANDWHICH_GEN_DIR",
+            "at": ".github/workflows/release.yaml:137"
+          }
+        ]
+      },
+      "note": "Runs in the folder github-actions-pkg (PKGDIR), which the step before it creates and fills with the binary and the generated assets folder.",
+      "what": "Packs the release binary, the completions and the man page into a tar.gz on the Linux, Android and macOS targets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": [
+        "Compress-Archive",
+        "-Path",
+        "*",
+        "-DestinationPath",
+        "bandwhich-${{ github.ref_name }}-${{ matrix.target }}.zip"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:147",
+      "has": "Compress-Archive -Path * -DestinationPath",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "\"$PKGDIR\""
+          ],
+          "declared_in": ".github/workflows/release.yaml:135"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mv",
+            "target/${{ matrix.target }}/release/$BANDWHICH_BIN",
+            "$PKGDIR"
+          ],
+          "declared_in": ".github/workflows/release.yaml:136"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "mv",
+            "$BANDWHICH_GEN_DIR",
+            "$PKGDIR"
+          ],
+          "declared_in": ".github/workflows/release.yaml:137"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "PKGDIR",
+            "at": ".github/workflows/release.yaml:146"
+          },
+          {
+            "name": "BANDWHICH_BIN",
+            "at": ".github/workflows/release.yaml:136"
+          },
+          {
+            "name": "BANDWHICH_GEN_DIR",
+            "at": ".github/workflows/release.yaml:137"
+          }
+        ]
+      },
+      "note": "Runs in the folder github-actions-pkg (PKGDIR), which the step before it creates and fills with the binary and the generated assets folder.",
+      "what": "Packs the release binary, the completions and the man page into a zip on the Windows target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": [
+        "find",
+        "./target/debug",
+        "-name",
+        "stderr"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:152",
+      "has": "find \"./target/debug\" -name stderr",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "${{ matrix.cargo }}",
+            "build",
+            "--verbose",
+            "--target",
+            "${{ matrix.target }}"
+          ],
+          "declared_in": ".github/workflows/ci.yaml:144"
+        }
+      ],
+      "note": "The whole script is .github/workflows/ci.yaml:150-157: it keeps the paths that hold bandwhich and prints them in log groups.",
+      "what": "Finds the captured standard error of the build script; the step then prints each file, to debug missing completions or man pages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "bandwhich",
+      "interface": "Utilization dashboard",
+      "surface": "tui",
+      "interactive": true,
+      "root": ".",
+      "argv": [
+        "bandwhich",
+        "--log-to",
+        "<LOG_TO>",
+        "-v"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "src/cli.rs:31",
+      "declared_in": "README.md:179",
+      "has": "--log-to <LOG_TO>",
+      "needs": {
+        "tools": [
+          {
+            "name": "bandwhich installed on the machine, for example with cargo install bandwhich",
+            "at": "INSTALL.md:82"
+          },
+          {
+            "name": "elevated packet-capture privileges",
+            "at": "README.md:124"
+          }
+        ]
+      },
+      "what": "Starts the installed program with a debug log written to a new file.",
+      "note": "The log level starts at info (src/cli.rs:36) and -v (README.md:180) raises it to debug, the level of the message on interfaces left out (src/os/shared.rs:132). The start fails when the file already exists (src/main.rs:48).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": [
+        "pacman",
+        "-S",
+        "bandwhich"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "INSTALL.md:17",
+      "has": "pacman -S bandwhich",
+      "what": "Installs the bandwhich package of Arch Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": [
+        "cave",
+        "resolve",
+        "-x",
+        "repository/rust"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "INSTALL.md:25",
+      "has": "cave resolve -x repository/rust",
+      "what": "Adds the Exherbo rust repository, which holds the bandwhich package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": [
+        "cave",
+        "resolve",
+        "-x",
+        "bandwhich"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "INSTALL.md:26",
+      "has": "cave resolve -x bandwhich",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cave",
+            "resolve",
+            "-x",
+            "repository/rust"
+          ],
+          "declared_in": "INSTALL.md:25"
+        }
+      ],
+      "what": "Installs the bandwhich package of Exherbo Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": [
+        "nix-env",
+        "-iA",
+        "nixpkgs.bandwhich"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "INSTALL.md:34",
+      "has": "nix-env -iA nixpkgs.bandwhich",
+      "what": "Installs bandwhich from nixpkgs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": [
+        "xbps-install",
+        "-S",
+        "bandwhich"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "INSTALL.md:40",
+      "has": "xbps-install -S bandwhich",
+      "what": "Installs the bandwhich package of Void Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "dnf",
+        "copr",
+        "enable",
+        "atim/bandwhich",
+        "-y",
+        "&&",
+        "sudo",
+        "dnf",
+        "install",
+        "bandwhich"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "INSTALL.md:48",
+      "has": "sudo dnf copr enable atim/bandwhich -y && sudo dnf install bandwhich",
+      "what": "Enables the atim/bandwhich COPR repository and installs bandwhich on Fedora.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "bandwhich"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "INSTALL.md:54",
+      "has": "brew install bandwhich",
+      "what": "Installs bandwhich with Homebrew on macOS or Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "port",
+        "selfupdate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "INSTALL.md:60",
+      "has": "sudo port selfupdate",
+      "what": "Updates the MacPorts tree before the installation of bandwhich.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "port",
+        "install",
+        "bandwhich"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "INSTALL.md:61",
+      "has": "sudo port install bandwhich",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "port",
+            "selfupdate"
+          ],
+          "declared_in": "INSTALL.md:60"
+        }
+      ],
+      "what": "Installs bandwhich with MacPorts on macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": [
+        "pkg",
+        "install",
+        "bandwhich"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "INSTALL.md:67",
+      "has": "pkg install bandwhich",
+      "what": "Installs the bandwhich package of FreeBSD.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": [
+        "cd",
+        "/usr/ports/net-mgmt/bandwhich",
+        "&&",
+        "make",
+        "install",
+        "clean"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "INSTALL.md:73",
+      "has": "cd /usr/ports/net-mgmt/bandwhich && make install clean",
+      "what": "Builds and installs bandwhich from the FreeBSD ports tree.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "bandwhich",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "bandwhich"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "INSTALL.md:82",
+      "has": "cargo install bandwhich",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust toolchain with Cargo",
+            "at": "INSTALL.md:79"
+          }
+        ]
+      },
+      "what": "Compiles and installs the published crate from crates.io, on any system.",
       "in_daodan": "not measured"
     }
   ],
@@ -887,7 +1370,9 @@
     {
       "name": "SCCACHE_GHA_ENABLED",
       "secret": false,
-      "units": [],
+      "units": [
+        "bandwhich"
+      ],
       "used_for": [
         "tests",
         "builds"
@@ -908,7 +1393,9 @@
     {
       "name": "RUSTC_WRAPPER",
       "secret": false,
-      "units": [],
+      "units": [
+        "bandwhich"
+      ],
       "used_for": [
         "tests",
         "builds"
@@ -929,7 +1416,9 @@
     {
       "name": "NPCAP_OEM_URL",
       "secret": true,
-      "units": [],
+      "units": [
+        "bandwhich"
+      ],
       "used_for": [
         "prepares",
         "tests"
@@ -950,7 +1439,9 @@
     {
       "name": "GITHUB_TOKEN",
       "secret": true,
-      "units": [],
+      "units": [
+        "bandwhich"
+      ],
       "used_for": [
         "release"
       ],
@@ -977,7 +1468,9 @@
     {
       "name": "CARGO_REGISTRY_TOKEN",
       "secret": true,
-      "units": [],
+      "units": [
+        "bandwhich"
+      ],
       "used_for": [
         "release"
       ],
@@ -1115,6 +1608,90 @@
       "default_in": null,
       "set_in": [],
       "what": "Runner file for passing the minimum Rust version and pull request metadata to later steps."
+    },
+    {
+      "name": "ARCHIVE_EXT",
+      "secret": false,
+      "units": [
+        "bandwhich"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yaml:156",
+        ".github/workflows/release.yaml:157"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yaml:153",
+          "how": "reference"
+        }
+      ],
+      "what": "Extension of the release archive, zip on Windows and tar.gz elsewhere."
+    },
+    {
+      "name": "PR_NUMBER",
+      "secret": false,
+      "units": [
+        "bandwhich"
+      ],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/require-changelog-for-PRs.yml:20",
+        ".github/workflows/require-changelog-for-PRs.yml:42"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/require-changelog-for-PRs.yml:7",
+          "how": "reference"
+        }
+      ],
+      "what": "Number of the pull request whose author and changelog entry the Changelog workflow checks."
+    },
+    {
+      "name": "PR_BASE",
+      "secret": false,
+      "units": [
+        "bandwhich"
+      ],
+      "used_for": [],
+      "read_in": ".github/workflows/require-changelog-for-PRs.yml:38",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/require-changelog-for-PRs.yml:8",
+          "how": "reference"
+        }
+      ],
+      "what": "Base branch of the pull request, against which the changelog is compared."
+    },
+    {
+      "name": "PR_SUBMITTER",
+      "secret": false,
+      "units": [
+        "bandwhich"
+      ],
+      "used_for": [],
+      "read_in": ".github/workflows/require-changelog-for-PRs.yml:42",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/require-changelog-for-PRs.yml:26",
+          "how": "reference"
+        }
+      ],
+      "what": "Login of the pull request's author, which the changelog entry must name."
     }
   ],
   "logins": [],
@@ -1128,20 +1705,14 @@
     {
       "class": "no_debug",
       "unit": "bandwhich",
-      "what": "no debug command or configuration",
-      "why": "No .vscode or debugger launch configuration exists, and Rust has no runtime attach convention like node --inspect; --log-to with -v only writes log files."
+      "what": "no debugger command or configuration",
+      "why": "No .vscode, .idea, .run or debugger launch configuration is tracked, and no document or script names gdb, lldb or a debug port. The two debug commands listed are diagnostics: the CI step that prints the stderr of the build script (.github/workflows/ci.yaml:148) and the --log-to option of the program (README.md:179)."
     },
     {
       "class": "other_kind",
       "unit": "bandwhich",
-      "what": "format, lint, PR changelog check, and downstream install commands",
-      "why": "cargo fmt --all -- --check (.github/workflows/ci.yaml:47) and cargo fmt -- --check (CONTRIBUTING.md:9) check formatting; ${{ matrix.cargo }} clippy --all-targets --target ${{ matrix.target }} -- -D warnings (.github/workflows/ci.yaml:160) runs lint; .github/workflows/require-changelog-for-PRs.yml validates CHANGELOG.md; INSTALL.md lists downstream package-manager installs (pacman, cave, nix-env, xbps-install, dnf, brew, port, pkg, cargo install bandwhich)."
-    },
-    {
-      "class": "not_established",
-      "unit": null,
-      "what": "no separate whole-system start beyond the bandwhich crate",
-      "why": "The system is a single Rust binary; starting bandwhich (cargo run, sudo bandwhich, or bandwhich) starts the whole system."
+      "what": "format, lint, minimum Rust version and changelog checks",
+      "why": "cargo fmt --all -- --check (.github/workflows/ci.yaml:47) and cargo fmt -- --check (CONTRIBUTING.md:9) check formatting; clippy (.github/workflows/ci.yaml:160) lints; rg reads rust-version from Cargo.toml (.github/workflows/ci.yaml:23); .github/workflows/require-changelog-for-PRs.yml:20-42 checks CHANGELOG.md. None of them installs, builds, tests, starts or publishes."
     }
   ]
 }

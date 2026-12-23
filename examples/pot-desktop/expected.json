@@ -23,6 +23,18 @@
     {
       "path": ".github/workflows/package.yml",
       "language": "YAML"
+    },
+    {
+      "path": "src/window/Config/index.jsx",
+      "language": "JavaScript"
+    },
+    {
+      "path": ".github/actions/build-for-linux/entrypoint.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "updater/updater.mjs",
+      "language": "JavaScript"
     }
   ],
   "excluded": [
@@ -37,7 +49,7 @@
   ],
   "units": [
     {
-      "name": "pot-webview",
+      "name": "pot",
       "kind": "npm-package",
       "root": ".",
       "manifest": "package.json",
@@ -52,7 +64,7 @@
       }
     },
     {
-      "name": "pot-native",
+      "name": "pot",
       "kind": "cargo-crate",
       "root": "src-tauri",
       "manifest": "src-tauri/Cargo.toml",
@@ -60,13 +72,45 @@
         "src-tauri/src"
       ],
       "depends_on": [
-        "pot-webview"
+        "."
       ],
       "config": {
         "entry_files": [
           "src-tauri/src/main.rs"
         ]
       }
+    },
+    {
+      "name": ".github/actions/build-for-linux",
+      "kind": "docker-project",
+      "root": ".github/actions/build-for-linux",
+      "manifest": ".github/actions/build-for-linux/Dockerfile",
+      "source_roots": [
+        ".github/actions/build-for-linux"
+      ],
+      "depends_on": [
+        "src-tauri"
+      ]
+    },
+    {
+      "name": null,
+      "kind": "source-tree",
+      "root": ".scripts/popclip",
+      "manifest": null,
+      "source_roots": [
+        ".scripts/popclip"
+      ],
+      "depends_on": []
+    },
+    {
+      "name": null,
+      "kind": "source-tree",
+      "root": ".scripts/snipdo",
+      "manifest": null,
+      "source_roots": [
+        ".scripts/snipdo"
+      ],
+      "depends_on": []
     }
   ],
   "workspace": null,
@@ -84,7 +128,7 @@
   ],
   "dependencies": [
     {
-      "unit": "pot-webview",
+      "unit": ".",
       "name": "react",
       "declared": "^18.3.1",
       "resolved": "18.3.1",
@@ -92,7 +136,7 @@
       "declared_in": "package.json"
     },
     {
-      "unit": "pot-webview",
+      "unit": ".",
       "name": "react-dom",
       "declared": "^18.3.1",
       "resolved": "18.3.1",
@@ -100,7 +144,7 @@
       "declared_in": "package.json"
     },
     {
-      "unit": "pot-webview",
+      "unit": ".",
       "name": "@tauri-apps/api",
       "declared": "^1.6.0",
       "resolved": "1.6.0",
@@ -108,7 +152,7 @@
       "declared_in": "package.json"
     },
     {
-      "unit": "pot-webview",
+      "unit": ".",
       "name": "tesseract.js",
       "declared": "^5.1.1",
       "resolved": "5.1.1",
@@ -116,7 +160,7 @@
       "declared_in": "package.json"
     },
     {
-      "unit": "pot-webview",
+      "unit": ".",
       "name": "vite",
       "declared": "^5.4.10",
       "resolved": "5.4.10",
@@ -124,7 +168,7 @@
       "declared_in": "package.json"
     },
     {
-      "unit": "pot-webview",
+      "unit": ".",
       "name": "@tauri-apps/cli",
       "declared": "^1.6.3",
       "resolved": "1.6.3",
@@ -132,7 +176,7 @@
       "declared_in": "package.json"
     },
     {
-      "unit": "pot-native",
+      "unit": "src-tauri",
       "name": "tauri",
       "declared": "1.8",
       "resolved": "1.8.1",
@@ -140,7 +184,7 @@
       "declared_in": "src-tauri/Cargo.toml"
     },
     {
-      "unit": "pot-native",
+      "unit": "src-tauri",
       "name": "tiny_http",
       "declared": "0.12.0",
       "resolved": "0.12.0",
@@ -148,7 +192,7 @@
       "declared_in": "src-tauri/Cargo.toml"
     },
     {
-      "unit": "pot-native",
+      "unit": "src-tauri",
       "name": "screenshots",
       "declared": "=0.7.2",
       "resolved": "0.7.2",
@@ -156,7 +200,7 @@
       "declared_in": "src-tauri/Cargo.toml"
     },
     {
-      "unit": "pot-native",
+      "unit": "src-tauri",
       "name": "arboard",
       "declared": "3.4",
       "resolved": "3.4.1",
@@ -164,28 +208,156 @@
       "declared_in": "src-tauri/Cargo.toml"
     },
     {
-      "unit": "pot-native",
+      "unit": "src-tauri",
       "name": "tauri-build",
       "declared": "1.5",
       "resolved": "1.5.5",
       "scope": "build",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": ".",
+      "name": "@nextui-org/react",
+      "declared": "^2.4.8",
+      "resolved": "2.4.8",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "jotai",
+      "declared": "^2.10.1",
+      "resolved": "2.10.1",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "i18next",
+      "declared": "^23.16.4",
+      "resolved": "23.16.4",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "react-router-dom",
+      "declared": "^6.27.0",
+      "resolved": "6.27.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "ollama",
+      "declared": "^0.5.9",
+      "resolved": "0.5.9",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "jsqr",
+      "declared": "^1.4.0",
+      "resolved": "1.4.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "crypto-js",
+      "declared": "^4.2.0",
+      "resolved": "4.2.0",
+      "scope": "runtime",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "tailwindcss",
+      "declared": "^3.4.14",
+      "resolved": "3.4.14",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": ".",
+      "name": "node-fetch",
+      "declared": "^3.3.2",
+      "resolved": "3.3.2",
+      "scope": "dev",
+      "declared_in": "package.json"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "reqwest",
+      "declared": "0.12",
+      "resolved": "0.12.9",
+      "scope": "runtime",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "reqwest_dav",
+      "declared": "=0.1.5",
+      "resolved": "0.1.5",
+      "scope": "runtime",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "zip",
+      "declared": "2.2.0",
+      "resolved": "2.2.0",
+      "scope": "runtime",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "lingua",
+      "declared": "1.6.2",
+      "resolved": "1.6.2",
+      "scope": "runtime",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "selection",
+      "declared": "1.2.0",
+      "resolved": "1.2.0",
+      "scope": "runtime",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "image",
+      "declared": "0.25.4",
+      "resolved": "0.25.4",
+      "scope": "runtime",
+      "declared_in": "src-tauri/Cargo.toml"
+    },
+    {
+      "unit": "src-tauri",
+      "name": "windows",
+      "declared": "0.58.0",
+      "resolved": "0.58.0",
+      "scope": "runtime",
       "declared_in": "src-tauri/Cargo.toml"
     }
   ],
   "frameworks": [
     {
       "name": "React",
-      "unit": "pot-webview",
+      "unit": ".",
       "evidence": "package.json"
     },
     {
       "name": "Vite",
-      "unit": "pot-webview",
+      "unit": ".",
       "evidence": "vite.config.js"
     },
     {
       "name": "Tauri",
-      "unit": "pot-native",
+      "unit": "src-tauri",
       "evidence": "src-tauri/Cargo.toml"
     }
   ],
@@ -239,14 +411,154 @@
       "name": "Aliyun Drive",
       "kind": "http",
       "evidence": "src/window/Config/pages/Backup/utils/aliyun.jsx#L16"
+    },
+    {
+      "name": "Lingva translation",
+      "kind": "http",
+      "evidence": "src/services/translate/lingva/index.jsx#L6"
+    },
+    {
+      "name": "OpenAI",
+      "kind": "http",
+      "evidence": "src/services/translate/openai/Config.jsx#L33"
+    },
+    {
+      "name": "Gemini AI",
+      "kind": "http",
+      "evidence": "src/services/translate/geminipro/index.jsx#L9"
+    },
+    {
+      "name": "Ollama",
+      "kind": "http",
+      "evidence": "src/services/translate/ollama/Config.jsx#L24"
+    },
+    {
+      "name": "DeepL",
+      "kind": "http",
+      "evidence": "src/services/translate/deepl/index.jsx#L19"
+    },
+    {
+      "name": "DeepLX server",
+      "kind": "http",
+      "evidence": "src/services/translate/deepl/index.jsx#L66"
+    },
+    {
+      "name": "Microsoft Translator",
+      "kind": "http",
+      "evidence": "src/services/translate/bing/index.jsx#L16"
+    },
+    {
+      "name": "Cambridge Dictionary",
+      "kind": "http",
+      "evidence": "src/services/translate/cambridge_dict/index.jsx#L43"
+    },
+    {
+      "name": "Youdao",
+      "kind": "http",
+      "evidence": "src/services/translate/youdao/index.jsx#L11"
+    },
+    {
+      "name": "Alibaba Cloud Machine Translation",
+      "kind": "http",
+      "evidence": "src/services/translate/alibaba/index.jsx#L20"
+    },
+    {
+      "name": "Tencent Cloud",
+      "kind": "http",
+      "evidence": "src/services/translate/tencent/index.jsx#L27"
+    },
+    {
+      "name": "Tencent TranSmart",
+      "kind": "http",
+      "evidence": "src/services/translate/transmart/index.jsx#L14"
+    },
+    {
+      "name": "Volcengine",
+      "kind": "http",
+      "evidence": "src/services/translate/volcengine/index.jsx#L11"
+    },
+    {
+      "name": "Caiyun",
+      "kind": "http",
+      "evidence": "src/services/translate/caiyun/index.jsx#L8"
+    },
+    {
+      "name": "Baidu AI Cloud OCR",
+      "kind": "http",
+      "evidence": "src/services/recognize/baidu/index.jsx#L8"
+    },
+    {
+      "name": "iFlytek",
+      "kind": "http",
+      "evidence": "src/services/recognize/iflytek/index.jsx#L17"
+    },
+    {
+      "name": "SimpleTex",
+      "kind": "http",
+      "evidence": "src/services/recognize/simple_latex/index.jsx#L9"
+    },
+    {
+      "name": "Cloudflare R2 bucket of Tesseract language data",
+      "kind": "http",
+      "evidence": "src/services/recognize/tesseract/index.jsx#L10"
+    },
+    {
+      "name": "AnkiConnect",
+      "kind": "http",
+      "evidence": "src/services/collection/anki/index.jsx#L14"
+    },
+    {
+      "name": "WebDAV server",
+      "kind": "webdav",
+      "evidence": "src-tauri/src/backup.rs#L20"
+    },
+    {
+      "name": "Pot download mirror",
+      "kind": "http",
+      "evidence": "src-tauri/tauri.conf.json#L127"
+    },
+    {
+      "name": "GitHub",
+      "kind": "http",
+      "evidence": "src-tauri/tauri.conf.json#L128"
+    },
+    {
+      "name": "Docker Hub",
+      "kind": "http",
+      "evidence": ".github/actions/build-for-linux/Dockerfile#L1"
+    },
+    {
+      "name": "Node.js downloads",
+      "kind": "http",
+      "evidence": ".github/actions/build-for-linux/entrypoint.sh#L3"
+    },
+    {
+      "name": "Homebrew tap",
+      "kind": "http",
+      "evidence": ".github/workflows/package.yml#L456"
+    },
+    {
+      "name": "WinGet repository",
+      "kind": "http",
+      "evidence": ".github/workflows/package.yml#L480"
+    },
+    {
+      "name": "Apple notary service",
+      "kind": "http",
+      "evidence": ".github/workflows/package.yml#L128"
     }
   ],
   "needs": {
     "container": false,
-    "reason": "The declared workflows use the native package toolchain."
+    "reason": "The declared workflows use the native package toolchain. Only the Linux packages of the release are built in a container (.github/actions/build-for-linux/Dockerfile)."
   },
   "traps": [
     "Port 1420 supplies frontend development assets. Port 60828 is the default configurable loopback integration endpoint.",
-    "The platform OCR adapter invokes native Rust code. Tesseract.js is a separate browser-side OCR option."
+    "The platform OCR adapter invokes native Rust code. Tesseract.js is a separate browser-side OCR option.",
+    "The name pot is the same in package.json and in src-tauri/Cargo.toml. The two units are told apart by their root, . and src-tauri.",
+    "updater/updater.mjs gives the linux-i686, linux-aarch64 and linux-armv7 platforms the address of the macOS aarch64 package (lines 37 to 39).",
+    "framer-motion is declared in package.json, but no file under src imports it. NextUI needs it as a peer.",
+    "The settings page saves a proxy user name and password that set_proxy never reads (src-tauri/src/cmd.rs:99).",
+    "patches/hyprland.patch is not applied by any script or workflow."
   ]
 }

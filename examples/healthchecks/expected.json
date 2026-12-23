@@ -164,13 +164,7 @@
   }
  ],
  "unknown": [
-  "languages",
-  "excluded",
-  "units",
-  "workspace",
-  "toolchains",
-  "dependencies",
-  "needs"
+  "excluded"
  ],
  "traps": [
   "most services are the notification integrations in hc/integrations/<name>/transport.py; their folder names (pd, po, msteamsw, call, sms) are not the service names (PagerDuty, Pushover, Microsoft Teams, Twilio)",
@@ -180,7 +174,8 @@
   "the SMTP listener (minismtpd, SMTPD_PORT) is the project's own inbound server, not an external service; outbound mail uses EMAIL_HOST",
   "Bootstrap 3.4.1 and jQuery are vendored under static/; tests use Django's test runner, there is no pytest",
   "the requirements files name no project, so the unit is referred to by its root",
-  "only frameworks and services are measured; the other facets are in unknown"
+  "only the facet excluded is in unknown: templates/docs is documentation and also content that the site serves",
+  "no lockfile: requirements.txt pins exact versions; gunicorn, mysqlclient, apprise, minio and the C build of psycopg are installed only by docker/Dockerfile"
  ],
  "cases": [
   "service-in-infra",
@@ -199,5 +194,333 @@
    ],
    "depends_on": []
   }
- ]
+ ],
+ "languages": [
+  {
+   "path": "manage.py",
+   "language": "Python"
+  },
+  {
+   "path": "hc/api/models.py",
+   "language": "Python"
+  },
+  {
+   "path": "docker/gunicorn.conf.py",
+   "language": "Python"
+  },
+  {
+   "path": "static/js/details.js",
+   "language": "JavaScript"
+  },
+  {
+   "path": "static/css/base.css",
+   "language": "CSS"
+  },
+  {
+   "path": "templates/base.html",
+   "language": "HTML"
+  },
+  {
+   "path": "stuff/bootstrap/bootstrap.less",
+   "language": "Less"
+  },
+  {
+   "path": "docker/run.sh",
+   "language": "Shell"
+  },
+  {
+   "path": "stuff/bootstrap.sh",
+   "language": "Shell"
+  },
+  {
+   "path": "docker/Dockerfile",
+   "language": "Dockerfile"
+  },
+  {
+   "path": "docker/docker-compose.yml",
+   "language": "YAML"
+  },
+  {
+   "path": ".github/workflows/tests.yml",
+   "language": "YAML"
+  },
+  {
+   "path": "mypy.ini",
+   "language": "INI"
+  }
+ ],
+ "workspace": null,
+ "toolchains": [
+  {
+   "tool": "python",
+   "version": "3.12+",
+   "declared_in": "README.md"
+  },
+  {
+   "tool": "python",
+   "version": "3.14.10-slim-trixie",
+   "declared_in": "docker/Dockerfile"
+  },
+  {
+   "tool": "python",
+   "version": "3.12, 3.13, 3.14, 3.15",
+   "declared_in": ".github/workflows/tests.yml#jobs.test"
+  },
+  {
+   "tool": "python",
+   "version": "3.12",
+   "declared_in": ".github/workflows/mypy.yml#jobs.main"
+  },
+  {
+   "tool": "python",
+   "version": "3.12",
+   "declared_in": ".github/workflows/coverage.yml#jobs.test"
+  }
+ ],
+ "dependencies": [
+  {
+   "unit": ".",
+   "name": "cronsim",
+   "declared": "==2.8",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "Django",
+   "declared": "==6.1.3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "django-compressor",
+   "declared": "==4.6",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "django-stubs-ext",
+   "declared": "==6.1.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "fido2",
+   "declared": "==2.2.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "minismtpd",
+   "declared": "==0.5",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "oncalendar",
+   "declared": "==1.2",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "psycopg",
+   "declared": "==3.3.8",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "pycurl",
+   "declared": "==7.49.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "pydantic",
+   "declared": "==2.14.3",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "PyJWT",
+   "declared": "==2.15.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "pyotp",
+   "declared": "==2.10.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "segno",
+   "declared": "==1.6.6",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "statsd",
+   "declared": "==4.0.1",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "whitenoise",
+   "declared": "==6.12.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "requirements.txt"
+  },
+  {
+   "unit": ".",
+   "name": "apprise",
+   "declared": "==2.2.0",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "requirements-dev.txt"
+  },
+  {
+   "unit": ".",
+   "name": "django-stubs",
+   "declared": "==6.1.2",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "requirements-dev.txt"
+  },
+  {
+   "unit": ".",
+   "name": "Markdown",
+   "declared": "==3.10.2",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "requirements-dev.txt"
+  },
+  {
+   "unit": ".",
+   "name": "minio",
+   "declared": "==7.2.20",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "requirements-dev.txt"
+  },
+  {
+   "unit": ".",
+   "name": "mypy",
+   "declared": "==2.4.1",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "requirements-dev.txt"
+  },
+  {
+   "unit": ".",
+   "name": "Pygments",
+   "declared": "==2.21.0",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "requirements-dev.txt"
+  },
+  {
+   "unit": ".",
+   "name": "time-machine",
+   "declared": "==3.6.0",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "requirements-dev.txt"
+  },
+  {
+   "unit": ".",
+   "name": "types-Markdown",
+   "declared": "*",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "requirements-dev.txt"
+  },
+  {
+   "unit": ".",
+   "name": "types-pycurl",
+   "declared": "*",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "requirements-dev.txt"
+  },
+  {
+   "unit": ".",
+   "name": "types-pygments",
+   "declared": "*",
+   "resolved": null,
+   "scope": "dev",
+   "declared_in": "requirements-dev.txt"
+  },
+  {
+   "unit": ".",
+   "name": "apprise",
+   "declared": "*",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "docker/Dockerfile#L15"
+  },
+  {
+   "unit": ".",
+   "name": "gunicorn",
+   "declared": "*",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "docker/Dockerfile#L15"
+  },
+  {
+   "unit": ".",
+   "name": "mysqlclient",
+   "declared": "*",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "docker/Dockerfile#L15"
+  },
+  {
+   "unit": ".",
+   "name": "minio",
+   "declared": "==7.2.20",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "docker/Dockerfile#L15"
+  },
+  {
+   "unit": ".",
+   "name": "psycopg",
+   "declared": "*",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "docker/Dockerfile#L15"
+  }
+ ],
+ "needs": {
+  "container": false,
+  "reason": ""
+ }
 }

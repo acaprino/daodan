@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "mealie",
   "commit": "04ba6b722075d9d5428c8310027cded2d42969ae",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -509,11 +509,12 @@
         ]
       },
       "what": "Drives the packaged web app in Chromium, Firefox and WebKit.",
-      "in_daodan": "not measured",
       "targets": [
         ".",
         "frontend"
-      ]
+      ],
+      "note": "The image mealie:e2e is built before, by the action at .github/workflows/e2e.yml:36.",
+      "in_daodan": "not measured"
     },
     {
       "kind": "prepares",
@@ -594,7 +595,7 @@
         ]
       },
       "what": "Starts the packaged server with a mock identity provider and a test directory.",
-      "note": "The server and the identity provider use the host's network.",
+      "note": "The server and the identity provider use the host's network. The image mealie:e2e is built before, by the action at .github/workflows/e2e.yml:36.",
       "in_daodan": "not measured"
     },
     {
@@ -657,6 +658,9 @@
       "inside": "mise.toml",
       "what": "Runs the API tests in one process, before the coverage report.",
       "note": "First line of the task py:coverage.",
+      "also_in": [
+        "AGENTS.md:109"
+      ],
       "in_daodan": "not measured"
     },
     {
@@ -778,8 +782,10 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
-      "unit": ".",
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Development environment",
       "root": "docker",
       "argv": [
         "docker",
@@ -793,8 +799,30 @@
       "declared_in": "mise.toml:66",
       "has": "docker compose -f docker-compose.dev.yml up",
       "inside": "mise.toml",
+      "port": 5432,
+      "port_in": "docker/docker-compose.dev.yml:17",
+      "ports": [
+        {
+          "service": "postgres",
+          "port": 5432,
+          "port_in": "docker/docker-compose.dev.yml:17"
+        },
+        {
+          "service": "mailpit",
+          "port": 8025,
+          "port_in": "docker/docker-compose.dev.yml:10"
+        },
+        {
+          "service": "mailpit",
+          "port": 1025,
+          "port_in": "docker/docker-compose.dev.yml:11"
+        }
+      ],
       "what": "Starts the development PostgreSQL and Mailpit.",
-      "note": "Task dev:services; PostgreSQL on 5432, Mailpit on 1025 and 8025.",
+      "note": "Task dev:services. It runs in the foreground; the data of PostgreSQL stay in dev/data/postgres.",
+      "also_in": [
+        "docs/docs/contributors/developers-guide/starting-dev-server.md:65"
+      ],
       "in_daodan": "not measured"
     },
     {
@@ -830,6 +858,9 @@
       },
       "what": "Starts the API with reload on SQLite in dev/data.",
       "note": "Task py.",
+      "also_in": [
+        "AGENTS.md:108"
+      ],
       "in_daodan": "not measured"
     },
     {
@@ -872,6 +903,9 @@
       },
       "what": "Starts the API with reload on the development PostgreSQL.",
       "note": "Task py:postgres.",
+      "also_in": [
+        "docs/docs/contributors/developers-guide/starting-dev-server.md:66"
+      ],
       "in_daodan": "not measured"
     },
     {
@@ -890,6 +924,9 @@
       "port": 9000,
       "port_in": "mise.toml:18",
       "what": "Editor task that starts the API.",
+      "also_in": [
+        "docs/docs/contributors/developers-guide/starting-dev-server.md:76"
+      ],
       "in_daodan": "not measured"
     },
     {
@@ -932,7 +969,7 @@
       "declared_in": "docker/Dockerfile:172",
       "has": "ENTRYPOINT [\"/app/run.sh\"]",
       "port": 9000,
-      "port_in": "docker/Dockerfile:158",
+      "port_in": "mealie/core/settings/settings.py:162",
       "needs": {
         "env": [
           {
@@ -946,6 +983,7 @@
         ]
       },
       "what": "Entry point of the image.",
+      "note": "docker/entry.sh, copied in the image as run.sh: it changes user, loads the _FILE secrets and starts mealie. The server applies the pending database migrations at every start (mealie/db/init_db.py:119).",
       "in_daodan": "not measured"
     },
     {
@@ -965,7 +1003,7 @@
       "has": "exec mealie",
       "inside": "docker/entry.sh",
       "port": 9000,
-      "port_in": "docker/Dockerfile:158",
+      "port_in": "mealie/core/settings/settings.py:162",
       "what": "Starts the server inside the container.",
       "in_daodan": "not measured"
     },
@@ -1027,7 +1065,8 @@
       "declared_in": "mise.toml:167",
       "has": "uv build --out-dir dist",
       "also_in": [
-        "docker/Dockerfile:73"
+        "docker/Dockerfile:73",
+        "docs/docs/contributors/developers-guide/building-packages.md:15"
       ],
       "inside": "mise.toml",
       "needs": {
@@ -1098,6 +1137,10 @@
       ],
       "what": "Copies the generated web app into the Python package.",
       "note": "Task py:package:copy-frontend.",
+      "also_in": [
+        ".github/workflows/build-package.yml:41",
+        "docs/docs/contributors/developers-guide/building-packages.md:14"
+      ],
       "in_daodan": "not measured"
     },
     {
@@ -1137,6 +1180,9 @@
       ],
       "what": "Builds the image from the built package.",
       "note": "Task docker:build-from-package.",
+      "also_in": [
+        "docs/docs/contributors/developers-guide/building-packages.md:42"
+      ],
       "in_daodan": "not measured"
     },
     {
@@ -1270,6 +1316,9 @@
       "port_in": ".vscode/launch.json:15",
       "what": "Starts the API under the editor's Python debugger.",
       "note": "Its preLaunchTask, Init Database, is not in .vscode/tasks.json.",
+      "env": {
+        "PRODUCTION": "False"
+      },
       "in_daodan": "not measured"
     },
     {
@@ -1481,6 +1530,9 @@
       "port": 3000,
       "port_in": "mise.toml:26",
       "what": "Editor task that starts the web app.",
+      "also_in": [
+        "docs/docs/contributors/developers-guide/starting-dev-server.md:79"
+      ],
       "in_daodan": "not measured"
     },
     {
@@ -1845,6 +1897,7 @@
     {
       "kind": "deploys",
       "unit": ".",
+      "interface": "Documentation site",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -1855,7 +1908,28 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/docs.yml:57",
       "has": "actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346",
-      "what": "Publish the generated site to GitHub Pages.",
+      "before": [
+        {
+          "root": "docs",
+          "argv": [
+            "uv",
+            "run",
+            "--no-project",
+            "zensical",
+            "build"
+          ],
+          "declared_in": ".github/workflows/docs.yml:40"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "docs/site, uploaded as the Pages artifact",
+            "at": ".github/workflows/docs.yml:44"
+          }
+        ]
+      },
+      "what": "Publishes the documentation built by the job before it to GitHub Pages, on a push to mealie-next that touches the docs or by hand.",
       "in_daodan": "not measured"
     },
     {
@@ -1874,7 +1948,42 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish.yml:64",
       "has": "depot/build-push-action@0f27be7c41d76663a98518dfe68f1c46582242c4",
-      "what": "Build and push the container image with Depot.",
+      "what": "Builds the image for amd64 and arm64 on Depot from the packages in dist and pushes it to Docker Hub (hkotel/mealie) and to ghcr.io, with the tag and the extra tags of the caller.",
+      "interface": "Container image",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/publish.yml:35"
+          },
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/publish.yml:40"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/publish.yml:41"
+          },
+          {
+            "name": "COMMIT",
+            "at": ".github/workflows/publish.yml:79"
+          }
+        ],
+        "files": [
+          {
+            "name": "dist, the built package",
+            "at": ".github/workflows/publish.yml:58"
+          }
+        ],
+        "tools": [
+          {
+            "name": "depot",
+            "at": ".github/workflows/publish.yml:43"
+          }
+        ]
+      },
+      "configured_in": "docker/Dockerfile:128",
+      "note": "Reusable workflow: only its three callers start it. Depot signs in with the identity token of the job, not with a stored key.",
       "in_daodan": "not measured"
     },
     {
@@ -1886,14 +1995,27 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/nightly.yml:73",
       "has": "./.github/workflows/publish.yml",
-      "what": "Invoke the repository publication workflow with the caller’s inputs.",
-      "in_daodan": "not measured",
+      "what": "Publishes the image with the tag nightly at every push to mealie-next that touches more than docs, after the tests and the package.",
       "whole_system": true,
       "launcher": {
         "tool": "github-actions",
         "type": "./.github/workflows/publish.yml",
         "job": "publish"
-      }
+      },
+      "interface": "Container image",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/nightly.yml:81"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/nightly.yml:82"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
@@ -1904,14 +2026,27 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/pull-requests.yml:72",
       "has": "./.github/workflows/publish.yml",
-      "what": "Invoke the repository publication workflow with the caller’s inputs.",
-      "in_daodan": "not measured",
+      "what": "Publishes the image of a pull request with the tag pr-<number>, only when the pull request has the label build-image.",
       "whole_system": true,
       "launcher": {
         "tool": "github-actions",
         "type": "./.github/workflows/publish.yml",
         "job": "publish-image"
-      }
+      },
+      "interface": "Container image",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/pull-requests.yml:76"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/pull-requests.yml:77"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
@@ -1922,14 +2057,1137 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:93",
       "has": "./.github/workflows/publish.yml",
-      "what": "Invoke the repository publication workflow with the caller’s inputs.",
-      "in_daodan": "not measured",
+      "what": "Publishes the image of a GitHub release with the tag of the release and latest, after the version commit, the tests and the package.",
       "whole_system": true,
       "launcher": {
         "tool": "github-actions",
         "type": "./.github/workflows/publish.yml",
         "job": "publish"
-      }
+      },
+      "interface": "Container image",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/release.yml:106"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/release.yml:107"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "interface": "Container image",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+        "job": "test",
+        "step": 7
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/e2e.yml:36",
+      "has": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+      "configured_in": "docker/Dockerfile:128",
+      "needs": {
+        "files": [
+          {
+            "name": "dist, the built package",
+            "at": ".github/workflows/e2e.yml:31"
+          }
+        ]
+      },
+      "what": "Builds the image mealie:e2e from the built package and loads it on the runner for the end-to-end tests; it is not pushed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "interface": "Container image",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+        "job": "e2e-image-cache",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:52",
+      "has": "docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+      "configured_in": "docker/Dockerfile:128",
+      "needs": {
+        "files": [
+          {
+            "name": "dist, the built package",
+            "at": ".github/workflows/nightly.yml:45"
+          }
+        ]
+      },
+      "what": "Builds the image only to fill the GitHub Actions cache that the end-to-end builds read; no image is kept or pushed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "HEAD:${{ github.event.repository.default_branch }}"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "commit-version-bump",
+        "step": 6
+      },
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:50",
+      "has": "git push origin HEAD:",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "add",
+            "pyproject.toml",
+            "frontend/package.json",
+            "uv.lock",
+            "docs/"
+          ],
+          "declared_in": ".github/workflows/release.yml:48"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "commit",
+            "-m",
+            "chore: bump version to ${{ github.event.release.tag_name }}"
+          ],
+          "declared_in": ".github/workflows/release.yml:49"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "COMMIT_BOT_APP_ID",
+            "at": ".github/workflows/release.yml:20"
+          },
+          {
+            "name": "COMMIT_BOT_APP_PRIVATE_KEY",
+            "at": ".github/workflows/release.yml:21"
+          }
+        ]
+      },
+      "what": "Pushes to the default branch the commit that writes the released version in pyproject.toml, uv.lock, frontend/package.json and the installation pages.",
+      "note": "First job of a published GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "-f",
+        "origin",
+        "${{ github.event.release.tag_name }}"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "commit-version-bump",
+        "step": 7
+      },
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:56",
+      "has": "git push -f origin",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "tag",
+            "-f",
+            "${{ github.event.release.tag_name }}"
+          ],
+          "declared_in": ".github/workflows/release.yml:55"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "COMMIT_BOT_APP_ID",
+            "at": ".github/workflows/release.yml:20"
+          },
+          {
+            "name": "COMMIT_BOT_APP_PRIVATE_KEY",
+            "at": ".github/workflows/release.yml:21"
+          }
+        ]
+      },
+      "what": "Moves the tag of the release to the version commit, so that the tag holds the files of its version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "--delete",
+        "origin",
+        "${{ github.event.release.tag_name }}"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "rollback-on-failure",
+        "step": 4,
+        "conditional": true
+      },
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:139",
+      "has": "git push --delete origin",
+      "needs": {
+        "env": [
+          {
+            "name": "COMMIT_BOT_APP_ID",
+            "at": ".github/workflows/release.yml:123"
+          },
+          {
+            "name": "COMMIT_BOT_APP_PRIVATE_KEY",
+            "at": ".github/workflows/release.yml:124"
+          }
+        ]
+      },
+      "what": "Deletes the tag of a release whose image was not published.",
+      "note": "Only when the publish job fails.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "HEAD:${{ github.event.repository.default_branch }}"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "rollback-on-failure",
+        "step": 5,
+        "conditional": true
+      },
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:144",
+      "has": "git push origin HEAD:",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "revert",
+            "--no-edit",
+            "${{ needs.commit-version-bump.outputs.commit-sha }}"
+          ],
+          "declared_in": ".github/workflows/release.yml:143"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "COMMIT_BOT_APP_ID",
+            "at": ".github/workflows/release.yml:123"
+          },
+          {
+            "name": "COMMIT_BOT_APP_PRIVATE_KEY",
+            "at": ".github/workflows/release.yml:124"
+          }
+        ]
+      },
+      "what": "Pushes the revert of the version commit when the image was not published.",
+      "note": "Only when the publish job fails.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "release-drafter/release-drafter@978bb0b30c5ee8cdd332ced253758157150d43f0",
+        "job": "draft_release",
+        "step": 1
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release-drafter.yml:20",
+      "has": "release-drafter/release-drafter@978bb0b30c5ee8cdd332ced253758157150d43f0",
+      "configured_in": ".github/release-drafter.yml:1",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release-drafter.yml:22"
+          }
+        ]
+      },
+      "what": "Keeps the draft of the next GitHub release up to date at every push to mealie-next; a maintainer publishes it, which starts release.yml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b",
+        "job": "runs",
+        "step": 2
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/setup-tools/action.yml:24",
+      "has": "jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b",
+      "configured_in": "mise.toml:1",
+      "also_in": [
+        ".github/workflows/build-package.yml:25",
+        ".github/workflows/docs.yml:32",
+        ".github/workflows/e2e.yml:15",
+        ".github/workflows/locale-sync.yml:35",
+        ".github/workflows/scheduled-checks.yml:19",
+        ".github/workflows/test-backend.yml:53",
+        ".github/workflows/test-frontend.yml:21"
+      ],
+      "what": "Installs with mise the tools of mise.toml that a CI job names.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Development environment",
+      "root": ".devcontainer",
+      "argv": [],
+      "launcher": {
+        "tool": "devcontainer",
+        "type": "dockerfile",
+        "request": "Dockerfile"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".devcontainer/devcontainer.json:6",
+      "has": "\"dockerfile\": \"Dockerfile\"",
+      "configured_in": ".devcontainer/Dockerfile:2",
+      "what": "Builds the development container of the editor, on the Python image with ffmpeg, the LDAP and PostgreSQL headers and mise.",
+      "note": "It starts no program; its onCreateCommand installs the tools and the dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "frontend",
+      "root": "frontend",
+      "argv": [
+        "npm",
+        "install",
+        "--global",
+        "pnpm@12.20.0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/Dockerfile:8",
+      "has": "npm install --global pnpm@12.20.0",
+      "what": "Installs pnpm in the front-end build stage of the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "apt-get",
+        "install",
+        "--no-install-recommends",
+        "-y",
+        "curl"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/Dockerfile:51",
+      "has": "apt-get install --no-install-recommends -y",
+      "what": "Installs curl in the stage that builds the package.",
+      "note": "Inside the image build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "uv==0.13.7"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/Dockerfile:56",
+      "has": "pip install uv==0.13.7",
+      "what": "Installs uv in the stage that builds the package.",
+      "note": "Inside the image build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "apt-get",
+        "install",
+        "--no-install-recommends",
+        "-y",
+        "build-essential",
+        "libpq-dev",
+        "libwebp-dev",
+        "ffmpeg",
+        "libsasl2-dev",
+        "libldap2-dev",
+        "libssl-dev",
+        "gnupg",
+        "gnupg2",
+        "gnupg1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/Dockerfile:99",
+      "has": "apt-get install --no-install-recommends -y",
+      "what": "Installs the compilers and headers the Python dependencies need in the stage that builds the virtual environment.",
+      "note": "Inside the image build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "python3",
+        "-m",
+        "venv",
+        "--upgrade-deps",
+        "$VENV_PATH"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/Dockerfile:108",
+      "has": "python3 -m venv --upgrade-deps $VENV_PATH",
+      "needs": {
+        "env": [
+          {
+            "name": "VENV_PATH",
+            "at": "docker/Dockerfile:36"
+          }
+        ]
+      },
+      "what": "Creates the virtual environment of the image.",
+      "note": "Inside the image build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "apt-get",
+        "install",
+        "--no-install-recommends",
+        "-y",
+        "curl",
+        "ffmpeg",
+        "gosu",
+        "iproute2",
+        "libldap-common",
+        "libldap2",
+        "unzip"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/Dockerfile:136",
+      "has": "apt-get install --no-install-recommends -y",
+      "what": "Installs the system programs of the production image: ffmpeg, the LDAP library, gosu and curl.",
+      "note": "Inside the image build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "mise",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/docs/contributors/developers-guide/starting-dev-server.md:42",
+      "has": "mise install",
+      "configured_in": "mise.toml:1",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mise",
+            "trust"
+          ],
+          "declared_in": "docs/docs/contributors/developers-guide/starting-dev-server.md:41"
+        }
+      ],
+      "what": "Installs the tools and versions of mise.toml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "mise",
+        "run",
+        "setup"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/docs/contributors/developers-guide/starting-dev-server.md:58",
+      "has": "mise run setup",
+      "configured_in": "mise.toml:34",
+      "also_in": [
+        "AGENTS.md:68"
+      ],
+      "what": "Installs the dependencies of the API and of the web app.",
+      "note": "Task setup, which runs setup:py and setup:ui.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "alembic",
+        "--config",
+        "mealie/alembic/alembic.ini",
+        "revision",
+        "--autogenerate",
+        "-m"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mise.toml:143",
+      "has": "uv run alembic --config mealie/alembic/alembic.ini revision --autogenerate",
+      "inside": "mise.toml",
+      "also_in": [
+        "AGENTS.md:93"
+      ],
+      "what": "Generates a database migration from the changes of the models.",
+      "note": "Task py:migrate; the person adds the message. Nothing applies migrations by hand: the server does it when it starts (mealie/db/init_db.py:119).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "frontend",
+      "root": "frontend",
+      "argv": [
+        "yarnpkg",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/docs/contributors/developers-guide/building-packages.md:10",
+      "has": "yarnpkg install",
+      "what": "Installs the front-end dependencies in the manual build of the package.",
+      "note": "The page still names yarn, while the project uses pnpm (mise.toml:4).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "frontend",
+      "root": "frontend",
+      "argv": [
+        "yarnpkg",
+        "generate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/docs/contributors/developers-guide/building-packages.md:11",
+      "has": "yarnpkg generate",
+      "what": "Generates the static web app in the manual build of the package.",
+      "note": "The page still names yarn, while the project uses pnpm (mise.toml:4).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "uv",
+        "export",
+        "--no-editable",
+        "--no-emit-project",
+        "--extra",
+        "pgsql",
+        "--format",
+        "requirements-txt",
+        "--output-file",
+        "dist/dependencies.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/docs/contributors/developers-guide/building-packages.md:16",
+      "has": "uv export --no-editable",
+      "what": "Writes the pinned dependencies in the manual build of the package.",
+      "note": "Without --no-dev, which the task and the image use (mise.toml:151), so it also pins the development tools.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip3",
+        "install",
+        "-r",
+        "dist/requirements.txt",
+        "--find-links",
+        "dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/docs/contributors/developers-guide/building-packages.md:29",
+      "has": "pip3 install -r dist/requirements.txt",
+      "what": "Installs the built package with its pinned dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip3",
+        "install",
+        "dist/mealie-$VERSION-py3-none-any.whl"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/docs/contributors/developers-guide/building-packages.md:32",
+      "has": "pip3 install dist/mealie-$VERSION-py3-none-any.whl",
+      "what": "Installs the built package with the latest compatible dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "interface": "Container image",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "--tag",
+        "mealie:dev",
+        "--file",
+        "docker/Dockerfile",
+        "--build-arg",
+        "COMMIT=$(git rev-parse HEAD)",
+        "."
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/docs/contributors/developers-guide/building-packages.md:37",
+      "has": "docker build --tag mealie:dev",
+      "what": "Builds the image from the sources alone: the web app and the package are built inside it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "up",
+        "-d"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/docs/documentation/getting-started/installation/installation-checklist.md:75",
+      "has": "docker compose up -d",
+      "needs": {
+        "files": [
+          {
+            "name": "docker-compose.yaml, copied from the SQLite page",
+            "at": "docs/docs/documentation/getting-started/installation/sqlite.md:12"
+          },
+          {
+            "name": "docker-compose.yaml, copied from the PostgreSQL page",
+            "at": "docs/docs/documentation/getting-started/installation/postgres.md:11"
+          }
+        ],
+        "env": [
+          {
+            "name": "BASE_URL",
+            "at": "docs/docs/documentation/getting-started/installation/sqlite.md:31"
+          },
+          {
+            "name": "POSTGRES_PASSWORD",
+            "at": "docs/docs/documentation/getting-started/installation/postgres.md:34"
+          }
+        ]
+      },
+      "port": 9925,
+      "port_in": "docs/docs/documentation/getting-started/installation/sqlite.md:18",
+      "ports": [
+        {
+          "service": "mealie",
+          "port": 9925,
+          "port_in": "docs/docs/documentation/getting-started/installation/sqlite.md:18"
+        },
+        {
+          "service": "mealie",
+          "port": 9925,
+          "port_in": "docs/docs/documentation/getting-started/installation/postgres.md:17"
+        }
+      ],
+      "what": "Starts the published image on a server, with SQLite or with its own PostgreSQL.",
+      "note": "The two compose files are written in the documentation and are not files of the repository; the person chooses one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "pull"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/docs/documentation/getting-started/updating.md:41",
+      "has": "docker compose pull",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "compose",
+            "down"
+          ],
+          "declared_in": "docs/docs/documentation/getting-started/updating.md:39"
+        }
+      ],
+      "what": "Downloads the new image when an installation is updated.",
+      "note": "In the folder of the installation, not in the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "up",
+        "-d"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/docs/documentation/getting-started/updating.md:42",
+      "has": "docker compose up -d",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "compose",
+            "pull"
+          ],
+          "declared_in": "docs/docs/documentation/getting-started/updating.md:41"
+        }
+      ],
+      "port": 9925,
+      "port_in": "docs/docs/documentation/getting-started/installation/sqlite.md:18",
+      "ports": [
+        {
+          "service": "mealie",
+          "port": 9925,
+          "port_in": "docs/docs/documentation/getting-started/installation/sqlite.md:18"
+        },
+        {
+          "service": "mealie",
+          "port": 9925,
+          "port_in": "docs/docs/documentation/getting-started/installation/postgres.md:17"
+        }
+      ],
+      "what": "Starts an installation again after its update; the server applies the new migrations.",
+      "note": "In the folder of the installation, not in the repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "interface": "Command-line scripts",
+      "root": ".",
+      "argv": [
+        "python",
+        "/opt/mealie/lib64/python3.14/site-packages/mealie/scripts/reset_locked_users.py"
+      ],
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/docs/documentation/getting-started/faq.md:153",
+      "has": "reset_locked_users.py",
+      "configured_in": "mealie/scripts/reset_locked_users.py:7",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "exec",
+            "-it",
+            "mealie",
+            "bash"
+          ],
+          "declared_in": "docs/docs/documentation/getting-started/faq.md:151"
+        }
+      ],
+      "what": "Unlocks every account locked by failed sign-ins, after a question.",
+      "note": "Run by a person inside the running container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "interface": "Command-line scripts",
+      "root": ".",
+      "argv": [
+        "python",
+        "/opt/mealie/lib64/python3.14/site-packages/mealie/scripts/make_admin.py"
+      ],
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/docs/documentation/getting-started/faq.md:166",
+      "has": "make_admin.py",
+      "configured_in": "mealie/scripts/make_admin.py:8",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "exec",
+            "-it",
+            "mealie",
+            "bash"
+          ],
+          "declared_in": "docs/docs/documentation/getting-started/faq.md:164"
+        }
+      ],
+      "what": "Gives the administrator rights to the account whose e-mail is typed.",
+      "note": "Run by a person inside the running container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "interface": "Command-line scripts",
+      "root": ".",
+      "argv": [
+        "python",
+        "/opt/mealie/lib64/python3.14/site-packages/mealie/scripts/change_password.py"
+      ],
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/docs/documentation/getting-started/faq.md:179",
+      "has": "change_password.py",
+      "configured_in": "mealie/scripts/change_password.py:11",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "exec",
+            "-it",
+            "mealie",
+            "bash"
+          ],
+          "declared_in": "docs/docs/documentation/getting-started/faq.md:177"
+        }
+      ],
+      "what": "Sets a new password for the account whose e-mail is typed, and can turn it back to a local account.",
+      "note": "Run by a person inside the running container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "interface": "Command-line scripts",
+      "root": ".",
+      "argv": [
+        "python",
+        "/opt/mealie/lib64/python3.14/site-packages/mealie/scripts/reprocess_images.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/docs/documentation/getting-started/updating.md:17",
+      "has": "reprocess_images.py",
+      "configured_in": "mealie/scripts/reprocess_images.py:159",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "exec",
+            "-it",
+            "mealie",
+            "bash"
+          ],
+          "declared_in": "docs/docs/documentation/getting-started/updating.md:16"
+        }
+      ],
+      "what": "Makes again the small images of the recipes with the current image processing.",
+      "note": "Run by a person inside the running container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "interface": "Command-line scripts",
+      "root": ".",
+      "argv": [
+        "python",
+        "/opt/mealie/lib64/python3.14/site-packages/mealie/scripts/reprocess_images.py",
+        "--workers",
+        "8"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "docs/docs/documentation/getting-started/updating.md:26",
+      "has": "reprocess_images.py",
+      "configured_in": "mealie/scripts/reprocess_images.py:159",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "exec",
+            "-it",
+            "mealie",
+            "bash"
+          ],
+          "declared_in": "docs/docs/documentation/getting-started/updating.md:16"
+        }
+      ],
+      "what": "The same image reprocessing with eight worker threads.",
+      "note": "Run by a person inside the running container.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "mise",
+        "run",
+        "py"
+      ],
+      "env": {
+        "API_PORT": "9100",
+        "BASE_URL": "http://localhost:3100"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": ".claude/skills/frontend-e2e/SKILL.md:45",
+      "has": "mise run py",
+      "port": 9100,
+      "port_in": ".claude/skills/frontend-e2e/SKILL.md:45",
+      "what": "Starts the API on another port when 9000 is taken.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "frontend",
+      "interface": "Web app",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "mise",
+        "run",
+        "ui"
+      ],
+      "env": {
+        "API_URL": "http://localhost:9100",
+        "PORT": "3100"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": ".claude/skills/frontend-e2e/SKILL.md:49",
+      "has": "mise run ui",
+      "port": 3100,
+      "port_in": ".claude/skills/frontend-e2e/SKILL.md:49",
+      "needs": {
+        "commands": [
+          {
+            "name": "mise run py",
+            "at": ".claude/skills/frontend-e2e/SKILL.md:45"
+          }
+        ]
+      },
+      "what": "Starts the dev server of the web app on another port, in front of an API on another port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "e2e",
+      "root": "tests/e2e",
+      "argv": [
+        "pnpm",
+        "exec",
+        "playwright",
+        "install",
+        "chromium"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": ".claude/skills/frontend-e2e/SKILL.md:141",
+      "has": "pnpm exec playwright install chromium",
+      "before": [
+        {
+          "root": "tests/e2e",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": ".claude/skills/frontend-e2e/SKILL.md:141"
+        }
+      ],
+      "what": "Installs only the Chromium browser of the end-to-end tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "mise",
+        "run",
+        "e2e:start-server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "mise.toml:219",
+      "has": "mise run e2e:start-server",
+      "inside": "mise.toml",
+      "port": 9000,
+      "port_in": "tests/e2e/docker/docker-compose.yml:41",
+      "configured_in": "mise.toml:229",
+      "what": "Builds the image and starts the containers of the end-to-end tests.",
+      "note": "First step of the task e2e.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "python",
+        "dev/scripts/all_recipes_stress_test.py"
+      ],
+      "runner": "python",
+      "source": "proposal",
+      "grade": "proposto",
+      "port": 9000,
+      "port_in": "dev/scripts/all_recipes_stress_test.py:276",
+      "rests_on": [
+        "dev/scripts/all_recipes_stress_test.py:269",
+        "mise.toml:88"
+      ],
+      "why": "The script has a main function and uses requests and rich, which the development install brings; no file says how to run it.",
+      "needs": {
+        "commands": [
+          {
+            "name": "uv run python mealie/app.py",
+            "at": "mise.toml:88"
+          }
+        ]
+      },
+      "what": "Benchmark: times ten requests of the whole recipe list of a server on port 9000.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1971,6 +3229,11 @@
         {
           "where": "script",
           "at": ".vscode/launch.json:18",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "tests/conftest.py:25",
           "how": "literal"
         }
       ],
@@ -2021,6 +3284,11 @@
           "where": "script",
           "at": "tests/conftest.py:29",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "tests/conftest.py:29",
+          "how": "reference"
         }
       ],
       "what": "Folder of the data."
@@ -2073,11 +3341,6 @@
           "where": "compose",
           "at": "docker/docker-compose.yml:16",
           "how": "literal"
-        },
-        {
-          "where": "compose",
-          "at": "tests/e2e/docker/docker-compose.yml:7",
-          "how": "literal"
         }
       ],
       "what": "Log level."
@@ -2109,6 +3372,21 @@
           "where": "template",
           "at": "frontend/template.env:2",
           "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/documentation/getting-started/installation/sqlite.md:31",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/documentation/getting-started/installation/postgres.md:30",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": ".claude/skills/frontend-e2e/SKILL.md:45",
+          "how": "literal"
         }
       ],
       "what": "Public address of the server, used in links and redirects."
@@ -2189,6 +3467,11 @@
         {
           "where": "script",
           "at": "mise.toml:18",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": ".claude/skills/frontend-e2e/SKILL.md:45",
           "how": "literal"
         }
       ],
@@ -2337,6 +3620,16 @@
         {
           "where": "template",
           "at": "frontend/template.env:3",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/documentation/getting-started/installation/sqlite.md:27",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/documentation/getting-started/installation/postgres.md:26",
           "how": "literal"
         }
       ],
@@ -2510,6 +3803,11 @@
           "where": "script",
           "at": "mise.toml:95",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/documentation/getting-started/installation/postgres.md:32",
+          "how": "literal"
         }
       ],
       "what": "sqlite or postgres."
@@ -2604,6 +3902,11 @@
           "where": "script",
           "at": "mise.toml:96",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/documentation/getting-started/installation/postgres.md:33",
+          "how": "literal"
         }
       ],
       "what": "PostgreSQL user."
@@ -2641,6 +3944,11 @@
           "where": "script",
           "at": "mise.toml:97",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/documentation/getting-started/installation/postgres.md:34",
+          "how": "literal"
         }
       ],
       "what": "PostgreSQL password."
@@ -2673,6 +3981,11 @@
           "where": "script",
           "at": "mise.toml:98",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/documentation/getting-started/installation/postgres.md:35",
+          "how": "literal"
         }
       ],
       "what": "PostgreSQL host."
@@ -2699,6 +4012,11 @@
         {
           "where": "script",
           "at": "mise.toml:99",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/documentation/getting-started/installation/postgres.md:36",
           "how": "literal"
         }
       ],
@@ -2737,6 +4055,11 @@
           "where": "script",
           "at": "tests/conftest.py:42",
           "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/documentation/getting-started/installation/postgres.md:37",
+          "how": "literal"
         }
       ],
       "what": "PostgreSQL database."
@@ -4382,7 +5705,18 @@
       "read_in": "docker/entry.sh:5",
       "required": false,
       "default_in": "docker/entry.sh:5",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/docs/documentation/getting-started/installation/sqlite.md:28",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/documentation/getting-started/installation/postgres.md:27",
+          "how": "literal"
+        }
+      ],
       "what": "User id of the container's process."
     },
     {
@@ -4397,7 +5731,18 @@
       "read_in": "docker/entry.sh:6",
       "required": false,
       "default_in": "docker/entry.sh:6",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/docs/documentation/getting-started/installation/sqlite.md:29",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/documentation/getting-started/installation/postgres.md:28",
+          "how": "literal"
+        }
+      ],
       "what": "Group id of the container's process."
     },
     {
@@ -4409,7 +5754,7 @@
       ],
       "read_in": "docker/Dockerfile:160",
       "required": false,
-      "default_in": "docker/Dockerfile:158",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -4430,7 +5775,7 @@
       ],
       "read_in": "docker/Dockerfile:42",
       "required": false,
-      "default_in": "docker/Dockerfile:29",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -4638,7 +5983,13 @@
       "read_in": "frontend/nuxt.config.ts:80",
       "required": false,
       "default_in": "frontend/nuxt.config.ts:80",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": ".claude/skills/frontend-e2e/SKILL.md:49",
+          "how": "literal"
+        }
+      ],
       "what": "Address of the API behind the dev server."
     },
     {
@@ -4757,7 +6108,13 @@
       "read_in": "docker/entry.sh:67",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/docs/documentation/getting-started/installation/backend-config.md:419",
+          "how": "literal"
+        }
+      ],
       "what": "Path of a file with POSTGRES_USER."
     },
     {
@@ -4772,7 +6129,13 @@
       "read_in": "docker/entry.sh:67",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/docs/documentation/getting-started/installation/backend-config.md:420",
+          "how": "literal"
+        }
+      ],
       "what": "Path of a file with POSTGRES_PASSWORD."
     },
     {
@@ -5027,7 +6390,7 @@
       "secret": false,
       "units": [],
       "used_for": [
-        "prepares"
+        "starts"
       ],
       "read_in": "docker/docker-compose.dev.yml:7",
       "required": false,
@@ -5046,7 +6409,7 @@
       "secret": false,
       "units": [],
       "used_for": [
-        "prepares"
+        "starts"
       ],
       "read_in": "docker/docker-compose.dev.yml:8",
       "required": false,
@@ -5138,6 +6501,16 @@
           "where": "ci",
           "at": ".github/workflows/pull-request-lint.yml:18",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:35",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release-drafter.yml:32",
+          "how": "secret"
         }
       ],
       "what": "Token of the workflow run."
@@ -5196,6 +6569,26 @@
           "where": "ci",
           "at": ".github/workflows/locale-sync.yml:26",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/scheduled-checks.yml:47",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:123",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/auto-merge-dependencies.yml:93",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/auto-merge-l10n.yml:103",
+          "how": "secret"
         }
       ],
       "what": "Id of the commit bot's app."
@@ -5219,6 +6612,26 @@
         {
           "where": "ci",
           "at": ".github/workflows/locale-sync.yml:27",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/scheduled-checks.yml:48",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:124",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/auto-merge-dependencies.yml:94",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/auto-merge-l10n.yml:104",
           "how": "secret"
         }
       ],
@@ -5247,6 +6660,396 @@
         }
       ],
       "what": "Address of the announcement channel, from the secrets DISCORD_NIGHTLY_WEBHOOK and DISCORD_RELEASE_WEBHOOK."
+    },
+    {
+      "name": "OPENAI_CUSTOM_PROMPT_DIR",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "mealie/alembic/versions/2026-10-15-20.11.05_a91720b8a7e7_add_ai_prompt_overrides.py:46",
+      "required": false,
+      "default_in": "mealie/alembic/versions/2026-10-15-20.11.05_a91720b8a7e7_add_ai_prompt_overrides.py:46",
+      "set_in": [],
+      "what": "Old folder of custom prompts, copied to the database by one migration."
+    },
+    {
+      "name": "SESSION_PASSWORD",
+      "secret": true,
+      "units": [
+        "frontend"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": "frontend/nuxt.config.ts:79",
+      "required": false,
+      "default_in": "frontend/nuxt.config.ts:79",
+      "set_in": [],
+      "what": "Password of a server session, put in the runtime configuration; no code of the web app reads it now."
+    },
+    {
+      "name": "TZ",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "mealie/core/settings/settings.py:277",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/docs/documentation/getting-started/installation/sqlite.md:30",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/docs/documentation/getting-started/installation/postgres.md:29",
+          "how": "literal"
+        }
+      ],
+      "what": "Time zone of the daily jobs, read by the tzlocal library."
+    },
+    {
+      "name": "PORT",
+      "secret": false,
+      "units": [
+        "frontend"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": ".claude/skills/frontend-e2e/SKILL.md:49",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": ".claude/skills/frontend-e2e/SKILL.md:49",
+          "how": "literal"
+        }
+      ],
+      "what": "Port of the dev server; Nuxt reads it, no code of the project does."
+    },
+    {
+      "name": "HOST",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "docker/Dockerfile:166",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "docker/Dockerfile:166",
+          "how": "literal"
+        }
+      ],
+      "what": "Listening address written in the image; nothing of the project reads it, the server uses API_HOST."
+    },
+    {
+      "name": "PYTHONUNBUFFERED",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": "docker/Dockerfile:31",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "docker/Dockerfile:31",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes Python write its output at once."
+    },
+    {
+      "name": "PYTHONDONTWRITEBYTECODE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "read_in": "docker/Dockerfile:32",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "docker/Dockerfile:32",
+          "how": "literal"
+        }
+      ],
+      "what": "Keeps Python from writing compiled files."
+    },
+    {
+      "name": "PIP_NO_CACHE_DIR",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "docker/Dockerfile:33",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "docker/Dockerfile:33",
+          "how": "literal"
+        }
+      ],
+      "what": "Whether pip keeps no cache."
+    },
+    {
+      "name": "PIP_DISABLE_PIP_VERSION_CHECK",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "docker/Dockerfile:34",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "docker/Dockerfile:34",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns off the version check of pip."
+    },
+    {
+      "name": "PIP_DEFAULT_TIMEOUT",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "docker/Dockerfile:35",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "docker/Dockerfile:35",
+          "how": "literal"
+        }
+      ],
+      "what": "Seconds pip waits for the network."
+    },
+    {
+      "name": "XDG_DATA_HOME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".github/actions/setup-tools/action.yml:21",
+      "required": false,
+      "default_in": ".github/actions/setup-tools/action.yml:21",
+      "set_in": [],
+      "what": "Data folder of the user on the runner, where the tools of mise go."
+    },
+    {
+      "name": "UV_PYTHON_INSTALL_DIR",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "tests",
+        "builds"
+      ],
+      "read_in": ".github/actions/setup-tools/action.yml:21",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/setup-tools/action.yml:21",
+          "how": "reference"
+        }
+      ],
+      "what": "Folder in the mise cache where uv keeps the Pythons it downloads."
+    },
+    {
+      "name": "MISE_TASK_RUN_AUTO_INSTALL",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "tests",
+        "builds"
+      ],
+      "read_in": ".github/actions/setup-tools/action.yml:37",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/setup-tools/action.yml:37",
+          "how": "literal"
+        }
+      ],
+      "what": "Keeps mise run from installing every tool of mise.toml in a CI job."
+    },
+    {
+      "name": "TRIVY_DB_REPOSITORY",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/partial-trivy-container-scanning.yml:36",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/partial-trivy-container-scanning.yml:36",
+          "how": "literal"
+        }
+      ],
+      "what": "Registries from which Trivy takes its database."
+    },
+    {
+      "name": "MISE_DISABLE_TOOLS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".devcontainer/Dockerfile:17",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".devcontainer/Dockerfile:17",
+          "how": "literal"
+        }
+      ],
+      "what": "Leaves Python to the image in the dev container."
+    },
+    {
+      "name": "MISE_TRUSTED_CONFIG_PATHS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".devcontainer/Dockerfile:18",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".devcontainer/Dockerfile:18",
+          "how": "literal"
+        }
+      ],
+      "what": "Folders whose mise.toml is trusted in the dev container."
+    },
+    {
+      "name": "UV_LINK_MODE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".devcontainer/Dockerfile:20",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".devcontainer/Dockerfile:20",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes uv copy packages instead of linking them in the dev container."
+    },
+    {
+      "name": "PGUSER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docs/docs/documentation/getting-started/installation/postgres.md:51",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/docs/documentation/getting-started/installation/postgres.md:51",
+          "how": "literal"
+        }
+      ],
+      "what": "User that the health check of the documented PostgreSQL container signs in with."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/actions/setup-tools/action.yml:21",
+        ".github/actions/setup-tools/action.yml:37",
+        ".github/workflows/release.yml:29",
+        ".github/workflows/scheduled-checks.yml:25"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/actions/setup-tools/action.yml:43",
+        ".github/workflows/locale-sync.yml:51",
+        ".github/workflows/locale-sync.yml:75",
+        ".github/workflows/locale-sync.yml:77",
+        ".github/workflows/release.yml:51",
+        ".github/workflows/test-backend.yml:75"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [
@@ -5266,10 +7069,10 @@
       },
       "needed_for": [
         "Password sign-in",
-        "First-time setup",
-        "tests of e2e"
+        "First-time setup"
       ],
-      "what": "Password form with the administrator created on an empty database."
+      "what": "Password form with the administrator created on an empty database.",
+      "note": "Command context · tests of e2e."
     },
     {
       "interface": "Web app",
@@ -5321,9 +7124,10 @@
         "at": "tests/fixtures/fixture_users.py:21"
       },
       "needed_for": [
-        "tests of ."
+        "Password sign-in"
       ],
-      "what": "Accounts the API tests register with random names."
+      "what": "Accounts the API tests register with random names.",
+      "note": "Command context · tests of .."
     },
     {
       "interface": "Web app",
@@ -5342,10 +7146,10 @@
       },
       "external": "OpenLDAP",
       "needed_for": [
-        "LDAP sign-in",
-        "tests of e2e"
+        "LDAP sign-in"
       ],
-      "what": "Password form checked by the directory; the test image brings the users bender and professor."
+      "what": "Password form checked by the directory; the test image brings the users bender and professor.",
+      "note": "Command context · tests of e2e."
     },
     {
       "interface": "Web app",
@@ -5366,10 +7170,10 @@
       },
       "external": "OpenID Connect provider",
       "needed_for": [
-        "OpenID Connect sign-in",
-        "tests of e2e"
+        "OpenID Connect sign-in"
       ],
-      "what": "Button of the identity provider; the mock provider of the tests accepts any user and claims."
+      "what": "Button of the identity provider; the mock provider of the tests accepts any user and claims.",
+      "note": "Command context · tests of e2e."
     },
     {
       "interface": null,
@@ -5389,10 +7193,10 @@
       },
       "external": "OpenID Connect provider",
       "needed_for": [
-        "Native client sign-in",
-        "tests of e2e"
+        "Native client sign-in"
       ],
-      "what": "Authorization code that a native app sends to the API."
+      "what": "Authorization code that a native app sends to the API.",
+      "note": "Command context · tests of e2e."
     },
     {
       "interface": "Web app",
@@ -5471,14 +7275,14 @@
     {
       "class": "other_kind",
       "unit": ".",
-      "what": "uv run ruff format . (mise.toml:109), uv run ruff check . (mise.toml:113), uv run mypy mealie (mise.toml:117), semgrep scan (mise.toml:122 to 124), py:check, uv run pre-commit run (test-backend.yml:101), uv lock --check (test-backend.yml:61), coverage report and html (mise.toml:135 to 138), alembic revision --autogenerate (mise.toml:143), dev:clean (mise.toml:70 to 77), docker:build-push in publish.yml, pre-commit autoupdate (scheduled-checks.yml:41)",
-      "why": "lint, format, type check, coverage report, authoring of a migration, deletion of local data and release are none of the five kinds"
+      "what": "uv run ruff format . (mise.toml:109), uv run ruff check . (mise.toml:113), uv run mypy mealie (mise.toml:117), semgrep scan (mise.toml:122 to 124), py:check (mise.toml:129), uv run pre-commit run (.github/workflows/test-backend.yml:101), uv lock --check (.github/workflows/test-backend.yml:61), the coverage reports (mise.toml:135 to 138), dev:clean (mise.toml:70 to 79), the health check of the image (docker/Dockerfile:164), pip install -U pre-commit and pre-commit autoupdate (.github/workflows/scheduled-checks.yml:37 and 41)",
+      "why": "lint, format, type check, coverage reports, deletion of local data, a probe of the container and upkeep of the lint hooks are none of the kinds"
     },
     {
       "class": "other_kind",
-      "unit": ".",
-      "what": "python /opt/mealie/lib64/python3.14/site-packages/mealie/scripts/ with reset_locked_users.py, make_admin.py, change_password.py and reprocess_images.py (docs faq.md:153, 166, 179 and updating.md:17)",
-      "why": "maintenance scripts that only the documentation writes, run by hand in a running container; they wait for a person"
+      "unit": null,
+      "what": "CI steps on GitHub itself: the pull request of the locale sync (.github/workflows/locale-sync.yml:105), the pull request of the hooks and its approval (.github/workflows/scheduled-checks.yml:52, 82 and 94), the two auto-merge workflows, stale.yml, pull-request-lint.yml, the labels of release-drafter.yml:30, CodeQL (.github/workflows/codeql.yml:51 to 78), the Trivy scan (.github/workflows/partial-trivy-container-scanning.yml:29) and the Discord messages (.github/workflows/nightly.yml:94 and release.yml:156)",
+      "why": "they open, label, approve or merge pull requests, scan the code or send a message: they neither test, build nor publish the program"
     },
     {
       "class": "other_kind",
@@ -5489,37 +7293,37 @@
     {
       "class": "other_kind",
       "unit": "e2e",
-      "what": "docker compose down --volumes (mise.toml:238, e2e.yml:87), docker logs mealie-e2e (e2e.yml:84)",
+      "what": "mise run e2e:stop-server (mise.toml:220), docker compose down --volumes (mise.toml:238, .github/workflows/e2e.yml:87), docker logs mealie-e2e (.github/workflows/e2e.yml:84)",
       "why": "stop and logs of the test environment"
     },
     {
       "class": "port_not_declared",
       "unit": "frontend",
       "what": "the port of nuxt start",
-      "why": "no file names the port of the built server; 3000 is named only for the dev server"
+      "why": "searched frontend/package.json, frontend/nuxt.config.ts, mise.toml, docker/ and the documentation: 3000 is named only for the dev server, and the port of the built server is a default of Nitro that only a run shows"
     },
     {
       "class": "secret_in_source",
       "unit": ".",
-      "what": "default password of the first account: mealie/core/settings/settings.py:328, also written in frontend/app/pages/login.vue:273, .claude/skills/frontend-e2e/SKILL.md:82, the installation checklist and tests/e2e/login.spec.ts:5",
+      "what": "default password of the first account: mealie/core/settings/settings.py:328, also written in frontend/app/pages/login.vue:36, 38 and 273, frontend/app/pages/admin/setup.vue:473, dev/scripts/all_recipes_stress_test.py:219, the agent skill, two pages of the documentation and two end-to-end tests; every place is in secrets.json",
       "why": "the public default account of a fresh installation, to be changed at the first sign-in"
     },
     {
       "class": "secret_in_source",
       "unit": ".",
-      "what": "passwords of the four development users: mealie/repos/seed/init_users.py:16, 25, 34 and 43",
+      "what": "password of the four development users: mealie/repos/seed/init_users.py:16, 25, 34 and 43 give them the default password of the first account",
       "why": "accounts created only outside production"
     },
     {
       "class": "secret_in_source",
       "unit": ".",
-      "what": "default PostgreSQL password: mealie/core/settings/db_providers.py:38, docker/docker-compose.yml:22, docker/docker-compose.dev.yml:19, mise.toml:97, .github/workflows/test-backend.yml:33",
-      "why": "a literal default for local use and CI"
+      "what": "default PostgreSQL password: mealie/core/settings/db_providers.py:38, docker/docker-compose.yml:22, docker/docker-compose.dev.yml:19, mise.toml:97, .github/workflows/test-backend.yml:33, docs/docs/documentation/getting-started/installation/postgres.md:34 and 49",
+      "why": "the default of the program, a literal for local use and CI that the documented installation repeats"
     },
     {
       "class": "secret_in_source",
       "unit": null,
-      "what": "password of the LDAP query user of the public test image: .github/workflows/test-backend.yml:123, tests/e2e/docker/docker-compose.yml:58; its users in tests/e2e/login.spec.ts:19 and 34",
+      "what": "password of the LDAP query user of the public test image: .github/workflows/test-backend.yml:123, tests/e2e/docker/docker-compose.yml:58; its users in tests/e2e/login.spec.ts:19 and 34 and in tests/integration_tests/user_tests/test_user_login.py",
       "why": "credentials of a public test image"
     },
     {
@@ -5527,6 +7331,18 @@
       "unit": null,
       "what": "client secret of the mock identity provider: tests/e2e/docker/docker-compose.yml:50",
       "why": "a literal that the mock provider does not check"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": ".",
+      "what": "fixed signing key of the tokens and of the session outside production: mealie/core/settings/settings.py:75",
+      "why": "a literal for development; in production a random key is written in the data folder (mealie/core/settings/settings.py:85)"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "frontend",
+      "what": "fallback of the session password: frontend/nuxt.config.ts:79",
+      "why": "a sample text that no code of the web app reads"
     },
     {
       "class": "no_test_account",
@@ -5560,21 +7376,21 @@
     },
     {
       "class": "not_established",
-      "unit": "frontend",
-      "what": "PORT of the dev server, which the agent skill of the repository sets to start on another port",
-      "why": "Nuxt reads it, no file of the project does; only .claude/skills/frontend-e2e/SKILL.md:49 writes it"
-    },
-    {
-      "class": "not_established",
       "unit": null,
       "what": "surface, start and tests are given for the two applications, Web app and Documentation site; the screens inside the Web app are reached through its start and share its tests",
-      "why": "the 50 screens are pages of one application, none is started alone; the browser tests cover Login, Recipes and Site Settings"
+      "why": "the screens are pages of one application, none is started alone; the browser tests cover Login, Recipes and Site Settings"
     },
     {
       "class": "not_established",
       "unit": ".",
-      "what": "variables that only a tool of the pipeline reads: MISE_TASK_RUN_AUTO_INSTALL, UV_PYTHON_INSTALL_DIR, TRIVY_DB_REPOSITORY, the MISE_ and UV_LINK_MODE variables of the dev container and the PIP_ and PYTHON variables of the image have no entry",
-      "why": "tool configuration with a literal value, nothing for a person to set"
+      "what": "DEFAULT_EMAIL, which the installation checklist asks to set (docs/docs/documentation/getting-started/installation/installation-checklist.md:68), has no entry",
+      "why": "no code reads it: the settings only have the private _DEFAULT_EMAIL (mealie/core/settings/settings.py:323), which pydantic does not take from the environment"
+    },
+    {
+      "class": "not_established",
+      "unit": ".",
+      "what": "how dev/code-generation/utils/anonymize_backups.py is started",
+      "why": "it only defines functions; no file of the repository imports or names anonymize_database_json, so it is called by hand from Python"
     }
   ]
 }

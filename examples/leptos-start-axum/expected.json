@@ -67,12 +67,14 @@
     {"name": "Tokio", "unit": ".", "evidence": "Cargo.toml#L16"},
     {"name": "Playwright", "unit": "end2end", "evidence": "end2end/package.json#L11"}
   ],
-  "services": [],
+  "services": [
+    {"name": "GitHub", "kind": "vcs", "evidence": "README.md#L20"}
+  ],
   "needs": {"container": false, "reason": ""},
   "traps": [
     "the repository is a cargo-generate template: Cargo.toml:10-11 carry Liquid tags ({% if nightly == \"Yes\" %}, features = [\"nightly\"]{% endif %}) inside inline tables, so a strict TOML parser cannot read the manifest; src/main.rs:9 imports {{crate_name}}, which is not valid Rust",
     "the package name in Cargo.toml:2 is the placeholder {{project-name}}, not a name Cargo accepts: the unit has no real name and is named by its root; the same placeholder is output-name (Cargo.toml:44) and the stylesheet URL (src/app.rs:34)",
-    "one crate is built twice by cargo-leptos: the bin with the ssr feature and no default features (Cargo.toml:82, :87) and the lib (crate-type cdylib and rlib) with the hydrate feature for WebAssembly (Cargo.toml:7, :92); axum, tokio, leptos_axum, wasm-bindgen and console_error_panic_hook are optional and come in only through those features; src/main.rs has one main per cfg(feature = \"ssr\")",
+    "one crate is built twice by cargo-leptos: the bin with the ssr feature (Cargo.toml:82; bin-default-features = false, :87, changes nothing because the crate declares no default feature, Cargo.toml:19-32) and the lib (crate-type cdylib and rlib) with the hydrate feature for WebAssembly (Cargo.toml:7, :92); axum, tokio, leptos_axum, wasm-bindgen and console_error_panic_hook are optional and come in only through those features; src/main.rs has one main per cfg(feature = \"ssr\")",
     "rust-toolchain.toml asks for nightly, but cargo-generate.toml:4-5 drops it from the generated project when the nightly prompt is answered No, the default",
     "Cargo.lock is ignored by .gitignore:8, so no Rust dependency has a resolved version; end2end/ commits package-lock.json (lockfileVersion 2)",
     "end2end/package.json:5 names main index.js, which does not exist, and declares no scripts: the package is run by cargo-leptos through end2end-cmd and end2end-dir in Cargo.toml:70-71",

@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "actual",
   "commit": "9f046e7d638b0e775d678af3c15380fa43a2f3d3",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -43,9 +43,15 @@
       "declared_in": ".devcontainer/devcontainer.json:10",
       "has": "yarn install",
       "also_in": [
-        "sync-server.Dockerfile:24"
+        "sync-server.Dockerfile:24",
+        ".husky/post-checkout:13",
+        ".husky/post-checkout:20",
+        ".husky/post-merge:6",
+        "packages/docs/docs/contributing/development-setup.md:36",
+        "packages/docs/docs/install/build-from-source.md:44",
+        ".github/workflows/publish-npm-packages.yml:52"
       ],
-      "what": "Installs the dependencies in the development container and in the image.",
+      "what": "Installs the dependencies: on a computer, in the development container and in the image, after a checkout or a merge that changed the lockfile, and after the nightly version bump.",
       "in_daodan": "not measured"
     },
     {
@@ -156,8 +162,11 @@
       "grade": "dichiarato",
       "declared_in": "package.json:60",
       "has": "yarn workspace @actual-app/core rebuild",
+      "also_in": [
+        "packages/docs/docs/contributing/troubleshooting.md:89"
+      ],
       "what": "Compiles the native modules for Node again.",
-      "note": "packages/loot-core/package.json has no script named rebuild; yarn's own rebuild would be yarn rebuild.",
+      "note": "packages/loot-core/package.json has no script named rebuild: yarn runs its own rebuild command in that workspace.",
       "in_daodan": "not measured"
     },
     {
@@ -390,6 +399,9 @@
       "grade": "dichiarato",
       "declared_in": "packages/desktop-electron/package.json:9",
       "has": "bin/update-client",
+      "also_in": [
+        "bin/package-electron:66"
+      ],
       "what": "Copies the desktop build of the client and the core bundle into the app.",
       "in_daodan": "not measured"
     },
@@ -533,6 +545,223 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "devcontainer",
+        "type": "dockerComposeFile",
+        "request": "../docker-compose.yml, docker-compose.yml",
+        "service": "actual-development"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "configured_in": ".devcontainer/docker-compose.yml:3",
+      "declared_in": ".devcontainer/devcontainer.json:5",
+      "has": "docker-compose.yml",
+      "what": "Creates the development container of an editor: the image of the root compose file with the checkout mounted, then yarn install.",
+      "note": "The container waits idle (.devcontainer/docker-compose.yml:6); the app is started in it by hand.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@actual-app/ci-actions",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "workspaces",
+        "focus",
+        "@actual-app/ci-actions"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/release-notes/check/action.yml:12",
+      "has": "yarn workspaces focus @actual-app/ci-actions",
+      "what": "Installs only what the check of the release notes needs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@actual-app/ci-actions",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "workspaces",
+        "focus",
+        "actual",
+        "@actual-app/ci-actions"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/release-notes/generate/action.yml:23",
+      "has": "yarn workspaces focus actual @actual-app/ci-actions",
+      "what": "Installs only what the generation of the release notes needs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@actual-app/sync-server",
+      "root": "packages/sync-server",
+      "argv": [
+        "yarn build && node build/scripts/reset-password.js"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/sync-server/package.json:86",
+      "has": "node build/scripts/reset-password.js",
+      "also_in": [
+        "packages/docs/docs/troubleshooting/reset_password.md:26",
+        "packages/docs/docs/troubleshooting/reset_password.md:13"
+      ],
+      "what": "Asks for a new password of the server and stores it.",
+      "note": "Administration of a server that already runs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@actual-app/sync-server",
+      "root": "packages/sync-server",
+      "argv": [
+        "node",
+        "/app/src/scripts/reset-password.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "packages/docs/docs/troubleshooting/reset_password.md:33",
+      "has": "node /app/src/scripts/reset-password.js",
+      "also_in": [
+        "packages/docs/docs/troubleshooting/reset_password.md:40"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "exec",
+            "-it",
+            "<actual_container>",
+            "/bin/sh"
+          ],
+          "declared_in": "packages/docs/docs/troubleshooting/reset_password.md:32"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "packages/docs/docs/troubleshooting/reset_password.md:32"
+          }
+        ]
+      },
+      "what": "Asks for a new password of the server inside its container; on Kubernetes the shell is opened with kubectl exec.",
+      "note": "It runs in the container, where packages/sync-server/docker/ubuntu.Dockerfile:50 links the former folder src/scripts to the compiled scripts. An image built from sync-server.Dockerfile has no such link.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@actual-app/sync-server",
+      "root": ".",
+      "argv": [
+        "actual-server",
+        "--reset-password"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "packages/docs/docs/install/cli-tool.md:67",
+      "has": "actual-server --reset-password",
+      "also_in": [
+        "packages/sync-server/README.md:55",
+        "packages/docs/docs/troubleshooting/reset_password.md:19"
+      ],
+      "what": "The same reset with the installed package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@actual-app/web",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "workspace",
+        "@actual-app/web",
+        "run",
+        "playwright",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "packages/docs/docs/contributing/troubleshooting.md:48",
+      "has": "yarn workspace @actual-app/web run playwright install",
+      "what": "Downloads the browsers of Playwright for the interface tests on a computer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@actual-app/sync-server",
+      "root": "packages/sync-server",
+      "argv": [
+        "yarn build && node build/scripts/disable-openid.js"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/sync-server/package.json:87",
+      "has": "node build/scripts/disable-openid.js",
+      "what": "Takes the server back from OpenID to the password login, after asking for the password.",
+      "note": "Administration of a server that already runs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@actual-app/sync-server",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "--location=global",
+        "@actual-app/sync-server"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "packages/docs/docs/install/cli-tool.md:16",
+      "has": "npm install --location=global @actual-app/sync-server",
+      "also_in": [
+        "packages/sync-server/README.md:18"
+      ],
+      "what": "Installs the published server with its actual-server command.",
+      "note": "It takes the package from npm, not from the checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@actual-app/cli",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "-g",
+        "@actual-app/cli"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "packages/cli/README.md:10",
+      "has": "npm install -g @actual-app/cli",
+      "also_in": [
+        "packages/docs/docs/api/cli.md:24"
+      ],
+      "what": "Installs the published command line.",
+      "note": "It takes the package from npm, not from the checkout.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "tests",
       "unit": null,
       "whole_system": true,
@@ -609,12 +838,12 @@
       ],
       "runner": "vitest",
       "scope": "unit",
-      "source": "project",
+      "source": "convention",
       "grade": "dichiarato",
       "declared_in": "vitest.config.ts:6",
       "has": "bin/vitest.config.mts",
       "what": "Every vitest project of the repository, with the tests of bin.",
-      "note": "The configuration declares the projects; no script of the root calls vitest itself.",
+      "note": "The file declares the projects of vitest for the root; no script calls vitest there, so the command is the tool's own.",
       "in_daodan": "not measured"
     },
     {
@@ -884,6 +1113,14 @@
           {
             "name": "SHARD_TOTAL",
             "at": ".github/workflows/e2e-test.yml:252"
+          },
+          {
+            "name": "REACT_APP_NETLIFY",
+            "at": ".github/workflows/e2e-test.yml:49"
+          },
+          {
+            "name": "E2E_PORT",
+            "at": ".github/workflows/e2e-test.yml:248"
           }
         ],
         "tools": [
@@ -928,6 +1165,24 @@
           "declared_in": ".github/workflows/vrt-update-generate.yml:89"
         }
       ],
+      "needs": {
+        "tools": [
+          {
+            "name": "mcr.microsoft.com/playwright:v1.61.1-jammy",
+            "at": ".github/workflows/vrt-update-generate.yml:107"
+          }
+        ],
+        "env": [
+          {
+            "name": "REACT_APP_NETLIFY",
+            "at": ".github/workflows/vrt-update-generate.yml:88"
+          },
+          {
+            "name": "E2E_USE_BUILD",
+            "at": ".github/workflows/vrt-update-generate.yml:109"
+          }
+        ]
+      },
       "what": "Renews the screenshots on request of a comment.",
       "in_daodan": "not measured"
     },
@@ -1069,6 +1324,52 @@
       "targets": [
         "@actual-app/web"
       ]
+    },
+    {
+      "kind": "tests",
+      "unit": "actual",
+      "targets": [
+        "@actual-app/web"
+      ],
+      "interface": "Web client",
+      "root": ".",
+      "argv": [
+        "docker run --rm --network host -v \"$(pwd)\":/work/ -w /work/ -it mcr.microsoft.com/playwright:v1.61.1-jammy /bin/bash -c \"E2E_START_URL=$E2E_START_URL yarn vrt $VRT_ARGS\""
+      ],
+      "shell": true,
+      "runner": "playwright",
+      "scope": "ui",
+      "surface": "web",
+      "port": 3001,
+      "port_in": "bin/run-vrt:9",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "bin/run-vrt:31",
+      "has": "docker run --rm --network host",
+      "inside": "package.json:58",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "bin/run-vrt:31"
+          }
+        ],
+        "env": [
+          {
+            "name": "E2E_START_URL",
+            "at": "bin/run-vrt:9"
+          }
+        ],
+        "commands": [
+          {
+            "name": "HTTPS=true yarn start",
+            "at": "packages/desktop-client/README.md:38"
+          }
+        ]
+      },
+      "what": "The line of the script that starts the Playwright container and the visual tests in it.",
+      "note": "packages/desktop-client/README.md:68 starts the same container by hand with a shell.",
+      "in_daodan": "not measured"
     },
     {
       "kind": "tests",
@@ -1359,6 +1660,136 @@
       },
       "what": "The example instrumented test of the Android template.",
       "note": "It expects the package name of the app and drives no interface.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "actual",
+      "targets": [
+        "desktop-electron"
+      ],
+      "interface": "Desktop app",
+      "root": ".",
+      "argv": [
+        "xvfb-run",
+        "--auto-servernum",
+        "--server-args=-screen 0 1920x1080x24",
+        "--",
+        "yarn",
+        "e2e:desktop",
+        "--update-snapshots"
+      ],
+      "runner": "playwright",
+      "scope": "ui",
+      "surface": "webview",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/vrt-update-generate.yml:199",
+      "has": "yarn e2e:desktop --update-snapshots",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "rebuild-electron"
+          ],
+          "declared_in": ".github/workflows/vrt-update-generate.yml:198"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "mcr.microsoft.com/playwright:v1.61.1-noble",
+            "at": ".github/workflows/vrt-update-generate.yml:175"
+          },
+          {
+            "name": "build-essential and python3",
+            "at": ".github/workflows/vrt-update-generate.yml:193"
+          }
+        ]
+      },
+      "what": "Renews the screenshots of the Desktop app on request of a comment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@actual-app/sync-server",
+      "root": ".",
+      "argv": [
+        "node",
+        "packages/sync-server/build/bin/actual-server.js",
+        "--version"
+      ],
+      "runner": "node",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/check.yml:100",
+      "has": "actual-server.js --version",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "build:server"
+          ],
+          "declared_in": ".github/workflows/check.yml:98"
+        }
+      ],
+      "what": "Checks that the built command starts and prints its version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@actual-app/sync-server",
+      "root": "packages/sync-server",
+      "argv": [
+        "yarn build && node build/scripts/health-check.js"
+      ],
+      "shell": true,
+      "runner": "node",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/sync-server/package.json:88",
+      "has": "node build/scripts/health-check.js",
+      "also_in": [
+        "packages/sync-server/docker-compose.yml:24",
+        ".github/workflows/docker-nightly.yml:99"
+      ],
+      "what": "Asks a running server for /health and fails when it does not answer.",
+      "note": "The compose file and the image checks of CI run the built script inside the container, as node scripts/health-check.js.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "@actual-app/web",
+      "interface": "Web client",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "workspace",
+        "@actual-app/web",
+        "run",
+        "playwright",
+        "test",
+        "accounts.test.ts"
+      ],
+      "runner": "playwright",
+      "scope": "ui",
+      "surface": "web",
+      "port": 3001,
+      "port_in": "packages/desktop-client/playwright.config.ts:5",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "packages/desktop-client/playwright.config.ts:7",
+      "declared_in": "packages/docs/docs/contributing/testing.md:50",
+      "has": "run playwright test accounts.test.ts",
+      "also_in": [
+        "AGENTS.md:415"
+      ],
+      "what": "Runs one file of the functional tests.",
       "in_daodan": "not measured"
     },
     {
@@ -1670,6 +2101,9 @@
       "grade": "dichiarato",
       "declared_in": "package.json:22",
       "has": "@actual-app/sync-server start",
+      "also_in": [
+        "packages/docs/docs/install/build-from-source.md:56"
+      ],
       "what": "Forwards to the server.",
       "in_daodan": "not measured",
       "targets": [
@@ -1853,6 +2287,9 @@
       "configured_in": "packages/sync-server/docker-compose.yml:3",
       "declared_in": "packages/docs/docs/install/docker.md:37",
       "has": "docker compose up --detach",
+      "also_in": [
+        "packages/docs/docs/install/docker.md:45"
+      ],
       "what": "Starts the published image of the server.",
       "note": "It pulls docker.io/actualbudget/actual-server:latest, not the checkout.",
       "in_daodan": "not measured"
@@ -1872,6 +2309,10 @@
       "grade": "dichiarato",
       "declared_in": "packages/sync-server/package.json:12",
       "has": "actual-server",
+      "also_in": [
+        "packages/sync-server/README.md:49",
+        "packages/docs/docs/install/cli-tool.md:55"
+      ],
       "what": "The binary of the published package.",
       "in_daodan": "not measured"
     },
@@ -2105,14 +2546,19 @@
       "kind": "starts",
       "unit": "@actual-app/cli",
       "interface": "Command line",
-      "root": "packages/cli",
+      "root": ".",
       "argv": [
         "node",
-        "dist/cli.js"
+        "packages/cli/dist/cli.js",
+        "accounts",
+        "list"
       ],
       "port": null,
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "packages/cli/README.md:211",
+      "has": "node packages/cli/dist/cli.js accounts list",
       "before": [
         {
           "root": ".",
@@ -2120,24 +2566,33 @@
             "yarn",
             "build:cli"
           ],
-          "declared_in": "package.json:45"
+          "declared_in": "packages/cli/README.md:199"
         }
       ],
-      "rests_on": [
-        "packages/cli/package.json:12",
-        "packages/cli/vite.config.ts:27"
-      ],
-      "why": "The manifest names dist/cli.js as the binary and the build writes it; no script starts it.",
       "needs": {
+        "commands": [
+          {
+            "name": "yarn start:server-dev",
+            "at": "packages/cli/README.md:202"
+          }
+        ],
         "env": [
           {
             "name": "ACTUAL_SERVER_URL",
-            "at": "packages/cli/src/config.ts:174"
+            "at": "packages/cli/README.md:208"
+          },
+          {
+            "name": "ACTUAL_PASSWORD",
+            "at": "packages/cli/README.md:209"
+          },
+          {
+            "name": "ACTUAL_SYNC_ID",
+            "at": "packages/cli/README.md:210"
           }
         ]
       },
-      "what": "Runs the command line from the checkout.",
-      "note": "Data commands accept a password or a session token from options, files or the environment (packages/cli/src/config.ts:178–214).",
+      "what": "Runs the command line from the checkout against a local server.",
+      "note": "accounts list stands for any command; a session token can take the place of the password (packages/cli/src/config.ts:178).",
       "in_daodan": "not measured"
     },
     {
@@ -2203,6 +2658,9 @@
       "grade": "dichiarato",
       "declared_in": "package.json:26",
       "has": "yarn workspace docs start",
+      "also_in": [
+        "packages/docs/docs/contributing/writing-docs.md:15"
+      ],
       "what": "Forwards to the documentation.",
       "in_daodan": "not measured",
       "targets": [
@@ -2255,6 +2713,95 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "starts",
+      "unit": "@actual-app/sync-server",
+      "interface": "Web client",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--pull=always",
+        "--restart=unless-stopped",
+        "-d",
+        "-p",
+        "5006:5006",
+        "-v",
+        "YOUR/PATH/TO/DATA:/data",
+        "--name",
+        "my_actual_budget",
+        "actualbudget/actual-server:latest"
+      ],
+      "surface": "web",
+      "port": 5006,
+      "port_in": "packages/sync-server/docker/ubuntu.Dockerfile:53",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "packages/docs/docs/install/docker.md:55",
+      "has": "docker run --pull=always",
+      "also_in": [
+        "packages/docs/docs/install/docker.md:83",
+        "packages/docs/docs/install/docker.md:89"
+      ],
+      "what": "Starts the published image of the server without a compose file.",
+      "note": "It pulls the published image, not the checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@actual-app/cli",
+      "interface": "Command line",
+      "root": ".",
+      "argv": [
+        "actual"
+      ],
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/cli/package.json:12",
+      "has": "\"actual\"",
+      "also_in": [
+        "packages/cli/package.json:13"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "ACTUAL_SERVER_URL",
+            "at": "packages/cli/README.md:19"
+          },
+          {
+            "name": "ACTUAL_PASSWORD",
+            "at": "packages/cli/README.md:20"
+          },
+          {
+            "name": "ACTUAL_SYNC_ID",
+            "at": "packages/cli/README.md:21"
+          }
+        ]
+      },
+      "what": "The binary of the published package.",
+      "note": "The package installs the same program as actual-cli too.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@actual-app/api",
+      "root": "packages/api",
+      "argv": [
+        "node",
+        "e2e/serve-dist.mjs"
+      ],
+      "port": 4180,
+      "port_in": "packages/api/e2e/serve-dist.mjs:12",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/api/playwright.config.ts:16",
+      "has": "node e2e/serve-dist.mjs",
+      "what": "Static server of the package folder, for the browser tests of the library.",
+      "note": "Playwright starts it when nothing answers at the address of the harness page.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "builds",
       "unit": null,
       "whole_system": true,
@@ -2282,6 +2829,9 @@
       "grade": "dichiarato",
       "declared_in": "package.json:39",
       "has": "@actual-app/sync-server build",
+      "also_in": [
+        "packages/docs/docs/install/build-from-source.md:48"
+      ],
       "what": "The client and the server.",
       "in_daodan": "not measured"
     },
@@ -2331,6 +2881,9 @@
       "grade": "dichiarato",
       "declared_in": "package.json:40",
       "has": "./bin/package-browser",
+      "also_in": [
+        "bin/package-electron:60"
+      ],
       "needs": {
         "tools": [
           {
@@ -2449,10 +3002,73 @@
       "has": "./bin/package-electron --skip-translations",
       "also_in": [
         ".github/workflows/electron-master.yml:124",
-        ".github/workflows/electron-master.yml:115",
         ".github/workflows/publish-nightly-electron.yml:102"
       ],
-      "what": "The desktop app on the system of the runner.",
+      "needs": {
+        "tools": [
+          {
+            "name": "setuptools of Python",
+            "at": ".github/workflows/electron-pr.yml:53"
+          },
+          {
+            "name": "crossbuild-essential-arm64",
+            "at": ".github/workflows/electron-pr.yml:77"
+          }
+        ]
+      },
+      "what": "The desktop app on the system of the runner: artifacts of the run in a pull request (all three systems) and in the nightly build (Linux and Windows), assets of the GitHub release for a tag (Linux and Windows).",
+      "in_daodan": "not measured",
+      "note": "The cross-compiler is for the arm64 package of Linux only."
+    },
+    {
+      "kind": "builds",
+      "unit": "actual",
+      "targets": [
+        "desktop-electron"
+      ],
+      "root": ".",
+      "argv": [
+        "./bin/package-electron",
+        "--skip-translations"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/electron-master.yml:115",
+      "has": "./bin/package-electron --skip-translations",
+      "also_in": [
+        ".github/workflows/publish-nightly-electron.yml:92"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "setuptools of Python",
+            "at": ".github/workflows/electron-master.yml:79"
+          }
+        ],
+        "env": [
+          {
+            "name": "CSC_KEY_PASSWORD",
+            "at": ".github/workflows/electron-master.yml:117"
+          },
+          {
+            "name": "CSC_LINK",
+            "at": ".github/workflows/electron-master.yml:118"
+          },
+          {
+            "name": "APPLE_ID",
+            "at": ".github/workflows/electron-master.yml:119"
+          },
+          {
+            "name": "APPLE_APP_SPECIFIC_PASSWORD",
+            "at": ".github/workflows/electron-master.yml:120"
+          },
+          {
+            "name": "APPLE_TEAM_ID",
+            "at": ".github/workflows/electron-master.yml:121"
+          }
+        ]
+      },
+      "what": "The desktop app for Mac, signed and notarized with the Apple account of the project: assets of the GitHub release for a tag, artifacts of the run in the nightly build.",
       "in_daodan": "not measured"
     },
     {
@@ -2857,6 +3473,9 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish-crdt.yml:73",
       "has": "yarn workspace @actual-app/crdt build",
+      "also_in": [
+        "bin/package-electron:54"
+      ],
       "what": "The protocol before its publication.",
       "in_daodan": "not measured"
     },
@@ -2927,6 +3546,10 @@
       "grade": "dichiarato",
       "declared_in": "packages/desktop-electron/package.json:10",
       "has": "yarn build:dist && electron-builder",
+      "also_in": [
+        "bin/package-electron:78",
+        "bin/package-electron:82"
+      ],
       "what": "The installers of the system it runs on.",
       "in_daodan": "not measured"
     },
@@ -2942,6 +3565,9 @@
       "grade": "dichiarato",
       "declared_in": "packages/desktop-electron/package.json:11",
       "has": "tsgo && yarn copy-static-assets",
+      "also_in": [
+        "bin/package-electron:74"
+      ],
       "what": "The compiled shell.",
       "in_daodan": "not measured"
     },
@@ -2974,6 +3600,17 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish-mac-app-store.yml:86",
       "has": "desktop-electron build:mas",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./bin/package-electron",
+            "--skip-translations",
+            "--skip-exe-build"
+          ],
+          "declared_in": ".github/workflows/publish-mac-app-store.yml:72"
+        }
+      ],
       "needs": {
         "env": [
           {
@@ -2983,6 +3620,18 @@
           {
             "name": "CSC_INSTALLER_LINK",
             "at": ".github/workflows/publish-mac-app-store.yml:84"
+          },
+          {
+            "name": "CSC_KEY_PASSWORD",
+            "at": ".github/workflows/publish-mac-app-store.yml:83"
+          },
+          {
+            "name": "CSC_INSTALLER_KEY_PASSWORD",
+            "at": ".github/workflows/publish-mac-app-store.yml:85"
+          },
+          {
+            "name": "PROFILE_BASE64",
+            "at": ".github/workflows/publish-mac-app-store.yml:76"
           }
         ]
       },
@@ -3037,6 +3686,9 @@
       "grade": "dichiarato",
       "declared_in": "packages/loot-core/package.json:188",
       "has": "vite build --config ./vite.desktop.config.mts",
+      "also_in": [
+        "bin/package-electron:56"
+      ],
       "what": "The desktop bundle of the core.",
       "in_daodan": "not measured"
     },
@@ -3218,7 +3870,505 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build.yml:176",
       "has": "yarn workspace @actual-app/sync-server build",
+      "also_in": [
+        "bin/package-electron:61"
+      ],
       "what": "The server, in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@actual-app/sync-server",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "sync-server.Dockerfile",
+        "."
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "sync-server.Dockerfile:1",
+      "has": "FROM node:24.22.1-bookworm AS deps",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "sync-server.Dockerfile:1"
+          }
+        ]
+      },
+      "what": "Builds an image of the server from the source: it installs, runs yarn build:server and keeps the production dependencies.",
+      "note": "No script, workflow or page of the guides builds this image: the command is that of Docker for the Dockerfile. The published images use the two Dockerfiles of packages/sync-server/docker.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@actual-app/sync-server",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f",
+        "job": "build",
+        "step": 9
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-nightly.yml:87",
+      "has": "docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "build:server"
+          ],
+          "declared_in": ".github/workflows/docker-nightly.yml:84"
+        }
+      ],
+      "what": "Builds the ubuntu and alpine image of the server on the runner to test that it boots; it is not pushed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@actual-app/sync-server",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f",
+        "job": "build",
+        "step": 10
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "configured_in": "packages/sync-server/docker/ubuntu.Dockerfile:1",
+      "declared_in": ".github/workflows/docker-release.yml:91",
+      "has": "docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "build:server"
+          ],
+          "declared_in": ".github/workflows/docker-release.yml:88"
+        }
+      ],
+      "what": "Builds the ubuntu image of the server on the runner to test that it boots; it is not pushed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@actual-app/sync-server",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f",
+        "job": "build",
+        "step": 13
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "configured_in": "packages/sync-server/docker/alpine.Dockerfile:1",
+      "declared_in": ".github/workflows/docker-release.yml:117",
+      "has": "docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "build:server"
+          ],
+          "declared_in": ".github/workflows/docker-release.yml:88"
+        }
+      ],
+      "what": "Builds the alpine image of the server on the runner to test that it boots; it is not pushed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "mobile-client",
+      "targets": [
+        "packages/mobile-client/ios/App"
+      ],
+      "root": "packages/mobile-client",
+      "argv": [
+        "NODE_ENV=production yarn sync:ios && xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release -destination generic/platform=iOS -archivePath build/App.xcarchive -allowProvisioningUpdates ${XCODEBUILD_AUTH_ARGS:-} DEVELOPMENT_TEAM=\"$APPLE_TEAM_ID\" MARKETING_VERSION=\"$npm_package_version\" CURRENT_PROJECT_VERSION=\"$(date -u +%Y%m%d%H%M)\" archive && xcodebuild -exportArchive -archivePath build/App.xcarchive -exportOptionsPlist ios/App/ExportOptions.plist -exportPath build/export -allowProvisioningUpdates ${XCODEBUILD_AUTH_ARGS:-}"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/mobile-client/package.json:14",
+      "has": "xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release",
+      "needs": {
+        "tools": [
+          {
+            "name": "xcodebuild",
+            "at": "packages/mobile-client/package.json:14"
+          }
+        ],
+        "env": [
+          {
+            "name": "APPLE_TEAM_ID",
+            "at": "packages/mobile-client/package.json:14"
+          },
+          {
+            "name": "XCODEBUILD_AUTH_ARGS",
+            "at": "packages/mobile-client/package.json:14"
+          },
+          {
+            "name": "npm_package_version",
+            "at": "packages/mobile-client/package.json:14"
+          }
+        ]
+      },
+      "what": "Archives the iOS app for release and exports the signed ipa.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "mobile-client",
+      "targets": [
+        "packages/mobile-client/ios/App"
+      ],
+      "root": ".",
+      "argv": [
+        "yarn",
+        "workspace",
+        "mobile-client",
+        "build:ipa"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-ios.yml:103",
+      "has": "yarn workspace mobile-client build:ipa",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "build:browser",
+            "--mobile"
+          ],
+          "declared_in": ".github/workflows/publish-ios.yml:66"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "APPLE_TEAM_ID",
+            "at": ".github/workflows/publish-ios.yml:98"
+          },
+          {
+            "name": "XCODEBUILD_AUTH_ARGS",
+            "at": ".github/workflows/publish-ios.yml:102"
+          },
+          {
+            "name": "P12_BASE64",
+            "at": ".github/workflows/publish-ios.yml:70"
+          },
+          {
+            "name": "P12_PASSWORD",
+            "at": ".github/workflows/publish-ios.yml:71"
+          },
+          {
+            "name": "API_KEY_P8",
+            "at": ".github/workflows/publish-ios.yml:91"
+          },
+          {
+            "name": "API_KEY_ID",
+            "at": ".github/workflows/publish-ios.yml:99"
+          },
+          {
+            "name": "API_ISSUER_ID",
+            "at": ".github/workflows/publish-ios.yml:100"
+          }
+        ]
+      },
+      "what": "The signed iOS app of a nightly build or of a release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "mobile-client",
+      "targets": [
+        "app"
+      ],
+      "root": "packages/mobile-client",
+      "argv": [
+        "yarn sync:android && cap build android"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/mobile-client/package.json:15",
+      "has": "cap build android",
+      "what": "Builds the release package of the Android app.",
+      "note": "Capacitor asks for the signing key as options; the repository declares none.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@actual-app/api",
+      "root": "packages/api",
+      "argv": [
+        "yarn",
+        "pack"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:52",
+      "has": "cd packages/api && yarn pack",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "build:api"
+          ],
+          "declared_in": ".github/workflows/build.yml:50"
+        }
+      ],
+      "what": "Packs the package as an artifact of the run; it is not published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@actual-app/crdt",
+      "root": "packages/crdt",
+      "argv": [
+        "yarn",
+        "pack"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:80",
+      "has": "cd packages/crdt && yarn pack",
+      "before": [
+        {
+          "root": "packages/crdt",
+          "argv": [
+            "yarn",
+            "build"
+          ],
+          "declared_in": ".github/workflows/build.yml:78"
+        }
+      ],
+      "what": "Packs the package as an artifact of the run; it is not published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@actual-app/cli",
+      "root": "packages/cli",
+      "argv": [
+        "yarn",
+        "pack"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:150",
+      "has": "cd packages/cli && yarn pack",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "build:cli"
+          ],
+          "declared_in": ".github/workflows/build.yml:148"
+        }
+      ],
+      "what": "Packs the package as an artifact of the run; it is not published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@actual-app/crdt",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "workspace",
+        "@actual-app/crdt",
+        "pack",
+        "--filename",
+        "@actual-app/crdt.tgz"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-crdt.yml:76",
+      "has": "yarn workspace @actual-app/crdt pack",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "workspace",
+            "@actual-app/crdt",
+            "build"
+          ],
+          "declared_in": ".github/workflows/publish-crdt.yml:73"
+        }
+      ],
+      "what": "Packs the protocol package before its publication.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@actual-app/core",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "workspace",
+        "@actual-app/core",
+        "pack",
+        "--filename",
+        "@actual-app/core.tgz"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-npm-packages.yml:56",
+      "has": "yarn workspace @actual-app/core pack",
+      "what": "Packs the package before its publication.",
+      "note": "The prepack script of the package builds the types first (packages/loot-core/package.json:195).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@actual-app/web",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "workspace",
+        "@actual-app/web",
+        "pack",
+        "--filename",
+        "@actual-app/web.tgz"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-npm-packages.yml:63",
+      "has": "yarn workspace @actual-app/web pack",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "build:server"
+          ],
+          "declared_in": ".github/workflows/publish-npm-packages.yml:59"
+        }
+      ],
+      "what": "Packs the package before its publication.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@actual-app/sync-server",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "workspace",
+        "@actual-app/sync-server",
+        "pack",
+        "--filename",
+        "@actual-app/sync-server.tgz"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-npm-packages.yml:64",
+      "has": "yarn workspace @actual-app/sync-server pack",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "build:server"
+          ],
+          "declared_in": ".github/workflows/publish-npm-packages.yml:59"
+        }
+      ],
+      "what": "Packs the package before its publication.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@actual-app/api",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "workspace",
+        "@actual-app/api",
+        "pack",
+        "--filename",
+        "@actual-app/api.tgz"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-npm-packages.yml:71",
+      "has": "yarn workspace @actual-app/api pack",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "build:api"
+          ],
+          "declared_in": ".github/workflows/publish-npm-packages.yml:67"
+        }
+      ],
+      "what": "Packs the package before its publication.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@actual-app/cli",
+      "root": ".",
+      "argv": [
+        "yarn",
+        "workspace",
+        "@actual-app/cli",
+        "pack",
+        "--filename",
+        "@actual-app/cli.tgz"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-npm-packages.yml:78",
+      "has": "yarn workspace @actual-app/cli pack",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "workspace",
+            "@actual-app/cli",
+            "build"
+          ],
+          "declared_in": ".github/workflows/publish-npm-packages.yml:74"
+        }
+      ],
+      "what": "Packs the package before its publication.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@actual-app/core",
+      "root": "packages/loot-core",
+      "argv": [
+        "yarn build && node scripts/add-types-conditions.mts"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/loot-core/package.json:195",
+      "has": "node scripts/add-types-conditions.mts",
+      "what": "Emits the types and adds them to the exports of the manifest, before the package is packed.",
+      "note": "yarn pack runs it by itself; postpack (line 196) puts the manifest back.",
       "in_daodan": "not measured"
     },
     {
@@ -3240,7 +4390,11 @@
       "grade": "dichiarato",
       "declared_in": "packages/desktop-electron/index.ts:331",
       "has": "execArgv: ['--inspect']",
-      "what": "In development the shell starts the backend and the embedded server with the inspector, and opens the developer tools of the window.",
+      "also_in": [
+        "packages/desktop-electron/index.ts:458",
+        "packages/desktop-electron/index.ts:553"
+      ],
+      "what": "In development the shell starts the background process of the client with the inspector and opens the developer tools of the window.",
       "note": "It comes with the watch start; the main process itself has no inspector.",
       "in_daodan": "not measured"
     },
@@ -3269,7 +4423,9 @@
       "declared_in": "AGENTS.md:445",
       "has": "playwright test --headed --debug accounts.test.ts",
       "also_in": [
-        "packages/docs/docs/contributing/testing.md:103"
+        "packages/docs/docs/contributing/testing.md:103",
+        "packages/docs/docs/contributing/development-setup.md:179",
+        "packages/docs/docs/contributing/testing.md:151"
       ],
       "what": "Steps through one interface test in a visible browser.",
       "in_daodan": "not measured"
@@ -3277,32 +4433,26 @@
     {
       "kind": "debug",
       "unit": "@actual-app/sync-server",
-      "root": "packages/sync-server",
-      "argv": [
-        "node",
-        "--inspect",
-        "build/app.js"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "yarn",
-            "workspace",
-            "@actual-app/sync-server",
-            "build"
-          ],
-          "declared_in": ".github/workflows/build.yml:176"
-        }
-      ],
-      "rests_on": [
-        "packages/sync-server/package.json:77",
-        "packages/sync-server/vite.config.mts:34"
-      ],
-      "why": "The start runs node on build/app.js with source maps, and attaching to the inspector is Node's convention.",
-      "what": "Starts the server with the inspector.",
+      "interface": "Desktop app",
+      "root": "packages/desktop-electron",
+      "argv": [],
+      "launcher": {
+        "tool": "electron utilityProcess",
+        "type": "node",
+        "request": "launch",
+        "program": "build/app.js of packages/sync-server",
+        "execArgv": [
+          "--inspect"
+        ]
+      },
+      "port": 5007,
+      "port_in": "packages/desktop-electron/index.ts:406",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/desktop-electron/index.ts:458",
+      "has": "execArgv: ['--inspect']",
+      "what": "In development the desktop shell starts the embedded sync server with Node's inspector.",
+      "note": "The program forked is at packages/desktop-electron/index.ts:428 and the fork at line 464. No script of packages/sync-server passes an inspector flag.",
       "in_daodan": "not measured"
     },
     {
@@ -3335,6 +4485,51 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "{remote}",
+        "vX.Y.Z"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "packages/docs/docs/contributing/releasing.md:56",
+      "has": "git push {remote} vX.Y.Z",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "checkout",
+            "release"
+          ],
+          "declared_in": "packages/docs/docs/contributing/releasing.md:54"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "tag",
+            "vX.Y.Z"
+          ],
+          "declared_in": "packages/docs/docs/contributing/releasing.md:55"
+        }
+      ],
+      "evidence": [
+        ".github/workflows/docker-release.yml:6",
+        ".github/workflows/publish-npm-packages.yml:6",
+        ".github/workflows/netlify-release.yml:12",
+        ".github/workflows/electron-master.yml:12"
+      ],
+      "what": "Pushes the version tag by hand, as the release guide says. The tag starts the workflows that publish the server image, the npm packages and the web client and that build the desktop release.",
+      "in_daodan": "not measured"
+    },
+    {
       "unit": "actual",
       "kind": "deploys",
       "root": ".",
@@ -3349,7 +4544,7 @@
       "source": "project",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "what": "Forward the docs deployment to Docusaurus.",
+      "what": "Runs the publication script of the documentation workspace.",
       "targets": [
         "docs"
       ],
@@ -3359,8 +4554,7 @@
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "@actual-app/sync-server",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -3374,13 +4568,38 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/docker-nightly.yml:109",
       "has": "docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f",
-      "what": "Build and push the container image when the workflow enables publishing.",
-      "in_daodan": "not measured"
+      "what": "Builds and pushes the nightly server image to Docker Hub and to the GitHub container registry, with the tags nightly, edge and the commit; one run for the ubuntu file, one for the alpine file.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/docker-nightly.yml:65"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/docker-nightly.yml:66"
+          },
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/docker-nightly.yml:74"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "build:server"
+          ],
+          "declared_in": ".github/workflows/docker-nightly.yml:84"
+        }
+      ]
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "@actual-app/sync-server",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -3393,13 +4612,39 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/docker-release.yml:108",
       "has": "docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f",
-      "what": "Build and push the container image.",
-      "in_daodan": "not measured"
+      "what": "Builds and pushes the ubuntu image of a version tag to Docker Hub and to the GitHub container registry, for amd64 and arm64, with the tags of the version and latest.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/docker-release.yml:70"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/docker-release.yml:71"
+          },
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/docker-release.yml:78"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "build:server"
+          ],
+          "declared_in": ".github/workflows/docker-release.yml:88"
+        }
+      ],
+      "configured_in": "packages/sync-server/docker/ubuntu.Dockerfile:1"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "@actual-app/sync-server",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -3412,15 +4657,52 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/docker-release.yml:134",
       "has": "docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f",
-      "what": "Build and push the container image.",
-      "in_daodan": "not measured"
+      "what": "Builds and pushes the alpine image of a version tag to the same registries, for amd64, arm64, arm/v7 and arm/v6, with the suffix -alpine.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/docker-release.yml:70"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/docker-release.yml:71"
+          },
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/docker-release.yml:78"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "build:server"
+          ],
+          "declared_in": ".github/workflows/docker-release.yml:88"
+        }
+      ],
+      "configured_in": "packages/sync-server/docker/alpine.Dockerfile:1"
     },
     {
       "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": [],
+      "argv": [
+        "gh",
+        "release",
+        "create",
+        "$TAG",
+        "--draft",
+        "--title",
+        "$TAG",
+        "--notes",
+        "$RELEASE_NOTES"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
@@ -3431,16 +4713,43 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/electron-master.yml:48",
-      "has": "gh release create",
-      "what": "Create the GitHub release as a draft.",
-      "in_daodan": "not measured"
+      "has": "gh release create \"$TAG\" --draft",
+      "what": "Creates the draft GitHub release of a version tag when it does not exist yet; a person publishes it.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/electron-master.yml:31"
+          },
+          {
+            "name": "GH_REPO",
+            "at": ".github/workflows/electron-master.yml:32"
+          },
+          {
+            "name": "TAG",
+            "at": ".github/workflows/electron-master.yml:33"
+          },
+          {
+            "name": "RELEASE_NOTES",
+            "at": ".github/workflows/electron-master.yml:34"
+          }
+        ]
+      },
+      "shell": true
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "desktop-electron",
       "root": ".",
-      "argv": [],
+      "argv": [
+        "gh",
+        "release",
+        "upload",
+        "$TAG",
+        "--clobber",
+        "${files[@]}"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
@@ -3452,15 +4761,49 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/electron-master.yml:155",
       "has": "gh release upload",
-      "what": "Upload assets to the GitHub release.",
-      "in_daodan": "not measured"
+      "what": "Adds the desktop packages (dmg, exe, AppImage, appx) of each system to the draft GitHub release.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/electron-master.yml:143"
+          },
+          {
+            "name": "GH_REPO",
+            "at": ".github/workflows/electron-master.yml:144"
+          },
+          {
+            "name": "TAG",
+            "at": ".github/workflows/electron-master.yml:145"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./bin/package-electron",
+            "--skip-translations"
+          ],
+          "declared_in": ".github/workflows/electron-master.yml:124"
+        }
+      ]
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "@actual-app/web",
       "root": ".",
-      "argv": [],
+      "argv": [
+        "netlify",
+        "deploy",
+        "--dir",
+        "packages/desktop-client/build",
+        "--filter",
+        "@actual-app/web",
+        "--prod"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
@@ -3472,14 +4815,49 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/netlify-release.yml:50",
       "has": "netlify deploy",
-      "what": "Deploy the site to Netlify.",
-      "in_daodan": "not measured"
+      "what": "Publishes the web client of a version tag as the production site on Netlify.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "netlify-cli",
+            "at": ".github/workflows/netlify-release.yml:39"
+          }
+        ],
+        "env": [
+          {
+            "name": "NETLIFY_SITE_ID",
+            "at": ".github/workflows/netlify-release.yml:47"
+          },
+          {
+            "name": "NETLIFY_AUTH_TOKEN",
+            "at": ".github/workflows/netlify-release.yml:48"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "build:browser"
+          ],
+          "declared_in": ".github/workflows/netlify-release.yml:42"
+        }
+      ]
     },
     {
       "kind": "deploys",
       "unit": "@actual-app/crdt",
       "root": ".",
-      "argv": [],
+      "argv": [
+        "npm",
+        "publish",
+        "packages/crdt/@actual-app/crdt.tgz",
+        "--access",
+        "public",
+        "--provenance"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
@@ -3491,14 +4869,28 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish-crdt.yml:88",
-      "has": "npm publish",
-      "what": "Publish the npm package.",
-      "in_daodan": "not measured"
+      "has": "npm publish packages/crdt/@actual-app/crdt.tgz",
+      "what": "Publishes the protocol package on npm when its version differs from the published one.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "workspace",
+            "@actual-app/crdt",
+            "pack",
+            "--filename",
+            "@actual-app/crdt.tgz"
+          ],
+          "declared_in": ".github/workflows/publish-crdt.yml:76"
+        }
+      ],
+      "note": "npm trusts the identity of the workflow (id-token, publish-crdt.yml:59): no token is stored."
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "packages/mobile-client/ios/App",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -3511,13 +4903,40 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish-ios.yml:146",
       "has": "./.github/actions/app-store-connect-publish",
-      "what": "Submit the application build to App Store Connect.",
-      "in_daodan": "not measured"
+      "what": "Uploads the signed iOS app to App Store Connect and gives it to the TestFlight testers; a published release is also sent to review.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "APP_STORE_CONNECT_API_KEY_ID",
+            "at": ".github/workflows/publish-ios.yml:151"
+          },
+          {
+            "name": "APP_STORE_CONNECT_API_ISSUER_ID",
+            "at": ".github/workflows/publish-ios.yml:152"
+          },
+          {
+            "name": "APP_STORE_CONNECT_API_KEY_P8",
+            "at": ".github/workflows/publish-ios.yml:153"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "workspace",
+            "mobile-client",
+            "build:ipa"
+          ],
+          "declared_in": ".github/workflows/publish-ios.yml:103"
+        }
+      ]
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "desktop-electron",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -3530,14 +4949,49 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish-mac-app-store.yml:106",
       "has": "./.github/actions/app-store-connect-publish",
-      "what": "Submit the application build to App Store Connect.",
-      "in_daodan": "not measured"
+      "what": "Uploads the sandboxed Mac app to App Store Connect and gives it to the TestFlight testers; a published release is also sent to review.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "APP_STORE_CONNECT_API_KEY_ID",
+            "at": ".github/workflows/publish-mac-app-store.yml:111"
+          },
+          {
+            "name": "APP_STORE_CONNECT_API_ISSUER_ID",
+            "at": ".github/workflows/publish-mac-app-store.yml:112"
+          },
+          {
+            "name": "APP_STORE_CONNECT_API_KEY_P8",
+            "at": ".github/workflows/publish-mac-app-store.yml:113"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "workspace",
+            "desktop-electron",
+            "build:mas"
+          ],
+          "declared_in": ".github/workflows/publish-mac-app-store.yml:86"
+        }
+      ]
     },
     {
       "kind": "deploys",
       "unit": "@actual-app/core",
       "root": ".",
-      "argv": [],
+      "argv": [
+        "npm",
+        "publish",
+        "loot-core/@actual-app/core.tgz",
+        "--access",
+        "public",
+        "${NPM_DIST_TAG:+--tag \"$NPM_DIST_TAG\"}"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
@@ -3548,15 +5002,46 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish-npm-packages.yml:122",
-      "has": "npm publish",
-      "what": "Publish the npm package.",
-      "in_daodan": "not measured"
+      "has": "npm publish loot-core/@actual-app/core.tgz --access public",
+      "what": "Publishes the package of the core on npm: the version of a tag, or a nightly build with the tag nightly.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "needs": {
+        "env": [
+          {
+            "name": "NPM_DIST_TAG",
+            "at": ".github/workflows/publish-npm-packages.yml:104"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "workspace",
+            "@actual-app/core",
+            "pack",
+            "--filename",
+            "@actual-app/core.tgz"
+          ],
+          "declared_in": ".github/workflows/publish-npm-packages.yml:56"
+        }
+      ],
+      "note": "npm trusts the identity of the workflow (id-token, publish-npm-packages.yml:102): no token is stored. The package comes from the job build-and-pack."
     },
     {
       "kind": "deploys",
       "unit": "@actual-app/web",
       "root": ".",
-      "argv": [],
+      "argv": [
+        "npm",
+        "publish",
+        "desktop-client/@actual-app/web.tgz",
+        "--access",
+        "public",
+        "${NPM_DIST_TAG:+--tag \"$NPM_DIST_TAG\"}"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
@@ -3567,15 +5052,46 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish-npm-packages.yml:126",
-      "has": "npm publish",
-      "what": "Publish the npm package.",
-      "in_daodan": "not measured"
+      "has": "npm publish desktop-client/@actual-app/web.tgz --access public",
+      "what": "Publishes the package of the web client on npm: the version of a tag, or a nightly build with the tag nightly.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "needs": {
+        "env": [
+          {
+            "name": "NPM_DIST_TAG",
+            "at": ".github/workflows/publish-npm-packages.yml:104"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "workspace",
+            "@actual-app/web",
+            "pack",
+            "--filename",
+            "@actual-app/web.tgz"
+          ],
+          "declared_in": ".github/workflows/publish-npm-packages.yml:63"
+        }
+      ],
+      "note": "npm trusts the identity of the workflow (id-token, publish-npm-packages.yml:102): no token is stored. The package comes from the job build-and-pack."
     },
     {
       "kind": "deploys",
       "unit": "@actual-app/sync-server",
       "root": ".",
-      "argv": [],
+      "argv": [
+        "npm",
+        "publish",
+        "sync-server/@actual-app/sync-server.tgz",
+        "--access",
+        "public",
+        "${NPM_DIST_TAG:+--tag \"$NPM_DIST_TAG\"}"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
@@ -3586,15 +5102,46 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish-npm-packages.yml:130",
-      "has": "npm publish",
-      "what": "Publish the npm package.",
-      "in_daodan": "not measured"
+      "has": "npm publish sync-server/@actual-app/sync-server.tgz --access public",
+      "what": "Publishes the package of the server on npm: the version of a tag, or a nightly build with the tag nightly.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "needs": {
+        "env": [
+          {
+            "name": "NPM_DIST_TAG",
+            "at": ".github/workflows/publish-npm-packages.yml:104"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "workspace",
+            "@actual-app/sync-server",
+            "pack",
+            "--filename",
+            "@actual-app/sync-server.tgz"
+          ],
+          "declared_in": ".github/workflows/publish-npm-packages.yml:64"
+        }
+      ],
+      "note": "npm trusts the identity of the workflow (id-token, publish-npm-packages.yml:102): no token is stored. The package comes from the job build-and-pack."
     },
     {
       "kind": "deploys",
       "unit": "@actual-app/api",
       "root": ".",
-      "argv": [],
+      "argv": [
+        "npm",
+        "publish",
+        "api/@actual-app/api.tgz",
+        "--access",
+        "public",
+        "${NPM_DIST_TAG:+--tag \"$NPM_DIST_TAG\"}"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
@@ -3605,15 +5152,46 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish-npm-packages.yml:134",
-      "has": "npm publish",
-      "what": "Publish the npm package.",
-      "in_daodan": "not measured"
+      "has": "npm publish api/@actual-app/api.tgz --access public",
+      "what": "Publishes the package of the library on npm: the version of a tag, or a nightly build with the tag nightly.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "needs": {
+        "env": [
+          {
+            "name": "NPM_DIST_TAG",
+            "at": ".github/workflows/publish-npm-packages.yml:104"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "workspace",
+            "@actual-app/api",
+            "pack",
+            "--filename",
+            "@actual-app/api.tgz"
+          ],
+          "declared_in": ".github/workflows/publish-npm-packages.yml:71"
+        }
+      ],
+      "note": "npm trusts the identity of the workflow (id-token, publish-npm-packages.yml:102): no token is stored. The package comes from the job build-and-pack."
     },
     {
       "kind": "deploys",
       "unit": "@actual-app/cli",
       "root": ".",
-      "argv": [],
+      "argv": [
+        "npm",
+        "publish",
+        "cli/@actual-app/cli.tgz",
+        "--access",
+        "public",
+        "${NPM_DIST_TAG:+--tag \"$NPM_DIST_TAG\"}"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
@@ -3624,24 +5202,383 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish-npm-packages.yml:138",
-      "has": "npm publish",
-      "what": "Publish the npm package.",
-      "in_daodan": "not measured"
+      "has": "npm publish cli/@actual-app/cli.tgz --access public",
+      "what": "Publishes the package of the command line on npm: the version of a tag, or a nightly build with the tag nightly.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "needs": {
+        "env": [
+          {
+            "name": "NPM_DIST_TAG",
+            "at": ".github/workflows/publish-npm-packages.yml:104"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "workspace",
+            "@actual-app/cli",
+            "pack",
+            "--filename",
+            "@actual-app/cli.tgz"
+          ],
+          "declared_in": ".github/workflows/publish-npm-packages.yml:78"
+        }
+      ],
+      "note": "npm trusts the identity of the workflow (id-token, publish-npm-packages.yml:102): no token is stored. The package comes from the job build-and-pack."
     },
     {
       "kind": "deploys",
       "unit": "docs",
       "root": "packages/docs",
       "argv": [
-        "yarn",
-        "run",
+        "docusaurus",
         "deploy"
       ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packages/docs/package.json:10",
-      "has": "\"deploy\"",
-      "what": "Publish the Docusaurus site from the documentation workspace.",
+      "has": "docusaurus deploy",
+      "what": "Builds the documentation and pushes it to the main branch of actualbudget/actualbudget.github.io, the repository of its GitHub Pages site.",
+      "in_daodan": "not measured",
+      "configured_in": "packages/docs/docusaurus.config.js:25",
+      "also_in": [
+        "packages/docs/README.md:73",
+        "packages/docs/README.md:79"
+      ],
+      "note": "Docusaurus needs USE_SSH or GIT_USER to know how to push (packages/docs/README.md:73, 79)."
+    },
+    {
+      "kind": "deploys",
+      "unit": "desktop-electron",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "Update-ApplicationSubmission",
+        "job": "publish-microsoft-store",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-microsoft-store.yml:109",
+      "has": "Update-ApplicationSubmission",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "gh",
+            "release",
+            "download",
+            "$TAG",
+            "--repo",
+            "${{ github.repository }}",
+            "--pattern",
+            "*.appx"
+          ],
+          "declared_in": ".github/workflows/publish-microsoft-store.yml:84"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "StoreBroker",
+            "at": ".github/workflows/publish-microsoft-store.yml:89"
+          }
+        ],
+        "env": [
+          {
+            "name": "MICROSOFT_STORE_PRODUCT_ID",
+            "at": ".github/workflows/publish-microsoft-store.yml:110"
+          },
+          {
+            "name": "MICROSOFT_STORE_TENANT_ID",
+            "at": ".github/workflows/publish-microsoft-store.yml:100"
+          },
+          {
+            "name": "MICROSOFT_STORE_CLIENT_ID",
+            "at": ".github/workflows/publish-microsoft-store.yml:99"
+          },
+          {
+            "name": "MICROSOFT_STORE_CLIENT_SECRET",
+            "at": ".github/workflows/publish-microsoft-store.yml:98"
+          }
+        ]
+      },
+      "what": "Submits the appx packages of a published release to the Microsoft Store.",
+      "note": "A PowerShell step on Windows; it runs when a release is published or by hand with a tag.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "desktop-electron",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1",
+        "job": "publish-flathub",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-flathub.yml:126",
+      "has": "peter-evans/create-pull-request",
+      "needs": {
+        "env": [
+          {
+            "name": "FLATHUB_GITHUB_TOKEN",
+            "at": ".github/workflows/publish-flathub.yml:128"
+          }
+        ]
+      },
+      "what": "Opens the pull request that moves the Flathub manifest to the AppImages of a published release.",
+      "note": "The manifest is in flathub/com.actualbudget.actual, outside the checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "packages/mobile-client/ios/App",
+      "root": "packages/mobile-client/ios/App",
+      "argv": [
+        "$GEM_HOME/bin/fastlane",
+        "deliver",
+        "--api_key_path",
+        "$RUNNER_TEMP/asc-api-key.json",
+        "--app_version",
+        "$(jq -r .version ../../package.json)"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "fastlane deliver",
+        "job": "publish-ios",
+        "step": 9,
+        "conditional": true
+      },
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "configured_in": "packages/mobile-client/ios/App/fastlane/Deliverfile:14",
+      "declared_in": ".github/workflows/publish-ios.yml:141",
+      "has": "bin/fastlane\" deliver",
+      "needs": {
+        "tools": [
+          {
+            "name": "fastlane",
+            "at": ".github/workflows/publish-ios.yml:137"
+          }
+        ],
+        "env": [
+          {
+            "name": "APP_STORE_CONNECT_API_KEY_ID",
+            "at": ".github/workflows/publish-ios.yml:130"
+          },
+          {
+            "name": "APP_STORE_CONNECT_API_ISSUER_ID",
+            "at": ".github/workflows/publish-ios.yml:131"
+          },
+          {
+            "name": "APP_STORE_CONNECT_API_KEY_P8",
+            "at": ".github/workflows/publish-ios.yml:132"
+          }
+        ]
+      },
+      "what": "Publishes the text and the screenshots of the App Store page of a release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pipx",
+        "run",
+        "--spec",
+        "codemagic-cli-tools==0.70.0",
+        "app-store-connect",
+        "publish",
+        "--path",
+        "$ARTIFACT_PATH",
+        "--platform",
+        "$PLATFORM",
+        "--max-find-build-wait",
+        "45",
+        "--max-build-processing-wait",
+        "45",
+        "--testflight",
+        "--beta-group",
+        "Beta testers",
+        "--expire-build-submitted-for-review",
+        "--whats-new",
+        "Full release notes: https://actualbudget.org/docs/releases",
+        "${EXTRA_ARGS[@]}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/app-store-connect-publish/action.yml:46",
+      "has": "app-store-connect publish",
+      "needs": {
+        "tools": [
+          {
+            "name": "pipx",
+            "at": ".github/actions/app-store-connect-publish/action.yml:46"
+          }
+        ],
+        "env": [
+          {
+            "name": "APP_STORE_CONNECT_KEY_IDENTIFIER",
+            "at": ".github/actions/app-store-connect-publish/action.yml:31"
+          },
+          {
+            "name": "APP_STORE_CONNECT_ISSUER_ID",
+            "at": ".github/actions/app-store-connect-publish/action.yml:32"
+          },
+          {
+            "name": "APP_STORE_CONNECT_PRIVATE_KEY",
+            "at": ".github/actions/app-store-connect-publish/action.yml:33"
+          },
+          {
+            "name": "ARTIFACT_PATH",
+            "at": ".github/actions/app-store-connect-publish/action.yml:34"
+          },
+          {
+            "name": "PLATFORM",
+            "at": ".github/actions/app-store-connect-publish/action.yml:35"
+          },
+          {
+            "name": "SUBMIT_FOR_REVIEW",
+            "at": ".github/actions/app-store-connect-publish/action.yml:36"
+          }
+        ]
+      },
+      "what": "The step of the shared action that uploads an ipa or a pkg to App Store Connect, for the iOS and the Mac app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@actual-app/sync-server",
+      "root": ".",
+      "argv": [
+        "fly",
+        "launch",
+        "--image",
+        "actualbudget/actual-server:latest"
+      ],
+      "port": 5006,
+      "port_in": "packages/docs/static/fly.toml:15",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "packages/docs/static/fly.toml:1",
+      "declared_in": "packages/docs/docs/install/fly.md:103",
+      "has": "fly launch --image actualbudget/actual-server:latest",
+      "needs": {
+        "tools": [
+          {
+            "name": "fly",
+            "at": "packages/docs/docs/install/fly.md:103"
+          }
+        ]
+      },
+      "what": "Creates the Fly.io app of a person's own server from the published image.",
+      "note": "It runs in the folder where the person put the fly.toml of the documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@actual-app/sync-server",
+      "root": ".",
+      "argv": [
+        "fly",
+        "deploy",
+        "--image",
+        "actualbudget/actual-server:latest",
+        "your-app-name"
+      ],
+      "port": 5006,
+      "port_in": "packages/docs/static/fly.toml:15",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "packages/docs/static/fly.toml:1",
+      "declared_in": "packages/docs/docs/install/fly.md:153",
+      "has": "fly deploy --image actualbudget/actual-server:latest your-app-name",
+      "needs": {
+        "tools": [
+          {
+            "name": "fly",
+            "at": "packages/docs/docs/install/fly.md:153"
+          }
+        ]
+      },
+      "what": "Updates that app to the latest published image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@actual-app/sync-server",
+      "root": ".",
+      "argv": [
+        "fly",
+        "deploy"
+      ],
+      "port": 5006,
+      "port_in": "packages/docs/static/fly.toml:15",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "packages/docs/static/fly.toml:1",
+      "declared_in": "packages/docs/docs/install/fly.md:161",
+      "has": "fly deploy",
+      "needs": {
+        "tools": [
+          {
+            "name": "fly",
+            "at": "packages/docs/docs/install/fly.md:161"
+          }
+        ]
+      },
+      "what": "Deploys that app again from the folder with its fly.toml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "@actual-app/sync-server",
+      "root": ".",
+      "argv": [
+        "fly",
+        "deploy",
+        "--image",
+        "actualbudget/actual-server:nightly",
+        "--app",
+        "fly-actual-rushing-waters-9999",
+        "--remote-only",
+        "--no-cache"
+      ],
+      "port": 5006,
+      "port_in": "packages/docs/static/fly.toml:15",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "packages/docs/static/fly.toml:1",
+      "declared_in": "packages/docs/docs/install/fly.md:188",
+      "has": "fly deploy --image actualbudget/actual-server:nightly --app fly-actual-rushing-waters-9999 --remote-only --no-cache",
+      "needs": {
+        "tools": [
+          {
+            "name": "fly",
+            "at": "packages/docs/docs/install/fly.md:188"
+          }
+        ]
+      },
+      "what": "Moves that app to the nightly image.",
       "in_daodan": "not measured"
     }
   ],
@@ -3652,7 +5589,8 @@
       "units": [
         "@actual-app/sync-server",
         "@actual-app/core",
-        "mobile-client"
+        "mobile-client",
+        "plugins-service"
       ],
       "used_for": [
         "starts",
@@ -3676,6 +5614,66 @@
         {
           "where": "script",
           "at": "packages/sync-server/package.json:81",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "packages/sync-server/docker/ubuntu.Dockerfile:42",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "packages/sync-server/docker/alpine.Dockerfile:51",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/sync-server/package.json:82",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/sync-server/package.json:83",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/sync-server/package.json:84",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/sync-server/package.json:85",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/loot-core/package.json:188",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/loot-core/package.json:189",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/plugins-service/package.json:9",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/plugins-service/package.json:10",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/plugins-service/package.json:11",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/mobile-client/package.json:14",
           "how": "literal"
         }
       ],
@@ -3705,6 +5703,11 @@
         {
           "where": "script",
           "at": "packages/desktop-client/package.json:138",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "packages/docs/static/fly.toml:2",
           "how": "literal"
         }
       ],
@@ -3784,6 +5787,21 @@
           "where": "script",
           "at": "packages/loot-core/vite.config.mts:116",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "packages/desktop-electron/index.ts:78",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "packages/desktop-electron/index.ts:443",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "packages/sync-server/bin/actual-server.js:66",
+          "how": "reference"
         }
       ],
       "what": "Data folder of the server, of the desktop app, of the library and of the command line."
@@ -3901,6 +5919,11 @@
         {
           "where": "script",
           "at": "packages/sync-server/bin/actual-server.js:96",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "packages/sync-server/bin/actual-server.js:107",
           "how": "reference"
         }
       ],
@@ -4883,6 +6906,16 @@
           "where": "ci",
           "at": ".github/workflows/e2e-test.yml:88",
           "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/e2e-test.yml:143",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/e2e-test.yml:248",
+          "how": "literal"
         }
       ],
       "what": "Port of the client under test."
@@ -5081,6 +7114,11 @@
           "where": "script",
           "at": "packages/cli/src/config.test.ts:169",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "packages/cli/README.md:208",
+          "how": "literal"
         }
       ],
       "what": "Address of the server for the command line and the library."
@@ -5244,6 +7282,11 @@
         {
           "where": "script",
           "at": "packages/cli/src/config.test.ts:381",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "packages/cli/README.md:210",
           "how": "literal"
         }
       ],
@@ -5650,7 +7693,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-ios.yml:70",
+      "read_in": ".github/workflows/publish-ios.yml:75",
       "required": true,
       "default_in": null,
       "set_in": [
@@ -5669,7 +7712,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-ios.yml:71",
+      "read_in": ".github/workflows/publish-ios.yml:80",
       "required": true,
       "default_in": null,
       "set_in": [
@@ -5688,7 +7731,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-ios.yml:91",
+      "read_in": [
+        ".github/workflows/publish-ios.yml:93",
+        ".github/workflows/publish-ios.yml:139"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -5712,7 +7758,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-ios.yml:99",
+      "read_in": [
+        ".github/workflows/publish-ios.yml:102",
+        ".github/workflows/publish-ios.yml:139"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -5736,7 +7785,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/publish-ios.yml:100",
+      "read_in": [
+        ".github/workflows/publish-ios.yml:102",
+        ".github/workflows/publish-ios.yml:139"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -5882,6 +7934,11 @@
           "where": "ci",
           "at": ".github/workflows/publish-microsoft-store.yml:104",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-microsoft-store.yml:110",
+          "how": "secret"
         }
       ],
       "what": "Product of the store."
@@ -5939,6 +7996,11 @@
           "where": "ci",
           "at": ".github/workflows/docker-release.yml:70",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-nightly.yml:65",
+          "how": "secret"
         }
       ],
       "what": "Account of Docker Hub."
@@ -5957,6 +8019,11 @@
         {
           "where": "ci",
           "at": ".github/workflows/docker-release.yml:71",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-nightly.yml:66",
           "how": "secret"
         }
       ],
@@ -6013,6 +8080,41 @@
         {
           "where": "ci",
           "at": ".github/workflows/electron-master.yml:31",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-nightly.yml:74",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-nightly.yml:117",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-release.yml:78",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/e2e-vrt-comment.yml:26",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/migration-warnings-comment.yml:33",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/vrt-update-apply.yml:27",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/vrt-update-apply.yml:35",
           "how": "secret"
         }
       ],
@@ -6107,6 +8209,16 @@
           "where": "ci",
           "at": ".github/workflows/discord-release-notifications.yml:33",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/discord-release-notifications.yml:45",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly-theme-catalog-scan.yml:42",
+          "how": "secret"
         }
       ],
       "what": "Webhook of the notices."
@@ -6125,6 +8237,11 @@
         {
           "where": "ci",
           "at": ".github/workflows/publish-flathub.yml:105",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-flathub.yml:128",
           "how": "secret"
         }
       ],
@@ -6183,6 +8300,11 @@
           "where": "ci",
           "at": ".github/workflows/vrt-update-apply.yml:64",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/vrt-update-apply.yml:133",
+          "how": "secret"
         }
       ],
       "what": "Token that pushes renewed screenshots."
@@ -6196,7 +8318,15 @@
       "used_for": [
         "release"
       ],
-      "read_in": "packages/ci-actions/bin/release-notes-generate.mjs:10",
+      "read_in": [
+        "packages/ci-actions/bin/release-notes-generate.mjs:10",
+        ".github/workflows/cut-release-branch.yml:59",
+        ".github/workflows/cut-release-branch.yml:81",
+        ".github/workflows/cut-release-branch.yml:82",
+        ".github/workflows/cut-release-branch.yml:130",
+        ".github/workflows/release-notes.yml:83",
+        ".github/workflows/release-notes.yml:90"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -6217,7 +8347,50 @@
       "used_for": [
         "release"
       ],
-      "read_in": "packages/ci-actions/bin/get-next-package-version.ts:83",
+      "read_in": [
+        "packages/ci-actions/bin/get-next-package-version.ts:83",
+        ".github/actions/setup/action.yml:32",
+        ".github/workflows/cut-release-branch.yml:60",
+        ".github/workflows/cut-release-branch.yml:69",
+        ".github/workflows/cut-release-branch.yml:72",
+        ".github/workflows/e2e-vrt-comment.yml:37",
+        ".github/workflows/e2e-vrt-comment.yml:45",
+        ".github/workflows/e2e-vrt-comment.yml:46",
+        ".github/workflows/e2e-vrt-comment.yml:47",
+        ".github/workflows/e2e-vrt-comment.yml:50",
+        ".github/workflows/e2e-vrt-comment.yml:53",
+        ".github/workflows/electron-master.yml:28",
+        ".github/workflows/electron-master.yml:83",
+        ".github/workflows/publish-crdt.yml:44",
+        ".github/workflows/publish-crdt.yml:47",
+        ".github/workflows/publish-flathub.yml:54",
+        ".github/workflows/publish-flathub.yml:55",
+        ".github/workflows/publish-microsoft-store.yml:54",
+        ".github/workflows/publish-microsoft-store.yml:55",
+        ".github/workflows/release-notes.yml:58",
+        ".github/workflows/release-notes.yml:61",
+        ".github/workflows/release-notes.yml:84",
+        ".github/workflows/release-notes.yml:85",
+        ".github/workflows/release-notes.yml:93",
+        ".github/workflows/release-notes.yml:96",
+        ".github/workflows/release-notes.yml:98",
+        ".github/workflows/vrt-update-apply.yml:52",
+        ".github/workflows/vrt-update-apply.yml:53",
+        ".github/workflows/vrt-update-apply.yml:54",
+        ".github/workflows/vrt-update-apply.yml:88",
+        ".github/workflows/vrt-update-apply.yml:89",
+        ".github/workflows/vrt-update-apply.yml:111",
+        ".github/workflows/vrt-update-apply.yml:118",
+        ".github/workflows/vrt-update-apply.yml:121",
+        ".github/workflows/vrt-update-apply.yml:122",
+        ".github/workflows/vrt-update-generate.yml:141",
+        ".github/workflows/vrt-update-generate.yml:146",
+        ".github/workflows/vrt-update-generate.yml:210",
+        ".github/workflows/vrt-update-generate.yml:215",
+        ".github/workflows/vrt-update-generate.yml:268",
+        ".github/workflows/vrt-update-generate.yml:293",
+        ".github/workflows/vrt-update-generate.yml:298"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -6233,7 +8406,11 @@
       "used_for": [
         "release"
       ],
-      "read_in": "packages/ci-actions/bin/release-notes-check.mjs:31",
+      "read_in": [
+        "packages/ci-actions/bin/release-notes-check.mjs:31",
+        ".github/workflows/publish-ios.yml:122",
+        ".github/workflows/publish-mac-app-store.yml:103"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -6249,7 +8426,7 @@
         "release"
       ],
       "read_in": "packages/ci-actions/bin/release-notes-generate.mjs:80",
-      "required": false,
+      "required": true,
       "default_in": null,
       "set_in": [],
       "what": "Who started the run, set by the runner."
@@ -6263,7 +8440,23 @@
       "used_for": [
         "release"
       ],
-      "read_in": "packages/ci-actions/bin/release-notes-generate.mjs:111",
+      "read_in": [
+        "packages/ci-actions/bin/release-notes-generate.mjs:111",
+        ".github/workflows/cut-release-branch.yml:171",
+        ".github/workflows/cut-release-branch.yml:177",
+        ".github/workflows/publish-ios.yml:73",
+        ".github/workflows/publish-ios.yml:75",
+        ".github/workflows/publish-ios.yml:80",
+        ".github/workflows/publish-ios.yml:85",
+        ".github/workflows/publish-ios.yml:93",
+        ".github/workflows/publish-ios.yml:94",
+        ".github/workflows/publish-ios.yml:102",
+        ".github/workflows/publish-ios.yml:108",
+        ".github/workflows/publish-ios.yml:109",
+        ".github/workflows/publish-ios.yml:136",
+        ".github/workflows/publish-ios.yml:140",
+        ".github/workflows/publish-ios.yml:142"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -6508,7 +8701,7 @@
     {
       "name": "NETLIFY_API_TOKEN",
       "secret": true,
-      "required": false,
+      "required": true,
       "units": [],
       "read_in": ".github/workflows/netlify-release.yml:48",
       "default_in": null,
@@ -6522,12 +8715,12 @@
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Secret of the release environment that holds the deploy token of Netlify; the workflow passes it as NETLIFY_AUTH_TOKEN."
     },
     {
       "name": "APP_STORE_CONNECT_API_KEY_ID",
       "secret": true,
-      "required": false,
+      "required": true,
       "units": [],
       "read_in": ".github/workflows/publish-ios.yml:151",
       "default_in": null,
@@ -6541,17 +8734,27 @@
           "where": "ci",
           "at": ".github/workflows/publish-mac-app-store.yml:111",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-ios.yml:99",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-ios.yml:130",
+          "how": "secret"
         }
       ],
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Secret of the release environment with the identifier of the App Store Connect key; the workflows pass it to xcodebuild, to fastlane and to the upload action."
     },
     {
       "name": "APP_STORE_CONNECT_API_ISSUER_ID",
       "secret": true,
-      "required": false,
+      "required": true,
       "units": [],
       "read_in": ".github/workflows/publish-ios.yml:152",
       "default_in": null,
@@ -6565,17 +8768,27 @@
           "where": "ci",
           "at": ".github/workflows/publish-mac-app-store.yml:112",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-ios.yml:100",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-ios.yml:131",
+          "how": "secret"
         }
       ],
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Secret of the release environment with the issuer of the App Store Connect key."
     },
     {
       "name": "APP_STORE_CONNECT_API_KEY_P8",
       "secret": true,
-      "required": false,
+      "required": true,
       "units": [],
       "read_in": ".github/workflows/publish-ios.yml:153",
       "default_in": null,
@@ -6589,12 +8802,931 @@
           "where": "ci",
           "at": ".github/workflows/publish-mac-app-store.yml:113",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-ios.yml:91",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-ios.yml:132",
+          "how": "secret"
         }
       ],
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Secret of the release environment with the private key of App Store Connect, the text of a p8 file."
+    },
+    {
+      "name": "APPLE_SIGNING_P12_BASE64",
+      "secret": true,
+      "units": [
+        "desktop-electron",
+        "mobile-client"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish-ios.yml:70",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-ios.yml:70",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-mac-app-store.yml:82",
+          "how": "secret"
+        }
+      ],
+      "what": "Secret of the release environment with the Apple Distribution certificate; passed as P12_BASE64 and CSC_LINK."
+    },
+    {
+      "name": "APPLE_SIGNING_P12_PASSWORD",
+      "secret": true,
+      "units": [
+        "desktop-electron",
+        "mobile-client"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish-ios.yml:71",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-ios.yml:71",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-mac-app-store.yml:83",
+          "how": "secret"
+        }
+      ],
+      "what": "Secret with the password of that certificate; passed as P12_PASSWORD and CSC_KEY_PASSWORD."
+    },
+    {
+      "name": "APPLE_MAS_INSTALLER_P12_BASE64",
+      "secret": true,
+      "units": [
+        "desktop-electron"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish-mac-app-store.yml:84",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-mac-app-store.yml:84",
+          "how": "secret"
+        }
+      ],
+      "what": "Secret with the certificate that signs the Mac installer; passed as CSC_INSTALLER_LINK."
+    },
+    {
+      "name": "APPLE_MAS_INSTALLER_P12_PASSWORD",
+      "secret": true,
+      "units": [
+        "desktop-electron"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish-mac-app-store.yml:85",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-mac-app-store.yml:85",
+          "how": "secret"
+        }
+      ],
+      "what": "Secret with the password of the installer certificate; passed as CSC_INSTALLER_KEY_PASSWORD."
+    },
+    {
+      "name": "APPLE_MAS_PROVISIONING_PROFILE_BASE64",
+      "secret": true,
+      "units": [
+        "desktop-electron"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish-mac-app-store.yml:76",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-mac-app-store.yml:76",
+          "how": "secret"
+        }
+      ],
+      "what": "Secret with the provisioning profile of the Mac App Store; passed as PROFILE_BASE64."
+    },
+    {
+      "name": "WEBLATE_API_KEY_CI_STRINGS",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/i18n-string-extract-master.yml:37",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/i18n-string-extract-master.yml:37",
+          "how": "secret"
+        }
+      ],
+      "what": "Repository secret with the key of Weblate; passed as WEBLATE_API_KEY."
+    },
+    {
+      "name": "NPM_DIST_TAG",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish-npm-packages.yml:122",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-npm-packages.yml:104",
+          "how": "literal"
+        }
+      ],
+      "what": "Tag of the npm publication: nightly for a scheduled or manual run, empty for a version tag."
+    },
+    {
+      "name": "E2E_SHARD_TOTAL",
+      "secret": false,
+      "units": [
+        "@actual-app/web"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/e2e-test.yml:92",
+      "required": false,
+      "default_in": ".github/workflows/e2e-test.yml:92",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/e2e-test.yml:92",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/e2e-test.yml:252",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/e2e-test.yml:147",
+          "how": "variable"
+        }
+      ],
+      "what": "Repository variable with the number of shards; three when it is not set."
+    },
+    {
+      "name": "FASTLANE_SKIP_UPDATE_CHECK",
+      "secret": false,
+      "units": [
+        "packages/mobile-client/ios/App"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish-ios.yml:133",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-ios.yml:133",
+          "how": "literal"
+        }
+      ],
+      "what": "Keeps fastlane from looking for a newer version; fastlane reads it."
+    },
+    {
+      "name": "FASTLANE_OPT_OUT_USAGE",
+      "secret": false,
+      "units": [
+        "packages/mobile-client/ios/App"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish-ios.yml:134",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-ios.yml:134",
+          "how": "literal"
+        }
+      ],
+      "what": "Switches the usage data of fastlane off; fastlane reads it."
+    },
+    {
+      "name": "GEM_HOME",
+      "secret": false,
+      "units": [
+        "packages/mobile-client/ios/App"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish-ios.yml:141",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-ios.yml:136",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder where the release installs fastlane."
+    },
+    {
+      "name": "ARTIFACT_PATH",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/actions/app-store-connect-publish/action.yml:47",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/app-store-connect-publish/action.yml:34",
+          "how": "reference"
+        }
+      ],
+      "what": "Package that the App Store Connect action uploads."
+    },
+    {
+      "name": "PLATFORM",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/actions/app-store-connect-publish/action.yml:47",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/app-store-connect-publish/action.yml:35",
+          "how": "reference"
+        }
+      ],
+      "what": "Apple platform of that package, IOS or MAC_OS."
+    },
+    {
+      "name": "SUBMIT_FOR_REVIEW",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/actions/app-store-connect-publish/action.yml:39",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/app-store-connect-publish/action.yml:36",
+          "how": "reference"
+        }
+      ],
+      "what": "Whether that upload is also sent to review."
+    },
+    {
+      "name": "TAG",
+      "secret": false,
+      "units": [
+        "desktop-electron"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/electron-master.yml:48",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/electron-master.yml:33",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/electron-master.yml:145",
+          "how": "reference"
+        }
+      ],
+      "what": "Tag of the GitHub release that receives the desktop packages."
+    },
+    {
+      "name": "RELEASE_NOTES",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/electron-master.yml:48",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/electron-master.yml:34",
+          "how": "literal"
+        }
+      ],
+      "what": "Text of the draft GitHub release."
+    },
+    {
+      "name": "GH_REPO",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/electron-master.yml:32",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/electron-master.yml:32",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/electron-master.yml:144",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/issues-close-feature-requests.yml:16",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/issues-remove-help-wanted.yml:18",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ai-generated-label.yml:27",
+          "how": "reference"
+        }
+      ],
+      "what": "Repository on which gh works; gh reads it."
+    },
+    {
+      "name": "EVENT_NAME",
+      "secret": false,
+      "units": [
+        "desktop-electron"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish-flathub.yml:36",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-flathub.yml:32",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-microsoft-store.yml:32",
+          "how": "reference"
+        }
+      ],
+      "what": "Event that started the store publication, a release or a run by hand."
+    },
+    {
+      "name": "RELEASE_TAG",
+      "secret": false,
+      "units": [
+        "desktop-electron"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish-flathub.yml:37",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-flathub.yml:33",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-microsoft-store.yml:33",
+          "how": "reference"
+        }
+      ],
+      "what": "Tag of the published release to send to the store."
+    },
+    {
+      "name": "INPUT_TAG",
+      "secret": false,
+      "units": [
+        "desktop-electron"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish-flathub.yml:39",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-flathub.yml:34",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-microsoft-store.yml:34",
+          "how": "reference"
+        }
+      ],
+      "what": "Tag typed for a store publication started by hand."
+    },
+    {
+      "name": "INPUT_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/cut-release-branch.yml:51",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cut-release-branch.yml:48",
+          "how": "reference"
+        }
+      ],
+      "what": "Version typed for the cut of the release branch; when it is empty the script computes it."
+    },
+    {
+      "name": "INPUT_DATE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/cut-release-branch.yml:68",
+      "required": false,
+      "default_in": ".github/workflows/cut-release-branch.yml:72",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cut-release-branch.yml:66",
+          "how": "reference"
+        }
+      ],
+      "what": "Release date typed for the cut; when it is empty, the first day of the next month."
+    },
+    {
+      "name": "IMAGES",
+      "secret": false,
+      "units": [
+        "@actual-app/sync-server"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/docker-release.yml:51",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-nightly.yml:19",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-release.yml:13",
+          "how": "literal"
+        }
+      ],
+      "what": "Names of the server image in Docker Hub and in the GitHub container registry."
+    },
+    {
+      "name": "TAGS",
+      "secret": false,
+      "units": [
+        "@actual-app/sync-server"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/docker-release.yml:54",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-nightly.yml:27",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker-release.yml:23",
+          "how": "literal"
+        }
+      ],
+      "what": "Rules that give the tags of the image."
+    },
+    {
+      "name": "DEBUG",
+      "secret": false,
+      "units": [
+        "@actual-app/sync-server"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/docs/docs/troubleshooting/server.md:17",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Namespaces whose diagnostics the server prints, such as actual:config; the debug package reads it (packages/sync-server/src/load-config.js:13). The sensitive namespaces print secrets."
+    },
+    {
+      "name": "NO_COLOR",
+      "secret": false,
+      "units": [
+        "@actual-app/sync-server"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/sync-server/src/util/middlewares.ts:61",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Takes the colours out of the request log when it is present."
+    },
+    {
+      "name": "NODE_EXTRA_CA_CERTS",
+      "secret": false,
+      "units": [
+        "@actual-app/sync-server",
+        "@actual-app/api"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/docs/docs/config/https.md:23",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "packages/docs/docs/config/https.md:23",
+          "how": "literal"
+        }
+      ],
+      "what": "File with a self-signed certificate to trust, for the health check and for the clients of the library; Node reads it."
+    },
+    {
+      "name": "NODE_TLS_REJECT_UNAUTHORIZED",
+      "secret": false,
+      "units": [
+        "@actual-app/cli",
+        "@actual-app/api"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/docs/docs/api/cli.md:447",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "packages/docs/docs/api/cli.md:447",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "packages/docs/docs/api/cli.md:453",
+          "how": "literal"
+        }
+      ],
+      "what": "Switches the check of the server's certificate off for the command line and the library; Node reads it."
+    },
+    {
+      "name": "TINI_SUBREAPER",
+      "secret": false,
+      "units": [
+        "@actual-app/sync-server"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "packages/docs/static/fly.toml:3",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "packages/docs/static/fly.toml:3",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes tini collect the orphan processes on Fly.io; tini reads it."
+    },
+    {
+      "name": "USE_SSH",
+      "secret": false,
+      "units": [
+        "docs"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "packages/docs/README.md:73",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "packages/docs/README.md:73",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes docusaurus deploy push with SSH; Docusaurus reads it. One of USE_SSH and GIT_USER is needed."
+    },
+    {
+      "name": "GIT_USER",
+      "secret": false,
+      "units": [
+        "docs"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "packages/docs/README.md:79",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "packages/docs/README.md:79",
+          "how": "literal"
+        }
+      ],
+      "what": "GitHub user with whom docusaurus deploy pushes; Docusaurus reads it. One of USE_SSH and GIT_USER is needed."
+    },
+    {
+      "name": "USERNAME",
+      "secret": false,
+      "units": [
+        "@actual-app/sync-server"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/sync-server/docker/ubuntu.Dockerfile:38",
+      "required": false,
+      "default_in": "packages/sync-server/docker/ubuntu.Dockerfile:34",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "packages/sync-server/docker/ubuntu.Dockerfile:34",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "packages/sync-server/docker/alpine.Dockerfile:44",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "sync-server.Dockerfile:60",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the user of the server image, a build argument."
+    },
+    {
+      "name": "USER_UID",
+      "secret": false,
+      "units": [
+        "@actual-app/sync-server"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/sync-server/docker/ubuntu.Dockerfile:38",
+      "required": false,
+      "default_in": "packages/sync-server/docker/ubuntu.Dockerfile:35",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "packages/sync-server/docker/ubuntu.Dockerfile:35",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "packages/sync-server/docker/alpine.Dockerfile:45",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "sync-server.Dockerfile:61",
+          "how": "literal"
+        }
+      ],
+      "what": "Number of that user, a build argument."
+    },
+    {
+      "name": "USER_GID",
+      "secret": false,
+      "units": [
+        "@actual-app/sync-server"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "packages/sync-server/docker/ubuntu.Dockerfile:38",
+      "required": false,
+      "default_in": "packages/sync-server/docker/ubuntu.Dockerfile:36",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "packages/sync-server/docker/ubuntu.Dockerfile:36",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "packages/sync-server/docker/alpine.Dockerfile:46",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "sync-server.Dockerfile:62",
+          "how": "literal"
+        }
+      ],
+      "what": "Group of that user, a build argument."
+    },
+    {
+      "name": "npm_package_version",
+      "secret": false,
+      "units": [
+        "mobile-client"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "packages/mobile-client/package.json:14",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Version of the manifest, set by yarn when it runs a script; it becomes the version of the iOS app."
+    },
+    {
+      "name": "ACT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": ".github/actions/setup/action.yml:29",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by the act program when a person runs the workflows on a computer: the set-up then installs yarn and leaves the translations out, and the package workflow skips the upload of its artifacts."
+    },
+    {
+      "name": "GITHUB_REF_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/electron-master.yml:28",
+        ".github/workflows/electron-master.yml:83"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Name of the tag that started the run, set by the runner; the version of the desktop release comes from it."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/e2e-test.yml:88",
+        ".github/workflows/e2e-test.yml:143",
+        ".github/workflows/e2e-test.yml:248",
+        ".github/workflows/publish-flathub.yml:96",
+        ".github/workflows/publish-flathub.yml:97"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "File with which a step passes variables to the next ones, set by the runner."
+    },
+    {
+      "name": "GITHUB_WORKSPACE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/e2e-test.yml:80",
+        ".github/workflows/api-browser-test.yml:36",
+        ".github/workflows/e2e-test.yml:135",
+        ".github/workflows/e2e-test.yml:196",
+        ".github/workflows/e2e-test.yml:240",
+        ".github/workflows/vrt-update-generate.yml:117",
+        ".github/workflows/vrt-update-generate.yml:183",
+        ".github/workflows/vrt-update-generate.yml:257"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the checkout, set by the runner."
+    },
+    {
+      "name": "GITHUB_BASE_REF",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release-notes.yml:53",
+        ".github/workflows/release-notes.yml:54"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Target branch of the pull request, set by the runner; the check of the release notes compares with it."
+    },
+    {
+      "name": "GITHUB_SERVER_URL",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release-notes.yml:90",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Address of GitHub, set by the runner; the release notes workflow builds the address of the repository with it."
     }
   ],
   "logins": [
@@ -6666,7 +9798,9 @@
         "env": [],
         "at": "packages/sync-server/src/accounts/password.js:56"
       },
-      "needed_for": [],
+      "needed_for": [
+        "Sign-in through a trusted proxy"
+      ],
       "what": "Header login: a trusted proxy sends the server's password in a header."
     },
     {
@@ -6682,7 +9816,10 @@
         "at": "packages/sync-server/src/accounts/password.js:148"
       },
       "needed_for": [
-        "Device sync"
+        "Device sync",
+        "Whole-file upload",
+        "Budget download",
+        "Server preferences"
       ],
       "what": "Every other route asks for the session identifier the login gave."
     },
@@ -6699,7 +9836,9 @@
         "at": "packages/sync-server/src/app-api-keys.ts:47"
       },
       "needed_for": [
-        "Command on a budget"
+        "Request with an API key",
+        "Command on a budget",
+        "Bank sync from a script"
       ],
       "what": "A key a signed-in user creates for some budgets."
     },
@@ -6717,9 +9856,10 @@
         "user": "admin"
       },
       "needed_for": [
-        "tests of @actual-app/sync-server"
+        "Checks of a change"
       ],
-      "what": "The tests create an administrator with its sessions."
+      "what": "The tests create an administrator with its sessions.",
+      "note": "Command context · tests of @actual-app/sync-server."
     },
     {
       "interface": null,
@@ -6735,9 +9875,10 @@
         "user": "user"
       },
       "needed_for": [
-        "tests of @actual-app/sync-server"
+        "Checks of a change"
       ],
-      "what": "The tests create a basic user too."
+      "what": "The tests create a basic user too.",
+      "note": "Command context · tests of @actual-app/sync-server."
     },
     {
       "interface": "Command line",
@@ -6801,26 +9942,26 @@
     {
       "class": "other_kind",
       "unit": "actual",
-      "what": "lint, lint:fix, knip, constraints, typecheck, check:tsconfig-references, sync:tsconfig-references, generate:release-notes, playwright.",
-      "why": "Checks, formatting and release note generation."
+      "what": "lint, lint:fix, knip, constraints, typecheck, check:tsconfig-references, sync:tsconfig-references, generate:release-notes and playwright of package.json; the pre-commit hook .husky/pre-commit.",
+      "why": "Checks, formatting and release note generation have no kind among the commands."
     },
     {
       "class": "other_kind",
       "unit": "@actual-app/api",
-      "what": "typecheck; yarn pack in CI.",
-      "why": "Type check and packaging."
+      "what": "typecheck.",
+      "why": "A type check has no kind among the commands."
     },
     {
       "class": "other_kind",
       "unit": "@actual-app/ci-actions",
-      "what": "tsx, typecheck; check-migrations, get-next-package-version, release-notes and bundle-stats scripts in the workflows.",
-      "why": "Checks and release."
+      "what": "tsx, typecheck; check-migrations, get-next-package-version, release-notes and bundle-stats scripts in the workflows; npm version with the nightly number in publish-npm-packages.yml:42 to 46 and publish-nightly-electron.yml:88.",
+      "why": "Checks of a pull request and support of the release; they publish nothing."
     },
     {
       "class": "other_kind",
       "unit": "@actual-app/cli",
-      "what": "typecheck; yarn pack in CI.",
-      "why": "Type check and packaging."
+      "what": "typecheck.",
+      "why": "A type check has no kind among the commands."
     },
     {
       "class": "other_kind",
@@ -6831,8 +9972,8 @@
     {
       "class": "other_kind",
       "unit": "@actual-app/crdt",
-      "what": "typecheck and yarn pack in CI.",
-      "why": "Static checks and packing precede publication."
+      "what": "typecheck.",
+      "why": "A type check has no kind among the commands."
     },
     {
       "class": "other_kind",
@@ -6855,14 +9996,8 @@
     {
       "class": "other_kind",
       "unit": "@actual-app/core",
-      "what": "typecheck, prepack, postpack.",
-      "why": "Type check and packaging."
-    },
-    {
-      "class": "other_kind",
-      "unit": "mobile-client",
-      "what": "build:ipa and release:android.",
-      "why": "Signed release builds; build:ipa runs in publish-ios.yml:103."
+      "what": "typecheck and postpack.",
+      "why": "postpack puts the manifest back after yarn pack; a type check has no kind."
     },
     {
       "class": "other_kind",
@@ -6873,26 +10008,26 @@
     {
       "class": "other_kind",
       "unit": "@actual-app/sync-server",
-      "what": "typecheck, reset-password, disable-openid, health-check; node build/bin/actual-server.js --version in check.yml:100.",
-      "why": "Type check and administration."
+      "what": "typecheck.",
+      "why": "A type check has no kind among the commands."
     },
     {
       "class": "no_tests",
       "unit": "packages/mobile-client/ios/App",
       "what": "The Xcode project has no test target.",
-      "why": "The Podfile and the tracked files hold only App."
+      "why": "The Podfile and App.xcodeproj/project.pbxproj name only the target App."
     },
     {
       "class": "no_tests",
       "unit": "plugins-service",
       "what": "The plugin worker has no tests.",
-      "why": "No test file."
+      "why": "git ls-files packages/plugins-service holds no test file and the manifest has no test script."
     },
     {
       "class": "no_tests",
       "unit": "@actual-app/vite-plugin-peggy",
       "what": "The grammar plugin has no tests.",
-      "why": "No test file."
+      "why": "git ls-files packages/vite-plugin-peggy holds no test file and the manifest has no test script."
     },
     {
       "class": "no_ui_tests",
@@ -6939,8 +10074,8 @@
     {
       "class": "secret_in_source",
       "unit": "@actual-app/sync-server",
-      "what": "Session identifiers of the tests are literals in packages/sync-server/vitest.globalSetup.js (lines 70 to 97) and passwords in the tests of the routes.",
-      "why": "Test values; they open nothing but the test database."
+      "what": "Session identifiers of the tests are literals in packages/sync-server/vitest.globalSetup.js (lines 39 and 78 to 97) and passwords in the tests of the routes.",
+      "why": "Test values that open nothing but the test database; secrets.json lists the ones with a name beside them."
     },
     {
       "class": "external_account_required",
@@ -6969,14 +10104,14 @@
     {
       "class": "outside_repository",
       "unit": "docs",
-      "what": "The deployment of the documentation site.",
-      "why": "No workflow deploys it; the Netlify configuration points to a set-up outside."
+      "what": "How the public site of the documentation is published.",
+      "why": "yarn deploy pushes to actualbudget.github.io (packages/docs/docusaurus.config.js:25), but no workflow runs it; packages/docs/docusaurus.netlify-config.js and packages/docs/static/_redirects are made for Netlify, whose project is configured outside the checkout."
     },
     {
       "class": "outside_repository",
       "unit": "@actual-app/web",
-      "what": "REVIEW_ID, BRANCH and COMMIT_REF are set by Netlify.",
-      "why": "The Netlify project of the previews is configured outside the checkout."
+      "what": "The Netlify previews of a pull request (demo, component catalogue and website) and the variables REVIEW_ID, BRANCH and COMMIT_REF that Netlify sets.",
+      "why": "The Netlify projects are configured outside the checkout: no netlify.toml is tracked and packages/docs/docs/contributing/preview-builds.md only describes the links."
     },
     {
       "class": "no_ui_tests",
@@ -6993,8 +10128,50 @@
     {
       "class": "no_tests",
       "unit": "mobile-client",
-      "what": "No dedicated tests command declared for mobile-client.",
-      "why": "Root orchestration or workspace commands run at whole_system level; no module-scoped command is declared."
+      "what": "mobile-client has no tests of its own scripts.",
+      "why": "packages/mobile-client/package.json has no test script, and the only tracked test files are the two Capacitor examples of the Android project, listed under app."
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "Workflows that check or maintain the repository: codeql.yml, dependency-review.yml, docs-spelling.yml, zizmor and the migration check in check.yml, crdt-version-check.yml, news-feed-check.yml, autofix.yml, size-compare.yml, nightly-theme-catalog-scan.yml, count-points.yml, stale.yml, do-not-merge.yml, ai-generated-label.yml, fork-pr-welcome.yml, the issues-*.yml workflows, release-notes.yml, migration-warnings-comment.yml, e2e-vrt-comment.yml and discord-release-notifications.yml; flatpak-builder-lint in electron-master.yml:96; yarn lage cache --prune 7 in .github/actions/setup/action.yml:70.",
+      "why": "Static analysis, labels, comments, notices and the cleaning of a cache: none of the kinds of command covers them."
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "cut-release-branch.yml opens the release branch and its notes, and i18n-string-extract-master.yml exchanges the strings with Weblate (wlc lock, push, pull and unlock, lines 55 to 107) and pushes to actualbudget/translations; vrt-update-apply.yml pushes the renewed screenshots to the branch of the pull request (line 139).",
+      "why": "They prepare a release, move translations or change a pull request; they do not publish the product. The extraction itself, yarn generate:i18n, has its entry."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "docs",
+      "what": "The port of the documentation started by docusaurus start and docusaurus serve.",
+      "why": "packages/docs/package.json:7 and :12 pass none and docusaurus.config.js sets none: it is the default of Docusaurus."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "desktop-electron",
+      "what": "The ports of the inspectors of the background process and of the embedded server.",
+      "why": "packages/desktop-electron/index.ts:331 and :458 pass --inspect without a port: Node chooses, and two processes ask for the same default."
+    },
+    {
+      "class": "not_established",
+      "unit": "@actual-app/sync-server",
+      "what": "How enable-openid.js is run.",
+      "why": "packages/sync-server/vite.config.mts:52 builds it, but no script of a manifest, workflow or page of the documentation starts it."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "Who reads ENV, set by the test scripts at packages/component-library/package.json:56 and packages/loot-core/package.json:191 and 192.",
+      "why": "No tracked file reads process.env.ENV; a dependency may, and the checkout does not hold the dependencies."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "Variables of single workflow steps left out of the list: STEPS_* and NEEDS_*, COMMENT_BODY, ISSUE_NUMBER, ISSUE_URL, REPO, HEAD_REF, HEAD_REPO, BASE_SHA, HEAD_SHA, TYPE, VRT_RESULT, APPLY_ERROR, GITHUB_PR_NUMBER, APPIMAGE_X64_SHA256, APPIMAGE_ARM64_SHA256 and WORKING_DIRECTORY.",
+      "why": "They only carry an output or a field of the event from one step to the next inside one workflow file, so no person gives them a value."
     }
   ]
 }

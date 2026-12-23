@@ -291,17 +291,7 @@
     {
       "tool": "gcc",
       "version": "14",
-      "declared_in": ".github/workflows/cmake.yml#jobs.netbsd"
-    },
-    {
-      "tool": "gcc",
-      "version": "14",
       "declared_in": "snap/snapcraft.yaml#parts.btop.make-parameters"
-    },
-    {
-      "tool": "node",
-      "version": "20.x",
-      "declared_in": ".github/workflows/test-snap-can-build.yml#jobs.build.strategy.matrix.node-version"
     }
   ],
   "dependencies": [
@@ -408,7 +398,7 @@
     "Linux GPU monitoring dynamically loads libnvidia-ml.so and librocm_smi64.so at runtime via dlopen/dlsym (with an optional static ROCm SMI build expecting an external, absent lib/rocm_smi_lib checkout when BTOP_RSMI_STATIC or RSMI_STATIC=true)",
     "tests/CMakeLists.txt declares GoogleTest via FetchContent (v1.17.0 with FIND_PACKAGE_ARGS NAMES GTest), gated by CMake's BUILD_TESTING (default ON), but .github/workflows/cmake.yml explicitly passes -DBUILD_TESTING=OFF so CI never compiles or runs unit tests",
     "btop's TUI uses direct ANSI/VT100 escape sequences and POSIX termios rather than ncurses or any external UI framework",
-    "snap/snapcraft.yaml builds with Makefile ADDFLAGS=\"-D SNAPPED\", while macOS and BSD collectors check the runtime environment variable BTOP_SNAPPED",
+    "snap/snapcraft.yaml builds with Makefile ADDFLAGS=\"-D SNAPPED\", while macOS and BSD collectors check the runtime environment variable BTOP_SNAPPED; the snap part clones https://github.com/aristocratos/btop, so it builds the upstream default branch and not the checkout",
     "custom CMake Find modules in cmake/ locate BSD system libraries (devstat, elf, kvm, proplib), and lowdown is optionally invoked by both CMake and Make to render manpage.md into btop.1"
   ],
   "cases": [

@@ -3,7 +3,7 @@
  "root": "sveltekit-realworld-df796708",
  "commit": "df796708040f5200ec572b28ab7f88ecee5794dd",
  "scope": "sistema",
- "made": "2026-11-29",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Conduit",
@@ -561,6 +561,14 @@
     },
     {
      "from": "Sign up",
+     "to": "Visitor",
+     "data": "return a form failure with HTTP 401 if the API reports errors, before setting the session cookie",
+     "kind": "trasferisce",
+     "cite": "src/routes/register/+page.server.js:24",
+     "has": "return fail(401, body)"
+    },
+    {
+     "from": "Sign up",
      "to": "Session cookie",
      "data": "base64-encoded user and JWT token",
      "kind": "scrive",
@@ -631,6 +639,14 @@
      "kind": "legge",
      "cite": "src/routes/login/+page.server.js:14",
      "has": "const body = await api.post('users/login'"
+    },
+    {
+     "from": "Sign in",
+     "to": "Visitor",
+     "data": "return a form failure with HTTP 401 if the API reports errors, before setting the session cookie",
+     "kind": "trasferisce",
+     "cite": "src/routes/login/+page.server.js:22",
+     "has": "return fail(401, body)"
     },
     {
      "from": "Sign in",
@@ -830,8 +846,8 @@
      "to": "Home feed",
      "data": "GET / with optional tag and page query parameters",
      "kind": "attiva",
-     "cite": "src/routes/+page.server.js:5",
-     "has": "export async function load({ locals, url })"
+     "cite": "src/routes/+page.server.js:6",
+     "has": "url.searchParams.get"
     },
     {
      "from": "Home feed",
@@ -948,8 +964,8 @@
      "to": "Article page",
      "data": "article slug in GET /article/[slug]",
      "kind": "attiva",
-     "cite": "src/routes/article/[slug]/+page.server.js:7",
-     "has": "export async function load({ locals, params })"
+     "cite": "src/routes/article/[slug]/+page.server.js:8",
+     "has": "await Promise.all("
     },
     {
      "from": "Article page",
@@ -1076,8 +1092,8 @@
      "to": "Article editor",
      "data": "article slug in GET /editor/[slug]",
      "kind": "attiva",
-     "cite": "src/routes/editor/[slug]/+page.server.js:4",
-     "has": "export async function load({ locals, params })"
+     "cite": "src/routes/editor/[slug]/+page.server.js:5",
+     "has": "if (!locals.user)"
     },
     {
      "from": "Article editor",
@@ -1378,8 +1394,8 @@
      "to": "User profile",
      "data": "username parameter in GET /profile/@[user]",
      "kind": "attiva",
-     "cite": "src/routes/profile/@[user]/+page.server.js:6",
-     "has": "export async function load(event)"
+     "cite": "src/routes/profile/@[user]/+page.server.js:7",
+     "has": "await get_articles"
     },
     {
      "from": "User profile",
@@ -1557,8 +1573,8 @@
      "to": "User profile",
      "data": "GET /profile request",
      "kind": "attiva",
-     "cite": "src/routes/profile/+page.js:3",
-     "has": "export async function load({ parent })"
+     "cite": "src/routes/profile/+page.js:5",
+     "has": "redirect(307"
     },
     {
      "from": "Signed-in user",

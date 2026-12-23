@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "youtube-downloader",
   "commit": "1a082671540dba077bb5792f691c9a4ed3c14524",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -326,6 +326,31 @@
       "has": "gh release upload",
       "what": "Upload assets to the GitHub release.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "YoutubeDownloader",
+      "root": "YoutubeDownloader",
+      "argv": [
+        "zip",
+        "-r",
+        "../YoutubeDownloader.${{ matrix.rid }}.zip",
+        "."
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/main.yml:182",
+      "has": "zip -r",
+      "what": "Package the downloaded artifact for the current runtime before the release upload.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "zip",
+            "at": ".github/workflows/main.yml:182"
+          }
+        ]
+      }
     }
   ],
   "environment": [
@@ -581,8 +606,8 @@
     {
       "class": "other_kind",
       "unit": null,
-      "what": "Non-lifecycle CI commands in .github/workflows/main.yml: CSharpier format check (dotnet build -t:CSharpierFormat --configuration Release --no-restore, line 44), macOS bundle rename (mv, line 94), release zip packaging (zip -r, line 182), and GitHub release commands (gh release create at line 133, gh release upload at line 188)",
-      "why": "Formatting verification and release packaging/publishing steps fall outside the five command kinds."
+      "what": "CSharpier format check and macOS bundle rename in .github/workflows/main.yml (lines 44 and 94).",
+      "why": "The former checks formatting and the latter renames an existing bundle."
     },
     {
       "class": "secret_in_source",

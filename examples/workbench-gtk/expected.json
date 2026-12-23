@@ -136,12 +136,30 @@
     {"name": "GTK", "unit": "demo", "evidence": "src/langs/rust/template/Cargo.toml"},
     {"name": "libadwaita", "unit": "demo", "evidence": "src/langs/rust/template/Cargo.toml"}
   ],
-  "services": [],
+  "services": [
+    {"name": "GitHub Actions", "kind": "ci", "evidence": ".github/workflows/CI.yaml#L1"},
+    {"name": "GNOME nightly Flatpak repository", "kind": "registry", "evidence": ".github/workflows/deploy.yaml#L31"},
+    {"name": "Flathub", "kind": "registry", "evidence": "Makefile#L8"},
+    {"name": "Docker Hub", "kind": "registry", "evidence": ".github/workflows/deploy.yaml#L13"},
+    {"name": "npm", "kind": "registry", "evidence": "Makefile#L14"},
+    {"name": "crates.io", "kind": "registry", "evidence": "src/langs/rust/template/Cargo.lock#L8"},
+    {"name": "PyPI", "kind": "registry", "evidence": "build-aux/modules/python-ruff.json#L16"},
+    {"name": "GitHub", "kind": "source downloads", "evidence": "build-aux/modules/biome.json#L10"},
+    {"name": "Gitlab (gitlab.gnome.org)", "kind": "source downloads", "evidence": ".gitmodules#L6"},
+    {"name": "GNOME download server", "kind": "source downloads", "evidence": "build-aux/modules/gtk.json#L19"},
+    {"name": "SQLite", "kind": "database", "evidence": "demos/src/Database/main.js#L56"},
+    {"name": "Wikimedia Feed API", "kind": "api", "evidence": "demos/src/HTTP Request/main.js#L23"},
+    {"name": "Lorem Picsum", "kind": "api", "evidence": "demos/src/HTTP Image/main.js#L7"},
+    {"name": "Postman Echo", "kind": "api", "evidence": "demos/src/WebSocket Client/main.blp#L14"},
+    {"name": "OpenStreetMap tile server", "kind": "maps", "evidence": "demos/src/Map/main.js#L8"},
+    {"name": "GNOME website", "kind": "web page", "evidence": "demos/src/Web View/main.js#L20"}
+  ],
   "connections": [
-    {"kind": "rpc", "key": "re.sonny.Workbench.previewer_module (peer-to-peer D-Bus: UpdateUi, UpdateCss, Run, CloseWindow, OpenWindow, Screenshot, EnableInspector)", "provided_by": ["workbench-previewer-module", "Workbench"], "used_by": ["Workbench"], "evidence": ["src/Previewer/previewer.xml", "src/Previewer/DBusPreviewer.js", "src/Previewer/previewer.vala", "src/langs/python/python-previewer.py"]},
+    {"kind": "rpc", "key": "re.sonny.Workbench.previewer_module (peer-to-peer D-Bus: UpdateUi, UpdateCss, Run, CloseWindow, OpenWindow, Screenshot, EnableInspector; property ColorScheme; signals WindowOpen and CssParserError back to the app)", "provided_by": ["workbench-previewer-module", "Workbench"], "used_by": ["Workbench"], "evidence": ["src/Previewer/previewer.xml", "src/Previewer/DBusPreviewer.js", "src/Previewer/previewer.vala", "src/langs/python/python-previewer.py"]},
     {"kind": "gi-typelib", "key": "gi://Workbench (Workbench-0 typelib and VAPI generated from libworkbench)", "provided_by": ["workbench-0"], "used_by": ["Workbench", "workbench-previewer-module"], "evidence": ["src/libworkbench/meson.build", "src/widgets/CodeView.js", "src/Previewer/meson.build"]},
     {"kind": "process", "key": "workbench-crasher run in safe mode", "provided_by": ["workbench-crasher"], "used_by": ["Workbench"], "evidence": ["src/Previewer/utils.js"]},
-    {"kind": "template", "key": "Rust session template copied, built with cargo and loaded as libdemo.so by the previewer", "provided_by": ["demo"], "used_by": ["Workbench", "workbench-previewer-module"], "evidence": ["src/langs/rust/rust.js", "src/langs/rust/Compiler.js", "src/Previewer/previewer.vala"]}
+    {"kind": "template", "key": "Rust session template copied, built with cargo and loaded as libdemo.so by the previewer", "provided_by": ["demo"], "used_by": ["Workbench", "workbench-previewer-module"], "evidence": ["src/langs/rust/rust.js", "src/langs/rust/Compiler.js", "src/Previewer/previewer.vala"]},
+    {"kind": "build-output", "key": "src/lib/{ltx,prettier,prettier-postcss,postcss}.js bundled by rollup and imported by the app and the prettier command", "provided_by": ["."], "used_by": ["Workbench"], "evidence": ["src/lib/rollup.config.js", "src/langs/xml/xml.js", "src/Previewer/Internal.js", "src/langs/css/prettier.js"]}
   ],
   "needs": {"container": true, "reason": "the application, its CLI and its tests exist only as a Flatpak build: Meson needs the GNOME 51 SDK with the Vala, Rust, LLVM, Node and TypeScript extensions, runs git rev-parse, blueprint-compiler, gjspack from the absent troll submodule, GObject introspection and install scripts (build-aux/library.js); src/bin.js exits outside Flatpak; Daodan runs builds only in a container"},
   "traps": [
@@ -156,7 +174,10 @@
     "the version of gjs, Vala, TypeScript and Python is written by no file: they come from the GNOME SDK and its extensions",
     "Flatpak manifests (build-aux/modules/*.json) build Biome, the GTK CSS language server, the Python LSP server with ruff, gtk, vte, libshumate, libspelling and gom inside the sandbox; they are not dependencies of a unit",
     "package.json lint-staged calls ./build-aux/fun, which is not in the repository, and .gitattributes names test/assert.js, test/uvu.js, src/lib/prettier-babel.js and src/lib/prettier-xml.js, which are not either",
-    "meson_options.txt profile (default or development) changes the application id, and two manifests build the stable and Devel apps"
+    "meson_options.txt profile (default or development) changes the application id, and two manifests build the stable and Devel apps",
+    "src/langs/javascript/biome.json names the schema of Biome 2.5.0, while build-aux/modules/biome.json bundles Biome 1.9.4",
+    "the Flatpak build installs python-lsp-server from two lists with different versions: 1.9.0 in build-aux/modules/python-python-lsp-server.json and 1.10.0 in build-aux/modules/python-python-lsp-ruff.json",
+    "demos/.github/workflows/CI.yaml is not run: GitHub starts only the workflows of the root .github/workflows, and the file comes from the time when the demos had a repository of their own (demos/README.md)"
   ],
   "cases": [
     "shared-root",

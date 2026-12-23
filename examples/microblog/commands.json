@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "microblog",
   "commit": "a975ef64864354867c88e0ed3a17ba7d17dca752",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -67,6 +67,7 @@
         ]
       },
       "what": "Installs the Python packages.",
+      "note": "In the image it runs in the working directory of the base image: the Dockerfile sets no WORKDIR.",
       "in_daodan": "not measured"
     },
     {
@@ -93,6 +94,7 @@
         ]
       },
       "what": "Installs the web server and the MySQL driver of the container.",
+      "note": "In the image it runs in the working directory of the base image: the Dockerfile sets no WORKDIR.",
       "in_daodan": "not measured"
     },
     {
@@ -109,6 +111,7 @@
       "declared_in": "Dockerfile:10",
       "has": "chmod a+x boot.sh",
       "what": "Makes the boot script of the container executable.",
+      "note": "In the image it runs in the working directory of the base image: the Dockerfile sets no WORKDIR.",
       "in_daodan": "not measured"
     },
     {
@@ -142,6 +145,7 @@
         ]
       },
       "what": "Compiles the translation catalogues.",
+      "note": "In the image it runs in the working directory of the base image: the Dockerfile sets no WORKDIR.",
       "in_daodan": "not measured"
     },
     {
@@ -292,6 +296,7 @@
         ]
       },
       "what": "Starts the site and the API in the container, after the migrations.",
+      "note": "In the image it runs in the working directory of the base image: the Dockerfile sets no WORKDIR.",
       "in_daodan": "not measured"
     },
     {
@@ -477,8 +482,16 @@
         "flask",
         "run"
       ],
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": ".flaskenv:1",
+      "has": "FLASK_APP=microblog.py",
+      "evidence": [
+        ".flaskenv:2",
+        "microblog.py:6",
+        "requirements.txt:15",
+        "requirements.txt:41"
+      ],
       "port": null,
       "surface": "web",
       "before": [
@@ -515,7 +528,11 @@
         "env": [
           {
             "name": "FLASK_APP",
-            "at": "Dockerfile:12"
+            "at": ".flaskenv:1"
+          },
+          {
+            "name": "FLASK_DEBUG",
+            "at": ".flaskenv:2"
           }
         ],
         "commands": [
@@ -525,14 +542,8 @@
           }
         ]
       },
-      "rests_on": [
-        "microblog.py:6",
-        "requirements.txt:15",
-        "requirements.txt:41",
-        ".flaskenv"
-      ],
-      "why": "The project declares only Gunicorn starts; it keeps FLASK_APP and FLASK_DEBUG in .flaskenv, which the flask command reads, so the development server is its local start.",
       "what": "Starts the site and the API with the development server of Flask.",
+      "note": "No file writes the command: .flaskenv holds the settings of the flask command, which reads it by itself. FLASK_DEBUG there turns on the reloader and the debugger of the development server.",
       "in_daodan": "not measured"
     },
     {
@@ -602,7 +613,7 @@
         "env": [
           {
             "name": "FLASK_APP",
-            "at": "Dockerfile:12"
+            "at": ".flaskenv:1"
           },
           {
             "name": "ELASTICSEARCH_URL",
@@ -616,7 +627,7 @@
         "boot.sh:4",
         "app/__init__.py:43",
         "config.py:23",
-        ".flaskenv"
+        ".flaskenv:1"
       ],
       "why": "No file starts the site and the worker together: the Procfile names the two processes, and the site needs the schema first and Redis for the jobs.",
       "what": "Starts the worker in its own terminal and the site beside it.",
@@ -629,18 +640,20 @@
       "interface": "Web app",
       "root": ".",
       "argv": [
-        "python",
-        "-m",
-        "debugpy",
-        "--listen",
-        "5678",
-        "-m",
         "flask",
-        "run",
-        "--no-reload"
+        "run"
       ],
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": ".flaskenv:2",
+      "has": "FLASK_DEBUG=1",
+      "evidence": [
+        ".flaskenv:1",
+        "microblog.py:6",
+        "requirements.txt:15",
+        "requirements.txt:41"
+      ],
+      "port": null,
       "surface": "web",
       "before": [
         {
@@ -657,6 +670,15 @@
           "root": ".",
           "argv": [
             "flask",
+            "translate",
+            "compile"
+          ],
+          "declared_in": "Dockerfile:13"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "flask",
             "db",
             "upgrade"
           ],
@@ -667,24 +689,22 @@
         "env": [
           {
             "name": "FLASK_APP",
-            "at": "Dockerfile:12"
+            "at": ".flaskenv:1"
+          },
+          {
+            "name": "FLASK_DEBUG",
+            "at": ".flaskenv:2"
           }
         ],
-        "tools": [
+        "commands": [
           {
-            "name": "debugpy",
-            "at": "requirements.txt:15"
+            "name": "flask db upgrade",
+            "at": "boot.sh:4"
           }
         ]
       },
-      "rests_on": [
-        "microblog.py:6",
-        "requirements.txt:15",
-        ".flaskenv"
-      ],
-      "why": "debugpy is the documented way to attach to a Python program; it goes in front of the proposed start, and the reloader is off so that one process is debugged.",
-      "what": "Starts the site under debugpy.",
-      "note": "debugpy is not among the packages of the project: it must be installed.",
+      "what": "Runs the site in the debug mode of Flask: the reloader and the debugger in the page of an error.",
+      "note": "No file writes the command, and none declares a debugger to attach to: .flaskenv turns the debug mode on for every flask command. It is the same command as the start with the development server.",
       "in_daodan": "not measured"
     }
   ],
@@ -715,7 +735,7 @@
         },
         {
           "where": "env file",
-          "at": ".flaskenv",
+          "at": ".flaskenv:1",
           "how": "literal"
         }
       ],
@@ -737,11 +757,11 @@
       "set_in": [
         {
           "where": "env file",
-          "at": ".flaskenv",
+          "at": ".flaskenv:2",
           "how": "literal"
         }
       ],
-      "what": "Debug mode of Flask; in debug mode the log handlers are not set up."
+      "what": "Debug mode of Flask; in debug mode the log handlers are not set up. Only the flask command loads .flaskenv: Gunicorn and the worker do not."
     },
     {
       "name": "SECRET_KEY",
@@ -972,7 +992,7 @@
       "what": "A person signs in with username and password; anyone can register."
     },
     {
-      "interface": null,
+      "interface": "REST API",
       "unit": ".",
       "method": "basic",
       "at": "app/api/tokens.py:7",
@@ -989,7 +1009,7 @@
       "what": "A client gives username and password to have a token; an account can be created on the API without signing in, or on the site."
     },
     {
-      "interface": null,
+      "interface": "REST API",
       "unit": ".",
       "method": "token",
       "at": "app/api/users.py:11",
@@ -1024,38 +1044,20 @@
     {
       "class": "port_not_declared",
       "unit": ".",
-      "what": "port of flask run",
+      "what": "port of flask run, as start and as debug",
       "why": "no file names it; the 5000 of the Dockerfile and boot.sh is Gunicorn's"
-    },
-    {
-      "class": "environment_file",
-      "unit": ".",
-      "what": ".flaskenv holds FLASK_APP and FLASK_DEBUG",
-      "why": "a tracked file of values: its names were read, its values were not"
-    },
-    {
-      "class": "secret_in_source",
-      "unit": ".",
-      "what": "a default of SECRET_KEY is written at config.py:9",
-      "why": "the value after `or` is used when the variable is not set; it was not read"
-    },
-    {
-      "class": "secret_in_source",
-      "unit": ".",
-      "what": "the password of a test user at tests.py:29",
-      "why": "the tests set and check it on an in-memory database; it was not read"
     },
     {
       "class": "other_kind",
       "unit": ".",
       "what": "flask translate init, flask translate update (app/cli.py:14, app/cli.py:26) with the pybabel extract, init and update lines they run, and flask shell (microblog.py:9)",
-      "why": "upkeep of the catalogues and an interactive console: none of the five kinds"
+      "why": "upkeep of the catalogues and an interactive console: none of the six kinds"
     },
     {
       "class": "not_established",
       "unit": ".",
       "what": "how the worker is given the address of Redis",
-      "why": "neither Procfile:2 nor deployment/supervisor/microblog-tasks.conf:2 passes one, and REDIS_URL is read by the application only"
+      "why": "neither Procfile:2 nor deployment/supervisor/microblog-tasks.conf:2 passes one, and REDIS_URL is read by the application only; without an address the rq command uses its own variable or default, which are in the library"
     },
     {
       "class": "not_established",
@@ -1064,10 +1066,10 @@
       "why": "no file names it"
     },
     {
-      "class": "not_established",
+      "class": "environment_file",
       "unit": ".",
-      "what": "the variables of the .env file",
-      "why": "config.py:5 loads a .env beside it, which is not in the repository; its names are those config.py reads"
+      "what": "which variables the .env file of an installation sets",
+      "why": "config.py:5 loads a .env beside it, which is not in the repository and has no template; the names it can hold are those config.py reads, all in environment"
     },
     {
       "class": "outside_repository",
@@ -1079,7 +1081,13 @@
       "class": "no_debug",
       "unit": ".",
       "what": "a debug command of the worker",
-      "why": "none is declared, and RQ runs each job in a child process, so attaching to its start is not a plain convention"
+      "why": "none is declared: FLASK_DEBUG of .flaskenv is read by the flask command only, and RQ runs each job in a child process, so attaching to its start is not a plain convention"
+    },
+    {
+      "class": "outside_repository",
+      "unit": ".",
+      "what": "how the files of deployment/ and the container image reach a server",
+      "why": "no CI workflow, script or document of the repository copies them, installs or starts Nginx and Supervisor, or pushes the image; README.md:3 sends to the tutorial. For this reason there is no deploys command"
     }
   ]
 }

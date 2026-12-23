@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "nowinandroid",
   "commit": "2982e63cb691ad49cd009aab43dc206fee6699c2",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -1384,6 +1384,12 @@
       "unit": ":app",
       "what": "app/google-services.json holds Firebase api_key and current_key entries (lines 16 to 113)",
       "why": "The Firebase client configuration is committed instead of coming from a variable; its values were not read."
+    },
+    {
+      "what": "No declared debugger invocation for this checkout.",
+      "why": "Checked tracked editor profiles, task definitions, workflows and setup instructions. Debug builds or logging alone do not declare how to attach a debugger.",
+      "class": "no_debug",
+      "unit": ":"
     }
   ]
 }

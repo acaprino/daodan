@@ -16,12 +16,27 @@
           "tool": "go",
           "version": "1.18",
           "declared_in": "go.mod:3"
+        },
+        {
+          "tool": "go",
+          "version": "stable or oldstable",
+          "declared_in": ".github/workflows/tests.yml:19"
+        },
+        {
+          "tool": "golangci-lint",
+          "version": "v2.15.0",
+          "declared_in": ".github/workflows/golangci-lint.yml:25"
         }
       ],
       "technologies": [
-        "Go",
-        "GORM",
-        "database/sql"
+        "go",
+        "database/sql",
+        "log/slog",
+        "github.com/jinzhu/inflection",
+        "github.com/jinzhu/now",
+        "golang.org/x/text",
+        "gorm.io/driver/sqlite",
+        "golangcilint"
       ],
       "runnable": false,
       "description": "Go ORM library with dialect plugins, chainable queries, callbacks, associations, transactions and auto-migration.",
@@ -53,19 +68,28 @@
         }
       ],
       "technologies": [
-        "Go",
-        "GORM",
-        "Testify",
-        "Docker Compose",
-        "SQLite",
-        "Mysql",
-        "Postgres",
-        "Microsoft SQL Server",
-        "TiDB",
-        "openGauss"
+        "go",
+        "gorm",
+        "testify",
+        "gorm.io/driver/sqlite",
+        "gorm.io/driver/mysql",
+        "gorm.io/driver/postgres",
+        "gorm.io/driver/sqlserver",
+        "gorm.io/driver/gaussdb",
+        "github.com/google/uuid",
+        "github.com/jinzhu/now",
+        "github.com/lib/pq",
+        "docker-compose",
+        "sqlite",
+        "mysql",
+        "mariadb",
+        "postgresql",
+        "microsoft-sql-server",
+        "tidb",
+        "opengauss"
       ],
       "runnable": false,
-      "description": "Separate Go module with GORM's integration tests against SQLite, MySQL, PostgreSQL, SQL Server, TiDB and openGauss.",
+      "description": "Separate Go module with GORM's integration tests against SQLite, MySQL, MariaDB, PostgreSQL, SQL Server, TiDB and openGauss.",
       "category": "support",
       "kind": "test",
       "surfaces": []
@@ -79,6 +103,13 @@
       "at": "tests/go.mod:40",
       "what": "Integration tests use the local GORM module instead of the published version.",
       "via": "replace"
+    },
+    {
+      "from": "gorm.io/gorm/tests",
+      "to": "gorm.io/gorm",
+      "kind": "tests",
+      "at": "tests/tests_test.go:32",
+      "what": "The suite opens a session of the local library, migrates its fixture models and exercises the public API."
     }
   ],
   "externals": [
@@ -87,7 +118,18 @@
       "type": "database",
       "declared_in": "gorm.go:211",
       "used_by": [
-        "."
+        ".",
+        "callbacks/query.go",
+        "callbacks/create.go",
+        "finisher_api.go",
+        "callbacks/update.go",
+        "callbacks/delete.go",
+        "callbacks/raw.go",
+        "callbacks/row.go",
+        "internal/stmt_store/stmt_store.go",
+        "prepare_stmt.go",
+        "gorm.go",
+        "migrator/migrator.go"
       ]
     },
     {
@@ -96,6 +138,7 @@
       "type": "servizio o API",
       "declared_in": ".github/workflows/tests.yml:39",
       "used_by": [
+        ".",
         "tests"
       ]
     },
@@ -105,7 +148,8 @@
       "registry": "sqlite",
       "declared_in": "tests/tests_test.go:101",
       "used_by": [
-        "tests"
+        "tests",
+        "tests/tests_test.go"
       ]
     },
     {
@@ -114,7 +158,8 @@
       "registry": "mysql",
       "declared_in": ".github/workflows/tests.yml:51",
       "used_by": [
-        "tests"
+        "tests",
+        "tests/tests_test.go"
       ]
     },
     {
@@ -123,7 +168,8 @@
       "registry": "mariadb",
       "declared_in": ".github/workflows/tests.yml:94",
       "used_by": [
-        "tests"
+        "tests",
+        "tests/tests_test.go"
       ]
     },
     {
@@ -132,7 +178,8 @@
       "registry": "postgresql",
       "declared_in": ".github/workflows/tests.yml:137",
       "used_by": [
-        "tests"
+        "tests",
+        "tests/tests_test.go"
       ]
     },
     {
@@ -141,7 +188,8 @@
       "registry": "microsoft-sql-server",
       "declared_in": ".github/workflows/tests.yml:179",
       "used_by": [
-        "tests"
+        "tests",
+        "tests/tests_test.go"
       ]
     },
     {
@@ -150,7 +198,8 @@
       "registry": "tidb",
       "declared_in": ".github/workflows/tests.yml:221",
       "used_by": [
-        "tests"
+        "tests",
+        "tests/tests_test.go"
       ]
     },
     {
@@ -159,7 +208,62 @@
       "registry": "opengauss",
       "declared_in": ".github/workflows/tests.yml:254",
       "used_by": [
+        "tests",
+        "tests/tests_test.go"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/create-release.yml:31",
+      "used_by": [
+        ".",
+        ".github/workflows/create-release.yml",
+        ".github/workflows/labeler.yml",
+        ".github/workflows/stale.yml",
+        ".github/workflows/invalid_question.yml",
+        ".github/workflows/missing_playground.yml"
+      ]
+    },
+    {
+      "name": "Dependabot",
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": ".github/dependabot.yml:4",
+      "used_by": [
+        ".",
         "tests"
+      ]
+    },
+    {
+      "name": "Go module proxy",
+      "type": "servizio o API",
+      "declared_in": "tests/tests_all.sh:12",
+      "used_by": [
+        "tests",
+        "tests/tests_all.sh"
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "registry": "docker-hub",
+      "type": "servizio o API",
+      "declared_in": "tests/compose.yml:3",
+      "used_by": [
+        "tests",
+        ".github/workflows/tests.yml",
+        "tests/tests_all.sh"
+      ]
+    },
+    {
+      "name": "Microsoft Artifact Registry",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/tests.yml:179",
+      "used_by": [
+        "tests",
+        "tests/tests_all.sh",
+        ".github/workflows/tests.yml"
       ]
     }
   ],
@@ -194,15 +298,317 @@
         "symbol": "migrator.go::AutoMigrate",
         "at": "migrator.go:23",
         "what": "Delegates schema migration to the dialect migrator."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::CreateInBatches",
+        "at": "finisher_api.go:30",
+        "what": "Inserts a slice in groups, inside one transaction."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::Save",
+        "at": "finisher_api.go:85",
+        "what": "Updates a record with all its fields, or inserts it."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::First",
+        "at": "finisher_api.go:130",
+        "what": "Reads the first record by primary key; an error when none matches."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::Take",
+        "at": "finisher_api.go:145",
+        "what": "Reads one record without an order."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::Last",
+        "at": "finisher_api.go:158",
+        "what": "Reads the last record by primary key."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::FindInBatches",
+        "at": "finisher_api.go:186",
+        "what": "Reads the matching records in groups and calls a function for each."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::FirstOrInit",
+        "at": "finisher_api.go:319",
+        "what": "Reads a record or fills the destination without saving it."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::FirstOrCreate",
+        "at": "finisher_api.go:358",
+        "what": "Reads a record or inserts it."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::Update",
+        "at": "finisher_api.go:413",
+        "what": "Updates one column, with hooks."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::Updates",
+        "at": "finisher_api.go:420",
+        "what": "Updates the columns of a struct or map, with hooks."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::UpdateColumn",
+        "at": "finisher_api.go:426",
+        "what": "Updates one column without hooks or update time."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::UpdateColumns",
+        "at": "finisher_api.go:433",
+        "what": "Updates several columns without hooks or update time."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::Delete",
+        "at": "finisher_api.go:443",
+        "what": "Deletes the matching records, or marks them when the model has a DeletedAt field."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::Count",
+        "at": "finisher_api.go:454",
+        "what": "Counts the matching records."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::Row",
+        "at": "finisher_api.go:516",
+        "what": "Returns one raw row."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::Rows",
+        "at": "finisher_api.go:526",
+        "what": "Returns an open cursor."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::Scan",
+        "at": "finisher_api.go:537",
+        "what": "Runs the statement and copies the result into any destination."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::Pluck",
+        "at": "finisher_api.go:571",
+        "what": "Reads one column into a slice."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::ScanRows",
+        "at": "finisher_api.go:592",
+        "what": "Copies the current row of a cursor into a model."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::Connection",
+        "at": "finisher_api.go:613",
+        "what": "Runs a function on one single connection."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::Begin",
+        "at": "finisher_api.go:680",
+        "what": "Begins a transaction the caller ends."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::Commit",
+        "at": "finisher_api.go:716",
+        "what": "Commits the transaction."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::Rollback",
+        "at": "finisher_api.go:726",
+        "what": "Rolls the transaction back."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::SavePoint",
+        "at": "finisher_api.go:737",
+        "what": "Creates a savepoint through the dialect."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::RollbackTo",
+        "at": "finisher_api.go:760",
+        "what": "Returns to a savepoint."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "finisher_api.go::Exec",
+        "at": "finisher_api.go:784",
+        "what": "Runs a raw SQL statement."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "chainable_api.go::Raw",
+        "at": "chainable_api.go:461",
+        "what": "Sets a raw SQL query for the next method that reads."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "association.go::Association",
+        "at": "association.go:21",
+        "what": "Opens the association mode for one relationship of a model."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "migrator.go::Migrator",
+        "at": "migrator.go:11",
+        "what": "Returns the migrator of the dialect."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "gorm.go::Session",
+        "at": "gorm.go:261",
+        "what": "Makes a session with other options, such as dry run or prepared statements."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "gorm.go::WithContext",
+        "at": "gorm.go:363",
+        "what": "Makes a session with a context."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "gorm.go::Debug",
+        "at": "gorm.go:368",
+        "what": "Makes a session that logs all its SQL."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "gorm.go::Callback",
+        "at": "gorm.go:400",
+        "what": "Gives access to the callback chains."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "gorm.go::AddError",
+        "at": "gorm.go:405",
+        "what": "Adds an error to the session, translated when the option is set."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "gorm.go::DB",
+        "at": "gorm.go:426",
+        "what": "Returns the underlying sql.DB."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "gorm.go::SetupJoinTable",
+        "at": "gorm.go:483",
+        "what": "Replaces the join table model of a many-to-many relationship."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "gorm.go::Use",
+        "at": "gorm.go:534",
+        "what": "Installs a plugin."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "gorm.go::ToSQL",
+        "at": "gorm.go:554",
+        "what": "Returns the SQL a function builds, without running it."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "gorm.go::Expr",
+        "at": "gorm.go:478",
+        "what": "Makes a SQL expression with values, for updates and conditions."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "generics.go::G",
+        "at": "generics.go:147",
+        "what": "Starts the typed API for a model type."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "generics.go::WithResult",
+        "at": "generics.go:34",
+        "what": "Option that returns the driver result of a typed call."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "prepare_stmt.go::NewPreparedStmtDB",
+        "at": "prepare_stmt.go:30",
+        "what": "Wraps a connection pool with a cache of prepared statements."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "scan.go::Scan",
+        "at": "scan.go:126",
+        "what": "Copies rows into the destination of a session, for dialects and callbacks."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "callbacks/callbacks.go::RegisterDefaultCallbacks",
+        "at": "callbacks/callbacks.go:23",
+        "what": "Registers the default callback chains; a dialect calls it when it initializes."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "schema/schema.go::Parse",
+        "at": "schema/schema.go:134",
+        "what": "Parses a model into its schema."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "schema/serializer.go::RegisterSerializer",
+        "at": "schema/serializer.go:21",
+        "what": "Registers a field serializer by name."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "logger/logger.go::New",
+        "at": "logger/logger.go:92",
+        "what": "Makes a logger on a writer."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "logger/slog.go::NewSlogLogger",
+        "at": "logger/slog.go:24",
+        "what": "Makes a logger on a slog logger."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "migrator/migrator.go::AutoMigrate",
+        "at": "migrator/migrator.go:122",
+        "what": "Generic migration that a dialect embeds or overrides."
       }
     ],
     "test": [
       {
         "module": "gorm.io/gorm",
-        "at": "statement_test.go",
+        "at": "statement_test.go:11",
         "runner": "go test",
         "scope": "unit",
         "what": "Root statement tests."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "generics_withresult_test.go::TestWithResultIncludesError",
+        "at": "generics_withresult_test.go:16",
+        "runner": "go test",
+        "scope": "integration",
+        "what": "Root test on an in-memory SQLite database."
       },
       {
         "module": "gorm.io/gorm/tests",
@@ -211,6 +617,20 @@
         "runner": "go test",
         "scope": "integration",
         "what": "Integration harness selects a database and migrates fixture models."
+      },
+      {
+        "module": "gorm.io/gorm/tests",
+        "at": "tests/tests_all.sh:45",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "The script runs the root suite once for each selected dialect, before the integration suite."
+      },
+      {
+        "module": "gorm.io/gorm/tests",
+        "at": "tests/tests_all.sh:49",
+        "runner": "go test",
+        "scope": "integration",
+        "what": "The script runs the integration suite once for each selected dialect."
       },
       {
         "module": "gorm.io/gorm/tests",
@@ -261,6 +681,116 @@
         "scope": "integration",
         "what": "gaussdb database matrix job."
       }
+    ],
+    "benchmark": [
+      {
+        "module": "gorm.io/gorm",
+        "symbol": "clause/benchmarks_test.go::BenchmarkSelect",
+        "at": "clause/benchmarks_test.go:13",
+        "runner": "go test",
+        "what": "First of 2 benchmarks of the SQL clause builder. No declared command runs them."
+      },
+      {
+        "module": "gorm.io/gorm/tests",
+        "symbol": "tests/benchmark_test.go::BenchmarkCreate",
+        "at": "tests/benchmark_test.go:10",
+        "runner": "go test",
+        "what": "First of 7 benchmarks of create, find, scan, update and delete. No declared command runs them."
+      },
+      {
+        "module": "gorm.io/gorm/tests",
+        "symbol": "tests/lru_test.go::BenchmarkLRU_Rand_NoExpire",
+        "at": "tests/lru_test.go:69",
+        "runner": "go test",
+        "what": "First of 4 benchmarks of the expiring cache. No declared command runs them."
+      }
+    ],
+    "scheduled": [
+      {
+        "what": "Marks and closes issues and pull requests inactive for 360 days",
+        "at": ".github/workflows/stale.yml:4",
+        "every": "0 2 * * *",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Closes issues labelled as invalid question after 30 days",
+        "at": ".github/workflows/invalid_question.yml:4",
+        "every": "*/10 * * * *",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Closes issues labelled as missing reproduction steps after 30 days",
+        "at": ".github/workflows/missing_playground.yml:4",
+        "every": "*/10 * * * *",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Checks for updates of the Go dependencies of the root module",
+        "at": ".github/dependabot.yml:7",
+        "every": "week",
+        "runs_in": "Dependabot"
+      },
+      {
+        "what": "Checks for updates of the workflow actions",
+        "at": ".github/dependabot.yml:11",
+        "every": "week",
+        "runs_in": "Dependabot"
+      },
+      {
+        "what": "Checks for updates of the Go dependencies of the tests module",
+        "at": ".github/dependabot.yml:15",
+        "every": "week",
+        "runs_in": "Dependabot"
+      },
+      {
+        "module": "gorm.io/gorm",
+        "what": "Removes the expired prepared statements from the cache, in a goroutine started with the cache",
+        "symbol": "internal/lru/lru.go::NewLRU",
+        "at": "internal/lru/lru.go:88",
+        "every": "one hundredth of the lifetime, which is 24 hours by default",
+        "started_at": "internal/stmt_store/stmt_store.go:113"
+      }
+    ],
+    "workflow": [
+      {
+        "module": "gorm.io/gorm/tests",
+        "name": "tests",
+        "at": ".github/workflows/tests.yml:4",
+        "triggers": [
+          "push (not gh-pages)",
+          "pull_request (not gh-pages)"
+        ],
+        "what": "Seven jobs, one for each database engine, on two Go versions."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "name": "golangci-lint",
+        "at": ".github/workflows/golangci-lint.yml:3",
+        "triggers": [
+          "push (main, master)",
+          "pull_request"
+        ],
+        "what": "Lint of the root module, only on new problems."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "name": "Create Release",
+        "at": ".github/workflows/create-release.yml:4",
+        "triggers": [
+          "push of a tag v*.*.*"
+        ],
+        "what": "Publishes a GitHub release with drafted notes."
+      },
+      {
+        "module": "gorm.io/gorm",
+        "name": "Issue Labeler",
+        "at": ".github/workflows/labeler.yml:3",
+        "triggers": [
+          "issues",
+          "pull_request"
+        ],
+        "what": "Labels issues and pull requests."
+      }
     ]
   },
   "routes": [],
@@ -284,53 +814,377 @@
       "operation": "BeginTx"
     },
     {
-      "caller": ".github/workflows/tests.yml:39",
+      "caller": "finisher_api.go:703",
+      "to": "Configured SQL database",
+      "kind": "SQL transaction",
+      "operation": "BeginTx, on a pool that returns a pool, such as the prepared statement one"
+    },
+    {
+      "caller": "callbacks/create.go:91",
+      "to": "Configured SQL database",
+      "kind": "SQL query",
+      "operation": "QueryContext, INSERT with RETURNING"
+    },
+    {
+      "caller": "callbacks/update.go:106",
+      "to": "Configured SQL database",
+      "kind": "SQL execution",
+      "operation": "ExecContext"
+    },
+    {
+      "caller": "callbacks/update.go:89",
+      "to": "Configured SQL database",
+      "kind": "SQL query",
+      "operation": "QueryContext, UPDATE with RETURNING"
+    },
+    {
+      "caller": "callbacks/delete.go:159",
+      "to": "Configured SQL database",
+      "kind": "SQL execution",
+      "operation": "ExecContext"
+    },
+    {
+      "caller": "callbacks/delete.go:173",
+      "to": "Configured SQL database",
+      "kind": "SQL query",
+      "operation": "QueryContext, DELETE with RETURNING"
+    },
+    {
+      "caller": "callbacks/raw.go:9",
+      "to": "Configured SQL database",
+      "kind": "SQL execution",
+      "operation": "ExecContext"
+    },
+    {
+      "caller": "callbacks/row.go:16",
+      "to": "Configured SQL database",
+      "kind": "SQL query",
+      "operation": "QueryContext"
+    },
+    {
+      "caller": "callbacks/row.go:18",
+      "to": "Configured SQL database",
+      "kind": "SQL query",
+      "operation": "QueryRowContext"
+    },
+    {
+      "caller": "internal/stmt_store/stmt_store.go:174",
+      "to": "Configured SQL database",
+      "kind": "statement preparation",
+      "operation": "PrepareContext"
+    },
+    {
+      "caller": "prepare_stmt.go:112",
+      "to": "Configured SQL database",
+      "kind": "SQL execution",
+      "operation": "ExecContext of a prepared statement"
+    },
+    {
+      "caller": "prepare_stmt.go:123",
+      "to": "Configured SQL database",
+      "kind": "SQL query",
+      "operation": "QueryContext of a prepared statement"
+    },
+    {
+      "caller": "prepare_stmt.go:134",
+      "to": "Configured SQL database",
+      "kind": "SQL query",
+      "operation": "QueryRowContext of a prepared statement"
+    },
+    {
+      "caller": "prepare_stmt.go:173",
+      "to": "Configured SQL database",
+      "kind": "SQL execution",
+      "operation": "ExecContext of a prepared statement in a transaction"
+    },
+    {
+      "caller": "prepare_stmt.go:184",
+      "to": "Configured SQL database",
+      "kind": "SQL query",
+      "operation": "QueryContext of a prepared statement in a transaction"
+    },
+    {
+      "caller": "prepare_stmt.go:195",
+      "to": "Configured SQL database",
+      "kind": "SQL query",
+      "operation": "QueryRowContext of a prepared statement in a transaction"
+    },
+    {
+      "caller": "gorm.go:244",
+      "to": "Configured SQL database",
+      "kind": "connection check",
+      "operation": "Ping"
+    },
+    {
+      "caller": "finisher_api.go:624",
+      "to": "Configured SQL database",
+      "kind": "connection",
+      "operation": "Conn"
+    },
+    {
+      "caller": "finisher_api.go:718",
+      "to": "Configured SQL database",
+      "kind": "SQL transaction",
+      "operation": "Commit"
+    },
+    {
+      "caller": "finisher_api.go:729",
+      "to": "Configured SQL database",
+      "kind": "SQL transaction",
+      "operation": "Rollback"
+    },
+    {
+      "caller": "finisher_api.go:749",
+      "to": "Configured SQL database",
+      "kind": "SQL transaction",
+      "operation": "SavePoint, through the dialect"
+    },
+    {
+      "caller": "finisher_api.go:772",
+      "to": "Configured SQL database",
+      "kind": "SQL transaction",
+      "operation": "RollbackTo, through the dialect"
+    },
+    {
+      "caller": "migrator/migrator.go:210",
+      "to": "Configured SQL database",
+      "kind": "SQL query",
+      "operation": "list of tables from information_schema"
+    },
+    {
+      "caller": "migrator/migrator.go:310",
+      "to": "Configured SQL database",
+      "kind": "schema change",
+      "operation": "CREATE TABLE"
+    },
+    {
+      "caller": "migrator/migrator.go:325",
+      "to": "Configured SQL database",
+      "kind": "schema change",
+      "operation": "DROP TABLE"
+    },
+    {
+      "caller": "migrator/migrator.go:339",
+      "to": "Configured SQL database",
+      "kind": "SQL query",
+      "operation": "table lookup in information_schema"
+    },
+    {
+      "caller": "migrator/migrator.go:370",
+      "to": "Configured SQL database",
+      "kind": "schema change",
+      "operation": "ALTER TABLE RENAME TO"
+    },
+    {
+      "caller": "migrator/migrator.go:386",
+      "to": "Configured SQL database",
+      "kind": "schema change",
+      "operation": "ALTER TABLE ADD"
+    },
+    {
+      "caller": "migrator/migrator.go:405",
+      "to": "Configured SQL database",
+      "kind": "schema change",
+      "operation": "ALTER TABLE DROP COLUMN"
+    },
+    {
+      "caller": "migrator/migrator.go:417",
+      "to": "Configured SQL database",
+      "kind": "schema change",
+      "operation": "ALTER COLUMN TYPE"
+    },
+    {
+      "caller": "migrator/migrator.go:440",
+      "to": "Configured SQL database",
+      "kind": "SQL query",
+      "operation": "column lookup in information_schema"
+    },
+    {
+      "caller": "migrator/migrator.go:462",
+      "to": "Configured SQL database",
+      "kind": "schema change",
+      "operation": "ALTER TABLE RENAME COLUMN"
+    },
+    {
+      "caller": "migrator/migrator.go:623",
+      "to": "Configured SQL database",
+      "kind": "SQL query",
+      "operation": "column types from one row"
+    },
+    {
+      "caller": "migrator/migrator.go:680",
+      "to": "Configured SQL database",
+      "kind": "schema change",
+      "operation": "CREATE VIEW"
+    },
+    {
+      "caller": "migrator/migrator.go:685",
+      "to": "Configured SQL database",
+      "kind": "schema change",
+      "operation": "DROP VIEW"
+    },
+    {
+      "caller": "migrator/migrator.go:771",
+      "to": "Configured SQL database",
+      "kind": "schema change",
+      "operation": "ADD CONSTRAINT"
+    },
+    {
+      "caller": "migrator/migrator.go:784",
+      "to": "Configured SQL database",
+      "kind": "schema change",
+      "operation": "DROP CONSTRAINT"
+    },
+    {
+      "caller": "migrator/migrator.go:798",
+      "to": "Configured SQL database",
+      "kind": "SQL query",
+      "operation": "constraint lookup in information_schema"
+    },
+    {
+      "caller": "migrator/migrator.go:862",
+      "to": "Configured SQL database",
+      "kind": "schema change",
+      "operation": "CREATE INDEX"
+    },
+    {
+      "caller": "migrator/migrator.go:878",
+      "to": "Configured SQL database",
+      "kind": "schema change",
+      "operation": "DROP INDEX"
+    },
+    {
+      "caller": "migrator/migrator.go:893",
+      "to": "Configured SQL database",
+      "kind": "SQL query",
+      "operation": "index lookup in information_schema"
+    },
+    {
+      "caller": "migrator/migrator.go:905",
+      "to": "Configured SQL database",
+      "kind": "schema change",
+      "operation": "ALTER TABLE RENAME INDEX"
+    },
+    {
+      "caller": "migrator/migrator.go:914",
+      "to": "Configured SQL database",
+      "kind": "SQL query",
+      "operation": "SELECT DATABASE()"
+    },
+    {
+      "caller": "tests/tests_test.go:101",
       "to": "SQLite test database",
-      "at": "tests/tests_test.go:101",
+      "at": ".github/workflows/tests.yml:39",
       "kind": "test fixture connection",
       "operation": "sqlite integration test"
     },
     {
-      "caller": ".github/workflows/tests.yml:82",
+      "caller": "tests/tests_test.go:60",
       "to": "Mysql test service",
-      "at": "tests/tests_test.go:60",
+      "at": ".github/workflows/tests.yml:82",
       "kind": "test fixture connection",
       "operation": "mysql integration test"
     },
     {
-      "caller": ".github/workflows/tests.yml:125",
+      "caller": "tests/tests_test.go:60",
       "to": "MariaDB test service",
-      "at": "tests/tests_test.go:60",
+      "at": ".github/workflows/tests.yml:125",
       "kind": "test fixture connection",
       "operation": "mariadb integration test"
     },
     {
-      "caller": ".github/workflows/tests.yml:168",
+      "caller": "tests/tests_test.go:66",
       "to": "Postgres test service",
-      "at": "tests/tests_test.go:66",
+      "at": ".github/workflows/tests.yml:168",
       "kind": "test fixture connection",
       "operation": "postgres integration test"
     },
     {
-      "caller": ".github/workflows/tests.yml:209",
+      "caller": "tests/tests_test.go:92",
       "to": "Microsoft SQL Server test service",
-      "at": "tests/tests_test.go:92",
+      "at": ".github/workflows/tests.yml:209",
       "kind": "test fixture connection",
       "operation": "sqlserver integration test"
     },
     {
-      "caller": ".github/workflows/tests.yml:242",
+      "caller": "tests/tests_test.go:98",
       "to": "TiDB test service",
-      "at": "tests/tests_test.go:98",
+      "at": ".github/workflows/tests.yml:242",
       "kind": "test fixture connection",
       "operation": "tidb integration test"
     },
     {
-      "caller": ".github/workflows/tests.yml:310",
+      "caller": "tests/tests_test.go:75",
       "to": "openGauss test service",
-      "at": "tests/tests_test.go:75",
+      "at": ".github/workflows/tests.yml:310",
       "kind": "test fixture connection",
       "operation": "gaussdb integration test"
+    },
+    {
+      "caller": ".github/workflows/tests.yml:51",
+      "to": "Docker Hub",
+      "kind": "image pull",
+      "operation": "MySQL service image"
+    },
+    {
+      "caller": "tests/tests_all.sh:32",
+      "to": "Docker Hub",
+      "kind": "image pull",
+      "operation": "docker compose up"
+    },
+    {
+      "caller": "tests/tests_all.sh:32",
+      "to": "Microsoft Artifact Registry",
+      "kind": "image pull",
+      "operation": "docker compose up"
+    },
+    {
+      "caller": ".github/workflows/tests.yml:179",
+      "to": "Microsoft Artifact Registry",
+      "kind": "image pull",
+      "operation": "SQL Server service image"
+    },
+    {
+      "caller": "tests/tests_all.sh:12",
+      "to": "Go module proxy",
+      "kind": "module download",
+      "operation": "go get -u -t"
+    },
+    {
+      "caller": "tests/tests_all.sh:23",
+      "to": "Go module proxy",
+      "kind": "module download",
+      "operation": "go install of sqlcmd, on arm64"
+    },
+    {
+      "caller": ".github/workflows/create-release.yml:23",
+      "to": "GitHub",
+      "kind": "GitHub API",
+      "operation": "release-drafter publishes the release"
+    },
+    {
+      "caller": ".github/workflows/labeler.yml:17",
+      "to": "GitHub",
+      "kind": "GitHub API",
+      "operation": "labels of issues and pull requests"
+    },
+    {
+      "caller": ".github/workflows/stale.yml:19",
+      "to": "GitHub",
+      "kind": "GitHub API",
+      "operation": "stale label, message and closing"
+    },
+    {
+      "caller": ".github/workflows/invalid_question.yml:19",
+      "to": "GitHub",
+      "kind": "GitHub API",
+      "operation": "stale label, message and closing"
+    },
+    {
+      "caller": ".github/workflows/missing_playground.yml:19",
+      "to": "GitHub",
+      "kind": "GitHub API",
+      "operation": "stale label, message and closing"
     }
   ],
   "stores": {
@@ -338,21 +1192,71 @@
       "kind": "SQL",
       "declared_in": "interfaces.go:34",
       "reads": [
-        "callbacks/query.go:19"
+        "callbacks/query.go:19",
+        "callbacks/row.go:16",
+        "callbacks/row.go:18"
       ],
       "writes": [
         "callbacks/create.go:108",
-        "callbacks/update.go:106"
+        "callbacks/update.go:106",
+        "callbacks/create.go:91",
+        "callbacks/update.go:89",
+        "callbacks/delete.go:159",
+        "callbacks/delete.go:173",
+        "callbacks/raw.go:9",
+        "migrator/migrator.go:310"
       ]
     },
     "Test SQLite file": {
       "kind": "sqlite",
       "declared_in": "tests/tests_test.go:101",
       "reads": [
-        "tests/tests_test.go:101"
+        "tests/tests_test.go:139"
       ],
       "writes": [
+        "tests/tests_test.go:128",
         "tests/tests_test.go:133"
+      ]
+    },
+    "Parsed schema cache": {
+      "kind": "in-memory map",
+      "declared_in": "gorm.go:199",
+      "reads": [
+        "schema/schema.go:174",
+        "schema/schema.go:213",
+        "schema/schema.go:409"
+      ],
+      "writes": [
+        "schema/schema.go:352",
+        "schema/schema.go:362"
+      ]
+    },
+    "Prepared statement cache": {
+      "kind": "in-memory LRU with expiry",
+      "declared_in": "internal/stmt_store/stmt_store.go:113",
+      "reads": [
+        "prepare_stmt.go:69",
+        "prepare_stmt.go:79"
+      ],
+      "writes": [
+        "internal/stmt_store/stmt_store.go:166",
+        "internal/stmt_store/stmt_store.go:178",
+        "prepare_stmt.go:114",
+        "internal/lru/lru.go:88",
+        "prepare_stmt.go:57",
+        "prepare_stmt.go:125",
+        "prepare_stmt.go:175",
+        "prepare_stmt.go:186"
+      ]
+    },
+    "Serializer registry": {
+      "kind": "in-memory map",
+      "declared_in": "schema/serializer.go:18",
+      "reads": [
+        "schema/serializer.go:27"
+      ],
+      "writes": [
+        "schema/serializer.go:22"
       ]
     }
   },
@@ -380,20 +1284,205 @@
     {
       "at": "tests/compose.yml:3",
       "what": "Local database fixture services are defined by Docker Compose."
+    },
+    {
+      "at": "gorm.go:23",
+      "what": "Options of Open: default transactions, timeouts, naming, logger, dry run, prepared statements, migration and update guards."
+    },
+    {
+      "at": "gorm.go:117",
+      "what": "Options of a single session."
+    },
+    {
+      "at": "logger/logger.go:76",
+      "what": "Default logger: standard output, warn level, statements slower than 200 ms."
+    },
+    {
+      "at": "internal/stmt_store/stmt_store.go:81",
+      "what": "Default lifetime of a prepared statement, 24 hours; the comment at gorm.go:45 says one hour."
+    },
+    {
+      "at": "callbacks/callbacks.go:23",
+      "what": "Clauses a dialect supports, given when it registers the default callbacks."
+    },
+    {
+      "at": "migrator/migrator.go:40",
+      "what": "Options of the generic migrator, set by a dialect."
+    },
+    {
+      "at": "tests/tests_test.go:53",
+      "what": "Connection address of the integration tests, in place of the default of the dialect."
+    },
+    {
+      "at": "tests/tests_test.go:111",
+      "what": "Log level of the integration tests."
+    },
+    {
+      "at": "tests/tests_all.sh:43",
+      "what": "Verbose output of the test script."
+    },
+    {
+      "at": "tests/tests_all.sh:19",
+      "what": "Skips the start of the local containers in CI."
+    },
+    {
+      "at": "tests/compose.yml:21",
+      "what": "SQL Server image, chosen by the test script."
+    },
+    {
+      "at": ".golangci.yml:3",
+      "what": "Linters and formatters of the lint workflow."
+    },
+    {
+      "at": ".github/dependabot.yml:3",
+      "what": "Three weekly update checks."
+    },
+    {
+      "at": ".github/release-drafter.yml:3",
+      "what": "Groups and template of the release notes."
+    },
+    {
+      "at": ".github/labels.json:2",
+      "what": "Labels and rules for issues and pull requests."
+    },
+    {
+      "key": "GORM_DIALECT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/tests.yml:39",
+        ".github/workflows/tests.yml:82",
+        ".github/workflows/tests.yml:125",
+        ".github/workflows/tests.yml:168",
+        ".github/workflows/tests.yml:209",
+        ".github/workflows/tests.yml:242",
+        ".github/workflows/tests.yml:310",
+        "tests/tests_all.sh:45",
+        "tests/tests_all.sh:49",
+        "tests/tests_all.sh:53",
+        "tests/tests_all.sh:57"
+      ],
+      "reads": [
+        "tests/tests_all.sh:39",
+        "tests/tests_test.go:54",
+        "tests/connpool_test.go:86",
+        "tests/helper_test.go:277",
+        "tests/helper_test.go:281",
+        "tests/helper_test.go:318"
+      ]
+    },
+    {
+      "key": "GORM_DSN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/tests.yml:82",
+        ".github/workflows/tests.yml:125",
+        ".github/workflows/tests.yml:168",
+        ".github/workflows/tests.yml:209",
+        ".github/workflows/tests.yml:242",
+        ".github/workflows/tests.yml:310"
+      ],
+      "reads": [
+        "tests/tests_test.go:53",
+        "tests/connpool_test.go:91"
+      ]
+    },
+    {
+      "key": "GITHUB_ACTION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/tests.yml:39",
+        ".github/workflows/tests.yml:82",
+        ".github/workflows/tests.yml:125",
+        ".github/workflows/tests.yml:168",
+        ".github/workflows/tests.yml:209",
+        ".github/workflows/tests.yml:242",
+        ".github/workflows/tests.yml:310"
+      ],
+      "reads": [
+        "tests/tests_all.sh:19"
+      ]
+    },
+    {
+      "key": "GORM_VERBOSE",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/tests_all.sh:43"
+      ],
+      "reads": [
+        "tests/tests_all.sh:43"
+      ]
+    },
+    {
+      "key": "DEBUG",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/tests_test.go:111"
+      ],
+      "reads": [
+        "tests/tests_test.go:111"
+      ]
+    },
+    {
+      "key": "MSSQL_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/tests_all.sh:22",
+        "tests/tests_all.sh:32"
+      ],
+      "reads": [
+        "tests/compose.yml:21"
+      ]
+    },
+    {
+      "key": "MSSQL_SA_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/compose.yml:27",
+        ".github/workflows/tests.yml:183"
+      ],
+      "reads": [
+        ".github/workflows/tests.yml:187"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/create-release.yml:31",
+        ".github/workflows/labeler.yml:19",
+        ".github/workflows/invalid_question.yml:21",
+        ".github/workflows/missing_playground.yml:21",
+        ".github/workflows/stale.yml:21"
+      ],
+      "reads": [
+        ".github/workflows/create-release.yml:31"
+      ]
     }
   ],
   "gaps": [
     {
-      "what": "No application HTTP routes or server startup for the ORM library.",
-      "why": "Calling Go applications use the public API and supply the dialect and connection."
+      "what": "Which database, address and schema an application uses.",
+      "why": "The library has no program and reads no environment variable: dialect, connection and models arrive with the call to Open (gorm.go:138)."
     },
     {
-      "what": "Production schema and database addresses are not known.",
-      "why": "The library delegates database selection and schema to its callers."
+      "what": "What the real dialects do behind the Dialector, SavePoint, Translate and Migrator interfaces.",
+      "why": "They are in other repositories, required by tests/go.mod:10 to 14; only the example dialect utils/tests/dummy_dialecter.go is here. A dialect can replace the SQL of migrator/migrator.go that the calls cite."
     },
     {
-      "what": "Integration credential values are out of scope.",
-      "why": "The configured jobs identify database and test harness; data source values are test-environment inputs."
+      "what": "The library entry points list the functions that start an operation, not the 22 methods of chainable_api.go that only add a condition or a clause, the 7 methods of an opened association, the methods of the generics API or the other exported migrator methods.",
+      "why": "They need a value made by a listed entry point. The four accessors of session values (Set, Get, InstanceSet, InstanceGet, gorm.go:376 to 395), the clause constructors and the helpers of schema and utils are left out too. generics.go has 38 methods on its session, chain and set types, 2 on the starting type (Raw and Exec) and 14 on its join and preload builders."
+    },
+    {
+      "what": "The test entry points name the first test of the root package, the test on SQLite and the integration harness, not every test.",
+      "why": "The root module has 37 test files (100 test functions) and the tests module 56 (412), all run by the same go test commands of tests/tests_all.sh:45 and 49; one entry each would only repeat the files."
+    },
+    {
+      "what": "Which dependency, image and Go versions a test run uses.",
+      "why": "tests/tests_all.sh:12 updates the dependencies at every run and tests/go.sum is ignored (tests/.gitignore:1); some images follow the tag latest (tests/compose.yml:3 and 12) and the Go versions are stable and oldstable (.github/workflows/tests.yml:19)."
+    },
+    {
+      "what": "Whether .github/labels.json is the file the labeler reads.",
+      "why": ".github/workflows/labeler.yml passes only a token; the default path belongs to the action jinzhu/super-labeler-action, in another repository."
     }
   ]
 }

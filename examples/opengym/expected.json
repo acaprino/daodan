@@ -492,6 +492,17 @@
      "cloudflare/worker.js"
     ]
    }
+  },
+  {
+   "name": null,
+   "kind": "nix-flake",
+   "root": "contrib/nix",
+   "manifest": "contrib/nix/flake.nix",
+   "source_roots": [
+    "contrib/nix"
+   ],
+   "depends_on": [],
+   "config": {}
   }
  ],
  "workspace": {
@@ -1153,6 +1164,14 @@
    "resolved": null,
    "scope": "test",
    "declared_in": "frontend/android/variables.gradle#ext.junitVersion"
+  },
+  {
+   "unit": "App",
+   "name": "connectiq-companion-app-sdk-ios",
+   "declared": "1.8.0",
+   "resolved": null,
+   "scope": "runtime",
+   "declared_in": "frontend/ios/ci/add-garmin.rb"
   }
  ],
  "frameworks": [
@@ -1261,7 +1280,7 @@
   {
    "name": "GitLab",
    "kind": "registry",
-   "evidence": ".github/workflows/mirror.yml#L14"
+   "evidence": ".github/workflows/mirror.yml#L60"
   },
   {
    "name": "GitHub Actions",
@@ -1316,7 +1335,7 @@
   {
    "name": "Ollama",
    "kind": "ai",
-   "evidence": "api/coach/core/local-discovery.js#L1"
+   "evidence": "api/coach/core/local-discovery.js#L6"
   },
   {
    "name": "Strava",
@@ -1326,7 +1345,7 @@
   {
    "name": "Web Push",
    "kind": "notifications",
-   "evidence": "api/server.js#L13"
+   "evidence": "api/server.js#L372"
   },
   {
    "name": "OpenID Connect",
@@ -1391,12 +1410,77 @@
   {
    "name": "Apple Health",
    "kind": "health",
-   "evidence": "frontend/ios/App/App/AppleHealthPlugin.swift#L3"
+   "evidence": "frontend/ios/App/App/AppleHealthPlugin.swift#L46"
   },
   {
    "name": "Kubernetes",
    "kind": "orchestrator",
    "evidence": "kubernetes/deployment.yaml#L1"
+  },
+  {
+   "name": "Garmin Connect Mobile",
+   "kind": "api",
+   "evidence": "frontend/ios/ci/add-garmin.rb#L14"
+  },
+  {
+   "name": "Google Play",
+   "kind": "hosting",
+   "evidence": "frontend/android/app/build.gradle#L119"
+  },
+  {
+   "name": "Dependabot",
+   "kind": "ci",
+   "evidence": ".github/dependabot.yml#L16"
+  },
+  {
+   "name": "Renovate",
+   "kind": "ci",
+   "evidence": ".gitlab-ci.yml#L916"
+  },
+  {
+   "name": "App Store",
+   "kind": "hosting",
+   "evidence": "frontend/ios/App/App/AnimationPacksPlugin.swift#L216"
+  },
+  {
+   "name": "Apple Maps",
+   "kind": "maps",
+   "evidence": "frontend/ios/App/App/GymMapPickerPlugin.swift#L60"
+  },
+  {
+   "name": "opengym.ch routine library",
+   "kind": "api",
+   "evidence": "api/coach/core/routine-library.js#L14"
+  },
+  {
+   "name": "OAuth client metadata document",
+   "kind": "auth",
+   "evidence": "api/oauth.js#L197"
+  },
+  {
+   "name": "Outbound webhook receiver",
+   "kind": "api",
+   "evidence": "api/integrations/providers/webhook.js#L143"
+  },
+  {
+   "name": "CodeRabbit",
+   "kind": "ci",
+   "evidence": ".coderabbit.yaml#L21"
+  },
+  {
+   "name": "npm registry",
+   "kind": "registry",
+   "evidence": "api/Dockerfile#L52"
+  },
+  {
+   "name": "Trivy",
+   "kind": "ci",
+   "evidence": ".gitlab-ci.yml#L770"
+  },
+  {
+   "name": "Cloudflare Access",
+   "kind": "auth",
+   "evidence": "frontend/src/lib/cf-access.js#L31"
   }
  ],
  "needs": {
@@ -1415,7 +1499,8 @@
     "opengym-mcp",
     "opengym-zepp",
     ":app",
-    "App"
+    "App",
+    "."
    ],
    "evidence": [
     "api/server.js",
@@ -1435,7 +1520,9 @@
    "provided_by": [
     "opengym-mcp"
    ],
-   "used_by": [],
+   "used_by": [
+    "."
+   ],
    "evidence": [
     "mcp/src/http.js",
     "web/nginx.conf.template"
@@ -1448,7 +1535,7 @@
     "."
    ],
    "used_by": [
-    "website"
+    "."
    ],
    "evidence": [
     "scripts/routines/service/server.mjs",
@@ -1465,12 +1552,14 @@
    ],
    "used_by": [
     "opengym-frontend",
-    "opengym-mcp"
+    "opengym-mcp",
+    "."
    ],
    "evidence": [
     "frontend/vite.config.js",
     "frontend/src/lib/coach-local.js",
-    "mcp/Dockerfile"
+    "mcp/Dockerfile",
+    "scripts/routines/validate.mjs"
    ]
   },
   {
@@ -1480,11 +1569,13 @@
     "opengym-frontend"
    ],
    "used_by": [
-    "opengym-mcp"
+    "opengym-mcp",
+    "."
    ],
    "evidence": [
     "mcp/Dockerfile",
-    "mcp/src/write-tools.js"
+    "mcp/src/write-tools.js",
+    "scripts/media/make-pack-manifests.mjs"
    ]
   },
   {
@@ -1538,7 +1629,7 @@
  ],
  "traps": [
   "There is no npm workspace: five separate package.json files (root, api, frontend, mcp, watch-zepp) each have their own package-lock.json; root package.json has no name and only devDependency js-yaml for build-api-docs.mjs.",
-  "Cross-package relative imports bypass npm manifests: frontend/src imports ../../../api/coach/core/* directly (allowed by frontend/vite.config.js server.fs.allow and copied into web/Dockerfile), and mcp/src imports both frontend/src/lib/* and api/coach/core/* directly (copied into mcp/Dockerfile).",
+  "Cross-package relative imports bypass npm manifests: frontend/src imports ../../../api/coach/core/* directly (allowed by frontend/vite.config.js server.fs.allow and copied into web/Dockerfile), and mcp/src imports frontend/src/lib/*, whose streak.js imports api/coach/core/* in turn (both copied into mcp/Dockerfile). Repository scripts and tests also import from both.",
   "api/Dockerfile has two targets (`coach` and `default`, with `default` last) and installs @openai/codex@0.160.0 globally and bubblewrap via apk only in the opt-in `coach` stage; @anthropic-ai/claude-agent-sdk is an optionalDependency omitted from the default image.",
   "The API uses no SQL or NoSQL database engine: all persistence is atomic JSON files and media blobs under DATA_DIR (db.json, state-<uid>.json, watch-<uid>.json, org.json, coach.json, vapid.json, audit.log, uploads/, shared/, integrations/, share/).",
   "frontend/ios/App/App.xcodeproj/project.pbxproj statically declares only the `App` target; the Apple Watch app (Watch/), WatchWidgets, OpenGymWidgets, AnimationPacksDownloader, AppUITests, and the closed-source Garmin Connect IQ Swift package are injected at build time by Ruby scripts in frontend/ios/ci/add-*.rb.",

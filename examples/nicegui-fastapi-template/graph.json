@@ -133,11 +133,42 @@
       "declared_in": "docker-compose.yml:3",
       "reads": [
         "src/repositories/item.py:84",
-        "src/repositories/user.py:21"
+        "src/repositories/user.py:21",
+        "src/repositories/item.py:69",
+        "src/repositories/item.py:92",
+        "src/repositories/item.py:98",
+        "src/repositories/item.py:105",
+        "src/repositories/item.py:120",
+        "src/repositories/item.py:125",
+        "src/repositories/user.py:34"
       ],
       "writes": [
         "src/db/init_db.py:11",
-        "src/repositories/item.py:104"
+        "src/repositories/item.py:104",
+        "src/repositories/item.py:103",
+        "src/repositories/item.py:118",
+        "src/repositories/item.py:119",
+        "src/repositories/item.py:126",
+        "src/repositories/item.py:127",
+        "src/repositories/user.py:32",
+        "src/repositories/user.py:33"
+      ]
+    },
+    "nicegui/user-session": {
+      "kind": "NiceGUI per-user session storage, persistence managed by NiceGUI",
+      "declared_in": [
+        "src/frontend/state.py:26"
+      ],
+      "reads": [
+        "src/frontend/state.py:19",
+        "src/frontend/layouts/default.py:44",
+        "src/frontend/pages/create_user.py:16"
+      ],
+      "writes": [
+        "src/frontend/state.py:26",
+        "src/frontend/state.py:33",
+        "src/frontend/layouts/default.py:22",
+        "src/frontend/pages/login.py:62"
       ]
     }
   },
@@ -153,6 +184,48 @@
     {
       "at": "README.md:119",
       "what": "The documented local setup derives an environment file from the template."
+    },
+    {
+      "key": "SECRET_KEY",
+      "declared_in": [],
+      "reads": [
+        "src/core/config.py:6"
+      ]
+    },
+    {
+      "key": "ACCESS_TOKEN_EXPIRE_MINUTES",
+      "declared_in": [],
+      "reads": [
+        "src/core/config.py:7"
+      ]
+    },
+    {
+      "key": "DATABASE_URL",
+      "declared_in": [],
+      "reads": [
+        "src/core/config.py:8"
+      ]
+    },
+    {
+      "key": "SCHEMA_NAME",
+      "declared_in": [],
+      "reads": [
+        "src/core/config.py:9"
+      ]
+    },
+    {
+      "key": "FIRST_SUPERUSER",
+      "declared_in": [],
+      "reads": [
+        "src/core/config.py:10"
+      ]
+    },
+    {
+      "key": "FIRST_SUPERUSER_PASSWORD",
+      "declared_in": [],
+      "reads": [
+        "src/core/config.py:11"
+      ]
     }
   ],
   "gaps": [

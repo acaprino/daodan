@@ -2,7 +2,7 @@
   "case": "documenso",
   "root": "stack-documenso-209d4544",
   "scope": "sistema",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commit": "209d454491eb30f1b91e01ae6a48316a81716257",
   "nodes": [
     {
@@ -2013,7 +2013,8 @@
         "packages/lib/server-only/auth",
         "packages/lib/server-only/profile",
         "packages/lib/server-only/captcha",
-        "packages/lib/server-only/2fa"
+        "packages/lib/server-only/2fa",
+        "packages/lib/plain"
       ],
       "what": "Creation, verification, recovery, second factor, disabling and deletion of user accounts.",
       "proof": [
@@ -4068,12 +4069,14 @@
       "position": "external",
       "registry": "github",
       "family": "piattaforma di integrazione",
-      "role": "source of the repository numbers",
-      "mode": "public API calls",
+      "role": "host of the repository and source of its numbers",
+      "mode": "public API calls, pushes and pull requests of the workflows",
       "evidence": [
-        "apps/openpage-api/app/github/stars/route.ts:4"
+        "apps/openpage-api/app/github/stars/route.ts:4",
+        ".github/workflows/translations-upload.yml:71",
+        ".github/workflows/deploy.yml:25"
       ],
-      "what": "Gives stars, forks, issues and pull requests.",
+      "what": "Holds the repository; gives stars, forks, issues and pull requests.",
       "proof": [
         {
           "at": "apps/openpage-api/app/github/stars/route.ts:4",
@@ -4292,10 +4295,10 @@
         {
           "from": "Visitor",
           "to": "Sign up",
-          "data": "name, e-mail and password",
+          "data": "Open the account registration form.",
           "kind": "usa",
-          "cite": "apps/remix/app/routes/_unauthenticated+/signup.tsx:46",
-          "has": "SignUp"
+          "cite": "apps/remix/app/routes/_unauthenticated+/signup.tsx:56",
+          "has": "<SignUpForm"
         },
         {
           "from": "Sign up",
@@ -4477,10 +4480,10 @@
         {
           "from": "Sender",
           "to": "Sign in",
-          "data": "e-mail, password and second factor",
+          "data": "Open the sign-in form.",
           "kind": "usa",
-          "cite": "apps/remix/app/routes/_unauthenticated+/signin.tsx:78",
-          "has": "SignIn"
+          "cite": "apps/remix/app/routes/_unauthenticated+/signin.tsx:136",
+          "has": "<SignInForm"
         },
         {
           "from": "Sign in",
@@ -4638,6 +4641,30 @@
           "kind": "scrive",
           "cite": "packages/auth/server/lib/utils/handle-oauth-callback-url.ts:209",
           "has": "onAuthorize"
+        },
+        {
+          "from": "Auth API",
+          "to": "Google OAuth",
+          "data": "authorization code to exchange for the tokens",
+          "kind": "chiama",
+          "cite": "packages/auth/server/lib/utils/handle-oauth-callback-url.ts:256",
+          "has": "const tokens ="
+        },
+        {
+          "from": "Auth API",
+          "to": "Microsoft OAuth",
+          "data": "authorization code to exchange for the tokens",
+          "kind": "chiama",
+          "cite": "packages/auth/server/lib/utils/handle-oauth-callback-url.ts:256",
+          "has": "const tokens ="
+        },
+        {
+          "from": "Auth API",
+          "to": "OpenID Connect provider",
+          "data": "authorization code to exchange for the tokens",
+          "kind": "chiama",
+          "cite": "packages/auth/server/lib/utils/handle-oauth-callback-url.ts:256",
+          "has": "const tokens ="
         }
       ]
     },
@@ -5385,7 +5412,7 @@
           "to": "Webhook dispatch",
           "data": "created event",
           "kind": "chiama",
-          "cite": "packages/lib/server-only/envelope/create-envelope.ts:768",
+          "cite": "packages/lib/server-only/envelope/create-envelope.ts:761",
           "has": "triggerWebhook"
         }
       ]
@@ -5526,7 +5553,9 @@
       "nodes": [
         "Envelope editor",
         "AI detection API",
-        "Vertex AI"
+        "Vertex AI",
+        "File storage",
+        "Envelope services"
       ],
       "entries": [
         {
@@ -5573,6 +5602,22 @@
           "kind": "chiama",
           "cite": "packages/lib/server-only/ai/envelope/detect-recipients/index.ts:197",
           "has": "generateObject"
+        },
+        {
+          "from": "File storage",
+          "to": "AI detection API",
+          "data": "PDF of each file",
+          "kind": "legge",
+          "cite": "packages/lib/server-only/ai/envelope/detect-fields/index.ts:66",
+          "has": "getFileServerSide"
+        },
+        {
+          "from": "AI detection API",
+          "to": "Envelope services",
+          "data": "recipient the fields need, when the envelope has none",
+          "kind": "chiama",
+          "cite": "packages/lib/server-only/ai/envelope/detect-fields/index.ts:84",
+          "has": "createEnvelopeRecipients({"
         }
       ]
     },
@@ -6020,6 +6065,14 @@
           "kind": "chiama",
           "cite": "apps/remix/app/routes/_recipient+/sign.$token+/complete.tsx:125",
           "has": "envelope.signingStatus"
+        },
+        {
+          "from": "Recipient record",
+          "to": "Envelope procedures",
+          "data": "signing state of every recipient",
+          "kind": "legge",
+          "cite": "packages/trpc/server/envelope-router/signing-status-envelope.ts:39",
+          "has": "signingStatus: true"
         }
       ]
     },
@@ -6045,7 +6098,8 @@
         "E-mail jobs",
         "AWS S3",
         "Azure Blob Storage",
-        "Document data"
+        "Document data",
+        "Google Cloud credentials file"
       ],
       "entries": [
         {
@@ -6074,8 +6128,8 @@
           "has": "envelope.findFirstOrThrow"
         },
         {
-          "from": "Document sealing job",
-          "to": "File storage",
+          "from": "File storage",
+          "to": "Document sealing job",
           "data": "current PDF",
           "kind": "legge",
           "cite": "packages/lib/jobs/definitions/internal/seal-document.handler.ts:201",
@@ -6208,6 +6262,14 @@
           "kind": "attiva",
           "cite": "packages/lib/jobs/definitions/internal/seal-document.handler.ts:360",
           "has": "send.document.completed.emails"
+        },
+        {
+          "from": "PDF sealing",
+          "to": "Google Cloud credentials file",
+          "data": "credentials taken from a variable",
+          "kind": "scrive",
+          "cite": "packages/signing/transports/google-cloud.ts:62",
+          "has": "fs.writeFileSync"
         }
       ]
     },
@@ -6250,8 +6312,8 @@
           "has": "prisma.envelope.findUnique"
         },
         {
-          "from": "E-mail jobs",
-          "to": "File storage",
+          "from": "File storage",
+          "to": "E-mail jobs",
           "data": "sealed PDF",
           "kind": "legge",
           "cite": "packages/lib/jobs/definitions/emails/send-document-completed-emails.handler.ts:88",
@@ -7743,7 +7805,8 @@
         "E-mail delivery",
         "Organisation invitation",
         "Organisation record",
-        "E-mail jobs"
+        "E-mail jobs",
+        "Organisation manager"
       ],
       "entries": [
         {
@@ -7764,6 +7827,14 @@
         }
       ],
       "arrows": [
+        {
+          "from": "Organisation manager",
+          "to": "Organisation members, groups and teams",
+          "data": "addresses and roles",
+          "kind": "usa",
+          "cite": "apps/remix/app/routes/_authenticated+/o.$orgUrl.settings.members.tsx:14",
+          "has": "TeamsSettingsMembersPage"
+        },
         {
           "from": "Organisation members, groups and teams",
           "to": "Organisation procedures",
@@ -7840,7 +7911,8 @@
         "Organisation members, groups and teams",
         "Team procedures",
         "Organisation and team services",
-        "Team"
+        "Team",
+        "Organisation manager"
       ],
       "entries": [
         {
@@ -7856,6 +7928,14 @@
         }
       ],
       "arrows": [
+        {
+          "from": "Organisation manager",
+          "to": "Organisation members, groups and teams",
+          "data": "name of the team",
+          "kind": "usa",
+          "cite": "apps/remix/app/routes/_authenticated+/o.$orgUrl.settings.teams.tsx:9",
+          "has": "OrganisationSettingsTeamsPage"
+        },
         {
           "from": "Organisation members, groups and teams",
           "to": "Team procedures",
@@ -7972,7 +8052,8 @@
         "Organisation and team services",
         "File storage",
         "Organisation record",
-        "Image endpoints"
+        "Image endpoints",
+        "Organisation manager"
       ],
       "entries": [
         {
@@ -7988,6 +8069,14 @@
         }
       ],
       "arrows": [
+        {
+          "from": "Organisation manager",
+          "to": "Organisation settings",
+          "data": "logo and colours",
+          "kind": "usa",
+          "cite": "apps/remix/app/routes/_authenticated+/o.$orgUrl.settings.branding.tsx:28",
+          "has": "OrganisationSettingsBrandingPage"
+        },
         {
           "from": "Organisation settings",
           "to": "Organisation procedures",
@@ -8041,7 +8130,8 @@
         "Enterprise procedures",
         "Sender domain services",
         "AWS Simple Email Service",
-        "Sender domain"
+        "Sender domain",
+        "Organisation manager"
       ],
       "entries": [
         {
@@ -8057,6 +8147,14 @@
         }
       ],
       "arrows": [
+        {
+          "from": "Organisation manager",
+          "to": "Email Domains",
+          "data": "domain",
+          "kind": "usa",
+          "cite": "apps/remix/app/routes/_authenticated+/o.$orgUrl.settings.email-domains._index.tsx:20",
+          "has": "OrganisationSettingsEmailDomains"
+        },
         {
           "from": "Email Domains",
           "to": "Enterprise procedures",
@@ -8104,6 +8202,22 @@
           "kind": "scrive",
           "cite": "packages/ee/server-only/lib/verify-email-domain.ts:31",
           "has": "emailDomain.update"
+        },
+        {
+          "from": "Enterprise procedures",
+          "to": "Sender domain services",
+          "data": "domains to verify",
+          "kind": "chiama",
+          "cite": "packages/trpc/server/enterprise-router/verify-organisation-email-domain.ts:58",
+          "has": "verifyEmailDomain(email.id)"
+        },
+        {
+          "from": "AWS Simple Email Service",
+          "to": "Sender domain services",
+          "data": "state of the domain",
+          "kind": "legge",
+          "cite": "packages/ee/server-only/lib/verify-email-domain.ts:24",
+          "has": "GetEmailIdentityCommand"
         }
       ]
     },
@@ -8116,7 +8230,8 @@
       "nodes": [
         "Organisation SSO Portal",
         "Enterprise procedures",
-        "Organisation record"
+        "Organisation record",
+        "Organisation manager"
       ],
       "entries": [
         {
@@ -8132,6 +8247,14 @@
         }
       ],
       "arrows": [
+        {
+          "from": "Organisation manager",
+          "to": "Organisation SSO Portal",
+          "data": "provider address and client",
+          "kind": "usa",
+          "cite": "apps/remix/app/routes/_authenticated+/o.$orgUrl.settings.sso.tsx:64",
+          "has": "OrganisationSettingSSOLoginPage"
+        },
         {
           "from": "Organisation SSO Portal",
           "to": "Enterprise procedures",
@@ -8161,7 +8284,8 @@
         "Enterprise procedures",
         "Billing services",
         "Stripe",
-        "Organisation record"
+        "Organisation record",
+        "Organisation manager"
       ],
       "entries": [
         {
@@ -8177,6 +8301,14 @@
         }
       ],
       "arrows": [
+        {
+          "from": "Organisation manager",
+          "to": "Billing",
+          "data": "chosen plan",
+          "kind": "usa",
+          "cite": "apps/remix/app/routes/_authenticated+/o.$orgUrl.settings.billing.tsx:23",
+          "has": "TeamsSettingBillingPage"
+        },
         {
           "from": "Billing",
           "to": "Enterprise procedures",
@@ -8874,13 +9006,14 @@
       "nodes": [
         "Zapier",
         "Public API v1",
-        "Webhook"
+        "Webhook",
+        "Envelope"
       ],
       "entries": [
         {
           "node": "Public API v1",
           "kind": "rotta",
-          "what": "/api/v1/zapier/subscribe and /unsubscribe"
+          "what": "/api/v1/zapier/subscribe, /unsubscribe and /list-documents"
         }
       ],
       "effects": [
@@ -8921,6 +9054,22 @@
           "kind": "scrive",
           "cite": "packages/lib/server-only/webhooks/zapier/unsubscribe.ts:28",
           "has": "prisma.webhook.delete"
+        },
+        {
+          "from": "Zapier",
+          "to": "Public API v1",
+          "data": "request of a sample document",
+          "kind": "chiama",
+          "cite": "packages/api/hono.ts:24",
+          "has": "/zapier/list-documents"
+        },
+        {
+          "from": "Envelope",
+          "to": "Public API v1",
+          "data": "latest document as a sample",
+          "kind": "legge",
+          "cite": "packages/lib/server-only/webhooks/zapier/list-documents.ts:20",
+          "has": "prisma.envelope.findFirst"
         }
       ]
     },
@@ -9596,6 +9745,22 @@
           "kind": "chiama",
           "cite": "packages/lib/jobs/client/inngest.ts:77",
           "has": "createHonoPagesRoute"
+        },
+        {
+          "from": "Jobs endpoint",
+          "to": "Background jobs",
+          "data": "the same job again after a failure, until its retries end",
+          "kind": "attiva",
+          "cite": "packages/lib/jobs/client/local.ts:345",
+          "has": "this.submitJobToEndpoint({"
+        },
+        {
+          "from": "Jobs endpoint",
+          "to": "Background job record",
+          "data": "failed state when no retry is left",
+          "kind": "scrive",
+          "cite": "packages/lib/jobs/client/local.ts:321",
+          "has": "prisma.backgroundJob.update"
         }
       ]
     },
@@ -9782,7 +9947,8 @@
         "Render",
         "Health endpoints",
         "Database",
-        "Signing certificate file"
+        "Signing certificate file",
+        "Postgres"
       ],
       "entries": [
         {
@@ -9821,6 +9987,14 @@
           "kind": "legge",
           "cite": "apps/remix/app/routes/api+/health.ts:25",
           "has": "getCertificateStatus"
+        },
+        {
+          "from": "Database",
+          "to": "Postgres",
+          "data": "queries of the client",
+          "kind": "chiama",
+          "cite": "packages/prisma/index.ts:14",
+          "has": "new PrismaClient({"
         }
       ]
     },
@@ -9956,7 +10130,8 @@
         "Administration services",
         "Account services",
         "User",
-        "E-mail jobs"
+        "E-mail jobs",
+        "Administrator"
       ],
       "entries": [
         {
@@ -9972,6 +10147,14 @@
         }
       ],
       "arrows": [
+        {
+          "from": "Administrator",
+          "to": "Admin users",
+          "data": "account to change",
+          "kind": "usa",
+          "cite": "apps/remix/app/routes/_authenticated+/admin+/users._index.tsx:26",
+          "has": "AdminManageUsersPage"
+        },
         {
           "from": "Admin users",
           "to": "Admin procedures",
@@ -10031,7 +10214,8 @@
       "nodes": [
         "Admin documents",
         "Admin procedures",
-        "Document sealing job"
+        "Document sealing job",
+        "Administrator"
       ],
       "entries": [
         {
@@ -10047,6 +10231,14 @@
         }
       ],
       "arrows": [
+        {
+          "from": "Administrator",
+          "to": "Admin documents",
+          "data": "document to seal again",
+          "kind": "usa",
+          "cite": "apps/remix/app/routes/_authenticated+/admin+/documents.$id.tsx:45",
+          "has": "AdminDocumentDetailsPage"
+        },
         {
           "from": "Admin documents",
           "to": "Admin procedures",
@@ -10076,7 +10268,8 @@
         "Admin procedures",
         "Administration services",
         "Site setting",
-        "Web app"
+        "Web app",
+        "Administrator"
       ],
       "entries": [
         {
@@ -10092,6 +10285,14 @@
         }
       ],
       "arrows": [
+        {
+          "from": "Administrator",
+          "to": "Admin e-mail and site settings",
+          "data": "banner or blocked domains",
+          "kind": "usa",
+          "cite": "apps/remix/app/routes/_authenticated+/admin+/site-settings.tsx:21",
+          "has": "AdminSiteSettingsPage"
+        },
         {
           "from": "Admin e-mail and site settings",
           "to": "Admin procedures",
@@ -10136,7 +10337,8 @@
         "Admin e-mail and site settings",
         "Admin procedures",
         "E-mail transport",
-        "E-mail delivery"
+        "E-mail delivery",
+        "Administrator"
       ],
       "entries": [
         {
@@ -10152,6 +10354,14 @@
         }
       ],
       "arrows": [
+        {
+          "from": "Administrator",
+          "to": "Admin e-mail and site settings",
+          "data": "transport settings",
+          "kind": "usa",
+          "cite": "apps/remix/app/routes/_authenticated+/admin+/email-transports._index.tsx:9",
+          "has": "AdminEmailTransportsPage"
+        },
         {
           "from": "Admin e-mail and site settings",
           "to": "Admin procedures",
@@ -10189,7 +10399,8 @@
         "Admin organisations",
         "Admin procedures",
         "Subscription claim",
-        "Organisation jobs"
+        "Organisation jobs",
+        "Administrator"
       ],
       "entries": [
         {
@@ -10205,6 +10416,14 @@
         }
       ],
       "arrows": [
+        {
+          "from": "Administrator",
+          "to": "Admin organisations",
+          "data": "limits and features of a plan",
+          "kind": "usa",
+          "cite": "apps/remix/app/routes/_authenticated+/admin+/claims.tsx:20",
+          "has": "Claims"
+        },
         {
           "from": "Admin organisations",
           "to": "Admin procedures",
@@ -10252,7 +10471,8 @@
         "Organisation jobs",
         "Organisation and team services",
         "Organisation record",
-        "Stripe"
+        "Stripe",
+        "Administrator"
       ],
       "entries": [
         {
@@ -10272,6 +10492,14 @@
         }
       ],
       "arrows": [
+        {
+          "from": "Administrator",
+          "to": "Admin organisations",
+          "data": "organisation to delete",
+          "kind": "usa",
+          "cite": "apps/remix/app/routes/_authenticated+/admin+/organisations.$id.tsx:62",
+          "has": "OrganisationGroupSettingsPage"
+        },
         {
           "from": "Admin organisations",
           "to": "Admin procedures",
@@ -10332,7 +10560,9 @@
         "Admin statistics",
         "Administration services",
         "User",
-        "Licence check"
+        "Licence check",
+        "Administrator",
+        "Admin panel"
       ],
       "entries": [
         {
@@ -10348,6 +10578,22 @@
         }
       ],
       "arrows": [
+        {
+          "from": "Administrator",
+          "to": "Admin panel",
+          "data": "administrator account",
+          "kind": "usa",
+          "cite": "apps/remix/app/routes/_authenticated+/admin+/_layout.tsx:38",
+          "has": "isAdmin(user)"
+        },
+        {
+          "from": "Admin panel",
+          "to": "Admin statistics",
+          "data": "opening of the area",
+          "kind": "chiama",
+          "cite": "apps/remix/app/routes/_authenticated+/admin+/_index.tsx:4",
+          "has": "/admin/stats"
+        },
         {
           "from": "Admin statistics",
           "to": "Administration services",
@@ -10722,7 +10968,8 @@
         "Release workflows",
         "Container image",
         "Docker Hub",
-        "GitHub Container Registry"
+        "GitHub Container Registry",
+        "GitHub"
       ],
       "entries": [
         {
@@ -10748,11 +10995,19 @@
         },
         {
           "from": "Release workflows",
-          "to": "Github Actions",
+          "to": "GitHub",
           "data": "release branch",
           "kind": "trasferisce",
           "cite": ".github/workflows/deploy.yml:25",
           "has": "git push origin release"
+        },
+        {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "data": "push event of the release branch",
+          "kind": "attiva",
+          "cite": ".github/workflows/publish.yml:5",
+          "has": "branches: ['release']"
         },
         {
           "from": "Github Actions",
@@ -10773,7 +11028,7 @@
         {
           "from": "Release workflows",
           "to": "Docker Hub",
-          "data": "images and manifests",
+          "data": "images of the two architectures",
           "kind": "trasferisce",
           "cite": ".github/workflows/publish.yml:70",
           "has": "docker push --all-tags"
@@ -10781,10 +11036,26 @@
         {
           "from": "Release workflows",
           "to": "GitHub Container Registry",
-          "data": "images and manifests",
+          "data": "images of the two architectures",
           "kind": "trasferisce",
           "cite": ".github/workflows/publish.yml:75",
           "has": "ghcr.io/documenso/documenso"
+        },
+        {
+          "from": "Release workflows",
+          "to": "Docker Hub",
+          "data": "manifests that join the two architectures",
+          "kind": "trasferisce",
+          "cite": ".github/workflows/publish.yml:143",
+          "has": "docker manifest push documenso/documenso:$APP_VERSION"
+        },
+        {
+          "from": "Release workflows",
+          "to": "GitHub Container Registry",
+          "data": "manifests that join the two architectures",
+          "kind": "trasferisce",
+          "cite": ".github/workflows/publish.yml:184",
+          "has": "docker manifest push ghcr.io/documenso/documenso:$APP_VERSION"
         }
       ]
     },
@@ -10797,7 +11068,8 @@
       "nodes": [
         "Github Actions",
         "Translation workflows",
-        "Crowdin"
+        "Crowdin",
+        "GitHub"
       ],
       "entries": [
         {
@@ -10841,6 +11113,14 @@
           "kind": "trasferisce",
           "cite": ".github/workflows/translations-pull.yml:42",
           "has": "download_translations: true"
+        },
+        {
+          "from": "Translation workflows",
+          "to": "GitHub",
+          "data": "pull request with the extracted messages",
+          "kind": "trasferisce",
+          "cite": ".github/workflows/translations-upload.yml:71",
+          "has": "gh pr create"
         }
       ]
     },
@@ -10945,6 +11225,2005 @@
           "kind": "stessa informazione",
           "cite": "packages/lib/universal/upload/put-file.server.ts:95",
           "has": "azure-blob"
+        }
+      ]
+    },
+    {
+      "name": "Procedure call authorisation",
+      "area": "accesso e identità",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Web app",
+        "tRPC API",
+        "Auth API",
+        "Session",
+        "Admin procedures"
+      ],
+      "entries": [
+        {
+          "node": "tRPC API",
+          "kind": "rotta",
+          "what": "GET or POST /api/trpc/*"
+        }
+      ],
+      "effects": [
+        {
+          "node": "tRPC API",
+          "what": "a call refused without a session, or without the administrator role where it is needed"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Web app",
+          "to": "tRPC API",
+          "data": "batch of procedure calls with the session cookie",
+          "kind": "chiama",
+          "cite": "packages/trpc/react/index.tsx:50",
+          "has": "httpBatchLink({"
+        },
+        {
+          "from": "tRPC API",
+          "to": "Auth API",
+          "data": "session cookie of the request",
+          "kind": "chiama",
+          "cite": "packages/trpc/server/context.ts:20",
+          "has": "getOptionalSession(c)"
+        },
+        {
+          "from": "Session",
+          "to": "Auth API",
+          "data": "session and its user",
+          "kind": "legge",
+          "cite": "packages/auth/server/lib/session/session.ts:82",
+          "has": "prisma.session.findUnique"
+        },
+        {
+          "from": "Auth API",
+          "to": "Session",
+          "data": "later expiry of a session in use",
+          "kind": "scrive",
+          "cite": "packages/auth/server/lib/session/session.ts:121",
+          "has": "prisma.session.update"
+        },
+        {
+          "from": "Auth API",
+          "to": "Session",
+          "data": "removal of an expired session",
+          "kind": "scrive",
+          "cite": "packages/auth/server/lib/session/session.ts:113",
+          "has": "prisma.session.delete"
+        },
+        {
+          "from": "tRPC API",
+          "to": "Admin procedures",
+          "data": "call of an account with the administrator role",
+          "kind": "chiama",
+          "cite": "packages/trpc/server/trpc.ts:331",
+          "has": "isAdmin(ctx.user)"
+        }
+      ]
+    },
+    {
+      "name": "Password change",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Account security",
+        "Auth API",
+        "Account services",
+        "User",
+        "Security audit log"
+      ],
+      "entries": [
+        {
+          "node": "Account security",
+          "kind": "controllo dell'interfaccia",
+          "what": "change of the password"
+        }
+      ],
+      "effects": [
+        {
+          "node": "User",
+          "what": "a new password"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Account security",
+          "to": "Auth API",
+          "data": "current and new password",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/forms/password.tsx:73",
+          "has": "authClient.emailPassword.updatePassword"
+        },
+        {
+          "from": "Auth API",
+          "to": "Account services",
+          "data": "current and new password",
+          "kind": "chiama",
+          "cite": "packages/auth/server/routes/email-password.ts:276",
+          "has": "updatePassword({"
+        },
+        {
+          "from": "Account services",
+          "to": "User",
+          "data": "new password hash",
+          "kind": "scrive",
+          "cite": "packages/lib/server-only/user/update-password.ts:93",
+          "has": "tx.user.update"
+        },
+        {
+          "from": "Account services",
+          "to": "Security audit log",
+          "data": "change event",
+          "kind": "scrive",
+          "cite": "packages/lib/server-only/user/update-password.ts:78",
+          "has": "userSecurityAuditLog.create"
+        }
+      ]
+    },
+    {
+      "name": "Two-factor removal",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Account security",
+        "Auth API",
+        "Account services",
+        "User",
+        "Security audit log"
+      ],
+      "entries": [
+        {
+          "node": "Account security",
+          "kind": "controllo dell'interfaccia",
+          "what": "disable two-factor authentication"
+        }
+      ],
+      "effects": [
+        {
+          "node": "User",
+          "what": "two-factor authentication is off"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Account security",
+          "to": "Auth API",
+          "data": "code of the authenticator or backup code",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/forms/2fa/disable-authenticator-app-dialog.tsx:73",
+          "has": "authClient.twoFactor.disable"
+        },
+        {
+          "from": "Auth API",
+          "to": "Account services",
+          "data": "code",
+          "kind": "chiama",
+          "cite": "packages/auth/server/routes/two-factor.ts:102",
+          "has": "disableTwoFactorAuthentication({"
+        },
+        {
+          "from": "Account services",
+          "to": "User",
+          "data": "disabled state",
+          "kind": "scrive",
+          "cite": "packages/lib/server-only/2fa/disable-2fa.ts:39",
+          "has": "tx.user.update"
+        },
+        {
+          "from": "Account services",
+          "to": "Security audit log",
+          "data": "removal event",
+          "kind": "scrive",
+          "cite": "packages/lib/server-only/2fa/disable-2fa.ts:50",
+          "has": "userSecurityAuditLog.create"
+        }
+      ]
+    },
+    {
+      "name": "Linked account removal",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Account security",
+        "Auth API",
+        "Linked account"
+      ],
+      "entries": [
+        {
+          "node": "Account security",
+          "kind": "controllo dell'interfaccia",
+          "what": "remove a linked account"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Linked account",
+          "what": "the provider can no longer sign the person in"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Account security",
+          "to": "Auth API",
+          "data": "account to remove",
+          "kind": "chiama",
+          "cite": "apps/remix/app/routes/_authenticated+/settings+/security.linked-accounts.tsx:117",
+          "has": "authClient.account.delete"
+        },
+        {
+          "from": "Auth API",
+          "to": "Linked account",
+          "data": "removed account",
+          "kind": "scrive",
+          "cite": "packages/auth/server/lib/utils/delete-account-provider.ts:14",
+          "has": "tx.account.delete"
+        }
+      ]
+    },
+    {
+      "name": "Signature disclosure reading",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Signing page",
+        "Signature disclosure"
+      ],
+      "entries": [
+        {
+          "node": "Signing page",
+          "kind": "controllo dell'interfaccia",
+          "what": "link of the disclosure"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Signature disclosure",
+          "what": "the legal text in another tab"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Signing page",
+          "to": "Signature disclosure",
+          "data": "opening of the text",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/general/document-signing/document-signing-disclosure.tsx:20",
+          "has": "/articles/signature-disclosure"
+        }
+      ]
+    },
+    {
+      "name": "Signed copy download by a recipient",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Recipient",
+        "Signing outcome",
+        "File API",
+        "Envelope",
+        "File storage"
+      ],
+      "entries": [
+        {
+          "node": "Signing outcome",
+          "kind": "controllo dell'interfaccia",
+          "what": "download"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Signing outcome",
+          "what": "the PDF is saved"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Recipient",
+          "to": "Signing outcome",
+          "data": "completed document",
+          "kind": "usa",
+          "cite": "apps/remix/app/routes/_recipient+/sign.$token+/complete.tsx:259",
+          "has": "EnvelopeDownloadDialog"
+        },
+        {
+          "from": "Signing outcome",
+          "to": "File API",
+          "data": "file, version and recipient token",
+          "kind": "chiama",
+          "cite": "packages/lib/client-only/download-pdf.ts:47",
+          "has": "fetch(downloadUrl)"
+        },
+        {
+          "from": "Envelope",
+          "to": "File API",
+          "data": "file of the recipient",
+          "kind": "legge",
+          "cite": "apps/remix/server/api/files/files.ts:319",
+          "has": "prisma.envelopeItem.findUnique"
+        },
+        {
+          "from": "File storage",
+          "to": "File API",
+          "data": "PDF",
+          "kind": "legge",
+          "cite": "apps/remix/server/api/files/files.helpers.ts:120",
+          "has": "getFileServerSide"
+        }
+      ]
+    },
+    {
+      "name": "Organisation and team overview",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Web app",
+        "Organisation procedures",
+        "Organisation record",
+        "Dashboard",
+        "Organisation"
+      ],
+      "entries": [
+        {
+          "node": "Dashboard",
+          "kind": "controllo dell'interfaccia",
+          "what": "opening of the dashboard"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Dashboard",
+          "what": "the organisations and teams to choose from"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Web app",
+          "to": "Organisation procedures",
+          "data": "signed-in user",
+          "kind": "chiama",
+          "cite": "apps/remix/app/root.tsx:73",
+          "has": "getOrganisationSession("
+        },
+        {
+          "from": "Organisation record",
+          "to": "Organisation procedures",
+          "data": "organisations of the person with their teams",
+          "kind": "legge",
+          "cite": "packages/trpc/server/organisation-router/get-organisation-session.ts:23",
+          "has": "prisma.organisation.findMany"
+        },
+        {
+          "from": "Web app",
+          "to": "Dashboard",
+          "data": "organisations and teams of the session",
+          "kind": "invia",
+          "cite": "apps/remix/app/routes/_authenticated+/dashboard.tsx:33",
+          "has": "organisations } = useSession()"
+        },
+        {
+          "from": "Web app",
+          "to": "Organisation",
+          "data": "chosen organisation and its teams",
+          "kind": "invia",
+          "cite": "apps/remix/app/routes/_authenticated+/o.$orgUrl._index.tsx:41",
+          "has": "useCurrentOrganisation()"
+        }
+      ]
+    },
+    {
+      "name": "Template creation",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Sender",
+        "Templates",
+        "Envelope procedures",
+        "File storage",
+        "Envelope services",
+        "Envelope",
+        "Webhook dispatch"
+      ],
+      "entries": [
+        {
+          "node": "Templates",
+          "kind": "controllo dell'interfaccia",
+          "what": "upload button or drop of files"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Envelope",
+          "what": "a template"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Sender",
+          "to": "Templates",
+          "data": "PDF or DOCX files",
+          "kind": "usa",
+          "cite": "apps/remix/app/routes/_authenticated+/t.$teamUrl+/templates._index.tsx:39",
+          "has": "TemplatesPage"
+        },
+        {
+          "from": "Templates",
+          "to": "Envelope procedures",
+          "data": "files and the template type",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/general/envelope/envelope-upload-button.tsx:51",
+          "has": "envelope.create"
+        },
+        {
+          "from": "Envelope procedures",
+          "to": "File storage",
+          "data": "normalised PDF",
+          "kind": "chiama",
+          "cite": "packages/trpc/server/envelope-router/create-envelope.ts:152",
+          "has": "putPdfFileServerSide"
+        },
+        {
+          "from": "Envelope procedures",
+          "to": "Envelope services",
+          "data": "template to create",
+          "kind": "chiama",
+          "cite": "packages/trpc/server/envelope-router/create-envelope.ts:224",
+          "has": "createEnvelope({"
+        },
+        {
+          "from": "Envelope services",
+          "to": "Envelope",
+          "data": "template",
+          "kind": "scrive",
+          "cite": "packages/lib/server-only/envelope/create-envelope.ts:402",
+          "has": "tx.envelope.create"
+        },
+        {
+          "from": "Envelope services",
+          "to": "Webhook dispatch",
+          "data": "template created event",
+          "kind": "chiama",
+          "cite": "packages/lib/server-only/envelope/create-envelope.ts:769",
+          "has": "TEMPLATE_CREATED"
+        }
+      ]
+    },
+    {
+      "name": "Template detail reading",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Template",
+        "Envelope procedures",
+        "Envelope services",
+        "Envelope",
+        "Template procedures",
+        "Template services"
+      ],
+      "entries": [
+        {
+          "node": "Template",
+          "kind": "controllo dell'interfaccia",
+          "what": "opening of a template"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Template",
+          "what": "the template with its recipients and files"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Template",
+          "to": "Envelope procedures",
+          "data": "template of the team",
+          "kind": "chiama",
+          "cite": "apps/remix/app/routes/_authenticated+/t.$teamUrl+/templates.$id._index.tsx:47",
+          "has": "trpc.envelope.get"
+        },
+        {
+          "from": "Envelope procedures",
+          "to": "Envelope services",
+          "data": "template",
+          "kind": "chiama",
+          "cite": "packages/trpc/server/envelope-router/get-envelope.ts:20",
+          "has": "getEnvelopeById({"
+        },
+        {
+          "from": "Envelope",
+          "to": "Envelope services",
+          "data": "template with recipients and files",
+          "kind": "legge",
+          "cite": "packages/lib/server-only/envelope/get-envelope-by-id.ts:39",
+          "has": "prisma.envelope.findFirst"
+        },
+        {
+          "from": "Template",
+          "to": "Template procedures",
+          "data": "template shared by the organisation",
+          "kind": "chiama",
+          "cite": "apps/remix/app/routes/_authenticated+/t.$teamUrl+/templates.$id._index.tsx:48",
+          "has": "getOrganisationTemplateById"
+        },
+        {
+          "from": "Template procedures",
+          "to": "Template services",
+          "data": "template shared by the organisation",
+          "kind": "chiama",
+          "cite": "packages/trpc/server/template-router/router.ts:145",
+          "has": "getOrganisationTemplateById({"
+        }
+      ]
+    },
+    {
+      "name": "Older editor changes",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Legacy editor",
+        "Document procedures",
+        "Recipient and field procedures",
+        "Template procedures",
+        "Envelope services",
+        "Envelope",
+        "Recipient record",
+        "Field"
+      ],
+      "entries": [
+        {
+          "node": "Legacy editor",
+          "kind": "controllo dell'interfaccia",
+          "what": "end of a step"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Envelope",
+          "what": "the saved draft, sent at the last step"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Legacy editor",
+          "to": "Document procedures",
+          "data": "title and settings of a document",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/general/document/document-edit-form.tsx:69",
+          "has": "trpc.document.update"
+        },
+        {
+          "from": "Legacy editor",
+          "to": "Recipient and field procedures",
+          "data": "recipients",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/general/document/document-edit-form.tsx:93",
+          "has": "setDocumentRecipients"
+        },
+        {
+          "from": "Legacy editor",
+          "to": "Recipient and field procedures",
+          "data": "fields",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/general/document/document-edit-form.tsx:81",
+          "has": "setFieldsForDocument"
+        },
+        {
+          "from": "Legacy editor",
+          "to": "Document procedures",
+          "data": "document to send",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/general/document/document-edit-form.tsx:105",
+          "has": "document.distribute"
+        },
+        {
+          "from": "Legacy editor",
+          "to": "Template procedures",
+          "data": "title and settings of a template",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/general/template/template-edit-form.tsx:85",
+          "has": "template.updateTemplate"
+        },
+        {
+          "from": "Document procedures",
+          "to": "Envelope services",
+          "data": "title and settings",
+          "kind": "chiama",
+          "cite": "packages/trpc/server/document-router/update-document.ts:30",
+          "has": "updateEnvelope({"
+        },
+        {
+          "from": "Template procedures",
+          "to": "Envelope services",
+          "data": "title and settings",
+          "kind": "chiama",
+          "cite": "packages/trpc/server/template-router/router.ts:406",
+          "has": "updateEnvelope({"
+        },
+        {
+          "from": "Recipient and field procedures",
+          "to": "Envelope services",
+          "data": "recipients",
+          "kind": "chiama",
+          "cite": "packages/trpc/server/recipient-router/router.ts:302",
+          "has": "setDocumentRecipients({"
+        },
+        {
+          "from": "Recipient and field procedures",
+          "to": "Envelope services",
+          "data": "fields",
+          "kind": "chiama",
+          "cite": "packages/trpc/server/field-router/router.ts:307",
+          "has": "setFieldsForDocument({"
+        },
+        {
+          "from": "Document procedures",
+          "to": "Envelope services",
+          "data": "document to send",
+          "kind": "chiama",
+          "cite": "packages/trpc/server/document-router/distribute-document.ts:48",
+          "has": "sendDocument({"
+        },
+        {
+          "from": "Envelope services",
+          "to": "Envelope",
+          "data": "settings",
+          "kind": "scrive",
+          "cite": "packages/lib/server-only/envelope/update-envelope.ts:321",
+          "has": "tx.envelope.update"
+        },
+        {
+          "from": "Envelope services",
+          "to": "Recipient record",
+          "data": "recipients",
+          "kind": "scrive",
+          "cite": "packages/lib/server-only/recipient/set-document-recipients.ts:166",
+          "has": "tx.recipient.upsert"
+        },
+        {
+          "from": "Envelope services",
+          "to": "Field",
+          "data": "fields",
+          "kind": "scrive",
+          "cite": "packages/lib/server-only/field/set-fields-for-document.ts:200",
+          "has": "tx.field.upsert"
+        }
+      ]
+    },
+    {
+      "name": "Document duplication",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Document",
+        "Envelope procedures",
+        "Envelope services",
+        "Envelope",
+        "Document data",
+        "Webhook dispatch"
+      ],
+      "entries": [
+        {
+          "node": "Document",
+          "kind": "controllo dell'interfaccia",
+          "what": "duplicate, or save as template"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Envelope",
+          "what": "a copy as a draft or as a template"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Document",
+          "to": "Envelope procedures",
+          "data": "document to copy",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/dialogs/envelope-duplicate-dialog.tsx:53",
+          "has": "envelope.duplicate"
+        },
+        {
+          "from": "Document",
+          "to": "Envelope procedures",
+          "data": "document to save as a template",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/dialogs/envelope-save-as-template-dialog.tsx:60",
+          "has": "envelope.saveAsTemplate"
+        },
+        {
+          "from": "Envelope procedures",
+          "to": "Envelope services",
+          "data": "document to copy",
+          "kind": "chiama",
+          "cite": "packages/trpc/server/envelope-router/duplicate-envelope.ts:24",
+          "has": "duplicateEnvelope({"
+        },
+        {
+          "from": "Envelope procedures",
+          "to": "Envelope services",
+          "data": "document to save as a template",
+          "kind": "chiama",
+          "cite": "packages/trpc/server/envelope-router/save-as-template.ts:19",
+          "has": "duplicateEnvelope({"
+        },
+        {
+          "from": "Envelope services",
+          "to": "Envelope",
+          "data": "copy",
+          "kind": "scrive",
+          "cite": "packages/lib/server-only/envelope/duplicate-envelope.ts:150",
+          "has": "prisma.envelope.create"
+        },
+        {
+          "from": "Envelope services",
+          "to": "Document data",
+          "data": "data of the copied files",
+          "kind": "scrive",
+          "cite": "packages/lib/server-only/envelope/duplicate-envelope.ts:181",
+          "has": "prisma.documentData.create"
+        },
+        {
+          "from": "Envelope services",
+          "to": "Webhook dispatch",
+          "data": "created event",
+          "kind": "chiama",
+          "cite": "packages/lib/server-only/envelope/duplicate-envelope.ts:333",
+          "has": "triggerWebhook"
+        }
+      ]
+    },
+    {
+      "name": "Bulk envelope change",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Documents",
+        "Envelope procedures",
+        "Folder",
+        "Envelope",
+        "Envelope services"
+      ],
+      "entries": [
+        {
+          "node": "Documents",
+          "kind": "controllo dell'interfaccia",
+          "what": "move, cancel or delete the selected rows"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Envelope",
+          "what": "the selected documents are moved, cancelled or deleted"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Documents",
+          "to": "Envelope procedures",
+          "data": "documents and folder",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/dialogs/envelopes-bulk-move-dialog.tsx:73",
+          "has": "envelope.bulk.move"
+        },
+        {
+          "from": "Documents",
+          "to": "Envelope procedures",
+          "data": "documents to cancel",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/dialogs/envelopes-bulk-cancel-dialog.tsx:47",
+          "has": "envelope.bulk.cancel"
+        },
+        {
+          "from": "Documents",
+          "to": "Envelope procedures",
+          "data": "documents to delete",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/dialogs/envelopes-bulk-delete-dialog.tsx:41",
+          "has": "envelope.bulk.delete"
+        },
+        {
+          "from": "Folder",
+          "to": "Envelope procedures",
+          "data": "destination folder",
+          "kind": "legge",
+          "cite": "packages/trpc/server/envelope-router/bulk-move-envelopes.ts:39",
+          "has": "prisma.folder.findFirst"
+        },
+        {
+          "from": "Envelope procedures",
+          "to": "Envelope",
+          "data": "folder of the documents",
+          "kind": "scrive",
+          "cite": "packages/trpc/server/envelope-router/bulk-move-envelopes.ts:60",
+          "has": "prisma.envelope.updateMany"
+        },
+        {
+          "from": "Envelope procedures",
+          "to": "Envelope services",
+          "data": "each document to delete",
+          "kind": "chiama",
+          "cite": "packages/trpc/server/envelope-router/bulk-delete-envelopes.ts:50",
+          "has": "deleteDocument({"
+        }
+      ]
+    },
+    {
+      "name": "Attachment of a link to a document",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Envelope editor",
+        "Envelope procedures",
+        "Envelope services",
+        "Envelope",
+        "Signing page"
+      ],
+      "entries": [
+        {
+          "node": "Envelope editor",
+          "kind": "controllo dell'interfaccia",
+          "what": "add attachment"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Signing page",
+          "what": "the recipient sees the attachment"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Envelope editor",
+          "to": "Envelope procedures",
+          "data": "name and address of the attachment",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/general/document/document-attachments-popover.tsx:58",
+          "has": "envelope.attachment.create"
+        },
+        {
+          "from": "Envelope procedures",
+          "to": "Envelope services",
+          "data": "attachment",
+          "kind": "chiama",
+          "cite": "packages/trpc/server/envelope-router/attachment/create-attachment.ts:24",
+          "has": "createAttachment({"
+        },
+        {
+          "from": "Envelope services",
+          "to": "Envelope",
+          "data": "attachment row",
+          "kind": "scrive",
+          "cite": "packages/lib/server-only/envelope-attachment/create-attachment.ts:41",
+          "has": "prisma.envelopeAttachment.create"
+        },
+        {
+          "from": "Signing page",
+          "to": "Envelope procedures",
+          "data": "recipient token",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/general/document-signing/document-signing-attachments-popover.tsx:19",
+          "has": "envelope.attachment.find"
+        }
+      ]
+    },
+    {
+      "name": "Remotely signed document finalisation",
+      "area": "funzioni principali",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Document sealing job",
+        "Remote signing API",
+        "File storage",
+        "Timestamp authority",
+        "Document data",
+        "Envelope",
+        "Document audit log"
+      ],
+      "entries": [
+        {
+          "node": "Document sealing job",
+          "kind": "messaggio",
+          "what": "internal.seal-document of an envelope of AES or QES level"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Envelope",
+          "what": "completed, with an archival timestamp and the recipients' signatures kept"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Document sealing job",
+          "to": "Remote signing API",
+          "data": "envelope to finish",
+          "kind": "chiama",
+          "cite": "packages/lib/jobs/definitions/internal/seal-document.handler.ts:184",
+          "has": "finalizeTspEnvelopeCompletion({"
+        },
+        {
+          "from": "File storage",
+          "to": "Remote signing API",
+          "data": "PDF with the signatures of the recipients",
+          "kind": "legge",
+          "cite": "packages/ee/server-only/signing/csc/finalize-tsp-completion.ts:61",
+          "has": "getFileServerSide"
+        },
+        {
+          "from": "Remote signing API",
+          "to": "Timestamp authority",
+          "data": "digest to stamp for the archive",
+          "kind": "chiama",
+          "cite": "packages/ee/server-only/signing/csc/finalize-tsp-completion.ts:71",
+          "has": "addArchivalData"
+        },
+        {
+          "from": "Remote signing API",
+          "to": "File storage",
+          "data": "finished PDF",
+          "kind": "scrive",
+          "cite": "packages/ee/server-only/signing/csc/finalize-tsp-completion.ts:73",
+          "has": "putPdfFileServerSide"
+        },
+        {
+          "from": "Remote signing API",
+          "to": "Document data",
+          "data": "reference of the finished PDF",
+          "kind": "scrive",
+          "cite": "packages/ee/server-only/signing/csc/finalize-tsp-completion.ts:94",
+          "has": "tx.documentData.update"
+        },
+        {
+          "from": "Remote signing API",
+          "to": "Envelope",
+          "data": "completed status",
+          "kind": "scrive",
+          "cite": "packages/ee/server-only/signing/csc/finalize-tsp-completion.ts:100",
+          "has": "tx.envelope.update"
+        },
+        {
+          "from": "Remote signing API",
+          "to": "Document audit log",
+          "data": "completion event",
+          "kind": "scrive",
+          "cite": "packages/ee/server-only/signing/csc/finalize-tsp-completion.ts:108",
+          "has": "documentAuditLog.create"
+        }
+      ]
+    },
+    {
+      "name": "Organisation analytics view",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Organisation analytics",
+        "Organisation procedures",
+        "Organisation and team services",
+        "Team",
+        "Envelope"
+      ],
+      "entries": [
+        {
+          "node": "Organisation analytics",
+          "kind": "controllo dell'interfaccia",
+          "what": "opening or change of the period"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Organisation analytics",
+          "what": "charts and numbers of all the teams"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Organisation analytics",
+          "to": "Organisation procedures",
+          "data": "period",
+          "kind": "chiama",
+          "cite": "apps/remix/app/routes/_authenticated+/o.$orgUrl.analytics._index.tsx:84",
+          "has": "organisation.analytics.getOverview"
+        },
+        {
+          "from": "Organisation procedures",
+          "to": "Organisation and team services",
+          "data": "period",
+          "kind": "chiama",
+          "cite": "packages/trpc/server/organisation-router/get-organisation-analytics-overview.ts:24",
+          "has": "getOrganisationAnalyticsOverview({"
+        },
+        {
+          "from": "Team",
+          "to": "Organisation and team services",
+          "data": "number of teams",
+          "kind": "legge",
+          "cite": "packages/lib/server-only/organisation/get-organisation-analytics-overview.ts:38",
+          "has": "prisma.team.count"
+        },
+        {
+          "from": "Envelope",
+          "to": "Organisation and team services",
+          "data": "numbers of the period",
+          "kind": "legge",
+          "cite": "packages/lib/server-only/organisation/get-organisation-analytics-overview.ts:44",
+          "has": "kyselyPrisma.$kysely"
+        }
+      ]
+    },
+    {
+      "name": "Team member assignment",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Organisation manager",
+        "Team members and groups",
+        "Team procedures",
+        "Organisation record",
+        "Team"
+      ],
+      "entries": [
+        {
+          "node": "Team members and groups",
+          "kind": "controllo dell'interfaccia",
+          "what": "add members or groups"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Organisation record",
+          "what": "the members belong to a group of the team"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Organisation manager",
+          "to": "Team members and groups",
+          "data": "members and roles",
+          "kind": "usa",
+          "cite": "apps/remix/app/routes/_authenticated+/t.$teamUrl+/settings.members.tsx:9",
+          "has": "TeamsSettingsMembersPage"
+        },
+        {
+          "from": "Team members and groups",
+          "to": "Team procedures",
+          "data": "members and roles",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/dialogs/team-member-create-dialog.tsx:89",
+          "has": "team.member.createMany"
+        },
+        {
+          "from": "Team procedures",
+          "to": "Organisation record",
+          "data": "group memberships",
+          "kind": "scrive",
+          "cite": "packages/trpc/server/team-router/create-team-members.ts:178",
+          "has": "organisationGroupMember.createMany"
+        },
+        {
+          "from": "Team members and groups",
+          "to": "Team procedures",
+          "data": "groups and roles",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/dialogs/team-group-create-dialog.tsx:71",
+          "has": "team.group.createMany"
+        },
+        {
+          "from": "Team procedures",
+          "to": "Team",
+          "data": "groups of the team",
+          "kind": "scrive",
+          "cite": "packages/trpc/server/team-router/create-team-groups.ts:104",
+          "has": "prisma.teamGroup.createMany"
+        }
+      ]
+    },
+    {
+      "name": "Organisation group creation",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Organisation members, groups and teams",
+        "Organisation procedures",
+        "Organisation record"
+      ],
+      "entries": [
+        {
+          "node": "Organisation members, groups and teams",
+          "kind": "controllo dell'interfaccia",
+          "what": "create group"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Organisation record",
+          "what": "a group with its members"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Organisation members, groups and teams",
+          "to": "Organisation procedures",
+          "data": "name, role and members",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/dialogs/organisation-group-create-dialog.tsx:71",
+          "has": "organisation.group.create"
+        },
+        {
+          "from": "Organisation procedures",
+          "to": "Organisation record",
+          "data": "group",
+          "kind": "scrive",
+          "cite": "packages/trpc/server/organisation-router/create-organisation-group.ts:79",
+          "has": "tx.organisationGroup.create"
+        },
+        {
+          "from": "Organisation procedures",
+          "to": "Organisation record",
+          "data": "members of the group",
+          "kind": "scrive",
+          "cite": "packages/trpc/server/organisation-router/create-organisation-group.ts:89",
+          "has": "organisationGroupMember.createMany"
+        }
+      ]
+    },
+    {
+      "name": "Organisation member removal",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Organisation members, groups and teams",
+        "Organisation procedures",
+        "Envelope",
+        "Organisation record",
+        "Organisation jobs",
+        "E-mail jobs"
+      ],
+      "entries": [
+        {
+          "node": "Organisation members, groups and teams",
+          "kind": "controllo dell'interfaccia",
+          "what": "remove member"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Organisation record",
+          "what": "the member is gone"
+        },
+        {
+          "node": "Organisation jobs",
+          "what": "the paid seats are counted again"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Organisation members, groups and teams",
+          "to": "Organisation procedures",
+          "data": "member",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/dialogs/organisation-member-delete-dialog.tsx:42",
+          "has": "organisation.member.delete"
+        },
+        {
+          "from": "Organisation procedures",
+          "to": "Envelope",
+          "data": "documents handed to another owner",
+          "kind": "scrive",
+          "cite": "packages/trpc/server/organisation-router/delete-organisation-members.ts:128",
+          "has": "tx.envelope.updateMany"
+        },
+        {
+          "from": "Organisation procedures",
+          "to": "Organisation record",
+          "data": "removed member",
+          "kind": "scrive",
+          "cite": "packages/trpc/server/organisation-router/delete-organisation-members.ts:143",
+          "has": "organisationMember.deleteMany"
+        },
+        {
+          "from": "Organisation procedures",
+          "to": "Organisation jobs",
+          "data": "organisation whose members changed",
+          "kind": "attiva",
+          "cite": "packages/trpc/server/organisation-router/delete-organisation-members.ts:168",
+          "has": "internal.sync-organisation-seats"
+        },
+        {
+          "from": "Organisation procedures",
+          "to": "E-mail jobs",
+          "data": "notice that a member left",
+          "kind": "attiva",
+          "cite": "packages/trpc/server/organisation-router/delete-organisation-members.ts:174",
+          "has": "send.organisation-member-left.email"
+        }
+      ]
+    },
+    {
+      "name": "Invitation refusal",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Organisation invitation",
+        "Organisation procedures",
+        "Organisation invite"
+      ],
+      "entries": [
+        {
+          "node": "Organisation invitation",
+          "kind": "controllo dell'interfaccia",
+          "what": "decline"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Organisation invite",
+          "what": "declined"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Organisation invitation",
+          "to": "Organisation procedures",
+          "data": "token of the invitation",
+          "kind": "chiama",
+          "cite": "apps/remix/app/routes/_unauthenticated+/organisation.invite.$token.tsx:186",
+          "has": "organisation.member.invite.decline"
+        },
+        {
+          "from": "Organisation procedures",
+          "to": "Organisation invite",
+          "data": "declined state",
+          "kind": "scrive",
+          "cite": "packages/trpc/server/organisation-router/decline-organisation-member-invite.ts:27",
+          "has": "organisationMemberInvite.update"
+        }
+      ]
+    },
+    {
+      "name": "Team deletion",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Team settings",
+        "Team procedures",
+        "Organisation and team services",
+        "Team",
+        "E-mail jobs"
+      ],
+      "entries": [
+        {
+          "node": "Team settings",
+          "kind": "controllo dell'interfaccia",
+          "what": "delete team"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Team",
+          "what": "the team is gone"
+        },
+        {
+          "node": "E-mail jobs",
+          "what": "its members are told"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Team settings",
+          "to": "Team procedures",
+          "data": "team",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/dialogs/team-delete-dialog.tsx:65",
+          "has": "team.delete"
+        },
+        {
+          "from": "Team procedures",
+          "to": "Organisation and team services",
+          "data": "team",
+          "kind": "chiama",
+          "cite": "packages/trpc/server/team-router/delete-team.ts:50",
+          "has": "deleteTeam({"
+        },
+        {
+          "from": "Organisation and team services",
+          "to": "Team",
+          "data": "deleted team",
+          "kind": "scrive",
+          "cite": "packages/lib/server-only/team/delete-team.ts:79",
+          "has": "tx.team.delete"
+        },
+        {
+          "from": "Organisation and team services",
+          "to": "E-mail jobs",
+          "data": "notice of the deletion",
+          "kind": "attiva",
+          "cite": "packages/lib/server-only/team/delete-team.ts:98",
+          "has": "send.team-deleted.email"
+        }
+      ]
+    },
+    {
+      "name": "Organisation deletion by its owner",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Organisation settings",
+        "Organisation procedures",
+        "Organisation and team services",
+        "Organisation record",
+        "Organisation jobs",
+        "Stripe"
+      ],
+      "entries": [
+        {
+          "node": "Organisation settings",
+          "kind": "controllo dell'interfaccia",
+          "what": "delete organisation"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Organisation record",
+          "what": "gone"
+        },
+        {
+          "node": "Stripe",
+          "what": "the subscription ends"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Organisation settings",
+          "to": "Organisation procedures",
+          "data": "organisation",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/dialogs/organisation-delete-dialog.tsx:56",
+          "has": "organisation.delete"
+        },
+        {
+          "from": "Organisation procedures",
+          "to": "Organisation and team services",
+          "data": "organisation",
+          "kind": "chiama",
+          "cite": "packages/trpc/server/organisation-router/delete-organisation.ts:56",
+          "has": "deleteOrganisation({ organisation })"
+        },
+        {
+          "from": "Organisation and team services",
+          "to": "Organisation record",
+          "data": "deleted organisation",
+          "kind": "scrive",
+          "cite": "packages/lib/server-only/organisation/delete-organisation.ts:39",
+          "has": "tx.organisation.delete"
+        },
+        {
+          "from": "Organisation and team services",
+          "to": "Organisation jobs",
+          "data": "subscription to end",
+          "kind": "attiva",
+          "cite": "packages/lib/server-only/organisation/delete-organisation.ts:48",
+          "has": "internal.cancel-organisation-subscription"
+        },
+        {
+          "from": "Organisation jobs",
+          "to": "Stripe",
+          "data": "end of the subscription",
+          "kind": "chiama",
+          "cite": "packages/lib/jobs/definitions/internal/cancel-organisation-subscription.handler.ts:21",
+          "has": "stripe.subscriptions.update"
+        }
+      ]
+    },
+    {
+      "name": "Sender domain removal",
+      "area": "comunicazioni",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Email Domains",
+        "Enterprise procedures",
+        "Sender domain services",
+        "AWS Simple Email Service",
+        "Sender domain"
+      ],
+      "entries": [
+        {
+          "node": "Email Domains",
+          "kind": "controllo dell'interfaccia",
+          "what": "delete domain"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Sender domain",
+          "what": "the domain is gone"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Email Domains",
+          "to": "Enterprise procedures",
+          "data": "domain",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/dialogs/organisation-email-domain-delete-dialog.tsx:56",
+          "has": "emailDomain.delete"
+        },
+        {
+          "from": "Enterprise procedures",
+          "to": "Sender domain services",
+          "data": "domain",
+          "kind": "chiama",
+          "cite": "packages/trpc/server/enterprise-router/delete-organisation-email-domain.ts:50",
+          "has": "deleteEmailDomain({"
+        },
+        {
+          "from": "Sender domain services",
+          "to": "AWS Simple Email Service",
+          "data": "identity to delete",
+          "kind": "chiama",
+          "cite": "packages/ee/server-only/lib/delete-email-domain.ts:34",
+          "has": "DeleteEmailIdentityCommand"
+        },
+        {
+          "from": "Sender domain services",
+          "to": "Sender domain",
+          "data": "deleted domain",
+          "kind": "scrive",
+          "cite": "packages/ee/server-only/lib/delete-email-domain.ts:47",
+          "has": "prisma.emailDomain.delete"
+        }
+      ]
+    },
+    {
+      "name": "Sender domain registration again",
+      "area": "amministrazione",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Administrator",
+        "Admin e-mail and site settings",
+        "Admin procedures",
+        "Sender domain services",
+        "AWS Simple Email Service",
+        "Sender domain"
+      ],
+      "entries": [
+        {
+          "node": "Admin e-mail and site settings",
+          "kind": "controllo dell'interfaccia",
+          "what": "register the domain again"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Sender domain",
+          "what": "pending, to be verified again"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Administrator",
+          "to": "Admin e-mail and site settings",
+          "data": "domain that is not verified",
+          "kind": "usa",
+          "cite": "apps/remix/app/routes/_authenticated+/admin+/email-domains.$id.tsx:41",
+          "has": "AdminEmailDomainDetailPage"
+        },
+        {
+          "from": "Admin e-mail and site settings",
+          "to": "Admin procedures",
+          "data": "domain",
+          "kind": "chiama",
+          "cite": "apps/remix/app/routes/_authenticated+/admin+/email-domains.$id.tsx:49",
+          "has": "emailDomain.reregister"
+        },
+        {
+          "from": "Admin procedures",
+          "to": "Sender domain services",
+          "data": "domain",
+          "kind": "chiama",
+          "cite": "packages/trpc/server/admin-router/reregister-email-domain.ts:21",
+          "has": "reregisterEmailDomain({"
+        },
+        {
+          "from": "Sender domain services",
+          "to": "AWS Simple Email Service",
+          "data": "identity to delete and create again",
+          "kind": "chiama",
+          "cite": "packages/ee/server-only/lib/reregister-email-domain.ts:46",
+          "has": "DeleteEmailIdentityCommand"
+        },
+        {
+          "from": "Sender domain services",
+          "to": "Sender domain",
+          "data": "pending state",
+          "kind": "scrive",
+          "cite": "packages/ee/server-only/lib/reregister-email-domain.ts:81",
+          "has": "prisma.emailDomain.update"
+        }
+      ]
+    },
+    {
+      "name": "Webhook test",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Webhooks",
+        "Webhook procedures",
+        "Webhook dispatch",
+        "Webhook job"
+      ],
+      "entries": [
+        {
+          "node": "Webhooks",
+          "kind": "controllo dell'interfaccia",
+          "what": "send a test event"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Webhook job",
+          "what": "a sample event for the endpoint"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Webhooks",
+          "to": "Webhook procedures",
+          "data": "webhook and event",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/dialogs/webhook-test-dialog.tsx:41",
+          "has": "webhook.testWebhook"
+        },
+        {
+          "from": "Webhook procedures",
+          "to": "Webhook dispatch",
+          "data": "webhook and event",
+          "kind": "chiama",
+          "cite": "packages/trpc/server/webhook-router/router.ts:129",
+          "has": "triggerTestWebhook({"
+        },
+        {
+          "from": "Webhook dispatch",
+          "to": "Webhook job",
+          "data": "sample event",
+          "kind": "attiva",
+          "cite": "packages/lib/server-only/webhooks/trigger-test-webhook.ts:33",
+          "has": "internal.execute-webhook"
+        }
+      ]
+    },
+    {
+      "name": "Webhook call resending",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Webhooks",
+        "Webhook procedures",
+        "Webhook call",
+        "Webhook job"
+      ],
+      "entries": [
+        {
+          "node": "Webhooks",
+          "kind": "controllo dell'interfaccia",
+          "what": "resend a call"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Webhook job",
+          "what": "the same event for the endpoint"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Webhooks",
+          "to": "Webhook procedures",
+          "data": "call to repeat",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/general/webhook-logs-sheet.tsx:25",
+          "has": "webhook.calls.resend"
+        },
+        {
+          "from": "Webhook call",
+          "to": "Webhook procedures",
+          "data": "event and body of the call",
+          "kind": "legge",
+          "cite": "packages/trpc/server/webhook-router/resend-webhook-call.ts:22",
+          "has": "prisma.webhookCall.findFirst"
+        },
+        {
+          "from": "Webhook procedures",
+          "to": "Webhook job",
+          "data": "the same event",
+          "kind": "attiva",
+          "cite": "packages/trpc/server/webhook-router/resend-webhook-call.ts:45",
+          "has": "internal.execute-webhook"
+        }
+      ]
+    },
+    {
+      "name": "Licence refresh",
+      "area": "amministrazione",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Administrator",
+        "Admin statistics",
+        "Admin procedures",
+        "Licence check",
+        "Documenso licence server",
+        "Licence cache file"
+      ],
+      "entries": [
+        {
+          "node": "Admin statistics",
+          "kind": "controllo dell'interfaccia",
+          "what": "sync the licence"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Licence cache file",
+          "what": "the current answer of the licence server"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Administrator",
+          "to": "Admin statistics",
+          "data": "licence card",
+          "kind": "usa",
+          "cite": "apps/remix/app/routes/_authenticated+/admin+/stats.tsx:70",
+          "has": "AdminStatsPage"
+        },
+        {
+          "from": "Admin statistics",
+          "to": "Admin procedures",
+          "data": "request to refresh",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/general/admin-license-card.tsx:205",
+          "has": "admin.license.resync"
+        },
+        {
+          "from": "Admin procedures",
+          "to": "Licence check",
+          "data": "request to refresh",
+          "kind": "chiama",
+          "cite": "packages/trpc/server/admin-router/resync-license.ts:16",
+          "has": "client.resync()"
+        },
+        {
+          "from": "Licence check",
+          "to": "Documenso licence server",
+          "data": "licence key",
+          "kind": "chiama",
+          "cite": "packages/lib/server-only/license/license-client.ts:159",
+          "has": "fetch(endpoint"
+        },
+        {
+          "from": "Licence check",
+          "to": "Licence cache file",
+          "data": "answer",
+          "kind": "scrive",
+          "cite": "packages/lib/server-only/license/license-client.ts:180",
+          "has": "fs.writeFile(licenseFilePath"
+        }
+      ]
+    },
+    {
+      "name": "E-mail transport test",
+      "area": "amministrazione",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Admin e-mail and site settings",
+        "Admin procedures",
+        "E-mail transport",
+        "E-mail delivery"
+      ],
+      "entries": [
+        {
+          "node": "Admin e-mail and site settings",
+          "kind": "controllo dell'interfaccia",
+          "what": "send a test e-mail"
+        }
+      ],
+      "effects": [
+        {
+          "node": "E-mail delivery",
+          "what": "a test message through the chosen transport"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Admin e-mail and site settings",
+          "to": "Admin procedures",
+          "data": "transport and address",
+          "kind": "chiama",
+          "cite": "apps/remix/app/components/dialogs/email-transport-send-test-dialog.tsx:38",
+          "has": "emailTransport.sendTest"
+        },
+        {
+          "from": "E-mail transport",
+          "to": "Admin procedures",
+          "data": "transport",
+          "kind": "legge",
+          "cite": "packages/trpc/server/admin-router/email-transport/send-test-email-transport.ts:21",
+          "has": "prisma.emailTransport.findUnique"
+        },
+        {
+          "from": "Admin procedures",
+          "to": "E-mail delivery",
+          "data": "test message",
+          "kind": "chiama",
+          "cite": "packages/trpc/server/admin-router/email-transport/send-test-email-transport.ts:40",
+          "has": "resolved.transporter.sendMail"
+        }
+      ]
+    },
+    {
+      "name": "Embedded authoring trial",
+      "area": "development and release",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Embed playground",
+        "Embedding procedures",
+        "Organisation and team services"
+      ],
+      "entries": [
+        {
+          "node": "Embed playground",
+          "kind": "controllo dell'interfaccia",
+          "what": "API token and options of the embed"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Embed playground",
+          "what": "the authoring opens in the page"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Embed playground",
+          "to": "Embedding procedures",
+          "data": "API token",
+          "kind": "chiama",
+          "cite": "apps/remix/app/routes/embed+/playground.tsx:152",
+          "has": "/api/v2/embedding/create-presign-token"
+        },
+        {
+          "from": "Embedding procedures",
+          "to": "Organisation and team services",
+          "data": "API token",
+          "kind": "chiama",
+          "cite": "packages/trpc/server/embedding-router/create-embedding-presign-token.ts:54",
+          "has": "createEmbeddingPresignToken({"
+        }
+      ]
+    },
+    {
+      "name": "Development environment start",
+      "area": "development and release",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Contributor",
+        "Postgres",
+        "Database",
+        "Web app"
+      ],
+      "entries": [
+        {
+          "node": "Contributor",
+          "kind": "comando",
+          "what": "npm run d"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Web app",
+          "what": "the app runs at port 3000 with seeded data"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Contributor",
+          "to": "Postgres",
+          "data": "containers of the local run",
+          "kind": "attiva",
+          "cite": "package.json:26",
+          "has": "docker/development/compose.yml up"
+        },
+        {
+          "from": "Contributor",
+          "to": "Database",
+          "data": "migrations and seed",
+          "kind": "scrive",
+          "cite": "package.json:25",
+          "has": "npm run prisma:migrate-dev && npm run prisma:seed"
+        },
+        {
+          "from": "Contributor",
+          "to": "Web app",
+          "data": "development server",
+          "kind": "attiva",
+          "cite": "package.json:12",
+          "has": "turbo run dev --filter=@documenso/remix"
+        }
+      ]
+    },
+    {
+      "name": "Stripe events of a local run",
+      "area": "development and release",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Contributor",
+        "Stripe",
+        "Stripe webhook"
+      ],
+      "entries": [
+        {
+          "node": "Contributor",
+          "kind": "comando",
+          "what": "npm run dev:billing"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Stripe webhook",
+          "what": "events of the test account reach the local app"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Contributor",
+          "to": "Stripe",
+          "data": "listener of the Stripe command",
+          "kind": "attiva",
+          "cite": "apps/remix/.bin/stripe-dev.sh:84",
+          "has": "stripe listen"
+        },
+        {
+          "from": "Stripe",
+          "to": "Stripe webhook",
+          "data": "events of the test account",
+          "kind": "chiama",
+          "cite": "apps/remix/.bin/stripe-dev.sh:84",
+          "has": "/api/stripe/webhook"
+        }
+      ]
+    },
+    {
+      "name": "Issue and pull request housekeeping",
+      "area": "development and release",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Build and release",
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Build and release",
+          "kind": "orario",
+          "what": "every eight hours"
+        },
+        {
+          "node": "Build and release",
+          "kind": "evento del repository",
+          "what": "an issue or a pull request is opened"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "labels, and old issues and pull requests marked or closed"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Build and release",
+          "data": "schedule",
+          "kind": "attiva",
+          "cite": ".github/workflows/stale.yml:5",
+          "has": "0 */8 * * *"
+        },
+        {
+          "from": "Build and release",
+          "to": "GitHub",
+          "data": "old issues and pull requests to mark or close",
+          "kind": "chiama",
+          "cite": ".github/workflows/stale.yml:16",
+          "has": "actions/stale"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Build and release",
+          "data": "new issue",
+          "kind": "attiva",
+          "cite": ".github/workflows/issue-opened.yml:4",
+          "has": "issues:"
+        },
+        {
+          "from": "Build and release",
+          "to": "GitHub",
+          "data": "label of a new issue",
+          "kind": "chiama",
+          "cite": ".github/workflows/issue-opened.yml:19",
+          "has": "github.rest.issues.addLabels"
+        },
+        {
+          "from": "Build and release",
+          "to": "GitHub",
+          "data": "labels of a pull request",
+          "kind": "chiama",
+          "cite": ".github/workflows/pr-labeler.yml:18",
+          "has": "actions/labeler"
         }
       ]
     }
@@ -11089,11 +13368,11 @@
     },
     {
       "what": "The provider that answers the timestamp authority, OpenID Connect and trust service requests.",
-      "why": "Only an address in a variable or a database row names them."
+      "why": "Only an address in a variable or a database row names them (packages/signing/helpers/tsa.ts:17, packages/auth/server/routes/oauth.ts:44, packages/prisma/schema.prisma, model OrganisationAuthenticationPortal)."
     },
     {
       "what": "What the Zapier integration does after it subscribes.",
-      "why": "The Zapier app is not in the repository; only its three endpoints are."
+      "why": "The Zapier app is not in the repository; only its three endpoints are (packages/api/hono.ts:24 to 26)."
     },
     {
       "what": "Where the hosted services at app.documenso.com, docs.documenso.com and the statistics API run.",
@@ -11106,6 +13385,14 @@
     {
       "what": "Which of the alternative e-mail, storage and key services a flow really reaches.",
       "why": "The flows draw the alternatives where the code branches; the default e-mail transport stands for the others in most of them."
+    },
+    {
+      "what": "Who still calls POST /api/webhook/trigger.",
+      "why": "apps/remix/app/routes/api+/webhook.trigger.ts:1 marks the file to delete after the deployment, and a search of webhook/trigger in the repository finds no caller: triggerWebhook starts the job directly. Only the requests of a running instance can tell."
+    },
+    {
+      "what": "The procedures and screens no flow follows one by one: deletion of passkeys, folders, tokens, webhooks and team e-mails, editing of names and settings, user deletion and second-factor reset by an administrator, subscription swap, organisation e-mail addresses, and Shared components.",
+      "why": "They repeat the path screen, procedure, service, entity of the flows of their area with another verb, or, for packages/ui, give parts to every screen; the routes and callers are in graph.json."
     }
   ]
 }

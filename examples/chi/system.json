@@ -3,7 +3,7 @@
  "root": "chi-c64ed7d6-git",
  "scope": "sistema",
  "commit": "c64ed7d6635f33a8b2feaff7dcfa55677023ac7d",
- "made": "2026-12-01",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "chi",
@@ -1159,6 +1159,22 @@
     },
     {
      "from": "HTTP Basic authentication",
+     "to": "HTTP Basic authentication",
+     "data": "reject malformed or missing Basic authentication data",
+     "kind": "trasforma",
+     "cite": "middleware/basic_auth.go:15",
+     "has": "basicAuthFailed("
+    },
+    {
+     "from": "HTTP Basic authentication",
+     "to": "HTTP Basic authentication",
+     "data": "reject an unknown user or a failed password comparison",
+     "kind": "trasforma",
+     "cite": "middleware/basic_auth.go:21",
+     "has": "basicAuthFailed("
+    },
+    {
+     "from": "HTTP Basic authentication",
      "to": "Route multiplexer and radix tree",
      "data": "authenticated HTTP request passed to next handler",
      "kind": "chiama",
@@ -1168,10 +1184,18 @@
     {
      "from": "HTTP Basic authentication",
      "to": "API consumer",
-     "data": "401 Unauthorized with WWW-Authenticate realm challenge",
+     "data": "add the Basic authentication challenge",
      "kind": "trasferisce",
      "cite": "middleware/basic_auth.go:31",
      "has": "WWW-Authenticate"
+    },
+    {
+     "from": "HTTP Basic authentication",
+     "to": "API consumer",
+     "data": "respond with HTTP 401 on either failure",
+     "kind": "trasferisce",
+     "cite": "middleware/basic_auth.go:32",
+     "has": "w.WriteHeader(http.StatusUnauthorized)"
     }
    ],
    "entries": [

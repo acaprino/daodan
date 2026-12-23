@@ -38,7 +38,7 @@
         "sonarcloud"
       ],
       "runnable": false,
-      "description": "Maven parent of the Quarkus Super Heroes sample, with the Compose, Kubernetes and Helm deployments of the whole system.",
+      "description": "Maven aggregator of the nine modules of the Quarkus Super Heroes sample (none of them inherits from it), with the Compose, Kubernetes and Helm deployments of the whole system.",
       "category": "support",
       "kind": "workspace",
       "surfaces": []
@@ -701,7 +701,7 @@
       "from": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
       "to": "io.quarkus.sample.super-heroes:rest-fights",
       "kind": "http",
-      "at": "ui-super-heroes/src/main/webui/src/app/shared/api/fight-service.js:11",
+      "at": "ui-super-heroes/src/main/webui/src/app/shared/api/fight-service.js:41",
       "via": "window.APP_CONFIG.API_BASE_URL",
       "declared_in": [
         "ui-super-heroes/src/main/resources/application.properties:12",
@@ -712,7 +712,7 @@
       "from": "io.quarkus.sample.super-heroes:rest-fights",
       "to": "io.quarkus.sample.super-heroes:rest-heroes",
       "kind": "http",
-      "at": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/HeroRestClient.java:22",
+      "at": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/HeroClient.java:41",
       "via": "stork://hero-service",
       "declared_in": [
         "rest-fights/src/main/resources/application.properties:29",
@@ -724,7 +724,7 @@
       "from": "io.quarkus.sample.super-heroes:rest-fights",
       "to": "io.quarkus.sample.super-heroes:rest-villains",
       "kind": "http",
-      "at": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/VillainClient.java:38",
+      "at": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/VillainClient.java:59",
       "via": "stork://villain-service",
       "declared_in": [
         "rest-fights/src/main/resources/application.properties:32",
@@ -736,7 +736,7 @@
       "from": "io.quarkus.sample.super-heroes:rest-fights",
       "to": "io.quarkus.sample.super-heroes:rest-narration",
       "kind": "http",
-      "at": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/NarrationClient.java:27",
+      "at": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/service/FightService.java:285",
       "via": "stork://narration-service",
       "declared_in": [
         "rest-fights/src/main/resources/application.properties:30",
@@ -748,7 +748,7 @@
       "from": "io.quarkus.sample.super-heroes:rest-fights",
       "to": "io.quarkus.sample.super-heroes:grpc-locations",
       "kind": "rpc",
-      "at": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/LocationClient.java:34",
+      "at": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/LocationClient.java:46",
       "via": "quarkus.grpc.clients.locations",
       "declared_in": [
         "rest-fights/src/main/resources/application.properties:41",
@@ -770,37 +770,37 @@
     {
       "from": "io.quarkus.sample.super-heroes:rest-fights",
       "to": "io.quarkus.sample.super-heroes:rest-narration",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "at": "rest-fights/src/main/resources/application.properties:63",
-      "via": "the contract loaded into Microcks"
+      "via": "the contract loaded into Microcks in dev mode"
     },
     {
       "from": "io.quarkus.sample.super-heroes:rest-fights",
       "to": "io.quarkus.sample.super-heroes:rest-heroes",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "at": "rest-fights/src/main/resources/application.properties:63",
-      "via": "the contract loaded into Microcks"
+      "via": "the contract loaded into Microcks in dev mode"
     },
     {
       "from": "io.quarkus.sample.super-heroes:rest-fights",
       "to": "io.quarkus.sample.super-heroes:rest-villains",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "at": "rest-fights/src/main/resources/application.properties:63",
-      "via": "the contract loaded into Microcks"
+      "via": "the contract loaded into Microcks in dev mode"
     },
     {
       "from": "io.quarkus.sample.super-heroes:rest-fights",
       "to": "io.quarkus.sample.super-heroes:grpc-locations",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "at": "rest-fights/src/main/resources/application.properties:64",
-      "via": "the Postman collection loaded into Microcks"
+      "via": "the Postman collection loaded into Microcks in dev mode"
     },
     {
       "from": "io.quarkus.sample.super-heroes:ui-super-heroes",
       "to": "io.quarkus.sample.super-heroes:rest-fights",
-      "kind": "tests",
+      "kind": "dev-dependency",
       "at": "ui-super-heroes/src/main/resources/application.properties:19",
-      "via": "the contract loaded into Microcks"
+      "via": "the contract loaded into Microcks in dev mode and tests"
     },
     {
       "from": "io.quarkus.sample.super-heroes:jmeter-scripts",
@@ -824,7 +824,9 @@
         "rest-fights/pom.xml:125"
       ],
       "used_by": [
-        "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/Fight.java::Fight"
+        "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/Fight.java::Fight",
+        "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/service/FightService.java::FightService.persistFight",
+        "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/service/FightService.java::FightService.findFights"
       ]
     },
     {
@@ -882,7 +884,10 @@
         "event-statistics/pom.xml:86",
         "rest-fights/src/main/resources/application.properties:84"
       ],
-      "used_by": []
+      "used_by": [
+        "rest-fights/src/main/resources/application.properties",
+        "event-statistics/src/main/docker-compose/java25.yml"
+      ]
     },
     {
       "registry": "openai",
@@ -912,7 +917,15 @@
         "rest-villains/pom.xml:114",
         "ui-super-heroes/pom.xml:92"
       ],
-      "used_by": []
+      "used_by": [
+        "rest-fights/src/main/resources/application.properties",
+        "rest-heroes/src/main/resources/application.yml",
+        "rest-villains/src/main/resources/application.properties",
+        "rest-narration/src/main/resources/application.properties",
+        "grpc-locations/src/main/resources/application.yml",
+        "event-statistics/src/main/resources/application.properties",
+        "ui-super-heroes/src/main/resources/application.properties"
+      ]
     },
     {
       "registry": "kubernetes",
@@ -924,7 +937,9 @@
         "deploy/helm",
         "rest-fights/pom.xml:141"
       ],
-      "used_by": []
+      "used_by": [
+        "rest-fights/src/main/kubernetes/kubernetes.yml"
+      ]
     },
     {
       "registry": "red-hat-openshift",
@@ -932,9 +947,14 @@
       "declared_in": [
         "rest-fights/src/main/kubernetes/openshift.yml:38",
         "rest-fights/src/main/resources/application.properties:132",
-        "event-statistics/src/main/resources/application.properties:48"
+        "event-statistics/src/main/resources/application.properties:48",
+        "rest-narration/deploy-openai-key.sh:8",
+        "rest-fights/deploy-for-remote-dev.sh:9"
       ],
-      "used_by": []
+      "used_by": [
+        "rest-fights/deploy-for-remote-dev.sh",
+        "rest-narration/deploy-openai-key.sh:8"
+      ]
     },
     {
       "registry": "knative",
@@ -943,7 +963,9 @@
         "rest-fights/src/main/kubernetes/knative.yml:13",
         "rest-fights/src/main/resources/application.properties:149"
       ],
-      "used_by": []
+      "used_by": [
+        "rest-fights/src/main/kubernetes/knative.yml"
+      ]
     },
     {
       "registry": "quay",
@@ -953,7 +975,9 @@
         "deploy/docker-compose/java25.yml:50",
         "rest-fights/src/main/resources/application.properties:113"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/build-push-container-images.yml"
+      ]
     },
     {
       "registry": "github",
@@ -961,9 +985,24 @@
       "declared_in": [
         "rest-fights/src/main/resources/db/changeLog.xml:14",
         "monitoring/k8s/base.yml:14",
-        ".github/workflows/create-deploy-resources.yml:95"
+        ".github/workflows/create-deploy-resources.yml:95",
+        "rest-heroes/deploy/helm/kubernetes/templates/configmap.yaml:28",
+        ".github/dependabot.yml:3"
       ],
-      "used_by": []
+      "used_by": [
+        "ui-super-heroes/src/main/webui/src/app/fight/Fight.js",
+        "rest-heroes/src/main/resources/templates/UIResource/index.html",
+        "rest-villains/src/main/resources/templates/UIResource/index.html",
+        "monitoring/k8s/base.yml",
+        ".github/workflows/build-push-container-images.yml",
+        ".github/workflows/create-deploy-resources.yml",
+        "rest-fights/deploy/helm/kubernetes/templates/configmap.yaml",
+        "rest-heroes/deploy/helm/kubernetes/templates/configmap.yaml",
+        "rest-villains/deploy/helm/kubernetes/templates/configmap.yaml",
+        "grpc-locations/deploy/helm/kubernetes/templates/configmap.yaml",
+        ".github/workflows/dependabot-automerge.yml:26",
+        ".github/workflows/delete-artifacts.yml:20"
+      ]
     },
     {
       "registry": "github.actions",
@@ -977,9 +1016,14 @@
         ".github/workflows/quarkus-snapshot.yaml",
         ".github/workflows/dependabot-automerge.yml",
         ".github/workflows/delete-artifacts.yml",
-        ".github/workflows/azure-static-web-apps-orange-rock-0d20a680f.yml"
+        ".github/workflows/azure-static-web-apps-orange-rock-0d20a680f.yml",
+        ".github/actions/save-container-image/action.yml:24",
+        ".github/actions/load-container-image/action.yml:20"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/actions/save-container-image/action.yml",
+        ".github/actions/load-container-image/action.yml"
+      ]
     },
     {
       "registry": "github.pages",
@@ -987,7 +1031,9 @@
       "declared_in": [
         ".github/workflows/deploy-docs-site.yml:67"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/deploy-docs-site.yml"
+      ]
     },
     {
       "registry": "sonarcloud",
@@ -995,7 +1041,9 @@
       "declared_in": [
         ".github/workflows/sonar-scan.yml:6"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/sonar-scan.yml"
+      ]
     },
     {
       "registry": "azure.staticwebapps",
@@ -1014,7 +1062,10 @@
         "rest-fights/pom.xml:198",
         "ui-super-heroes/pom.xml:101"
       ],
-      "used_by": []
+      "used_by": [
+        "rest-fights/src/main/resources/application.properties",
+        "ui-super-heroes/src/main/resources/application.properties"
+      ]
     },
     {
       "registry": null,
@@ -1022,8 +1073,10 @@
       "declared_in": [
         "ui-super-heroes/src/main/webui/public/index.html:14"
       ],
-      "used_by": [],
-      "name": "Font Awesome Kit CDN"
+      "used_by": [
+        "ui-super-heroes/src/main/webui/public/index.html"
+      ],
+      "name": "Font Awesome"
     },
     {
       "name": "cdnjs",
@@ -1032,7 +1085,10 @@
         "ui-super-heroes/src/main/webui/public/index.html:10",
         "event-statistics/src/main/resources/META-INF/resources/index.html:7"
       ],
-      "used_by": []
+      "used_by": [
+        "ui-super-heroes/src/main/webui/public/index.html",
+        "event-statistics/src/main/resources/META-INF/resources/index.html"
+      ]
     },
     {
       "name": "jQuery CDN",
@@ -1041,7 +1097,10 @@
         "rest-heroes/src/main/resources/templates/UIResource/index.html:6",
         "rest-villains/src/main/resources/templates/UIResource/index.html:6"
       ],
-      "used_by": []
+      "used_by": [
+        "rest-heroes/src/main/resources/templates/UIResource/index.html",
+        "rest-villains/src/main/resources/templates/UIResource/index.html"
+      ]
     },
     {
       "name": "dummyimage.com",
@@ -1052,7 +1111,9 @@
         "rest-fights/src/main/resources/application.properties:76",
         "rest-fights/src/main/resources/application.properties:79"
       ],
-      "used_by": []
+      "used_by": [
+        "ui-super-heroes/src/main/webui/src/app/fight/Fight.js"
+      ]
     }
   ],
   "entry_points": {
@@ -1731,6 +1792,13 @@
         "symbol": ".github/workflows/build-push-container-images.yml",
         "at": ".github/workflows/build-push-container-images.yml:12",
         "every": "day at 00:00 UTC"
+      },
+      {
+        "module": "io.quarkus.sample:super-heroes",
+        "what": "Dependabot version updates of Maven, npm and the actions",
+        "symbol": ".github/dependabot.yml",
+        "at": ".github/dependabot.yml:6",
+        "every": "week"
       }
     ],
     "event": [
@@ -2577,7 +2645,7 @@
     },
     {
       "caller": "ui-super-heroes/src/main/webui/public/index.html:14",
-      "to": "Font Awesome Kit CDN",
+      "to": "Font Awesome",
       "what": "icon kit script"
     },
     {
@@ -2639,6 +2707,76 @@
       "caller": ".github/workflows/delete-artifacts.yml:20",
       "to": "github",
       "what": "deletion of build artifacts of the completed workflow run"
+    },
+    {
+      "caller": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js:88",
+      "to": "dummyimage.com",
+      "what": "fallback picture of the hero, where the fight service answered with its fallback hero; the villain and the location the same way at lines 192 and 127"
+    },
+    {
+      "caller": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js:174",
+      "to": "dummyimage.com",
+      "what": "fallback picture of the narration, where the fight service answered with its fallback image"
+    },
+    {
+      "caller": "rest-fights/src/main/resources/application.properties:51",
+      "to": "microcks",
+      "what": "in dev mode the calls to the heroes go to the mock server; the villains, the narration and the locations the same way at lines 54, 57 and 44"
+    },
+    {
+      "caller": "ui-super-heroes/src/main/resources/application.properties:13",
+      "to": "microcks",
+      "what": "in dev mode and tests the page calls the mock of the fight service"
+    },
+    {
+      "caller": "rest-fights/src/main/kubernetes/knative.yml:13",
+      "to": "knative",
+      "what": "discovery of rest-heroes by Stork; the villain and narration services the same way at lines 16 and 19"
+    },
+    {
+      "caller": "rest-fights/deploy/helm/kubernetes/templates/configmap.yaml:43",
+      "to": "github",
+      "what": "the script that creates the user of the fights database, fetched by the init container of the database"
+    },
+    {
+      "caller": "rest-heroes/deploy/helm/kubernetes/templates/configmap.yaml:28",
+      "to": "github",
+      "what": "the script that creates and fills the heroes database, fetched by the init container of the database"
+    },
+    {
+      "caller": "rest-villains/deploy/helm/kubernetes/templates/configmap.yaml:28",
+      "to": "github",
+      "what": "the script that creates and fills the villains database, fetched by the init container of the database"
+    },
+    {
+      "caller": "grpc-locations/deploy/helm/kubernetes/templates/configmap.yaml:28",
+      "to": "github",
+      "what": "the script that creates and fills the locations database, fetched by the init container of the database"
+    },
+    {
+      "caller": ".github/workflows/create-deploy-resources.yml:110",
+      "to": "github",
+      "what": "squash merge of the pull request with the regenerated deployment files"
+    },
+    {
+      "caller": ".github/actions/save-container-image/action.yml:24",
+      "to": "github.actions",
+      "what": "upload of a built image as an artifact, for the job that publishes it"
+    },
+    {
+      "caller": ".github/actions/load-container-image/action.yml:20",
+      "to": "github.actions",
+      "what": "download of the image artifact in the publishing job"
+    },
+    {
+      "caller": "rest-narration/deploy-openai-key.sh:8",
+      "to": "red-hat-openshift",
+      "what": "the narration deployment is switched to the openai profile with oc, after its key is stored in the cluster"
+    },
+    {
+      "caller": "rest-fights/deploy-for-remote-dev.sh:9",
+      "to": "red-hat-openshift",
+      "what": "reads the version of the running fight deployment with oc, then deploys the remote development build"
     }
   ],
   "stores": {
@@ -2996,6 +3134,402 @@
         "scripts/jmeter/src/test/jmeter/fight.jmx:19",
         "scripts/jmeter/src/test/jmeter/fight.jmx:477"
       ]
+    },
+    {
+      "key": "kafka.bootstrap.servers",
+      "declared_in": [
+        "deploy/docker-compose/java25.yml:60",
+        "deploy/docker-compose/java25.yml:237",
+        "rest-fights/src/main/kubernetes/kubernetes.yml:28"
+      ],
+      "reads": []
+    },
+    {
+      "key": "mp.messaging.connector.smallrye-kafka.apicurio.registry.url",
+      "declared_in": [
+        "deploy/docker-compose/java25.yml:69",
+        "deploy/docker-compose/java25.yml:238",
+        "rest-fights/src/main/kubernetes/kubernetes.yml:29"
+      ],
+      "reads": []
+    },
+    {
+      "key": "quarkus.mongodb.hosts",
+      "declared_in": [
+        "deploy/docker-compose/java25.yml:59",
+        "rest-fights/src/main/kubernetes/kubernetes.yml:12"
+      ],
+      "reads": []
+    },
+    {
+      "key": "quarkus.mongodb.database",
+      "declared_in": [
+        "rest-fights/src/main/resources/application.properties:17"
+      ],
+      "reads": []
+    },
+    {
+      "key": "quarkus.datasource.jdbc.url, quarkus.datasource.reactive.url",
+      "kind": "JDBC for villains and locations, reactive for heroes",
+      "declared_in": [
+        "deploy/docker-compose/java25.yml:131",
+        "deploy/docker-compose/java25.yml:208",
+        "deploy/docker-compose/java25.yml:159",
+        "rest-heroes/deploy/helm/kubernetes/templates/configmap.yaml:13"
+      ],
+      "reads": []
+    },
+    {
+      "key": "OPENAI_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "deploy/helm/kubernetes/values-java25.yaml:43",
+        "rest-narration/deploy/helm/kubernetes/values-java25.yaml:4"
+      ],
+      "reads": [
+        "rest-narration/src/main/resources/application.properties:9",
+        "rest-narration/deploy-openai-key.sh:6"
+      ]
+    },
+    {
+      "key": "IMAGE_BASE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-push-container-images.yml:4",
+        ".github/workflows/create-deploy-resources.yml:4"
+      ],
+      "reads": [
+        ".github/workflows/build-push-container-images.yml:286"
+      ]
+    },
+    {
+      "key": "MANDREL_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-push-container-images.yml:5"
+      ],
+      "reads": [
+        ".github/workflows/build-push-container-images.yml:230"
+      ]
+    },
+    {
+      "key": "LATEST_IMAGE_TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-push-container-images.yml:6"
+      ],
+      "reads": [
+        ".github/workflows/build-push-container-images.yml:149"
+      ]
+    },
+    {
+      "key": "DEFAULT_TIMEFRAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-push-container-images.yml:7"
+      ],
+      "reads": [
+        ".github/workflows/build-push-container-images.yml:67"
+      ]
+    },
+    {
+      "key": "CONTAINER_TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-push-container-images.yml:149",
+        ".github/workflows/build-push-container-images.yml:210"
+      ],
+      "reads": [
+        ".github/workflows/build-push-container-images.yml:170"
+      ]
+    },
+    {
+      "key": "JVM_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-push-container-images.yml:142"
+      ],
+      "reads": [
+        ".github/workflows/build-push-container-images.yml:171"
+      ]
+    },
+    {
+      "key": "QUAY_REPO_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-push-container-images.yml:281",
+        ".github/workflows/build-push-container-images.yml:318"
+      ],
+      "reads": [
+        ".github/workflows/build-push-container-images.yml:281",
+        ".github/workflows/build-push-container-images.yml:318"
+      ]
+    },
+    {
+      "key": "QUAY_REPO_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-push-container-images.yml:282",
+        ".github/workflows/build-push-container-images.yml:319"
+      ],
+      "reads": [
+        ".github/workflows/build-push-container-images.yml:282",
+        ".github/workflows/build-push-container-images.yml:319"
+      ]
+    },
+    {
+      "key": "WEBHOOK_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-push-container-images.yml:350"
+      ],
+      "reads": [
+        ".github/workflows/build-push-container-images.yml:350",
+        ".github/workflows/build-push-container-images.yml:353"
+      ]
+    },
+    {
+      "key": "DEPENDABOT_AUTOMERGE_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/create-deploy-resources.yml:63",
+        ".github/workflows/create-deploy-resources.yml:108",
+        ".github/workflows/dependabot-automerge.yml:24"
+      ],
+      "reads": [
+        ".github/workflows/create-deploy-resources.yml:63",
+        ".github/workflows/create-deploy-resources.yml:108",
+        ".github/workflows/dependabot-automerge.yml:24"
+      ]
+    },
+    {
+      "key": "PR_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/dependabot-automerge.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/dependabot-automerge.yml:25"
+      ]
+    },
+    {
+      "key": "PARENT_REPO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/delete-artifacts.yml:14"
+      ],
+      "reads": [
+        ".github/workflows/delete-artifacts.yml:17"
+      ]
+    },
+    {
+      "key": "PARENT_RUNID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/delete-artifacts.yml:15"
+      ],
+      "reads": [
+        ".github/workflows/delete-artifacts.yml:17"
+      ]
+    },
+    {
+      "key": "REF",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/create-deploy-resources.yml:31",
+        ".github/workflows/create-deploy-resources.yml:37"
+      ],
+      "reads": [
+        ".github/workflows/create-deploy-resources.yml:43"
+      ]
+    },
+    {
+      "key": "BRANCH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/create-deploy-resources.yml:32",
+        ".github/workflows/create-deploy-resources.yml:38"
+      ],
+      "reads": [
+        "scripts/generate-k8s-helm-resources.sh:55"
+      ]
+    },
+    {
+      "key": "GITHUB_SERVER_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/generate-k8s-helm-resources.sh:53"
+      ],
+      "reads": [
+        "scripts/generate-k8s-helm-resources.sh:53"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/generate-k8s-helm-resources.sh:54"
+      ],
+      "reads": [
+        "scripts/generate-k8s-helm-resources.sh:54",
+        ".github/workflows/build-push-container-images.yml:353"
+      ]
+    },
+    {
+      "key": "GITHUB_REF_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/generate-k8s-helm-resources.sh:55"
+      ],
+      "reads": [
+        "scripts/generate-k8s-helm-resources.sh:55"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/sonar-scan.yml:53",
+        ".github/workflows/sonar-scan.yml:70",
+        ".github/workflows/azure-static-web-apps-orange-rock-0d20a680f.yml:20",
+        ".github/workflows/dependabot-automerge.yml:17",
+        ".github/workflows/delete-artifacts.yml:12"
+      ],
+      "reads": [
+        ".github/workflows/sonar-scan.yml:53",
+        ".github/workflows/sonar-scan.yml:70",
+        ".github/workflows/azure-static-web-apps-orange-rock-0d20a680f.yml:20",
+        ".github/workflows/dependabot-automerge.yml:17",
+        ".github/workflows/delete-artifacts.yml:12"
+      ]
+    },
+    {
+      "key": "SONAR_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/sonar-scan.yml:54",
+        ".github/workflows/sonar-scan.yml:71"
+      ],
+      "reads": [
+        ".github/workflows/sonar-scan.yml:54",
+        ".github/workflows/sonar-scan.yml:71"
+      ]
+    },
+    {
+      "key": "BASE_JAVA_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/sonar-scan.yml:4"
+      ],
+      "reads": [
+        ".github/workflows/sonar-scan.yml:59"
+      ]
+    },
+    {
+      "key": "SONAR_ORG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/sonar-scan.yml:5"
+      ],
+      "reads": [
+        ".github/workflows/sonar-scan.yml:62"
+      ]
+    },
+    {
+      "key": "SONAR_HOST_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/sonar-scan.yml:6"
+      ],
+      "reads": [
+        ".github/workflows/sonar-scan.yml:61"
+      ]
+    },
+    {
+      "key": "AZURE_STATIC_WEB_APPS_API_TOKEN_ORANGE_ROCK_0D20A680F",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/azure-static-web-apps-orange-rock-0d20a680f.yml:19",
+        ".github/workflows/azure-static-web-apps-orange-rock-0d20a680f.yml:38"
+      ],
+      "reads": [
+        ".github/workflows/azure-static-web-apps-orange-rock-0d20a680f.yml:19",
+        ".github/workflows/azure-static-web-apps-orange-rock-0d20a680f.yml:38"
+      ]
+    },
+    {
+      "key": "QUARKUS_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/quarkus-ecosystem-test:13"
+      ],
+      "reads": [
+        ".github/quarkus-ecosystem-test:13"
+      ]
+    },
+    {
+      "key": "JAVA_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/quarkus-ecosystem-test:21"
+      ],
+      "reads": [
+        ".github/quarkus-ecosystem-test:21"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-push-container-images.yml:353"
+      ],
+      "reads": [
+        ".github/workflows/build-push-container-images.yml:353"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/actions/load-container-image/action.yml:17"
+      ],
+      "reads": [
+        ".github/actions/load-container-image/action.yml:17",
+        ".github/actions/save-container-image/action.yml:17",
+        ".github/workflows/build-push-container-images.yml:34",
+        ".github/workflows/build-push-container-images.yml:35",
+        ".github/workflows/build-push-container-images.yml:37",
+        ".github/workflows/build-push-container-images.yml:38",
+        ".github/workflows/build-push-container-images.yml:40",
+        ".github/workflows/build-push-container-images.yml:41",
+        ".github/workflows/build-push-container-images.yml:68",
+        ".github/workflows/build-push-container-images.yml:70",
+        ".github/workflows/build-push-container-images.yml:73",
+        ".github/workflows/build-push-container-images.yml:103",
+        ".github/workflows/build-push-container-images.yml:107",
+        ".github/workflows/create-deploy-resources.yml:83",
+        ".github/workflows/create-deploy-resources.yml:102",
+        ".github/workflows/create-deploy-resources.yml:103"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-push-container-images.yml:142"
+      ],
+      "reads": [
+        ".github/workflows/build-push-container-images.yml:142",
+        ".github/workflows/build-push-container-images.yml:144",
+        ".github/workflows/build-push-container-images.yml:149",
+        ".github/workflows/build-push-container-images.yml:210",
+        ".github/workflows/build-push-container-images.yml:270",
+        ".github/workflows/build-push-container-images.yml:312",
+        ".github/workflows/create-deploy-resources.yml:31",
+        ".github/workflows/create-deploy-resources.yml:32",
+        ".github/workflows/create-deploy-resources.yml:37",
+        ".github/workflows/create-deploy-resources.yml:38"
+      ]
     }
   ],
   "gaps": [
@@ -3036,16 +3570,12 @@
       "class": "dev_services"
     },
     {
-      "what": "deploy/k8s, the deploy/k8s folder of each service, and the src/main/kubernetes/common.yml of event-statistics, grpc-locations, rest-fights, rest-heroes and rest-villains hold Secret manifests and were not opened; they are output of scripts/generate-k8s-helm-resources.sh or its input",
-      "class": "not_read"
+      "what": "the 446 Kubernetes resources of the eleven files of deploy/k8s (123 Service, 109 Deployment, 83 ConfigMap, 72 Secret, 20 RoleBinding, 19 Route, 8 ServiceAccount, 4 each of Job, Ingress and Role) have no list here, and the same resources in the deploy/k8s folder of each service are not listed either: these files and five of the src/main/kubernetes/common.yml also hold Secret objects, so they were read with the values cut and are not cited; what they add at run time (service discovery, database scripts, the Liquibase job) is cited from the kubernetes.yml, knative.yml and Helm template files that hold no Secret",
+      "class": "not_enumerated"
     },
     {
       "what": "the generated files of deploy/docker-compose and of the deploy/docker-compose folder of each service repeat src/main/docker-compose: only the root java25.yml is cited",
       "class": "generated_copy"
-    },
-    {
-      "what": "the front end's icons, the PatternFly and the scripts of the pages are loaded from content networks that no manifest declares",
-      "class": "external_in_markup"
     }
   ]
 }

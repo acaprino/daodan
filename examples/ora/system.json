@@ -3,7 +3,7 @@
  "root": "ora",
  "scope": "sistema",
  "commit": "413994cb92cc3e895203ac02dae7aa7b75c01e76",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Ora",
@@ -21,7 +21,7 @@
    "type": "altro",
    "inside": "Ora",
    "members": ["index.js", "index.d.ts"],
-   "what": "The published package (files: index.js and index.d.ts): the Ora spinner class, the ora() factory, oraPromise, the terminal layout helpers and the hand-written type declarations.",
+   "what": "The published package (files: index.js and index.d.ts): the Ora spinner class, the ora() factory, oraPromise, the terminal layout helpers, the re-export of the cli-spinners collection and the hand-written type declarations.",
    "proof": [
     {"at": "package.json:12", "has": "\"default\": \"./index.js\""},
     {"at": "package.json:22", "has": "\"index.js\""}
@@ -171,6 +171,17 @@
    ]
   },
   {
+   "name": "Pipe or CI log",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": ["readme.md:121", "readme.md:123", "test.js:1317"],
+   "what": "The destination of the output stream when it is not an interactive terminal: a pipe, a file or the log of a CI job. It gets plain lines without animation, colors or escape codes.",
+   "proof": [
+    {"at": "readme.md:121", "has": "not spawned or piped"},
+    {"at": "test.js:1317", "has": "output written to a pipe keeps its line feeds as they are"}
+   ]
+  },
+  {
    "name": "Developer",
    "type": "attore",
    "position": "external",
@@ -187,9 +198,9 @@
    "position": "external",
    "registry": "github",
    "family": "provider",
-   "role": "source repository, pull requests and sponsorship",
+   "role": "source repository and pull requests",
    "mode": "Git hosting and repository events",
-   "evidence": ["package.json:6", "package.json:7"],
+   "evidence": ["package.json:6", ".github/workflows/main.yml:16"],
    "what": "Hosts sindresorhus/ora, whose pushes and pull requests start the CI workflow.",
    "proof": [
     {"at": "package.json:6", "has": "\"repository\": \"sindresorhus/ora\""},
@@ -234,11 +245,13 @@
    "types": ["funzionale"],
    "nodes": ["Calling program", "Spinner API", "Frame layout", "Terminal"],
    "arrows": [
-    {"from": "Calling program", "to": "Spinner API", "data": "text or options of the spinner, then start()", "kind": "chiama", "cite": "index.js:713", "has": "start(text) {"},
+    {"from": "Calling program", "to": "Spinner API", "data": "text or options of the spinner, then start()", "kind": "chiama", "cite": "readme.md:24", "has": "const spinner = ora('Loading unicorns').start();"},
     {"from": "Spinner API", "to": "Terminal", "data": "hide-cursor escape code", "kind": "scrive", "cite": "index.js:735", "has": "cliCursor.hide(this.#stream);"},
     {"from": "Spinner API", "to": "Terminal", "data": "keyboard input discarded while spinning", "kind": "usa", "cite": "index.js:739", "has": "stdinDiscarder.start();"},
     {"from": "Spinner API", "to": "Frame layout", "data": "frame text and terminal width", "kind": "chiama", "cite": "index.js:656", "has": "layOut(frameContent, columns)"},
-    {"from": "Spinner API", "to": "Terminal", "data": "erase of the previous frame and the next frame inside synchronized output codes", "kind": "scrive", "cite": "index.js:689", "has": "this.#stream.write(frameContent)"}
+    {"from": "Spinner API", "to": "Terminal", "data": "erase of the previous frame and the next frame inside synchronized output codes", "kind": "scrive", "cite": "index.js:689", "has": "this.#stream.write(frameContent)"},
+    {"from": "Spinner API", "to": "Spinner API", "data": "timer that draws the next frame at every interval of the spinner", "kind": "trasforma", "cite": "index.js:333", "has": "this.#id = setInterval(this.#tryRender.bind(this), this.interval);"},
+    {"from": "Spinner API", "to": "Terminal", "data": "drain event of a full output stream; no frame is drawn until it arrives", "kind": "ascolta", "cite": "index.js:698", "has": "this.#stream.once('drain', this.#drainHandler);"}
    ],
    "entries": [
     {"node": "Calling program", "kind": "comando", "what": "ora(text or options).start()"}
@@ -253,8 +266,9 @@
    "types": ["funzionale"],
    "nodes": ["Calling program", "Spinner API", "Terminal"],
    "arrows": [
-    {"from": "Calling program", "to": "Spinner API", "data": "succeed, fail, warn or info call with the final text", "kind": "chiama", "cite": "index.js:777", "has": "succeed(text) {"},
-    {"from": "Spinner API", "to": "Terminal", "data": "erase of the rows of the last frame", "kind": "scrive", "cite": "index.js:380", "has": "this.#stream.clearLine(1);"},
+    {"from": "Calling program", "to": "Spinner API", "data": "succeed, fail, warn or info call with the final text", "kind": "chiama", "cite": "readme.md:359", "has": "spinner.succeed('Done!');"},
+    {"from": "Spinner API", "to": "Terminal", "data": "erase of the rows of the last frame, which with the cursor is all that stop() alone does", "kind": "scrive", "cite": "index.js:380", "has": "this.#stream.clearLine(1);"},
+    {"from": "Spinner API", "to": "Terminal", "data": "show-cursor escape code", "kind": "scrive", "cite": "index.js:267", "has": "cliCursor.show(this.#stream);"},
     {"from": "Spinner API", "to": "Terminal", "data": "final line with the log symbol, text, prefix and suffix", "kind": "scrive", "cite": "index.js:813", "has": "this.#stream.write(textToWrite)"}
    ],
    "entries": [
@@ -270,17 +284,21 @@
    "types": ["funzionale"],
    "nodes": ["Calling program", "Promise spinner", "Spinner API", "Terminal"],
    "arrows": [
-    {"from": "Calling program", "to": "Promise spinner", "data": "promise or promise-returning action with success and fail texts", "kind": "chiama", "cite": "index.js:823", "has": "export async function oraPromise(action, options)"},
+    {"from": "Calling program", "to": "Promise spinner", "data": "promise or promise-returning action with success and fail texts", "kind": "chiama", "cite": "readme.md:273", "has": "await oraPromise(somePromise);"},
     {"from": "Promise spinner", "to": "Spinner API", "data": "options of the spinner to start", "kind": "chiama", "cite": "index.js:838", "has": "ora(options).start()"},
+    {"from": "Promise spinner", "to": "Calling program", "data": "the spinner, given to the action when the action is a function; its promise is awaited", "kind": "chiama", "cite": "index.js:843", "has": "await (isActionFunction ? action(spinner) : action)"},
     {"from": "Promise spinner", "to": "Spinner API", "data": "failure symbol and text resolved from the error", "kind": "chiama", "cite": "index.js:853", "has": "spinner.stopAndPersist({symbol: failSymbol ?? logSymbols.error, text});"},
     {"from": "Promise spinner", "to": "Spinner API", "data": "success symbol and text resolved from the result", "kind": "chiama", "cite": "index.js:871", "has": "spinner.stopAndPersist({symbol: successSymbol ?? logSymbols.success, text});"},
+    {"from": "Promise spinner", "to": "Spinner API", "data": "stop without a result line when the successText function throws", "kind": "chiama", "cite": "index.js:866", "has": "spinner.stop();"},
+    {"from": "Promise spinner", "to": "Calling program", "data": "the error of the action, thrown again", "kind": "trasferisce", "cite": "index.js:858", "has": "throw error;"},
+    {"from": "Promise spinner", "to": "Calling program", "data": "the result of the action", "kind": "trasferisce", "cite": "index.js:876", "has": "return result;"},
     {"from": "Spinner API", "to": "Terminal", "data": "final success or failure line", "kind": "scrive", "cite": "index.js:813", "has": "this.#stream.write(textToWrite)"}
    ],
    "entries": [
     {"node": "Calling program", "kind": "comando", "what": "await oraPromise(action, options)"}
    ],
    "effects": [
-    {"node": "Promise spinner", "kind": "returned value", "what": "the result of the action, or its error thrown again"},
+    {"node": "Calling program", "kind": "returned value", "what": "the result of the action, or its error thrown again"},
     {"node": "Terminal", "kind": "state change", "what": "a success or failure line in place of the spinner"}
    ]
   },
@@ -290,10 +308,11 @@
    "types": ["funzionale"],
    "nodes": ["Calling program", "Spinner API", "Frame layout", "Terminal"],
    "arrows": [
-    {"from": "Calling program", "to": "Spinner API", "data": "console.log, console.error or a direct write to stdout or stderr, caught by the hooked write", "kind": "chiama", "cite": "index.js:404", "has": "stream.write = (chunk, encoding, callback) =>"},
+    {"from": "Calling program", "to": "Spinner API", "data": "console.log, console.error or a direct write to stdout or stderr, caught by the write hook of index.js:404", "kind": "chiama", "cite": "readme.md:356", "has": "console.log('Step 1 complete');"},
     {"from": "Spinner API", "to": "Frame layout", "data": "last rendered frame laid out again when the terminal width changed since it was drawn", "kind": "chiama", "cite": "index.js:357", "has": "rowCount(this.#renderedFrame, columns)"},
+    {"from": "Spinner API", "to": "Spinner API", "data": "whether the chunk ends its line; while it does not, no frame is drawn", "kind": "trasforma", "cite": "index.js:466", "has": "this.#hasUnfinishedLine = !chunkString.endsWith('\\n');"},
     {"from": "Spinner API", "to": "Terminal", "data": "erase of the frame, then the external chunk as written", "kind": "scrive", "cite": "index.js:469", "has": "originalWrite.call(stream, chunk, encoding, callback)"},
-    {"from": "Spinner API", "to": "Terminal", "data": "frame redrawn below a completed line", "kind": "scrive", "cite": "index.js:472", "has": "this.#tryRender();"}
+    {"from": "Spinner API", "to": "Terminal", "data": "frame redrawn below a completed line", "kind": "scrive", "cite": "index.js:689", "has": "this.#stream.write(frameContent)"}
    ],
    "entries": [
     {"node": "Calling program", "kind": "comando", "what": "console.log(...) or console.error(...) while a spinner runs"}
@@ -308,16 +327,139 @@
    "types": ["tecnico"],
    "nodes": ["Calling program", "Terminal", "Spinner API"],
    "arrows": [
-    {"from": "Calling program", "to": "Spinner API", "data": "options without isEnabled or spinner", "kind": "chiama", "cite": "index.js:141", "has": "constructor(options) {"},
+    {"from": "Calling program", "to": "Spinner API", "data": "options without isEnabled or spinner", "kind": "chiama", "cite": "index.js:820", "has": "return new Ora(options);"},
     {"from": "Terminal", "to": "Spinner API", "data": "whether the output stream is an interactive TTY", "kind": "legge", "cite": "index.js:164", "has": "isInteractive({stream: this.#stream})"},
     {"from": "Terminal", "to": "Spinner API", "data": "whether the terminal supports Unicode", "kind": "legge", "cite": "index.js:512", "has": "isUnicodeSupported()"},
-    {"from": "Terminal", "to": "Spinner API", "data": "columns and rows of the stream", "kind": "legge", "cite": "index.js:338", "has": "this.#stream.columns || 80"}
+    {"from": "Terminal", "to": "Spinner API", "data": "columns of the stream, 80 when it reports none", "kind": "legge", "cite": "index.js:338", "has": "this.#stream.columns || 80"},
+    {"from": "Terminal", "to": "Spinner API", "data": "rows of the stream", "kind": "legge", "cite": "index.js:662", "has": "this.#stream.rows > 1 ? this.#stream.rows - 1 : undefined"}
    ],
    "entries": [
     {"node": "Calling program", "kind": "comando", "what": "ora(options)"}
    ],
    "effects": [
     {"node": "Spinner API", "kind": "state change", "what": "animated or written as plain '- text' lines; dots or line spinner; width and height that bound the frame"}
+   ]
+  },
+  {
+   "name": "Change of a running spinner",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["Calling program", "Spinner API", "Terminal"],
+   "arrows": [
+    {"from": "Calling program", "to": "Spinner API", "data": "new color and text, or another spinner, prefix, suffix or indent", "kind": "chiama", "cite": "readme.md:27", "has": "spinner.color = 'yellow';"},
+    {"from": "Spinner API", "to": "Spinner API", "data": "check of the new spinner; an unknown name throws before anything changes", "kind": "trasforma", "cite": "index.js:509", "has": "!Object.hasOwn(cliSpinners, spinner)"},
+    {"from": "Spinner API", "to": "Spinner API", "data": "timer started again with the interval of the new spinner", "kind": "trasforma", "cite": "index.js:528", "has": "this.#startRenderTimer();"},
+    {"from": "Spinner API", "to": "Terminal", "data": "frame with the new values: at once for a new spinner, at the next interval for the others", "kind": "scrive", "cite": "index.js:689", "has": "this.#stream.write(frameContent)"}
+   ],
+   "entries": [
+    {"node": "Calling program", "kind": "comando", "what": "a property of a spinner that runs is set (color, text, prefixText, suffixText, indent, spinner)"}
+   ],
+   "effects": [
+    {"node": "Terminal", "kind": "state change", "what": "the spinner goes on with the new values"}
+   ]
+  },
+  {
+   "name": "Plain output without a terminal",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["Calling program", "Spinner API", "Pipe or CI log"],
+   "arrows": [
+    {"from": "Calling program", "to": "Spinner API", "data": "text of the spinner, then start()", "kind": "chiama", "cite": "readme.md:24", "has": "const spinner = ora('Loading unicorns').start();"},
+    {"from": "Spinner API", "to": "Pipe or CI log", "data": "one '- text' line for each start(), with no timer", "kind": "scrive", "cite": "index.js:728", "has": "this.#stream.write(line + '\\n')"},
+    {"from": "Calling program", "to": "Spinner API", "data": "succeed, fail, warn or info", "kind": "chiama", "cite": "readme.md:359", "has": "spinner.succeed('Done!');"},
+    {"from": "Spinner API", "to": "Spinner API", "data": "escape codes removed from the symbol", "kind": "trasforma", "cite": "index.js:805", "has": "stripVTControlCharacters(symbolText)"},
+    {"from": "Spinner API", "to": "Pipe or CI log", "data": "result line", "kind": "scrive", "cite": "index.js:813", "has": "this.#stream.write(textToWrite)"}
+   ],
+   "entries": [
+    {"node": "Calling program", "kind": "comando", "what": "ora(text).start() while the stream is not interactive or isEnabled is false"}
+   ],
+   "effects": [
+    {"node": "Pipe or CI log", "kind": "state change", "what": "plain lines without animation; nothing at all when isSilent is true"}
+   ]
+  },
+  {
+   "name": "Stop after a failed redraw",
+   "area": "funzioni principali",
+   "types": ["tecnico"],
+   "nodes": ["Spinner API", "Calling program", "Terminal"],
+   "arrows": [
+    {"from": "Spinner API", "to": "Calling program", "data": "prefixText or suffixText function of the caller, run for every frame", "kind": "chiama", "cite": "index.js:110", "has": "typeof value === 'function' ? value() : value"},
+    {"from": "Spinner API", "to": "Spinner API", "data": "timer, write hooks and stdin given back when a redraw on the timer, on drain or after external output throws", "kind": "trasforma", "cite": "index.js:255", "has": "this.#release();"},
+    {"from": "Spinner API", "to": "Terminal", "data": "show-cursor escape code, best effort because the stream may have failed", "kind": "scrive", "cite": "index.js:267", "has": "cliCursor.show(this.#stream);"},
+    {"from": "Spinner API", "to": "Calling program", "data": "the error of the redraw made at once when another spinner is set; the setter does not catch it", "kind": "trasferisce", "cite": "index.js:530", "has": "this.render();"},
+    {"from": "Spinner API", "to": "Calling program", "data": "the error, when the first redraw inside start() fails, once hooks, stdin and cursor are given back", "kind": "trasferisce", "cite": "index.js:751", "has": "throw error;"}
+   ],
+   "entries": [
+    {"node": "Spinner API", "kind": "orario", "what": "the redraw at the interval of the spinner"}
+   ],
+   "effects": [
+    {"node": "Spinner API", "kind": "state change", "what": "the spinner no longer runs and the calling program goes on, without an uncaught exception"},
+    {"node": "Terminal", "kind": "state change", "what": "cursor shown again; the last frame stays until stop()"}
+   ]
+  },
+  {
+   "name": "Ctrl+C while stdin is discarded",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["Terminal", "Spinner API", "Calling program"],
+   "arrows": [
+    {"from": "Terminal", "to": "Spinner API", "data": "Ctrl+C byte read from stdin in raw mode by stdin-discarder", "kind": "invia", "cite": "index.js:739", "has": "stdinDiscarder.start();"},
+    {"from": "Spinner API", "to": "Calling program", "data": "SIGINT sent to the own process", "kind": "invia", "cite": "readme.md:141", "has": "Ora re-emits `Ctrl+C` from stdin input"}
+   ],
+   "entries": [
+    {"node": "Terminal", "kind": "controllo dell'interfaccia", "what": "Ctrl+C pressed while a spinner with discardStdin runs and stdin is a TTY; on Windows stdin is not discarded (readme.md:139)"}
+   ],
+   "effects": [
+    {"node": "Calling program", "kind": "state change", "what": "interrupted by SIGINT, or its own SIGINT listener runs"}
+   ]
+  },
+  {
+   "name": "Frame text for another renderer",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["Calling program", "Spinner API"],
+   "arrows": [
+    {"from": "Calling program", "to": "Spinner API", "data": "frame() of a spinner, for example to combine it with log-update", "kind": "chiama", "cite": "readme.md:390", "has": "use the `.frame()` method to get the current spinner frame"},
+    {"from": "Spinner API", "to": "Spinner API", "data": "next frame of the spinner once its interval has passed", "kind": "trasforma", "cite": "index.js:601", "has": "(this.#frameIndex + 1) % this.#spinner.frames.length"},
+    {"from": "Spinner API", "to": "Calling program", "data": "indent, colored frame, prefix, text and suffix as one string", "kind": "trasferisce", "cite": "index.js:614", "has": "return ' '.repeat(this.#options.indent) + line;"}
+   ],
+   "entries": [
+    {"node": "Calling program", "kind": "comando", "what": "spinner.frame()"}
+   ],
+   "effects": [
+    {"node": "Calling program", "kind": "returned value", "what": "the frame as text; nothing is written to the terminal"}
+   ]
+  },
+  {
+   "name": "Frame drawn or erased on demand",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["Calling program", "Spinner API", "Frame layout", "Terminal"],
+   "entries": [{"node": "Calling program", "kind": "comando", "what": "spinner.render() or spinner.clear() on an enabled spinner"}],
+   "effects": [{"node": "Terminal", "kind": "state change", "what": "one frame drawn, or the drawn frame erased, without a timer; console output is kept out of the frame only while the spinner runs"}],
+   "arrows": [
+    {"from": "Calling program", "to": "Spinner API", "data": "render()", "kind": "chiama", "cite": "readme.md:259", "has": "Manually render a new frame."},
+    {"from": "Spinner API", "to": "Frame layout", "data": "frame text and terminal width", "kind": "chiama", "cite": "index.js:656", "has": "layOut(frameContent, columns)"},
+    {"from": "Spinner API", "to": "Terminal", "data": "the frame, in place of the previous one", "kind": "scrive", "cite": "index.js:689", "has": "this.#stream.write(frameContent)"},
+    {"from": "Calling program", "to": "Spinner API", "data": "clear()", "kind": "chiama", "cite": "readme.md:255", "has": "Clear the spinner."},
+    {"from": "Spinner API", "to": "Terminal", "data": "erase of the rows of the drawn frame", "kind": "scrive", "cite": "index.js:380", "has": "this.#stream.clearLine(1);"}
+   ]
+  },
+  {
+   "name": "Warning about concurrent spinners",
+   "area": "funzioni principali",
+   "types": ["tecnico"],
+   "nodes": ["Calling program", "Spinner API", "Terminal"],
+   "arrows": [
+    {"from": "Calling program", "to": "Spinner API", "data": "start() of a second spinner on a stream that another one already hooks", "kind": "chiama", "cite": "index.js:392", "has": "activeHooksPerStream.has(stream)"},
+    {"from": "Spinner API", "to": "Terminal", "data": "warning that one spinner at a time is supported", "kind": "scrive", "cite": "index.js:393", "has": "[ora] Multiple concurrent spinners detected."},
+    {"from": "Spinner API", "to": "Spinner API", "data": "real write of the stream put back by the spinner that stops last", "kind": "trasforma", "cite": "index.js:439", "has": "stream.write = originalWrite;"}
+   ],
+   "entries": [
+    {"node": "Calling program", "kind": "comando", "what": "start() while another spinner runs"}
+   ],
+   "effects": [
+    {"node": "Terminal", "kind": "state change", "what": "a warning line on stderr"}
    ]
   },
   {
@@ -329,7 +471,8 @@
     {"from": "Developer", "to": "Spinner showcase", "data": "optional cli-spinners name as first argument", "kind": "attiva", "cite": "example.js:9", "has": "spinner: process.argv[2]"},
     {"from": "Spinner showcase", "to": "Spinner API", "data": "start, color, indent, spinner, prefix and suffix changes", "kind": "chiama", "cite": "example.js:17", "has": "spinnerDiscardingStdin.start();"},
     {"from": "Spinner showcase", "to": "Spinner API", "data": "final info symbol and text", "kind": "chiama", "cite": "example.js:68", "has": "spinner.stopAndPersist({"},
-    {"from": "Spinner API", "to": "Terminal", "data": "spinner frames and result lines", "kind": "scrive", "cite": "index.js:689", "has": "this.#stream.write(frameContent)"}
+    {"from": "Spinner API", "to": "Terminal", "data": "spinner frames", "kind": "scrive", "cite": "index.js:689", "has": "this.#stream.write(frameContent)"},
+    {"from": "Spinner API", "to": "Terminal", "data": "two success lines, then the info line", "kind": "scrive", "cite": "index.js:813", "has": "this.#stream.write(textToWrite)"}
    ],
    "entries": [
     {"node": "Developer", "kind": "avvio di un processo", "what": "node example.js nameOfSpinner"}
@@ -347,7 +490,10 @@
     {"from": "Developer", "to": "Overflow demo", "data": "start of the script", "kind": "attiva", "cite": "example-overflow.js:1", "has": "#!/usr/bin/env node"},
     {"from": "Overflow demo", "to": "Spinner API", "data": "spinner text ten lines taller than the terminal", "kind": "chiama", "cite": "example-overflow.js:23", "has": "const spinner = ora({"},
     {"from": "Spinner API", "to": "Frame layout", "data": "frame and truncation message measured against the row budget", "kind": "chiama", "cite": "index.js:666", "has": "rowCount(message, columns) > maxRows"},
-    {"from": "Spinner API", "to": "Terminal", "data": "frame cut to the screen height with the truncation message", "kind": "scrive", "cite": "index.js:685", "has": "STYLE_RESET + message"}
+    {"from": "Spinner API", "to": "Spinner API", "data": "whole lines that fit, then the truncation message", "kind": "trasforma", "cite": "index.js:685", "has": "STYLE_RESET + message"},
+    {"from": "Spinner API", "to": "Terminal", "data": "frame cut to the screen height with the truncation message", "kind": "scrive", "cite": "index.js:689", "has": "this.#stream.write(frameContent)"},
+    {"from": "Overflow demo", "to": "Spinner API", "data": "success text after three updates", "kind": "chiama", "cite": "example-overflow.js:38", "has": "spinner.succeed('Done!"},
+    {"from": "Spinner API", "to": "Terminal", "data": "success line", "kind": "scrive", "cite": "index.js:813", "has": "this.#stream.write(textToWrite)"}
    ],
    "entries": [
     {"node": "Developer", "kind": "avvio di un processo", "what": "the script example-overflow.js is run with Node.js"}
@@ -364,8 +510,11 @@
    "arrows": [
     {"from": "Developer", "to": "Console integration demo", "data": "start of the script", "kind": "attiva", "cite": "example-console-integration.js:4", "has": "Unicorn Console Integration Demo"},
     {"from": "Console integration demo", "to": "Spinner API", "data": "start of a magenta spinner", "kind": "chiama", "cite": "example-console-integration.js:12", "has": "}).start();"},
-    {"from": "Console integration demo", "to": "Spinner API", "data": "console.error and console.warn lines caught by the stderr hook", "kind": "chiama", "cite": "example-console-integration.js:15", "has": "console.error(chalk.cyan("},
-    {"from": "Spinner API", "to": "Terminal", "data": "each external line above the redrawn spinner", "kind": "scrive", "cite": "index.js:469", "has": "originalWrite.call(stream, chunk, encoding, callback)"}
+    {"from": "Console integration demo", "to": "Spinner API", "data": "console.error and console.warn lines caught by the write hook on stderr", "kind": "chiama", "cite": "example-console-integration.js:15", "has": "console.error(chalk.cyan("},
+    {"from": "Spinner API", "to": "Terminal", "data": "each external line above the redrawn spinner", "kind": "scrive", "cite": "index.js:469", "has": "originalWrite.call(stream, chunk, encoding, callback)"},
+    {"from": "Console integration demo", "to": "Spinner API", "data": "success text of each of the three spinners", "kind": "chiama", "cite": "example-console-integration.js:35", "has": "collectUnicorns.succeed("},
+    {"from": "Spinner API", "to": "Terminal", "data": "three success lines", "kind": "scrive", "cite": "index.js:813", "has": "this.#stream.write(textToWrite)"},
+    {"from": "Console integration demo", "to": "Terminal", "data": "summary written after the last spinner has stopped", "kind": "scrive", "cite": "example-console-integration.js:82", "has": "Mission Summary"}
    ],
    "entries": [
     {"node": "Developer", "kind": "avvio di un processo", "what": "the script example-console-integration.js is run with Node.js"}
@@ -382,6 +531,7 @@
    "arrows": [
     {"from": "GitHub", "to": "Github Actions", "data": "push or pull request event", "kind": "attiva", "cite": ".github/workflows/main.yml:3", "has": "- push"},
     {"from": "Github Actions", "to": "CI workflow", "data": "one test job per Node.js version of the matrix", "kind": "attiva", "cite": ".github/workflows/main.yml:12", "has": "node-version:"},
+    {"from": "GitHub", "to": "CI workflow", "data": "source of the commit", "kind": "legge", "cite": ".github/workflows/main.yml:16", "has": "actions/checkout@v7"},
     {"from": "npm", "to": "CI workflow", "data": "dependencies and devDependencies, without a lockfile", "kind": "legge", "cite": ".github/workflows/main.yml:20", "has": "npm install"},
     {"from": "CI workflow", "to": "Package manifest", "data": "npm test", "kind": "attiva", "cite": ".github/workflows/main.yml:21", "has": "npm test"},
     {"from": "Package manifest", "to": "Test suite", "data": "xo lint, then node --test test.js with NODE_ENV=test", "kind": "attiva", "cite": "package.json:19", "has": "NODE_ENV=test node --test test.js"},
@@ -399,11 +549,12 @@
    "name": "Local test run",
    "area": "esercizio",
    "types": ["devops"],
-   "nodes": ["Developer", "Package manifest", "Test suite", "Spinner API"],
+   "nodes": ["Developer", "Package manifest", "Test suite", "Spinner API", "Promise spinner"],
    "arrows": [
     {"from": "Developer", "to": "Package manifest", "data": "npm test", "kind": "attiva", "cite": "package.json:19", "has": "\"test\":"},
     {"from": "Package manifest", "to": "Test suite", "data": "xo lint, then node --test test.js with NODE_ENV=test", "kind": "attiva", "cite": "package.json:19", "has": "NODE_ENV=test node --test test.js"},
-    {"from": "Test suite", "to": "Spinner API", "data": "spinners on PassThrough streams read back as terminal screens", "kind": "chiama", "cite": "test.js:449", "has": "const spinner = ora({"}
+    {"from": "Test suite", "to": "Spinner API", "data": "spinners on PassThrough streams read back as terminal screens", "kind": "chiama", "cite": "test.js:449", "has": "const spinner = ora({"},
+    {"from": "Test suite", "to": "Promise spinner", "data": "resolving and rejecting actions", "kind": "chiama", "cite": "test.js:932", "has": "oraPromise(resolves, {"}
    ],
    "entries": [
     {"node": "Developer", "kind": "comando", "what": "npm test"}
@@ -433,15 +584,15 @@
   },
   {
    "what": "Release and publication of ora to npm",
-   "why": "No workflow, script or release file in the repository publishes the package; the release happens outside the checkout, so no release flow is drawn."
+   "why": "The one workflow (.github/workflows/main.yml) only tests, test is the only script of package.json, and no release tool, document or registry credential is in the 19 tracked files; so no release flow is drawn. readme.md:14 only shows that the package is on npm."
   },
   {
    "what": "Runtime dependencies (chalk, cli-cursor, cli-spinners, is-interactive, is-unicode-supported, log-symbols, stdin-discarder, string-width)",
-   "why": "They are libraries, not nodes; their own reads of the environment (color, CI and terminal variables) live in node_modules, outside the checkout, so no arrow is drawn from them."
+   "why": "They are libraries, not nodes; their own reads of the environment (color, CI and terminal variables) live in node_modules, outside the checkout, so no arrow is drawn from them. For the same reason the code that turns the Ctrl+C byte into SIGINT (stdin-discarder) is not cited: the flow rests on readme.md:141 and on the test at test.js:878-924."
   },
   {
-   "what": "How example-overflow.js and example-console-integration.js are started",
-   "why": "No script, documentation or configuration names a command for them; example-overflow.js has a node shebang but is checked in with mode 100644. Only example.js has a command, in its own comment (example.js:76)."
+   "what": "The declared way to start example-console-integration.js",
+   "why": "No script, document, comment or shebang names a command for it, so its start is a proposal in commands.json. example.js has its command in a comment (example.js:76) and example-overflow.js a node shebang (line 1)."
   }
  ]
 }

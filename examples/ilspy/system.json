@@ -3,12 +3,12 @@
  "root": "ilspy",
  "scope": "sistema",
  "commit": "4008485e638a9554c7b913fb61af462d69cc718b",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "ILSpy",
    "type": "applicazione",
-   "what": "Desktop and CLI fronts for browsing and translating .NET assemblies.",
+   "what": "Desktop, command-line, PowerShell and Visual Studio fronts for browsing and translating .NET assemblies.",
    "proof": [
     {
      "at": "README.md:3",
@@ -18,13 +18,16 @@
    "members": [
     "ILSpy.slnx",
     "ILSpy",
-    "ICSharpCode.ILSpyCmd"
+    "ICSharpCode.ILSpyCmd",
+    "ICSharpCode.Decompiler",
+    "ICSharpCode.ILSpyX",
+    "ICSharpCode.BamlDecompiler"
    ]
   },
   {
    "name": "Avalonia desktop window",
    "type": "schermata",
-   "what": "Avalonia desktop composition, assembly tree and decompiled text tabs.",
+   "what": "Avalonia desktop composition, assembly tree, tool panes, decompiled text tabs and unhandled error dialog.",
    "proof": [
     {
      "at": "ILSpy/Program.cs:52",
@@ -40,14 +43,16 @@
     "ILSpy/App.axaml.cs",
     "ILSpy/Views/MainWindow.axaml.cs",
     "ILSpy/AssemblyTree",
-    "ILSpy/TextView"
+    "ILSpy/TextView",
+    "ILSpy/Docking",
+    "ILSpy/AppEnv/GlobalExceptionHandler.cs"
    ],
    "inside": "ILSpy"
   },
   {
    "name": "Assembly loading and metadata",
    "type": "funzionalità",
-   "what": "Loads local assemblies and metadata from supported files for the decompiler.",
+   "what": "Loads local assemblies, single-file bundles, archives, WebCIL and compressed Xamarin files with their metadata and debug symbols.",
    "proof": [
     {
      "at": "ICSharpCode.ILSpyX/LoadedAssembly.cs:485",
@@ -56,12 +61,17 @@
     {
      "at": "ICSharpCode.ILSpyCmd/InputFileLoader.cs:94",
      "has": "new PEFile"
+    },
+    {
+     "at": "ICSharpCode.ILSpyX/FileLoaders/FileLoaderRegistry.cs:47",
+     "has": "Register(new ArchiveFileLoader());"
     }
    ],
    "members": [
     "ICSharpCode.ILSpyX/LoadedAssembly.cs",
     "ICSharpCode.ILSpyCmd/InputFileLoader.cs",
-    "ICSharpCode.Decompiler/Metadata"
+    "ICSharpCode.Decompiler/Metadata",
+    "ICSharpCode.ILSpyX/FileLoaders"
    ],
    "inside": "ILSpy"
   },
@@ -92,8 +102,8 @@
   },
   {
    "name": "ILSpy command-line tool",
-   "type": "funzionalità",
-   "what": "Runs the cross-platform command-line tool for local file input and text output.",
+   "type": "applicazione",
+   "what": "Cross-platform ilspycmd tool: C#, IL, metadata, resource, PDB, project and diagram output from local files.",
    "proof": [
     {
      "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:98",
@@ -112,7 +122,7 @@
   {
    "name": "Project and XAML export",
    "type": "funzionalità",
-   "what": "Exports projects and converts supported embedded BAML resources to XAML.",
+   "what": "Exports one project or a whole solution and converts supported embedded BAML resources to XAML, from the window, the command line and PowerShell.",
    "proof": [
     {
      "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:314",
@@ -125,18 +135,26 @@
     {
      "at": "ICSharpCode.BamlDecompiler/XamlDecompiler.cs:39",
      "has": "class XamlDecompiler"
+    },
+    {
+     "at": "ILSpy/Commands/ProjectExporter.cs:86",
+     "has": "SolutionWriter.CreateSolutionAsync"
     }
    ],
    "members": [
     "ICSharpCode.ILSpyCmd/BamlAwareWholeProjectDecompiler.cs",
-    "ICSharpCode.BamlDecompiler"
+    "ICSharpCode.BamlDecompiler",
+    "ICSharpCode.Decompiler/CSharp/ProjectDecompiler",
+    "ICSharpCode.Decompiler/Solution",
+    "ILSpy/Commands/ProjectExporter.cs",
+    "ILSpy/SolutionWriter.cs"
    ],
    "inside": "ILSpy"
   },
   {
    "name": "Application settings",
    "type": "funzionalità",
-   "what": "Loads local XML settings and replaces the file after persisting a changed document.",
+   "what": "Loads local XML settings, shows them in the options pages and replaces the file after persisting a changed document.",
    "proof": [
     {
      "at": "ICSharpCode.ILSpyX/Settings/ILSpySettings.cs:77",
@@ -148,14 +166,16 @@
     }
    ],
    "members": [
-    "ICSharpCode.ILSpyX/Settings"
+    "ICSharpCode.ILSpyX/Settings",
+    "ILSpy/SettingsService.cs",
+    "ILSpy/Options"
    ],
    "inside": "ILSpy"
   },
   {
    "name": "Build, test and package automation",
    "type": "altro",
-   "what": "Restores packages, builds the selected solution and invokes NUnit test runners and packaging steps.",
+   "what": "Restores packages, builds the selected solutions, invokes the test runners, publishes bundles, packages them per platform and runs the repository checks.",
    "proof": [
     {
      "at": ".github/workflows/build-ilspy.yml:86",
@@ -171,19 +191,26 @@
     }
    ],
    "members": [
-    ".github/workflows/build-ilspy.yml",
-    ".github/workflows/build-frontends.yml",
+    ".github/workflows",
+    ".github/dependabot.yml",
     "Directory.Packages.props",
+    "NuGet.config",
     "BuildTools",
+    "publish.ps1",
+    "build.ps1",
+    "runuitests.ps1",
     "ILSpy.Tests",
-    "ICSharpCode.Decompiler.Tests"
+    "ICSharpCode.Decompiler.Tests",
+    "ICSharpCode.ILSpyCmd.Tests",
+    "ILSpy.BamlDecompiler.Tests",
+    "ICSharpCode.Decompiler.AotTest"
    ],
    "inside": "ILSpy"
   },
   {
    "name": "Assembly browser user",
    "type": "attore",
-   "what": "Browses local assembly data or calls the command-line tool.",
+   "what": "Browses local assembly data in the window or a diagram page, or calls the command-line tool, the PowerShell cmdlets or the Visual Studio commands.",
    "proof": [
     {
      "at": "ILSpy/Commands/DecompileInNewViewCommand.cs:70",
@@ -243,7 +270,7 @@
   {
    "name": "Local export folder",
    "type": "filesystem",
-   "what": "Directory receiving local project output and converted XAML resources.",
+   "what": "Files and folders the person chooses for decompiled source, projects, resources, PDB files and diagrams.",
    "proof": [
     {
      "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:313",
@@ -263,7 +290,7 @@
   {
    "name": "Local settings XML",
    "type": "filesystem",
-   "what": "XML settings read on startup and updated by ILSpy.",
+   "what": "ILSpy.xml with the settings sections, the session state and the saved assembly lists, read on startup and updated by ILSpy.",
    "proof": [
     {
      "at": "ICSharpCode.ILSpyX/Settings/ILSpySettings.cs:56",
@@ -281,32 +308,9 @@
    ]
   },
   {
-   "name": "Avalonia desktop runtime",
-   "type": "servizio o API",
-   "what": "Local cross-platform desktop window and XAML framework.",
-   "proof": [
-    {
-     "at": "ILSpy/Program.cs:52",
-     "has": "StartWithClassicDesktopLifetime"
-    },
-    {
-     "at": "ILSpy/App.axaml.cs:52",
-     "has": "AvaloniaXamlLoader.Load"
-    }
-   ],
-   "position": "external",
-   "evidence": [
-    "ILSpy/Program.cs:52",
-    "ILSpy/App.axaml.cs:52"
-   ],
-   "family": "provider",
-   "role": "desktop rendering and event loop",
-   "mode": "local .NET API"
-  },
-  {
    "name": "Github Actions",
    "type": "servizio o API",
-   "what": "Runs native platform builds and records test results.",
+   "what": "Runs the build, test, packaging, analysis and maintenance workflows and keeps their artifacts.",
    "proof": [
     {
      "at": ".github/workflows/build-ilspy.yml:30",
@@ -330,7 +334,7 @@
   {
    "name": "NuGet package index",
    "type": "servizio o API",
-   "what": "Hosts packages used for dependency restore and command-line tool version checking.",
+   "what": "nuget.org: package search, versions and downloads for the desktop feed dialog, the command-line version check, dependency restore and the fuzzing scripts.",
    "proof": [
     {
      "at": "ICSharpCode.ILSpyCmd/DotNetToolUpdateChecker.cs:36",
@@ -339,17 +343,845 @@
     {
      "at": ".github/workflows/build-ilspy.yml:86",
      "has": "dotnet restore"
+    },
+    {
+     "at": "ILSpy/NuGetFeeds/NuGetFeedSettings.cs:39",
+     "has": "api.nuget.org"
     }
    ],
    "position": "external",
    "evidence": [
     "ICSharpCode.ILSpyCmd/DotNetToolUpdateChecker.cs:36",
-    ".github/workflows/build-ilspy.yml:86"
+    ".github/workflows/build-ilspy.yml:86",
+    "ILSpy/NuGetFeeds/NuGetFeedSettings.cs:39"
    ],
    "family": "provider",
    "registry": "nuget",
-   "role": "NuGet package/version metadata",
+   "role": "NuGet package search, metadata and downloads",
    "mode": "HTTPS"
+  },
+  {
+   "name": "Single-instance gate",
+   "type": "funzionalità",
+   "what": "Keeps one desktop instance with a named mutex and hands the arguments of a later launch over through a named pipe.",
+   "proof": [
+    {
+     "at": "ILSpy/AppEnv/SingleInstance.cs:182",
+     "has": "new Mutex"
+    },
+    {
+     "at": "ILSpy/AppEnv/SingleInstance.cs:237",
+     "has": "new NamedPipeServerStream"
+    }
+   ],
+   "members": [
+    "ILSpy/AppEnv/SingleInstance.cs"
+   ],
+   "inside": "ILSpy"
+  },
+  {
+   "name": "Plugin composition",
+   "type": "funzionalità",
+   "what": "Builds the MEF container from ILSpy and from the *.Plugin.dll files beside it, and reports a plugin that fails to load.",
+   "proof": [
+    {
+     "at": "ILSpy/AppEnv/AppComposition.cs:119",
+     "has": "*.Plugin.dll"
+    },
+    {
+     "at": "ILSpy/AppEnv/AppComposition.cs:131",
+     "has": "CompositionErrors.Report"
+    }
+   ],
+   "members": [
+    "ILSpy/AppEnv/AppComposition.cs",
+    "ILSpy/AppEnv/CompositionErrors.cs",
+    "TestPlugin"
+   ],
+   "inside": "ILSpy"
+  },
+  {
+   "name": "ReadyToRun disassembler plugin",
+   "type": "funzionalità",
+   "what": "Plugin language that shows the ReadyToRun header and native code of precompiled methods.",
+   "proof": [
+    {
+     "at": "ILSpy.ReadyToRun/ReadyToRunLanguage.cs:111",
+     "has": "[Export(typeof(Language))]"
+    },
+    {
+     "at": "ILSpy.ReadyToRun/ReadyToRunLanguage.cs:224",
+     "has": "new ReadyToRunDisassembler"
+    }
+   ],
+   "members": [
+    "ILSpy.ReadyToRun"
+   ],
+   "inside": "ILSpy"
+  },
+  {
+   "name": "Assembly list manager",
+   "type": "funzionalità",
+   "what": "Opens, saves, clones, renames, deletes and preconfigures the named lists of assemblies shown in the tree.",
+   "proof": [
+    {
+     "at": "ICSharpCode.ILSpyX/AssemblyListManager.cs:70",
+     "has": "LoadList"
+    },
+    {
+     "at": "ICSharpCode.ILSpyX/AssemblyListManager.cs:113",
+     "has": "SaveList"
+    },
+    {
+     "at": "ICSharpCode.ILSpyX/AssemblyList.cs:307",
+     "has": "OpenAssembly"
+    }
+   ],
+   "members": [
+    "ICSharpCode.ILSpyX/AssemblyListManager.cs",
+    "ICSharpCode.ILSpyX/AssemblyList.cs",
+    "ILSpy/Views/ManageAssemblyListsDialog.axaml.cs"
+   ],
+   "inside": "ILSpy"
+  },
+  {
+   "name": "Assembly reference resolver",
+   "type": "funzionalità",
+   "what": "Finds the file of a referenced assembly beside the parent, in the NuGet cache, in the installed frameworks and in the GAC.",
+   "proof": [
+    {
+     "at": "ICSharpCode.Decompiler/Metadata/UniversalAssemblyResolver.cs:314",
+     "has": "FindAssemblyFile"
+    },
+    {
+     "at": "ICSharpCode.Decompiler/Metadata/DotNetCorePathFinder.cs:158",
+     "has": "TryResolveDotNetCore"
+    }
+   ],
+   "members": [
+    "ICSharpCode.Decompiler/Metadata/UniversalAssemblyResolver.cs",
+    "ICSharpCode.Decompiler/Metadata/DotNetCorePathFinder.cs"
+   ],
+   "inside": "ILSpy"
+  },
+  {
+   "name": "NuGet feed browser",
+   "type": "funzionalità",
+   "what": "Searches a NuGet feed, lists package versions and downloads the chosen package.",
+   "proof": [
+    {
+     "at": "ILSpy/NuGetFeeds/NuGetFeedClient.cs:68",
+     "has": "SearchAsync"
+    },
+    {
+     "at": "ILSpy/NuGetFeeds/NuGetFeedClient.cs:102",
+     "has": "DownloadToGlobalPackagesFolderAsync"
+    }
+   ],
+   "members": [
+    "ILSpy/NuGetFeeds",
+    "ILSpy/ViewModels/OpenFromNuGetFeedDialogViewModel.cs"
+   ],
+   "inside": "ILSpy"
+  },
+  {
+   "name": "Running process inspector",
+   "type": "funzionalità",
+   "what": "Lists running .NET processes and their loaded modules through the runtime diagnostics channel, and through Windows for .NET Framework.",
+   "proof": [
+    {
+     "at": "ILSpy/Processes/ProcessExplorer.cs:49",
+     "has": "GetProcessIds"
+    },
+    {
+     "at": "ILSpy/Processes/ProcessExplorer.cs:99",
+     "has": "DiagnosticsIpcClient"
+    }
+   ],
+   "members": [
+    "ILSpy/Processes",
+    "ILSpy/ViewModels/OpenFromProcessDialogViewModel.cs"
+   ],
+   "inside": "ILSpy"
+  },
+  {
+   "name": "Symbol search",
+   "type": "funzionalità",
+   "what": "Searches types, members, constants, tokens, resources and namespaces over every assembly of the list.",
+   "proof": [
+    {
+     "at": "ILSpy/Search/RunningSearch.cs:153",
+     "has": "RunSearch"
+    },
+    {
+     "at": "ILSpy/Search/RunningSearch.cs:189",
+     "has": "strategy.Search"
+    }
+   ],
+   "members": [
+    "ILSpy/Search",
+    "ICSharpCode.ILSpyX/Search"
+   ],
+   "inside": "ILSpy"
+  },
+  {
+   "name": "Symbol usage analyzer",
+   "type": "funzionalità",
+   "what": "Finds where a symbol is used, overridden, implemented, exposed or instantiated.",
+   "proof": [
+    {
+     "at": "ILSpy/Analyzers/AnalyzerSearchTreeNode.cs:98",
+     "has": "RunAnalyzer"
+    },
+    {
+     "at": "ICSharpCode.ILSpyX/Analyzers/IAnalyzer.cs:29",
+     "has": "interface IAnalyzer"
+    }
+   ],
+   "members": [
+    "ILSpy/Analyzers",
+    "ICSharpCode.ILSpyX/Analyzers"
+   ],
+   "inside": "ILSpy"
+  },
+  {
+   "name": "Portable PDB generator",
+   "type": "funzionalità",
+   "what": "Writes a portable PDB with sequence points and decompiled sources for assemblies that carry a CodeView entry.",
+   "proof": [
+    {
+     "at": "ILSpy/Commands/PdbGenerator.cs:129",
+     "has": "WritePdb"
+    },
+    {
+     "at": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:1363",
+     "has": "WritePdb"
+    }
+   ],
+   "members": [
+    "ICSharpCode.Decompiler/DebugInfo/PortablePdbWriter.cs",
+    "ILSpy/Commands/PdbGenerator.cs"
+   ],
+   "inside": "ILSpy"
+  },
+  {
+   "name": "HTML class diagrammer",
+   "type": "funzionalità",
+   "what": "Builds a type model of an assembly and writes it as a self-contained HTML class diagram.",
+   "proof": [
+    {
+     "at": "ICSharpCode.ILSpyX/MermaidDiagrammer/Generator.Run.cs:71",
+     "has": "BuildModel"
+    },
+    {
+     "at": "ICSharpCode.ILSpyX/MermaidDiagrammer/Generator.Run.cs:136",
+     "has": "index.html"
+    }
+   ],
+   "members": [
+    "ICSharpCode.ILSpyX/MermaidDiagrammer"
+   ],
+   "inside": "ILSpy"
+  },
+  {
+   "name": "Class diagram page",
+   "type": "schermata",
+   "what": "Generated page where the reader filters types, renders Mermaid class diagrams and exports them.",
+   "proof": [
+    {
+     "at": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/template.html:191",
+     "has": "mermaid.min.js"
+    },
+    {
+     "at": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/script.js:659",
+     "has": "mermaid.render"
+    }
+   ],
+   "members": [
+    "ICSharpCode.ILSpyX/MermaidDiagrammer/html"
+   ],
+   "inside": "ILSpy"
+  },
+  {
+   "name": "Assembly comparison",
+   "type": "funzionalità",
+   "what": "Merges the entity trees of two assemblies and shows what was added, removed or changed.",
+   "proof": [
+    {
+     "at": "ILSpy/ViewModels/CompareTabPageModel.cs:63",
+     "has": "CreateEntityTree"
+    },
+    {
+     "at": "ILSpy/ViewModels/CompareTabPageModel.cs:65",
+     "has": "MergeTrees"
+    }
+   ],
+   "members": [
+    "ILSpy/CompareEngine.cs",
+    "ILSpy/ViewModels/CompareTabPageModel.cs"
+   ],
+   "inside": "ILSpy"
+  },
+  {
+   "name": "Bookmarks",
+   "type": "funzionalità",
+   "what": "Keeps named bookmarks on decompiled lines and exports or imports them.",
+   "proof": [
+    {
+     "at": "ILSpy/Bookmarks/BookmarkManager.cs:85",
+     "has": "Toggle"
+    },
+    {
+     "at": "ILSpy/Bookmarks/BookmarkManager.cs:113",
+     "has": "Export"
+    }
+   ],
+   "members": [
+    "ILSpy/Bookmarks"
+   ],
+   "inside": "ILSpy"
+  },
+  {
+   "name": "Desktop update checker",
+   "type": "funzionalità",
+   "what": "Reads the published version list at most once a week, or on request, and offers the release page.",
+   "proof": [
+    {
+     "at": "ILSpy/Updates/UpdateService.cs:110",
+     "has": "CheckForUpdatesIfEnabledAsync"
+    },
+    {
+     "at": "ILSpy/Updates/UpdateService.cs:75",
+     "has": "client.GetAsync"
+    }
+   ],
+   "members": [
+    "ILSpy/Updates",
+    "ILSpy/ViewModels/UpdatePanelViewModel.cs"
+   ],
+   "inside": "ILSpy"
+  },
+  {
+   "name": "Metadata table browser",
+   "type": "funzionalità",
+   "what": "Shows headers, heaps and metadata tables as grids and follows tokens between them.",
+   "proof": [
+    {
+     "at": "ILSpy/Metadata/MetadataTableTreeNode.cs:46",
+     "has": "GetTableRowCount"
+    },
+    {
+     "at": "ILSpy/Docking/DockWorkspace.cs:962",
+     "has": "ReadCellToken"
+    }
+   ],
+   "members": [
+    "ILSpy/Metadata",
+    "ILSpy/ViewModels/MetadataTablePageModel.cs"
+   ],
+   "inside": "ILSpy"
+  },
+  {
+   "name": "PowerShell cmdlets",
+   "type": "funzionalità",
+   "what": "PowerShell module whose cmdlets open a decompiler and return source, types or a project.",
+   "proof": [
+    {
+     "at": "ICSharpCode.Decompiler.PowerShell/GetDecompilerCmdlet.cs:32",
+     "has": "VerbsCommon.Get, \"Decompiler\""
+    },
+    {
+     "at": "ICSharpCode.Decompiler.PowerShell/GetDecompiledProjectCmdlet.cs:32",
+     "has": "VerbsCommon.Get, \"DecompiledProject\""
+    }
+   ],
+   "members": [
+    "ICSharpCode.Decompiler.PowerShell"
+   ],
+   "inside": "ILSpy"
+  },
+  {
+   "name": "Visual Studio extension",
+   "type": "applicazione",
+   "what": "Visual Studio extension that starts its bundled ILSpy for a reference, a project output, a file or the symbol at the caret.",
+   "proof": [
+    {
+     "at": "ILSpy.AddIn.VS2022/ILSpyAddInPackage.cs:93",
+     "has": "InitializeAsync"
+    },
+    {
+     "at": "ILSpy.AddIn.VS2022/ILSpyInstance.cs:60",
+     "has": "\"ILSpy.exe\""
+    }
+   ],
+   "members": [
+    "ILSpy.AddIn.VS2022"
+   ],
+   "inside": "ILSpy"
+  },
+  {
+   "name": "Windows installer",
+   "type": "altro",
+   "what": "WixSharp program that packs the published Windows files in a per-user MSI.",
+   "proof": [
+    {
+     "at": "ILSpy.Installer/setup.cs:94",
+     "has": "Compiler.BuildMsi"
+    },
+    {
+     "at": "ILSpy.Installer/setup.cs:69",
+     "has": "InstallScope.perUser"
+    }
+   ],
+   "members": [
+    "ILSpy.Installer"
+   ],
+   "inside": "ILSpy"
+  },
+  {
+   "name": "ilspycmd container image",
+   "type": "altro",
+   "what": "Images with the released ilspycmd tool, one interactive and one for automation, and the recorded behaviour profile of the second.",
+   "proof": [
+    {
+     "at": "ICSharpCode.ILSpyCmd/AsContainer/Dockerfile:8",
+     "has": "dotnet tool install -g ilspycmd"
+    },
+    {
+     "at": "ICSharpCode.ILSpyCmd/AsContainer/DockerfileForAutomation:12",
+     "has": "ENTRYPOINT"
+    }
+   ],
+   "members": [
+    "ICSharpCode.ILSpyCmd/AsContainer"
+   ],
+   "inside": "ILSpy"
+  },
+  {
+   "name": "Decompiler maintenance tools",
+   "type": "altro",
+   "what": "File-based scripts that fuzz the decompiler with NuGet packages, compare two builds and read allocation traces.",
+   "proof": [
+    {
+     "at": "TestTools/nugetfuzz.cs:761",
+     "has": "DecompileAssembly"
+    },
+    {
+     "at": "TestTools/decompdiff.cs:422",
+     "has": "ProcessAssembly"
+    }
+   ],
+   "members": [
+    "TestTools"
+   ],
+   "inside": "ILSpy"
+  },
+  {
+   "name": "Local window layout JSON",
+   "type": "filesystem",
+   "what": "ILSpy.Layout.json beside ILSpy.xml, with the dock panes and their sizes.",
+   "proof": [
+    {
+     "at": "ILSpy/Docking/DockWorkspace.cs:146",
+     "has": "ILSpy.Layout.json"
+    },
+    {
+     "at": "ILSpy/Docking/ILSpyDockFactory.cs:224",
+     "has": "File.Create(path)"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "ILSpy/Docking/DockWorkspace.cs:146",
+    "ILSpy/Docking/ILSpyDockFactory.cs:224"
+   ]
+  },
+  {
+   "name": "Local bookmarks JSON",
+   "type": "filesystem",
+   "what": "ILSpy.Bookmarks.json beside ILSpy.xml, with the saved bookmarks.",
+   "proof": [
+    {
+     "at": "ILSpy/Bookmarks/BookmarkManager.cs:57",
+     "has": "ILSpy.Bookmarks.json"
+    },
+    {
+     "at": "ILSpy/Bookmarks/BookmarkManager.cs:297",
+     "has": "File.Create(path)"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "ILSpy/Bookmarks/BookmarkManager.cs:57",
+    "ILSpy/Bookmarks/BookmarkManager.cs:297"
+   ]
+  },
+  {
+   "name": "NuGet global packages folder",
+   "type": "filesystem",
+   "what": "Machine-wide NuGet cache used to resolve references and to keep packages downloaded from a feed.",
+   "proof": [
+    {
+     "at": "ICSharpCode.Decompiler/Metadata/DotNetCorePathFinder.cs:63",
+     "has": "NUGET_PACKAGES"
+    },
+    {
+     "at": "ILSpy/NuGetFeeds/NuGetFeedClient.cs:109",
+     "has": "GetGlobalPackagesFolder"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "ICSharpCode.Decompiler/Metadata/DotNetCorePathFinder.cs:63",
+    "ILSpy/NuGetFeeds/NuGetFeedClient.cs:109"
+   ]
+  },
+  {
+   "name": "Installed .NET frameworks and GAC",
+   "type": "filesystem",
+   "what": "Shared .NET frameworks, reference packs and global assembly cache of the computer.",
+   "proof": [
+    {
+     "at": "ICSharpCode.Decompiler/Metadata/DotNetCorePathFinder.cs:334",
+     "has": "FindDotNetExeDirectory"
+    },
+    {
+     "at": "ICSharpCode.Decompiler/Metadata/UniversalAssemblyResolver.cs:817",
+     "has": "GetGacPaths"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "ICSharpCode.Decompiler/Metadata/DotNetCorePathFinder.cs:334",
+    "ICSharpCode.Decompiler/Metadata/UniversalAssemblyResolver.cs:817"
+   ]
+  },
+  {
+   "name": "Local fuzzing corpus and reports",
+   "type": "filesystem",
+   "what": "Downloaded packages, crawl state, findings ledger, logs and HTML reports of the maintenance scripts.",
+   "proof": [
+    {
+     "at": "TestTools/nugetfuzz.cs:85",
+     "has": "\".cache\", \"nugetfuzz\""
+    },
+    {
+     "at": "TestTools/nugetfuzz-all.ps1:35",
+     "has": "seen-ids.txt"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "TestTools/nugetfuzz.cs:85",
+    "TestTools/nugetfuzz-all.ps1:35"
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "what": "Repository host: release pages and downloads, pull requests queried by the build gate, issues locked by a schedule and action updates.",
+   "proof": [
+    {
+     "at": "ILSpy/Updates/UpdateService.cs:58",
+     "has": "github.com/icsharpcode/ILSpy/releases"
+    },
+    {
+     "at": "BuildTools/package-linux.ps1:61",
+     "has": "github.com/AppImage/appimagetool"
+    },
+    {
+     "at": ".github/workflows/pr-build-gate.yml:28",
+     "has": "gh api"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "ILSpy/Updates/UpdateService.cs:58",
+    "BuildTools/package-linux.ps1:61",
+    ".github/workflows/pr-build-gate.yml:28"
+   ],
+   "family": "provider",
+   "role": "releases, pull requests and issues",
+   "mode": "HTTPS, GitHub API and browser links",
+   "registry": "github"
+  },
+  {
+   "name": "GitHub Packages (NuGet feed)",
+   "type": "servizio o API",
+   "what": "NuGet registry of the repository owner that receives the library packages of master.",
+   "proof": [
+    {
+     "at": ".github/workflows/build-ilspy.yml:221",
+     "has": "nuget.pkg.github.com"
+    },
+    {
+     "at": ".github/workflows/build-ilspy.yml:236",
+     "has": "nuget.pkg.github.com"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    ".github/workflows/build-ilspy.yml:221",
+    ".github/workflows/build-ilspy.yml:236"
+   ],
+   "family": "provider",
+   "role": "NuGet package registry for master builds",
+   "mode": "dotnet nuget push over HTTPS"
+  },
+  {
+   "name": "Github Pages (ILSpy update feed)",
+   "type": "servizio o API",
+   "what": "updates.xml with the latest version and release tag of each band.",
+   "proof": [
+    {
+     "at": "ILSpy/Updates/UpdateService.cs:59",
+     "has": "icsharpcode.github.io/ILSpy/updates.xml"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "ILSpy/Updates/UpdateService.cs:59"
+   ],
+   "family": "provider",
+   "role": "published version list",
+   "mode": "HTTPS",
+   "registry": "github.pages"
+  },
+  {
+   "name": "GitHub CodeQL",
+   "type": "servizio o API",
+   "what": "Analyses the C# build and keeps the code scanning results.",
+   "proof": [
+    {
+     "at": ".github/workflows/codeql-analysis.yml:49",
+     "has": "codeql-action/analyze"
+    },
+    {
+     "at": ".github/workflows/scorecard.yml:46",
+     "has": "codeql-action/upload-sarif"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    ".github/workflows/codeql-analysis.yml:49",
+    ".github/workflows/scorecard.yml:46"
+   ],
+   "family": "provider",
+   "role": "static analysis and code scanning results",
+   "mode": "GitHub Actions and SARIF upload",
+   "registry": "github.codeql"
+  },
+  {
+   "name": "jsDelivr",
+   "type": "servizio o API",
+   "what": "Serves mermaid 11.4.0 to the generated diagram page.",
+   "proof": [
+    {
+     "at": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/template.html:191",
+     "has": "cdn.jsdelivr.net/npm/mermaid"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "ICSharpCode.ILSpyX/MermaidDiagrammer/html/template.html:191"
+   ],
+   "family": "provider",
+   "role": "delivery of the Mermaid library",
+   "mode": "HTTPS script tag",
+   "registry": "jsdelivr"
+  },
+  {
+   "name": "Microsoft Artifact Registry",
+   "type": "servizio o API",
+   "what": "Source of the base image of both ilspycmd images.",
+   "proof": [
+    {
+     "at": "ICSharpCode.ILSpyCmd/AsContainer/Dockerfile:1",
+     "has": "mcr.microsoft.com/dotnet/sdk"
+    },
+    {
+     "at": "ICSharpCode.ILSpyCmd/AsContainer/DockerfileForAutomation:1",
+     "has": "mcr.microsoft.com/dotnet/sdk"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "ICSharpCode.ILSpyCmd/AsContainer/Dockerfile:1",
+    "ICSharpCode.ILSpyCmd/AsContainer/DockerfileForAutomation:1"
+   ],
+   "family": "provider",
+   "role": ".NET SDK base image",
+   "mode": "container image pull"
+  },
+  {
+   "name": "Azure Artifacts feeds of the .NET project (dnceng)",
+   "type": "servizio o API",
+   "what": "Public dnceng feeds that supply prerelease Roslyn packages, dotnet-format and the ReadyToRun reader.",
+   "proof": [
+    {
+     "at": "NuGet.config:6",
+     "has": "dnceng/public"
+    },
+    {
+     "at": ".github/workflows/build-ilspy.yml:69",
+     "has": "dnceng/public"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "NuGet.config:6",
+    ".github/workflows/build-ilspy.yml:69"
+   ],
+   "family": "provider",
+   "role": "prerelease compiler and tool packages",
+   "mode": "NuGet restore over HTTPS"
+  },
+  {
+   "name": "Apple notary service",
+   "type": "servizio o API",
+   "what": "Notarizes the signed disk image when the maintainer asks for it.",
+   "proof": [
+    {
+     "at": "BuildTools/packaging/macos/create-dmg.ps1:59",
+     "has": "notarytool submit"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "BuildTools/packaging/macos/create-dmg.ps1:59"
+   ],
+   "family": "provider",
+   "role": "notarization of the macOS disk image",
+   "mode": "xcrun notarytool",
+   "registry": "apple"
+  },
+  {
+   "name": "OpenSSF Scorecard",
+   "type": "servizio o API",
+   "what": "Computes and publishes the Scorecard result of the repository.",
+   "proof": [
+    {
+     "at": ".github/workflows/scorecard.yml:32",
+     "has": "ossf/scorecard-action"
+    },
+    {
+     "at": ".github/workflows/scorecard.yml:36",
+     "has": "publish_results: true"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    ".github/workflows/scorecard.yml:32",
+    ".github/workflows/scorecard.yml:36"
+   ],
+   "family": "provider",
+   "role": "supply-chain score of the repository",
+   "mode": "ossf/scorecard-action"
+  },
+  {
+   "name": "Microsoft Learn",
+   "type": "servizio o API",
+   "what": "Hosts the .NET API reference opened for a selected framework symbol.",
+   "proof": [
+    {
+     "at": "ILSpy/Commands/SearchMsdnContextMenuEntry.cs:42",
+     "has": "learn.microsoft.com/dotnet/api"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "ILSpy/Commands/SearchMsdnContextMenuEntry.cs:42"
+   ],
+   "family": "piattaforma di integrazione",
+   "role": "API documentation pages",
+   "mode": "URL opened in the default browser"
+  },
+  {
+   "name": "Running .NET processes",
+   "type": "applicazione",
+   "what": "Other .NET processes of the same computer, asked for their details and their loaded modules.",
+   "proof": [
+    {
+     "at": "ILSpy/Processes/DiagnosticsIpcClient.cs:294",
+     "has": "NamedPipeClientStream"
+    },
+    {
+     "at": "ILSpy/Processes/ProcessExplorer.cs:76",
+     "has": "GetProcessInfoAsync"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "ILSpy/Processes/DiagnosticsIpcClient.cs:294",
+    "ILSpy/Processes/ProcessExplorer.cs:76"
+   ],
+   "family": "piattaforma di integrazione",
+   "role": "source of loaded module paths",
+   "mode": "named pipe or Unix socket of the .NET diagnostics port"
+  },
+  {
+   "name": "Visual Studio 2022",
+   "type": "applicazione",
+   "what": "Development environment that hosts the ILSpy commands and supplies the selected reference or symbol.",
+   "proof": [
+    {
+     "at": "ILSpy.AddIn.VS2022/Commands/OpenReferenceCommand.cs:70",
+     "has": "GetSelectedItemsData"
+    },
+    {
+     "at": "ILSpy.AddIn.VS2022/Commands/OpenCodeItemCommand.cs:87",
+     "has": "GetRoslynDocument"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "ILSpy.AddIn.VS2022/Commands/OpenReferenceCommand.cs:70",
+    "ILSpy.AddIn.VS2022/Commands/OpenCodeItemCommand.cs:87"
+   ],
+   "family": "piattaforma di integrazione",
+   "role": "host of the extension and source of the project references",
+   "mode": "Visual Studio SDK and Roslyn workspace"
+  },
+  {
+   "name": "Operating system file manager and terminal",
+   "type": "altro",
+   "what": "File manager and terminal of the operating system started for a selected assembly.",
+   "proof": [
+    {
+     "at": "ILSpy/Commands/OpenContainingFolderContextMenuEntry.cs:51",
+     "has": "RevealFiles"
+    },
+    {
+     "at": "ILSpy/Commands/OpenCommandLineHereContextMenuEntry.cs:82",
+     "has": "Process.Start"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "ILSpy/Commands/OpenContainingFolderContextMenuEntry.cs:51",
+    "ILSpy/Commands/OpenCommandLineHereContextMenuEntry.cs:82"
+   ],
+   "family": "provider",
+   "role": "file manager and terminal",
+   "mode": "process start"
+  },
+  {
+   "name": "Graphviz",
+   "type": "altro",
+   "what": "dot program that renders the control flow graph of DEBUG builds.",
+   "proof": [
+    {
+     "at": "ILSpy/Util/GraphVizGraph.cs:66",
+     "has": "Process.Start(\"dot\""
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "ILSpy/Util/GraphVizGraph.cs:66"
+   ],
+   "family": "provider",
+   "role": "layout and rendering of control flow graphs",
+   "mode": "dot process from PATH"
   }
  ],
  "flows": [
@@ -362,7 +1194,12 @@
    "nodes": [
     "Assembly browser user",
     "Avalonia desktop window",
-    "Avalonia desktop runtime",
+    "Single-instance gate",
+    "Plugin composition",
+    "Application settings",
+    "Local settings XML",
+    "Local window layout JSON",
+    "Assembly list manager",
     "Assembly loading and metadata"
    ],
    "entries": [
@@ -375,7 +1212,7 @@
    "effects": [
     {
      "node": "Avalonia desktop window",
-     "what": "A new Avalonia window opens if an existing instance has not accepted the launch."
+     "what": "The window opens with the saved assembly list, or an error window lists the startup failures."
     }
    ],
    "arrows": [
@@ -383,31 +1220,95 @@
      "from": "Assembly browser user",
      "to": "Avalonia desktop window",
      "kind": "attiva",
-     "data": "local process start",
+     "data": "local process start and arguments",
      "cite": "ILSpy/Program.cs:34",
      "has": "public static void Main"
     },
     {
      "from": "Avalonia desktop window",
-     "to": "Avalonia desktop runtime",
+     "to": "Single-instance gate",
      "kind": "chiama",
-     "data": "initialize desktop lifetime after the single-instance decision",
-     "cite": "ILSpy/Program.cs:52",
-     "has": "StartWithClassicDesktopLifetime"
+     "data": "ask whether this launch may open a window",
+     "cite": "ILSpy/Program.cs:39",
+     "has": "ShouldStartNewInstance"
     },
     {
-     "from": "Avalonia desktop runtime",
+     "from": "Single-instance gate",
      "to": "Avalonia desktop window",
      "kind": "trasferisce",
-     "data": "desktop window lifecycle",
-     "cite": "ILSpy/App.axaml.cs:106",
-     "has": "desktop.MainWindow ="
+     "data": "no running instance accepted the launch",
+     "cite": "ILSpy/AppEnv/SingleInstance.cs:211",
+     "has": "return !accepted"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "Plugin composition",
+     "kind": "chiama",
+     "data": "build the component container and load plugins",
+     "cite": "ILSpy/App.axaml.cs:68",
+     "has": "AppComposition.Initialize"
+    },
+    {
+     "from": "Plugin composition",
+     "to": "Avalonia desktop window",
+     "kind": "trasferisce",
+     "data": "composed main window",
+     "cite": "ILSpy/App.axaml.cs:94",
+     "has": "GetExport<MainWindow>"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "Application settings",
+     "kind": "chiama",
+     "data": "theme and language of the session",
+     "cite": "ILSpy/App.axaml.cs:77",
+     "has": "GetExport<SettingsService>"
+    },
+    {
+     "from": "Local settings XML",
+     "to": "Application settings",
+     "kind": "legge",
+     "data": "settings document",
+     "cite": "ICSharpCode.ILSpyX/Settings/ILSpySettings.cs:77",
+     "has": "XDocument.Load"
+    },
+    {
+     "from": "Local window layout JSON",
+     "to": "Avalonia desktop window",
+     "kind": "legge",
+     "data": "dock layout of the last session",
+     "cite": "ILSpy/Docking/ILSpyDockFactory.cs:254",
+     "has": "JsonSerializer.Deserialize<IRootDock>"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "Assembly list manager",
+     "kind": "chiama",
+     "data": "load the active assembly list",
+     "cite": "ILSpy/AssemblyTree/AssemblyTreeModel.cs:555",
+     "has": "listManager.LoadList"
+    },
+    {
+     "from": "Application settings",
+     "to": "Assembly list manager",
+     "kind": "trasferisce",
+     "data": "saved assembly lists",
+     "cite": "ICSharpCode.ILSpyX/AssemblyListManager.cs:80",
+     "has": "settingsProvider[\"AssemblyLists\"]"
+    },
+    {
+     "from": "Assembly list manager",
+     "to": "Assembly loading and metadata",
+     "kind": "attiva",
+     "data": "create a lazily loaded assembly for each file",
+     "cite": "ICSharpCode.ILSpyX/AssemblyList.cs:311",
+     "has": "new LoadedAssembly"
     },
     {
      "from": "Avalonia desktop window",
      "to": "Assembly loading and metadata",
      "kind": "attiva",
-     "data": "initialize the assembly tree and handle launch arguments",
+     "data": "open the files and the symbol named by the launch arguments",
      "cite": "ILSpy/Views/MainWindow.axaml.cs:95",
      "has": "HandleCommandLineArgumentsAsync"
     }
@@ -436,7 +1337,7 @@
    "effects": [
     {
      "node": "Avalonia desktop window",
-     "what": "Decompiled syntax is rendered in the desktop text view."
+     "what": "Decompiled syntax is rendered in the desktop text view. A new selection cancels the running one; a failure or an output over the limit is written in the tab."
     }
    ],
    "arrows": [
@@ -444,9 +1345,9 @@
      "from": "Assembly browser user",
      "to": "Avalonia desktop window",
      "kind": "attiva",
-     "data": "open selected node in a tab",
-     "cite": "ILSpy/Commands/DecompileInNewViewCommand.cs:70",
-     "has": "OpenNodeInNewTab"
+     "data": "selected tree nodes",
+     "cite": "ILSpy/Docking/DockWorkspace.cs:474",
+     "has": "ShowSelectedNode"
     },
     {
      "from": "Local assembly input",
@@ -457,6 +1358,14 @@
      "has": "PEFileLoader.LoadPEFile"
     },
     {
+     "from": "Avalonia desktop window",
+     "to": "C# decompiler pipeline",
+     "kind": "chiama",
+     "data": "decompile the selected nodes on a worker thread",
+     "cite": "ILSpy/TextView/DecompilerTabPageModel.cs:641",
+     "has": "nodes[i].Decompile"
+    },
+    {
      "from": "Assembly loading and metadata",
      "to": "C# decompiler pipeline",
      "kind": "trasferisce",
@@ -465,20 +1374,20 @@
      "has": "new CSharpDecompiler(module"
     },
     {
-     "from": "Avalonia desktop window",
+     "from": "C# decompiler pipeline",
      "to": "C# decompiler pipeline",
-     "kind": "chiama",
-     "data": "decompile selected member",
-     "cite": "ILSpy/Languages/CSharpLanguage.cs:381",
-     "has": "decompiler.Decompile(property.MetadataToken)"
+     "kind": "trasforma",
+     "data": "IL to transformed C# syntax",
+     "cite": "ICSharpCode.Decompiler/CSharp/CSharpDecompiler.cs:1534",
+     "has": "RunTransforms"
     },
     {
      "from": "C# decompiler pipeline",
      "to": "Avalonia desktop window",
      "kind": "trasferisce",
-     "data": "write syntax tree as source text",
-     "cite": "ILSpy/Languages/CSharpLanguage.cs:748",
-     "has": "static void WriteCode"
+     "data": "syntax tree written as highlighted source text",
+     "cite": "ILSpy/Languages/CSharpLanguage.cs:773",
+     "has": "syntaxTree.AcceptVisitor"
     }
    ]
   },
@@ -491,21 +1400,22 @@
    "nodes": [
     "Assembly browser user",
     "ILSpy command-line tool",
-    "Local assembly input",
     "Assembly loading and metadata",
+    "Local assembly input",
+    "Assembly reference resolver",
     "C# decompiler pipeline"
    ],
    "entries": [
     {
      "node": "Assembly browser user",
      "kind": "comando",
-     "what": "Invokes ilspycmd with a local assembly argument."
+     "what": "Invokes ilspycmd with a local assembly argument, a type or a member."
     }
    ],
    "effects": [
     {
      "node": "ILSpy command-line tool",
-     "what": "The selected assembly is translated to C# text written to console or file."
+     "what": "C# text goes to the console or to a file; decompilation errors go to stderr and change the exit code."
     }
    ],
    "arrows": [
@@ -518,20 +1428,28 @@
      "has": "ilspycmd sample.dll"
     },
     {
-     "from": "Local assembly input",
-     "to": "Assembly loading and metadata",
-     "kind": "legge",
-     "data": "local assembly metadata",
-     "cite": "ICSharpCode.ILSpyCmd/InputFileLoader.cs:94",
-     "has": "new PEFile"
-    },
-    {
      "from": "ILSpy command-line tool",
      "to": "Assembly loading and metadata",
      "kind": "chiama",
-     "data": "load the selected local module",
-     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:627",
-     "has": "LoadInputModule(assemblyFileName)"
+     "data": "load the selected local module or bundle entry",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:620",
+     "has": "InputFileLoader.Load"
+    },
+    {
+     "from": "Local assembly input",
+     "to": "Assembly loading and metadata",
+     "kind": "legge",
+     "data": "local assembly file",
+     "cite": "ICSharpCode.ILSpyCmd/InputFileLoader.cs:124",
+     "has": "loader.Load(fileName, stream, context)"
+    },
+    {
+     "from": "ILSpy command-line tool",
+     "to": "Assembly reference resolver",
+     "kind": "chiama",
+     "data": "references searched beside the file and in the given folders",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:628",
+     "has": "new UniversalAssemblyResolver"
     },
     {
      "from": "ILSpy command-line tool",
@@ -559,10 +1477,12 @@
    ],
    "nodes": [
     "Assembly browser user",
-    "Local export folder",
     "ILSpy command-line tool",
     "Project and XAML export",
-    "Local assembly input"
+    "Assembly loading and metadata",
+    "Local assembly input",
+    "C# decompiler pipeline",
+    "Local export folder"
    ],
    "entries": [
     {
@@ -595,12 +1515,52 @@
      "has": "DecompileAsProject(InputAssemblyNames[0]"
     },
     {
+     "from": "ILSpy command-line tool",
+     "to": "Assembly loading and metadata",
+     "kind": "chiama",
+     "data": "load the selected local module or bundle entry",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:620",
+     "has": "InputFileLoader.Load"
+    },
+    {
      "from": "Local assembly input",
-     "to": "Project and XAML export",
+     "to": "Assembly loading and metadata",
      "kind": "legge",
-     "data": "read embedded resource",
+     "data": "local assembly file",
+     "cite": "ICSharpCode.ILSpyCmd/InputFileLoader.cs:124",
+     "has": "loader.Load(fileName, stream, context)"
+    },
+    {
+     "from": "Assembly loading and metadata",
+     "to": "Project and XAML export",
+     "kind": "trasferisce",
+     "data": "module to decompile",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:969",
+     "has": "DecompileProject(module"
+    },
+    {
+     "from": "Project and XAML export",
+     "to": "C# decompiler pipeline",
+     "kind": "chiama",
+     "data": "decompiler for the source files",
+     "cite": "ICSharpCode.Decompiler/CSharp/ProjectDecompiler/WholeProjectDecompiler.cs:330",
+     "has": "new CSharpDecompiler"
+    },
+    {
+     "from": "Project and XAML export",
+     "to": "Project and XAML export",
+     "kind": "trasforma",
+     "data": "embedded BAML to XAML",
      "cite": "ICSharpCode.ILSpyCmd/BamlAwareWholeProjectDecompiler.cs:60",
      "has": "decompiler.Decompile(entryStream)"
+    },
+    {
+     "from": "Project and XAML export",
+     "to": "Local export folder",
+     "kind": "scrive",
+     "data": "project file and source items",
+     "cite": "ICSharpCode.Decompiler/CSharp/ProjectDecompiler/WholeProjectDecompiler.cs:283",
+     "has": "projectWriter.Write"
     },
     {
      "from": "Project and XAML export",
@@ -620,8 +1580,9 @@
    ],
    "nodes": [
     "Avalonia desktop window",
-    "Local settings XML",
-    "Application settings"
+    "Local window layout JSON",
+    "Application settings",
+    "Local settings XML"
    ],
    "entries": [
     {
@@ -634,9 +1595,21 @@
     {
      "node": "Local settings XML",
      "what": "The local XML document is updated with changes."
+    },
+    {
+     "node": "Local window layout JSON",
+     "what": "The dock layout is saved."
     }
    ],
    "arrows": [
+    {
+     "from": "Avalonia desktop window",
+     "to": "Local window layout JSON",
+     "kind": "scrive",
+     "data": "dock layout",
+     "cite": "ILSpy/Docking/ILSpyDockFactory.cs:225",
+     "has": "JsonSerializer.Serialize"
+    },
     {
      "from": "Avalonia desktop window",
      "to": "Application settings",
@@ -657,7 +1630,7 @@
      "from": "Application settings",
      "to": "Local settings XML",
      "kind": "scrive",
-     "data": "replace XML file after completed write",
+     "data": "replace XML file after completed write; an unreadable file is kept aside",
      "cite": "ICSharpCode.ILSpyX/Settings/ILSpySettings.cs:140",
      "has": "File.Move(temporary, config"
     }
@@ -671,7 +1644,8 @@
    ],
    "nodes": [
     "ILSpy command-line tool",
-    "NuGet package index"
+    "NuGet package index",
+    "Assembly browser user"
    ],
    "entries": [
     {
@@ -683,7 +1657,7 @@
    "effects": [
     {
      "node": "ILSpy command-line tool",
-     "what": "The optional update check compares available package versions to the installed one."
+     "what": "stderr recommends an update when a newer stable version exists; a failed request is silent."
     }
    ],
    "arrows": [
@@ -702,6 +1676,14 @@
      "data": "published stable package versions",
      "cite": "ICSharpCode.ILSpyCmd/DotNetToolUpdateChecker.cs:47",
      "has": "LatestStableVersion"
+    },
+    {
+     "from": "ILSpy command-line tool",
+     "to": "Assembly browser user",
+     "kind": "trasferisce",
+     "data": "update recommendation",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:381",
+     "has": "please update"
     }
    ]
   },
@@ -712,32 +1694,42 @@
     "devops"
    ],
    "nodes": [
-    "Github Actions",
     "Build, test and package automation",
+    "GitHub",
+    "Github Actions",
     "NuGet package index",
+    "Azure Artifacts feeds of the .NET project (dnceng)",
     "ILSpy"
    ],
    "entries": [
     {
      "node": "Github Actions",
      "kind": "evento del repository",
-     "what": "Runs a configured build workflow."
+     "what": "Runs a configured build workflow on a push or on a pull request to master or a release branch."
     }
    ],
    "effects": [
     {
-     "node": "Build, test and package automation",
-     "what": "Packages are restored, the solution is compiled and test logs are published."
+     "node": "Github Actions",
+     "what": "On Windows the packages are restored, the solution is compiled in Debug and Release, its format is checked and the test logs are kept."
     }
    ],
    "arrows": [
     {
+     "from": "Build, test and package automation",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "skip a push already covered by an open pull request",
+     "cite": ".github/workflows/pr-build-gate.yml:28",
+     "has": "gh api"
+    },
+    {
      "from": "Github Actions",
      "to": "Build, test and package automation",
      "kind": "attiva",
-     "data": "CI build job",
-     "cite": ".github/workflows/build-ilspy.yml:93",
-     "has": "dotnet build"
+     "data": "Windows build job after the gate",
+     "cite": ".github/workflows/build-ilspy.yml:27",
+     "has": "needs.Gate.outputs.run"
     },
     {
      "from": "Build, test and package automation",
@@ -749,19 +1741,35 @@
     },
     {
      "from": "Build, test and package automation",
-     "to": "ILSpy",
+     "to": "Azure Artifacts feeds of the .NET project (dnceng)",
      "kind": "chiama",
-     "data": "compile selected projects",
+     "data": "install dotnet-format from the transport feed",
+     "cite": ".github/workflows/build-ilspy.yml:70",
+     "has": "dotnet tool install -g dotnet-format"
+    },
+    {
+     "from": "ILSpy",
+     "to": "Build, test and package automation",
+     "kind": "legge",
+     "data": "sources of the solution",
      "cite": ".github/workflows/build-ilspy.yml:93",
      "has": "dotnet build"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "Build, test and package automation",
+     "kind": "trasforma",
+     "data": "run the unit tests",
+     "cite": ".github/workflows/build-ilspy.yml:110",
+     "has": "dotnet test"
     },
     {
      "from": "Build, test and package automation",
      "to": "Github Actions",
      "kind": "trasferisce",
      "data": "test result files",
-     "cite": ".github/workflows/build-ilspy.yml:115",
-     "has": "Upload Test Logs"
+     "cite": ".github/workflows/build-ilspy.yml:116",
+     "has": "actions/upload-artifact"
     }
    ]
   },
@@ -774,8 +1782,7 @@
    "nodes": [
     "Project developer",
     "Build, test and package automation",
-    "Avalonia desktop window",
-    "Avalonia desktop runtime"
+    "Avalonia desktop window"
    ],
    "entries": [
     {
@@ -809,11 +1816,3745 @@
     },
     {
      "from": "Avalonia desktop window",
-     "to": "Avalonia desktop runtime",
+     "to": "Build, test and package automation",
+     "kind": "trasferisce",
+     "data": "exit code and summary of each shard",
+     "cite": "runuitests.ps1:97",
+     "has": "ExitCode"
+    }
+   ]
+  },
+  {
+   "name": "Hand a second launch over to the running window",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Single-instance gate",
+    "Application settings",
+    "Local settings XML",
+    "Avalonia desktop window",
+    "Assembly list manager",
+    "Assembly loading and metadata"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "avvio di un processo",
+     "what": "Starts ILSpy again while a window is open."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Avalonia desktop window",
+     "what": "The first window opens the forwarded files; the second process ends. A failed hand-off falls back to a normal launch."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Single-instance gate",
+     "kind": "attiva",
+     "data": "second process start and its arguments",
+     "cite": "ILSpy/Program.cs:39",
+     "has": "ShouldStartNewInstance"
+    },
+    {
+     "from": "Application settings",
+     "to": "Single-instance gate",
+     "kind": "trasferisce",
+     "data": "allow multiple instances setting",
+     "cite": "ILSpy/AppEnv/SingleInstance.cs:303",
+     "has": "ILSpySettings.Load()[\"MiscSettings\"]"
+    },
+    {
+     "from": "Local settings XML",
+     "to": "Application settings",
+     "kind": "legge",
+     "data": "settings document",
+     "cite": "ICSharpCode.ILSpyX/Settings/ILSpySettings.cs:77",
+     "has": "XDocument.Load"
+    },
+    {
+     "from": "Single-instance gate",
+     "to": "Avalonia desktop window",
+     "kind": "invia",
+     "data": "arguments received on the named pipe",
+     "cite": "ILSpy/AppEnv/SingleInstance.cs:258",
+     "has": "RaiseNewInstance"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "Assembly list manager",
      "kind": "chiama",
-     "data": "headless Avalonia integration tests",
-     "cite": "ILSpy.Tests/Editor/DecompilerViewTests.cs:24",
-     "has": "Avalonia.Headless.NUnit"
+     "data": "open the forwarded files",
+     "cite": "ILSpy/AssemblyTree/AssemblyTreeModel.cs:985",
+     "has": "AssemblyList.OpenAssembly"
+    },
+    {
+     "from": "Assembly list manager",
+     "to": "Assembly loading and metadata",
+     "kind": "attiva",
+     "data": "load the forwarded files",
+     "cite": "ICSharpCode.ILSpyX/AssemblyList.cs:311",
+     "has": "new LoadedAssembly"
+    }
+   ]
+  },
+  {
+   "name": "Open assemblies from a file dialog",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Avalonia desktop window",
+    "Assembly list manager",
+    "Assembly loading and metadata",
+    "Local assembly input",
+    "Application settings",
+    "Local settings XML"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses File > Open and picks assemblies, packages or bundles."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Avalonia desktop window",
+     "what": "The files appear in the assembly tree."
+    },
+    {
+     "node": "Local settings XML",
+     "what": "The changed list is saved."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Avalonia desktop window",
+     "kind": "attiva",
+     "data": "file picker selection",
+     "cite": "ILSpy/Commands/FileCommands.cs:67",
+     "has": "OpenFilePickerAsync"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "Assembly list manager",
+     "kind": "chiama",
+     "data": "open each picked file in the active list",
+     "cite": "ILSpy/AssemblyTree/AssemblyTreeModel.cs:985",
+     "has": "AssemblyList.OpenAssembly"
+    },
+    {
+     "from": "Assembly list manager",
+     "to": "Assembly loading and metadata",
+     "kind": "attiva",
+     "data": "load the file in the background",
+     "cite": "ICSharpCode.ILSpyX/AssemblyList.cs:311",
+     "has": "new LoadedAssembly"
+    },
+    {
+     "from": "Local assembly input",
+     "to": "Assembly loading and metadata",
+     "kind": "legge",
+     "data": "file bytes",
+     "cite": "ICSharpCode.ILSpyX/LoadedAssembly.cs:536",
+     "has": "new FileStream"
+    },
+    {
+     "from": "Assembly loading and metadata",
+     "to": "Assembly loading and metadata",
+     "kind": "trasforma",
+     "data": "try the registered loaders, then the plain PE loader",
+     "cite": "ICSharpCode.ILSpyX/LoadedAssembly.cs:462",
+     "has": "loader.Load"
+    },
+    {
+     "from": "Assembly loading and metadata",
+     "to": "Avalonia desktop window",
+     "kind": "trasferisce",
+     "data": "loaded assembly node to select",
+     "cite": "ILSpy/AssemblyTree/AssemblyTreeModel.cs:991",
+     "has": "FindAssemblyNode"
+    },
+    {
+     "from": "Assembly list manager",
+     "to": "Application settings",
+     "kind": "chiama",
+     "data": "save the changed list",
+     "cite": "ICSharpCode.ILSpyX/AssemblyListManager.cs:115",
+     "has": "settingsProvider.Update"
+    },
+    {
+     "from": "Application settings",
+     "to": "Local settings XML",
+     "kind": "scrive",
+     "data": "replace the XML file",
+     "cite": "ICSharpCode.ILSpyX/Settings/ILSpySettings.cs:140",
+     "has": "File.Move(temporary, config"
+    }
+   ]
+  },
+  {
+   "name": "Load the dependencies of an assembly",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Avalonia desktop window",
+    "Assembly loading and metadata",
+    "Assembly reference resolver",
+    "NuGet global packages folder",
+    "Installed .NET frameworks and GAC",
+    "Assembly list manager"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses Load Dependencies on an assembly."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Avalonia desktop window",
+     "what": "The resolved references join the list as auto-loaded assemblies and the view is decompiled again."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Avalonia desktop window",
+     "kind": "attiva",
+     "data": "selected assembly nodes",
+     "cite": "ILSpy/TreeNodes/AssemblyTreeNode.cs:739",
+     "has": "LoadDependenciesAsync"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "Assembly loading and metadata",
+     "kind": "chiama",
+     "data": "resolve every reference of the assembly",
+     "cite": "ILSpy/AssemblyTree/AssemblyTreeModel.cs:1157",
+     "has": "LoadDependenciesAsync"
+    },
+    {
+     "from": "Assembly loading and metadata",
+     "to": "Assembly reference resolver",
+     "kind": "chiama",
+     "data": "find the file of a reference missing from the list",
+     "cite": "ICSharpCode.ILSpyX/LoadedAssembly.cs:704",
+     "has": "FindAssemblyFile"
+    },
+    {
+     "from": "NuGet global packages folder",
+     "to": "Assembly reference resolver",
+     "kind": "legge",
+     "data": "package folders named by the deps file",
+     "cite": "ICSharpCode.Decompiler/Metadata/DotNetCorePathFinder.cs:166",
+     "has": "File.Exists(file)"
+    },
+    {
+     "from": "Installed .NET frameworks and GAC",
+     "to": "Assembly reference resolver",
+     "kind": "legge",
+     "data": "global assembly cache lookup",
+     "cite": "ICSharpCode.Decompiler/Metadata/UniversalAssemblyResolver.cs:555",
+     "has": "GetAssemblyInGac"
+    },
+    {
+     "from": "Assembly reference resolver",
+     "to": "Assembly loading and metadata",
+     "kind": "trasferisce",
+     "data": "path of the resolved file",
+     "cite": "ICSharpCode.Decompiler/Metadata/UniversalAssemblyResolver.cs:325",
+     "has": "return resolvedFile"
+    },
+    {
+     "from": "Assembly loading and metadata",
+     "to": "Assembly list manager",
+     "kind": "chiama",
+     "data": "open the resolved file as auto-loaded",
+     "cite": "ICSharpCode.ILSpyX/LoadedAssembly.cs:712",
+     "has": "isAutoLoaded: true"
+    },
+    {
+     "from": "Assembly loading and metadata",
+     "to": "Avalonia desktop window",
+     "kind": "trasferisce",
+     "data": "refreshed decompiled view",
+     "cite": "ILSpy/AssemblyTree/AssemblyTreeModel.cs:1173",
+     "has": "RefreshDecompiledView"
+    }
+   ]
+  },
+  {
+   "name": "Open a package from a NuGet feed",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Avalonia desktop window",
+    "NuGet feed browser",
+    "NuGet package index",
+    "NuGet global packages folder",
+    "Assembly loading and metadata"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses File > Open from NuGet feed, searches and picks a version."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Avalonia desktop window",
+     "what": "The downloaded package opens in the assembly tree; a feed error is shown in the dialog."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Avalonia desktop window",
+     "kind": "attiva",
+     "data": "open the feed dialog",
+     "cite": "ILSpy/Commands/FileCommands.cs:146",
+     "has": "ShowAsync"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "NuGet feed browser",
+     "kind": "chiama",
+     "data": "search text, prerelease flag and page",
+     "cite": "ILSpy/ViewModels/OpenFromNuGetFeedDialogViewModel.cs:250",
+     "has": "client.SearchAsync"
+    },
+    {
+     "from": "NuGet feed browser",
+     "to": "NuGet package index",
+     "kind": "chiama",
+     "data": "package search",
+     "cite": "ILSpy/NuGetFeeds/NuGetFeedClient.cs:68",
+     "has": "search.SearchAsync"
+    },
+    {
+     "from": "NuGet package index",
+     "to": "NuGet feed browser",
+     "kind": "trasferisce",
+     "data": "package identities, descriptions and icons",
+     "cite": "ILSpy/NuGetFeeds/NuGetFeedClient.cs:71",
+     "has": "results.Select"
+    },
+    {
+     "from": "NuGet global packages folder",
+     "to": "NuGet feed browser",
+     "kind": "legge",
+     "data": "already cached package",
+     "cite": "ILSpy/NuGetFeeds/NuGetFeedClient.cs:114",
+     "has": "GlobalPackagesFolderUtility.GetPackage"
+    },
+    {
+     "from": "NuGet feed browser",
+     "to": "NuGet package index",
+     "kind": "chiama",
+     "data": "download the chosen package version",
+     "cite": "ILSpy/NuGetFeeds/NuGetFeedClient.cs:126",
+     "has": "CopyNupkgToStreamAsync"
+    },
+    {
+     "from": "NuGet feed browser",
+     "to": "NuGet global packages folder",
+     "kind": "scrive",
+     "data": "add the package to the global folder",
+     "cite": "ILSpy/NuGetFeeds/NuGetFeedClient.cs:137",
+     "has": "AddPackageAsync"
+    },
+    {
+     "from": "NuGet feed browser",
+     "to": "Avalonia desktop window",
+     "kind": "trasferisce",
+     "data": "path of the package file",
+     "cite": "ILSpy/ViewModels/OpenFromNuGetFeedDialogViewModel.cs:175",
+     "has": "CloseRequested"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "Assembly loading and metadata",
+     "kind": "attiva",
+     "data": "open the package file",
+     "cite": "ILSpy/Commands/FileCommands.cs:153",
+     "has": "OpenFiles"
+    }
+   ]
+  },
+  {
+   "name": "Open modules of a running .NET process",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Avalonia desktop window",
+    "Running process inspector",
+    "Running .NET processes",
+    "Assembly loading and metadata"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses File > Open from running process and selects modules."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Avalonia desktop window",
+     "what": "The files of the selected modules open in the tree; modules that exist only in memory cannot be added."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Avalonia desktop window",
+     "kind": "attiva",
+     "data": "open the process dialog",
+     "cite": "ILSpy/Commands/FileCommands.cs:174",
+     "has": "OpenFromProcessDialog"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "Running process inspector",
+     "kind": "chiama",
+     "data": "list the processes",
+     "cite": "ILSpy/ViewModels/OpenFromProcessDialogViewModel.cs:150",
+     "has": "GetProcessesAsync"
+    },
+    {
+     "from": "Running process inspector",
+     "to": "Running .NET processes",
+     "kind": "chiama",
+     "data": "process information request",
+     "cite": "ILSpy/Processes/ProcessExplorer.cs:76",
+     "has": "GetProcessInfoAsync"
+    },
+    {
+     "from": "Running .NET processes",
+     "to": "Running process inspector",
+     "kind": "trasferisce",
+     "data": "runtime version, architecture and command line",
+     "cite": "ILSpy/Processes/DiagnosticsIpcClient.cs:117",
+     "has": "ReadResponseAsync"
+    },
+    {
+     "from": "Running process inspector",
+     "to": "Running process inspector",
+     "kind": "trasforma",
+     "data": "read the module list from the rundown event stream",
+     "cite": "ILSpy/Processes/ProcessExplorer.cs:101",
+     "has": "NettraceRundownReader.ReadModules"
+    },
+    {
+     "from": "Running process inspector",
+     "to": "Avalonia desktop window",
+     "kind": "trasferisce",
+     "data": "loaded modules of the chosen process",
+     "cite": "ILSpy/ViewModels/OpenFromProcessDialogViewModel.cs:239",
+     "has": "GetModulesAsync"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "Assembly loading and metadata",
+     "kind": "attiva",
+     "data": "open the selected module files",
+     "cite": "ILSpy/Commands/FileCommands.cs:177",
+     "has": "OpenFiles"
+    }
+   ]
+  },
+  {
+   "name": "Show the native code of a precompiled method",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Avalonia desktop window",
+    "Plugin composition",
+    "ReadyToRun disassembler plugin",
+    "Assembly loading and metadata"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses the ReadyToRun language and selects a method."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Avalonia desktop window",
+     "what": "The disassembly of the runtime functions is shown, or a comment says why the image cannot be read."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Avalonia desktop window",
+     "kind": "attiva",
+     "data": "selected method and language",
+     "cite": "ILSpy/Docking/DockWorkspace.cs:474",
+     "has": "ShowSelectedNode"
+    },
+    {
+     "from": "Plugin composition",
+     "to": "ReadyToRun disassembler plugin",
+     "kind": "attiva",
+     "data": "load the plugin assembly found beside ILSpy",
+     "cite": "ILSpy/AppEnv/AppComposition.cs:119",
+     "has": "*.Plugin.dll"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "ReadyToRun disassembler plugin",
+     "kind": "chiama",
+     "data": "decompile the method with the plugin language",
+     "cite": "ILSpy/TextView/DecompilerTabPageModel.cs:641",
+     "has": "nodes[i].Decompile"
+    },
+    {
+     "from": "Assembly loading and metadata",
+     "to": "ReadyToRun disassembler plugin",
+     "kind": "trasferisce",
+     "data": "image of the assembly",
+     "cite": "ILSpy.ReadyToRun/ReadyToRunLanguage.cs:258",
+     "has": "new ReadyToRunReader"
+    },
+    {
+     "from": "ReadyToRun disassembler plugin",
+     "to": "Avalonia desktop window",
+     "kind": "trasferisce",
+     "data": "native disassembly",
+     "cite": "ILSpy.ReadyToRun/ReadyToRunLanguage.cs:224",
+     "has": "new ReadyToRunDisassembler"
+    }
+   ]
+  },
+  {
+   "name": "Search symbols in the loaded assemblies",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Symbol search",
+    "Assembly loading and metadata",
+    "Avalonia desktop window"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Types a search term in the search pane."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Avalonia desktop window",
+     "what": "Sorted results appear while the search runs, up to 1000; activating one selects its tree node."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Symbol search",
+     "kind": "attiva",
+     "data": "search term, mode and visibility",
+     "cite": "ILSpy/Search/SearchPaneModel.cs:310",
+     "has": "RestartSearch"
+    },
+    {
+     "from": "Assembly loading and metadata",
+     "to": "Symbol search",
+     "kind": "legge",
+     "data": "metadata of each assembly",
+     "cite": "ILSpy/Search/RunningSearch.cs:171",
+     "has": "GetMetadataFileAsync"
+    },
+    {
+     "from": "Symbol search",
+     "to": "Symbol search",
+     "kind": "trasforma",
+     "data": "match metadata against the parsed request",
+     "cite": "ILSpy/Search/RunningSearch.cs:189",
+     "has": "strategy.Search"
+    },
+    {
+     "from": "Symbol search",
+     "to": "Avalonia desktop window",
+     "kind": "trasferisce",
+     "data": "sorted results drained on the UI thread",
+     "cite": "ILSpy/Search/RunningSearch.cs:242",
+     "has": "InsertSorted"
+    },
+    {
+     "from": "Symbol search",
+     "to": "Avalonia desktop window",
+     "kind": "attiva",
+     "data": "select the tree node of the activated result",
+     "cite": "ILSpy/Search/SearchPaneModel.cs:290",
+     "has": "atm.SelectedItem = node"
+    }
+   ]
+  },
+  {
+   "name": "Find the usages of a symbol",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Symbol usage analyzer",
+    "Assembly loading and metadata",
+    "Avalonia desktop window"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses Analyze or presses Ctrl+R on a member and expands an analyzer."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Avalonia desktop window",
+     "what": "Matching symbols are added under the analyzer node; collapsing it cancels the search and an error becomes a node."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Symbol usage analyzer",
+     "kind": "attiva",
+     "data": "analyse the selected members",
+     "cite": "ILSpy/Analyzers/AnalyzeContextMenuEntry.cs:97",
+     "has": "analyzerTreeViewModel.Analyze"
+    },
+    {
+     "from": "Assembly loading and metadata",
+     "to": "Symbol usage analyzer",
+     "kind": "legge",
+     "data": "assemblies of the active list",
+     "cite": "ILSpy/Analyzers/AnalyzerSearchTreeNode.cs:109",
+     "has": "AssemblyList = assemblyList"
+    },
+    {
+     "from": "Symbol usage analyzer",
+     "to": "Symbol usage analyzer",
+     "kind": "trasforma",
+     "data": "run the analyzer over the assemblies in scope",
+     "cite": "ILSpy/Analyzers/AnalyzerSearchTreeNode.cs:113",
+     "has": "analyzer.Analyze"
+    },
+    {
+     "from": "Symbol usage analyzer",
+     "to": "Avalonia desktop window",
+     "kind": "trasferisce",
+     "data": "result nodes",
+     "cite": "ILSpy/Analyzers/AnalyzerSearchTreeNode.cs:123",
+     "has": "Children.Insert"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "Avalonia desktop window",
+     "kind": "trasforma",
+     "data": "bring the analyzer pane to the front",
+     "cite": "ILSpy/Analyzers/AnalyzeContextMenuEntry.cs:103",
+     "has": "ShowToolPane"
+    }
+   ]
+  },
+  {
+   "name": "Browse metadata tables and follow tokens",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Avalonia desktop window",
+    "Metadata table browser",
+    "Assembly loading and metadata"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Selects a metadata table and clicks a token cell or activates a row."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Avalonia desktop window",
+     "what": "The grid of the table is shown and the target row or entity is selected."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Avalonia desktop window",
+     "kind": "attiva",
+     "data": "selected table node",
+     "cite": "ILSpy/Docking/DockWorkspace.cs:474",
+     "has": "ShowSelectedNode"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "Metadata table browser",
+     "kind": "chiama",
+     "data": "create the grid page of the node",
+     "cite": "ILSpy/Docking/DockWorkspace.cs:838",
+     "has": "CreateTab"
+    },
+    {
+     "from": "Assembly loading and metadata",
+     "to": "Metadata table browser",
+     "kind": "legge",
+     "data": "metadata rows",
+     "cite": "ILSpy/Metadata/MetadataTableTreeNode.cs:46",
+     "has": "GetTableRowCount"
+    },
+    {
+     "from": "Metadata table browser",
+     "to": "Avalonia desktop window",
+     "kind": "trasferisce",
+     "data": "token of the clicked cell",
+     "cite": "ILSpy/Docking/DockWorkspace.cs:962",
+     "has": "ReadCellToken"
+    },
+    {
+     "from": "Metadata table browser",
+     "to": "Avalonia desktop window",
+     "kind": "attiva",
+     "data": "tree node of the activated row",
+     "cite": "ILSpy/Docking/DockWorkspace.cs:970",
+     "has": "ResolveRowToTreeNode"
+    }
+   ]
+  },
+  {
+   "name": "Compare two assemblies",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Assembly comparison",
+    "Assembly loading and metadata",
+    "Avalonia desktop window"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Selects two assemblies and chooses Compare."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Avalonia desktop window",
+     "what": "A new tab shows the merged tree with the differences."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Assembly comparison",
+     "kind": "attiva",
+     "data": "the two selected assemblies",
+     "cite": "ILSpy/Commands/CompareContextMenuEntry.cs:57",
+     "has": "new CompareTabPageModel"
+    },
+    {
+     "from": "Assembly loading and metadata",
+     "to": "Assembly comparison",
+     "kind": "legge",
+     "data": "type system of each side",
+     "cite": "ILSpy/ViewModels/CompareTabPageModel.cs:63",
+     "has": "GetTypeSystemOrNull"
+    },
+    {
+     "from": "Assembly comparison",
+     "to": "Assembly comparison",
+     "kind": "trasforma",
+     "data": "merge the two entity trees",
+     "cite": "ILSpy/ViewModels/CompareTabPageModel.cs:65",
+     "has": "MergeTrees"
+    },
+    {
+     "from": "Assembly comparison",
+     "to": "Avalonia desktop window",
+     "kind": "trasferisce",
+     "data": "comparison tab",
+     "cite": "ILSpy/Commands/CompareContextMenuEntry.cs:62",
+     "has": "OpenNewTab"
+    }
+   ]
+  },
+  {
+   "name": "View a BAML resource as XAML",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Avalonia desktop window",
+    "Project and XAML export",
+    "Assembly loading and metadata"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Selects a .baml resource in the tree."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Avalonia desktop window",
+     "what": "The converted XAML is shown; a failure is written as a comment."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Avalonia desktop window",
+     "kind": "attiva",
+     "data": "selected resource node",
+     "cite": "ILSpy/Docking/DockWorkspace.cs:474",
+     "has": "ShowSelectedNode"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "Project and XAML export",
+     "kind": "chiama",
+     "data": "decompile the resource stream",
+     "cite": "ILSpy/TreeNodes/BamlResourceEntryNode.cs:76",
+     "has": "decompiler.Decompile"
+    },
+    {
+     "from": "Assembly loading and metadata",
+     "to": "Project and XAML export",
+     "kind": "trasferisce",
+     "data": "module and resolver for the BAML type system",
+     "cite": "ILSpy/TreeNodes/BamlResourceEntryNode.cs:69",
+     "has": "GetMetadataFileOrNull"
+    },
+    {
+     "from": "Project and XAML export",
+     "to": "Avalonia desktop window",
+     "kind": "trasferisce",
+     "data": "XAML text",
+     "cite": "ILSpy/TreeNodes/BamlResourceEntryNode.cs:77",
+     "has": "result.Xaml"
+    }
+   ]
+  },
+  {
+   "name": "Save decompiled code to a file",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Avalonia desktop window",
+    "C# decompiler pipeline",
+    "Assembly loading and metadata",
+    "Local export folder"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses Save Code on a member, a type or an assembly."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local export folder",
+     "what": "The chosen file holds the full decompiled output; a cancelled run leaves a comment at its end."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Avalonia desktop window",
+     "kind": "attiva",
+     "data": "node and target file",
+     "cite": "ILSpy/Commands/SaveCodeHelper.cs:65",
+     "has": "FilePickers.SaveAsync"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "C# decompiler pipeline",
+     "kind": "chiama",
+     "data": "decompile the node completely",
+     "cite": "ILSpy/Commands/SaveCodeHelper.cs:139",
+     "has": "node.Decompile"
+    },
+    {
+     "from": "Assembly loading and metadata",
+     "to": "C# decompiler pipeline",
+     "kind": "trasferisce",
+     "data": "module and resolver",
+     "cite": "ILSpy/Languages/CSharpLanguage.cs:324",
+     "has": "new CSharpDecompiler(module"
+    },
+    {
+     "from": "C# decompiler pipeline",
+     "to": "Local export folder",
+     "kind": "scrive",
+     "data": "decompiled text",
+     "cite": "ILSpy/Commands/SaveCodeHelper.cs:139",
+     "has": "node.Decompile(language, output, options)"
+    }
+   ]
+  },
+  {
+   "name": "Export assemblies as a project or solution from the window",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Avalonia desktop window",
+    "Project and XAML export",
+    "Assembly loading and metadata",
+    "C# decompiler pipeline",
+    "Local export folder",
+    "Portable PDB generator"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses Export Project or Save Code on several assemblies and confirms the options."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local export folder",
+     "what": "One project, or a solution with a project for each assembly and the requested PDB files."
+    },
+    {
+     "node": "Avalonia desktop window",
+     "what": "A tab reports skipped assemblies and decompilation errors."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Avalonia desktop window",
+     "kind": "attiva",
+     "data": "assemblies and export options",
+     "cite": "ILSpy/Commands/ProjectExport.cs:118",
+     "has": "new ExportProjectDialog"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "Project and XAML export",
+     "kind": "chiama",
+     "data": "run the export with progress and cancellation",
+     "cite": "ILSpy/Commands/ProjectExport.cs:208",
+     "has": "RunInNewTabAsync"
+    },
+    {
+     "from": "Assembly loading and metadata",
+     "to": "Project and XAML export",
+     "kind": "trasferisce",
+     "data": "module of each assembly",
+     "cite": "ILSpy/Commands/ProjectExporter.cs:180",
+     "has": "language.DecompileAssembly"
+    },
+    {
+     "from": "Project and XAML export",
+     "to": "C# decompiler pipeline",
+     "kind": "chiama",
+     "data": "decompiler for the files of the project",
+     "cite": "ICSharpCode.Decompiler/CSharp/ProjectDecompiler/WholeProjectDecompiler.cs:330",
+     "has": "new CSharpDecompiler"
+    },
+    {
+     "from": "C# decompiler pipeline",
+     "to": "Project and XAML export",
+     "kind": "trasferisce",
+     "data": "syntax trees of the types",
+     "cite": "ICSharpCode.Decompiler/CSharp/ProjectDecompiler/WholeProjectDecompiler.cs:343",
+     "has": "DecompileModuleAndAssemblyAttributes"
+    },
+    {
+     "from": "Project and XAML export",
+     "to": "Local export folder",
+     "kind": "scrive",
+     "data": "project file and items",
+     "cite": "ICSharpCode.Decompiler/CSharp/ProjectDecompiler/WholeProjectDecompiler.cs:283",
+     "has": "projectWriter.Write"
+    },
+    {
+     "from": "Project and XAML export",
+     "to": "Local export folder",
+     "kind": "scrive",
+     "data": "solution file",
+     "cite": "ILSpy/SolutionWriter.cs:190",
+     "has": "WriteSolutionFile"
+    },
+    {
+     "from": "Project and XAML export",
+     "to": "Portable PDB generator",
+     "kind": "chiama",
+     "data": "optional PDB of each exported assembly",
+     "cite": "ILSpy/Commands/ProjectExporter.cs:225",
+     "has": ".WritePdb"
+    },
+    {
+     "from": "Portable PDB generator",
+     "to": "Local export folder",
+     "kind": "scrive",
+     "data": "PDB file beside the project",
+     "cite": "ILSpy/Commands/ProjectExporter.cs:225",
+     "has": ".WritePdb(file, decompiler, settingsClone, stream)"
+    }
+   ]
+  },
+  {
+   "name": "Generate portable PDB files from the window",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Portable PDB generator",
+    "Assembly loading and metadata",
+    "C# decompiler pipeline",
+    "Local export folder",
+    "Avalonia desktop window"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses Generate Portable PDB on one or more assemblies and picks a folder."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local export folder",
+     "what": "A PDB for each supported assembly."
+    },
+    {
+     "node": "Avalonia desktop window",
+     "what": "A tab lists the generated files and the failures."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Portable PDB generator",
+     "kind": "attiva",
+     "data": "selected assemblies and target folder",
+     "cite": "ILSpy/Commands/PdbGenerator.cs:99",
+     "has": "PickFolderAsync"
+    },
+    {
+     "from": "Assembly loading and metadata",
+     "to": "Portable PDB generator",
+     "kind": "trasferisce",
+     "data": "module and resolver",
+     "cite": "ILSpy/Commands/PdbGenerator.cs:125",
+     "has": "GetAssemblyResolver"
+    },
+    {
+     "from": "Portable PDB generator",
+     "to": "C# decompiler pipeline",
+     "kind": "chiama",
+     "data": "decompiler that supplies the sequence points",
+     "cite": "ILSpy/Commands/PdbGenerator.cs:126",
+     "has": "new CSharpDecompiler"
+    },
+    {
+     "from": "Portable PDB generator",
+     "to": "Local export folder",
+     "kind": "scrive",
+     "data": "portable PDB",
+     "cite": "ILSpy/Commands/PdbGenerator.cs:129",
+     "has": "WritePdb"
+    },
+    {
+     "from": "Portable PDB generator",
+     "to": "Avalonia desktop window",
+     "kind": "trasferisce",
+     "data": "generation report",
+     "cite": "ILSpy/Commands/PdbGenerator.cs:130",
+     "has": "GeneratedPDBFile"
+    }
+   ]
+  },
+  {
+   "name": "Attach a chosen PDB to an assembly",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Avalonia desktop window",
+    "Assembly loading and metadata",
+    "Local assembly input"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses Select PDB on an assembly."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Avalonia desktop window",
+     "what": "The selected member is decompiled again with the names and sequence points of the PDB."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Avalonia desktop window",
+     "kind": "attiva",
+     "data": "PDB file picked by the person",
+     "cite": "ILSpy/Commands/SelectPdbContextMenuEntry.cs:82",
+     "has": "OpenFilePickerAsync"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "Assembly loading and metadata",
+     "kind": "chiama",
+     "data": "replace the debug information",
+     "cite": "ILSpy/Commands/SelectPdbContextMenuEntry.cs:97",
+     "has": "LoadDebugInfo"
+    },
+    {
+     "from": "Local assembly input",
+     "to": "Assembly loading and metadata",
+     "kind": "legge",
+     "data": "symbols of the PDB file",
+     "cite": "ICSharpCode.ILSpyX/LoadedAssembly.cs:571",
+     "has": "DebugInfoUtils.FromFile"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "Avalonia desktop window",
+     "kind": "trasforma",
+     "data": "reselect the node to refresh the view",
+     "cite": "ILSpy/Commands/SelectPdbContextMenuEntry.cs:103",
+     "has": "SelectedItem = current"
+    }
+   ]
+  },
+  {
+   "name": "Extract the entries of a bundle or package",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Avalonia desktop window",
+    "Assembly loading and metadata",
+    "Local export folder"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses Extract on package entries, or extract all on a single-file bundle."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local export folder",
+     "what": "Each entry is written with a safe and unique file name."
+    },
+    {
+     "node": "Avalonia desktop window",
+     "what": "A tab lists the written files."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Avalonia desktop window",
+     "kind": "attiva",
+     "data": "selected entries and target folder",
+     "cite": "ILSpy/Commands/ExtractPackageEntryContextMenuEntry.cs:102",
+     "has": "PickFolderAsync"
+    },
+    {
+     "from": "Assembly loading and metadata",
+     "to": "Avalonia desktop window",
+     "kind": "legge",
+     "data": "stream of each entry",
+     "cite": "ILSpy/Commands/ExtractPackageEntryContextMenuEntry.cs:186",
+     "has": "entry.TryOpenStream"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "Local export folder",
+     "kind": "scrive",
+     "data": "copy of the entry",
+     "cite": "ILSpy/Commands/ExtractPackageEntryContextMenuEntry.cs:195",
+     "has": "stream.CopyTo"
+    }
+   ]
+  },
+  {
+   "name": "Save an embedded resource",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Avalonia desktop window",
+    "Assembly loading and metadata",
+    "Local export folder"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses Save on a resource node."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local export folder",
+     "what": "The raw bytes of the resource are written."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Avalonia desktop window",
+     "kind": "attiva",
+     "data": "resource and target file",
+     "cite": "ILSpy/TreeNodes/ResourceTreeNode.cs:96",
+     "has": "FilePickers.SaveAsync"
+    },
+    {
+     "from": "Assembly loading and metadata",
+     "to": "Avalonia desktop window",
+     "kind": "legge",
+     "data": "resource stream",
+     "cite": "ILSpy/TreeNodes/ResourceTreeNode.cs:99",
+     "has": "TryOpenStream"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "Local export folder",
+     "kind": "scrive",
+     "data": "resource bytes",
+     "cite": "ILSpy/TreeNodes/ResourceTreeNode.cs:104",
+     "has": "src.CopyTo(dst)"
+    }
+   ]
+  },
+  {
+   "name": "Generate an HTML class diagram from the window",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Avalonia desktop window",
+    "HTML class diagrammer",
+    "Local assembly input",
+    "Local export folder"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses Create Diagram on an assembly and picks a folder."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local export folder",
+     "what": "index.html, its script, style and icon are written."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Avalonia desktop window",
+     "kind": "attiva",
+     "data": "assembly and output folder",
+     "cite": "ILSpy/Commands/CreateDiagramContextMenuEntry.cs:75",
+     "has": "PickFolderAsync"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "HTML class diagrammer",
+     "kind": "chiama",
+     "data": "run the generator in a tab",
+     "cite": "ILSpy/Commands/CreateDiagramContextMenuEntry.cs:92",
+     "has": "command.Run"
+    },
+    {
+     "from": "Local assembly input",
+     "to": "HTML class diagrammer",
+     "kind": "legge",
+     "data": "assembly types and optional XML documentation",
+     "cite": "ICSharpCode.ILSpyX/MermaidDiagrammer/Generator.Run.cs:71",
+     "has": "BuildModel"
+    },
+    {
+     "from": "HTML class diagrammer",
+     "to": "Local export folder",
+     "kind": "scrive",
+     "data": "page with the type model",
+     "cite": "ICSharpCode.ILSpyX/MermaidDiagrammer/Generator.Run.cs:136",
+     "has": "index.html"
+    },
+    {
+     "from": "HTML class diagrammer",
+     "to": "Local export folder",
+     "kind": "scrive",
+     "data": "style, icon and script",
+     "cite": "ICSharpCode.ILSpyX/MermaidDiagrammer/Generator.Run.cs:140",
+     "has": "EmbeddedResource.CopyTo"
+    }
+   ]
+  },
+  {
+   "name": "Explore a generated class diagram",
+   "area": "funzioni principali",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Class diagram page",
+    "jsDelivr"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens index.html and selects types."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Class diagram page",
+     "what": "The class diagram is drawn, kept in the page address and can be copied or saved as an image."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Class diagram page",
+     "kind": "attiva",
+     "data": "type selection and filters",
+     "cite": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/script.js:548",
+     "has": "preFilter.addEventListener"
+    },
+    {
+     "from": "jsDelivr",
+     "to": "Class diagram page",
+     "kind": "trasferisce",
+     "data": "Mermaid library",
+     "cite": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/template.html:191",
+     "has": "cdn.jsdelivr.net"
+    },
+    {
+     "from": "Class diagram page",
+     "to": "Class diagram page",
+     "kind": "trasforma",
+     "data": "render the Mermaid definition as SVG",
+     "cite": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/script.js:659",
+     "has": "mermaid.render"
+    },
+    {
+     "from": "Class diagram page",
+     "to": "Assembly browser user",
+     "kind": "trasferisce",
+     "data": "downloaded diagram",
+     "cite": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/script.js:803",
+     "has": "a.download"
+    }
+   ]
+  },
+  {
+   "name": "Bookmark a decompiled line",
+   "area": "dati dell'utente",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Bookmarks",
+    "Local bookmarks JSON",
+    "Avalonia desktop window"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Toggles a bookmark in the margin or from the keyboard."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local bookmarks JSON",
+     "what": "The bookmark is added or removed in the shared file."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Bookmarks",
+     "kind": "attiva",
+     "data": "bookmark of the current line",
+     "cite": "ILSpy/TextView/DecompilerTextView.axaml.cs:938",
+     "has": "Toggle(candidate)"
+    },
+    {
+     "from": "Local bookmarks JSON",
+     "to": "Bookmarks",
+     "kind": "legge",
+     "data": "saved bookmarks under a mutex",
+     "cite": "ILSpy/Bookmarks/BookmarkManager.cs:266",
+     "has": "ReadFrom(path)"
+    },
+    {
+     "from": "Bookmarks",
+     "to": "Local bookmarks JSON",
+     "kind": "scrive",
+     "data": "changed list",
+     "cite": "ILSpy/Bookmarks/BookmarkManager.cs:268",
+     "has": "WriteListTo(path, bookmarks)"
+    },
+    {
+     "from": "Bookmarks",
+     "to": "Avalonia desktop window",
+     "kind": "trasferisce",
+     "data": "updated bookmarks for the pane and the margin",
+     "cite": "ILSpy/Bookmarks/BookmarkManager.cs:271",
+     "has": "Changed?.Invoke"
+    }
+   ]
+  },
+  {
+   "name": "Exchange bookmarks through a file",
+   "area": "dati dell'utente",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Bookmarks",
+    "Local export folder",
+    "Local bookmarks JSON"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses export or import in the bookmarks pane."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local export folder",
+     "what": "An exported file holds the bookmarks."
+    },
+    {
+     "node": "Local bookmarks JSON",
+     "what": "Imported bookmarks replace the saved ones or are merged."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Bookmarks",
+     "kind": "attiva",
+     "data": "export target",
+     "cite": "ILSpy/Bookmarks/BookmarksPaneModel.cs:105",
+     "has": "manager.Export"
+    },
+    {
+     "from": "Bookmarks",
+     "to": "Local export folder",
+     "kind": "scrive",
+     "data": "exported bookmarks",
+     "cite": "ILSpy/Bookmarks/BookmarkManager.cs:116",
+     "has": "WriteTo(path)"
+    },
+    {
+     "from": "Assembly browser user",
+     "to": "Bookmarks",
+     "kind": "attiva",
+     "data": "import source and mode",
+     "cite": "ILSpy/Bookmarks/BookmarksPaneModel.cs:122",
+     "has": "manager.Import"
+    },
+    {
+     "from": "Bookmarks",
+     "to": "Local bookmarks JSON",
+     "kind": "scrive",
+     "data": "merged or replaced list",
+     "cite": "ILSpy/Bookmarks/BookmarkManager.cs:268",
+     "has": "WriteListTo(path, bookmarks)"
+    }
+   ]
+  },
+  {
+   "name": "Manage the saved assembly lists",
+   "area": "dati dell'utente",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Assembly list manager",
+    "Installed .NET frameworks and GAC",
+    "Application settings",
+    "Local settings XML",
+    "Avalonia desktop window"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Creates, clones, renames, deletes, resets or selects a list, or adds a preconfigured one."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local settings XML",
+     "what": "The lists are updated."
+    },
+    {
+     "node": "Avalonia desktop window",
+     "what": "The selected list becomes the active one."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Assembly list manager",
+     "kind": "attiva",
+     "data": "open the list dialog",
+     "cite": "ILSpy/Commands/FileCommands.cs:198",
+     "has": "ManageAssemblyListsDialog"
+    },
+    {
+     "from": "Installed .NET frameworks and GAC",
+     "to": "Assembly list manager",
+     "kind": "legge",
+     "data": "installed shared frameworks offered as lists",
+     "cite": "ILSpy/Views/ManageAssemblyListsDialog.axaml.cs:220",
+     "has": "Directory.GetDirectories(sharedRoot)"
+    },
+    {
+     "from": "Assembly list manager",
+     "to": "Application settings",
+     "kind": "chiama",
+     "data": "save the changed lists",
+     "cite": "ICSharpCode.ILSpyX/AssemblyListManager.cs:115",
+     "has": "settingsProvider.Update"
+    },
+    {
+     "from": "Application settings",
+     "to": "Local settings XML",
+     "kind": "scrive",
+     "data": "replace the XML file",
+     "cite": "ICSharpCode.ILSpyX/Settings/ILSpySettings.cs:140",
+     "has": "File.Move(temporary, config"
+    },
+    {
+     "from": "Assembly list manager",
+     "to": "Avalonia desktop window",
+     "kind": "trasferisce",
+     "data": "name of the list to show",
+     "cite": "ILSpy/Views/ManageAssemblyListsDialog.axaml.cs:192",
+     "has": "ActiveListName = selected"
+    }
+   ]
+  },
+  {
+   "name": "Change decompiler and display options",
+   "area": "dati dell'utente",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Application settings",
+    "Avalonia desktop window",
+    "C# decompiler pipeline"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Edits a value in the options tab."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Avalonia desktop window",
+     "what": "Open views react to the change at once; the file is written when the app closes."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Application settings",
+     "kind": "attiva",
+     "data": "open the options pages",
+     "cite": "ILSpy/Commands/ShowOptionsCommand.cs:51",
+     "has": "new OptionsPageModel"
+    },
+    {
+     "from": "Application settings",
+     "to": "Avalonia desktop window",
+     "kind": "invia",
+     "data": "settings changed message",
+     "cite": "ILSpy/SettingsService.cs:50",
+     "has": "SettingsChangedEventArgs"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "C# decompiler pipeline",
+     "kind": "chiama",
+     "data": "decompile the visible nodes with the new settings",
+     "cite": "ILSpy/TextView/DecompilerTabPageModel.cs:641",
+     "has": "nodes[i].Decompile"
+    }
+   ]
+  },
+  {
+   "name": "Check for a new desktop version",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Avalonia desktop window",
+    "Desktop update checker",
+    "Assembly browser user",
+    "Github Pages (ILSpy update feed)",
+    "Application settings",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Avalonia desktop window",
+     "kind": "avvio di un processo",
+     "what": "The main window starts with automatic checks on and the last success older than seven days."
+    },
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses Help > Check for updates."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Avalonia desktop window",
+     "what": "A panel offers the GitHub release page. An automatic failure is silent."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Avalonia desktop window",
+     "to": "Desktop update checker",
+     "kind": "attiva",
+     "data": "automatic check at startup",
+     "cite": "ILSpy/ViewModels/MainWindowViewModel.cs:72",
+     "has": "CheckIfUpdatesAvailableAsync"
+    },
+    {
+     "from": "Assembly browser user",
+     "to": "Desktop update checker",
+     "kind": "attiva",
+     "data": "manual check",
+     "cite": "ILSpy/Commands/HelpCommands.cs:42",
+     "has": "CheckIfUpdatesAvailableAsync"
+    },
+    {
+     "from": "Desktop update checker",
+     "to": "Github Pages (ILSpy update feed)",
+     "kind": "chiama",
+     "data": "request the version list",
+     "cite": "ILSpy/Updates/UpdateService.cs:75",
+     "has": "client.GetAsync"
+    },
+    {
+     "from": "Github Pages (ILSpy update feed)",
+     "to": "Desktop update checker",
+     "kind": "trasferisce",
+     "data": "latest version and release tag",
+     "cite": "ILSpy/Updates/UpdateService.cs:82",
+     "has": "latestVersion"
+    },
+    {
+     "from": "Desktop update checker",
+     "to": "Application settings",
+     "kind": "trasferisce",
+     "data": "time of the last successful check",
+     "cite": "ILSpy/Updates/UpdateService.cs:132",
+     "has": "LastSuccessfulUpdateCheck"
+    },
+    {
+     "from": "Desktop update checker",
+     "to": "Avalonia desktop window",
+     "kind": "trasferisce",
+     "data": "panel with the result",
+     "cite": "ILSpy/ViewModels/UpdatePanelViewModel.cs:105",
+     "has": "IsPanelVisible"
+    },
+    {
+     "from": "Desktop update checker",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "open the release page in the browser",
+     "cite": "ILSpy/ViewModels/UpdatePanelViewModel.cs:112",
+     "has": "Process.Start"
+    }
+   ]
+  },
+  {
+   "name": "Report an unhandled desktop error",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Avalonia desktop window",
+    "Assembly browser user"
+   ],
+   "entries": [
+    {
+     "node": "Avalonia desktop window",
+     "kind": "avvio di un processo",
+     "what": "An exception escapes a handler, a task or a dispatcher job."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Avalonia desktop window",
+     "what": "One dialog shows the error with a copy action and the app keeps running after a dispatcher error."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Avalonia desktop window",
+     "to": "Avalonia desktop window",
+     "kind": "trasforma",
+     "data": "mark the dispatcher error as handled and report it",
+     "cite": "ILSpy/AppEnv/GlobalExceptionHandler.cs:89",
+     "has": "Report(e.Exception)"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "Assembly browser user",
+     "kind": "trasferisce",
+     "data": "error details",
+     "cite": "ILSpy/AppEnv/GlobalExceptionHandler.cs:164",
+     "has": "window.ShowDialog"
+    }
+   ]
+  },
+  {
+   "name": "Look up a framework symbol on Microsoft Learn",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Avalonia desktop window",
+    "Microsoft Learn"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses the online documentation command on a framework symbol."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Microsoft Learn",
+     "what": "The documentation page opens in the browser."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Avalonia desktop window",
+     "kind": "attiva",
+     "data": "selected symbol",
+     "cite": "ILSpy/Commands/SearchMsdnContextMenuEntry.cs:64",
+     "has": "GetMsdnUrl"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "Microsoft Learn",
+     "kind": "chiama",
+     "data": "open the page address in the default browser",
+     "cite": "ILSpy/Commands/SearchMsdnContextMenuEntry.cs:127",
+     "has": "Process.Start"
+    }
+   ]
+  },
+  {
+   "name": "Render a control flow graph in a debug build",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Avalonia desktop window",
+    "Graphviz"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "In a DEBUG build, right-clicks a block container in the IL output and chooses Show CFG."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Avalonia desktop window",
+     "what": "The rendered image opens in the default viewer; a missing dot program is only traced."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Avalonia desktop window",
+     "kind": "attiva",
+     "data": "selected block container",
+     "cite": "ILSpy/Commands/ShowCFGContextMenuEntry.cs:53",
+     "has": "new ControlFlowGraph"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "Graphviz",
+     "kind": "chiama",
+     "data": "graph file to render as PNG",
+     "cite": "ILSpy/Util/GraphVizGraph.cs:66",
+     "has": "Process.Start(\"dot\""
+    }
+   ]
+  },
+  {
+   "name": "Reveal an assembly outside ILSpy",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Avalonia desktop window",
+    "Operating system file manager and terminal"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses to open the containing folder or a command line there."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Operating system file manager and terminal",
+     "what": "The file manager shows the file, or a terminal opens in its folder."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Avalonia desktop window",
+     "kind": "attiva",
+     "data": "selected assembly",
+     "cite": "ILSpy/Commands/OpenContainingFolderContextMenuEntry.cs:51",
+     "has": "RevealFiles"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "Operating system file manager and terminal",
+     "kind": "chiama",
+     "data": "open the folder",
+     "cite": "ILSpy/Util/ShellHelper.cs:227",
+     "has": "Process.Start"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "Operating system file manager and terminal",
+     "kind": "chiama",
+     "data": "start a terminal in the folder",
+     "cite": "ILSpy/Commands/OpenCommandLineHereContextMenuEntry.cs:112",
+     "has": "Process.Start"
+    }
+   ]
+  },
+  {
+   "name": "Export several assemblies as a solution from the command line",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "ILSpy command-line tool",
+    "Project and XAML export",
+    "Local export folder"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "comando",
+     "what": "Invokes ilspycmd -p with more than one assembly."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local export folder",
+     "what": "One folder for each project and a .sln file."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "ILSpy command-line tool",
+     "kind": "attiva",
+     "data": "project option with several inputs",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:318",
+     "has": "foreach (var file in InputAssemblyNames)"
+    },
+    {
+     "from": "ILSpy command-line tool",
+     "to": "Project and XAML export",
+     "kind": "chiama",
+     "data": "decompile each assembly to its project",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:325",
+     "has": "DecompileAsProject(file"
+    },
+    {
+     "from": "Project and XAML export",
+     "to": "Local export folder",
+     "kind": "scrive",
+     "data": "project file and items",
+     "cite": "ICSharpCode.Decompiler/CSharp/ProjectDecompiler/WholeProjectDecompiler.cs:283",
+     "has": "projectWriter.Write"
+    },
+    {
+     "from": "Project and XAML export",
+     "to": "Local export folder",
+     "kind": "scrive",
+     "data": "solution file",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:328",
+     "has": "WriteSolutionFile"
+    }
+   ]
+  },
+  {
+   "name": "Disassemble an assembly to IL",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "ILSpy command-line tool",
+    "Assembly loading and metadata",
+    "Local assembly input",
+    "C# decompiler pipeline"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "comando",
+     "what": "Invokes ilspycmd -il, with sequence points when asked."
+    }
+   ],
+   "effects": [
+    {
+     "node": "ILSpy command-line tool",
+     "what": "IL text of the module, type or member."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "ILSpy command-line tool",
+     "kind": "attiva",
+     "data": "IL option",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:149",
+     "has": "-il|--ilcode"
+    },
+    {
+     "from": "ILSpy command-line tool",
+     "to": "Assembly loading and metadata",
+     "kind": "chiama",
+     "data": "load the selected local module or bundle entry",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:620",
+     "has": "InputFileLoader.Load"
+    },
+    {
+     "from": "Local assembly input",
+     "to": "Assembly loading and metadata",
+     "kind": "legge",
+     "data": "local assembly file",
+     "cite": "ICSharpCode.ILSpyCmd/InputFileLoader.cs:124",
+     "has": "loader.Load(fileName, stream, context)"
+    },
+    {
+     "from": "ILSpy command-line tool",
+     "to": "C# decompiler pipeline",
+     "kind": "chiama",
+     "data": "disassemble the module",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:800",
+     "has": "WriteModuleContents"
+    },
+    {
+     "from": "C# decompiler pipeline",
+     "to": "ILSpy command-line tool",
+     "kind": "trasferisce",
+     "data": "IL text",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:753",
+     "has": "new PlainTextOutput(output)"
+    }
+   ]
+  },
+  {
+   "name": "Dump metadata tables or PDB records",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "ILSpy command-line tool",
+    "Local assembly input"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "comando",
+     "what": "Invokes ilspycmd --dump-table or --dump-pdb, optionally with --json."
+    }
+   ],
+   "effects": [
+    {
+     "node": "ILSpy command-line tool",
+     "what": "The records are printed as text or JSON; a missing PDB gives its own exit code."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "ILSpy command-line tool",
+     "kind": "attiva",
+     "data": "table option",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:185",
+     "has": "--dump-table"
+    },
+    {
+     "from": "Assembly browser user",
+     "to": "ILSpy command-line tool",
+     "kind": "attiva",
+     "data": "PDB option",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:188",
+     "has": "--dump-pdb"
+    },
+    {
+     "from": "Local assembly input",
+     "to": "ILSpy command-line tool",
+     "kind": "legge",
+     "data": "metadata table rows",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:485",
+     "has": "MetadataTableDumper.DumpTable"
+    },
+    {
+     "from": "Local assembly input",
+     "to": "ILSpy command-line tool",
+     "kind": "legge",
+     "data": "debug information of the assembly",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:1444",
+     "has": "PdbDumper.Dump"
+    }
+   ]
+  },
+  {
+   "name": "Extract an embedded resource from the command line",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "ILSpy command-line tool",
+    "Assembly loading and metadata",
+    "Local assembly input",
+    "Project and XAML export",
+    "Local export folder"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "comando",
+     "what": "Lists resources, then invokes ilspycmd --resource with a name."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local export folder",
+     "what": "The raw bytes, or XAML for a .baml entry; without a folder the output goes to the console."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "ILSpy command-line tool",
+     "kind": "attiva",
+     "data": "resource name",
+     "cite": "ICSharpCode.ILSpyCmd/README.md:138",
+     "has": "--resource"
+    },
+    {
+     "from": "ILSpy command-line tool",
+     "to": "Assembly loading and metadata",
+     "kind": "chiama",
+     "data": "load the selected local module or bundle entry",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:620",
+     "has": "InputFileLoader.Load"
+    },
+    {
+     "from": "Local assembly input",
+     "to": "Assembly loading and metadata",
+     "kind": "legge",
+     "data": "local assembly file",
+     "cite": "ICSharpCode.ILSpyCmd/InputFileLoader.cs:124",
+     "has": "loader.Load(fileName, stream, context)"
+    },
+    {
+     "from": "Assembly loading and metadata",
+     "to": "ILSpy command-line tool",
+     "kind": "trasferisce",
+     "data": "resource value",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:671",
+     "has": "TryGetResource"
+    },
+    {
+     "from": "ILSpy command-line tool",
+     "to": "Project and XAML export",
+     "kind": "chiama",
+     "data": "convert BAML to XAML",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:691",
+     "has": "DecompileBaml"
+    },
+    {
+     "from": "ILSpy command-line tool",
+     "to": "Local export folder",
+     "kind": "scrive",
+     "data": "converted XAML",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:696",
+     "has": "xaml.Save"
+    },
+    {
+     "from": "ILSpy command-line tool",
+     "to": "Local export folder",
+     "kind": "scrive",
+     "data": "raw resource bytes",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:711",
+     "has": "File.WriteAllBytes"
+    }
+   ]
+  },
+  {
+   "name": "Generate a PDB from the command line",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "ILSpy command-line tool",
+    "Assembly loading and metadata",
+    "Local assembly input",
+    "Portable PDB generator",
+    "C# decompiler pipeline",
+    "Local export folder"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "comando",
+     "what": "Invokes ilspycmd -genpdb."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local export folder",
+     "what": "A PDB beside the assembly or in the output folder; an assembly without a CodeView entry is refused."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "ILSpy command-line tool",
+     "kind": "attiva",
+     "data": "PDB option",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:166",
+     "has": "--generate-pdb"
+    },
+    {
+     "from": "ILSpy command-line tool",
+     "to": "Assembly loading and metadata",
+     "kind": "chiama",
+     "data": "load the selected local module or bundle entry",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:620",
+     "has": "InputFileLoader.Load"
+    },
+    {
+     "from": "Local assembly input",
+     "to": "Assembly loading and metadata",
+     "kind": "legge",
+     "data": "local assembly file",
+     "cite": "ICSharpCode.ILSpyCmd/InputFileLoader.cs:124",
+     "has": "loader.Load(fileName, stream, context)"
+    },
+    {
+     "from": "ILSpy command-line tool",
+     "to": "Portable PDB generator",
+     "kind": "chiama",
+     "data": "write the PDB of the module",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:1363",
+     "has": "WritePdb"
+    },
+    {
+     "from": "Portable PDB generator",
+     "to": "C# decompiler pipeline",
+     "kind": "chiama",
+     "data": "decompiler that supplies the sequence points",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:1362",
+     "has": "GetDecompiler"
+    },
+    {
+     "from": "Portable PDB generator",
+     "to": "Local export folder",
+     "kind": "scrive",
+     "data": "portable PDB",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:1360",
+     "has": "FileMode.Create"
+    }
+   ]
+  },
+  {
+   "name": "Unpack a single-file bundle",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "ILSpy command-line tool",
+    "Local assembly input",
+    "Local export folder"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "comando",
+     "what": "Invokes ilspycmd -d with an output folder."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local export folder",
+     "what": "Every entry is decompressed; entries that point outside the folder are skipped."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "ILSpy command-line tool",
+     "kind": "attiva",
+     "data": "dump package option",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:226",
+     "has": "--dump-package"
+    },
+    {
+     "from": "Local assembly input",
+     "to": "ILSpy command-line tool",
+     "kind": "legge",
+     "data": "bundle manifest",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:1381",
+     "has": "ReadManifest"
+    },
+    {
+     "from": "ILSpy command-line tool",
+     "to": "ILSpy command-line tool",
+     "kind": "trasforma",
+     "data": "decompress an entry",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:1402",
+     "has": "deflateStream.CopyTo"
+    },
+    {
+     "from": "ILSpy command-line tool",
+     "to": "Local export folder",
+     "kind": "scrive",
+     "data": "extracted file",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:1419",
+     "has": "contents.CopyTo"
+    }
+   ]
+  },
+  {
+   "name": "Generate an HTML class diagram from the command line",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "ILSpy command-line tool",
+    "HTML class diagrammer",
+    "Local assembly input",
+    "Local export folder"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "comando",
+     "what": "Invokes ilspycmd --generate-diagrammer with optional type filters."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local export folder",
+     "what": "The diagram page, or only its JSON model, and an optional report of excluded types."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "ILSpy command-line tool",
+     "kind": "attiva",
+     "data": "diagram options",
+     "cite": "ICSharpCode.ILSpyCmd/README.md:128",
+     "has": "--generate-diagrammer"
+    },
+    {
+     "from": "ILSpy command-line tool",
+     "to": "HTML class diagrammer",
+     "kind": "chiama",
+     "data": "run the generator for each input",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:346",
+     "has": "command.Run"
+    },
+    {
+     "from": "Local assembly input",
+     "to": "HTML class diagrammer",
+     "kind": "legge",
+     "data": "types that pass the filters",
+     "cite": "ICSharpCode.ILSpyX/MermaidDiagrammer/Generator.Run.cs:71",
+     "has": "BuildModel"
+    },
+    {
+     "from": "HTML class diagrammer",
+     "to": "Local export folder",
+     "kind": "scrive",
+     "data": "page with the type model",
+     "cite": "ICSharpCode.ILSpyX/MermaidDiagrammer/Generator.Run.cs:136",
+     "has": "index.html"
+    },
+    {
+     "from": "HTML class diagrammer",
+     "to": "Local export folder",
+     "kind": "scrive",
+     "data": "JSON model only",
+     "cite": "ICSharpCode.ILSpyX/MermaidDiagrammer/Generator.Run.cs:127",
+     "has": "model.json"
+    }
+   ]
+  },
+  {
+   "name": "Decompile an assembly from a PowerShell session",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "PowerShell cmdlets",
+    "Local assembly input",
+    "C# decompiler pipeline"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "comando",
+     "what": "Calls Get-Decompiler and pipes the result to Get-DecompiledSource."
+    }
+   ],
+   "effects": [
+    {
+     "node": "PowerShell cmdlets",
+     "what": "C# text of the module or of one type is returned; errors become error records."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "PowerShell cmdlets",
+     "kind": "attiva",
+     "data": "path of the assembly",
+     "cite": "ICSharpCode.Decompiler.PowerShell/GetDecompilerCmdlet.cs:32",
+     "has": "\"Decompiler\""
+    },
+    {
+     "from": "Local assembly input",
+     "to": "PowerShell cmdlets",
+     "kind": "legge",
+     "data": "assembly file",
+     "cite": "ICSharpCode.Decompiler.PowerShell/GetDecompilerCmdlet.cs:59",
+     "has": "new FileStream"
+    },
+    {
+     "from": "PowerShell cmdlets",
+     "to": "C# decompiler pipeline",
+     "kind": "chiama",
+     "data": "create the decompiler",
+     "cite": "ICSharpCode.Decompiler.PowerShell/GetDecompilerCmdlet.cs:61",
+     "has": "new CSharpDecompiler"
+    },
+    {
+     "from": "C# decompiler pipeline",
+     "to": "PowerShell cmdlets",
+     "kind": "trasferisce",
+     "data": "source of the requested type",
+     "cite": "ICSharpCode.Decompiler.PowerShell/GetDecompiledSourceCmdlet.cs:52",
+     "has": "DecompileTypeAsString"
+    },
+    {
+     "from": "PowerShell cmdlets",
+     "to": "Assembly browser user",
+     "kind": "trasferisce",
+     "data": "source text",
+     "cite": "ICSharpCode.Decompiler.PowerShell/GetDecompiledSourceCmdlet.cs:55",
+     "has": "WriteObject(output.ToString())"
+    }
+   ]
+  },
+  {
+   "name": "Export a project from PowerShell",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "PowerShell cmdlets",
+    "Project and XAML export",
+    "Local export folder"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "comando",
+     "what": "Calls Get-DecompiledProject with an existing folder."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local export folder",
+     "what": "The project is written while a progress record is shown."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "PowerShell cmdlets",
+     "kind": "attiva",
+     "data": "decompiler and output folder",
+     "cite": "ICSharpCode.Decompiler.PowerShell/GetDecompiledProjectCmdlet.cs:32",
+     "has": "\"DecompiledProject\""
+    },
+    {
+     "from": "PowerShell cmdlets",
+     "to": "Project and XAML export",
+     "kind": "chiama",
+     "data": "decompile the whole project",
+     "cite": "ICSharpCode.Decompiler.PowerShell/GetDecompiledProjectCmdlet.cs:121",
+     "has": "decompiler.DecompileProject"
+    },
+    {
+     "from": "Project and XAML export",
+     "to": "Local export folder",
+     "kind": "scrive",
+     "data": "project file and items",
+     "cite": "ICSharpCode.Decompiler/CSharp/ProjectDecompiler/WholeProjectDecompiler.cs:283",
+     "has": "projectWriter.Write"
+    },
+    {
+     "from": "PowerShell cmdlets",
+     "to": "Assembly browser user",
+     "kind": "trasferisce",
+     "data": "progress and collected errors",
+     "cite": "ICSharpCode.Decompiler.PowerShell/GetDecompiledProjectCmdlet.cs:100",
+     "has": "WriteDecompilationErrors"
+    }
+   ]
+  },
+  {
+   "name": "Open a reference of a Visual Studio project in ILSpy",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Visual Studio 2022",
+    "Visual Studio extension",
+    "Avalonia desktop window"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses Open in ILSpy on a reference in Solution Explorer."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Avalonia desktop window",
+     "what": "ILSpy opens the assembly with its references. A missing file gives a message."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Visual Studio 2022",
+     "kind": "attiva",
+     "data": "context menu of a reference",
+     "cite": "ILSpy.AddIn.VS2022/Commands/OpenReferenceCommand.cs:66",
+     "has": "OnExecute"
+    },
+    {
+     "from": "Visual Studio 2022",
+     "to": "Visual Studio extension",
+     "kind": "trasferisce",
+     "data": "selected reference",
+     "cite": "ILSpy.AddIn.VS2022/Commands/OpenReferenceCommand.cs:70",
+     "has": "GetSelectedItemsData"
+    },
+    {
+     "from": "Visual Studio 2022",
+     "to": "Visual Studio extension",
+     "kind": "trasferisce",
+     "data": "resolved references of the project",
+     "cite": "ILSpy.AddIn.VS2022/Commands/OpenReferenceCommand.cs:80",
+     "has": "GetReferences"
+    },
+    {
+     "from": "Visual Studio extension",
+     "to": "Visual Studio extension",
+     "kind": "trasforma",
+     "data": "write the arguments in a temporary response file",
+     "cite": "ILSpy.AddIn.VS2022/ILSpyInstance.cs:76",
+     "has": "File.WriteAllText"
+    },
+    {
+     "from": "Visual Studio extension",
+     "to": "Avalonia desktop window",
+     "kind": "attiva",
+     "data": "start the bundled ILSpy",
+     "cite": "ILSpy.AddIn.VS2022/ILSpyInstance.cs:95",
+     "has": "process.Start"
+    }
+   ]
+  },
+  {
+   "name": "Navigate from a Visual Studio editor symbol to ILSpy",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Assembly browser user",
+    "Visual Studio 2022",
+    "Visual Studio extension",
+    "Avalonia desktop window",
+    "Assembly loading and metadata"
+   ],
+   "entries": [
+    {
+     "node": "Assembly browser user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses Open code in ILSpy at the caret."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Avalonia desktop window",
+     "what": "ILSpy selects the symbol; when the project output is missing the extension offers to build the solution."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Assembly browser user",
+     "to": "Visual Studio 2022",
+     "kind": "attiva",
+     "data": "caret position in the editor",
+     "cite": "ILSpy.AddIn.VS2022/Commands/OpenCodeItemCommand.cs:86",
+     "has": "textView.Caret.Position"
+    },
+    {
+     "from": "Visual Studio 2022",
+     "to": "Visual Studio extension",
+     "kind": "trasferisce",
+     "data": "symbol from the semantic model",
+     "cite": "ILSpy.AddIn.VS2022/Commands/OpenCodeItemCommand.cs:102",
+     "has": "GetSymbolResolvableByILSpy"
+    },
+    {
+     "from": "Visual Studio extension",
+     "to": "Visual Studio 2022",
+     "kind": "chiama",
+     "data": "build the solution when the output is missing",
+     "cite": "ILSpy.AddIn.VS2022/Commands/OpenCodeItemCommand.cs:147",
+     "has": "Build.BuildSolution"
+    },
+    {
+     "from": "Visual Studio extension",
+     "to": "Avalonia desktop window",
+     "kind": "attiva",
+     "data": "assemblies and documentation id of the symbol",
+     "cite": "ILSpy.AddIn.VS2022/Commands/OpenCodeItemCommand.cs:161",
+     "has": "--navigateto:"
+    },
+    {
+     "from": "Avalonia desktop window",
+     "to": "Assembly loading and metadata",
+     "kind": "chiama",
+     "data": "find the entity in the opened assemblies",
+     "cite": "ILSpy/AssemblyTree/AssemblyTreeModel.cs:860",
+     "has": "FindEntitiesInRelevantAssemblies"
+    }
+   ]
+  },
+  {
+   "name": "Package the Windows release artifacts",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Build, test and package automation",
+    "Windows installer",
+    "Visual Studio extension"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "The Release leg of the Windows job passes its tests."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "what": "Zip bundles, two MSI installers, the VSIX and the library and tool packages are kept as workflow artifacts. The workflow creates no release."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Build, test and package automation",
+     "kind": "attiva",
+     "data": "publish the desktop bundles",
+     "cite": ".github/workflows/build-ilspy.yml:148",
+     "has": "publish.ps1"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "Build, test and package automation",
+     "kind": "trasforma",
+     "data": "pack the libraries",
+     "cite": ".github/workflows/build-ilspy.yml:178",
+     "has": "dotnet pack ICSharpCode.Decompiler"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "Windows installer",
+     "kind": "chiama",
+     "data": "build the x64 and arm64 installers",
+     "cite": ".github/workflows/build-ilspy.yml:186",
+     "has": "ILSpy.Installer.slnx"
+    },
+    {
+     "from": "Windows installer",
+     "to": "Build, test and package automation",
+     "kind": "trasferisce",
+     "data": "MSI file",
+     "cite": "ILSpy.Installer/setup.cs:94",
+     "has": "Compiler.BuildMsi"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "Visual Studio extension",
+     "kind": "chiama",
+     "data": "build the Visual Studio extension",
+     "cite": ".github/workflows/build-ilspy.yml:191",
+     "has": "ILSpy.VSExtensions.slnx"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "Github Actions",
+     "kind": "trasferisce",
+     "data": "installer artifact",
+     "cite": ".github/workflows/build-ilspy.yml:278",
+     "has": "actions/upload-artifact"
+    }
+   ]
+  },
+  {
+   "name": "Publish the library packages to GitHub Packages",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Build, test and package automation",
+    "GitHub Packages (NuGet feed)"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A push to master completes the Release leg."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub Packages (NuGet feed)",
+     "what": "Decompiler, ILSpyX and BamlDecompiler packages are published."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Build, test and package automation",
+     "kind": "attiva",
+     "data": "publish step on master",
+     "cite": ".github/workflows/build-ilspy.yml:217",
+     "has": "refs/heads/master"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "GitHub Packages (NuGet feed)",
+     "kind": "scrive",
+     "data": "Decompiler package",
+     "cite": ".github/workflows/build-ilspy.yml:219",
+     "has": "ICSharpCode.Decompiler*.nupkg"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "GitHub Packages (NuGet feed)",
+     "kind": "scrive",
+     "data": "ILSpyX package",
+     "cite": ".github/workflows/build-ilspy.yml:234",
+     "has": "ICSharpCode.ILSpyX*.nupkg"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "GitHub Packages (NuGet feed)",
+     "kind": "scrive",
+     "data": "BamlDecompiler package",
+     "cite": ".github/workflows/build-ilspy.yml:249",
+     "has": "ICSharpCode.BamlDecompiler*.nupkg"
+    }
+   ]
+  },
+  {
+   "name": "Build, test and package the Linux and macOS apps",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Build, test and package automation",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "The Desktop job runs after the gate."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "what": "Linux zip, deb, rpm and AppImage files and a macOS zip with the app bundle are kept as artifacts."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Build, test and package automation",
+     "kind": "attiva",
+     "data": "Linux and macOS matrix",
+     "cite": ".github/workflows/build-ilspy.yml:361",
+     "has": "dotnet build ILSpy.Desktop.slnf"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "Build, test and package automation",
+     "kind": "trasforma",
+     "data": "run the UI tests in two hosts",
+     "cite": ".github/workflows/build-ilspy.yml:369",
+     "has": "runuitests.ps1"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "Build, test and package automation",
+     "kind": "trasforma",
+     "data": "publish the self-contained bundles",
+     "cite": ".github/workflows/build-ilspy.yml:417",
+     "has": "publish.ps1"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "download the pinned AppImage tool",
+     "cite": "BuildTools/package-linux.ps1:61",
+     "has": "appimagetool/releases/download"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "Build, test and package automation",
+     "kind": "trasforma",
+     "data": "build the deb package",
+     "cite": "BuildTools/package-linux.ps1:131",
+     "has": "dpkg-deb"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "Build, test and package automation",
+     "kind": "trasforma",
+     "data": "build the rpm package",
+     "cite": "BuildTools/package-linux.ps1:141",
+     "has": "rpmbuild"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "Build, test and package automation",
+     "kind": "trasforma",
+     "data": "build the AppImage",
+     "cite": "BuildTools/package-linux.ps1:175",
+     "has": "appImageTool"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "Build, test and package automation",
+     "kind": "trasforma",
+     "data": "zip the macOS app bundle",
+     "cite": "BuildTools/package-macos.ps1:58",
+     "has": "zip -r"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "Github Actions",
+     "kind": "trasferisce",
+     "data": "platform packages",
+     "cite": ".github/workflows/build-ilspy.yml:432",
+     "has": "actions/upload-artifact"
+    }
+   ]
+  },
+  {
+   "name": "Pack and smoke test the native command-line tool",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Build, test and package automation",
+    "ILSpy command-line tool"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "The RID package job runs after the gate."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "what": "Native packages for win-x64 and linux-x64, the fallback and the pointer package are kept as artifacts; publishing them to a feed is manual."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Build, test and package automation",
+     "kind": "attiva",
+     "data": "Native AOT pack",
+     "cite": ".github/workflows/build-ilspy.yml:514",
+     "has": "dotnet pack ICSharpCode.ILSpyCmd"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "ILSpy command-line tool",
+     "kind": "chiama",
+     "data": "run the native binary on a built assembly",
+     "cite": ".github/workflows/build-ilspy.yml:535",
+     "has": "smoke/project"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "ILSpy command-line tool",
+     "kind": "chiama",
+     "data": "install the tool through the pointer package and start it",
+     "cite": ".github/workflows/build-ilspy.yml:547",
+     "has": "dotnet tool install ilspycmd"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "Github Actions",
+     "kind": "trasferisce",
+     "data": "RID packages",
+     "cite": ".github/workflows/build-ilspy.yml:552",
+     "has": "actions/upload-artifact"
+    }
+   ]
+  },
+  {
+   "name": "Gate the decompiler against Native AOT regressions",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Build, test and package automation",
+    "C# decompiler pipeline"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "The AOT gate job runs after the gate."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Build, test and package automation",
+     "what": "The job fails when native and managed output differ for one of three assemblies."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Build, test and package automation",
+     "kind": "attiva",
+     "data": "publish the rooted native binary",
+     "cite": ".github/workflows/build-ilspy.yml:601",
+     "has": "dotnet publish ICSharpCode.Decompiler.AotTest"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "C# decompiler pipeline",
+     "kind": "chiama",
+     "data": "decompile an assembly with the native and the managed host",
+     "cite": "ICSharpCode.Decompiler.AotTest/Program.cs:52",
+     "has": "DecompileWholeModuleAsString"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "Build, test and package automation",
+     "kind": "trasforma",
+     "data": "compare the output hashes",
+     "cite": ".github/workflows/build-ilspy.yml:638",
+     "has": "nativeHash -ne $managedHash"
+    }
+   ]
+  },
+  {
+   "name": "Build the cross-platform frontends",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Build, test and package automation",
+    "NuGet package index"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A push, or a pull request to master or a release branch, that the gate lets through."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "what": "Debug and Release builds of the command-line and PowerShell filter, with their build logs as an artifact."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Build, test and package automation",
+     "kind": "attiva",
+     "data": "frontend build",
+     "cite": ".github/workflows/build-frontends.yml:44",
+     "has": "ILSpy.XPlat.slnf"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "NuGet package index",
+     "kind": "chiama",
+     "data": "restore package dependencies",
+     "cite": ".github/workflows/build-frontends.yml:38",
+     "has": "dotnet restore"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "Github Actions",
+     "kind": "trasferisce",
+     "data": "binary build logs",
+     "cite": ".github/workflows/build-frontends.yml:56",
+     "has": "actions/upload-artifact"
+    }
+   ]
+  },
+  {
+   "name": "Scan the code with CodeQL",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Build, test and package automation",
+    "GitHub CodeQL"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A push to any branch, or a pull request to master or a release branch."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub CodeQL",
+     "what": "Code scanning results are published."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Build, test and package automation",
+     "kind": "attiva",
+     "data": "build the cross-platform filter under analysis",
+     "cite": ".github/workflows/codeql-analysis.yml:46",
+     "has": "dotnet build"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "GitHub CodeQL",
+     "kind": "invia",
+     "data": "analysis results",
+     "cite": ".github/workflows/codeql-analysis.yml:49",
+     "has": "codeql-action/analyze"
+    }
+   ]
+  },
+  {
+   "name": "Score the repository supply chain",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Project developer",
+    "Github Actions",
+    "OpenSSF Scorecard",
+    "GitHub CodeQL"
+   ],
+   "entries": [
+    {
+     "node": "Project developer",
+     "kind": "comando",
+     "what": "Starts the Scorecard workflow by hand; its schedule is commented out."
+    }
+   ],
+   "effects": [
+    {
+     "node": "OpenSSF Scorecard",
+     "what": "The score is published."
+    },
+    {
+     "node": "GitHub CodeQL",
+     "what": "The findings are uploaded to code scanning."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Project developer",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "manual workflow start",
+     "cite": ".github/workflows/scorecard.yml:7",
+     "has": "workflow_dispatch"
+    },
+    {
+     "from": "Github Actions",
+     "to": "OpenSSF Scorecard",
+     "kind": "invia",
+     "data": "analysis with published results",
+     "cite": ".github/workflows/scorecard.yml:32",
+     "has": "ossf/scorecard-action"
+    },
+    {
+     "from": "Github Actions",
+     "to": "GitHub CodeQL",
+     "kind": "invia",
+     "data": "SARIF results",
+     "cite": ".github/workflows/scorecard.yml:46",
+     "has": "upload-sarif"
+    }
+   ]
+  },
+  {
+   "name": "Generate the bill of materials",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Project developer",
+    "Github Actions",
+    "Build, test and package automation",
+    "NuGet package index"
+   ],
+   "entries": [
+    {
+     "node": "Project developer",
+     "kind": "comando",
+     "what": "Starts the BOM workflow by hand."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "what": "A CycloneDX document of the desktop project is kept as an artifact."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Project developer",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "manual workflow start",
+     "cite": ".github/workflows/generate-bom.yml:4",
+     "has": "workflow_dispatch"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Build, test and package automation",
+     "kind": "attiva",
+     "data": "collect the dependencies of the desktop project",
+     "cite": ".github/workflows/generate-bom.yml:26",
+     "has": "dotnet-CycloneDX"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "NuGet package index",
+     "kind": "chiama",
+     "data": "install the CycloneDX tool",
+     "cite": ".github/workflows/generate-bom.yml:23",
+     "has": "dotnet tool install"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "Github Actions",
+     "kind": "trasferisce",
+     "data": "bill of materials",
+     "cite": ".github/workflows/generate-bom.yml:29",
+     "has": "actions/upload-artifact"
+    }
+   ]
+  },
+  {
+   "name": "Lock inactive issues",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Build, test and package automation",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "orario",
+     "what": "Every day at midnight UTC."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Closed issues without activity for 90 days are locked as resolved."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Build, test and package automation",
+     "kind": "attiva",
+     "data": "daily schedule",
+     "cite": ".github/workflows/lock.yml:5",
+     "has": "cron"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "lock on each inactive issue",
+     "cite": ".github/workflows/lock.yml:16",
+     "has": "dessant/lock-threads"
+    }
+   ]
+  },
+  {
+   "name": "Verify the pinned workflow actions",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Build, test and package automation",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A pull request, or a push to a branch named main; the default branch of the other workflows is master."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "what": "The run fails when the lock file does not match the actions used."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Build, test and package automation",
+     "kind": "attiva",
+     "data": "lock file check",
+     "cite": ".github/workflows/verify-lockfile.yml:25",
+     "has": "gh actions-lock --verify"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "install the pinned gh extension",
+     "cite": ".github/workflows/verify-lockfile.yml:24",
+     "has": "gh extension install"
+    }
+   ]
+  },
+  {
+   "name": "Propose updates of the workflow actions",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Build, test and package automation",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "orario",
+     "what": "Weekly Dependabot schedule."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Dependabot opens pull requests for newer actions."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Build, test and package automation",
+     "to": "GitHub",
+     "kind": "legge",
+     "data": "update configuration of the github-actions ecosystem",
+     "cite": ".github/dependabot.yml:6",
+     "has": "github-actions"
+    }
+   ]
+  },
+  {
+   "name": "Notarize the macOS disk image",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Project developer",
+    "Build, test and package automation",
+    "Apple notary service"
+   ],
+   "entries": [
+    {
+     "node": "Project developer",
+     "kind": "comando",
+     "what": "Runs create-dmg.ps1 on macOS with a signing identity and a notary profile."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Build, test and package automation",
+     "what": "A signed, notarized and stapled dmg and its checksum for the Homebrew cask. The upload to a release is manual."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Project developer",
+     "to": "Build, test and package automation",
+     "kind": "attiva",
+     "data": "app bundle, version and signing choices",
+     "cite": "BuildTools/packaging/macos/create-dmg.ps1:17",
+     "has": "$AppPath"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "Build, test and package automation",
+     "kind": "trasforma",
+     "data": "create the disk image",
+     "cite": "BuildTools/packaging/macos/create-dmg.ps1:53",
+     "has": "hdiutil create"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "Apple notary service",
+     "kind": "invia",
+     "data": "disk image for notarization",
+     "cite": "BuildTools/packaging/macos/create-dmg.ps1:59",
+     "has": "notarytool submit"
+    },
+    {
+     "from": "Build, test and package automation",
+     "to": "Build, test and package automation",
+     "kind": "trasforma",
+     "data": "staple the ticket to the image",
+     "cite": "BuildTools/packaging/macos/create-dmg.ps1:60",
+     "has": "stapler staple"
+    }
+   ]
+  },
+  {
+   "name": "Decompile inside the automation container",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Microsoft Artifact Registry",
+    "ilspycmd container image",
+    "NuGet package index",
+    "Project developer",
+    "ILSpy command-line tool",
+    "Project and XAML export",
+    "Local export folder"
+   ],
+   "entries": [
+    {
+     "node": "Project developer",
+     "kind": "comando",
+     "what": "Builds the automation image and runs it with mounted folders."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local export folder",
+     "what": "The mounted output folder receives the project."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Microsoft Artifact Registry",
+     "to": "ilspycmd container image",
+     "kind": "trasferisce",
+     "data": ".NET SDK base image",
+     "cite": "ICSharpCode.ILSpyCmd/AsContainer/DockerfileForAutomation:1",
+     "has": "FROM mcr.microsoft.com"
+    },
+    {
+     "from": "ilspycmd container image",
+     "to": "NuGet package index",
+     "kind": "chiama",
+     "data": "install the released tool",
+     "cite": "ICSharpCode.ILSpyCmd/AsContainer/DockerfileForAutomation:8",
+     "has": "dotnet tool install"
+    },
+    {
+     "from": "Project developer",
+     "to": "ilspycmd container image",
+     "kind": "attiva",
+     "data": "run the image with an ilspycmd command",
+     "cite": "ICSharpCode.ILSpyCmd/AsContainer/README.md:19",
+     "has": "docker run"
+    },
+    {
+     "from": "ilspycmd container image",
+     "to": "ILSpy command-line tool",
+     "kind": "attiva",
+     "data": "shell entry point that runs the command",
+     "cite": "ICSharpCode.ILSpyCmd/AsContainer/DockerfileForAutomation:12",
+     "has": "ENTRYPOINT"
+    },
+    {
+     "from": "ILSpy command-line tool",
+     "to": "Project and XAML export",
+     "kind": "chiama",
+     "data": "project export",
+     "cite": "ICSharpCode.ILSpyCmd/IlspyCmdProgram.cs:314",
+     "has": "DecompileAsProject"
+    },
+    {
+     "from": "Project and XAML export",
+     "to": "Local export folder",
+     "kind": "scrive",
+     "data": "project file and items",
+     "cite": "ICSharpCode.Decompiler/CSharp/ProjectDecompiler/WholeProjectDecompiler.cs:283",
+     "has": "projectWriter.Write"
+    }
+   ]
+  },
+  {
+   "name": "Record the runtime behaviour of the automation container",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Project developer",
+    "ilspycmd container image",
+    "ILSpy command-line tool"
+   ],
+   "entries": [
+    {
+     "node": "Project developer",
+     "kind": "comando",
+     "what": "Runs record-sbob.sh on a Linux host with podman and Inspektor Gadget."
+    }
+   ],
+   "effects": [
+    {
+     "node": "ilspycmd container image",
+     "what": "cp-ilspycmd.yaml declares the observed files, processes, capabilities, syscalls and network peer."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Project developer",
+     "to": "ilspycmd container image",
+     "kind": "attiva",
+     "data": "build the image to observe",
+     "cite": "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:32",
+     "has": "podman build"
+    },
+    {
+     "from": "ilspycmd container image",
+     "to": "ILSpy command-line tool",
+     "kind": "attiva",
+     "data": "common invocations with and without the update check",
+     "cite": "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:67",
+     "has": "podman exec"
+    },
+    {
+     "from": "ilspycmd container image",
+     "to": "ilspycmd container image",
+     "kind": "trasforma",
+     "data": "traced events to a container profile",
+     "cite": "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:110",
+     "has": "IgToContainerProfile.cs"
+    },
+    {
+     "from": "ilspycmd container image",
+     "to": "ilspycmd container image",
+     "kind": "scrive",
+     "data": "recorded profile in the repository",
+     "cite": "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh:116",
+     "has": "cp-ilspycmd.yaml"
+    }
+   ]
+  },
+  {
+   "name": "Fuzz the decompiler with NuGet packages",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Project developer",
+    "Decompiler maintenance tools",
+    "NuGet package index",
+    "Local fuzzing corpus and reports",
+    "C# decompiler pipeline"
+   ],
+   "entries": [
+    {
+     "node": "Project developer",
+     "kind": "comando",
+     "what": "Runs nugetfuzz.cs with package names, or asks nuget-top.ps1 for the most downloaded ones."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local fuzzing corpus and reports",
+     "what": "An HTML report or a ledger entry groups the distinct failures; transient HTTP errors are retried."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Project developer",
+     "to": "Decompiler maintenance tools",
+     "kind": "attiva",
+     "data": "package list",
+     "cite": "TestTools/nugetfuzz.cs:38",
+     "has": "dotnet run nugetfuzz.cs"
+    },
+    {
+     "from": "Decompiler maintenance tools",
+     "to": "NuGet package index",
+     "kind": "chiama",
+     "data": "most downloaded package ids",
+     "cite": "TestTools/nuget-top.ps1:42",
+     "has": "Invoke-RestMethod"
+    },
+    {
+     "from": "Decompiler maintenance tools",
+     "to": "NuGet package index",
+     "kind": "chiama",
+     "data": "package download",
+     "cite": "TestTools/nugetfuzz.cs:746",
+     "has": "api.nuget.org"
+    },
+    {
+     "from": "Decompiler maintenance tools",
+     "to": "Local fuzzing corpus and reports",
+     "kind": "scrive",
+     "data": "extracted package",
+     "cite": "TestTools/nugetfuzz.cs:751",
+     "has": "Directory.Move(tmp, dir)"
+    },
+    {
+     "from": "Decompiler maintenance tools",
+     "to": "C# decompiler pipeline",
+     "kind": "chiama",
+     "data": "decompile each assembly of a package",
+     "cite": "TestTools/nugetfuzz.cs:761",
+     "has": "DecompileAssembly"
+    },
+    {
+     "from": "Decompiler maintenance tools",
+     "to": "Local fuzzing corpus and reports",
+     "kind": "scrive",
+     "data": "HTML report",
+     "cite": "TestTools/nugetfuzz.cs:279",
+     "has": "WriteHtmlReport"
+    }
+   ]
+  },
+  {
+   "name": "Crawl the NuGet catalog for decompiler failures",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Project developer",
+    "Decompiler maintenance tools",
+    "NuGet package index",
+    "Local fuzzing corpus and reports"
+   ],
+   "entries": [
+    {
+     "node": "Project developer",
+     "kind": "comando",
+     "what": "Runs nugetfuzz-all.ps1."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local fuzzing corpus and reports",
+     "what": "The findings ledger, the page cursor and the logs of failed packages allow the crawl to resume."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Project developer",
+     "to": "Decompiler maintenance tools",
+     "kind": "attiva",
+     "data": "page, package and cache limits",
+     "cite": "TestTools/nugetfuzz-all.ps1:6",
+     "has": "nugetfuzz-all.ps1"
+    },
+    {
+     "from": "Decompiler maintenance tools",
+     "to": "NuGet package index",
+     "kind": "chiama",
+     "data": "catalog index",
+     "cite": "TestTools/nugetfuzz-all.ps1:74",
+     "has": "catalog0/index.json"
+    },
+    {
+     "from": "Decompiler maintenance tools",
+     "to": "Decompiler maintenance tools",
+     "kind": "attiva",
+     "data": "one fuzz process for each package, killed after a timeout",
+     "cite": "TestTools/nugetfuzz-all.ps1:110",
+     "has": "Start-Process dotnet"
+    },
+    {
+     "from": "Decompiler maintenance tools",
+     "to": "Local fuzzing corpus and reports",
+     "kind": "scrive",
+     "data": "cursor of the next page",
+     "cite": "TestTools/nugetfuzz-all.ps1:139",
+     "has": "$cursorFile"
+    }
+   ]
+  },
+  {
+   "name": "Compare the output of two decompiler builds",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Project developer",
+    "Decompiler maintenance tools",
+    "Local fuzzing corpus and reports",
+    "Local export folder"
+   ],
+   "entries": [
+    {
+     "node": "Project developer",
+     "kind": "comando",
+     "what": "Runs decompdiff.cs with an old and a new version and a corpus."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local export folder",
+     "what": "A summary and an HTML report list changed types and new errors; new errors change the exit code."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Project developer",
+     "to": "Decompiler maintenance tools",
+     "kind": "attiva",
+     "data": "versions and corpus",
+     "cite": "TestTools/decompdiff.cs:27",
+     "has": "dotnet run decompdiff.cs"
+    },
+    {
+     "from": "Decompiler maintenance tools",
+     "to": "Decompiler maintenance tools",
+     "kind": "trasforma",
+     "data": "check out and build a requested commit",
+     "cite": "TestTools/decompdiff.cs:1315",
+     "has": "\"worktree\", \"add\""
+    },
+    {
+     "from": "Local fuzzing corpus and reports",
+     "to": "Decompiler maintenance tools",
+     "kind": "legge",
+     "data": "assemblies of the corpus",
+     "cite": "TestTools/decompdiff.cs:432",
+     "has": "ProcessAssemblyCore"
+    },
+    {
+     "from": "Decompiler maintenance tools",
+     "to": "Local export folder",
+     "kind": "scrive",
+     "data": "summary of the differences",
+     "cite": "TestTools/decompdiff.cs:380",
+     "has": "summary.md"
+    },
+    {
+     "from": "Decompiler maintenance tools",
+     "to": "Local export folder",
+     "kind": "scrive",
+     "data": "HTML report",
+     "cite": "TestTools/decompdiff.cs:381",
+     "has": "Report.WriteHtml"
     }
    ]
   }
@@ -837,7 +5578,7 @@
   },
   {
    "name": "integrazioni esterne",
-   "present": false
+   "present": true
   },
   {
    "name": "comunicazioni",
@@ -956,16 +5697,20 @@
  ],
  "gaps": [
   {
-   "what": "External test fixture submodule",
-   "why": "ILSpy-tests supplies additional assemblies for some tests. This review uses the pinned application checkout."
+   "what": "Test fixtures of the ILSpy-tests submodule",
+   "why": ".gitmodules:2 names ILSpy-tests as a gitlink whose files are not in this checkout. ICSharpCode.Decompiler.Tests reads it (RoundtripAssembly.cs:43, ILPrettyTestRunner.cs:548), so the flows name the test runs but not the assemblies they take from it."
   },
   {
-   "what": "Complete transformation inventory",
-   "why": "The mapped flows show metadata loading, C# output and representative XAML export rather than each compiler transform."
+   "what": "Transforms of the decompiler pipeline and per-command minor actions",
+   "why": "The flows show one arrow for the IL and C# transforms, not the single passes of ICSharpCode.Decompiler/IL and CSharp/Transforms. Small view actions of the window (tabs, folding, history, copy name, sort, themes) and the DEBUG only commands (ILAst steps, decompile all) have no flow of their own."
   },
   {
-   "what": "Packaged artifacts and released platform tools",
-   "why": "The build and install declarations are recorded statically. Runtime availability varies with target operating system and .NET runtime."
+   "what": "How the releases reach users",
+   "why": "No workflow creates a GitHub release, pushes to nuget.org, the Visual Studio Marketplace, the Microsoft Store or the Homebrew tap: searched in .github/workflows and BuildTools. BuildTools/packaging/macos/README.md and BuildTools/packaging/homebrew/README.md describe manual steps, and build-ilspy.yml:467 says in which order to push the tool packages. The publisher of updates.xml is outside this repository."
+  },
+  {
+   "what": "Hosts reached through a configurable NuGet feed",
+   "why": "NuGetFeedSettings.cs:39 gives nuget.org as the default, but the person can type any feed, and package icons come from the address the package declares (NuGetIconLoader.cs:86). Only a run can tell which hosts are contacted."
   }
  ]
 }

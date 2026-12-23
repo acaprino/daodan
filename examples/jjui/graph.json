@@ -242,7 +242,8 @@
         "e2e/Dockerfile",
         "flake.nix",
         "default.nix",
-        "shell.nix"
+        "shell.nix",
+        ".github/workflows/release.yml:40"
       ]
     },
     {
@@ -982,7 +983,9 @@
       "declared_in": [
         "cmd/jjui/main.go:67"
       ],
-      "reads": []
+      "reads": [
+        "cmd/jjui/main.go:67"
+      ]
     },
     {
       "key": "JJUI_DEBUG",
@@ -1189,7 +1192,8 @@
         "e2e/Taskfile.yml:7"
       ],
       "reads": [
-        "e2e/compose.yaml:15"
+        "e2e/compose.yaml:15",
+        "e2e/compose.yaml:11"
       ]
     },
     {
@@ -1251,7 +1255,9 @@
       ],
       "reads": [
         "e2e/Dockerfile:28",
-        "e2e/Dockerfile:59"
+        "e2e/Dockerfile:59",
+        "e2e/Dockerfile:31",
+        "e2e/Dockerfile:32"
       ]
     },
     {
@@ -1299,7 +1305,9 @@
       "declared_in": [
         ".github/workflows/release.yml:44"
       ],
-      "reads": []
+      "reads": [
+        ".github/workflows/release.yml:44"
+      ]
     },
     {
       "key": "embedded default/*.toml and default/types.lua",
@@ -1312,6 +1320,28 @@
         "internal/config/loader.go:90",
         "internal/config/loader.go:317",
         "internal/config/loader.go:346"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/release.yml:30"
+      ]
+    },
+    {
+      "key": "GITHUB_REF",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/release.yml:30"
+      ]
+    },
+    {
+      "key": "XDG_CACHE_HOME",
+      "declared_in": [],
+      "reads": [
+        "internal/ui/exec_prompt/exec_prompt_test.go:20",
+        "internal/ui/quick_search/quick_search_test.go:20"
       ]
     }
   ],

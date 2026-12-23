@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "gitui",
   "commit": "d7214eccb3cac52ce3f8d9ca18f218671821eeee",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -616,6 +616,864 @@
       "has": "softprops/action-gh-release@v2",
       "what": "Create or update a GitHub release.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "make",
+        "release-mac"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:21",
+      "has": "release-mac:",
+      "what": "Build and package release-mac output without a registry push.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:21"
+          },
+          {
+            "name": "cargo",
+            "at": "Cargo.toml:1"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "make",
+        "release-mac-x86"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:29",
+      "has": "release-mac-x86:",
+      "what": "Build and package release-mac-x86 output without a registry push.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:29"
+          },
+          {
+            "name": "cargo",
+            "at": "Cargo.toml:1"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "make",
+        "release-win"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:37",
+      "has": "release-win:",
+      "what": "Build and package release-win output without a registry push.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:37"
+          },
+          {
+            "name": "cargo",
+            "at": "Cargo.toml:1"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "make",
+        "release-linux-musl"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:44",
+      "has": "release-linux-musl:",
+      "what": "Build and package release-linux-musl output without a registry push.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:44"
+          },
+          {
+            "name": "cargo",
+            "at": "Cargo.toml:1"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "make",
+        "release-linux-arm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:72",
+      "has": "release-linux-arm:",
+      "what": "Build and package release-linux-arm output without a registry push.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:72"
+          },
+          {
+            "name": "cargo",
+            "at": "Cargo.toml:1"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "make",
+        "test"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:40",
+      "has": "make test",
+      "what": "Run the workspace tests in the nightly matrix.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": ".github/workflows/nightly.yml:40"
+          },
+          {
+            "name": "cargo",
+            "at": "Cargo.toml:1"
+          }
+        ]
+      },
+      "runner": "nextest"
+    },
+    {
+      "kind": "builds",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "make",
+        "release-mac"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:71",
+      "has": "make release-mac",
+      "what": "Build the platform archive in the matching nightly matrix job.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": ".github/workflows/nightly.yml:71"
+          },
+          {
+            "name": "cargo",
+            "at": "Cargo.toml:1"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "make",
+        "release-linux-musl"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:79",
+      "has": "make release-linux-musl",
+      "what": "Build the platform archive in the matching nightly matrix job.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": ".github/workflows/nightly.yml:79"
+          },
+          {
+            "name": "cargo",
+            "at": "Cargo.toml:1"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "make",
+        "release-win"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:82",
+      "has": "make release-win",
+      "what": "Build the platform archive in the matching nightly matrix job.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": ".github/workflows/nightly.yml:82"
+          },
+          {
+            "name": "cargo",
+            "at": "Cargo.toml:1"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "make",
+        "release-linux-arm"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:85",
+      "has": "make release-linux-arm",
+      "what": "Build the platform archive in the matching nightly matrix job.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": ".github/workflows/nightly.yml:85"
+          },
+          {
+            "name": "cargo",
+            "at": "Cargo.toml:1"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "aws",
+        "s3",
+        "cp",
+        "./release/gitui-linux-armv7.tar.gz",
+        "$AWS_BUCKET_NAME"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:94",
+      "has": "aws s3 cp",
+      "what": "Upload the nightly gitui-linux-armv7.tar.gz to S3 on its matching runner.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "aws",
+            "at": ".github/workflows/nightly.yml:94"
+          }
+        ],
+        "env": [
+          {
+            "name": "AWS_ACCESS_KEY_ID"
+          },
+          {
+            "name": "AWS_SECRET_ACCESS_KEY"
+          },
+          {
+            "name": "AWS_DEFAULT_REGION"
+          },
+          {
+            "name": "AWS_BUCKET_NAME"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "aws",
+        "s3",
+        "cp",
+        "./release/gitui-linux-arm.tar.gz",
+        "$AWS_BUCKET_NAME"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:95",
+      "has": "aws s3 cp",
+      "what": "Upload the nightly gitui-linux-arm.tar.gz to S3 on its matching runner.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "aws",
+            "at": ".github/workflows/nightly.yml:95"
+          }
+        ],
+        "env": [
+          {
+            "name": "AWS_ACCESS_KEY_ID"
+          },
+          {
+            "name": "AWS_SECRET_ACCESS_KEY"
+          },
+          {
+            "name": "AWS_DEFAULT_REGION"
+          },
+          {
+            "name": "AWS_BUCKET_NAME"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "aws",
+        "s3",
+        "cp",
+        "./release/gitui-linux-aarch64.tar.gz",
+        "$AWS_BUCKET_NAME"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:96",
+      "has": "aws s3 cp",
+      "what": "Upload the nightly gitui-linux-aarch64.tar.gz to S3 on its matching runner.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "aws",
+            "at": ".github/workflows/nightly.yml:96"
+          }
+        ],
+        "env": [
+          {
+            "name": "AWS_ACCESS_KEY_ID"
+          },
+          {
+            "name": "AWS_SECRET_ACCESS_KEY"
+          },
+          {
+            "name": "AWS_DEFAULT_REGION"
+          },
+          {
+            "name": "AWS_BUCKET_NAME"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "aws",
+        "s3",
+        "cp",
+        "./release/gitui-linux-x86_64.tar.gz",
+        "$AWS_BUCKET_NAME"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:105",
+      "has": "aws s3 cp",
+      "what": "Upload the nightly gitui-linux-x86_64.tar.gz to S3 on its matching runner.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "aws",
+            "at": ".github/workflows/nightly.yml:105"
+          }
+        ],
+        "env": [
+          {
+            "name": "AWS_ACCESS_KEY_ID"
+          },
+          {
+            "name": "AWS_SECRET_ACCESS_KEY"
+          },
+          {
+            "name": "AWS_DEFAULT_REGION"
+          },
+          {
+            "name": "AWS_BUCKET_NAME"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "aws",
+        "s3",
+        "cp",
+        "./release/gitui-mac.tar.gz",
+        "$AWS_BUCKET_NAME"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:114",
+      "has": "aws s3 cp",
+      "what": "Upload the nightly gitui-mac.tar.gz to S3 on its matching runner.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "aws",
+            "at": ".github/workflows/nightly.yml:114"
+          }
+        ],
+        "env": [
+          {
+            "name": "AWS_ACCESS_KEY_ID"
+          },
+          {
+            "name": "AWS_SECRET_ACCESS_KEY"
+          },
+          {
+            "name": "AWS_DEFAULT_REGION"
+          },
+          {
+            "name": "AWS_BUCKET_NAME"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "aws",
+        "s3",
+        "cp",
+        "./release/gitui-mac-x86.tar.gz",
+        "$AWS_BUCKET_NAME"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:115",
+      "has": "aws s3 cp",
+      "what": "Upload the nightly gitui-mac-x86.tar.gz to S3 on its matching runner.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "aws",
+            "at": ".github/workflows/nightly.yml:115"
+          }
+        ],
+        "env": [
+          {
+            "name": "AWS_ACCESS_KEY_ID"
+          },
+          {
+            "name": "AWS_SECRET_ACCESS_KEY"
+          },
+          {
+            "name": "AWS_DEFAULT_REGION"
+          },
+          {
+            "name": "AWS_BUCKET_NAME"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "aws",
+        "s3",
+        "cp",
+        "./release/gitui-win.msi",
+        "$env:AWS_BUCKET_NAME"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:124",
+      "has": "aws s3 cp",
+      "what": "Upload the nightly gitui-win.msi to S3 on its matching runner.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "aws",
+            "at": ".github/workflows/nightly.yml:124"
+          }
+        ],
+        "env": [
+          {
+            "name": "AWS_ACCESS_KEY_ID"
+          },
+          {
+            "name": "AWS_SECRET_ACCESS_KEY"
+          },
+          {
+            "name": "AWS_DEFAULT_REGION"
+          },
+          {
+            "name": "AWS_BUCKET_NAME"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "aws",
+        "s3",
+        "cp",
+        "./release/gitui-win.tar.gz",
+        "$env:AWS_BUCKET_NAME"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:125",
+      "has": "aws s3 cp",
+      "what": "Upload the nightly gitui-win.tar.gz to S3 on its matching runner.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "aws",
+            "at": ".github/workflows/nightly.yml:125"
+          }
+        ],
+        "env": [
+          {
+            "name": "AWS_ACCESS_KEY_ID"
+          },
+          {
+            "name": "AWS_SECRET_ACCESS_KEY"
+          },
+          {
+            "name": "AWS_DEFAULT_REGION"
+          },
+          {
+            "name": "AWS_BUCKET_NAME"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/brew.yml:16",
+      "has": "mislav/bump-homebrew-formula-action@v3",
+      "what": "Submit the Homebrew formula update.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "mislav/bump-homebrew-formula-action@v3",
+        "job": "update_brew",
+        "conditional": true
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd.yml:127",
+      "has": "mislav/bump-homebrew-formula-action@v3",
+      "what": "Submit the Homebrew formula update. The release job restricts it to stable macOS builds.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "mislav/bump-homebrew-formula-action@v3",
+        "job": "release",
+        "conditional": true
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:18",
+      "has": "build-release:",
+      "what": "Build GitUI with Cargo in release mode.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:18"
+          },
+          {
+            "name": "cargo",
+            "at": "Makefile:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-linux-musl-debug"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:55",
+      "has": "build-linux-musl-debug:",
+      "what": "Build GitUI with Cargo for Linux with musl.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:55"
+          },
+          {
+            "name": "cargo",
+            "at": "Makefile:55"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-linux-musl-release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:58",
+      "has": "build-linux-musl-release:",
+      "what": "Build GitUI with Cargo for Linux with musl in release mode.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:58"
+          },
+          {
+            "name": "cargo",
+            "at": "Makefile:58"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "make",
+        "test-linux-musl"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:61",
+      "has": "test-linux-musl:",
+      "what": "Run workspace tests with cargo nextest for Linux with musl.",
+      "in_daodan": "not measured",
+      "runner": "cargo nextest",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:61"
+          },
+          {
+            "name": "cargo",
+            "at": "Makefile:61"
+          },
+          {
+            "name": "cargo-nextest",
+            "at": "Makefile:61"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "make",
+        "test-linux-arm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:69",
+      "has": "test-linux-arm:",
+      "what": "Run workspace tests with cargo nextest for Linux on ARM64.",
+      "in_daodan": "not measured",
+      "runner": "cargo nextest",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:69"
+          },
+          {
+            "name": "cargo",
+            "at": "Makefile:69"
+          },
+          {
+            "name": "cargo-nextest",
+            "at": "Makefile:69"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-linux-arm-debug"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:83",
+      "has": "build-linux-arm-debug:",
+      "what": "Build GitUI with Cargo for Linux on ARM64.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:83"
+          },
+          {
+            "name": "cargo",
+            "at": "Makefile:83"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-linux-arm-release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:88",
+      "has": "build-linux-arm-release:",
+      "what": "Build GitUI with Cargo for Linux on ARM64 in release mode.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:88"
+          },
+          {
+            "name": "cargo",
+            "at": "Makefile:88"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "gitui",
+      "root": ".",
+      "argv": [
+        "make",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:93",
+      "has": "test:",
+      "what": "Run workspace tests with cargo nextest.",
+      "in_daodan": "not measured",
+      "runner": "cargo nextest",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:93"
+          },
+          {
+            "name": "cargo",
+            "at": "Makefile:93"
+          },
+          {
+            "name": "cargo-nextest",
+            "at": "Makefile:93"
+          }
+        ]
+      }
     }
   ],
   "environment": [
@@ -650,6 +1508,435 @@
         "debug"
       ],
       "what": "Backtrace output for the Makefile debug run."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/cd.yml:25",
+        ".github/workflows/cd.yml:109"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path the runner supplies for step outputs."
+    },
+    {
+      "name": "GITHUB_PATH",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/cd.yml:74",
+        ".github/workflows/cd.yml:75",
+        ".github/workflows/ci.yml:203",
+        ".github/workflows/ci.yml:204",
+        ".github/workflows/nightly.yml:66",
+        ".github/workflows/nightly.yml:67"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path the job uses to append directories to the runner search path."
+    },
+    {
+      "name": "GITHUB_WORKSPACE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/cd.yml:68",
+        ".github/workflows/cd.yml:69",
+        ".github/workflows/cd.yml:71",
+        ".github/workflows/cd.yml:72",
+        ".github/workflows/cd.yml:74",
+        ".github/workflows/cd.yml:75",
+        ".github/workflows/ci.yml:197",
+        ".github/workflows/ci.yml:198",
+        ".github/workflows/ci.yml:200",
+        ".github/workflows/ci.yml:201",
+        ".github/workflows/ci.yml:203",
+        ".github/workflows/ci.yml:204",
+        ".github/workflows/nightly.yml:60",
+        ".github/workflows/nightly.yml:61",
+        ".github/workflows/nightly.yml:63",
+        ".github/workflows/nightly.yml:64",
+        ".github/workflows/nightly.yml:66",
+        ".github/workflows/nightly.yml:67"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Working directory assigned to the checked-out project by the runner."
+    },
+    {
+      "name": "GITHUB_REF",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/cd.yml:25"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Git reference for the workflow event."
+    },
+    {
+      "name": "BUILD_GIT_COMMIT_ID",
+      "secret": false,
+      "units": [
+        "gitui"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "build.rs:8"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by build.rs for compilation."
+    },
+    {
+      "name": "CARGO_PKG_VERSION",
+      "secret": false,
+      "units": [
+        "gitui"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "build.rs:37",
+        "build.rs:41"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Package version supplied by Cargo during compilation."
+    },
+    {
+      "name": "GITUI_BUILD_NAME",
+      "secret": false,
+      "units": [
+        "gitui"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "src/args.rs:108",
+        "src/popups/help.rs:83"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by args.rs for compilation."
+    },
+    {
+      "name": "GITUI_RELEASE",
+      "secret": false,
+      "units": [
+        "gitui"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "build.rs:36"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by build.rs for compilation."
+    },
+    {
+      "name": "GIT_DIR",
+      "secret": false,
+      "units": [
+        "gitui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/args.rs:182"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by args.rs for runtime configuration."
+    },
+    {
+      "name": "GIT_WORK_TREE",
+      "secret": false,
+      "units": [
+        "gitui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/args.rs:190"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by args.rs for runtime configuration."
+    },
+    {
+      "name": "GNUPGHOME",
+      "secret": false,
+      "units": [
+        "asyncgit"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "asyncgit/src/sync/sign.rs:642",
+        "asyncgit/src/sync/sign.rs:760",
+        "asyncgit/src/sync/sign.rs:912"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by sign.rs for runtime configuration."
+    },
+    {
+      "name": "SOURCE_DATE_EPOCH",
+      "secret": false,
+      "units": [
+        "gitui"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "build.rs:28"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by build.rs for compilation."
+    },
+    {
+      "name": "SSH_AUTH_SOCK",
+      "secret": false,
+      "units": [
+        "asyncgit"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "asyncgit/src/sync/sign.rs:1078"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by sign.rs for runtime configuration."
+    },
+    {
+      "name": "WAYLAND_DISPLAY",
+      "secret": false,
+      "units": [
+        "gitui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/clipboard.rs:119"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by clipboard.rs for runtime configuration."
+    },
+    {
+      "name": "AWS_ACCESS_KEY_ID",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/nightly.yml:90",
+        ".github/workflows/nightly.yml:101",
+        ".github/workflows/nightly.yml:110",
+        ".github/workflows/nightly.yml:120"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/nightly.yml:90",
+          "how": "secret",
+          "where": "ci"
+        },
+        {
+          "at": ".github/workflows/nightly.yml:101",
+          "how": "secret",
+          "where": "ci"
+        },
+        {
+          "at": ".github/workflows/nightly.yml:110",
+          "how": "secret",
+          "where": "ci"
+        },
+        {
+          "at": ".github/workflows/nightly.yml:120",
+          "how": "secret",
+          "where": "ci"
+        }
+      ],
+      "what": "Input supplied to the AWS CLI for nightly package uploads."
+    },
+    {
+      "name": "AWS_SECRET_ACCESS_KEY",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/nightly.yml:91",
+        ".github/workflows/nightly.yml:102",
+        ".github/workflows/nightly.yml:111",
+        ".github/workflows/nightly.yml:121"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/nightly.yml:91",
+          "how": "secret",
+          "where": "ci"
+        },
+        {
+          "at": ".github/workflows/nightly.yml:102",
+          "how": "secret",
+          "where": "ci"
+        },
+        {
+          "at": ".github/workflows/nightly.yml:111",
+          "how": "secret",
+          "where": "ci"
+        },
+        {
+          "at": ".github/workflows/nightly.yml:121",
+          "how": "secret",
+          "where": "ci"
+        }
+      ],
+      "what": "Input supplied to the AWS CLI for nightly package uploads."
+    },
+    {
+      "name": "AWS_DEFAULT_REGION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/nightly.yml:92",
+        ".github/workflows/nightly.yml:103",
+        ".github/workflows/nightly.yml:112",
+        ".github/workflows/nightly.yml:122"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/nightly.yml:92",
+          "how": "secret",
+          "where": "ci"
+        },
+        {
+          "at": ".github/workflows/nightly.yml:103",
+          "how": "secret",
+          "where": "ci"
+        },
+        {
+          "at": ".github/workflows/nightly.yml:112",
+          "how": "secret",
+          "where": "ci"
+        },
+        {
+          "at": ".github/workflows/nightly.yml:122",
+          "how": "secret",
+          "where": "ci"
+        }
+      ],
+      "what": "Input supplied to the AWS CLI for nightly package uploads."
+    },
+    {
+      "name": "AWS_BUCKET_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/nightly.yml:94",
+        ".github/workflows/nightly.yml:95",
+        ".github/workflows/nightly.yml:96",
+        ".github/workflows/nightly.yml:105",
+        ".github/workflows/nightly.yml:114",
+        ".github/workflows/nightly.yml:115",
+        ".github/workflows/nightly.yml:124",
+        ".github/workflows/nightly.yml:125"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/nightly.yml:10",
+          "where": "ci",
+          "how": "literal"
+        }
+      ],
+      "what": "Destination of the nightly package uploads."
+    },
+    {
+      "name": "COMMITTER_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/brew.yml:18",
+        ".github/workflows/cd.yml:130"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/brew.yml:18",
+          "where": "ci",
+          "how": "secret"
+        },
+        {
+          "at": ".github/workflows/cd.yml:130",
+          "where": "ci",
+          "how": "secret"
+        }
+      ],
+      "what": "Token for submitting the Homebrew formula change."
     }
   ],
   "logins": [],
@@ -657,14 +1944,20 @@
     {
       "class": "other_kind",
       "unit": "gitui",
-      "what": "Release archives, clippy, formatting and license reports are separate tasks.",
-      "why": "The Makefile packages or checks builds outside the primary lifecycle commands."
+      "what": "Clippy, formatting and license reports.",
+      "why": "Static checks and license reports have no lifecycle command kind."
     },
     {
       "class": "external_account_required",
       "unit": "gitui",
       "what": "Remote Git operations use current repository credentials when required.",
       "why": "The local terminal workflow has no separate GitUI sign-in."
+    },
+    {
+      "what": "No local application login",
+      "why": "The terminal app delegates Git and SSH operations to the Git back end and platform key agent. The repository browser and configuration do not implement a user sign-in form or an account service.",
+      "class": "no_login",
+      "unit": "gitui"
     }
   ]
 }

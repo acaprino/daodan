@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "iced-lib",
   "commit": "280cd8f8a6e6478417872597800131e8cbd2bfa6",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "starts",
@@ -21,7 +21,22 @@
       "grade": "dichiarato",
       "in_daodan": "not measured",
       "from_docs": true,
-      "surface": "desktop"
+      "surface": "desktop",
+      "also_in": [
+        "examples/tour/README.md:23"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -41,7 +56,60 @@
       "in_daodan": "not measured",
       "from_docs": true,
       "surface": "desktop",
-      "interface": "Todos example"
+      "interface": "Todos example",
+      "also_in": [
+        "examples/todos/README.md:15"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "todos",
+        "--features",
+        "tester"
+      ],
+      "declared_in": "examples/todos/Cargo.toml:9",
+      "has": "tester = [\"iced/tester\"]",
+      "what": "Open the Todos example inside the test recorder, which records the interactions as an .ice test and plays recorded tests.",
+      "unit": "todos",
+      "root": ".",
+      "source": "convention",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "interface": "Test recorder",
+      "configured_in": "Cargo.toml:53",
+      "evidence": [
+        "src/application.rs:198"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      },
+      "note": "With this feature the recorder replaces the devtools (src/application.rs:202). No page documents the command; todos is the only example that declares the feature."
     },
     {
       "kind": "starts",
@@ -60,7 +128,23 @@
       "grade": "dichiarato",
       "in_daodan": "not measured",
       "from_docs": true,
-      "surface": "desktop"
+      "surface": "desktop",
+      "also_in": [
+        "examples/game_of_life/README.md:15"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      },
+      "interface": "Game of Life example"
     },
     {
       "kind": "starts",
@@ -79,32 +163,19 @@
       "grade": "dichiarato",
       "in_daodan": "not measured",
       "from_docs": true,
-      "surface": "desktop"
-    },
-    {
-      "kind": "builds",
-      "argv": [
-        "cargo",
-        "build",
-        "--verbose",
-        "--profile",
-        "release-opt",
-        "--package",
-        "todos"
+      "surface": "desktop",
+      "also_in": [
+        "examples/styling/README.md:12"
       ],
-      "declared_in": ".github/workflows/build.yml:20",
-      "has": "cargo build --verbose --profile release-opt --package todos",
-      "what": "Build the optimized Linux example binary.",
-      "unit": "todos",
-      "root": ".",
-      "source": "ci",
-      "grade": "dichiarato",
-      "in_daodan": "not measured",
       "needs": {
         "tools": [
           {
-            "name": "Linux libxkbcommon-dev",
-            "at": ".github/workflows/build.yml:18"
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
           }
         ]
       }
@@ -120,19 +191,65 @@
         "--package",
         "todos"
       ],
-      "declared_in": ".github/workflows/build.yml:49",
+      "declared_in": ".github/workflows/build.yml:20",
       "has": "cargo build --verbose --profile release-opt --package todos",
-      "what": "Build the optimized Windows example binary.",
+      "what": "Build the optimized Linux example binary; the job uploads it as a CI artifact and publishes nothing.",
       "unit": "todos",
       "root": ".",
       "source": "ci",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "note": "CI adjusts CRT linkage and the example subsystem before the build.",
+      "needs": {
+        "tools": [
+          {
+            "name": "Linux libxkbcommon-dev",
+            "at": ".github/workflows/build.yml:18"
+          }
+        ]
+      },
+      "platform": "linux",
+      "configured_in": "Cargo.toml:137",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "install",
+            "-y",
+            "libxkbcommon-dev"
+          ],
+          "declared_in": ".github/workflows/build.yml:18"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "argv": [
+        "cargo",
+        "build",
+        "--verbose",
+        "--profile",
+        "release-opt",
+        "--package",
+        "todos"
+      ],
+      "declared_in": ".github/workflows/build.yml:49",
+      "has": "cargo build --verbose --profile release-opt --package todos",
+      "what": "Build the optimized Windows example binary; the job uploads it as a CI artifact and publishes nothing.",
+      "unit": "todos",
+      "root": ".",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "Before the build CI appends the static CRT flags to .cargo/config and inserts the windows_subsystem attribute at the top of examples/todos/src/main.rs, so that the program opens no console.",
       "also_in": [
         ".github/workflows/build.yml:43",
+        ".github/workflows/build.yml:44",
         ".github/workflows/build.yml:47"
-      ]
+      ],
+      "platform": "windows",
+      "configured_in": "Cargo.toml:137"
     },
     {
       "kind": "builds",
@@ -147,7 +264,7 @@
       ],
       "declared_in": ".github/workflows/build.yml:64",
       "has": "cargo build --verbose --profile release-opt --package todos",
-      "what": "Build the optimized macOS example binary.",
+      "what": "Build the optimized macOS example binary; the job uploads it as a CI artifact and publishes nothing.",
       "unit": "todos",
       "root": ".",
       "source": "ci",
@@ -155,6 +272,16 @@
       "in_daodan": "not measured",
       "env": {
         "MACOSX_DEPLOYMENT_TARGET": "10.14"
+      },
+      "platform": "macos",
+      "configured_in": "Cargo.toml:137",
+      "needs": {
+        "env": [
+          {
+            "name": "MACOSX_DEPLOYMENT_TARGET",
+            "at": ".github/workflows/build.yml:63"
+          }
+        ]
       }
     },
     {
@@ -186,7 +313,7 @@
       ],
       "declared_in": ".github/workflows/build.yml:27",
       "has": "cargo deb --no-build",
-      "what": "Package the previously built Linux example as a Debian archive.",
+      "what": "Package the previously built Linux example as a Debian archive; the job uploads it as a CI artifact and publishes nothing.",
       "unit": "todos",
       "root": ".",
       "source": "ci",
@@ -215,7 +342,10 @@
           ],
           "declared_in": ".github/workflows/build.yml:20"
         }
-      ]
+      ],
+      "configured_in": "examples/todos/Cargo.toml:36",
+      "note": "The next step renames the archive to iced_todos-x86_64-debian-linux-gnu.deb (.github/workflows/build.yml:29).",
+      "platform": "linux"
     },
     {
       "kind": "prepares",
@@ -247,8 +377,8 @@
         "aarch64-unknown-linux-gnu"
       ],
       "declared_in": ".github/workflows/build.yml:81",
-      "has": "cross build --verbose",
-      "what": "Cross-compile the optimized Todos binary for aarch64-unknown-linux-gnu.",
+      "has": "--package todos --target aarch64-unknown-linux-gnu",
+      "what": "Cross-compile the optimized Todos binary for aarch64-unknown-linux-gnu in the image Cross.toml names; the job uploads it as a CI artifact and publishes nothing.",
       "unit": "todos",
       "root": ".",
       "source": "ci",
@@ -264,7 +394,16 @@
           ],
           "declared_in": ".github/workflows/build.yml:79"
         }
-      ]
+      ],
+      "configured_in": "Cross.toml:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "cross build image",
+            "at": "Cross.toml:2"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -280,8 +419,8 @@
         "armv7-unknown-linux-gnueabihf"
       ],
       "declared_in": ".github/workflows/build.yml:88",
-      "has": "cross build --verbose",
-      "what": "Cross-compile the optimized Todos binary for armv7-unknown-linux-gnueabihf.",
+      "has": "--package todos --target armv7-unknown-linux-gnueabihf",
+      "what": "Cross-compile the optimized Todos binary for armv7-unknown-linux-gnueabihf in the image Cross.toml names; the job uploads it as a CI artifact and publishes nothing.",
       "unit": "todos",
       "root": ".",
       "source": "ci",
@@ -297,7 +436,16 @@
           ],
           "declared_in": ".github/workflows/build.yml:79"
         }
-      ]
+      ],
+      "configured_in": "Cross.toml:5",
+      "needs": {
+        "tools": [
+          {
+            "name": "cross build image",
+            "at": "Cross.toml:6"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -409,7 +557,7 @@
       ],
       "declared_in": ".github/workflows/test.yml:26",
       "has": "cargo test --verbose --workspace",
-      "what": "Run the standard workspace tests.",
+      "what": "Run the standard workspace tests: unit tests in the crates, integration tests in runtime/tests and widget/tests, documentation tests, and the counter example driven through the simulator.",
       "unit": null,
       "root": ".",
       "source": "ci",
@@ -431,6 +579,16 @@
             "name": "Linux libxkbcommon-dev and libgtk-3-dev",
             "at": ".github/workflows/test.yml:23"
           }
+        ],
+        "env": [
+          {
+            "name": "RUSTFLAGS",
+            "at": ".github/workflows/test.yml:7"
+          },
+          {
+            "name": "ICED_TEST_BACKEND",
+            "at": ".github/workflows/test.yml:8"
+          }
         ]
       },
       "targets": [
@@ -440,10 +598,19 @@
         "iced_graphics",
         "iced_highlighter",
         "iced_runtime",
+        "iced_test",
         "iced_vello_cpu",
         "iced_wgpu",
         "iced_widget",
-        "iced_winit"
+        "iced_winit",
+        "counter"
+      ],
+      "evidence": [
+        "src/error.rs:33",
+        "runtime/tests/user_interface.rs",
+        "widget/tests/scrollable.rs",
+        "test/src/lib.rs:8",
+        "examples/counter/src/main.rs:42"
       ]
     },
     {
@@ -457,8 +624,8 @@
         "--ignored"
       ],
       "declared_in": ".github/workflows/test.yml:27",
-      "has": "cargo test --verbose --workspace",
-      "what": "Run the ignored workspace tests.",
+      "has": "cargo test --verbose --workspace -- --ignored",
+      "what": "Run the tests marked as ignored: the slow Markdown parsing and fuzz tests of the widgets, the theme snapshots of styling, and the simulator and recorded .ice tests of todos.",
       "unit": null,
       "root": ".",
       "source": "ci",
@@ -480,8 +647,30 @@
             "name": "Linux libxkbcommon-dev and libgtk-3-dev",
             "at": ".github/workflows/test.yml:23"
           }
+        ],
+        "env": [
+          {
+            "name": "RUSTFLAGS",
+            "at": ".github/workflows/test.yml:7"
+          },
+          {
+            "name": "ICED_TEST_BACKEND",
+            "at": ".github/workflows/test.yml:8"
+          }
         ]
-      }
+      },
+      "targets": [
+        "iced_widget",
+        "styling",
+        "todos"
+      ],
+      "evidence": [
+        "widget/tests/markdown.rs:261",
+        "widget/tests/markdown.rs:522",
+        "examples/styling/src/main.rs:205",
+        "examples/todos/src/main.rs:626",
+        "examples/todos/src/main.rs:654"
+      ]
     },
     {
       "kind": "tests",
@@ -493,7 +682,7 @@
         "--all-features"
       ],
       "declared_in": ".github/workflows/test.yml:28",
-      "has": "cargo test --verbose --workspace",
+      "has": "cargo test --verbose --workspace --all-features",
       "what": "Run workspace tests with all features.",
       "unit": null,
       "root": ".",
@@ -516,8 +705,32 @@
             "name": "Linux libxkbcommon-dev and libgtk-3-dev",
             "at": ".github/workflows/test.yml:23"
           }
+        ],
+        "env": [
+          {
+            "name": "RUSTFLAGS",
+            "at": ".github/workflows/test.yml:7"
+          },
+          {
+            "name": "ICED_TEST_BACKEND",
+            "at": ".github/workflows/test.yml:8"
+          }
         ]
-      }
+      },
+      "targets": [
+        "iced",
+        "iced_core",
+        "iced_futures",
+        "iced_graphics",
+        "iced_highlighter",
+        "iced_runtime",
+        "iced_test",
+        "iced_vello_cpu",
+        "iced_wgpu",
+        "iced_widget",
+        "iced_winit",
+        "counter"
+      ]
     },
     {
       "kind": "builds",
@@ -625,6 +838,1385 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "arc"
+      ],
+      "declared_in": "examples/arc/README.md:11",
+      "has": "cargo run --package arc",
+      "what": "Open the canvas example that animates a rotating arc.",
+      "unit": "arc",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "bezier_tool"
+      ],
+      "declared_in": "examples/bezier_tool/README.md:13",
+      "has": "cargo run --package bezier_tool",
+      "what": "Open the drawing tool for Bezier curves on a canvas.",
+      "unit": "bezier_tool",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "checkbox"
+      ],
+      "declared_in": "examples/checkbox/README.md:9",
+      "has": "cargo run --package checkbox",
+      "what": "Open the checkbox example.",
+      "unit": "checkbox",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "clock"
+      ],
+      "declared_in": "examples/clock/README.md:13",
+      "has": "cargo run --package clock",
+      "what": "Open the analogue clock drawn on a canvas with the current time.",
+      "unit": "clock",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "color_palette"
+      ],
+      "declared_in": "examples/color_palette/README.md:12",
+      "has": "cargo run --package color_palette",
+      "what": "Open the palette generator that starts from a root color.",
+      "unit": "color_palette",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "combo_box"
+      ],
+      "declared_in": "examples/combo_box/README.md:15",
+      "has": "cargo run --package combo_box",
+      "what": "Open the searchable dropdown example.",
+      "unit": "combo_box",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "counter"
+      ],
+      "declared_in": "examples/counter/README.md:13",
+      "has": "cargo run --package counter",
+      "what": "Open the classic counter in a native window.",
+      "unit": "counter",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "custom_widget"
+      ],
+      "declared_in": "examples/custom_widget/README.md:13",
+      "has": "cargo run --package custom_widget",
+      "what": "Open the example of a custom widget that draws a circle.",
+      "unit": "custom_widget",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "download_progress"
+      ],
+      "declared_in": "examples/download_progress/README.md:14",
+      "has": "cargo run --package download_progress",
+      "what": "Open the example that downloads files over HTTP and shows their progress.",
+      "unit": "download_progress",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ],
+        "services": [
+          {
+            "name": "Hugging Face",
+            "at": "examples/download_progress/src/main.rs:116"
+          }
+        ]
+      },
+      "interface": "Download progress example"
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "events"
+      ],
+      "declared_in": "examples/events/README.md:9",
+      "has": "cargo run --package events",
+      "what": "Open the log of native window and input events.",
+      "unit": "events",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "exit"
+      ],
+      "declared_in": "examples/exit/README.md:9",
+      "has": "cargo run --package exit",
+      "what": "Open the example that closes its own window on request.",
+      "unit": "exit",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "geometry"
+      ],
+      "declared_in": "examples/geometry/README.md:13",
+      "has": "cargo run --package geometry",
+      "what": "Open the example that draws colored geometry with a mesh primitive.",
+      "unit": "geometry",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "integration"
+      ],
+      "declared_in": "examples/integration/README.md:13",
+      "has": "cargo run --package integration",
+      "what": "Open an existing wgpu scene with Iced controls drawn on top.",
+      "unit": "integration",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      },
+      "interface": "Integration example"
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "loading_spinners"
+      ],
+      "declared_in": "examples/loading_spinners/README.md:7",
+      "has": "cargo run --package loading_spinners",
+      "what": "Open the animated loading spinners.",
+      "unit": "loading_spinners",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "pane_grid"
+      ],
+      "declared_in": "examples/pane_grid/README.md:23",
+      "has": "cargo run --package pane_grid",
+      "what": "Open the grid of panes that can be split, resized and rearranged.",
+      "unit": "pane_grid",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "pick_list"
+      ],
+      "declared_in": "examples/pick_list/README.md:15",
+      "has": "cargo run --package pick_list",
+      "what": "Open the dropdown selection example.",
+      "unit": "pick_list",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "pokedex"
+      ],
+      "declared_in": "examples/pokedex/README.md:12",
+      "has": "cargo run --package pokedex",
+      "what": "Open the example that loads a random Pokemon entry and its picture over HTTP.",
+      "unit": "pokedex",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ],
+        "services": [
+          {
+            "name": "PokéAPI",
+            "at": "examples/pokedex/src/main.rs:142"
+          },
+          {
+            "name": "GitHub",
+            "at": "examples/pokedex/src/main.rs:170"
+          }
+        ]
+      },
+      "interface": "Pokedex example"
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "progress_bar"
+      ],
+      "declared_in": "examples/progress_bar/README.md:13",
+      "has": "cargo run --package progress_bar",
+      "what": "Open the progress bar driven by a slider.",
+      "unit": "progress_bar",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "qr_code"
+      ],
+      "declared_in": "examples/qr_code/README.md:13",
+      "has": "cargo run --package qr_code",
+      "what": "Open the QR code generator.",
+      "unit": "qr_code",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "scrollable"
+      ],
+      "declared_in": "examples/scrollable/README.md:14",
+      "has": "cargo run --package scrollable",
+      "what": "Open the showcase of scrollable containers.",
+      "unit": "scrollable",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "sierpinski_triangle"
+      ],
+      "declared_in": "examples/sierpinski_triangle/README.md:13",
+      "has": "cargo run --package sierpinski_triangle",
+      "what": "Open the Sierpinski triangle drawn from the points the person adds.",
+      "unit": "sierpinski_triangle",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "slider"
+      ],
+      "declared_in": "examples/slider/README.md:13",
+      "has": "cargo run --package slider",
+      "what": "Open the horizontal and vertical slider example.",
+      "unit": "slider",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "solar_system"
+      ],
+      "declared_in": "examples/solar_system/README.md:13",
+      "has": "cargo run --package solar_system",
+      "what": "Open the animated solar system.",
+      "unit": "solar_system",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      },
+      "interface": "Solar system example"
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "stopwatch"
+      ],
+      "declared_in": "examples/stopwatch/README.md:13",
+      "has": "cargo run --package stopwatch",
+      "what": "Open the stopwatch with its start, stop and reset buttons.",
+      "unit": "stopwatch",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "svg"
+      ],
+      "declared_in": "examples/svg/README.md:13",
+      "has": "cargo run --package svg",
+      "what": "Open the example that renders an SVG drawing.",
+      "unit": "svg",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "websocket"
+      ],
+      "declared_in": "examples/websocket/README.md:12",
+      "has": "cargo run --package websocket",
+      "what": "Open the echo client; the same process also starts the local WebSocket server it connects to.",
+      "unit": "websocket",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ]
+      },
+      "port": 3030,
+      "port_in": "examples/websocket/src/echo/server.rs:34",
+      "interface": "WebSocket example"
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "<example>"
+      ],
+      "declared_in": "examples/README.md:103",
+      "has": "cargo run --package <example>",
+      "what": "Open any other example by its package name: the 24 targets have no page of their own.",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "component",
+        "custom_quad",
+        "custom_shader",
+        "delineate",
+        "editor",
+        "ferris",
+        "gallery",
+        "gradient",
+        "layout",
+        "lazy",
+        "loupe",
+        "markdown",
+        "modal",
+        "multi_window",
+        "multitouch",
+        "sandpiles",
+        "screenshot",
+        "system_information",
+        "table",
+        "text",
+        "the_matrix",
+        "toast",
+        "url_handler",
+        "vectorial_text"
+      ],
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "desktop",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          }
+        ],
+        "services": [
+          {
+            "name": "Civitai API",
+            "at": "examples/gallery/src/civitai.rs:28"
+          }
+        ]
+      },
+      "note": "Only the gallery example needs the Civitai API; the markdown example also loads the remote images its document names (examples/markdown/src/main.rs:321)."
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "cargo",
+        "run",
+        "--package",
+        "changelog"
+      ],
+      "declared_in": "examples/changelog/Cargo.toml:2",
+      "has": "name = \"changelog\"",
+      "also_in": [
+        "examples/README.md:103"
+      ],
+      "unit": "changelog",
+      "root": ".",
+      "source": "convention",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "what": "Open the maintainers' tool that lists merged pull requests with git, reads each one from GitHub and writes the reviewed entries into CHANGELOG.md.",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "Linux: libxkbcommon and a windowing and graphics stack",
+            "at": "DEPENDENCIES.md:18"
+          },
+          {
+            "name": "git",
+            "at": "examples/changelog/src/changelog.rs:292"
+          }
+        ],
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": "examples/changelog/src/changelog.rs:354"
+          }
+        ],
+        "files": [
+          {
+            "name": "CHANGELOG.md in the working folder",
+            "at": "examples/changelog/src/changelog.rs:40"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "examples/changelog/src/changelog.rs:345"
+          }
+        ]
+      },
+      "note": "It also needs the remote branch origin/latest (examples/changelog/src/changelog.rs:298). It changes CHANGELOG.md in the working folder.",
+      "interface": "Changelog generator"
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "trunk",
+        "serve"
+      ],
+      "declared_in": "examples/counter/README.md:20",
+      "has": "trunk serve",
+      "what": "Build the counter example for WebAssembly and serve its web page.",
+      "unit": "counter",
+      "root": "examples/counter",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "web",
+      "configured_in": "examples/counter/index.html:10",
+      "needs": {
+        "tools": [
+          {
+            "name": "trunk",
+            "at": "examples/counter/README.md:16"
+          },
+          {
+            "name": "Rust wasm32-unknown-unknown target",
+            "at": ".github/workflows/check.yml:10"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "trunk",
+        "serve"
+      ],
+      "declared_in": "examples/todos/README.md:22",
+      "has": "trunk serve",
+      "what": "Build the todos example for WebAssembly and serve its web page.",
+      "unit": "todos",
+      "root": "examples/todos",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "web",
+      "configured_in": "examples/todos/index.html:10",
+      "needs": {
+        "tools": [
+          {
+            "name": "trunk",
+            "at": "examples/todos/README.md:18"
+          },
+          {
+            "name": "Rust wasm32-unknown-unknown target",
+            "at": ".github/workflows/check.yml:10"
+          }
+        ]
+      },
+      "interface": "Todos example"
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "trunk",
+        "serve"
+      ],
+      "declared_in": "examples/tour/README.md:30",
+      "has": "trunk serve",
+      "what": "Build the tour example for WebAssembly and serve its web page.",
+      "unit": "tour",
+      "root": "examples/tour",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "surface": "web",
+      "configured_in": "examples/tour/index.html:10",
+      "needs": {
+        "tools": [
+          {
+            "name": "trunk",
+            "at": "examples/tour/README.md:26"
+          },
+          {
+            "name": "Rust wasm32-unknown-unknown target",
+            "at": ".github/workflows/check.yml:10"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "argv": [
+        "trunk",
+        "serve"
+      ],
+      "declared_in": "examples/download_progress/index.html:10",
+      "has": "data-bin=\"download_progress\"",
+      "what": "Build the download example for WebAssembly and serve its web page.",
+      "unit": "download_progress",
+      "root": "examples/download_progress",
+      "source": "convention",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "needs": {
+        "tools": [
+          {
+            "name": "trunk",
+            "at": "examples/download_progress/index.html:10"
+          },
+          {
+            "name": "Rust wasm32-unknown-unknown target",
+            "at": ".github/workflows/check.yml:10"
+          }
+        ],
+        "services": [
+          {
+            "name": "Hugging Face",
+            "at": "examples/download_progress/src/main.rs:116"
+          }
+        ]
+      },
+      "note": "The page carries the trunk directives of the other web examples, but its README documents only the native run.",
+      "interface": "Download progress example"
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "libxkbcommon-dev"
+      ],
+      "declared_in": ".github/workflows/build.yml:18",
+      "has": "sudo apt-get install -y libxkbcommon-dev",
+      "what": "Install the keyboard library headers the Linux build of the example needs.",
+      "unit": "todos",
+      "root": ".",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "-qq",
+            "update"
+          ],
+          "declared_in": ".github/workflows/build.yml:17"
+        }
+      ],
+      "note": "The step exports DEBIAN_FRONTED, a misspelling of DEBIAN_FRONTEND, so the variable has no effect on apt."
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "libxkbcommon-dev",
+        "libgtk-3-dev"
+      ],
+      "declared_in": ".github/workflows/test.yml:23",
+      "has": "sudo apt-get install -y libxkbcommon-dev libgtk-3-dev",
+      "also_in": [
+        ".github/workflows/lint.yml:15"
+      ],
+      "what": "Install the Linux system libraries the workspace tests and lints need.",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "-qq",
+            "update"
+          ],
+          "declared_in": ".github/workflows/test.yml:22"
+        }
+      ],
+      "note": "The step exports DEBIAN_FRONTED, a misspelling of DEBIAN_FRONTEND, so the variable has no effect on apt."
+    },
+    {
+      "kind": "prepares",
+      "argv": [
+        "cargo",
+        "install",
+        "--locked",
+        "--git",
+        "https://github.com/iced-rs/comet.git",
+        "--rev",
+        "6f5ba89410d407f5c7b5f5d915804594ba24a92d"
+      ],
+      "declared_in": "devtools/src/comet.rs:58",
+      "has": "https://github.com/iced-rs/comet.git",
+      "also_in": [
+        "devtools/src/lib.rs:455"
+      ],
+      "what": "Install the companion debugger at the revision the devtools accept; the overlay shows this command and runs it when the person confirms.",
+      "unit": "iced_devtools",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "configured_in": "devtools/src/comet.rs:5",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "devtools/src/comet.rs:58"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "debug",
+      "argv": [
+        "iced_comet"
+      ],
+      "declared_in": "devtools/src/comet.rs:34",
+      "has": "Command::new(\"iced_comet\")",
+      "what": "Open the companion debugger with performance metrics and time travel; the devtools start it when the person presses F12 in an app built with the debug feature.",
+      "unit": "iced_devtools",
+      "root": ".",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "surface": "desktop",
+      "configured_in": "Cargo.toml:47",
+      "also_in": [
+        "devtools/src/lib.rs:380",
+        "devtools/src/lib.rs:203"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "install",
+            "--locked",
+            "--git",
+            "https://github.com/iced-rs/comet.git",
+            "--rev",
+            "6f5ba89410d407f5c7b5f5d915804594ba24a92d"
+          ],
+          "declared_in": "devtools/src/comet.rs:58"
+        }
+      ],
+      "note": "Its source is in the iced-rs/comet repository. It listens on the port and the debugged app connects to it as a client (beacon/src/client.rs:229), at the address of ICED_BEACON_SERVER_ADDRESS when that is set. 34 of the 55 examples enable the debug feature in their manifest, so their usual cargo run is enough; todos also enables time-travel (examples/todos/Cargo.toml:13).",
+      "interface": "Comet debugger",
+      "port": 9167,
+      "port_in": "beacon/src/client.rs:222"
+    },
+    {
+      "kind": "tests",
+      "argv": [
+        "cargo",
+        "bench",
+        "--bench",
+        "wgpu",
+        "--features",
+        "canvas"
+      ],
+      "runner": "criterion",
+      "declared_in": "Cargo.toml:128",
+      "has": "name = \"wgpu\"",
+      "what": "Benchmark: measure canvas, layered text and text shaping on the GPU renderer.",
+      "unit": "iced",
+      "root": ".",
+      "source": "convention",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "evidence": [
+        "benches/wgpu.rs:11",
+        "Cargo.toml:130"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          },
+          {
+            "name": "graphics adapter supported by wgpu",
+            "at": "benches/wgpu.rs:23"
+          }
+        ]
+      },
+      "note": "No workflow runs it; the lint alias only compiles the benchmarks."
+    },
+    {
+      "kind": "tests",
+      "argv": [
+        "cargo",
+        "bench",
+        "--bench",
+        "cpu",
+        "--features",
+        "canvas"
+      ],
+      "runner": "criterion",
+      "declared_in": "Cargo.toml:133",
+      "has": "name = \"cpu\"",
+      "what": "Benchmark: measure drawing a long text and a small application on the software renderer.",
+      "unit": "iced",
+      "root": ".",
+      "source": "convention",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "evidence": [
+        "benches/cpu.rs:15",
+        "Cargo.toml:135"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.93 or newer",
+            "at": "Cargo.toml:178"
+          }
+        ]
+      },
+      "note": "No workflow runs it; the lint alias only compiles the benchmarks."
+    },
+    {
+      "kind": "builds",
+      "argv": [
+        "cargo",
+        "doc",
+        "--no-deps",
+        "--all-features",
+        "-p",
+        "futures-core",
+        "-p",
+        "iced_beacon",
+        "-p",
+        "iced_core",
+        "-p",
+        "iced_debug",
+        "-p",
+        "iced_devtools",
+        "-p",
+        "iced_futures",
+        "-p",
+        "iced_graphics",
+        "-p",
+        "iced_highlighter",
+        "-p",
+        "iced_renderer",
+        "-p",
+        "iced_runtime",
+        "-p",
+        "iced_vello_cpu",
+        "-p",
+        "iced_wgpu",
+        "-p",
+        "iced_widget",
+        "-p",
+        "iced_winit",
+        "-p",
+        "iced_test",
+        "-p",
+        "iced"
+      ],
+      "declared_in": ".github/workflows/document.yml:16",
+      "has": "cargo doc --no-deps --all-features",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "iced_beacon",
+        "iced_core",
+        "iced_debug",
+        "iced_devtools",
+        "iced_futures",
+        "iced_graphics",
+        "iced_highlighter",
+        "iced_renderer",
+        "iced_runtime",
+        "iced_vello_cpu",
+        "iced_wgpu",
+        "iced_widget",
+        "iced_winit",
+        "iced_test",
+        "iced"
+      ],
+      "root": ".",
+      "source": "ci",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "env": {
+        "RUSTDOCFLAGS": "--cfg docsrs"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust nightly-2026-02-20",
+            "at": ".github/workflows/document.yml:11"
+          }
+        ],
+        "env": [
+          {
+            "name": "RUSTDOCFLAGS",
+            "at": ".github/workflows/document.yml:15"
+          }
+        ]
+      },
+      "what": "Generate the API reference of the library crates and of the futures-core dependency; on every push and pull request.",
+      "note": "iced_program, iced_selector and iced_tester are not in the list."
+    },
+    {
       "kind": "deploys",
       "unit": null,
       "whole_system": true,
@@ -641,8 +2233,88 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/document.yml:39",
       "has": "peaceiris/actions-gh-pages@v3",
-      "what": "Publish the site on GitHub Pages.",
-      "in_daodan": "not measured"
+      "what": "Publish the generated API reference to the iced-rs/docs repository, which serves docs.iced.rs through GitHub Pages; only on the master branch.",
+      "in_daodan": "not measured",
+      "targets": [
+        "iced_beacon",
+        "iced_core",
+        "iced_debug",
+        "iced_devtools",
+        "iced_futures",
+        "iced_graphics",
+        "iced_highlighter",
+        "iced_renderer",
+        "iced_runtime",
+        "iced_vello_cpu",
+        "iced_wgpu",
+        "iced_widget",
+        "iced_winit",
+        "iced_test",
+        "iced"
+      ],
+      "configured_in": ".github/workflows/document.yml:42",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "doc",
+            "--no-deps",
+            "--all-features",
+            "-p",
+            "futures-core",
+            "-p",
+            "iced_beacon",
+            "-p",
+            "iced_core",
+            "-p",
+            "iced_debug",
+            "-p",
+            "iced_devtools",
+            "-p",
+            "iced_futures",
+            "-p",
+            "iced_graphics",
+            "-p",
+            "iced_highlighter",
+            "-p",
+            "iced_renderer",
+            "-p",
+            "iced_runtime",
+            "-p",
+            "iced_vello_cpu",
+            "-p",
+            "iced_wgpu",
+            "-p",
+            "iced_widget",
+            "-p",
+            "iced_winit",
+            "-p",
+            "iced_test",
+            "-p",
+            "iced"
+          ],
+          "declared_in": ".github/workflows/document.yml:16"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cp",
+            "docs/redirect.html",
+            "target/doc/index.html"
+          ],
+          "declared_in": ".github/workflows/document.yml:36"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DOCS_DEPLOY_KEY",
+            "at": ".github/workflows/document.yml:41"
+          }
+        ]
+      },
+      "note": "The step before writes the custom domain into target/doc/CNAME (.github/workflows/document.yml:34)."
     }
   ],
   "environment": [
@@ -653,53 +2325,90 @@
       "read_in": [
         ".github/workflows/build.yml:64"
       ],
-      "default_in": ".github/workflows/build.yml:63",
+      "default_in": null,
       "units": [
         "todos"
       ],
       "used_for": [
         "builds"
       ],
-      "what": "Minimum macOS deployment target selected by the native CI task."
+      "what": "Minimum macOS deployment target selected by the native CI task.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:63",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "RUSTFLAGS",
       "secret": false,
       "required": false,
       "read_in": [
-        ".github/workflows/test.yml:26"
+        ".github/workflows/test.yml:26",
+        ".github/workflows/test.yml:27",
+        ".github/workflows/test.yml:28"
       ],
-      "default_in": ".github/workflows/test.yml:7",
+      "default_in": null,
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "what": "Flags for the Rust compiler, read by Cargo. CI denies warnings with it; the suggested Nix shells add the path of the graphics libraries.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:7",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "DEPENDENCIES.md:40",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "DEPENDENCIES.md:85",
+          "how": "literal"
+        }
+      ],
       "units": [
         "iced"
-      ],
-      "used_for": [
-        "tests"
-      ],
-      "what": "Rust flags treating warnings as errors in the CI workspace matrix."
+      ]
     },
     {
       "name": "ICED_TEST_BACKEND",
       "secret": false,
       "required": false,
       "read_in": [
-        "test/src/simulator.rs:67"
+        "test/src/simulator.rs:67",
+        "test/src/emulator.rs:99"
       ],
-      "default_in": ".github/workflows/test.yml:8",
+      "default_in": null,
       "units": [
         "iced_test"
       ],
       "used_for": [
         "tests"
       ],
-      "what": "Selects the image and snapshot renderer. CI uses vello_cpu."
+      "what": "Name of the headless renderer of the simulator and the emulator: wgpu, or vello-cpu, vello_cpu or software for the software one (vello_cpu/src/lib.rs:820). Without it the first renderer that starts is used. CI uses vello_cpu, which the stored snapshots are named after.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:8",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "DOCS_DEPLOY_KEY",
       "secret": true,
       "required": false,
       "units": [],
-      "read_in": ".github/workflows/document.yml:41",
+      "read_in": [
+        ".github/workflows/document.yml:41"
+      ],
       "default_in": null,
       "set_in": [
         {
@@ -711,22 +2420,317 @@
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "SSH deploy key with write access to the iced-rs/docs repository. Only the publication of the API reference on master needs it."
+    },
+    {
+      "name": "ICED_BACKEND",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "core/src/backend.rs:102"
+      ],
+      "default_in": "core/src/backend.rs:103",
+      "units": [
+        "iced_core"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Name of the renderer an application asks for when its settings choose none: wgpu, or vello-cpu, also written vello_cpu (core/src/backend.rs:53). The comment at core/src/backend.rs:10 still says tiny-skia, a name no renderer of this commit accepts."
+    },
+    {
+      "name": "ICED_THEME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "core/src/theme.rs:259"
+      ],
+      "default_in": "core/src/theme.rs:272",
+      "units": [
+        "iced_core"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Name of a built-in theme, such as Dracula, to use as the default one. Without it the light or dark theme follows the system."
+    },
+    {
+      "name": "ICED_PRESENT_MODE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "wgpu/src/window/compositor.rs:435"
+      ],
+      "default_in": null,
+      "units": [
+        "iced_wgpu"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "How frames reach the screen: vsync, no_vsync, immediate, fifo, fifo_relaxed or mailbox. It overrides the vsync setting of the application."
+    },
+    {
+      "name": "ICED_BEACON_SERVER_ADDRESS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "beacon/src/client.rs:224"
+      ],
+      "default_in": "beacon/src/client.rs:222",
+      "units": [
+        "iced_beacon"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "what": "Address where the companion debugger listens and to which a debugged application connects."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        "examples/changelog/src/changelog.rs:354",
+        "docs/release_summary.py:53"
+      ],
+      "default_in": null,
+      "units": [
+        "changelog"
+      ],
+      "used_for": [
+        "starts",
+        "release"
+      ],
+      "what": "GitHub token the changelog example and the release summary script send to the GitHub API. Both fail without it; nothing else in the project reads it."
+    },
+    {
+      "name": "WGPU_BACKEND",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "wgpu/src/window/compositor.rs:287",
+        "wgpu/src/lib.rs:899",
+        "examples/integration/src/main.rs:73"
+      ],
+      "default_in": "wgpu/src/lib.rs:899",
+      "units": [
+        "iced_wgpu",
+        "integration"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Graphics APIs wgpu may use, such as vulkan, metal, dx12 or gl. Read inside the wgpu crate by Backends::from_env; CHANGELOG.md:1164 names it."
+    },
+    {
+      "name": "WGPU_POWER_PREF",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "wgpu/src/window/compositor.rs:92"
+      ],
+      "default_in": "wgpu/src/window/compositor.rs:92",
+      "units": [
+        "iced_wgpu"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Preference for a low power or high performance graphics adapter. Read inside the wgpu crate by PowerPreference::from_env; it overrides the setting of the application."
+    },
+    {
+      "name": "WGPU_ADAPTER_NAME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "examples/integration/src/main.rs:85"
+      ],
+      "default_in": null,
+      "units": [
+        "integration"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Part of the name of the graphics adapter to use. Read inside the wgpu crate by initialize_adapter_from_env_or_default."
+    },
+    {
+      "name": "RUST_LOG",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "examples/changelog/src/main.rs:13",
+        "examples/clock/src/main.rs:11",
+        "examples/game_of_life/src/main.rs:13",
+        "examples/gradient/src/main.rs:7",
+        "examples/integration/src/main.rs:29",
+        "examples/multitouch/src/main.rs:13",
+        "examples/screenshot/src/main.rs:11",
+        "examples/solar_system/src/main.rs:23",
+        "examples/the_matrix/src/main.rs:9",
+        "examples/todos/src/main.rs:17",
+        "examples/tour/src/main.rs:17"
+      ],
+      "default_in": null,
+      "units": [
+        "changelog",
+        "clock",
+        "game_of_life",
+        "gradient",
+        "integration",
+        "multitouch",
+        "screenshot",
+        "solar_system",
+        "the_matrix",
+        "todos",
+        "tour"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Log filter of the eleven examples that install tracing_subscriber. Read inside that crate by fmt::init."
+    },
+    {
+      "name": "RUSTDOCFLAGS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/document.yml:16"
+      ],
+      "default_in": null,
+      "units": [
+        "iced"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Flags for rustdoc, read by Cargo. CI enables the docsrs configuration that marks the items behind a feature.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/document.yml:15",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "CARGO_MANIFEST_DIR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "examples/editor/src/main.rs:56",
+        "examples/ferris/src/main.rs:89",
+        "examples/svg/src/main.rs:28",
+        "examples/todos/src/main.rs:658",
+        "examples/tour/src/main.rs:548"
+      ],
+      "default_in": null,
+      "units": [
+        "editor",
+        "ferris",
+        "svg",
+        "todos",
+        "tour"
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "what": "Folder of the package, set by Cargo and written into the binary at compile time: the examples find their images and tests with it, so a moved native binary still looks in the checkout."
+    },
+    {
+      "name": "CARGO_PKG_VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "beacon/src/client.rs:122"
+      ],
+      "default_in": null,
+      "units": [
+        "iced_beacon"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Version of the crate, set by Cargo at compile time; the application sends it to the debugger when it connects."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": "Changelog generator",
+      "unit": "changelog",
+      "method": "token",
+      "at": "examples/changelog/src/changelog.rs:354",
+      "has": "env::var(\"GITHUB_TOKEN\")",
+      "account": {
+        "from": "external",
+        "env": [
+          "GITHUB_TOKEN"
+        ]
+      },
+      "needed_for": [
+        "Compile the changelog from merged pull requests",
+        "Summarize the pull requests of a milestone"
+      ],
+      "what": "The changelog example sends the person's GitHub token as a bearer header to read each pull request of iced-rs/iced; docs/release_summary.py does the same."
+    }
+  ],
   "gaps": [
     {
       "class": "no_debug",
       "unit": "iced",
-      "what": "No standalone debugger launcher is declared for the library.",
-      "why": "Use a concrete example or downstream app to reach GUI code. The workspace documents run and test commands."
+      "what": "No configuration starts or attaches a native debugger.",
+      "why": "No .vscode, .idea, .run or launch file is tracked and no page names gdb or lldb. The only debugging tool the project declares is the comet companion."
     },
     {
       "class": "other_kind",
       "unit": null,
-      "what": "Further example packages and automation tasks remain grouped.",
-      "why": "examples/README.md:103 gives a generic package selector; representative launches are listed. Formatting, linting and documentation are separate workflows."
+      "what": "Format, lint, audit and release notes: cargo fmt (format.yml:12), cargo lint (lint.yml:17) and cargo lint-fix (.cargo/config.toml:3), cargo install cargo-audit, cargo update and cargo audit (audit.yml:13, 16 and 18, also every day at midnight), and the script docs/release_summary.py.",
+      "why": "They check or describe the code and have no kind here. cargo update only refreshes the lockfile inside the audit job. The script prints the merged pull requests of milestone 0.12, and no page or manifest declares how to run it or its requests dependency. The artifacts job of audit.yml is commented out."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": null,
+      "what": "The port of trunk serve.",
+      "why": "No Trunk.toml is tracked, and neither the pages of the web examples nor their index.html name a port: it is the default of the installed trunk."
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "How the crates are published on crates.io and the releases on GitHub.",
+      "why": "The README badges and the changelog show published versions, but no workflow, script or page contains cargo publish, a release tool or a registry token; build.yml only uploads artifacts. Cargo.toml:17 configures docs.rs, which builds the reference by itself after a publication."
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "The Nix development shells.",
+      "why": "DEPENDENCIES.md:11 and 44 give a shell.nix and a flake.nix to copy into one's own project; neither file is tracked here, so nix-shell and nix develop are not commands of this checkout."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "iced_debug",
+      "what": "The hot reload feature: how a program is started with it, and the program that applies the patches.",
+      "why": "No manifest of an example enables the hot feature (Cargo.toml:51) and no page gives a command for it. With it debug/src/lib.rs:431 connects through the cargo-hot-protocol crate; the tool on the other side is not in the repository."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "The exact names and accepted values of WGPU_POWER_PREF, WGPU_ADAPTER_NAME and RUST_LOG at the locked versions.",
+      "why": "The source only calls from_env functions of wgpu and fmt::init of tracing-subscriber. The names are the documented ones of those crates, whose code is not in the checkout; WGPU_BACKEND alone is written here (CHANGELOG.md:1164). For the same reason it is not known whether the adapter helper called at examples/integration/src/main.rs:85 also reads WGPU_POWER_PREF."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "The variables that other dependencies read by themselves are not listed.",
+      "why": "The source calls crates that depend on the environment without naming a variable: directories for the data folder of todos (examples/todos/src/main.rs:502), winit for the display server (winit/src/lib.rs:81), reqwest for HTTP (examples/pokedex/src/main.rs:144, examples/download_progress/src/download.rs:8). The code of these crates is not in the checkout, so which names they read at the locked versions cannot be cited."
+    },
+    {
+      "class": "no_login",
+      "unit": "iced",
+      "what": "The library and the examples have no accounts of their own.",
+      "why": "Only the changelog example authenticates, with the GitHub token of the person, listed in logins. The email and password fields of examples/modal/src/main.rs:126 only show a dialog: the submitted values are checked for emptiness (line 65) and go nowhere."
     }
   ]
 }

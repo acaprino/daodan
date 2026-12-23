@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "asynqmon",
   "commit": "d1b889456de3c98c22de24642b6f836a29da3140",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -709,12 +709,12 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "builds",
       "unit": "ui",
-      "root": "ui",
+      "root": ".",
       "argv": [
         "yarn",
-        "install"
+        "build"
       ],
       "source": "project",
       "grade": "dichiarato",
@@ -728,8 +728,19 @@
           }
         ]
       },
-      "what": "Installs the console's packages in the frontend stage of the image.",
-      "in_daodan": "not measured"
+      "what": "Install the UI dependencies and build the console bundle in the Docker frontend stage.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": "Dockerfile:21"
+        }
+      ],
+      "note": "The working directory is inside the frontend image. The Docker build context is the root of the repository."
     },
     {
       "kind": "prepares",
@@ -1238,6 +1249,31 @@
       "has": "docker/build-push-action@v2",
       "what": "Build and push the container image when the workflow enables publishing.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/hibiken/asynqmon",
+      "root": ".",
+      "argv": [
+        "tar",
+        "-czvf",
+        "asynqmon_${{ steps.release.outputs.tag_name }}_${{ matrix.goos }}_amd64.tar.gz",
+        "asynqmon"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:42",
+      "has": "tar -czvf",
+      "what": "Archive the built binary for the release job, before the upload action.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "tar",
+            "at": ".github/workflows/release.yml:42"
+          }
+        ]
+      }
     }
   ],
   "environment": [
@@ -1729,13 +1765,13 @@
       "class": "other_kind",
       "unit": "ui",
       "what": "yarn eject (ui/package.json:41).",
-      "why": "Ejects the Create React App configuration; none of the five kinds."
+      "why": "Ejecting Create React App configuration does not run, build, test, prepare dependencies, debug or publish the app."
     },
     {
       "class": "other_kind",
       "unit": "github.com/hibiken/asynqmon",
-      "what": "Release and analysis steps: the tar archive (.github/workflows/release.yml:42), the Docker Hub login, build and push actions (.github/workflows/docker-image-publish.yml:31, :37), and the CodeQL init, autobuild and analyze actions (.github/workflows/codeql-analysis.yml:35, :46, :60).",
-      "why": "Publication and static analysis; the image build of the publish workflow runs inside docker/build-push-action with no command words."
+      "what": "Docker Hub login before the image build and CodeQL initialization, autobuild and analysis.",
+      "why": "Authentication and security analysis are not distinct publication commands. The tar packaging and the image publication are listed separately."
     },
     {
       "class": "not_established",

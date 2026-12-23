@@ -49,7 +49,7 @@
   "needs": {"container": true, "reason": "build.rs is project code that Cargo compiles and runs before the crate (it runs rustc --version to emit check-cfg); rust-analyzer runs build scripts too"},
   "traps": [
     "the dependency written serde is the package serde_core, renamed: serde = { package = \"serde_core\", ... }; a reader that takes the key as the name says serde",
-    "a second serde entry sits under [target.'cfg(any())'.dependencies]: cfg(any()) is never true, so that dependency never builds; it only makes the published manifest name serde",
+    "a second serde entry sits under [target.'cfg(any())'.dependencies]: cfg(any()) is never true, so that dependency never builds; it only takes part in the resolution of versions, with the same version as serde_core",
     "criterion is a dev-dependency only for targets where cfg(not(miri)) holds",
     "no Cargo.lock in the repository: every resolved is null",
     "tests/util/mod.rs is not a crate: three integration-test crates include it with mod util;, so the same file is compiled three times",

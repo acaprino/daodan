@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "linkding",
   "commit": "27b7303baf41bb28babc610ac8eaa486e1ddfab5",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -3972,7 +3972,7 @@
       ],
       "read_in": "docker/default.Dockerfile:72",
       "required": false,
-      "default_in": "docker/default.Dockerfile:72",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -4208,6 +4208,21 @@
         }
       ],
       "what": "Docker Hub access token secret for pushing release images in GitHub Actions."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/build.yaml:14"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of the runner file for environment updates in later steps."
     }
   ],
   "logins": [
@@ -4256,9 +4271,7 @@
         "env": [],
         "at": "bookmarks/tests/helpers.py:281"
       },
-      "needed_for": [
-        "tests of linkding"
-      ],
+      "needed_for": [],
       "what": "Unit and Playwright E2E tests create an in-test Django user and inject the ld_sessionid cookie via force_login."
     },
     {

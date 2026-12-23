@@ -3,7 +3,7 @@
  "root": "typer",
  "scope": "sistema",
  "commit": "6d6383fca42f7f451cc04c49b7bf828e18245a53",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Typer",
@@ -22,7 +22,7 @@
   {
    "name": "CLI developer or user",
    "type": "attore",
-   "what": "Invokes a generated CLI or opens the documentation locally.",
+   "what": "Writes a program with Typer, or runs a program made with it.",
    "proof": [
     {
      "at": "README.md:107",
@@ -50,7 +50,7 @@
   {
    "name": "Typed command compiler",
    "type": "funzionalità",
-   "what": "Maps Python function signatures to Typer arguments and options.",
+   "what": "Reads the signature of each registered function and builds the command, its arguments and its options; joins several Typer apps in groups.",
    "proof": [
     {
      "at": "typer/main.py:1358",
@@ -58,14 +58,17 @@
     }
    ],
    "members": [
-    "typer/main.py"
+    "typer/main.py",
+    "typer/params.py",
+    "typer/models.py",
+    "typer/utils.py"
    ],
    "inside": "Typer"
   },
   {
    "name": "Application callback",
    "type": "funzionalità",
-   "what": "Runs the application callback after resolving and converting parsed parameters.",
+   "what": "Wrapper around the function of the user's program: puts lists and the context in place, calls the function with the converted values and returns its result.",
    "proof": [
     {
      "at": "typer/main.py:1445",
@@ -73,14 +76,14 @@
     }
    ],
    "members": [
-    "docs_src/first_steps"
+    "typer/main.py::get_callback"
    ],
    "inside": "Typer"
   },
   {
    "name": "Documentation server",
    "type": "applicazione",
-   "what": "Builds and serves project documentation through Zensical.",
+   "what": "Command of the repository that builds the documentation with Zensical, serves it with live reload and serves a built site.",
    "proof": [
     {
      "at": "scripts/docs.py:85",
@@ -88,30 +91,885 @@
     }
    ],
    "members": [
-    "docs",
-    "scripts/docs.py"
+    "scripts/docs.py",
+    "mkdocs.yml",
+    "mkdocs.env.yml",
+    "scripts/agent_banner.py"
    ],
    "inside": "Typer"
   },
   {
    "name": "CI test suite",
    "type": "altro",
-   "what": "Runs pytest to exercise the CLI wrapper and library.",
+   "what": "Runs pytest in parallel with coverage over the library, the wrapper and the tutorial examples.",
    "proof": [
     {
      "at": "scripts/test.sh:13",
      "has": "pytest --cov"
     },
     {
-      "at": ".github/workflows/test.yml:3",
-      "has": "on:"
+     "at": ".github/workflows/test.yml:69",
+     "has": "uv run bash scripts/test.sh"
     }
    ],
    "members": [
     "scripts/test.sh",
+    "scripts/test-files.sh",
+    "scripts/test-cov-html.sh",
     "tests"
    ],
    "inside": "Typer"
+  },
+  {
+   "name": "Command runtime",
+   "type": "funzionalità",
+   "members": [
+    "typer/_click/core.py",
+    "typer/_click/parser.py",
+    "typer/_click/decorators.py",
+    "typer/_click/globals.py",
+    "typer/_click/exceptions.py",
+    "typer/core.py"
+   ],
+   "what": "Splits the command line, finds the command, collects each value from the line, the environment or the default, runs the command and sets the exit code. It is built on a copy of Click kept in typer/_click.",
+   "proof": [
+    {
+     "at": "typer/core.py:331",
+     "has": "with self.make_context(prog_name, args, **extra) as ctx:"
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Parameter conversion",
+   "type": "funzionalità",
+   "members": [
+    "typer/_coercion.py",
+    "typer/_adapters.py",
+    "typer/_param_types.py"
+   ],
+   "what": "Turns the texts of the command line into the annotated types with Pydantic, or opens them as files.",
+   "proof": [
+    {
+     "at": "typer/_coercion.py:164",
+     "has": "return self.adapter.validate_python("
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Help and error output",
+   "type": "funzionalità",
+   "members": [
+    "typer/rich_utils.py",
+    "typer/_click/formatting.py",
+    "typer/_display.py",
+    "typer/colors.py"
+   ],
+   "what": "Prints the help, the usage errors and the abort message, with Rich panels or as plain text.",
+   "proof": [
+    {
+     "at": "typer/rich_utils.py:678",
+     "has": "def rich_format_error(self: _click.ClickException) -> None:"
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Traceback hook",
+   "type": "funzionalità",
+   "members": [
+    "typer/main.py::except_hook"
+   ],
+   "what": "Replaces the exception hook of Python and prints a shorter traceback for errors of the program.",
+   "proof": [
+    {
+     "at": "typer/main.py:1124",
+     "has": "sys.excepthook = except_hook"
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Shell completion",
+   "type": "funzionalità",
+   "members": [
+    "typer/completion.py",
+    "typer/_completion_shared.py",
+    "typer/_completion_classes.py",
+    "typer/_click/shell_completion.py"
+   ],
+   "what": "Installs or prints the completion script for Bash, Zsh, Fish and PowerShell, and answers the requests of the shell.",
+   "proof": [
+    {
+     "at": "typer/completion.py:67",
+     "has": "\"--install-completion\","
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Prompts",
+   "type": "funzionalità",
+   "members": [
+    "typer/_click/termui.py"
+   ],
+   "what": "Asks for a value, a hidden value or a confirmation and repeats the question until the answer is valid.",
+   "proof": [
+    {
+     "at": "typer/_click/termui.py:136",
+     "has": "value = prompt_func(prompt)"
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Progress bar",
+   "type": "funzionalità",
+   "members": [
+    "typer/_click/_termui_impl.py::ProgressBar"
+   ],
+   "what": "Shows how far a loop is, with the remaining time.",
+   "proof": [
+    {
+     "at": "typer/_click/_termui_impl.py:229",
+     "has": "def render_progress(self) -> None:"
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "File parameters",
+   "type": "funzionalità",
+   "members": [
+    "typer/_click/utils.py::LazyFile",
+    "typer/_click/_compat.py::open_stream",
+    "typer/_param_types.py::_open_cli_file"
+   ],
+   "what": "Opens the files named on the command line, at once or at the first use, and closes them when the command ends.",
+   "proof": [
+    {
+     "at": "typer/_param_types.py:320",
+     "has": "def _open_cli_file("
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "File and URL launcher",
+   "type": "funzionalità",
+   "members": [
+    "typer/main.py::launch",
+    "typer/_click/_termui_impl.py::open_url"
+   ],
+   "what": "Opens an address or a file with the default application of the system.",
+   "proof": [
+    {
+     "at": "typer/main.py:1710",
+     "has": "def launch("
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Test runner helper",
+   "type": "funzionalità",
+   "members": [
+    "typer/testing.py"
+   ],
+   "what": "Runs an application inside a test with its own input, output and environment and returns what it printed and its exit code.",
+   "proof": [
+    {
+     "at": "typer/testing.py:128",
+     "has": "class CliRunner:"
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Markdown reference generator",
+   "type": "funzionalità",
+   "members": [
+    "typer/cli.py::docs",
+    "typer/cli.py::get_docs_for_click"
+   ],
+   "what": "The utils docs command: writes the Markdown reference of the commands of a Typer app.",
+   "proof": [
+    {
+     "at": "typer/cli.py:279",
+     "has": "def docs("
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Agent skill",
+   "type": "altro",
+   "members": [
+    "typer/.agents/skills/typer/SKILL.md"
+   ],
+   "what": "Guide to Typer for coding agents, shipped inside the package.",
+   "proof": [
+    {
+     "at": "docs/ai-development.md:3",
+     "has": "bundled with the Python package"
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Documentation pages",
+   "type": "altro",
+   "members": [
+    "docs",
+    "docs_src",
+    "includes"
+   ],
+   "what": "Markdown pages of the documentation and the tutorial programs they include.",
+   "proof": [
+    {
+     "at": "scripts/docs.py:27",
+     "has": "en_index = en_docs_path / \"docs\" / \"index.md\""
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Documentation site",
+   "type": "filesystem",
+   "members": [
+    "store:file/documentation site"
+   ],
+   "what": "Static pages that Zensical writes in site/.",
+   "proof": [
+    {
+     "at": "scripts/docs.py:116",
+     "has": "os.chdir(\"site\")"
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "README",
+   "type": "filesystem",
+   "members": [
+    "store:file/README"
+   ],
+   "what": "Front page of the repository, generated from docs/index.md.",
+   "proof": [
+    {
+     "at": "scripts/docs.py:51",
+     "has": "readme_path = Path(\"README.md\")"
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "README generator",
+   "type": "funzionalità",
+   "members": [
+    "scripts/docs.py::generate_readme",
+    "scripts/docs.py::verify_readme"
+   ],
+   "what": "Copies docs/index.md without its site-only parts into README.md, or checks that the two agree.",
+   "proof": [
+    {
+     "at": "scripts/docs.py:46",
+     "has": "def generate_readme() -> None:"
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Release scripts",
+   "type": "applicazione",
+   "members": [
+    "scripts/prepare_release.py",
+    "scripts/add_latest_release_date.py"
+   ],
+   "what": "Raise the version, give the release notes their title and date and print the notes of a version.",
+   "proof": [
+    {
+     "at": "scripts/prepare_release.py:98",
+     "has": "def prepare("
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Version and release notes",
+   "type": "filesystem",
+   "members": [
+    "store:file/version file",
+    "store:file/release notes"
+   ],
+   "what": "typer/__init__.py with the version and docs/release-notes.md.",
+   "proof": [
+    {
+     "at": ".github/workflows/prepare-release.yml:29",
+     "has": "PREPARE_RELEASE_VERSION_FILE: typer/__init__.py"
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Release workflows",
+   "type": "altro",
+   "members": [
+    ".github/workflows/prepare-release.yml",
+    ".github/workflows/create-draft-release.yml",
+    ".github/workflows/publish.yml"
+   ],
+   "what": "Open the release pull request, create the draft GitHub release and publish the package.",
+   "proof": [
+    {
+     "at": ".github/workflows/publish.yml:37",
+     "has": "run: uv publish"
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Documentation workflows",
+   "type": "altro",
+   "members": [
+    ".github/workflows/build-docs.yml",
+    ".github/workflows/deploy-docs.yml",
+    "scripts/deploy_docs_status.py"
+   ],
+   "what": "Build the documentation of a push or pull request, deploy it and report the result.",
+   "proof": [
+    {
+     "at": ".github/workflows/deploy-docs.yml:68",
+     "has": "pages deploy ./site"
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Coverage report",
+   "type": "filesystem",
+   "members": [
+    "store:file/coverage data"
+   ],
+   "what": "Coverage data of each test job and the HTML report made from all of them.",
+   "proof": [
+    {
+     "at": ".github/workflows/test.yml:113",
+     "has": "coverage html"
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Coverage workflow",
+   "type": "altro",
+   "members": [
+    ".github/workflows/smokeshow.yml"
+   ],
+   "what": "Publishes the HTML coverage report after the tests.",
+   "proof": [
+    {
+     "at": ".github/workflows/smokeshow.yml:43",
+     "has": "- run: uv run smokeshow upload htmlcov"
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Source distribution test",
+   "type": "altro",
+   "members": [
+    ".github/workflows/test-redistribute.yml"
+   ],
+   "what": "Tests the package from its source distribution and builds the wheel from it.",
+   "proof": [
+    {
+     "at": ".github/workflows/test-redistribute.yml:32",
+     "has": "run: python -m build --sdist"
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Nightly CPython test",
+   "type": "lavoro a orario",
+   "members": [
+    ".github/workflows/test-cpython-nightly.yml"
+   ],
+   "what": "Builds the main branch of CPython every night and runs lint and tests with it.",
+   "proof": [
+    {
+     "at": ".github/workflows/test-cpython-nightly.yml:5",
+     "has": "- cron: \"0 0 * * *\""
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Pre-commit checks",
+   "type": "altro",
+   "members": [
+    ".github/workflows/pre-commit.yml",
+    ".pre-commit-config.yaml",
+    "scripts/lint.sh",
+    "scripts/format.sh"
+   ],
+   "what": "Hooks for spelling, format, types, README, release date and workflow security, run on each pull request.",
+   "proof": [
+    {
+     "at": ".github/workflows/pre-commit.yml:56",
+     "has": "run: uv run prek run --from-ref origin/${GITHUB_BASE_REF} --to-ref HEAD --show-diff-on-failure"
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Hook update job",
+   "type": "lavoro a orario",
+   "members": [
+    ".github/workflows/bump-pre-commit-hooks.yml"
+   ],
+   "what": "Updates the versions of the pre-commit hooks once a month.",
+   "proof": [
+    {
+     "at": ".github/workflows/bump-pre-commit-hooks.yml:5",
+     "has": "- cron: \"0 12 1 * *\""
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Dependency guard",
+   "type": "altro",
+   "members": [
+    ".github/workflows/guard-dependencies.yml"
+   ],
+   "what": "Closes pull requests that change the dependency files when the author is outside the organization.",
+   "proof": [
+    {
+     "at": ".github/workflows/guard-dependencies.yml:34",
+     "has": "if (!allowed) {"
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Issue manager job",
+   "type": "lavoro a orario",
+   "members": [
+    ".github/workflows/issue-manager.yml"
+   ],
+   "what": "Runs the issue-manager action every day and on comments and labels.",
+   "proof": [
+    {
+     "at": ".github/workflows/issue-manager.yml:32",
+     "has": "- uses: tiangolo/issue-manager@0.8.1"
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Conflict detector",
+   "type": "altro",
+   "members": [
+    ".github/workflows/conflict.yml"
+   ],
+   "what": "Labels and comments pull requests that have merge conflicts.",
+   "proof": [
+    {
+     "at": ".github/workflows/conflict.yml:18",
+     "has": "uses: eps1lon/actions-label-merge-conflict@v3.1.0"
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Project board workflow",
+   "type": "altro",
+   "members": [
+    ".github/workflows/add-to-project.yml"
+   ],
+   "what": "Adds new issues and pull requests to the project of the organization.",
+   "proof": [
+    {
+     "at": ".github/workflows/add-to-project.yml:18",
+     "has": "- uses: actions/add-to-project@v2.0.0"
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Workflow security scan",
+   "type": "altro",
+   "members": [
+    ".github/workflows/zizmor.yml"
+   ],
+   "what": "Looks for security problems in the workflow files with zizmor.",
+   "proof": [
+    {
+     "at": ".github/workflows/zizmor.yml:25",
+     "has": "uses: zizmorcore/zizmor-action@v0.8.1"
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Dependency update settings",
+   "type": "altro",
+   "members": [
+    ".github/dependabot.yml"
+   ],
+   "what": "Monthly updates of the GitHub Actions, the Python packages, the Docker image and the Compose file.",
+   "proof": [
+    {
+     "at": ".github/dependabot.yml:7",
+     "has": "interval: \"monthly\""
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Completion test container",
+   "type": "altro",
+   "members": [
+    "scripts/docker/Dockerfile",
+    "scripts/docker/compose.yaml"
+   ],
+   "what": "Image with Bash, Zsh, Fish and PowerShell to try the completion by hand.",
+   "proof": [
+    {
+     "at": "scripts/docker/compose.yaml:2",
+     "has": "typer:"
+    }
+   ],
+   "inside": "Typer"
+  },
+  {
+   "name": "Contributor",
+   "type": "attore",
+   "position": "external",
+   "what": "Sends pull requests and labels or comments on issues.",
+   "proof": [
+    {
+     "at": ".github/workflows/pre-commit.yml:4",
+     "has": "pull_request:"
+    }
+   ]
+  },
+  {
+   "name": "Maintainer",
+   "type": "attore",
+   "position": "external",
+   "what": "Starts releases, merges and publishes them, and runs the scripts of the repository.",
+   "proof": [
+    {
+     "at": ".github/workflows/prepare-release.yml:4",
+     "has": "workflow_dispatch:"
+    }
+   ]
+  },
+  {
+   "name": "Documentation reader",
+   "type": "attore",
+   "position": "external",
+   "what": "Reads the documentation in a browser.",
+   "proof": [
+    {
+     "at": "mkdocs.yml:4",
+     "has": "site_url: https://typer.tiangolo.com/"
+    }
+   ]
+  },
+  {
+   "name": "Terminal",
+   "type": "dispositivo",
+   "position": "external",
+   "what": "Terminal where the program prints and where the person types.",
+   "proof": [
+    {
+     "at": "typer/_click/utils.py:275",
+     "has": "file.write(out)  # type: ignore[arg-type]"
+    }
+   ]
+  },
+  {
+   "name": "Shell",
+   "type": "applicazione",
+   "position": "external",
+   "family": "piattaforma di integrazione",
+   "role": "asks the program for completions",
+   "mode": "completion function that starts the program with environment variables",
+   "what": "Bash, Zsh, Fish or PowerShell, where the program runs: it receives the exit code, and starts the program again when the person presses Tab.",
+   "proof": [
+    {
+     "at": "typer/_completion_shared.py:22",
+     "has": "COMPLETION_SCRIPT_BASH = \"\"\""
+    }
+   ]
+  },
+  {
+   "name": "User program file",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Python file or module of the person, with a Typer app or a function.",
+   "proof": [
+    {
+     "at": "typer/cli.py:124",
+     "has": "spec = importlib.util.spec_from_file_location(module_name, str(state.file))"
+    }
+   ]
+  },
+  {
+   "name": "Shell startup and completion files",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Files in the home folder of the person: .bashrc, .zshrc, the PowerShell profile and the completion scripts.",
+   "proof": [
+    {
+     "at": "typer/_completion_shared.py:102",
+     "has": "rc_path = Path.home() / \".bashrc\""
+    }
+   ]
+  },
+  {
+   "name": "Generated reference file",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Markdown file at the path given to --output.",
+   "proof": [
+    {
+     "at": "typer/cli.py:310",
+     "has": "output.write_text(clean_docs)"
+    }
+   ]
+  },
+  {
+   "name": "Command files",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Files that the person names on the command line of a program.",
+   "proof": [
+    {
+     "at": "typer/_click/_compat.py:346",
+     "has": "return _wrap_io_open(filename, mode, encoding, errors), True"
+    }
+   ]
+  },
+  {
+   "name": "Agent skills folder",
+   "type": "filesystem",
+   "position": "external",
+   "what": ".agents/skills or .claude/skills of the project of the person.",
+   "proof": [
+    {
+     "at": "docs/ai-development.md:13",
+     "has": "`.agents/skills`"
+    }
+   ]
+  },
+  {
+   "name": "Default application",
+   "type": "applicazione",
+   "position": "external",
+   "family": "piattaforma di integrazione",
+   "role": "shows the address or the file",
+   "mode": "open, xdg-open, start, explorer or the webbrowser module",
+   "what": "Browser, viewer or file manager that the system opens for an address or a file.",
+   "proof": [
+    {
+     "at": "typer/main.py:1776",
+     "has": "[\"xdg-open\", url], stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT"
+    }
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "family": "provider",
+   "role": "repository host",
+   "mode": "REST API through PyGithub, actions and the gh command",
+   "what": "Hosts the repository, its issues, pull requests, releases and commit statuses.",
+   "proof": [
+    {
+     "at": "scripts/deploy_docs_status.py:34",
+     "has": "(pr for pr in repo.get_pulls() if pr.head.sha == settings.commit_sha), None"
+    }
+   ]
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "CI and workflow runner",
+   "mode": "workflow files started by pushes, pull requests, issues, releases, schedules and by hand",
+   "what": "Runs the workflows of the repository.",
+   "proof": [
+    {
+     "at": ".github/workflows/test.yml:21",
+     "has": "os: [ ubuntu-latest, windows-latest, macos-latest ]"
+    }
+   ]
+  },
+  {
+   "name": "PyPI",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "pypi",
+   "family": "provider",
+   "role": "package index",
+   "mode": "HTTPS downloads by uv and pip, uv publish with an OIDC identity",
+   "what": "Python package index: receives the releases of Typer and gives the packages of the environments.",
+   "proof": [
+    {
+     "at": "uv.lock:12",
+     "has": "source = { registry = \"https://pypi.org/simple\" }"
+    }
+   ]
+  },
+  {
+   "name": "Cloudflare Pages",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "cloudflare.pages",
+   "family": "provider",
+   "role": "documentation hosting",
+   "mode": "wrangler action with direct upload",
+   "what": "Hosts the documentation site and a preview for each commit.",
+   "proof": [
+    {
+     "at": ".github/workflows/deploy-docs.yml:68",
+     "has": "pages deploy ./site"
+    }
+   ]
+  },
+  {
+   "name": "Smokeshow",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "coverage report hosting",
+   "mode": "smokeshow command",
+   "what": "Hosts the HTML coverage report and sets a commit status.",
+   "proof": [
+    {
+     "at": ".github/workflows/smokeshow.yml:43",
+     "has": "- run: uv run smokeshow upload htmlcov"
+    }
+   ]
+  },
+  {
+   "name": "pre-commit.ci lite",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "automatic format commits on forks",
+   "mode": "pre-commit-ci/lite-action",
+   "what": "Pushes the format fixes to pull requests that come from forks.",
+   "proof": [
+    {
+     "at": ".github/workflows/pre-commit.yml:85",
+     "has": "- uses: pre-commit-ci/lite-action@v1.2.0"
+    }
+   ]
+  },
+  {
+   "name": "Dependabot",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "dependabot",
+   "family": "provider",
+   "role": "dependency update bot",
+   "mode": "settings file read by GitHub",
+   "what": "Opens the dependency update pull requests.",
+   "proof": [
+    {
+     "at": ".github/dependabot.yml:4",
+     "has": "- package-ecosystem: \"github-actions\""
+    }
+   ]
+  },
+  {
+   "name": "Docker Hub",
+   "type": "altro",
+   "position": "external",
+   "registry": "docker-hub",
+   "family": "provider",
+   "role": "image registry",
+   "mode": "image pull",
+   "what": "Gives the python base image.",
+   "proof": [
+    {
+     "at": "scripts/docker/Dockerfile:1",
+     "has": "FROM python:latest"
+    }
+   ]
+  },
+  {
+   "name": "GitHub Container Registry",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "image registry",
+   "mode": "image pull",
+   "what": "Gives the image that holds the uv program.",
+   "proof": [
+    {
+     "at": "scripts/docker/Dockerfile:20",
+     "has": "COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv"
+    }
+   ]
+  },
+  {
+   "name": "openSUSE Build Service",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "package repository",
+   "mode": "HTTPS download by curl and apt",
+   "what": "Package repository of the Fish shell.",
+   "proof": [
+    {
+     "at": "scripts/docker/Dockerfile:5",
+     "has": "RUN curl -fsSL https://download.opensuse.org/repositories/shells:fish:release:3/Debian_12/Release.key | gpg --"
+    }
+   ]
+  },
+  {
+   "name": "jsDelivr",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "jsdelivr",
+   "family": "provider",
+   "role": "web font host",
+   "mode": "stylesheet import in the browser",
+   "what": "Serves the Fira Code font to the documentation pages.",
+   "proof": [
+    {
+     "at": "docs/css/custom.css:2",
+     "has": "@import url(https://cdn.jsdelivr.net/npm/firacode@6.2.0/distr/fira_code.css);"
+    }
+   ]
+  },
+  {
+   "name": "Google Fonts",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "googlefonts",
+   "family": "provider",
+   "role": "web font host",
+   "mode": "stylesheet import in the browser",
+   "what": "Serves a web font to the documentation pages.",
+   "proof": [
+    {
+     "at": "docs/css/custom.css:4",
+     "has": "@import url(https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap);"
+    }
+   ]
   }
  ],
  "flows": [
@@ -124,20 +982,23 @@
    "nodes": [
     "CLI developer or user",
     "Typer wrapper command",
+    "User program file",
     "Typed command compiler",
+    "Command runtime",
     "Application callback"
    ],
    "entries": [
     {
      "node": "CLI developer or user",
      "kind": "comando",
-     "what": "Invokes the documented typer file command."
+     "what": "Runs the typer command with a file or module and the arguments of its function."
     }
    ],
    "effects": [
     {
      "node": "Application callback",
-     "what": "Dispatches to the selected function with parsed values."
+     "kind": "valore restituito",
+     "what": "The function of the program runs with the converted values."
     }
    ],
    "arrows": [
@@ -150,6 +1011,14 @@
      "has": "typer main.py run Camila"
     },
     {
+     "from": "User program file",
+     "to": "Typer wrapper command",
+     "kind": "legge",
+     "data": "Import the file or module as Python code",
+     "cite": "typer/cli.py:135",
+     "has": "spec.loader.exec_module(module)  # type: ignore"
+    },
+    {
      "from": "Typer wrapper command",
      "to": "Typed command compiler",
      "kind": "chiama",
@@ -158,12 +1027,1362 @@
      "has": "typer.main.get_command(obj)"
     },
     {
-     "from": "Typed command compiler",
+     "from": "Typer wrapper command",
+     "to": "Command runtime",
+     "kind": "chiama",
+     "data": "Dispatch to the run command just added",
+     "cite": "typer/cli.py:65",
+     "has": "return super().invoke(ctx)"
+    },
+    {
+     "from": "Command runtime",
      "to": "Application callback",
      "kind": "chiama",
-     "data": "Pass converted parameters to the callable",
+     "data": "Run the command with its parameters",
+     "cite": "typer/_click/core.py:748",
+     "has": "return ctx.invoke(self.callback, **ctx.params)"
+    },
+    {
+     "from": "Application callback",
+     "to": "Application callback",
+     "kind": "trasforma",
+     "data": "Call the function of the program with the converted values",
      "cite": "typer/main.py:1445",
      "has": "callback(**use_params)"
+    }
+   ]
+  },
+  {
+   "name": "Report a program file that cannot be loaded",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "CLI developer or user",
+    "Typer wrapper command",
+    "Terminal"
+   ],
+   "entries": [
+    {
+     "node": "CLI developer or user",
+     "kind": "comando",
+     "what": "Runs the typer command with a name that is neither a file nor an importable module, or with --app on an object that is not a Typer app."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "One line that says what was wrong; the command ends with exit code 1."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "CLI developer or user",
+     "to": "Typer wrapper command",
+     "kind": "attiva",
+     "data": "File or module of the program",
+     "cite": "typer/cli.py:34",
+     "has": "path_or_module = ctx.params.get(\"path_or_module\")"
+    },
+    {
+     "from": "Typer wrapper command",
+     "to": "Typer wrapper command",
+     "kind": "trasforma",
+     "data": "Take the text as a file when it exists, otherwise as the name of a module",
+     "cite": "typer/cli.py:37",
+     "has": "if file_path.exists() and file_path.is_file():"
+    },
+    {
+     "from": "Typer wrapper command",
+     "to": "Terminal",
+     "kind": "invia",
+     "data": "Not a valid file or module name",
+     "cite": "typer/cli.py:41",
+     "has": "typer.echo("
+    },
+    {
+     "from": "Typer wrapper command",
+     "to": "Terminal",
+     "kind": "invia",
+     "data": "Module that Python does not find",
+     "cite": "typer/cli.py:131",
+     "has": "Could not import as Python module"
+    },
+    {
+     "from": "Typer wrapper command",
+     "to": "Terminal",
+     "kind": "invia",
+     "data": "Object named by --app that is not a Typer app",
+     "cite": "typer/cli.py:77",
+     "has": "Not a Typer object: --app"
+    }
+   ]
+  },
+  {
+   "name": "Turn a typed function into a command",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "CLI developer or user",
+    "Typed command compiler",
+    "Parameter conversion",
+    "Command runtime"
+   ],
+   "entries": [
+    {
+     "node": "CLI developer or user",
+     "kind": "comando",
+     "what": "Decorates a function with the command decorator and calls the app."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Command runtime",
+     "kind": "valore restituito",
+     "what": "A command with one argument or option for each parameter of the function."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "CLI developer or user",
+     "to": "Typed command compiler",
+     "kind": "attiva",
+     "data": "Register the function",
+     "cite": "docs_src/typer_app/tutorial001.py:6",
+     "has": "@app.command()"
+    },
+    {
+     "from": "Typed command compiler",
+     "to": "Typed command compiler",
+     "kind": "trasforma",
+     "data": "Read the names, types and defaults of the signature",
+     "cite": "typer/main.py:1358",
+     "has": "parameters = get_params_from_function(callback)"
+    },
+    {
+     "from": "Typed command compiler",
+     "to": "Parameter conversion",
+     "kind": "chiama",
+     "data": "Resolve the type of each parameter",
+     "cite": "typer/main.py:1481",
+     "has": "descriptor = resolve_type_descriptor("
+    },
+    {
+     "from": "Typed command compiler",
+     "to": "Command runtime",
+     "kind": "chiama",
+     "data": "Create the command with its parameters and callback",
+     "cite": "typer/main.py:1382",
+     "has": "command = cls("
+    }
+   ]
+  },
+  {
+   "name": "Join several Typer apps in one program",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "CLI developer or user",
+    "Typed command compiler",
+    "Command runtime"
+   ],
+   "entries": [
+    {
+     "node": "CLI developer or user",
+     "kind": "comando",
+     "what": "Adds another Typer app under a name."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Command runtime",
+     "kind": "valore restituito",
+     "what": "One command group for each added app, at any depth."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "CLI developer or user",
+     "to": "Typed command compiler",
+     "kind": "attiva",
+     "data": "Add an app as a group of commands",
+     "cite": "docs_src/subcommands/tutorial001/main.py:7",
+     "has": "app.add_typer(users.app, name=\"users\")"
+    },
+    {
+     "from": "Typed command compiler",
+     "to": "Typed command compiler",
+     "kind": "trasforma",
+     "data": "Build the group of each added app, one inside the other",
+     "cite": "typer/main.py:1292",
+     "has": "sub_group = get_group_from_info("
+    },
+    {
+     "from": "Typed command compiler",
+     "to": "Command runtime",
+     "kind": "chiama",
+     "data": "Create the group that dispatches to its commands",
+     "cite": "typer/main.py:1314",
+     "has": "group = cls("
+    }
+   ]
+  },
+  {
+   "name": "Collect and convert the parameters of a command",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "CLI developer or user",
+    "Command runtime",
+    "Parameter conversion",
+    "Application callback"
+   ],
+   "entries": [
+    {
+     "node": "CLI developer or user",
+     "kind": "comando",
+     "what": "Runs a program with arguments and options."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application callback",
+     "kind": "valore restituito",
+     "what": "The function receives values of the annotated types."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "CLI developer or user",
+     "to": "Command runtime",
+     "kind": "attiva",
+     "data": "Give the arguments of the command line",
+     "cite": "typer/core.py:316",
+     "has": "args = sys.argv[1:]"
+    },
+    {
+     "from": "Command runtime",
+     "to": "Command runtime",
+     "kind": "trasforma",
+     "data": "Split the line into options and arguments",
+     "cite": "typer/_click/core.py:723",
+     "has": "opts, args, param_order = parser.parse_args(args=args)"
+    },
+    {
+     "from": "Command runtime",
+     "to": "Command runtime",
+     "kind": "trasforma",
+     "data": "Take a missing value from its environment variable, then from the default",
+     "cite": "typer/_click/core.py:903",
+     "has": "value = self.value_from_envvar(ctx)"
+    },
+    {
+     "from": "Command runtime",
+     "to": "Parameter conversion",
+     "kind": "chiama",
+     "data": "Convert each value",
+     "cite": "typer/core.py:109",
+     "has": "value = self.get_runtime_param().coerce(value, param=self, ctx=ctx)"
+    },
+    {
+     "from": "Parameter conversion",
+     "to": "Parameter conversion",
+     "kind": "trasforma",
+     "data": "Validate and convert with a Pydantic type adapter",
+     "cite": "typer/_coercion.py:164",
+     "has": "return self.adapter.validate_python("
+    },
+    {
+     "from": "Command runtime",
+     "to": "Application callback",
+     "kind": "chiama",
+     "data": "Run the command with the converted values",
+     "cite": "typer/_click/core.py:748",
+     "has": "return ctx.invoke(self.callback, **ctx.params)"
+    }
+   ]
+  },
+  {
+   "name": "Reject an invalid value",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "CLI developer or user",
+    "Command runtime",
+    "Parameter conversion",
+    "Help and error output",
+    "Terminal"
+   ],
+   "entries": [
+    {
+     "node": "CLI developer or user",
+     "kind": "comando",
+     "what": "Gives a value that does not fit the type of the parameter."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "The usage and an error panel that names the parameter; the program ends with the exit code of the error."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "CLI developer or user",
+     "to": "Command runtime",
+     "kind": "attiva",
+     "data": "Give the arguments of the command line",
+     "cite": "typer/core.py:316",
+     "has": "args = sys.argv[1:]"
+    },
+    {
+     "from": "Command runtime",
+     "to": "Parameter conversion",
+     "kind": "chiama",
+     "data": "Convert the value",
+     "cite": "typer/core.py:109",
+     "has": "value = self.get_runtime_param().coerce(value, param=self, ctx=ctx)"
+    },
+    {
+     "from": "Parameter conversion",
+     "to": "Command runtime",
+     "kind": "invia",
+     "data": "Bad parameter error with the first message of Pydantic",
+     "cite": "typer/_coercion.py:169",
+     "has": "raise BadParameter(get_error_msg(exc), ctx=ctx, param=param) from exc"
+    },
+    {
+     "from": "Command runtime",
+     "to": "Help and error output",
+     "kind": "chiama",
+     "data": "Format the error",
+     "cite": "typer/core.py:354",
+     "has": "rich_utils.rich_format_error(e)"
+    },
+    {
+     "from": "Help and error output",
+     "to": "Terminal",
+     "kind": "invia",
+     "data": "Error panel on standard error",
+     "cite": "typer/rich_utils.py:703",
+     "has": "console.print("
+    }
+   ]
+  },
+  {
+   "name": "Suggest the right command after a typo",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "CLI developer or user",
+    "Command runtime",
+    "Help and error output",
+    "Terminal"
+   ],
+   "entries": [
+    {
+     "node": "CLI developer or user",
+     "kind": "comando",
+     "what": "Runs a command name that does not exist."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "No such command, with the closest names."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "CLI developer or user",
+     "to": "Command runtime",
+     "kind": "attiva",
+     "data": "Give the arguments of the command line",
+     "cite": "typer/core.py:316",
+     "has": "args = sys.argv[1:]"
+    },
+    {
+     "from": "Command runtime",
+     "to": "Command runtime",
+     "kind": "trasforma",
+     "data": "Find the closest command names",
+     "cite": "typer/core.py:1289",
+     "has": "matches = get_close_matches(typo, available_commands)"
+    },
+    {
+     "from": "Command runtime",
+     "to": "Help and error output",
+     "kind": "chiama",
+     "data": "Format the error with the suggestion",
+     "cite": "typer/core.py:354",
+     "has": "rich_utils.rich_format_error(e)"
+    },
+    {
+     "from": "Help and error output",
+     "to": "Terminal",
+     "kind": "invia",
+     "data": "Error panel on standard error",
+     "cite": "typer/rich_utils.py:703",
+     "has": "console.print("
+    }
+   ]
+  },
+  {
+   "name": "Show the help of a command",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "CLI developer or user",
+    "Command runtime",
+    "Help and error output",
+    "Terminal"
+   ],
+   "entries": [
+    {
+     "node": "CLI developer or user",
+     "kind": "comando",
+     "what": "Runs a command with --help."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "Usage, description, arguments, options and commands."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "CLI developer or user",
+     "to": "Command runtime",
+     "kind": "attiva",
+     "data": "Ask for the help",
+     "cite": "README.md:93",
+     "has": "--help"
+    },
+    {
+     "from": "Command runtime",
+     "to": "Help and error output",
+     "kind": "chiama",
+     "data": "Build the help from the command and its parameters",
+     "cite": "typer/core.py:1092",
+     "has": "return rich_utils.rich_format_help("
+    },
+    {
+     "from": "Help and error output",
+     "to": "Terminal",
+     "kind": "invia",
+     "data": "Print the help with Rich",
+     "cite": "typer/rich_utils.py:560",
+     "has": "console.print("
+    }
+   ]
+  },
+  {
+   "name": "Show a short traceback for an error of the program",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Application callback",
+    "Typed command compiler",
+    "Traceback hook",
+    "Help and error output",
+    "Terminal"
+   ],
+   "entries": [
+    {
+     "node": "Application callback",
+     "kind": "cambio di un dato",
+     "what": "The function of the program raises an exception."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "Traceback with the frames of Typer cut; the standard one when TYPER_STANDARD_TRACEBACK is set."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application callback",
+     "to": "Typed command compiler",
+     "kind": "invia",
+     "data": "The exception reaches the call of the app",
+     "cite": "typer/main.py:1127",
+     "has": "except Exception as e:"
+    },
+    {
+     "from": "Typed command compiler",
+     "to": "Traceback hook",
+     "kind": "invia",
+     "data": "The exception with the display settings of the app",
+     "cite": "typer/main.py:1137",
+     "has": "DeveloperExceptionConfig("
+    },
+    {
+     "from": "Traceback hook",
+     "to": "Help and error output",
+     "kind": "chiama",
+     "data": "Build the Rich traceback",
+     "cite": "typer/main.py:73",
+     "has": "rich_tb = rich_utils.get_traceback(exc, exception_config, internal_dir_names)"
+    },
+    {
+     "from": "Traceback hook",
+     "to": "Terminal",
+     "kind": "invia",
+     "data": "Print the traceback on standard error",
+     "cite": "typer/main.py:75",
+     "has": "console_stderr.print(rich_tb)"
+    }
+   ]
+  },
+  {
+   "name": "Install the shell completion",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "CLI developer or user",
+    "Shell completion",
+    "Shell startup and completion files",
+    "Terminal"
+   ],
+   "entries": [
+    {
+     "node": "CLI developer or user",
+     "kind": "comando",
+     "what": "Runs a program with --install-completion."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Shell startup and completion files",
+     "kind": "cambio di stato",
+     "what": "The completion script is in place and the shell loads it at the next start."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "CLI developer or user",
+     "to": "Shell completion",
+     "kind": "attiva",
+     "data": "Ask to install the completion",
+     "cite": "docs/contributing.md:59",
+     "has": "$ typer --install-completion"
+    },
+    {
+     "from": "Shell completion",
+     "to": "Shell completion",
+     "kind": "trasforma",
+     "data": "Detect the shell in use",
+     "cite": "typer/_completion_shared.py:251",
+     "has": "name, _cmd = shellingham.detect_shell()  # noqa: TID251"
+    },
+    {
+     "from": "Shell startup and completion files",
+     "to": "Shell completion",
+     "kind": "legge",
+     "data": "Current content of .bashrc",
+     "cite": "typer/_completion_shared.py:106",
+     "has": "rc_content = rc_path.read_text()"
+    },
+    {
+     "from": "Shell completion",
+     "to": "Shell startup and completion files",
+     "kind": "scrive",
+     "data": "Line that loads the script",
+     "cite": "typer/_completion_shared.py:112",
+     "has": "rc_path.write_text(rc_content)"
+    },
+    {
+     "from": "Shell completion",
+     "to": "Shell startup and completion files",
+     "kind": "scrive",
+     "data": "Completion script of the program",
+     "cite": "typer/_completion_shared.py:118",
+     "has": "completion_path.write_text(script_content)"
+    },
+    {
+     "from": "Shell completion",
+     "to": "Terminal",
+     "kind": "invia",
+     "data": "Shell and path of the installed completion",
+     "cite": "typer/completion.py:37",
+     "has": "_click.termui.secho(f\"{shell} completion installed in {path}\", fg=\"green\")"
+    }
+   ]
+  },
+  {
+   "name": "Print the completion script",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "CLI developer or user",
+    "Shell completion",
+    "Terminal"
+   ],
+   "entries": [
+    {
+     "node": "CLI developer or user",
+     "kind": "comando",
+     "what": "Runs a program with --show-completion."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "The script for the current shell, to copy or change."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "CLI developer or user",
+     "to": "Shell completion",
+     "kind": "attiva",
+     "data": "Ask for the script",
+     "cite": "typer/completion.py:74",
+     "has": "\"--show-completion\","
+    },
+    {
+     "from": "Shell completion",
+     "to": "Shell completion",
+     "kind": "trasforma",
+     "data": "Fill the template of the shell",
+     "cite": "typer/completion.py:56",
+     "has": "script_content = get_completion_script("
+    },
+    {
+     "from": "Shell completion",
+     "to": "Terminal",
+     "kind": "invia",
+     "data": "Print the script",
+     "cite": "typer/completion.py:59",
+     "has": "_click.echo(script_content)"
+    }
+   ]
+  },
+  {
+   "name": "Complete a command line in the shell",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Shell",
+    "Command runtime",
+    "Shell completion"
+   ],
+   "entries": [
+    {
+     "node": "Shell",
+     "kind": "avvio di un processo",
+     "what": "The person presses Tab and the shell starts the program with the completion variable set."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Shell",
+     "kind": "valore restituito",
+     "what": "Commands, options or values that fit the word."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Shell",
+     "to": "Command runtime",
+     "kind": "attiva",
+     "data": "Completion instruction in the variable of the program",
+     "cite": "typer/core.py:1000",
+     "has": "instruction = os.environ.get(complete_var)"
+    },
+    {
+     "from": "Command runtime",
+     "to": "Shell completion",
+     "kind": "chiama",
+     "data": "Answer the request in place of the command",
+     "cite": "typer/core.py:1007",
+     "has": "rv = shell_complete(self, ctx_args, prog_name, complete_var, instruction)"
+    },
+    {
+     "from": "Shell completion",
+     "to": "Shell completion",
+     "kind": "trasforma",
+     "data": "Read the words of the line from the variables of the shell",
+     "cite": "typer/_completion_classes.py:40",
+     "has": "cwords = click_split_arg_string(os.environ[\"COMP_WORDS\"])"
+    },
+    {
+     "from": "Shell completion",
+     "to": "Command runtime",
+     "kind": "chiama",
+     "data": "Ask the command or parameter for its candidates",
+     "cite": "typer/_click/shell_completion.py:102",
+     "has": "return obj.shell_complete(ctx, incomplete)"
+    },
+    {
+     "from": "Shell completion",
+     "to": "Shell",
+     "kind": "invia",
+     "data": "Candidates in the format of the shell",
+     "cite": "typer/completion.py:138",
+     "has": "_click.echo(comp.complete())"
+    }
+   ]
+  },
+  {
+   "name": "Ask for a missing option value",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "CLI developer or user",
+    "Command runtime",
+    "Prompts",
+    "Terminal"
+   ],
+   "entries": [
+    {
+     "node": "CLI developer or user",
+     "kind": "comando",
+     "what": "Runs a command without an option that has a prompt."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Command runtime",
+     "kind": "valore restituito",
+     "what": "The option has the typed value, asked twice when it needs a confirmation and hidden when it is a password."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "CLI developer or user",
+     "to": "Command runtime",
+     "kind": "attiva",
+     "data": "Give the arguments of the command line",
+     "cite": "typer/core.py:316",
+     "has": "args = sys.argv[1:]"
+    },
+    {
+     "from": "Command runtime",
+     "to": "Prompts",
+     "kind": "chiama",
+     "data": "Ask for the value",
+     "cite": "typer/core.py:794",
+     "has": "return _click.termui.prompt("
+    },
+    {
+     "from": "Prompts",
+     "to": "Terminal",
+     "kind": "invia",
+     "data": "Question",
+     "cite": "typer/_click/termui.py:102",
+     "has": "echo(text[:-1], nl=False, err=err)"
+    },
+    {
+     "from": "Terminal",
+     "to": "Prompts",
+     "kind": "invia",
+     "data": "Typed answer",
+     "cite": "typer/_click/termui.py:105",
+     "has": "return f(text[-1:])"
+    },
+    {
+     "from": "Prompts",
+     "to": "Command runtime",
+     "kind": "chiama",
+     "data": "Convert the answer, and ask again when it is not valid",
+     "cite": "typer/_click/termui.py:143",
+     "has": "result = value_proc(value)"
+    }
+   ]
+  },
+  {
+   "name": "Confirm before an action",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Application callback",
+    "Prompts",
+    "Terminal",
+    "Command runtime",
+    "Help and error output"
+   ],
+   "entries": [
+    {
+     "node": "Application callback",
+     "kind": "cambio di un dato",
+     "what": "The function of the program asks for a confirmation."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "Aborted message and exit code 1 when the answer is no."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application callback",
+     "to": "Prompts",
+     "kind": "chiama",
+     "data": "Ask a yes or no question and stop on no",
+     "cite": "docs_src/prompt/tutorial003.py:8",
+     "has": "delete = typer.confirm(\"Are you sure you want to delete it?\", abort=True)"
+    },
+    {
+     "from": "Prompts",
+     "to": "Terminal",
+     "kind": "invia",
+     "data": "Question with its default",
+     "cite": "typer/_click/termui.py:186",
+     "has": "echo(prompt[:-1], nl=False, err=err)"
+    },
+    {
+     "from": "Terminal",
+     "to": "Prompts",
+     "kind": "invia",
+     "data": "Typed answer",
+     "cite": "typer/_click/termui.py:189",
+     "has": "value = visible_prompt_func(prompt[-1:]).lower().strip()"
+    },
+    {
+     "from": "Prompts",
+     "to": "Command runtime",
+     "kind": "invia",
+     "data": "Abort signal",
+     "cite": "typer/_click/termui.py:203",
+     "has": "raise Abort()"
+    },
+    {
+     "from": "Command runtime",
+     "to": "Help and error output",
+     "kind": "chiama",
+     "data": "Show the abort message",
+     "cite": "typer/core.py:384",
+     "has": "rich_utils.rich_abort_error()"
+    },
+    {
+     "from": "Help and error output",
+     "to": "Terminal",
+     "kind": "invia",
+     "data": "Aborted message on standard error",
+     "cite": "typer/rich_utils.py:716",
+     "has": "console.print(ABORTED_TEXT, style=STYLE_ABORTED)"
+    }
+   ]
+  },
+  {
+   "name": "End a program with an exit code",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Application callback",
+    "Command runtime",
+    "Shell"
+   ],
+   "entries": [
+    {
+     "node": "Application callback",
+     "kind": "cambio di un dato",
+     "what": "The function of the program raises typer.Exit, with or without a code."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Shell",
+     "kind": "valore restituito",
+     "what": "The process ends at once with the given code, 0 when there is none."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application callback",
+     "to": "Command runtime",
+     "kind": "invia",
+     "data": "Exit signal with its code",
+     "cite": "docs_src/terminating/tutorial002.py:10",
+     "has": "raise typer.Exit(code=1)"
+    },
+    {
+     "from": "Command runtime",
+     "to": "Command runtime",
+     "kind": "trasforma",
+     "data": "Catch the signal around the command",
+     "cite": "typer/core.py:365",
+     "has": "except Exit as e:"
+    },
+    {
+     "from": "Command runtime",
+     "to": "Shell",
+     "kind": "invia",
+     "data": "Exit code of the process",
+     "cite": "typer/core.py:367",
+     "has": "sys.exit(e.exit_code)"
+    }
+   ]
+  },
+  {
+   "name": "Show the progress of a loop",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Application callback",
+    "Progress bar",
+    "Terminal"
+   ],
+   "entries": [
+    {
+     "node": "Application callback",
+     "kind": "cambio di un dato",
+     "what": "The function of the program loops over a progress bar."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "kind": "valore mostrato",
+     "what": "Bar, percentage and remaining time, or only the label when the output is not a terminal."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application callback",
+     "to": "Progress bar",
+     "kind": "chiama",
+     "data": "Wrap the items of the loop",
+     "cite": "docs_src/progressbar/tutorial003.py:11",
+     "has": "with typer.progressbar(range(100)) as progress:"
+    },
+    {
+     "from": "Progress bar",
+     "to": "Progress bar",
+     "kind": "trasforma",
+     "data": "Count the finished steps",
+     "cite": "typer/_click/_termui_impl.py:276",
+     "has": "self.pos += n_steps"
+    },
+    {
+     "from": "Progress bar",
+     "to": "Terminal",
+     "kind": "invia",
+     "data": "Redraw the line when it changes",
+     "cite": "typer/_click/_termui_impl.py:272",
+     "has": "echo(line, file=self.file, color=self.color, nl=False)"
+    }
+   ]
+  },
+  {
+   "name": "Open an address or a file from a program",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Application callback",
+    "File and URL launcher",
+    "Default application"
+   ],
+   "entries": [
+    {
+     "node": "Application callback",
+     "kind": "cambio di un dato",
+     "what": "The function of the program calls launch."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Default application",
+     "kind": "cambio di stato",
+     "what": "The address or file is open, or its folder when locate is set."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application callback",
+     "to": "File and URL launcher",
+     "kind": "chiama",
+     "data": "Address to open",
+     "cite": "docs_src/launch/tutorial001.py:9",
+     "has": "typer.launch(\"https://typer.tiangolo.com\")"
+    },
+    {
+     "from": "File and URL launcher",
+     "to": "Default application",
+     "kind": "attiva",
+     "data": "Open an address on Linux",
+     "cite": "typer/main.py:1776",
+     "has": "[\"xdg-open\", url], stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT"
+    },
+    {
+     "from": "File and URL launcher",
+     "to": "Default application",
+     "kind": "attiva",
+     "data": "Open a file or its folder on Linux",
+     "cite": "typer/_click/_termui_impl.py:403",
+     "has": "c = subprocess.Popen([\"xdg-open\", url])"
+    }
+   ]
+  },
+  {
+   "name": "Read a file named on the command line",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "CLI developer or user",
+    "Command runtime",
+    "Parameter conversion",
+    "File parameters",
+    "Command files",
+    "Application callback"
+   ],
+   "entries": [
+    {
+     "node": "CLI developer or user",
+     "kind": "comando",
+     "what": "Gives a path, or - for standard input, to a file parameter."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application callback",
+     "kind": "valore restituito",
+     "what": "The function reads an open file that is closed when the command ends."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "CLI developer or user",
+     "to": "Command runtime",
+     "kind": "attiva",
+     "data": "Give the arguments of the command line",
+     "cite": "typer/core.py:316",
+     "has": "args = sys.argv[1:]"
+    },
+    {
+     "from": "Command runtime",
+     "to": "Parameter conversion",
+     "kind": "chiama",
+     "data": "Convert the path",
+     "cite": "typer/core.py:109",
+     "has": "value = self.get_runtime_param().coerce(value, param=self, ctx=ctx)"
+    },
+    {
+     "from": "Parameter conversion",
+     "to": "File parameters",
+     "kind": "chiama",
+     "data": "Open the path with the mode of its type",
+     "cite": "typer/_coercion.py:188",
+     "has": "return _open_cli_file("
+    },
+    {
+     "from": "Command files",
+     "to": "File parameters",
+     "kind": "legge",
+     "data": "Content of the file",
+     "cite": "typer/_click/_compat.py:346",
+     "has": "return _wrap_io_open(filename, mode, encoding, errors), True"
+    },
+    {
+     "from": "Command runtime",
+     "to": "Application callback",
+     "kind": "chiama",
+     "data": "Run the command with the open file",
+     "cite": "typer/_click/core.py:748",
+     "has": "return ctx.invoke(self.callback, **ctx.params)"
+    },
+    {
+     "from": "Application callback",
+     "to": "Application callback",
+     "kind": "trasforma",
+     "data": "Read the lines of the file",
+     "cite": "docs_src/parameter_types/file/tutorial001.py:10",
+     "has": "for line in config:"
+    }
+   ]
+  },
+  {
+   "name": "Write a file parameter in one step",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Application callback",
+    "File parameters",
+    "Command files"
+   ],
+   "entries": [
+    {
+     "node": "Application callback",
+     "kind": "cambio di un dato",
+     "what": "The function writes to a file parameter declared atomic."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Command files",
+     "kind": "cambio di stato",
+     "what": "The new content replaces the file at once when the file is closed."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application callback",
+     "to": "File parameters",
+     "kind": "chiama",
+     "data": "Write the content",
+     "cite": "docs_src/parameter_types/file/tutorial002.py:10",
+     "has": "config.write(\"Some config written by the app\")"
+    },
+    {
+     "from": "File parameters",
+     "to": "File parameters",
+     "kind": "trasforma",
+     "data": "Open the path at the first write, as a temporary file in the same folder",
+     "cite": "typer/_click/utils.py:161",
+     "has": "rv, self.should_close = open_stream("
+    },
+    {
+     "from": "File parameters",
+     "to": "Command files",
+     "kind": "scrive",
+     "data": "Move the temporary file over the real one",
+     "cite": "typer/_click/_compat.py:419",
+     "has": "os.replace(self._tmp_filename, self._real_filename)"
+    }
+   ]
+  },
+  {
+   "name": "Generate the Markdown reference of a program",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "CLI developer or user",
+    "Markdown reference generator",
+    "Typer wrapper command",
+    "User program file",
+    "Typed command compiler",
+    "Generated reference file",
+    "Terminal"
+   ],
+   "entries": [
+    {
+     "node": "CLI developer or user",
+     "kind": "comando",
+     "what": "Runs typer with a file and utils docs."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Generated reference file",
+     "kind": "cambio di stato",
+     "what": "One section for each command; on the terminal when no output is given."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "CLI developer or user",
+     "to": "Markdown reference generator",
+     "kind": "attiva",
+     "data": "Name, title and output of the reference",
+     "cite": "docs/tutorial/typer-command.md:304",
+     "has": "utils docs"
+    },
+    {
+     "from": "Markdown reference generator",
+     "to": "Typer wrapper command",
+     "kind": "chiama",
+     "data": "Load the app of the file",
+     "cite": "typer/cli.py:297",
+     "has": "typer_obj = get_typer_from_state()"
+    },
+    {
+     "from": "User program file",
+     "to": "Typer wrapper command",
+     "kind": "legge",
+     "data": "Import the file or module as Python code",
+     "cite": "typer/cli.py:135",
+     "has": "spec.loader.exec_module(module)  # type: ignore"
+    },
+    {
+     "from": "Markdown reference generator",
+     "to": "Typed command compiler",
+     "kind": "chiama",
+     "data": "Build the commands of the app",
+     "cite": "typer/cli.py:306",
+     "has": "click_obj = typer.main.get_command(typer_obj)"
+    },
+    {
+     "from": "Markdown reference generator",
+     "to": "Markdown reference generator",
+     "kind": "trasforma",
+     "data": "Write a section for each command and its parameters",
+     "cite": "typer/cli.py:307",
+     "has": "docs = get_docs_for_click(obj=click_obj, ctx=ctx, name=name, title=title)"
+    },
+    {
+     "from": "Markdown reference generator",
+     "to": "Generated reference file",
+     "kind": "scrive",
+     "data": "Markdown reference",
+     "cite": "typer/cli.py:310",
+     "has": "output.write_text(clean_docs)"
+    },
+    {
+     "from": "Markdown reference generator",
+     "to": "Terminal",
+     "kind": "invia",
+     "data": "Markdown reference without an output file",
+     "cite": "typer/cli.py:313",
+     "has": "typer.echo(clean_docs)"
+    }
+   ]
+  },
+  {
+   "name": "Test a program without a terminal",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "CLI developer or user",
+    "Test runner helper",
+    "Typed command compiler",
+    "Command runtime"
+   ],
+   "entries": [
+    {
+     "node": "CLI developer or user",
+     "kind": "comando",
+     "what": "Calls the runner in a test with the app and its arguments."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Test runner helper",
+     "kind": "valore restituito",
+     "what": "Exit code, output, error output and exception of the run."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "CLI developer or user",
+     "to": "Test runner helper",
+     "kind": "attiva",
+     "data": "App, arguments and typed input",
+     "cite": "docs_src/testing/app01/test_main.py:9",
+     "has": "result = runner.invoke(app, [\"Camila\", \"--city\", \"Berlin\"])"
+    },
+    {
+     "from": "Test runner helper",
+     "to": "Typed command compiler",
+     "kind": "chiama",
+     "data": "Build the command of the app",
+     "cite": "typer/testing.py:285",
+     "has": "cli = _get_command(app)"
+    },
+    {
+     "from": "Test runner helper",
+     "to": "Command runtime",
+     "kind": "chiama",
+     "data": "Run it with captured streams",
+     "cite": "typer/testing.py:302",
+     "has": "return_value = cli.main(args=args or (), prog_name=prog_name, **extra)"
+    },
+    {
+     "from": "Test runner helper",
+     "to": "Test runner helper",
+     "kind": "trasforma",
+     "data": "Collect the outputs and the exit code",
+     "cite": "typer/testing.py:333",
+     "has": "return Result("
+    }
+   ]
+  },
+  {
+   "name": "Install the Typer skill for a coding agent",
+   "area": "funzioni principali",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "CLI developer or user",
+    "Agent skill",
+    "Agent skills folder"
+   ],
+   "entries": [
+    {
+     "node": "CLI developer or user",
+     "kind": "comando",
+     "what": "Runs library-skills in a project that has Typer."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Agent skills folder",
+     "kind": "cambio di stato",
+     "what": "The guide of the installed version is where the agent reads it."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "CLI developer or user",
+     "to": "Agent skill",
+     "kind": "attiva",
+     "data": "Choose the Typer skill",
+     "cite": "docs/ai-development.md:22",
+     "has": "uvx library-skills install --skill typer --yes"
+    },
+    {
+     "from": "Agent skill",
+     "to": "Agent skills folder",
+     "kind": "trasferisce",
+     "data": "Guide for the installed version",
+     "cite": "docs/ai-development.md:13",
+     "has": "`.agents/skills`"
     }
    ]
   },
@@ -174,12 +2393,13 @@
     "operativo"
    ],
    "nodes": [
-    "CLI developer or user",
-    "Documentation server"
+    "Maintainer",
+    "Documentation server",
+    "Documentation pages"
    ],
    "entries": [
     {
-     "node": "CLI developer or user",
+     "node": "Maintainer",
      "kind": "comando",
      "what": "Invokes the docs helper's live command."
     }
@@ -187,17 +2407,676 @@
    "effects": [
     {
      "node": "Documentation server",
+     "kind": "cambio di stato",
      "what": "Serves documentation with live reload on loopback."
     }
    ],
    "arrows": [
     {
-     "from": "CLI developer or user",
+     "from": "Maintainer",
      "to": "Documentation server",
      "kind": "attiva",
      "data": "Expose local preview through the helper",
      "cite": "scripts/docs.py:85",
      "has": "127.0.0.1:8008"
+    },
+    {
+     "from": "Documentation pages",
+     "to": "Documentation server",
+     "kind": "legge",
+     "data": "Pages, with line numbers in the code blocks",
+     "cite": "scripts/docs.py:88",
+     "has": "subprocess.run(args, env={**os.environ, \"LINENUMS\": \"true\"}, check=True)"
+    }
+   ]
+  },
+  {
+   "name": "Preview the built documentation site",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Documentation server",
+    "Documentation site"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "comando",
+     "what": "Runs the serve command after a build."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Documentation server",
+     "kind": "cambio di stato",
+     "what": "Serves site/ on port 8008 of every interface."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Documentation server",
+     "kind": "attiva",
+     "data": "Start the simple server",
+     "cite": "scripts/docs.py:102",
+     "has": "def serve() -> None:"
+    },
+    {
+     "from": "Documentation site",
+     "to": "Documentation server",
+     "kind": "legge",
+     "data": "Files of site/",
+     "cite": "scripts/docs.py:118",
+     "has": "server = HTTPServer(server_address, SimpleHTTPRequestHandler)"
+    }
+   ]
+  },
+  {
+   "name": "Build and deploy the documentation",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Github Actions",
+    "Documentation workflows",
+    "Documentation server",
+    "Documentation pages",
+    "Documentation site",
+    "Cloudflare Pages"
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "A push to master or a pull request that changes the documentation."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Cloudflare Pages",
+     "kind": "cambio di stato",
+     "what": "The site is online: production for master, a preview for other commits."
+    },
+    {
+     "node": "GitHub",
+     "kind": "cambio di stato",
+     "what": "When a pull request has that commit, a commit status and a comment with the links of the changed pages."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Push or pull request",
+     "cite": ".github/workflows/build-docs.yml:2",
+     "has": "on:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Documentation workflows",
+     "kind": "attiva",
+     "data": "Build only when a documentation file changed",
+     "cite": ".github/workflows/build-docs.yml:43",
+     "has": "if: ${{ needs.changes.outputs.docs == 'true' }}"
+    },
+    {
+     "from": "Documentation workflows",
+     "to": "Documentation server",
+     "kind": "chiama",
+     "data": "Build the site",
+     "cite": ".github/workflows/build-docs.yml:69",
+     "has": "run: uv run ./scripts/docs.py build"
+    },
+    {
+     "from": "Documentation pages",
+     "to": "Documentation server",
+     "kind": "legge",
+     "data": "Markdown pages and tutorial programs",
+     "cite": "mkdocs.yml:81",
+     "has": "- Typer: index.md"
+    },
+    {
+     "from": "Documentation server",
+     "to": "Documentation site",
+     "kind": "scrive",
+     "data": "Static pages",
+     "cite": "scripts/docs.py:97",
+     "has": "subprocess.run([\"zensical\", \"build\"], check=True)"
+    },
+    {
+     "from": "Documentation site",
+     "to": "Documentation workflows",
+     "kind": "legge",
+     "data": "Artifact of the build, taken by the deploy workflow",
+     "cite": ".github/workflows/deploy-docs.yml:50",
+     "has": "- uses: actions/download-artifact@v8.0.2"
+    },
+    {
+     "from": "Documentation workflows",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Pending commit status",
+     "cite": "scripts/deploy_docs_status.py:43",
+     "has": "current_commit.create_status("
+    },
+    {
+     "from": "Documentation workflows",
+     "to": "Cloudflare Pages",
+     "kind": "trasferisce",
+     "data": "Built site",
+     "cite": ".github/workflows/deploy-docs.yml:68",
+     "has": "pages deploy ./site"
+    },
+    {
+     "from": "Documentation workflows",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Success commit status",
+     "cite": "scripts/deploy_docs_status.py:71",
+     "has": "current_commit.create_status("
+    },
+    {
+     "from": "Documentation workflows",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Comment with the preview links",
+     "cite": "scripts/deploy_docs_status.py:121",
+     "has": "issue.create_comment(message)"
+    },
+    {
+     "from": "Documentation workflows",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Success commit status that says no page changed, when nothing was deployed",
+     "cite": "scripts/deploy_docs_status.py:62",
+     "has": "current_commit.create_status("
+    }
+   ]
+  },
+  {
+   "name": "Report a failed documentation deploy",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Documentation workflows",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A step of the deploy workflow fails."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "cambio di stato",
+     "what": "The commit of the pull request has an error status that links to the run."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Documentation workflows",
+     "kind": "attiva",
+     "data": "Run the status script after a failure",
+     "cite": ".github/workflows/deploy-docs.yml:70",
+     "has": "if: failure()"
+    },
+    {
+     "from": "Documentation workflows",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Error commit status",
+     "cite": "scripts/deploy_docs_status.py:52",
+     "has": "current_commit.create_status("
+    }
+   ]
+  },
+  {
+   "name": "Open a documentation page",
+   "area": "esercizio",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Documentation reader",
+    "Cloudflare Pages",
+    "jsDelivr",
+    "Google Fonts"
+   ],
+   "entries": [
+    {
+     "node": "Documentation reader",
+     "kind": "comando",
+     "what": "Opens the documentation site."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Documentation reader",
+     "kind": "valore mostrato",
+     "what": "The page with its web fonts."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Documentation reader",
+     "to": "Cloudflare Pages",
+     "kind": "chiama",
+     "data": "Address of the site",
+     "cite": "mkdocs.yml:4",
+     "has": "site_url: https://typer.tiangolo.com/"
+    },
+    {
+     "from": "Documentation reader",
+     "to": "jsDelivr",
+     "kind": "chiama",
+     "data": "Load the Fira Code font of the code blocks",
+     "cite": "docs/css/custom.css:2",
+     "has": "@import url(https://cdn.jsdelivr.net/npm/firacode@6.2.0/distr/fira_code.css);"
+    },
+    {
+     "from": "Documentation reader",
+     "to": "Google Fonts",
+     "kind": "chiama",
+     "data": "Load the font of the emoji",
+     "cite": "docs/css/custom.css:4",
+     "has": "@import url(https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap);"
+    }
+   ]
+  },
+  {
+   "name": "Generate the README from the documentation",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Pre-commit checks",
+    "README generator",
+    "Documentation pages",
+    "README"
+   ],
+   "entries": [
+    {
+     "node": "Pre-commit checks",
+     "kind": "evento del repository",
+     "what": "A change to docs/index.md or scripts/docs.py is committed."
+    }
+   ],
+   "effects": [
+    {
+     "node": "README",
+     "kind": "cambio di stato",
+     "what": "README.md follows the first page of the documentation."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Pre-commit checks",
+     "to": "README generator",
+     "kind": "attiva",
+     "data": "Hook on the first page and the script",
+     "cite": ".pre-commit-config.yaml:61",
+     "has": "entry: uv run ./scripts/docs.py generate-readme"
+    },
+    {
+     "from": "Documentation pages",
+     "to": "README generator",
+     "kind": "legge",
+     "data": "docs/index.md",
+     "cite": "scripts/docs.py:28",
+     "has": "content = en_index.read_text(\"utf-8\")"
+    },
+    {
+     "from": "README generator",
+     "to": "README generator",
+     "kind": "trasforma",
+     "data": "Remove the parts only for the site",
+     "cite": "scripts/docs.py:35",
+     "has": "new_content = re.sub("
+    },
+    {
+     "from": "README generator",
+     "to": "README",
+     "kind": "scrive",
+     "data": "New content",
+     "cite": "scripts/docs.py:53",
+     "has": "readme_path.write_text(new_content, encoding=\"utf-8\")"
+    }
+   ]
+  },
+  {
+   "name": "Delete unused tutorial programs",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Documentation server",
+    "Documentation pages"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "comando",
+     "what": "Runs the remove-unused-docs-src command."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Documentation pages",
+     "kind": "cambio di stato",
+     "what": "Only the programs that a page names are left, with their variants and packages."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Documentation server",
+     "kind": "attiva",
+     "data": "Start the cleanup",
+     "cite": "scripts/docs.py:124",
+     "has": "def remove_unused_docs_src() -> None:"
+    },
+    {
+     "from": "Documentation pages",
+     "to": "Documentation server",
+     "kind": "legge",
+     "data": "Text of all the pages",
+     "cite": "scripts/docs.py:130",
+     "has": "md_file.read_text(encoding=\"utf-8\") for md_file in docs_path.rglob(\"*.md\")"
+    },
+    {
+     "from": "Documentation server",
+     "to": "Documentation pages",
+     "kind": "scrive",
+     "data": "Delete the programs that no page names",
+     "cite": "scripts/docs.py:165",
+     "has": "py_file.unlink()"
+    }
+   ]
+  },
+  {
+   "name": "Open the release pull request",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Github Actions",
+    "Release workflows",
+    "Release scripts",
+    "Version and release notes",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "Starts the workflow with a patch, minor or major bump."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "cambio di stato",
+     "what": "A pull request with the release label changes the version and the release notes."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Bump and optional date",
+     "cite": ".github/workflows/prepare-release.yml:4",
+     "has": "workflow_dispatch:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Release workflows",
+     "kind": "attiva",
+     "data": "Run the job",
+     "cite": ".github/workflows/prepare-release.yml:23",
+     "has": "runs-on: ubuntu-latest"
+    },
+    {
+     "from": "Release workflows",
+     "to": "Release scripts",
+     "kind": "chiama",
+     "data": "Prepare the release",
+     "cite": ".github/workflows/prepare-release.yml:51",
+     "has": "run: uv run python scripts/prepare_release.py prepare"
+    },
+    {
+     "from": "Version and release notes",
+     "to": "Release scripts",
+     "kind": "legge",
+     "data": "Current version and notes",
+     "cite": "scripts/prepare_release.py:141",
+     "has": "version_file_content = version_file.read_text()"
+    },
+    {
+     "from": "Release scripts",
+     "to": "Version and release notes",
+     "kind": "scrive",
+     "data": "Next version",
+     "cite": "scripts/prepare_release.py:147",
+     "has": "version_file.write_text("
+    },
+    {
+     "from": "Release scripts",
+     "to": "Version and release notes",
+     "kind": "scrive",
+     "data": "Title and date of the notes",
+     "cite": "scripts/prepare_release.py:150",
+     "has": "release_notes_file.write_text("
+    },
+    {
+     "from": "Release workflows",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Release branch",
+     "cite": ".github/workflows/prepare-release.yml:74",
+     "has": "git push --set-upstream origin \"$branch\""
+    },
+    {
+     "from": "Release workflows",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Pull request with the release label",
+     "cite": ".github/workflows/prepare-release.yml:75",
+     "has": "gh pr create \\"
+    }
+   ]
+  },
+  {
+   "name": "Create the draft release",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Github Actions",
+    "Release workflows",
+    "Release scripts",
+    "Version and release notes"
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "A pull request with the release label is merged."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "cambio di stato",
+     "what": "A draft release with the notes of the version waits for the maintainer."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Closed pull request",
+     "cite": ".github/workflows/create-draft-release.yml:6",
+     "has": "- closed"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Release workflows",
+     "kind": "attiva",
+     "data": "Go on only when merged and labelled release",
+     "cite": ".github/workflows/create-draft-release.yml:12",
+     "has": "if: github.event.pull_request.merged == true && contains(github.event.pull_request.labels.*.name, 'release')"
+    },
+    {
+     "from": "Release workflows",
+     "to": "Release scripts",
+     "kind": "chiama",
+     "data": "Print the notes of the version",
+     "cite": ".github/workflows/create-draft-release.yml:42",
+     "has": "uv run python scripts/prepare_release.py release-notes > draft-release-notes.md"
+    },
+    {
+     "from": "Version and release notes",
+     "to": "Release scripts",
+     "kind": "legge",
+     "data": "Release notes",
+     "cite": "scripts/prepare_release.py:203",
+     "has": "release_notes_file.read_text(), version, release_notes_file"
+    },
+    {
+     "from": "Release workflows",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Draft release",
+     "cite": ".github/workflows/create-draft-release.yml:50",
+     "has": "gh release create \"$VERSION\" \\"
+    }
+   ]
+  },
+  {
+   "name": "Publish the package",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "GitHub",
+    "Github Actions",
+    "Release workflows",
+    "PyPI"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "Publishes the draft release."
+    }
+   ],
+   "effects": [
+    {
+     "node": "PyPI",
+     "kind": "cambio di stato",
+     "what": "The wheel and the source distribution of the version are available."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "GitHub",
+     "kind": "attiva",
+     "data": "Publish the release",
+     "cite": ".github/workflows/publish.yml:6",
+     "has": "- published"
+    },
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Published release event",
+     "cite": ".github/workflows/publish.yml:4",
+     "has": "release:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Release workflows",
+     "kind": "attiva",
+     "data": "Build the distributions",
+     "cite": ".github/workflows/publish.yml:35",
+     "has": "run: uv build"
+    },
+    {
+     "from": "Release workflows",
+     "to": "PyPI",
+     "kind": "trasferisce",
+     "data": "Wheel and source distribution",
+     "cite": ".github/workflows/publish.yml:37",
+     "has": "run: uv publish"
+    }
+   ]
+  },
+  {
+   "name": "Date the latest release notes",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Pre-commit checks",
+    "Release scripts",
+    "Version and release notes"
+   ],
+   "entries": [
+    {
+     "node": "Pre-commit checks",
+     "kind": "evento del repository",
+     "what": "A change to the release notes is committed."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Version and release notes",
+     "kind": "cambio di stato",
+     "what": "The first release title has the date of the day when it had none."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Pre-commit checks",
+     "to": "Release scripts",
+     "kind": "attiva",
+     "data": "Hook on the release notes",
+     "cite": ".pre-commit-config.yaml:54",
+     "has": "entry: uv run python scripts/add_latest_release_date.py"
+    },
+    {
+     "from": "Release scripts",
+     "to": "Version and release notes",
+     "kind": "scrive",
+     "data": "Title with the date",
+     "cite": "scripts/add_latest_release_date.py:31",
+     "has": "with open(RELEASE_NOTES_FILE, \"w\") as f:"
     }
    ]
   },
@@ -208,35 +3087,769 @@
     "devops"
    ],
    "nodes": [
-    "CLI developer or user",
-    "CI test suite"
+    "GitHub",
+    "Github Actions",
+    "PyPI",
+    "CI test suite",
+    "Coverage report"
    ],
    "entries": [
     {
-     "node": "CLI developer or user",
+     "node": "GitHub",
      "kind": "evento del repository",
      "what": "A push to master or a pull request starts the test workflow."
     },
     {
-      "node": "CI test suite",
-      "kind": "orario",
-      "what": "The workflow also runs every Monday at 00:00 UTC."
+     "node": "Github Actions",
+     "kind": "orario",
+     "what": "The workflow also runs every Monday at 00:00 UTC."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "kind": "cambio di stato",
+     "what": "The check fails when a test fails or the total coverage is under 100 percent."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Push or pull request",
+     "cite": ".github/workflows/test.yml:3",
+     "has": "on:"
+    },
+    {
+     "from": "PyPI",
+     "to": "Github Actions",
+     "kind": "trasferisce",
+     "data": "Packages of the tests group, highest or lowest versions",
+     "cite": ".github/workflows/test.yml:65",
+     "has": "run: uv sync --no-dev --group tests"
+    },
+    {
+     "from": "Github Actions",
+     "to": "CI test suite",
+     "kind": "attiva",
+     "data": "Run the test wrapper for each system and Python version",
+     "cite": ".github/workflows/test.yml:69",
+     "has": "uv run bash scripts/test.sh"
+    },
+    {
+     "from": "CI test suite",
+     "to": "Coverage report",
+     "kind": "scrive",
+     "data": "Coverage data of the job",
+     "cite": "scripts/test.sh:13",
+     "has": "pytest --cov"
+    },
+    {
+     "from": "Coverage report",
+     "to": "Github Actions",
+     "kind": "legge",
+     "data": "Join the data of all jobs",
+     "cite": ".github/workflows/test.yml:112",
+     "has": "- run: uv run coverage combine coverage"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Coverage report",
+     "kind": "scrive",
+     "data": "HTML report",
+     "cite": ".github/workflows/test.yml:113",
+     "has": "coverage html"
+    },
+    {
+     "from": "Coverage report",
+     "to": "Github Actions",
+     "kind": "legge",
+     "data": "Total coverage, which must be 100 percent",
+     "cite": ".github/workflows/test.yml:120",
+     "has": "- run: uv run coverage report --fail-under=100"
+    }
+   ]
+  },
+  {
+   "name": "Publish the coverage report",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Coverage workflow",
+    "Coverage report",
+    "Smokeshow"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "The Test workflow ends."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Smokeshow",
+     "kind": "cambio di stato",
+     "what": "The report has an address and the commit a status with its percentage."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Coverage workflow",
+     "kind": "attiva",
+     "data": "End of the Test workflow",
+     "cite": ".github/workflows/smokeshow.yml:4",
+     "has": "workflow_run"
+    },
+    {
+     "from": "Coverage report",
+     "to": "Coverage workflow",
+     "kind": "legge",
+     "data": "HTML report of the run",
+     "cite": ".github/workflows/smokeshow.yml:37",
+     "has": "- uses: actions/download-artifact@v8.0.2"
+    },
+    {
+     "from": "Coverage workflow",
+     "to": "Smokeshow",
+     "kind": "trasferisce",
+     "data": "HTML report",
+     "cite": ".github/workflows/smokeshow.yml:43",
+     "has": "- run: uv run smokeshow upload htmlcov"
+    }
+   ]
+  },
+  {
+   "name": "Test the source distribution",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Github Actions",
+    "Source distribution test",
+    "CI test suite"
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "A push to master or a pull request."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Source distribution test",
+     "kind": "cambio di stato",
+     "what": "The check passes when the tests in the unpacked archive pass and the wheel builds."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Push or pull request",
+     "cite": ".github/workflows/test-redistribute.yml:3",
+     "has": "on:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Source distribution test",
+     "kind": "attiva",
+     "data": "Build and unpack the source distribution",
+     "cite": ".github/workflows/test-redistribute.yml:32",
+     "has": "run: python -m build --sdist"
+    },
+    {
+     "from": "Source distribution test",
+     "to": "CI test suite",
+     "kind": "chiama",
+     "data": "Run the tests in the unpacked folder",
+     "cite": ".github/workflows/test-redistribute.yml:44",
+     "has": "bash scripts/test.sh"
+    },
+    {
+     "from": "Source distribution test",
+     "to": "Source distribution test",
+     "kind": "trasforma",
+     "data": "Build the wheel from the archive",
+     "cite": ".github/workflows/test-redistribute.yml:48",
+     "has": "pip wheel --no-deps typer*.tar.gz"
+    }
+   ]
+  },
+  {
+   "name": "Test with the development version of CPython",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Nightly CPython test",
+    "CI test suite"
+   ],
+   "entries": [
+    {
+     "node": "Nightly CPython test",
+     "kind": "orario",
+     "what": "Every day at 00:00 UTC, or by hand."
     }
    ],
    "effects": [
     {
      "node": "CI test suite",
-     "what": "Exercises file loading and help rendering."
+     "kind": "cambio di stato",
+     "what": "Shows breakages of the next Python without blocking: the job may fail."
     }
    ],
    "arrows": [
     {
-     "from": "CLI developer or user",
+     "from": "GitHub",
+     "to": "Nightly CPython test",
+     "kind": "trasferisce",
+     "data": "Main branch of CPython",
+     "cite": ".github/workflows/test-cpython-nightly.yml:26",
+     "has": "repository: python/cpython"
+    },
+    {
+     "from": "Nightly CPython test",
+     "to": "Nightly CPython test",
+     "kind": "trasforma",
+     "data": "Compile CPython",
+     "cite": ".github/workflows/test-cpython-nightly.yml:34",
+     "has": "./configure && make -j $(nproc)"
+    },
+    {
+     "from": "Nightly CPython test",
      "to": "CI test suite",
+     "kind": "chiama",
+     "data": "Run the tests with that Python",
+     "cite": ".github/workflows/test-cpython-nightly.yml:50",
+     "has": "run: uv run bash scripts/test.sh"
+    }
+   ]
+  },
+  {
+   "name": "Check and format a pull request",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Contributor",
+    "GitHub",
+    "Github Actions",
+    "Pre-commit checks",
+    "pre-commit.ci lite"
+   ],
+   "entries": [
+    {
+     "node": "Contributor",
+     "kind": "evento del repository",
+     "what": "Opens or updates a pull request."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "cambio di stato",
+     "what": "The fixes are pushed to the branch; the check fails when a hook failed."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Pull request",
+     "cite": ".github/workflows/pre-commit.yml:4",
+     "has": "pull_request:"
+    },
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
      "kind": "attiva",
-     "data": "Run the test wrapper",
-     "cite": ".github/workflows/test.yml:69",
-     "has": "uv run bash scripts/test.sh"
+     "data": "Pull request event",
+     "cite": ".github/workflows/pre-commit.yml:4",
+     "has": "pull_request:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Pre-commit checks",
+     "kind": "attiva",
+     "data": "Run the hooks on the changed files",
+     "cite": ".github/workflows/pre-commit.yml:56",
+     "has": "run: uv run prek run --from-ref origin/${GITHUB_BASE_REF} --to-ref HEAD --show-diff-on-failure"
+    },
+    {
+     "from": "Pre-commit checks",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Format commit on a branch of the repository",
+     "cite": ".github/workflows/pre-commit.yml:83",
+     "has": "git push"
+    },
+    {
+     "from": "Pre-commit checks",
+     "to": "pre-commit.ci lite",
+     "kind": "invia",
+     "data": "Format changes of a pull request from a fork",
+     "cite": ".github/workflows/pre-commit.yml:85",
+     "has": "- uses: pre-commit-ci/lite-action@v1.2.0"
+    }
+   ]
+  },
+  {
+   "name": "Update the pre-commit hooks",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Hook update job",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Hook update job",
+     "kind": "orario",
+     "what": "At 12:00 UTC on the first day of the month, or by hand."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "cambio di stato",
+     "what": "One open pull request with the new hook versions, or none when nothing changed."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Hook update job",
+     "to": "Hook update job",
+     "kind": "trasforma",
+     "data": "Update the frozen versions, at least seven days old",
+     "cite": ".github/workflows/bump-pre-commit-hooks.yml:38",
+     "has": "run: uv run prek update --freeze --cooldown-days 7"
+    },
+    {
+     "from": "Hook update job",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Branch with the new versions",
+     "cite": ".github/workflows/bump-pre-commit-hooks.yml:59",
+     "has": "git push --force origin \"$branch\""
+    },
+    {
+     "from": "Hook update job",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Pull request when none is open",
+     "cite": ".github/workflows/bump-pre-commit-hooks.yml:61",
+     "has": "gh pr create \\"
+    }
+   ]
+  },
+  {
+   "name": "Close outside changes to the dependencies",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Contributor",
+    "GitHub",
+    "Dependency guard"
+   ],
+   "entries": [
+    {
+     "node": "Contributor",
+     "kind": "evento del repository",
+     "what": "Opens a pull request that changes pyproject.toml or uv.lock."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "cambio di stato",
+     "what": "The pull request is closed with an explanation when the author is neither in the organization nor Dependabot."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Pull request with a dependency file",
+     "cite": ".github/workflows/guard-dependencies.yml:7",
+     "has": "- pyproject.toml"
+    },
+    {
+     "from": "GitHub",
+     "to": "Dependency guard",
+     "kind": "attiva",
+     "data": "Pull request event with its author",
+     "cite": ".github/workflows/guard-dependencies.yml:4",
+     "has": "pull_request_target"
+    },
+    {
+     "from": "Dependency guard",
+     "to": "Dependency guard",
+     "kind": "trasforma",
+     "data": "Check the association of the author",
+     "cite": ".github/workflows/guard-dependencies.yml:32",
+     "has": "(assoc != null && orgAuthorAssociations.has(assoc));"
+    },
+    {
+     "from": "Dependency guard",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Comment with the reason",
+     "cite": ".github/workflows/guard-dependencies.yml:35",
+     "has": "await github.rest.issues.createComment({"
+    },
+    {
+     "from": "Dependency guard",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Close the pull request",
+     "cite": ".github/workflows/guard-dependencies.yml:42",
+     "has": "await github.rest.pulls.update({"
+    }
+   ]
+  },
+  {
+   "name": "Handle labelled issues",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Contributor",
+    "GitHub",
+    "Issue manager job"
+   ],
+   "entries": [
+    {
+     "node": "Issue manager job",
+     "kind": "orario",
+     "what": "Every day at 21:13 UTC."
+    },
+    {
+     "node": "Contributor",
+     "kind": "evento del repository",
+     "what": "Comments on an issue; a new label starts the job too."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "cambio di stato",
+     "what": "The issue-manager action updates issues and pull requests by their labels."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Comment on an issue",
+     "cite": ".github/workflows/issue-manager.yml:6",
+     "has": "issue_comment:"
+    },
+    {
+     "from": "GitHub",
+     "to": "Issue manager job",
+     "kind": "attiva",
+     "data": "Comment or label event",
+     "cite": ".github/workflows/issue-manager.yml:9",
+     "has": "issues:"
+    },
+    {
+     "from": "Issue manager job",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Changes decided by the action",
+     "cite": ".github/workflows/issue-manager.yml:32",
+     "has": "- uses: tiangolo/issue-manager@0.8.1"
+    }
+   ]
+  },
+  {
+   "name": "Mark pull requests with merge conflicts",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Contributor",
+    "GitHub",
+    "Conflict detector"
+   ],
+   "entries": [
+    {
+     "node": "Contributor",
+     "kind": "evento del repository",
+     "what": "Pushes a commit or updates a pull request."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "cambio di stato",
+     "what": "Pull requests in conflict get the conflicts label and a comment."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Push or new commits",
+     "cite": ".github/workflows/conflict.yml:3",
+     "has": "push:"
+    },
+    {
+     "from": "GitHub",
+     "to": "Conflict detector",
+     "kind": "attiva",
+     "data": "Updated pull request",
+     "cite": ".github/workflows/conflict.yml:5",
+     "has": "types: [synchronize]"
+    },
+    {
+     "from": "Conflict detector",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Label",
+     "cite": ".github/workflows/conflict.yml:20",
+     "has": "dirtyLabel: \"conflicts\""
+    },
+    {
+     "from": "Conflict detector",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Comment",
+     "cite": ".github/workflows/conflict.yml:22",
+     "has": "commentOnDirty: \"This pull request has a merge conflict that needs to be resolved.\""
+    }
+   ]
+  },
+  {
+   "name": "Add new issues to the project board",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Contributor",
+    "GitHub",
+    "Project board workflow"
+   ],
+   "entries": [
+    {
+     "node": "Contributor",
+     "kind": "evento del repository",
+     "what": "Opens an issue or a pull request."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "cambio di stato",
+     "what": "The item is in the project of the organization."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "New issue",
+     "cite": ".github/workflows/add-to-project.yml:5",
+     "has": "issues:"
+    },
+    {
+     "from": "GitHub",
+     "to": "Project board workflow",
+     "kind": "attiva",
+     "data": "Opened issue event",
+     "cite": ".github/workflows/add-to-project.yml:7",
+     "has": "- opened"
+    },
+    {
+     "from": "Project board workflow",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Item for the project",
+     "cite": ".github/workflows/add-to-project.yml:18",
+     "has": "- uses: actions/add-to-project@v2.0.0"
+    }
+   ]
+  },
+  {
+   "name": "Propose dependency updates",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Dependency update settings",
+    "Dependabot",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Dependabot",
+     "kind": "orario",
+     "what": "Once a month for each kind of dependency."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "cambio di stato",
+     "what": "Pull requests with the new versions, grouped by kind."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Dependency update settings",
+     "to": "Dependabot",
+     "kind": "legge",
+     "data": "Kinds, folders and wait of seven days",
+     "cite": ".github/dependabot.yml:21",
+     "has": "- package-ecosystem: \"uv\""
+    },
+    {
+     "from": "Dependabot",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Grouped pull request",
+     "cite": ".github/dependabot.yml:29",
+     "has": "groups:"
+    }
+   ]
+  },
+  {
+   "name": "Scan the workflows for security problems",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Workflow security scan"
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "A push to master or a pull request."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "cambio di stato",
+     "what": "The findings are in code scanning."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Workflow security scan",
+     "kind": "attiva",
+     "data": "Push or pull request",
+     "cite": ".github/workflows/zizmor.yml:3",
+     "has": "on:"
+    },
+    {
+     "from": "Workflow security scan",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Findings as a SARIF file",
+     "cite": ".github/workflows/zizmor.yml:17",
+     "has": "upload SARIF files"
+    }
+   ]
+  },
+  {
+   "name": "Try the completion in a container",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Completion test container",
+    "Docker Hub",
+    "openSUSE Build Service",
+    "GitHub",
+    "GitHub Container Registry"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "comando",
+     "what": "Runs a Bash session in the Compose service."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Completion test container",
+     "kind": "cambio di stato",
+     "what": "A shell with the repository mounted at /code. The build needs a requirements.txt that the repository does not track."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Completion test container",
+     "kind": "attiva",
+     "data": "Open a Bash session",
+     "cite": "docs/contributing.md:32",
+     "has": "$ docker compose run typer bash"
+    },
+    {
+     "from": "Completion test container",
+     "to": "Docker Hub",
+     "kind": "chiama",
+     "data": "Pull the Python base image",
+     "cite": "scripts/docker/Dockerfile:1",
+     "has": "FROM python:latest"
+    },
+    {
+     "from": "Completion test container",
+     "to": "openSUSE Build Service",
+     "kind": "chiama",
+     "data": "Download the key of the Fish repository",
+     "cite": "scripts/docker/Dockerfile:5",
+     "has": "RUN curl -fsSL https://download.opensuse.org/repositories/shells:fish:release:3/Debian_12/Release.key | gpg --"
+    },
+    {
+     "from": "Completion test container",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Download the PowerShell package",
+     "cite": "scripts/docker/Dockerfile:16",
+     "has": "&& wget https://github.com/PowerShell/PowerShell/releases/download/v7.4.4/powershell_7.4.4-1.deb_amd64.deb \\"
+    },
+    {
+     "from": "Completion test container",
+     "to": "GitHub Container Registry",
+     "kind": "chiama",
+     "data": "Copy the uv program from its image",
+     "cite": "scripts/docker/Dockerfile:20",
+     "has": "COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv"
     }
    ]
   }
@@ -284,8 +3897,16 @@
  ],
  "gaps": [
   {
-   "what": "Repository root does not supply the README main.py.",
-   "why": "The README provides code to put into a consumer script. Checked-in tutorial examples live in docs_src."
+   "what": "What the actions issue-manager, pr-submit, pr-push and pre-commit-ci/lite-action do is not described beyond their call.",
+   "why": "Their code is outside the repository. The workflows only name them (.github/workflows/issue-manager.yml:32, prepare-release.yml:60, pre-commit.yml:69 and 85)."
+  },
+  {
+   "what": "No workflow of this repository reads .github/latest-changes.yml.",
+   "why": "No file under .github/workflows names latest-changes, while docs/release-notes.md:145 speaks of an upgrade of that action. What reads the label rules of the file is not in the checkout."
+  },
+  {
+   "what": "The container of the completion tests cannot be built from this commit alone.",
+   "why": "scripts/docker/Dockerfile:28 installs requirements.txt, which git does not track; docs/contributing.md:40 names the same file."
   }
  ]
 }

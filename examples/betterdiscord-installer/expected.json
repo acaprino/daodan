@@ -128,7 +128,9 @@
       "source_roots": [
         "."
       ],
-      "depends_on": [],
+      "depends_on": [
+        "betterdiscord-installer"
+      ],
       "config": {
         "entry_files": [
           "main.go",
@@ -226,6 +228,11 @@
       "tool": "goreleaser",
       "version": "~> v2",
       "declared_in": ".github/workflows/snapshot.yml"
+    },
+    {
+      "tool": "appimagetool",
+      "version": "1.9.1",
+      "declared_in": "scripts/build-appimage.sh"
     }
   ],
   "dependencies": [
@@ -469,6 +476,16 @@
       "name": "Inter Font CDN",
       "kind": "cdn",
       "evidence": "frontend/src/lib/styles/global.css#L1"
+    },
+    {
+      "name": "Homebrew tap repository",
+      "kind": "package-registry",
+      "evidence": ".goreleaser.yaml#L192"
+    },
+    {
+      "name": "WinGet community repository",
+      "kind": "package-registry",
+      "evidence": ".goreleaser.yaml#L229"
     }
   ],
   "needs": {
@@ -667,6 +684,8 @@
     "frontend/src/lib/stores/state.svelte.ts uses the Svelte 5 rune module extension .svelte.ts (TypeScript), which naive extension matchers can misclassify",
     "scripts/winres/main.go is a second Go main package inside the root go-module rather than a separate go.mod, and github.com/tc-hib/winres in go.mod is used only by that Windows build helper",
     "CLAUDE.md is a Git symlink to AGENTS.md",
-    "No .env files exist; release automation uses GitHub Actions secrets GITHUB_TOKEN and GH_PAT plus RELEASE_OS and GORELEASER_CURRENT_TAG, while the desktop binary reads OS environment variables (GDK_BACKEND, LOCALAPPDATA, PROGRAMDATA, USERNAME, HOME, XDG_CONFIG_HOME, WSL_DISTRO_NAME, WSL_INTEROP)"
+    "No .env files exist; release automation uses GitHub Actions secrets GITHUB_TOKEN and GH_PAT plus RELEASE_OS and GORELEASER_CURRENT_TAG, while the desktop binary reads OS environment variables (GDK_BACKEND, LOCALAPPDATA, PROGRAMDATA, USERNAME, HOME, XDG_CONFIG_HOME, WSL_DISTRO_NAME, WSL_INTEROP, APPDATA through os.UserConfigDir, and USERPROFILE through os.UserHomeDir on Windows and cmd.exe under WSL)",
+    "CONTRIBUTING.md:192 and AGENTS.md:129 say that CI overrides info.productVersion of wails.json, but no workflow does: the version reaches the binary through ldflags and scripts/winres",
+    "discord/process.go starts Snap installs with snap run, but errIfSnap refuses them before start is reached"
   ]
 }

@@ -142,7 +142,9 @@
       "category": "module",
       "kind": "app",
       "surfaces": [
-        "android"
+        "desktop",
+        "android",
+        "ios"
       ]
     },
     {
@@ -642,6 +644,11 @@
           "tool": "macos",
           "version": "11.0",
           "declared_in": "app/macos/Podfile"
+        },
+        {
+          "tool": "swift",
+          "version": "5.0",
+          "declared_in": "app/macos/Runner.xcodeproj/project.pbxproj"
         }
       ],
       "technologies": [
@@ -863,6 +870,59 @@
       "to": "server",
       "kind": "workspace-member",
       "at": "Cargo.toml:7"
+    },
+    {
+      "from": "_localsend_workspace",
+      "to": "localsend_app",
+      "kind": "workspace-member",
+      "at": "pubspec.yaml:8"
+    },
+    {
+      "from": "_localsend_workspace",
+      "to": "localsend_isolates",
+      "kind": "workspace-member",
+      "at": "pubspec.yaml:9"
+    },
+    {
+      "from": "_localsend_workspace",
+      "to": "typed_isolates",
+      "kind": "workspace-member",
+      "at": "pubspec.yaml:10"
+    },
+    {
+      "from": "app/ios",
+      "to": "localsend_app",
+      "kind": "embeds",
+      "at": "app/ios/Runner.xcodeproj/project.pbxproj:369",
+      "via": "Xcode build phase that builds and embeds the Flutter app"
+    },
+    {
+      "from": "app/macos",
+      "to": "localsend_app",
+      "kind": "embeds",
+      "at": "app/macos/Runner.xcodeproj/project.pbxproj:435",
+      "via": "Xcode build phase that builds and embeds the Flutter app"
+    },
+    {
+      "from": "app/linux",
+      "to": "localsend_app",
+      "kind": "embeds",
+      "at": "app/linux/CMakeLists.txt:79",
+      "via": "CMake target that builds and bundles the Flutter app"
+    },
+    {
+      "from": "app/windows",
+      "to": "localsend_app",
+      "kind": "embeds",
+      "at": "app/windows/runner/main.cpp:21",
+      "via": "Flutter Dart project embed"
+    },
+    {
+      "from": "localsend_isolates",
+      "to": "localsend",
+      "kind": "http",
+      "at": "packages/localsend_isolates/lib/util/show_instance.dart:48",
+      "via": "POST /api/localsend/v2/show to the running instance on the loopback address"
     }
   ],
   "externals": [
@@ -908,7 +968,26 @@
       "declared_in": [
         ".github/workflows"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/build_android_apk.yml",
+        ".github/workflows/build_linux_appimage_arm64.yml",
+        ".github/workflows/build_linux_appimage_x64.yml",
+        ".github/workflows/build_linux_cli.yml",
+        ".github/workflows/build_linux_deb_arm64.yml",
+        ".github/workflows/build_linux_deb_x64.yml",
+        ".github/workflows/build_linux_rpm_x64.yml",
+        ".github/workflows/build_linux_tar_arm64.yml",
+        ".github/workflows/build_linux_tar_x64.yml",
+        ".github/workflows/build_windows_cli_exe.yml",
+        ".github/workflows/build_windows_exe.yml",
+        ".github/workflows/build_windows_exe_unsigned.yml",
+        ".github/workflows/build_windows_zip_arm64.yml",
+        ".github/workflows/build_windows_zip_x64.yml",
+        ".github/workflows/ci.yml",
+        ".github/workflows/clear_workflows.yml",
+        ".github/workflows/release.yml",
+        ".github/workflows/winget.yml"
+      ]
     },
     {
       "registry": "github",
@@ -917,7 +996,10 @@
         ".github/workflows/release.yml:90",
         ".github/workflows/winget.yml:4"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/release.yml",
+        ".github/workflows/winget.yml"
+      ]
     },
     {
       "registry": "azure",
@@ -930,17 +1012,27 @@
         ".github/workflows/build_windows_zip_x64.yml:69",
         ".github/workflows/build_windows_zip_arm64.yml:89"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/build_windows_exe.yml",
+        ".github/workflows/build_windows_cli_exe.yml",
+        ".github/workflows/build_windows_zip_x64.yml",
+        ".github/workflows/build_windows_zip_arm64.yml"
+      ]
     },
     {
       "registry": "apple",
       "name": "Apple notary service",
       "type": "servizio o API",
       "declared_in": [
+        "support/scripts/compile_mac_dmg.sh:48",
         "support/scripts/compile_mac_dmg.sh:54",
-        "support/scripts/compile_mac_cli.sh:33"
+        "support/scripts/compile_mac_cli.sh:37",
+        "support/scripts/compile_mac_cli.sh:38"
       ],
-      "used_by": []
+      "used_by": [
+        "support/scripts/compile_mac_dmg.sh",
+        "support/scripts/compile_mac_cli.sh"
+      ]
     },
     {
       "name": "WinGet",
@@ -949,7 +1041,9 @@
         ".github/workflows/winget.yml:17",
         ".github/workflows/winget.yml:24"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/winget.yml"
+      ]
     },
     {
       "name": "store.rg-adguard.net",
@@ -1817,6 +1911,13 @@
         "symbol": "cli/src/app/mod.rs::tick",
         "at": "cli/src/app/mod.rs:359",
         "every": "250 milliseconds"
+      },
+      {
+        "module": "localsend",
+        "what": "ping that keeps the connection to the signaling server alive; not reached in the app of this version",
+        "symbol": "packages/core/src/webrtc/signaling.rs::SignalingConnection",
+        "at": "packages/core/src/webrtc/signaling.rs:208",
+        "every": "120 seconds without a message to send"
       }
     ],
     "event": [
@@ -1911,10 +2012,34 @@
         "handler": "app/ios/ShareExtension/ShareViewController.swift::ShareViewController"
       },
       {
+        "module": "app/linux",
+        "what": "method channel org.localsend.localsend_app/platform, 1 method (isWayland)",
+        "at": "app/linux/my_application.cc:83",
+        "handler": "app/linux/my_application.cc::platform_method_call_cb"
+      },
+      {
+        "module": "app/windows",
+        "what": "share target of the sparse package: the shared content becomes the --share argument",
+        "at": "app/windows/runner/main.cpp:27",
+        "handler": "app/windows/runner/winrt_ext.cpp::GetSharedMedia"
+      },
+      {
         "module": "localsend_app",
         "what": "window closed",
         "at": "app/lib/widget/watcher/window_watcher.dart:91",
         "handler": "app/lib/widget/watcher/window_watcher.dart::onWindowClose"
+      },
+      {
+        "module": "localsend_app",
+        "what": "files or folders dropped on the window",
+        "at": "app/lib/pages/home_page.dart:85",
+        "handler": "app/lib/pages/home_page.dart:85"
+      },
+      {
+        "module": "localsend_app",
+        "what": "change of the network connection, on every platform but Windows",
+        "at": "app/lib/provider/local_ip_provider.dart:53",
+        "handler": "app/lib/provider/local_ip_provider.dart::FetchLocalIpAction"
       },
       {
         "module": "server",
@@ -2773,6 +2898,66 @@
         "app/lib/provider/window_dimensions_provider.dart::WindowDimensionsController"
       ]
     },
+    "app-settings/destinationFolderBookmark": {
+      "node_type": "entità",
+      "kind": "preference of macOS, security-scoped bookmark of the destination folder",
+      "declared_in": [
+        "app/macos/Runner/Shared.swift:11"
+      ],
+      "writes": [
+        "app/macos/Runner/AppDelegate.swift:249",
+        "app/macos/Runner/AppDelegate.swift:256"
+      ],
+      "reads": [
+        "app/macos/Runner/AppDelegate.swift:253",
+        "app/macos/Runner/AppDelegate.swift:261"
+      ]
+    },
+    "app-settings/launchAtLoginMinimized": {
+      "node_type": "entità",
+      "kind": "preference of macOS, boolean",
+      "declared_in": [
+        "app/macos/Runner/AppDelegate.swift:217"
+      ],
+      "writes": [
+        "app/macos/Runner/AppDelegate.swift:220"
+      ],
+      "reads": [
+        "app/macos/Runner/AppDelegate.swift:217"
+      ]
+    },
+    "app-group/pendingFiles": {
+      "node_type": "entità",
+      "kind": "shared preferences of the macOS app and its share extension, list of file bookmarks",
+      "declared_in": [
+        "app/macos/Runner/Shared.swift:9"
+      ],
+      "writes": [
+        "app/macos/ShareExtension/ShareController.swift:41"
+      ],
+      "reads": [
+        "app/macos/Runner/AppDelegate.swift:121"
+      ],
+      "deletes": [
+        "app/macos/Runner/AppDelegate.swift:138"
+      ]
+    },
+    "app-group/pendingStrings": {
+      "node_type": "entità",
+      "kind": "shared preferences of the macOS app and its share extension, list of texts",
+      "declared_in": [
+        "app/macos/Runner/Shared.swift:10"
+      ],
+      "writes": [
+        "app/macos/ShareExtension/ShareController.swift:44"
+      ],
+      "reads": [
+        "app/macos/Runner/AppDelegate.swift:122"
+      ],
+      "deletes": [
+        "app/macos/Runner/AppDelegate.swift:139"
+      ]
+    },
     "files/app-settings": {
       "node_type": "filesystem",
       "kind": "settings.json in APPDATA (Windows) or next to the program (portable mode); the platform's preferences elsewhere",
@@ -2796,9 +2981,14 @@
       ],
       "writes": [
         "packages/core/src/http/server/common/save.rs:131",
-        "packages/core/src/http/server/common/save.rs:154"
+        "packages/core/src/http/server/common/save.rs:154",
+        "packages/localsend_isolates/lib/src/task/server/file_saver.dart::saveCachedFileToGallery"
       ],
-      "reads": []
+      "reads": [
+        "app/lib/util/native/open_file.dart:25",
+        "app/lib/util/native/open_folder.dart:40",
+        "app/lib/widget/file_thumbnail.dart:107"
+      ]
     },
     "files/gallery": {
       "node_type": "filesystem",
@@ -2821,9 +3011,25 @@
         "app/lib/provider/network/server/controller/send_controller.dart:50",
         "packages/core/src/http/server/common/save.rs:131"
       ],
+      "reads": [
+        "packages/localsend_isolates/lib/src/task/server/file_saver.dart:134",
+        "packages/core/src/model/transfer.rs:64"
+      ],
+      "deletes": [
+        "app/lib/util/native/cache_helper.dart::ClearCacheAction",
+        "packages/localsend_isolates/lib/src/task/server/file_saver.dart:150"
+      ]
+    },
+    "files/ios-app-group": {
+      "node_type": "filesystem",
+      "kind": "shared container of the iOS app and its share extension; the share_handler plugin writes it",
+      "declared_in": [
+        "app/lib/util/native/cache_helper.dart:39"
+      ],
+      "writes": [],
       "reads": [],
       "deletes": [
-        "app/lib/util/native/cache_helper.dart::ClearCacheAction"
+        "app/lib/util/native/cache_helper.dart:53"
       ]
     },
     "files/custom-web-pages": {
@@ -3142,7 +3348,12 @@
         "app/lib/util/native/directories.dart:25",
         "app/lib/util/native/directories.dart:27",
         "app/lib/util/native/autostart_helper.dart:128",
-        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/rustup.dart:122"
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/rustup.dart:122",
+        ".github/workflows/build_linux_tar_arm64.yml:40",
+        ".github/workflows/build_linux_deb_arm64.yml:40",
+        ".github/workflows/build_linux_deb_arm64.yml:58",
+        ".github/workflows/build_linux_appimage_arm64.yml:43",
+        ".github/workflows/build_linux_rpm_x64.yml:60"
       ]
     },
     {
@@ -3247,6 +3458,517 @@
         "app/build.yaml",
         "packages/localsend_isolates/build.yaml"
       ]
+    },
+    {
+      "key": "FLUTTER_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:10",
+        ".github/workflows/build_android_apk.yml:8",
+        ".github/workflows/build_linux_appimage_arm64.yml:7",
+        ".github/workflows/build_linux_appimage_x64.yml:8",
+        ".github/workflows/build_linux_deb_arm64.yml:8",
+        ".github/workflows/build_linux_deb_x64.yml:8",
+        ".github/workflows/build_linux_rpm_x64.yml:8",
+        ".github/workflows/build_linux_tar_arm64.yml:8",
+        ".github/workflows/build_linux_tar_x64.yml:8",
+        ".github/workflows/build_windows_exe.yml:8",
+        ".github/workflows/build_windows_exe_unsigned.yml:7",
+        ".github/workflows/build_windows_zip_arm64.yml:9",
+        ".github/workflows/build_windows_zip_x64.yml:8"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:21",
+        ".github/workflows/ci.yml:45",
+        ".github/workflows/build_android_apk.yml:63",
+        ".github/workflows/build_linux_appimage_arm64.yml:43",
+        ".github/workflows/build_linux_appimage_x64.yml:43",
+        ".github/workflows/build_linux_deb_arm64.yml:40",
+        ".github/workflows/build_linux_deb_x64.yml:39",
+        ".github/workflows/build_linux_rpm_x64.yml:37",
+        ".github/workflows/build_linux_tar_arm64.yml:40",
+        ".github/workflows/build_linux_tar_x64.yml:39",
+        ".github/workflows/build_windows_exe.yml:42",
+        ".github/workflows/build_windows_exe_unsigned.yml:37",
+        ".github/workflows/build_windows_zip_arm64.yml:44",
+        ".github/workflows/build_windows_zip_x64.yml:42"
+      ]
+    },
+    {
+      "key": "APK_BUILD_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_android_apk.yml:9"
+      ],
+      "reads": [
+        ".github/workflows/build_android_apk.yml:39",
+        ".github/workflows/build_android_apk.yml:43",
+        ".github/workflows/build_android_apk.yml:79",
+        ".github/workflows/build_android_apk.yml:40",
+        ".github/workflows/build_android_apk.yml:49",
+        ".github/workflows/build_android_apk.yml:71",
+        ".github/workflows/build_android_apk.yml:75",
+        ".github/workflows/build_android_apk.yml:87"
+      ]
+    },
+    {
+      "key": "APP_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_linux_appimage_x64.yml:83",
+        ".github/workflows/build_linux_appimage_arm64.yml:84",
+        "support/scripts/compile_linux_appimage.sh:32"
+      ],
+      "reads": [
+        "support/build/appimage/AppImageBuilder_x86_64.yml:69",
+        "support/build/appimage/AppImageBuilder_arm_64.yml:69",
+        "support/scripts/compile_linux_appimage.sh:39"
+      ]
+    },
+    {
+      "key": "ENCODED_STRING",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_android_apk.yml:45",
+        ".github/workflows/build_android_apk.yml:51"
+      ],
+      "reads": [
+        ".github/workflows/build_android_apk.yml:46",
+        ".github/workflows/build_android_apk.yml:52"
+      ]
+    },
+    {
+      "key": "ANDROID_KEY_PROPERTIES",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_android_apk.yml:45"
+      ],
+      "reads": [
+        ".github/workflows/build_android_apk.yml:45"
+      ]
+    },
+    {
+      "key": "ANDROID_KEY_STORE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_android_apk.yml:51"
+      ],
+      "reads": [
+        ".github/workflows/build_android_apk.yml:51"
+      ]
+    },
+    {
+      "key": "AZURE_CLIENT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_windows_exe.yml:48",
+        ".github/workflows/build_windows_cli_exe.yml:56",
+        ".github/workflows/build_windows_zip_arm64.yml:83",
+        ".github/workflows/build_windows_zip_x64.yml:63"
+      ],
+      "reads": [
+        ".github/workflows/build_windows_exe.yml:48",
+        ".github/workflows/build_windows_cli_exe.yml:56",
+        ".github/workflows/build_windows_zip_arm64.yml:83",
+        ".github/workflows/build_windows_zip_x64.yml:63"
+      ]
+    },
+    {
+      "key": "AZURE_TENANT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_windows_exe.yml:49",
+        ".github/workflows/build_windows_cli_exe.yml:57",
+        ".github/workflows/build_windows_zip_arm64.yml:84",
+        ".github/workflows/build_windows_zip_x64.yml:64"
+      ],
+      "reads": [
+        ".github/workflows/build_windows_exe.yml:49",
+        ".github/workflows/build_windows_cli_exe.yml:57",
+        ".github/workflows/build_windows_zip_arm64.yml:84",
+        ".github/workflows/build_windows_zip_x64.yml:64"
+      ]
+    },
+    {
+      "key": "AZURE_SUBSCRIPTION_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_windows_exe.yml:50",
+        ".github/workflows/build_windows_cli_exe.yml:58",
+        ".github/workflows/build_windows_zip_arm64.yml:85",
+        ".github/workflows/build_windows_zip_x64.yml:65"
+      ],
+      "reads": [
+        ".github/workflows/build_windows_exe.yml:50",
+        ".github/workflows/build_windows_cli_exe.yml:58",
+        ".github/workflows/build_windows_zip_arm64.yml:85",
+        ".github/workflows/build_windows_zip_x64.yml:65"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:92",
+        ".github/workflows/release.yml:110",
+        ".github/workflows/release.yml:120",
+        ".github/workflows/release.yml:130",
+        ".github/workflows/release.yml:153",
+        ".github/workflows/release.yml:176",
+        ".github/workflows/release.yml:196",
+        ".github/workflows/release.yml:216",
+        ".github/workflows/release.yml:236",
+        ".github/workflows/release.yml:256",
+        ".github/workflows/release.yml:266",
+        ".github/workflows/release.yml:286",
+        ".github/workflows/release.yml:306",
+        ".github/workflows/release.yml:326",
+        ".github/workflows/release.yml:343",
+        ".github/workflows/release.yml:360",
+        ".github/workflows/release.yml:380",
+        ".github/workflows/release.yml:400"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:92",
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/build_tool.dart:161"
+      ]
+    },
+    {
+      "key": "WINGET_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/winget.yml:22",
+        ".github/workflows/winget.yml:29"
+      ],
+      "reads": [
+        ".github/workflows/winget.yml:22",
+        ".github/workflows/winget.yml:29"
+      ]
+    },
+    {
+      "key": "PRIVATE_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/build_tool.dart:157"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/build_tool.dart:157"
+      ]
+    },
+    {
+      "key": "FLUTTER_ROOT",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/run_build_tool.sh:17"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/run_build_tool.sh:17",
+        ".github/workflows/build_linux_rpm_x64.yml:41",
+        "app/ios/Runner.xcodeproj/project.pbxproj:354",
+        "app/ios/Runner.xcodeproj/project.pbxproj:369",
+        "app/macos/Runner.xcodeproj/project.pbxproj:415",
+        "app/macos/Runner.xcodeproj/project.pbxproj:435"
+      ]
+    },
+    {
+      "key": "PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_linux_deb_arm64.yml:58"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/util.dart:154",
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/rustup.dart:118",
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:10"
+      ]
+    },
+    {
+      "key": "USERPROFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/rustup.dart:121"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/rustup.dart:121"
+      ]
+    },
+    {
+      "key": "CARGOKIT_VERBOSE",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/build_tool.dart:33"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/build_tool.dart:33"
+      ]
+    },
+    {
+      "key": "CARGOKIT_TOOL_TEMP_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/gradle/plugin.gradle:72",
+        "packages/localsend_isolates/rust_builder/cargokit/cmake/cargokit.cmake:43",
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:35"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/run_build_tool.sh:7",
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/android_environment.dart:151"
+      ]
+    },
+    {
+      "key": "_CARGOKIT_NDK_LINK_TARGET",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/android_environment.dart:163"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/android_environment.dart:30",
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/build_tool.dart:239"
+      ]
+    },
+    {
+      "key": "_CARGOKIT_NDK_LINK_CLANG",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/android_environment.dart:164"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/android_environment.dart:25"
+      ]
+    },
+    {
+      "key": "CARGO_ENCODED_RUSTFLAGS",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/android_environment.dart:188"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/android_environment.dart:188"
+      ]
+    },
+    {
+      "key": "PLATFORM_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:17"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:17"
+      ]
+    },
+    {
+      "key": "ARCHS",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:20"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:20"
+      ]
+    },
+    {
+      "key": "CONFIGURATION",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:23"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:23"
+      ]
+    },
+    {
+      "key": "PODS_TARGET_SRCROOT",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:26"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:26"
+      ]
+    },
+    {
+      "key": "TARGET_TEMP_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:29"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:29"
+      ]
+    },
+    {
+      "key": "PODS_CONFIGURATION_BUILD_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:32"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:32"
+      ]
+    },
+    {
+      "key": "PRODUCT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:32"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:32",
+        "app/macos/Runner.xcodeproj/project.pbxproj:415"
+      ]
+    },
+    {
+      "key": "SRCROOT",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:38"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:38"
+      ]
+    },
+    {
+      "key": "PODS_ROOT",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:41"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:41",
+        "app/ios/Runner.xcodeproj/project.pbxproj:320",
+        "app/ios/Runner.xcodeproj/project.pbxproj:337",
+        "app/ios/Runner.xcodeproj/project.pbxproj:390",
+        "app/ios/Runner.xcodeproj/project.pbxproj:407",
+        "app/macos/Runner.xcodeproj/project.pbxproj:396",
+        "app/macos/Runner.xcodeproj/project.pbxproj:456"
+      ]
+    },
+    {
+      "key": "OBJROOT",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:57"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:57"
+      ]
+    },
+    {
+      "key": "BUILT_PRODUCTS_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:57"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:57"
+      ]
+    },
+    {
+      "key": "EXECUTABLE_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:58"
+      ],
+      "reads": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:58"
+      ]
+    },
+    {
+      "key": "CARGO_CFG_WINDOWS",
+      "kind": "environment variable",
+      "declared_in": [
+        "cli/build.rs:4"
+      ],
+      "reads": [
+        "cli/build.rs:4"
+      ]
+    },
+    {
+      "key": "PROJECT_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "app/macos/Runner.xcodeproj/project.pbxproj:415"
+      ],
+      "reads": [
+        "app/macos/Runner.xcodeproj/project.pbxproj:415"
+      ]
+    },
+    {
+      "key": "PODS_PODFILE_DIR_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "app/ios/Runner.xcodeproj/project.pbxproj:320"
+      ],
+      "reads": [
+        "app/ios/Runner.xcodeproj/project.pbxproj:320",
+        "app/ios/Runner.xcodeproj/project.pbxproj:390",
+        "app/macos/Runner.xcodeproj/project.pbxproj:456"
+      ]
+    },
+    {
+      "key": "XDG_DATA_DIRS",
+      "kind": "environment variable",
+      "declared_in": [
+        "support/build/appimage/AppImageBuilder_x86_64.yml:39"
+      ],
+      "reads": [
+        "support/build/appimage/AppImageBuilder_x86_64.yml:39",
+        "support/build/appimage/AppImageBuilder_arm_64.yml:39"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_android_apk.yml:24"
+      ],
+      "reads": [
+        ".github/workflows/build_android_apk.yml:24",
+        ".github/workflows/build_linux_appimage_arm64.yml:26",
+        ".github/workflows/build_linux_appimage_x64.yml:27",
+        ".github/workflows/build_linux_cli.yml:20",
+        ".github/workflows/build_linux_deb_arm64.yml:23",
+        ".github/workflows/build_linux_deb_arm64.yml:65",
+        ".github/workflows/build_linux_deb_x64.yml:23",
+        ".github/workflows/build_linux_deb_x64.yml:66",
+        ".github/workflows/build_linux_rpm_x64.yml:23",
+        ".github/workflows/build_linux_rpm_x64.yml:76",
+        ".github/workflows/build_linux_tar_arm64.yml:23",
+        ".github/workflows/build_linux_tar_x64.yml:23",
+        ".github/workflows/build_windows_cli_exe.yml:20",
+        ".github/workflows/build_windows_exe.yml:23",
+        ".github/workflows/build_windows_exe_unsigned.yml:22",
+        ".github/workflows/build_windows_zip_arm64.yml:24",
+        ".github/workflows/build_windows_zip_x64.yml:23",
+        ".github/workflows/release.yml:86"
+      ]
+    },
+    {
+      "key": "GITHUB_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build_linux_appimage_arm64.yml:44"
+      ],
+      "reads": [
+        ".github/workflows/build_linux_appimage_arm64.yml:44",
+        ".github/workflows/build_linux_deb_arm64.yml:41",
+        ".github/workflows/build_linux_tar_arm64.yml:41"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:104"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:104",
+        ".github/workflows/ci.yml:111",
+        ".github/workflows/ci.yml:118",
+        ".github/workflows/ci.yml:125",
+        ".github/workflows/ci.yml:132",
+        ".github/workflows/ci.yml:135"
+      ]
     }
   ],
   "gaps": [
@@ -3295,7 +4017,7 @@
       "class": "test_callers_not_listed"
     },
     {
-      "what": "215 callbacks of widgets (onPressed, onTap, onChanged, onSelected) in app/lib/pages and app/lib/widget: the ones that start something of the product are listed, the others change one setting, close a dialog or move inside a page",
+      "what": "214 callbacks of widgets (onPressed, onTap, onChanged, onSelected) in app/lib/pages and app/lib/widget: the ones that start something of the product are listed, the others change one setting, close a dialog or move inside a page",
       "class": "actions_not_enumerated"
     },
     {
@@ -3323,7 +4045,7 @@
       "class": "submodule_absent"
     },
     {
-      "what": "packages/localsend_isolates/rust_builder/cargokit is a vendored copy of Cargokit: its build_tool is a module, whose 19 Dart files were not read beyond the variables they read",
+      "what": "packages/localsend_isolates/rust_builder/cargokit is a vendored copy of Cargokit: its build_tool is a module. It installs toolchains with rustup and builds the crate with cargo; it can also download precompiled binaries, or upload them to GitHub releases, but only with a cargokit.yaml, which no crate of this repository has, so these two calls are not listed",
       "class": "vendored_code"
     },
     {

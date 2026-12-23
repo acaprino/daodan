@@ -2,8 +2,92 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "btop",
   "commit": "dff655f59e11bd0a571df43ca9128a96466c35bf",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "wget",
+        "-q",
+        "-P",
+        "/tmp",
+        "https://github.com/cross-tools/musl-cross/releases/download/${RELEASE}/${TOOLCHAIN}.tar.xz"
+      ],
+      "shell": true,
+      "platform": "linux",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:88",
+      "has": "${RELEASE}/${TOOLCHAIN}.tar.xz",
+      "needs": {
+        "env": [
+          {
+            "name": "RELEASE",
+            "at": ".github/workflows/ci.yml:78"
+          },
+          {
+            "name": "TOOLCHAIN",
+            "at": ".github/workflows/ci.yml:79"
+          }
+        ],
+        "tools": [
+          {
+            "name": "wget",
+            "at": ".github/workflows/ci.yml:88"
+          }
+        ]
+      },
+      "what": "Downloads the musl cross toolchain of the matrix entry, one of 22 architectures.",
+      "note": "The next lines fetch the SHA-256 file and check the archive against it (ci.yml:89-90).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "tar",
+        "-xf",
+        "/tmp/${TOOLCHAIN}.tar.xz",
+        "-C",
+        "/opt/x-tools"
+      ],
+      "shell": true,
+      "platform": "linux",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:92",
+      "has": "tar -xf /tmp/${TOOLCHAIN}.tar.xz -C /opt/x-tools",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "-p",
+            "/opt/x-tools/"
+          ],
+          "declared_in": ".github/workflows/ci.yml:91"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "TOOLCHAIN",
+            "at": ".github/workflows/ci.yml:79"
+          }
+        ],
+        "tools": [
+          {
+            "name": "tar",
+            "at": ".github/workflows/ci.yml:92"
+          }
+        ]
+      },
+      "what": "Unpacks the cross toolchain where the job CXX points.",
+      "in_daodan": "not measured"
+    },
     {
       "kind": "builds",
       "unit": "btop",
@@ -11,14 +95,25 @@
       "argv": [
         "make"
       ],
+      "platform": "linux",
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:95",
-      "also_in": [
-        ".github/workflows/ci.yml:150"
-      ],
       "has": "run: make",
       "configured_in": "Makefile:288",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "tar",
+            "-xf",
+            "/tmp/${TOOLCHAIN}.tar.xz",
+            "-C",
+            "/opt/x-tools"
+          ],
+          "declared_in": ".github/workflows/ci.yml:92"
+        }
+      ],
       "needs": {
         "env": [
           {
@@ -45,7 +140,8 @@
           }
         ]
       },
-      "what": "Builds static stripped btop binaries via GNU Make in CI across 22 Linux musl cross-compilation toolchains and on macOS with gcc@16.",
+      "what": "Builds a static, stripped Linux btop with GNU Make for each of the 22 musl cross toolchains of the matrix.",
+      "note": "The binary is only uploaded as a CI artifact. A static build leaves GPU support off (Makefile:97).",
       "in_daodan": "not measured"
     },
     {
@@ -62,6 +158,7 @@
         "make",
         "mold"
       ],
+      "platform": "linux",
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:120",
@@ -80,11 +177,16 @@
     {
       "kind": "builds",
       "unit": "btop",
+      "targets": [
+        "btop",
+        "igt"
+      ],
       "root": ".",
       "argv": [
         "make",
         "GPU_SUPPORT=true"
       ],
+      "platform": "linux",
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:123",
@@ -145,6 +247,202 @@
         ]
       },
       "what": "Builds a dynamic Linux btop binary with GPU support (NVML, ROCm SMI, AMD sysfs, and Intel i915 PMU) on Alpine using GNU Make and mold.",
+      "note": "The binary is only uploaded as a CI artifact.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "--force",
+        "--overwrite",
+        "--quiet",
+        "gcc@16"
+      ],
+      "platform": "macos",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:145",
+      "has": "brew install --force --overwrite --quiet gcc@16",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "brew",
+            "update",
+            "--quiet"
+          ],
+          "declared_in": ".github/workflows/ci.yml:144"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "brew",
+            "at": ".github/workflows/ci.yml:145"
+          }
+        ]
+      },
+      "what": "Installs GCC 16 on the macOS runner.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "make"
+      ],
+      "platform": "macos",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:150",
+      "has": "make",
+      "configured_in": "Makefile:288",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "brew",
+            "install",
+            "--force",
+            "--overwrite",
+            "--quiet",
+            "gcc@16"
+          ],
+          "declared_in": ".github/workflows/ci.yml:145"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CXX",
+            "at": ".github/workflows/ci.yml:149"
+          },
+          {
+            "name": "STATIC",
+            "at": ".github/workflows/ci.yml:16"
+          },
+          {
+            "name": "STRIP",
+            "at": ".github/workflows/ci.yml:17"
+          },
+          {
+            "name": "VERBOSE",
+            "at": ".github/workflows/ci.yml:18"
+          }
+        ],
+        "tools": [
+          {
+            "name": "make",
+            "at": ".github/workflows/ci.yml:150"
+          }
+        ]
+      },
+      "what": "Builds btop on macOS 26 with GNU Make and GCC 16.",
+      "note": "STATIC=true has no effect here: the branch for the other systems asks for CXX_IS_CLANG equal to false (Makefile:143), and the variable is only ever set to true (Makefile:118). The binary is only uploaded as a CI artifact.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "pkg",
+        "install",
+        "-y",
+        "coreutils",
+        "gmake",
+        "${COMPILER}"
+      ],
+      "shell": true,
+      "platform": "freebsd",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:187",
+      "has": "pkg install -y coreutils gmake ${COMPILER}",
+      "needs": {
+        "env": [
+          {
+            "name": "COMPILER",
+            "at": ".github/workflows/ci.yml:171"
+          }
+        ],
+        "tools": [
+          {
+            "name": "pkg",
+            "at": ".github/workflows/ci.yml:187"
+          }
+        ]
+      },
+      "what": "Installs GNU Make, coreutils and the compiler of the matrix (LLVM 23 or GCC 16) in the FreeBSD 15.1 virtual machine.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "pkg_add",
+        "coreutils",
+        "gmake"
+      ],
+      "platform": "openbsd",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:221",
+      "has": "pkg_add coreutils gmake",
+      "needs": {
+        "tools": [
+          {
+            "name": "pkg_add",
+            "at": ".github/workflows/ci.yml:221"
+          }
+        ]
+      },
+      "what": "Installs GNU Make and coreutils in the OpenBSD 7.9 virtual machine.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "pkgin",
+        "-y",
+        "install",
+        "coreutils",
+        "gcc14",
+        "gmake"
+      ],
+      "platform": "netbsd",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:249",
+      "has": "pkgin -y install coreutils gcc14 gmake",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pkg_add",
+            "-u",
+            "pkgin"
+          ],
+          "declared_in": ".github/workflows/ci.yml:248"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "pkgin",
+            "at": ".github/workflows/ci.yml:248"
+          }
+        ]
+      },
+      "what": "Installs GNU Make, coreutils and GCC 14 in the NetBSD 11.0 virtual machine.",
       "in_daodan": "not measured"
     },
     {
@@ -154,15 +452,26 @@
       "argv": [
         "gmake"
       ],
+      "platform": "freebsd",
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:195",
-      "also_in": [
-        ".github/workflows/ci.yml:222",
-        ".github/workflows/ci.yml:251"
-      ],
       "has": "gmake",
       "configured_in": "Makefile:288",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pkg",
+            "install",
+            "-y",
+            "coreutils",
+            "gmake",
+            "${COMPILER}"
+          ],
+          "declared_in": ".github/workflows/ci.yml:187"
+        }
+      ],
       "needs": {
         "env": [
           {
@@ -180,6 +489,14 @@
           {
             "name": "LDFLAGS",
             "at": ".github/workflows/ci.yml:190"
+          },
+          {
+            "name": "VENDOR",
+            "at": ".github/workflows/ci.yml:188"
+          },
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/ci.yml:189"
           }
         ],
         "tools": [
@@ -189,7 +506,347 @@
           }
         ]
       },
-      "what": "Builds btop using GNU Make (gmake) inside FreeBSD, OpenBSD, and NetBSD CI VMs.",
+      "what": "Builds a static, stripped btop with GNU Make on FreeBSD 15.1, once with LLVM 23 and once with GCC 16.",
+      "note": "Runs inside the FreeBSD 15.1 virtual machine that the job starts; the binary is only uploaded as a CI artifact.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "gmake"
+      ],
+      "platform": "openbsd",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:222",
+      "has": "gmake",
+      "configured_in": "Makefile:288",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pkg_add",
+            "coreutils",
+            "gmake"
+          ],
+          "declared_in": ".github/workflows/ci.yml:221"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "STATIC",
+            "at": ".github/workflows/ci.yml:16"
+          },
+          {
+            "name": "STRIP",
+            "at": ".github/workflows/ci.yml:17"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gmake",
+            "at": ".github/workflows/ci.yml:221"
+          }
+        ]
+      },
+      "what": "Builds a stripped btop with GNU Make and the system compiler on OpenBSD 7.9.",
+      "note": "Runs inside the OpenBSD 7.9 virtual machine that the job starts; the binary is only uploaded as a CI artifact.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "gmake"
+      ],
+      "platform": "netbsd",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:251",
+      "has": "gmake",
+      "configured_in": "Makefile:288",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pkgin",
+            "-y",
+            "install",
+            "coreutils",
+            "gcc14",
+            "gmake"
+          ],
+          "declared_in": ".github/workflows/ci.yml:249"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "STATIC",
+            "at": ".github/workflows/ci.yml:16"
+          },
+          {
+            "name": "STRIP",
+            "at": ".github/workflows/ci.yml:17"
+          },
+          {
+            "name": "CXX",
+            "at": ".github/workflows/ci.yml:250"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gmake",
+            "at": ".github/workflows/ci.yml:249"
+          }
+        ]
+      },
+      "what": "Builds a stripped btop with GNU Make and GCC 14 on NetBSD 11.0.",
+      "note": "Runs inside the NetBSD 11.0 virtual machine that the job starts; the binary is only uploaded as a CI artifact.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [],
+      "platform": "linux",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "rui314/setup-mold@v1",
+        "job": "linux",
+        "step": 1
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cmake.yml:77",
+      "has": "rui314/setup-mold@",
+      "what": "Installs the mold linker, which LDFLAGS selects in the Linux jobs.",
+      "note": "The workflow pins the action by commit; v1 is the version written beside it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "--no-install-recommends",
+        "${CXX}"
+      ],
+      "shell": true,
+      "platform": "linux",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cmake.yml:83",
+      "has": "sudo apt-get install -y --no-install-recommends ${CXX}",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/cmake.yml:82"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CXX",
+            "at": ".github/workflows/cmake.yml:68"
+          }
+        ],
+        "tools": [
+          {
+            "name": "apt-get",
+            "at": ".github/workflows/cmake.yml:83"
+          }
+        ]
+      },
+      "what": "Installs GCC 16, only in the g++ 16 job of the matrix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "bash",
+        "-c",
+        "wget -qO - https://apt.llvm.org/llvm.sh | sudo bash -s -- ${VERSION} all"
+      ],
+      "shell": true,
+      "platform": "linux",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cmake.yml:89",
+      "has": "wget -qO - https://apt.llvm.org/llvm.sh | sudo bash -s -- ${VERSION} all",
+      "needs": {
+        "env": [
+          {
+            "name": "VERSION",
+            "at": ".github/workflows/cmake.yml:88"
+          }
+        ],
+        "tools": [
+          {
+            "name": "wget",
+            "at": ".github/workflows/cmake.yml:89"
+          }
+        ]
+      },
+      "what": "Installs Clang 21 or 23 with the script of apt.llvm.org, in the two Clang jobs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "--force",
+        "--overwrite",
+        "--quiet",
+        "cmake",
+        "lld",
+        "llvm",
+        "ninja"
+      ],
+      "platform": "macos",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cmake.yml:112",
+      "has": "brew install --force --overwrite --quiet cmake lld llvm ninja",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "brew",
+            "update",
+            "--quiet"
+          ],
+          "declared_in": ".github/workflows/cmake.yml:111"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "brew",
+            "at": ".github/workflows/cmake.yml:112"
+          }
+        ]
+      },
+      "what": "Installs CMake, Ninja, LLVM and its linker on the macOS runner.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "pkg",
+        "install",
+        "-y",
+        "cmake",
+        "git",
+        "ninja"
+      ],
+      "platform": "freebsd",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cmake.yml:142",
+      "has": "pkg install -y cmake git ninja",
+      "needs": {
+        "tools": [
+          {
+            "name": "pkg",
+            "at": ".github/workflows/cmake.yml:142"
+          }
+        ]
+      },
+      "what": "Installs CMake, Git and Ninja in the FreeBSD 15.1 virtual machine.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "pkg_add",
+        "cmake",
+        "ninja"
+      ],
+      "platform": "openbsd",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cmake.yml:165",
+      "has": "pkg_add cmake ninja",
+      "needs": {
+        "tools": [
+          {
+            "name": "pkg_add",
+            "at": ".github/workflows/cmake.yml:165"
+          }
+        ]
+      },
+      "what": "Installs CMake and Ninja in the OpenBSD 7.9 virtual machine.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "pkgin",
+        "-y",
+        "install",
+        "cmake",
+        "gcc14",
+        "ninja-build"
+      ],
+      "platform": "netbsd",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cmake.yml:190",
+      "has": "pkgin -y install cmake gcc14 ninja-build",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pkg_add",
+            "-u",
+            "pkgin"
+          ],
+          "declared_in": ".github/workflows/cmake.yml:188"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pkgin",
+            "update"
+          ],
+          "declared_in": ".github/workflows/cmake.yml:189"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "pkgin",
+            "at": ".github/workflows/cmake.yml:188"
+          }
+        ]
+      },
+      "what": "Installs CMake, GCC 14 and Ninja in the NetBSD 11.0 virtual machine.",
       "in_daodan": "not measured"
     },
     {
@@ -209,13 +866,13 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/cmake.yml:93",
+      "has": "cmake -B build -DBUILD_TESTING=OFF",
       "also_in": [
         ".github/workflows/cmake.yml:118",
         ".github/workflows/cmake.yml:143",
         ".github/workflows/cmake.yml:166",
         ".github/workflows/cmake.yml:192"
       ],
-      "has": "cmake -B build -DBUILD_TESTING=OFF",
       "configured_in": "CMakeLists.txt:6",
       "needs": {
         "env": [
@@ -260,11 +917,16 @@
         ]
       },
       "what": "Configures the out-of-source CMake Debug build with Ninja and unit testing disabled across Linux, macOS, and BSD CI jobs.",
+      "note": "CC, CXX, LDFLAGS and mold are those of the Linux jobs. macOS takes clang++ and lld from Homebrew (cmake.yml:116-117), NetBSD g++ of GCC 14 (cmake.yml:191); FreeBSD and OpenBSD set no compiler. No job turns BUILD_TESTING on.",
       "in_daodan": "not measured"
     },
     {
       "kind": "builds",
       "unit": "btop",
+      "targets": [
+        "btop",
+        "igt"
+      ],
       "root": ".",
       "argv": [
         "cmake",
@@ -275,13 +937,13 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/cmake.yml:96",
+      "has": "cmake --build build --verbose",
       "also_in": [
         ".github/workflows/cmake.yml:121",
         ".github/workflows/cmake.yml:144",
         ".github/workflows/cmake.yml:167",
         ".github/workflows/cmake.yml:193"
       ],
-      "has": "cmake --build build --verbose",
       "before": [
         {
           "root": ".",
@@ -312,6 +974,581 @@
     {
       "kind": "builds",
       "unit": "btop",
+      "root": ".",
+      "argv": [],
+      "platform": "linux",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "snapcore/action-build@v1.3.0",
+        "job": "build",
+        "step": 1
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-snap-can-build.yml:50",
+      "has": "snapcore/action-build@",
+      "configured_in": "snap/snapcraft.yaml:43",
+      "what": "Builds the amd64 snap from snap/snapcraft.yaml, as a check that it can be built.",
+      "note": "No store upload and no artifact: only the review step reads the snap. The part takes its source from the default branch of the GitHub repository (snapcraft.yaml:45-46), so what is compiled is not the checkout of the run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "make",
+        "CC=gcc-14",
+        "CXX=g++-14",
+        "PREFIX=/usr/local",
+        "STATIC=true",
+        "ADDFLAGS=-D SNAPPED"
+      ],
+      "platform": "linux",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "snap/snapcraft.yaml:47",
+      "has": "plugin: make",
+      "evidence": [
+        "snap/snapcraft.yaml:49",
+        "snap/snapcraft.yaml:50",
+        "snap/snapcraft.yaml:51",
+        "snap/snapcraft.yaml:52",
+        "snap/snapcraft.yaml:53"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "PREFIX",
+            "at": "snap/snapcraft.yaml:51"
+          },
+          {
+            "name": "STATIC",
+            "at": "snap/snapcraft.yaml:52"
+          },
+          {
+            "name": "ADDFLAGS",
+            "at": "snap/snapcraft.yaml:53"
+          },
+          {
+            "name": "CC",
+            "at": "snap/snapcraft.yaml:49"
+          },
+          {
+            "name": "CXX",
+            "at": "snap/snapcraft.yaml:50"
+          }
+        ],
+        "tools": [
+          {
+            "name": "snapcraft",
+            "at": "snap/snapcraft.yaml:47"
+          },
+          {
+            "name": "gcc-14",
+            "at": "snap/snapcraft.yaml:59"
+          },
+          {
+            "name": "g++-14",
+            "at": "snap/snapcraft.yaml:60"
+          }
+        ]
+      },
+      "what": "The build that the make plugin of Snapcraft runs for the snap: static, without GPU support and with the disk code for the confined root folder.",
+      "note": "The plugin then runs make install with the same parameters into the folder of the part. SNAPPED is read by src/linux/btop_collect.cpp:2474.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "coreutils",
+        "sed",
+        "git",
+        "build-essential",
+        "lowdown"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:495",
+      "has": "sudo apt install coreutils sed git build-essential lowdown",
+      "needs": {
+        "tools": [
+          {
+            "name": "apt",
+            "at": "README.md:495"
+          }
+        ]
+      },
+      "what": "Installs what the Makefile needs on Ubuntu 24.04; lowdown is only for the manual page.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "coreutils",
+        "make",
+        "gcc@15",
+        "lowdown"
+      ],
+      "platform": "macos",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:670",
+      "has": "brew install coreutils make gcc@15 lowdown",
+      "needs": {
+        "tools": [
+          {
+            "name": "brew",
+            "at": "README.md:670"
+          }
+        ]
+      },
+      "what": "Installs what the Makefile needs on macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "pkg",
+        "install",
+        "gmake",
+        "coreutils",
+        "git",
+        "lowdown"
+      ],
+      "platform": "freebsd",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:832",
+      "has": "sudo pkg install gmake coreutils git lowdown",
+      "needs": {
+        "tools": [
+          {
+            "name": "pkg",
+            "at": "README.md:832"
+          }
+        ]
+      },
+      "what": "Installs what the Makefile needs on FreeBSD.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "pkgin",
+        "install",
+        "-y",
+        "coregutils",
+        "gcc14",
+        "git",
+        "gmake"
+      ],
+      "platform": "netbsd",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:992",
+      "has": "pkgin install -y coregutils gcc14 git gmake",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "/usr/sbin/pkg_add",
+            "pkgin"
+          ],
+          "declared_in": "README.md:991"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "pkgin",
+            "at": "README.md:991"
+          }
+        ]
+      },
+      "what": "Installs what the Makefile needs on NetBSD.",
+      "note": "The document writes coregutils; the CI installs coreutils (.github/workflows/ci.yml:249).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "pkg_add",
+        "coreutils",
+        "git",
+        "gmake",
+        "lowdown"
+      ],
+      "platform": "openbsd",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:1147",
+      "has": "pkg_add coreutils git gmake lowdown",
+      "needs": {
+        "tools": [
+          {
+            "name": "pkg_add",
+            "at": "README.md:1147"
+          }
+        ]
+      },
+      "what": "Installs what the Makefile needs on OpenBSD.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/rocm/rocm_smi_lib.git",
+        "--depth",
+        "1",
+        "-b",
+        "rocm-5.6.x",
+        "lib/rocm_smi_lib"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:483",
+      "has": "git clone https://github.com/rocm/rocm_smi_lib.git --depth 1 -b rocm-5.6.x lib/rocm_smi_lib",
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": "README.md:483"
+          }
+        ]
+      },
+      "what": "Fetches the ROCm SMI sources that a static link of the library needs; the repository does not hold them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "btop",
+      "targets": [
+        "btop",
+        "igt"
+      ],
+      "root": ".",
+      "argv": [
+        "make"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:508",
+      "has": "make",
+      "configured_in": "Makefile:288",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt",
+            "install",
+            "coreutils",
+            "sed",
+            "git",
+            "build-essential",
+            "lowdown"
+          ],
+          "declared_in": "README.md:495"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "README.md:495"
+          }
+        ]
+      },
+      "what": "Builds bin/btop on Linux.",
+      "note": "On x86_64 Linux without STATIC=true the Makefile turns GPU support on and compiles the C sources of igt too (Makefile:96-101). The options of the table are arguments of make: VERBOSE, STATIC, QUIET, STRIP, DEBUG, ARCH, GPU_SUPPORT, RSMI_STATIC, ADDFLAGS and CXX (README.md:515-524).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "gmake"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:682",
+      "has": "gmake",
+      "also_in": [
+        "README.md:845",
+        "README.md:1160"
+      ],
+      "configured_in": "Makefile:288",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "brew",
+            "install",
+            "coreutils",
+            "make",
+            "gcc@15",
+            "lowdown"
+          ],
+          "declared_in": "README.md:670"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "gmake",
+            "at": "README.md:670"
+          }
+        ]
+      },
+      "what": "Builds bin/btop with GNU Make on macOS, FreeBSD and OpenBSD.",
+      "note": "The step before is that of macOS. FreeBSD and OpenBSD have their own (README.md:832 and 1147).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "gmake",
+        "CXXFLAGS=-DNDEBUG"
+      ],
+      "platform": "netbsd",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:1005",
+      "has": "CXX=/usr/pkg/gcc14/bin/g++ gmake CXXFLAGS=\"-DNDEBUG\"",
+      "configured_in": "Makefile:288",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pkgin",
+            "install",
+            "-y",
+            "coregutils",
+            "gcc14",
+            "git",
+            "gmake"
+          ],
+          "declared_in": "README.md:992"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CXX",
+            "at": "README.md:1005"
+          },
+          {
+            "name": "CXXFLAGS",
+            "at": "README.md:1005"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gmake",
+            "at": "README.md:992"
+          }
+        ]
+      },
+      "what": "Builds bin/btop on NetBSD with GCC 14.",
+      "note": "CXX is set to /usr/pkg/gcc14/bin/g++ on the same line. NDEBUG leaves the debug code of src/btop_tools.hpp:20 out.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "btop",
+      "targets": [
+        "btop",
+        "igt"
+      ],
+      "root": ".",
+      "argv": [
+        "make",
+        "DEBUG=true"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:519",
+      "has": "DEBUG=true",
+      "also_in": [
+        "README.md:694",
+        "README.md:856",
+        "README.md:1016",
+        "README.md:1171"
+      ],
+      "configured_in": "Makefile:244",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "README.md:508"
+          }
+        ]
+      },
+      "what": "Builds btop with debug symbols and optimization disabled (-O0 -g).",
+      "in_daodan": "not measured",
+      "note": " README.md:519 mentions additional logging. The logging guard depends on NDEBUG (src/btop_tools.hpp:21)."
+    },
+    {
+      "kind": "builds",
+      "unit": "btop",
+      "targets": [
+        "btop",
+        "igt"
+      ],
+      "root": ".",
+      "argv": [
+        "make",
+        "OPTFLAGS=-O0 -g"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": ".github/ISSUE_TEMPLATE/bug_report.md:51",
+      "has": "make OPTFLAGS=\"-O0 -g\"",
+      "configured_in": "Makefile:237",
+      "needs": {
+        "env": [
+          {
+            "name": "OPTFLAGS",
+            "at": ".github/ISSUE_TEMPLATE/bug_report.md:51"
+          }
+        ],
+        "tools": [
+          {
+            "name": "make",
+            "at": ".github/ISSUE_TEMPLATE/bug_report.md:51"
+          }
+        ]
+      },
+      "what": "Builds a btop with debug symbols for the backtrace of a bug report.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "btop",
+      "targets": [
+        "btop",
+        "igt"
+      ],
+      "root": ".",
+      "argv": [
+        "make",
+        "RSMI_STATIC=true"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:478",
+      "has": "RSMI_STATIC=true",
+      "also_in": [
+        "README.md:522"
+      ],
+      "configured_in": "Makefile:422",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "clone",
+            "https://github.com/rocm/rocm_smi_lib.git",
+            "--depth",
+            "1",
+            "-b",
+            "rocm-5.6.x",
+            "lib/rocm_smi_lib"
+          ],
+          "declared_in": "README.md:483"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "README.md:508"
+          },
+          {
+            "name": "cmake",
+            "at": "Makefile:434"
+          }
+        ]
+      },
+      "what": "Builds a Linux btop that holds the ROCm SMI library, for a distribution without a package of it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "btop",
+      "targets": [
+        "btop",
+        "igt"
+      ],
+      "root": ".",
+      "argv": [
+        "make",
+        "ADDFLAGS=-march=native"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:526",
+      "has": "make ADDFLAGS=-march=native",
+      "configured_in": "Makefile:238",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "README.md:508"
+          }
+        ]
+      },
+      "what": "Builds a btop optimized for the processor of the machine that compiles it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "btop",
+      "targets": [
+        "btop",
+        "igt"
+      ],
       "root": ".",
       "argv": [
         "make",
@@ -372,6 +1609,10 @@
     {
       "kind": "builds",
       "unit": "btop",
+      "targets": [
+        "btop",
+        "igt"
+      ],
       "root": ".",
       "argv": [
         "make",
@@ -433,10 +1674,27 @@
         "make",
         "rocm_smi"
       ],
+      "platform": "linux",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "Makefile:431",
       "has": "rocm_smi:",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "clone",
+            "https://github.com/rocm/rocm_smi_lib.git",
+            "--depth",
+            "1",
+            "-b",
+            "rocm-5.6.x",
+            "lib/rocm_smi_lib"
+          ],
+          "declared_in": "README.md:483"
+        }
+      ],
       "needs": {
         "env": [
           {
@@ -464,7 +1722,7 @@
         ]
       },
       "what": "Optionally configures and builds librocm_smi64.a from an external lib/rocm_smi_lib checkout when GPU_SUPPORT=true and RSMI_STATIC=true.",
-      "note": "Requires manually cloning https://github.com/rocm/rocm_smi_lib into lib/rocm_smi_lib first (README.md:483).",
+      "note": "Without both variables the target does nothing (Makefile:448). If CMake fails, the build goes on without the static library (Makefile:439).",
       "in_daodan": "not measured"
     },
     {
@@ -495,6 +1753,442 @@
     {
       "kind": "prepares",
       "unit": "btop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "make",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:533",
+      "has": "sudo make install",
+      "also_in": [
+        "README.md:378"
+      ],
+      "configured_in": "Makefile:363",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make"
+          ],
+          "declared_in": "README.md:508"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "PREFIX",
+            "at": "Makefile:77"
+          },
+          {
+            "name": "DESTDIR",
+            "at": "Makefile:364"
+          }
+        ],
+        "tools": [
+          {
+            "name": "make",
+            "at": "README.md:508"
+          }
+        ]
+      },
+      "what": "Installs the program, the themes, the desktop entry, the icons and, when it was made, the manual page, under /usr/local or PREFIX.",
+      "note": "The same command installs the program of an unpacked release archive, which is already compiled (README.md:367-378). sudo only for a folder of another user.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "gmake",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:704",
+      "has": "sudo gmake install",
+      "also_in": [
+        "README.md:866",
+        "README.md:1026",
+        "README.md:1181"
+      ],
+      "configured_in": "Makefile:363",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "gmake"
+          ],
+          "declared_in": "README.md:682"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "PREFIX",
+            "at": "Makefile:77"
+          },
+          {
+            "name": "DESTDIR",
+            "at": "Makefile:364"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gmake",
+            "at": "README.md:670"
+          }
+        ]
+      },
+      "what": "Installs btop with GNU Make on macOS and the BSD systems.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "make",
+        "setcap"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:549",
+      "has": "sudo make setcap",
+      "also_in": [
+        "README.md:391"
+      ],
+      "configured_in": "Makefile:398",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "make",
+            "install"
+          ],
+          "declared_in": "README.md:533"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "PREFIX",
+            "at": "Makefile:399"
+          },
+          {
+            "name": "DESTDIR",
+            "at": "Makefile:399"
+          }
+        ],
+        "tools": [
+          {
+            "name": "setcap",
+            "at": "Makefile:401"
+          }
+        ]
+      },
+      "what": "Gives the installed btop the capabilities cap_perfmon and cap_dac_read_search, which Intel GPU and CPU power readings need.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "make",
+        "setuid"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:557",
+      "has": "sudo make setuid",
+      "also_in": [
+        "README.md:398"
+      ],
+      "configured_in": "Makefile:390",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "make",
+            "install"
+          ],
+          "declared_in": "README.md:533"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "PREFIX",
+            "at": "Makefile:391"
+          },
+          {
+            "name": "DESTDIR",
+            "at": "Makefile:391"
+          },
+          {
+            "name": "SU_USER",
+            "at": "Makefile:392"
+          },
+          {
+            "name": "SU_GROUP",
+            "at": "Makefile:392"
+          }
+        ],
+        "tools": [
+          {
+            "name": "chown",
+            "at": "Makefile:393"
+          }
+        ]
+      },
+      "what": "Makes the installed btop run as root, the alternative to the capabilities.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "gmake",
+        "setuid"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:714",
+      "has": "sudo gmake setuid",
+      "also_in": [
+        "README.md:876",
+        "README.md:1036",
+        "README.md:1191"
+      ],
+      "configured_in": "Makefile:390",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "gmake",
+            "install"
+          ],
+          "declared_in": "README.md:704"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "PREFIX",
+            "at": "Makefile:391"
+          },
+          {
+            "name": "DESTDIR",
+            "at": "Makefile:391"
+          },
+          {
+            "name": "SU_USER",
+            "at": "Makefile:392"
+          },
+          {
+            "name": "SU_GROUP",
+            "at": "Makefile:392"
+          }
+        ],
+        "tools": [
+          {
+            "name": "chown",
+            "at": "Makefile:393"
+          }
+        ]
+      },
+      "what": "Makes the installed btop run as root on macOS and the BSD systems, to see and signal the processes of other users.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "cmake",
+        "git",
+        "g++",
+        "ninja-build",
+        "lowdown"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:598",
+      "has": "sudo apt install cmake git g++ ninja-build lowdown",
+      "needs": {
+        "tools": [
+          {
+            "name": "apt",
+            "at": "README.md:598"
+          }
+        ]
+      },
+      "what": "Installs the tools of the CMake build on Debian Bookworm.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "cmake",
+        "git",
+        "llvm",
+        "ninja",
+        "lowdown"
+      ],
+      "platform": "macos",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:760",
+      "has": "brew install cmake git llvm ninja lowdown",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "brew",
+            "update",
+            "--quiet"
+          ],
+          "declared_in": "README.md:759"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "brew",
+            "at": "README.md:760"
+          }
+        ]
+      },
+      "what": "Installs the tools of the CMake build on macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "pkg",
+        "install",
+        "cmake",
+        "ninja",
+        "lowdown"
+      ],
+      "platform": "freebsd",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:921",
+      "has": "pkg install cmake ninja lowdown",
+      "needs": {
+        "tools": [
+          {
+            "name": "pkg",
+            "at": "README.md:921"
+          }
+        ]
+      },
+      "what": "Installs the tools of the CMake build on FreeBSD.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "pkgin",
+        "install",
+        "cmake",
+        "ninja-build",
+        "gcc14",
+        "git"
+      ],
+      "platform": "netbsd",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:1082",
+      "has": "pkgin install cmake ninja-build gcc14 git",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "/usr/sbin/pkg_add",
+            "pkgin"
+          ],
+          "declared_in": "README.md:1081"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "pkgin",
+            "at": "README.md:1082"
+          }
+        ]
+      },
+      "what": "Installs the tools of the CMake build on NetBSD.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "pkg_add",
+        "cmake",
+        "git",
+        "ninja",
+        "lowdown"
+      ],
+      "platform": "openbsd",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:1238",
+      "has": "pkg_add cmake git ninja lowdown",
+      "needs": {
+        "tools": [
+          {
+            "name": "pkg_add",
+            "at": "README.md:1238"
+          }
+        ]
+      },
+      "what": "Installs the tools of the CMake build on OpenBSD.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
       "targets": [
         "btop",
         "igt",
@@ -512,13 +2206,28 @@
       "grade": "dichiarato",
       "from_docs": true,
       "declared_in": "README.md:611",
+      "has": "cmake -B build -G Ninja",
       "also_in": [
-        "README.md:777",
         "README.md:934",
         "README.md:1251"
       ],
-      "has": "cmake -B build -G Ninja",
       "configured_in": "CMakeLists.txt:6",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt",
+            "install",
+            "cmake",
+            "git",
+            "g++",
+            "ninja-build",
+            "lowdown"
+          ],
+          "declared_in": "README.md:598"
+        }
+      ],
       "needs": {
         "tools": [
           {
@@ -531,13 +2240,172 @@
           }
         ]
       },
-      "what": "Configures an out-of-source CMake + Ninja build including libbtop, btop, igt (on Linux), and btop_test (BUILD_TESTING defaults to ON).",
-      "note": "Fetches googletest v1.17.0 from GitHub via FetchContent unless GTest is installed locally or -DBUILD_TESTING=OFF is passed.",
+      "what": "Configures an out-of-source build with CMake and Ninja on Linux, FreeBSD and OpenBSD, for btop, igt (on Linux) and btop_test (BUILD_TESTING defaults to ON).",
+      "note": "Fetches googletest v1.17.0 from GitHub unless GTest is installed or -DBUILD_TESTING=OFF is given. The configure flags are -DBTOP_STATIC, -DBTOP_LTO, -DBTOP_GPU, -DBTOP_RSMI_STATIC and -DCMAKE_INSTALL_PREFIX (README.md:622-626). README.md:616 says that the result is a release build, but CMakeLists.txt gives CMAKE_BUILD_TYPE no value and turns LTO on only for Release or RelWithDebInfo (line 36).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "targets": [
+        "btop",
+        "btop_test"
+      ],
+      "root": ".",
+      "argv": [
+        "cmake",
+        "-B",
+        "build",
+        "-G",
+        "Ninja"
+      ],
+      "platform": "macos",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:777",
+      "has": "cmake -B build -G Ninja",
+      "configured_in": "CMakeLists.txt:6",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "brew",
+            "install",
+            "cmake",
+            "git",
+            "llvm",
+            "ninja",
+            "lowdown"
+          ],
+          "declared_in": "README.md:760"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "LLVM_PREFIX",
+            "at": "README.md:773"
+          },
+          {
+            "name": "CXX",
+            "at": "README.md:774"
+          },
+          {
+            "name": "CPPFLAGS",
+            "at": "README.md:775"
+          },
+          {
+            "name": "LDFLAGS",
+            "at": "README.md:776"
+          }
+        ],
+        "tools": [
+          {
+            "name": "cmake",
+            "at": "README.md:760"
+          },
+          {
+            "name": "ninja",
+            "at": "README.md:760"
+          }
+        ]
+      },
+      "what": "Configures the CMake build on macOS with the Clang and the linker of Homebrew.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "targets": [
+        "btop",
+        "btop_test"
+      ],
+      "root": ".",
+      "argv": [
+        "cmake",
+        "-B",
+        "build",
+        "-G",
+        "Ninja"
+      ],
+      "platform": "netbsd",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:1095",
+      "has": "CXX=\"/usr/pkg/gcc14/bin/g++\" cmake -B build -G Ninja",
+      "configured_in": "CMakeLists.txt:6",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pkgin",
+            "install",
+            "cmake",
+            "ninja-build",
+            "gcc14",
+            "git"
+          ],
+          "declared_in": "README.md:1082"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CXX",
+            "at": "README.md:1095"
+          }
+        ],
+        "tools": [
+          {
+            "name": "cmake",
+            "at": "README.md:1082"
+          },
+          {
+            "name": "ninja",
+            "at": "README.md:1082"
+          }
+        ]
+      },
+      "what": "Configures the CMake build on NetBSD with GCC 14.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "-DBTOP_GPU=false"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:468",
+      "has": "cmake -DBTOP_GPU=false",
+      "configured_in": "CMakeLists.txt:32",
+      "needs": {
+        "tools": [
+          {
+            "name": "cmake",
+            "at": "README.md:468"
+          }
+        ]
+      },
+      "what": "Configures the CMake build without GPU support.",
+      "note": "The document gives only the flag. A build in the source folder is refused (CMakeLists.txt:9), so it goes with -B build.",
       "in_daodan": "not measured"
     },
     {
       "kind": "builds",
       "unit": "btop",
+      "targets": [
+        "btop",
+        "igt",
+        "btop_test"
+      ],
       "root": ".",
       "argv": [
         "cmake",
@@ -548,13 +2416,13 @@
       "grade": "dichiarato",
       "from_docs": true,
       "declared_in": "README.md:613",
+      "has": "cmake --build build",
       "also_in": [
         "README.md:779",
         "README.md:936",
         "README.md:1097",
         "README.md:1253"
       ],
-      "has": "cmake --build build",
       "configured_in": "CMakeLists.txt:47",
       "before": [
         {
@@ -585,13 +2453,328 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--install",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:633",
+      "has": "cmake --install build",
+      "also_in": [
+        "README.md:797",
+        "README.md:956",
+        "README.md:1114",
+        "README.md:1270"
+      ],
+      "configured_in": "CMakeLists.txt:270",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-B",
+            "build",
+            "-G",
+            "Ninja"
+          ],
+          "declared_in": "README.md:611"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "build"
+          ],
+          "declared_in": "README.md:613"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cmake",
+            "at": "README.md:633"
+          }
+        ]
+      },
+      "what": "Installs the program built with CMake, the themes, the desktop entry, the icons and, when it was made, the manual page.",
+      "note": "It may need root privileges.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "btop"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:419",
+      "has": "sudo apt install btop",
+      "needs": {
+        "tools": [
+          {
+            "name": "apt",
+            "at": "README.md:419"
+          }
+        ]
+      },
+      "what": "Installs the published package on Ubuntu and Debian.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "dnf",
+        "install",
+        "btop"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:424",
+      "has": "sudo dnf install btop",
+      "also_in": [
+        "README.md:435"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "dnf",
+            "at": "README.md:424"
+          }
+        ]
+      },
+      "what": "Installs the published package on Fedora, and on RHEL, Rocky and AlmaLinux after the EPEL repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "dnf",
+        "install",
+        "epel-release"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:434",
+      "has": "sudo dnf install epel-release",
+      "needs": {
+        "tools": [
+          {
+            "name": "dnf",
+            "at": "README.md:434"
+          }
+        ]
+      },
+      "what": "Adds the EPEL repository, where RHEL, Rocky and AlmaLinux find btop.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "zypper",
+        "install",
+        "btop"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:429",
+      "has": "sudo zypper install btop",
+      "needs": {
+        "tools": [
+          {
+            "name": "zypper",
+            "at": "README.md:429"
+          }
+        ]
+      },
+      "what": "Installs the published package on openSUSE Tumbleweed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "pkg",
+        "install",
+        "btop"
+      ],
+      "platform": "freebsd",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:439",
+      "has": "pkg install btop",
+      "needs": {
+        "tools": [
+          {
+            "name": "pkg",
+            "at": "README.md:439"
+          }
+        ]
+      },
+      "what": "Installs the published package on FreeBSD.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "pkg_add",
+        "btop"
+      ],
+      "platform": "netbsd",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:443",
+      "has": "pkg_add btop",
+      "needs": {
+        "tools": [
+          {
+            "name": "pkg_add",
+            "at": "README.md:443"
+          }
+        ]
+      },
+      "what": "Installs the published package on NetBSD.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "btop"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:451",
+      "has": "brew install btop",
+      "needs": {
+        "tools": [
+          {
+            "name": "brew",
+            "at": "README.md:451"
+          }
+        ]
+      },
+      "what": "Installs the published Homebrew formula on macOS or Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "snap",
+        "install",
+        "btop"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:1304",
+      "has": "sudo snap install btop",
+      "needs": {
+        "tools": [
+          {
+            "name": "snap",
+            "at": "README.md:1304"
+          }
+        ]
+      },
+      "what": "Installs the published snap.",
+      "note": "btop-desktop (README.md:1306) is a larger snap with the desktop entries; no file here builds it. The option --edge takes the latest snap of the edge channel (README.md:1310).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "btop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "snap",
+        "connect",
+        "btop:removable-media"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:1318",
+      "has": "sudo snap connect btop:removable-media",
+      "also_in": [
+        "README.md:1320"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "snap",
+            "install",
+            "btop"
+          ],
+          "declared_in": "README.md:1304"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "snap",
+            "at": "README.md:1318"
+          }
+        ]
+      },
+      "what": "Lets the installed snap read the removable media.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "tests",
       "unit": "btop_test",
+      "targets": [
+        "btop"
+      ],
       "root": ".",
       "argv": [
         "ctest",
         "--test-dir",
-        "<build>"
+        "build"
       ],
       "runner": "ctest",
       "scope": "unit",
@@ -601,6 +2784,10 @@
       "declared_in": "README.md:1292",
       "has": "ctest --test-dir <build>",
       "configured_in": "tests/CMakeLists.txt:20",
+      "evidence": [
+        "tests/cpu_names.cpp:7",
+        "tests/tools.cpp:12"
+      ],
       "before": [
         {
           "root": ".",
@@ -636,67 +2823,8 @@
         ]
       },
       "what": "Runs the GoogleTest unit test suite (cpu_names and tools) discovered by CTest in the CMake build directory.",
-      "note": "Replace <build> with the CMake build directory (for example, build).",
-      "in_daodan": "not measured",
-      "targets": [
-        "btop"
-      ]
-    },
-    {
-      "kind": "tests",
-      "unit": "btop_test",
-      "root": ".",
-      "argv": [
-        "ctest",
-        "--test-dir",
-        "build",
-        "--output-on-failure"
-      ],
-      "runner": "ctest",
-      "scope": "unit",
-      "source": "convention",
-      "grade": "dichiarato",
-      "declared_in": "tests/CMakeLists.txt:20",
-      "has": "gtest_discover_tests(btop_test)",
-      "evidence": [
-        "tests/cpu_names.cpp:7",
-        "tests/tools.cpp:12"
-      ],
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "cmake",
-            "-B",
-            "build",
-            "-G",
-            "Ninja"
-          ],
-          "declared_in": "README.md:611"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "cmake",
-            "--build",
-            "build"
-          ],
-          "declared_in": "README.md:613"
-        }
-      ],
-      "needs": {
-        "tools": [
-          {
-            "name": "ctest",
-            "at": "CMakeLists.txt:276"
-          }
-        ]
-      },
-      "what": "Runs CTest on the built GoogleTest target btop_test printing failure diagnostics on error.",
-      "in_daodan": "not measured",
-      "targets": [
-        "btop"
-      ]
+      "note": "The document writes <build> for the CMake build folder; build is the one of the configure command.",
+      "in_daodan": "not measured"
     },
     {
       "kind": "starts",
@@ -724,13 +2852,15 @@
         ]
       },
       "what": "Starts the installed btop interactive terminal resource monitor TUI.",
-      "note": "Requires an interactive TTY and a UTF-8 locale in LANG/LC_ALL/LC_CTYPE (or passing --force-utf on Linux/BSD).",
+      "note": "Needs a terminal and a UTF-8 locale in LANG, LC_ALL or LC_CTYPE; on Linux and the BSD systems --force-utf starts it without. The options are in README.md:1576.",
       "in_daodan": "not measured"
     },
     {
       "kind": "starts",
       "unit": "btop",
       "interface": "Resource monitor",
+      "surface": "tui",
+      "interactive": true,
       "root": ".",
       "argv": [
         "usr/local/bin/btop"
@@ -739,8 +2869,7 @@
         "LC_ALL": "C.UTF-8",
         "LANG": "C.UTF-8"
       },
-      "interactive": true,
-      "surface": "tui",
+      "platform": "linux",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "snap/snapcraft.yaml:28",
@@ -758,25 +2887,27 @@
         ]
       },
       "what": "Starts btop inside its Snapcraft strict-confinement package with C.UTF-8 locale.",
+      "note": "The path is inside the snap; snapd starts it as btop.",
       "in_daodan": "not measured"
     },
     {
       "kind": "starts",
       "unit": "btop",
       "interface": "Resource monitor",
+      "surface": "tui",
+      "interactive": true,
       "root": ".",
       "argv": [
         "./bin/btop"
       ],
-      "interactive": true,
-      "surface": "tui",
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:459",
+      "has": "-o $(TARGETDIR)/btop",
+      "evidence": [
         "Makefile:226",
-        "Makefile:459",
-        "src/main.cpp:10",
-        "src/btop.cpp:1005"
+        ".github/workflows/ci.yml:100",
+        "src/main.cpp:10"
       ],
       "before": [
         {
@@ -796,24 +2927,25 @@
           }
         ]
       },
-      "why": "Makefile links the executable to bin/btop (TARGETDIR := bin) without installing it to PATH.",
-      "what": "Starts the locally built GNU Make btop TUI executable directly from ./bin/btop.",
+      "what": "Starts the btop just built with GNU Make, without installing it.",
+      "note": "TARGETDIR is bin. The program finds no themes beside it (../share/btop/themes) and uses the built-in ones or those already installed.",
       "in_daodan": "not measured"
     },
     {
       "kind": "starts",
       "unit": "btop",
       "interface": "Resource monitor",
+      "surface": "tui",
+      "interactive": true,
       "root": ".",
       "argv": [
         "./build/btop"
       ],
-      "interactive": true,
-      "surface": "tui",
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "CMakeLists.txt:47",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "CMakeLists.txt:47",
+      "has": "add_executable(btop src/main.cpp)",
+      "evidence": [
         "README.md:611",
         "README.md:613",
         "src/main.cpp:10"
@@ -848,48 +2980,8 @@
           }
         ]
       },
-      "why": "CMake builds the btop executable inside the out-of-source build directory (build/btop).",
-      "what": "Starts the locally built CMake btop TUI executable directly from ./build/btop.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": null,
-      "whole_system": true,
-      "interface": "Resource monitor",
-      "root": ".",
-      "argv": [
-        "./bin/btop"
-      ],
-      "interactive": true,
-      "surface": "tui",
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "Makefile:288",
-        "Makefile:459",
-        "src/main.cpp:10"
-      ],
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "make",
-            "all"
-          ],
-          "declared_in": "Makefile:288"
-        }
-      ],
-      "needs": {
-        "env": [
-          {
-            "name": "LANG",
-            "at": "src/btop.cpp:944"
-          }
-        ]
-      },
-      "why": "btop is a single standalone TUI binary with no separate backend services; building with Make and running ./bin/btop starts the whole system.",
-      "what": "Builds and launches the complete standalone btop TUI application.",
+      "what": "Starts the btop just built with CMake, without installing it.",
+      "note": "CMake leaves the program at the top of the build folder: no RUNTIME_OUTPUT_DIRECTORY is set.",
       "in_daodan": "not measured"
     },
     {
@@ -919,7 +3011,85 @@
         ]
       },
       "what": "Starts the btop TUI in debug mode, forcing DEBUG log level and rendering the on-screen collect/draw microsecond timing box.",
-      "note": "For compiler debug symbols (-O0 -g and -DBTOP_DEBUG), build with make DEBUG=true (Makefile:123,244) or cmake -DCMAKE_BUILD_TYPE=Debug.",
+      "note": "make DEBUG=true (Makefile:123, 244) or a CMake configuration with CMAKE_BUILD_TYPE=Debug adds the compiler symbols.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "btop",
+      "interface": "Resource monitor",
+      "surface": "tui",
+      "interactive": true,
+      "root": ".",
+      "argv": [
+        "gdb",
+        "btop"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": ".github/ISSUE_TEMPLATE/bug_report.md:53",
+      "has": "`gdb btop`",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "OPTFLAGS=-O0 -g"
+          ],
+          "declared_in": ".github/ISSUE_TEMPLATE/bug_report.md:51"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "gdb",
+            "at": ".github/ISSUE_TEMPLATE/bug_report.md:53"
+          }
+        ]
+      },
+      "what": "Opens btop in GDB on Linux to take the backtrace of a crash.",
+      "note": "The steps after are r to run and thread apply all bt after the crash (bug_report.md:55-57). The build with symbols is a suggestion of the page.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "btop",
+      "interface": "Resource monitor",
+      "surface": "tui",
+      "interactive": true,
+      "root": ".",
+      "argv": [
+        "lldb",
+        "btop"
+      ],
+      "platform": "macos",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": ".github/ISSUE_TEMPLATE/bug_report.md:53",
+      "has": "`lldb btop`",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "OPTFLAGS=-O0 -g"
+          ],
+          "declared_in": ".github/ISSUE_TEMPLATE/bug_report.md:51"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "lldb",
+            "at": ".github/ISSUE_TEMPLATE/bug_report.md:53"
+          }
+        ]
+      },
+      "what": "Opens btop in LLDB on macOS to take the backtrace of a crash.",
+      "note": "The steps after are r to run and bt all after the crash (bug_report.md:55-57).",
       "in_daodan": "not measured"
     }
   ],
@@ -1011,7 +3181,7 @@
       "feature": "custom XDG directory for btop.conf and user themes ($XDG_CONFIG_HOME/btop)",
       "default_in": "src/btop_config.cpp:418",
       "set_in": [],
-      "what": "Base directory for btop configuration and user themes; falls back to $HOME/.config/btop."
+      "what": "Base folder of btop.conf and the user themes. When it is not set the folder is $HOME/.config/btop; when it names a folder that does not exist nothing is saved."
     },
     {
       "name": "XDG_STATE_HOME",
@@ -1101,10 +3271,10 @@
         "src/osx/btop_collect.cpp:1247"
       ],
       "required": false,
-      "feature": "Snap confinement mountpoint adjustments on BSD and macOS collectors",
+      "feature": "showing /mnt first in the disk list on macOS and the BSD systems",
       "default_in": null,
       "set_in": [],
-      "what": "Runtime flag checked by FreeBSD, NetBSD, OpenBSD, and macOS disk collectors to detect Snap confinement."
+      "what": "When set, whatever the value, the disk list of macOS and the BSD systems puts /mnt in the place of /. No file sets it: the snap uses the compiler flag SNAPPED, read only by the Linux code."
     },
     {
       "name": "CXX",
@@ -1145,6 +3315,51 @@
         {
           "where": "deployment",
           "at": "snap/snapcraft.yaml:50",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:149",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:189",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:192",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:250",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cmake.yml:116",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cmake.yml:191",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:774",
+          "how": "variable"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:1005",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:1095",
           "how": "literal"
         }
       ],
@@ -1197,7 +3412,7 @@
       ],
       "required": false,
       "feature": "appending custom C++ compiler flags to Makefile builds",
-      "default_in": "Makefile:239",
+      "default_in": null,
       "set_in": [
         {
           "where": "docs",
@@ -1205,7 +3420,7 @@
           "how": "literal"
         }
       ],
-      "what": "Extra C++ compiler flags preserved and appended by Makefile."
+      "what": "Extra C++ compiler flags. The Makefile adds its own after them (line 239)."
     },
     {
       "name": "LDFLAGS",
@@ -1224,7 +3439,7 @@
       ],
       "required": false,
       "feature": "selecting alternative linkers (mold, lld) or custom rpath/linker flags",
-      "default_in": "Makefile:240",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -1240,6 +3455,21 @@
           "where": "ci",
           "at": ".github/workflows/cmake.yml:69",
           "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:193",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cmake.yml:117",
+          "how": "variable"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:776",
+          "how": "variable"
         }
       ],
       "what": "Linker flags passed to GNU Make and CMake (for example -fuse-ld=mold in CI)."
@@ -1276,9 +3506,14 @@
           "where": "deployment",
           "at": "snap/snapcraft.yaml:52",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:516",
+          "how": "literal"
         }
       ],
-      "what": "When true, enables -DSTATIC_BUILD and static linking in Makefile (disables Linux dynamic GPU support)."
+      "what": "When true, links a static binary on Linux and FreeBSD and leaves GPU support off. On macOS with GCC it changes nothing (Makefile:143)."
     },
     {
       "name": "STRIP",
@@ -1297,6 +3532,11 @@
         {
           "where": "ci",
           "at": ".github/workflows/ci.yml:17",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:518",
           "how": "literal"
         }
       ],
@@ -1323,6 +3563,11 @@
           "where": "ci",
           "at": ".github/workflows/ci.yml:18",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:515",
+          "how": "literal"
         }
       ],
       "what": "Controls verbose command echoing in GNU Make builds."
@@ -1343,7 +3588,13 @@
       "required": false,
       "feature": "suppressing Makefile banner and build progress messages",
       "default_in": "Makefile:71",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:517",
+          "how": "literal"
+        }
+      ],
       "what": "When true, reduces GNU Make build output."
     },
     {
@@ -1364,8 +3615,14 @@
       "required": false,
       "feature": "unoptimized -O0 -g build with -DBTOP_DEBUG enabled",
       "default_in": null,
-      "set_in": [],
-      "what": "Switches Makefile OPTFLAGS to -O0 -g and defines BTOP_DEBUG."
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:519",
+          "how": "literal"
+        }
+      ],
+      "what": "true defines BTOP_DEBUG and compiles with -O0 -g. Any value that is not empty, false included, gives -O0 -g (ifdef, Makefile:244)."
     },
     {
       "name": "GPU_SUPPORT",
@@ -1391,9 +3648,14 @@
           "where": "ci",
           "at": ".github/workflows/ci.yml:123",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:468",
+          "how": "literal"
         }
       ],
-      "what": "Enables or disables GPU monitoring code and -DGPU_SUPPORT in Makefile."
+      "what": "Compiles the GPU code (-DGPU_SUPPORT). On x86_64 Linux without STATIC=true and on arm64 macOS the Makefile sets it to true, so there only an argument of make turns it off."
     },
     {
       "name": "RSMI_STATIC",
@@ -1411,7 +3673,13 @@
       "required": false,
       "feature": "statically building and linking ROCm SMI from lib/rocm_smi_lib in Makefile",
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:522",
+          "how": "literal"
+        }
+      ],
       "what": "When true alongside GPU_SUPPORT=true, builds and links librocm_smi64.a statically."
     },
     {
@@ -1450,6 +3718,11 @@
         {
           "where": "deployment",
           "at": "snap/snapcraft.yaml:53",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:526",
           "how": "literal"
         }
       ],
@@ -1491,7 +3764,7 @@
       "feature": "overriding auto-detected CPU architecture in Makefile",
       "default_in": "Makefile:90",
       "set_in": [],
-      "what": "Target CPU architecture used by Makefile to decide default GPU support."
+      "what": "Processor architecture, read from uname or the compiler; it decides the default of GPU support."
     },
     {
       "name": "BUILD_TYPE",
@@ -1502,12 +3775,15 @@
       "used_for": [
         "builds"
       ],
-      "read_in": "Makefile:208",
+      "read_in": [
+        "Makefile:208",
+        "Makefile:435"
+      ],
       "required": false,
       "feature": "enabling LTO (-flto) in Makefile when set to Release",
       "default_in": null,
       "set_in": [],
-      "what": "Makefile release mode selector enabling link-time optimization."
+      "what": "Turns link-time optimization on when it is Release. The Makefile sets it only at lines 426 and 428, for the static ROCm SMI build, after this reading, so without the variable make builds btop without it."
     },
     {
       "name": "PREFIX",
@@ -1516,7 +3792,8 @@
         "btop"
       ],
       "used_for": [
-        "release"
+        "prepares",
+        "builds"
       ],
       "read_in": [
         "Makefile:77",
@@ -1544,7 +3821,7 @@
         "btop"
       ],
       "used_for": [
-        "release"
+        "prepares"
       ],
       "read_in": [
         "Makefile:364",
@@ -1565,7 +3842,7 @@
         "btop"
       ],
       "used_for": [
-        "release"
+        "prepares"
       ],
       "read_in": [
         "Makefile:242",
@@ -1576,7 +3853,7 @@
       "feature": "owner user for make setuid",
       "default_in": "Makefile:242",
       "set_in": [],
-      "what": "User account applied by chown in the Makefile setuid target; defaults to root."
+      "what": "Owner that make setuid gives the program, root by default. The Makefile assigns it with :=, so only an argument of make changes it (README.md:554)."
     },
     {
       "name": "SU_GROUP",
@@ -1585,7 +3862,7 @@
         "btop"
       ],
       "used_for": [
-        "release"
+        "prepares"
       ],
       "read_in": [
         "Makefile:163",
@@ -1596,7 +3873,7 @@
       "feature": "owner group for make setuid",
       "default_in": "Makefile:163",
       "set_in": [],
-      "what": "Group applied by chown in the Makefile setuid target; defaults to root on Linux and wheel on macOS/BSD."
+      "what": "Group that make setuid gives the program: root on Linux, wheel on macOS and the BSD systems. Assigned with :=, so only an argument of make changes it (README.md:554)."
     },
     {
       "name": "CMAKE_BUILD_TYPE",
@@ -1683,6 +3960,228 @@
         }
       ],
       "what": "CMake generator set to Ninja in .github/workflows/cmake.yml."
+    },
+    {
+      "name": "OPTFLAGS",
+      "secret": false,
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "builds",
+        "debug"
+      ],
+      "read_in": [
+        "Makefile:239",
+        "Makefile:240"
+      ],
+      "required": false,
+      "feature": "build with debug symbols for a backtrace",
+      "default_in": "Makefile:237",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": ".github/ISSUE_TEMPLATE/bug_report.md:51",
+          "how": "literal"
+        }
+      ],
+      "what": "Optimization flags of the Makefile, -O2 by default. Assigned with :=, so only an argument of make changes it."
+    },
+    {
+      "name": "INTEL_GPU_SUPPORT",
+      "secret": false,
+      "units": [
+        "btop",
+        "igt"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "Makefile:254",
+      "required": false,
+      "feature": "Intel GPU support in Makefile builds",
+      "default_in": "Makefile:99",
+      "set_in": [],
+      "what": "Compiles the Intel GPU sources when it and GPU_SUPPORT are true. The Makefile sets it on x86_64 Linux without STATIC=true."
+    },
+    {
+      "name": "LLVM_PREFIX",
+      "secret": false,
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "README.md:774",
+        "README.md:775",
+        "README.md:776"
+      ],
+      "required": false,
+      "feature": "CMake build with the Homebrew Clang on macOS",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:773",
+          "how": "variable"
+        }
+      ],
+      "what": "Shell variable of the macOS instructions: the folder of the Homebrew LLVM."
+    },
+    {
+      "name": "CPPFLAGS",
+      "secret": false,
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "README.md:777",
+      "required": false,
+      "feature": "CMake build with the Homebrew Clang on macOS",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:775",
+          "how": "variable"
+        }
+      ],
+      "what": "Include folder of the Homebrew LLVM, exported for the configure command. No file of the project reads it."
+    },
+    {
+      "name": "RELEASE",
+      "secret": false,
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:88",
+        ".github/workflows/ci.yml:89"
+      ],
+      "required": false,
+      "feature": "static Linux builds in the CI",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:78",
+          "how": "literal"
+        }
+      ],
+      "what": "Release of the musl cross toolchains that the CI downloads."
+    },
+    {
+      "name": "TOOLCHAIN",
+      "secret": false,
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:88",
+        ".github/workflows/ci.yml:89",
+        ".github/workflows/ci.yml:92"
+      ],
+      "required": false,
+      "feature": "static Linux builds in the CI",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:79",
+          "how": "variable"
+        }
+      ],
+      "what": "Target triple of the cross toolchain, one of the 22 of the matrix."
+    },
+    {
+      "name": "COMPILER",
+      "secret": false,
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:187",
+        ".github/workflows/ci.yml:193"
+      ],
+      "required": false,
+      "feature": "FreeBSD build in the CI",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:171",
+          "how": "variable"
+        }
+      ],
+      "what": "FreeBSD package of the compiler: llvm23 or gcc16."
+    },
+    {
+      "name": "VENDOR",
+      "secret": false,
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/ci.yml:188",
+      "required": false,
+      "feature": "FreeBSD build in the CI",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:172",
+          "how": "variable"
+        }
+      ],
+      "what": "Chooses clang++ with lld or g++ in the FreeBSD job."
+    },
+    {
+      "name": "VERSION",
+      "secret": false,
+      "units": [
+        "btop"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:189",
+        ".github/workflows/ci.yml:192",
+        ".github/workflows/cmake.yml:89"
+      ],
+      "required": false,
+      "feature": "compiler matrix of the CI",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:173",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cmake.yml:88",
+          "how": "variable"
+        }
+      ],
+      "what": "Version of the compiler: in the FreeBSD job of ci.yml and in the Clang jobs of cmake.yml."
     }
   ],
   "logins": [],
@@ -1703,25 +4202,37 @@
       "class": "no_tests",
       "unit": "igt",
       "what": "src/linux/intel_gpu_top (igt) has no unit or integration tests",
-      "why": "tests/CMakeLists.txt does not test Intel GPU PMU discovery or sampling C code"
+      "why": "tests/CMakeLists.txt compiles only cpu_names.cpp and tools.cpp, and neither calls the Intel GPU code; no other test is in the tree."
     },
     {
       "class": "no_debug",
       "unit": "igt",
       "what": "no debug launcher or attach configuration is declared for igt",
-      "why": "no IDE launch configuration or standalone debugger script exists for the C object library"
+      "why": "The tree has no launch profile and no debugger script for it. The GDB and LLDB steps of the bug report page start btop, which holds this library on x86_64 Linux."
     },
     {
       "class": "other_kind",
       "unit": "btop",
-      "what": "make clean (Makefile:352), make distclean (Makefile:358), make install (Makefile:363), make setuid (Makefile:390), make setcap (Makefile:398), make uninstall (Makefile:404), make info (Makefile:291), make help (Makefile:314), cmake --install build (README.md:633), cmake --build build -t clean (README.md:648), snapcraft build/review action (.github/workflows/test-snap-can-build.yml:50), zizmor workflow security audit (.github/workflows/zizmor.yml:28), and OS package manager installation commands in README.md",
-      "why": "cleanup, system installation/uninstallation, capability/SUID setup, informational output, packaging review, and workflow security linting are none of the five command kinds"
+      "what": "make clean (Makefile:352), make distclean (Makefile:358), make uninstall (Makefile:404), make info (Makefile:291), make help (Makefile:314), cmake --build build -t clean (README.md:648), the removal of the files listed in build/install_manifest.txt (README.md:642), the review of the built snap (.github/workflows/test-snap-can-build.yml:53), the zizmor audit of the workflows (.github/workflows/zizmor.yml:28), the path filters (.github/workflows/ci.yml:38 and cmake.yml:38) and Renovate (.github/renovate.json5)",
+      "why": "Cleaning, uninstalling, printed information, static checks and dependency updates are none of the command kinds."
     },
     {
       "class": "not_established",
       "unit": "btop",
       "what": "whether btop_test currently compiles and passes with CTest and GoogleTest",
-      "why": ".github/workflows/cmake.yml passes -DBUILD_TESTING=OFF in all CI jobs, tests/CMakeLists.txt fetches googletest v1.17.0 via FetchContent unless GTest is pre-installed, and no project code was executed"
+      "why": "Only a run can tell: every configure step of .github/workflows/cmake.yml passes -DBUILD_TESTING=OFF and ci.yml uses the Makefile, which has no test target."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "btop",
+      "what": "how a release is published: the GitHub Release with its btop-(VERSION)-(ARCH)-(PLATFORM).tbz archives (README.md:367), the snaps btop and btop-desktop, and the packages of the distributions and of Homebrew",
+      "why": "No tracked file publishes anything: the four workflows were read whole and searched for release, publish, upload and tag. ci.yml only uploads CI artifacts, test-snap-can-build.yml builds and reviews a snap without sending it, and the Makefile has no archive target. The contact of snap/snapcraft.yaml:14 is the repository of another person."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "btop",
+      "what": "the build commands of the News section for the branches OSX and freebsd (README.md:149-154 and 158-163)",
+      "why": "They are of October 2021 and check out branches that are not in this commit; the current instructions for the two systems are at README.md:667 and 832."
     }
   ]
 }

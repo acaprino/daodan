@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "neovide",
   "commit": "89ef6d59254cd546e7f12ddf7ef75fe74575d095",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -415,6 +415,171 @@
       "has": "peaceiris/actions-gh-pages@v3",
       "what": "Publish the site on GitHub Pages.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "neovide",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".nvim-dap.lua:14",
+      "has": "name = \"debug\"",
+      "what": "Launch target/debug/neovide.exe through the Rust CodeLLDB adapter. The executable must already exist.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "nvim-dap",
+        "type": "launch",
+        "profile": "debug"
+      },
+      "configured_in": [
+        ".nvim-dap.lua:7",
+        ".nvim-dap.lua:18"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "codelldb.cmd",
+            "at": ".nvim-dap.lua:14"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "debug",
+      "unit": "neovide",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".nvim-dap.lua:24",
+      "has": "name = \"release\"",
+      "what": "Launch target/release/neovide.exe through the Rust CodeLLDB adapter. The executable must already exist.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "nvim-dap",
+        "type": "launch",
+        "profile": "release"
+      },
+      "configured_in": [
+        ".nvim-dap.lua:7",
+        ".nvim-dap.lua:28"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "codelldb.cmd",
+            "at": ".nvim-dap.lua:24"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "neovide",
+      "root": "snap",
+      "argv": [
+        "bin/neovide"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "snap/snapcraft.yaml:113",
+      "has": "command: bin/neovide",
+      "what": "Launch the Neovide binary from the installed Snap.",
+      "in_daodan": "not measured",
+      "interface": "Neovide window",
+      "surface": "desktop"
+    },
+    {
+      "kind": "deploys",
+      "unit": "neovide-derive",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "publish",
+        "-p",
+        "neovide-derive"
+      ],
+      "declared_in": "website/docs/maintainer-cookbook.md:144",
+      "has": "cargo publish -p neovide-derive",
+      "what": "Publish neovide-derive to crates.io. Only if the derive crate needs a new release.",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "website/docs/maintainer-cookbook.md:144"
+          }
+        ],
+        "services": [
+          {
+            "name": "crates.io",
+            "at": "website/docs/maintainer-cookbook.md:144"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "neovide",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "publish",
+        "-p",
+        "neovide"
+      ],
+      "declared_in": "website/docs/maintainer-cookbook.md:145",
+      "has": "cargo publish -p neovide",
+      "what": "Publish neovide to crates.io.",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "website/docs/maintainer-cookbook.md:145"
+          }
+        ],
+        "services": [
+          {
+            "name": "crates.io",
+            "at": "website/docs/maintainer-cookbook.md:145"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "publish",
+        "--workspace",
+        "--dry-run"
+      ],
+      "declared_in": "website/docs/maintainer-cookbook.md:91",
+      "has": "cargo publish --workspace --dry-run",
+      "what": "Validate the packages in a workspace publication dry run. No upload.",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "website/docs/maintainer-cookbook.md:91"
+          }
+        ]
+      },
+      "whole_system": true
     }
   ],
   "environment": [
@@ -489,6 +654,742 @@
         "release"
       ],
       "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build.yml:337",
+        ".github/workflows/build.yml:338",
+        ".github/workflows/build.yml:350",
+        ".github/workflows/build.yml:351",
+        ".github/workflows/build.yml:375",
+        ".github/workflows/build.yml:376",
+        ".github/workflows/build.yml:377",
+        ".github/workflows/nightly.yml:294",
+        ".github/workflows/nightly.yml:295",
+        ".github/workflows/nightly.yml:296",
+        ".github/workflows/nightly.yml:297",
+        ".github/workflows/nightly.yml:313",
+        ".github/workflows/nightly.yml:314",
+        ".github/workflows/nightly.yml:315",
+        ".github/workflows/nightly.yml:316",
+        ".github/workflows/nightly.yml:317",
+        ".github/workflows/nightly.yml:318",
+        ".github/workflows/nightly.yml:319",
+        ".github/workflows/nightly.yml:320",
+        ".github/workflows/nightly.yml:340",
+        ".github/workflows/nightly.yml:341",
+        ".github/workflows/nightly.yml:342",
+        ".github/workflows/nightly.yml:343",
+        ".github/workflows/nightly.yml:344",
+        ".github/workflows/nightly.yml:345"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "prepares",
+        "tests",
+        "builds",
+        "release"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_WORKSPACE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build.yml:343",
+        ".github/workflows/nightly.yml:302",
+        ".github/workflows/release-draft.yml:308"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "prepares",
+        "tests",
+        "builds",
+        "release"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/nightly.yml:36",
+        ".github/workflows/nightly.yml:52",
+        ".github/workflows/nightly.yml:57"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "release"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_PATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/website.yml:67",
+        ".github/workflows/website.yml:68",
+        ".github/workflows/website.yml:69"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "release"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "CARGO_PKG_VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": "build.rs:37",
+      "default_in": null,
+      "what": "Build metadata supplied to the compiler.",
+      "used_for": [
+        "builds"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "CARGO_PKG_VERSION_MAJOR",
+      "secret": false,
+      "required": false,
+      "read_in": "src/bridge/setup.rs:49",
+      "default_in": null,
+      "what": "Build metadata supplied to the compiler.",
+      "used_for": [
+        "builds"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "CARGO_PKG_VERSION_MINOR",
+      "secret": false,
+      "required": false,
+      "read_in": "src/bridge/setup.rs:50",
+      "default_in": null,
+      "what": "Build metadata supplied to the compiler.",
+      "used_for": [
+        "builds"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "CARGO_PKG_VERSION_PATCH",
+      "secret": false,
+      "required": false,
+      "read_in": "src/bridge/setup.rs:51",
+      "default_in": null,
+      "what": "Build metadata supplied to the compiler.",
+      "used_for": [
+        "builds"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "NEOVIDE_BUILD_VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": "src/version.rs:1",
+      "default_in": null,
+      "what": "Build metadata supplied to the compiler.",
+      "used_for": [
+        "builds"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "NEOVIDE_CONFIG",
+      "secret": false,
+      "required": false,
+      "read_in": "src/settings/config.rs:44",
+      "default_in": null,
+      "what": "Runtime configuration used by src/settings/config.rs.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "NEOVIDE_SYSTEM_SWITCHER_GLASS_DIMMING",
+      "secret": false,
+      "required": false,
+      "read_in": "src/settings/config.rs:472",
+      "default_in": null,
+      "what": "Runtime configuration used by src/settings/config.rs.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "NEOVIDE_SYSTEM_SWITCHER_GLASS_STYLE",
+      "secret": false,
+      "required": false,
+      "read_in": "src/settings/config.rs:471",
+      "default_in": null,
+      "what": "Runtime configuration used by src/settings/config.rs.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "NEOVIM_BIN",
+      "secret": false,
+      "required": false,
+      "read_in": "src/bridge/handler.rs:617",
+      "default_in": null,
+      "what": "Runtime configuration used by src/bridge/handler.rs.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "WAYLAND_DISPLAY",
+      "secret": false,
+      "required": false,
+      "read_in": "src/renderer/opengl.rs:120",
+      "default_in": null,
+      "what": "Runtime configuration used by src/renderer/opengl.rs.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "ARTIFACT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build.yml:421",
+        ".github/workflows/build.yml:424",
+        ".github/workflows/build.yml:425"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Output file name or path used by conditional artifact upload steps for the selected runner target.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:337",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:375",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "ARTIFACT2",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build.yml:427",
+        ".github/workflows/build.yml:430",
+        ".github/workflows/build.yml:431"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Output file name or path used by conditional artifact upload steps for the selected runner target.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:338",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:376",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "ARTIFACT3",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build.yml:433",
+        ".github/workflows/build.yml:436",
+        ".github/workflows/build.yml:437"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Output file name or path used by conditional artifact upload steps for the selected runner target.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:377",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "ARTIFACT4",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build.yml:439",
+        ".github/workflows/build.yml:442",
+        ".github/workflows/build.yml:443"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Output file name or path used by conditional artifact upload steps for the selected runner target.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:350",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "ARTIFACT5",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build.yml:445",
+        ".github/workflows/build.yml:448",
+        ".github/workflows/build.yml:449"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Output file name or path used by conditional artifact upload steps for the selected runner target.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build.yml:351",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "ARTIFACT_PATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/nightly.yml:353"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Output file name or path used by conditional artifact upload steps for the selected runner target.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:295",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:314",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:341",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "ARTIFACT_NAME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/nightly.yml:354"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Output file name or path used by conditional artifact upload steps for the selected runner target.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:294",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:313",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:340",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "ARTIFACT_NAME_ARM",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/nightly.yml:357",
+        ".github/workflows/nightly.yml:365"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Output file name or path used by conditional artifact upload steps for the selected runner target.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:315",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "ARTIFACT_PATH_ARM",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/nightly.yml:364"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Output file name or path used by conditional artifact upload steps for the selected runner target.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:316",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "ARTIFACT_NAME_MACOS_TAR_X86",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/nightly.yml:368",
+        ".github/workflows/nightly.yml:376"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Output file name or path used by conditional artifact upload steps for the selected runner target.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:317",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "ARTIFACT_PATH_MACOS_TAR_X86",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/nightly.yml:375"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Output file name or path used by conditional artifact upload steps for the selected runner target.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:318",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "ARTIFACT_NAME_MACOS_TAR_ARM",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/nightly.yml:379",
+        ".github/workflows/nightly.yml:387"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Output file name or path used by conditional artifact upload steps for the selected runner target.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:319",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "ARTIFACT_PATH_MACOS_TAR_ARM",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/nightly.yml:386"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Output file name or path used by conditional artifact upload steps for the selected runner target.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:320",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "ARTIFACT_NAME_APPIMAGE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/nightly.yml:390",
+        ".github/workflows/nightly.yml:398"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Output file name or path used by conditional artifact upload steps for the selected runner target.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:342",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "ARTIFACT_PATH_APPIMAGE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/nightly.yml:397"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Output file name or path used by conditional artifact upload steps for the selected runner target.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:343",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "ARTIFACT_NAME_APPIMAGE_ZSYNC",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/nightly.yml:401",
+        ".github/workflows/nightly.yml:409"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Output file name or path used by conditional artifact upload steps for the selected runner target.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:344",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "ARTIFACT_PATH_APPIMAGE_ZSYNC",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/nightly.yml:408"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Output file name or path used by conditional artifact upload steps for the selected runner target.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:345",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "ARTIFACT_NAME_WINDOWS_ZIP",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/nightly.yml:412",
+        ".github/workflows/nightly.yml:420"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Output file name or path used by conditional artifact upload steps for the selected runner target.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:296",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "ARTIFACT_PATH_WINDOWS_ZIP",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/nightly.yml:419"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Output file name or path used by conditional artifact upload steps for the selected runner target.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:297",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "LLVM_PATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build.yml:225",
+        ".github/workflows/build.yml:226",
+        ".github/workflows/nightly.yml:181",
+        ".github/workflows/nightly.yml:182",
+        ".github/workflows/release-draft.yml:206",
+        ".github/workflows/release-draft.yml:207"
+      ],
+      "default_in": null,
+      "units": [
+        "neovide"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "what": "Workflow path passed to LLVM_HOME and LIBCLANG_PATH by the Windows build steps."
+    },
+    {
+      "name": "MDBOOK-VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/website.yml:29",
+        ".github/workflows/website.yml:35"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Website tool version used by the documentation workflow.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/website.yml:15",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "STATIC-SITEMAP-CLI-VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/website.yml:101"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Website tool version used by the documentation workflow.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/website.yml:88",
+          "how": "literal"
+        }
+      ]
     }
   ],
   "logins": [],

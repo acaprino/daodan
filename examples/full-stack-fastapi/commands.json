@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "full-stack-fastapi",
   "commit": "aabb90126964a164e02aff39e7c385bb0598236d",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -3375,6 +3375,85 @@
         }
       ],
       "what": "The key to publish the coverage report on Smokeshow: only the Smokeshow workflow needs it."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release",
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/create-draft-release.yml:41",
+        ".github/workflows/pre-commit.yml:68",
+        ".github/workflows/pre-commit.yml:70",
+        ".github/workflows/prepare-release.yml:54"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path the runner supplies for step outputs."
+    },
+    {
+      "name": "GITHUB_RUN_ID",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/prepare-release.yml:65"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Identifier of the current run."
+    },
+    {
+      "name": "GITHUB_CONTEXT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/bump-pre-commit-hooks.yml:22",
+        ".github/workflows/create-draft-release.yml:22",
+        ".github/workflows/issue-manager.yml:31",
+        ".github/workflows/pre-commit.yml:21",
+        ".github/workflows/pre-commit.yml:110",
+        ".github/workflows/prepare-release.yml:32"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_BASE_REF",
+      "secret": false,
+      "required": false,
+      "read_in": ".github/workflows/pre-commit.yml:62",
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "prepares"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_RUN_ATTEMPT",
+      "secret": false,
+      "required": false,
+      "read_in": ".github/workflows/prepare-release.yml:65",
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [],
+      "units": [],
+      "set_in": []
     }
   ],
   "logins": [
@@ -3394,7 +3473,6 @@
         "at": "backend/app/core/db.py:33"
       },
       "needed_for": [
-        "tests of frontend",
         "Login with email and password",
         "Current user data",
         "Item list",
@@ -3408,7 +3486,8 @@
         "User list",
         "User creation from the Admin page",
         "User update",
-        "User deletion"
+        "User deletion",
+        "End-to-end tests in CI"
       ],
       "what": "The Log In page with email and password: the first superuser, created by the database preparation (python app/initial_data.py), is the account a local run always has.",
       "note": "it is the only account that opens the Admin page; it cannot delete itself (users.py:137). The Playwright tests log in with it once and save the session (frontend/tests/auth.setup.ts:12)"
@@ -3426,8 +3505,8 @@
         "at": "frontend/tests/utils/privateApi.ts:17"
       },
       "needed_for": [
-        "tests of frontend",
-        "Deletion of one's own account"
+        "Deletion of one's own account",
+        "End-to-end tests in CI"
       ],
       "what": "The same page with a normal user the Playwright tests create through the private route, with random email and password.",
       "note": "the private route exists only with FASTAPI_ENV development (backend/app/api/main.py:13); email and password are made in the test (frontend/tests/utils/random.ts), not in a variable"
@@ -3466,10 +3545,10 @@
         "at": "backend/app/core/db.py:33"
       },
       "needed_for": [
-        "tests of app",
         "Token check on API requests",
         "Test email",
-        "Preview of the recovery email"
+        "Preview of the recovery email",
+        "Backend tests in CI"
       ],
       "what": "The API alone: email and password, as an OAuth2 form, give a JWT token to send as Bearer; the first superuser is the account that is always there.",
       "note": "the backend tests take the token of the superuser this way (backend/tests/utils/utils.py:22); the two routes of the test email and of the preview ask for a superuser and have no page"
@@ -3489,7 +3568,7 @@
         "at": "backend/tests/utils/user.py:42"
       },
       "needed_for": [
-        "tests of app"
+        "Backend tests in CI"
       ],
       "what": "The same token for the normal user of the backend tests, which create it with the email of EMAIL_TEST_USER and a random password."
     },

@@ -3,6 +3,27 @@
   "case": "eartrumpet",
   "modules": [
     {
+      "name": "EarTrumpet.vs15.sln",
+      "root": ".",
+      "manifest": "EarTrumpet.vs15.sln",
+      "tool": "msbuild",
+      "lockfile": null,
+      "languages": [
+        "yaml",
+        "powershell"
+      ],
+      "technologies": [
+        "msbuild",
+        "nuget",
+        "GitVersion"
+      ],
+      "runnable": false,
+      "description": "Solution that groups the three projects, with the CI workflows, the Chocolatey package files and the version rules of the root folder.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
+    },
+    {
       "name": "EarTrumpet",
       "root": "EarTrumpet",
       "manifest": "EarTrumpet/EarTrumpet.csproj",
@@ -10,13 +31,16 @@
       "lockfile": null,
       "languages": [
         "csharp",
-        "xml"
+        "xml",
+        "powershell"
       ],
       "technologies": [
         "wpf",
         ".NET Framework",
         "nuget",
+        "winforms",
         "Core Audio",
+        "MEF",
         "Bugsnag",
         "Newtonsoft.Json",
         "XamlAnimatedGif",
@@ -83,6 +107,42 @@
       "to": "EarTrumpet",
       "kind": "project-reference",
       "at": "EarTrumpet.Package/EarTrumpet.Package.wapproj:47"
+    },
+    {
+      "from": "EarTrumpet",
+      "to": "EarTrumpet.ColorTool",
+      "kind": "launches",
+      "at": "EarTrumpet/DebugHelpers.cs:49"
+    },
+    {
+      "from": "EarTrumpet.Package",
+      "to": "EarTrumpet",
+      "kind": "launches",
+      "at": "EarTrumpet.Package/Package.appxmanifest:29"
+    },
+    {
+      "from": "EarTrumpet.Package",
+      "to": "EarTrumpet",
+      "kind": "codegen",
+      "at": "EarTrumpet/prebuild.ps1:7"
+    },
+    {
+      "from": "EarTrumpet.vs15.sln",
+      "to": "EarTrumpet",
+      "kind": "workspace-member",
+      "at": "EarTrumpet.vs15.sln:6"
+    },
+    {
+      "from": "EarTrumpet.vs15.sln",
+      "to": "EarTrumpet.Package",
+      "kind": "workspace-member",
+      "at": "EarTrumpet.vs15.sln:8"
+    },
+    {
+      "from": "EarTrumpet.vs15.sln",
+      "to": "EarTrumpet.ColorTool",
+      "kind": "workspace-member",
+      "at": "EarTrumpet.vs15.sln:21"
     }
   ],
   "externals": [
@@ -91,7 +151,11 @@
       "type": "servizio o API",
       "used_by": [
         "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:52",
-        "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceManager.cs:131"
+        "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceManager.cs:67",
+        "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceManager.cs:131",
+        "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDevice.cs:117",
+        "EarTrumpet/DataModel/WindowsAudio/Internal/AudioPolicyConfigService.cs:59",
+        "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSessionCollection.cs"
       ]
     },
     {
@@ -99,7 +163,12 @@
       "registry": "bugsnag",
       "type": "servizio o API",
       "used_by": [
+        "EarTrumpet/Diagnosis/ErrorReporter.cs:29",
         "EarTrumpet/Diagnosis/ErrorReporter.cs:48"
+      ],
+      "declared_in": [
+        "EarTrumpet/packages.config:3",
+        "EarTrumpet/App.config:4"
       ]
     },
     {
@@ -107,8 +176,156 @@
       "registry": "github.actions",
       "type": "servizio o API",
       "used_by": [
-        ".github/workflows/main.yml:1"
+        ".github/workflows/main.yml:1",
+        ".github/workflows/translators.yml:9",
+        ".github/workflows/sponsors.yml:7"
+      ],
+      "declared_in": [
+        ".github/workflows/main.yml:1",
+        ".github/workflows/translators.yml:1",
+        ".github/workflows/sponsors.yml:1"
       ]
+    },
+    {
+      "name": "Windows shell",
+      "type": "servizio o API",
+      "used_by": [
+        "EarTrumpet/UI/Helpers/ShellNotifyIcon.cs:133",
+        "EarTrumpet/Interop/Helpers/HotkeyManager.cs:57",
+        "EarTrumpet/Interop/Helpers/MouseHook.cs:40",
+        "EarTrumpet/Addons/EarTrumpet.Actions/Interop/Helpers/WindowWatcher.cs"
+      ]
+    },
+    {
+      "name": "Windows Settings and Control Panel",
+      "type": "applicazione",
+      "used_by": [
+        "EarTrumpet/Interop/Helpers/SettingsPageHelper.cs:12",
+        "EarTrumpet/Interop/Helpers/LegacyControlPanelHelper.cs:17",
+        "EarTrumpet/Interop/Helpers/LegacyControlPanelHelper.cs:31"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "used_by": [
+        "EarTrumpet/UI/ViewModels/EarTrumpetAboutPageViewModel.cs:51",
+        "EarTrumpet/UI/ViewModels/WelcomeViewModel.cs:29",
+        ".github/workflows/translators.yml:47",
+        ".github/workflows/sponsors.yml:14"
+      ]
+    },
+    {
+      "name": "Crowdin",
+      "registry": "crowdin",
+      "type": "servizio o API",
+      "declared_in": [
+        "crowdin.yml:4"
+      ],
+      "used_by": [
+        ".github/workflows/translators.yml:23"
+      ]
+    },
+    {
+      "name": "NuGet",
+      "registry": "nuget",
+      "type": "servizio o API",
+      "declared_in": [
+        "EarTrumpet/packages.config:3"
+      ],
+      "used_by": [
+        ".github/workflows/main.yml:94",
+        ".github/workflows/main.yml:272",
+        ".azure-pipelines.yml:82"
+      ]
+    },
+    {
+      "name": "Azure Code Signing",
+      "registry": "azure",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/main.yml:274"
+      ],
+      "used_by": [
+        ".github/workflows/main.yml:308",
+        ".github/workflows/main.yml:357",
+        ".github/workflows/main.yml:375",
+        ".github/workflows/main.yml:389"
+      ]
+    },
+    {
+      "name": "Microsoft Partner Center",
+      "type": "servizio o API",
+      "declared_in": [
+        "Packaging/MicrosoftStore/sbconfig.json:20"
+      ],
+      "used_by": [
+        ".github/workflows/main.yml:472",
+        ".github/workflows/main.yml:473",
+        ".github/workflows/main.yml:474"
+      ]
+    },
+    {
+      "name": "PowerShell Gallery",
+      "type": "servizio o API",
+      "used_by": [
+        ".github/workflows/main.yml:460"
+      ]
+    },
+    {
+      "name": "Staging server",
+      "type": "servizio o API",
+      "used_by": [
+        ".github/workflows/main.yml:440",
+        ".github/workflows/main.yml:441",
+        ".github/workflows/main.yml:451",
+        ".github/workflows/main.yml:452"
+      ],
+      "note": "The host, the user and the key are repository secrets."
+    },
+    {
+      "name": "install.eartrumpet.app",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/main.yml:182",
+        ".github/workflows/main.yml:192"
+      ],
+      "used_by": [
+        "EarTrumpet.Package/EarTrumpet.Package.wapproj:31"
+      ],
+      "note": "Read by App Installer of Windows, not by the code of the app."
+    },
+    {
+      "name": "eartrumpet.app",
+      "type": "servizio o API",
+      "used_by": [
+        "EarTrumpet/App.xaml.cs:173"
+      ],
+      "note": "Help page opened in the browser when a font of Windows is damaged."
+    },
+    {
+      "name": "Azure Pipelines",
+      "registry": "azure-pipelines",
+      "type": "servizio o API",
+      "declared_in": [
+        ".azure-pipelines.yml:36"
+      ],
+      "used_by": [
+        ".azure-pipelines.yml:33"
+      ]
+    },
+    {
+      "name": "Chocolatey",
+      "type": "servizio o API",
+      "declared_in": [
+        ".chocolatey/eartrumpet.nuspec:4"
+      ],
+      "used_by": [
+        ".chocolatey/tools/chocolateyinstall.ps1:7",
+        ".github/workflows/main.yml:410"
+      ],
+      "note": "The workflow packs the package but does not publish it."
     }
   ],
   "entry_points": {
@@ -121,10 +338,6 @@
       {
         "module": "EarTrumpet.ColorTool",
         "at": "EarTrumpet.ColorTool/App.xaml:5"
-      },
-      {
-        "module": "EarTrumpet.Package",
-        "at": "EarTrumpet.Package/Package.appxmanifest:30"
       }
     ],
     "page": [
@@ -142,6 +355,193 @@
         "module": "EarTrumpet",
         "name": "Settings",
         "at": "EarTrumpet/App.xaml.cs:263"
+      },
+      {
+        "module": "EarTrumpet",
+        "name": "Welcome dialog",
+        "at": "EarTrumpet/App.xaml.cs:147"
+      },
+      {
+        "module": "EarTrumpet.ColorTool",
+        "name": "Colour list",
+        "at": "EarTrumpet.ColorTool/App.xaml:5"
+      }
+    ],
+    "startup": [
+      {
+        "module": "EarTrumpet",
+        "at": "EarTrumpet.Package/Package.appxmanifest:30",
+        "what": "Startup task of the packaged app"
+      },
+      {
+        "module": "EarTrumpet",
+        "at": ".chocolatey/tools/chocolateyinstall.ps1:15",
+        "what": "Run key of the user, written by the Chocolatey install"
+      }
+    ],
+    "tray": [
+      {
+        "module": "EarTrumpet",
+        "name": "Primary action, opens the flyout",
+        "at": "EarTrumpet/App.xaml.cs:114"
+      },
+      {
+        "module": "EarTrumpet",
+        "name": "Secondary action, opens the menu",
+        "at": "EarTrumpet/App.xaml.cs:115"
+      },
+      {
+        "module": "EarTrumpet",
+        "name": "Middle click, mutes the default device",
+        "at": "EarTrumpet/App.xaml.cs:116"
+      },
+      {
+        "module": "EarTrumpet",
+        "name": "Wheel, changes the default device volume",
+        "at": "EarTrumpet/App.xaml.cs:117"
+      }
+    ],
+    "hotkey": [
+      {
+        "module": "EarTrumpet",
+        "name": "Open the flyout",
+        "at": "EarTrumpet/App.xaml.cs:107"
+      },
+      {
+        "module": "EarTrumpet",
+        "name": "Open or close the mixer",
+        "at": "EarTrumpet/App.xaml.cs:108"
+      },
+      {
+        "module": "EarTrumpet",
+        "name": "Open the settings",
+        "at": "EarTrumpet/App.xaml.cs:109"
+      },
+      {
+        "module": "EarTrumpet",
+        "name": "All volumes up",
+        "at": "EarTrumpet/App.xaml.cs:110"
+      },
+      {
+        "module": "EarTrumpet",
+        "name": "All volumes down",
+        "at": "EarTrumpet/App.xaml.cs:111"
+      }
+    ],
+    "event": [
+      {
+        "module": "EarTrumpet",
+        "name": "Playback device added",
+        "at": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceManager.cs:178"
+      },
+      {
+        "module": "EarTrumpet",
+        "name": "Playback device removed",
+        "at": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceManager.cs:211"
+      },
+      {
+        "module": "EarTrumpet",
+        "name": "Default device changed",
+        "at": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceManager.cs:224"
+      },
+      {
+        "module": "EarTrumpet",
+        "name": "Device state changed",
+        "at": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceManager.cs:237"
+      },
+      {
+        "module": "EarTrumpet",
+        "name": "Device property changed",
+        "at": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceManager.cs:256"
+      },
+      {
+        "module": "EarTrumpet",
+        "name": "Device volume or mute changed",
+        "at": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDevice.cs:81"
+      },
+      {
+        "module": "EarTrumpet",
+        "name": "Audio session created",
+        "at": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSessionCollection.cs:88"
+      },
+      {
+        "module": "EarTrumpet",
+        "name": "Session volume or mute changed",
+        "at": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:380"
+      },
+      {
+        "module": "EarTrumpet",
+        "name": "Session state changed",
+        "at": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:402"
+      },
+      {
+        "module": "EarTrumpet",
+        "name": "Session disconnected",
+        "at": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:434"
+      },
+      {
+        "module": "EarTrumpet",
+        "name": "Session grouping changed",
+        "at": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:392"
+      },
+      {
+        "module": "EarTrumpet",
+        "name": "Session display name changed",
+        "at": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:424"
+      },
+      {
+        "module": "EarTrumpet",
+        "name": "Session channel volume changed",
+        "at": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:436"
+      },
+      {
+        "module": "EarTrumpet",
+        "name": "Session icon changed",
+        "at": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:447"
+      },
+      {
+        "module": "EarTrumpet",
+        "name": "Process with an audio session ended",
+        "at": "EarTrumpet/DataModel/ProcessWatcherService.cs:89"
+      },
+      {
+        "module": "EarTrumpet",
+        "name": "Windows theme or colour setting changed",
+        "at": "EarTrumpet/UI/Themes/Manager.cs:77"
+      },
+      {
+        "module": "EarTrumpet",
+        "name": "Display settings changed, redraws the tray icon",
+        "at": "EarTrumpet/UI/Helpers/ShellNotifyIcon.cs:84"
+      },
+      {
+        "module": "EarTrumpet",
+        "name": "Taskbar created again or work area changed, redraws the tray icon",
+        "at": "EarTrumpet/UI/Helpers/ShellNotifyIcon.cs:162"
+      },
+      {
+        "module": "EarTrumpet",
+        "name": "Window created, for the process triggers of the Actions add-on",
+        "at": "EarTrumpet/Addons/EarTrumpet.Actions/Interop/Helpers/WindowWatcher.cs:30"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "EarTrumpet",
+        "name": "Audio peaks, 30 times a second while a window is open",
+        "at": "EarTrumpet/UI/ViewModels/DeviceCollectionViewModel.cs:41"
+      },
+      {
+        "module": "EarTrumpet.vs15.sln",
+        "name": "Update Translators List",
+        "schedule": "0 0 * * 0",
+        "at": ".github/workflows/translators.yml:5"
+      },
+      {
+        "module": "EarTrumpet.vs15.sln",
+        "name": "Generate Sponsors",
+        "schedule": "0 12 1-31 * *",
+        "at": ".github/workflows/sponsors.yml:5"
       }
     ]
   },
@@ -167,10 +567,239 @@
     },
     {
       "caller": "EarTrumpet/Diagnosis/ErrorReporter.cs:48",
-      "to": "bugsnag",
+      "to": "Bugsnag",
       "kind": "SDK",
       "operation": "Notify",
-      "note": "SDK notification call; the checkout does not set the endpoint here."
+      "note": "SDK notification call; the checkout does not set the endpoint here. EarTrumpet/README.md:56 names notify.bugsnag.com."
+    },
+    {
+      "caller": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceManager.cs:67",
+      "to": "Windows Core Audio",
+      "kind": "COM interop",
+      "operation": "IMMDeviceEnumerator.EnumAudioEndpoints"
+    },
+    {
+      "caller": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceManager.cs:65",
+      "to": "Windows Core Audio",
+      "kind": "COM interop",
+      "operation": "IMMDeviceEnumerator.RegisterEndpointNotificationCallback"
+    },
+    {
+      "caller": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDevice.cs:117",
+      "to": "Windows Core Audio",
+      "kind": "COM interop",
+      "operation": "IAudioEndpointVolume.SetMasterVolumeLevelScalar"
+    },
+    {
+      "caller": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDevice.cs:142",
+      "to": "Windows Core Audio",
+      "kind": "COM interop",
+      "operation": "IAudioEndpointVolume.SetMute"
+    },
+    {
+      "caller": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:74",
+      "to": "Windows Core Audio",
+      "kind": "COM interop",
+      "operation": "ISimpleAudioVolume.SetMute"
+    },
+    {
+      "caller": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSessionCollection.cs:30",
+      "to": "Windows Core Audio",
+      "kind": "COM interop",
+      "operation": "IAudioSessionManager2.RegisterSessionNotification"
+    },
+    {
+      "caller": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioPolicyConfigService.cs:74",
+      "to": "Windows Core Audio",
+      "kind": "COM interop",
+      "operation": "GetPersistedDefaultAudioEndpoint"
+    },
+    {
+      "caller": "EarTrumpet/UI/Helpers/ShellNotifyIcon.cs:133",
+      "to": "Windows shell",
+      "kind": "P/Invoke",
+      "operation": "Shell_NotifyIconW NIM_ADD"
+    },
+    {
+      "caller": "EarTrumpet/UI/Helpers/ShellNotifyIcon.cs:148",
+      "to": "Windows shell",
+      "kind": "P/Invoke",
+      "operation": "Shell_NotifyIconW NIM_DELETE"
+    },
+    {
+      "caller": "EarTrumpet/Interop/Helpers/HotkeyManager.cs:57",
+      "to": "Windows shell",
+      "kind": "P/Invoke",
+      "operation": "RegisterHotKey"
+    },
+    {
+      "caller": "EarTrumpet/Interop/Helpers/MouseHook.cs:40",
+      "to": "Windows shell",
+      "kind": "P/Invoke",
+      "operation": "SetWindowsHookEx WH_MOUSE_LL",
+      "note": "Only while the flyout is open and the global wheel option is on."
+    },
+    {
+      "caller": "EarTrumpet/Addons/EarTrumpet.Actions/Interop/Helpers/WindowWatcher.cs:20",
+      "to": "Windows shell",
+      "kind": "P/Invoke",
+      "operation": "RegisterShellHookWindow"
+    },
+    {
+      "caller": "EarTrumpet/Interop/Helpers/SettingsPageHelper.cs:12",
+      "to": "Windows Settings and Control Panel",
+      "kind": "process start",
+      "operation": "ms-settings: address"
+    },
+    {
+      "caller": "EarTrumpet/Interop/Helpers/LegacyControlPanelHelper.cs:17",
+      "to": "Windows Settings and Control Panel",
+      "kind": "process start",
+      "operation": "rundll32 with mmsys.cpl"
+    },
+    {
+      "caller": "EarTrumpet/Interop/Helpers/LegacyControlPanelHelper.cs:31",
+      "to": "Windows Settings and Control Panel",
+      "kind": "process start",
+      "operation": "sndvol.exe"
+    },
+    {
+      "caller": "EarTrumpet/UI/ViewModels/EarTrumpetAboutPageViewModel.cs:51",
+      "to": "GitHub",
+      "kind": "browser link",
+      "operation": "new issue page"
+    },
+    {
+      "caller": "EarTrumpet/UI/ViewModels/EarTrumpetAboutPageViewModel.cs:52",
+      "to": "GitHub",
+      "kind": "browser link",
+      "operation": "project page"
+    },
+    {
+      "caller": "EarTrumpet/UI/ViewModels/EarTrumpetAboutPageViewModel.cs:53",
+      "to": "GitHub",
+      "kind": "browser link",
+      "operation": "privacy policy"
+    },
+    {
+      "caller": "EarTrumpet/UI/ViewModels/WelcomeViewModel.cs:29",
+      "to": "GitHub",
+      "kind": "browser link",
+      "operation": "project page"
+    },
+    {
+      "caller": "EarTrumpet/UI/ViewModels/WelcomeViewModel.cs:30",
+      "to": "GitHub",
+      "kind": "browser link",
+      "operation": "privacy policy"
+    },
+    {
+      "caller": "EarTrumpet/App.xaml.cs:173",
+      "to": "eartrumpet.app",
+      "kind": "browser link",
+      "operation": "page on the damaged font"
+    },
+    {
+      "caller": ".github/workflows/translators.yml:23",
+      "to": "Crowdin",
+      "kind": "HTTPS",
+      "operation": "GET /api/v2/projects/{id}/members"
+    },
+    {
+      "caller": ".github/workflows/translators.yml:47",
+      "to": "GitHub",
+      "kind": "git",
+      "operation": "push to master"
+    },
+    {
+      "caller": ".github/workflows/sponsors.yml:22",
+      "to": "GitHub",
+      "kind": "git",
+      "operation": "commit of the README to master by an action"
+    },
+    {
+      "caller": ".github/workflows/main.yml:94",
+      "to": "NuGet",
+      "kind": "CLI",
+      "operation": "nuget restore"
+    },
+    {
+      "caller": ".github/workflows/main.yml:272",
+      "to": "NuGet",
+      "kind": "CLI",
+      "operation": "nuget install Microsoft.Windows.SDK.BuildTools"
+    },
+    {
+      "caller": ".azure-pipelines.yml:82",
+      "to": "NuGet",
+      "kind": "CLI",
+      "operation": "restore task of the older pipeline"
+    },
+    {
+      "caller": ".github/workflows/main.yml:308",
+      "to": "Azure Code Signing",
+      "kind": "CLI",
+      "operation": "signtool sign with the Azure library"
+    },
+    {
+      "caller": ".github/workflows/main.yml:357",
+      "to": "Azure Code Signing",
+      "kind": "CLI",
+      "operation": "signtool sign with the Azure library"
+    },
+    {
+      "caller": ".github/workflows/main.yml:375",
+      "to": "Azure Code Signing",
+      "kind": "CLI",
+      "operation": "signtool sign with the Azure library"
+    },
+    {
+      "caller": ".github/workflows/main.yml:389",
+      "to": "Azure Code Signing",
+      "kind": "CLI",
+      "operation": "signtool sign with the Azure library"
+    },
+    {
+      "caller": ".github/workflows/main.yml:440",
+      "to": "Staging server",
+      "kind": "SSH",
+      "operation": "creation of the AppInstaller folder of the branch"
+    },
+    {
+      "caller": ".github/workflows/main.yml:441",
+      "to": "Staging server",
+      "kind": "SCP",
+      "operation": "copy of the AppInstaller files"
+    },
+    {
+      "caller": ".github/workflows/main.yml:451",
+      "to": "Staging server",
+      "kind": "SSH",
+      "operation": "creation of the Store folder of the branch"
+    },
+    {
+      "caller": ".github/workflows/main.yml:452",
+      "to": "Staging server",
+      "kind": "SCP",
+      "operation": "copy of the Store package"
+    },
+    {
+      "caller": ".github/workflows/main.yml:460",
+      "to": "PowerShell Gallery",
+      "kind": "CLI",
+      "operation": "Install-Module StoreBroker"
+    },
+    {
+      "caller": ".github/workflows/main.yml:473",
+      "to": "Microsoft Partner Center",
+      "kind": "SDK",
+      "operation": "Update-ApplicationSubmission"
+    },
+    {
+      "caller": ".github/workflows/main.yml:474",
+      "to": "Microsoft Partner Center",
+      "kind": "SDK",
+      "operation": "Complete-ApplicationSubmission"
     }
   ],
   "stores": {
@@ -178,14 +807,73 @@
       "kind": "Windows app settings",
       "declared_in": "EarTrumpet/DataModel/Storage/StorageFactory.cs:9",
       "reads": [
+        "EarTrumpet/DataModel/Storage/Internal/RegistrySettingsBag.cs:18",
         "EarTrumpet/DataModel/Storage/Internal/RegistrySettingsBag.cs:59",
+        "EarTrumpet/DataModel/Storage/Internal/WindowsStorageSettingsBag.cs:20",
         "EarTrumpet/DataModel/Storage/Internal/WindowsStorageSettingsBag.cs:69"
       ],
       "writes": [
         "EarTrumpet/DataModel/Storage/Internal/RegistrySettingsBag.cs:73",
         "EarTrumpet/DataModel/Storage/Internal/WindowsStorageSettingsBag.cs:82"
       ],
-      "note": "Packaged builds use Windows package-local storage, while unpackaged builds use HKCU."
+      "note": "Packaged builds use Windows package-local storage, while unpackaged builds use HKCU.",
+      "holds": "Fourteen keys of the app (EarTrumpet/AppSettings.cs:61-178): five hotkeys, icon, wheel and volume options, first run, telemetry, expanded flyout and two window positions. The Actions add-on adds its actions and variables under its own prefix."
+    },
+    "actions of the Actions add-on": {
+      "kind": "Windows app settings",
+      "declared_in": "EarTrumpet/Addons/EarTrumpet.Actions/EarTrumpetActionsAddon.cs:38",
+      "reads": [
+        "EarTrumpet/Addons/EarTrumpet.Actions/EarTrumpetActionsAddon.cs:94",
+        "EarTrumpet/Addons/EarTrumpet.Actions/EarTrumpetActionsAddon.cs:111",
+        "EarTrumpet/Addons/EarTrumpet.Actions/DataModel/LocalVariablesContainer.cs:9"
+      ],
+      "writes": [
+        "EarTrumpet/Addons/EarTrumpet.Actions/EarTrumpetActionsAddon.cs:33",
+        "EarTrumpet/Addons/EarTrumpet.Actions/DataModel/LocalVariablesContainer.cs:10"
+      ],
+      "holds": "The actions as XML and one boolean for each variable, in the same storage as the settings."
+    },
+    "exported actions file": {
+      "kind": "filesystem",
+      "declared_in": "EarTrumpet/Addons/EarTrumpet.Actions/ViewModel/ImportExportPageViewModel.cs:53",
+      "reads": [
+        "EarTrumpet/Addons/EarTrumpet.Actions/EarTrumpetActionsAddon.cs:100"
+      ],
+      "writes": [
+        "EarTrumpet/Addons/EarTrumpet.Actions/ViewModel/ImportExportPageViewModel.cs:60"
+      ],
+      "holds": ".eta-xml file chosen by the person"
+    },
+    "diagnostics text file": {
+      "kind": "filesystem",
+      "declared_in": "EarTrumpet/Diagnosis/LocalDataExporter.cs:29",
+      "reads": [],
+      "writes": [
+        "EarTrumpet/Diagnosis/LocalDataExporter.cs:30"
+      ],
+      "path_note": "Temporary folder of the user. The app opens it and never deletes it."
+    },
+    "add-ons folder": {
+      "kind": "filesystem",
+      "declared_in": "EarTrumpet/Extensibility/Hosting/AddonResolver.cs:28",
+      "reads": [
+        "EarTrumpet/Extensibility/Hosting/AddonResolver.cs:63",
+        "EarTrumpet/Extensibility/EarTrumpetAddon.cs:27"
+      ],
+      "writes": [],
+      "path_note": "Addons beside the executable, one folder for each add-on and version"
+    },
+    "saved output device of an application": {
+      "kind": "Windows audio policy",
+      "declared_in": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioPolicyConfigService.cs:59",
+      "reads": [
+        "EarTrumpet/DataModel/WindowsAudio/Internal/AudioPolicyConfigService.cs:74"
+      ],
+      "writes": [
+        "EarTrumpet/DataModel/WindowsAudio/Internal/AudioPolicyConfigService.cs:59",
+        "EarTrumpet/DataModel/WindowsAudio/Internal/AudioPolicyConfigService.cs:60"
+      ],
+      "holds": "Kept by Windows, one device for each process and role"
     }
   },
   "config": [
@@ -204,6 +892,54 @@
     {
       "name": "Build-time package version from GitVersionTask",
       "at": "EarTrumpet/EarTrumpet.csproj:522"
+    },
+    {
+      "name": "Release channels of the older Azure pipeline",
+      "at": ".azure-pipelines.yml:39"
+    },
+    {
+      "name": "Version rules for each branch",
+      "at": "GitVersion.yml:1"
+    },
+    {
+      "name": "Bugsnag section, with a placeholder that the CI replaces",
+      "at": "EarTrumpet/App.config:4"
+    },
+    {
+      "name": "Update check of the side-loaded package",
+      "at": "EarTrumpet.Package/EarTrumpet.Package.wapproj:31"
+    },
+    {
+      "name": "Store submission",
+      "at": "Packaging/MicrosoftStore/sbconfig.json:20"
+    },
+    {
+      "name": "Source and translated files of Crowdin",
+      "at": "crowdin.yml:3"
+    },
+    {
+      "name": "Chocolatey package definition",
+      "at": ".chocolatey/eartrumpet.nuspec:4"
+    },
+    {
+      "key": "SPONSORS_PAT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/sponsors.yml:16"
+      ],
+      "reads": [
+        ".github/workflows/sponsors.yml:16"
+      ]
+    },
+    {
+      "key": "CROWDIN_API_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/translators.yml:19"
+      ],
+      "reads": [
+        ".github/workflows/translators.yml:19"
+      ]
     }
   ],
   "gaps": [
@@ -212,8 +948,20 @@
       "why": "The application is a Windows desktop utility with native API calls and shell interaction."
     },
     {
-      "what": "Release signing setup",
-      "why": "CI workflows declare the release phases and reference externally managed authorization."
+      "what": "Files that the signing step downloads",
+      "why": "The Azure signing library and its metadata file come from two addresses kept in repository secrets (.github/workflows/main.yml:281, 283). The signing account and the certificate profile are in that file, outside the checkout."
+    },
+    {
+      "what": "Chocolatey package not listed as a module",
+      "why": ".chocolatey/eartrumpet.nuspec is read by choco pack (.github/workflows/main.yml:410), but it only wraps the build of EarTrumpet and its scripts, with no code or build of its own. It is in the configuration, in the Chocolatey external and in the system map."
+    },
+    {
+      "what": "Classes with no use in the repository",
+      "why": "A search of the C# files finds no caller of the ServiceBus of EarTrumpet/Extensibility, and no use of the referenced assemblies System.Management and System.Net.Http (EarTrumpet/EarTrumpet.csproj:58-59). ServiceBus may be used by external add-ons."
+    },
+    {
+      "what": "Entry points left out",
+      "why": "The list has the windows, the tray actions, the global hotkeys, the callbacks of Windows and the timers of data. The commands inside the windows and the short timers that only delay the interface are not listed one by one."
     }
   ]
 }

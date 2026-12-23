@@ -46,7 +46,7 @@
       ],
       "technologies": [
         "python",
-        "pyside6",
+        "pyside",
         "qt6",
         "qfluentwidgets",
         "qframelesswindow",
@@ -62,11 +62,12 @@
         "nuitka",
         "pyinstaller",
         "inno-setup",
-        "qmake",
+        "qt-linguist",
         "unittest",
         "pyobjc",
         "github.actions",
         "pip",
+        "conda",
         "homebrew"
       ],
       "start": {
@@ -75,9 +76,9 @@
       },
       "test": {
         "command": "python -m unittest discover -s tests",
-        "declared_in": "requirements.txt:1",
+        "declared_in": "tests/test_command_line_parser.py:1",
         "runner": "unittest",
-        "source": "convention"
+        "source": "proposal"
       },
       "runnable": true,
       "description": "Fluent M3U8, a PySide6 and QFluentWidgets desktop app that downloads M3U8 and DASH streams by driving N_m3u8DL-RE and FFmpeg, with its task history in SQLite.",
@@ -140,7 +141,7 @@
       "declared_in": [
         "app/common/media_parser.py:83",
         "app/common/media_parser.py:122",
-        "app/service/m3u8dl_service.py:233"
+        "app/components/config_card.py:229"
       ],
       "used_by": [
         "app/common/media_parser.py::M3U8MediaParser._parse",
@@ -160,7 +161,12 @@
         "app/components/info_card.py:26",
         ".github/workflows/release.yml:34",
         ".github/workflows/release.yml:67",
-        ".github/workflows/release.yml:75"
+        ".github/workflows/release.yml:75",
+        ".github/workflows/build-Windows.yml:36",
+        ".github/workflows/build-Windows.yml:54",
+        ".github/workflows/build-Linux.yml:34",
+        ".github/workflows/build-macOS-Apple.yml:37",
+        ".github/workflows/build-macOS-Intel.yml:45"
       ],
       "used_by": [
         "app/service/version_service.py::VersionService.getLatestVersion",
@@ -195,7 +201,7 @@
       ]
     },
     {
-      "name": "PyPI",
+      "registry": "pypi",
       "type": "servizio o API",
       "declared_in": [
         ".github/workflows/build-Windows.yml:23",
@@ -380,7 +386,7 @@
         "module": ".",
         "label": "Advance Settings controls",
         "in": "app/components/config_card.py",
-        "at": "app/components/config_card.py:415",
+        "at": "app/components/config_card.py:416",
         "handler": "app/components/config_card.py::AdvanceConfigCard._connectSignalToSlot",
         "does": "persists speed limit, timeout, retry count, subtitle format, HTTP headers, and switch toggles to QConfig"
       },
@@ -445,7 +451,7 @@
         "in": "app/view/task_interface.py",
         "at": "app/view/task_interface.py:277",
         "handler": "app/view/task_interface.py::TaskCardView._restartSelectedTasks",
-        "does": "re-queues all checked finished or failed tasks"
+        "does": "starts every checked finished or failed task again at once, one process each"
       },
       {
         "module": ".",
@@ -499,7 +505,7 @@
         "module": ".",
         "label": "Personalization and preference cards",
         "in": "app/view/setting_interface.py",
-        "at": "app/view/setting_interface.py:243",
+        "at": "app/view/setting_interface.py:244",
         "handler": "app/view/setting_interface.py::SettingInterface._onAccentColorChanged",
         "does": "updates theme, accent color, interface zoom, language, auto-reset link, and startup update check in QConfig"
       },
@@ -563,6 +569,21 @@
         "at": "app/view/main_window.py:108",
         "handler": "app/view/main_window.py::MainWindow.openFile",
         "does": "opens local txt/m3u8/mpd file, switches to Settings, closes window, or opens docs/video/feedback/sponsor URLs"
+      },
+      {
+        "module": ".",
+        "label": "Check button on the task-created or task-failed bar",
+        "in": "app/view/home_interface.py",
+        "at": "app/view/home_interface.py:114",
+        "does": "opens the Downloading tab after a task was created, or download.log after a failure (app/view/home_interface.py:127); the restart bar of the Task screen has the same button (app/view/task_interface.py:142, 151)"
+      },
+      {
+        "module": ".",
+        "label": "Task card click",
+        "in": "app/components/task_card.py",
+        "at": "app/components/task_card.py:57",
+        "handler": "app/components/task_card.py::TaskCardBase.mouseReleaseEvent",
+        "does": "enters selection mode and checks the card, or toggles its check mark when the mode is on"
       }
     ],
     "event": [
@@ -631,6 +652,30 @@
         "what": "m3u8Service download lifecycle signals update TaskInterface and SystemTrayIcon",
         "symbol": "app/view/task_interface.py::TaskInterface._connectSignalToSlot",
         "at": "app/view/task_interface.py:107"
+      },
+      {
+        "module": ".",
+        "what": "m3u8Service.downloadFinished shows the system tray notification",
+        "symbol": "app/view/main_window.py::MainWindow.onDownloadFinished",
+        "at": "app/view/main_window.py:60"
+      },
+      {
+        "module": ".",
+        "what": "signalBus.switchToTaskInterfaceSig opens the Downloading tab of the Task screen",
+        "symbol": "app/view/main_window.py::MainWindow.onSwitchToTaskInterface",
+        "at": "app/view/main_window.py:55"
+      },
+      {
+        "module": ".",
+        "what": "signalBus.redownloadTask starts the stored command of a task again",
+        "symbol": "app/view/task_interface.py::TaskInterface._redownload",
+        "at": "app/view/task_interface.py:105"
+      },
+      {
+        "module": ".",
+        "what": "cfg.appRestartSig tells the person that a setting applies after a restart",
+        "symbol": "app/view/setting_interface.py::SettingInterface._showRestartTooltip",
+        "at": "app/view/setting_interface.py:236"
       }
     ],
     "hook": [
@@ -836,34 +881,34 @@
     },
     {
       "caller": ".github/workflows/build-Windows.yml:23",
-      "to": "PyPI",
+      "to": "pypi",
       "what": "installs requirements.txt packages during CI builds"
     },
     {
       "caller": ".github/workflows/build-Linux.yml:23",
-      "to": "PyPI",
+      "to": "pypi",
       "what": "installs requirements.txt packages including pyinstaller during Linux CI build"
     },
     {
       "caller": ".github/workflows/build-macOS-Apple.yml:24",
-      "to": "PyPI",
+      "to": "pypi",
       "what": "installs requirements.txt packages during macOS Apple Silicon CI build"
     },
     {
       "caller": ".github/workflows/build-macOS-Intel.yml:28",
-      "to": "PyPI",
+      "to": "pypi",
       "what": "installs requirements.txt packages during macOS Intel CI build"
     },
     {
       "caller": ".github/workflows/release.yml:24",
-      "to": "PyPI",
-      "what": "installs requirements.txt packages across Windows, macOS, and Linux release jobs"
+      "to": "pypi",
+      "what": "installs requirements.txt packages across Windows, macOS, and Linux release jobs (also lines 99, 175 and 235)"
     },
     {
       "caller": ".github/workflows/release.yml:39",
       "to": "github",
       "method": "GET",
-      "what": "downloads zhiyiYo/Fluent-M3U8-Tools v0.2.0 prebuilt archives for Windows, macOS, and Linux"
+      "what": "downloads zhiyiYo/Fluent-M3U8-Tools v0.2.0 prebuilt archives for Windows, macOS, and Linux (Windows here; macOS at lines 117 and 197, Linux at line 251)"
     },
     {
       "caller": ".github/workflows/release.yml:67",
@@ -874,12 +919,67 @@
     {
       "caller": ".github/workflows/release.yml:75",
       "to": "github",
-      "what": "uploads Windows ZIP/Setup EXE, macOS DMG, and Linux ZIP release assets via softprops/action-gh-release@v2"
+      "what": "uploads Windows ZIP/Setup EXE, macOS DMG, and Linux ZIP release assets via softprops/action-gh-release@v2 (Windows here; macOS at lines 149 and 214, Linux at line 274)"
     },
     {
       "caller": ".github/workflows/build-macOS-Intel.yml:40",
       "to": "Homebrew",
       "what": "removes and reinstalls openssl@3 around Nuitka build on macOS Intel runner"
+    },
+    {
+      "caller": ".github/workflows/build-Windows.yml:41",
+      "to": "github",
+      "method": "GET",
+      "what": "downloads the Windows archive of zhiyiYo/Fluent-M3U8-Tools v0.2.0 into the manual build"
+    },
+    {
+      "caller": ".github/workflows/build-Linux.yml:39",
+      "to": "github",
+      "method": "GET",
+      "what": "downloads the Linux archive of zhiyiYo/Fluent-M3U8-Tools v0.2.0 into the manual build"
+    },
+    {
+      "caller": ".github/workflows/build-macOS-Apple.yml:42",
+      "to": "github",
+      "method": "GET",
+      "what": "downloads the macOS arm64 archive of zhiyiYo/Fluent-M3U8-Tools v0.2.0 into the manual build"
+    },
+    {
+      "caller": ".github/workflows/build-macOS-Intel.yml:50",
+      "to": "github",
+      "method": "GET",
+      "what": "downloads the macOS x86_64 archive of zhiyiYo/Fluent-M3U8-Tools v0.2.0 into the manual build"
+    },
+    {
+      "caller": ".github/workflows/build-Windows.yml:54",
+      "to": "github",
+      "method": "GET",
+      "what": "downloads the Inno Setup ChineseSimplified.isl translation file for the manual Windows build"
+    },
+    {
+      "caller": ".github/workflows/build-Windows.yml:62",
+      "to": "github.actions",
+      "what": "stores the Setup EXE and the program folder (line 68) as a workflow artifact"
+    },
+    {
+      "caller": ".github/workflows/build-Linux.yml:51",
+      "to": "github.actions",
+      "what": "stores the program folder as a workflow artifact"
+    },
+    {
+      "caller": ".github/workflows/build-macOS-Apple.yml:75",
+      "to": "github.actions",
+      "what": "stores the DMG as a workflow artifact"
+    },
+    {
+      "caller": ".github/workflows/build-macOS-Intel.yml:67",
+      "to": "github.actions",
+      "what": "stores the DMG as a workflow artifact"
+    },
+    {
+      "caller": ".github/workflows/release.yml:187",
+      "to": "Homebrew",
+      "what": "reinstalls openssl@3 after the macOS Intel release build, which removed it at line 165"
     }
   ],
   "stores": {
@@ -933,6 +1033,7 @@
         "app/common/config.py:89"
       ],
       "writes": [
+        "app/view/setting_interface.py::SettingInterface",
         "app/view/setting_interface.py::SettingInterface._onM3U8DLPathCardClicked",
         "app/view/setting_interface.py::SettingInterface._onFFmpegPathCardClicked",
         "app/components/config_card.py::M3U8GroupHeaderCardWidget.addSwitchOption",
@@ -1028,7 +1129,7 @@
     },
     "filesystem/batch_txt": {
       "node_type": "filesystem",
-      "kind": "user-provided .txt file with FileName,URL lines for batch downloads",
+      "kind": "user-provided .txt file with FileName,URL lines, one download per line",
       "declared_in": [
         "app/service/m3u8dl_service.py:113",
         "app/view/home_interface.py:145"
@@ -1078,7 +1179,7 @@
       "reads": [
         "app/common/utils.py:131"
       ],
-      "note": "fallback HTTP proxy on Linux or when Windows registry / macOS scutil returns no proxy"
+      "note": "proxy of the update check on Linux, on Windows (where the registry address is lost to an error, app/common/utils.py:119) and on macOS when scutil gives no proxy"
     },
     {
       "key": "QT_ENABLE_HIGHDPI_SCALING",
@@ -1086,7 +1187,9 @@
       "declared_in": [
         "Fluent-M3U8.py:21"
       ],
-      "reads": [],
+      "reads": [
+        "Fluent-M3U8.py:21"
+      ],
       "writes": [
         "Fluent-M3U8.py:21"
       ],
@@ -1098,7 +1201,9 @@
       "declared_in": [
         "Fluent-M3U8.py:22"
       ],
-      "reads": [],
+      "reads": [
+        "Fluent-M3U8.py:22"
+      ],
       "writes": [
         "Fluent-M3U8.py:22"
       ],
@@ -1162,9 +1267,36 @@
         "app/service/version_service.py:16",
         "app/view/setting_interface.py:144",
         "deploy.py:20",
+        "deploy.py:21",
         "deploy.py:37",
-        ".github/workflows/build-Windows.yml:27"
-      ]
+        ".github/workflows/build-Windows.yml:27",
+        ".github/workflows/build-Linux.yml:27",
+        ".github/workflows/build-macOS-Apple.yml:28",
+        ".github/workflows/build-macOS-Intel.yml:32",
+        ".github/workflows/release.yml:53",
+        ".github/workflows/release.yml:103",
+        ".github/workflows/release.yml:179",
+        ".github/workflows/release.yml:239",
+        ".github/workflows/build-Windows.yml:64",
+        ".github/workflows/build-Windows.yml:65",
+        ".github/workflows/build-Windows.yml:70",
+        ".github/workflows/build-Linux.yml:53",
+        ".github/workflows/build-macOS-Apple.yml:62",
+        ".github/workflows/build-macOS-Apple.yml:77",
+        ".github/workflows/build-macOS-Apple.yml:78",
+        ".github/workflows/build-macOS-Intel.yml:64",
+        ".github/workflows/build-macOS-Intel.yml:69",
+        ".github/workflows/build-macOS-Intel.yml:70",
+        ".github/workflows/release.yml:79",
+        ".github/workflows/release.yml:80",
+        ".github/workflows/release.yml:137",
+        ".github/workflows/release.yml:152",
+        ".github/workflows/release.yml:211",
+        ".github/workflows/release.yml:217",
+        ".github/workflows/release.yml:266",
+        ".github/workflows/release.yml:277"
+      ],
+      "note": "written twice by hand: the Inno Setup script holds its own copy, which names the Setup EXE the workflows upload"
     },
     {
       "key": "OS Proxy (Windows registry / macOS scutil)",
@@ -1175,6 +1307,114 @@
       ],
       "reads": [
         "app/service/version_service.py:28"
+      ],
+      "note": "on Windows the registry address never reaches the caller: app/common/utils.py:119 joins text to the pair that winreg.QueryValueEx returns, the bare except swallows the error and http_proxy is read instead"
+    },
+    {
+      "key": "DEBUG",
+      "kind": "constant derived from the build",
+      "declared_in": [
+        "app/common/setting.py:7"
+      ],
+      "reads": [
+        "app/common/setting.py:25",
+        "app/common/exception_handler.py:26"
+      ],
+      "note": "true when the code is not compiled by Nuitka; on Windows it keeps the data in AppData/ of the program folder, and it enables the log of exceptionHandler"
+    },
+    {
+      "key": "LOG_FOLDER",
+      "kind": "directory path",
+      "value": "AppData/Log",
+      "declared_in": [
+        "app/common/logger.py:9"
+      ],
+      "reads": [
+        "app/common/logger.py:52"
+      ]
+    },
+    {
+      "key": "Download.*",
+      "kind": "config.json section (4 settings)",
+      "declared_in": [
+        "app/common/config.py:42"
+      ],
+      "reads": [
+        "app/components/config_card.py:115",
+        "app/service/m3u8dl_service.py:342",
+        "app/service/ffmpeg_service.py:54",
+        "app/view/home_interface.py:116"
+      ],
+      "writes": [
+        "app/components/config_card.py:184",
+        "app/view/setting_interface.py:211",
+        "app/view/setting_interface.py:220"
+      ],
+      "note": "SaveFolder (system download folder), M3U8DLPath (tools/N_m3u8DL-RE), FFmpegPath (tools/ffmpeg), AutoResetLink (false); lines 42-45"
+    },
+    {
+      "key": "MainWindow.*",
+      "kind": "config.json section (4 settings)",
+      "declared_in": [
+        "app/common/config.py:48"
+      ],
+      "reads": [
+        "Fluent-M3U8.py:20",
+        "Fluent-M3U8.py:33",
+        "app/view/setting_interface.py:224"
+      ],
+      "note": "MicaEnabled (never read), DpiScale (Auto), Language (Auto), AccentColor (#009faa); lines 48-54; DpiScale and Language apply after a restart"
+    },
+    {
+      "key": "Update.CheckUpdateAtStartUp",
+      "kind": "config.json setting",
+      "value": "true",
+      "declared_in": [
+        "app/common/config.py:57"
+      ],
+      "reads": [
+        "app/view/main_window.py:215"
+      ]
+    },
+    {
+      "key": "M3U8DL.*",
+      "kind": "config.json section (25 settings)",
+      "declared_in": [
+        "app/common/config.py:60"
+      ],
+      "reads": [
+        "app/components/config_card.py:32",
+        "app/components/config_card.py:87",
+        "app/components/config_card.py:264",
+        "app/components/config_card.py:441",
+        "app/components/config_card.py:688",
+        "app/components/config_card.py:721",
+        "app/service/m3u8dl_service.py:244"
+      ],
+      "writes": [
+        "app/components/config_card.py:33",
+        "app/components/config_card.py:196",
+        "app/components/config_card.py:416",
+        "app/components/config_card.py:474",
+        "app/components/config_card.py:659",
+        "app/components/config_card.py:667",
+        "app/components/config_card.py:749"
+      ],
+      "note": "defaults of the download cards, lines 60-85: threads, live recording, proxy, headers, speed, timeout, retries, subtitles, merge, decryption and mux; most become options of N_m3u8DL-RE"
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-Linux.yml:28"
+      ],
+      "reads": [
+        ".github/workflows/build-Linux.yml:28",
+        ".github/workflows/build-macOS-Apple.yml:29",
+        ".github/workflows/build-macOS-Intel.yml:33",
+        ".github/workflows/release.yml:104",
+        ".github/workflows/release.yml:180",
+        ".github/workflows/release.yml:240"
       ]
     }
   ],
@@ -1196,7 +1436,7 @@
       "class": "dependency_outside_manifest"
     },
     {
-      "what": "M3U8DLInfoCard.updateButton and shareButton (app/components/info_card.py:24, 37, 54), StyleSheet (app/common/style_sheet.py), and HintWidget (app/components/hint_widget.py) are unreferenced or have no connected handlers",
+      "what": "code with no caller or no connected handler: M3U8DLInfoCard.updateButton, shareButton and setVersion (app/components/info_card.py:24, 37, 109), StyleSheet (app/common/style_sheet.py), HintWidget (app/components/hint_widget.py), Ico (app/common/icon.py:19), loadJsonData, runProcess and runDetachedProcess (app/common/utils.py:34, 90, 101); SignalBus.downloadTerminated (app/common/signal_bus.py:15) is never used and micaEnableChanged (line 13) is connected but never emitted",
       "class": "no_caller_in_repository"
     },
     {
@@ -1210,6 +1450,22 @@
     {
       "what": "tests/test_media_parser.py and tests/test_version_manager.py issue live network requests to public M3U8/MPD test streams and api.github.com, and tests/test_ffmpeg_service.py:14 hardcodes a developer-local macOS video path",
       "class": "needs_live_service"
+    },
+    {
+      "what": "DownloadTaskService.redownload (app/service/download_task_service.py:22) splits the stored command at every space, so a quoted value with a space (app/service/m3u8dl_service.py:76) breaks into several arguments; after an automatic rename the stored command begins with the downloader path (app/service/m3u8dl_service.py:215), which the parser then takes as the URL. What N_m3u8DL-RE does with such arguments needs a run",
+      "class": "note"
+    },
+    {
+      "what": "the progress of a download is read from the console text of N_m3u8DL-RE with two regular expressions (app/service/m3u8dl_service.py:262, 280); the program is not in the repository, so whether the text of the bundled version matches them needs a run",
+      "class": "outside_repository"
+    },
+    {
+      "what": "cancelling, stopping and quitting end N_m3u8DL-RE only with QProcess.terminate (app/service/m3u8dl_service.py:332, 353, 361) and nothing calls kill or waits for the end; on Windows that request may not close a console program, so whether the process really ends needs a run",
+      "class": "note"
+    },
+    {
+      "what": "getSystemProxy (app/common/utils.py:119) joins \"http://\" to the pair that winreg.QueryValueEx returns, which raises a TypeError that the bare except swallows: on Windows an enabled system proxy is never used by the update check, only http_proxy is",
+      "class": "note"
     }
   ]
 }

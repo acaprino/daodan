@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "bootzooka",
   "commit": "b6028a0864f1b87bd30f68b8b6450803f35a340d",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -2169,7 +2169,7 @@
       ],
       "read_in": "docker-compose.yml:26",
       "required": false,
-      "default_in": "docker-compose.yml:26",
+      "default_in": null,
       "set_in": [
         {
           "where": "compose",
@@ -2217,7 +2217,7 @@
       ],
       "read_in": "docker-compose.yml:28",
       "required": false,
-      "default_in": "docker-compose.yml:28",
+      "default_in": null,
       "set_in": [
         {
           "where": "compose",
@@ -2339,6 +2339,73 @@
         }
       ],
       "what": "GitHub token secret passed to reusable auto-merge and Scala Steward workflows."
+    },
+    {
+      "name": "GITHUB_RUN_ID",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/bootzooka-ci.yml:89"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "release",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the identifier of this workflow run to the cited steps."
+    },
+    {
+      "name": "GITHUB_SHA",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/bootzooka-ci.yml:89"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "release",
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the revision of the triggering event to the cited steps."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/bootzooka-helm-ci.yaml:48",
+        ".github/workflows/bootzooka-helm-ci.yaml:98"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "what": "GitHub Actions supplies the file used to pass step outputs to subsequent steps or jobs to the cited steps."
+    },
+    {
+      "name": "REACT_APP_BASE_URL",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "ui/src/api/apiFetcher.ts:5",
+        "ui/vite.config.ts:11"
+      ],
+      "default_in": null,
+      "units": [
+        "bootzooka-ui"
+      ],
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "what": "Optional base URL read by the UI fetcher."
     }
   ],
   "logins": [
@@ -2396,9 +2463,7 @@
         "env": [],
         "at": "backend/src/test/scala/com/softwaremill/bootzooka/test/Requests.scala:31"
       },
-      "needed_for": [
-        "tests of backend"
-      ],
+      "needed_for": [],
       "what": "Backend integration tests dynamically register random users via Requests.newRegisteredUsed() against embedded PostgreSQL."
     }
   ],
@@ -2468,6 +2533,12 @@
       "unit": "helm/bootzooka",
       "what": "How the Helm chart is published to charts.softwaremill.com in CI",
       "why": ".github/workflows/bootzooka-helm-ci.yaml:126-140 defines a publish-chart job containing only actions/checkout@v2."
+    },
+    {
+      "what": "No declared debugger invocation for this checkout.",
+      "why": "Checked tracked editor profiles, task definitions, workflows and setup instructions. Debug builds or logging alone do not declare how to attach a debugger.",
+      "class": "no_debug",
+      "unit": "bootzooka"
     }
   ]
 }

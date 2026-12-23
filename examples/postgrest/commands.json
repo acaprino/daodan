@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "postgrest",
   "commit": "ad0180282780070d4f8affe1fe3f557a3ca19c5a",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -242,7 +242,8 @@
           }
         ]
       },
-      "what": "Runs the spec and IO suites with HPC instrumentation, checks unused code with weeder and writes coverage/codecov.json, which the next step uploads to Codecov.",
+      "configured_in": "nix/tools/tests.nix:189",
+      "what": "Runs weeder, then the IO, big-schema, replica, spec, observability, hasql-pool and hasql-statements suites against the newest PostgreSQL (19), collects hpc coverage and writes the report that CI uploads to Codecov.",
       "note": "Both hspec and pytest run inside this command (nix/tools/tests.nix:168).",
       "in_daodan": "not measured"
     },
@@ -349,7 +350,8 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build.yaml:67",
       "has": "nix-build -A docker.image --out-link",
-      "what": "Builds the Docker image tarball from the static executable with Nix.",
+      "configured_in": "nix/tools/docker/default.nix:8",
+      "what": "Builds the Docker image tarball from the static executable with Nix and keeps it as a CI artifact; the release workflow is the one that pushes it.",
       "in_daodan": "not measured"
     },
     {
@@ -388,7 +390,8 @@
           }
         ]
       },
-      "what": "Builds the postgrest executable with Stack on FreeBSD, macOS, Ubuntu arm64 and Windows.",
+      "note": "The matrix (.github/workflows/build.yaml:107-133) gives each platform its system packages; .github/actions/run-anywhere/action.yaml runs them and the build, in a FreeBSD VM for the first. The next line strips the executable.",
+      "what": "Builds the postgrest executable with Stack on FreeBSD x86-64 (in a virtual machine), macOS aarch64, macOS x86-64 and Windows x86-64, and keeps it as a CI artifact.",
       "in_daodan": "not measured"
     },
     {
@@ -620,10 +623,14 @@
       "grade": "dichiarato",
       "declared_in": "nix/tools/docs.nix:110",
       "has": "postgrest-docs-serve",
-      "port": null,
+      "port": 5500,
       "surface": "web",
+      "port_in": "nix/README.md:204",
       "what": "Serves the documentation locally with live reload.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "nix/README.md:205"
+      ]
     },
     {
       "kind": "tests",
@@ -919,7 +926,7 @@
           "declared_in": "nix/tools/tests.nix:145"
         }
       ],
-      "what": "postgrest-test-replica: runs the replica IO test against a temporary primary with a streaming replica; no CI workflow runs it.",
+      "what": "postgrest-test-replica: runs the replica IO test against a temporary primary with a streaming replica; in CI the same file runs inside postgrest-coverage (nix/tools/tests.nix:205-207).",
       "in_daodan": "not measured"
     },
     {
@@ -1096,6 +1103,10 @@
           {
             "name": "PGRST_DB_POOL_ACQUISITION_TIMEOUT",
             "at": "nix/tools/cabalTools.nix:87"
+          },
+          {
+            "name": "PGRST_JWT_SECRET",
+            "at": "nix/tools/cabalTools.nix:88"
           }
         ]
       },
@@ -1143,7 +1154,7 @@
         "nix/tools/tests.nix:32",
         "nix/tools/cabalTools.nix:75"
       ],
-      "why": "No file starts Postgres and PostgREST together; postgrest-with-pg-18 starts a temporary cluster with the fixtures, exports PGHOST and runs the command it is given, as postgrest-test-spec does, and postgrest-run starts the server against it.",
+      "why": "No declared command leaves the source build serving in front of a database: the load tests start both only for their own run (nix/tools/loadtest.nix:118-121) and the compose text of the documentation runs the published image (docs/explanations/install.rst:145). postgrest-with-pg-18 starts a temporary cluster with the fixtures, exports PGHOST and runs the command it is given, as postgrest-test-spec does, and postgrest-run starts the server against it.",
       "what": "Starts a temporary Postgres 18 loaded with the spec fixtures and PostgREST in front of it on port 3000.",
       "in_daodan": "not measured"
     },
@@ -1185,7 +1196,76 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yaml:110",
       "has": "gh release upload --clobber devel release-bundle/*",
-      "what": "Replace the development release assets.",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "github",
+        "step": 7,
+        "conditional": true
+      },
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "tar",
+            "cJvf",
+            "release-bundle/postgrest-${GITHUB_REF_NAME}-linux-static-aarch64.tar.xz",
+            "-C",
+            "artifacts/postgrest-linux-static-aarch64",
+            "postgrest"
+          ],
+          "declared_in": ".github/workflows/release.yaml:67"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "gh",
+            "release",
+            "delete-asset",
+            "-y",
+            "devel"
+          ],
+          "declared_in": ".github/workflows/release.yaml:104"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "gh",
+            "release",
+            "edit",
+            "devel",
+            "-t",
+            "devel",
+            "--verify-tag",
+            "-F",
+            "CHANGES.md",
+            "--prerelease"
+          ],
+          "declared_in": ".github/workflows/release.yaml:105"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "gh",
+            "at": ".github/workflows/release.yaml:110"
+          }
+        ],
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yaml:94"
+          },
+          {
+            "name": "GITHUB_REF_NAME",
+            "at": ".github/workflows/release.yaml:98"
+          }
+        ]
+      },
+      "note": "Runs only for the devel tag. The assets to delete are listed by gh release view (.github/workflows/release.yaml:101).",
+      "what": "Replaces the archives of the rolling devel pre-release on GitHub Releases.",
       "in_daodan": "not measured"
     },
     {
@@ -1201,8 +1281,58 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yaml:159",
-      "has": "docker manifest push",
-      "what": "Publish the versioned manifest to Docker Hub.",
+      "has": "docker manifest push \"$DOCKER_REPO/postgrest:${GITHUB_REF_NAME}\"",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker manifest push",
+        "job": "docker",
+        "step": 6,
+        "conditional": true
+      },
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "manifest",
+            "create",
+            "$DOCKER_REPO/postgrest:${GITHUB_REF_NAME}",
+            "$DOCKER_REPO/postgrest:${GITHUB_REF_NAME}-linux-arm64",
+            "$DOCKER_REPO/postgrest:${GITHUB_REF_NAME}-linux-amd64"
+          ],
+          "declared_in": ".github/workflows/release.yaml:156"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/release.yaml:159"
+          }
+        ],
+        "env": [
+          {
+            "name": "DOCKER_REPO",
+            "at": ".github/workflows/release.yaml:128"
+          },
+          {
+            "name": "DOCKER_USER",
+            "at": ".github/workflows/release.yaml:144"
+          },
+          {
+            "name": "DOCKER_PASS",
+            "at": ".github/workflows/release.yaml:145"
+          },
+          {
+            "name": "GITHUB_REF_NAME",
+            "at": ".github/workflows/release.yaml:159"
+          }
+        ]
+      },
+      "note": "The job runs only when the repository variables DOCKER_REPO and DOCKER_USER are set (.github/workflows/release.yaml:126); docker/login-action logs in first (:142).",
+      "what": "Publishes on Docker Hub the multi-architecture manifest of the pushed tag (devel or a version).",
       "in_daodan": "not measured"
     },
     {
@@ -1218,8 +1348,54 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yaml:167",
-      "has": "docker manifest push",
-      "what": "Publish the latest manifest for full releases only to Docker Hub.",
+      "has": "docker manifest push \"$DOCKER_REPO/postgrest:latest\"",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker manifest push",
+        "job": "docker",
+        "step": 6,
+        "conditional": true
+      },
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "manifest",
+            "create",
+            "$DOCKER_REPO/postgrest:latest",
+            "$DOCKER_REPO/postgrest:${GITHUB_REF_NAME}-linux-arm64",
+            "$DOCKER_REPO/postgrest:${GITHUB_REF_NAME}-linux-amd64"
+          ],
+          "declared_in": ".github/workflows/release.yaml:164"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/release.yaml:167"
+          }
+        ],
+        "env": [
+          {
+            "name": "DOCKER_REPO",
+            "at": ".github/workflows/release.yaml:128"
+          },
+          {
+            "name": "DOCKER_USER",
+            "at": ".github/workflows/release.yaml:144"
+          },
+          {
+            "name": "DOCKER_PASS",
+            "at": ".github/workflows/release.yaml:145"
+          }
+        ]
+      },
+      "note": "The job runs only when the repository variables DOCKER_REPO and DOCKER_USER are set (.github/workflows/release.yaml:126); docker/login-action logs in first (:142). Skipped for the devel tag.",
+      "what": "Moves the latest manifest on Docker Hub to a full release.",
       "in_daodan": "not measured"
     },
     {
@@ -1235,8 +1411,53 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yaml:221",
-      "has": "docker manifest push",
-      "what": "Publish the versioned manifest to GHCR.",
+      "has": "docker manifest push \"ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME}\"",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker manifest push",
+        "job": "ghcr",
+        "step": 6
+      },
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "manifest",
+            "create",
+            "ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME}",
+            "ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME}-linux-arm64",
+            "ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME}-linux-amd64"
+          ],
+          "declared_in": ".github/workflows/release.yaml:218"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/release.yaml:221"
+          }
+        ],
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yaml:207"
+          },
+          {
+            "name": "GITHUB_REPOSITORY",
+            "at": ".github/workflows/release.yaml:221"
+          },
+          {
+            "name": "GITHUB_REF_NAME",
+            "at": ".github/workflows/release.yaml:221"
+          }
+        ]
+      },
+      "note": "docker/login-action logs in to ghcr.io first (.github/workflows/release.yaml:203).",
+      "what": "Publishes on GHCR the multi-architecture manifest of the pushed tag (devel or a version).",
       "in_daodan": "not measured"
     },
     {
@@ -1252,8 +1473,50 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yaml:229",
-      "has": "docker manifest push",
-      "what": "Publish the latest manifest for full releases only to GHCR.",
+      "has": "docker manifest push \"ghcr.io/${GITHUB_REPOSITORY,,}:latest\"",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker manifest push",
+        "job": "ghcr",
+        "step": 6,
+        "conditional": true
+      },
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "manifest",
+            "create",
+            "ghcr.io/${GITHUB_REPOSITORY,,}:latest",
+            "ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME}-linux-arm64",
+            "ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME}-linux-amd64"
+          ],
+          "declared_in": ".github/workflows/release.yaml:226"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/release.yaml:229"
+          }
+        ],
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yaml:207"
+          },
+          {
+            "name": "GITHUB_REPOSITORY",
+            "at": ".github/workflows/release.yaml:229"
+          }
+        ]
+      },
+      "note": "docker/login-action logs in to ghcr.io first (.github/workflows/release.yaml:203). Skipped for the devel tag.",
+      "what": "Moves the latest manifest on GHCR to a full release.",
       "in_daodan": "not measured"
     },
     {
@@ -1268,35 +1531,108 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/bump-version.yaml:33",
       "has": "postgrest-release --skip-confirmation",
-      "what": "Run the version bump workflow release step.",
+      "configured_in": "nix/tools/release.nix:9",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "postgrest-release --skip-confirmation",
+        "job": "bump-version",
+        "step": 4
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/bump-version.yaml:32"
+          },
+          {
+            "name": "POSTGREST_CI_APP_ID",
+            "at": ".github/workflows/bump-version.yaml:21"
+          },
+          {
+            "name": "POSTGREST_CI_PRIVATE_KEY",
+            "at": ".github/workflows/bump-version.yaml:22"
+          }
+        ]
+      },
+      "note": "Started by hand (.github/workflows/bump-version.yaml:4). It publishes no package: the pushed commit makes the tag job of ci.yaml tag the version, and that tag starts release.yaml.",
+      "what": "Bumps the version in postgrest.cabal, docs/conf.py and CHANGELOG.md, commits it, creates the release branch of a new major version and pushes the branches.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "postgrest",
       "root": ".",
-      "argv": [],
+      "argv": [
+        "gh",
+        "release",
+        "create",
+        "${GITHUB_REF_NAME}",
+        "-t",
+        "${GITHUB_REF_NAME}",
+        "--verify-tag",
+        "-F",
+        "CHANGES.md",
+        "release-bundle/*"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
         "command": "gh release create",
         "job": "github",
-        "step": 7
+        "step": 7,
+        "conditional": true
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yaml:112",
-      "has": "gh release create",
-      "what": "Create the GitHub release.",
+      "has": "gh release create \"${GITHUB_REF_NAME}\"",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "tar",
+            "cJvf",
+            "release-bundle/postgrest-${GITHUB_REF_NAME}-linux-static-aarch64.tar.xz",
+            "-C",
+            "artifacts/postgrest-linux-static-aarch64",
+            "postgrest"
+          ],
+          "declared_in": ".github/workflows/release.yaml:67"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "gh",
+            "at": ".github/workflows/release.yaml:112"
+          }
+        ],
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yaml:94"
+          },
+          {
+            "name": "GITHUB_REF_NAME",
+            "at": ".github/workflows/release.yaml:96"
+          }
+        ]
+      },
+      "note": "Runs for a version tag; the devel tag takes the other branch of the script.",
+      "what": "Creates the GitHub Release of a version tag with the archives of every platform and the notes taken from CHANGELOG.md.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "postgrest",
       "root": ".",
-      "argv": [],
+      "argv": [
+        "docker",
+        "push",
+        "$DOCKER_REPO/postgrest:${GITHUB_REF_NAME}-linux-arm64"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
@@ -1308,16 +1644,69 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yaml:150",
-      "has": "docker push",
-      "what": "Push the container image.",
+      "has": "docker push \"$DOCKER_REPO/postgrest:${GITHUB_REF_NAME}-linux-arm64\"",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "load",
+            "-i",
+            "postgrest-docker-aarch64.tar.gz"
+          ],
+          "declared_in": ".github/workflows/release.yaml:148"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "tag",
+            "postgrest:latest",
+            "$DOCKER_REPO/postgrest:${GITHUB_REF_NAME}-linux-arm64"
+          ],
+          "declared_in": ".github/workflows/release.yaml:149"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/release.yaml:150"
+          }
+        ],
+        "env": [
+          {
+            "name": "DOCKER_REPO",
+            "at": ".github/workflows/release.yaml:128"
+          },
+          {
+            "name": "DOCKER_USER",
+            "at": ".github/workflows/release.yaml:144"
+          },
+          {
+            "name": "DOCKER_PASS",
+            "at": ".github/workflows/release.yaml:145"
+          },
+          {
+            "name": "GITHUB_REF_NAME",
+            "at": ".github/workflows/release.yaml:150"
+          }
+        ]
+      },
+      "note": "The job runs only when the repository variables DOCKER_REPO and DOCKER_USER are set (.github/workflows/release.yaml:126); docker/login-action logs in first (:142).",
+      "what": "Pushes the aarch64 image to Docker Hub.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "postgrest",
       "root": ".",
-      "argv": [],
+      "argv": [
+        "docker",
+        "push",
+        "$DOCKER_REPO/postgrest:${GITHUB_REF_NAME}-linux-amd64"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
@@ -1329,16 +1718,69 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yaml:154",
-      "has": "docker push",
-      "what": "Push the container image.",
+      "has": "docker push \"$DOCKER_REPO/postgrest:${GITHUB_REF_NAME}-linux-amd64\"",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "load",
+            "-i",
+            "postgrest-docker-x86-64.tar.gz"
+          ],
+          "declared_in": ".github/workflows/release.yaml:152"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "tag",
+            "postgrest:latest",
+            "$DOCKER_REPO/postgrest:${GITHUB_REF_NAME}-linux-amd64"
+          ],
+          "declared_in": ".github/workflows/release.yaml:153"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/release.yaml:154"
+          }
+        ],
+        "env": [
+          {
+            "name": "DOCKER_REPO",
+            "at": ".github/workflows/release.yaml:128"
+          },
+          {
+            "name": "DOCKER_USER",
+            "at": ".github/workflows/release.yaml:144"
+          },
+          {
+            "name": "DOCKER_PASS",
+            "at": ".github/workflows/release.yaml:145"
+          },
+          {
+            "name": "GITHUB_REF_NAME",
+            "at": ".github/workflows/release.yaml:154"
+          }
+        ]
+      },
+      "note": "The job runs only when the repository variables DOCKER_REPO and DOCKER_USER are set (.github/workflows/release.yaml:126); docker/login-action logs in first (:142).",
+      "what": "Pushes the x86-64 image to Docker Hub.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "postgrest",
       "root": ".",
-      "argv": [],
+      "argv": [
+        "docker",
+        "push",
+        "ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME}-linux-arm64"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
@@ -1349,16 +1791,65 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yaml:212",
-      "has": "docker push",
-      "what": "Push the container image.",
+      "has": "docker push \"ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME}-linux-arm64\"",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "load",
+            "-i",
+            "postgrest-docker-aarch64.tar.gz"
+          ],
+          "declared_in": ".github/workflows/release.yaml:210"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "tag",
+            "postgrest:latest",
+            "ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME}-linux-arm64"
+          ],
+          "declared_in": ".github/workflows/release.yaml:211"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/release.yaml:212"
+          }
+        ],
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yaml:207"
+          },
+          {
+            "name": "GITHUB_REPOSITORY",
+            "at": ".github/workflows/release.yaml:212"
+          },
+          {
+            "name": "GITHUB_REF_NAME",
+            "at": ".github/workflows/release.yaml:212"
+          }
+        ]
+      },
+      "note": "docker/login-action logs in to ghcr.io first (.github/workflows/release.yaml:203).",
+      "what": "Pushes the aarch64 image to GHCR.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "postgrest",
       "root": ".",
-      "argv": [],
+      "argv": [
+        "docker",
+        "push",
+        "ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME}-linux-amd64"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
@@ -1369,8 +1860,1624 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yaml:216",
-      "has": "docker push",
-      "what": "Push the container image.",
+      "has": "docker push \"ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME}-linux-amd64\"",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "load",
+            "-i",
+            "postgrest-docker-x86-64.tar.gz"
+          ],
+          "declared_in": ".github/workflows/release.yaml:214"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "tag",
+            "postgrest:latest",
+            "ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_REF_NAME}-linux-amd64"
+          ],
+          "declared_in": ".github/workflows/release.yaml:215"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/release.yaml:216"
+          }
+        ],
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yaml:207"
+          },
+          {
+            "name": "GITHUB_REPOSITORY",
+            "at": ".github/workflows/release.yaml:216"
+          },
+          {
+            "name": "GITHUB_REF_NAME",
+            "at": ".github/workflows/release.yaml:216"
+          }
+        ]
+      },
+      "note": "docker/login-action logs in to ghcr.io first (.github/workflows/release.yaml:203).",
+      "what": "Pushes the x86-64 image to GHCR.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "v$cabal_version"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:67",
+      "has": "git push origin \"v$cabal_version\"",
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "git push",
+        "job": "tag",
+        "step": 2,
+        "conditional": true
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "tag",
+            "v$cabal_version"
+          ],
+          "declared_in": ".github/workflows/ci.yaml:66"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "POSTGREST_SSH_KEY",
+            "at": ".github/workflows/ci.yaml:57"
+          },
+          {
+            "name": "RELEASE_ENABLED",
+            "at": ".github/workflows/ci.yaml:47"
+          }
+        ]
+      },
+      "note": "Only when the version in postgrest.cabal has a dot and has no tag yet.",
+      "what": "Pushes the tag of a new version, which starts the release workflow.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "-f",
+        "origin",
+        "devel"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yaml:71",
+      "has": "git push -f origin \"devel\"",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "git push",
+        "job": "tag",
+        "step": 2,
+        "conditional": true
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "tag",
+            "-f",
+            "devel"
+          ],
+          "declared_in": ".github/workflows/ci.yaml:70"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "POSTGREST_SSH_KEY",
+            "at": ".github/workflows/ci.yaml:57"
+          },
+          {
+            "name": "RELEASE_ENABLED",
+            "at": ".github/workflows/ci.yaml:47"
+          }
+        ]
+      },
+      "note": "Only when the version in postgrest.cabal has no dot, as on main.",
+      "what": "Moves the devel tag to the last commit, which starts the release workflow for the development build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:172",
+      "has": "peter-evans/dockerhub-description@1b9a80c056b620d92cedb9d9b5a223409c68ddfa",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "peter-evans/dockerhub-description@1b9a80c056b620d92cedb9d9b5a223409c68ddfa",
+        "job": "docker",
+        "step": 7,
+        "conditional": true
+      },
+      "needs": {
+        "files": [
+          {
+            "name": "docker-hub-readme.md",
+            "at": ".github/workflows/release.yaml:180"
+          }
+        ],
+        "env": [
+          {
+            "name": "DOCKER_REPO",
+            "at": ".github/workflows/release.yaml:178"
+          },
+          {
+            "name": "DOCKER_USER",
+            "at": ".github/workflows/release.yaml:176"
+          },
+          {
+            "name": "DOCKER_PASS",
+            "at": ".github/workflows/release.yaml:177"
+          }
+        ]
+      },
+      "what": "Publishes docker-hub-readme.md as the description of the Docker Hub repository, only for the devel tag.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/setup-nix/action.yaml:19",
+      "has": "cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866",
+        "job": "runs",
+        "step": 2
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "CACHIX_AUTH_TOKEN",
+            "at": ".github/workflows/build.yaml:55"
+          }
+        ]
+      },
+      "note": "Composite action used by every Nix job; without the token it only reads (skipPush, line 23).",
+      "what": "Reads from the postgrest Cachix cache and, at the end of the job, pushes what the job built when a token is given.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "nix-shell",
+        "--run",
+        "postgrest-push-cachix"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/UPGRADE.md:59",
+      "has": "nix-shell --run postgrest-push-cachix",
+      "from_docs": true,
+      "configured_in": "nix/tools/devTools.nix:63",
+      "needs": {
+        "tools": [
+          {
+            "name": "nix",
+            "at": "nix/tools/devTools.nix:61"
+          },
+          {
+            "name": "cachix",
+            "at": "nix/tools/devTools.nix:63"
+          }
+        ]
+      },
+      "note": "Asks for a login with cachix first (nix/tools/devTools.nix:53).",
+      "what": "Pushes to the postgrest Cachix binary cache every artifact built locally.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "postgrest-docs",
+      "root": "docs",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".readthedocs.yaml:3",
+      "has": "configuration: docs/conf.py",
+      "launcher": {
+        "tool": "readthedocs",
+        "type": "sphinx"
+      },
+      "configured_in": "docs/conf.py:330",
+      "needs": {
+        "files": [
+          {
+            "name": "docs/requirements.txt",
+            "at": ".readthedocs.yaml:6"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python 3.12",
+            "at": ".readthedocs.yaml:10"
+          }
+        ],
+        "env": [
+          {
+            "name": "READTHEDOCS_CANONICAL_URL",
+            "at": "docs/conf.py:330"
+          }
+        ]
+      },
+      "note": "The file has no command words: the service chooses the sphinx-build call and publishes the result.",
+      "what": "Read the Docs builds and hosts the documentation site.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "tar",
+        "cJvf",
+        "release-bundle/postgrest-${GITHUB_REF_NAME}-linux-static-aarch64.tar.xz",
+        "-C",
+        "artifacts/postgrest-linux-static-aarch64",
+        "postgrest"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:67",
+      "has": "tar cJvf \"release-bundle/postgrest-${GITHUB_REF_NAME}-linux-static-aarch64.tar.xz\"",
+      "shell": true,
+      "also_in": [
+        ".github/workflows/release.yaml:70",
+        ".github/workflows/release.yaml:73",
+        ".github/workflows/release.yaml:76",
+        ".github/workflows/release.yaml:79"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_REF_NAME",
+            "at": ".github/workflows/release.yaml:67"
+          }
+        ]
+      },
+      "note": "The step then stores release-bundle as an artifact; the next step publishes it.",
+      "what": "Packs the executable of one platform in a release archive; one such line for each of Linux aarch64 and x86-64, macOS aarch64 and x86-64, FreeBSD x86-64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "zip",
+        "--junk-paths",
+        "release-bundle/postgrest-${GITHUB_REF_NAME}-windows-x86-64.zip",
+        "artifacts/postgrest-windows-x86-64/postgrest.exe"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yaml:82",
+      "has": "zip --junk-paths",
+      "shell": true,
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_REF_NAME",
+            "at": ".github/workflows/release.yaml:82"
+          }
+        ]
+      },
+      "what": "Packs the Windows executable in a release archive.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "nix-build",
+        "--attr",
+        "postgrestPackage"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/README.md:15",
+      "has": "nix-build --attr postgrestPackage",
+      "from_docs": true,
+      "what": "Builds the dynamic executable with Nix into result/bin/postgrest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "nix-build",
+        "--attr",
+        "postgrestStatic"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/README.md:28",
+      "has": "nix-build --attr postgrestStatic",
+      "from_docs": true,
+      "what": "Builds the static executable with Nix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "nix-build",
+        "-A",
+        "docker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/tools/docker/README.md:55",
+      "has": "nix-build -A docker",
+      "from_docs": true,
+      "configured_in": "nix/tools/docker/default.nix:41",
+      "what": "Builds the script that loads the Docker image, and the image with it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "nix",
+        "build"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "flake.nix:43",
+      "has": "default = attrs.postgrestPackage.bin",
+      "what": "Builds the default package of the flake, the postgrest executable; .#profiled and .#static give the other two.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "stack",
+        "build",
+        "--install-ghc",
+        "--copy-bins",
+        "--local-bin-path",
+        "/usr/local/bin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/explanations/install.rst:230",
+      "has": "stack build --install-ghc --copy-bins --local-bin-path /usr/local/bin",
+      "from_docs": true,
+      "configured_in": "stack.yaml:2",
+      "note": "The system libraries of each platform are in the table at docs/explanations/install.rst:213-220.",
+      "what": "Builds PostgREST from source with Stack and installs it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "postgrest-docs",
+      "root": "docs/_diagrams",
+      "argv": [
+        "${plantuml}/bin/plantuml",
+        "-tsvg",
+        "uml/*.uml",
+        "-o",
+        "../../_static"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/tools/docs.nix:79",
+      "has": "plantuml -tsvg uml/*.uml",
+      "shell": true,
+      "also_in": [
+        "nix/tools/docs.nix:80",
+        "docs/_diagrams/README.md:22",
+        "docs/_diagrams/README.md:23"
+      ],
+      "what": "postgrest-docs-render: draws the UML diagrams of the documentation, light and dark.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "postgrest-docs",
+      "root": "docs/_diagrams",
+      "argv": [
+        "./erd_static-x86-64",
+        "-i",
+        "./er/film.er",
+        "-o",
+        "../_static/film.png"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/_diagrams/README.md:8",
+      "has": "./erd_static-x86-64 -i ./er/film.er",
+      "from_docs": true,
+      "what": "Draws an ER diagram of the documentation with the erd program, downloaded by hand.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "nix-env",
+        "-f",
+        "default.nix",
+        "-iA",
+        "$TOOLS"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/setup-nix/action.yaml:27",
+      "has": "nix-env -f default.nix -iA $TOOLS",
+      "shell": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "nix",
+            "at": ".github/actions/setup-nix/action.yaml:14"
+          }
+        ],
+        "env": [
+          {
+            "name": "TOOLS",
+            "at": ".github/actions/setup-nix/action.yaml:26"
+          }
+        ]
+      },
+      "what": "Installs in CI the Nix tools a job names.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "nix-env",
+        "-f",
+        "default.nix",
+        "-iA",
+        "nix-build-uncached"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yaml:93",
+      "has": "nix-env -f default.nix -iA nix-build-uncached",
+      "platform": "macos",
+      "what": "Installs nix-build-uncached for the macOS job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "pkg",
+        "install",
+        "-y",
+        "git",
+        "postgresql16-client",
+        "hs-stack",
+        "botan3",
+        "pkgconf"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yaml:111",
+      "has": "pkg install -y git postgresql16-client",
+      "platform": "unix",
+      "note": "FreeBSD.",
+      "what": "Installs Stack and the system libraries in the FreeBSD virtual machine.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "botan",
+        "pkgconf"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yaml:117",
+      "has": "brew install botan pkgconf",
+      "platform": "macos",
+      "also_in": [
+        ".github/workflows/build.yaml:124"
+      ],
+      "what": "Installs the system libraries of the Stack build on macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "brew",
+        "link",
+        "--force",
+        "libpq"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yaml:118",
+      "has": "brew link --force libpq",
+      "platform": "macos",
+      "also_in": [
+        ".github/workflows/build.yaml:125"
+      ],
+      "what": "Puts libpq on the path of the Stack build on macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "stack",
+        "exec",
+        "--",
+        "pacman",
+        "-Syu",
+        "--noconfirm"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yaml:131",
+      "has": "stack exec -- pacman -Syu --noconfirm",
+      "platform": "windows",
+      "what": "Updates the MSYS2 packages of Stack on Windows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "stack",
+        "exec",
+        "--",
+        "pacman",
+        "-Syu",
+        "--needed",
+        "--noconfirm",
+        "mingw-w64-clang-x86_64-libbotan",
+        "mingw-w64-clang-x86_64-pkgconf"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yaml:132",
+      "has": "stack exec -- pacman -Syu --needed --noconfirm",
+      "platform": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "stack",
+            "exec",
+            "--",
+            "pacman",
+            "-Syu",
+            "--noconfirm"
+          ],
+          "declared_in": ".github/workflows/build.yaml:131"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "PGBIN",
+            "at": ".github/workflows/build.yaml:130"
+          }
+        ]
+      },
+      "what": "Installs Botan and pkgconf for the Stack build on Windows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "nix-shell"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/README.md:58",
+      "has": "$ nix-shell",
+      "from_docs": true,
+      "interactive": true,
+      "configured_in": "shell.nix:43",
+      "what": "Opens the development shell with GHC, Cabal and the postgrest- scripts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "nix-env",
+        "-iA",
+        "cachix",
+        "-f",
+        "https://cachix.org/api/v1/install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/README.md:41",
+      "has": "nix-env -iA cachix",
+      "from_docs": true,
+      "what": "Installs the cachix client.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "cachix",
+        "use",
+        "postgrest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/README.md:44",
+      "has": "cachix use postgrest",
+      "from_docs": true,
+      "what": "Makes Nix read the postgrest binary cache, so the dependencies are not rebuilt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "docker",
+        "load",
+        "-i",
+        "${image}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/tools/docker/default.nix:37",
+      "has": "docker load -i ${image}",
+      "shell": true,
+      "also_in": [
+        "nix/tools/docker/README.md:58"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "nix-build",
+            "-A",
+            "docker"
+          ],
+          "declared_in": "nix/tools/docker/README.md:55"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "nix/tools/docker/default.nix:37"
+          }
+        ]
+      },
+      "what": "postgrest-docker-load: loads the Nix image into the local Docker as postgrest:latest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "postgrest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/shared/installation.rst:9",
+      "has": "brew install postgrest",
+      "from_docs": true,
+      "platform": "macos",
+      "what": "Installs the published PostgREST package with Homebrew on macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "pkg",
+        "install",
+        "hs-postgrest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/shared/installation.rst:17",
+      "has": "pkg install hs-postgrest",
+      "from_docs": true,
+      "platform": "unix",
+      "what": "Installs the published PostgREST package from the ports of FreeBSD.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "pacman",
+        "-S",
+        "postgrest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/shared/installation.rst:29",
+      "has": "pacman -S postgrest",
+      "from_docs": true,
+      "platform": "linux",
+      "what": "Installs the published PostgREST package on Arch Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "nix-env",
+        "-i",
+        "postgrest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/shared/installation.rst:37",
+      "has": "nix-env -i postgrest",
+      "from_docs": true,
+      "platform": "linux",
+      "what": "Installs the published PostgREST package from nixpkgs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "choco",
+        "install",
+        "postgrest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/shared/installation.rst:56",
+      "has": "choco install postgrest",
+      "from_docs": true,
+      "platform": "windows",
+      "what": "Installs the published PostgREST package with Chocolatey on Windows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "scoop",
+        "install",
+        "postgrest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/shared/installation.rst:57",
+      "has": "scoop install postgrest",
+      "from_docs": true,
+      "platform": "windows",
+      "what": "Installs the published PostgREST package with Scoop on Windows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "docker",
+        "pull",
+        "postgrest/postgrest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/explanations/install.rst:79",
+      "has": "docker pull postgrest/postgrest",
+      "from_docs": true,
+      "what": "Pulls the published image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "docker",
+        "run",
+        "--name",
+        "tutorial",
+        "-p",
+        "5432:5432",
+        "-e",
+        "POSTGRES_PASSWORD=$POSTGRES_PASSWORD",
+        "-d",
+        "postgres"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/tutorials/tut0.rst:29",
+      "has": "sudo docker run --name tutorial -p 5432:5432",
+      "from_docs": true,
+      "shell": true,
+      "ports": [
+        {
+          "service": "postgres",
+          "port": 5432,
+          "port_in": "docs/tutorials/tut0.rst:29"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "POSTGRES_PASSWORD",
+            "at": "docs/tutorials/tut0.rst:30"
+          }
+        ]
+      },
+      "note": "The page writes the password in the command; it is replaced here by its variable (secrets.json).",
+      "what": "Starts the PostgreSQL container of the tutorial, the database PostgREST connects to.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--net=host",
+        "-e",
+        "PGRST_DB_URI=$PGRST_DB_URI",
+        "postgrest/postgrest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/explanations/install.rst:96",
+      "has": "docker run --rm --net=host",
+      "from_docs": true,
+      "shell": true,
+      "interface": "API server",
+      "port": 3000,
+      "port_in": "src/library/PostgREST/Config.hs:379",
+      "needs": {
+        "env": [
+          {
+            "name": "PGRST_DB_URI",
+            "at": "docs/explanations/install.rst:97"
+          }
+        ],
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "docs/explanations/install.rst:91"
+          }
+        ]
+      },
+      "note": "The page writes the address with its password; it is replaced here by its variable.",
+      "what": "Runs the published image on the network of the host, against a database of the host.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-p",
+        "3000:3000",
+        "-e",
+        "PGRST_DB_URI=$PGRST_DB_URI",
+        "postgrest/postgrest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/explanations/install.rst:127",
+      "has": "docker run --rm -p 3000:3000",
+      "from_docs": true,
+      "shell": true,
+      "interface": "API server",
+      "port": 3000,
+      "port_in": "docs/explanations/install.rst:127",
+      "also_in": [
+        "docs/explanations/install.rst:196"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "PGRST_DB_URI",
+            "at": "docs/explanations/install.rst:128"
+          }
+        ],
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "docs/explanations/install.rst:91"
+          }
+        ]
+      },
+      "note": "The example at line 196 adds GHCRTS to limit the CPU cores. The address with its password is replaced here by its variable.",
+      "what": "Runs the published image with its port published, for Docker on macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "docker-compose",
+        "up"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/explanations/install.rst:166",
+      "has": "docker-compose up",
+      "from_docs": true,
+      "whole_system": true,
+      "interface": "API server",
+      "port": 3000,
+      "port_in": "docs/explanations/install.rst:147",
+      "ports": [
+        {
+          "service": "server",
+          "port": 3000,
+          "port_in": "docs/explanations/install.rst:147"
+        },
+        {
+          "service": "db",
+          "port": 5432,
+          "port_in": "docs/explanations/install.rst:157"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "docker-compose.yml",
+            "at": "docs/explanations/install.rst:140"
+          }
+        ],
+        "env": [
+          {
+            "name": "PGRST_SERVER_HOST",
+            "at": "docs/explanations/install.rst:149"
+          },
+          {
+            "name": "PGRST_DB_URI",
+            "at": "docs/explanations/install.rst:150"
+          },
+          {
+            "name": "PGRST_OPENAPI_SERVER_PROXY_URI",
+            "at": "docs/explanations/install.rst:151"
+          },
+          {
+            "name": "POSTGRES_DB",
+            "at": "docs/explanations/install.rst:159"
+          },
+          {
+            "name": "POSTGRES_USER",
+            "at": "docs/explanations/install.rst:160"
+          },
+          {
+            "name": "POSTGRES_PASSWORD",
+            "at": "docs/explanations/install.rst:161"
+          }
+        ]
+      },
+      "note": "The repository has no compose file: its text is in the page (lines 138-161) and the reader saves it. An optional swagger-ui service on 8080 is at lines 172-180.",
+      "what": "Starts the published image and a PostgreSQL container together.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest",
+        "/path/to/postgrest.conf"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/explanations/install.rst:53",
+      "has": "postgrest /path/to/postgrest.conf",
+      "from_docs": true,
+      "interface": "API server",
+      "port": 3000,
+      "port_in": "src/library/PostgREST/Config.hs:379",
+      "needs": {
+        "files": [
+          {
+            "name": "postgrest.conf",
+            "at": "docs/explanations/install.rst:56"
+          }
+        ],
+        "services": [
+          {
+            "name": "postgresql",
+            "at": "src/library/PostgREST/Config.hs:324"
+          }
+        ]
+      },
+      "what": "Starts the installed server with a configuration file.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/references/configuration.rst:29"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest",
+        "tutorial.conf"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/tutorials/tut0.rst:206",
+      "has": "postgrest tutorial.conf",
+      "from_docs": true,
+      "interface": "API server",
+      "port": 3000,
+      "port_in": "src/library/PostgREST/Config.hs:379",
+      "also_in": [
+        "docs/tutorials/tut0.rst:209"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "docker",
+            "run",
+            "--name",
+            "tutorial",
+            "-p",
+            "5432:5432",
+            "-e",
+            "POSTGRES_PASSWORD=$POSTGRES_PASSWORD",
+            "-d",
+            "postgres"
+          ],
+          "declared_in": "docs/tutorials/tut0.rst:29"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "tutorial.conf",
+            "at": "docs/tutorials/tut0.rst:206"
+          }
+        ]
+      },
+      "what": "Starts the installed server on the database of the tutorial.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "systemctl",
+        "start",
+        "postgrest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/integrations/systemd.rst:43",
+      "has": "systemctl start postgrest",
+      "from_docs": true,
+      "interface": "API server",
+      "platform": "linux",
+      "port": 3000,
+      "port_in": "src/library/PostgREST/Config.hs:379",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "systemctl",
+            "enable",
+            "postgrest"
+          ],
+          "declared_in": "docs/integrations/systemd.rst:42"
+        }
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "/etc/postgrest/config",
+            "at": "docs/integrations/systemd.rst:6"
+          }
+        ]
+      },
+      "note": "The unit file is written in the page; its ExecStart (line 32) runs /bin/postgrest with /etc/postgrest/config.",
+      "what": "Starts PostgREST as a systemd service.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest",
+        "+RTS",
+        "-T",
+        "-RTS"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/references/observability.rst:283",
+      "has": "postgrest +RTS -T -RTS",
+      "from_docs": true,
+      "interface": "API server",
+      "port": 3000,
+      "port_in": "src/library/PostgREST/Config.hs:379",
+      "what": "Starts the server with the GHC runtime statistics, so /metrics of the admin server shows them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "./postgrest",
+        "postgrest.conf"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/explanations/ghc.rst:15",
+      "has": "./postgrest postgrest.conf",
+      "from_docs": true,
+      "interface": "API server",
+      "port": 3000,
+      "port_in": "src/library/PostgREST/Config.hs:379",
+      "env": {
+        "GHCRTS": "-A64m"
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "GHCRTS",
+            "at": "docs/explanations/ghc.rst:15"
+          }
+        ]
+      },
+      "what": "Starts the server with a larger garbage collector allocation area.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "nix",
+        "run"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "flake.nix:54",
+      "has": "/bin/postgrest",
+      "interface": "API server",
+      "port": 3000,
+      "port_in": "src/library/PostgREST/Config.hs:379",
+      "what": "Runs the default app of the flake, the postgrest executable.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest-loadtest-against",
+        "-k",
+        "${{ matrix.kind }}",
+        "$TARGET_BRANCH",
+        "$latest_tag"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yaml:171",
+      "has": "postgrest-loadtest-against -k ${{ matrix.kind }}",
+      "shell": true,
+      "runner": "vegeta",
+      "scope": "integration",
+      "configured_in": "nix/tools/loadtest.nix:233",
+      "also_in": [
+        "nix/README.md:163"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "postgrest-cabal-update"
+          ],
+          "declared_in": ".github/workflows/test.yaml:160"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "TARGET_BRANCH",
+            "at": ".github/workflows/test.yaml:164"
+          }
+        ]
+      },
+      "note": "The next steps write the reports (lines 178-200); the first one fails when a step passes the regression threshold.",
+      "what": "Benchmark: runs the vegeta load test, mixed or jwt-cache, on the target branch, the last tag and HEAD.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest-loadtest-pool"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yaml:218",
+      "has": "postgrest-loadtest-pool",
+      "runner": "cabal benchmark",
+      "scope": "integration",
+      "configured_in": "postgrest.cabal:417",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "postgrest-cabal-update"
+          ],
+          "declared_in": ".github/workflows/test.yaml:215"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "${cabal-install}/bin/cabal",
+            "v2-build",
+            "${cabalOptions[@]}",
+            "bench:loadtest-pool"
+          ],
+          "declared_in": "nix/tools/loadtest.nix:33"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_STEP_SUMMARY",
+            "at": ".github/workflows/test.yaml:218"
+          }
+        ]
+      },
+      "what": "Benchmark: measures the connection pool on one core and on all of them, against a temporary PostgreSQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "postgrest",
+      "root": "test/load",
+      "argv": [
+        "${vegeta}/bin/vegeta",
+        "-cpus",
+        "1",
+        "attack",
+        "-dns-ttl",
+        "-1",
+        "-unix-socket",
+        "$PGRST_SERVER_UNIX_SOCKET",
+        "-max-workers",
+        "1",
+        "-workers",
+        "1",
+        "-rate",
+        "0",
+        "-duration",
+        "60s"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/tools/loadtest.nix:77",
+      "has": "vegeta -cpus 1 attack",
+      "shell": true,
+      "runner": "vegeta",
+      "scope": "integration",
+      "also_in": [
+        "nix/README.md:160"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "PGRST_SERVER_UNIX_SOCKET",
+            "at": "nix/tools/loadtest.nix:75"
+          }
+        ],
+        "files": [
+          {
+            "name": "test/load/fixtures.sql",
+            "at": "nix/tools/loadtest.nix:127"
+          },
+          {
+            "name": "test/load/targets.http",
+            "at": "nix/tools/loadtest.nix:130"
+          }
+        ]
+      },
+      "note": "The jwt-cache kind uses generated targets instead (nix/tools/loadtest.nix:121) and fails when a request gets 401.",
+      "what": "Benchmark: postgrest-loadtest starts PostgreSQL with test/load/fixtures.sql and PostgREST, then runs this vegeta attack against its socket.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest-with-pg-15",
+        "-f",
+        "test/pgbench/fixtures.sql",
+        "pgbench",
+        "-U",
+        "postgres",
+        "-n",
+        "-T",
+        "10",
+        "-f",
+        "test/pgbench/1567/old.sql"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/pgbench/README.md:6",
+      "has": "postgrest-with-pg-15 -f test/pgbench/fixtures.sql pgbench -U postgres -n -T 10 -f test/pgbench/1567/old.sql",
+      "from_docs": true,
+      "runner": "pgbench",
+      "scope": "integration",
+      "what": "Benchmark: measures with pgbench the old form of a query against a temporary PostgreSQL 15.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest-with-pg-15",
+        "-f",
+        "test/pgbench/fixtures.sql",
+        "pgbench",
+        "-U",
+        "postgres",
+        "-n",
+        "-T",
+        "10",
+        "-f",
+        "test/pgbench/1567/new.sql"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/pgbench/README.md:8",
+      "has": "postgrest-with-pg-15 -f test/pgbench/fixtures.sql pgbench -U postgres -n -T 10 -f test/pgbench/1567/new.sql",
+      "from_docs": true,
+      "runner": "pgbench",
+      "scope": "integration",
+      "what": "Benchmark: measures with pgbench the new form of a query against a temporary PostgreSQL 15.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "nix-shell",
+        "--run",
+        "postgrest-with-all postgrest-test-spec"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/README.md:124",
+      "has": "nix-shell --run \"postgrest-with-all postgrest-test-spec\"",
+      "from_docs": true,
+      "runner": "hspec",
+      "scope": "integration",
+      "configured_in": "postgrest.cabal:294",
+      "note": "The same page gives the forms for the newest version (line 121) and for one version (line 128).",
+      "what": "Runs the spec suite against every supported PostgreSQL version, one after the other.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "postgrest-check"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/tools/devTools.nix:69",
+      "has": "postgrest-check",
+      "runner": "hspec",
+      "scope": "integration",
+      "also_in": [
+        "CONTRIBUTING.md:47",
+        "CONTRIBUTING.md:48"
+      ],
+      "note": "treefmt runs here without --ci, so it rewrites files.",
+      "what": "Formats the code, checks the import aliases, then runs the spec, observability, doctests, IO, big-schema and replica suites on the newest PostgreSQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "${cabal-install}/bin/cabal",
+        "v2-run",
+        "${devCabalOptions}",
+        "--verbose=0",
+        "--",
+        "postgrest",
+        "--dump-schema"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/tools/tests.nix:160",
+      "has": "cabal v2-run ${devCabalOptions} --verbose=0 --",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "${withTools.withPg}",
+            "-f",
+            "test/spec/fixtures/load.sql"
+          ],
+          "declared_in": "nix/tools/tests.nix:159"
+        }
+      ],
+      "note": "The page docs/references/cli.rst:73 has the same option for an installed server.",
+      "what": "postgrest-dump-schema: prints as JSON the schema cache PostgREST loads from the spec fixtures.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "postgrest-docs",
+      "root": "docs",
+      "argv": [
+        "${python}/bin/sphinx-build",
+        "--color",
+        "-W",
+        "-a",
+        "-n",
+        ".",
+        "-b",
+        "html",
+        "../.docs-build/html/default"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/tools/docs.nix:45",
+      "has": "sphinx-build --color -W -a -n . -b",
+      "configured_in": "docs/conf.py:327",
+      "note": "The line ends with the arguments of the shell function build; nix/tools/docs.nix:58 gives html and the folder. For one language the script first runs the gettext builder and sphinx-intl update (nix/tools/docs.nix:64-65).",
+      "what": "postgrest-docs-build: builds the Sphinx documentation in HTML, with warnings as errors.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "nix-build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nix/UPGRADE.md:11",
+      "has": "nix-build",
+      "from_docs": true,
+      "configured_in": "default.nix:6",
+      "what": "Builds every attribute of default.nix, to check an upgrade of the pinned Nixpkgs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "nix",
+        "develop"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "flake.nix:59",
+      "has": "devShells = genSystems",
+      "interactive": true,
+      "what": "Opens the default development shell of the flake, the one of shell.nix.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "postgrest",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "useradd",
+        "-M",
+        "-U",
+        "-d",
+        "/nonexistent",
+        "-s",
+        "/usr/sbin/nologin",
+        "postgrest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/integrations/systemd.rst:19",
+      "has": "sudo useradd -M -U -d /nonexistent",
+      "from_docs": true,
+      "platform": "linux",
+      "what": "Creates the system user that runs the systemd service.",
       "in_daodan": "not measured"
     }
   ],
@@ -1382,12 +3489,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": "src/library/PostgREST/Config.hs:366",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:3",
+          "how": "literal"
+        }
+      ],
       "what": "client-error-verbosity: how much error detail goes to API clients."
     },
     {
@@ -1397,12 +3511,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": "src/library/PostgREST/Config.hs:288",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:4",
+          "how": "literal"
+        }
+      ],
       "what": "db-aggregates-enabled: allows aggregate functions in select."
     },
     {
@@ -1423,6 +3544,31 @@
           "where": "script",
           "at": "nix/tools/cabalTools.nix:67",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "nix/tools/loadtest.nix:102",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "test/memory/memory-tests.sh:10",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "test/io/conftest.py:42",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "nix/tools/cabalTools.nix:97",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:5",
+          "how": "literal"
         }
       ],
       "what": "db-anon-role: database role used for requests without a JWT; without it such requests are refused."
@@ -1434,12 +3580,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": "src/library/PostgREST/Config.hs:290",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:6",
+          "how": "literal"
+        }
+      ],
       "what": "db-channel: LISTEN channel for reload notifications."
     },
     {
@@ -1460,6 +3613,11 @@
           "where": "script",
           "at": "test/io/conftest.py:68",
           "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:7",
+          "how": "literal"
         }
       ],
       "what": "db-channel-enabled: turns the LISTEN listener on or off."
@@ -1471,12 +3629,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": "src/library/PostgREST/Config.hs:292",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:8",
+          "how": "literal"
+        }
+      ],
       "what": "db-extra-search-path: schemas added to search_path of each request."
     },
     {
@@ -1486,12 +3651,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": "src/library/PostgREST/Config.hs:542",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:9",
+          "how": "literal"
+        }
+      ],
       "what": "db-hoisted-tx-settings: role settings applied as transaction settings."
     },
     {
@@ -1501,12 +3673,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:10",
+          "how": "literal"
+        }
+      ],
       "what": "db-max-rows: upper limit of rows returned by a request."
     },
     {
@@ -1531,12 +3710,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": "src/library/PostgREST/Config.hs:297",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:11",
+          "how": "literal"
+        }
+      ],
       "what": "db-pipeline-mode: sends the request statements with libpq pipeline mode."
     },
     {
@@ -1546,12 +3732,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": "src/library/PostgREST/Config.hs:298",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:12",
+          "how": "literal"
+        }
+      ],
       "what": "db-plan-enabled: allows the execution plan media type."
     },
     {
@@ -1577,6 +3770,26 @@
           "where": "script",
           "at": "test/io/conftest.py:33",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "nix/tools/loadtest.nix:104",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "test/memory/memory-tests.sh:11",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "nix/tools/cabalTools.nix:86",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:13",
+          "how": "literal"
         }
       ],
       "what": "db-pool: number of connections in the pool."
@@ -1588,7 +3801,8 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
@@ -1597,6 +3811,16 @@
         {
           "where": "script",
           "at": "nix/tools/cabalTools.nix:56",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "nix/tools/cabalTools.nix:87",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:14",
           "how": "literal"
         }
       ],
@@ -1609,12 +3833,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": "src/library/PostgREST/Config.hs:301",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:15",
+          "how": "literal"
+        }
+      ],
       "what": "db-pool-max-lifetime: seconds before a pooled connection is replaced."
     },
     {
@@ -1630,7 +3861,7 @@
       "required": false,
       "default_in": "src/library/PostgREST/Config.hs:302",
       "set_in": [],
-      "what": "db-pool-timeout: idle seconds before a pooled connection is closed."
+      "what": "db-pool-timeout: older name of db-pool-max-idletime, read before it; no page documents it."
     },
     {
       "name": "PGRST_DB_POOL_MAX_IDLETIME",
@@ -1639,13 +3870,20 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
-      "default_in": null,
-      "set_in": [],
-      "what": "db-pool-max-idletime: alias of db-pool-timeout."
+      "default_in": "src/library/PostgREST/Config.hs:302",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:16",
+          "how": "literal"
+        }
+      ],
+      "what": "db-pool-max-idletime: idle seconds before a pooled connection is closed (docs/references/configuration.rst:492)."
     },
     {
       "name": "PGRST_DB_POOL_AUTOMATIC_RECOVERY",
@@ -1654,12 +3892,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": "src/library/PostgREST/Config.hs:307",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:17",
+          "how": "literal"
+        }
+      ],
       "what": "db-pool-automatic-recovery: retries the connection after losing the database."
     },
     {
@@ -1669,12 +3914,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:19",
+          "how": "literal"
+        }
+      ],
       "what": "db-pre-request: function called at the start of every request transaction."
     },
     {
@@ -1699,12 +3951,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": "src/library/PostgREST/Config.hs:313",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:18",
+          "how": "literal"
+        }
+      ],
       "what": "db-prepared-statements: uses prepared statements (off behind transaction poolers)."
     },
     {
@@ -1714,12 +3973,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:20",
+          "how": "literal"
+        }
+      ],
       "what": "db-root-spec: function that answers the root path in place of the OpenAPI document."
     },
     {
@@ -1754,6 +4020,21 @@
         {
           "where": "script",
           "at": "nix/tools/withTools.nix:42",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "nix/tools/loadtest.nix:105",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "test/io/conftest.py:43",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:21",
           "how": "literal"
         }
       ],
@@ -1792,6 +4073,21 @@
           "where": "script",
           "at": "test/io/conftest.py:31",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "nix/tools/loadtest.nix:103",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "test/memory/memory-tests.sh:15",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:22",
+          "how": "literal"
         }
       ],
       "what": "db-config: reads pgrst.* settings from the database."
@@ -1803,12 +4099,24 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:23",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/references/configuration.rst:81",
+          "how": "literal"
+        }
+      ],
       "what": "db-pre-config: function whose settings feed the in-database configuration."
     },
     {
@@ -1818,12 +4126,24 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
-      "default_in": null,
-      "set_in": [],
+      "default_in": "src/library/PostgREST/Config.hs:448",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "nix/tools/loadtest.nix:106",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:24",
+          "how": "literal"
+        }
+      ],
       "what": "db-tx-end: whether request transactions commit or roll back."
     },
     {
@@ -1847,6 +4167,31 @@
           "where": "script",
           "at": "nix/tools/withTools.nix:134",
           "how": "variable"
+        },
+        {
+          "where": "docs",
+          "at": "docs/explanations/install.rst:97",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/explanations/install.rst:128",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/explanations/install.rst:150",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/explanations/install.rst:197",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:25",
+          "how": "literal"
         }
       ],
       "what": "db-uri: libpq connection string; it may carry the database password and can be read from a file with @path (src/library/PostgREST/Config.hs:603)."
@@ -1858,12 +4203,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:27",
+          "how": "literal"
+        }
+      ],
       "what": "jwt-aud: audience a JWT must carry."
     },
     {
@@ -1873,12 +4225,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
-      "default_in": null,
-      "set_in": [],
+      "default_in": "src/library/PostgREST/Config.hs:458",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:28",
+          "how": "literal"
+        }
+      ],
       "what": "jwt-role-claim-key: JSPath of the claim that names the database role."
     },
     {
@@ -1932,6 +4291,16 @@
           "where": "script",
           "at": "test/memory/memory-tests.sh:14",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "nix/tools/loadtest.nix:115",
+          "how": "reference"
+        },
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:29",
+          "how": "literal"
         }
       ],
       "what": "jwt-secret: HMAC secret or JWK set that verifies JWTs, at least 32 characters (src/library/PostgREST/Config.hs:593), or @file."
@@ -1943,12 +4312,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": "src/library/PostgREST/Config.hs:330",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:30",
+          "how": "literal"
+        }
+      ],
       "what": "jwt-secret-is-base64: decodes jwt-secret from base64."
     },
     {
@@ -1973,12 +4349,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": "src/library/PostgREST/Config.hs:335",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:31",
+          "how": "literal"
+        }
+      ],
       "what": "jwt-cache-max-entries: size of the decoded JWT cache."
     },
     {
@@ -1999,6 +4382,16 @@
           "where": "script",
           "at": "test/io/conftest.py:32",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "nix/tools/loadtest.nix:107",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:32",
+          "how": "literal"
         }
       ],
       "what": "log-level: crit, error, warn, info or debug."
@@ -2010,12 +4403,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": "src/library/PostgREST/Config.hs:337",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:33",
+          "how": "literal"
+        }
+      ],
       "what": "log-query: logs the SQL of each request."
     },
     {
@@ -2025,12 +4425,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": "src/library/PostgREST/Config.hs:419",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:34",
+          "how": "literal"
+        }
+      ],
       "what": "openapi-mode: follow-privileges, ignore-privileges or disabled."
     },
     {
@@ -2040,12 +4447,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": "src/library/PostgREST/Config.hs:339",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:35",
+          "how": "literal"
+        }
+      ],
       "what": "openapi-security-active: adds the JWT security definition to the OpenAPI document."
     },
     {
@@ -2055,12 +4469,24 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/explanations/install.rst:151",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:36",
+          "how": "literal"
+        }
+      ],
       "what": "openapi-server-proxy-uri: public URL written in the OpenAPI document."
     },
     {
@@ -2070,12 +4496,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:37",
+          "how": "literal"
+        }
+      ],
       "what": "server-cors-allowed-origins: origins allowed by CORS; all when unset."
     },
     {
@@ -2095,6 +4528,21 @@
         {
           "where": "script",
           "at": "test/io/postgrest.py:118",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "test/memory/memory-tests.sh:12",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/explanations/install.rst:149",
+          "how": "literal"
+        },
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:38",
           "how": "literal"
         }
       ],
@@ -2118,6 +4566,16 @@
           "where": "script",
           "at": "test/io/postgrest.py:117",
           "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "test/memory/memory-tests.sh:13",
+          "how": "variable"
+        },
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:39",
+          "how": "literal"
         }
       ],
       "what": "server-port: TCP port of the API."
@@ -2129,12 +4587,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": "src/library/PostgREST/Config.hs:344",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:40",
+          "how": "literal"
+        }
+      ],
       "what": "server-reuseport: sets SO_REUSEPORT on the API socket."
     },
     {
@@ -2144,12 +4609,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:41",
+          "how": "literal"
+        }
+      ],
       "what": "server-trace-header: request header echoed back for tracing."
     },
     {
@@ -2159,12 +4631,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": "src/library/PostgREST/Config.hs:346",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:42",
+          "how": "literal"
+        }
+      ],
       "what": "server-timing-enabled: adds the Server-Timing response header."
     },
     {
@@ -2190,6 +4669,11 @@
           "where": "script",
           "at": "test/io/postgrest.py:124",
           "how": "variable"
+        },
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:43",
+          "how": "literal"
         }
       ],
       "what": "server-unix-socket: Unix socket path that replaces the TCP port."
@@ -2201,12 +4685,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": "src/library/PostgREST/Config.hs:405",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:44",
+          "how": "literal"
+        }
+      ],
       "what": "server-unix-socket-mode: permissions of the Unix socket file."
     },
     {
@@ -2216,12 +4707,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": "src/library/PostgREST/Config.hs:349",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:45",
+          "how": "literal"
+        }
+      ],
       "what": "url-use-legacy-target-names: keeps the older target naming in URLs."
     },
     {
@@ -2231,12 +4729,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
       "default_in": "src/library/PostgREST/Config.hs:353",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:46",
+          "how": "literal"
+        }
+      ],
       "what": "admin-server-host: address of the admin server, server-host when unset."
     },
     {
@@ -2262,6 +4767,11 @@
           "where": "script",
           "at": "test/io/postgrest.py:128",
           "how": "variable"
+        },
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:47",
+          "how": "literal"
         }
       ],
       "what": "admin-server-port: port of the admin server (/live, /ready, /schema_cache, /metrics); off when unset."
@@ -2284,6 +4794,11 @@
           "where": "script",
           "at": "test/io/postgrest.py:133",
           "how": "variable"
+        },
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:48",
+          "how": "literal"
         }
       ],
       "what": "admin-server-unix-socket: Unix socket of the admin server."
@@ -2295,12 +4810,19 @@
         "postgrest"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": "src/library/PostgREST/Config.hs:507",
       "required": false,
-      "default_in": null,
-      "set_in": [],
+      "default_in": "src/library/PostgREST/Config.hs:405",
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:49",
+          "how": "literal"
+        }
+      ],
       "what": "admin-server-unix-socket-mode: permissions of the admin socket file."
     },
     {
@@ -2357,6 +4879,16 @@
           "where": "script",
           "at": "nix/tools/withTools.nix:69",
           "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "test/io/conftest.py:53",
+          "how": "variable"
+        },
+        {
+          "where": "docs",
+          "at": "docs/references/configuration.rst:670",
+          "how": "literal"
         }
       ],
       "what": "libpq host or socket directory; postgrest-with-pg-XX points it at its temporary cluster."
@@ -2379,6 +4911,11 @@
           "where": "script",
           "at": "nix/tools/withTools.nix:40",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/references/configuration.rst:670",
+          "how": "literal"
         }
       ],
       "what": "libpq user name for the test cluster."
@@ -2400,6 +4937,11 @@
         {
           "where": "script",
           "at": "nix/tools/withTools.nix:41",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/references/configuration.rst:670",
           "how": "literal"
         }
       ],
@@ -2506,6 +5048,11 @@
           "where": "script",
           "at": "nix/tools/withTools.nix:133",
           "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "test/io/conftest.py:54",
+          "how": "variable"
         }
       ],
       "what": "replication slot of the test replica."
@@ -2548,7 +5095,13 @@
       "read_in": "nix/tools/withTools.nix:253",
       "required": false,
       "default_in": "nix/tools/withTools.nix:253",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "nix/tools/loadtest.nix:233",
+          "how": "variable"
+        }
+      ],
       "what": "libfaketime library preloaded by postgrest-with-pgrst --faketime."
     },
     {
@@ -2563,7 +5116,13 @@
       "read_in": "nix/tools/withTools.nix:264",
       "required": false,
       "default_in": "nix/tools/withTools.nix:254",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "nix/tools/loadtest.nix:233",
+          "how": "variable"
+        }
+      ],
       "what": "PostgREST command that postgrest-with-pgrst starts (postgrest-run by default)."
     },
     {
@@ -2617,7 +5176,14 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/test.yaml:218",
+      "read_in": [
+        ".github/workflows/test.yaml:218",
+        ".github/workflows/test.yaml:179",
+        ".github/workflows/test.yaml:185",
+        ".github/workflows/test.yaml:190",
+        ".github/workflows/test.yaml:195",
+        ".github/workflows/test.yaml:200"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -2659,10 +5225,11 @@
       "units": [
         "postgrest"
       ],
-      "used_for": [
-        "tests"
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/check.yaml:57",
+        ".github/workflows/check.yaml:60"
       ],
-      "read_in": ".github/workflows/check.yaml:57",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2672,7 +5239,7 @@
           "how": "variable"
         }
       ],
-      "what": "target branch of the pull request, from which commitlint checks the commits."
+      "what": "target branch of the pull request, from which commitlint checks the commits (a lint step, so no kind of command uses it)."
     },
     {
       "name": "GITHUB_REF_NAME",
@@ -2683,7 +5250,45 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release.yaml:39",
+      "read_in": [
+        ".github/workflows/release.yaml:39",
+        ".github/workflows/release.yaml:40",
+        ".github/workflows/release.yaml:45",
+        ".github/workflows/release.yaml:67",
+        ".github/workflows/release.yaml:70",
+        ".github/workflows/release.yaml:73",
+        ".github/workflows/release.yaml:76",
+        ".github/workflows/release.yaml:79",
+        ".github/workflows/release.yaml:82",
+        ".github/workflows/release.yaml:96",
+        ".github/workflows/release.yaml:98",
+        ".github/workflows/release.yaml:112",
+        ".github/workflows/release.yaml:113",
+        ".github/workflows/release.yaml:149",
+        ".github/workflows/release.yaml:150",
+        ".github/workflows/release.yaml:153",
+        ".github/workflows/release.yaml:154",
+        ".github/workflows/release.yaml:156",
+        ".github/workflows/release.yaml:157",
+        ".github/workflows/release.yaml:158",
+        ".github/workflows/release.yaml:159",
+        ".github/workflows/release.yaml:162",
+        ".github/workflows/release.yaml:163",
+        ".github/workflows/release.yaml:165",
+        ".github/workflows/release.yaml:166",
+        ".github/workflows/release.yaml:211",
+        ".github/workflows/release.yaml:212",
+        ".github/workflows/release.yaml:215",
+        ".github/workflows/release.yaml:216",
+        ".github/workflows/release.yaml:218",
+        ".github/workflows/release.yaml:219",
+        ".github/workflows/release.yaml:220",
+        ".github/workflows/release.yaml:221",
+        ".github/workflows/release.yaml:224",
+        ".github/workflows/release.yaml:225",
+        ".github/workflows/release.yaml:227",
+        ".github/workflows/release.yaml:228"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -2698,7 +5303,20 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release.yaml:211",
+      "read_in": [
+        ".github/workflows/release.yaml:211",
+        ".github/workflows/release.yaml:212",
+        ".github/workflows/release.yaml:215",
+        ".github/workflows/release.yaml:216",
+        ".github/workflows/release.yaml:218",
+        ".github/workflows/release.yaml:219",
+        ".github/workflows/release.yaml:220",
+        ".github/workflows/release.yaml:221",
+        ".github/workflows/release.yaml:226",
+        ".github/workflows/release.yaml:227",
+        ".github/workflows/release.yaml:228",
+        ".github/workflows/release.yaml:229"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -2736,7 +5354,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/bump-version.yaml:32",
+      "read_in": [
+        ".github/actions/configure-bot/action.yaml:41",
+        ".github/workflows/bump-version.yaml:33"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2804,7 +5425,8 @@
       "used_for": [
         "prepares",
         "tests",
-        "builds"
+        "builds",
+        "release"
       ],
       "read_in": [
         ".github/workflows/test.yaml:55",
@@ -2813,7 +5435,8 @@
         ".github/workflows/check.yaml:31",
         ".github/workflows/release.yaml:21",
         ".github/workflows/bump-version.yaml:27",
-        ".github/workflows/linkcheck.yaml:21"
+        ".github/workflows/linkcheck.yaml:21",
+        ".github/actions/setup-nix/action.yaml:22"
       ],
       "required": false,
       "default_in": null,
@@ -2834,7 +5457,7 @@
           "how": "secret"
         }
       ],
-      "what": "Cachix token that lets CI push to the postgrest binary cache."
+      "what": "Cachix token that lets the Nix jobs push what they build to the postgrest binary cache; without it they only read."
     },
     {
       "name": "CODECOV_TOKEN",
@@ -2908,7 +5531,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release.yaml:94",
+      "read_in": [
+        ".github/workflows/release.yaml:94",
+        ".github/workflows/release.yaml:207"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2916,9 +5542,14 @@
           "where": "ci",
           "at": ".github/workflows/release.yaml:94",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yaml:207",
+          "how": "secret"
         }
       ],
-      "what": "token gh uses to create the GitHub release."
+      "what": "token of the run: gh uses it for the GitHub Release and docker for the login to GHCR."
     },
     {
       "name": "DOCKER_REPO",
@@ -2950,7 +5581,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release.yaml:144",
+      "read_in": [
+        ".github/workflows/release.yaml:144",
+        ".github/workflows/release.yaml:176"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2958,9 +5592,14 @@
           "where": "ci",
           "at": ".github/workflows/release.yaml:144",
           "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yaml:176",
+          "how": "variable"
         }
       ],
-      "what": "Docker Hub user that logs in to push the images."
+      "what": "Docker Hub user that pushes the images and the repository description; without it the Docker Hub job is skipped."
     },
     {
       "name": "DOCKER_PASS",
@@ -2971,13 +5610,21 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/release.yaml:145",
+      "read_in": [
+        ".github/workflows/release.yaml:145",
+        ".github/workflows/release.yaml:177"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
         {
           "where": "ci",
           "at": ".github/workflows/release.yaml:145",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yaml:177",
           "how": "secret"
         }
       ],
@@ -2992,7 +5639,11 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/backport.yaml:36",
+      "read_in": [
+        ".github/workflows/backport.yaml:36",
+        ".github/workflows/bump-version.yaml:21",
+        ".github/workflows/linkcheck.yaml:34"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3000,9 +5651,19 @@
           "where": "ci",
           "at": ".github/workflows/backport.yaml:36",
           "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/bump-version.yaml:21",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/linkcheck.yaml:34",
+          "how": "variable"
         }
       ],
-      "what": "id of the GitHub App the backport workflow acts as."
+      "what": "id of the GitHub App that bumps the version, opens the backport pull requests and comments on broken links."
     },
     {
       "name": "POSTGREST_CI_PRIVATE_KEY",
@@ -3013,7 +5674,11 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/backport.yaml:37",
+      "read_in": [
+        ".github/workflows/backport.yaml:37",
+        ".github/workflows/bump-version.yaml:22",
+        ".github/workflows/linkcheck.yaml:35"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3021,9 +5686,448 @@
           "where": "ci",
           "at": ".github/workflows/backport.yaml:37",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/bump-version.yaml:22",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/linkcheck.yaml:35",
+          "how": "secret"
         }
       ],
-      "what": "private key of the GitHub App used by the backport workflow."
+      "what": "private key of the GitHub App that bumps the version, opens the backport pull requests and comments on broken links."
+    },
+    {
+      "name": "GHCRTS",
+      "secret": false,
+      "units": [
+        "postgrest"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docs/explanations/ghc.rst:6",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/explanations/ghc.rst:15",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/explanations/install.rst:198",
+          "how": "literal"
+        }
+      ],
+      "what": "options of the GHC runtime (cores, allocation area); accepted because the executable is linked with -rtsopts (postgrest.cabal:288)."
+    },
+    {
+      "name": "PGAPPNAME",
+      "secret": false,
+      "units": [
+        "postgrest"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "test/io/test_connection.py:110",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "test/io/test_connection.py:107",
+          "how": "literal"
+        }
+      ],
+      "what": "libpq application name, used by a test to find the connections to end."
+    },
+    {
+      "name": "PGPROXYHOST",
+      "secret": false,
+      "units": [
+        "postgrest"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "test/io/nginx/nginx.conf:9",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "test/io/postgrest.py:203",
+          "how": "variable"
+        }
+      ],
+      "what": "folder of the socket of the nginx proxy the IO tests put before PostgreSQL."
+    },
+    {
+      "name": "PGPROXY_TIMEOUT",
+      "secret": false,
+      "units": [
+        "postgrest"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "test/io/nginx/nginx.conf:10",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "test/io/postgrest.py:204",
+          "how": "variable"
+        }
+      ],
+      "what": "idle timeout of the same nginx proxy."
+    },
+    {
+      "name": "READTHEDOCS_CANONICAL_URL",
+      "secret": false,
+      "units": [
+        "postgrest-docs"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "docs/conf.py:330",
+      "required": false,
+      "default_in": "docs/conf.py:330",
+      "set_in": [],
+      "what": "address of the published documentation, set by Read the Docs; / elsewhere."
+    },
+    {
+      "name": "PGRST_APP_SETTINGS_EXTERNAL_API_SECRET",
+      "secret": true,
+      "units": [
+        "postgrest"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "src/library/PostgREST/Config.hs:376",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "test/io/test_settings.py:51",
+          "how": "literal"
+        }
+      ],
+      "what": "example of the open-ended PGRST_APP_SETTINGS_ variables: a test reads it back as app.settings.external_api_secret."
+    },
+    {
+      "name": "PGRST_APP_SETTINGS_test",
+      "secret": false,
+      "units": [
+        "postgrest"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "src/library/PostgREST/Config.hs:376",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:2",
+          "how": "literal"
+        }
+      ],
+      "what": "example of the open-ended PGRST_APP_SETTINGS_ variables in the configuration tests."
+    },
+    {
+      "name": "PGRST_APP_SETTINGS_test2",
+      "secret": false,
+      "units": [
+        "postgrest"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "src/library/PostgREST/Config.hs:376",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "env file",
+          "at": "test/io/configs/no-defaults-env.yaml:1",
+          "how": "literal"
+        }
+      ],
+      "what": "example of the open-ended PGRST_APP_SETTINGS_ variables in the configuration tests."
+    },
+    {
+      "name": "FAKETIME",
+      "secret": false,
+      "units": [
+        "postgrest"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "nix/tools/withTools.nix:277",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "nix/tools/withTools.nix:277",
+          "how": "variable"
+        }
+      ],
+      "what": "false start time libfaketime gives to PostgREST in the load tests."
+    },
+    {
+      "name": "LD_PRELOAD",
+      "secret": false,
+      "units": [
+        "postgrest"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "nix/tools/withTools.nix:277",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "nix/tools/withTools.nix:277",
+          "how": "variable"
+        }
+      ],
+      "what": "loads libfaketime (FAKETIME_LIB) in the PostgREST process."
+    },
+    {
+      "name": "LOCALE_ARCHIVE",
+      "secret": false,
+      "units": [
+        "postgrest"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "nix/tools/tests.nix:179",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "nix/tools/tests.nix:179",
+          "how": "variable"
+        }
+      ],
+      "what": "glibc locales for hpc markup in the coverage run on Linux."
+    },
+    {
+      "name": "LC_ALL",
+      "secret": false,
+      "units": [
+        "postgrest-docs"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "nix/tools/docs.nix:42",
+        "nix/tools/docs.nix:129",
+        "nix/tools/docs.nix:153",
+        "nix/tools/docs.nix:173"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "nix/tools/docs.nix:42",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "nix/tools/docs.nix:129",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "nix/tools/docs.nix:153",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "nix/tools/docs.nix:173",
+          "how": "literal"
+        }
+      ],
+      "what": "UTF-8 locale of the documentation scripts."
+    },
+    {
+      "name": "TZ",
+      "secret": false,
+      "units": [
+        "postgrest"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "nix/tools/withTools.nix:85",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "nix/tools/withTools.nix:85",
+          "how": "variable"
+        }
+      ],
+      "what": "time zone initdb writes in the temporary cluster, taken from PGTZ."
+    },
+    {
+      "name": "NO_PROXY",
+      "secret": false,
+      "units": [
+        "postgrest"
+      ],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "read_in": "shell.nix:48",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "shell.nix:48",
+          "how": "literal"
+        }
+      ],
+      "what": "set to * in the development shell so that the test suites do not go through a proxy."
+    },
+    {
+      "name": "HISTFILE",
+      "secret": false,
+      "units": [
+        "postgrest"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "shell.nix:44",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "shell.nix:44",
+          "how": "literal"
+        }
+      ],
+      "what": "history file of the development shell."
+    },
+    {
+      "name": "POSTGRES_DB",
+      "secret": false,
+      "units": [
+        "postgrest"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docs/explanations/install.rst:159",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/explanations/install.rst:159",
+          "how": "literal"
+        }
+      ],
+      "what": "database the postgres image creates in the compose text of the documentation."
+    },
+    {
+      "name": "POSTGRES_USER",
+      "secret": false,
+      "units": [
+        "postgrest"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docs/explanations/install.rst:160",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/explanations/install.rst:160",
+          "how": "literal"
+        }
+      ],
+      "what": "user the postgres image creates in the same compose text."
+    },
+    {
+      "name": "POSTGRES_PASSWORD",
+      "secret": true,
+      "units": [
+        "postgrest"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": [
+        "docs/explanations/install.rst:161",
+        "docs/tutorials/tut0.rst:30"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/explanations/install.rst:161",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/tutorials/tut0.rst:30",
+          "how": "literal"
+        }
+      ],
+      "what": "password of the PostgreSQL container in the compose text and in the tutorial."
+    },
+    {
+      "name": "API_URL",
+      "secret": false,
+      "units": [
+        "postgrest"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docs/explanations/install.rst:180",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/explanations/install.rst:180",
+          "how": "literal"
+        }
+      ],
+      "what": "address of the API that the optional swagger-ui container shows."
     }
   ],
   "logins": [
@@ -3054,46 +6158,10 @@
   ],
   "gaps": [
     {
-      "class": "secret_in_source",
-      "unit": "postgrest",
-      "what": "A literal JWT secret default is written at nix/tools/cabalTools.nix:57 and nix/tools/cabalTools.nix:88.",
-      "why": "Development scripts set PGRST_JWT_SECRET to a fixed test value; the value is not copied here."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "postgrest",
-      "what": "A literal JWT secret is written at nix/tools/loadtest.nix:108 and nix/tools/loadtest.nix:115.",
-      "why": "The load test scripts sign requests with a fixed test secret; the value is not copied here."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "postgrest",
-      "what": "A literal JWT secret is written at test/memory/memory-tests.sh:14 and test/io/config.py:14.",
-      "why": "Test helpers use fixed test secrets; the values are not copied here."
-    },
-    {
       "class": "other_kind",
       "unit": "postgrest",
-      "what": "Load tests postgrest-loadtest-against (.github/workflows/test.yaml:171) and postgrest-loadtest-pool (.github/workflows/test.yaml:218).",
-      "why": "They measure throughput with vegeta and report to the step summary; they are benchmarks, not tests with a pass result per case."
-    },
-    {
-      "class": "other_kind",
-      "unit": "postgrest",
-      "what": "Checks treefmt --ci (.github/workflows/check.yaml:34), hsie check-aliases (.github/workflows/check.yaml:36), postgrest-commitlint (.github/workflows/check.yaml:60), nix flake check (.github/workflows/test.yaml:241) and the docs spellcheck and dictcheck (.github/workflows/docs.yaml:58).",
-      "why": "Formatting, lint and spelling checks are not tests, builds or starts."
-    },
-    {
-      "class": "other_kind",
-      "unit": "postgrest",
-      "what": "Release bundle creation, architecture-specific pushes (.github/workflows/release.yaml:112,150) and postgrest-push-cachix (nix/tools/devTools.nix:63).",
-      "why": "The multi-line release and cache operations have additional inputs beyond the manifest publication steps."
-    },
-    {
-      "class": "port_not_declared",
-      "unit": "postgrest-docs",
-      "what": "postgrest-docs-serve (nix/tools/docs.nix:110) names no port.",
-      "why": "The live-reload server takes its default port, which no file of the repository writes."
+      "what": "Checks treefmt --ci (.github/workflows/check.yaml:34), hsie check-aliases (.github/workflows/check.yaml:36), postgrest-commitlint (.github/workflows/check.yaml:60), nix flake check (.github/workflows/test.yaml:241), weeder (nix/tools/tests.nix:193), the docs spellcheck and dictcheck (.github/workflows/docs.yaml:58 and :60), the weekly link check (.github/workflows/linkcheck.yaml:26) and postgrest-docs-check (nix/tools/docs.nix:181).",
+      "why": "Formatting, lint, spelling and link checks are not tests, builds or starts; the flake declares no checks output (flake.nix:39-64), so nix flake check only evaluates it."
     },
     {
       "class": "outside_repository",
@@ -3104,8 +6172,26 @@
     {
       "class": "not_established",
       "unit": "postgrest",
-      "what": "PGRST_APP_SETTINGS_* variables are open-ended (src/library/PostgREST/Config.hs:376).",
-      "why": "Any suffix becomes an app.settings.* transaction setting, so the names cannot be listed."
+      "what": "PGRST_APP_SETTINGS_* (src/library/PostgREST/Config.hs:376) and the libpq variables other than those listed (docs/references/configuration.rst:672) are open-ended.",
+      "why": "Any suffix becomes an app.settings.* transaction setting, and libpq reads its own variables when db-uri does not say a parameter; only the names the repository writes are in the list."
+    },
+    {
+      "class": "other_kind",
+      "unit": "postgrest",
+      "what": "Wrapper and maintenance scripts of the Nix shell: postgrest-clean (nix/tools/cabalTools.nix:25), postgrest-watch (nix/tools/devTools.nix:25), postgrest-with-all (nix/tools/withTools.nix:187), postgrest-with-pgrst (nix/tools/withTools.nix:240), postgrest-with-monitor (nix/tools/withTools.nix:321), postgrest-coverage-draft-overlay (nix/tools/tests.nix:266), postgrest-loadtest-report (nix/tools/loadtest.nix:304), postgrest-loadtest-report-load (nix/tools/loadtest.nix:324), postgrest-dump-minimal-imports (nix/tools/devTools.nix:93), postgrest-hsie-minimal-imports (nix/tools/devTools.nix:115), postgrest-hsie-graph-modules (nix/tools/devTools.nix:128), postgrest-hsie-graph-symbols (nix/tools/devTools.nix:139), postgrest-time-curl (nix/tools/devTools.nix:150), postgrest-parallel-curl (nix/tools/devTools.nix:175), postgrest-gen-ctags (nix/tools/devTools.nix:199), postgrest-gen-jwt (nix/tools/devTools.nix:211), postgrest-gen-secret (nix/tools/devTools.nix:266), postgrest-nixpkgs-upgrade (nix/tools/nixpkgsTools.nix:13). The backport workflow (.github/workflows/backport.yaml:52) only opens a pull request.",
+      "why": "They wrap another command, draw graphs, clean, upgrade pins, make test tokens or print reports: none is a test, build, start, preparation, debug session or publication."
+    },
+    {
+      "class": "not_established",
+      "unit": "postgrest",
+      "what": "The key db-use-legacy-gucs (test/io/configs/no-defaults-env.yaml:26) and PGRST_NOT_EXISTING (test/io/conftest.py:34) are set by tests and not listed as variables.",
+      "why": "No line of src/library reads them: the first is a removed option (CHANGELOG.md:666), the second is there to prove that unknown names are ignored."
+    },
+    {
+      "class": "not_established",
+      "unit": "postgrest",
+      "what": "nix/README.md names three things that the tree does not have: the argument memory of shell.nix (line 149), the script postgrest-test-doctest (line 172, the real name is postgrest-test-doctests) and the file test/io/configs/simple.conf (line 110).",
+      "why": "The page is behind the scripts; the commands written with those names are not listed, the real scripts are."
     }
   ]
 }

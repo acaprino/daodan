@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "indicatif",
   "commit": "e42a8031e837efa55642c410b20be83738d9f304",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -17,12 +17,28 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/rust.yml:44",
       "has": "cargo test",
-      "what": "Runs all feature-gated tests, including the in-memory terminal renderer suite.",
+      "what": "Runs all tests with every feature: unit tests, the in-memory terminal suites of tests/ and the documentation examples.",
       "env": {
         "CLICOLOR_FORCE": "1"
       },
       "in_daodan": "not measured",
-      "runner": "cargo test"
+      "runner": "cargo test",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust stable, or beta in one Linux job",
+            "at": ".github/workflows/rust.yml:43"
+          }
+        ],
+        "env": [
+          {
+            "name": "CLICOLOR_FORCE",
+            "at": ".github/workflows/rust.yml:11"
+          }
+        ]
+      },
+      "configured_in": ".github/workflows/rust.yml:19",
+      "note": "Five of the seven matrix jobs run it: stable Rust on Linux, macOS and Windows, beta Rust on Linux, and the Linux entry with the ARM target. That entry changes nothing, since the step reads neither target nor use-cross."
     },
     {
       "kind": "tests",
@@ -36,12 +52,28 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/rust.yml:44",
       "has": "cargo test",
-      "what": "Runs the default-feature tests in the Linux stable leg.",
+      "what": "Runs the tests with the default features, in one Linux job.",
       "env": {
         "CLICOLOR_FORCE": "1"
       },
       "in_daodan": "not measured",
-      "runner": "cargo test"
+      "runner": "cargo test",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust stable",
+            "at": ".github/workflows/rust.yml:43"
+          }
+        ],
+        "env": [
+          {
+            "name": "CLICOLOR_FORCE",
+            "at": ".github/workflows/rust.yml:11"
+          }
+        ]
+      },
+      "configured_in": ".github/workflows/rust.yml:24",
+      "note": "Without the feature in_memory, tests/render.rs and tests/width_cjk.rs compile to nothing: tests/spinner.rs, tests/multi-autodrop.rs, the unit tests and the documentation examples remain."
     },
     {
       "kind": "tests",
@@ -56,12 +88,28 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/rust.yml:44",
       "has": "cargo test",
-      "what": "Tests the library without defaults in the Linux stable leg.",
+      "what": "Runs the tests without the default features, in one Linux job.",
       "env": {
         "CLICOLOR_FORCE": "1"
       },
       "in_daodan": "not measured",
-      "runner": "cargo test"
+      "runner": "cargo test",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust stable",
+            "at": ".github/workflows/rust.yml:43"
+          }
+        ],
+        "env": [
+          {
+            "name": "CLICOLOR_FORCE",
+            "at": ".github/workflows/rust.yml:11"
+          }
+        ]
+      },
+      "configured_in": ".github/workflows/rust.yml:27",
+      "note": "The suites of the feature in_memory and the tests of Unicode widths are left out."
     },
     {
       "kind": "builds",
@@ -78,7 +126,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/rust.yml:59",
       "has": "cross build --target",
-      "what": "Cross-compiles the library for the ARM target with all features.",
+      "what": "Cross-compiles the library for ARMv5 Linux with all features. No test runs on that target.",
       "env": {
         "CLICOLOR_FORCE": "1"
       },
@@ -86,11 +134,17 @@
       "needs": {
         "tools": [
           {
-            "name": "Rust armv5te-unknown-linux-gnueabi target and cross",
+            "name": "Rust armv5te-unknown-linux-gnueabi target",
+            "at": ".github/workflows/rust.yml:57"
+          },
+          {
+            "name": "cross",
             "at": ".github/workflows/rust.yml:58"
           }
         ]
-      }
+      },
+      "configured_in": ".github/workflows/rust.yml:51",
+      "note": "cross runs the build in a container, so a container engine is needed too. No line of the repository says it."
     },
     {
       "kind": "builds",
@@ -106,7 +160,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/rust.yml:68",
       "has": "cargo check --lib --all-features",
-      "what": "Checks the feature-enabled library with the minimum Rust compiler.",
+      "what": "Compile-checks the library with all features on the oldest supported Rust.",
       "env": {
         "CLICOLOR_FORCE": "1"
       },
@@ -119,6 +173,584 @@
           }
         ]
       }
+    },
+    {
+      "kind": "builds",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "doc",
+        "--no-deps",
+        "--document-private-items"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust.yml:81",
+      "has": "cargo doc --no-deps --document-private-items",
+      "what": "Builds the API documentation with the default features and fails on a rustdoc warning. Nothing is published.",
+      "env": {
+        "CLICOLOR_FORCE": "1",
+        "RUSTDOCFLAGS": "-Dwarnings"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust stable",
+            "at": ".github/workflows/rust.yml:76"
+          }
+        ],
+        "env": [
+          {
+            "name": "RUSTDOCFLAGS",
+            "at": ".github/workflows/rust.yml:83"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust.yml:41",
+      "has": "dtolnay/rust-toolchain@master",
+      "what": "Installs the Rust channel of the matrix: stable or beta.",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dtolnay/rust-toolchain@master",
+        "job": "test",
+        "step": 2
+      },
+      "also_in": [
+        ".github/workflows/rust.yml:74"
+      ],
+      "note": "The lint job uses the same action for stable Rust, with rustfmt and clippy.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust.yml:55",
+      "has": "dtolnay/rust-toolchain@stable",
+      "what": "Installs stable Rust with the ARMv5 Linux target.",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dtolnay/rust-toolchain@stable",
+        "job": "cross",
+        "step": 2
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust.yml:58",
+      "has": "taiki-e/install-action@cross",
+      "what": "Installs cross for the ARM build.",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "taiki-e/install-action@cross",
+        "job": "cross",
+        "step": 3
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/rust.yml:65",
+      "has": "dtolnay/rust-toolchain@master",
+      "what": "Installs Rust 1.85, the oldest supported version.",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "dtolnay/rust-toolchain@master",
+        "job": "msrv",
+        "step": 2
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/cargowrap.rs:20",
+      "has": "process::Command::new(\"cargo\")",
+      "what": "Release build that the example cargowrap starts to show its output in a spinner.",
+      "note": "It runs in the folder from which the example was started. From the root of the repository it builds this crate.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--example",
+        "single"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/single.rs:6",
+      "has": "fn main()",
+      "what": "Starts the shortest example: one bar that counts to 1024.",
+      "interface": "Example programs",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.85 or newer",
+            "at": "Cargo.toml:5"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--example",
+        "multi"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/multi.rs:8",
+      "has": "fn main()",
+      "what": "Starts three bars in one group, moved by several threads.",
+      "interface": "Example programs",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.85 or newer",
+            "at": "Cargo.toml:5"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--example",
+        "tokio"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/tokio.rs:7",
+      "has": "fn main()",
+      "what": "Starts a bar moved by a Tokio timer on a single-thread runtime.",
+      "interface": "Example programs",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.85 or newer",
+            "at": "Cargo.toml:5"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--example",
+        "cargo"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/cargo.rs:37",
+      "has": "fn main()",
+      "what": "Starts an imitation of the output of a Cargo build, with four worker threads.",
+      "interface": "Example programs",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.85 or newer",
+            "at": "Cargo.toml:5"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--example",
+        "cargowrap"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/cargowrap.rs:7",
+      "has": "pub fn main()",
+      "what": "Starts a spinner that shows the lines of a real cargo build --release.",
+      "interface": "Example programs",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.85 or newer",
+            "at": "Cargo.toml:5"
+          },
+          {
+            "name": "cargo on the path",
+            "at": "examples/cargowrap.rs:20"
+          }
+        ]
+      },
+      "note": "It runs a real release build in the current folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--example",
+        "download-continued"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/download-continued.rs:7",
+      "has": "fn main()",
+      "what": "Starts a simulated download that resumes from a middle position.",
+      "interface": "Example programs",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.85 or newer",
+            "at": "Cargo.toml:5"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--example",
+        "download-speed"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/download-speed.rs:7",
+      "has": "fn main()",
+      "what": "Starts a simulated download with its speed and remaining time.",
+      "interface": "Example programs",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.85 or newer",
+            "at": "Cargo.toml:5"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--example",
+        "download"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/download.rs:7",
+      "has": "fn main()",
+      "what": "Starts a simulated download with a custom key for the remaining time.",
+      "interface": "Example programs",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.85 or newer",
+            "at": "Cargo.toml:5"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--example",
+        "fastbar"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/fastbar.rs:17",
+      "has": "fn main()",
+      "what": "Starts a bar with about a million quick steps and prints the elapsed time.",
+      "interface": "Example programs",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.85 or newer",
+            "at": "Cargo.toml:5"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--example",
+        "finebars"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/finebars.rs:7",
+      "has": "fn main()",
+      "what": "Starts five bars side by side in different characters.",
+      "interface": "Example programs",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.85 or newer",
+            "at": "Cargo.toml:5"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--example",
+        "iterator"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/iterator.rs:6",
+      "has": "fn main()",
+      "what": "Starts three loops that show progress through the iterator wrapper.",
+      "interface": "Example programs",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.85 or newer",
+            "at": "Cargo.toml:5"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--example",
+        "log"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/log.rs:6",
+      "has": "fn main()",
+      "what": "Starts a bar that prints 100 log lines above itself.",
+      "interface": "Example programs",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.85 or newer",
+            "at": "Cargo.toml:5"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--example",
+        "long-spinner"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/long-spinner.rs:6",
+      "has": "fn main()",
+      "what": "Starts a spinner that ticks by itself for five seconds.",
+      "interface": "Example programs",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.85 or newer",
+            "at": "Cargo.toml:5"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--example",
+        "morebars"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/morebars.rs:7",
+      "has": "fn main()",
+      "what": "Starts a main bar and adds a new bar for each of its five steps.",
+      "interface": "Example programs",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.85 or newer",
+            "at": "Cargo.toml:5"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--example",
+        "multi-tree"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/multi-tree.rs:89",
+      "has": "fn main()",
+      "what": "Starts a tree of bars that grows while they advance.",
+      "interface": "Example programs",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.85 or newer",
+            "at": "Cargo.toml:5"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--example",
+        "yarnish"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/yarnish.rs:35",
+      "has": "pub fn main()",
+      "what": "Starts an imitation of the output of a Yarn install, with a bar and four spinners.",
+      "interface": "Example programs",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.85 or newer",
+            "at": "Cargo.toml:5"
+          }
+        ]
+      },
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "indicatif",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--example",
+        "multi-tree-ext",
+        "--",
+        "--bottom-alignment"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/multi-tree-ext.rs:177",
+      "has": "cargo run --example multi-tree-ext -- --bottom-alignment",
+      "what": "Starts a tree of bars that grows and shrinks, aligned to the bottom.",
+      "interface": "Example programs",
+      "needs": {
+        "tools": [
+          {
+            "name": "Rust 1.85 or newer",
+            "at": "Cargo.toml:5"
+          }
+        ]
+      },
+      "note": "Without --bottom-alignment, its only option (examples/multi-tree-ext.rs:166), the tree is aligned to the top.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -127,13 +759,85 @@
       "secret": false,
       "required": false,
       "read_in": [
-        ".github/workflows/rust.yml:11"
+        ".github/workflows/rust.yml:44",
+        ".github/workflows/rust.yml:59",
+        ".github/workflows/rust.yml:68",
+        ".github/workflows/rust.yml:81"
       ],
       "default_in": null,
       "units": [
         "indicatif"
       ],
-      "what": "CI forces console color output for reproducible progress rendering."
+      "what": "CI sets it for every job to keep colours in output that is not a terminal. No line of this repository reads it: the crate console and the tools of the jobs do.",
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/rust.yml:11",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "RUSTDOCFLAGS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/rust.yml:81"
+      ],
+      "default_in": null,
+      "units": [
+        "indicatif"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/rust.yml:83",
+          "how": "literal"
+        }
+      ],
+      "what": "Flags for rustdoc, read by Cargo. CI turns the warnings of the documentation into errors."
+    },
+    {
+      "name": "CARGO_MANIFEST_DIR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/iter.rs:487"
+      ],
+      "default_in": null,
+      "units": [
+        "indicatif"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": [],
+      "what": "Folder of the crate, given by Cargo at compile time. Only one unit test reads it, to open Cargo.toml as a sample file."
+    },
+    {
+      "name": "TERM",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/draw_target.rs:80"
+      ],
+      "default_in": null,
+      "units": [
+        "indicatif"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "set_in": [],
+      "what": "Kind of terminal, given by the terminal itself. When it is unset or dumb, a bar on standard error or output stays hidden (src/draw_target.rs:76). The read is inside is_dumb of the crate console."
     }
   ],
   "logins": [],
@@ -142,13 +846,37 @@
       "class": "no_debug",
       "unit": "indicatif",
       "what": "No debugger workflow is declared.",
-      "why": "CI covers tests and compatibility; examples provide local interactive targets."
+      "why": "The tree has no .vscode, .idea or .run folder, Cargo.toml has no [profile] section and no file names gdb, lldb or a debug flag."
     },
     {
       "class": "other_kind",
       "unit": "indicatif",
-      "what": "Formatting, clippy, documentation and dependency audit run separately.",
-      "why": "These workflow jobs are analysis and documentation, outside application startup and executable tests."
+      "what": "Format, lint and dependency audit: cargo fmt --all -- --check (.github/workflows/rust.yml:78), cargo clippy --all-targets --all-features -- -D warnings (.github/workflows/rust.yml:79) and the action cargo-deny (.github/workflows/rust.yml:89) with the licences of deny.toml.",
+      "why": "They check the source or the dependencies and are none of the command kinds."
+    },
+    {
+      "class": "no_login",
+      "unit": "indicatif",
+      "what": "The library has no login.",
+      "why": "It draws on the terminal of the program that uses it. src/ and examples/ hold no account, session or network call, and the workflow uses no secret."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "indicatif",
+      "what": "How the crate is published on crates.io.",
+      "why": "README.md:4 and Cargo.toml:11 point to published versions, but no workflow, script or page names cargo publish, a release tool or a registry token. docs.rs then builds the documentation by itself, with the settings of Cargo.toml:45."
+    },
+    {
+      "class": "not_established",
+      "unit": "indicatif",
+      "what": "No command builds the crate for wasm32.",
+      "why": "Cargo.toml:34 and src/lib.rs:311 declare the target, but the workflow builds only for the hosts and for ARMv5 Linux, and no page gives a command."
+    },
+    {
+      "class": "not_established",
+      "unit": "indicatif",
+      "what": "The other variables that the crate console may read for colours are not listed.",
+      "why": "The source only uses the styles of console (src/style.rs:384) and names two of its variables: TERM in a comment (src/draw_target.rs:76) and CLICOLOR_FORCE in CI (.github/workflows/rust.yml:11). Any other name is in that crate, whose code is not in the checkout."
     }
   ]
 }

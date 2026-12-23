@@ -4219,7 +4219,7 @@
       "unit": "@karakeep/shared-react",
       "name": "react",
       "declared": "^19.2.1",
-      "resolved": null,
+      "resolved": "19.3.0",
       "scope": "peer",
       "declared_in": "packages/shared-react/package.json"
     },
@@ -4227,7 +4227,7 @@
       "unit": "@karakeep/shared-react",
       "name": "react-dom",
       "declared": "^19.2.1",
-      "resolved": null,
+      "resolved": "19.3.0",
       "scope": "peer",
       "declared_in": "packages/shared-react/package.json"
     },
@@ -4235,7 +4235,7 @@
       "unit": "@karakeep/shared-react",
       "name": "react-native",
       "declared": "0.88.1",
-      "resolved": null,
+      "resolved": "0.88.1",
       "scope": "peer",
       "declared_in": "packages/shared-react/package.json"
     },
@@ -4758,6 +4758,11 @@
       "evidence": "apps/mobile/vitest.config.mts"
     },
     {
+      "name": "Tailwind CSS",
+      "unit": "@karakeep/mobile",
+      "evidence": "apps/mobile/tailwind.config.js"
+    },
+    {
       "name": "React",
       "unit": "@karakeep/browser-extension",
       "evidence": "apps/browser-extension/package.json"
@@ -4771,6 +4776,11 @@
       "name": "Tailwind CSS",
       "unit": "@karakeep/browser-extension",
       "evidence": "apps/browser-extension/tailwind.config.js"
+    },
+    {
+      "name": "CRXJS",
+      "unit": "@karakeep/browser-extension",
+      "evidence": "apps/browser-extension/vite.config.ts"
     },
     {
       "name": "Commander",
@@ -4806,6 +4816,11 @@
       "name": "React",
       "unit": "@karakeep/landing",
       "evidence": "apps/landing/astro.config.ts"
+    },
+    {
+      "name": "Tailwind CSS",
+      "unit": "@karakeep/landing",
+      "evidence": "apps/landing/tailwind.config.ts"
     },
     {
       "name": "Docusaurus",
@@ -4972,13 +4987,15 @@
         "@karakeep/browser-extension",
         "@karakeep/cli",
         "@karakeep/e2e_tests",
+        "@karakeep/shared-react",
         "@karakeep/benchmarks",
         "@karakeep/seed-snapshot"
       ],
       "evidence": [
         "packages/api/routes/trpc.ts",
         "apps/browser-extension/src/utils/trpc.ts",
-        "apps/cli/src/lib/trpc.ts"
+        "apps/cli/src/lib/trpc.ts",
+        "packages/shared-react/providers/trpc-provider.tsx"
       ]
     },
     {
@@ -4992,12 +5009,59 @@
         "@karakeep/sdk",
         "@karakeep/mcp",
         "@karakeep/compare-models",
-        "@karakeep/e2e_tests"
+        "@karakeep/e2e_tests",
+        "@karakeep/cli",
+        "@karakeep/web"
       ],
       "evidence": [
         "packages/api/index.ts",
         "apps/mcp/src/shared.ts",
-        "packages/sdk/src/index.ts"
+        "packages/sdk/src/index.ts",
+        "apps/cli/src/commands/assets.ts",
+        "apps/web/components/public/lists/PublicListHeader.tsx"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "/api/assets",
+      "provided_by": [
+        "@karakeep/web",
+        "@karakeep/api"
+      ],
+      "used_by": [
+        "@karakeep/web",
+        "@karakeep/mobile",
+        "@karakeep/browser-extension",
+        "@karakeep/cli",
+        "@karakeep/seed-snapshot"
+      ],
+      "evidence": [
+        "packages/api/routes/assets.ts",
+        "apps/mobile/lib/upload.ts",
+        "apps/browser-extension/src/utils/singlefile.ts",
+        "apps/web/lib/hooks/upload-file.ts",
+        "apps/cli/src/commands/migrate.ts",
+        "tools/seed-snapshot/src/index.ts"
+      ]
+    },
+    {
+      "kind": "http-route",
+      "key": "/api/auth/*",
+      "provided_by": [
+        "@karakeep/web"
+      ],
+      "used_by": [
+        "@karakeep/web",
+        "@karakeep/e2e_tests",
+        "@karakeep/benchmarks",
+        "@karakeep/seed-snapshot"
+      ],
+      "evidence": [
+        "apps/web/app/api/auth/[...all]/route.tsx",
+        "apps/web/lib/auth/client.ts",
+        "packages/e2e_tests/utils/api.ts",
+        "packages/benchmarks/src/trpc.ts",
+        "tools/seed-snapshot/src/index.ts"
       ]
     },
     {

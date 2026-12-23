@@ -254,6 +254,11 @@
    "name": "FFmpeg",
    "kind": "cli",
    "evidence": "app/common/config.py#L44"
+  },
+  {
+   "name": "Media stream servers",
+   "kind": "api",
+   "evidence": "app/common/media_parser.py#L83"
   }
  ],
  "needs": {

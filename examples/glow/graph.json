@@ -7,7 +7,7 @@
       "root": ".",
       "manifest": "go.mod",
       "tool": "go",
-      "lockfile": null,
+      "lockfile": "go.sum",
       "languages": [
         "go",
         "yaml"
@@ -17,16 +17,55 @@
           "tool": "go",
           "version": "1.27.4",
           "declared_in": "go.mod:3"
+        },
+        {
+          "tool": "go",
+          "version": "stable",
+          "declared_in": ".github/workflows/coverage.yml:16"
+        },
+        {
+          "tool": "go",
+          "version": "stable",
+          "declared_in": ".github/workflows/build.yml:17"
+        },
+        {
+          "tool": "go",
+          "version": "1.21+",
+          "declared_in": "README.md:113"
+        },
+        {
+          "tool": "task",
+          "version": "3",
+          "declared_in": "Taskfile.yaml:3"
+        },
+        {
+          "tool": "goreleaser",
+          "version": "2",
+          "declared_in": ".goreleaser.yml:3"
         }
       ],
       "technologies": [
-        "Go",
-        "Cobra",
-        "Viper",
+        "golang",
+        "cobra",
+        "viper",
         "Glamour",
         "Bubble Tea",
         "Bubbles",
-        "Lip Gloss"
+        "Lip Gloss",
+        "ultraviolet",
+        "gitcha",
+        "fsnotify",
+        "charmbracelet-log",
+        "caarlos0-env",
+        "sahilm-fuzzy",
+        "atotto-clipboard",
+        "mvdan-sh",
+        "mango-cobra",
+        "task",
+        "docker",
+        "goreleaser",
+        "golangcilint",
+        "github.actions"
       ],
       "runnable": true,
       "description": "Terminal Markdown reader: a Cobra command line that renders Markdown with Glamour and a Bubble Tea browser and pager for local files.",
@@ -43,24 +82,156 @@
       "name": "GitHub README API",
       "type": "servizio o API",
       "declared_in": "github.go:28",
-      "registry": "github"
+      "registry": "github",
+      "used_by": [
+        "github.go:28",
+        "github.go:46"
+      ]
     },
     {
       "name": "Gitlab README API",
       "type": "servizio o API",
       "declared_in": "gitlab.go:30",
-      "registry": "gitlab"
+      "registry": "gitlab",
+      "used_by": [
+        "gitlab.go:30",
+        "gitlab.go:50"
+      ]
     },
     {
       "name": "Requested Markdown host",
       "type": "servizio o API",
-      "declared_in": "main.go:104"
+      "declared_in": "main.go:104",
+      "used_by": [
+        "main.go:104"
+      ]
     },
     {
       "name": "Github Actions",
       "type": "servizio o API",
       "declared_in": ".github/workflows/coverage.yml:1",
-      "registry": "github.actions"
+      "registry": "github.actions",
+      "used_by": [
+        ".github/workflows/build.yml",
+        ".github/workflows/coverage.yml",
+        ".github/workflows/dependabot-sync.yml",
+        ".github/workflows/goreleaser.yml",
+        ".github/workflows/lint-sync.yml",
+        ".github/workflows/lint.yml"
+      ]
+    },
+    {
+      "name": "Image host",
+      "type": "servizio o API",
+      "declared_in": "ui/config.go:29",
+      "used_by": [
+        "main.go:336",
+        "ui/pager.go:676"
+      ]
+    },
+    {
+      "name": "Coveralls",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/coverage.yml:24",
+      "registry": "coveralls",
+      "used_by": [
+        ".github/workflows/coverage.yml:24"
+      ]
+    },
+    {
+      "name": "Charm shared workflows",
+      "type": "servizio o API",
+      "declared_in": ".goreleaser.yml:7",
+      "used_by": [
+        ".github/workflows/build.yml:7",
+        ".github/workflows/build.yml:10",
+        ".github/workflows/build.yml:15",
+        ".github/workflows/build.yml:20",
+        ".github/workflows/build.yml:23",
+        ".github/workflows/goreleaser.yml:16",
+        ".github/workflows/dependabot-sync.yml:13",
+        ".github/workflows/lint-sync.yml:13"
+      ]
+    },
+    {
+      "name": "GitHub releases",
+      "type": "servizio o API",
+      "declared_in": "README.md:101",
+      "registry": "github",
+      "used_by": [
+        ".github/workflows/goreleaser.yml:16",
+        ".github/workflows/goreleaser.yml:20"
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/goreleaser.yml:18",
+      "registry": "docker-hub",
+      "used_by": [
+        ".github/workflows/goreleaser.yml:16"
+      ]
+    },
+    {
+      "name": "Gemfury",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/goreleaser.yml:22",
+      "used_by": [
+        ".github/workflows/goreleaser.yml:16"
+      ]
+    },
+    {
+      "name": "Snapcraft",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/goreleaser.yml:25",
+      "used_by": [
+        ".github/workflows/goreleaser.yml:16"
+      ]
+    },
+    {
+      "name": "Google Container Registry",
+      "type": "servizio o API",
+      "declared_in": "Dockerfile:1",
+      "registry": "google-container-registry",
+      "used_by": [
+        "Dockerfile:1"
+      ]
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "declared_in": ".github/dependabot.yml:4",
+      "registry": "dependabot",
+      "used_by": [
+        ".github/dependabot.yml:4",
+        ".github/dependabot.yml:22",
+        ".github/dependabot.yml:36"
+      ]
+    },
+    {
+      "name": "External pager",
+      "type": "altro",
+      "declared_in": "main.go:363",
+      "used_by": [
+        "main.go:375"
+      ]
+    },
+    {
+      "name": "Text editor",
+      "type": "altro",
+      "declared_in": "config_cmd.go:11",
+      "used_by": [
+        "config_cmd.go:51",
+        "ui/editor.go:18"
+      ]
+    },
+    {
+      "name": "System clipboard",
+      "type": "dispositivo",
+      "declared_in": "ui/pager.go:19",
+      "used_by": [
+        "ui/pager.go:318"
+      ]
     }
   ],
   "entry_points": {
@@ -68,7 +239,50 @@
       {
         "module": "charm.land/glow/v3",
         "symbol": "main.go::main",
-        "at": "main.go:442"
+        "at": "main.go:442",
+        "what": "Opens the log file and runs the Cobra command."
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "command": "glow",
+        "role": "open the file list of the current folder",
+        "handler": "main.go::execute",
+        "at": "main.go:250"
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "command": "glow <folder>",
+        "role": "open the file list of a folder",
+        "handler": "main.go::execute",
+        "at": "main.go:260"
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "command": "glow <file or URL>",
+        "role": "render one document",
+        "handler": "main.go::executeArg",
+        "at": "main.go:268"
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "command": "glow config",
+        "role": "edit glow.yml, or the file of --config",
+        "handler": "config_cmd.go::configCmd",
+        "at": "config_cmd.go:33"
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "command": "glow man",
+        "role": "hidden: print the manual page",
+        "handler": "man_cmd.go::manCmd",
+        "at": "man_cmd.go:13"
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "command": "glow completion",
+        "role": "print a shell completion script, a command supplied by Cobra",
+        "handler": "main.go::init",
+        "at": "main.go:465"
       }
     ],
     "tui": [
@@ -78,10 +292,321 @@
         "at": "ui/ui.go:30"
       }
     ],
-    "build": [
+    "container": [
       {
         "module": "charm.land/glow/v3",
-        "at": "README.md:118"
+        "at": "Dockerfile:3",
+        "name": "Image entry point",
+        "what": "Runs /usr/local/bin/glow, copied from the build context."
+      }
+    ],
+    "screen": [
+      {
+        "module": "charm.land/glow/v3",
+        "name": "File list",
+        "at": "ui/stash.go:659",
+        "symbol": "ui/stash.go::view",
+        "what": "Found documents, filter field, pages and help."
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "name": "Document pager",
+        "at": "ui/pager.go:420",
+        "symbol": "ui/pager.go::View",
+        "what": "Rendered document, status bar and help."
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "name": "Error screen",
+        "at": "ui/ui.go:381",
+        "symbol": "ui/ui.go::errorView",
+        "what": "Fatal error, after which any key exits, or the last error of the list."
+      }
+    ],
+    "action": [
+      {
+        "module": "charm.land/glow/v3",
+        "label": "enter",
+        "at": "ui/stash.go:519",
+        "handler": "ui/stash.go::openMarkdown",
+        "does": "opens the selected document",
+        "in": "ui/stash.go"
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "label": "/",
+        "at": "ui/stash.go:532",
+        "handler": "ui/stash.go::handleDocumentBrowsing",
+        "does": "starts the filter of the list",
+        "in": "ui/stash.go"
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "label": "e",
+        "at": "ui/stash.go:508",
+        "handler": "ui/editor.go::openEditor",
+        "does": "opens the selected document in the editor",
+        "in": "ui/stash.go"
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "label": "F",
+        "at": "ui/stash.go:503",
+        "handler": "ui/ui.go::findLocalFiles",
+        "does": "searches the files again",
+        "in": "ui/stash.go"
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "label": "tab, L",
+        "at": "ui/stash.go:482",
+        "handler": "ui/stash.go::handleDocumentBrowsing",
+        "does": "shows the next section",
+        "in": "ui/stash.go"
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "label": "shift+tab, H",
+        "at": "ui/stash.go:493",
+        "handler": "ui/stash.go::handleDocumentBrowsing",
+        "does": "shows the previous section",
+        "in": "ui/stash.go"
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "label": "?",
+        "at": "ui/stash.go:550",
+        "handler": "ui/stash.go::handleDocumentBrowsing",
+        "does": "shows the full help of the list",
+        "in": "ui/stash.go"
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "label": "!",
+        "at": "ui/stash.go:555",
+        "handler": "ui/stash.go::handleDocumentBrowsing",
+        "does": "shows the last error",
+        "in": "ui/stash.go"
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "label": "e",
+        "at": "ui/pager.go:302",
+        "handler": "ui/editor.go::openEditor",
+        "does": "opens the document in the editor at the current line",
+        "in": "ui/pager.go"
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "label": "c",
+        "at": "ui/pager.go:314",
+        "handler": "ui/pager.go::update",
+        "does": "copies the Markdown source",
+        "in": "ui/pager.go"
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "label": "r",
+        "at": "ui/pager.go:321",
+        "handler": "ui/stash.go::loadLocalMarkdown",
+        "does": "reads the document again",
+        "in": "ui/pager.go"
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "label": "?",
+        "at": "ui/pager.go:324",
+        "handler": "ui/pager.go::toggleHelp",
+        "does": "shows the help of the pager",
+        "in": "ui/pager.go"
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "label": "esc",
+        "at": "ui/ui.go:240",
+        "handler": "ui/ui.go::unloadDocument",
+        "does": "goes back from a document to the list",
+        "in": "ui/ui.go"
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "label": "left, h, delete",
+        "at": "ui/ui.go:271",
+        "handler": "ui/ui.go::unloadDocument",
+        "does": "goes back from a document to the list",
+        "in": "ui/ui.go"
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "label": "r",
+        "at": "ui/ui.go:245",
+        "handler": "ui/ui.go::Init",
+        "does": "empties the list and searches again",
+        "in": "ui/ui.go"
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "label": "q",
+        "at": "ui/ui.go:257",
+        "handler": "ui/ui.go::Update",
+        "does": "quits",
+        "in": "ui/ui.go"
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "label": "ctrl+c",
+        "at": "ui/ui.go:281",
+        "handler": "ui/ui.go::Update",
+        "does": "quits from any state",
+        "in": "ui/ui.go"
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "label": "ctrl+z",
+        "at": "ui/ui.go:277",
+        "handler": "ui/ui.go::Update",
+        "does": "suspends the program",
+        "in": "ui/ui.go"
+      }
+    ],
+    "event": [
+      {
+        "module": "charm.land/glow/v3",
+        "at": "ui/pager.go:759",
+        "symbol": "ui/pager.go::watchFile",
+        "what": "A write or create event of the open file reloads it."
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "at": "ui/ui.go:303",
+        "symbol": "ui/ui.go::Update",
+        "what": "The answer of the terminal to the kitty query turns images on."
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "at": "ui/ui.go:286",
+        "symbol": "ui/ui.go::Update",
+        "what": "A new terminal size lays out the screens and renders the document again."
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "at": "ui/pager.go:400",
+        "symbol": "ui/pager.go::editorFinishedMsg",
+        "what": "The end of the editor reloads the document."
+      }
+    ],
+    "signal": [
+      {
+        "module": "charm.land/glow/v3",
+        "at": "ui/rawpaint_unix.go:27",
+        "symbol": "ui/rawpaint_unix.go::winchNotify",
+        "what": "SIGWINCH sends the new size to the program when the raw painter is in use."
+      }
+    ],
+    "workflow": [
+      {
+        "module": "charm.land/glow/v3",
+        "name": "build",
+        "at": ".github/workflows/build.yml:3",
+        "triggers": [
+          "push",
+          "pull_request"
+        ]
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "name": "coverage",
+        "at": ".github/workflows/coverage.yml:2",
+        "triggers": [
+          "push",
+          "pull_request"
+        ]
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "name": "lint",
+        "at": ".github/workflows/lint.yml:2",
+        "triggers": [
+          "push",
+          "pull_request"
+        ]
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "name": "goreleaser",
+        "at": ".github/workflows/goreleaser.yml:5",
+        "triggers": [
+          "push (tags v*.*.*)"
+        ]
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "name": "dependabot-sync",
+        "at": ".github/workflows/dependabot-sync.yml:2",
+        "triggers": [
+          "schedule 0 0 * * 0",
+          "workflow_dispatch"
+        ]
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "name": "lint-sync",
+        "at": ".github/workflows/lint-sync.yml:2",
+        "triggers": [
+          "schedule 0 0 * * 0",
+          "workflow_dispatch"
+        ]
+      }
+    ],
+    "test": [
+      {
+        "module": "charm.land/glow/v3",
+        "at": "glow_test.go:10",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Flags and the variable that enables remote images."
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "at": "url_test.go:5",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "README addresses of GitHub and GitLab. Every case is skipped at url_test.go:17 because it needs the network."
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "at": "ui/pager_test.go:8",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Text sizing in the pager."
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "at": "ui/rawpaint_test.go:14",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Raw frame painter and its model."
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "at": "ui/ui_test.go:24",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Models of the interface, run in the process with an output buffer: images, remote images from a local test server, resize."
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "at": "utils/graphics_test.go:13",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Graphics protocol detection and base addresses."
+      },
+      {
+        "module": "charm.land/glow/v3",
+        "at": "utils/textsize_test.go:51",
+        "runner": "go test",
+        "scope": "unit",
+        "what": "Text sizing sequences."
       }
     ]
   },
@@ -121,6 +646,55 @@
       "method": "GET",
       "to": "Requested Markdown host",
       "what": "Read the user-selected document URL"
+    },
+    {
+      "caller": "main.go:336",
+      "at": "main.go:336",
+      "method": "GET",
+      "to": "Image host",
+      "what": "Glamour fetches the remote images of the direct output, only with loadRemoteImages"
+    },
+    {
+      "caller": "ui/pager.go:676",
+      "at": "ui/pager.go:676",
+      "method": "GET",
+      "to": "Image host",
+      "what": "Glamour fetches the remote images in the second rendering of the pager"
+    },
+    {
+      "caller": "main.go:375",
+      "at": "main.go:375",
+      "kind": "child process",
+      "to": "External pager",
+      "what": "Run PAGER, or less -r, with the rendered text on standard input"
+    },
+    {
+      "caller": "config_cmd.go:51",
+      "at": "config_cmd.go:51",
+      "kind": "child process",
+      "to": "Text editor",
+      "what": "Edit the configuration file"
+    },
+    {
+      "caller": "ui/editor.go:18",
+      "at": "ui/editor.go:18",
+      "kind": "child process",
+      "to": "Text editor",
+      "what": "Edit a document"
+    },
+    {
+      "caller": "ui/pager.go:318",
+      "at": "ui/pager.go:318",
+      "kind": "system clipboard",
+      "to": "System clipboard",
+      "what": "Copy the Markdown source"
+    },
+    {
+      "caller": ".github/workflows/coverage.yml:24",
+      "at": ".github/workflows/coverage.yml:24",
+      "kind": "command line tool",
+      "to": "Coveralls",
+      "what": "Upload the coverage profile"
     }
   ],
   "stores": {
@@ -131,16 +705,68 @@
         "main.go:529"
       ],
       "writes": [
-        "config_cmd.go:86"
-      ]
+        "config_cmd.go:79",
+        "config_cmd.go:85"
+      ],
+      "what": "User configuration. The first folder of GLOW_CONFIG_HOME, XDG_CONFIG_HOME and the user folders of the platform receives the default file when none is found."
     },
     "local markdown": {
       "kind": "filesystem",
       "reads": [
+        "main.go:129",
         "main.go:151",
+        "ui/ui.go:186",
+        "ui/ui.go:427",
+        "ui/ui.go:429",
         "ui/stash.go:847"
       ],
-      "writes": []
+      "writes": [],
+      "declared_in": "ui/ui.go:24",
+      "what": "Documents of the person. The program never writes them."
+    },
+    "glow.log": {
+      "kind": "text log file",
+      "declared_in": "log.go:18",
+      "reads": [
+        "Taskfile.yaml:20",
+        "Taskfile.yaml:22"
+      ],
+      "writes": [
+        "log.go:32"
+      ],
+      "what": "In the user's cache folder, appended at every run with level debug."
+    },
+    "style JSON": {
+      "kind": "JSON file",
+      "declared_in": "main.go:471",
+      "reads": [
+        "main.go:167",
+        "utils/utils.go:128"
+      ],
+      "writes": [],
+      "what": "Stylesheet of the person, named by --style, the style setting or GLAMOUR_STYLE."
+    },
+    "local images": {
+      "kind": "filesystem",
+      "declared_in": "main.go:307",
+      "reads": [
+        "main.go:307",
+        "ui/pager.go:692"
+      ],
+      "writes": [],
+      "what": "Image files a document names with a relative path. Glow gives Glamour the base folder, and Glamour opens the files."
+    },
+    "image cache": {
+      "kind": "in-memory cache",
+      "declared_in": "ui/pager.go:157",
+      "reads": [
+        "ui/pager.go:672"
+      ],
+      "writes": [
+        "ui/pager.go:177",
+        "ui/pager.go:203"
+      ],
+      "what": "Images of the open document, kept across renders and replaced with the document."
     }
   },
   "config": [
@@ -155,12 +781,220 @@
     {
       "at": "ui/config.go:29",
       "what": "Remote images require opt-in."
+    },
+    {
+      "at": "main.go:516",
+      "what": "GLOW_CONFIG_HOME, then XDG_CONFIG_HOME, then the user folders of the platform are searched for glow.yml."
+    },
+    {
+      "at": "config_cmd.go:16",
+      "what": "Default glow.yml: style, mouse, pager, width, all and loadRemoteImages."
+    },
+    {
+      "at": "main.go:494",
+      "what": "Built-in defaults: style auto, automatic width, all files, images on with at most 20 rows, remote images off."
+    },
+    {
+      "at": "main.go:468",
+      "what": "Flag --config. The settings are read before the flags, so it only names the file that glow config creates and edits."
+    },
+    {
+      "at": "main.go:189",
+      "what": "The pager and tui settings exclude each other."
+    },
+    {
+      "at": "utils/textsize.go:37",
+      "what": "GLOW_TEXT_SIZING forces enlarged headings on or off."
+    },
+    {
+      "at": ".goreleaser.yml:5",
+      "what": "GoReleaser settings included from charmbracelet/meta."
+    },
+    {
+      "at": ".golangci.yml:1",
+      "what": "Rules of golangci-lint."
+    },
+    {
+      "key": "PAGER",
+      "kind": "environment variable",
+      "declared_in": [
+        "main.go:363"
+      ],
+      "reads": [
+        "main.go:363"
+      ]
+    },
+    {
+      "key": "GLOW_CONFIG_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "main.go:516"
+      ],
+      "reads": [
+        "main.go:516"
+      ]
+    },
+    {
+      "key": "XDG_CONFIG_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "main.go:512"
+      ],
+      "reads": [
+        "main.go:512"
+      ]
+    },
+    {
+      "key": "GLOW_TEXT_SIZING",
+      "kind": "environment variable",
+      "declared_in": [
+        "utils/textsize.go:37"
+      ],
+      "reads": [
+        "utils/textsize.go:37"
+      ]
+    },
+    {
+      "key": "TERM",
+      "kind": "environment variable",
+      "declared_in": [
+        "utils/graphics.go:97"
+      ],
+      "reads": [
+        "utils/graphics.go:97",
+        "utils/textsize.go:47",
+        "utils/textsize.go:57"
+      ]
+    },
+    {
+      "key": "TERM_PROGRAM",
+      "kind": "environment variable",
+      "declared_in": [
+        "utils/graphics.go:103"
+      ],
+      "reads": [
+        "utils/graphics.go:103",
+        "utils/textsize.go:56"
+      ]
+    },
+    {
+      "key": "KITTY_WINDOW_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "utils/graphics.go:94"
+      ],
+      "reads": [
+        "utils/graphics.go:94",
+        "utils/textsize.go:55"
+      ]
+    },
+    {
+      "key": "GHOSTTY_RESOURCES_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "utils/graphics.go:101"
+      ],
+      "reads": [
+        "utils/graphics.go:101"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:18"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:18"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:19"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:19"
+      ]
+    },
+    {
+      "key": "PERSONAL_ACCESS_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:20",
+        ".github/workflows/dependabot-sync.yml:17"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:20",
+        ".github/workflows/dependabot-sync.yml:17"
+      ]
+    },
+    {
+      "key": "GORELEASER_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:21",
+        ".github/workflows/build.yml:12"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:21",
+        ".github/workflows/build.yml:12"
+      ]
+    },
+    {
+      "key": "FURY_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:22"
+      ]
+    },
+    {
+      "key": "NFPM_GPG_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:23"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:23"
+      ]
+    },
+    {
+      "key": "NFPM_PASSPHRASE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:24"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:24"
+      ]
+    },
+    {
+      "key": "SNAPCRAFT_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/goreleaser.yml:25"
+      ],
+      "reads": [
+        ".github/workflows/goreleaser.yml:25"
+      ]
     }
   ],
   "gaps": [
     {
       "what": "No server routes",
       "why": "This terminal application reads provided documents and calls remote servers as a client."
+    },
+    {
+      "what": "The keys that only move, page or confirm are not listed as actions.",
+      "why": "They are 14 key cases: 9 in ui/stash.go (lines 459, 462, 466, 471, 476, 573, 575, 596 and 599) and 5 in ui/pager.go (lines 286, 291, 293, 296 and 299). Bubbles adds the default keys of its viewport and paginator, which the checkout does not hold."
+    },
+    {
+      "what": "What a release builds and where it publishes.",
+      "why": ".goreleaser.yml:7 includes a configuration of charmbracelet/meta and goreleaser.yml:16 calls a workflow of it. Docker Hub, Gemfury and Snapcraft are listed because goreleaser.yml:18-25 passes a credential for each."
     }
   ]
 }

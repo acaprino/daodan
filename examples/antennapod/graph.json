@@ -124,7 +124,7 @@
         "workmanager"
       ],
       "runnable": true,
-      "description": "The AntennaPod podcast manager for Android phones, tablets and Android Auto: activities, fragments and the application class, in free and play flavors.",
+      "description": "The AntennaPod podcast manager for Android phones, tablets and Android Auto: activities, fragments and the application class, in free and play flavors. The Android client exposes native component and deep-link entry points. The fragment and dialog lists identify concrete Fragment and DialogFragment classes. Inline dialogs belong to their calling screen.",
       "category": "module",
       "kind": "app",
       "surfaces": [
@@ -185,7 +185,7 @@
         "product-flavors-free-play",
         "spotbugs",
         "view-binding",
-        "wear-compose",
+        "compose-for-wear-os",
         "wear-compose-material3",
         "wear-os",
         "wearable-data-layer"
@@ -1761,8 +1761,8 @@
       ],
       "runnable": false,
       "description": "The translated string resources of the app, with no code of its own.",
-      "category": "support",
-      "kind": "config",
+      "category": "module",
+      "kind": "library",
       "surfaces": []
     },
     {
@@ -2035,6 +2035,265 @@
     }
   ],
   "module_edges": [
+    {
+      "from": ":",
+      "to": ":app",
+      "kind": "workspace-member",
+      "at": "settings.gradle:19",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":app-wearos",
+      "kind": "workspace-member",
+      "at": "settings.gradle:20",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":event",
+      "kind": "workspace-member",
+      "at": "settings.gradle:22",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":model",
+      "kind": "workspace-member",
+      "at": "settings.gradle:23",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":system",
+      "kind": "workspace-member",
+      "at": "settings.gradle:24",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":net:common",
+      "kind": "workspace-member",
+      "at": "settings.gradle:26",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":net:discovery",
+      "kind": "workspace-member",
+      "at": "settings.gradle:27",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":net:download:service-interface",
+      "kind": "workspace-member",
+      "at": "settings.gradle:28",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":net:download:service",
+      "kind": "workspace-member",
+      "at": "settings.gradle:29",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":net:ssl",
+      "kind": "workspace-member",
+      "at": "settings.gradle:30",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":net:sync:gpoddernet",
+      "kind": "workspace-member",
+      "at": "settings.gradle:31",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":net:sync:service-interface",
+      "kind": "workspace-member",
+      "at": "settings.gradle:32",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":net:sync:service",
+      "kind": "workspace-member",
+      "at": "settings.gradle:33",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":net:sync:wear-interface",
+      "kind": "workspace-member",
+      "at": "settings.gradle:34",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":parser:feed",
+      "kind": "workspace-member",
+      "at": "settings.gradle:36",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":parser:media",
+      "kind": "workspace-member",
+      "at": "settings.gradle:37",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":parser:transcript",
+      "kind": "workspace-member",
+      "at": "settings.gradle:38",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":playback:base",
+      "kind": "workspace-member",
+      "at": "settings.gradle:40",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":playback:cast",
+      "kind": "workspace-member",
+      "at": "settings.gradle:41",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":playback:service",
+      "kind": "workspace-member",
+      "at": "settings.gradle:42",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":storage:database",
+      "kind": "workspace-member",
+      "at": "settings.gradle:44",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":storage:database-maintenance-service",
+      "kind": "workspace-member",
+      "at": "settings.gradle:45",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":storage:importexport",
+      "kind": "workspace-member",
+      "at": "settings.gradle:46",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":storage:preferences",
+      "kind": "workspace-member",
+      "at": "settings.gradle:47",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":ui:app-start-intent",
+      "kind": "workspace-member",
+      "at": "settings.gradle:49",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":ui:chapters",
+      "kind": "workspace-member",
+      "at": "settings.gradle:50",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":ui:common",
+      "kind": "workspace-member",
+      "at": "settings.gradle:51",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":ui:discovery",
+      "kind": "workspace-member",
+      "at": "settings.gradle:52",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":ui:echo",
+      "kind": "workspace-member",
+      "at": "settings.gradle:53",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":ui:episodes",
+      "kind": "workspace-member",
+      "at": "settings.gradle:54",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":ui:glide",
+      "kind": "workspace-member",
+      "at": "settings.gradle:55",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":ui:i18n",
+      "kind": "workspace-member",
+      "at": "settings.gradle:56",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":ui:notifications",
+      "kind": "workspace-member",
+      "at": "settings.gradle:57",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":ui:preferences",
+      "kind": "workspace-member",
+      "at": "settings.gradle:58",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":ui:statistics",
+      "kind": "workspace-member",
+      "at": "settings.gradle:59",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":ui:widget",
+      "kind": "workspace-member",
+      "at": "settings.gradle:60",
+      "via": "gradle-workspace-member"
+    },
+    {
+      "from": ":",
+      "to": ":ui:transcript",
+      "kind": "workspace-member",
+      "at": "settings.gradle:61",
+      "via": "gradle-workspace-member"
+    },
     {
       "from": ":app",
       "to": ":event",
@@ -2536,7 +2795,7 @@
     {
       "from": ":playback:base",
       "to": ":storage:preferences",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "at": "playback/base/build.gradle:22"
     },
     {
@@ -2698,7 +2957,7 @@
     {
       "from": ":storage:database",
       "to": ":parser:feed",
-      "kind": "dependency",
+      "kind": "dev-dependency",
       "at": "storage/database/build.gradle:33"
     },
     {
@@ -3116,18 +3375,170 @@
     {
       "from": ":app",
       "to": ":playback:service",
-      "kind": "dependency",
-      "at": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/PlaybackController.java:23",
+      "kind": "ipc",
+      "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/video/Media3VideoPlayerActivity.java:189",
       "note": "MediaController binding to Media3PlaybackService",
       "via": "media3-service"
     },
     {
+      "from": ":storage:database",
+      "to": ":playback:service",
+      "kind": "ipc",
+      "at": "storage/database/src/main/java/de/danoeh/antennapod/storage/database/DBWriter.java:155",
+      "note": "Media button broadcast that stops playback when the playing episode is deleted, received by Media3MediaButtonReceiver",
+      "via": "android-intent"
+    },
+    {
+      "from": ":ui:widget",
+      "to": ":playback:service",
+      "kind": "ipc",
+      "at": "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/WidgetUpdater.java:112",
+      "note": "Pending intents of the widget buttons, addressed to Media3PlaybackService by class name",
+      "via": "android-intent"
+    },
+    {
+      "from": ":playback:cast",
+      "to": ":playback:service",
+      "kind": "ipc",
+      "at": "playback/cast/src/play/java/de/danoeh/antennapod/playback/cast/ServiceStartingMediaRouteActionProvider.java:39",
+      "note": "The Cast button of the play flavor starts Media3PlaybackService by class name",
+      "via": "android-intent"
+    },
+    {
+      "from": ":ui:widget",
+      "to": ":app",
+      "kind": "ipc",
+      "at": "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/WidgetUpdater.java:74",
+      "note": "Pending intents that open MainActivity and PlaybackSpeedDialogActivity",
+      "via": "android-intent"
+    },
+    {
+      "from": ":net:download:service",
+      "to": ":app",
+      "kind": "ipc",
+      "at": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/NewEpisodesNotification.java:74",
+      "note": "Notification intent that opens MainActivity by class name",
+      "via": "android-intent"
+    },
+    {
       "from": ":playback:service",
-      "to": ":ui:widget",
-      "kind": "dependency",
-      "at": "ui/widget/src/main/AndroidManifest.xml:20",
-      "note": "AppWidget update broadcast and WidgetUpdaterWorker trigger",
-      "via": "widget-broadcast"
+      "to": ":app",
+      "kind": "ipc",
+      "at": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/Media3PlaybackService.java:274",
+      "note": "Session activity intent that opens MainActivity",
+      "via": "android-intent"
+    },
+    {
+      "from": ":ui:discovery",
+      "to": ":app",
+      "kind": "ipc",
+      "at": "ui/discovery/src/main/java/de/danoeh/antennapod/ui/discovery/DiscoveryFragment.java:127",
+      "note": "Intent that opens OnlineFeedViewActivity with the chosen feed",
+      "via": "android-intent"
+    },
+    {
+      "from": ":ui:statistics",
+      "to": ":app",
+      "kind": "ipc",
+      "at": "ui/statistics/src/main/java/de/danoeh/antennapod/ui/statistics/feed/FeedStatisticsDialogFragment.java:37",
+      "note": "Intent that opens the feed in MainActivity",
+      "via": "android-intent"
+    },
+    {
+      "from": ":ui:chapters",
+      "to": ":parser:media",
+      "kind": "dev-dependency",
+      "at": "ui/chapters/build.gradle:11",
+      "note": "The unit tests read the test resources of :parser:media",
+      "via": "gradle-test-resources"
+    },
+    {
+      "from": ":",
+      "to": ":ui:preferences",
+      "kind": "codegen",
+      "at": "scripts/createContributors.py:28",
+      "note": "createContributors.py writes assets/developers.csv and assets/translators.csv of the About screens",
+      "via": "maintainer-script"
+    },
+    {
+      "from": ":storage:database",
+      "to": ":app",
+      "kind": "message",
+      "at": "storage/database/src/main/java/de/danoeh/antennapod/storage/database/DBWriter.java:358",
+      "note": "QueueEvent, FeedItemEvent, FeedListUpdateEvent, FeedEvent, DownloadLogEvent and PlaybackHistoryEvent refresh the screens after a write",
+      "via": "eventbus"
+    },
+    {
+      "from": ":storage:database",
+      "to": ":playback:service",
+      "kind": "message",
+      "at": "storage/database/src/main/java/de/danoeh/antennapod/storage/database/DBWriter.java:110",
+      "note": "FeedItemEvent stops the playback when the file of the playing episode is gone (Media3PlaybackService.feedItemsUpdated)",
+      "via": "eventbus"
+    },
+    {
+      "from": ":playback:service",
+      "to": ":app",
+      "kind": "message",
+      "at": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/Media3PlaybackService.java:870",
+      "note": "StreamingConfirmationEvent opens the confirmation of MainActivity; position, status, speed, buffer, error and sleep timer events refresh the player screens",
+      "via": "eventbus"
+    },
+    {
+      "from": ":app",
+      "to": ":playback:service",
+      "kind": "message",
+      "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/feed/preferences/FeedSettingsPreferenceFragment.java:228",
+      "note": "VolumeAdaptionChangedEvent, SkipIntroEndingChangedEvent and SpeedPresetChangedEvent apply the settings of a podcast to the running playback",
+      "via": "eventbus"
+    },
+    {
+      "from": ":net:download:service",
+      "to": ":app",
+      "kind": "message",
+      "at": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/EpisodeDownloadWorker.java:238",
+      "note": "MessageEvent of a failed download shown by the open screen; FeedUpdateRunningEvent drives the refresh indicator",
+      "via": "eventbus"
+    },
+    {
+      "from": ":net:sync:service",
+      "to": ":app",
+      "kind": "message",
+      "at": "net/sync/service/src/main/java/de/danoeh/antennapod/net/sync/service/SyncService.java:327",
+      "note": "MessageEvent of a failed synchronization shown by the open screen",
+      "via": "eventbus"
+    },
+    {
+      "from": ":net:sync:service",
+      "to": ":ui:preferences",
+      "kind": "message",
+      "at": "net/sync/service/src/main/java/de/danoeh/antennapod/net/sync/service/SyncService.java:92",
+      "note": "SyncServiceEvent shows the state of the synchronization in its settings screen",
+      "via": "eventbus"
+    },
+    {
+      "from": ":storage:importexport",
+      "to": ":app",
+      "kind": "message",
+      "at": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/AutomaticDatabaseExportWorker.java:108",
+      "note": "MessageEvent of a failed automatic backup shown by the open screen",
+      "via": "eventbus"
+    },
+    {
+      "from": ":net:sync:service",
+      "to": ":app",
+      "kind": "ipc",
+      "at": "net/sync/service/src/main/java/de/danoeh/antennapod/net/sync/service/SyncService.java:331",
+      "note": "Error notification that opens the launch activity of the app",
+      "via": "android-intent"
+    },
+    {
+      "from": ":storage:importexport",
+      "to": ":app",
+      "kind": "ipc",
+      "at": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/AutomaticDatabaseExportWorker.java:112",
+      "note": "Error notification that opens the launch activity of the app",
+      "via": "android-intent"
     }
   ],
   "externals": [
@@ -3135,12 +3546,18 @@
       "name": "Podcast RSS and media servers",
       "kind": "http",
       "declared_in": [
-        "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java:248"
+        "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java:250"
       ],
       "used_by": [
         "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java::HttpDownloader",
         "ui/chapters/src/main/java/de/danoeh/antennapod/ui/chapters/ChapterUtils.java::ChapterUtils",
-        "ui/transcript/src/main/java/de/danoeh/antennapod/ui/transcript/TranscriptUtils.java::TranscriptUtils"
+        "ui/transcript/src/main/java/de/danoeh/antennapod/ui/transcript/TranscriptUtils.java::TranscriptUtils",
+        "net/common/src/main/java/de/danoeh/antennapod/net/common/RedirectChecker.java::RedirectChecker",
+        "playback/service/src/main/java/de/danoeh/antennapod/playback/service/internal/ExoPlayerUtils.java::ExoPlayerUtils",
+        "app/src/main/java/de/danoeh/antennapod/ui/episodeslist/MediaSizeLoader.java::MediaSizeLoader",
+        "ui/glide/src/main/java/de/danoeh/antennapod/ui/glide/ApOkHttpUrlLoader.java::ApOkHttpUrlLoader",
+        "ui/glide/src/main/java/de/danoeh/antennapod/ui/glide/ChapterImageModelLoader.java::ChapterImageModelLoader",
+        "ui/glide/src/main/java/de/danoeh/antennapod/ui/glide/ResizingOkHttpStreamFetcher.java::loadData"
       ],
       "type": "servizio o API"
     },
@@ -3234,14 +3651,90 @@
       "kind": "http",
       "declared_in": [
         ".github/workflows/checks.yml:4",
-        "scripts/getChangelog.py:16",
-        "scripts/createContributors.py:16"
+        "scripts/getChangelog.py:13",
+        "scripts/createContributors.py:16",
+        "scripts/createScreenshots.sh:37",
+        ".github/workflows/checks.yml:42"
       ],
       "used_by": [
         "scripts/getChangelog.py",
-        "scripts/createContributors.py"
+        "scripts/createContributors.py",
+        "scripts/createScreenshots.sh",
+        ".github/workflows/checks.yml",
+        "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/about/DevelopersFragment.java::DevelopersFragment"
       ],
       "type": "servizio o API"
+    },
+    {
+      "name": "Google Play",
+      "kind": "publish",
+      "declared_in": [
+        "app/build.gradle:146"
+      ],
+      "used_by": [
+        "app/build.gradle"
+      ],
+      "type": "servizio o API"
+    },
+    {
+      "name": "Google Maven",
+      "kind": "package-registry",
+      "declared_in": [
+        "settings.gradle:3",
+        "settings.gradle:13"
+      ],
+      "used_by": [
+        "settings.gradle"
+      ],
+      "type": "servizio o API"
+    },
+    {
+      "name": "Maven Central",
+      "registry": "maven-central",
+      "kind": "package-registry",
+      "declared_in": [
+        "settings.gradle:4",
+        "settings.gradle:14"
+      ],
+      "used_by": [
+        "settings.gradle"
+      ],
+      "type": "servizio o API"
+    },
+    {
+      "name": "Gradle plugin portal and distributions",
+      "kind": "package-registry",
+      "declared_in": [
+        "settings.gradle:5",
+        "gradle/wrapper/gradle-wrapper.properties:3"
+      ],
+      "used_by": [
+        "settings.gradle",
+        "gradle/wrapper/gradle-wrapper.properties"
+      ],
+      "type": "servizio o API"
+    },
+    {
+      "name": "www.example.com",
+      "kind": "http",
+      "type": "servizio o API",
+      "declared_in": [
+        "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/ProxyDialog.java:270"
+      ],
+      "used_by": [
+        "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/ProxyDialog.java::test"
+      ]
+    },
+    {
+      "name": "picsum.photos",
+      "kind": "http",
+      "type": "servizio o API",
+      "declared_in": [
+        "ui/discovery/src/main/java/de/danoeh/antennapod/ui/discovery/FeedDiscoverAdapter.java:66"
+      ],
+      "used_by": [
+        "ui/discovery/src/main/java/de/danoeh/antennapod/ui/discovery/FeedDiscoverAdapter.java::getView"
+      ]
     }
   ],
   "entry_points": {
@@ -3398,6 +3891,13 @@
         "schedule": "every 3 days when export folder set (WorkManager PeriodicWorkRequest)",
         "at": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/AutomaticDatabaseExportWorker.java:43",
         "handler": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/AutomaticDatabaseExportWorker.java::AutomaticDatabaseExportWorker"
+      },
+      {
+        "module": ":",
+        "name": "Close issue/PR if no reply",
+        "schedule": "30 1 * * *",
+        "at": ".github/workflows/close-if-no-reply.yml:4",
+        "what": "actions/stale marks issues and pull requests labelled \"Needs: Reply\" after 7 days without an answer and closes them after 7 more"
       }
     ],
     "worker": [
@@ -3455,6 +3955,20 @@
         "name": "PlayerWidget",
         "at": "ui/widget/src/main/AndroidManifest.xml:16",
         "handler": "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/PlayerWidget.java::PlayerWidget"
+      },
+      {
+        "module": ":app",
+        "kind": "activity callback",
+        "name": "MainActivity.onNewIntent",
+        "at": "app/src/main/java/de/danoeh/antennapod/activity/MainActivity.java:781",
+        "handler": "app/src/main/java/de/danoeh/antennapod/activity/MainActivity.java::MainActivity.onNewIntent"
+      },
+      {
+        "module": ":app",
+        "kind": "event bus",
+        "name": "MainActivity.onEventMainThread",
+        "at": "app/src/main/java/de/danoeh/antennapod/activity/MainActivity.java:678",
+        "handler": "app/src/main/java/de/danoeh/antennapod/activity/MainActivity.java::MainActivity.onEventMainThread"
       }
     ],
     "deeplink": [
@@ -3481,6 +3995,12 @@
         "scheme": "itpc/pcast/feed/antennapod-subscribe",
         "at": "app/src/main/AndroidManifest.xml:213",
         "handler": "app/src/main/java/de/danoeh/antennapod/ui/screen/onlinefeedview/OnlineFeedViewActivity.java::OnlineFeedViewActivity"
+      },
+      {
+        "module": ":app",
+        "scheme": "https://www.subscribeonandroid.com/{feed}",
+        "at": "app/src/main/AndroidManifest.xml:238",
+        "handler": "app/src/main/java/de/danoeh/antennapod/ui/screen/onlinefeedview/OnlineFeedViewActivity.java::OnlineFeedViewActivity"
       }
     ],
     "ipc": [
@@ -3493,12 +4013,60 @@
         "declared_in": "net/sync/wear-interface/src/main/java/de/danoeh/antennapod/net/sync/wearinterface/WearDataPaths.java:4"
       },
       {
+        "module": ":app-wearos",
+        "transport": "Wearable MessageClient",
+        "method": "WearDataPaths (/now_playing, /queue, /downloads, /episodes, /subscriptions, /feed_episodes/*)",
+        "handler": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearDataListenerService.kt::onMessageReceived",
+        "at": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearDataListenerService.kt:10",
+        "declared_in": "net/sync/wear-interface/src/main/java/de/danoeh/antennapod/net/sync/wearinterface/WearDataPaths.java:4"
+      },
+      {
         "module": ":playback:service",
         "transport": "AndroidX Media3 MediaLibraryService / MediaBrowserService",
         "method": "onGetLibraryRoot / onGetChildren / onSearch",
         "handler": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/internal/MediaLibrarySessionCallback.java::onGetChildren",
         "at": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/internal/MediaLibrarySessionCallback.java:433",
         "declared_in": "playback/service/src/main/AndroidManifest.xml:28"
+      },
+      {
+        "module": ":app",
+        "transport": "Android intent filter",
+        "method": "VIEW or SEND of an OPML file (text/xml, text/x-opml, application/xml)",
+        "handler": "app/src/main/java/de/danoeh/antennapod/activity/OpmlImportActivity.java::OpmlImportActivity",
+        "at": "app/src/main/AndroidManifest.xml:151",
+        "declared_in": "app/src/main/AndroidManifest.xml:151"
+      },
+      {
+        "module": ":app",
+        "transport": "Android intent filter",
+        "method": "VIEW of a feed document (text/xml, application/rss+xml, application/atom+xml, application/xml)",
+        "handler": "app/src/main/java/de/danoeh/antennapod/ui/screen/onlinefeedview/OnlineFeedViewActivity.java::OnlineFeedViewActivity",
+        "at": "app/src/main/AndroidManifest.xml:193",
+        "declared_in": "app/src/main/AndroidManifest.xml:193"
+      },
+      {
+        "module": ":app",
+        "transport": "Android intent filter",
+        "method": "SEND of a text/plain address",
+        "handler": "app/src/main/java/de/danoeh/antennapod/ui/screen/onlinefeedview/OnlineFeedViewActivity.java::OnlineFeedViewActivity",
+        "at": "app/src/main/AndroidManifest.xml:243",
+        "declared_in": "app/src/main/AndroidManifest.xml:243"
+      },
+      {
+        "module": ":app",
+        "transport": "Android intent filter",
+        "method": "CREATE_SHORTCUT for a subscription",
+        "handler": "app/src/main/java/de/danoeh/antennapod/activity/SelectSubscriptionActivity.java::SelectSubscriptionActivity",
+        "at": "app/src/main/AndroidManifest.xml:262",
+        "declared_in": "app/src/main/AndroidManifest.xml:262"
+      },
+      {
+        "module": ":app",
+        "transport": "Android intent filter",
+        "method": "MEDIA_PLAY_FROM_SEARCH and MUSIC_PLAYER",
+        "handler": "app/src/main/java/de/danoeh/antennapod/activity/SplashActivity.java::SplashActivity",
+        "at": "app/src/main/AndroidManifest.xml:84",
+        "declared_in": "app/src/main/AndroidManifest.xml:84"
       }
     ],
     "test": [
@@ -4105,6 +4673,562 @@
         "module": ":",
         "at": ".github/workflows/create-changelog.yml:4",
         "what": "Manual workflow_dispatch changelog generator via scripts/getChangelog.py"
+      },
+      {
+        "module": ":",
+        "at": ".github/workflows/copilot-setup-steps.yml:4",
+        "what": "By hand, or on a push or pull request that changes the file: prepares the environment of the Copilot coding agent (JDK 21 and Gradle cache)"
+      },
+      {
+        "module": ":",
+        "at": ".github/workflows/pr-conventions.yml:4",
+        "what": "On pull requests: checks title, description and close keyword, turns one without a description into a draft, and lists the translators of Weblate pull requests"
+      },
+      {
+        "module": ":",
+        "at": ".github/workflows/assign-milestone.yml:4",
+        "what": "On a merged pull request into develop: assigns the next milestone to it and to the issues it closes"
+      },
+      {
+        "module": ":",
+        "at": ".github/workflows/issue-opened.yml:4",
+        "what": "On a new issue: labels bug reports and feature requests, and closes an issue that uses no template"
+      },
+      {
+        "module": ":",
+        "at": ".github/workflows/issue-closed.yml:4",
+        "what": "On a closed issue: removes the triage labels and, when it is closed as not planned, closes the linked pull requests"
+      },
+      {
+        "module": ":",
+        "at": ".github/workflows/issue-comment.yml:4",
+        "what": "On a new comment: answers people who ask to be assigned to an issue"
+      },
+      {
+        "module": ":",
+        "at": ".github/workflows/review-link-label.yml:4",
+        "what": "On a new or edited comment that links a Google Play review: adds the label \"Needs: Review reply\""
+      }
+    ],
+    "script": [
+      {
+        "module": ":",
+        "at": "scripts/createContributors.py:1",
+        "what": "Writes CONTRIBUTORS.md and the developer and translator lists of the About screens"
+      },
+      {
+        "module": ":",
+        "at": "scripts/createScreenshots.sh:1",
+        "what": "Installs the play debug build on a device and takes the store screenshots"
+      },
+      {
+        "module": ":",
+        "at": "scripts/generateModuleDiagram.sh:1",
+        "what": "Draws the module diagram from the build.gradle files with Graphviz"
+      },
+      {
+        "module": ":",
+        "at": "scripts/generateTranslationThreshold.sh:1",
+        "what": "Lists the languages that are translated for at least 40%"
+      },
+      {
+        "module": ":",
+        "at": "scripts/getChangelog.py:1",
+        "what": "Writes the changelog between two references from the GitHub GraphQL API"
+      },
+      {
+        "module": ":",
+        "at": ".github/workflows/errorPrinter.py:1",
+        "what": "Turns the Lint, Checkstyle and SpotBugs reports into error messages of the CI log"
+      },
+      {
+        "module": ":",
+        "at": ".github/workflows/runEmulatorTests.sh:1",
+        "what": "Runs the instrumented tests on an emulator, at most three times, in the debug or release build"
+      }
+    ],
+    "fragment": [
+      {
+        "module": ":app",
+        "name": "AddFeedFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/AddFeedFragment.java::AddFeedFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/AddFeedFragment.java:62"
+      },
+      {
+        "module": ":app",
+        "name": "AllEpisodesFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/AllEpisodesFragment.java::AllEpisodesFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/AllEpisodesFragment.java:31"
+      },
+      {
+        "module": ":app",
+        "name": "FavoritesFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/FavoritesFragment.java::FavoritesFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/FavoritesFragment.java:19"
+      },
+      {
+        "module": ":app",
+        "name": "InboxFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/InboxFragment.java::InboxFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/InboxFragment.java:35"
+      },
+      {
+        "module": ":app",
+        "name": "PlaybackHistoryFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/PlaybackHistoryFragment.java::PlaybackHistoryFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/PlaybackHistoryFragment.java:26"
+      },
+      {
+        "module": ":app",
+        "name": "SearchFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/SearchFragment.java::SearchFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/SearchFragment.java:67"
+      },
+      {
+        "module": ":app",
+        "name": "CompletedDownloadsFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/download/CompletedDownloadsFragment.java::CompletedDownloadsFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/download/CompletedDownloadsFragment.java:66"
+      },
+      {
+        "module": ":app",
+        "name": "NavDrawerFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/drawer/NavDrawerFragment.java::NavDrawerFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/drawer/NavDrawerFragment.java:75"
+      },
+      {
+        "module": ":app",
+        "name": "ItemFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/episode/ItemFragment.java::ItemFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/episode/ItemFragment.java:75"
+      },
+      {
+        "module": ":app",
+        "name": "ItemPagerFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/episode/ItemPagerFragment.java::ItemPagerFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/episode/ItemPagerFragment.java:39"
+      },
+      {
+        "module": ":app",
+        "name": "FeedInfoFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/feed/FeedInfoFragment.java::FeedInfoFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/feed/FeedInfoFragment.java:52"
+      },
+      {
+        "module": ":app",
+        "name": "FeedItemlistFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/feed/FeedItemlistFragment.java::FeedItemlistFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/feed/FeedItemlistFragment.java:83"
+      },
+      {
+        "module": ":app",
+        "name": "FeedSettingsFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/feed/preferences/FeedSettingsFragment.java::FeedSettingsFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/feed/preferences/FeedSettingsFragment.java:25"
+      },
+      {
+        "module": ":app",
+        "name": "FeedSettingsPreferenceFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/feed/preferences/FeedSettingsPreferenceFragment.java::FeedSettingsPreferenceFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/feed/preferences/FeedSettingsPreferenceFragment.java:58"
+      },
+      {
+        "module": ":app",
+        "name": "HomeFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/home/HomeFragment.java::HomeFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/home/HomeFragment.java:48"
+      },
+      {
+        "module": ":app",
+        "name": "DownloadsSection",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/home/sections/DownloadsSection.java::DownloadsSection",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/home/sections/DownloadsSection.java:39"
+      },
+      {
+        "module": ":app",
+        "name": "EchoSection",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/home/sections/EchoSection.java::EchoSection",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/home/sections/EchoSection.java:25"
+      },
+      {
+        "module": ":app",
+        "name": "EpisodesSurpriseSection",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/home/sections/EpisodesSurpriseSection.java::EpisodesSurpriseSection",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/home/sections/EpisodesSurpriseSection.java:38"
+      },
+      {
+        "module": ":app",
+        "name": "InboxSection",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/home/sections/InboxSection.java::InboxSection",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/home/sections/InboxSection.java:42"
+      },
+      {
+        "module": ":app",
+        "name": "QueueSection",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/home/sections/QueueSection.java::QueueSection",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/home/sections/QueueSection.java:37"
+      },
+      {
+        "module": ":app",
+        "name": "SubscriptionsSection",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/home/sections/SubscriptionsSection.java::SubscriptionsSection",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/home/sections/SubscriptionsSection.java:37"
+      },
+      {
+        "module": ":app",
+        "name": "AudioPlayerFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/audio/AudioPlayerFragment.java::AudioPlayerFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/audio/AudioPlayerFragment.java:79"
+      },
+      {
+        "module": ":app",
+        "name": "CoverFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/audio/CoverFragment.java::CoverFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/audio/CoverFragment.java:87"
+      },
+      {
+        "module": ":app",
+        "name": "ExternalPlayerFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/audio/ExternalPlayerFragment.java::ExternalPlayerFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/audio/ExternalPlayerFragment.java:40"
+      },
+      {
+        "module": ":app",
+        "name": "ItemDescriptionFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/audio/ItemDescriptionFragment.java::ItemDescriptionFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/audio/ItemDescriptionFragment.java:35"
+      },
+      {
+        "module": ":app",
+        "name": "DownloadsPreferencesFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences/DownloadsPreferencesFragment.java::DownloadsPreferencesFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences/DownloadsPreferencesFragment.java:16"
+      },
+      {
+        "module": ":app",
+        "name": "ImportExportPreferencesFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences/ImportExportPreferencesFragment.java::ImportExportPreferencesFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences/ImportExportPreferencesFragment.java:58"
+      },
+      {
+        "module": ":app",
+        "name": "MainPreferencesFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences/MainPreferencesFragment.java::MainPreferencesFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences/MainPreferencesFragment.java:23"
+      },
+      {
+        "module": ":app",
+        "name": "ParentalControlPreferencesFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences/ParentalControlPreferencesFragment.java::ParentalControlPreferencesFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences/ParentalControlPreferencesFragment.java:18"
+      },
+      {
+        "module": ":app",
+        "name": "PlaybackPreferencesFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences/PlaybackPreferencesFragment.java::PlaybackPreferencesFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences/PlaybackPreferencesFragment.java:19"
+      },
+      {
+        "module": ":app",
+        "name": "SwipePreferencesFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences/SwipePreferencesFragment.java::SwipePreferencesFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences/SwipePreferencesFragment.java:15"
+      },
+      {
+        "module": ":app",
+        "name": "UserInterfacePreferencesFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences/UserInterfacePreferencesFragment.java::UserInterfacePreferencesFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences/UserInterfacePreferencesFragment.java:28"
+      },
+      {
+        "module": ":app",
+        "name": "QueueFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/queue/QueueFragment.java::QueueFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/queue/QueueFragment.java:79"
+      },
+      {
+        "module": ":app",
+        "name": "SubscriptionFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/subscriptions/SubscriptionFragment.java::SubscriptionFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/subscriptions/SubscriptionFragment.java:60"
+      },
+      {
+        "module": ":ui:discovery",
+        "name": "DiscoveryFragment",
+        "symbol": "ui/discovery/src/main/java/de/danoeh/antennapod/ui/discovery/DiscoveryFragment.java::DiscoveryFragment",
+        "at": "ui/discovery/src/main/java/de/danoeh/antennapod/ui/discovery/DiscoveryFragment.java:46"
+      },
+      {
+        "module": ":ui:discovery",
+        "name": "OnlineSearchFragment",
+        "symbol": "ui/discovery/src/main/java/de/danoeh/antennapod/ui/discovery/OnlineSearchFragment.java::OnlineSearchFragment",
+        "at": "ui/discovery/src/main/java/de/danoeh/antennapod/ui/discovery/OnlineSearchFragment.java:30"
+      },
+      {
+        "module": ":ui:discovery",
+        "name": "QuickFeedDiscoveryFragment",
+        "symbol": "ui/discovery/src/main/java/de/danoeh/antennapod/ui/discovery/QuickFeedDiscoveryFragment.java::QuickFeedDiscoveryFragment",
+        "at": "ui/discovery/src/main/java/de/danoeh/antennapod/ui/discovery/QuickFeedDiscoveryFragment.java:36"
+      },
+      {
+        "module": ":ui:preferences",
+        "name": "AutoDownloadPreferencesFragment",
+        "symbol": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/AutoDownloadPreferencesFragment.java::AutoDownloadPreferencesFragment",
+        "at": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/AutoDownloadPreferencesFragment.java:7"
+      },
+      {
+        "module": ":ui:preferences",
+        "name": "AutomaticDeletionPreferencesFragment",
+        "symbol": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/AutomaticDeletionPreferencesFragment.java::AutomaticDeletionPreferencesFragment",
+        "at": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/AutomaticDeletionPreferencesFragment.java:13"
+      },
+      {
+        "module": ":ui:preferences",
+        "name": "NotificationPreferencesFragment",
+        "symbol": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/NotificationPreferencesFragment.java::NotificationPreferencesFragment",
+        "at": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/NotificationPreferencesFragment.java:8"
+      },
+      {
+        "module": ":ui:preferences",
+        "name": "AboutFragment",
+        "symbol": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/about/AboutFragment.java::AboutFragment",
+        "at": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/about/AboutFragment.java:17"
+      },
+      {
+        "module": ":ui:preferences",
+        "name": "ContributorsPagerFragment",
+        "symbol": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/about/ContributorsPagerFragment.java::ContributorsPagerFragment",
+        "at": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/about/ContributorsPagerFragment.java:21"
+      },
+      {
+        "module": ":ui:preferences",
+        "name": "DevelopersFragment",
+        "symbol": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/about/DevelopersFragment.java::DevelopersFragment",
+        "at": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/about/DevelopersFragment.java:22"
+      },
+      {
+        "module": ":ui:preferences",
+        "name": "LicensesFragment",
+        "symbol": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/about/LicensesFragment.java::LicensesFragment",
+        "at": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/about/LicensesFragment.java:31"
+      },
+      {
+        "module": ":ui:preferences",
+        "name": "SpecialThanksFragment",
+        "symbol": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/about/SpecialThanksFragment.java::SpecialThanksFragment",
+        "at": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/about/SpecialThanksFragment.java:22"
+      },
+      {
+        "module": ":ui:preferences",
+        "name": "TranslatorsFragment",
+        "symbol": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/about/TranslatorsFragment.java::TranslatorsFragment",
+        "at": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/about/TranslatorsFragment.java:19"
+      },
+      {
+        "module": ":ui:preferences",
+        "name": "BugReportFragment",
+        "symbol": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/bugreport/BugReportFragment.java::BugReportFragment",
+        "at": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/bugreport/BugReportFragment.java:40"
+      },
+      {
+        "module": ":ui:preferences",
+        "name": "SynchronizationPreferencesFragment",
+        "symbol": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/SynchronizationPreferencesFragment.java::SynchronizationPreferencesFragment",
+        "at": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/SynchronizationPreferencesFragment.java:39"
+      },
+      {
+        "module": ":ui:statistics",
+        "name": "StatisticsFragment",
+        "symbol": "ui/statistics/src/main/java/de/danoeh/antennapod/ui/statistics/StatisticsFragment.java::StatisticsFragment",
+        "at": "ui/statistics/src/main/java/de/danoeh/antennapod/ui/statistics/StatisticsFragment.java:40"
+      },
+      {
+        "module": ":ui:statistics",
+        "name": "DownloadStatisticsFragment",
+        "symbol": "ui/statistics/src/main/java/de/danoeh/antennapod/ui/statistics/downloads/DownloadStatisticsFragment.java::DownloadStatisticsFragment",
+        "at": "ui/statistics/src/main/java/de/danoeh/antennapod/ui/statistics/downloads/DownloadStatisticsFragment.java:29"
+      },
+      {
+        "module": ":ui:statistics",
+        "name": "FeedStatisticsFragment",
+        "symbol": "ui/statistics/src/main/java/de/danoeh/antennapod/ui/statistics/feed/FeedStatisticsFragment.java::FeedStatisticsFragment",
+        "at": "ui/statistics/src/main/java/de/danoeh/antennapod/ui/statistics/feed/FeedStatisticsFragment.java:34"
+      },
+      {
+        "module": ":ui:statistics",
+        "name": "SubscriptionStatisticsFragment",
+        "symbol": "ui/statistics/src/main/java/de/danoeh/antennapod/ui/statistics/subscriptions/SubscriptionStatisticsFragment.java::SubscriptionStatisticsFragment",
+        "at": "ui/statistics/src/main/java/de/danoeh/antennapod/ui/statistics/subscriptions/SubscriptionStatisticsFragment.java:35"
+      },
+      {
+        "module": ":ui:statistics",
+        "name": "YearsStatisticsFragment",
+        "symbol": "ui/statistics/src/main/java/de/danoeh/antennapod/ui/statistics/years/YearsStatisticsFragment.java::YearsStatisticsFragment",
+        "at": "ui/statistics/src/main/java/de/danoeh/antennapod/ui/statistics/years/YearsStatisticsFragment.java:29"
+      }
+    ],
+    "dialog": [
+      {
+        "module": ":app",
+        "name": "AllEpisodesFilterDialog",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/AllEpisodesFilterDialog.java::AllEpisodesFilterDialog",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/AllEpisodesFilterDialog.java:10"
+      },
+      {
+        "module": ":app",
+        "name": "FeedItemFilterDialog",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/FeedItemFilterDialog.java::FeedItemFilterDialog",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/FeedItemFilterDialog.java:10"
+      },
+      {
+        "module": ":app",
+        "name": "ChaptersFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/chapter/ChaptersFragment.java::ChaptersFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/chapter/ChaptersFragment.java:38"
+      },
+      {
+        "module": ":app",
+        "name": "DownloadLogDetailsDialog",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/download/DownloadLogDetailsDialog.java::DownloadLogDetailsDialog",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/download/DownloadLogDetailsDialog.java:31"
+      },
+      {
+        "module": ":app",
+        "name": "DownloadLogFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/download/DownloadLogFragment.java::DownloadLogFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/download/DownloadLogFragment.java:34"
+      },
+      {
+        "module": ":app",
+        "name": "ItemSortDialog",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/feed/ItemSortDialog.java::ItemSortDialog",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/feed/ItemSortDialog.java:20"
+      },
+      {
+        "module": ":app",
+        "name": "RemoveFeedDialog",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/feed/RemoveFeedDialog.java::RemoveFeedDialog",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/feed/RemoveFeedDialog.java:31"
+      },
+      {
+        "module": ":app",
+        "name": "SingleFeedSortDialog",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/feed/SingleFeedSortDialog.java::SingleFeedSortDialog",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/feed/SingleFeedSortDialog.java:13"
+      },
+      {
+        "module": ":app",
+        "name": "TagSettingsDialog",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/feed/preferences/TagSettingsDialog.java::TagSettingsDialog",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/feed/preferences/TagSettingsDialog.java:37"
+      },
+      {
+        "module": ":app",
+        "name": "PlaybackControlsDialog",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/PlaybackControlsDialog.java::PlaybackControlsDialog",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/PlaybackControlsDialog.java:27"
+      },
+      {
+        "module": ":app",
+        "name": "SleepTimerDialog",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/SleepTimerDialog.java::SleepTimerDialog",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/SleepTimerDialog.java:57"
+      },
+      {
+        "module": ":app",
+        "name": "TranscriptDialogFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/TranscriptDialogFragment.java::TranscriptDialogFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/TranscriptDialogFragment.java:44"
+      },
+      {
+        "module": ":app",
+        "name": "VariableSpeedDialog",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/VariableSpeedDialog.java::VariableSpeedDialog",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/VariableSpeedDialog.java:47"
+      },
+      {
+        "module": ":app",
+        "name": "RatingDialogFragment",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/rating/RatingDialogFragment.java::RatingDialogFragment",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/rating/RatingDialogFragment.java:21"
+      },
+      {
+        "module": ":app",
+        "name": "EpisodeListGlobalDefaultSortDialog",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/subscriptions/EpisodeListGlobalDefaultSortDialog.java::EpisodeListGlobalDefaultSortDialog",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/subscriptions/EpisodeListGlobalDefaultSortDialog.java:10"
+      },
+      {
+        "module": ":app",
+        "name": "SubscriptionsFilterDialog",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/subscriptions/SubscriptionsFilterDialog.java::SubscriptionsFilterDialog",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/subscriptions/SubscriptionsFilterDialog.java:31"
+      },
+      {
+        "module": ":app",
+        "name": "ShareDialog",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/share/ShareDialog.java::ShareDialog",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/share/ShareDialog.java:15"
+      },
+      {
+        "module": ":app",
+        "name": "AllEpisodesSortDialog",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/AllEpisodesFragment.java::AllEpisodesSortDialog",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/AllEpisodesFragment.java:147"
+      },
+      {
+        "module": ":app",
+        "name": "InboxSortDialog",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/InboxFragment.java::InboxSortDialog",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/InboxFragment.java:138"
+      },
+      {
+        "module": ":app",
+        "name": "DownloadsSortDialog",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/download/CompletedDownloadsFragment.java::DownloadsSortDialog",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/download/CompletedDownloadsFragment.java:396"
+      },
+      {
+        "module": ":app",
+        "name": "QueueSortDialog",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/queue/QueueFragment.java::QueueSortDialog",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/queue/QueueFragment.java:582"
+      },
+      {
+        "module": ":app",
+        "name": "RemoveFeedDialogClose",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/drawer/NavDrawerFragment.java::RemoveFeedDialogClose",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/drawer/NavDrawerFragment.java:207"
+      },
+      {
+        "module": ":app",
+        "name": "RemoveFeedDialogClose",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/feed/FeedItemlistFragment.java::RemoveFeedDialogClose",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/feed/FeedItemlistFragment.java:334"
+      },
+      {
+        "module": ":app",
+        "name": "InnerVariableSpeedDialog",
+        "symbol": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/PlaybackSpeedDialogActivity.java::InnerVariableSpeedDialog",
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/PlaybackSpeedDialogActivity.java:22"
+      },
+      {
+        "module": ":ui:preferences",
+        "name": "GpodderAuthenticationFragment",
+        "symbol": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/GpodderAuthenticationFragment.java::GpodderAuthenticationFragment",
+        "at": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/GpodderAuthenticationFragment.java:43"
+      },
+      {
+        "module": ":ui:preferences",
+        "name": "NextcloudAuthenticationFragment",
+        "symbol": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/NextcloudAuthenticationFragment.java::NextcloudAuthenticationFragment",
+        "at": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/NextcloudAuthenticationFragment.java:26"
+      },
+      {
+        "module": ":ui:statistics",
+        "name": "FeedStatisticsDialogFragment",
+        "symbol": "ui/statistics/src/main/java/de/danoeh/antennapod/ui/statistics/feed/FeedStatisticsDialogFragment.java::FeedStatisticsDialogFragment",
+        "at": "ui/statistics/src/main/java/de/danoeh/antennapod/ui/statistics/feed/FeedStatisticsDialogFragment.java:16"
       }
     ]
   },
@@ -4115,7 +5239,7 @@
       "method": "GET",
       "url": "https://itunes.apple.com/search",
       "caller": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesPodcastSearcher.java::ItunesPodcastSearcher",
-      "at": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesPodcastSearcher.java:24",
+      "at": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesPodcastSearcher.java:48",
       "to": "Apple Podcasts directory"
     },
     {
@@ -4123,7 +5247,7 @@
       "method": "GET",
       "url": "https://itunes.apple.com/lookup",
       "caller": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesPodcastSearcher.java::ItunesPodcastSearcher",
-      "at": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesPodcastSearcher.java:82",
+      "at": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesPodcastSearcher.java:87",
       "to": "Apple Podcasts directory"
     },
     {
@@ -4131,7 +5255,7 @@
       "method": "GET",
       "url": "https://itunes.apple.com/{country}/rss/toppodcasts/limit={limit}/explicit=true/json",
       "caller": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesTopListLoader.java::ItunesTopListLoader",
-      "at": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesTopListLoader.java:79",
+      "at": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/ItunesTopListLoader.java:85",
       "to": "Apple Podcasts directory"
     },
     {
@@ -4139,7 +5263,7 @@
       "method": "GET",
       "url": "https://api.podcastindex.org/api/1.0/search/byterm",
       "caller": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/PodcastIndexPodcastSearcher.java::PodcastIndexPodcastSearcher",
-      "at": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/PodcastIndexPodcastSearcher.java:29",
+      "at": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/PodcastIndexPodcastSearcher.java:48",
       "to": "PodcastIndex"
     },
     {
@@ -4147,7 +5271,7 @@
       "method": "GET",
       "url": "https://api.fyyd.de/0.2/search/podcast",
       "caller": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/FyydPodcastSearcher.java::FyydPodcastSearcher",
-      "at": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/FyydPodcastSearcher.java:22",
+      "at": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/FyydPodcastSearcher.java:37",
       "to": "fyyd"
     },
     {
@@ -4155,7 +5279,7 @@
       "method": "POST",
       "url": "https://{host}/api/2/auth/{username}/login.json",
       "caller": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java::GpodnetService",
-      "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:300",
+      "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:310",
       "to": "gPodder.net"
     },
     {
@@ -4163,23 +5287,47 @@
       "method": "GET",
       "url": "https://{host}/api/2/devices/{username}.json",
       "caller": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java::GpodnetService",
-      "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:93",
+      "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:95",
       "to": "gPodder.net"
     },
     {
       "kind": "http",
-      "method": "GET/POST",
+      "method": "GET",
       "url": "https://{host}/api/2/subscriptions/{username}/{deviceId}.json",
       "caller": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java::GpodnetService",
-      "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:158",
+      "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:195",
       "to": "gPodder.net"
     },
     {
       "kind": "http",
-      "method": "GET/POST",
+      "method": "POST",
+      "url": "https://{host}/api/2/subscriptions/{username}/{deviceId}.json",
+      "caller": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java::GpodnetService",
+      "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:168",
+      "to": "gPodder.net"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "https://{host}/api/2/devices/{username}/{deviceId}.json",
+      "caller": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java::GpodnetService",
+      "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:133",
+      "to": "gPodder.net"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
       "url": "https://{host}/api/2/episodes/{username}.json",
       "caller": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java::GpodnetService",
-      "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:235",
+      "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:276",
+      "to": "gPodder.net"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "https://{host}/api/2/episodes/{username}.json",
+      "caller": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java::GpodnetService",
+      "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:250",
       "to": "gPodder.net"
     },
     {
@@ -4187,15 +5335,24 @@
       "method": "POST",
       "url": "https://{host}/index.php/login/v2",
       "caller": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudLoginFlow.java::NextcloudLoginFlow",
-      "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudLoginFlow.java:72",
+      "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudLoginFlow.java:73",
       "to": "Nextcloud GPodder Sync"
+    },
+    {
+      "kind": "http",
+      "method": "POST",
+      "url": "{poll_endpoint}",
+      "caller": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudLoginFlow.java::NextcloudLoginFlow",
+      "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudLoginFlow.java:95",
+      "to": "Nextcloud GPodder Sync",
+      "what": "polls once a second, for at most 5 minutes, the endpoint that the login answer names"
     },
     {
       "kind": "http",
       "method": "GET",
       "url": "https://{host}/index.php/apps/gpoddersync/subscriptions",
       "caller": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java::NextcloudSyncService",
-      "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java:52",
+      "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java:54",
       "to": "Nextcloud GPodder Sync"
     },
     {
@@ -4203,7 +5360,7 @@
       "method": "POST",
       "url": "https://{host}/index.php/apps/gpoddersync/subscription_change/create",
       "caller": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java::NextcloudSyncService",
-      "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java:71",
+      "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java:77",
       "to": "Nextcloud GPodder Sync"
     },
     {
@@ -4211,7 +5368,7 @@
       "method": "GET",
       "url": "https://{host}/index.php/apps/gpoddersync/episode_action",
       "caller": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java::NextcloudSyncService",
-      "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java:89",
+      "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java:91",
       "to": "Nextcloud GPodder Sync"
     },
     {
@@ -4219,7 +5376,7 @@
       "method": "POST",
       "url": "https://{host}/index.php/apps/gpoddersync/episode_action/create",
       "caller": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java::NextcloudSyncService",
-      "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java:124",
+      "at": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/nextcloud/NextcloudSyncService.java:127",
       "to": "Nextcloud GPodder Sync"
     },
     {
@@ -4249,9 +5406,72 @@
     {
       "kind": "http",
       "method": "GET",
+      "url": "{media_url}",
+      "caller": "ui/chapters/src/main/java/de/danoeh/antennapod/ui/chapters/ChapterUtils.java::ChapterUtils",
+      "at": "ui/chapters/src/main/java/de/danoeh/antennapod/ui/chapters/ChapterUtils.java:283",
+      "to": "Podcast RSS and media servers",
+      "what": "reads the chapters at the start of a media file that is not downloaded"
+    },
+    {
+      "kind": "http",
+      "method": "HEAD",
+      "url": "{media_url}",
+      "caller": "net/common/src/main/java/de/danoeh/antennapod/net/common/RedirectChecker.java::RedirectChecker",
+      "at": "net/common/src/main/java/de/danoeh/antennapod/net/common/RedirectChecker.java:48",
+      "to": "Podcast RSS and media servers",
+      "what": "looks for a permanent redirect"
+    },
+    {
+      "kind": "http",
+      "method": "HEAD",
+      "url": "{media_url}",
+      "caller": "net/common/src/main/java/de/danoeh/antennapod/net/common/RedirectChecker.java::RedirectChecker",
+      "at": "net/common/src/main/java/de/danoeh/antennapod/net/common/RedirectChecker.java:63",
+      "to": "Podcast RSS and media servers",
+      "what": "resolves the final address before streaming and synchronization"
+    },
+    {
+      "kind": "http",
+      "method": "HEAD",
+      "url": "{media_url}",
+      "caller": "app/src/main/java/de/danoeh/antennapod/ui/episodeslist/MediaSizeLoader.java::MediaSizeLoader",
+      "at": "app/src/main/java/de/danoeh/antennapod/ui/episodeslist/MediaSizeLoader.java:50",
+      "to": "Podcast RSS and media servers",
+      "what": "size of an episode"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "{media_url}",
+      "caller": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/internal/ExoPlayerUtils.java::ExoPlayerUtils",
+      "at": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/internal/ExoPlayerUtils.java:183",
+      "to": "Podcast RSS and media servers",
+      "what": "streaming through the HTTP data source of ExoPlayer and its cache"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "{image_url}",
+      "caller": "ui/glide/src/main/java/de/danoeh/antennapod/ui/glide/ResizingOkHttpStreamFetcher.java::loadData",
+      "at": "ui/glide/src/main/java/de/danoeh/antennapod/ui/glide/ResizingOkHttpStreamFetcher.java:41",
+      "to": "Podcast RSS and media servers",
+      "what": "Glide prepares the image fetcher at ApOkHttpUrlLoader.java:83. The fetcher delegates an image GET to the OkHttp integration under the network policy at ApOkHttpUrlLoader.java:102-103."
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "{media_url}",
+      "caller": "ui/glide/src/main/java/de/danoeh/antennapod/ui/glide/ChapterImageModelLoader.java::ChapterImageModelLoader",
+      "at": "ui/glide/src/main/java/de/danoeh/antennapod/ui/glide/ChapterImageModelLoader.java:97",
+      "to": "Podcast RSS and media servers",
+      "what": "byte range of a chapter image inside a media file"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
       "url": "https://api.github.com/repos/AntennaPod/AntennaPod/contributors",
       "caller": "scripts/createContributors.py",
-      "at": "scripts/createContributors.py:16",
+      "at": "scripts/createContributors.py:19",
       "to": "GitHub"
     },
     {
@@ -4261,6 +5481,58 @@
       "caller": "scripts/getChangelog.py",
       "at": "scripts/getChangelog.py:33",
       "to": "GitHub"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "https://avatars2.githubusercontent.com/u/{id}",
+      "caller": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/about/DevelopersFragment.java::DevelopersFragment",
+      "at": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/about/SimpleIconListAdapter.java:48",
+      "to": "GitHub",
+      "what": "pictures of the developers in the About screen"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "https://github.com/AntennaPod/Branding/raw/master/Screenshots/ScreenshotsDatabaseExport.db",
+      "caller": "scripts/createScreenshots.sh",
+      "at": "scripts/createScreenshots.sh:37",
+      "to": "GitHub",
+      "what": "sample database of the store screenshots"
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "https://github.com/ByteHamster/android-xml-formatter/releases/download/1.1.0/android-xml-formatter.jar",
+      "caller": ".github/workflows/checks.yml",
+      "at": ".github/workflows/checks.yml:42",
+      "to": "GitHub",
+      "what": "XML formatter of the CI"
+    },
+    {
+      "kind": "cast",
+      "caller": "playback/cast/src/play/java/de/danoeh/antennapod/playback/cast/CastPlayerWrapper.java::CastPlayerWrapper",
+      "at": "playback/cast/src/play/java/de/danoeh/antennapod/playback/cast/CastPlayerWrapper.java:35",
+      "to": "Chromecast receiver",
+      "what": "remote playback session of the play flavor"
+    },
+    {
+      "kind": "http",
+      "method": "HEAD",
+      "url": "https://www.example.com",
+      "caller": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/ProxyDialog.java::test",
+      "at": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/ProxyDialog.java:271",
+      "to": "www.example.com",
+      "what": "Test the configured proxy using an HTTPS HEAD request."
+    },
+    {
+      "kind": "http",
+      "method": "GET",
+      "url": "https://picsum.photos/400/400?random={position}",
+      "caller": "ui/discovery/src/main/java/de/danoeh/antennapod/ui/discovery/FeedDiscoverAdapter.java::getView",
+      "at": "ui/discovery/src/main/java/de/danoeh/antennapod/ui/discovery/FeedDiscoverAdapter.java:71",
+      "to": "picsum.photos",
+      "what": "Load a substitute discovery image only if the screenshot_mode preference is set."
     }
   ],
   "stores": {
@@ -4281,44 +5553,72 @@
         "storage/database/src/main/java/de/danoeh/antennapod/storage/database/DBWriter.java",
         "storage/database/src/main/java/de/danoeh/antennapod/storage/database/FeedDatabaseWriter.java",
         "storage/database-maintenance-service/src/main/java/de/danoeh/antennapod/storage/databasemaintenanceservice/DatabaseMaintenanceWorker.java:38",
-        "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/DatabaseExporter.java:90"
+        "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/DatabaseExporter.java:99"
       ],
       "reads": [
         "storage/database/src/main/java/de/danoeh/antennapod/storage/database/DBReader.java",
-        "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/DatabaseExporter.java:46"
+        "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/DatabaseExporter.java:56"
       ]
     },
     "shared_preferences": {
       "kind": "android_shared_preferences",
       "files": [
-        "default SharedPreferences (UserPreferences, PlaybackPreferences, SleepTimerPreferences)",
+        "default SharedPreferences (UserPreferences, PlaybackPreferences)",
         "gpodder.net (SynchronizationCredentials)",
-        "synchronization (SynchronizationSettings)",
-        "UsageStatistics"
+        "synchronization (SynchronizationSettings, SynchronizationQueueStorage)",
+        "UsageStatistics",
+        "SleepTimerDialog (SleepTimerPreferences)",
+        "CountryRegionPrefs (ItunesTopListLoader)",
+        "MainActivityPrefs (MainActivity)",
+        "NavDrawerPrefs (NavDrawerFragment)",
+        "PrefHomeFragment (HomeFragment)",
+        "StatisticsActivityPrefs (StatisticsFragment)",
+        "PlayerWidgetPrefs (PlayerWidget)",
+        "RatingPrefs (RatingDialogManager)",
+        "SwipeActionsPrefs (SwipeActions)",
+        "app_version (PreferenceUpgrader)",
+        "QueueFragment",
+        "SubscriptionFragment",
+        "ShareDialog",
+        "PrefNewEpisodesFragment (InboxFragment)",
+        "PrefAllEpisodesFragment (AllEpisodesFragment)",
+        "ItemDescriptionFragmentPrefs (ItemDescriptionFragment)"
       ],
-      "declared_in": "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/UserPreferences.java:42",
+      "declared_in": "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/UserPreferences.java:154",
       "writes": [
         "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/UserPreferences.java",
         "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/PlaybackPreferences.java:107",
-        "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/SynchronizationCredentials.java:19"
+        "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/SynchronizationCredentials.java:27",
+        "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/SynchronizationSettings.java:41",
+        "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/SleepTimerPreferences.java:67",
+        "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/UsageStatistics.java:58",
+        "net/sync/service/src/main/java/de/danoeh/antennapod/net/sync/service/SynchronizationQueueStorage.java:76",
+        "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/WidgetConfigActivity.java:168"
       ],
       "reads": [
         "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/UserPreferences.java",
         "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/PlaybackPreferences.java:79",
-        "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/SynchronizationCredentials.java:19"
+        "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/SynchronizationCredentials.java:23",
+        "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/SynchronizationSettings.java:45",
+        "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/SleepTimerPreferences.java:63",
+        "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/UsageStatistics.java:39",
+        "net/sync/service/src/main/java/de/danoeh/antennapod/net/sync/service/SynchronizationQueueStorage.java:32",
+        "ui/widget/src/main/java/de/danoeh/antennapod/ui/widget/WidgetConfigActivity.java:104"
       ]
     },
     "filesystem_media": {
       "kind": "filesystem",
-      "path_note": "App external/internal media directory holding downloaded podcast audio and video files",
+      "path_note": "App external/internal media directory holding downloaded podcast audio and video files and their transcripts. ExoPlayerUtils.java:187 selects a factory for local playback. The underlying player performs the media read.",
       "declared_in": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java:53",
       "writes": [
         "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java:140",
-        "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/EpisodeDownloadWorker.java:142"
+        "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/EpisodeDownloadWorker.java:142",
+        "ui/transcript/src/main/java/de/danoeh/antennapod/ui/transcript/TranscriptUtils.java:101"
       ],
       "reads": [
-        "playback/service/src/main/java/de/danoeh/antennapod/playback/service/Media3PlaybackService.java:123",
-        "ui/chapters/src/main/java/de/danoeh/antennapod/ui/chapters/ChapterUtils.java:130"
+        "ui/chapters/src/main/java/de/danoeh/antennapod/ui/chapters/ChapterUtils.java:277",
+        "ui/glide/src/main/java/de/danoeh/antennapod/ui/glide/ChapterImageModelLoader.java:85",
+        "ui/transcript/src/main/java/de/danoeh/antennapod/ui/transcript/TranscriptUtils.java:74"
       ]
     },
     "filesystem_exports": {
@@ -4326,26 +5626,58 @@
       "path_note": "User-selected SAF documents for OPML, HTML, favorites, and dated SQLite backups (AntennaPodBackup-YYYY-MM-DD.db)",
       "declared_in": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/AutomaticDatabaseExportWorker.java:76",
       "writes": [
-        "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/OpmlWriter.java:32",
-        "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/DatabaseExporter.java:24",
-        "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/AutomaticDatabaseExportWorker.java:78"
+        "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences/ImportExportPreferencesFragment.java:317",
+        "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences/ImportExportPreferencesFragment.java:344",
+        "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/DatabaseExporter.java:28",
+        "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/AutomaticDatabaseExportWorker.java:82"
       ],
       "reads": [
-        "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/OpmlReader.java:27",
-        "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/DatabaseExporter.java:76"
+        "app/src/main/java/de/danoeh/antennapod/activity/OpmlImportActivity.java:227",
+        "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/DatabaseExporter.java:80"
       ]
     },
     "wear_data_repository": {
       "kind": "memory",
       "path_note": "In-memory MutableStateFlow cache on Wear OS holding feeds, episodes, and now-playing payloads synced from phone",
-      "declared_in": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearDataRepository.kt",
+      "declared_in": "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearDataRepository.kt:15",
       "writes": [
         "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearDataListenerService.kt:16",
-        "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearDataListenerService.kt:19"
+        "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearDataListenerService.kt:19",
+        "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearDataListenerService.kt:23",
+        "app-wearos/src/main/java/de/danoeh/antennapod/wearos/sync/WearDataListenerService.kt:28"
       ],
       "reads": [
         "app-wearos/src/main/java/de/danoeh/antennapod/wearos/MainViewModel.kt:28",
-        "app-wearos/src/main/java/de/danoeh/antennapod/wearos/FeedListViewModel.kt:33"
+        "app-wearos/src/main/java/de/danoeh/antennapod/wearos/FeedListViewModel.kt:33",
+        "app-wearos/src/main/java/de/danoeh/antennapod/wearos/EpisodeListViewModel.kt:36",
+        "app-wearos/src/main/java/de/danoeh/antennapod/wearos/EpisodeDetailViewModel.kt:38",
+        "app-wearos/src/main/java/de/danoeh/antennapod/wearos/EpisodeActionsViewModel.kt:28"
+      ]
+    },
+    "filesystem_caches": {
+      "kind": "filesystem",
+      "path_note": "Caches in the app cache directory: HTTP answers of OkHttp (20 MB), streamed media (100 MB) and Glide images (250 MB, or 50 MB when little space is free)",
+      "declared_in": "app/src/main/java/de/danoeh/antennapod/ClientConfigurator.java:54",
+      "writes": [
+        "net/common/src/main/java/de/danoeh/antennapod/net/common/AntennapodHttpClient.java:77",
+        "playback/service/src/main/java/de/danoeh/antennapod/playback/service/internal/ExoPlayerUtils.java:49",
+        "ui/glide/src/main/java/de/danoeh/antennapod/ui/glide/ApGlideModule.java:42"
+      ],
+      "reads": [
+        "ui/chapters/src/main/java/de/danoeh/antennapod/ui/chapters/ChapterUtils.java:298",
+        "playback/service/src/main/java/de/danoeh/antennapod/playback/service/internal/ExoPlayerUtils.java:183"
+      ]
+    },
+    "crash_report_file": {
+      "kind": "filesystem",
+      "path_note": "crash-report.log in the data folder, written on an uncaught exception and shown by the bug report screen",
+      "declared_in": "system/src/main/java/de/danoeh/antennapod/system/CrashReportWriter.java:20",
+      "writes": [
+        "system/src/main/java/de/danoeh/antennapod/system/CrashReportWriter.java:27"
+      ],
+      "reads": [
+        "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/bugreport/BugReportViewModel.java:67",
+        "system/src/main/java/de/danoeh/antennapod/system/CrashReportWriter.java:54"
       ]
     }
   },
@@ -4400,6 +5732,19 @@
         "antennaPodPlayPublisherCredentials",
         "podcastindexApiKey",
         "podcastindexApiSecret"
+      ],
+      "declared_in": [
+        "app/build.gradle:23",
+        "app/build.gradle:24",
+        "app/build.gradle:25",
+        "app/build.gradle:26",
+        "app/build.gradle:44",
+        "app/build.gradle:145",
+        "app-wearos/build.gradle:25",
+        "app-wearos/build.gradle:26",
+        "app-wearos/build.gradle:27",
+        "app-wearos/build.gradle:28",
+        "net/discovery/build.gradle:11"
       ]
     },
     {
@@ -4415,24 +5760,176 @@
       "name": "Checkstyle and SpotBugs rules",
       "at": "config/checkstyle/checkstyle.xml:1",
       "note": "Checkstyle rules with suppressions.xml and SpotBugs excludeFilter config/spotbugs/exclude.xml"
+    },
+    {
+      "key": "ANDROID_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/createScreenshots.sh:5"
+      ],
+      "reads": [
+        "scripts/createScreenshots.sh:5",
+        "scripts/createScreenshots.sh:16",
+        "scripts/createScreenshots.sh:125"
+      ]
+    },
+    {
+      "key": "JAVA_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/createScreenshots.sh:4",
+        "scripts/createScreenshots.sh:25"
+      ],
+      "reads": [
+        "gradlew:121"
+      ]
+    },
+    {
+      "key": "GITHUB_API_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/create-changelog.yml:38"
+      ],
+      "reads": [
+        "scripts/getChangelog.py:16"
+      ]
+    },
+    {
+      "key": "OWNER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/create-changelog.yml:36"
+      ],
+      "reads": [
+        "scripts/getChangelog.py:14"
+      ]
+    },
+    {
+      "key": "REPO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/create-changelog.yml:37"
+      ],
+      "reads": [
+        "scripts/getChangelog.py:15"
+      ]
+    },
+    {
+      "key": "BASE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/create-changelog.yml:39"
+      ],
+      "reads": [
+        "scripts/getChangelog.py:17"
+      ]
+    },
+    {
+      "key": "HEAD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/create-changelog.yml:40"
+      ],
+      "reads": [
+        "scripts/getChangelog.py:18"
+      ]
+    },
+    {
+      "key": "NEED_REVIEW_REPLY_LABEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/getChangelog.py:19"
+      ],
+      "reads": [
+        "scripts/getChangelog.py:19"
+      ]
+    },
+    {
+      "key": "ANTENNAPOD_BOT_PAT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/assign-milestone.yml:39",
+        ".github/workflows/assign-milestone.yml:62",
+        ".github/workflows/assign-milestone.yml:74",
+        ".github/workflows/close-if-no-reply.yml:17",
+        ".github/workflows/issue-closed.yml:16",
+        ".github/workflows/issue-closed.yml:58",
+        ".github/workflows/issue-comment.yml:14",
+        ".github/workflows/issue-opened.yml:14",
+        ".github/workflows/pr-conventions.yml:17",
+        ".github/workflows/pr-conventions.yml:61",
+        ".github/workflows/pr-conventions.yml:97",
+        ".github/workflows/review-link-label.yml:18"
+      ],
+      "reads": [
+        ".github/workflows/assign-milestone.yml:39",
+        ".github/workflows/assign-milestone.yml:62",
+        ".github/workflows/assign-milestone.yml:74",
+        ".github/workflows/close-if-no-reply.yml:17",
+        ".github/workflows/issue-closed.yml:16",
+        ".github/workflows/issue-closed.yml:58",
+        ".github/workflows/issue-comment.yml:14",
+        ".github/workflows/issue-opened.yml:14",
+        ".github/workflows/pr-conventions.yml:17",
+        ".github/workflows/pr-conventions.yml:61",
+        ".github/workflows/pr-conventions.yml:97",
+        ".github/workflows/review-link-label.yml:18"
+      ]
+    },
+    {
+      "key": "JAVA_OPTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "gradlew:245"
+      ],
+      "reads": [
+        "gradlew:245"
+      ]
+    },
+    {
+      "key": "GRADLE_OPTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "gradlew:245"
+      ],
+      "reads": [
+        "gradlew:245"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/createScreenshots.sh:15"
+      ],
+      "reads": [
+        "scripts/createScreenshots.sh:15"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/getChangelog.py:436"
+      ],
+      "reads": [
+        "scripts/getChangelog.py:436",
+        ".github/workflows/assign-milestone.yml:33"
+      ]
     }
   ],
   "gaps": [
-    {
-      "what": "no HTTP server routes (routes is empty)",
-      "why": "AntennaPod is a native Android and Wear OS client application; its external interfaces are Android Activities, deep-link intent filters, Media3 MediaLibraryService, AppWidgetProvider, and Wearable MessageClient paths."
-    },
-    {
-      "what": "UI Fragments and dialogs inside :app and :ui:* are not individually listed in entry_points.page",
-      "why": "MainActivity hosts dozens of Fragment screens (HomeFragment, QueueFragment, SubscriptionFragment, AllEpisodesFragment, AudioPlayerFragment, AddFeedFragment, DiscoveryFragment, StatisticsFragment, preference fragments); entry_points.page lists the 14 screen Android Activities (with launcher SplashActivity in entry_points.main)."
-    },
     {
       "what": "DBReader/DBWriter call sites across every UI fragment are not exhaustively enumerated in stores.sqlite",
       "why": "All database reads and writes go through the centralized DBReader, DBWriter, and FeedDatabaseWriter DAOs in :storage:database, cited at the DAO level."
     },
     {
       "what": "Gradle dependency lockfile is absent",
-      "why": "No gradle.lockfile is committed; library versions are managed in gradle/libs.versions.toml and resolved dynamically from Google Maven and Maven Central."
+      "why": "No gradle.lockfile and no gradle/verification-metadata.xml is committed. The direct versions are exact in gradle/libs.versions.toml; the versions of the transitive dependencies are known only when Gradle resolves them."
+    },
+    {
+      "what": "Whether screenshot_mode is enabled on a particular installation.",
+      "why": "FeedDiscoverAdapter.java:65 defaults to false. No writer of screenshot_mode was found in the app or scripts, including the preferences prepared by scripts/createScreenshots.sh:46-47."
     }
   ]
 }

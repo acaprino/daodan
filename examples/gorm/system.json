@@ -3,7 +3,7 @@
  "root": "gorm",
  "scope": "sistema",
  "commit": "ead4e04ba7c6a49654649131e587133b1d9f3eca",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "GORM",
@@ -25,10 +25,9 @@
    "members": [
     "gorm.go",
     "chainable_api.go",
-    "finisher_api.go",
-    "generics.go"
+    "finisher_api.go"
    ],
-   "what": "Public Go library API used by a host application.",
+   "what": "Public Go library API used by a host application: sessions, chainable conditions and the methods that run a statement.",
    "proof": [
     {
      "at": "finisher_api.go:174",
@@ -42,8 +41,7 @@
    "type": "funzionalità",
    "members": [
     "gorm.go",
-    "interfaces.go",
-    "prepare_stmt.go"
+    "interfaces.go"
    ],
    "what": "Connects a caller-supplied dialect and exposes context-aware database operations through the connection pool.",
    "proof": [
@@ -66,6 +64,10 @@
     {
      "at": "callbacks/callbacks.go:52",
      "has": "queryCallback.Register(\"gorm:query\", Query)"
+    },
+    {
+     "at": "callbacks.go:135",
+     "has": "range p.fns"
     }
    ],
    "inside": "GORM"
@@ -124,13 +126,211 @@
    "members": [
     "tests",
     "tests/go.mod",
-    "tests/compose.yml"
+    "tests/compose.yml",
+    "utils/tests"
    ],
-   "what": "Separate Go module selects and validates database engines with test models and migrations.",
+   "what": "Separate Go module selects and validates database engines with test models and migrations; its models come from the root package utils/tests.",
    "proof": [
     {
      "at": "tests/tests_test.go:52",
      "has": "func OpenTestConnection"
+    }
+   ],
+   "inside": "GORM"
+  },
+  {
+   "name": "Generics API",
+   "type": "funzionalità",
+   "members": [
+    "generics.go"
+   ],
+   "what": "Typed API, one interface per model type, that builds a list of operations and runs them on a session with the context of the call.",
+   "proof": [
+    {
+     "at": "generics.go:147",
+     "has": "func G[T any]"
+    }
+   ],
+   "inside": "GORM"
+  },
+  {
+   "name": "Association mode",
+   "type": "funzionalità",
+   "members": [
+    "association.go"
+   ],
+   "what": "Reads, adds, replaces, removes and counts the records linked to a model through one relationship.",
+   "proof": [
+    {
+     "at": "association.go:21",
+     "has": "Association(column string)"
+    }
+   ],
+   "inside": "GORM"
+  },
+  {
+   "name": "Soft delete",
+   "type": "funzionalità",
+   "members": [
+    "soft_delete.go"
+   ],
+   "what": "DeletedAt field that turns a delete into an update of the deletion time and hides the deleted rows from later statements.",
+   "proof": [
+    {
+     "at": "soft_delete.go:142",
+     "has": "SoftDeleteDeleteClause) ModifyStatement"
+    },
+    {
+     "at": "soft_delete.go:91",
+     "has": "clause.Where{"
+    }
+   ],
+   "inside": "GORM"
+  },
+  {
+   "name": "Prepared statement cache",
+   "type": "funzionalità",
+   "members": [
+    "prepare_stmt.go",
+    "internal/stmt_store",
+    "internal/lru"
+   ],
+   "what": "Keeps the prepared statements in memory by SQL text, with a maximum size and a lifetime, and closes the ones it drops.",
+   "proof": [
+    {
+     "at": "internal/stmt_store/stmt_store.go:99",
+     "has": "func New(size int"
+    },
+    {
+     "at": "prepare_stmt.go:66",
+     "has": "PreparedStmtDB) prepare("
+    }
+   ],
+   "inside": "GORM"
+  },
+  {
+   "name": "Parsed schema cache",
+   "type": "entità",
+   "members": [
+    "store:Parsed schema cache"
+   ],
+   "what": "In-memory map from a Go model type to its parsed fields, relationships and hooks, one for each opened database. The same map also keeps the shared prepared statement cache.",
+   "proof": [
+    {
+     "at": "gorm.go:199",
+     "has": "config.cacheStore = &sync.Map{}"
+    },
+    {
+     "at": "gorm.go:231",
+     "has": "cacheStore.Store(preparedStmtDBKey"
+    }
+   ],
+   "inside": "GORM"
+  },
+  {
+   "name": "Field serializers",
+   "type": "funzionalità",
+   "members": [
+    "schema/serializer.go",
+    "store:Serializer registry"
+   ],
+   "what": "Named converters between a Go field and its column value: json, unixtime and gob built in, others registered by the application.",
+   "proof": [
+    {
+     "at": "schema/serializer.go:18",
+     "has": "serializerMap"
+    },
+    {
+     "at": "schema/serializer.go:35",
+     "has": "RegisterSerializer(\"json\""
+    }
+   ],
+   "inside": "GORM"
+  },
+  {
+   "name": "SQL logger",
+   "type": "funzionalità",
+   "members": [
+    "logger"
+   ],
+   "what": "Writes failed, slow and, at info level, all SQL statements to a writer or to a slog handler.",
+   "proof": [
+    {
+     "at": "logger/logger.go:161",
+     "has": "Trace(ctx context.Context"
+    }
+   ],
+   "inside": "GORM"
+  },
+  {
+   "name": "Release workflow",
+   "type": "funzionalità",
+   "members": [
+    ".github/workflows/create-release.yml",
+    ".github/release-drafter.yml"
+   ],
+   "what": "Publishes a GitHub release with notes grouped by label when a version tag is pushed.",
+   "proof": [
+    {
+     "at": ".github/workflows/create-release.yml:23",
+     "has": "release-drafter/release-drafter@v6"
+    }
+   ],
+   "inside": "GORM"
+  },
+  {
+   "name": "Issue housekeeping",
+   "type": "lavoro a orario",
+   "members": [
+    ".github/workflows/stale.yml",
+    ".github/workflows/invalid_question.yml",
+    ".github/workflows/missing_playground.yml"
+   ],
+   "what": "Three scheduled jobs that mark and close inactive, invalid or unreproduced issues.",
+   "proof": [
+    {
+     "at": ".github/workflows/stale.yml:4",
+     "has": "cron:"
+    },
+    {
+     "at": ".github/workflows/invalid_question.yml:4",
+     "has": "cron:"
+    },
+    {
+     "at": ".github/workflows/missing_playground.yml:4",
+     "has": "cron:"
+    }
+   ],
+   "inside": "GORM"
+  },
+  {
+   "name": "Issue labeler",
+   "type": "funzionalità",
+   "members": [
+    ".github/workflows/labeler.yml",
+    ".github/labels.json"
+   ],
+   "what": "Labels issues and pull requests when they are opened, edited or reopened.",
+   "proof": [
+    {
+     "at": ".github/workflows/labeler.yml:17",
+     "has": "super-labeler-action"
+    }
+   ],
+   "inside": "GORM"
+  },
+  {
+   "name": "Lint workflow",
+   "type": "funzionalità",
+   "members": [
+    ".github/workflows/golangci-lint.yml",
+    ".golangci.yml"
+   ],
+   "what": "Runs golangci-lint on the changes of main, master and pull requests.",
+   "proof": [
+    {
+     "at": ".github/workflows/golangci-lint.yml:23",
+     "has": "golangci-lint-action"
     }
    ],
    "inside": "GORM"
@@ -166,7 +366,7 @@
    "name": "Github Actions",
    "type": "servizio o API",
    "position": "external",
-   "what": "Runs the pinned Go/database integration workflow.",
+   "what": "Runs the seven repository workflows: the database test matrix, the lint, the release, the labels and three scheduled closing jobs.",
    "proof": [
     {
      "at": ".github/workflows/tests.yml:39",
@@ -175,8 +375,8 @@
    ],
    "registry": "github.actions",
    "family": "provider",
-   "role": "CI matrix",
-   "mode": "CI workflow"
+   "role": "CI, release and issue automation",
+   "mode": "workflow files in .github/workflows"
   },
   {
    "name": "SQLite test database",
@@ -214,7 +414,7 @@
    "name": "MariaDB test service",
    "type": "database",
    "position": "external",
-   "what": "Separate MariaDB service tested with GORM’s MySQL driver.",
+   "what": "Separate MariaDB service tested with GORM's MySQL driver.",
    "proof": [
     {
      "at": ".github/workflows/tests.yml:94",
@@ -246,7 +446,7 @@
    "name": "Microsoft SQL Server test service",
    "type": "database",
    "position": "external",
-   "what": "SQL Server service used by integration tests.",
+   "what": "SQL Server service used by integration tests; the local script starts Azure SQL Edge in its place on arm64.",
    "proof": [
     {
      "at": ".github/workflows/tests.yml:179",
@@ -278,7 +478,7 @@
    "name": "openGauss test service",
    "type": "database",
    "position": "external",
-   "what": "openGauss service tested through GORM’s GaussDB driver.",
+   "what": "openGauss service tested through GORM's GaussDB driver.",
    "proof": [
     {
      "at": ".github/workflows/tests.yml:254",
@@ -289,6 +489,136 @@
    "family": "provider",
    "role": "Integration test database",
    "mode": "SQL test service"
+  },
+  {
+   "name": "Terminal",
+   "type": "dispositivo",
+   "position": "external",
+   "what": "Standard output of the host program, where the default logger and the dry-run migration print SQL.",
+   "proof": [
+    {
+     "at": "logger/logger.go:76",
+     "has": "os.Stdout"
+    },
+    {
+     "at": "migrator/migrator.go:52",
+     "has": "fmt.Println"
+    }
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Hosts the repository, its issues, pull requests and releases, and sends the events that start the workflows.",
+   "proof": [
+    {
+     "at": ".github/workflows/create-release.yml:31",
+     "has": "GITHUB_TOKEN"
+    },
+    {
+     "at": ".github/workflows/labeler.yml:4",
+     "has": "types:"
+    }
+   ],
+   "registry": "github",
+   "family": "provider",
+   "role": "repository, issues and releases",
+   "mode": "events and API calls of the workflow actions"
+  },
+  {
+   "name": "Dependabot",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Proposes weekly updates of the two Go modules and of the workflow actions.",
+   "proof": [
+    {
+     "at": ".github/dependabot.yml:4",
+     "has": "gomod"
+    }
+   ],
+   "registry": "dependabot",
+   "family": "provider",
+   "role": "dependency updates",
+   "mode": "weekly pull requests from the configuration file"
+  },
+  {
+   "name": "Go module proxy",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Service the go command downloads modules from with its default settings.",
+   "proof": [
+    {
+     "at": "tests/tests_all.sh:12",
+     "has": "go get -u -t"
+    }
+   ],
+   "family": "provider",
+   "role": "Go module downloads",
+   "mode": "go get, go mod download and go install of the test script"
+  },
+  {
+   "name": "Docker Hub",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Registry of the MySQL, MariaDB, PostgreSQL, TiDB and openGauss images of the tests.",
+   "proof": [
+    {
+     "at": "tests/compose.yml:3",
+     "has": "mysql:latest"
+    },
+    {
+     "at": ".github/workflows/tests.yml:51",
+     "has": "image:"
+    }
+   ],
+   "registry": "docker-hub",
+   "family": "provider",
+   "role": "source of the test database images",
+   "mode": "image pull by Docker Compose and by the workflow service containers"
+  },
+  {
+   "name": "Microsoft Artifact Registry",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Registry of the SQL Server and Azure SQL Edge images of the tests.",
+   "proof": [
+    {
+     "at": ".github/workflows/tests.yml:179",
+     "has": "mcr.microsoft.com"
+    },
+    {
+     "at": "tests/tests_all.sh:32",
+     "has": "mcr.microsoft.com"
+    }
+   ],
+   "family": "provider",
+   "role": "source of the SQL Server images",
+   "mode": "image pull by Docker Compose and by the workflow service container"
+  },
+  {
+   "name": "Contributor",
+   "type": "attore",
+   "position": "external",
+   "what": "Person who changes GORM and runs its test suite on their own computer or opens issues and pull requests.",
+   "proof": [
+    {
+     "at": "tests/README.md:9",
+     "has": "tests_all.sh"
+    }
+   ]
+  },
+  {
+   "name": "Maintainer",
+   "type": "attore",
+   "position": "external",
+   "what": "Person who pushes the version tag of a release.",
+   "proof": [
+    {
+     "at": ".github/workflows/create-release.yml:6",
+     "has": "v*.*.*"
+    }
+   ]
   }
  ],
  "flows": [
@@ -302,7 +632,10 @@
     "Calling Go application",
     "ORM database API",
     "Dialect and connection pool",
-    "Configured SQL database"
+    "Configured SQL database",
+    "Statement callbacks",
+    "Prepared statement cache",
+    "SQL logger"
    ],
    "entries": [
     {
@@ -314,7 +647,7 @@
    "effects": [
     {
      "node": "ORM database API",
-     "what": "Returns a GORM database session."
+     "what": "Returns a GORM database session, or an error with the connection closed when the liveness check fails."
     }
    ],
    "arrows": [
@@ -336,6 +669,30 @@
     },
     {
      "from": "Dialect and connection pool",
+     "to": "Statement callbacks",
+     "kind": "attiva",
+     "data": "The dialect registers the default callback chains; this is the example dialect of the repository, the real ones do it in their own repositories",
+     "cite": "utils/tests/dummy_dialecter.go:20",
+     "has": "callbacks.RegisterDefaultCallbacks(db"
+    },
+    {
+     "from": "Dialect and connection pool",
+     "to": "Configured SQL database",
+     "kind": "chiama",
+     "data": "Close the connection when the dialect fails to initialize",
+     "cite": "gorm.go:214",
+     "has": "db.Close()"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Prepared statement cache",
+     "kind": "attiva",
+     "data": "Shared statement cache, only when PrepareStmt is set",
+     "cite": "gorm.go:230",
+     "has": "NewPreparedStmtDB("
+    },
+    {
+     "from": "Dialect and connection pool",
      "to": "Configured SQL database",
      "kind": "chiama",
      "data": "Optional initial liveness check",
@@ -344,11 +701,35 @@
     },
     {
      "from": "Dialect and connection pool",
+     "to": "Configured SQL database",
+     "kind": "chiama",
+     "data": "Close the connection when the check fails",
+     "cite": "gorm.go:247",
+     "has": "db.Close()"
+    },
+    {
+     "from": "Dialect and connection pool",
      "to": "ORM database API",
      "kind": "trasferisce",
      "data": "Configured connection pool used by the session",
      "cite": "gorm.go:237",
      "has": "ConnPool: db.ConnPool"
+    },
+    {
+     "from": "ORM database API",
+     "to": "SQL logger",
+     "kind": "chiama",
+     "data": "Error that stopped the initialization",
+     "cite": "gorm.go:254",
+     "has": "config.Logger.Error("
+    },
+    {
+     "from": "ORM database API",
+     "to": "Calling Go application",
+     "kind": "chiama",
+     "data": "Initialization code of the plugins given in the options",
+     "cite": "gorm.go:93",
+     "has": "plugin.Initialize(db)"
     }
    ]
   },
@@ -399,6 +780,14 @@
     },
     {
      "from": "Statement callbacks",
+     "to": "Statement callbacks",
+     "kind": "trasforma",
+     "data": "Add the default time limit to the context, when DefaultContextTimeout is set",
+     "cite": "callbacks.go:98",
+     "has": "context.WithTimeout"
+    },
+    {
+     "from": "Statement callbacks",
      "to": "Model schema and SQL clauses",
      "kind": "chiama",
      "data": "Build query SQL",
@@ -433,9 +822,119 @@
      "from": "Result scanner",
      "to": "Calling Go application",
      "kind": "trasferisce",
-     "data": "Destination provided by application",
-     "cite": "finisher_api.go:181",
-     "has": "tx.Statement.Dest = dest"
+     "data": "Values set in the destination given by the application",
+     "cite": "scan.go:348",
+     "has": "db.Statement.ReflectValue.Set(reflectValue)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Calling Go application",
+     "kind": "chiama",
+     "data": "AfterFind hook of the model, when it has one",
+     "cite": "callbacks/query.go:308",
+     "has": "i.AfterFind(tx)"
+    }
+   ]
+  },
+  {
+   "name": "Read one record or report that none matches",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "ORM database API",
+    "Statement callbacks",
+    "Configured SQL database",
+    "Result scanner"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Calls First, Take or Last with conditions."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Calling Go application",
+     "what": "Receives the record, or the error ErrRecordNotFound when no row matches."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Destination and conditions",
+     "cite": "finisher_api.go:130",
+     "has": "First(dest interface{}"
+    },
+    {
+     "from": "ORM database API",
+     "to": "ORM database API",
+     "kind": "trasforma",
+     "data": "Limit the query to one row and ask for an error when it is empty",
+     "cite": "finisher_api.go:139",
+     "has": "RaiseErrorOnNotFound = true"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Execute query callbacks",
+     "cite": "finisher_api.go:141",
+     "has": "tx.callbacks.Query().Execute(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "chiama",
+     "data": "Execute the SELECT through the connection pool",
+     "cite": "callbacks/query.go:19",
+     "has": "ConnPool.QueryContext"
+    },
+    {
+     "from": "Configured SQL database",
+     "to": "Statement callbacks",
+     "kind": "legge",
+     "data": "One row, or none",
+     "cite": "callbacks/query.go:19",
+     "has": "rows, err :="
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Result scanner",
+     "kind": "chiama",
+     "data": "Scan rows into destination",
+     "cite": "callbacks/query.go:27",
+     "has": "gorm.Scan(rows, db, 0)"
+    },
+    {
+     "from": "Result scanner",
+     "to": "Calling Go application",
+     "kind": "trasferisce",
+     "data": "Field values set in the destination",
+     "cite": "scan.go:76",
+     "has": "field.Set("
+    },
+    {
+     "from": "Result scanner",
+     "to": "ORM database API",
+     "kind": "trasferisce",
+     "data": "Error when no row was read",
+     "cite": "scan.go:367",
+     "has": "ErrRecordNotFound"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Calling Go application",
+     "kind": "trasferisce",
+     "data": "Error kept in the session",
+     "cite": "gorm.go:414",
+     "has": "db.Error = err"
     }
    ]
   },
@@ -464,6 +963,10 @@
     {
      "node": "Configured SQL database",
      "what": "Stores the inserted records when the operation succeeds."
+    },
+    {
+     "node": "Calling Go application",
+     "what": "Finds the generated key in the model it passed."
     }
    ],
    "arrows": [
@@ -494,10 +997,82 @@
     {
      "from": "Statement callbacks",
      "to": "Configured SQL database",
+     "kind": "chiama",
+     "data": "Open the default transaction, unless it is turned off",
+     "cite": "callbacks/transaction.go:9",
+     "has": "db.Begin()"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Calling Go application",
+     "kind": "chiama",
+     "data": "BeforeSave and BeforeCreate hooks of the model, when it has them",
+     "cite": "callbacks/create.go:28",
+     "has": "i.BeforeCreate(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Model schema and SQL clauses",
+     "kind": "chiama",
+     "data": "Build the INSERT statement",
+     "cite": "callbacks/create.go:72",
+     "has": "Statement.Build("
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
      "kind": "scrive",
      "data": "Insert statement and bound values",
      "cite": "callbacks/create.go:108",
      "has": "ConnPool.ExecContext"
+    },
+    {
+     "from": "Configured SQL database",
+     "to": "Statement callbacks",
+     "kind": "legge",
+     "data": "Key generated by the database, on drivers that return it with the result",
+     "cite": "callbacks/create.go:142",
+     "has": "result.LastInsertId()"
+    },
+    {
+     "from": "Configured SQL database",
+     "to": "Statement callbacks",
+     "kind": "legge",
+     "data": "Values the database generated, on dialects with RETURNING",
+     "cite": "callbacks/create.go:91",
+     "has": "ConnPool.QueryContext"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Calling Go application",
+     "kind": "trasferisce",
+     "data": "Generated key set on the model",
+     "cite": "callbacks/create.go:215",
+     "has": "pkField.Set("
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Calling Go application",
+     "kind": "chiama",
+     "data": "AfterCreate and AfterSave hooks of the model, when it has them",
+     "cite": "callbacks/create.go:229",
+     "has": "i.AfterCreate(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "chiama",
+     "data": "Commit the default transaction",
+     "cite": "callbacks/transaction.go:26",
+     "has": "db.Commit()"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "chiama",
+     "data": "Roll the default transaction back after an error",
+     "cite": "callbacks/transaction.go:24",
+     "has": "db.Rollback()"
     }
    ]
   },
@@ -540,9 +1115,25 @@
      "from": "ORM database API",
      "to": "Dialect and connection pool",
      "kind": "chiama",
-     "data": "Acquire transactional connection pool",
+     "data": "Choose how the connection pool of the session begins a transaction",
+     "cite": "finisher_api.go:699",
+     "has": "tx.Statement.ConnPool.(type)"
+    },
+    {
+     "from": "Dialect and connection pool",
+     "to": "Configured SQL database",
+     "kind": "chiama",
+     "data": "Begin the transaction, with the default time limit when one is set",
      "cite": "finisher_api.go:701",
      "has": "beginner.BeginTx"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Calling Go application",
+     "kind": "chiama",
+     "data": "Run the callback of the application with the transaction session",
+     "cite": "finisher_api.go:669",
+     "has": "fc(tx)"
     },
     {
      "from": "ORM database API",
@@ -567,6 +1158,14 @@
      "data": "Commit through the configured driver",
      "cite": "finisher_api.go:718",
      "has": "committer.Commit()"
+    },
+    {
+     "from": "Dialect and connection pool",
+     "to": "Configured SQL database",
+     "kind": "chiama",
+     "data": "Rollback through the configured driver",
+     "cite": "finisher_api.go:729",
+     "has": "committer.Rollback()"
     }
    ]
   },
@@ -594,7 +1193,7 @@
    "effects": [
     {
      "node": "Configured SQL database",
-     "what": "Receives required schema changes through its migrator."
+     "what": "Receives the missing tables, columns, constraints and indexes and the changed column types; unused columns stay."
     }
    ],
    "arrows": [
@@ -626,25 +1225,73 @@
      "from": "Configured SQL database",
      "to": "Schema migrator",
      "kind": "legge",
-     "data": "Existing table metadata",
-     "cite": "migrator/migrator.go:125",
-     "has": "queryTx.Migrator().HasTable"
+     "data": "Whether the table exists, from the information schema",
+     "cite": "migrator/migrator.go:339",
+     "has": "information_schema.tables"
     },
     {
      "from": "Schema migrator",
      "to": "Configured SQL database",
      "kind": "scrive",
      "data": "Create a missing table",
-     "cite": "migrator/migrator.go:126",
-     "has": "execTx.Migrator().CreateTable"
+     "cite": "migrator/migrator.go:310",
+     "has": "tx.Exec(createTableSQL"
+    },
+    {
+     "from": "Configured SQL database",
+     "to": "Schema migrator",
+     "kind": "legge",
+     "data": "Types of the columns of an existing table",
+     "cite": "migrator/migrator.go:623",
+     "has": ".Limit(1).Rows()"
     },
     {
      "from": "Schema migrator",
      "to": "Configured SQL database",
      "kind": "scrive",
      "data": "Add a missing column",
-     "cite": "migrator/migrator.go:156",
-     "has": "execTx.Migrator().AddColumn"
+     "cite": "migrator/migrator.go:387",
+     "has": "ALTER TABLE ? ADD"
+    },
+    {
+     "from": "Schema migrator",
+     "to": "Configured SQL database",
+     "kind": "scrive",
+     "data": "Change the type of a column that differs from the model",
+     "cite": "migrator/migrator.go:418",
+     "has": "ALTER COLUMN ? TYPE"
+    },
+    {
+     "from": "Configured SQL database",
+     "to": "Schema migrator",
+     "kind": "legge",
+     "data": "Whether a constraint exists, from the information schema",
+     "cite": "migrator/migrator.go:799",
+     "has": "INFORMATION_SCHEMA.table_constraints"
+    },
+    {
+     "from": "Schema migrator",
+     "to": "Configured SQL database",
+     "kind": "scrive",
+     "data": "Add missing foreign key and check constraints",
+     "cite": "migrator/migrator.go:771",
+     "has": "\"ALTER TABLE ? ADD \"+sql"
+    },
+    {
+     "from": "Configured SQL database",
+     "to": "Schema migrator",
+     "kind": "legge",
+     "data": "Whether an index exists, from the information schema",
+     "cite": "migrator/migrator.go:894",
+     "has": "information_schema.statistics"
+    },
+    {
+     "from": "Schema migrator",
+     "to": "Configured SQL database",
+     "kind": "scrive",
+     "data": "Create missing indexes",
+     "cite": "migrator/migrator.go:862",
+     "has": "m.DB.Exec(createIndexSQL"
     }
    ]
   },
@@ -664,13 +1311,16 @@
     "Postgres test service",
     "Microsoft SQL Server test service",
     "TiDB test service",
-    "openGauss test service"
+    "openGauss test service",
+    "Docker Hub",
+    "Microsoft Artifact Registry",
+    "Go module proxy"
    ],
    "entries": [
     {
      "node": "Github Actions",
      "kind": "evento del repository",
-     "what": "Starts the configured test workflow jobs."
+     "what": "Starts the test workflow at every push and pull request, except on the branch gh-pages."
     }
    ],
    "effects": [
@@ -689,6 +1339,38 @@
      "has": "./tests/tests_all.sh"
     },
     {
+     "from": "Github Actions",
+     "to": "Docker Hub",
+     "kind": "chiama",
+     "data": "Pull the database image of the job",
+     "cite": ".github/workflows/tests.yml:51",
+     "has": "image:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Microsoft Artifact Registry",
+     "kind": "chiama",
+     "data": "Pull the SQL Server image of its job",
+     "cite": ".github/workflows/tests.yml:179",
+     "has": "image:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "TiDB test service",
+     "kind": "attiva",
+     "data": "Start TiDB through an action, before the tests of its job",
+     "cite": ".github/workflows/tests.yml:221",
+     "has": "Icemap/tidb-action"
+    },
+    {
+     "from": "Github Actions",
+     "to": "openGauss test service",
+     "kind": "chiama",
+     "data": "Create the database of the tests once the container answers",
+     "cite": ".github/workflows/tests.yml:292",
+     "has": "gsql -U omm -f"
+    },
+    {
      "from": "Integration test harness",
      "to": "ORM database API",
      "kind": "chiama",
@@ -698,59 +1380,3098 @@
     },
     {
      "from": "Integration test harness",
+     "to": "Go module proxy",
+     "kind": "chiama",
+     "data": "Download the newest versions of the test dependencies, at every run",
+     "cite": "tests/tests_all.sh:12",
+     "has": "go get -u -t"
+    },
+    {
+     "from": "Integration test harness",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Run the suite of the root module for the selected dialect",
+     "cite": "tests/tests_all.sh:45",
+     "has": "go test -race -count=1 ./..."
+    },
+    {
+     "from": "Integration test harness",
      "to": "SQLite test database",
      "kind": "chiama",
-     "data": "Run declared database fixture job",
-     "cite": ".github/workflows/tests.yml:39",
-     "has": "./tests/tests_all.sh"
+     "data": "Open the test connection to the SQLite file",
+     "cite": "tests/tests_test.go:101",
+     "has": "sqlite.Open(filepath.Join"
     },
     {
      "from": "Integration test harness",
      "to": "Mysql test service",
      "kind": "chiama",
-     "data": "Run declared database fixture job",
-     "cite": ".github/workflows/tests.yml:82",
-     "has": "./tests/tests_all.sh"
+     "data": "Open the test connection to MySQL",
+     "cite": "tests/tests_test.go:60",
+     "has": "mysql.Open(dbDSN)"
     },
     {
      "from": "Integration test harness",
      "to": "MariaDB test service",
      "kind": "chiama",
-     "data": "Run declared database fixture job",
-     "cite": ".github/workflows/tests.yml:125",
-     "has": "./tests/tests_all.sh"
+     "data": "Open the test connection to MariaDB, through the MySQL driver",
+     "cite": "tests/tests_test.go:60",
+     "has": "mysql.Open(dbDSN)"
     },
     {
      "from": "Integration test harness",
      "to": "Postgres test service",
      "kind": "chiama",
-     "data": "Run declared database fixture job",
-     "cite": ".github/workflows/tests.yml:168",
-     "has": "./tests/tests_all.sh"
+     "data": "Open the test connection to PostgreSQL",
+     "cite": "tests/tests_test.go:66",
+     "has": "postgres.New(postgres.Config{"
     },
     {
      "from": "Integration test harness",
      "to": "Microsoft SQL Server test service",
      "kind": "chiama",
-     "data": "Run declared database fixture job",
-     "cite": ".github/workflows/tests.yml:209",
-     "has": "./tests/tests_all.sh"
+     "data": "Open the test connection to SQL Server",
+     "cite": "tests/tests_test.go:92",
+     "has": "sqlserver.Open(dbDSN)"
     },
     {
      "from": "Integration test harness",
      "to": "TiDB test service",
      "kind": "chiama",
-     "data": "Run declared database fixture job",
-     "cite": ".github/workflows/tests.yml:242",
-     "has": "./tests/tests_all.sh"
+     "data": "Open the test connection to TiDB, through the MySQL driver",
+     "cite": "tests/tests_test.go:98",
+     "has": "mysql.Open(dbDSN)"
     },
     {
      "from": "Integration test harness",
      "to": "openGauss test service",
      "kind": "chiama",
-     "data": "Run declared database fixture job",
-     "cite": ".github/workflows/tests.yml:310",
-     "has": "./tests/tests_all.sh"
+     "data": "Open the test connection to openGauss, through the GaussDB driver",
+     "cite": "tests/tests_test.go:75",
+     "has": "gaussdb.New(gaussdb.Config{"
+    }
+   ]
+  },
+  {
+   "name": "Insert records in batches",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "ORM database API",
+    "Dialect and connection pool",
+    "Statement callbacks",
+    "Configured SQL database"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Calls CreateInBatches with a slice and a batch size."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Configured SQL database",
+     "what": "Stores all the records in groups, or none when a group fails and default transactions are on."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Slice of models and batch size",
+     "cite": "finisher_api.go:30",
+     "has": "CreateInBatches("
+    },
+    {
+     "from": "ORM database API",
+     "to": "Dialect and connection pool",
+     "kind": "chiama",
+     "data": "Run all the groups in one transaction",
+     "cite": "finisher_api.go:72",
+     "has": "tx.Transaction(callFc)"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Execute the create callback chain once for each group",
+     "cite": "finisher_api.go:53",
+     "has": "subtx.callbacks.Create().Execute(subtx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "scrive",
+     "data": "INSERT statement and bound values",
+     "cite": "callbacks/create.go:108",
+     "has": "ConnPool.ExecContext"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Calling Go application",
+     "kind": "trasferisce",
+     "data": "Saved records, with their keys, copied back into the slice",
+     "cite": "finisher_api.go:61",
+     "has": "reflectValue.Index(i + j).Set("
+    }
+   ]
+  },
+  {
+   "name": "Save a record with an update or an insert",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "ORM database API",
+    "Statement callbacks",
+    "Configured SQL database",
+    "Model schema and SQL clauses"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Calls Save with a model or a slice."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Configured SQL database",
+     "what": "Holds the full record, updated when it existed and inserted otherwise."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Model to save with all its fields",
+     "cite": "finisher_api.go:85",
+     "has": "Save(value interface{})"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Insert when the primary key is empty",
+     "cite": "finisher_api.go:104",
+     "has": "tx.callbacks.Create().Execute(tx)"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Update by primary key when the model has one",
+     "cite": "finisher_api.go:117",
+     "has": "tx.callbacks.Update().Execute("
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "scrive",
+     "data": "UPDATE statement and bound values",
+     "cite": "callbacks/update.go:106",
+     "has": "ConnPool.ExecContext"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Insert with an update on conflict when the update changed no row",
+     "cite": "finisher_api.go:120",
+     "has": "clause.OnConflict{UpdateAll: true}"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Model schema and SQL clauses",
+     "kind": "chiama",
+     "data": "Complete the conflict clause with the primary key and the columns to update",
+     "cite": "callbacks/create.go:409",
+     "has": "stmt.AddClause(onConflict)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "scrive",
+     "data": "INSERT statement and bound values",
+     "cite": "callbacks/create.go:108",
+     "has": "ConnPool.ExecContext"
+    }
+   ]
+  },
+  {
+   "name": "Update records",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "ORM database API",
+    "Statement callbacks",
+    "Model schema and SQL clauses",
+    "Configured SQL database"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Calls Update or Updates with conditions and new values."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Configured SQL database",
+     "what": "Holds the changed columns of the matching rows."
+    },
+    {
+     "node": "Calling Go application",
+     "what": "Gets the number of changed rows, or an error when no condition was given."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "New values as a struct or a map",
+     "cite": "finisher_api.go:420",
+     "has": "Updates(values interface{})"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Execute update callback chain",
+     "cite": "finisher_api.go:423",
+     "has": "tx.callbacks.Update().Execute(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Calling Go application",
+     "kind": "chiama",
+     "data": "BeforeSave and BeforeUpdate hooks of the model, when it has them",
+     "cite": "callbacks/update.go:46",
+     "has": "i.BeforeUpdate(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Model schema and SQL clauses",
+     "kind": "chiama",
+     "data": "Build the SET values and the UPDATE statement",
+     "cite": "callbacks/update.go:82",
+     "has": "Statement.Build("
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Statement callbacks",
+     "kind": "trasforma",
+     "data": "Stop with an error when the statement has no condition and global updates are not allowed",
+     "cite": "callbacks/helper.go:119",
+     "has": "ErrMissingWhereClause"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "scrive",
+     "data": "UPDATE statement and bound values",
+     "cite": "callbacks/update.go:106",
+     "has": "ConnPool.ExecContext"
+    },
+    {
+     "from": "Configured SQL database",
+     "to": "Statement callbacks",
+     "kind": "legge",
+     "data": "Changed rows, on dialects with RETURNING",
+     "cite": "callbacks/update.go:89",
+     "has": "ConnPool.QueryContext"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Calling Go application",
+     "kind": "chiama",
+     "data": "AfterUpdate and AfterSave hooks of the model, when it has them",
+     "cite": "callbacks/update.go:128",
+     "has": "i.AfterUpdate(tx)"
+    }
+   ]
+  },
+  {
+   "name": "Delete records and selected associations",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "ORM database API",
+    "Statement callbacks",
+    "Configured SQL database"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Calls Delete with a model or conditions, and Select to name the associations to delete too."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Configured SQL database",
+     "what": "Loses the matching rows and the rows of the selected associations."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Model or conditions of the rows to delete",
+     "cite": "finisher_api.go:443",
+     "has": "Delete(value interface{}"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Execute delete callback chain",
+     "cite": "finisher_api.go:451",
+     "has": "tx.callbacks.Delete().Execute(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Calling Go application",
+     "kind": "chiama",
+     "data": "BeforeDelete hook of the model, when it has one",
+     "cite": "callbacks/delete.go:17",
+     "has": "i.BeforeDelete(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Delete the rows of the selected has-one and has-many associations first",
+     "cite": "callbacks/delete.go:75",
+     "has": ".Delete(modelValue).Error"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Delete the join table rows of the selected many-to-many associations",
+     "cite": "callbacks/delete.go:104",
+     "has": ".Delete(modelValue).Error"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Statement callbacks",
+     "kind": "trasforma",
+     "data": "Stop with an error when the statement has no condition and global updates are not allowed",
+     "cite": "callbacks/helper.go:119",
+     "has": "ErrMissingWhereClause"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "scrive",
+     "data": "DELETE statement and bound values",
+     "cite": "callbacks/delete.go:159",
+     "has": "ConnPool.ExecContext"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Calling Go application",
+     "kind": "chiama",
+     "data": "AfterDelete hook of the model, when it has one",
+     "cite": "callbacks/delete.go:194",
+     "has": "i.AfterDelete(tx)"
+    }
+   ]
+  },
+  {
+   "name": "Soft delete records and hide them",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "ORM database API",
+    "Statement callbacks",
+    "Model schema and SQL clauses",
+    "Soft delete",
+    "Configured SQL database"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Calls Delete on a model with a DeletedAt field."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Configured SQL database",
+     "what": "Keeps the rows, with their deletion time set."
+    },
+    {
+     "node": "Calling Go application",
+     "what": "No longer finds the rows, unless it calls Unscoped."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Model with a DeletedAt field",
+     "cite": "finisher_api.go:443",
+     "has": "Delete(value interface{}"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Execute delete callback chain",
+     "cite": "finisher_api.go:451",
+     "has": "tx.callbacks.Delete().Execute(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Model schema and SQL clauses",
+     "kind": "chiama",
+     "data": "Add the delete clauses of the model fields",
+     "cite": "callbacks/delete.go:123",
+     "has": "db.Statement.AddClause(c)"
+    },
+    {
+     "from": "Model schema and SQL clauses",
+     "to": "Soft delete",
+     "kind": "chiama",
+     "data": "Let the field change the statement",
+     "cite": "statement.go:274",
+     "has": "optimizer.ModifyStatement(stmt)"
+    },
+    {
+     "from": "Soft delete",
+     "to": "Model schema and SQL clauses",
+     "kind": "chiama",
+     "data": "Set the deletion time",
+     "cite": "soft_delete.go:145",
+     "has": "stmt.AddClause(clause.Set{{"
+    },
+    {
+     "from": "Soft delete",
+     "to": "Model schema and SQL clauses",
+     "kind": "chiama",
+     "data": "Build an UPDATE in place of the DELETE",
+     "cite": "soft_delete.go:168",
+     "has": "stmt.Build("
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "scrive",
+     "data": "UPDATE that sets the deletion time",
+     "cite": "callbacks/delete.go:159",
+     "has": "ConnPool.ExecContext"
+    },
+    {
+     "from": "Soft delete",
+     "to": "Model schema and SQL clauses",
+     "kind": "chiama",
+     "data": "Condition that leaves deleted rows out of later queries, updates and deletes",
+     "cite": "soft_delete.go:91",
+     "has": "stmt.AddClause(clause.Where{"
+    }
+   ]
+  },
+  {
+   "name": "Preload associations of the found records",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "ORM database API",
+    "Statement callbacks",
+    "Configured SQL database"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Calls Preload with the name of a relationship before a find."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Calling Go application",
+     "what": "Receives the records with their associated records filled in."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Name of the relationship and optional conditions",
+     "cite": "chainable_api.go:395",
+     "has": "Preload(query string"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Execute query callbacks",
+     "cite": "finisher_api.go:182",
+     "has": "tx.callbacks.Query().Execute(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "chiama",
+     "data": "Read the main records",
+     "cite": "callbacks/query.go:19",
+     "has": "ConnPool.QueryContext"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Read the join table rows of a many-to-many relationship",
+     "cite": "callbacks/preload.go:224",
+     "has": "Find(joinResults.Addr()"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Read the associated records by the collected keys, in one query",
+     "cite": "callbacks/preload.go:292",
+     "has": "tx.Find(reflectResults"
+    },
+    {
+     "from": "Configured SQL database",
+     "to": "Statement callbacks",
+     "kind": "legge",
+     "data": "Returned rows",
+     "cite": "callbacks/query.go:19",
+     "has": "rows, err :="
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Calling Go application",
+     "kind": "trasferisce",
+     "data": "Associated records set in the relationship field",
+     "cite": "callbacks/preload.go:339",
+     "has": "rel.Field.Set("
+    }
+   ]
+  },
+  {
+   "name": "Read records in batches",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "ORM database API",
+    "Statement callbacks",
+    "Configured SQL database",
+    "Result scanner",
+    "Model schema and SQL clauses"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Calls FindInBatches with a batch size and a function."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Calling Go application",
+     "what": "Handles every matching record, one group at a time."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Destination, batch size and function",
+     "cite": "finisher_api.go:186",
+     "has": "FindInBatches("
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Execute query callbacks",
+     "cite": "finisher_api.go:182",
+     "has": "tx.callbacks.Query().Execute(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "chiama",
+     "data": "Execute the SELECT through the connection pool",
+     "cite": "callbacks/query.go:19",
+     "has": "ConnPool.QueryContext"
+    },
+    {
+     "from": "Configured SQL database",
+     "to": "Statement callbacks",
+     "kind": "legge",
+     "data": "Returned rows",
+     "cite": "callbacks/query.go:19",
+     "has": "rows, err :="
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Result scanner",
+     "kind": "chiama",
+     "data": "Scan rows into destination",
+     "cite": "callbacks/query.go:27",
+     "has": "gorm.Scan(rows, db, 0)"
+    },
+    {
+     "from": "Result scanner",
+     "to": "Calling Go application",
+     "kind": "trasferisce",
+     "data": "Values set in the destination given by the application",
+     "cite": "scan.go:348",
+     "has": "db.Statement.ReflectValue.Set(reflectValue)"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Calling Go application",
+     "kind": "chiama",
+     "data": "Function of the application with the current group; an error stops the reading",
+     "cite": "finisher_api.go:221",
+     "has": "fc(fcTx, batch)"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Model schema and SQL clauses",
+     "kind": "chiama",
+     "data": "Condition that starts the next group after the last primary key",
+     "cite": "finisher_api.go:251",
+     "has": "clause.Gt{"
+    }
+   ]
+  },
+  {
+   "name": "Find or create a record",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "ORM database API",
+    "Statement callbacks",
+    "Configured SQL database"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Calls FirstOrCreate with conditions, and optionally Attrs and Assign."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Calling Go application",
+     "what": "Receives the found record or the new one."
+    },
+    {
+     "node": "Configured SQL database",
+     "what": "Gains a row only when no record matched."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Destination and conditions",
+     "cite": "finisher_api.go:358",
+     "has": "FirstOrCreate("
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Execute query callbacks",
+     "cite": "finisher_api.go:182",
+     "has": "tx.callbacks.Query().Execute(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "chiama",
+     "data": "Execute the SELECT through the connection pool",
+     "cite": "callbacks/query.go:19",
+     "has": "ConnPool.QueryContext"
+    },
+    {
+     "from": "Configured SQL database",
+     "to": "Statement callbacks",
+     "kind": "legge",
+     "data": "Returned rows",
+     "cite": "callbacks/query.go:19",
+     "has": "rows, err :="
+    },
+    {
+     "from": "ORM database API",
+     "to": "Calling Go application",
+     "kind": "trasferisce",
+     "data": "Conditions, Attrs and Assign values set on the destination when nothing matched",
+     "cite": "finisher_api.go:373",
+     "has": "assignInterfacesToValue(where.Exprs)"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Execute create callback chain",
+     "cite": "finisher_api.go:26",
+     "has": "tx.callbacks.Create().Execute(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "scrive",
+     "data": "INSERT statement and bound values",
+     "cite": "callbacks/create.go:108",
+     "has": "ConnPool.ExecContext"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Update the found record with the Assign values",
+     "cite": "finisher_api.go:406",
+     "has": "Updates(assigns)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "scrive",
+     "data": "UPDATE statement and bound values",
+     "cite": "callbacks/update.go:106",
+     "has": "ConnPool.ExecContext"
+    }
+   ]
+  },
+  {
+   "name": "Count matching records",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "ORM database API",
+    "Model schema and SQL clauses",
+    "Statement callbacks",
+    "Configured SQL database",
+    "Result scanner"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Calls Count with conditions."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Calling Go application",
+     "what": "Receives the number of matching rows or groups."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Pointer to the counter",
+     "cite": "finisher_api.go:454",
+     "has": "Count(count *int64)"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Model schema and SQL clauses",
+     "kind": "chiama",
+     "data": "Replace the selected columns with a count",
+     "cite": "finisher_api.go:472",
+     "has": "count(*)"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Execute query callbacks",
+     "cite": "finisher_api.go:507",
+     "has": "tx.callbacks.Query().Execute(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "chiama",
+     "data": "Execute the SELECT through the connection pool",
+     "cite": "callbacks/query.go:19",
+     "has": "ConnPool.QueryContext"
+    },
+    {
+     "from": "Configured SQL database",
+     "to": "Statement callbacks",
+     "kind": "legge",
+     "data": "Returned rows",
+     "cite": "callbacks/query.go:19",
+     "has": "rows, err :="
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Result scanner",
+     "kind": "chiama",
+     "data": "Scan rows into destination",
+     "cite": "callbacks/query.go:27",
+     "has": "gorm.Scan(rows, db, 0)"
+    },
+    {
+     "from": "Result scanner",
+     "to": "Calling Go application",
+     "kind": "trasferisce",
+     "data": "Count set in the counter of the application",
+     "cite": "scan.go:188",
+     "has": "rows.Scan(dest)"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Calling Go application",
+     "kind": "trasferisce",
+     "data": "Number of groups when the query is grouped",
+     "cite": "finisher_api.go:510",
+     "has": "*count = tx.RowsAffected"
+    }
+   ]
+  },
+  {
+   "name": "Stream rows to the caller",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "ORM database API",
+    "Statement callbacks",
+    "Configured SQL database",
+    "Result scanner"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Calls Rows and then ScanRows for each row."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Calling Go application",
+     "what": "Reads a large result one row at a time."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Query to run without reading its result",
+     "cite": "finisher_api.go:526",
+     "has": "Rows() (*sql.Rows, error)"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Execute row callbacks",
+     "cite": "finisher_api.go:528",
+     "has": "tx.callbacks.Row().Execute(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "chiama",
+     "data": "Execute the SELECT and keep the cursor open",
+     "cite": "callbacks/row.go:16",
+     "has": "ConnPool.QueryContext"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Calling Go application",
+     "kind": "trasferisce",
+     "data": "Open cursor, which the application closes",
+     "cite": "finisher_api.go:533",
+     "has": "return rows, tx.Error"
+    },
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Current row to copy into a model",
+     "cite": "finisher_api.go:607",
+     "has": "Scan(rows, tx, ScanInitialized)"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Result scanner",
+     "kind": "chiama",
+     "data": "Scan one row",
+     "cite": "finisher_api.go:607",
+     "has": "Scan(rows, tx, ScanInitialized)"
+    },
+    {
+     "from": "Result scanner",
+     "to": "Calling Go application",
+     "kind": "trasferisce",
+     "data": "Field values set in the model",
+     "cite": "scan.go:76",
+     "has": "field.Set("
+    }
+   ]
+  },
+  {
+   "name": "Run a raw SQL statement",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "ORM database API",
+    "Model schema and SQL clauses",
+    "Statement callbacks",
+    "Configured SQL database"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Calls Exec with SQL text and values."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Configured SQL database",
+     "what": "Runs the statement of the application."
+    },
+    {
+     "node": "Calling Go application",
+     "what": "Gets the number of affected rows or the error."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "SQL text and values",
+     "cite": "finisher_api.go:784",
+     "has": "Exec(sql string"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Model schema and SQL clauses",
+     "kind": "chiama",
+     "data": "Replace the placeholders with bound variables",
+     "cite": "finisher_api.go:791",
+     "has": "Build(tx.Statement)"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Execute raw callbacks",
+     "cite": "finisher_api.go:794",
+     "has": "tx.callbacks.Raw().Execute(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "scrive",
+     "data": "Statement of the application and its bound values",
+     "cite": "callbacks/raw.go:9",
+     "has": "ConnPool.ExecContext"
+    }
+   ]
+  },
+  {
+   "name": "Run a raw query and scan its result",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "ORM database API",
+    "Model schema and SQL clauses",
+    "Statement callbacks",
+    "Configured SQL database",
+    "Result scanner"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Calls Raw with SQL text and values, then Scan with any destination."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Calling Go application",
+     "what": "Receives the first row or all the rows in its struct, slice, map or single value."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "SQL text and values",
+     "cite": "chainable_api.go:461",
+     "has": "Raw(sql string"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Model schema and SQL clauses",
+     "kind": "chiama",
+     "data": "Replace the placeholders with bound variables",
+     "cite": "chainable_api.go:468",
+     "has": "Build(tx.Statement)"
+    },
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Scan into the destination only when the rows cursor can advance.",
+     "cite": "finisher_api.go:553",
+     "has": "tx.ScanRows(rows, dest)"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Execute row callbacks",
+     "cite": "finisher_api.go:528",
+     "has": "tx.callbacks.Row().Execute(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "chiama",
+     "data": "Execute the SQL of the application",
+     "cite": "callbacks/row.go:16",
+     "has": "ConnPool.QueryContext"
+    },
+    {
+     "from": "Configured SQL database",
+     "to": "Statement callbacks",
+     "kind": "legge",
+     "data": "Cursor on the returned rows",
+     "cite": "callbacks/row.go:16",
+     "has": "db.Statement.Dest, db.Error ="
+    },
+    {
+     "from": "ORM database API",
+     "to": "Result scanner",
+     "kind": "chiama",
+     "data": "Scan the rows of the cursor",
+     "cite": "finisher_api.go:607",
+     "has": "Scan(rows, tx, ScanInitialized)"
+    },
+    {
+     "from": "Result scanner",
+     "to": "Calling Go application",
+     "kind": "trasferisce",
+     "data": "Values set in the destination given by the application",
+     "cite": "scan.go:348",
+     "has": "db.Statement.ReflectValue.Set(reflectValue)"
+    }
+   ]
+  },
+  {
+   "name": "Nest a transaction with savepoints",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "ORM database API",
+    "Dialect and connection pool",
+    "Configured SQL database"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Calls Transaction inside a running transaction."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Configured SQL database",
+     "what": "Loses only the changes of the inner function when it fails."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Function to run inside the running transaction",
+     "cite": "finisher_api.go:637",
+     "has": "Transaction(fc func(tx *DB) error"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Dialect and connection pool",
+     "kind": "chiama",
+     "data": "Create a savepoint through the dialect",
+     "cite": "finisher_api.go:749",
+     "has": "savePointer.SavePoint(db, name)"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Calling Go application",
+     "kind": "chiama",
+     "data": "Run the inner function",
+     "cite": "finisher_api.go:655",
+     "has": "fc(db.Session("
+    },
+    {
+     "from": "ORM database API",
+     "to": "Dialect and connection pool",
+     "kind": "chiama",
+     "data": "Return to the savepoint through the dialect after an error or a panic",
+     "cite": "finisher_api.go:772",
+     "has": "savePointer.RollbackTo(db, name)"
+    },
+    {
+     "from": "Dialect and connection pool",
+     "to": "Configured SQL database",
+     "kind": "chiama",
+     "data": "Commit the outer transaction at its end",
+     "cite": "finisher_api.go:718",
+     "has": "committer.Commit()"
+    }
+   ]
+  },
+  {
+   "name": "Run several statements on one connection",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "ORM database API",
+    "Configured SQL database"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Calls Connection with a function."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Calling Go application",
+     "what": "Runs all the statements of its function on the same database connection."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Function that needs one connection",
+     "cite": "finisher_api.go:613",
+     "has": "Connection(fc func(tx *DB) error)"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Configured SQL database",
+     "kind": "chiama",
+     "data": "Reserve one connection of the pool",
+     "cite": "finisher_api.go:624",
+     "has": "sqlDB.Conn("
+    },
+    {
+     "from": "ORM database API",
+     "to": "Calling Go application",
+     "kind": "chiama",
+     "data": "Run the function with a session on that connection",
+     "cite": "finisher_api.go:631",
+     "has": "fc(tx)"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Configured SQL database",
+     "kind": "chiama",
+     "data": "Give the connection back at the end",
+     "cite": "finisher_api.go:629",
+     "has": "conn.Close()"
+    }
+   ]
+  },
+  {
+   "name": "Reuse prepared statements",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "ORM database API",
+    "Prepared statement cache",
+    "Statement callbacks",
+    "Configured SQL database"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Runs a statement on a session with PrepareStmt set."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Prepared statement cache",
+     "what": "Holds the prepared statement for the next call with the same SQL."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Session with PrepareStmt set",
+     "cite": "gorm.go:261",
+     "has": "Session(config *Session)"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Prepared statement cache",
+     "kind": "attiva",
+     "data": "Wrap the connection pool with the shared cache",
+     "cite": "gorm.go:317",
+     "has": "&PreparedStmtDB{"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Execute query callbacks",
+     "cite": "finisher_api.go:182",
+     "has": "tx.callbacks.Query().Execute(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Prepared statement cache",
+     "kind": "chiama",
+     "data": "Query sent to the wrapped connection pool",
+     "cite": "callbacks/query.go:19",
+     "has": "ConnPool.QueryContext"
+    },
+    {
+     "from": "Prepared statement cache",
+     "to": "Prepared statement cache",
+     "kind": "trasforma",
+     "data": "Look the SQL text up in the cache",
+     "cite": "prepare_stmt.go:69",
+     "has": "db.Stmts.Get(query)"
+    },
+    {
+     "from": "Prepared statement cache",
+     "to": "Configured SQL database",
+     "kind": "chiama",
+     "data": "Prepare the statement the first time",
+     "cite": "internal/stmt_store/stmt_store.go:174",
+     "has": "conn.PrepareContext(ctx, key)"
+    },
+    {
+     "from": "Prepared statement cache",
+     "to": "Configured SQL database",
+     "kind": "chiama",
+     "data": "Run the prepared statement",
+     "cite": "prepare_stmt.go:123",
+     "has": "stmt.QueryContext(ctx, args...)"
+    },
+    {
+     "from": "Prepared statement cache",
+     "to": "Prepared statement cache",
+     "kind": "trasforma",
+     "data": "Drop the statement when the connection is broken",
+     "cite": "prepare_stmt.go:125",
+     "has": "db.Stmts.Delete(query)"
+    }
+   ]
+  },
+  {
+   "name": "Expire prepared statements",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Prepared statement cache",
+    "Configured SQL database"
+   ],
+   "entries": [
+    {
+     "node": "Prepared statement cache",
+     "kind": "orario",
+     "what": "A ticker fires every hundredth of the lifetime of the entries, 24 hours by default."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Configured SQL database",
+     "what": "Frees the statements whose lifetime is over."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Prepared statement cache",
+     "to": "Prepared statement cache",
+     "kind": "trasforma",
+     "data": "Remove the expired entries in the background",
+     "cite": "internal/lru/lru.go:88",
+     "has": "res.deleteExpired()"
+    },
+    {
+     "from": "Prepared statement cache",
+     "to": "Configured SQL database",
+     "kind": "chiama",
+     "data": "Close the removed statement",
+     "cite": "internal/stmt_store/stmt_store.go:29",
+     "has": "stmt.Stmt.Close()"
+    }
+   ]
+  },
+  {
+   "name": "Read an association",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "Association mode",
+    "ORM database API",
+    "Statement callbacks",
+    "Configured SQL database",
+    "Result scanner"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Calls Association with a relationship name, then Find."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Calling Go application",
+     "what": "Receives the records linked to its model."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "Association mode",
+     "kind": "chiama",
+     "data": "Model and relationship name",
+     "cite": "association.go:21",
+     "has": "Association(column string)"
+    },
+    {
+     "from": "Association mode",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Find with the conditions of the relationship",
+     "cite": "association.go:53",
+     "has": "association.buildCondition().Find("
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Execute query callbacks",
+     "cite": "finisher_api.go:182",
+     "has": "tx.callbacks.Query().Execute(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "chiama",
+     "data": "Execute the SELECT through the connection pool",
+     "cite": "callbacks/query.go:19",
+     "has": "ConnPool.QueryContext"
+    },
+    {
+     "from": "Configured SQL database",
+     "to": "Statement callbacks",
+     "kind": "legge",
+     "data": "Returned rows",
+     "cite": "callbacks/query.go:19",
+     "has": "rows, err :="
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Result scanner",
+     "kind": "chiama",
+     "data": "Scan rows into destination",
+     "cite": "callbacks/query.go:27",
+     "has": "gorm.Scan(rows, db, 0)"
+    },
+    {
+     "from": "Result scanner",
+     "to": "Calling Go application",
+     "kind": "trasferisce",
+     "data": "Values set in the destination given by the application",
+     "cite": "scan.go:348",
+     "has": "db.Statement.ReflectValue.Set(reflectValue)"
+    }
+   ]
+  },
+  {
+   "name": "Change an association",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "Association mode",
+    "ORM database API",
+    "Statement callbacks",
+    "Configured SQL database"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Calls Append, Replace, Delete or Clear on an association."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Configured SQL database",
+     "what": "Holds the new links; removed records lose the link, or are deleted in unscoped mode."
+    },
+    {
+     "node": "Calling Go application",
+     "what": "Finds the relationship field of its model updated."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "Association mode",
+     "kind": "chiama",
+     "data": "Records to link, in place of the current ones",
+     "cite": "association.go:75",
+     "has": "Replace(values ...interface{})"
+    },
+    {
+     "from": "Association mode",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Save the linked records and the links",
+     "cite": "association.go:594",
+     "has": "associationDB.Updates("
+    },
+    {
+     "from": "Association mode",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Clear the foreign key of the records no longer linked",
+     "cite": "association.go:156",
+     "has": "UpdateColumns(updateMap)"
+    },
+    {
+     "from": "Association mode",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Delete the join table rows no longer linked",
+     "cite": "association.go:193",
+     "has": "tx.Delete(modelValue)"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Execute update callback chain",
+     "cite": "finisher_api.go:423",
+     "has": "tx.callbacks.Update().Execute(tx)"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Execute delete callback chain",
+     "cite": "finisher_api.go:451",
+     "has": "tx.callbacks.Delete().Execute(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Insert the linked records that are new",
+     "cite": "callbacks/associations.go:431",
+     "has": "tx.Create(values)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Insert the join table rows of a many-to-many relationship",
+     "cite": "callbacks/associations.go:353",
+     "has": "Create(joins.Interface())"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Execute create callback chain",
+     "cite": "finisher_api.go:26",
+     "has": "tx.callbacks.Create().Execute(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "scrive",
+     "data": "INSERT of the new records and join rows",
+     "cite": "callbacks/create.go:108",
+     "has": "ConnPool.ExecContext"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "scrive",
+     "data": "UPDATE of the owner and of the cleared foreign keys",
+     "cite": "callbacks/update.go:106",
+     "has": "ConnPool.ExecContext"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "scrive",
+     "data": "DELETE of the removed join rows",
+     "cite": "callbacks/delete.go:159",
+     "has": "ConnPool.ExecContext"
+    },
+    {
+     "from": "Association mode",
+     "to": "Calling Go application",
+     "kind": "trasferisce",
+     "data": "Removed records taken out of the relationship field after Delete",
+     "cite": "association.go:328",
+     "has": "rel.Field.Set("
+    }
+   ]
+  },
+  {
+   "name": "Save associations with their owner",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "ORM database API",
+    "Statement callbacks",
+    "Configured SQL database"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Creates or updates a model whose relationship fields are filled."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Configured SQL database",
+     "what": "Holds the owner, the associated records and their links."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Model with filled relationship fields",
+     "cite": "finisher_api.go:19",
+     "has": "Create(value interface{})"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Execute create callback chain",
+     "cite": "finisher_api.go:26",
+     "has": "tx.callbacks.Create().Execute(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Statement callbacks",
+     "kind": "trasforma",
+     "data": "Skip records already saved in this call, to stop a loop",
+     "cite": "callbacks/associations.go:380",
+     "has": "checkAssociationsSaved(db, rValues)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Insert the associated records, belongs-to before the owner and the others after it",
+     "cite": "callbacks/associations.go:431",
+     "has": "tx.Create(values)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Insert the join table rows of many-to-many relationships",
+     "cite": "callbacks/associations.go:353",
+     "has": "Create(joins.Interface())"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "scrive",
+     "data": "INSERT statement and bound values",
+     "cite": "callbacks/create.go:108",
+     "has": "ConnPool.ExecContext"
+    }
+   ]
+  },
+  {
+   "name": "Read and write through the generics API",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "Generics API",
+    "ORM database API",
+    "Statement callbacks",
+    "Configured SQL database"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Calls G with a model type, then a typed method with a context."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Calling Go application",
+     "what": "Receives typed records and errors as return values."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "Generics API",
+     "kind": "chiama",
+     "data": "Database session and model type",
+     "cite": "generics.go:147",
+     "has": "func G[T any](db *DB"
+    },
+    {
+     "from": "Generics API",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "New session with the context of the call",
+     "cite": "generics.go:176",
+     "has": "Context: ctx"
+    },
+    {
+     "from": "Generics API",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Create the typed record",
+     "cite": "generics.go:227",
+     "has": "Create(r).Error"
+    },
+    {
+     "from": "Generics API",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Find the typed records",
+     "cite": "generics.go:654",
+     "has": "Find(&r).Error"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Execute create callback chain",
+     "cite": "finisher_api.go:26",
+     "has": "tx.callbacks.Create().Execute(tx)"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Execute query callbacks",
+     "cite": "finisher_api.go:182",
+     "has": "tx.callbacks.Query().Execute(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "scrive",
+     "data": "INSERT statement and bound values",
+     "cite": "callbacks/create.go:108",
+     "has": "ConnPool.ExecContext"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "chiama",
+     "data": "Execute the SELECT through the connection pool",
+     "cite": "callbacks/query.go:19",
+     "has": "ConnPool.QueryContext"
+    },
+    {
+     "from": "Configured SQL database",
+     "to": "Statement callbacks",
+     "kind": "legge",
+     "data": "Returned rows",
+     "cite": "callbacks/query.go:19",
+     "has": "rows, err :="
+    },
+    {
+     "from": "Generics API",
+     "to": "Calling Go application",
+     "kind": "trasferisce",
+     "data": "Typed slice and error",
+     "cite": "generics.go:655",
+     "has": "return r, err"
+    }
+   ]
+  },
+  {
+   "name": "Update records and their associations through generics",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "Generics API",
+    "ORM database API",
+    "Association mode",
+    "Statement callbacks",
+    "Configured SQL database"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Calls Set with column values and association operations, then Update."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Configured SQL database",
+     "what": "Holds the changed columns and the created, changed or removed associated rows."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "Generics API",
+     "kind": "chiama",
+     "data": "Assignments and association operations",
+     "cite": "generics.go:705",
+     "has": "setCreateOrUpdateG[T]) Update("
+    },
+    {
+     "from": "Generics API",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Find the owners an association is created for",
+     "cite": "generics.go:778",
+     "has": "base.Find(&owners)"
+    },
+    {
+     "from": "Generics API",
+     "to": "Association mode",
+     "kind": "chiama",
+     "data": "Append the new associated records to each owner",
+     "cite": "generics.go:771",
+     "has": "assoc.Append(op.Values...)"
+    },
+    {
+     "from": "Association mode",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Save the linked records and the links",
+     "cite": "association.go:594",
+     "has": "associationDB.Updates("
+    },
+    {
+     "from": "Generics API",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Change, unlink or delete the associated rows",
+     "cite": "generics.go:840",
+     "has": "assocDB.Updates(setMap)"
+    },
+    {
+     "from": "Generics API",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Apply the column values to the matching records",
+     "cite": "generics.go:716",
+     "has": "clause.Set(s.assigns)"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Execute update callback chain",
+     "cite": "finisher_api.go:423",
+     "has": "tx.callbacks.Update().Execute(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "scrive",
+     "data": "UPDATE statement and bound values",
+     "cite": "callbacks/update.go:106",
+     "has": "ConnPool.ExecContext"
+    }
+   ]
+  },
+  {
+   "name": "Parse a model and cache its schema",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico",
+    "dati"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "ORM database API",
+    "Statement callbacks",
+    "Model schema and SQL clauses",
+    "Parsed schema cache",
+    "Field serializers"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Runs a statement with a Go model."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Parsed schema cache",
+     "what": "Keeps the parsed schema of the model type for later statements."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Model to query",
+     "cite": "finisher_api.go:174",
+     "has": "Find(dest interface{}"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Execute query callbacks",
+     "cite": "finisher_api.go:182",
+     "has": "tx.callbacks.Query().Execute(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Model schema and SQL clauses",
+     "kind": "chiama",
+     "data": "Parse the model of the statement",
+     "cite": "callbacks.go:111",
+     "has": "stmt.Parse(stmt.Model)"
+    },
+    {
+     "from": "Parsed schema cache",
+     "to": "Model schema and SQL clauses",
+     "kind": "legge",
+     "data": "Schema parsed by an earlier statement",
+     "cite": "schema/schema.go:174",
+     "has": "cacheStore.Load(schemaCacheKey)"
+    },
+    {
+     "from": "Model schema and SQL clauses",
+     "to": "Field serializers",
+     "kind": "chiama",
+     "data": "Look up the serializer a field tag names",
+     "cite": "schema/field.go:196",
+     "has": "GetSerializer(serializerName)"
+    },
+    {
+     "from": "Model schema and SQL clauses",
+     "to": "Parsed schema cache",
+     "kind": "scrive",
+     "data": "New schema, with fields and hooks; other goroutines wait until it is complete",
+     "cite": "schema/schema.go:352",
+     "has": "cacheStore.LoadOrStore(schemaCacheKey, schema)"
+    },
+    {
+     "from": "Model schema and SQL clauses",
+     "to": "Parsed schema cache",
+     "kind": "scrive",
+     "data": "Removal of a schema that failed to parse",
+     "cite": "schema/schema.go:362",
+     "has": "cacheStore.Delete(modelType)"
+    }
+   ]
+  },
+  {
+   "name": "Use a custom join table model",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "ORM database API",
+    "Model schema and SQL clauses",
+    "Parsed schema cache"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Calls SetupJoinTable with a model, a many-to-many field and a join table model."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Parsed schema cache",
+     "what": "Holds the relationship with the join table model of the application, used by later statements."
+    },
+    {
+     "node": "Calling Go application",
+     "what": "Gets an error when the field is not a many-to-many relationship or the join table lacks a key."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Model, relationship field and join table model",
+     "cite": "gorm.go:483",
+     "has": "SetupJoinTable("
+    },
+    {
+     "from": "ORM database API",
+     "to": "Model schema and SQL clauses",
+     "kind": "chiama",
+     "data": "Parse the join table model",
+     "cite": "gorm.go:496",
+     "has": "stmt.Parse(joinTable)"
+    },
+    {
+     "from": "Parsed schema cache",
+     "to": "Model schema and SQL clauses",
+     "kind": "legge",
+     "data": "Schemas already parsed",
+     "cite": "schema/schema.go:174",
+     "has": "cacheStore.Load(schemaCacheKey)"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Parsed schema cache",
+     "kind": "scrive",
+     "data": "Join table model put in the cached relationship",
+     "cite": "gorm.go:528",
+     "has": "relation.JoinTable = joinSchema"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Calling Go application",
+     "kind": "trasferisce",
+     "data": "Error when the field is not a many-to-many relationship",
+     "cite": "gorm.go:505",
+     "has": "failed to find relation"
+    }
+   ]
+  },
+  {
+   "name": "Serialize field values",
+   "area": "dati dell'utente",
+   "types": [
+    "tecnico",
+    "dati"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "Field serializers",
+    "Configured SQL database",
+    "Result scanner",
+    "Model schema and SQL clauses"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Registers a serializer, or uses json, unixtime or gob in a field tag."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Configured SQL database",
+     "what": "Holds the field in its serialized form."
+    },
+    {
+     "node": "Calling Go application",
+     "what": "Receives the field back as its Go type."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "Field serializers",
+     "kind": "chiama",
+     "data": "Name and serializer of the application",
+     "cite": "schema/serializer.go:21",
+     "has": "RegisterSerializer(name string"
+    },
+    {
+     "from": "Field serializers",
+     "to": "Field serializers",
+     "kind": "trasforma",
+     "data": "Convert the Go field to its column value",
+     "cite": "schema/serializer.go:105",
+     "has": "json.Marshal(fieldValue)"
+    },
+    {
+     "from": "Field serializers",
+     "to": "Configured SQL database",
+     "kind": "trasferisce",
+     "data": "Serialized value, asked by the driver when it binds the variables",
+     "cite": "schema/serializer.go:59",
+     "has": "s.SerializeValuer.Value("
+    },
+    {
+     "from": "Configured SQL database",
+     "to": "Result scanner",
+     "kind": "legge",
+     "data": "Serialized column of a row",
+     "cite": "scan.go:68",
+     "has": "rows.Scan(values...)"
+    },
+    {
+     "from": "Result scanner",
+     "to": "Model schema and SQL clauses",
+     "kind": "chiama",
+     "data": "Set the field from the column value",
+     "cite": "scan.go:76",
+     "has": "field.Set("
+    },
+    {
+     "from": "Model schema and SQL clauses",
+     "to": "Field serializers",
+     "kind": "chiama",
+     "data": "Convert the column value back",
+     "cite": "schema/field.go:974",
+     "has": "s.Serializer.Scan("
+    },
+    {
+     "from": "Field serializers",
+     "to": "Calling Go application",
+     "kind": "trasferisce",
+     "data": "Decoded value set in the field",
+     "cite": "schema/serializer.go:99",
+     "has": "field.ReflectValueOf(ctx, dst).Set("
+    }
+   ]
+  },
+  {
+   "name": "Log SQL statements",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico",
+    "operativo"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "ORM database API",
+    "Statement callbacks",
+    "SQL logger",
+    "Terminal"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Runs any statement."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Shows failed and slow statements by default, and all of them at info level."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Statement to run",
+     "cite": "finisher_api.go:174",
+     "has": "Find(dest interface{}"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Execute query callbacks",
+     "cite": "finisher_api.go:182",
+     "has": "tx.callbacks.Query().Execute(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "SQL logger",
+     "kind": "chiama",
+     "data": "SQL text, duration, affected rows and error",
+     "cite": "callbacks.go:140",
+     "has": "db.Logger.Trace("
+    },
+    {
+     "from": "SQL logger",
+     "to": "SQL logger",
+     "kind": "trasforma",
+     "data": "Leave the values out when parameterized queries are set",
+     "cite": "logger/logger.go:195",
+     "has": "ParameterizedQueries"
+    },
+    {
+     "from": "SQL logger",
+     "to": "Terminal",
+     "kind": "invia",
+     "data": "Failed statement and its error",
+     "cite": "logger/logger.go:173",
+     "has": "l.Printf(l.traceErrStr"
+    },
+    {
+     "from": "SQL logger",
+     "to": "Terminal",
+     "kind": "invia",
+     "data": "Statement slower than the threshold, 200 ms by default",
+     "cite": "logger/logger.go:181",
+     "has": "l.Printf(l.traceWarnStr"
+    },
+    {
+     "from": "SQL logger",
+     "to": "Terminal",
+     "kind": "invia",
+     "data": "Every other statement, at info level",
+     "cite": "logger/logger.go:188",
+     "has": "l.Printf(l.traceStr"
+    },
+    {
+     "from": "SQL logger",
+     "to": "Calling Go application",
+     "kind": "invia",
+     "data": "Record for the slog handler of the application, when it uses NewSlogLogger",
+     "cite": "logger/slog.go:107",
+     "has": "l.Logger.Handler().Handle("
+    }
+   ]
+  },
+  {
+   "name": "Translate driver errors",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "ORM database API",
+    "Statement callbacks",
+    "Configured SQL database",
+    "Dialect and connection pool"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Runs a statement with TranslateError set."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Calling Go application",
+     "what": "Receives a GORM error, such as a duplicated key, for any database."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Record to insert",
+     "cite": "finisher_api.go:19",
+     "has": "Create(value interface{})"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Execute create callback chain",
+     "cite": "finisher_api.go:26",
+     "has": "tx.callbacks.Create().Execute(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Configured SQL database",
+     "kind": "scrive",
+     "data": "INSERT statement and bound values",
+     "cite": "callbacks/create.go:108",
+     "has": "ConnPool.ExecContext"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "ORM database API",
+     "kind": "trasferisce",
+     "data": "Error of the driver",
+     "cite": "callbacks/create.go:112",
+     "has": "db.AddError(err)"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Dialect and connection pool",
+     "kind": "chiama",
+     "data": "Translate the error through the dialect",
+     "cite": "gorm.go:409",
+     "has": "errTranslator.Translate(err)"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Calling Go application",
+     "kind": "trasferisce",
+     "data": "Error kept in the session",
+     "cite": "gorm.go:414",
+     "has": "db.Error = err"
+    }
+   ]
+  },
+  {
+   "name": "Install a plugin",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "ORM database API",
+    "Statement callbacks"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Calls Use with a plugin."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Statement callbacks",
+     "what": "Runs the callbacks of the plugin with every later statement."
+    },
+    {
+     "node": "Calling Go application",
+     "what": "Gets an error when a plugin with the same name is already installed."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Plugin to install",
+     "cite": "gorm.go:534",
+     "has": "Use(plugin Plugin)"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Calling Go application",
+     "kind": "chiama",
+     "data": "Initialization code of the plugin",
+     "cite": "gorm.go:539",
+     "has": "plugin.Initialize(db)"
+    },
+    {
+     "from": "Calling Go application",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Append the callback to the processor before recompiling its execution order.",
+     "cite": "callbacks.go:230",
+     "has": "append(c.processor.callbacks, c)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Statement callbacks",
+     "kind": "trasforma",
+     "data": "Sort the callbacks into the new order",
+     "cite": "callbacks.go:231",
+     "has": "c.processor.compile()"
+    }
+   ]
+  },
+  {
+   "name": "Generate SQL without running it",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "ORM database API",
+    "Statement callbacks",
+    "Model schema and SQL clauses",
+    "Dialect and connection pool"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Calls ToSQL with a function that builds a statement."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Calling Go application",
+     "what": "Receives the SQL text; the database is not touched."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Function that builds the statement",
+     "cite": "gorm.go:554",
+     "has": "ToSQL(queryFn"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Calling Go application",
+     "kind": "chiama",
+     "data": "Run the function on a dry-run session",
+     "cite": "gorm.go:555",
+     "has": "queryFn(db.Session("
+    },
+    {
+     "from": "ORM database API",
+     "to": "Statement callbacks",
+     "kind": "chiama",
+     "data": "Execute query callbacks",
+     "cite": "finisher_api.go:182",
+     "has": "tx.callbacks.Query().Execute(tx)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Model schema and SQL clauses",
+     "kind": "chiama",
+     "data": "Build the SQL",
+     "cite": "callbacks/query.go:16",
+     "has": "BuildQuerySQL(db)"
+    },
+    {
+     "from": "Statement callbacks",
+     "to": "Statement callbacks",
+     "kind": "trasforma",
+     "data": "Stop before the database call",
+     "cite": "callbacks/query.go:18",
+     "has": "!db.DryRun"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Dialect and connection pool",
+     "kind": "chiama",
+     "data": "Put the values into the text through the dialect",
+     "cite": "gorm.go:558",
+     "has": "db.Dialector.Explain("
+    },
+    {
+     "from": "ORM database API",
+     "to": "Calling Go application",
+     "kind": "trasferisce",
+     "data": "SQL text with its values",
+     "cite": "gorm.go:558",
+     "has": "return db.Dialector.Explain("
+    }
+   ]
+  },
+  {
+   "name": "Print migration SQL in a dry run",
+   "area": "funzioni principali",
+   "types": [
+    "operativo",
+    "dati"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "ORM database API",
+    "Schema migrator",
+    "Configured SQL database",
+    "SQL logger",
+    "Terminal"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Calls AutoMigrate on a session with DryRun set."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Terminal",
+     "what": "Shows the SQL of the migration; the schema does not change."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Models to compare",
+     "cite": "migrator.go:23",
+     "has": "AutoMigrate("
+    },
+    {
+     "from": "ORM database API",
+     "to": "Schema migrator",
+     "kind": "chiama",
+     "data": "Delegate to the migrator of the dialect",
+     "cite": "migrator.go:24",
+     "has": "db.Migrator().AutoMigrate"
+    },
+    {
+     "from": "Configured SQL database",
+     "to": "Schema migrator",
+     "kind": "legge",
+     "data": "Whether the table exists, read for real",
+     "cite": "migrator/migrator.go:339",
+     "has": "information_schema.tables"
+    },
+    {
+     "from": "Schema migrator",
+     "to": "SQL logger",
+     "kind": "attiva",
+     "data": "Logger that prints, on the session of the changes",
+     "cite": "migrator/migrator.go:116",
+     "has": "&printSQLLogger{"
+    },
+    {
+     "from": "Schema migrator",
+     "to": "Terminal",
+     "kind": "invia",
+     "data": "SQL of each change",
+     "cite": "migrator/migrator.go:52",
+     "has": "fmt.Println(sql + \";\")"
+    }
+   ]
+  },
+  {
+   "name": "Change the database schema by hand",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Calling Go application",
+    "ORM database API",
+    "Dialect and connection pool",
+    "Schema migrator",
+    "Model schema and SQL clauses",
+    "Configured SQL database"
+   ],
+   "entries": [
+    {
+     "node": "Calling Go application",
+     "kind": "comando",
+     "what": "Calls Migrator and one of its methods for tables, columns, constraints, indexes or views."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Configured SQL database",
+     "what": "Holds the changed schema object."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Calling Go application",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Migrator of the session",
+     "cite": "migrator.go:11",
+     "has": "Migrator() Migrator"
+    },
+    {
+     "from": "ORM database API",
+     "to": "Dialect and connection pool",
+     "kind": "chiama",
+     "data": "Get the migrator of the dialect",
+     "cite": "migrator.go:19",
+     "has": "Dialector.Migrator("
+    },
+    {
+     "from": "Calling Go application",
+     "to": "Schema migrator",
+     "kind": "chiama",
+     "data": "Execute the drop operation with the table resolved from the current statement.",
+     "cite": "migrator/migrator.go:325",
+     "has": "return tx.Exec("
+    },
+    {
+     "from": "Schema migrator",
+     "to": "Model schema and SQL clauses",
+     "kind": "chiama",
+     "data": "Order the tables by their dependencies",
+     "cite": "migrator/migrator.go:321",
+     "has": "m.ReorderModels(values, false)"
+    },
+    {
+     "from": "Schema migrator",
+     "to": "Configured SQL database",
+     "kind": "scrive",
+     "data": "DROP TABLE for each table",
+     "cite": "migrator/migrator.go:325",
+     "has": "DROP TABLE IF EXISTS"
+    },
+    {
+     "from": "Schema migrator",
+     "to": "Configured SQL database",
+     "kind": "scrive",
+     "data": "CREATE VIEW from a query of the application",
+     "cite": "migrator/migrator.go:680",
+     "has": "m.DB.Exec("
+    }
+   ]
+  },
+  {
+   "name": "Run the test suites on a local computer",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Contributor",
+    "Integration test harness",
+    "Go module proxy",
+    "Docker Hub",
+    "Microsoft Artifact Registry",
+    "Mysql test service",
+    "Postgres test service",
+    "Microsoft SQL Server test service",
+    "TiDB test service",
+    "openGauss test service",
+    "ORM database API",
+    "SQLite test database"
+   ],
+   "entries": [
+    {
+     "node": "Contributor",
+     "kind": "comando",
+     "what": "Runs tests/tests_all.sh, optionally for one dialect."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Contributor",
+     "what": "Sees the results of the root and integration suites for each database."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "Integration test harness",
+     "kind": "attiva",
+     "data": "Test script",
+     "cite": "tests/tests_all.sh:3",
+     "has": "dialects=("
+    },
+    {
+     "from": "Integration test harness",
+     "to": "Go module proxy",
+     "kind": "chiama",
+     "data": "Download the newest versions of the test dependencies",
+     "cite": "tests/tests_all.sh:12",
+     "has": "go get -u -t"
+    },
+    {
+     "from": "Integration test harness",
+     "to": "Docker Hub",
+     "kind": "chiama",
+     "data": "Pull the MySQL, PostgreSQL, TiDB and openGauss images",
+     "cite": "tests/compose.yml:3",
+     "has": "mysql:latest"
+    },
+    {
+     "from": "Integration test harness",
+     "to": "Microsoft Artifact Registry",
+     "kind": "chiama",
+     "data": "Pull the SQL Server image, or Azure SQL Edge on arm64",
+     "cite": "tests/tests_all.sh:32",
+     "has": "mcr.microsoft.com/mssql/server"
+    },
+    {
+     "from": "Integration test harness",
+     "to": "Mysql test service",
+     "kind": "attiva",
+     "data": "Start the container",
+     "cite": "tests/compose.yml:2",
+     "has": "mysql:"
+    },
+    {
+     "from": "Integration test harness",
+     "to": "Postgres test service",
+     "kind": "attiva",
+     "data": "Start the container",
+     "cite": "tests/compose.yml:11",
+     "has": "postgres:"
+    },
+    {
+     "from": "Integration test harness",
+     "to": "Microsoft SQL Server test service",
+     "kind": "attiva",
+     "data": "Start the container",
+     "cite": "tests/compose.yml:20",
+     "has": "mssql:"
+    },
+    {
+     "from": "Integration test harness",
+     "to": "TiDB test service",
+     "kind": "attiva",
+     "data": "Start the container",
+     "cite": "tests/compose.yml:28",
+     "has": "tidb:"
+    },
+    {
+     "from": "Integration test harness",
+     "to": "openGauss test service",
+     "kind": "attiva",
+     "data": "Start the container",
+     "cite": "tests/compose.yml:33",
+     "has": "gaussdb:"
+    },
+    {
+     "from": "Integration test harness",
+     "to": "Microsoft SQL Server test service",
+     "kind": "chiama",
+     "data": "Create the test database and its login, on arm64 only",
+     "cite": "tests/tests_all.sh:25",
+     "has": "CREATE DATABASE gorm"
+    },
+    {
+     "from": "Integration test harness",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Run the root suite for the current dialect",
+     "cite": "tests/tests_all.sh:45",
+     "has": "go test -race -count=1 ./..."
+    },
+    {
+     "from": "Integration test harness",
+     "to": "ORM database API",
+     "kind": "chiama",
+     "data": "Run the integration suite for the current dialect",
+     "cite": "tests/tests_all.sh:49",
+     "has": "go test -race -count=1 ./..."
+    },
+    {
+     "from": "Integration test harness",
+     "to": "SQLite test database",
+     "kind": "chiama",
+     "data": "Open the SQLite file, which needs no container",
+     "cite": "tests/tests_test.go:101",
+     "has": "sqlite.Open(filepath.Join"
+    }
+   ]
+  },
+  {
+   "name": "Publish a GitHub release",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "GitHub",
+    "Github Actions",
+    "Release workflow"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "Pushes a tag such as v1.2.3."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Shows the new release with its notes."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Version tag",
+     "cite": ".github/workflows/create-release.yml:6",
+     "has": "v*.*.*"
+    },
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Tag push event",
+     "cite": ".github/workflows/create-release.yml:4",
+     "has": "push:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Release workflow",
+     "kind": "attiva",
+     "data": "Job that writes the notes",
+     "cite": ".github/workflows/create-release.yml:23",
+     "has": "release-drafter/release-drafter@v6"
+    },
+    {
+     "from": "GitHub",
+     "to": "Release workflow",
+     "kind": "legge",
+     "data": "Merged pull requests, grouped by label in the notes",
+     "cite": ".github/release-drafter.yml:15",
+     "has": "$TITLE"
+    },
+    {
+     "from": "Release workflow",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Published release for the tag",
+     "cite": ".github/workflows/create-release.yml:28",
+     "has": "publish: true"
+    }
+   ]
+  },
+  {
+   "name": "Label issues and pull requests",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "devops"
+   ],
+   "nodes": [
+    "Contributor",
+    "GitHub",
+    "Github Actions",
+    "Issue labeler"
+   ],
+   "entries": [
+    {
+     "node": "Contributor",
+     "kind": "evento del repository",
+     "what": "Opens, edits or reopens an issue or a pull request."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Shows the labels on the issue or pull request."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Issue or pull request",
+     "cite": ".github/workflows/labeler.yml:4",
+     "has": "types: [opened, edited, reopened]"
+    },
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Issue or pull request event",
+     "cite": ".github/workflows/labeler.yml:3",
+     "has": "issues:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Issue labeler",
+     "kind": "attiva",
+     "data": "Labeler action",
+     "cite": ".github/workflows/labeler.yml:17",
+     "has": "super-labeler-action"
+    },
+    {
+     "from": "Issue labeler",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Labels, with the token of the workflow",
+     "cite": ".github/workflows/labeler.yml:19",
+     "has": "GITHUB_TOKEN"
+    }
+   ]
+  },
+  {
+   "name": "Close inactive issues",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Issue housekeeping",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "orario",
+     "what": "Every day at 02:00 UTC for issues and pull requests inactive for 360 days."
+    },
+    {
+     "node": "Github Actions",
+     "kind": "orario",
+     "what": "Every 10 minutes for issues labelled as invalid question or missing reproduction steps."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Shows the stale label and a message, then closes the issue after 180 days, or 30 for the two labels."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Issue housekeeping",
+     "kind": "attiva",
+     "data": "Daily schedule",
+     "cite": ".github/workflows/stale.yml:4",
+     "has": "0 2 * * *"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Issue housekeeping",
+     "kind": "attiva",
+     "data": "Schedule of the invalid questions",
+     "cite": ".github/workflows/invalid_question.yml:4",
+     "has": "*/10 * * * *"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Issue housekeeping",
+     "kind": "attiva",
+     "data": "Schedule of the missing reproductions",
+     "cite": ".github/workflows/missing_playground.yml:4",
+     "has": "*/10 * * * *"
+    },
+    {
+     "from": "GitHub",
+     "to": "Issue housekeeping",
+     "kind": "legge",
+     "data": "Issues with the label of the job",
+     "cite": ".github/workflows/invalid_question.yml:27",
+     "has": "only-labels:"
+    },
+    {
+     "from": "Issue housekeeping",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Stale label, message and closing",
+     "cite": ".github/workflows/stale.yml:19",
+     "has": "actions/stale@v9"
+    }
+   ]
+  },
+  {
+   "name": "Propose dependency updates",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Dependabot"
+   ],
+   "entries": [
+    {
+     "node": "Dependabot",
+     "kind": "orario",
+     "what": "Every week for the root module, the tests module and the workflow actions."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Shows a pull request for each update."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Dependabot",
+     "kind": "legge",
+     "data": "Manifest of the root module",
+     "cite": ".github/dependabot.yml:4",
+     "has": "gomod"
+    },
+    {
+     "from": "GitHub",
+     "to": "Dependabot",
+     "kind": "legge",
+     "data": "Workflow files",
+     "cite": ".github/dependabot.yml:8",
+     "has": "github-actions"
+    },
+    {
+     "from": "GitHub",
+     "to": "Dependabot",
+     "kind": "legge",
+     "data": "Manifest of the tests module",
+     "cite": ".github/dependabot.yml:12",
+     "has": "gomod"
+    },
+    {
+     "from": "Dependabot",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Pull requests with the newer versions",
+     "cite": ".github/dependabot.yml:7",
+     "has": "interval: weekly"
+    }
+   ]
+  },
+  {
+   "name": "Lint the changes",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Github Actions",
+    "Lint workflow"
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "Push to main or master, or a pull request."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Shows the outcome of the check for the changes."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Pull request event",
+     "cite": ".github/workflows/golangci-lint.yml:7",
+     "has": "pull_request:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Lint workflow",
+     "kind": "attiva",
+     "data": "golangci-lint v2.15.0",
+     "cite": ".github/workflows/golangci-lint.yml:23",
+     "has": "golangci-lint-action@v7"
+    },
+    {
+     "from": "GitHub",
+     "to": "Lint workflow",
+     "kind": "legge",
+     "data": "Changes of the pull request, to report only new problems",
+     "cite": ".github/workflows/golangci-lint.yml:26",
+     "has": "only-new-issues: true"
+    },
+    {
+     "from": "Lint workflow",
+     "to": "GitHub",
+     "kind": "trasferisce",
+     "data": "Outcome of the job",
+     "cite": ".github/workflows/golangci-lint.yml:23",
+     "has": "golangci-lint-action@v7"
     }
    ]
   }
@@ -792,16 +4513,16 @@
  "packages": [],
  "gaps": [
   {
-   "what": "No production database address or schema is part of the library.",
-   "why": "Calling applications configure dialects, connections and models."
+   "what": "Which database, address, schema and models an application uses.",
+   "why": "The library has no program and reads no setting of its own: dialect, connection and models arrive with the call to Open (gorm.go:138). No non-test file reads an environment variable or opens a fixed address."
   },
   {
-   "what": "No web or desktop surface.",
-   "why": "The project exposes Go APIs and a separate test module."
+   "what": "How each real dialect initializes, migrates and answers: which callbacks it registers, which clauses it adds, how it makes savepoints and which errors it translates.",
+   "why": "The drivers are separate repositories (gorm.io/driver/* in tests/go.mod:10 to 14). Only the example dialect is here (utils/tests/dummy_dialecter.go:19), so the steps behind the Dialector, SavePoint and Translate interfaces are shown up to the call. A dialect can also replace the SQL of the generic migrator that the migration flows cite."
   },
   {
-   "what": "Integration database access is represented by service and dialect names.",
-   "why": "The suite uses isolated test databases; this reference does not include credentials."
+   "what": "Whether the labeler reads the rules of .github/labels.json.",
+   "why": "The workflow passes only a token (.github/workflows/labeler.yml:18) and the file is not named by it or by any other file; the default path belongs to the action jinzhu/super-labeler-action, which is in another repository and is taken from its branch develop."
   }
  ]
 }

@@ -278,6 +278,11 @@
    "tool": "Windows SDK",
    "version": "10.0.26100.0",
    "declared_in": "Directory.Build.props#L7"
+  },
+  {
+   "tool": "PublishWithSatoriGC",
+   "version": "10.0.15-satori.42242472690.2",
+   "declared_in": "src/Files.App/Files.App.csproj#L4"
   }
  ],
  "dependencies": [
@@ -302,7 +307,7 @@
    "name": "Microsoft.Windows.CsWin32",
    "declared": "0.3.371",
    "resolved": null,
-   "scope": "runtime",
+   "scope": "build",
    "declared_in": "src/Files.Storage/Files.Storage.csproj"
   },
   {
@@ -796,6 +801,16 @@
    "name": "MSTest",
    "unit": "Files.InteractionTests",
    "evidence": "tests/Files.InteractionTests/Files.InteractionTests.csproj#L18"
+  },
+  {
+   "name": "WinUI",
+   "unit": "Files.App.Controls",
+   "evidence": "src/Files.App.Controls/Files.App.Controls.csproj#L7"
+  },
+  {
+   "name": "WinUI",
+   "unit": "Files.App.UITests",
+   "evidence": "tests/Files.App.UITests/Files.App.UITests.csproj#L9"
   }
  ],
  "services": [
@@ -808,6 +823,46 @@
    "name": "GitHub OAuth device authorization",
    "kind": "http",
    "evidence": "src/Files.App/Utils/Git/GitHelpers.cs#L410"
+  },
+  {
+   "name": "Files package CDN",
+   "kind": "http",
+   "evidence": "src/Files.App.Server/Catalogs/UpdateCatalog.cs#L98"
+  },
+  {
+   "name": "Microsoft Store",
+   "kind": "windows-api",
+   "evidence": "src/Files.App.Server/Catalogs/UpdateCatalog.cs#L81"
+  },
+  {
+   "name": "Sentry",
+   "kind": "sdk",
+   "evidence": "src/Files.App/Helpers/Application/AppLifecycleHelper.cs#L187"
+  },
+  {
+   "name": "Bing Maps",
+   "kind": "windows-api",
+   "evidence": "src/Files.App/Helpers/LocationHelpers.cs#L35"
+  },
+  {
+   "name": "Git remote repositories",
+   "kind": "git",
+   "evidence": "src/Files.App/Utils/Git/GitHelpers.cs#L341"
+  },
+  {
+   "name": "FTP servers",
+   "kind": "ftp",
+   "evidence": "src/Files.App/Utils/Storage/StorageItems/FtpStorageFolder.cs#L138"
+  },
+  {
+   "name": "Azure Artifact Signing",
+   "kind": "http",
+   "evidence": ".github/workflows/cd-sideload-stable.yml#L177"
+  },
+  {
+   "name": "Cloudflare R2",
+   "kind": "http",
+   "evidence": ".github/workflows/cd-sideload-stable.yml#L199"
   }
  ],
  "needs": {
@@ -818,6 +873,8 @@
   "Native C++ projects are part of the solution alongside C# projects. OpenDialog and SaveDialog each have a separate Win32 variant in the same root.",
   "Files.App.Server is an out-of-process COM server, packaged with the WinUI app and not an ordinary project reference from the app.",
   "Files.App.UITests is a WinUI controls gallery, while the interaction runner is Files.InteractionTests with Appium and Microsoft.Testing.Platform.",
-  "NuGet versions are centrally declared in Directory.Packages.props and base Windows target frameworks in Directory.Build.props."
+  "NuGet versions are centrally declared in Directory.Packages.props and base Windows target frameworks in Directory.Build.props.",
+  "The settings files, the Shell catalogs and the update checks live in Files.App.Server, so the app needs the packaged COM registration even for reading a preference.",
+  "Development sources hold placeholders for the release channel and for the service keys. Only the delivery workflows replace them, so Bing Maps, Sentry and the GitHub login do not work in a local build."
  ]
 }

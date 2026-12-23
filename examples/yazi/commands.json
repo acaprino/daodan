@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "yazi",
   "commit": "80a63dd5dda6cf69170129dc92aff8f5b2b6401a",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -64,7 +64,8 @@
         ]
       },
       "what": "Installs Snapcraft on Ubuntu CI runners before building or uploading Snap packages.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "platform": "linux"
     },
     {
       "kind": "prepares",
@@ -91,7 +92,8 @@
         ]
       },
       "what": "Installs the WiX CLI tool on Windows CI runners to package MSI installers.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "platform": "windows"
     },
     {
       "kind": "prepares",
@@ -119,7 +121,8 @@
         ]
       },
       "what": "Installs cargo-deb during xtask dist on x86_64/aarch64 Linux targets.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "platform": "linux"
     },
     {
       "kind": "builds",
@@ -165,6 +168,41 @@
         ]
       },
       "what": "Builds the default workspace members (yazi-fm and yazi-cli) in debug profile.",
+      "in_daodan": "not measured",
+      "targets": [
+        "yazi-fm",
+        "yazi-cli"
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "yazi-fm",
+        "yazi-cli"
+      ],
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build"
+      ],
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "CONTRIBUTING.md:78"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:84",
+      "has": "cargo build",
+      "configured_in": "Cargo.toml:4",
+      "what": "Documented debug build of the default members, yazi and ya, for a contributor.",
+      "note": "Cargo.toml:28 also declares the profile dev-opt, which no file of the repository uses.",
       "in_daodan": "not measured"
     },
     {
@@ -198,8 +236,27 @@
           }
         ]
       },
-      "what": "Runs the Unix/musl cross-target release build and archive script in CI.",
-      "in_daodan": "not measured"
+      "what": "Builds the release zip of one Unix target, and on x86_64 and aarch64 Linux also the .deb: seven targets on GNU Linux and macOS and, from line 121, two musl targets inside the cross-rs containers. The job keeps them as workflow artifacts.",
+      "in_daodan": "not measured",
+      "targets": [
+        "yazi-fm",
+        "yazi-cli",
+        "yazi-packing"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt",
+            "install",
+            "-yq",
+            "${{ matrix.gcc }}"
+          ],
+          "declared_in": ".github/workflows/draft.yml:47"
+        }
+      ],
+      "documented_in": "AGENTS.md:67"
     },
     {
       "kind": "builds",
@@ -232,8 +289,13 @@
           }
         ]
       },
-      "what": "Builds and packages Windows release zip archives via the yazi-build xtask runner.",
-      "in_daodan": "not measured"
+      "what": "Builds the Windows release zip of one target (x86_64 or aarch64 MSVC) through yazi-build; the job keeps it as a workflow artifact.",
+      "in_daodan": "not measured",
+      "targets": [
+        "yazi-fm",
+        "yazi-cli"
+      ],
+      "platform": "windows"
     },
     {
       "kind": "builds",
@@ -245,7 +307,7 @@
         "xtask",
         "dist",
         "--target",
-        "\"$1\""
+        "$1"
       ],
       "shell": true,
       "source": "project",
@@ -266,7 +328,25 @@
         ]
       },
       "what": "The line of scripts/build.sh that invokes yazi-build to compile and package release binaries.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "yazi-fm",
+        "yazi-cli",
+        "yazi-packing"
+      ],
+      "note": "yazi-build/src/help.rs:11 documents the same task as `cargo xtask dist --target <target>`.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "apt-get",
+            "install",
+            "-yq",
+            "zip"
+          ],
+          "declared_in": "scripts/build.sh:7"
+        }
+      ]
     },
     {
       "kind": "builds",
@@ -294,7 +374,11 @@
         ]
       },
       "what": "Compiles yazi and ya release binaries during the Nix flake package build.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "yazi-fm",
+        "yazi-cli"
+      ]
     },
     {
       "kind": "builds",
@@ -306,7 +390,7 @@
         "xtask",
         "install",
         "--bin-dir",
-        "\"$CRAFT_PART_INSTALL\""
+        "$CRAFT_PART_INSTALL"
       ],
       "shell": true,
       "source": "project",
@@ -319,10 +403,20 @@
             "name": "cargo",
             "at": "snap/snapcraft.yaml:46"
           }
+        ],
+        "env": [
+          {
+            "name": "CRAFT_PART_INSTALL",
+            "at": "snap/snapcraft.yaml:46"
+          }
         ]
       },
-      "what": "Builds and installs yazi and ya binaries during the Snapcraft part build.",
-      "in_daodan": "not measured"
+      "what": "Builds yazi and ya for the snap and puts them in the folder of the part. Snapcraft clones the part from sxyazi/yazi on GitHub (line 29): it does not build this checkout.",
+      "in_daodan": "not measured",
+      "targets": [
+        "yazi-fm",
+        "yazi-cli"
+      ]
     },
     {
       "kind": "builds",
@@ -352,8 +446,12 @@
           }
         ]
       },
-      "what": "Builds the wrapped Yazi Nix flake package and caches outputs on Cachix.",
-      "in_daodan": "not measured"
+      "what": "Builds the default package of the flake, yazi wrapped with its helper programs, on Linux and macOS. The upload to Cachix is of the cachix-action step, not of this command.",
+      "in_daodan": "not measured",
+      "targets": [
+        "yazi-fm",
+        "yazi-cli"
+      ]
     },
     {
       "kind": "builds",
@@ -399,8 +497,13 @@
           }
         ]
       },
-      "what": "Builds the classic-confinement Yazi Snap package for amd64 or arm64.",
-      "in_daodan": "not measured"
+      "what": "Builds the classic snap for amd64 or arm64, with ImageMagick compiled from source and the helper programs inside; the job keeps it as a workflow artifact. Yazi comes from a clone of sxyazi/yazi (snap/snapcraft.yaml:29), not from the checkout.",
+      "in_daodan": "not measured",
+      "targets": [
+        "yazi-fm",
+        "yazi-cli"
+      ],
+      "platform": "linux"
     },
     {
       "kind": "builds",
@@ -433,6 +536,17 @@
         {
           "root": ".",
           "argv": [
+            "cargo",
+            "xtask",
+            "dist",
+            "--target",
+            "${{ matrix.target }}"
+          ],
+          "declared_in": ".github/workflows/draft.yml:93"
+        },
+        {
+          "root": ".",
+          "argv": [
             "dotnet",
             "tool",
             "install",
@@ -457,7 +571,12 @@
         ]
       },
       "what": "Packages the Windows release zip binaries into an MSI installer.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "yazi-fm",
+        "yazi-cli"
+      ],
+      "platform": "windows"
     },
     {
       "kind": "builds",
@@ -483,7 +602,7 @@
           }
         ]
       },
-      "what": "Cargo alias xtask invoking the yazi-build workspace runner (subcommands: build, dist, install).",
+      "what": "Cargo alias xtask: runs the yazi-build program, which takes the task build, dist or install. With no task it only prints its help (yazi-build/src/args.rs:15).",
       "in_daodan": "not measured"
     },
     {
@@ -523,10 +642,15 @@
         ]
       },
       "what": "Release Cargo build invoked internally by yazi-build (uses profile release-windows on Windows).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "yazi-fm",
+        "yazi-cli"
+      ],
+      "note": "yazi-build/src/build.rs:21 adds a --config for the self-contained linker on Linux targets other than sparc64 when rust-lld is in the toolchain, and line 28 adds --target when the task has one."
     },
     {
-      "kind": "builds",
+      "kind": "prepares",
       "unit": "yazi-build",
       "root": ".",
       "argv": [
@@ -554,8 +678,16 @@
           }
         ]
       },
-      "what": "Supported crates.io installation command whose build.rs clones sxyazi/yazi and installs yazi and ya.",
-      "in_daodan": "not measured"
+      "what": "The way to install Yazi from crates.io: the build script of yazi-build clones sxyazi/yazi at the tag shipped, builds it and installs yazi and ya in the Cargo bin folder.",
+      "in_daodan": "not measured",
+      "targets": [
+        "yazi-fm",
+        "yazi-cli"
+      ],
+      "evidence": [
+        "yazi-build/build.rs:23",
+        "yazi-build/build.rs:69"
+      ]
     },
     {
       "kind": "builds",
@@ -581,7 +713,11 @@
         ]
       },
       "what": "Required Windows release build command with panic=unwind (plain --release panics in yazi-fm/build.rs).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "yazi-cli"
+      ],
+      "platform": "windows"
     },
     {
       "kind": "builds",
@@ -594,26 +730,54 @@
         "yazi-packing",
         "--no-build",
         "--target",
-        "$TARGET",
+        "<target>",
         "-o",
-        "yazi-$TARGET.deb"
+        "yazi-<target>.deb"
       ],
-      "shell": true,
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "yazi-build/src/dest.rs:40",
       "has": ".args([\"deb\", \"-p\", \"yazi-packing\", \"--no-build\", \"--target\"])",
       "inside": "yazi-build/src/dest.rs",
       "needs": {
-        "commands": [
+        "tools": [
           {
-            "name": "cargo install cargo-deb",
+            "name": "cargo-deb",
             "at": "yazi-build/src/dest.rs:35"
           }
         ]
       },
-      "what": "Packages prebuilt yazi and ya release binaries into a Debian .deb archive using yazi-packing metadata.",
-      "in_daodan": "not measured"
+      "what": "Packages the prebuilt yazi and ya into a Debian archive with the metadata of yazi-packing; only for x86_64 and aarch64 Linux targets (yazi-build/src/dest.rs:31).",
+      "in_daodan": "not measured",
+      "targets": [
+        "yazi-fm",
+        "yazi-cli"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "--config",
+            ".cargo/release.toml",
+            "build",
+            "--locked",
+            "--profile",
+            "release"
+          ],
+          "declared_in": "yazi-build/src/build.rs:25"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "install",
+            "cargo-deb"
+          ],
+          "declared_in": "yazi-build/src/dest.rs:35"
+        }
+      ],
+      "platform": "linux"
     },
     {
       "kind": "tests",
@@ -633,7 +797,8 @@
       "declared_in": ".github/workflows/test.yml:38",
       "has": "cargo test --workspace --verbose",
       "also_in": [
-        ".github/workflows/test.yml:56"
+        ".github/workflows/test.yml:56",
+        "CONTRIBUTING.md:90"
       ],
       "before": [
         {
@@ -663,6 +828,10 @@
           {
             "name": "cargo",
             "at": ".github/workflows/test.yml:38"
+          },
+          {
+            "name": "sccache",
+            "at": ".github/workflows/test.yml:30"
           }
         ]
       },
@@ -971,7 +1140,15 @@
       ],
       "what": "Starts the installed Yazi Ratatui terminal file manager binary.",
       "note": "Terminal TUI application listening on no network port; binds a local Unix domain socket at $XDG_RUNTIME_DIR/yazi+<uid>/.dds.sock for DDS IPC.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "file",
+            "at": "yazi-packing/Cargo.toml:18"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -1013,7 +1190,7 @@
         "yazi-shim/src/lib.rs:14",
         "yazi-fm/src/logs.rs:28"
       ],
-      "why": "AGENTS.md documents running Yazi with YAZI_LOG=debug so tracing diagnostics are written to $XDG_STATE_HOME/yazi/yazi.log without corrupting the raw-mode terminal.",
+      "why": "AGENTS.md:57 asks to reproduce bugs in a simulated terminal with YAZI_LOG=debug and to read the log file, and names no command: the command is the one that runs the yazi binary from source.",
       "needs": {
         "env": [
           {
@@ -1028,7 +1205,7 @@
           }
         ]
       },
-      "what": "Runs the Yazi TUI with debug-level tracing written to $XDG_STATE_HOME/yazi/yazi.log.",
+      "what": "Runs yazi from source with debug tracing written to yazi.log in the state folder.",
       "in_daodan": "not measured"
     },
     {
@@ -1047,7 +1224,22 @@
       "has": "name = \"yazi\"",
       "what": "Runs the yazi file manager from source in the terminal.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "interface": "Terminal file manager",
+      "interactive": true,
+      "port": null,
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "CONTRIBUTING.md:78"
+          },
+          {
+            "name": "file",
+            "at": "yazi-packing/Cargo.toml:18"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -1064,7 +1256,17 @@
       "has": "name = \"ya\"",
       "what": "Runs the ya command line from source.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "interface": "Companion CLI",
+      "port": null,
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "CONTRIBUTING.md:78"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -1074,14 +1276,25 @@
       "argv": [],
       "launcher": {
         "tool": "github-actions",
-        "type": "peter-evans/repository-dispatch@v4"
+        "type": "peter-evans/repository-dispatch@v4",
+        "job": "apt",
+        "step": 1,
+        "conditional": true
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish.yml:34",
       "has": "peter-evans/repository-dispatch@v4",
-      "what": "Request stable APT publication in the builds repository for a non-prerelease.",
-      "in_daodan": "not measured"
+      "what": "Asks yazi-rs/builds, with the event publish-apt, to publish the stable APT packages of a full release.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "BUILDS_TOKEN",
+            "at": ".github/workflows/publish.yml:36"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -1103,7 +1316,45 @@
       "declared_in": ".github/workflows/publish.yml:63",
       "has": "snapcraft promote yazi --from-channel latest/candidate --to-channel latest/stable --yes",
       "what": "Promote the candidate snap to stable on full releases.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "yazi-fm",
+        "yazi-cli"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "snapcraft",
+        "step": 1,
+        "conditional": true
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "snap",
+            "install",
+            "--classic",
+            "snapcraft"
+          ],
+          "declared_in": ".github/workflows/publish.yml:62"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "SNAPCRAFT_STORE_CREDENTIALS",
+            "at": ".github/workflows/publish.yml:60"
+          }
+        ],
+        "tools": [
+          {
+            "name": "snapcraft",
+            "at": ".github/workflows/publish.yml:62"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -1122,8 +1373,70 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/draft.yml:236",
       "has": "softprops/action-gh-release@v3",
-      "what": "Create or update a GitHub release as a draft.",
-      "in_daodan": "not measured"
+      "what": "On a version tag, creates the draft GitHub release with the zip, deb, snap and msi files; a person publishes it.",
+      "in_daodan": "not measured",
+      "targets": [
+        "yazi-fm",
+        "yazi-cli"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/draft.yml:227"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./scripts/build.sh",
+            "${{ matrix.target }}"
+          ],
+          "declared_in": ".github/workflows/draft.yml:57"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "xtask",
+            "dist",
+            "--target",
+            "${{ matrix.target }}"
+          ],
+          "declared_in": ".github/workflows/draft.yml:93"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "snapcraft",
+            "--verbose"
+          ],
+          "declared_in": ".github/workflows/draft.yml:152"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "wix",
+            "build",
+            "assets/msi.wxs",
+            "-acceptEula",
+            "wix7",
+            "-arch",
+            "${{ matrix.arch }}",
+            "-d",
+            "SourceDir=$source",
+            "-d",
+            "Version=$version",
+            "-pdbtype",
+            "none",
+            "-o",
+            "yazi-${{ matrix.target }}.msi"
+          ],
+          "declared_in": ".github/workflows/draft.yml:190"
+        }
+      ]
     },
     {
       "kind": "deploys",
@@ -1142,19 +1455,102 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/draft.yml:272",
       "has": "softprops/action-gh-release@v3",
-      "what": "Create or update a GitHub release (prerelease).",
-      "in_daodan": "not measured"
+      "what": "On a push to main or a manual run, updates the GitHub prerelease nightly with the zip, deb, snap and msi files.",
+      "in_daodan": "not measured",
+      "targets": [
+        "yazi-fm",
+        "yazi-cli"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/draft.yml:249"
+          },
+          {
+            "name": "NIGHTLY_BODY",
+            "at": ".github/workflows/draft.yml:282"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./scripts/build.sh",
+            "${{ matrix.target }}"
+          ],
+          "declared_in": ".github/workflows/draft.yml:57"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "xtask",
+            "dist",
+            "--target",
+            "${{ matrix.target }}"
+          ],
+          "declared_in": ".github/workflows/draft.yml:93"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "snapcraft",
+            "--verbose"
+          ],
+          "declared_in": ".github/workflows/draft.yml:152"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "wix",
+            "build",
+            "assets/msi.wxs",
+            "-acceptEula",
+            "wix7",
+            "-arch",
+            "${{ matrix.arch }}",
+            "-d",
+            "SourceDir=$source",
+            "-d",
+            "Version=$version",
+            "-pdbtype",
+            "none",
+            "-o",
+            "yazi-${{ matrix.target }}.msi"
+          ],
+          "declared_in": ".github/workflows/draft.yml:190"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "push",
+            "--force",
+            "origin",
+            "tag",
+            "nightly"
+          ],
+          "declared_in": ".github/workflows/draft.yml:269"
+        }
+      ]
     },
     {
       "kind": "deploys",
       "unit": null,
       "root": ".",
-      "argv": [],
+      "argv": [
+        "parallel",
+        "snapcraft upload -v --release latest/candidate {}",
+        ":::",
+        "yazi-*.snap"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/draft.yml:215",
       "has": "snapcraft upload -v --release latest/candidate",
-      "what": "Publish the snap files in parallel to the candidate channel.",
+      "what": "On a version tag, uploads the amd64 and arm64 snaps in parallel to the candidate channel of the Snap Store.",
       "in_daodan": "not measured",
       "whole_system": true,
       "launcher": {
@@ -1162,20 +1558,68 @@
         "type": "run",
         "job": "snap",
         "step": 3,
-        "conditional": true,
-        "command": "snapcraft upload -v --release latest/candidate"
+        "conditional": true
+      },
+      "targets": [
+        "yazi-fm",
+        "yazi-cli"
+      ],
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "snapcraft",
+            "--verbose"
+          ],
+          "declared_in": ".github/workflows/draft.yml:152"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "snap",
+            "install",
+            "--classic",
+            "snapcraft"
+          ],
+          "declared_in": ".github/workflows/draft.yml:208"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "SNAPCRAFT_STORE_CREDENTIALS",
+            "at": ".github/workflows/draft.yml:213"
+          }
+        ],
+        "tools": [
+          {
+            "name": "parallel",
+            "at": ".github/workflows/draft.yml:215"
+          },
+          {
+            "name": "snapcraft",
+            "at": ".github/workflows/draft.yml:208"
+          }
+        ]
       }
     },
     {
       "kind": "deploys",
       "unit": null,
       "root": ".",
-      "argv": [],
+      "argv": [
+        "parallel",
+        "snapcraft upload -v --release latest/edge {}",
+        ":::",
+        "yazi-*.snap"
+      ],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/draft.yml:222",
       "has": "snapcraft upload -v --release latest/edge",
-      "what": "Publish the snap files in parallel to the edge channel.",
+      "what": "On a push to main or a manual run, uploads the amd64 and arm64 snaps in parallel to the edge channel of the Snap Store.",
       "in_daodan": "not measured",
       "whole_system": true,
       "launcher": {
@@ -1183,8 +1627,51 @@
         "type": "run",
         "job": "snap",
         "step": 4,
-        "conditional": true,
-        "command": "snapcraft upload -v --release latest/edge"
+        "conditional": true
+      },
+      "targets": [
+        "yazi-fm",
+        "yazi-cli"
+      ],
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "snapcraft",
+            "--verbose"
+          ],
+          "declared_in": ".github/workflows/draft.yml:152"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "snap",
+            "install",
+            "--classic",
+            "snapcraft"
+          ],
+          "declared_in": ".github/workflows/draft.yml:208"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "SNAPCRAFT_STORE_CREDENTIALS",
+            "at": ".github/workflows/draft.yml:220"
+          }
+        ],
+        "tools": [
+          {
+            "name": "parallel",
+            "at": ".github/workflows/draft.yml:222"
+          },
+          {
+            "name": "snapcraft",
+            "at": ".github/workflows/draft.yml:208"
+          }
+        ]
       }
     },
     {
@@ -1205,7 +1692,641 @@
         "job": "nightly",
         "step": 6,
         "conditional": true
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "BUILDS_TOKEN",
+            "at": ".github/workflows/draft.yml:288"
+          }
+        ]
       }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "-yq",
+        "${{ matrix.gcc }}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/draft.yml:47",
+      "has": "sudo apt install -yq ${{ matrix.gcc }}",
+      "what": "Installs the cross GCC of the i686, riscv64 and sparc64 Linux targets, after `sudo apt update`.",
+      "in_daodan": "not measured",
+      "platform": "linux"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "apt-get",
+        "install",
+        "-yq",
+        "zip"
+      ],
+      "inside": "scripts/build.sh",
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/build.sh:7",
+      "has": "apt-get install -yq zip",
+      "what": "Installs zip, after `apt-get update`, when the machine or the container has none.",
+      "in_daodan": "not measured",
+      "platform": "linux"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pkg",
+        "install",
+        "-y",
+        "ca_root_nss",
+        "curl",
+        "gmake"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "vmactions/freebsd-vm@v1",
+        "job": "test-freebsd",
+        "step": 2
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:51",
+      "has": "pkg install -y ca_root_nss curl gmake",
+      "what": "Installs what the FreeBSD virtual machine needs for the test job.",
+      "in_daodan": "not measured",
+      "platform": "freebsd"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sh",
+        "-c",
+        "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "vmactions/freebsd-vm@v1",
+        "job": "test-freebsd",
+        "step": 2
+      },
+      "shell": true,
+      "needs": {
+        "services": [
+          {
+            "name": "sh.rustup.rs",
+            "at": ".github/workflows/test.yml:52"
+          }
+        ]
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:52",
+      "has": "https://sh.rustup.rs | sh -s -- -y --profile minimal",
+      "what": "Installs rustup and the stable toolchain in the FreeBSD virtual machine.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pkg",
+            "install",
+            "-y",
+            "ca_root_nss",
+            "curl",
+            "gmake"
+          ],
+          "declared_in": ".github/workflows/test.yml:51"
+        }
+      ],
+      "platform": "freebsd"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "nix",
+        "develop"
+      ],
+      "evidence": [
+        ".envrc:1",
+        "nix/shell.nix:9"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "nix",
+            "at": "flake.nix:1"
+          }
+        ]
+      },
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "flake.nix:54",
+      "has": "devShells = {",
+      "what": "Opens the development shell of the flake: the Rust toolchain with rust-src, rustfmt, rust-analyzer and clippy, cspell and the helper programs of yazi.",
+      "note": "`.envrc` (use flake) loads the same shell through direnv.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "yazi-fm",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "binstall",
+        "yazi-fm"
+      ],
+      "from_docs": true,
+      "configured_in": "yazi-fm/Cargo.toml:71",
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo-binstall",
+            "at": "yazi-fm/Cargo.toml:71"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "yazi-fm/Cargo.toml:72"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CHANGELOG.md:771",
+      "has": "cargo binstall yazi-fm",
+      "what": "Installs the prebuilt yazi of the GitHub release of the same version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "yazi-cli",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "binstall",
+        "yazi-cli"
+      ],
+      "from_docs": true,
+      "configured_in": "yazi-cli/Cargo.toml:46",
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo-binstall",
+            "at": "yazi-cli/Cargo.toml:46"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "yazi-cli/Cargo.toml:47"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CHANGELOG.md:771",
+      "has": "cargo binstall yazi-cli",
+      "what": "Installs the prebuilt ya of the GitHub release of the same version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "yazi-build",
+      "root": ".",
+      "argv": [
+        "git",
+        "-c",
+        "advice.detachedHead=false",
+        "clone",
+        "--depth",
+        "1",
+        "--branch",
+        "shipped",
+        "https://github.com/sxyazi/yazi.git",
+        "<temporary folder>"
+      ],
+      "inside": "yazi-build/build.rs",
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": "yazi-build/build.rs:53"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub",
+            "at": "yazi-build/build.rs:60"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "yazi-build/build.rs:60",
+      "has": "https://github.com/sxyazi/yazi.git",
+      "what": "Clones the repository when yazi-build itself is installed with Cargo: the tag shipped from crates.io, the default branch from a Git source.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "yazi-build",
+      "targets": [
+        "yazi-fm",
+        "yazi-cli"
+      ],
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--locked",
+        "--package",
+        "yazi-build",
+        "--",
+        "install",
+        "--bin-dir",
+        "<cargo bin folder>"
+      ],
+      "inside": "yazi-build/build.rs",
+      "env": {
+        "YAZI_BUILD_BOOTSTRAPPED": "1",
+        "CARGO_TARGET_DIR": "target"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "yazi-build/build.rs:64"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "yazi-build/build.rs:69",
+      "has": "\"run\", \"--locked\", \"--package\", \"yazi-build\", \"--\", \"install\", \"--bin-dir\"",
+      "what": "Second half of `cargo install yazi-build`: in the fresh clone, builds the release binaries and copies them to the Cargo bin folder.",
+      "note": "Runs in the temporary clone, not in this checkout.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "-c",
+            "advice.detachedHead=false",
+            "clone",
+            "--depth",
+            "1",
+            "--branch",
+            "shipped",
+            "https://github.com/sxyazi/yazi.git",
+            "<temporary folder>"
+          ],
+          "declared_in": "yazi-build/build.rs:60"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "yazi-fm",
+        "yazi-cli"
+      ],
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "build"
+      ],
+      "configured_in": ".cargo/config.toml:2",
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "yazi-build/src/build.rs:15"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "yazi-build/src/help.rs:10",
+      "has": "cargo xtask build [--target <target>]",
+      "what": "Builds the release yazi and ya for this machine, or for --target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "yazi-fm",
+        "yazi-cli"
+      ],
+      "root": ".",
+      "argv": [
+        "cargo",
+        "xtask",
+        "install"
+      ],
+      "configured_in": ".cargo/config.toml:2",
+      "evidence": [
+        "yazi-build/src/install.rs:28"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "yazi-build/src/build.rs:15"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "yazi-build/src/help.rs:12",
+      "has": "cargo xtask install [--bin-dir <path>]",
+      "what": "Builds the release yazi and ya and copies them to the Cargo bin folder, or to --bin-dir.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "yazi-build",
+      "targets": [
+        "yazi-fm",
+        "yazi-cli"
+      ],
+      "root": ".",
+      "argv": [
+        "zip",
+        "-r",
+        "yazi-<target>.zip",
+        "yazi-<target>"
+      ],
+      "inside": "yazi-build/src/dest.rs",
+      "needs": {
+        "tools": [
+          {
+            "name": "zip",
+            "at": "scripts/build.sh:6"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "yazi-build/src/dest.rs:75",
+      "has": "Command::new(\"zip\").arg(\"-r\")",
+      "what": "Packs the staged folder (yazi, ya, completions, README, LICENSE) in the release zip on Unix.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "--config",
+            ".cargo/release.toml",
+            "build",
+            "--locked",
+            "--profile",
+            "release"
+          ],
+          "declared_in": "yazi-build/src/build.rs:25"
+        }
+      ],
+      "platform": "unix"
+    },
+    {
+      "kind": "builds",
+      "unit": "yazi-build",
+      "targets": [
+        "yazi-fm",
+        "yazi-cli"
+      ],
+      "root": ".",
+      "argv": [
+        "tar",
+        "-caf",
+        "yazi-<target>.zip",
+        "yazi-<target>"
+      ],
+      "inside": "yazi-build/src/dest.rs",
+      "needs": {
+        "tools": [
+          {
+            "name": "tar",
+            "at": "yazi-build/src/dest.rs:73"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "yazi-build/src/dest.rs:73",
+      "has": "Command::new(\"tar\").arg(\"-caf\")",
+      "what": "Packs the same staged folder in the release zip on Windows.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "--config",
+            ".cargo/release.toml",
+            "build",
+            "--locked",
+            "--profile",
+            "release"
+          ],
+          "declared_in": "yazi-build/src/build.rs:25"
+        }
+      ],
+      "platform": "windows"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "yazi-fm",
+        "yazi-cli"
+      ],
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "cachix/cachix-action@v17",
+        "job": "publish",
+        "step": 3
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "CACHIX_AUTH_TOKEN",
+            "at": ".github/workflows/cachix.yml:27"
+          }
+        ]
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cachix.yml:24",
+      "has": "cachix/cachix-action@v17",
+      "what": "On a push to main, uploads to the yazi Cachix binary cache what the job builds with Nix, on Linux and macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "yazi-fm",
+        "yazi-cli"
+      ],
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "vedantmgoyal9/winget-releaser@main",
+        "job": "winget",
+        "step": 2
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "WINGET_TOKEN",
+            "at": ".github/workflows/publish.yml:52"
+          }
+        ]
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:48",
+      "has": "vedantmgoyal9/winget-releaser@main",
+      "what": "Submits the zip and msi Windows installers of a published release to WinGet as sxyazi.yazi. The job has no prerelease condition, unlike the others of the workflow.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "--force",
+        "origin",
+        "tag",
+        "shipped"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "tag",
+        "step": 2,
+        "conditional": true
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "tag",
+            "--force",
+            "shipped",
+            "${RELEASE_TAG}^{commit}"
+          ],
+          "declared_in": ".github/workflows/publish.yml:26"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "RELEASE_TAG",
+            "at": ".github/workflows/publish.yml:24"
+          },
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/publish.yml:14"
+          }
+        ]
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:27",
+      "has": "git push --force origin tag shipped",
+      "what": "After a full release, moves the tag shipped to its commit: it is the tag that `cargo install yazi-build` clones (yazi-build/build.rs:23).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "--force",
+        "origin",
+        "tag",
+        "nightly"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "nightly",
+        "step": 4,
+        "conditional": true
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "tag",
+            "--force",
+            "nightly",
+            "$GITHUB_SHA"
+          ],
+          "declared_in": ".github/workflows/draft.yml:268"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_SHA",
+            "at": ".github/workflows/draft.yml:268"
+          },
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/draft.yml:249"
+          }
+        ]
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/draft.yml:269",
+      "has": "git push --force origin tag nightly",
+      "what": "Moves the tag nightly to the commit that was built, before the prerelease is updated.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1302,7 +2423,9 @@
       "name": "YAZI_LOG",
       "secret": false,
       "units": [
-        "yazi-shim"
+        "yazi-shim",
+        "yazi-fm",
+        "yazi-adapter"
       ],
       "used_for": [
         "starts",
@@ -1319,7 +2442,7 @@
           "how": "literal"
         }
       ],
-      "what": "Tracing log filter level (e.g. debug) enabling writing logs to $XDG_STATE_HOME/yazi/yazi.log."
+      "what": "Log level: error, warn, info or debug (yazi-shim/src/log/level.rs:9). When set, yazi writes yazi.log in its state folder and starts Überzug++ with debug logs."
     },
     {
       "name": "YAZI_ID",
@@ -1341,7 +2464,8 @@
       "name": "YAZI_PID",
       "secret": false,
       "units": [
-        "yazi-cli"
+        "yazi-cli",
+        "yazi-dds"
       ],
       "used_for": [
         "starts"
@@ -1350,8 +2474,14 @@
       "required": false,
       "feature": "implicit target instance for ya emit, ya exec, and ya pub",
       "default_in": null,
-      "set_in": [],
-      "what": "Parent Yazi DDS instance ID populated from YAZI_ID during yazi_dds::init."
+      "set_in": [
+        {
+          "where": "script",
+          "at": "yazi-dds/src/lib.rs:12",
+          "how": "reference"
+        }
+      ],
+      "what": "Id of the Yazi instance that ya emit, exec and pub talk to: yazi_dds::init copies it from the YAZI_ID that the surrounding Yazi set. Without it these commands stop with an error."
     },
     {
       "name": "YAZI_LEVEL",
@@ -1381,7 +2511,9 @@
       "read_in": [
         "yazi-plugin/preset/plugins/file.lua:4",
         "yazi-plugin/preset/plugins/mime-local.lua:71",
-        "yazi-cli/src/env/env.rs:67"
+        "yazi-cli/src/env/env.rs:67",
+        "yazi-cli/src/env/env.rs:99",
+        "yazi-cli/src/env/env.rs:179"
       ],
       "required": false,
       "feature": "custom file(1) executable for MIME detection",
@@ -1638,7 +2770,7 @@
           "how": "literal"
         }
       ],
-      "what": "Controls Rust panic backtrace printing and is reported by ya env."
+      "what": "Asks the Rust runtime for backtraces on a panic; the program itself only prints it in ya env."
     },
     {
       "name": "YAZI_NO_GITCL",
@@ -1670,12 +2802,17 @@
         "yazi-version/src/lib.rs:11"
       ],
       "required": false,
-      "default_in": "yazi-version/build.rs:20",
+      "default_in": "yazi-version/build.rs:22",
       "set_in": [
         {
           "where": "script",
           "at": "nix/yazi-unwrapped.nix:39",
           "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "yazi-version/build.rs:25",
+          "how": "literal"
         }
       ],
       "what": "Git commit SHA embedded into Yazi version strings at compile time."
@@ -1776,7 +2913,9 @@
     {
       "name": "JEMALLOC_SYS_WITH_MALLOC_CONF",
       "secret": false,
-      "units": [],
+      "units": [
+        "yazi-fm"
+      ],
       "used_for": [
         "builds"
       ],
@@ -1795,7 +2934,10 @@
     {
       "name": "RUSTONIG_SYSTEM_LIBONIG",
       "secret": false,
-      "units": [],
+      "units": [
+        "yazi-core",
+        "yazi-runner"
+      ],
       "used_for": [
         "builds"
       ],
@@ -1833,6 +2975,16 @@
           "where": "ci",
           "at": ".github/workflows/test.yml:11",
           "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/check.yml:11",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/draft.yml:77",
+          "how": "literal"
         }
       ],
       "what": "Wraps rustc with sccache in GitHub Actions workflows."
@@ -1857,6 +3009,16 @@
         {
           "where": "ci",
           "at": ".github/workflows/test.yml:10",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/check.yml:10",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/draft.yml:10",
           "how": "literal"
         }
       ],
@@ -1946,49 +3108,55 @@
       "name": "SSH_CLIENT",
       "secret": false,
       "units": [
-        "yazi-shared"
+        "yazi-shared",
+        "yazi-widgets",
+        "yazi-cli"
       ],
       "used_for": [
         "starts"
       ],
       "read_in": "yazi-shared/src/env.rs:28",
       "required": false,
-      "feature": "SSH session detection",
+      "feature": "clipboard inside an SSH session",
       "default_in": null,
       "set_in": [],
-      "what": "SSH client indicator checked to detect remote SSH terminal sessions."
+      "what": "SSH_CLIENT shows that the terminal is an SSH session: yazi then reads its own copy of the clipboard instead of the system one (yazi-widgets/src/clipboard.rs:16)."
     },
     {
       "name": "SSH_TTY",
       "secret": false,
       "units": [
-        "yazi-shared"
+        "yazi-shared",
+        "yazi-widgets",
+        "yazi-cli"
       ],
       "used_for": [
         "starts"
       ],
       "read_in": "yazi-shared/src/env.rs:28",
       "required": false,
-      "feature": "SSH session detection",
+      "feature": "clipboard inside an SSH session",
       "default_in": null,
       "set_in": [],
-      "what": "SSH TTY indicator checked to detect remote SSH terminal sessions."
+      "what": "SSH_TTY shows that the terminal is an SSH session: yazi then reads its own copy of the clipboard instead of the system one (yazi-widgets/src/clipboard.rs:16)."
     },
     {
       "name": "SSH_CONNECTION",
       "secret": false,
       "units": [
-        "yazi-shared"
+        "yazi-shared",
+        "yazi-widgets",
+        "yazi-cli"
       ],
       "used_for": [
         "starts"
       ],
       "read_in": "yazi-shared/src/env.rs:28",
       "required": false,
-      "feature": "SSH session detection",
+      "feature": "clipboard inside an SSH session",
       "default_in": null,
       "set_in": [],
-      "what": "SSH connection indicator checked to detect remote SSH terminal sessions."
+      "what": "SSH_CONNECTION shows that the terminal is an SSH session: yazi then reads its own copy of the clipboard instead of the system one (yazi-widgets/src/clipboard.rs:16)."
     },
     {
       "name": "CARGO_TARGET_DIR",
@@ -2041,7 +3209,9 @@
     {
       "name": "JEMALLOC_SYS_WITH_LG_PAGE",
       "secret": false,
-      "units": [],
+      "units": [
+        "yazi-fm"
+      ],
       "used_for": [
         "builds"
       ],
@@ -2055,7 +3225,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configures tikv-jemalloc-sys log2 page size (16 = 64 KiB) for ARM64/cross-platform builds."
+      "what": "Page size jemalloc is compiled for, as a power of two: 16 is 64 KiB."
     },
     {
       "name": "CARGO_NET_OFFLINE",
@@ -2115,6 +3285,16 @@
           "where": "ci",
           "at": ".github/workflows/draft.yml:213",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/draft.yml:220",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:60",
+          "how": "secret"
         }
       ],
       "what": "Snap Store credentials populated from secrets.SNAPCRAFT_TOKEN for snapcraft upload and promote."
@@ -2170,26 +3350,42 @@
       "secret": true,
       "units": [],
       "used_for": [
-        "tests"
+        "release"
       ],
-      "read_in": ".github/workflows/check.yml:56",
-      "required": false,
+      "read_in": [
+        ".github/workflows/check.yml:56",
+        ".github/workflows/no-response.yml:17",
+        ".github/workflows/draft.yml:227",
+        ".github/workflows/draft.yml:249",
+        ".github/workflows/publish.yml:14",
+        ".github/workflows/lock.yml:15"
+      ],
+      "required": true,
       "default_in": null,
       "set_in": [
         {
           "where": "ci",
           "at": ".github/workflows/check.yml:56",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/no-response.yml:17",
+          "how": "secret"
         }
       ],
-      "what": "GitHub Actions token passed to stylua-action for downloading the StyLua binary."
+      "what": "Token of the workflow run. The release jobs, which ask for contents: write, use it by default to write the GitHub releases and push the tags shipped and nightly; lock-threads uses it the same way with its own permissions, and the StyLua and no-response actions get it by name."
     },
     {
       "name": "SNAPCRAFT_TOKEN",
       "secret": true,
-      "required": false,
+      "required": true,
       "units": [],
-      "read_in": ".github/workflows/publish.yml:60",
+      "read_in": [
+        ".github/workflows/publish.yml:60",
+        ".github/workflows/draft.yml:213",
+        ".github/workflows/draft.yml:220"
+      ],
       "default_in": null,
       "set_in": [
         {
@@ -2211,52 +3407,977 @@
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Repository secret with the Snap Store login; the workflows pass it on as SNAPCRAFT_STORE_CREDENTIALS."
+    },
+    {
+      "name": "KITTY_WINDOW_ID",
+      "secret": false,
+      "units": [
+        "yazi-emulator"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "yazi-emulator/src/brand.rs:57",
+      "required": false,
+      "feature": "terminal emulator brand detection",
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by the terminal: when TERM and TERM_PROGRAM name none, its presence says that the terminal is kitty."
+    },
+    {
+      "name": "KONSOLE_VERSION",
+      "secret": false,
+      "units": [
+        "yazi-emulator"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "yazi-emulator/src/brand.rs:58",
+      "required": false,
+      "feature": "terminal emulator brand detection",
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by the terminal: when TERM and TERM_PROGRAM name none, its presence says that the terminal is Konsole."
+    },
+    {
+      "name": "ITERM_SESSION_ID",
+      "secret": false,
+      "units": [
+        "yazi-emulator"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "yazi-emulator/src/brand.rs:59",
+      "required": false,
+      "feature": "terminal emulator brand detection",
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by the terminal: when TERM and TERM_PROGRAM name none, its presence says that the terminal is iTerm2."
+    },
+    {
+      "name": "WEZTERM_EXECUTABLE",
+      "secret": false,
+      "units": [
+        "yazi-emulator"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "yazi-emulator/src/brand.rs:60",
+      "required": false,
+      "feature": "terminal emulator brand detection",
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by the terminal: when TERM and TERM_PROGRAM name none, its presence says that the terminal is WezTerm."
+    },
+    {
+      "name": "GHOSTTY_RESOURCES_DIR",
+      "secret": false,
+      "units": [
+        "yazi-emulator"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "yazi-emulator/src/brand.rs:61",
+      "required": false,
+      "feature": "terminal emulator brand detection",
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by the terminal: when TERM and TERM_PROGRAM name none, its presence says that the terminal is Ghostty."
+    },
+    {
+      "name": "WT_Session",
+      "secret": false,
+      "units": [
+        "yazi-emulator"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "yazi-emulator/src/brand.rs:62",
+      "required": false,
+      "feature": "terminal emulator brand detection",
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by the terminal: when TERM and TERM_PROGRAM name none, its presence says that the terminal is Windows Terminal."
+    },
+    {
+      "name": "WARP_HONOR_PS1",
+      "secret": false,
+      "units": [
+        "yazi-emulator"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "yazi-emulator/src/brand.rs:63",
+      "required": false,
+      "feature": "terminal emulator brand detection",
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by the terminal: when TERM and TERM_PROGRAM name none, its presence says that the terminal is Warp."
+    },
+    {
+      "name": "REX_BIN_DIR",
+      "secret": false,
+      "units": [
+        "yazi-emulator"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "yazi-emulator/src/brand.rs:64",
+      "required": false,
+      "feature": "terminal emulator brand detection",
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by the terminal: when TERM and TERM_PROGRAM name none, its presence says that the terminal is Rex."
+    },
+    {
+      "name": "VSCODE_INJECTION",
+      "secret": false,
+      "units": [
+        "yazi-emulator"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "yazi-emulator/src/brand.rs:65",
+      "required": false,
+      "feature": "terminal emulator brand detection",
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by the terminal: when TERM and TERM_PROGRAM name none, its presence says that the terminal is VS Code."
+    },
+    {
+      "name": "TABBY_CONFIG_DIRECTORY",
+      "secret": false,
+      "units": [
+        "yazi-emulator"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "yazi-emulator/src/brand.rs:66",
+      "required": false,
+      "feature": "terminal emulator brand detection",
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by the terminal: when TERM and TERM_PROGRAM name none, its presence says that the terminal is Tabby."
+    },
+    {
+      "name": "TERM_PROGRAM_VERSION",
+      "secret": false,
+      "units": [
+        "yazi-cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "yazi-cli/src/env/env.rs:38",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Version of the terminal, only printed by ya env."
+    },
+    {
+      "name": "ZELLIJ_SESSION_NAME",
+      "secret": false,
+      "units": [
+        "yazi-cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "yazi-cli/src/env/env.rs:94",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Session of the Zellij multiplexer, only printed by ya env."
+    },
+    {
+      "name": "VISUAL",
+      "secret": false,
+      "units": [
+        "yazi-cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "yazi-cli/src/env/env.rs:66",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Editor of the user, only printed by ya env: the preset opener reads EDITOR."
+    },
+    {
+      "name": "FZF_DEFAULT_COMMAND",
+      "secret": false,
+      "units": [
+        "yazi-cli"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "yazi-cli/src/env/env.rs:72",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Printed by ya env; fzf reads it by itself when yazi starts it."
+    },
+    {
+      "name": "SHELL",
+      "secret": false,
+      "units": [
+        "yazi-cli",
+        "yazi-plugin"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "yazi-cli/src/env/env.rs:64",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "yazi-plugin/preset/plugins/zoxide.lua:108",
+          "how": "literal"
+        }
+      ],
+      "what": "Printed by ya env. The zoxide plugin gives its child process the value sh."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "units": [
+        "yazi-cli",
+        "yazi-fm"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "yazi-cli/src/env/env.rs:63",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "nix/yazi.nix:107",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "snap/snapcraft.yaml:20",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "snap/snapcraft.yaml:24",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "assets/msi.wxs:10",
+          "how": "reference"
+        }
+      ],
+      "what": "Folders where the helper programs are found; the Nix wrapper and the snap put their own folders first, and the MSI adds the installation folder."
+    },
+    {
+      "name": "PWD",
+      "secret": false,
+      "units": [
+        "yazi-fs"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "yazi-fs/src/cwd.rs:21",
+      "required": false,
+      "default_in": "yazi-fs/src/cwd.rs:25",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "yazi-fs/src/cwd.rs:104",
+          "how": "reference"
+        }
+      ],
+      "what": "Current folder with its symbolic links kept, used when it is absolute; yazi writes it again at every change of folder."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "units": [
+        "yazi-build",
+        "yazi-fs",
+        "yazi-plugin"
+      ],
+      "used_for": [
+        "starts",
+        "builds",
+        "prepares"
+      ],
+      "read_in": [
+        "yazi-fs/src/trash/freedesktop/trash.rs:28",
+        "yazi-plugin/preset/ya.lua:34",
+        "yazi-build/src/common.rs:19",
+        ".github/workflows/test.yml:54"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Home folder of the user: base of the trash when XDG_DATA_HOME is not set, of the paths shown with ~ and of the Cargo bin folder."
+    },
+    {
+      "name": "USERPROFILE",
+      "secret": false,
+      "units": [
+        "yazi-build",
+        "yazi-plugin"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "yazi-plugin/preset/ya.lua:34",
+        "yazi-build/src/common.rs:20"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Home folder on Windows, read when HOME is not set."
+    },
+    {
+      "name": "XDG_DATA_HOME",
+      "secret": false,
+      "units": [
+        "yazi-fs"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "yazi-fs/src/trash/freedesktop/trash.rs:28",
+      "required": false,
+      "feature": "trash folder",
+      "default_in": "yazi-fs/src/trash/freedesktop/trash.rs:28",
+      "set_in": [],
+      "what": "Folder that holds the FreeDesktop Trash on Unix systems other than macOS."
+    },
+    {
+      "name": "SPDLOG_LEVEL",
+      "secret": false,
+      "units": [
+        "yazi-adapter"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": "yazi-adapter/src/drivers/ueberzug.rs:92",
+      "required": false,
+      "feature": "Überzug++ logs",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "yazi-adapter/src/drivers/ueberzug.rs:92",
+          "how": "literal"
+        }
+      ],
+      "what": "Log level given to the Überzug++ child process: debug when YAZI_LOG is on, empty otherwise."
+    },
+    {
+      "name": "CLICOLOR",
+      "secret": false,
+      "units": [
+        "yazi-plugin"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "yazi-plugin/preset/plugins/zoxide.lua:109",
+      "required": false,
+      "feature": "zoxide jump plugin",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "yazi-plugin/preset/plugins/zoxide.lua:109",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns on the colours of the child process of the zoxide plugin."
+    },
+    {
+      "name": "CLICOLOR_FORCE",
+      "secret": false,
+      "units": [
+        "yazi-plugin"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "yazi-plugin/preset/plugins/zoxide.lua:110",
+      "required": false,
+      "feature": "zoxide jump plugin",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "yazi-plugin/preset/plugins/zoxide.lua:110",
+          "how": "literal"
+        }
+      ],
+      "what": "Forces the colours of the child process of the zoxide plugin."
+    },
+    {
+      "name": "_ZO_FZF_OPTS",
+      "secret": false,
+      "units": [
+        "yazi-plugin"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "yazi-plugin/preset/plugins/zoxide.lua:111",
+      "required": false,
+      "feature": "zoxide jump plugin",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "yazi-plugin/preset/plugins/zoxide.lua:111",
+          "how": "reference"
+        }
+      ],
+      "what": "Options of fzf that the zoxide plugin builds from its preset, FZF_DEFAULT_OPTS and YAZI_ZOXIDE_OPTS and gives to zoxide."
+    },
+    {
+      "name": "CARGO",
+      "secret": false,
+      "units": [
+        "yazi-build"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "yazi-build/src/common.rs:5",
+      "required": false,
+      "default_in": "yazi-build/src/common.rs:5",
+      "set_in": [],
+      "what": "Cargo program that yazi-build calls; Cargo sets it for what it runs."
+    },
+    {
+      "name": "RUSTC",
+      "secret": false,
+      "units": [
+        "yazi-build"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "yazi-build/src/build.rs:39",
+      "required": false,
+      "default_in": "yazi-build/src/build.rs:39",
+      "set_in": [],
+      "what": "Compiler asked for its library folder, to know whether rust-lld is there."
+    },
+    {
+      "name": "OUT_DIR",
+      "secret": false,
+      "units": [
+        "yazi-fm"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "yazi-fm/build.rs:10",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Output folder that Cargo gives to the build script, which refuses the plain release profile on Windows from its path."
+    },
+    {
+      "name": "CARGO_MANIFEST_DIR",
+      "secret": false,
+      "units": [
+        "yazi-build",
+        "yazi-fm",
+        "yazi-cli",
+        "yazi-macro"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "yazi-build/build.rs:17",
+        "yazi-build/src/common.rs:26",
+        "yazi-fm/build.rs:24",
+        "yazi-cli/build.rs:10",
+        "yazi-macro/src/asset.rs:8",
+        "yazi-macro/src/asset.rs:19"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the crate, set by Cargo: the build scripts recognise from it an installation from crates.io or Git, and the macros find the preset files to embed."
+    },
+    {
+      "name": "CARGO_PKG_VERSION",
+      "secret": false,
+      "units": [
+        "yazi-version"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "yazi-version/src/lib.rs:5",
+        "yazi-version/src/lib.rs:9"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Version of the crate, set by Cargo and written in the version text."
+    },
+    {
+      "name": "CARGO_PKG_NAME",
+      "secret": false,
+      "units": [
+        "yazi-version",
+        "yazi-fm",
+        "yazi-cli"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "yazi-version/src/macros.rs:9",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Name of the crate that calls the macro, set by Cargo: it chooses between Yazi and Ya in --version."
+    },
+    {
+      "name": "VERGEN_RUSTC_HOST_TRIPLE",
+      "secret": false,
+      "units": [
+        "yazi-version"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "yazi-version/src/lib.rs:24",
+      "required": false,
+      "default_in": "yazi-version/build.rs:15",
+      "set_in": [],
+      "what": "Host target of the compiler, written by the build script through vergen and printed by --version."
+    },
+    {
+      "name": "VERGEN_RUSTC_SEMVER",
+      "secret": false,
+      "units": [
+        "yazi-version"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "yazi-version/src/lib.rs:26",
+      "required": false,
+      "default_in": "yazi-version/build.rs:15",
+      "set_in": [],
+      "what": "Version of the compiler, written by the build script through vergen and printed by --version."
+    },
+    {
+      "name": "VERGEN_RUSTC_COMMIT_HASH",
+      "secret": false,
+      "units": [
+        "yazi-version"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "yazi-version/src/lib.rs:26",
+      "required": false,
+      "default_in": "yazi-version/build.rs:15",
+      "set_in": [],
+      "what": "Commit of the compiler, written by the build script through vergen and printed by --version."
+    },
+    {
+      "name": "VERGEN_RUSTC_COMMIT_DATE",
+      "secret": false,
+      "units": [
+        "yazi-version"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "yazi-version/src/lib.rs:26",
+      "required": false,
+      "default_in": "yazi-version/build.rs:15",
+      "set_in": [],
+      "what": "Commit date of the compiler, written by the build script through vergen and printed by --version."
+    },
+    {
+      "name": "CARGO_TARGET_I686_UNKNOWN_LINUX_GNU_LINKER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/draft.yml:39",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/draft.yml:39",
+          "how": "literal"
+        }
+      ],
+      "what": "Linker that Cargo uses for the i686 Linux target: the cross GCC."
+    },
+    {
+      "name": "CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_GNU_LINKER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/draft.yml:40",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/draft.yml:40",
+          "how": "literal"
+        }
+      ],
+      "what": "Linker that Cargo uses for the riscv64 Linux target: the cross GCC."
+    },
+    {
+      "name": "CARGO_TARGET_SPARC64_UNKNOWN_LINUX_GNU_LINKER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/draft.yml:41",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/draft.yml:41",
+          "how": "literal"
+        }
+      ],
+      "what": "Linker that Cargo uses for the sparc64 Linux target: the cross GCC."
+    },
+    {
+      "name": "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/draft.yml:78",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/draft.yml:78",
+          "how": "literal"
+        }
+      ],
+      "what": "Linker that Cargo uses for the x86_64 Windows target: lld-link."
+    },
+    {
+      "name": "CARGO_TARGET_AARCH64_PC_WINDOWS_MSVC_LINKER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/draft.yml:79",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/draft.yml:79",
+          "how": "literal"
+        }
+      ],
+      "what": "Linker that Cargo uses for the aarch64 Windows target: lld-link."
+    },
+    {
+      "name": "CARGO_TERM_COLOR",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": ".github/workflows/test.yml:12",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:12",
+          "how": "literal"
+        }
+      ],
+      "what": "Keeps the colours of Cargo in the logs of the test workflow."
+    },
+    {
+      "name": "RELEASE_TAG",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish.yml:26",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:24",
+          "how": "reference"
+        }
+      ],
+      "what": "Tag of the published release, which the tag shipped is moved to."
+    },
+    {
+      "name": "NIGHTLY_BODY",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/draft.yml:282",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/draft.yml:254",
+          "how": "literal"
+        }
+      ],
+      "what": "Text of the nightly prerelease: commit, date and link to the changelog."
+    },
+    {
+      "name": "GITHUB_SHA",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/draft.yml:255",
+        ".github/workflows/draft.yml:268"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Commit of the run, given by GitHub Actions: text and tag of the nightly prerelease."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/draft.yml:254",
+        ".github/workflows/draft.yml:255",
+        ".github/workflows/draft.yml:256",
+        ".github/workflows/draft.yml:257",
+        ".github/workflows/draft.yml:258"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "File given by GitHub Actions where a step writes variables for the next ones, here NIGHTLY_BODY."
+    },
+    {
+      "name": "CRAFT_PART_INSTALL",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "snap/snapcraft.yaml:46",
+        "snap/snapcraft.yaml:47"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder where a part of the snap puts its files, given by Snapcraft."
+    },
+    {
+      "name": "CRAFT_PRIME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "snap/snapcraft.yaml:160",
+        "snap/snapcraft.yaml:165"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder with the final files of the snap, given by Snapcraft, where the cleanup part moves 7zz and deletes what core24 has."
+    },
+    {
+      "name": "CRAFT_ARCH_TRIPLET_BUILD_FOR",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "snap/snapcraft.yaml:70",
+        "snap/snapcraft.yaml:142"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Library folder name of the architecture, given by Snapcraft and used in the lists of files to drop or move."
+    },
+    {
+      "name": "SNAP",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "snap/snapcraft.yaml:20",
+        "snap/snapcraft.yaml:24"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the installed snap, given by snapd: its programs come first in PATH."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": "Terminal file manager",
+      "unit": "yazi-vfs",
+      "external": "Remote SFTP server",
+      "method": "basic",
+      "at": "yazi-vfs/src/engine/sftp/conn.rs:128",
+      "has": "session.authenticate_password(&self.config.user, password)",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "yazi-config/src/vfs/sftp.rs:15"
+      },
+      "needed_for": [
+        "Remote SFTP browsing and file transfer"
+      ],
+      "what": "User name and password of an SFTP service of vfs.toml, the only method tried when the password is set (line 93). The key of the server is accepted without a check (line 35)."
+    },
+    {
+      "interface": "Terminal file manager",
+      "unit": "yazi-vfs",
+      "external": "Remote SFTP server",
+      "method": "certificate",
+      "at": "yazi-vfs/src/engine/sftp/conn.rs:151",
+      "has": ".authenticate_publickey(",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "yazi-config/src/vfs/sftp.rs:17"
+      },
+      "needed_for": [
+        "Remote SFTP browsing and file transfer"
+      ],
+      "what": "Private key file of the service, with its optional passphrase; the closest of the listed methods for an SSH key pair."
+    },
+    {
+      "interface": "Terminal file manager",
+      "unit": "yazi-vfs",
+      "external": "Remote SFTP server",
+      "method": "certificate",
+      "at": "yazi-vfs/src/engine/sftp/conn.rs:207",
+      "has": "session.authenticate_openssh_cert(",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "yazi-config/src/vfs/sftp.rs:20"
+      },
+      "needed_for": [
+        "Remote SFTP browsing and file transfer"
+      ],
+      "what": "Private key with an OpenSSH certificate, whose signature and dates yazi checks first unless no_cert_verify is set."
+    },
+    {
+      "interface": "Terminal file manager",
+      "unit": "yazi-vfs",
+      "external": "Remote SFTP server",
+      "method": "external provider",
+      "at": "yazi-vfs/src/engine/sftp/conn.rs:236",
+      "has": "session.authenticate_publickey_with(",
+      "account": {
+        "from": "external",
+        "env": [
+          "SSH_AUTH_SOCK"
+        ],
+        "at": "yazi-config/src/vfs/sftp.rs:24"
+      },
+      "needed_for": [
+        "Remote SFTP browsing and file transfer"
+      ],
+      "what": "With neither password nor key file, the identities of the SSH agent at identity_agent or SSH_AUTH_SOCK are tried one by one, then a login with no credential (lines 251 and 265)."
+    }
+  ],
   "gaps": [
     {
       "class": "no_login",
       "unit": null,
-      "what": "Yazi has no user login or application authentication",
-      "why": "Both yazi (TUI) and ya (CLI) are local terminal programs; optional remote SFTP servers configured in vfs.toml use outbound user SSH credentials rather than signing in to Yazi."
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "yazi-fm",
-      "what": "Terminal file manager has no automated PTY or interactive TUI tests",
-      "why": "yazi-fm has no test files and CI runs only unit tests across library crates."
-    },
-    {
-      "class": "no_ui_tests",
-      "unit": "yazi-cli",
-      "what": "Companion CLI has no automated CLI or DDS integration tests",
-      "why": "yazi-cli has no test files in the repository."
+      "what": "Yazi has no account of its own and no sign-in to the program",
+      "why": "yazi and ya are local terminal programs, and the DDS socket takes any process that can open the folder of the user (yazi-dds/src/stream.rs:48). The only logins are those of yazi to the SFTP servers of vfs.toml, listed in logins."
     },
     {
       "class": "no_debug",
       "unit": "yazi-fm",
       "what": "No native debugger configuration (.vscode/launch.json or lldb/gdb launcher) is declared for yazi",
-      "why": "Only YAZI_LOG=debug tracing is documented (AGENTS.md:57); attaching a native debugger to a raw-mode TUI requires a separate terminal and is not declared."
+      "why": "No .vscode, .idea, .run or launch.json is tracked and no document names gdb, lldb or a debug port. Only YAZI_LOG=debug tracing is documented (AGENTS.md:57)."
     },
     {
       "class": "no_debug",
       "unit": "yazi-cli",
       "what": "No debug command or launcher is declared for ya",
-      "why": "No debugger configuration exists in the repository."
+      "why": "No .vscode, .idea, .run or launch.json is tracked and no document names gdb, lldb or a debug port; the only diagnostic asked of a user is the report of ya env (.github/ISSUE_TEMPLATE/bug.yml:32), and ya has no log file either, since only yazi-fm starts the logs (yazi-fm/src/logs.rs:18)."
     },
     {
       "class": "other_kind",
       "unit": null,
-      "what": "Workspace lint, format, type-check, and maintenance commands: cargo clippy --all (.github/workflows/check.yml:31), rustfmt +nightly --check (.github/workflows/check.yml:48), stylua --color always --check . (.github/workflows/check.yml:58), cargo check -p <package> (AGENTS.md:60), scripts/bump.sh, scripts/icons/generate.lua.",
-      "why": "Static analysis, formatting and project maintenance."
+      "what": "Lint, format, type check and maintenance: cargo clippy --all (.github/workflows/check.yml:31), rustfmt +nightly --check (.github/workflows/check.yml:48), stylua --color always --check . (.github/workflows/check.yml:58), cargo clippy -p, rustfmt and cargo check -p (AGENTS.md:60-64), the nightly rustfmt they need (check.yml:41-42, CONTRIBUTING.md:96), the Nix formatter (flake.nix:61), scripts/bump.sh <version>, scripts/icons/generate.lua, and the workflows lock, moderate, no-response, validate-issue and validate-pr.",
+      "why": "No kind covers them. scripts/bump.sh rewrites the version in the manifests and the changelog and ends with an ESLint configuration of the maintainer outside the repository (line 20); scripts/icons/generate.lua rewrites the icon lists of the theme presets from a checkout of nvim-web-devicons (lines 2-7, 42)."
     },
     {
       "class": "outside_repository",
       "unit": null,
-      "what": "External APT packaging repository yazi-rs/builds and manpage repository yazi-rs/manpages",
-      "why": "Dispatched from .github/workflows/draft.yml:289 and .github/workflows/publish.yml:37 and fetched in nix/yazi-unwrapped.nix:89; their build scripts live outside this checkout."
+      "what": "Repositories yazi-rs/builds (APT), yazi-rs/manpages and yazi-rs/.github (reusable workflows)",
+      "why": "Called from .github/workflows/draft.yml:289, publish.yml:37, moderate.yml:18, validate-issue.yml:14 and validate-pr.yml:12 and fetched in nix/yazi-unwrapped.nix:89: their commands are not in this checkout."
     },
     {
       "class": "no_tests",
@@ -2272,9 +4393,15 @@
     },
     {
       "class": "no_tests",
+      "unit": "yazi-build",
+      "what": "yazi-build has no unit or integration tests",
+      "why": "No #[test], #[tokio::test], or tests/ directory exists under yazi-build/."
+    },
+    {
+      "class": "no_tests",
       "unit": "yazi-cli",
-      "what": "yazi-cli has no unit or integration tests",
-      "why": "No #[test], #[tokio::test], or tests/ directory exists under yazi-cli/."
+      "what": "yazi-cli has no unit or integration tests, of its commands or of the DDS",
+      "why": "No #[test], #[tokio::test] or tests/ directory exists under yazi-cli/ or yazi-dds/."
     },
     {
       "class": "no_tests",
@@ -2303,8 +4430,8 @@
     {
       "class": "no_tests",
       "unit": "yazi-fm",
-      "what": "yazi-fm has no unit or integration tests",
-      "why": "No #[test], #[tokio::test], or tests/ directory exists under yazi-fm/."
+      "what": "yazi-fm has no unit, integration or terminal interface tests",
+      "why": "No #[test], #[tokio::test] or tests/ directory exists under yazi-fm/, and no file of the repository drives a pseudo-terminal: .github/workflows/test.yml:38 runs only the unit tests of the workspace."
     },
     {
       "class": "no_tests",
@@ -2317,6 +4444,12 @@
       "unit": "yazi-macro",
       "what": "yazi-macro has no unit or integration tests",
       "why": "No #[test], #[tokio::test], or tests/ directory exists under yazi-macro/."
+    },
+    {
+      "class": "no_tests",
+      "unit": "yazi-packing",
+      "what": "yazi-packing has no tests",
+      "why": "Its src/lib.rs is empty: the crate only holds the Debian metadata."
     },
     {
       "class": "no_tests",
@@ -2383,6 +4516,18 @@
       "unit": "yazi-widgets",
       "what": "yazi-widgets has no unit or integration tests",
       "why": "No #[test], #[tokio::test], or tests/ directory exists under yazi-widgets/."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "How the crates reach crates.io",
+      "why": "The build scripts and `cargo install --force yazi-build` take for granted that they are there (yazi-build/build.rs:22, yazi-fm/build.rs:29), but no workflow, script or document holds cargo publish or a registry token: `cargo publish`, `CARGO_REGISTRY_TOKEN` and `publish =` give no result."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "Variables with no fixed name, or read only inside dependencies",
+      "why": "yazi-fs/src/path/expand.rs:73 expands any variable written in a path, and yazi-binding/src/process/command.rs:167 lets a plugin set any variable of a child. The temporary folder (yazi-fs/src/xdg.rs:106), the default folders of the dirs crate and the proxy of the HTTP client (yazi-binding/src/http/transport.rs:53) come from the standard library and the crates, whose source is not in this checkout. The unit tests of yazi-fs/src/path/expand.rs:94-101 and 180-182 set variables of their own, such as FOO and ABS, that nothing else reads."
     }
   ]
 }

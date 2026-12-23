@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "jjui",
   "commit": "1c649b77f6dd2026951cdfaeeb09d43ce857cff5",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -917,6 +917,116 @@
       "has": "softprops/action-gh-release@v3",
       "what": "Publish the release assets on GitHub.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/idursun/jjui",
+      "root": ".",
+      "argv": [
+        "task",
+        "generate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yml:9",
+      "has": "generate:",
+      "what": "Regenerate Go sources through go generate ./...",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "task",
+            "at": "Taskfile.yml:1"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/idursun/jjui",
+      "root": ".",
+      "argv": [
+        "task",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yml:24",
+      "has": "install:",
+      "what": "Compile and install the jjui program with go install ./cmd/jjui/.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "task",
+            "at": "Taskfile.yml:1"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/idursun/jjui",
+      "root": ".",
+      "argv": [
+        "task",
+        "deps:update"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yml:29",
+      "has": "deps:update:",
+      "what": "Update Go dependencies, tidy the module and refresh the Nix vendor hash.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "task",
+            "at": "Taskfile.yml:1"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/idursun/jjui/e2e",
+      "root": "e2e",
+      "argv": [
+        "task",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "e2e/Taskfile.yml:4",
+      "has": "test:",
+      "what": "Run the Compose end-to-end suite. An optional CLI argument selects one test.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "integration",
+      "needs": {
+        "tools": [
+          {
+            "name": "task",
+            "at": "e2e/Taskfile.yml:4"
+          },
+          {
+            "name": "docker",
+            "at": "e2e/Taskfile.yml:4"
+          }
+        ]
+      }
     }
   ],
   "environment": [
@@ -1375,6 +1485,133 @@
         }
       ],
       "what": "GitHub Actions token authorizing softprops/action-gh-release to upload release zip archives."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:30"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path the runner supplies for step outputs."
+    },
+    {
+      "name": "GITHUB_REF",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:30"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Git reference for the workflow event."
+    },
+    {
+      "name": "XDG_CACHE_HOME",
+      "secret": false,
+      "units": [
+        "github.com/idursun/jjui"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "internal/ui/exec_prompt/exec_prompt_test.go:20",
+        "internal/ui/quick_search/quick_search_test.go:20"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by exec_prompt_test.go for test setup."
+    },
+    {
+      "name": "GHOSTTY_COMMIT",
+      "secret": false,
+      "units": [
+        "github.com/idursun/jjui/e2e"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": [
+        "e2e/Dockerfile:52",
+        "e2e/Dockerfile:59"
+      ],
+      "required": false,
+      "default_in": "e2e/Dockerfile:6",
+      "set_in": [],
+      "what": "Ghostty revision used to build the terminal test image."
+    },
+    {
+      "name": "ZIG_VERSION",
+      "secret": false,
+      "units": [
+        "github.com/idursun/jjui/e2e"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": [
+        "e2e/Dockerfile:28",
+        "e2e/Dockerfile:31",
+        "e2e/Dockerfile:32",
+        "e2e/Dockerfile:59"
+      ],
+      "required": false,
+      "default_in": "e2e/Dockerfile:7",
+      "set_in": [],
+      "what": "Zig toolchain version for the test image."
+    },
+    {
+      "name": "JJ_VERSION",
+      "secret": false,
+      "units": [
+        "github.com/idursun/jjui/e2e"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": [
+        "e2e/Dockerfile:42"
+      ],
+      "required": false,
+      "default_in": "e2e/Dockerfile:8",
+      "set_in": [],
+      "what": "Jujutsu version selected for the test image."
+    },
+    {
+      "name": "JJUI",
+      "secret": false,
+      "required": false,
+      "read_in": "cmd/jjui/main.go:67",
+      "default_in": null,
+      "what": "The application sets the marker for child processes. Any consumers outside the checkout choose how to interpret it.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [
+        "github.com/idursun/jjui"
+      ],
+      "set_in": [
+        {
+          "at": "cmd/jjui/main.go:67",
+          "where": "script",
+          "how": "literal"
+        }
+      ]
     }
   ],
   "logins": [],
@@ -1414,6 +1651,12 @@
       "unit": "github.com/idursun/jjui",
       "what": "runtime verification of TUI startup and jj subprocess interactions",
       "why": "requires an interactive TTY/PTY and an installed jj v0.47+ binary (pinned to v0.47.1 in e2e/Dockerfile:8)"
+    },
+    {
+      "what": "No declared debugger session",
+      "why": "Checked the tracked IDE launch profiles, task declarations, CI, startup instructions and debugger flags. No tracked command launches or attaches a debugger.",
+      "class": "no_debug",
+      "unit": "github.com/idursun/jjui"
     }
   ]
 }

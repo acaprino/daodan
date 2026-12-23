@@ -3,7 +3,7 @@
  "root": "responsively-app",
  "scope": "sistema",
  "commit": "048d018de294791dab42e628269844dfb6471a0a",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Responsively App",
@@ -22,7 +22,7 @@
   {
    "name": "Frontend developer",
    "type": "attore",
-   "what": "Starts the app and previews a page at several device sizes.",
+   "what": "Previews and checks a page at several device sizes, by hand or with the help of an AI tool.",
    "proof": [
     {
      "at": "CONTRIBUTING.md:51",
@@ -34,7 +34,7 @@
   {
    "name": "Responsively desktop app",
    "type": "applicazione",
-   "what": "Hosts the Electron window and routes deep links into the main window.",
+   "what": "Electron main process: it owns the window, the deep links, the IPC handlers and the loading of pages in the previews.",
    "proof": [
     {
      "at": "desktop-app/src/main/main.ts:263",
@@ -49,16 +49,16 @@
   {
    "name": "Desktop preview webviews",
    "type": "schermata",
-   "what": "Renders and configures a webview for each preview device.",
+   "what": "Shows the page in one webview for each device of the active suite, with rulers, frames and zoom.",
    "proof": [
     {
-     "at": "desktop-app/src/renderer/components/Previewer/Device/useWebviewLifecycle.ts:17",
-     "has": "webview.addEventListener('dom-ready'"
+     "at": "desktop-app/src/renderer/components/Previewer/Device/DeviceFrame.tsx:129",
+     "has": "<webview"
     }
    ],
    "inside": "Responsively desktop app",
    "members": [
-    "desktop-app/src/renderer"
+    "desktop-app/src/renderer/components/Previewer"
    ]
   },
   {
@@ -79,7 +79,7 @@
   {
    "name": "MCP bootstrap",
    "type": "funzionalità",
-   "what": "Loads the built-in stdio bridge from the installed app.",
+   "what": "npx command that finds the bridge of the installed app and loads it, or answers with install instructions.",
    "proof": [
     {
      "at": "responsively-mcp/index.js:61",
@@ -94,7 +94,7 @@
   {
    "name": "MCP client",
    "type": "attore",
-   "what": "Starts the documented stdio bootstrap from an MCP client.",
+   "what": "AI coding tool that starts the stdio bootstrap or calls the MCP server of the app.",
    "proof": [
     {
      "at": "responsively-mcp/README.md:32",
@@ -102,6 +102,738 @@
     }
    ],
    "position": "external"
+  },
+  {
+   "name": "Maintainer",
+   "type": "attore",
+   "what": "Starts the publishing workflows and the device frame generator by hand.",
+   "proof": [
+    {
+     "at": "browser-extension/README.md:19",
+     "has": "**Publish Browser Extension** workflow"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Address bar",
+   "type": "schermata",
+   "what": "Field for the address, with history suggestions, bookmarks, permissions and page tools.",
+   "proof": [
+    {
+     "at": "desktop-app/src/renderer/components/ToolBar/AddressBar/index.tsx:64",
+     "has": "dispatch(setAddress(newAddress))"
+    }
+   ],
+   "members": [
+    "desktop-app/src/renderer/components/ToolBar/AddressBar"
+   ],
+   "inside": "Responsively desktop app"
+  },
+  {
+   "name": "Toolbar and menu",
+   "type": "schermata",
+   "what": "Navigation buttons, suite selector, screenshot of all devices, simulations, settings, flyout menu, and the status bar with layouts, zoom and theme.",
+   "proof": [
+    {
+     "at": "desktop-app/src/renderer/components/ToolBar/index.tsx:76",
+     "has": "IPC_MAIN_CHANNELS.SCREENSHOT_ALL"
+    }
+   ],
+   "members": [
+    "desktop-app/src/renderer/components/ToolBar/index.tsx",
+    "desktop-app/src/renderer/components/ToolBar/Menu",
+    "desktop-app/src/renderer/components/ToolBar/NavigationControls.tsx",
+    "desktop-app/src/renderer/components/ToolBar/ColorSchemeToggle",
+    "desktop-app/src/renderer/components/ToolBar/PreviewSuiteSelector",
+    "desktop-app/src/renderer/components/ToolBar/ColorBlindnessControls",
+    "desktop-app/src/renderer/components/StatusBar"
+   ],
+   "inside": "Responsively desktop app"
+  },
+  {
+   "name": "Device manager",
+   "type": "schermata",
+   "what": "Chooses the devices of a suite, edits custom devices and imports, exports or resets the suites.",
+   "proof": [
+    {
+     "at": "desktop-app/src/renderer/components/DeviceManager/index.tsx:85",
+     "has": "const onSaveDevice"
+    }
+   ],
+   "members": [
+    "desktop-app/src/renderer/components/DeviceManager"
+   ],
+   "inside": "Responsively desktop app"
+  },
+  {
+   "name": "Renderer state",
+   "type": "funzionalità",
+   "what": "Redux store of the window: the address, the devices and the options, saved by listeners at each change.",
+   "proof": [
+    {
+     "at": "desktop-app/src/renderer/store/persistence.ts:70",
+     "has": "store.set('bookmarks'"
+    }
+   ],
+   "members": [
+    "desktop-app/src/renderer/store"
+   ],
+   "inside": "Responsively desktop app"
+  },
+  {
+   "name": "Settings store",
+   "type": "filesystem",
+   "what": "electron-store file in the user data folder: settings, history, bookmarks, suites, permissions and window position.",
+   "proof": [
+    {
+     "at": "desktop-app/src/store/index.ts:343",
+     "has": "const store = new Store("
+    }
+   ],
+   "members": [
+    "desktop-app/src/store"
+   ],
+   "inside": "Responsively desktop app"
+  },
+  {
+   "name": "BrowserSync server",
+   "type": "servizio o API",
+   "what": "Local HTTPS server on port 12719 that relays events between the previews and reloads them.",
+   "proof": [
+    {
+     "at": "desktop-app/src/main/browser-sync.ts:33",
+     "has": "browserSyncEmbed.init("
+    }
+   ],
+   "members": [
+    "desktop-app/src/main/browser-sync.ts"
+   ],
+   "inside": "Responsively desktop app"
+  },
+  {
+   "name": "Preview event mirroring",
+   "type": "funzionalità",
+   "what": "Preload code that joins or leaves the BrowserSync client in the page of each preview.",
+   "proof": [
+    {
+     "at": "desktop-app/src/main/preload-webview.ts:162",
+     "has": "EVENT_MIRRORING_CHANNELS.SET"
+    }
+   ],
+   "members": [
+    "desktop-app/src/main/preload-webview.ts",
+    "desktop-app/src/main/browser-sync-mirroring.ts",
+    "desktop-app/src/main/csp.ts",
+    "desktop-app/src/renderer/lib/event-mirroring.ts",
+    "desktop-app/src/renderer/hooks/useEventMirroring.ts"
+   ],
+   "inside": "Responsively desktop app"
+  },
+  {
+   "name": "Screenshot capture",
+   "type": "funzionalità",
+   "what": "Captures a preview, as visible or as full page, and writes a JPEG file.",
+   "proof": [
+    {
+     "at": "desktop-app/src/main/screenshot/index.ts:106",
+     "has": "await writeFile(filePath"
+    }
+   ],
+   "members": [
+    "desktop-app/src/main/screenshot",
+    "desktop-app/src/renderer/hooks/useScreenshot.ts"
+   ],
+   "inside": "Responsively desktop app"
+  },
+  {
+   "name": "DevTools and inspector",
+   "type": "funzionalità",
+   "what": "Opens Chromium DevTools for a preview, docked or in a window, and picks an element by pointing at it.",
+   "proof": [
+    {
+     "at": "desktop-app/src/main/devtools/index.ts:177",
+     "has": "devtoolsWebview.openDevTools({mode: 'detach'})"
+    }
+   ],
+   "members": [
+    "desktop-app/src/main/devtools"
+   ],
+   "inside": "Responsively desktop app"
+  },
+  {
+   "name": "Site permissions",
+   "type": "funzionalità",
+   "what": "Asks for, keeps and applies the permissions of each site.",
+   "proof": [
+    {
+     "at": "desktop-app/src/main/web-permissions/PermissionsManager.ts:74",
+     "has": "store.set('webPermissions'"
+    }
+   ],
+   "members": [
+    "desktop-app/src/main/web-permissions"
+   ],
+   "inside": "Responsively desktop app"
+  },
+  {
+   "name": "HTTP basic authentication",
+   "type": "autenticazione",
+   "what": "Passes the request of a site for credentials to the window and the answer back to the page.",
+   "proof": [
+    {
+     "at": "desktop-app/src/main/http-basic-auth/index.ts:40",
+     "has": "app.on('login'"
+    }
+   ],
+   "members": [
+    "desktop-app/src/main/http-basic-auth"
+   ],
+   "inside": "Responsively desktop app"
+  },
+  {
+   "name": "Guest page control",
+   "type": "funzionalità",
+   "what": "Handles the keys and the new windows of the pages inside the previews.",
+   "proof": [
+    {
+     "at": "desktop-app/src/main/webview-registry.ts:76",
+     "has": "guestContents.setWindowOpenHandler"
+    }
+   ],
+   "members": [
+    "desktop-app/src/main/webview-registry.ts",
+    "desktop-app/src/main/popup-policy.ts"
+   ],
+   "inside": "Responsively desktop app"
+  },
+  {
+   "name": "Browsing data cleanup",
+   "type": "funzionalità",
+   "what": "Clears the cache, the cookies or the storage of the session.",
+   "proof": [
+    {
+     "at": "desktop-app/src/main/webview-storage-manager/index.ts:20",
+     "has": "session.clearCache()"
+    }
+   ],
+   "members": [
+    "desktop-app/src/main/webview-storage-manager"
+   ],
+   "inside": "Responsively desktop app"
+  },
+  {
+   "name": "Browser session",
+   "type": "filesystem",
+   "what": "Cookies, storage and cache of the previewed sites, kept by Electron in its default session.",
+   "proof": [
+    {
+     "at": "desktop-app/src/main/webview-storage-manager/index.ts:24",
+     "has": "session.clearStorageData"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Device colour scheme",
+   "type": "funzionalità",
+   "what": "Emulates the light or dark preference in one preview.",
+   "proof": [
+    {
+     "at": "desktop-app/src/main/device-color-scheme.ts:63",
+     "has": "'Emulation.setEmulatedMedia'"
+    }
+   ],
+   "members": [
+    "desktop-app/src/main/device-color-scheme.ts",
+    "desktop-app/src/main/debugger-lease.ts",
+    "desktop-app/src/renderer/lib/device-color-scheme.ts"
+   ],
+   "inside": "Responsively desktop app"
+  },
+  {
+   "name": "Auto updater",
+   "type": "funzionalità",
+   "what": "Looks for a new release at start and downloads it.",
+   "proof": [
+    {
+     "at": "desktop-app/src/main/app-updater.ts:34",
+     "has": "checkForUpdatesAndNotify"
+    }
+   ],
+   "members": [
+    "desktop-app/src/main/app-updater.ts"
+   ],
+   "inside": "Responsively desktop app"
+  },
+  {
+   "name": "Application menu",
+   "type": "schermata",
+   "what": "Native menu of the app, with reload, help and about.",
+   "proof": [
+    {
+     "at": "desktop-app/src/main/menu/help.ts:27",
+     "has": "label: 'Help'"
+    }
+   ],
+   "members": [
+    "desktop-app/src/main/menu"
+   ],
+   "inside": "Responsively desktop app"
+  },
+  {
+   "name": "Help and support panels",
+   "type": "schermata",
+   "what": "About dialog, notifications, support popover and announcement card.",
+   "proof": [
+    {
+     "at": "desktop-app/src/renderer/components/AboutDialog/index.tsx:30",
+     "has": "on<AboutDialogArgs>"
+    }
+   ],
+   "members": [
+    "desktop-app/src/renderer/components/AboutDialog",
+    "desktop-app/src/renderer/components/Notifications",
+    "desktop-app/src/renderer/components/SupportPopover",
+    "desktop-app/src/renderer/components/AnnouncementCard"
+   ],
+   "inside": "Responsively desktop app"
+  },
+  {
+   "name": "MCP server",
+   "type": "servizio o API",
+   "what": "Streamable HTTP server on 127.0.0.1 with eleven tools that drive the previews.",
+   "proof": [
+    {
+     "at": "desktop-app/src/main/mcp/index.ts:100",
+     "has": "server.listen(port, '127.0.0.1'"
+    }
+   ],
+   "members": [
+    "desktop-app/src/main/mcp"
+   ],
+   "inside": "Responsively desktop app"
+  },
+  {
+   "name": "MCP command executor",
+   "type": "funzionalità",
+   "what": "Runs in the window the commands that the MCP server sends over IPC.",
+   "proof": [
+    {
+     "at": "desktop-app/src/renderer/components/McpBridge/index.tsx:22",
+     "has": "executeMcpCommand(store"
+    }
+   ],
+   "members": [
+    "desktop-app/src/renderer/components/McpBridge"
+   ],
+   "inside": "Responsively desktop app"
+  },
+  {
+   "name": "MCP panel",
+   "type": "schermata",
+   "what": "Switches the MCP server on or off and adds it to the AI tools found on the computer.",
+   "proof": [
+    {
+     "at": "desktop-app/src/renderer/components/ToolBar/McpPanel/index.tsx:74",
+     "has": "IPC_MAIN_CHANNELS.MCP_SET_ENABLED"
+    }
+   ],
+   "members": [
+    "desktop-app/src/renderer/components/ToolBar/McpPanel"
+   ],
+   "inside": "Responsively desktop app"
+  },
+  {
+   "name": "MCP stdio bridge",
+   "type": "funzionalità",
+   "what": "Script packed with the app that serves MCP on stdio, proxies the calls to the app and starts it when needed.",
+   "proof": [
+    {
+     "at": "desktop-app/src/mcp-cli/server.ts:50",
+     "has": "new StdioServerTransport()"
+    }
+   ],
+   "members": [
+    "desktop-app/src/mcp-cli"
+   ],
+   "inside": "Responsively desktop app"
+  },
+  {
+   "name": "App location file",
+   "type": "filesystem",
+   "what": "app-location.json in the user data folder: where the app is and on which port its MCP server listens.",
+   "proof": [
+    {
+     "at": "desktop-app/src/main/mcp/beacon.ts:45",
+     "has": "fs.writeFileSync(path.join(userDataDir"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "MCP tool manifest",
+   "type": "filesystem",
+   "what": "List of the MCP tools written at build time and packed with the bridge.",
+   "proof": [
+    {
+     "at": "desktop-app/.erb/scripts/generate-mcp-manifest.ts:34",
+     "has": "fs.writeFileSync(outFile"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Build and release pipeline",
+   "type": "altro",
+   "what": "GitHub workflows and webpack, electron-builder and helper scripts that check, build and publish the three packages.",
+   "proof": [
+    {
+     "at": ".github/workflows/publish.yml:83",
+     "has": "electron-builder -- --publish always"
+    }
+   ],
+   "members": [
+    ".github/workflows",
+    "desktop-app/.erb/configs",
+    "desktop-app/.erb/scripts"
+   ],
+   "inside": "Responsively App"
+  },
+  {
+   "name": "End-to-end tests",
+   "type": "altro",
+   "what": "Playwright tests that launch the built app and drive its window and its MCP bridge.",
+   "proof": [
+    {
+     "at": "desktop-app/e2e/fixtures/electron-app.ts:51",
+     "has": "_electron.launch("
+    }
+   ],
+   "members": [
+    "desktop-app/e2e"
+   ],
+   "inside": "Responsively App"
+  },
+  {
+   "name": "Packaged app folder",
+   "type": "filesystem",
+   "what": "release/app: the bundles written by webpack and the manifest that electron-builder packs.",
+   "proof": [
+    {
+     "at": "desktop-app/package.json:205",
+     "has": "\"app\": \"release/app\""
+    }
+   ],
+   "members": [
+    "desktop-app/release/app"
+   ],
+   "inside": "Responsively App"
+  },
+  {
+   "name": "Device frame generator",
+   "type": "altro",
+   "what": "Maintenance script that draws the device frames from public drawings.",
+   "proof": [
+    {
+     "at": "desktop-app/.erb/scripts/device-frames/generate.ts:740",
+     "has": "chromium.launch("
+    }
+   ],
+   "members": [
+    "desktop-app/.erb/scripts/device-frames"
+   ],
+   "inside": "Responsively App"
+  },
+  {
+   "name": "Device frame images",
+   "type": "filesystem",
+   "what": "Images and geometry of the device frames, committed beside the previewer.",
+   "proof": [
+    {
+     "at": "desktop-app/.erb/scripts/device-frames/generate.ts:756",
+     "has": "`${spec.id}.webp`);"
+    }
+   ],
+   "members": [
+    "desktop-app/src/renderer/components/Previewer/Device/frames"
+   ],
+   "inside": "Responsively App"
+  },
+  {
+   "name": "Screenshots folder",
+   "type": "filesystem",
+   "what": "Folder of the settings where the JPEG files are written.",
+   "proof": [
+    {
+     "at": "desktop-app/src/main/screenshot/index.ts:103",
+     "has": "store.get('userPreferences.screenshot.saveLocation')"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Local web files",
+   "type": "filesystem",
+   "what": "HTML file opened with file:// and the scripts and styles beside it.",
+   "proof": [
+    {
+     "at": "desktop-app/src/main/browser-sync.ts:60",
+     "has": "`${fileDir}/**/**.js`"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "AI tool configuration files",
+   "type": "filesystem",
+   "what": "MCP configuration of Claude Desktop, Claude Code, Codex, Cursor and VS Code.",
+   "proof": [
+    {
+     "at": "desktop-app/src/main/mcp/agent-config.ts:71",
+     "has": "'claude_desktop_config.json'"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Suite backup file",
+   "type": "filesystem",
+   "what": "JSON file with the custom devices and the suites, exported or imported by the developer.",
+   "proof": [
+    {
+     "at": "desktop-app/src/renderer/components/DeviceManager/PreviewSuites/ManageSuitesTool/helpers.ts:10",
+     "has": "responsively_backup_"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Application log",
+   "type": "filesystem",
+   "what": "Log file of electron-log in the log folder of the platform, with the warnings, the errors and the crashes of the app.",
+   "proof": [
+    {
+     "at": "desktop-app/src/main/logging.ts:10",
+     "has": "log.transports.file.level"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "System clipboard",
+   "type": "altro",
+   "what": "Clipboard of the operating system.",
+   "proof": [
+    {
+     "at": "desktop-app/src/main/native-functions/index.ts:53",
+     "has": "clipboard.writeText(arg)"
+    }
+   ],
+   "position": "external",
+   "family": "piattaforma di integrazione",
+   "role": "receives the copied text",
+   "mode": "Electron clipboard module"
+  },
+  {
+   "name": "Default browser",
+   "type": "applicazione",
+   "what": "Program of the operating system that opens links outside the app.",
+   "proof": [
+    {
+     "at": "desktop-app/src/main/app-meta/index.ts:67",
+     "has": "shell.openExternal(url)"
+    }
+   ],
+   "position": "external",
+   "family": "piattaforma di integrazione",
+   "role": "opens the links that leave the app",
+   "mode": "Electron shell.openExternal"
+  },
+  {
+   "name": "Previewed websites",
+   "type": "servizio o API",
+   "what": "Pages on the network or on a local development server that the developer previews.",
+   "proof": [
+    {
+     "at": "desktop-app/src/main/native-functions/index.ts:34",
+     "has": "contents.loadURL(arg.url)"
+    }
+   ],
+   "position": "external",
+   "family": "piattaforma di integrazione",
+   "role": "the pages under test",
+   "mode": "loaded in an Electron webview for each device"
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "what": "Holds the repository, the releases of the desktop app and the update feed.",
+   "proof": [
+    {
+     "at": "desktop-app/package.json:221",
+     "has": "\"provider\": \"github\""
+    }
+   ],
+   "position": "external",
+   "registry": "github",
+   "family": "provider",
+   "role": "release hosting and update feed",
+   "mode": "electron-builder upload, electron-updater download and git push"
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "what": "Runs the checks and the publishing workflows.",
+   "proof": [
+    {
+     "at": ".github/workflows/test.yml:1",
+     "has": "name: Test"
+    }
+   ],
+   "position": "external",
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "continuous integration and release runner",
+   "mode": "GitHub Actions workflow"
+  },
+  {
+   "name": "GitHub CodeQL",
+   "type": "servizio o API",
+   "what": "Analyses the JavaScript code of the repository.",
+   "proof": [
+    {
+     "at": ".github/workflows/codeql-analysis.yml:75",
+     "has": "codeql-action/analyze@v3"
+    }
+   ],
+   "position": "external",
+   "registry": "github.codeql",
+   "family": "provider",
+   "role": "static security analysis",
+   "mode": "GitHub Actions workflow"
+  },
+  {
+   "name": "Dependabot",
+   "type": "servizio o API",
+   "what": "Proposes updates of the npm packages of desktop-app.",
+   "proof": [
+    {
+     "at": ".github/dependabot.yml:9",
+     "has": "directory: \"/desktop-app\""
+    }
+   ],
+   "position": "external",
+   "registry": "dependabot",
+   "family": "provider",
+   "role": "dependency updates",
+   "mode": "configuration file in the repository"
+  },
+  {
+   "name": "npm registry",
+   "type": "servizio o API",
+   "what": "Distributes the @responsively/mcp package that npx downloads.",
+   "proof": [
+    {
+     "at": ".github/workflows/publish-mcp-cli.yml:38",
+     "has": "npm publish --access public"
+    }
+   ],
+   "position": "external",
+   "registry": "npm",
+   "family": "provider",
+   "role": "package registry of the MCP bootstrap",
+   "mode": "npm publish with OIDC, npx download"
+  },
+  {
+   "name": "Chrome Web Store",
+   "type": "servizio o API",
+   "what": "Distributes the browser extension and the developer extensions that the app installs.",
+   "proof": [
+    {
+     "at": ".github/workflows/publish-extension.yml:45",
+     "has": "chrome-webstore-upload-cli@3 upload"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "distribution of the extension for Chrome",
+   "mode": "API upload from CI, extension download at start"
+  },
+  {
+   "name": "Firefox Add-ons",
+   "type": "servizio o API",
+   "what": "Distributes the browser extension for Firefox.",
+   "proof": [
+    {
+     "at": ".github/workflows/publish-extension.yml:59",
+     "has": "npx web-ext sign"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "distribution of the extension for Firefox",
+   "mode": "web-ext submission from CI"
+  },
+  {
+   "name": "Iconify API",
+   "type": "servizio o API",
+   "what": "Serves the icons that the interface names as text.",
+   "proof": [
+    {
+     "at": "desktop-app/src/renderer/components/ToolBar/index.tsx:130",
+     "has": "<Icon icon=\"lucide:camera\""
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "icon data",
+   "mode": "HTTP requests of @iconify/react"
+  },
+  {
+   "name": "Responsively website",
+   "type": "servizio o API",
+   "what": "Site of the project: sponsorship, community and download pages.",
+   "proof": [
+    {
+     "at": "desktop-app/src/main/menu/help.ts:32",
+     "has": "openExternal('https://responsively.app')"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "project, sponsorship and install pages",
+   "mode": "link opened in the default browser"
+  },
+  {
+   "name": "Android Open Source Project",
+   "type": "servizio o API",
+   "what": "Source of the device art of Android devices.",
+   "proof": [
+    {
+     "at": "desktop-app/.erb/scripts/device-frames/generate.ts:84",
+     "has": "https://android.googlesource.com"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "device drawings",
+   "mode": "HTTPS download at a pinned commit"
+  },
+  {
+   "name": "Wikimedia Commons",
+   "type": "servizio o API",
+   "what": "Source of the device drawings listed in sources.ts.",
+   "proof": [
+    {
+     "at": "desktop-app/.erb/scripts/device-frames/generate.ts:100",
+     "has": "download(spec.url"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "device drawings",
+   "mode": "HTTPS download checked by SHA-1"
   }
  ],
  "flows": [
@@ -114,13 +846,18 @@
    "nodes": [
     "Frontend developer",
     "Responsively desktop app",
+    "Chrome Web Store",
+    "Settings store",
+    "BrowserSync server",
+    "MCP server",
+    "Renderer state",
     "Desktop preview webviews"
    ],
    "entries": [
     {
      "node": "Frontend developer",
      "kind": "avvio di un processo",
-     "what": "Runs the contributor's dev command from desktop-app."
+     "what": "Runs the contributor's dev command from desktop-app, or opens the installed app."
     }
    ],
    "effects": [
@@ -140,24 +877,493 @@
     },
     {
      "from": "Responsively desktop app",
+     "to": "Chrome Web Store",
+     "kind": "chiama",
+     "data": "Download React DevTools and Redux DevTools on every start outside the tests",
+     "cite": "desktop-app/src/main/main.ts:214",
+     "has": "REACT_DEVELOPER_TOOLS, REDUX_DEVTOOLS], {"
+    },
+    {
+     "from": "Settings store",
+     "to": "Responsively desktop app",
+     "kind": "legge",
+     "data": "Restore the position and the size of the window",
+     "cite": "desktop-app/src/main/window-state.ts:27",
+     "has": "store.get('windowState')"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "BrowserSync server",
+     "kind": "attiva",
+     "data": "Start BrowserSync when the window is ready to show",
+     "cite": "desktop-app/src/main/main.ts:321",
+     "has": "await initInstance()"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "MCP server",
+     "kind": "attiva",
+     "data": "Start the MCP server unless the settings switch it off",
+     "cite": "desktop-app/src/main/main.ts:120",
+     "has": "initMcpServer(getMainWindow)"
+    },
+    {
+     "from": "Settings store",
+     "to": "Renderer state",
+     "kind": "legge",
+     "data": "Build the first state from the saved suites and options",
+     "cite": "desktop-app/src/renderer/store/preloadedState.ts:31",
+     "has": "store.get('deviceManager.previewSuites')"
+    },
+    {
+     "from": "Responsively desktop app",
      "to": "Desktop preview webviews",
      "kind": "attiva",
      "data": "Load the renderer in the desktop window",
      "cite": "desktop-app/src/main/main.ts:291",
      "has": "mainWindow.loadURL("
+    },
+    {
+     "from": "Renderer state",
+     "to": "Desktop preview webviews",
+     "kind": "trasferisce",
+     "data": "Give the homepage as first address",
+     "cite": "desktop-app/src/renderer/store/preloadedState.ts:58",
+     "has": "store.get('homepage')"
+    }
+   ]
+  },
+  {
+   "name": "Open the app on an address from the command line",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Responsively desktop app",
+    "Renderer state",
+    "Desktop preview webviews",
+    "Previewed websites"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "avvio di un processo",
+     "what": "Starts the app with an address as argument."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Previewed websites",
+     "what": "The address is the first page of every preview, in place of the homepage."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Responsively desktop app",
+     "kind": "attiva",
+     "data": "Start the app with an http, https or file address",
+     "cite": "desktop-app/src/main/main.ts:52",
+     "has": "isOpenableUrl(cli.input[0])"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "Renderer state",
+     "kind": "trasferisce",
+     "data": "Pass the address in the query of the window",
+     "cite": "desktop-app/src/main/main.ts:292",
+     "has": "?urlToOpen="
+    },
+    {
+     "from": "Renderer state",
+     "to": "Renderer state",
+     "kind": "trasforma",
+     "data": "Take the address of the query before the homepage",
+     "cite": "desktop-app/src/renderer/store/preloadedState.ts:58",
+     "has": "urlFromQueryParam() ??"
+    },
+    {
+     "from": "Renderer state",
+     "to": "Desktop preview webviews",
+     "kind": "trasferisce",
+     "data": "Give the first address to each webview",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/index.tsx:73",
+     "has": "useRef<string>(address)"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Previewed websites",
+     "kind": "chiama",
+     "data": "Load the page in the webview",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/DeviceFrame.tsx:131",
+     "has": "src={initialSrc}"
+    }
+   ]
+  },
+  {
+   "name": "Preview an address on every device",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Address bar",
+    "Renderer state",
+    "Desktop preview webviews",
+    "Responsively desktop app",
+    "Previewed websites",
+    "Settings store"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Types an address and presses Enter, or drops a link on the field."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Previewed websites",
+     "what": "The page is requested once for each device."
+    },
+    {
+     "node": "Settings store",
+     "what": "The visited page is the first of the history."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Address bar",
+     "kind": "attiva",
+     "data": "Address confirmed with Enter",
+     "cite": "desktop-app/src/renderer/components/ToolBar/AddressBar/index.tsx:109",
+     "has": "e.key === 'Enter' && !isSuggesting"
+    },
+    {
+     "from": "Address bar",
+     "to": "Address bar",
+     "kind": "trasforma",
+     "data": "Add https://, or http:// for localhost, to an address without protocol",
+     "cite": "desktop-app/src/renderer/components/ToolBar/AddressBar/index.tsx:61",
+     "has": "newAddress = protocol + newAddress"
+    },
+    {
+     "from": "Address bar",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Set the address shared by the previews",
+     "cite": "desktop-app/src/renderer/components/ToolBar/AddressBar/index.tsx:64",
+     "has": "dispatch(setAddress(newAddress))"
+    },
+    {
+     "from": "Renderer state",
+     "to": "Desktop preview webviews",
+     "kind": "attiva",
+     "data": "Render each device again with the new address",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/useDeviceNavigation.ts:74",
+     "has": "webview.getURL() === address"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Responsively desktop app",
+     "kind": "chiama",
+     "data": "Ask the main process to load the address in the webview of the device",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/useDeviceNavigation.ts:81",
+     "has": "IPC_MAIN_CHANNELS.LOAD_URL_IN_WEBVIEW"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "Previewed websites",
+     "kind": "chiama",
+     "data": "Load the page in the webview",
+     "cite": "desktop-app/src/main/native-functions/index.ts:34",
+     "has": "contents.loadURL(arg.url)"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Settings store",
+     "kind": "scrive",
+     "data": "Add the page to the history, at most 100 entries",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/utils.ts:8",
+     "has": "store.set("
+    }
+   ]
+  },
+  {
+   "name": "Follow a link in every preview",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop preview webviews",
+    "Renderer state",
+    "Responsively desktop app",
+    "Previewed websites"
+   ],
+   "entries": [
+    {
+     "node": "Desktop preview webviews",
+     "kind": "controllo dell'interfaccia",
+     "what": "Follows a link inside the primary device."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Previewed websites",
+     "what": "The other devices load the page reached by the primary one."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop preview webviews",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Send the address reached by the primary device",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/useDeviceNavigation.ts:105",
+     "has": "setAddressFromDevice({"
+    },
+    {
+     "from": "Renderer state",
+     "to": "Desktop preview webviews",
+     "kind": "attiva",
+     "data": "Render each device again with the new address",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/useDeviceNavigation.ts:74",
+     "has": "webview.getURL() === address"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Responsively desktop app",
+     "kind": "chiama",
+     "data": "Ask the main process to load the address in the webview of the device",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/useDeviceNavigation.ts:81",
+     "has": "IPC_MAIN_CHANNELS.LOAD_URL_IN_WEBVIEW"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "Previewed websites",
+     "kind": "chiama",
+     "data": "Load the page in the webview",
+     "cite": "desktop-app/src/main/native-functions/index.ts:34",
+     "has": "contents.loadURL(arg.url)"
+    }
+   ]
+  },
+  {
+   "name": "Go back, go forward or reload the previews",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Toolbar and menu",
+    "Desktop preview webviews",
+    "Renderer state"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses a navigation button or its shortcut."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop preview webviews",
+     "what": "The primary device moves in its history and the others follow; a reload loads the page again in every device."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Toolbar and menu",
+     "kind": "attiva",
+     "data": "Press the button",
+     "cite": "desktop-app/src/renderer/components/ToolBar/NavigationControls.tsx:32",
+     "has": "<IconButton onClick={action}"
+    },
+    {
+     "from": "Toolbar and menu",
+     "to": "Desktop preview webviews",
+     "kind": "attiva",
+     "data": "Publish the event to the devices",
+     "cite": "desktop-app/src/renderer/components/ToolBar/NavigationControls.tsx:43",
+     "has": "publish(NAVIGATION_EVENTS.BACK)"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Desktop preview webviews",
+     "kind": "trasforma",
+     "data": "Move the primary device in its history",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/useDeviceNavigation.ts:212",
+     "has": "ref.current.goBack()"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Send the address reached by the primary device",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/useDeviceNavigation.ts:105",
+     "has": "setAddressFromDevice({"
+    },
+    {
+     "from": "Renderer state",
+     "to": "Desktop preview webviews",
+     "kind": "attiva",
+     "data": "Render each device again with the new address",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/useDeviceNavigation.ts:74",
+     "has": "webview.getURL() === address"
+    }
+   ]
+  },
+  {
+   "name": "Go to the homepage",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Address bar",
+    "Settings store",
+    "Renderer state",
+    "Desktop preview webviews",
+    "Responsively desktop app",
+    "Previewed websites"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the home button of the address field."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Previewed websites",
+     "what": "Every device loads the homepage of the settings."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Address bar",
+     "kind": "attiva",
+     "data": "Press the button",
+     "cite": "desktop-app/src/renderer/components/ToolBar/AddressBar/index.tsx:300",
+     "has": "onClick={navigateHome}"
+    },
+    {
+     "from": "Settings store",
+     "to": "Address bar",
+     "kind": "legge",
+     "data": "Read the homepage",
+     "cite": "desktop-app/src/renderer/components/ToolBar/AddressBar/index.tsx:178",
+     "has": "window.electron.store.get('homepage')"
+    },
+    {
+     "from": "Address bar",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Set the homepage as address",
+     "cite": "desktop-app/src/renderer/components/ToolBar/AddressBar/index.tsx:184",
+     "has": "dispatchAddress(homepage)"
+    },
+    {
+     "from": "Address bar",
+     "to": "Desktop preview webviews",
+     "kind": "attiva",
+     "data": "Ask for a new load when the address is already the homepage",
+     "cite": "desktop-app/src/renderer/components/ToolBar/AddressBar/index.tsx:182",
+     "has": "publish(NAVIGATION_EVENTS.HOME"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Responsively desktop app",
+     "kind": "chiama",
+     "data": "Ask the main process to load the address in the webview of the device",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/useDeviceNavigation.ts:205",
+     "has": "IPC_MAIN_CHANNELS.LOAD_URL_IN_WEBVIEW"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "Previewed websites",
+     "kind": "chiama",
+     "data": "Load the page in the webview",
+     "cite": "desktop-app/src/main/native-functions/index.ts:34",
+     "has": "contents.loadURL(arg.url)"
+    }
+   ]
+  },
+  {
+   "name": "Show the error of a page that does not load",
+   "area": "funzioni principali",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Previewed websites",
+    "Desktop preview webviews",
+    "Frontend developer"
+   ],
+   "entries": [
+    {
+     "node": "Previewed websites",
+     "kind": "messaggio",
+     "what": "The load of the page fails."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop preview webviews",
+     "what": "The device shows the code and the description of the error over the page."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Previewed websites",
+     "to": "Desktop preview webviews",
+     "kind": "trasferisce",
+     "data": "Failure of the load",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/useDeviceNavigation.ts:149",
+     "has": "addEventListener('did-fail-load'"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Desktop preview webviews",
+     "kind": "trasforma",
+     "data": "Skip frames and superseded loads, and keep the error of the page",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/navigationMachine.ts:40",
+     "has": "event.errorCode === ERR_ABORTED || !event.isMainFrame"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Frontend developer",
+     "kind": "trasferisce",
+     "data": "Show the error over the preview",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/DeviceFrame.tsx:211",
+     "has": "ERROR: {navigation.error.code}"
     }
    ]
   },
   {
    "name": "Open an active browser tab in the preview app",
-   "area": "funzioni principali",
+   "area": "integrazioni esterne",
    "types": [
     "funzionale"
    ],
    "nodes": [
     "Browser extension",
     "Responsively desktop app",
-    "Desktop preview webviews"
+    "Address bar",
+    "Renderer state",
+    "Desktop preview webviews",
+    "Previewed websites"
    ],
    "entries": [
     {
@@ -168,8 +1374,8 @@
    ],
    "effects": [
     {
-     "node": "Desktop preview webviews",
-     "what": "Opens the validated page URL in the desktop preview."
+     "node": "Previewed websites",
+     "what": "The page of the tab is loaded in the previews."
     }
    ],
    "arrows": [
@@ -183,11 +1389,2321 @@
     },
     {
      "from": "Responsively desktop app",
+     "to": "Responsively desktop app",
+     "kind": "trasforma",
+     "data": "Remove the protocol from the link and refuse an address that cannot be opened",
+     "cite": "desktop-app/src/main/main.ts:362",
+     "has": "!isOpenableUrl(actualURL)"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "Address bar",
+     "kind": "invia",
+     "data": "Route the accepted link into the main window",
+     "cite": "desktop-app/src/main/protocol-handler/index.ts:5",
+     "has": "IPC_MAIN_CHANNELS.OPEN_URL"
+    },
+    {
+     "from": "Address bar",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Set the received address",
+     "cite": "desktop-app/src/renderer/components/ToolBar/AddressBar/index.tsx:81",
+     "has": "dispatchAddress(args.url)"
+    },
+    {
+     "from": "Renderer state",
      "to": "Desktop preview webviews",
      "kind": "attiva",
-     "data": "Route the accepted link into the main window",
-     "cite": "desktop-app/src/main/main.ts:373",
-     "has": "openUrl(actualURL, mainWindow)"
+     "data": "Render each device again with the new address",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/useDeviceNavigation.ts:74",
+     "has": "webview.getURL() === address"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Responsively desktop app",
+     "kind": "chiama",
+     "data": "Ask the main process to load the address in the webview of the device",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/useDeviceNavigation.ts:81",
+     "has": "IPC_MAIN_CHANNELS.LOAD_URL_IN_WEBVIEW"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "Previewed websites",
+     "kind": "chiama",
+     "data": "Load the page in the webview",
+     "cite": "desktop-app/src/main/native-functions/index.ts:34",
+     "has": "contents.loadURL(arg.url)"
+    }
+   ]
+  },
+  {
+   "name": "Open an address in the app that is already open",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Responsively desktop app",
+    "Address bar",
+    "Renderer state",
+    "Desktop preview webviews",
+    "Previewed websites"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "avvio di un processo",
+     "what": "Starts the app a second time with an address, or opens a responsively:// link on Windows or Linux."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Previewed websites",
+     "what": "The page is loaded in the window that was open, and no second window appears."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Responsively desktop app",
+     "kind": "attiva",
+     "data": "Hand the arguments of the second launch to the first one",
+     "cite": "desktop-app/src/main/main.ts:74",
+     "has": "app.on('second-instance'"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "Responsively desktop app",
+     "kind": "trasforma",
+     "data": "Remove the protocol and refuse an address that cannot be opened",
+     "cite": "desktop-app/src/main/main.ts:92",
+     "has": "if (isOpenableUrl(actualURL)) {"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "Address bar",
+     "kind": "invia",
+     "data": "Send the address to the window",
+     "cite": "desktop-app/src/main/protocol-handler/index.ts:5",
+     "has": "IPC_MAIN_CHANNELS.OPEN_URL"
+    },
+    {
+     "from": "Address bar",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Set the received address",
+     "cite": "desktop-app/src/renderer/components/ToolBar/AddressBar/index.tsx:81",
+     "has": "dispatchAddress(args.url)"
+    },
+    {
+     "from": "Renderer state",
+     "to": "Desktop preview webviews",
+     "kind": "attiva",
+     "data": "Render each device again with the new address",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/useDeviceNavigation.ts:74",
+     "has": "webview.getURL() === address"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Responsively desktop app",
+     "kind": "chiama",
+     "data": "Ask the main process to load the address in the webview of the device",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/useDeviceNavigation.ts:81",
+     "has": "IPC_MAIN_CHANNELS.LOAD_URL_IN_WEBVIEW"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "Previewed websites",
+     "kind": "chiama",
+     "data": "Load the page in the webview",
+     "cite": "desktop-app/src/main/native-functions/index.ts:34",
+     "has": "contents.loadURL(arg.url)"
+    }
+   ]
+  },
+  {
+   "name": "Explain how to install a missing app",
+   "area": "integrazioni esterne",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Browser extension",
+    "Responsively website"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens the extension where no program answers the responsively:// link."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Responsively website",
+     "what": "The install page can be opened from the popup."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Browser extension",
+     "kind": "attiva",
+     "data": "Open the popup of the extension",
+     "cite": "browser-extension/src/popup.js:124",
+     "has": "createRoot(document.getElementById(\"app\"))"
+    },
+    {
+     "from": "Browser extension",
+     "to": "Browser extension",
+     "kind": "trasforma",
+     "data": "Detect that the protocol link was not handled and show the message",
+     "cite": "browser-extension/src/popup.js:38",
+     "has": "() => setStatus(\"false\")"
+    },
+    {
+     "from": "Browser extension",
+     "to": "Responsively website",
+     "kind": "usa",
+     "data": "Link of the Install Now button",
+     "cite": "browser-extension/src/popup.js:72",
+     "has": "href=\"https://responsively.app\""
+    }
+   ]
+  },
+  {
+   "name": "Mirror interactions between previews",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop preview webviews",
+    "Preview event mirroring",
+    "Responsively desktop app",
+    "BrowserSync server",
+    "Frontend developer"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Clicks, types or scrolls in one preview."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop preview webviews",
+     "what": "The other previews repeat the interaction."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop preview webviews",
+     "to": "Preview event mirroring",
+     "kind": "attiva",
+     "data": "Turn mirroring on in each new page",
+     "cite": "desktop-app/src/renderer/lib/event-mirroring.ts:30",
+     "has": "webview.send(EVENT_MIRRORING_CHANNELS.SET"
+    },
+    {
+     "from": "Preview event mirroring",
+     "to": "Responsively desktop app",
+     "kind": "chiama",
+     "data": "Ask for the port of BrowserSync",
+     "cite": "desktop-app/src/main/preload-webview.ts:166",
+     "has": "IPC_MAIN_CHANNELS.GET_BROWSER_SYNC_PORT"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "Preview event mirroring",
+     "kind": "usa",
+     "data": "Allow the BrowserSync host in the content security policy of the page",
+     "cite": "desktop-app/src/main/main.ts:234",
+     "has": "injectHostIntoCsp(policy, bsHost)"
+    },
+    {
+     "from": "Preview event mirroring",
+     "to": "BrowserSync server",
+     "kind": "chiama",
+     "data": "Load the BrowserSync client in the page",
+     "cite": "desktop-app/src/main/browser-sync-mirroring.ts:36",
+     "has": "script.src = scriptUrl"
+    },
+    {
+     "from": "Frontend developer",
+     "to": "Desktop preview webviews",
+     "kind": "attiva",
+     "data": "Interact with the page of one device",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/DeviceFrame.tsx:129",
+     "has": "<webview"
+    },
+    {
+     "from": "Preview event mirroring",
+     "to": "BrowserSync server",
+     "kind": "invia",
+     "data": "Emit the event of the page while mirroring is on",
+     "cite": "desktop-app/src/main/browser-sync-mirroring.ts:68",
+     "has": "emit.apply(this, args)"
+    },
+    {
+     "from": "BrowserSync server",
+     "to": "Desktop preview webviews",
+     "kind": "trasferisce",
+     "data": "Relay the event to the client of the other previews",
+     "cite": "desktop-app/src/main/preload-webview.ts:167",
+     "has": "/browser-sync/browser-sync-client.js"
+    }
+   ]
+  },
+  {
+   "name": "Isolate a device from mirroring",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Desktop preview webviews",
+    "Renderer state",
+    "Preview event mirroring",
+    "BrowserSync server"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Switches mirroring off in the menu of a device."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Preview event mirroring",
+     "what": "The socket of that page is closed, so its events stay local."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Desktop preview webviews",
+     "kind": "attiva",
+     "data": "Toggle event mirroring of the device",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/Toolbar.tsx:339",
+     "has": "toggleEventMirroring();"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Keep the choice for the session",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/Toolbar.tsx:180",
+     "has": "dispatch(setEventMirroring("
+    },
+    {
+     "from": "Renderer state",
+     "to": "Desktop preview webviews",
+     "kind": "legge",
+     "data": "Read the choice of the device",
+     "cite": "desktop-app/src/renderer/hooks/useEventMirroring.ts:13",
+     "has": "selectEventMirroringEnabled(state, deviceId)"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Preview event mirroring",
+     "kind": "attiva",
+     "data": "Send the new choice to the page and wait for its answer",
+     "cite": "desktop-app/src/renderer/lib/event-mirroring.ts:30",
+     "has": "webview.send(EVENT_MIRRORING_CHANNELS.SET"
+    },
+    {
+     "from": "Preview event mirroring",
+     "to": "BrowserSync server",
+     "kind": "usa",
+     "data": "Close the socket and empty its buffers",
+     "cite": "desktop-app/src/main/browser-sync-mirroring.ts:73",
+     "has": "socket.close()"
+    }
+   ]
+  },
+  {
+   "name": "Reload previews when a local file changes",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Renderer state",
+    "Responsively desktop app",
+    "BrowserSync server",
+    "Local web files",
+    "Desktop preview webviews"
+   ],
+   "entries": [
+    {
+     "node": "Local web files",
+     "kind": "cambio di un dato",
+     "what": "Saves the HTML file, a script or a style beside it."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop preview webviews",
+     "what": "The previews reload, or take the new style in place."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Renderer state",
+     "to": "Responsively desktop app",
+     "kind": "chiama",
+     "data": "Watch the file when the address is a local HTML file",
+     "cite": "desktop-app/src/renderer/store/features/renderer/index.ts:67",
+     "has": "IPC_MAIN_CHANNELS.START_WATCHING_FILE"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "BrowserSync server",
+     "kind": "attiva",
+     "data": "Start the watchers of the folder",
+     "cite": "desktop-app/src/main/main.ts:135",
+     "has": "watchFiles(filePath)"
+    },
+    {
+     "from": "Local web files",
+     "to": "BrowserSync server",
+     "kind": "legge",
+     "data": "Change of the HTML file or of a script",
+     "cite": "desktop-app/src/main/browser-sync.ts:60",
+     "has": ".watch([filePath, `${fileDir}/**/**.js`])"
+    },
+    {
+     "from": "BrowserSync server",
+     "to": "Desktop preview webviews",
+     "kind": "attiva",
+     "data": "Reload the connected pages",
+     "cite": "desktop-app/src/main/browser-sync.ts:61",
+     "has": ".on('change', browserSyncEmbed.reload)"
+    }
+   ]
+  },
+  {
+   "name": "Capture a screenshot of one device",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Desktop preview webviews",
+    "Screenshot capture",
+    "Settings store",
+    "Screenshots folder"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses the visible area or the full page in the bar of a device."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Screenshots folder",
+     "what": "A JPEG file with the name of the device is written and shown."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Desktop preview webviews",
+     "kind": "attiva",
+     "data": "Ask for the screenshot of the device",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/Toolbar.tsx:266",
+     "has": "fullScreenshot();"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Desktop preview webviews",
+     "kind": "trasforma",
+     "data": "Stretch the webview to the height of the page for a full page screenshot",
+     "cite": "desktop-app/src/renderer/hooks/useScreenshot.ts:99",
+     "has": "await prepareFullPageCapture(webview)"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Screenshot capture",
+     "kind": "chiama",
+     "data": "Send the webview and the device",
+     "cite": "desktop-app/src/renderer/hooks/useScreenshot.ts:106",
+     "has": "IPC_MAIN_CHANNELS.SCREENSHOT"
+    },
+    {
+     "from": "Screenshot capture",
+     "to": "Desktop preview webviews",
+     "kind": "usa",
+     "data": "Capture the page, with new attempts when the image is empty",
+     "cite": "desktop-app/src/main/screenshot/index.ts:78",
+     "has": "WebContents.capturePage()"
+    },
+    {
+     "from": "Settings store",
+     "to": "Screenshot capture",
+     "kind": "legge",
+     "data": "Read the folder of the screenshots",
+     "cite": "desktop-app/src/main/screenshot/index.ts:103",
+     "has": "store.get('userPreferences.screenshot.saveLocation')"
+    },
+    {
+     "from": "Screenshot capture",
+     "to": "Screenshots folder",
+     "kind": "scrive",
+     "data": "Write the JPEG file",
+     "cite": "desktop-app/src/main/screenshot/index.ts:106",
+     "has": "await writeFile(filePath"
+    }
+   ]
+  },
+  {
+   "name": "Capture screenshots of all devices",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Toolbar and menu",
+    "Desktop preview webviews",
+    "Screenshot capture",
+    "Screenshots folder"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the screenshot button of the toolbar."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Screenshots folder",
+     "what": "One file for each device of the suite."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Toolbar and menu",
+     "kind": "attiva",
+     "data": "Press the camera button",
+     "cite": "desktop-app/src/renderer/components/ToolBar/index.tsx:130",
+     "has": "<Icon icon=\"lucide:camera\""
+    },
+    {
+     "from": "Toolbar and menu",
+     "to": "Desktop preview webviews",
+     "kind": "usa",
+     "data": "Prepare every webview for a full page capture",
+     "cite": "desktop-app/src/renderer/components/ToolBar/index.tsx:61",
+     "has": "await prepareFullPageCapture(webview)"
+    },
+    {
+     "from": "Toolbar and menu",
+     "to": "Screenshot capture",
+     "kind": "chiama",
+     "data": "Send the list of webviews and devices",
+     "cite": "desktop-app/src/renderer/components/ToolBar/index.tsx:76",
+     "has": "IPC_MAIN_CHANNELS.SCREENSHOT_ALL"
+    },
+    {
+     "from": "Screenshot capture",
+     "to": "Screenshots folder",
+     "kind": "scrive",
+     "data": "Write one file for each device",
+     "cite": "desktop-app/src/main/screenshot/index.ts:106",
+     "has": "await writeFile(filePath"
+    }
+   ]
+  },
+  {
+   "name": "Inspect an element of a preview",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Toolbar and menu",
+    "Desktop preview webviews",
+    "DevTools and inspector"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Turns the inspector on and clicks an element of a preview."
+    }
+   ],
+   "effects": [
+    {
+     "node": "DevTools and inspector",
+     "what": "DevTools shows the chosen element."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Toolbar and menu",
+     "kind": "attiva",
+     "data": "Turn the inspector on",
+     "cite": "desktop-app/src/renderer/components/ToolBar/index.tsx:118",
+     "has": "onClick={() => dispatch(setIsInspecting(!isInspecting))}"
+    },
+    {
+     "from": "Toolbar and menu",
+     "to": "Desktop preview webviews",
+     "kind": "attiva",
+     "data": "Tell each device that the inspector is on",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/useDevtoolsBridge.ts:113",
+     "has": "isInspecting === undefined"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "DevTools and inspector",
+     "kind": "chiama",
+     "data": "Enable the overlay in the page",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/useDevtoolsBridge.ts:120",
+     "has": "IPC_MAIN_CHANNELS.ENABLE_INSPECTOR_OVERLAY"
+    },
+    {
+     "from": "DevTools and inspector",
+     "to": "Desktop preview webviews",
+     "kind": "usa",
+     "data": "Highlight the element under the pointer through the debugger protocol",
+     "cite": "desktop-app/src/main/devtools/index.ts:122",
+     "has": "sendCommand('Overlay.setInspectMode', {"
+    },
+    {
+     "from": "DevTools and inspector",
+     "to": "Desktop preview webviews",
+     "kind": "invia",
+     "data": "Send the point of the chosen element",
+     "cite": "desktop-app/src/main/devtools/index.ts:71",
+     "has": "send(IPC_MAIN_CHANNELS.INSPECT_ELEMENT"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "DevTools and inspector",
+     "kind": "chiama",
+     "data": "Open DevTools for that device",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/useDevtoolsBridge.ts:47",
+     "has": "IPC_MAIN_CHANNELS.OPEN_DEVTOOLS"
+    }
+   ]
+  },
+  {
+   "name": "Inspect an element from the right-click menu",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Desktop preview webviews",
+    "Responsively desktop app",
+    "DevTools and inspector"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Right-clicks in a preview and chooses Inspect Element or Open Console."
+    }
+   ],
+   "effects": [
+    {
+     "node": "DevTools and inspector",
+     "what": "DevTools opens for that device, on the chosen element."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Desktop preview webviews",
+     "kind": "attiva",
+     "data": "Right-click in the page",
+     "cite": "desktop-app/src/main/preload-webview.ts:59",
+     "has": "addEventListener('contextmenu'"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Responsively desktop app",
+     "kind": "chiama",
+     "data": "Ask for the menu at that point",
+     "cite": "desktop-app/src/main/preload-webview.ts:61",
+     "has": "ipcRenderer.send('show-context-menu'"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "Desktop preview webviews",
+     "kind": "invia",
+     "data": "Send the chosen command to the page",
+     "cite": "desktop-app/src/main/webview-context-menu/register.ts:14",
+     "has": "send('context-menu-command'"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Desktop preview webviews",
+     "kind": "trasferisce",
+     "data": "Pass the command from the page to its device",
+     "cite": "desktop-app/src/main/preload-webview.ts:158",
+     "has": "sendToHost('context-menu-command'"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "DevTools and inspector",
+     "kind": "chiama",
+     "data": "Open DevTools for that device",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/useDevtoolsBridge.ts:47",
+     "has": "IPC_MAIN_CHANNELS.OPEN_DEVTOOLS"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "DevTools and inspector",
+     "kind": "usa",
+     "data": "Show the element at that point",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/useDevtoolsBridge.ts:74",
+     "has": "webview.inspectElement("
+    }
+   ]
+  },
+  {
+   "name": "Open and dock DevTools for a device",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Desktop preview webviews",
+    "DevTools and inspector",
+    "Renderer state",
+    "Settings store"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the DevTools button of a device."
+    }
+   ],
+   "effects": [
+    {
+     "node": "DevTools and inspector",
+     "what": "DevTools is docked beside the previews or in a window of its own."
+    },
+    {
+     "node": "Settings store",
+     "what": "The chosen side holds at the next start."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Desktop preview webviews",
+     "kind": "attiva",
+     "data": "Press the button of the device",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/Toolbar.tsx:230",
+     "has": "title=\"Open devtools\""
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "DevTools and inspector",
+     "kind": "chiama",
+     "data": "Send the webview and the side",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/useDevtoolsBridge.ts:47",
+     "has": "IPC_MAIN_CHANNELS.OPEN_DEVTOOLS"
+    },
+    {
+     "from": "DevTools and inspector",
+     "to": "Desktop preview webviews",
+     "kind": "usa",
+     "data": "Attach the docked view to the webview",
+     "cite": "desktop-app/src/main/devtools/index.ts:181",
+     "has": "devtoolsWebview.setDevToolsWebContents("
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "DevTools and inspector",
+     "kind": "chiama",
+     "data": "Send the place and the size of the panel",
+     "cite": "desktop-app/src/renderer/components/Previewer/DevtoolsResizer/index.tsx:70",
+     "has": "IPC_MAIN_CHANNELS.RESIZE_DEVTOOLS"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Change the side",
+     "cite": "desktop-app/src/renderer/components/Previewer/DevtoolsResizer/index.tsx:129",
+     "has": "dispatch(setDockPosition(config.toggle.position))"
+    },
+    {
+     "from": "Renderer state",
+     "to": "Settings store",
+     "kind": "scrive",
+     "data": "Save the side",
+     "cite": "desktop-app/src/renderer/store/persistence.ts:63",
+     "has": "store.set('devtools.dockPosition'"
+    }
+   ]
+  },
+  {
+   "name": "Rotate the previewed devices",
+   "area": "funzioni principali",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Toolbar and menu",
+    "Renderer state",
+    "Desktop preview webviews"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses Rotate in the toolbar, or the rotate button of one device."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop preview webviews",
+     "what": "Width and height are swapped for all the devices or for that one."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Toolbar and menu",
+     "kind": "attiva",
+     "data": "Press Rotate",
+     "cite": "desktop-app/src/renderer/components/ToolBar/index.tsx:110",
+     "has": "title=\"Rotate Devices\""
+    },
+    {
+     "from": "Toolbar and menu",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Rotate every device",
+     "cite": "desktop-app/src/renderer/components/ToolBar/index.tsx:94",
+     "has": "dispatch(setRotate(!rotateDevices))"
+    },
+    {
+     "from": "Frontend developer",
+     "to": "Desktop preview webviews",
+     "kind": "attiva",
+     "data": "Press the rotate button of one device",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/Toolbar.tsx:223",
+     "has": "onClick={rotate}"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Rotate one device",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/index.tsx:169",
+     "has": "dispatch(setIndividualRotation("
+    },
+    {
+     "from": "Renderer state",
+     "to": "Desktop preview webviews",
+     "kind": "legge",
+     "data": "Compute the size of the preview",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/index.tsx:101",
+     "has": "} = getEffectiveDeviceViewport("
+    }
+   ]
+  },
+  {
+   "name": "Switch the colour preference of every preview",
+   "area": "funzioni principali",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Toolbar and menu",
+    "Responsively desktop app",
+    "Desktop preview webviews"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses Scheme in the toolbar."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop preview webviews",
+     "what": "The pages see a light or a dark preference."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Toolbar and menu",
+     "kind": "attiva",
+     "data": "Press the button",
+     "cite": "desktop-app/src/renderer/components/ToolBar/ColorSchemeToggle/index.tsx:22",
+     "has": "title=\"Device theme color toggle\""
+    },
+    {
+     "from": "Toolbar and menu",
+     "to": "Responsively desktop app",
+     "kind": "chiama",
+     "data": "Send light or dark",
+     "cite": "desktop-app/src/renderer/components/ToolBar/ColorSchemeToggle/index.tsx:14",
+     "has": "IPC_MAIN_CHANNELS.SET_NATIVE_THEME"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "Desktop preview webviews",
+     "kind": "usa",
+     "data": "Set the theme that Chromium reports to the pages",
+     "cite": "desktop-app/src/main/native-functions/index.ts:47",
+     "has": "nativeTheme.themeSource = theme"
+    }
+   ]
+  },
+  {
+   "name": "Simulate a vision deficiency",
+   "area": "funzioni principali",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Toolbar and menu",
+    "Desktop preview webviews"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses a simulation for every device, or for one."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop preview webviews",
+     "what": "The page is drawn through the filter of the simulation."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Toolbar and menu",
+     "kind": "attiva",
+     "data": "Choose the simulation",
+     "cite": "desktop-app/src/renderer/components/ToolBar/ColorBlindnessControls/index.tsx:18",
+     "has": "onChange={setSimulationName}"
+    },
+    {
+     "from": "Toolbar and menu",
+     "to": "Desktop preview webviews",
+     "kind": "attiva",
+     "data": "Publish the simulation to the devices",
+     "cite": "desktop-app/src/renderer/components/ToolBar/ColorBlindnessControls/index.tsx:11",
+     "has": "publish(COLOR_BLINDNESS_CHANNEL"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Desktop preview webviews",
+     "kind": "trasforma",
+     "data": "Insert the style of the simulation in the page",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/ColorBlindnessTools/index.tsx:74",
+     "has": "await webview.insertCSS(css)"
+    }
+   ]
+  },
+  {
+   "name": "Change the layout, the zoom or the theme of the window",
+   "area": "funzioni principali",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Toolbar and menu",
+    "Renderer state",
+    "Settings store",
+    "Desktop preview webviews"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Uses the status bar at the foot of the window, or a shortcut."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop preview webviews",
+     "what": "The previews take the new layout and scale."
+    },
+    {
+     "node": "Settings store",
+     "what": "The choice holds at the next start."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Toolbar and menu",
+     "kind": "attiva",
+     "data": "Choose a layout",
+     "cite": "desktop-app/src/renderer/components/StatusBar/index.tsx:101",
+     "has": "onClick={() => dispatch(setLayout(value))}"
+    },
+    {
+     "from": "Toolbar and menu",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Set the theme, the layout or the zoom",
+     "cite": "desktop-app/src/renderer/components/StatusBar/index.tsx:72",
+     "has": "dispatch(setDarkMode(!darkMode))"
+    },
+    {
+     "from": "Renderer state",
+     "to": "Settings store",
+     "kind": "scrive",
+     "data": "Save the theme",
+     "cite": "desktop-app/src/renderer/store/persistence.ts:49",
+     "has": "store.set('ui.darkMode'"
+    },
+    {
+     "from": "Renderer state",
+     "to": "Settings store",
+     "kind": "scrive",
+     "data": "Save the layout",
+     "cite": "desktop-app/src/renderer/store/persistence.ts:91",
+     "has": "store.set('ui.previewLayout'"
+    },
+    {
+     "from": "Renderer state",
+     "to": "Settings store",
+     "kind": "scrive",
+     "data": "Save the zoom step",
+     "cite": "desktop-app/src/renderer/store/persistence.ts:115",
+     "has": "store.set('renderer.zoomStepIndex'"
+    },
+    {
+     "from": "Renderer state",
+     "to": "Desktop preview webviews",
+     "kind": "legge",
+     "data": "Draw the previews with the layout and the scale",
+     "cite": "desktop-app/src/renderer/components/Previewer/index.tsx:101",
+     "has": "useSelector(selectLayout)"
+    }
+   ]
+  },
+  {
+   "name": "Arrange and present the previews on the canvas",
+   "area": "funzioni principali",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Desktop preview webviews",
+    "Renderer state",
+    "Settings store",
+    "Toolbar and menu"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Drags a device in the canvas layout, shows its frame or presses Present."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop preview webviews",
+     "what": "The devices keep their place; while presenting only the canvas is shown."
+    },
+    {
+     "node": "Settings store",
+     "what": "Places and canvas options are saved."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Desktop preview webviews",
+     "kind": "attiva",
+     "data": "Drag a device on the canvas",
+     "cite": "desktop-app/src/renderer/components/Previewer/index.tsx:422",
+     "has": "onPointerUp={isCanvasLayout"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Keep the place of the device in the suite",
+     "cite": "desktop-app/src/renderer/components/Previewer/index.tsx:380",
+     "has": "setCanvasPosition({"
+    },
+    {
+     "from": "Renderer state",
+     "to": "Settings store",
+     "kind": "scrive",
+     "data": "Save the suites with the places",
+     "cite": "desktop-app/src/renderer/store/persistence.ts:151",
+     "has": "store.set('deviceManager.previewSuites'"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Switch a canvas option, such as the device frames",
+     "cite": "desktop-app/src/renderer/components/Previewer/index.tsx:476",
+     "has": "dispatch(toggleCanvasOption(item.key))"
+    },
+    {
+     "from": "Renderer state",
+     "to": "Settings store",
+     "kind": "scrive",
+     "data": "Save the canvas options",
+     "cite": "desktop-app/src/renderer/store/persistence.ts:98",
+     "has": "store.set('renderer.canvasOptions'"
+    },
+    {
+     "from": "Frontend developer",
+     "to": "Toolbar and menu",
+     "kind": "attiva",
+     "data": "Press Present",
+     "cite": "desktop-app/src/renderer/components/StatusBar/index.tsx:125",
+     "has": "data-testid=\"present-button\""
+    },
+    {
+     "from": "Toolbar and menu",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Start the presentation",
+     "cite": "desktop-app/src/renderer/components/StatusBar/index.tsx:126",
+     "has": "dispatch(setPresenting(true))"
+    }
+   ]
+  },
+  {
+   "name": "Compare a page with a design image",
+   "area": "funzioni principali",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Desktop preview webviews",
+    "Renderer state",
+    "Settings store"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Loads an image as design overlay for a resolution."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop preview webviews",
+     "what": "The image covers the preview with the chosen opacity."
+    },
+    {
+     "node": "Settings store",
+     "what": "The overlay is kept for the next start."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Desktop preview webviews",
+     "kind": "attiva",
+     "data": "Choose the image file of the overlay",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/Toolbar.tsx:158",
+     "has": "reader.readAsDataURL(file)"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Keep the image for the resolution",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/Toolbar.tsx:156",
+     "has": "dispatch(setOverlayImage("
+    },
+    {
+     "from": "Renderer state",
+     "to": "Settings store",
+     "kind": "scrive",
+     "data": "Save the overlays",
+     "cite": "desktop-app/src/renderer/store/persistence.ts:84",
+     "has": "'userPreferences.designOverlays'"
+    },
+    {
+     "from": "Renderer state",
+     "to": "Desktop preview webviews",
+     "kind": "legge",
+     "data": "Draw the overlay above the page",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/DesignOverlay/index.tsx:34",
+     "has": "selectDesignOverlay(state)(resolution)"
+    }
+   ]
+  },
+  {
+   "name": "Save the ruler guides of a resolution",
+   "area": "dati dell'utente",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Desktop preview webviews",
+    "Settings store"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Drags a guide on the rulers of a device."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Settings store",
+     "what": "The guides come back at the next start."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Desktop preview webviews",
+     "kind": "attiva",
+     "data": "Move or add a guide",
+     "cite": "desktop-app/src/renderer/components/Previewer/Guides/index.tsx:131",
+     "has": "onChangeGuides"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Settings store",
+     "kind": "scrive",
+     "data": "Save the guides of the resolution",
+     "cite": "desktop-app/src/renderer/components/Previewer/Guides/index.tsx:132",
+     "has": "store.set('userPreferences.guides'"
+    },
+    {
+     "from": "Settings store",
+     "to": "Desktop preview webviews",
+     "kind": "legge",
+     "data": "Read the guides of the resolution",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/index.tsx:241",
+     "has": "'userPreferences.guides'"
+    }
+   ]
+  },
+  {
+   "name": "Create a custom device",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Device manager",
+    "Settings store",
+    "Renderer state"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Saves the form of a new device."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Settings store",
+     "what": "The device is saved and can join the active suite."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Device manager",
+     "kind": "attiva",
+     "data": "Save the form of the device",
+     "cite": "desktop-app/src/renderer/components/DeviceManager/index.tsx:85",
+     "has": "const onSaveDevice"
+    },
+    {
+     "from": "Device manager",
+     "to": "Settings store",
+     "kind": "scrive",
+     "data": "Save the list of custom devices",
+     "cite": "desktop-app/src/renderer/components/DeviceManager/index.tsx:81",
+     "has": "store.set('deviceManager.customDevices'"
+    },
+    {
+     "from": "Device manager",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Add the device to the active suite",
+     "cite": "desktop-app/src/renderer/components/DeviceManager/index.tsx:92",
+     "has": "[...activeSuite.devices, device.id]"
+    }
+   ]
+  },
+  {
+   "name": "Change the devices of a suite",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Device manager",
+    "Renderer state",
+    "Settings store",
+    "Desktop preview webviews"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Selects or removes a device in the device manager."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop preview webviews",
+     "what": "The previews show the new set of devices."
+    },
+    {
+     "node": "Settings store",
+     "what": "The suite is saved."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Device manager",
+     "kind": "attiva",
+     "data": "Toggle a device",
+     "cite": "desktop-app/src/renderer/components/DeviceManager/index.tsx:107",
+     "has": "const toggleMembership"
+    },
+    {
+     "from": "Device manager",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Set the devices of the suite",
+     "cite": "desktop-app/src/renderer/components/DeviceManager/index.tsx:113",
+     "has": "setSuiteDevices({"
+    },
+    {
+     "from": "Renderer state",
+     "to": "Settings store",
+     "kind": "scrive",
+     "data": "Save the suites",
+     "cite": "desktop-app/src/renderer/store/persistence.ts:151",
+     "has": "store.set('deviceManager.previewSuites'"
+    },
+    {
+     "from": "Renderer state",
+     "to": "Desktop preview webviews",
+     "kind": "attiva",
+     "data": "Mount one webview for each device",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/DeviceFrame.tsx:129",
+     "has": "<webview"
+    }
+   ]
+  },
+  {
+   "name": "Create, choose or delete a suite",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Device manager",
+    "Renderer state",
+    "Toolbar and menu",
+    "Settings store",
+    "Desktop preview webviews"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Uses the list of suites, or the suite buttons of the toolbar."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop preview webviews",
+     "what": "The previews show the devices of the active suite."
+    },
+    {
+     "node": "Settings store",
+     "what": "The list of suites is saved; which one is active is not."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Device manager",
+     "kind": "attiva",
+     "data": "Press New suite",
+     "cite": "desktop-app/src/renderer/components/DeviceManager/SuitesColumn.tsx:93",
+     "has": "name: `Suite ${suites.length + 1}`"
+    },
+    {
+     "from": "Device manager",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Add or duplicate a suite, which becomes the active one",
+     "cite": "desktop-app/src/renderer/components/DeviceManager/SuitesColumn.tsx:91",
+     "has": "addSuite({"
+    },
+    {
+     "from": "Device manager",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Delete a suite, never the default one",
+     "cite": "desktop-app/src/renderer/components/DeviceManager/SuitesColumn.tsx:71",
+     "has": "dispatch(deleteSuite(suite.id))"
+    },
+    {
+     "from": "Frontend developer",
+     "to": "Toolbar and menu",
+     "kind": "attiva",
+     "data": "Press the button of a suite",
+     "cite": "desktop-app/src/renderer/components/ToolBar/PreviewSuiteSelector/index.tsx:54",
+     "has": "data-testid={`suite-chip-"
+    },
+    {
+     "from": "Toolbar and menu",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Make the suite active",
+     "cite": "desktop-app/src/renderer/components/ToolBar/PreviewSuiteSelector/index.tsx:55",
+     "has": "dispatch(setActiveSuite(suite.id))"
+    },
+    {
+     "from": "Renderer state",
+     "to": "Settings store",
+     "kind": "scrive",
+     "data": "Save the suites",
+     "cite": "desktop-app/src/renderer/store/persistence.ts:151",
+     "has": "store.set('deviceManager.previewSuites'"
+    },
+    {
+     "from": "Renderer state",
+     "to": "Desktop preview webviews",
+     "kind": "attiva",
+     "data": "Mount one webview for each device",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/DeviceFrame.tsx:129",
+     "has": "<webview"
+    }
+   ]
+  },
+  {
+   "name": "Export device suites to a file",
+   "area": "dati dell'utente",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Device manager",
+    "Settings store",
+    "Suite backup file"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the download button of the suites."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Suite backup file",
+     "what": "A JSON file is downloaded."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Device manager",
+     "kind": "attiva",
+     "data": "Ask for the export",
+     "cite": "desktop-app/src/renderer/components/DeviceManager/PreviewSuites/ManageSuitesTool/ManageSuitesTool.tsx:76",
+     "has": "onClick={onFileDownload}"
+    },
+    {
+     "from": "Settings store",
+     "to": "Device manager",
+     "kind": "legge",
+     "data": "Read the custom devices and the suites",
+     "cite": "desktop-app/src/renderer/components/DeviceManager/PreviewSuites/ManageSuitesTool/helpers.ts:32",
+     "has": "store.get('deviceManager.previewSuites')"
+    },
+    {
+     "from": "Device manager",
+     "to": "Suite backup file",
+     "kind": "scrive",
+     "data": "Download the JSON file",
+     "cite": "desktop-app/src/renderer/components/DeviceManager/PreviewSuites/ManageSuitesTool/helpers.ts:13",
+     "has": "link.click()"
+    }
+   ]
+  },
+  {
+   "name": "Import device suites from a file",
+   "area": "dati dell'utente",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Device manager",
+    "Suite backup file",
+    "Settings store",
+    "Renderer state"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses an exported file."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Settings store",
+     "what": "The devices of the file replace the custom ones and its suites are added."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Device manager",
+     "kind": "attiva",
+     "data": "Choose the file",
+     "cite": "desktop-app/src/renderer/components/DeviceManager/PreviewSuites/ManageSuitesTool/ManageSuitesTool.tsx:26",
+     "has": "const onFileUpload"
+    },
+    {
+     "from": "Suite backup file",
+     "to": "Device manager",
+     "kind": "legge",
+     "data": "Read and parse the JSON",
+     "cite": "desktop-app/src/renderer/components/DeviceManager/PreviewSuites/ManageSuitesTool/utils.ts:22",
+     "has": "reader.readAsText(file)"
+    },
+    {
+     "from": "Device manager",
+     "to": "Settings store",
+     "kind": "scrive",
+     "data": "Save the custom devices",
+     "cite": "desktop-app/src/renderer/components/DeviceManager/PreviewSuites/ManageSuitesTool/helpers.ts:23",
+     "has": "store.set('deviceManager.customDevices'"
+    },
+    {
+     "from": "Device manager",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Add the suites",
+     "cite": "desktop-app/src/renderer/components/DeviceManager/PreviewSuites/ManageSuitesTool/ManageSuitesTool.tsx:37",
+     "has": "dispatch(addSuites(suites))"
+    },
+    {
+     "from": "Renderer state",
+     "to": "Settings store",
+     "kind": "scrive",
+     "data": "Save the suites",
+     "cite": "desktop-app/src/renderer/store/persistence.ts:151",
+     "has": "store.set('deviceManager.previewSuites'"
+    }
+   ]
+  },
+  {
+   "name": "Reset devices and suites",
+   "area": "dati dell'utente",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Device manager",
+    "Renderer state",
+    "Settings store"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Confirms the reset."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Settings store",
+     "what": "The custom devices are removed and the default suite is back."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Device manager",
+     "kind": "attiva",
+     "data": "Confirm the reset",
+     "cite": "desktop-app/src/renderer/components/DeviceManager/PreviewSuites/ManageSuitesTool/ManageSuitesTool.tsx:57",
+     "has": "const onReset"
+    },
+    {
+     "from": "Device manager",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Delete all the suites",
+     "cite": "desktop-app/src/renderer/components/DeviceManager/PreviewSuites/ManageSuitesTool/ManageSuitesTool.tsx:58",
+     "has": "dispatch(deleteAllSuites())"
+    },
+    {
+     "from": "Device manager",
+     "to": "Settings store",
+     "kind": "scrive",
+     "data": "Empty the custom devices",
+     "cite": "desktop-app/src/renderer/components/DeviceManager/PreviewSuites/ManageSuitesTool/ManageSuitesTool.tsx:52",
+     "has": "store.set('deviceManager.customDevices', [])"
+    }
+   ]
+  },
+  {
+   "name": "Bookmark the current page",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Address bar",
+    "Renderer state",
+    "Settings store"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the star or its shortcut."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Settings store",
+     "what": "The bookmark is saved."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Address bar",
+     "kind": "attiva",
+     "data": "Press the bookmark button or its shortcut",
+     "cite": "desktop-app/src/renderer/components/ToolBar/AddressBar/BookmarkButton.tsx:60",
+     "has": "SHORTCUT_CHANNEL.BOOKMARK"
+    },
+    {
+     "from": "Address bar",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Add the title and the address of the page",
+     "cite": "desktop-app/src/renderer/components/ToolBar/AddressBar/BookmarkButton.tsx:55",
+     "has": "if (!bookmarkFound) dispatch(action)"
+    },
+    {
+     "from": "Renderer state",
+     "to": "Settings store",
+     "kind": "scrive",
+     "data": "Save the bookmarks",
+     "cite": "desktop-app/src/renderer/store/persistence.ts:70",
+     "has": "store.set('bookmarks'"
+    }
+   ]
+  },
+  {
+   "name": "Suggest pages from the history",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Address bar",
+    "Settings store"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Types in the address field."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Address bar",
+     "what": "Up to ten visited pages match the text."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Address bar",
+     "kind": "attiva",
+     "data": "Type a part of a title or of an address",
+     "cite": "desktop-app/src/renderer/components/ToolBar/AddressBar/index.tsx:106",
+     "has": "setIsSuggesting(true)"
+    },
+    {
+     "from": "Settings store",
+     "to": "Address bar",
+     "kind": "legge",
+     "data": "Read the history",
+     "cite": "desktop-app/src/renderer/components/ToolBar/AddressBar/SuggestionList.tsx:17",
+     "has": "store.get('history')"
+    },
+    {
+     "from": "Address bar",
+     "to": "Address bar",
+     "kind": "trasforma",
+     "data": "Keep the pages whose title or address holds the text",
+     "cite": "desktop-app/src/renderer/components/ToolBar/AddressBar/SuggestionList.tsx:22",
+     "has": ".includes(match.toLowerCase())"
+    }
+   ]
+  },
+  {
+   "name": "Clear the browsing history",
+   "area": "dati dell'utente",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Toolbar and menu",
+    "Settings store"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses Clear browsing history in the menu."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Settings store",
+     "what": "The history is empty."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Toolbar and menu",
+     "kind": "attiva",
+     "data": "Choose the menu item",
+     "cite": "desktop-app/src/renderer/components/ToolBar/Menu/Flyout/index.tsx:72",
+     "has": "label=\"Clear browsing history\""
+    },
+    {
+     "from": "Toolbar and menu",
+     "to": "Settings store",
+     "kind": "scrive",
+     "data": "Empty the history",
+     "cite": "desktop-app/src/renderer/components/ToolBar/Menu/Flyout/index.tsx:74",
+     "has": "store.set('history', [])"
+    }
+   ]
+  },
+  {
+   "name": "Save the general settings",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Toolbar and menu",
+    "Settings store",
+    "Site permissions",
+    "Previewed websites"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Saves the settings form."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Settings store",
+     "what": "Homepage, screenshot folder, language header and popup behaviour are saved."
+    },
+    {
+     "node": "Previewed websites",
+     "what": "The next requests carry the chosen Accept-Language."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Toolbar and menu",
+     "kind": "attiva",
+     "data": "Save the form, checked for a valid homepage and a folder",
+     "cite": "desktop-app/src/renderer/components/ToolBar/Menu/Flyout/Settings/SettingsContent.tsx:139",
+     "has": "onClick={onSave}"
+    },
+    {
+     "from": "Toolbar and menu",
+     "to": "Settings store",
+     "kind": "scrive",
+     "data": "Save the settings",
+     "cite": "desktop-app/src/renderer/components/ToolBar/Menu/Flyout/Settings/SettingsContent.tsx:47",
+     "has": "store.set('homepage'"
+    },
+    {
+     "from": "Settings store",
+     "to": "Site permissions",
+     "kind": "legge",
+     "data": "Read the language for each request",
+     "cite": "desktop-app/src/main/web-permissions/index.ts:34",
+     "has": "details.requestHeaders['Accept-Language']"
+    },
+    {
+     "from": "Site permissions",
+     "to": "Previewed websites",
+     "kind": "invia",
+     "data": "Send the request with the changed header",
+     "cite": "desktop-app/src/main/web-permissions/index.ts:38",
+     "has": "callback({requestHeaders: details.requestHeaders})"
+    }
+   ]
+  },
+  {
+   "name": "Clear storage, cookies or cache of the previews",
+   "area": "dati dell'utente",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Address bar",
+    "Desktop preview webviews",
+    "Browsing data cleanup",
+    "Browser session"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses a clear button of the page tools or its shortcut."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser session",
+     "what": "The chosen data are removed for every previewed site."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Address bar",
+     "kind": "attiva",
+     "data": "Press the button or the shortcut",
+     "cite": "desktop-app/src/renderer/components/ToolBar/AddressBar/index.tsx:188",
+     "has": "SHORTCUT_CHANNEL.DELETE_CACHE"
+    },
+    {
+     "from": "Address bar",
+     "to": "Desktop preview webviews",
+     "kind": "attiva",
+     "data": "Tell the primary device what to clear",
+     "cite": "desktop-app/src/renderer/components/ToolBar/AddressBar/index.tsx:153",
+     "has": "ADDRESS_BAR_EVENTS.DELETE_STORAGE"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Browsing data cleanup",
+     "kind": "chiama",
+     "data": "Send the webview and the kinds of data",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/useDeviceNavigation.ts:227",
+     "has": "invoke<DeleteStorageArgs"
+    },
+    {
+     "from": "Browsing data cleanup",
+     "to": "Browser session",
+     "kind": "scrive",
+     "data": "Remove the data from the session",
+     "cite": "desktop-app/src/main/webview-storage-manager/index.ts:24",
+     "has": "session.clearStorageData"
+    }
+   ]
+  },
+  {
+   "name": "Answer a permission request of a page",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Previewed websites",
+    "Site permissions",
+    "Address bar",
+    "Frontend developer",
+    "Settings store"
+   ],
+   "entries": [
+    {
+     "node": "Previewed websites",
+     "kind": "messaggio",
+     "what": "The page asks for the camera, the position or another permission."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Settings store",
+     "what": "The answer is kept for the site."
+    },
+    {
+     "node": "Previewed websites",
+     "what": "The page receives or is refused the permission."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Previewed websites",
+     "to": "Site permissions",
+     "kind": "chiama",
+     "data": "Request a permission",
+     "cite": "desktop-app/src/main/web-permissions/index.ts:12",
+     "has": "setPermissionRequestHandler"
+    },
+    {
+     "from": "Site permissions",
+     "to": "Address bar",
+     "kind": "invia",
+     "data": "Ask the developer when no answer is saved",
+     "cite": "desktop-app/src/main/web-permissions/PermissionsManager.ts:167",
+     "has": "IPC_MAIN_CHANNELS.PERMISSION_REQUEST"
+    },
+    {
+     "from": "Frontend developer",
+     "to": "Address bar",
+     "kind": "attiva",
+     "data": "Allow or block",
+     "cite": "desktop-app/src/renderer/components/ToolBar/AddressBar/index.tsx:91",
+     "has": "const permissionReqClickHandler"
+    },
+    {
+     "from": "Address bar",
+     "to": "Site permissions",
+     "kind": "chiama",
+     "data": "Send the answer",
+     "cite": "desktop-app/src/renderer/components/ToolBar/AddressBar/index.tsx:95",
+     "has": "IPC_MAIN_CHANNELS.PERMISSION_RESPONSE"
+    },
+    {
+     "from": "Site permissions",
+     "to": "Settings store",
+     "kind": "scrive",
+     "data": "Save the permissions of the sites",
+     "cite": "desktop-app/src/main/web-permissions/PermissionsManager.ts:74",
+     "has": "store.set('webPermissions'"
+    },
+    {
+     "from": "Site permissions",
+     "to": "Previewed websites",
+     "kind": "invia",
+     "data": "Give the answer to the waiting requests of the page",
+     "cite": "desktop-app/src/main/web-permissions/PermissionsManager.ts:97",
+     "has": "callbacks.forEach((callback) => callback(arg.allow))"
+    }
+   ]
+  },
+  {
+   "name": "Change the saved permissions of a site",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Address bar",
+    "Site permissions",
+    "Settings store"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Changes or clears a permission in the site panel."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Settings store",
+     "what": "The new state is saved."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Address bar",
+     "kind": "attiva",
+     "data": "Change the state of a permission",
+     "cite": "desktop-app/src/renderer/components/ToolBar/AddressBar/SitePermissions/index.tsx:187",
+     "has": "IPC_MAIN_CHANNELS.UPDATE_SITE_PERMISSION"
+    },
+    {
+     "from": "Address bar",
+     "to": "Site permissions",
+     "kind": "chiama",
+     "data": "Send the origin, the permission and the state",
+     "cite": "desktop-app/src/renderer/components/ToolBar/AddressBar/SitePermissions/index.tsx:187",
+     "has": "IPC_MAIN_CHANNELS.UPDATE_SITE_PERMISSION"
+    },
+    {
+     "from": "Site permissions",
+     "to": "Settings store",
+     "kind": "scrive",
+     "data": "Save the permissions of the sites",
+     "cite": "desktop-app/src/main/web-permissions/PermissionsManager.ts:74",
+     "has": "store.set('webPermissions'"
+    },
+    {
+     "from": "Site permissions",
+     "to": "Address bar",
+     "kind": "invia",
+     "data": "Report the change to the panel",
+     "cite": "desktop-app/src/main/web-permissions/PermissionsManager.ts:127",
+     "has": "IPC_MAIN_CHANNELS.PERMISSION_UPDATED"
+    }
+   ]
+  },
+  {
+   "name": "Sign in to a site with HTTP authentication",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Previewed websites",
+    "HTTP basic authentication",
+    "Address bar",
+    "Frontend developer"
+   ],
+   "entries": [
+    {
+     "node": "Previewed websites",
+     "kind": "messaggio",
+     "what": "The site answers that it wants credentials."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Previewed websites",
+     "what": "The request is repeated with the typed credentials."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Previewed websites",
+     "to": "HTTP basic authentication",
+     "kind": "chiama",
+     "data": "Ask for a user and its credentials",
+     "cite": "desktop-app/src/main/http-basic-auth/index.ts:40",
+     "has": "app.on('login'"
+    },
+    {
+     "from": "HTTP basic authentication",
+     "to": "Address bar",
+     "kind": "invia",
+     "data": "Open the authentication dialog, once for each host",
+     "cite": "desktop-app/src/main/http-basic-auth/index.ts:27",
+     "has": "IPC_MAIN_CHANNELS.AUTH_REQUEST"
+    },
+    {
+     "from": "Frontend developer",
+     "to": "Address bar",
+     "kind": "attiva",
+     "data": "Fill in the dialog, or close it",
+     "cite": "desktop-app/src/renderer/components/ToolBar/AddressBar/AuthModal.tsx:26",
+     "has": "const onSubmit"
+    },
+    {
+     "from": "Address bar",
+     "to": "HTTP basic authentication",
+     "kind": "invia",
+     "data": "Send the typed values",
+     "cite": "desktop-app/src/renderer/components/ToolBar/AddressBar/AuthModal.tsx:30",
+     "has": "IPC_MAIN_CHANNELS.AUTH_RESPONSE"
+    },
+    {
+     "from": "HTTP basic authentication",
+     "to": "Previewed websites",
+     "kind": "invia",
+     "data": "Answer every waiting request of the host",
+     "cite": "desktop-app/src/main/http-basic-auth/index.ts:31",
+     "has": "inProgressAuthentications[respAuthInfo.host].forEach"
+    }
+   ]
+  },
+  {
+   "name": "Allow pages with an invalid certificate",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Address bar",
+    "Settings store",
+    "Responsively desktop app",
+    "Previewed websites"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Turns Allow insecure SSL on."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Previewed websites",
+     "what": "Pages with an invalid certificate load."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Address bar",
+     "kind": "attiva",
+     "data": "Turn the switch on",
+     "cite": "desktop-app/src/renderer/components/ToolBar/AddressBar/SiteToolsPopover.tsx:91",
+     "has": "aria-label=\"Allow insecure SSL\""
+    },
+    {
+     "from": "Address bar",
+     "to": "Settings store",
+     "kind": "scrive",
+     "data": "Save the choice",
+     "cite": "desktop-app/src/renderer/components/ToolBar/AddressBar/SiteToolsPopover.tsx:95",
+     "has": "'userPreferences.allowInsecureSSLConnections',"
+    },
+    {
+     "from": "Settings store",
+     "to": "Responsively desktop app",
+     "kind": "legge",
+     "data": "Read the choice at each certificate error",
+     "cite": "desktop-app/src/main/main.ts:394",
+     "has": "store.get('userPreferences.allowInsecureSSLConnections')"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "Previewed websites",
+     "kind": "usa",
+     "data": "Accept or refuse the certificate of the site",
+     "cite": "desktop-app/src/main/main.ts:388",
+     "has": "app.on('certificate-error'"
+    }
+   ]
+  },
+  {
+   "name": "Decide where a new window of a page opens",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop preview webviews",
+    "Guest page control",
+    "Settings store",
+    "Address bar",
+    "Default browser"
+   ],
+   "entries": [
+    {
+     "node": "Desktop preview webviews",
+     "kind": "controllo dell'interfaccia",
+     "what": "Follows a link that asks for a new window."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Address bar",
+     "what": "The address opens in the previews."
+    },
+    {
+     "node": "Default browser",
+     "what": "Or it opens outside, for mail and phone links and when the settings say so."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop preview webviews",
+     "to": "Guest page control",
+     "kind": "chiama",
+     "data": "Ask for a new window, always refused as a window",
+     "cite": "desktop-app/src/main/webview-registry.ts:76",
+     "has": "guestContents.setWindowOpenHandler"
+    },
+    {
+     "from": "Settings store",
+     "to": "Guest page control",
+     "kind": "legge",
+     "data": "Read the behaviour of new windows",
+     "cite": "desktop-app/src/main/webview-registry.ts:80",
+     "has": "store.get('userPreferences.popupBehavior')"
+    },
+    {
+     "from": "Guest page control",
+     "to": "Address bar",
+     "kind": "invia",
+     "data": "Open the address in the previews",
+     "cite": "desktop-app/src/main/webview-registry.ts:84",
+     "has": "deps.openInPreview(action.url)"
+    },
+    {
+     "from": "Guest page control",
+     "to": "Default browser",
+     "kind": "attiva",
+     "data": "Open the address outside the app",
+     "cite": "desktop-app/src/main/webview-registry.ts:86",
+     "has": "deps.openExternal(action.url)"
+    }
+   ]
+  },
+  {
+   "name": "Reload the previews from the application menu",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Application menu",
+    "Desktop preview webviews"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses Reload or Reload Ignoring Cache in the View menu."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop preview webviews",
+     "what": "Each preview loads its page again."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Application menu",
+     "kind": "attiva",
+     "data": "Choose the item or press its keys",
+     "cite": "desktop-app/src/main/menu/view.ts:36",
+     "has": "accelerator: 'CommandOrControl+Shift+R'"
+    },
+    {
+     "from": "Application menu",
+     "to": "Desktop preview webviews",
+     "kind": "invia",
+     "data": "Send the reload to the window",
+     "cite": "desktop-app/src/main/menu/view.ts:38",
+     "has": "send('reload', {ignoreCache: true})"
+    }
+   ]
+  },
+  {
+   "name": "Forward a shortcut typed in a preview",
+   "area": "funzioni principali",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Desktop preview webviews",
+    "Guest page control",
+    "Responsively desktop app",
+    "Toolbar and menu"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses an app shortcut while a page has the focus."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Toolbar and menu",
+     "what": "The command of the shortcut runs in the window."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Desktop preview webviews",
+     "kind": "attiva",
+     "data": "Press the keys inside the page",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/DeviceFrame.tsx:129",
+     "has": "<webview"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Guest page control",
+     "kind": "invia",
+     "data": "Give the key event to the main process first",
+     "cite": "desktop-app/src/main/webview-registry.ts:64",
+     "has": "guestContents.on('before-input-event'"
+    },
+    {
+     "from": "Guest page control",
+     "to": "Responsively desktop app",
+     "kind": "chiama",
+     "data": "Report the matched shortcut",
+     "cite": "desktop-app/src/main/webview-registry.ts:73",
+     "has": "deps.onShortcut(channel)"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "Toolbar and menu",
+     "kind": "invia",
+     "data": "Send the shortcut to the window",
+     "cite": "desktop-app/src/main/main.ts:287",
+     "has": "IPC_MAIN_CHANNELS.SHORTCUT_TRIGGERED"
     }
    ]
   },
@@ -199,8 +3715,10 @@
    ],
    "nodes": [
     "MCP client",
+    "npm registry",
     "MCP bootstrap",
-    "Responsively desktop app"
+    "App location file",
+    "MCP stdio bridge"
    ],
    "entries": [
     {
@@ -211,11 +3729,19 @@
    ],
    "effects": [
     {
-     "node": "Responsively desktop app",
-     "what": "Uses the bridge distributed with the local desktop app."
+     "node": "MCP stdio bridge",
+     "what": "The bridge of the local desktop app serves MCP on stdio."
     }
    ],
    "arrows": [
+    {
+     "from": "MCP client",
+     "to": "npm registry",
+     "kind": "chiama",
+     "data": "Download the package with npx",
+     "cite": "responsively-mcp/README.md:32",
+     "has": "@responsively/mcp"
+    },
     {
      "from": "MCP client",
      "to": "MCP bootstrap",
@@ -225,12 +3751,2029 @@
      "has": "@responsively/mcp"
     },
     {
+     "from": "App location file",
+     "to": "MCP bootstrap",
+     "kind": "legge",
+     "data": "Find the bridge after the two environment variables and before the default folders",
+     "cite": "responsively-mcp/lib/resolve.js:57",
+     "has": "fs.readFileSync(beaconPath"
+    },
+    {
      "from": "MCP bootstrap",
-     "to": "Responsively desktop app",
+     "to": "MCP stdio bridge",
      "kind": "chiama",
      "data": "Load the bridge entry from the installed application",
      "cite": "responsively-mcp/index.js:61",
      "has": "require(entry)"
+    }
+   ]
+  },
+  {
+   "name": "Answer an MCP client when the app is missing",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "MCP client",
+    "MCP bootstrap"
+   ],
+   "entries": [
+    {
+     "node": "MCP client",
+     "kind": "messaggio",
+     "what": "Sends a JSON-RPC request to the bootstrap."
+    }
+   ],
+   "effects": [
+    {
+     "node": "MCP client",
+     "what": "Each request gets an error with the install instructions."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "MCP client",
+     "to": "MCP bootstrap",
+     "kind": "invia",
+     "data": "Send a request on standard input",
+     "cite": "responsively-mcp/lib/not-installed.js:20",
+     "has": "process.stdin.on('data'"
+    },
+    {
+     "from": "MCP bootstrap",
+     "to": "MCP client",
+     "kind": "invia",
+     "data": "Answer with the error",
+     "cite": "responsively-mcp/lib/not-installed.js:44",
+     "has": "error: {code: -32000"
+    }
+   ]
+  },
+  {
+   "name": "List the MCP tools without starting the app",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "MCP client",
+    "MCP stdio bridge",
+    "MCP server",
+    "MCP tool manifest"
+   ],
+   "entries": [
+    {
+     "node": "MCP client",
+     "kind": "messaggio",
+     "what": "Asks for the list of tools."
+    }
+   ],
+   "effects": [
+    {
+     "node": "MCP client",
+     "what": "The client knows the tools while the app stays closed."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "MCP client",
+     "to": "MCP stdio bridge",
+     "kind": "chiama",
+     "data": "Request tools/list on stdio",
+     "cite": "desktop-app/src/mcp-cli/server.ts:24",
+     "has": "setRequestHandler(ListToolsRequestSchema"
+    },
+    {
+     "from": "MCP stdio bridge",
+     "to": "MCP server",
+     "kind": "chiama",
+     "data": "Take the live list when the app is open",
+     "cite": "desktop-app/src/mcp-cli/server.ts:29",
+     "has": "client.listTools()"
+    },
+    {
+     "from": "MCP tool manifest",
+     "to": "MCP stdio bridge",
+     "kind": "legge",
+     "data": "Take the list of the build when it is closed",
+     "cite": "desktop-app/src/mcp-cli/manifest.ts:20",
+     "has": "fs.readFileSync(manifestPath"
+    },
+    {
+     "from": "MCP stdio bridge",
+     "to": "MCP client",
+     "kind": "trasferisce",
+     "data": "Return the tools",
+     "cite": "desktop-app/src/mcp-cli/server.ts:31",
+     "has": "return {tools: manifest.tools}"
+    }
+   ]
+  },
+  {
+   "name": "Start the app at the first MCP tool call",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "MCP client",
+    "MCP stdio bridge",
+    "App location file",
+    "Responsively desktop app",
+    "MCP server"
+   ],
+   "entries": [
+    {
+     "node": "MCP client",
+     "kind": "messaggio",
+     "what": "Calls a tool while the app is closed."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Responsively desktop app",
+     "what": "The app opens and stays open."
+    },
+    {
+     "node": "MCP server",
+     "what": "The call is repeated on the server of the app."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "MCP client",
+     "to": "MCP stdio bridge",
+     "kind": "chiama",
+     "data": "Request tools/call on stdio",
+     "cite": "desktop-app/src/mcp-cli/server.ts:34",
+     "has": "setRequestHandler(CallToolRequestSchema"
+    },
+    {
+     "from": "App location file",
+     "to": "MCP stdio bridge",
+     "kind": "legge",
+     "data": "Read the port and the path of the app",
+     "cite": "desktop-app/src/mcp-cli/beacon.ts:24",
+     "has": "fs.readFileSync("
+    },
+    {
+     "from": "MCP stdio bridge",
+     "to": "Responsively desktop app",
+     "kind": "attiva",
+     "data": "Start the program in its own process",
+     "cite": "desktop-app/src/mcp-cli/launch.ts:55",
+     "has": "deps.spawnFn(command"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "MCP server",
+     "kind": "attiva",
+     "data": "Start the MCP server",
+     "cite": "desktop-app/src/main/main.ts:120",
+     "has": "initMcpServer(getMainWindow)"
+    },
+    {
+     "from": "MCP server",
+     "to": "App location file",
+     "kind": "scrive",
+     "data": "Write the paths, the version and the port once the server listens",
+     "cite": "desktop-app/src/main/mcp/index.ts:104",
+     "has": "writeMcpBeacon(port)"
+    },
+    {
+     "from": "MCP stdio bridge",
+     "to": "MCP server",
+     "kind": "chiama",
+     "data": "Try the connection until it answers or the time ends",
+     "cite": "desktop-app/src/mcp-cli/backend.ts:93",
+     "has": "await connectOnce()"
+    }
+   ]
+  },
+  {
+   "name": "Repeat an MCP tool call after the app quits",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "MCP client",
+    "MCP stdio bridge",
+    "Responsively desktop app",
+    "MCP server"
+   ],
+   "entries": [
+    {
+     "node": "MCP client",
+     "kind": "messaggio",
+     "what": "Calls a tool after the app was closed during the session."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Responsively desktop app",
+     "what": "The app opens again."
+    },
+    {
+     "node": "MCP server",
+     "what": "The call is sent once more; a second failure goes back to the client."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "MCP client",
+     "to": "MCP stdio bridge",
+     "kind": "chiama",
+     "data": "Request tools/call on stdio",
+     "cite": "desktop-app/src/mcp-cli/server.ts:34",
+     "has": "setRequestHandler(CallToolRequestSchema"
+    },
+    {
+     "from": "MCP stdio bridge",
+     "to": "MCP stdio bridge",
+     "kind": "trasforma",
+     "data": "Tell a lost connection from an answer of the server",
+     "cite": "desktop-app/src/mcp-cli/backend.ts:128",
+     "has": "if (!isTransportError(error))"
+    },
+    {
+     "from": "MCP stdio bridge",
+     "to": "Responsively desktop app",
+     "kind": "attiva",
+     "data": "Start the program in its own process",
+     "cite": "desktop-app/src/mcp-cli/launch.ts:55",
+     "has": "deps.spawnFn(command"
+    },
+    {
+     "from": "MCP stdio bridge",
+     "to": "MCP server",
+     "kind": "chiama",
+     "data": "Send the call a second time",
+     "cite": "desktop-app/src/mcp-cli/backend.ts:134",
+     "has": "return attempt();"
+    }
+   ]
+  },
+  {
+   "name": "Read the state of the app from an MCP client",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "MCP client",
+    "MCP stdio bridge",
+    "MCP server",
+    "MCP command executor",
+    "Renderer state",
+    "Settings store"
+   ],
+   "entries": [
+    {
+     "node": "MCP client",
+     "kind": "messaggio",
+     "what": "Calls get_app_state or list_devices."
+    }
+   ],
+   "effects": [
+    {
+     "node": "MCP client",
+     "what": "The client receives the address, the layout and the active devices, or the whole catalogue of devices."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "MCP client",
+     "to": "MCP stdio bridge",
+     "kind": "chiama",
+     "data": "Request tools/call on stdio",
+     "cite": "desktop-app/src/mcp-cli/server.ts:34",
+     "has": "setRequestHandler(CallToolRequestSchema"
+    },
+    {
+     "from": "MCP stdio bridge",
+     "to": "MCP server",
+     "kind": "chiama",
+     "data": "Send the call over HTTP to the app",
+     "cite": "desktop-app/src/mcp-cli/backend.ts:124",
+     "has": "method: 'tools/call'"
+    },
+    {
+     "from": "MCP server",
+     "to": "MCP command executor",
+     "kind": "chiama",
+     "data": "Ask the window for the state or for the devices",
+     "cite": "desktop-app/src/main/mcp/tools.ts:34",
+     "has": "'get-app-state'"
+    },
+    {
+     "from": "Renderer state",
+     "to": "MCP command executor",
+     "kind": "legge",
+     "data": "Read the address, the layout, the zoom and the active devices",
+     "cite": "desktop-app/src/renderer/components/McpBridge/commands.ts:427",
+     "has": "return getAppState(store.getState())"
+    },
+    {
+     "from": "Settings store",
+     "to": "MCP command executor",
+     "kind": "legge",
+     "data": "Read the custom devices of the catalogue",
+     "cite": "desktop-app/src/common/deviceList.ts:1592",
+     "has": "store.get('deviceManager.customDevices')"
+    },
+    {
+     "from": "MCP command executor",
+     "to": "MCP server",
+     "kind": "invia",
+     "data": "Return the result of the command",
+     "cite": "desktop-app/src/renderer/components/McpBridge/index.tsx:20",
+     "has": "IPC_MAIN_CHANNELS.MCP_COMMAND_RESPONSE"
+    },
+    {
+     "from": "MCP server",
+     "to": "MCP client",
+     "kind": "trasferisce",
+     "data": "Return the state",
+     "cite": "desktop-app/src/main/mcp/tools.ts:35",
+     "has": "return textResult(state)"
+    }
+   ]
+  },
+  {
+   "name": "Navigate the previews from an MCP client",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "MCP client",
+    "MCP stdio bridge",
+    "MCP server",
+    "MCP command executor",
+    "Renderer state",
+    "Desktop preview webviews",
+    "Responsively desktop app",
+    "Previewed websites"
+   ],
+   "entries": [
+    {
+     "node": "MCP client",
+     "kind": "messaggio",
+     "what": "Calls the navigate tool with an address."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Previewed websites",
+     "what": "Every preview loads the address."
+    },
+    {
+     "node": "MCP client",
+     "what": "The client receives the address, the title and whether every page loaded."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "MCP client",
+     "to": "MCP stdio bridge",
+     "kind": "chiama",
+     "data": "Request tools/call on stdio",
+     "cite": "desktop-app/src/mcp-cli/server.ts:34",
+     "has": "setRequestHandler(CallToolRequestSchema"
+    },
+    {
+     "from": "MCP stdio bridge",
+     "to": "MCP server",
+     "kind": "chiama",
+     "data": "Send the call over HTTP to the app",
+     "cite": "desktop-app/src/mcp-cli/backend.ts:124",
+     "has": "method: 'tools/call'"
+    },
+    {
+     "from": "MCP server",
+     "to": "MCP server",
+     "kind": "trasforma",
+     "data": "Refuse local files other than .html and .htm",
+     "cite": "desktop-app/src/main/mcp/tools.ts:46",
+     "has": "assertAllowedFileUrl(normalizedUrl)"
+    },
+    {
+     "from": "MCP server",
+     "to": "MCP command executor",
+     "kind": "invia",
+     "data": "Send the command to the window",
+     "cite": "desktop-app/src/main/mcp/bridge.ts:57",
+     "has": "send(IPC_MAIN_CHANNELS.MCP_COMMAND"
+    },
+    {
+     "from": "MCP command executor",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Set the address",
+     "cite": "desktop-app/src/renderer/components/McpBridge/commands.ts:362",
+     "has": "store.dispatch(setAddress(url))"
+    },
+    {
+     "from": "Renderer state",
+     "to": "Desktop preview webviews",
+     "kind": "attiva",
+     "data": "Render each device again with the new address",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/useDeviceNavigation.ts:74",
+     "has": "webview.getURL() === address"
+    },
+    {
+     "from": "Desktop preview webviews",
+     "to": "Responsively desktop app",
+     "kind": "chiama",
+     "data": "Ask the main process to load the address in the webview of the device",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/useDeviceNavigation.ts:81",
+     "has": "IPC_MAIN_CHANNELS.LOAD_URL_IN_WEBVIEW"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "Previewed websites",
+     "kind": "chiama",
+     "data": "Load the page in the webview",
+     "cite": "desktop-app/src/main/native-functions/index.ts:34",
+     "has": "contents.loadURL(arg.url)"
+    },
+    {
+     "from": "MCP command executor",
+     "to": "MCP server",
+     "kind": "invia",
+     "data": "Return the result of the command",
+     "cite": "desktop-app/src/renderer/components/McpBridge/index.tsx:20",
+     "has": "IPC_MAIN_CHANNELS.MCP_COMMAND_RESPONSE"
+    },
+    {
+     "from": "MCP server",
+     "to": "MCP client",
+     "kind": "trasferisce",
+     "data": "Return the result of the tool",
+     "cite": "desktop-app/src/main/mcp/tools.ts:60",
+     "has": "return textResult(result)"
+    }
+   ]
+  },
+  {
+   "name": "Read a page from an MCP client",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "MCP client",
+    "MCP stdio bridge",
+    "MCP server",
+    "MCP command executor",
+    "Desktop preview webviews"
+   ],
+   "entries": [
+    {
+     "node": "MCP client",
+     "kind": "messaggio",
+     "what": "Calls the read_page tool."
+    }
+   ],
+   "effects": [
+    {
+     "node": "MCP client",
+     "what": "The client receives the text and the interactive elements of the page."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "MCP client",
+     "to": "MCP stdio bridge",
+     "kind": "chiama",
+     "data": "Request tools/call on stdio",
+     "cite": "desktop-app/src/mcp-cli/server.ts:34",
+     "has": "setRequestHandler(CallToolRequestSchema"
+    },
+    {
+     "from": "MCP stdio bridge",
+     "to": "MCP server",
+     "kind": "chiama",
+     "data": "Send the call over HTTP to the app",
+     "cite": "desktop-app/src/mcp-cli/backend.ts:124",
+     "has": "method: 'tools/call'"
+    },
+    {
+     "from": "MCP server",
+     "to": "MCP command executor",
+     "kind": "chiama",
+     "data": "Ask which webview shows the device",
+     "cite": "desktop-app/src/main/mcp/interactions.ts:52",
+     "has": "'get-capture-targets'"
+    },
+    {
+     "from": "MCP server",
+     "to": "Desktop preview webviews",
+     "kind": "usa",
+     "data": "Run the reading script in the page",
+     "cite": "desktop-app/src/main/mcp/interactions.ts:79",
+     "has": "targetContents.executeJavaScript(script)"
+    },
+    {
+     "from": "MCP server",
+     "to": "MCP client",
+     "kind": "trasferisce",
+     "data": "Return the text of the page",
+     "cite": "desktop-app/src/main/mcp/tools.ts:90",
+     "has": "await readPage(getMainWindow, device)"
+    }
+   ]
+  },
+  {
+   "name": "Interact with a page from an MCP client",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "MCP client",
+    "MCP stdio bridge",
+    "MCP server",
+    "Desktop preview webviews"
+   ],
+   "entries": [
+    {
+     "node": "MCP client",
+     "kind": "messaggio",
+     "what": "Calls click, type_text or scroll_to."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop preview webviews",
+     "what": "The page receives mouse or keyboard events, mirrored to the other previews."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "MCP client",
+     "to": "MCP stdio bridge",
+     "kind": "chiama",
+     "data": "Request tools/call on stdio",
+     "cite": "desktop-app/src/mcp-cli/server.ts:34",
+     "has": "setRequestHandler(CallToolRequestSchema"
+    },
+    {
+     "from": "MCP stdio bridge",
+     "to": "MCP server",
+     "kind": "chiama",
+     "data": "Send the call over HTTP to the app",
+     "cite": "desktop-app/src/mcp-cli/backend.ts:124",
+     "has": "method: 'tools/call'"
+    },
+    {
+     "from": "MCP server",
+     "to": "Desktop preview webviews",
+     "kind": "usa",
+     "data": "Find the element and scroll it into view",
+     "cite": "desktop-app/src/main/mcp/interactions.ts:218",
+     "has": "locateScript(selector)"
+    },
+    {
+     "from": "MCP server",
+     "to": "Desktop preview webviews",
+     "kind": "invia",
+     "data": "Send the mouse events",
+     "cite": "desktop-app/src/main/mcp/interactions.ts:227",
+     "has": "{type: 'mouseDown'"
+    },
+    {
+     "from": "MCP server",
+     "to": "Desktop preview webviews",
+     "kind": "invia",
+     "data": "Send the keyboard events",
+     "cite": "desktop-app/src/main/mcp/interactions.ts:262",
+     "has": "sendCharacter(targetContents, character))"
+    },
+    {
+     "from": "MCP server",
+     "to": "Desktop preview webviews",
+     "kind": "usa",
+     "data": "Scroll the page or an element with scroll_to",
+     "cite": "desktop-app/src/main/mcp/scroll.ts:223",
+     "has": "scrollScript(options)"
+    },
+    {
+     "from": "MCP server",
+     "to": "MCP client",
+     "kind": "trasferisce",
+     "data": "Return the result of the action",
+     "cite": "desktop-app/src/main/mcp/tools.ts:128",
+     "has": "await clickElement(getMainWindow"
+    }
+   ]
+  },
+  {
+   "name": "Capture previews for an MCP client",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "MCP client",
+    "MCP stdio bridge",
+    "MCP server",
+    "MCP command executor",
+    "Screenshot capture"
+   ],
+   "entries": [
+    {
+     "node": "MCP client",
+     "kind": "messaggio",
+     "what": "Calls the screenshot tool."
+    }
+   ],
+   "effects": [
+    {
+     "node": "MCP client",
+     "what": "The client receives one image for each device and the reasons of those left out."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "MCP client",
+     "to": "MCP stdio bridge",
+     "kind": "chiama",
+     "data": "Request tools/call on stdio",
+     "cite": "desktop-app/src/mcp-cli/server.ts:34",
+     "has": "setRequestHandler(CallToolRequestSchema"
+    },
+    {
+     "from": "MCP stdio bridge",
+     "to": "MCP server",
+     "kind": "chiama",
+     "data": "Send the call over HTTP to the app",
+     "cite": "desktop-app/src/mcp-cli/backend.ts:124",
+     "has": "method: 'tools/call'"
+    },
+    {
+     "from": "MCP server",
+     "to": "MCP command executor",
+     "kind": "chiama",
+     "data": "Ask which previews are shown",
+     "cite": "desktop-app/src/main/mcp/tools.ts:163",
+     "has": "'get-capture-targets'"
+    },
+    {
+     "from": "MCP server",
+     "to": "Screenshot capture",
+     "kind": "chiama",
+     "data": "Capture each preview",
+     "cite": "desktop-app/src/main/mcp/screenshots.ts:40",
+     "has": "await captureImage(target.webContentsId"
+    },
+    {
+     "from": "MCP server",
+     "to": "MCP client",
+     "kind": "trasferisce",
+     "data": "Return the images",
+     "cite": "desktop-app/src/main/mcp/tools.ts:180",
+     "has": "content.push(...capture.content)"
+    }
+   ]
+  },
+  {
+   "name": "Choose the previewed devices from an MCP client",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "MCP client",
+    "MCP stdio bridge",
+    "MCP server",
+    "MCP command executor",
+    "Renderer state",
+    "Settings store",
+    "Desktop preview webviews"
+   ],
+   "entries": [
+    {
+     "node": "MCP client",
+     "kind": "messaggio",
+     "what": "Calls set_active_devices with ids or names."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop preview webviews",
+     "what": "The previews show those devices."
+    },
+    {
+     "node": "Settings store",
+     "what": "The active suite is changed."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "MCP client",
+     "to": "MCP stdio bridge",
+     "kind": "chiama",
+     "data": "Request tools/call on stdio",
+     "cite": "desktop-app/src/mcp-cli/server.ts:34",
+     "has": "setRequestHandler(CallToolRequestSchema"
+    },
+    {
+     "from": "MCP stdio bridge",
+     "to": "MCP server",
+     "kind": "chiama",
+     "data": "Send the call over HTTP to the app",
+     "cite": "desktop-app/src/mcp-cli/backend.ts:124",
+     "has": "method: 'tools/call'"
+    },
+    {
+     "from": "MCP server",
+     "to": "MCP command executor",
+     "kind": "invia",
+     "data": "Send the list of devices",
+     "cite": "desktop-app/src/main/mcp/tools.ts:75",
+     "has": "registerTool('set_active_devices'"
+    },
+    {
+     "from": "MCP command executor",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Set the devices of the active suite",
+     "cite": "desktop-app/src/renderer/components/McpBridge/commands.ts:128",
+     "has": "setSuiteDevices({suite: activeSuite.id"
+    },
+    {
+     "from": "Renderer state",
+     "to": "Settings store",
+     "kind": "scrive",
+     "data": "Save the suites",
+     "cite": "desktop-app/src/renderer/store/persistence.ts:151",
+     "has": "store.set('deviceManager.previewSuites'"
+    },
+    {
+     "from": "Renderer state",
+     "to": "Desktop preview webviews",
+     "kind": "attiva",
+     "data": "Mount one webview for each device",
+     "cite": "desktop-app/src/renderer/components/Previewer/Device/DeviceFrame.tsx:129",
+     "has": "<webview"
+    },
+    {
+     "from": "MCP server",
+     "to": "MCP client",
+     "kind": "trasferisce",
+     "data": "Return the active devices",
+     "cite": "desktop-app/src/main/mcp/tools.ts:82",
+     "has": "return textResult(result)"
+    }
+   ]
+  },
+  {
+   "name": "Emulate a viewport and colour scheme from an MCP client",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "MCP client",
+    "MCP stdio bridge",
+    "MCP server",
+    "MCP command executor",
+    "Renderer state",
+    "Device colour scheme",
+    "Desktop preview webviews"
+   ],
+   "entries": [
+    {
+     "node": "MCP client",
+     "kind": "messaggio",
+     "what": "Calls set_device_options with a size, an orientation or a colour scheme."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop preview webviews",
+     "what": "The preview takes the size and its page sees the chosen colour preference."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "MCP client",
+     "to": "MCP stdio bridge",
+     "kind": "chiama",
+     "data": "Request tools/call on stdio",
+     "cite": "desktop-app/src/mcp-cli/server.ts:34",
+     "has": "setRequestHandler(CallToolRequestSchema"
+    },
+    {
+     "from": "MCP stdio bridge",
+     "to": "MCP server",
+     "kind": "chiama",
+     "data": "Send the call over HTTP to the app",
+     "cite": "desktop-app/src/mcp-cli/backend.ts:124",
+     "has": "method: 'tools/call'"
+    },
+    {
+     "from": "MCP server",
+     "to": "MCP command executor",
+     "kind": "invia",
+     "data": "Send the options of the device",
+     "cite": "desktop-app/src/main/mcp/tools.ts:116",
+     "has": "'set-device-options'"
+    },
+    {
+     "from": "MCP command executor",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Keep the options for the session",
+     "cite": "desktop-app/src/renderer/components/McpBridge/commands.ts:266",
+     "has": "store.dispatch(setViewportOptions("
+    },
+    {
+     "from": "MCP command executor",
+     "to": "Device colour scheme",
+     "kind": "chiama",
+     "data": "Apply the colour scheme to the webview",
+     "cite": "desktop-app/src/renderer/components/McpBridge/commands.ts:268",
+     "has": "await applyDeviceColorScheme(webview"
+    },
+    {
+     "from": "Device colour scheme",
+     "to": "Desktop preview webviews",
+     "kind": "usa",
+     "data": "Emulate prefers-color-scheme through the debugger protocol",
+     "cite": "desktop-app/src/main/device-color-scheme.ts:63",
+     "has": "'Emulation.setEmulatedMedia'"
+    },
+    {
+     "from": "MCP server",
+     "to": "MCP client",
+     "kind": "trasferisce",
+     "data": "Return the settings of the device",
+     "cite": "desktop-app/src/main/mcp/tools.ts:114",
+     "has": "sendBridgeCommand<McpSetDeviceOptionsResult>"
+    }
+   ]
+  },
+  {
+   "name": "Isolate or mirror previews from an MCP client",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "MCP client",
+    "MCP stdio bridge",
+    "MCP server",
+    "MCP command executor",
+    "Renderer state",
+    "Preview event mirroring"
+   ],
+   "entries": [
+    {
+     "node": "MCP client",
+     "kind": "messaggio",
+     "what": "Calls set_mirroring for all the devices or some of them."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Preview event mirroring",
+     "what": "The pages join or leave the mirroring group."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "MCP client",
+     "to": "MCP stdio bridge",
+     "kind": "chiama",
+     "data": "Request tools/call on stdio",
+     "cite": "desktop-app/src/mcp-cli/server.ts:34",
+     "has": "setRequestHandler(CallToolRequestSchema"
+    },
+    {
+     "from": "MCP stdio bridge",
+     "to": "MCP server",
+     "kind": "chiama",
+     "data": "Send the call over HTTP to the app",
+     "cite": "desktop-app/src/mcp-cli/backend.ts:124",
+     "has": "method: 'tools/call'"
+    },
+    {
+     "from": "MCP server",
+     "to": "MCP command executor",
+     "kind": "invia",
+     "data": "Send the devices and the choice",
+     "cite": "desktop-app/src/main/mcp/tools.ts:101",
+     "has": "'set-mirroring'"
+    },
+    {
+     "from": "MCP command executor",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Keep the choice for the session",
+     "cite": "desktop-app/src/renderer/components/McpBridge/commands.ts:208",
+     "has": "store.dispatch("
+    },
+    {
+     "from": "MCP command executor",
+     "to": "Preview event mirroring",
+     "kind": "chiama",
+     "data": "Apply the choice to each page and wait for its answer",
+     "cite": "desktop-app/src/renderer/components/McpBridge/commands.ts:212",
+     "has": "applyEventMirroring(webview, payload.enabled)"
+    },
+    {
+     "from": "MCP server",
+     "to": "MCP client",
+     "kind": "trasferisce",
+     "data": "Return the settings of the devices",
+     "cite": "desktop-app/src/main/mcp/tools.ts:99",
+     "has": "sendBridgeCommand<McpSetMirroringResult>"
+    }
+   ]
+  },
+  {
+   "name": "Add the MCP server to an AI tool",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "MCP panel",
+    "MCP server",
+    "AI tool configuration files"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Switches a tool on in the MCP panel."
+    }
+   ],
+   "effects": [
+    {
+     "node": "AI tool configuration files",
+     "what": "The tool will start npx -y @responsively/mcp."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "MCP panel",
+     "kind": "attiva",
+     "data": "Switch the tool on or off",
+     "cite": "desktop-app/src/renderer/components/ToolBar/McpPanel/index.tsx:57",
+     "has": "const setTool = async"
+    },
+    {
+     "from": "MCP panel",
+     "to": "MCP server",
+     "kind": "chiama",
+     "data": "Send the tool and the choice",
+     "cite": "desktop-app/src/renderer/components/ToolBar/McpPanel/index.tsx:62",
+     "has": "IPC_MAIN_CHANNELS.MCP_SET_TOOL"
+    },
+    {
+     "from": "AI tool configuration files",
+     "to": "MCP server",
+     "kind": "legge",
+     "data": "Read the configuration and refuse one that cannot be parsed",
+     "cite": "desktop-app/src/main/mcp/agent-config.ts:123",
+     "has": "fs.readFileSync(file, 'utf-8')"
+    },
+    {
+     "from": "MCP server",
+     "to": "AI tool configuration files",
+     "kind": "scrive",
+     "data": "Write the new configuration through a temporary file",
+     "cite": "desktop-app/src/main/mcp/agent-config.ts:143",
+     "has": "fs.renameSync(tmp, file)"
+    }
+   ]
+  },
+  {
+   "name": "Switch the MCP server on or off",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "MCP panel",
+    "MCP server",
+    "Settings store"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Uses the switch of the MCP panel."
+    }
+   ],
+   "effects": [
+    {
+     "node": "MCP server",
+     "what": "The server starts or closes its port."
+    },
+    {
+     "node": "Settings store",
+     "what": "The choice holds at the next start."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "MCP panel",
+     "kind": "attiva",
+     "data": "Use the switch",
+     "cite": "desktop-app/src/renderer/components/ToolBar/McpPanel/index.tsx:69",
+     "has": "const toggle = async"
+    },
+    {
+     "from": "MCP panel",
+     "to": "MCP server",
+     "kind": "chiama",
+     "data": "Send the new state",
+     "cite": "desktop-app/src/renderer/components/ToolBar/McpPanel/index.tsx:74",
+     "has": "IPC_MAIN_CHANNELS.MCP_SET_ENABLED"
+    },
+    {
+     "from": "MCP server",
+     "to": "Settings store",
+     "kind": "scrive",
+     "data": "Save the choice",
+     "cite": "desktop-app/src/main/mcp/index.ts:130",
+     "has": "store.set('userPreferences.mcpEnabled'"
+    }
+   ]
+  },
+  {
+   "name": "Copy the MCP configuration",
+   "area": "integrazioni esterne",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "MCP panel",
+    "Responsively desktop app",
+    "System clipboard"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the copy button of the MCP panel."
+    }
+   ],
+   "effects": [
+    {
+     "node": "System clipboard",
+     "what": "The configuration text is on the clipboard."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "MCP panel",
+     "kind": "attiva",
+     "data": "Press the copy button",
+     "cite": "desktop-app/src/renderer/components/ToolBar/McpPanel/index.tsx:80",
+     "has": "const copyConfig = async"
+    },
+    {
+     "from": "MCP panel",
+     "to": "Responsively desktop app",
+     "kind": "chiama",
+     "data": "Send the text to the main process",
+     "cite": "desktop-app/src/renderer/components/ToolBar/McpPanel/index.tsx:81",
+     "has": "IPC_MAIN_CHANNELS.COPY_TO_CLIPBOARD"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "System clipboard",
+     "kind": "scrive",
+     "data": "Write the text",
+     "cite": "desktop-app/src/main/native-functions/index.ts:53",
+     "has": "clipboard.writeText(arg)"
+    }
+   ]
+  },
+  {
+   "name": "Download a new version of the app",
+   "area": "esercizio",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Responsively desktop app",
+    "Auto updater",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Responsively desktop app",
+     "kind": "avvio di un processo",
+     "what": "The packaged app starts, outside CI and tests."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Auto updater",
+     "what": "The update is ready and is applied at the next start."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Responsively desktop app",
+     "to": "Auto updater",
+     "kind": "attiva",
+     "data": "Create the updater when the app is ready",
+     "cite": "desktop-app/src/main/main.ts:401",
+     "has": "appUpdater = new AppUpdater()"
+    },
+    {
+     "from": "Auto updater",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Look for a newer release",
+     "cite": "desktop-app/src/main/app-updater.ts:34",
+     "has": "checkForUpdatesAndNotify"
+    },
+    {
+     "from": "GitHub",
+     "to": "Auto updater",
+     "kind": "trasferisce",
+     "data": "Download the package and report the progress",
+     "cite": "desktop-app/src/main/app-updater.ts:67",
+     "has": "autoUpdater.on('update-downloaded'"
+    }
+   ]
+  },
+  {
+   "name": "Update the settings file at a new version",
+   "area": "esercizio",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Responsively desktop app",
+    "Settings store"
+   ],
+   "entries": [
+    {
+     "node": "Responsively desktop app",
+     "kind": "avvio di un processo",
+     "what": "The app starts with a settings file of an older version."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Settings store",
+     "what": "Devices, suites, layout and announcements have the current form."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Responsively desktop app",
+     "to": "Settings store",
+     "kind": "attiva",
+     "data": "Open the file with its migrations",
+     "cite": "desktop-app/src/store/index.ts:346",
+     "has": "  migrations,"
+    },
+    {
+     "from": "Settings store",
+     "to": "Responsively desktop app",
+     "kind": "legge",
+     "data": "Read the custom devices of the old form",
+     "cite": "desktop-app/src/store/migrations.ts:85",
+     "has": "'1.14.0': (store: Store)"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "Responsively desktop app",
+     "kind": "trasforma",
+     "data": "Rename dpi to dpr in each device",
+     "cite": "desktop-app/src/store/migrations.ts:97",
+     "has": "dpr: device.dpi !== undefined"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "Settings store",
+     "kind": "scrive",
+     "data": "Carry the date of the sponsor window over to the support card",
+     "cite": "desktop-app/src/store/migrations.ts:136",
+     "has": "store.set('ui.announcements.supportShownAt'"
+    }
+   ]
+  },
+  {
+   "name": "Record a crash in the log",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Desktop preview webviews",
+    "Responsively desktop app",
+    "Application log"
+   ],
+   "entries": [
+    {
+     "node": "Desktop preview webviews",
+     "kind": "evento del sistema operativo",
+     "what": "The process that draws the window or a preview ends."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application log",
+     "what": "The reason, the exit code and the address are in the log file."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop preview webviews",
+     "to": "Responsively desktop app",
+     "kind": "invia",
+     "data": "Report that the process is gone",
+     "cite": "desktop-app/src/main/logging.ts:18",
+     "has": "app.on('render-process-gone'"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "Application log",
+     "kind": "scrive",
+     "data": "Write the reason and the exit code",
+     "cite": "desktop-app/src/main/logging.ts:19",
+     "has": "log.error('[crash] renderer process gone'"
+    }
+   ]
+  },
+  {
+   "name": "Show version and update status",
+   "area": "esercizio",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Application menu",
+    "Auto updater",
+    "Help and support panels"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses About in the Help menu."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Help and support panels",
+     "what": "The dialog shows the environment and the state of the updater."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Application menu",
+     "kind": "attiva",
+     "data": "Choose About or press F1",
+     "cite": "desktop-app/src/main/menu/help.ts:66",
+     "has": "accelerator: 'F1'"
+    },
+    {
+     "from": "Application menu",
+     "to": "Auto updater",
+     "kind": "chiama",
+     "data": "Take the state of the update",
+     "cite": "desktop-app/src/main/menu/help.ts:70",
+     "has": "updaterStatus: appUpdater.getStatus()"
+    },
+    {
+     "from": "Application menu",
+     "to": "Help and support panels",
+     "kind": "invia",
+     "data": "Open the dialog with the data",
+     "cite": "desktop-app/src/main/menu/help.ts:68",
+     "has": "IPC_MAIN_CHANNELS.OPEN_ABOUT_DIALOG"
+    }
+   ]
+  },
+  {
+   "name": "Announce a release or ask for support at start",
+   "area": "comunicazioni",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Settings store",
+    "Renderer state",
+    "Help and support panels",
+    "Frontend developer"
+   ],
+   "entries": [
+    {
+     "node": "Help and support panels",
+     "kind": "avvio di un processo",
+     "what": "The window opens after an update, or a month after the last support card."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Frontend developer",
+     "what": "A card shows what is new, or asks for support."
+    },
+    {
+     "node": "Settings store",
+     "what": "The version seen, the date and the choice not to ask again are saved."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Settings store",
+     "to": "Renderer state",
+     "kind": "legge",
+     "data": "Read the version seen and the date of the last card",
+     "cite": "desktop-app/src/renderer/store/preloadedState.ts:51",
+     "has": "store.get('ui.announcements.seenVersion')"
+    },
+    {
+     "from": "Renderer state",
+     "to": "Help and support panels",
+     "kind": "legge",
+     "data": "Choose the card",
+     "cite": "desktop-app/src/renderer/components/AnnouncementCard/index.tsx:40",
+     "has": "announcements.seenVersion !== appVersion"
+    },
+    {
+     "from": "Frontend developer",
+     "to": "Help and support panels",
+     "kind": "attiva",
+     "data": "Close the card",
+     "cite": "desktop-app/src/renderer/components/AnnouncementCard/index.tsx:108",
+     "has": "onClick={dismiss}"
+    },
+    {
+     "from": "Help and support panels",
+     "to": "Renderer state",
+     "kind": "scrive",
+     "data": "Mark the version as seen",
+     "cite": "desktop-app/src/renderer/components/AnnouncementCard/index.tsx:70",
+     "has": "dispatch(setWhatsNewSeen(appVersion))"
+    },
+    {
+     "from": "Renderer state",
+     "to": "Settings store",
+     "kind": "scrive",
+     "data": "Save the announcements",
+     "cite": "desktop-app/src/renderer/store/persistence.ts:56",
+     "has": "store.set('ui.announcements'"
+    }
+   ]
+  },
+  {
+   "name": "Open the sponsor page",
+   "area": "comunicazioni",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Help and support panels",
+    "Responsively desktop app",
+    "Default browser",
+    "Responsively website"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the sponsor link of the notifications."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Responsively website",
+     "what": "The page opens in the default browser."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Help and support panels",
+     "kind": "attiva",
+     "data": "Press the sponsor link",
+     "cite": "desktop-app/src/renderer/components/Notifications/Notifications.tsx:7",
+     "has": "https://responsively.app/sponsor"
+    },
+    {
+     "from": "Help and support panels",
+     "to": "Responsively desktop app",
+     "kind": "chiama",
+     "data": "Send the address to the main process",
+     "cite": "desktop-app/src/renderer/components/Notifications/Notifications.tsx:10",
+     "has": "IPC_MAIN_CHANNELS.OPEN_EXTERNAL"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "Default browser",
+     "kind": "attiva",
+     "data": "Open the address outside the app",
+     "cite": "desktop-app/src/main/app-meta/index.ts:67",
+     "has": "shell.openExternal(url)"
+    },
+    {
+     "from": "Default browser",
+     "to": "Responsively website",
+     "kind": "chiama",
+     "data": "Load the sponsor page",
+     "cite": "desktop-app/src/renderer/components/Notifications/Notifications.tsx:7",
+     "has": "https://responsively.app/sponsor"
+    }
+   ]
+  },
+  {
+   "name": "Copy the link to share the app",
+   "area": "comunicazioni",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Frontend developer",
+    "Help and support panels",
+    "Responsively desktop app",
+    "System clipboard"
+   ],
+   "entries": [
+    {
+     "node": "Frontend developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses Share in the support panel."
+    }
+   ],
+   "effects": [
+    {
+     "node": "System clipboard",
+     "what": "The address of the project site is on the clipboard."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Frontend developer",
+     "to": "Help and support panels",
+     "kind": "attiva",
+     "data": "Press Share",
+     "cite": "desktop-app/src/renderer/components/SupportPopover/index.tsx:96",
+     "has": "onClick={() => void copyLink()}"
+    },
+    {
+     "from": "Help and support panels",
+     "to": "Responsively desktop app",
+     "kind": "chiama",
+     "data": "Send the link to the main process",
+     "cite": "desktop-app/src/renderer/components/SupportPopover/index.tsx:18",
+     "has": "IPC_MAIN_CHANNELS.COPY_TO_CLIPBOARD, SHARE_URL"
+    },
+    {
+     "from": "Responsively desktop app",
+     "to": "System clipboard",
+     "kind": "scrive",
+     "data": "Write the text",
+     "cite": "desktop-app/src/main/native-functions/index.ts:53",
+     "has": "clipboard.writeText(arg)"
+    }
+   ]
+  },
+  {
+   "name": "Load the interface icons by name",
+   "area": "integrazioni esterne",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Toolbar and menu",
+    "Iconify API"
+   ],
+   "entries": [
+    {
+     "node": "Toolbar and menu",
+     "kind": "avvio di un processo",
+     "what": "An icon is drawn for the first time."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Toolbar and menu",
+     "what": "The icon appears when its data arrive."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Toolbar and menu",
+     "to": "Iconify API",
+     "kind": "chiama",
+     "data": "Ask for an icon that no code registers",
+     "cite": "desktop-app/src/renderer/components/ToolBar/index.tsx:130",
+     "has": "<Icon icon=\"lucide:camera\""
+    }
+   ]
+  },
+  {
+   "name": "Check a change in continuous integration",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Github Actions",
+    "Build and release pipeline",
+    "Packaged app folder",
+    "End-to-end tests",
+    "Responsively desktop app",
+    "MCP bootstrap"
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "A push to main or a pull request."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "what": "Lint, types, unit and end-to-end tests and packaging pass or fail."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Start the Test workflow",
+     "cite": ".github/workflows/test.yml:6",
+     "has": "pull_request:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Build and release pipeline",
+     "kind": "attiva",
+     "data": "Build the desktop app",
+     "cite": ".github/workflows/test.yml:40",
+     "has": "yarn run build"
+    },
+    {
+     "from": "Build and release pipeline",
+     "to": "Packaged app folder",
+     "kind": "scrive",
+     "data": "Write the bundles in release/app/dist",
+     "cite": "desktop-app/.erb/configs/webpack.config.main.prod.ts:41",
+     "has": "path: webpackPaths.distMainPath"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Responsively desktop app",
+     "kind": "usa",
+     "data": "Lint, check the types and run the unit tests",
+     "cite": ".github/workflows/test.yml:46",
+     "has": "yarn test"
+    },
+    {
+     "from": "Github Actions",
+     "to": "MCP bootstrap",
+     "kind": "usa",
+     "data": "Run the tests of the bootstrap",
+     "cite": ".github/workflows/test.yml:50",
+     "has": "run: npm test"
+    },
+    {
+     "from": "Github Actions",
+     "to": "End-to-end tests",
+     "kind": "attiva",
+     "data": "Run the Playwright tests",
+     "cite": ".github/workflows/test.yml:54",
+     "has": "yarn test:e2e"
+    },
+    {
+     "from": "End-to-end tests",
+     "to": "Responsively desktop app",
+     "kind": "attiva",
+     "data": "Launch the built app with its own user data folder",
+     "cite": "desktop-app/e2e/fixtures/electron-app.ts:53",
+     "has": "../../release/app"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Build and release pipeline",
+     "kind": "attiva",
+     "data": "Pack the installers in a job of its own, without publishing them",
+     "cite": ".github/workflows/test.yml:96",
+     "has": "yarn run package"
+    }
+   ]
+  },
+  {
+   "name": "Build the MCP bridge and its tool list",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Build and release pipeline",
+    "Packaged app folder",
+    "MCP tool manifest"
+   ],
+   "entries": [
+    {
+     "node": "Build and release pipeline",
+     "kind": "comando",
+     "what": "yarn build runs build:mcp beside the other builds."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Packaged app folder",
+     "what": "The bridge is written in dist/mcp."
+    },
+    {
+     "node": "MCP tool manifest",
+     "what": "The manifest holds the tools of this version."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Build and release pipeline",
+     "to": "Packaged app folder",
+     "kind": "scrive",
+     "data": "Write the bridge bundle",
+     "cite": "desktop-app/.erb/configs/webpack.config.mcp-cli.ts:29",
+     "has": "path.join(webpackPaths.distPath, 'mcp')"
+    },
+    {
+     "from": "Build and release pipeline",
+     "to": "MCP tool manifest",
+     "kind": "scrive",
+     "data": "Write the tools read from the definitions of the server",
+     "cite": "desktop-app/.erb/scripts/generate-mcp-manifest.ts:34",
+     "has": "fs.writeFileSync(outFile"
+    }
+   ]
+  },
+  {
+   "name": "Publish a desktop release",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Github Actions",
+    "Packaged app folder",
+    "GitHub",
+    "Build and release pipeline"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "comando",
+     "what": "Starts the Publish workflow on the beta or stable channel."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "The packages are in a prerelease, or in a draft release for the stable channel."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Start the workflow with a channel",
+     "cite": ".github/workflows/publish.yml:4",
+     "has": "workflow_dispatch:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Packaged app folder",
+     "kind": "scrive",
+     "data": "Raise the version of release/app",
+     "cite": ".github/workflows/publish.yml:58",
+     "has": "yarn version --preid beta --prerelease"
+    },
+    {
+     "from": "Github Actions",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Push the version commit and its tag",
+     "cite": ".github/workflows/publish.yml:60",
+     "has": "git push --follow-tags"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Build and release pipeline",
+     "kind": "attiva",
+     "data": "Build the bundles",
+     "cite": ".github/workflows/publish.yml:66",
+     "has": "yarn run build"
+    },
+    {
+     "from": "Packaged app folder",
+     "to": "Build and release pipeline",
+     "kind": "legge",
+     "data": "Pack release/app for Windows, macOS and Linux",
+     "cite": "desktop-app/package.json:205",
+     "has": "\"app\": \"release/app\""
+    },
+    {
+     "from": "Build and release pipeline",
+     "to": "GitHub",
+     "kind": "trasferisce",
+     "data": "Upload the packages",
+     "cite": ".github/workflows/publish.yml:83",
+     "has": "electron-builder -- --publish always"
+    }
+   ]
+  },
+  {
+   "name": "Publish the browser extension",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Github Actions",
+    "Browser extension",
+    "Chrome Web Store",
+    "Firefox Add-ons"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "comando",
+     "what": "Starts the workflow for Chrome, Firefox or both."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Chrome Web Store",
+     "what": "The new version is published."
+    },
+    {
+     "node": "Firefox Add-ons",
+     "what": "The new version is submitted with its source."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Start the workflow with the target store",
+     "cite": ".github/workflows/publish-extension.yml:4",
+     "has": "workflow_dispatch:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Browser extension",
+     "kind": "usa",
+     "data": "Build and zip the extension",
+     "cite": ".github/workflows/publish-extension.yml:41",
+     "has": "npm run package"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Chrome Web Store",
+     "kind": "trasferisce",
+     "data": "Upload the zip and publish it",
+     "cite": ".github/workflows/publish-extension.yml:45",
+     "has": "chrome-webstore-upload-cli@3 upload"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Firefox Add-ons",
+     "kind": "trasferisce",
+     "data": "Submit the build and the source archive",
+     "cite": ".github/workflows/publish-extension.yml:59",
+     "has": "npx web-ext sign"
+    }
+   ]
+  },
+  {
+   "name": "Publish the MCP bootstrap to npm",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Github Actions",
+    "MCP bootstrap",
+    "npm registry"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "comando",
+     "what": "Starts the workflow by hand."
+    }
+   ],
+   "effects": [
+    {
+     "node": "npm registry",
+     "what": "The version of package.json is public."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Start the workflow",
+     "cite": ".github/workflows/publish-mcp-cli.yml:4",
+     "has": "workflow_dispatch:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "MCP bootstrap",
+     "kind": "usa",
+     "data": "Run the tests of the package",
+     "cite": ".github/workflows/publish-mcp-cli.yml:35",
+     "has": "run: npm test"
+    },
+    {
+     "from": "Github Actions",
+     "to": "npm registry",
+     "kind": "trasferisce",
+     "data": "Publish with the OIDC identity of the workflow",
+     "cite": ".github/workflows/publish-mcp-cli.yml:38",
+     "has": "npm publish --access public"
+    }
+   ]
+  },
+  {
+   "name": "Scan the code for vulnerabilities",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Github Actions",
+    "GitHub CodeQL"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "orario",
+     "what": "Every Thursday at 16:44 UTC, and at each push or pull request on main."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub CodeQL",
+     "what": "The results are in the security page of the repository."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Start the CodeQL workflow",
+     "cite": ".github/workflows/codeql-analysis.yml:21",
+     "has": "cron: '44 16 * * 4'"
+    },
+    {
+     "from": "Github Actions",
+     "to": "GitHub CodeQL",
+     "kind": "chiama",
+     "data": "Analyse the JavaScript code",
+     "cite": ".github/workflows/codeql-analysis.yml:75",
+     "has": "codeql-action/analyze@v3"
+    }
+   ]
+  },
+  {
+   "name": "Propose dependency updates",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Dependabot"
+   ],
+   "entries": [
+    {
+     "node": "Dependabot",
+     "kind": "orario",
+     "what": "Every day."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "A pull request for each update of desktop-app."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Dependabot",
+     "kind": "legge",
+     "data": "Read the manifest of desktop-app",
+     "cite": ".github/dependabot.yml:9",
+     "has": "directory: \"/desktop-app\""
+    },
+    {
+     "from": "Dependabot",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Propose the updates found by the daily check",
+     "cite": ".github/dependabot.yml:11",
+     "has": "interval: \"daily\""
+    }
+   ]
+  },
+  {
+   "name": "Generate the device frame images",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Device frame generator",
+    "Android Open Source Project",
+    "GitHub",
+    "Wikimedia Commons",
+    "Device frame images"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "comando",
+     "what": "Runs the script by hand after a change of its sources."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Device frame images",
+     "what": "The images, their geometry and the notice are written again."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Device frame generator",
+     "kind": "attiva",
+     "data": "Run the script",
+     "cite": "desktop-app/.erb/scripts/device-frames/generate.ts:740",
+     "has": "chromium.launch("
+    },
+    {
+     "from": "Device frame generator",
+     "to": "Android Open Source Project",
+     "kind": "chiama",
+     "data": "Download the device art",
+     "cite": "desktop-app/.erb/scripts/device-frames/generate.ts:84",
+     "has": "https://android.googlesource.com"
+    },
+    {
+     "from": "Device frame generator",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Download the drawings of Chrome DevTools",
+     "cite": "desktop-app/.erb/scripts/device-frames/generate.ts:95",
+     "has": "https://raw.githubusercontent.com"
+    },
+    {
+     "from": "Device frame generator",
+     "to": "Wikimedia Commons",
+     "kind": "chiama",
+     "data": "Download the drawings and check their SHA-1",
+     "cite": "desktop-app/.erb/scripts/device-frames/generate.ts:100",
+     "has": "download(spec.url"
+    },
+    {
+     "from": "Device frame generator",
+     "to": "Device frame images",
+     "kind": "scrive",
+     "data": "Write the image of each device",
+     "cite": "desktop-app/.erb/scripts/device-frames/generate.ts:757",
+     "has": "Buffer.from(result.webp.split"
     }
    ]
   }
@@ -238,7 +5781,7 @@
  "areas": [
   {
    "name": "accesso e identità",
-   "present": false
+   "present": true
   },
   {
    "name": "funzioni principali",
@@ -250,7 +5793,7 @@
   },
   {
    "name": "dati dell'utente",
-   "present": false
+   "present": true
   },
   {
    "name": "integrazioni esterne",
@@ -258,7 +5801,7 @@
   },
   {
    "name": "comunicazioni",
-   "present": false
+   "present": true
   },
   {
    "name": "amministrazione",
@@ -293,8 +5836,16 @@
  ],
  "gaps": [
   {
-   "what": "Published integration bootstrap requires a desktop install.",
-   "why": "The bootstrap resolves a bridge distributed with the installed desktop app. The standalone npm package does not contain the bridge."
+   "what": "macOS notarization in the release",
+   "why": "The afterSign hook notarizes only when APPLE_TEAM_ID is set with the Apple account (desktop-app/.erb/scripts/notarize.js:14-18), and no workflow sets it: a search in .github finds none. The published flow has no notarization step, so Apple is not in the map."
+  },
+  {
+   "what": "Hosts of the icon data and of the developer extensions",
+   "why": "The addresses are inside @iconify/react and electron-devtools-installer, not in the repository (no addCollection, addIcon or offline import in desktop-app/src; two extension ids at desktop-app/src/main/main.ts:214). The map names the services from the public behaviour of the two packages."
+  },
+  {
+   "what": "Stale issue bot",
+   "why": ".github/stale.yml configures the Stale app of GitHub, which is installed in the repository settings: whether it runs cannot be read from the repository."
   }
  ]
 }

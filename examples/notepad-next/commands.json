@@ -2,8 +2,68 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "notepad-next",
   "commit": "594670bc397a7319cded5e95114105576b095af3",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
+    {
+      "kind": "prepares",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "jurplel/install-qt-action@v4",
+        "job": "build",
+        "step": 2,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:112",
+      "has": "jurplel/install-qt-action@v4",
+      "platform": "windows or linux",
+      "what": "Installs the Qt version of the matrix entry (6.5, 6.8 or 6.10) with the qt5compat module on the Windows and Linux runners.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "jdpurcell/install-qt-action@v5",
+        "job": "build",
+        "step": 3,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:122",
+      "has": "jdpurcell/install-qt-action@v5",
+      "platform": "macos",
+      "what": "Installs the Qt version of the matrix entry with the qt5compat module on the macOS runners.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "repolevedavaj/install-nsis@v1.3.0",
+        "job": "build",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:139",
+      "has": "repolevedavaj/install-nsis@v1.3.0",
+      "platform": "windows",
+      "what": "Installs NSIS 3.11, whose makensis the installer target runs, on the Windows runners.",
+      "in_daodan": "not measured"
+    },
     {
       "kind": "prepares",
       "unit": "NotepadNext",
@@ -23,17 +83,10 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build.yml:152",
       "has": "sudo apt-get install -y libxkbcommon-dev libxkbcommon-x11-0 fuse libxcb-cursor-dev libcups2-dev",
-      "needs": {
-        "tools": [
-          {
-            "name": "Qt (jurplel/install-qt-action, matrix qt_version, qt5compat)",
-            "at": ".github/workflows/build.yml:112"
-          }
-        ]
-      },
       "what": "Installs the X11 keyboard, xcb-cursor, CUPS and FUSE packages the Linux build and AppImage need on the Ubuntu runner.",
       "note": "Linux matrix entries only (if: matrix.platform == 'linux', .github/workflows/build.yml:144); the same step writes DISTRIBUTION and EXTRA_PLATFORM_PLUGINS to GITHUB_ENV.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "platform": "linux"
     },
     {
       "kind": "prepares",
@@ -60,6 +113,10 @@
           {
             "name": "DISTRIBUTION",
             "at": ".github/workflows/build.yml:146"
+          },
+          {
+            "name": "QMAKE",
+            "at": "cmake/PackagingLinux.cmake:21"
           }
         ],
         "tools": [
@@ -86,7 +143,7 @@
         ]
       },
       "what": "Configures the Release build tree with Ninja, fetching the four CPM git dependencies and setting APP_DISTRIBUTION (AppImage on Linux, dmg on macOS, empty on Windows).",
-      "note": "Run by cmake \"${CMAKE_OPTS[@]}\" at .github/workflows/build.yml:166; on macOS line 164 adds -DCMAKE_OSX_ARCHITECTURES and -DCMAKE_OSX_DEPLOYMENT_TARGET from the matrix.",
+      "note": "Run by cmake \"${CMAKE_OPTS[@]}\" at .github/workflows/build.yml:166; on macOS line 164 adds -DCMAKE_OSX_ARCHITECTURES and -DCMAKE_OSX_DEPLOYMENT_TARGET from the matrix. QMAKE is optional and read only on Linux.",
       "in_daodan": "not measured"
     },
     {
@@ -179,7 +236,8 @@
       },
       "what": "Windows packaging: copies the executable, LICENSE and (x64) OpenSSL DLLs to build/package and runs windeployqt, zips it to NotepadNext-v<version>.zip, and builds the NSIS installer from installer/installer.nsi.",
       "note": "Windows matrix entries only (.github/workflows/build.yml:173).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "platform": "windows"
     },
     {
       "kind": "builds",
@@ -220,7 +278,8 @@
       },
       "what": "macOS packaging: installs the app bundle to build/install (install_local) and makes NotepadNext-v<version>.dmg with macdeployqt -dmg.",
       "note": "macOS matrix entries only (.github/workflows/build.yml:177).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "platform": "macos"
     },
     {
       "kind": "builds",
@@ -254,8 +313,8 @@
       "needs": {
         "env": [
           {
-            "name": "QMAKE",
-            "at": "cmake/PackagingLinux.cmake:21"
+            "name": "EXTRA_PLATFORM_PLUGINS",
+            "at": ".github/workflows/build.yml:148"
           }
         ],
         "tools": [
@@ -264,13 +323,33 @@
             "at": "cmake/PackagingLinux.cmake:82"
           },
           {
-            "name": "Qt 6 qmake",
+            "name": "Qt 6 qmake, found when the build tree is configured",
             "at": "cmake/PackagingLinux.cmake:24"
           }
         ]
       },
       "what": "Linux packaging: installs into build/AppDir (appdir), downloads linuxdeploy and its Qt plugin (download_linuxdeploy) and builds NotepadNext-v<version>-x86_64.AppImage with zsync update information.",
       "note": "Linux matrix entries only (.github/workflows/build.yml:182).",
+      "in_daodan": "not measured",
+      "platform": "linux"
+    },
+    {
+      "kind": "prepares",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "jurplel/install-qt-action@v4",
+        "job": "lupdate",
+        "step": 2
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/lupdate.yml:19",
+      "has": "jurplel/install-qt-action@v4",
+      "platform": "linux",
+      "what": "Installs Qt 6.5 with the qt5compat module for the weekly translation update.",
       "in_daodan": "not measured"
     },
     {
@@ -295,10 +374,17 @@
             "name": "Qt 6.5 with qt5compat",
             "at": ".github/workflows/lupdate.yml:21"
           }
+        ],
+        "env": [
+          {
+            "name": "QMAKE",
+            "at": "cmake/PackagingLinux.cmake:21"
+          }
         ]
       },
       "what": "Configures the build tree of the weekly translation update job, before its update_translations target.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "platform": "linux"
     },
     {
       "kind": "builds",
@@ -317,7 +403,25 @@
       "has": "add_custom_target(appdir",
       "what": "Installs the executable, desktop file and icon into build/AppDir/usr; the appimage target depends on it.",
       "note": "The target is declared; the build folder build is the one of .github/workflows/build.yml:162 and doc/Building.md:72.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "build",
+            "-G",
+            "Ninja",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DAPP_DISTRIBUTION=${DISTRIBUTION}"
+          ],
+          "declared_in": ".github/workflows/build.yml:162"
+        }
+      ]
     },
     {
       "kind": "prepares",
@@ -336,7 +440,33 @@
       "has": "add_custom_target(download_linuxdeploy",
       "what": "Downloads the continuous linuxdeploy and linuxdeploy-plugin-qt AppImages into the build folder and makes them executable.",
       "note": "Runs wget against GitHub releases (cmake/PackagingLinux.cmake:82-85); the appimage target depends on it.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "build",
+            "-G",
+            "Ninja",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DAPP_DISTRIBUTION=${DISTRIBUTION}"
+          ],
+          "declared_in": ".github/workflows/build.yml:162"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "wget and network access",
+            "at": "cmake/PackagingLinux.cmake:82"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -354,7 +484,25 @@
       "declared_in": "cmake/PackagingMac.cmake:31",
       "has": "add_custom_target(install_local",
       "what": "Installs the NotepadNext.app bundle with its icon into build/install; the dmg target depends on it.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "platform": "macos",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "build",
+            "-G",
+            "Ninja",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DAPP_DISTRIBUTION=${DISTRIBUTION}"
+          ],
+          "declared_in": ".github/workflows/build.yml:162"
+        }
+      ]
     },
     {
       "kind": "builds",
@@ -380,7 +528,25 @@
         ]
       },
       "what": "macOS packaging custom target: installs the app bundle via install_local and creates NotepadNext-v<version>.dmg with macdeployqt -dmg.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "platform": "macos",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "build",
+            "-G",
+            "Ninja",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DAPP_DISTRIBUTION=${DISTRIBUTION}"
+          ],
+          "declared_in": ".github/workflows/build.yml:162"
+        }
+      ]
     },
     {
       "kind": "builds",
@@ -406,7 +572,25 @@
         ]
       },
       "what": "Windows packaging custom target: copies NotepadNext.exe, LICENSE and (x64) OpenSSL DLLs into build/package and runs windeployqt.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "platform": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "build",
+            "-G",
+            "Ninja",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DAPP_DISTRIBUTION=${DISTRIBUTION}"
+          ],
+          "declared_in": ".github/workflows/build.yml:162"
+        }
+      ]
     },
     {
       "kind": "builds",
@@ -432,7 +616,25 @@
         ]
       },
       "what": "Windows zip custom target: packages build/package into NotepadNext-v<version>.zip (excluding OpenSSL DLLs) with 7z; depends on package.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "platform": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "build",
+            "-G",
+            "Ninja",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DAPP_DISTRIBUTION=${DISTRIBUTION}"
+          ],
+          "declared_in": ".github/workflows/build.yml:162"
+        }
+      ]
     },
     {
       "kind": "builds",
@@ -458,7 +660,25 @@
         ]
       },
       "what": "Windows installer custom target: builds the NSIS installer from installer/installer.nsi with makensis; depends on package.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "platform": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "build",
+            "-G",
+            "Ninja",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DAPP_DISTRIBUTION=${DISTRIBUTION}"
+          ],
+          "declared_in": ".github/workflows/build.yml:162"
+        }
+      ]
     },
     {
       "kind": "prepares",
@@ -510,7 +730,8 @@
         }
       ],
       "what": "Installs CMake, Ninja and the Qt 6 and X11/Wayland development packages for a local Ubuntu or Debian build.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "platform": "linux"
     },
     {
       "kind": "prepares",
@@ -538,12 +759,17 @@
           {
             "name": "DISTRIBUTION",
             "at": "doc/Building.md:43"
+          },
+          {
+            "name": "QMAKE",
+            "at": "cmake/PackagingLinux.cmake:21"
           }
         ]
       },
       "what": "Configures a local Linux Release build with Ninja for AppImage packaging.",
       "note": "The command spans doc/Building.md:72-75.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "platform": "linux"
     },
     {
       "kind": "builds",
@@ -581,7 +807,22 @@
         }
       ],
       "what": "Builds the executable and the AppImage locally on Linux.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "platform": "linux",
+      "needs": {
+        "env": [
+          {
+            "name": "EXTRA_PLATFORM_PLUGINS",
+            "at": "doc/Building.md:44"
+          }
+        ],
+        "tools": [
+          {
+            "name": "wget and network access to download linuxdeploy",
+            "at": "cmake/PackagingLinux.cmake:82"
+          }
+        ]
+      }
     },
     {
       "kind": "prepares",
@@ -599,8 +840,13 @@
         "QMAKE": "$(which qmake6)"
       },
       "shell": true,
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmake/PackagingLinux.cmake:31",
+      "has": "QMAKE=$(which qmake6) cmake -S . -B build -DAPP_DISTRIBUTION=AppImage",
+      "also_in": [
+        "cmake/PackagingLinux.cmake:50"
+      ],
       "needs": {
         "env": [
           {
@@ -609,13 +855,192 @@
           }
         ]
       },
-      "rests_on": [
-        "cmake/PackagingLinux.cmake:21",
-        "cmake/PackagingLinux.cmake:31",
-        "cmake/PackagingLinux.cmake:50"
-      ],
-      "why": "cmake/PackagingLinux.cmake:31 and :50 show this command only as an example string inside FATAL_ERROR messages when no Qt 6 qmake is found on PATH; it is not an executable build step or script, so it is proposed rather than declared.",
+      "platform": "linux",
       "what": "Configures the Linux build with QMAKE pointing to a Qt 6 qmake when the default qmake on PATH is absent or not Qt 6.",
+      "note": "The configure step itself prints this command as the remedy when qmake is missing (line 31) or is not Qt 6 (line 50), then stops.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/dail8859/NotepadNext.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/Building.md:30",
+      "has": "git clone https://github.com/dail8859/NotepadNext.git",
+      "from_docs": true,
+      "platform": "windows",
+      "what": "Gets the source before the build with Qt Creator.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "scintilla",
+      "root": "thirdparty/scintilla/qt/ScintillaEdit",
+      "argv": [
+        "python",
+        "WidgetGen.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/Update Scintilla.md:3",
+      "has": "python WidgetGen.py",
+      "from_docs": true,
+      "what": "Regenerates ScintillaEdit.cpp and ScintillaEdit.h from the Scintilla interface file after a new Scintilla release is copied into thirdparty.",
+      "also_in": [
+        "thirdparty/scintilla/qt/README:27"
+      ],
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [
+        "winget",
+        "install",
+        "dail8859.NotepadNext"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:23",
+      "has": "winget install dail8859.NotepadNext",
+      "from_docs": true,
+      "platform": "windows",
+      "what": "Installs the published editor with WinGet; it does not build this checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "install",
+        "flathub",
+        "com.github.dail8859.NotepadNext"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:30",
+      "has": "flatpak install flathub com.github.dail8859.NotepadNext",
+      "from_docs": true,
+      "platform": "linux",
+      "what": "Installs the published editor from Flathub; it does not build this checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "notepadnext"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:39",
+      "has": "sudo apt install notepadnext",
+      "from_docs": true,
+      "platform": "linux",
+      "what": "Installs the editor from the PPA another person maintains (README.md:33-34); it does not build this checkout.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "add-apt-repository",
+            "ppa:quentiumyt/notepadnext"
+          ],
+          "declared_in": "README.md:37"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt",
+            "update"
+          ],
+          "declared_in": "README.md:38"
+        }
+      ],
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "notepadnext"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:48",
+      "has": "brew install notepadnext",
+      "from_docs": true,
+      "platform": "macos",
+      "what": "Installs the published disk image with Homebrew; it does not build this checkout.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "brew",
+            "tap",
+            "dail8859/notepadnext"
+          ],
+          "declared_in": "README.md:47"
+        }
+      ],
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [
+        "xattr",
+        "-d",
+        "com.apple.quarantine",
+        "/Applications/NotepadNext.app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:54",
+      "has": "xattr -d com.apple.quarantine /Applications/NotepadNext.app",
+      "from_docs": true,
+      "platform": "macos",
+      "what": "Removes the quarantine mark of the installed macOS app when macOS calls it damaged.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "NotepadNext",
+      "root": ".",
+      "argv": [
+        "defaults",
+        "-currentHost",
+        "write",
+        "-g",
+        "AppleFontSmoothing",
+        "-int",
+        "0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:62",
+      "has": "defaults -currentHost write -g AppleFontSmoothing -int 0",
+      "from_docs": true,
+      "platform": "macos",
+      "what": "Optional: turns off the font smoothing of macOS for the whole system, so that the text looks like on Windows; it needs a restart.",
       "in_daodan": "not measured"
     },
     {
@@ -637,6 +1062,56 @@
       "surface": "desktop",
       "what": "Starts the installed editor; file arguments open in the running instance if there is one.",
       "note": "No TCP port. A second launch forwards its arguments to the primary instance and exits (src/main.cpp:64).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "NotepadNext",
+      "interface": "Main window",
+      "root": ".",
+      "argv": [
+        "$INSTDIR\\NotepadNext.exe"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "installer/installer.nsi:65",
+      "has": "!define MUI_FINISHPAGE_RUN \"$INSTDIR\\NotepadNext.exe\"",
+      "also_in": [
+        "installer/installer.nsi:189",
+        "installer/installer.nsi:207",
+        "installer/installer.nsi:217",
+        "installer/installer.nsi:231"
+      ],
+      "port": null,
+      "surface": "desktop",
+      "platform": "windows",
+      "what": "Starts the installed editor on Windows from the last page of the installer.",
+      "note": "The shell verbs (lines 189 and 231) add the clicked file as argument; the desktop and Start menu shortcuts (207, 217) run it without one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "NotepadNext",
+      "interface": "Main window",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "Qt Creator",
+        "type": "Run, Ctrl+R",
+        "project": "CMakeLists.txt"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "doc/Building.md:36",
+      "has": "Press `Ctrl+R`",
+      "also_in": [
+        "README.md:73"
+      ],
+      "from_docs": true,
+      "port": null,
+      "surface": "desktop",
+      "platform": "windows",
+      "what": "Builds and starts the editor from Qt Creator, after the root CMakeLists.txt is opened and a Qt kit is chosen (doc/Building.md:34-35).",
       "in_daodan": "not measured"
     },
     {
@@ -684,7 +1159,7 @@
         "doc/Building.md:72",
         "deploy/linux/NotepadNext.desktop:3"
       ],
-      "why": "The whole system is the one desktop executable; qt_add_executable in src/ puts it in build/src with a single-config generator, and doc/Building.md only names a Qt Creator run (Ctrl+R, doc/Building.md:36) for a local start.",
+      "why": "No file runs the binary of the build tree from a command line: doc/Building.md:36 declares only the run of Qt Creator, listed on its own. qt_add_executable in src/ puts the executable in build/src with a single-config generator.",
       "what": "Runs the freshly built editor from the build tree on Linux; on macOS the target is the app bundle build/src/NotepadNext.app, on Windows build/src/NotepadNext.exe.",
       "in_daodan": "not measured"
     },
@@ -696,21 +1171,40 @@
       "argv": [],
       "launcher": {
         "tool": "github-actions",
-        "type": "vedantmgoyal2009/winget-releaser@v2"
+        "type": "vedantmgoyal2009/winget-releaser@v2",
+        "job": "winget",
+        "step": 1
       },
       "declared_in": ".github/workflows/post_release.yml:28",
       "has": "vedantmgoyal2009/winget-releaser@v2",
       "source": "ci",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "what": "Publish dail8859.NotepadNext on WinGet when a release is published."
+      "what": "Publishes the new version of dail8859.NotepadNext on WinGet when a GitHub release is published.",
+      "needs": {
+        "env": [
+          {
+            "name": "WINGET_TOKEN",
+            "at": ".github/workflows/post_release.yml:31"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": [],
+      "argv": [
+        "gh",
+        "release",
+        "create",
+        "${{ github.ref_name }}",
+        "--title",
+        "${{ github.ref_name }}",
+        "--generate-notes",
+        "--draft"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
@@ -722,16 +1216,31 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build.yml:230",
-      "has": "gh release create",
-      "what": "Create the GitHub release as a draft.",
-      "in_daodan": "not measured"
+      "has": "--generate-notes --draft",
+      "what": "Creates the GitHub release of the tag as a draft with generated notes; a person publishes it.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/build.yml:221"
+          }
+        ]
+      },
+      "note": "Runs only for a pushed tag that starts with v in dail8859/NotepadNext, after every build of the matrix (.github/workflows/build.yml:218-219)."
     },
     {
       "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": [],
+      "argv": [
+        "gh",
+        "release",
+        "upload",
+        "${{ github.ref_name }}",
+        "NotepadNext-Windows-Qt$QT_RELEASE_VER-Installer/NotepadNext-${{ github.ref_name }}-Installer.exe"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
@@ -743,16 +1252,190 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build.yml:237",
-      "has": "gh release upload",
-      "what": "Upload assets to the GitHub release.",
-      "in_daodan": "not measured"
+      "has": "NotepadNext-Windows-Qt$QT_RELEASE_VER-Installer/NotepadNext-${{ github.ref_name }}-Installer.exe",
+      "what": "Adds the Windows x64 installer to the draft GitHub release.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/build.yml:221"
+          },
+          {
+            "name": "QT_RELEASE_VER",
+            "at": ".github/workflows/build.yml:13"
+          }
+        ]
+      },
+      "note": "Runs only for a pushed tag that starts with v in dail8859/NotepadNext, after every build of the matrix (.github/workflows/build.yml:218-219)."
     },
     {
       "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": [],
+      "argv": [
+        "gh",
+        "release",
+        "upload",
+        "${{ github.ref_name }}",
+        "NotepadNext-${{ github.ref_name }}-win64.zip"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "github",
+        "step": 5,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:244",
+      "has": "NotepadNext-${{ github.ref_name }}-win64.zip",
+      "what": "Adds the Windows x64 zip, made from the package artifact, to the draft GitHub release.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/build.yml:221"
+          },
+          {
+            "name": "QT_RELEASE_VER",
+            "at": ".github/workflows/build.yml:13"
+          }
+        ]
+      },
+      "note": "Runs only for a pushed tag that starts with v in dail8859/NotepadNext, after every build of the matrix (.github/workflows/build.yml:218-219).",
+      "before": [
+        {
+          "root": "NotepadNext-Windows-Qt$QT_RELEASE_VER-Zip",
+          "argv": [
+            "zip",
+            "-r",
+            "../NotepadNext-${{ github.ref_name }}-win64.zip",
+            "."
+          ],
+          "declared_in": ".github/workflows/build.yml:242"
+        }
+      ]
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "release",
+        "upload",
+        "${{ github.ref_name }}",
+        "NotepadNext-${{ github.ref_name }}-Installer-arm64.exe"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "github",
+        "step": 6,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:249",
+      "has": "NotepadNext-${{ github.ref_name }}-Installer-arm64.exe",
+      "what": "Adds the Windows arm64 installer to the draft GitHub release.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/build.yml:221"
+          },
+          {
+            "name": "QT_ARM64_RELEASE_VER",
+            "at": ".github/workflows/build.yml:222"
+          }
+        ]
+      },
+      "note": "Runs only for a pushed tag that starts with v in dail8859/NotepadNext, after every build of the matrix (.github/workflows/build.yml:218-219).",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mv",
+            "NotepadNext-Windows-Qt$QT_ARM64_RELEASE_VER-arm64-Installer/NotepadNext-${{ github.ref_name }}-Installer.exe",
+            "NotepadNext-${{ github.ref_name }}-Installer-arm64.exe"
+          ],
+          "declared_in": ".github/workflows/build.yml:248"
+        }
+      ]
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "release",
+        "upload",
+        "${{ github.ref_name }}",
+        "NotepadNext-${{ github.ref_name }}-win64-arm64.zip"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "github",
+        "step": 7,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:256",
+      "has": "NotepadNext-${{ github.ref_name }}-win64-arm64.zip",
+      "what": "Adds the Windows arm64 zip, made from the package artifact, to the draft GitHub release.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/build.yml:221"
+          },
+          {
+            "name": "QT_ARM64_RELEASE_VER",
+            "at": ".github/workflows/build.yml:222"
+          }
+        ]
+      },
+      "note": "Runs only for a pushed tag that starts with v in dail8859/NotepadNext, after every build of the matrix (.github/workflows/build.yml:218-219).",
+      "before": [
+        {
+          "root": "NotepadNext-Windows-Qt$QT_ARM64_RELEASE_VER-arm64-Zip",
+          "argv": [
+            "zip",
+            "-r",
+            "../NotepadNext-${{ github.ref_name }}-win64-arm64.zip",
+            "."
+          ],
+          "declared_in": ".github/workflows/build.yml:254"
+        }
+      ]
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "release",
+        "upload",
+        "${{ github.ref_name }}",
+        "NotepadNext-Linux-Qt$QT_RELEASE_VER-AppImage/NotepadNext-${{ github.ref_name }}-x86_64.AppImage"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
@@ -764,16 +1447,75 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build.yml:260",
-      "has": "gh release upload",
-      "what": "Upload assets to the GitHub release.",
-      "in_daodan": "not measured"
+      "has": "NotepadNext-Linux-Qt$QT_RELEASE_VER-AppImage/NotepadNext-${{ github.ref_name }}-x86_64.AppImage",
+      "what": "Adds the Linux AppImage to the draft GitHub release.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/build.yml:221"
+          },
+          {
+            "name": "QT_RELEASE_VER",
+            "at": ".github/workflows/build.yml:13"
+          }
+        ]
+      },
+      "note": "Runs only for a pushed tag that starts with v in dail8859/NotepadNext, after every build of the matrix (.github/workflows/build.yml:218-219)."
     },
     {
       "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": [],
+      "argv": [
+        "gh",
+        "release",
+        "upload",
+        "${{ github.ref_name }}",
+        "NotepadNext-Linux-Qt$QT_RELEASE_VER-AppImage/NotepadNext-${{ github.ref_name }}-x86_64.AppImage.zsync"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release upload",
+        "job": "github",
+        "step": 8,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:261",
+      "has": "NotepadNext-Linux-Qt$QT_RELEASE_VER-AppImage/NotepadNext-${{ github.ref_name }}-x86_64.AppImage.zsync",
+      "what": "Adds the zsync file of the AppImage, from which installed AppImages update, to the draft GitHub release.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/build.yml:221"
+          },
+          {
+            "name": "QT_RELEASE_VER",
+            "at": ".github/workflows/build.yml:13"
+          }
+        ]
+      },
+      "note": "Runs only for a pushed tag that starts with v in dail8859/NotepadNext, after every build of the matrix (.github/workflows/build.yml:218-219)."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "gh",
+        "release",
+        "upload",
+        "${{ github.ref_name }}",
+        "NotepadNext-macOS-x64-Qt${QT_RELEASE_VER}/NotepadNext-${{ github.ref_name }}.dmg"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
@@ -785,16 +1527,35 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build.yml:265",
-      "has": "gh release upload",
-      "what": "Upload assets to the GitHub release.",
-      "in_daodan": "not measured"
+      "has": "NotepadNext-macOS-x64-Qt${QT_RELEASE_VER}/NotepadNext-${{ github.ref_name }}.dmg",
+      "what": "Adds the macOS disk image for Intel to the draft GitHub release.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/build.yml:221"
+          },
+          {
+            "name": "QT_RELEASE_VER",
+            "at": ".github/workflows/build.yml:13"
+          }
+        ]
+      },
+      "note": "Runs only for a pushed tag that starts with v in dail8859/NotepadNext, after every build of the matrix (.github/workflows/build.yml:218-219)."
     },
     {
       "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": [],
+      "argv": [
+        "gh",
+        "release",
+        "upload",
+        "${{ github.ref_name }}",
+        "NotepadNext-macOS-arm64-Qt${QT_RELEASE_VER}/NotepadNext-${{ github.ref_name }}.dmg"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
@@ -806,8 +1567,68 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build.yml:269",
-      "has": "gh release upload",
-      "what": "Upload assets to the GitHub release.",
+      "has": "NotepadNext-macOS-arm64-Qt${QT_RELEASE_VER}/NotepadNext-${{ github.ref_name }}.dmg",
+      "what": "Adds the macOS disk image for Apple Silicon to the draft GitHub release.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/build.yml:221"
+          },
+          {
+            "name": "QT_RELEASE_VER",
+            "at": ".github/workflows/build.yml:13"
+          }
+        ]
+      },
+      "note": "Runs only for a pushed tag that starts with v in dail8859/NotepadNext, after every build of the matrix (.github/workflows/build.yml:218-219)."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "master",
+        "--tags"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "git push",
+        "job": "release",
+        "step": 6
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/create_release.yml:43",
+      "has": "git push origin master --tags",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "commit",
+            "-m",
+            "v${{ github.event.inputs.version }} release"
+          ],
+          "declared_in": ".github/workflows/create_release.yml:35"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "tag",
+            "v${{ github.event.inputs.version }}"
+          ],
+          "declared_in": ".github/workflows/create_release.yml:39"
+        }
+      ],
+      "what": "Pushes the version commit to master with the v<version> tag of the release, when a person starts the workflow with a version.",
       "in_daodan": "not measured"
     }
   ],
@@ -958,6 +1779,111 @@
       "what": "Folder where CPM keeps the downloaded git dependencies; the root CMakeLists sets the cache variable to .cpm-cache before CPM.cmake is included, so the environment value is never used; only -DCPM_SOURCE_CACHE on the configure line changes it."
     },
     {
+      "name": "CPM_USE_LOCAL_PACKAGES",
+      "secret": false,
+      "units": [
+        "NotepadNext"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "cmake/CPM.cmake:116",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Makes CPM try find_package for each dependency before downloading it (cmake/CPM.cmake:800)."
+    },
+    {
+      "name": "CPM_LOCAL_PACKAGES_ONLY",
+      "secret": false,
+      "units": [
+        "NotepadNext"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "cmake/CPM.cmake:119",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Makes CPM accept only locally installed dependencies: a missing one is an error instead of a download (cmake/CPM.cmake:808)."
+    },
+    {
+      "name": "CPM_DOWNLOAD_ALL",
+      "secret": false,
+      "units": [
+        "NotepadNext"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "cmake/CPM.cmake:121",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Makes CPMFindPackage download every package, with CPM_DOWNLOAD_<package> for a single one (cmake/CPM.cmake:367). No effect here: thirdparty/CMakeLists.txt calls only CPMAddPackage."
+    },
+    {
+      "name": "CPM_DONT_UPDATE_MODULE_PATH",
+      "secret": false,
+      "units": [
+        "NotepadNext"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "cmake/CPM.cmake:123",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Stops CPM from changing the CMake module path to redirect find_package to its packages."
+    },
+    {
+      "name": "CPM_DONT_CREATE_PACKAGE_LOCK",
+      "secret": false,
+      "units": [
+        "NotepadNext"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "cmake/CPM.cmake:126",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Stops CPM from writing a package lock file in the build folder."
+    },
+    {
+      "name": "CPM_INCLUDE_ALL_IN_PACKAGE_LOCK",
+      "secret": false,
+      "units": [
+        "NotepadNext"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "cmake/CPM.cmake:130",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Puts every CPM package in the package lock file, also those without a version."
+    },
+    {
+      "name": "CPM_USE_NAMED_CACHE_DIRECTORIES",
+      "secret": false,
+      "units": [
+        "NotepadNext"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "cmake/CPM.cmake:134",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Adds a folder with the package name inside the CPM source cache."
+    },
+    {
       "name": "QT_RELEASE_VER",
       "secret": false,
       "units": [
@@ -1075,6 +2001,90 @@
         }
       ],
       "what": "Repository secret given as the token input of the winget-releaser action to open the WinGet manifest pull request."
+    },
+    {
+      "name": "LUA_PATH_5_3",
+      "secret": false,
+      "units": [
+        "NotepadNext",
+        "lua"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "thirdparty/lua/src/loadlib.c:294",
+      "required": false,
+      "default_in": "thirdparty/lua/CMakeLists.txt:76",
+      "set_in": [],
+      "what": "Search path of Lua modules (package.path), read before LUA_PATH when the editor opens its Lua state. src/LuaState.cpp:85 removes the searchers that load modules from files, so it does not change how the editor loads its Lua languages."
+    },
+    {
+      "name": "LUA_PATH",
+      "secret": false,
+      "units": [
+        "NotepadNext",
+        "lua"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "thirdparty/lua/src/loadlib.c:296",
+      "required": false,
+      "default_in": "thirdparty/lua/CMakeLists.txt:76",
+      "set_in": [],
+      "what": "Search path of Lua modules (package.path), read when LUA_PATH_5_3 is not set (thirdparty/lua/src/loadlib.c:772). src/LuaState.cpp:85 removes the searchers that load modules from files, so it does not change how the editor loads its Lua languages."
+    },
+    {
+      "name": "LUA_CPATH_5_3",
+      "secret": false,
+      "units": [
+        "NotepadNext",
+        "lua"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "thirdparty/lua/src/loadlib.c:294",
+      "required": false,
+      "default_in": "thirdparty/lua/CMakeLists.txt:77",
+      "set_in": [],
+      "what": "Search path of compiled Lua modules (package.cpath), read before LUA_CPATH when the editor opens its Lua state. src/LuaState.cpp:85 removes the searchers that load modules from files, so it does not change how the editor loads its Lua languages."
+    },
+    {
+      "name": "LUA_CPATH",
+      "secret": false,
+      "units": [
+        "NotepadNext",
+        "lua"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "thirdparty/lua/src/loadlib.c:296",
+      "required": false,
+      "default_in": "thirdparty/lua/CMakeLists.txt:77",
+      "set_in": [],
+      "what": "Search path of compiled Lua modules (package.cpath), read when LUA_CPATH_5_3 is not set (thirdparty/lua/src/loadlib.c:773). src/LuaState.cpp:85 removes the searchers that load modules from files, so it does not change how the editor loads its Lua languages."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [
+        "NotepadNext"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/build.yml:146",
+        ".github/workflows/build.yml:148",
+        ".github/workflows/build.yml:150",
+        ".github/workflows/build.yml:157"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "File with which a step passes DISTRIBUTION and EXTRA_PLATFORM_PLUGINS to the next ones, set by the runner."
     }
   ],
   "logins": [],
@@ -1107,13 +2117,13 @@
       "class": "no_tests",
       "unit": "scintilla",
       "what": "the vendored Scintilla tests are not built",
-      "why": "thirdparty/scintilla/test is upstream's test folder; neither thirdparty/CMakeLists.txt nor thirdparty/scintilla/CMakeLists.txt adds it"
+      "why": "thirdparty/scintilla/test is upstream's test folder; neither thirdparty/CMakeLists.txt nor thirdparty/scintilla/CMakeLists.txt adds it, and the GNU makefile its documentation runs (thirdparty/scintilla/test/unit/README) is not in the repository"
     },
     {
       "class": "no_tests",
       "unit": "lexilla",
       "what": "the vendored Lexilla tests are not built",
-      "why": "thirdparty/lexilla/test is upstream's test folder (built with its own makefiles); thirdparty/lexilla/CMakeLists.txt does not add it"
+      "why": "thirdparty/lexilla/test is upstream's test folder; thirdparty/lexilla/CMakeLists.txt does not add it, and of its two documented builds only the nmake one has its file (thirdparty/lexilla/test/testlexers.mak): the GNU makefile of thirdparty/lexilla/test/README is not in the repository"
     },
     {
       "class": "no_tests",
@@ -1136,8 +2146,8 @@
     {
       "class": "other_kind",
       "unit": null,
-      "what": "Version metadata, Git tags and follow-up issues.",
-      "why": ".github/workflows/create_release.yml:24-43 bumps the version, commits, tags and pushes; .github/workflows/post_release.yml:16-30 opens issues."
+      "what": "version edits, translation commits and follow-up issues",
+      "why": ".github/workflows/create_release.yml:24 and :28 write the version with sed before the commit, tag and push listed under deploys; .github/workflows/lupdate.yml:32 commits the updated translation file; .github/workflows/post_release.yml:16-18 opens three reminder issues with gh issue create"
     },
     {
       "class": "other_kind",
@@ -1148,8 +2158,26 @@
     {
       "class": "other_kind",
       "unit": "NotepadNext",
-      "what": "helper scripts with stale paths",
-      "why": "scripts/GenerateEnums.py, scripts/RemoveShortcutTranslations.py and icon/svg_to_ico.bat are maintenance scripts no build or workflow runs; GenerateEnums.py points to src/scintilla and src/NotepadNext, and svg_to_ico.bat copies to ..\\src\\NotepadNext\\icons\\NotepadNext.png"
+      "what": "maintenance scripts no build, workflow or document runs",
+      "why": "scripts/RemoveShortcutTranslations.py marks the shortcuts of the .ui files as not translatable and still finds them (../src, from scripts/). scripts/GenerateEnums.py:6 and :83 and the last line of icon/svg_to_ico.bat name folders that are gone (src/scintilla, src/NotepadNext)"
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "the upstream build and test commands inside the vendored libraries are not listed",
+      "why": "They serve the upstream projects, and nothing of this build runs them: make and nmake (thirdparty/lexilla/README:27-39, thirdparty/scintilla/README:16-88), Travis and GitLab CI (thirdparty/lexilla/.travis.yml, thirdparty/uchardet/.gitlab-ci.yml), checkbuildosx.sh, archive.sh, the generator scripts and the Python tests of Scintilla, whose XiteWin.py:32 reads SCINTILLA_BIN. No GNU makefile of Lexilla or Scintilla is in the repository, and thirdparty/uchardet/CMakeLists.txt builds only the library, so the make commands and the uchardet pipeline cannot work as written"
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "publication on Flathub and Homebrew, and of the new version to the Windows update check",
+      "why": ".github/workflows/post_release.yml:16-18 only opens reminder issues: the Flathub manifest and the Homebrew cask are in other repositories, and updates.json is edited by hand on master, with no command"
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "whether the tag pushed by create_release.yml starts the release build",
+      "why": "The checkout of .github/workflows/create_release.yml:20 names no token, so the push uses the token of the run, and GitHub does not normally start workflows from such a push; the draft release of .github/workflows/build.yml:219 needs a pushed v tag. Whether a person pushes it again is written in no file"
     },
     {
       "class": "not_established",

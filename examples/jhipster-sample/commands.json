@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "jhipster-sample",
   "commit": "6b000b5d23a36c45e01472471b84a44fa2464044",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -49,7 +49,10 @@
       },
       "what": "Runs the unit tests of the Angular app with Vitest, with coverage.",
       "note": "npm test first goes through pretest, which runs eslint on the whole project; the README writes it as ./npmw test (README.md:171)",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:171"
+      ]
     },
     {
       "kind": "tests",
@@ -184,7 +187,10 @@
       "has": "\"webapp:test\": \"npm run test --\"",
       "what": "Calls the test script.",
       "note": "the Maven profile prod runs it in the test phase (pom.xml:1068)",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "pom.xml:1068"
+      ]
     },
     {
       "kind": "tests",
@@ -226,7 +232,35 @@
         ]
       },
       "what": "Runs the back-end tests: the unit ones with surefire and the integration ones (*IT) with failsafe.",
-      "note": "with no other Maven profile, dev holds: the tests use H2 in memory (Spring profile testdev, application-testdev.yml:14) and need no service. The script is declared in package.json but acts on the Maven module; the README writes ./mvnw verify (README.md:153)",
+      "note": "with no other Maven profile, dev holds: the tests use H2 in memory (Spring profile testdev, application-testdev.yml:14) and need no service. The script is declared in package.json but acts on the Maven module",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "io.github.jhipster.sample:jhipster-sample-application",
+      "manifest": "pom.xml",
+      "root": ".",
+      "argv": [
+        "./mvnw",
+        "verify"
+      ],
+      "runner": "junit",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:153",
+      "has": "./mvnw verify",
+      "needs": {
+        "tools": [
+          {
+            "name": "java 21",
+            "at": "pom.xml:26"
+          }
+        ]
+      },
+      "what": "Runs the back-end tests, unit and integration, after building the web app.",
+      "note": "the default profiles dev and webapp hold: unlike backend:unit:test it installs Node and builds the web app first (pom.xml:1219); the database is H2 in memory",
       "in_daodan": "not measured"
     },
     {
@@ -339,7 +373,7 @@
         ]
       },
       "what": "In CI runs the checks and the tests of the back end with the Maven profile prod.",
-      "note": "the workflow asks for Java 17.x while pom.xml asks for java.version 21 (pom.xml:26)",
+      "note": "the workflow asks for Java 17.x while pom.xml asks for java.version 21 (pom.xml:26), and the enforcer plugin accepts only JDK 21 and 25 (pom.xml:484); this step does not skip that rule",
       "in_daodan": "not measured"
     },
     {
@@ -372,7 +406,7 @@
         ]
       },
       "what": "Runs the three Gatling load simulations against the started application.",
-      "note": "a load test: integration is the nearest of the three scopes; only the README writes the command, the plugin is configured in pom.xml with runMultipleSimulations",
+      "note": "a load test: integration is the nearest of the three scopes; only the README writes the command, the plugin is configured in pom.xml with runMultipleSimulations. The simulations also read the system properties users and ramp (BankAccountGatlingTest.java:85)",
       "in_daodan": "not measured"
     },
     {
@@ -450,7 +484,10 @@
         ]
       },
       "what": "Runs the Cypress suite with the browser window.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:177"
+      ]
     },
     {
       "kind": "tests",
@@ -617,7 +654,10 @@
         ]
       },
       "what": "Runs the Lighthouse audits with Cypress (the *.audits.ts files).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:190"
+      ]
     },
     {
       "kind": "tests",
@@ -966,7 +1006,10 @@
       },
       "what": "Starts the Spring Boot server with the default goal spring-boot:run; it builds the web app first and serves it on the same port.",
       "note": "without -P the Maven profiles dev, webapp and docker-compose hold: the frontend plugin installs Node and npm in target and runs npm install and npm run webapp:build (pom.xml:1219); the database is H2 in memory and Docker Compose is off in dev (application-dev.yml:32), so no service is needed",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:177"
+      ]
     },
     {
       "kind": "starts",
@@ -1021,7 +1064,10 @@
       },
       "what": "Starts only the back end, without installing Node and without building the web app.",
       "note": "the README pairs it with ./npmw run start in a second terminal (README.md:40)",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:40"
+      ]
     },
     {
       "kind": "starts",
@@ -1056,7 +1102,10 @@
       },
       "what": "Starts the Angular dev server with hot module replacement.",
       "note": "open is true (angular.json:87): it opens the browser",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:41"
+      ]
     },
     {
       "kind": "starts",
@@ -1301,6 +1350,179 @@
     },
     {
       "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "src/main/docker/app.yml",
+        "up",
+        "-d"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:273",
+      "has": "docker compose -f src/main/docker/app.yml up -d",
+      "ports": [
+        {
+          "service": "app",
+          "port": 8080,
+          "port_in": "src/main/docker/app.yml:15"
+        },
+        {
+          "service": "postgresql",
+          "port": 5432,
+          "port_in": "src/main/docker/postgresql.yml:19"
+        }
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "npm run java:docker: the image jhipstersampleapplication",
+            "at": "README.md:261"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker compose",
+            "at": "package.json:65"
+          }
+        ]
+      },
+      "what": "Starts in the background the application in containers with its Postgres.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "src/main/docker/jhipster-control-center.yml",
+        "up"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:143",
+      "has": "docker compose -f src/main/docker/jhipster-control-center.yml up",
+      "port": 7419,
+      "port_in": "src/main/docker/jhipster-control-center.yml:51",
+      "needs": {
+        "commands": [
+          {
+            "name": "the application listening on port 8080 of the host",
+            "at": "src/main/docker/jhipster-control-center.yml:46"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker compose",
+            "at": "package.json:65"
+          }
+        ]
+      },
+      "what": "Starts JHipster Control Center, a tool of others that manages the running application.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "src/main/docker/sonar.yml",
+        "up",
+        "-d"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:203",
+      "has": "docker compose -f src/main/docker/sonar.yml up -d",
+      "ports": [
+        {
+          "service": "sonar",
+          "port": 9001,
+          "port_in": "src/main/docker/sonar.yml:14"
+        },
+        {
+          "service": "sonar",
+          "port": 9000,
+          "port_in": "src/main/docker/sonar.yml:15"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker compose",
+            "at": "package.json:65"
+          }
+        ]
+      },
+      "what": "Starts a local SonarQube server for the code analysis.",
+      "note": "the analysis itself has no kind here: see the gap on the checks",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "src/main/docker/monitoring.yml",
+        "up"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/main/docker/monitoring.yml:3",
+      "has": "services:",
+      "ports": [
+        {
+          "service": "prometheus",
+          "port": 9090,
+          "port_in": "src/main/docker/monitoring.yml:13"
+        },
+        {
+          "service": "grafana",
+          "port": 3000,
+          "port_in": "src/main/docker/monitoring.yml:28"
+        }
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "the application listening on localhost:8080",
+            "at": "src/main/docker/prometheus/prometheus.yml:31"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker compose",
+            "at": "package.json:65"
+          }
+        ]
+      },
+      "what": "Starts Prometheus, which reads the metrics of the running application, and Grafana with its dashboard.",
+      "note": "no script or document writes the command; the two containers use the network of the host (monitoring.yml:16, monitoring.yml:31)",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
       "unit": "io.github.jhipster.sample:jhipster-sample-application",
       "manifest": "pom.xml",
       "script": "ci:e2e:server:start",
@@ -1405,15 +1627,19 @@
             "at": "src/main/resources/config/application-prod.yml:36"
           }
         ],
-        "files": [
+        "env": [
           {
-            "name": "a value for the property jhipster.security.authentication.jwt.base64-secret, which is read without a default",
+            "name": "JHIPSTER_SECURITY_AUTHENTICATION_JWT_BASE64_SECRET",
             "at": "src/main/java/io/github/jhipster/sample/config/SecurityJwtConfiguration.java:25"
+          },
+          {
+            "name": "SPRING_DATASOURCE_USERNAME",
+            "at": "src/main/resources/config/application-prod.yml:36"
           }
         ]
       },
       "what": "Starts the production jar.",
-      "note": "only the README writes it. Among the files read, the JWT secret is declared only for the Spring profile secret-samples, which the dev group includes (application.yml:108) and app.yml:8 and package.json:27 add by hand: a plain prod start does not have it",
+      "note": "only the README writes it. The jar carries the profile prod alone: the JWT key and the database user are only in the file of the profile secret-samples (application-secret-samples.yml:20 and :35), which app.yml:8 and package.json:27 add by hand, so whoever starts it gives the two values, as variables or in another Spring source; no document says so. Postgres does not come up by itself: spring-boot-docker-compose is a dependency of the Maven profile docker-compose (pom.xml:901), active by default only, and -Pprod switches the default profiles off",
       "in_daodan": "not measured"
     },
     {
@@ -1519,7 +1745,10 @@
       "has": "\"webapp:build\": \"npm run clean-www && npm run webapp:build:dev\"",
       "what": "Empties target/classes/static and builds the web app in development mode.",
       "note": "it is the script the Maven profile webapp runs in the generate-resources phase (pom.xml:1219)",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "pom.xml:1219"
+      ]
     },
     {
       "kind": "builds",
@@ -1543,7 +1772,10 @@
       "has": "\"webapp:prod\": \"npm run clean-www && npm run webapp:build:prod\"",
       "what": "Empties target/classes/static and builds the production web app.",
       "note": "it is the script the Maven profile prod runs (pom.xml:1079)",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "pom.xml:1079"
+      ]
     },
     {
       "kind": "builds",
@@ -1675,7 +1907,41 @@
       "declared_in": "package.json:55",
       "has": "\"java:jar:prod\": \"npm run java:jar -- -Pprod\"",
       "what": "Builds the production jar, with the optimised web app.",
-      "note": "the README writes ./mvnw -Pprod clean verify (README.md:116)",
+      "note": "the README builds the production jar with ./mvnw -Pprod clean verify (README.md:116), which also runs the tests",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "io.github.jhipster.sample:jhipster-sample-application",
+      "manifest": "pom.xml",
+      "root": ".",
+      "argv": [
+        "./mvnw",
+        "-Pprod",
+        "clean",
+        "verify"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:116",
+      "has": "./mvnw -Pprod clean verify",
+      "needs": {
+        "services": [
+          {
+            "name": "Docker: with the Maven profile prod the integration tests start a postgres:18.6 container through Testcontainers",
+            "at": "src/test/java/io/github/jhipster/sample/config/DatabaseTestcontainer.java:27"
+          }
+        ],
+        "tools": [
+          {
+            "name": "java 21",
+            "at": "pom.xml:26"
+          }
+        ]
+      },
+      "what": "Builds the production jar with the optimised web app, running the tests of both halves on the way.",
+      "note": "the Maven profile prod runs webapp:prod (pom.xml:1079) and, in the test phase, webapp:test (pom.xml:1068)",
       "in_daodan": "not measured"
     },
     {
@@ -1754,7 +2020,8 @@
       "declared_in": "package.json:56",
       "has": "\"java:war\": \"./mvnw -ntp verify -DskipTests --batch-mode -Pwar\"",
       "what": "Builds the war for a servlet container.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "the packaging stays jar (pom.xml:9): the profile war only binds the war plugin beside it (pom.xml:1098). Given alone, -Pwar switches off the profiles active by default: the web app is not built (it is in webapp, pom.xml:1109, and prod) and no database driver comes in (H2 is in dev, pom.xml:878; Postgres in prod, pom.xml:1020)"
     },
     {
       "kind": "builds",
@@ -1800,6 +2067,40 @@
       "kind": "builds",
       "unit": "io.github.jhipster.sample:jhipster-sample-application",
       "manifest": "pom.xml",
+      "root": ".",
+      "argv": [
+        "./mvnw",
+        "-Pprod,war",
+        "clean",
+        "verify"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:135",
+      "has": "./mvnw -Pprod,war clean verify",
+      "needs": {
+        "services": [
+          {
+            "name": "Docker: with the Maven profile prod the integration tests start a postgres:18.6 container through Testcontainers",
+            "at": "src/test/java/io/github/jhipster/sample/config/DatabaseTestcontainer.java:27"
+          }
+        ],
+        "tools": [
+          {
+            "name": "java 21",
+            "at": "pom.xml:26"
+          }
+        ]
+      },
+      "what": "Builds the production war for an application server, running the tests on the way.",
+      "note": "the jar is built too: the packaging stays jar (pom.xml:9)",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "io.github.jhipster.sample:jhipster-sample-application",
+      "manifest": "pom.xml",
       "script": "java:docker",
       "root": ".",
       "argv": [
@@ -1828,7 +2129,10 @@
         ]
       },
       "what": "Builds with Jib the image jhipstersampleapplication:latest and loads it into the local Docker daemon.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:261"
+      ]
     },
     {
       "kind": "builds",
@@ -1848,7 +2152,10 @@
       "declared_in": "package.json:50",
       "has": "\"java:docker:arm64\": \"npm run java:docker -- -Djib-maven-plugin.architecture=arm64\"",
       "what": "Builds the Docker image for the arm64 architecture.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:267"
+      ]
     },
     {
       "kind": "builds",
@@ -1971,7 +2278,8 @@
         ]
       },
       "what": "In CI builds the jar of the end-to-end tests.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "the only CI step that skips the enforcer rule on the Java version (-Denforcer.skip=true, package.json:22)"
     },
     {
       "kind": "prepares",
@@ -2016,6 +2324,78 @@
       ],
       "what": "Installs the npm packages with the wrapper, which first installs Node and npm through Maven.",
       "note": "the pre-commit hook runs it when lint-staged is missing; the README gives it as the first step of development (README.md:31)",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "jhipster-sample-application",
+      "manifest": "package.json",
+      "root": ".",
+      "argv": [
+        "./mvnw",
+        "--batch-mode",
+        "-ntp",
+        "-Pwebapp",
+        "frontend:install-node-and-npm@install-node-and-npm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "npmw:8",
+      "has": "-Pwebapp frontend:install-node-and-npm@install-node-and-npm",
+      "also_in": [
+        "npmw.cmd:10"
+      ],
+      "configured_in": [
+        "pom.xml:1201",
+        "pom.xml:621"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 21",
+            "at": "pom.xml:26"
+          }
+        ]
+      },
+      "what": "Installs Node and npm into target/node, for the npm wrapper.",
+      "note": "npmw runs it when target/node holds no npm yet; on Windows npmw.cmd does the same without --batch-mode and -ntp",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "jhipster-sample-application",
+      "manifest": "package.json",
+      "script": "prepare",
+      "root": ".",
+      "argv": [
+        "husky"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:61",
+      "has": "\"prepare\": \"husky\"",
+      "what": "Installs the git hooks; npm runs it after an install.",
+      "note": "the pre-commit hook runs lint-staged (.husky/pre-commit:6)",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "devcontainer",
+        "type": "dockerfile",
+        "request": "Dockerfile"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".devcontainer/devcontainer.json:6",
+      "has": "\"dockerfile\": \"Dockerfile\"",
+      "configured_in": ".devcontainer/Dockerfile:5",
+      "what": "Creates the development container of an editor, with Java 21 and Node 24.21.0.",
+      "note": "it has no command after the creation: the only one is a comment (devcontainer.json:45)",
       "in_daodan": "not measured"
     },
     {
@@ -2108,6 +2488,42 @@
       },
       "what": "Starts the services the prod profile asks for: the Postgres container.",
       "note": "needed before a start with the prod profile, not with dev",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "io.github.jhipster.sample:jhipster-sample-application",
+      "manifest": "pom.xml",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "src/main/docker/services.yml",
+        "up",
+        "-d"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:238",
+      "has": "docker compose -f src/main/docker/services.yml up -d",
+      "ports": [
+        {
+          "service": "postgresql",
+          "port": 5432,
+          "port_in": "src/main/docker/postgresql.yml:19"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker compose",
+            "at": "package.json:65"
+          }
+        ]
+      },
+      "what": "Starts the Postgres container in the background.",
       "in_daodan": "not measured"
     },
     {
@@ -2235,6 +2651,44 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "prepares",
+      "unit": "io.github.jhipster.sample:jhipster-sample-application",
+      "manifest": "pom.xml",
+      "root": ".",
+      "argv": [
+        "./mvnw",
+        "liquibase:diff"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "pom.xml:787",
+      "has": "<artifactId>liquibase-maven-plugin</artifactId>",
+      "configured_in": [
+        "pom.xml:791",
+        "pom.xml:797"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "the database to compare with: in dev the H2 server the running application opens on port 18080, in prod Postgres on localhost:5432",
+            "at": [
+              "pom.xml:865",
+              "pom.xml:1012"
+            ]
+          }
+        ],
+        "tools": [
+          {
+            "name": "java 21",
+            "at": "pom.xml:26"
+          }
+        ]
+      },
+      "what": "Writes a new Liquibase changelog with the differences between the entities and the database.",
+      "note": "no script or document writes the command: diff is the goal that reads the configured diffChangeLogFile. The application applies the changelogs by itself at start (LiquibaseConfiguration.java:59)",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "debug",
       "unit": "io.github.jhipster.sample:jhipster-sample-application",
       "manifest": "pom.xml",
@@ -2260,7 +2714,7 @@
         ]
       },
       "what": "Starts the server with the JDWP agent listening: a Java debugger attaches to port 8000.",
-      "note": "8000 is the debugger's port; the application listens on 8080 (application-dev.yml:60). It does not skip the build of the web app",
+      "note": "8000 is the debugger's port; the application listens on 8080 (application-dev.yml:60). It does not skip the build of the web app. A second JDWP setting, on port 5005, is only a comment in pom.xml (pom.xml:592)",
       "in_daodan": "not measured"
     }
   ],
@@ -2477,7 +2931,10 @@
       ],
       "read_in": "src/main/docker/jib/entrypoint.sh:33",
       "required": false,
-      "default_in": null,
+      "default_in": [
+        "src/main/resources/config/application-secret-samples.yml:27",
+        "src/main/resources/config/application-secret-samples.yml:35"
+      ],
       "set_in": [
         {
           "where": "compose",
@@ -2485,7 +2942,7 @@
           "how": "literal"
         }
       ],
-      "what": "The user of the database."
+      "what": "The user of the database; the default is only in the file of the Spring profile secret-samples, for dev and for prod."
     },
     {
       "name": "SPRING_DATASOURCE_PASSWORD",
@@ -2498,15 +2955,18 @@
       ],
       "read_in": "src/main/docker/jib/entrypoint.sh:34",
       "required": false,
-      "default_in": null,
+      "default_in": [
+        "src/main/resources/config/application-secret-samples.yml:28",
+        "src/main/resources/config/application-secret-samples.yml:36"
+      ],
       "set_in": [
         {
           "where": "compose",
           "at": "src/main/docker/app.yml:12",
-          "how": "literal"
+          "how": "empty"
         }
       ],
-      "what": "The password of the database."
+      "what": "The password of the database; it is empty both in the file of the Spring profile secret-samples and in the Compose file, whose Postgres trusts every connection."
     },
     {
       "name": "SPRING_LIQUIBASE_URL",
@@ -2583,10 +3043,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "src/main/docker/app.yml:8",
-        "src/main/java/io/github/jhipster/sample/JhipsterSampleApplicationApp.java:44"
-      ],
+      "read_in": "src/main/java/io/github/jhipster/sample/JhipsterSampleApplicationApp.java:44",
       "required": false,
       "default_in": "src/main/resources/config/application.yml:105",
       "set_in": [
@@ -2594,9 +3051,14 @@
           "where": "compose",
           "at": "src/main/docker/app.yml:8",
           "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "src/main/docker/jhipster-control-center.yml:42",
+          "how": "literal"
         }
       ],
-      "what": "The Spring profiles of the application's container: prod, api-docs and secret-samples."
+      "what": "The Spring profiles: prod, api-docs and secret-samples in the application's container; prod, api-docs and static in the one of JHipster Control Center."
     },
     {
       "name": "_JAVA_OPTIONS",
@@ -2615,9 +3077,14 @@
           "where": "compose",
           "at": "src/main/docker/app.yml:7",
           "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "src/main/docker/jhipster-control-center.yml:41",
+          "how": "literal"
         }
       ],
-      "what": "The memory limits of the JVM in the application's container."
+      "what": "The memory limits of the JVM in the containers of the application and of JHipster Control Center; the JVM itself reads it."
     },
     {
       "name": "MANAGEMENT_PROMETHEUS_METRICS_EXPORT_ENABLED",
@@ -2680,6 +3147,572 @@
         }
       ],
       "what": "The authentication method of the local Postgres container."
+    },
+    {
+      "name": "JHIPSTER_SECURITY_AUTHENTICATION_JWT_BASE64_SECRET",
+      "secret": true,
+      "units": [
+        "io.github.jhipster.sample:jhipster-sample-application"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/main/java/io/github/jhipster/sample/config/SecurityJwtConfiguration.java:25",
+      "required": false,
+      "default_in": "src/main/resources/config/application-secret-samples.yml:20",
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "src/main/docker/jhipster-control-center.yml:45",
+          "how": "literal"
+        }
+      ],
+      "what": "The key that signs the JWTs, in base64: the variable of the property the code reads without a default. The Spring profile secret-samples, which dev includes, gives a sample value; without that profile a start needs this variable or another Spring source. The project writes the name only for the container of JHipster Control Center, which must share the application's key."
+    },
+    {
+      "name": "SPRING_DATASOURCE_URL_FILE",
+      "secret": false,
+      "units": [
+        "io.github.jhipster.sample:jhipster-sample-application"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/main/docker/jib/entrypoint.sh:21",
+        "src/main/docker/jib/entrypoint.sh:32"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "feature": "values from files in the container",
+      "what": "The path of a file that holds the value of SPRING_DATASOURCE_URL, for a Docker secret; the container refuses to start when both are given."
+    },
+    {
+      "name": "SPRING_DATASOURCE_USERNAME_FILE",
+      "secret": false,
+      "units": [
+        "io.github.jhipster.sample:jhipster-sample-application"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/main/docker/jib/entrypoint.sh:21",
+        "src/main/docker/jib/entrypoint.sh:33"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "feature": "values from files in the container",
+      "what": "The path of a file that holds the value of SPRING_DATASOURCE_USERNAME, for a Docker secret; the container refuses to start when both are given."
+    },
+    {
+      "name": "SPRING_DATASOURCE_PASSWORD_FILE",
+      "secret": false,
+      "units": [
+        "io.github.jhipster.sample:jhipster-sample-application"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/main/docker/jib/entrypoint.sh:21",
+        "src/main/docker/jib/entrypoint.sh:34"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "feature": "values from files in the container",
+      "what": "The path of a file that holds the value of SPRING_DATASOURCE_PASSWORD, for a Docker secret; the container refuses to start when both are given."
+    },
+    {
+      "name": "SPRING_LIQUIBASE_URL_FILE",
+      "secret": false,
+      "units": [
+        "io.github.jhipster.sample:jhipster-sample-application"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/main/docker/jib/entrypoint.sh:21",
+        "src/main/docker/jib/entrypoint.sh:35"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "feature": "values from files in the container",
+      "what": "The path of a file that holds the value of SPRING_LIQUIBASE_URL, for a Docker secret; the container refuses to start when both are given."
+    },
+    {
+      "name": "SPRING_LIQUIBASE_USER_FILE",
+      "secret": false,
+      "units": [
+        "io.github.jhipster.sample:jhipster-sample-application"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/main/docker/jib/entrypoint.sh:21",
+        "src/main/docker/jib/entrypoint.sh:36"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "feature": "values from files in the container",
+      "what": "The path of a file that holds the value of SPRING_LIQUIBASE_USER, for a Docker secret; the container refuses to start when both are given."
+    },
+    {
+      "name": "SPRING_LIQUIBASE_PASSWORD_FILE",
+      "secret": false,
+      "units": [
+        "io.github.jhipster.sample:jhipster-sample-application"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/main/docker/jib/entrypoint.sh:21",
+        "src/main/docker/jib/entrypoint.sh:37"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "feature": "values from files in the container",
+      "what": "The path of a file that holds the value of SPRING_LIQUIBASE_PASSWORD, for a Docker secret; the container refuses to start when both are given."
+    },
+    {
+      "name": "JHIPSTER_REGISTRY_PASSWORD_FILE",
+      "secret": false,
+      "units": [
+        "io.github.jhipster.sample:jhipster-sample-application"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/main/docker/jib/entrypoint.sh:21",
+        "src/main/docker/jib/entrypoint.sh:38"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "feature": "values from files in the container",
+      "what": "The path of a file that holds the value of JHIPSTER_REGISTRY_PASSWORD, for a Docker secret; the container refuses to start when both are given."
+    },
+    {
+      "name": "SPRING_OUTPUT_ANSI_ENABLED",
+      "secret": false,
+      "units": [
+        "io.github.jhipster.sample:jhipster-sample-application"
+      ],
+      "used_for": [
+        "tests",
+        "starts"
+      ],
+      "read_in": ".github/workflows/github-actions.yml:11",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/github-actions.yml:11",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "pom.xml:652",
+          "how": "literal"
+        }
+      ],
+      "what": "Whether Spring Boot colours its output, which Spring Boot itself reads: detected in CI, always in the Jib image."
+    },
+    {
+      "name": "SPRING_JPA_SHOW_SQL",
+      "secret": false,
+      "units": [
+        "io.github.jhipster.sample:jhipster-sample-application"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/github-actions.yml:12",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/github-actions.yml:12",
+          "how": "literal"
+        }
+      ],
+      "what": "Whether Hibernate prints its SQL; the CI switches it off. Spring Boot itself reads it."
+    },
+    {
+      "name": "NG_CLI_ANALYTICS",
+      "secret": false,
+      "units": [
+        "jhipster-sample-application"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": ".github/workflows/github-actions.yml:14",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/github-actions.yml:14",
+          "how": "literal"
+        }
+      ],
+      "what": "Whether the Angular CLI sends usage data; the CI switches it off. The Angular CLI itself reads it."
+    },
+    {
+      "name": "JAVA_HOME",
+      "secret": false,
+      "units": [
+        "io.github.jhipster.sample:jhipster-sample-application"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "prepares",
+        "debug"
+      ],
+      "read_in": "mvnw:47",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The JDK the Maven wrapper uses; without it the wrapper takes the java of the PATH."
+    },
+    {
+      "name": "MAVEN_USER_HOME",
+      "secret": false,
+      "units": [
+        "io.github.jhipster.sample:jhipster-sample-application"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "prepares",
+        "debug"
+      ],
+      "read_in": [
+        "mvnw:145",
+        "mvnw.cmd:83"
+      ],
+      "required": false,
+      "default_in": "mvnw:145",
+      "set_in": [],
+      "what": "The folder where the Maven wrapper keeps the Maven it downloads; without it, .m2 of the user's home."
+    },
+    {
+      "name": "MVNW_REPOURL",
+      "secret": false,
+      "units": [
+        "io.github.jhipster.sample:jhipster-sample-application"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "mvnw:141",
+        "mvnw.cmd:75"
+      ],
+      "required": false,
+      "default_in": ".mvn/wrapper/maven-wrapper.properties:2",
+      "set_in": [],
+      "what": "The address of a repository the Maven wrapper downloads Maven from, instead of Maven Central."
+    },
+    {
+      "name": "MVNW_USERNAME",
+      "secret": false,
+      "units": [
+        "io.github.jhipster.sample:jhipster-sample-application"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "mvnw:191",
+        "mvnw.cmd:131"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The user for that download, when the repository asks for one."
+    },
+    {
+      "name": "MVNW_PASSWORD",
+      "secret": true,
+      "units": [
+        "io.github.jhipster.sample:jhipster-sample-application"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "mvnw:189",
+        "mvnw.cmd:131"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The password for that download, when the repository asks for one."
+    },
+    {
+      "name": "MVNW_VERBOSE",
+      "secret": false,
+      "units": [
+        "io.github.jhipster.sample:jhipster-sample-application"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "mvnw:33",
+        "mvnw:93",
+        "mvnw.cmd:49"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Makes the Maven wrapper say what it does."
+    },
+    {
+      "name": "VARIANT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".devcontainer/Dockerfile:5",
+      "required": false,
+      "default_in": ".devcontainer/Dockerfile:4",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".devcontainer/devcontainer.json:11",
+          "how": "literal"
+        }
+      ],
+      "what": "Tag of the Java image of the development container, a build argument."
+    },
+    {
+      "name": "NODE_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".devcontainer/Dockerfile:18",
+      "required": false,
+      "default_in": ".devcontainer/Dockerfile:17",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".devcontainer/devcontainer.json:16",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/github-actions.yml:10",
+          "how": "literal"
+        }
+      ],
+      "what": "Node version of the development container, a build argument. The CI job sets a variable of the same name that no line reads: actions/setup-node has its own version (github-actions.yml:19)."
+    },
+    {
+      "name": "INSTALL_MAVEN",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".devcontainer/Dockerfile:13",
+      "required": false,
+      "default_in": ".devcontainer/Dockerfile:8",
+      "set_in": [],
+      "what": "Whether the development container also installs Maven, a build argument."
+    },
+    {
+      "name": "MAVEN_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".devcontainer/Dockerfile:13",
+      "required": false,
+      "default_in": ".devcontainer/Dockerfile:9",
+      "set_in": [],
+      "what": "The Maven version of that installation, a build argument."
+    },
+    {
+      "name": "INSTALL_GRADLE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".devcontainer/Dockerfile:14",
+      "required": false,
+      "default_in": ".devcontainer/Dockerfile:11",
+      "set_in": [],
+      "what": "Whether the development container also installs Gradle, a build argument."
+    },
+    {
+      "name": "GRADLE_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".devcontainer/Dockerfile:14",
+      "required": false,
+      "default_in": ".devcontainer/Dockerfile:12",
+      "set_in": [],
+      "what": "The Gradle version of that installation, a build argument."
+    },
+    {
+      "name": "GF_SECURITY_ADMIN_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/main/docker/monitoring.yml:22",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "src/main/docker/monitoring.yml:22",
+          "how": "literal"
+        }
+      ],
+      "what": "The password of the administrator of the local Grafana; the Grafana image reads it."
+    },
+    {
+      "name": "GF_USERS_ALLOW_SIGN_UP",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/main/docker/monitoring.yml:23",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "src/main/docker/monitoring.yml:23",
+          "how": "literal"
+        }
+      ],
+      "what": "Whether people can register in the local Grafana; the Grafana image reads it."
+    },
+    {
+      "name": "GF_INSTALL_PLUGINS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/main/docker/monitoring.yml:24",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "src/main/docker/monitoring.yml:24",
+          "how": "literal"
+        }
+      ],
+      "what": "The plugins the Grafana image installs at start."
+    },
+    {
+      "name": "SONAR_FORCEAUTHENTICATION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/main/docker/sonar.yml:10",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "src/main/docker/sonar.yml:10",
+          "how": "literal"
+        }
+      ],
+      "what": "Whether the local SonarQube asks for a login; it is off. The SonarQube image reads it."
+    },
+    {
+      "name": "SPRING_SECURITY_USER_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/main/docker/jhipster-control-center.yml:43",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "src/main/docker/jhipster-control-center.yml:43",
+          "how": "literal"
+        }
+      ],
+      "what": "The password of the user of the local JHipster Control Center; its image reads it."
+    },
+    {
+      "name": "SPRING_CLOUD_DISCOVERY_CLIENT_SIMPLE_INSTANCES_JHIPSTERSAMPLEAPPLICATION_0_URI",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/main/docker/jhipster-control-center.yml:46",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "src/main/docker/jhipster-control-center.yml:46",
+          "how": "literal"
+        }
+      ],
+      "what": "Where JHipster Control Center finds the application: port 8080 of the host."
+    },
+    {
+      "name": "LOGGING_FILE_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "src/main/docker/jhipster-control-center.yml:47",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "compose",
+          "at": "src/main/docker/jhipster-control-center.yml:47",
+          "how": "literal"
+        }
+      ],
+      "what": "The log file of JHipster Control Center in its container."
     }
   ],
   "logins": [
@@ -2702,13 +3735,14 @@
       },
       "role": "ROLE_ADMIN",
       "needed_for": [
-        "tests of jhipster-sample-application (Cypress)",
         "Sign-in",
         "User list",
+        "User view",
         "User creation",
         "User update",
         "User deletion",
         "Authority list",
+        "Authority view",
         "Authority creation",
         "Authority deletion",
         "Metrics view",
@@ -2719,7 +3753,7 @@
         "H2 console opening"
       ],
       "what": "The Sign in form with the administrator account Liquibase loads at start from the initial data.",
-      "note": "the file of the initial data (liquibase/data/user.csv) was not opened: that the account exists is said by cypress.config.ts:14 and by the message of the start page (global.json:55)"
+      "note": "the account and its two roles are rows of the initial data (liquibase/data/user.csv:2, user_authority.csv:2 and :3); cypress.config.ts:14 and the message of the start page (global.json:55) name it too Command context · tests of jhipster-sample-application (Cypress)."
     },
     {
       "interface": "Web app",
@@ -2740,23 +3774,26 @@
       },
       "role": "ROLE_USER",
       "needed_for": [
-        "tests of jhipster-sample-application (Cypress)",
         "Sign-in",
+        "Automatic sign-in at start",
         "Sign-out",
         "Password change",
         "Profile update",
         "Bank Account list",
+        "Bank Account view",
         "Bank Account save",
         "Bank Account deletion",
         "Label list",
+        "Label view",
         "Label save",
         "Label deletion",
         "Operation list",
+        "Operation view",
         "Operation save",
         "Operation deletion"
       ],
       "what": "The same form with the user account of the initial data.",
-      "note": "cypress.config.ts:16 names the account"
+      "note": "the account is a row of the initial data (liquibase/data/user.csv:3); cypress.config.ts:16 names it too Command context · tests of jhipster-sample-application (Cypress)."
     },
     {
       "interface": "Web app",
@@ -2791,12 +3828,32 @@
         "at": "src/main/resources/config/liquibase/changelog/00000000000000_initial_schema.xml:88"
       },
       "needed_for": [
-        "tests of io.github.jhipster.sample:jhipster-sample-application (Gatling)",
-        "tests of jhipster-sample-application (Cypress, cy.login)",
         "Token check on every request",
         "Load tests of the API"
       ],
-      "what": "A client of the API asks POST /api/authenticate for a JWT with the credentials of an account and sends it as Bearer on every request."
+      "what": "A client of the API asks POST /api/authenticate for a JWT with the credentials of an account and sends it as Bearer on every request.",
+      "note": "Command context · tests of io.github.jhipster.sample:jhipster-sample-application (Gatling), tests of jhipster-sample-application (Cypress, cy.login)."
+    },
+    {
+      "interface": "H2 console",
+      "unit": "io.github.jhipster.sample:jhipster-sample-application",
+      "method": "form",
+      "at": "src/main/java/io/github/jhipster/sample/config/SecurityConfiguration.java:91",
+      "has": "requestMatchers(\"/h2-console/**\").permitAll()",
+      "account": {
+        "from": "fixture",
+        "user": "jhipsterSampleApplication",
+        "env": [
+          "SPRING_DATASOURCE_USERNAME",
+          "SPRING_DATASOURCE_PASSWORD"
+        ],
+        "at": "src/main/resources/config/application-secret-samples.yml:27"
+      },
+      "needed_for": [
+        "H2 console opening"
+      ],
+      "what": "The connection form of the H2 console, with the user of the in-memory database and an empty password; the server lets the page through without a session, in dev only.",
+      "note": "the saved connection of the console names the same database and user (src/main/resources/.h2.server.properties:2)"
     }
   ],
   "gaps": [
@@ -2807,12 +3864,6 @@
       "why": "it runs in the browser: there is no attach convention of its runtime to propose. The development build has source maps (angular.json:71)"
     },
     {
-      "class": "no_unit_tests",
-      "unit": "jhipster-sample-application",
-      "what": "the npm package (manifest package.json) has for itself only the Cypress interface tests",
-      "why": "the *.spec.ts unit tests belong to the Angular project (manifest angular.json), which has the same name and the same root"
-    },
-    {
       "class": "no_ui_tests",
       "unit": "io.github.jhipster.sample:jhipster-sample-application",
       "what": "the H2 console has no interface test",
@@ -2821,14 +3872,14 @@
     {
       "class": "other_kind",
       "unit": "jhipster-sample-application",
-      "what": "lint (package.json:59), lint:fix (60), prettier:check (62), prettier:format (63), clean-www (33), cleanup (34), prepare (61, husky)",
-      "why": "lint, format, cleaning of the build folders and git hooks: none of the five kinds"
+      "what": "lint (package.json:59), lint:fix (60), prettier:check (62), prettier:format (63), clean-www (33), cleanup (34), and lint-staged in the pre-commit hook (.husky/pre-commit:6)",
+      "why": "lint, format and cleaning of the build folders: none of the six kinds"
     },
     {
       "class": "other_kind",
       "unit": "io.github.jhipster.sample:jhipster-sample-application",
-      "what": "backend:info (package.json:14), backend:doc:test (13, javadoc), backend:nohttp:test (15, checkstyle), docker:db:down (37), ci:e2e:teardown and ci:e2e:teardown:docker (28, 29, and the CI step at line 41 of the workflow); from the README the SonarQube analysis (README.md:213, README.md:219, with the Compose file of README.md:203) and the start of JHipster Control Center (README.md:143)",
-      "why": "checks, documentation, stopping of the containers, quality analysis and tools of others beside the application: none of the five kinds. The schema has no command: Liquibase applies it at start (LiquibaseConfiguration.java:59)"
+      "what": "backend:info (package.json:14), backend:doc:test (13, javadoc), backend:nohttp:test (15, checkstyle); the stops of the containers docker:db:down (37), ci:e2e:teardown and ci:e2e:teardown:docker (28, 29, and the CI step at line 41 of the workflow) and docker compose down (README.md:244); the SonarQube analysis (README.md:213, README.md:219)",
+      "why": "checks, documentation, stopping of the containers and quality analysis: none of the six kinds. The start of the local SonarQube is a command of this file"
     },
     {
       "class": "secret_in_source",
@@ -2839,14 +3890,14 @@
     {
       "class": "secret_in_source",
       "unit": "io.github.jhipster.sample:jhipster-sample-application",
-      "what": "credentials written in the Compose files and in the tests: src/main/docker/jhipster-control-center.yml:43 and :45, src/main/docker/monitoring.yml:22, src/test/resources/config/application.yml:79, src/test/resources/config/application-testdev.yml:16, and line 52 of the three Gatling simulations (src/test/java/gatling/simulations/BankAccountGatlingTest.java:52)",
-      "why": "they are literal values for local or test use, not variables; the README also puts those of SonarQube on the command line (README.md:213)"
+      "what": "credentials written in the Compose files and in the tests: src/main/docker/jhipster-control-center.yml:43 and :45, src/main/docker/monitoring.yml:22, src/test/resources/config/application.yml:79, and line 52 of the three Gatling simulations (src/test/java/gatling/simulations/BankAccountGatlingTest.java:52)",
+      "why": "they are literal values for local or test use; the README also puts those of SonarQube on the command line (README.md:213). Every place is in secrets.json"
     },
     {
       "class": "secret_in_source",
       "unit": "io.github.jhipster.sample:jhipster-sample-application",
-      "what": "the secret the JWTs are signed with is in a tracked configuration file, src/main/resources/config/application-secret-samples.yml, active with the Spring profile secret-samples (which dev includes, application.yml:108); the file was not opened, nor application-tls.yml and config/tls/keystore.p12",
-      "why": "the name of the property comes from the code that reads it (SecurityJwtConfiguration.java:25): jhipster.security.authentication.jwt.base64-secret"
+      "what": "the key the JWTs are signed with is in tracked files: src/main/resources/config/application-secret-samples.yml:20, active with the Spring profile secret-samples (which dev includes, application.yml:108), and .yo-rc.json:31; the password of the TLS key store is in application-tls.yml:13, beside the key store config/tls/keystore.p12",
+      "why": "they are the samples of the generator, for local use: application-secret-samples.yml:11 says so. SecurityJwtConfiguration.java:25 reads the key"
     },
     {
       "class": "external_account_required",
@@ -2856,33 +3907,21 @@
     },
     {
       "class": "not_established",
-      "unit": "io.github.jhipster.sample:jhipster-sample-application",
-      "what": "which user the prod profile connects to Postgres with outside Docker Compose, and which data open the H2 console",
-      "why": "application-prod.yml has only the address (line 36); app.yml gives the user with SPRING_DATASOURCE_USERNAME (line 11). The saved settings of the console are in src/main/resources/.h2.server.properties, not opened"
-    },
-    {
-      "class": "not_established",
-      "unit": "io.github.jhipster.sample:jhipster-sample-application",
-      "what": "where a plain prod start (java -jar target/*.jar, README.md:123) takes the secret the JWTs are signed with",
-      "why": "SecurityJwtConfiguration.java:25 reads jhipster.security.authentication.jwt.base64-secret without a default, and the only file of the main configuration that names it is the secret-samples profile file (not opened), which prod alone does not activate. No line names an environment variable for it for the application: jhipster-control-center.yml:45 names one for the Control Center's own container"
+      "unit": null,
+      "what": "what JHI_DISABLE_WEBPACK_LOGS is for (github-actions.yml:13)",
+      "why": "no other tracked file names it (searched in the whole checkout) and the web app is built with esbuild (angular.json:21), not with webpack: whether an installed package reads it is not known"
     },
     {
       "class": "not_established",
       "unit": null,
-      "what": "who reads the five variables of the environment of the CI job (github-actions.yml:10, :11, :12, :13, :14), and the *_FILE variants of the variables entrypoint.sh reads under a composed name (entrypoint.sh:11)",
-      "why": "no line of the project reads the first (Spring Boot and the Angular CLI do); the second have no name written in the code: they are not entries of environment"
-    },
-    {
-      "class": "not_established",
-      "unit": null,
-      "what": "the workflow asks for Node 20.15.0 and Java 17.x (github-actions.yml:19, github-actions.yml:23), while package.json asks for node >=24.21.0 (package.json:147) and pom.xml for java.version 21 (pom.xml:26)",
-      "why": "read, not run: whether the pipeline passes with those versions is not known"
+      "what": "whether the pipeline passes as it is written: it sets Java 17.x and Node 20.15.0 (github-actions.yml:23, github-actions.yml:19), while the enforcer rule accepts only JDK 21 and 25 (pom.xml:484) and package.json asks for node >=24.21.0 (package.json:147)",
+      "why": "read together, the lines say that the Maven steps before the end-to-end package stop at the enforcer, which only ci:e2e:package skips (package.json:22); no run was read"
     },
     {
       "class": "not_established",
       "unit": "io.github.jhipster.sample:jhipster-sample-application",
-      "what": "whether a start with the prod profile brings up Postgres by itself through Spring Boot's Docker Compose support (application.yml:98, application.yml:100)",
-      "why": "it depends on the dependency spring-boot-docker-compose being there, which is in the Maven profile docker-compose (pom.xml:901), active only when no other profile is given: a rule of Maven, not a line of the project. In dev it is off (application-dev.yml:32)"
+      "what": "how the application is put in production: no file publishes or deploys it",
+      "why": "searched in the only workflow, the scripts, pom.xml, the Compose files and the README: the image stays in the local Docker daemon (jib:dockerBuild, package.json:49), pom.xml has no distributionManagement, and the README only says that the war goes to an application server (README.md:132)"
     }
   ]
 }

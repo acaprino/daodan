@@ -28,6 +28,11 @@
    "evidence": "docker-compose.yml#L9"
   },
   {
+   "name": "MariaDB",
+   "kind": "database",
+   "evidence": ".forgejo/workflows/test-migrations.yml#L25"
+  },
+  {
    "name": "MailHog",
    "kind": "mail",
    "evidence": "docker-compose.yml#L50"
@@ -126,12 +131,26 @@
    "name": "diagrams.net",
    "kind": "api",
    "evidence": "app/Util/CspService.php#L231"
+  },
+  {
+   "name": "Crowdin",
+   "kind": "localization",
+   "evidence": ".forgejo/workflows/sync-translations.yml#L23"
+  },
+  {
+   "name": "Snyk",
+   "kind": "security",
+   "evidence": ".forgejo/workflows/update-snyk.yml#L22"
+  },
+  {
+   "name": "Docker Hub",
+   "kind": "registry",
+   "evidence": "dev/docker/Dockerfile#L1"
   }
  ],
  "unknown": [
   "languages",
   "excluded",
-  "units",
   "workspace",
   "toolchains",
   "dependencies",
@@ -141,10 +160,11 @@
   "the npm package has no name, so its unit is referred to by the root; composer.json is the unit bookstackapp/bookstack in the same folder",
   "the services are documented in .env.example.complete, not in .env.example, which lists only the database and mail settings",
   "docker-compose.yml is for development: it starts MySQL and MailHog; the node service is the project's own build container",
+  "MariaDB runs only in the migration test and in dev/docker/db-testing/run.sh, through the MySQL connection: the application names no MariaDB connection",
   "the ten OAuth providers come from laravel/socialite and socialiteproviders/* packages, each enabled by its *_APP_ID variable",
   "Gravatar and diagrams.net are default URLs in code, both turned off by DISABLE_EXTERNAL_SERVICES",
   "the JavaScript is built by esbuild from dev/build/esbuild.mjs and the styles by Sass: there is no Vite or webpack; Jest is the only JavaScript test framework",
-  "only frameworks and services are measured; the other facets are in unknown"
+  "only frameworks, services and units are measured; the other facets are in unknown"
  ],
  "cases": [
   "service-in-infra",

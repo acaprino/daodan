@@ -9,13 +9,23 @@
       "tool": "go",
       "lockfile": null,
       "languages": [
-        "go"
+        "go",
+        "shell",
+        "powershell",
+        "fish",
+        "nix",
+        "objective-c"
       ],
       "toolchains": [
         {
           "tool": "go",
           "version": "1.26.0",
           "declared_in": "go.mod:3"
+        },
+        {
+          "tool": "golangci-lint",
+          "version": "v2.15.0",
+          "declared_in": ".github/workflows/superfile-build-test.yml:69"
         }
       ],
       "technologies": [
@@ -24,7 +34,17 @@
         "Bubbles",
         "Lip Gloss",
         "urfave-cli",
-        "testify"
+        "testify",
+        "go-toml",
+        "gopsutil",
+        "go-exiftool",
+        "go-zoxide",
+        "xtractr",
+        "fzf-lib",
+        "ansichroma",
+        "golangcilint",
+        "nix",
+        "gomod2nix"
       ],
       "runnable": true,
       "description": "superfile (spf), a terminal file manager in Go built on Bubble Tea.",
@@ -42,7 +62,13 @@
       "lockfile": "website/pnpm-lock.yaml",
       "languages": [
         "javascript",
-        "astro"
+        "typescript",
+        "astro",
+        "mdx",
+        "markdown",
+        "css",
+        "shell",
+        "powershell"
       ],
       "toolchains": [
         {
@@ -57,34 +83,343 @@
         }
       ],
       "technologies": [
-        "Astro",
+        "astro",
+        "mdx",
         "Pagefind",
+        "sharp",
+        "remark-directive",
         "prettier"
       ],
       "runnable": false,
-      "description": "The Astro Starlight documentation website of superfile.",
+      "description": "The Astro website of superfile: home page, brand page and documentation of the current and released versions.",
       "category": "support",
       "kind": "docs",
       "surfaces": []
+    },
+    {
+      "name": null,
+      "root": "testsuite",
+      "manifest": "testsuite/requirements.txt",
+      "tool": "pip",
+      "lockfile": null,
+      "languages": [
+        "python"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": "3.15",
+          "declared_in": ".github/workflows/testsuite-run.yml:39"
+        }
+      ],
+      "technologies": [
+        "python",
+        "pip",
+        "libtmux",
+        "pyautogui",
+        "pyperclip",
+        "assertpy"
+      ],
+      "runnable": false,
+      "description": "End-to-end tests that drive the built spf program through tmux, or through simulated keys on Windows.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
     }
   ],
-  "module_edges": [],
+  "module_edges": [
+    {
+      "from": "superfile-website",
+      "to": "github.com/yorukot/superfile",
+      "kind": "assets",
+      "at": "website/src/lib/themes.ts:15",
+      "via": "the site reads the shipped theme files at build time"
+    },
+    {
+      "from": "superfile-website",
+      "to": "github.com/yorukot/superfile",
+      "kind": "docs",
+      "at": "website/src/content/docs/configure/superfile-config.mdx:409",
+      "via": "the docs embed config.toml, hotkeys.toml, a theme and the cd_on_quit functions through code.astro; notice.md and security.md of the docs are links to NOTICE.md and SECURITY.md of the root"
+    },
+    {
+      "from": "testsuite",
+      "to": "github.com/yorukot/superfile",
+      "kind": "tests",
+      "at": "testsuite/core/tmux_manager.py:53",
+      "via": "starts bin/spf in a tmux session and sends keys to it"
+    },
+    {
+      "from": "testsuite",
+      "to": "github.com/yorukot/superfile",
+      "kind": "config",
+      "at": "testsuite/core/test_constants.py:20",
+      "via": "runs spf with the shipped config.toml and hotkeys.toml"
+    },
+    {
+      "from": "github.com/yorukot/superfile",
+      "to": "testsuite",
+      "kind": "launches",
+      "at": "dev.sh:284",
+      "via": "dev.sh --testsuite runs the testsuite after the build"
+    }
+  ],
   "externals": [
     {
       "name": "Local filesystem",
       "type": "filesystem",
-      "declared_in": "src/internal/ui/filepanel/get_elements.go:18"
+      "declared_in": "src/internal/ui/filepanel/get_elements.go:18",
+      "used_by": [
+        "src/internal/file_operations.go",
+        "src/internal/file_operations_compress.go",
+        "src/internal/file_operations_extract.go",
+        "src/internal/handle_file_operations.go",
+        "src/internal/handle_modal.go",
+        "src/internal/ui/filepanel/get_elements.go"
+      ]
     },
     {
       "name": "Interactive terminal",
       "type": "dispositivo",
-      "declared_in": "src/internal/model.go:600"
+      "declared_in": "src/internal/model.go:508",
+      "used_by": [
+        "src/internal/model.go"
+      ]
     },
     {
       "name": "Github Actions",
       "type": "servizio o API",
       "registry": "github.actions",
-      "declared_in": ".github/workflows/superfile-build-test.yml:55"
+      "declared_in": ".github/workflows/superfile-build-test.yml:55",
+      "used_by": [
+        ".github/workflows/default-pr-labels.yml",
+        ".github/workflows/first-interaction.yml",
+        ".github/workflows/go-mod-tidy.yml",
+        ".github/workflows/labeler.yml",
+        ".github/workflows/lint-pr-title.yml",
+        ".github/workflows/mirror.yml",
+        ".github/workflows/notice.yml",
+        ".github/workflows/superfile-build-test.yml",
+        ".github/workflows/testsuite-run.yml",
+        ".github/workflows/update-gomod2nix.yml",
+        ".github/workflows/website-ci.yml",
+        ".github/workflows/winget.yml"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "registry": "github",
+      "declared_in": "src/config/fixed_variable.go:21",
+      "used_by": [
+        ".github/workflows/default-pr-labels.yml",
+        ".github/workflows/update-gomod2nix.yml",
+        "src/cmd/main.go",
+        "website/public/install.ps1",
+        "website/public/install.sh",
+        "website/scripts/sync-versions.mjs",
+        "website/src/scripts/github-stats.ts"
+      ]
+    },
+    {
+      "name": "ExifTool",
+      "type": "altro",
+      "declared_in": "src/internal/config_function.go:67",
+      "used_by": [
+        "src/internal/config_function.go",
+        "src/internal/ui/metadata/metadata.go"
+      ]
+    },
+    {
+      "name": "zoxide",
+      "type": "altro",
+      "declared_in": "src/internal/config_function.go:80",
+      "used_by": [
+        "src/internal/config_function.go",
+        "src/internal/model.go",
+        "src/internal/ui/zoxide/model.go"
+      ]
+    },
+    {
+      "name": "FFmpeg",
+      "type": "altro",
+      "registry": "ffmpeg",
+      "declared_in": "src/pkg/file_preview/thumbnail_generator.go:43",
+      "used_by": [
+        "src/pkg/file_preview/thumbnail_generator.go"
+      ]
+    },
+    {
+      "name": "Poppler pdftoppm",
+      "type": "altro",
+      "declared_in": "src/pkg/file_preview/thumbnail_generator.go:87",
+      "used_by": [
+        "src/pkg/file_preview/thumbnail_generator.go"
+      ]
+    },
+    {
+      "name": "Ghostscript",
+      "type": "altro",
+      "declared_in": "src/pkg/file_preview/thumbnail_generator.go:125",
+      "used_by": [
+        "src/pkg/file_preview/thumbnail_generator.go"
+      ]
+    },
+    {
+      "name": "bat",
+      "type": "altro",
+      "declared_in": "src/internal/ui/preview/render_utils.go:31",
+      "used_by": [
+        "src/internal/ui/preview/render_utils.go"
+      ]
+    },
+    {
+      "name": "Command shell",
+      "type": "altro",
+      "declared_in": "src/pkg/utils/shell_utils.go:16",
+      "used_by": [
+        "src/pkg/utils/shell_utils.go"
+      ]
+    },
+    {
+      "name": "Text editor",
+      "type": "altro",
+      "declared_in": "src/internal/handle_file_operations.go:525",
+      "used_by": [
+        "src/internal/handle_file_operations.go"
+      ]
+    },
+    {
+      "name": "System opener",
+      "type": "altro",
+      "declared_in": "src/internal/handle_panel_movement.go:75",
+      "used_by": [
+        "src/internal/handle_panel_movement.go"
+      ]
+    },
+    {
+      "name": "System clipboard",
+      "type": "dispositivo",
+      "declared_in": "src/internal/default_config.go:36",
+      "used_by": [
+        "src/internal/default_config.go",
+        "src/internal/handle_file_operations.go",
+        "website/src/scripts/copy.ts"
+      ]
+    },
+    {
+      "name": "System trash",
+      "type": "filesystem",
+      "declared_in": "src/config/fixed_variable.go:60",
+      "used_by": [
+        "src/config/fixed_variable.go",
+        "src/internal/handle_file_operations.go"
+      ]
+    },
+    {
+      "name": "giscus",
+      "type": "servizio o API",
+      "declared_in": "website/src/components/Giscus.astro:34",
+      "used_by": [
+        "website/src/components/Giscus.astro"
+      ]
+    },
+    {
+      "name": "Youtube",
+      "type": "servizio o API",
+      "registry": "youtube",
+      "declared_in": "website/src/components/home/Videos.astro:166",
+      "used_by": [
+        "website/src/components/home/Videos.astro",
+        "website/src/lib/videos.ts"
+      ]
+    },
+    {
+      "name": "Google Fonts",
+      "type": "servizio o API",
+      "registry": "googlefonts",
+      "declared_in": "website/src/components/Head.astro:47",
+      "used_by": [
+        "website/src/components/Head.astro"
+      ]
+    },
+    {
+      "name": "Google Analytics",
+      "type": "servizio o API",
+      "registry": "google.analytics",
+      "declared_in": "website/src/components/Head.astro:52",
+      "used_by": [
+        "website/src/components/Head.astro"
+      ]
+    },
+    {
+      "name": "jsDelivr",
+      "type": "servizio o API",
+      "registry": "jsdelivr",
+      "declared_in": "website/src/components/Head.astro:54",
+      "used_by": [
+        "website/src/components/Head.astro"
+      ]
+    },
+    {
+      "name": "Umami",
+      "type": "servizio o API",
+      "declared_in": "website/src/components/Head.astro:55",
+      "used_by": [
+        "website/src/components/Head.astro"
+      ]
+    },
+    {
+      "name": "gthanks",
+      "type": "servizio o API",
+      "declared_in": "website/src/components/home/Contributing.astro:21",
+      "used_by": [
+        "website/src/components/home/Contributing.astro",
+        "website/src/content/docs/special-thanks.mdx"
+      ]
+    },
+    {
+      "name": "WinGet community repository",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/winget.yml:13",
+      "used_by": [
+        ".github/workflows/winget.yml"
+      ]
+    },
+    {
+      "name": "Codeberg",
+      "type": "servizio o API",
+      "declared_in": ".github/workflows/mirror.yml:21",
+      "used_by": [
+        ".github/workflows/mirror.yml"
+      ]
+    },
+    {
+      "name": "Renovate",
+      "type": "servizio o API",
+      "registry": "renovate",
+      "declared_in": ".github/renovate.json:3",
+      "used_by": [
+        ".github/renovate.json"
+      ]
+    },
+    {
+      "name": "tmux",
+      "type": "altro",
+      "declared_in": "testsuite/core/tmux_manager.py:40",
+      "used_by": [
+        "testsuite/core/tmux_manager.py",
+        ".github/workflows/testsuite-run.yml"
+      ]
+    },
+    {
+      "name": "go-licenses",
+      "type": "altro",
+      "declared_in": "scripts/generate_notice.go:71",
+      "used_by": [
+        "scripts/generate_notice.go",
+        ".github/workflows/notice.yml"
+      ]
     }
   ],
   "entry_points": {
@@ -93,6 +428,54 @@
         "module": "github.com/yorukot/superfile",
         "symbol": "main.go::main",
         "at": "main.go:14"
+      },
+      {
+        "module": "github.com/yorukot/superfile",
+        "command": "spf path-list",
+        "role": "Prints the paths of the settings, hotkeys, log and data files; --lastdir-file prints only the lastdir path",
+        "at": "src/cmd/main.go:45"
+      },
+      {
+        "module": "github.com/yorukot/superfile",
+        "command": "spf --debug-info",
+        "role": "Prints a diagnostic report and exits",
+        "at": "src/cmd/main.go:98"
+      },
+      {
+        "module": "github.com/yorukot/superfile",
+        "command": "spf --fix-hotkeys",
+        "role": "Adds the missing hotkeys to the hotkeys file",
+        "at": "src/cmd/main.go:104"
+      },
+      {
+        "module": "github.com/yorukot/superfile",
+        "command": "spf --fix-config-file",
+        "role": "Adds the missing settings to the settings file",
+        "at": "src/cmd/main.go:110"
+      },
+      {
+        "module": "github.com/yorukot/superfile",
+        "command": "spf --print-last-dir",
+        "role": "Prints the last folder on exit",
+        "at": "src/cmd/main.go:116"
+      },
+      {
+        "module": "github.com/yorukot/superfile",
+        "command": "spf --chooser-file <path>",
+        "role": "Writes the chosen paths to a file and quits",
+        "at": "src/cmd/main.go:134"
+      },
+      {
+        "module": "github.com/yorukot/superfile",
+        "command": "spf --with-config-override key=value",
+        "role": "Changes settings for one run",
+        "at": "src/cmd/main.go:140"
+      },
+      {
+        "module": "testsuite",
+        "command": "python testsuite/main.py",
+        "role": "Runs the end-to-end tests on bin/spf",
+        "at": "testsuite/main.py:58"
       }
     ],
     "web": [
@@ -100,13 +483,155 @@
         "module": "superfile-website",
         "at": "website/src/pages/index.astro",
         "name": "Astro home page"
+      },
+      {
+        "module": "superfile-website",
+        "at": "website/src/pages/branding.astro",
+        "name": "Brand page with the logo files"
+      },
+      {
+        "module": "superfile-website",
+        "at": "website/src/pages/404.astro",
+        "name": "Page not found"
+      },
+      {
+        "module": "superfile-website",
+        "at": "website/src/pages/[...slug].astro",
+        "name": "Documentation pages: 29 pages of the current docs, and those of every release tag, generated at build time"
       }
     ],
     "test": [
       {
         "module": "github.com/yorukot/superfile",
         "symbol": "src/internal/ui/filepanel/utils_test.go::TestGetChildCount",
-        "at": "src/internal/ui/filepanel/utils_test.go:78"
+        "at": "src/internal/ui/filepanel/utils_test.go:78",
+        "what": "One test, as an example. The module has 54 Go test files."
+      },
+      {
+        "module": "testsuite",
+        "runner": "own runner on tmux or pyautogui",
+        "at": "testsuite/core/runner.py:72",
+        "scope": "testsuite/tests",
+        "what": "12 end-to-end test files"
+      }
+    ],
+    "script": [
+      {
+        "module": "github.com/yorukot/superfile",
+        "at": "dev.sh:1",
+        "what": "Tidies, formats, lints, tests and builds the program, then runs the testsuite on request"
+      },
+      {
+        "module": "github.com/yorukot/superfile",
+        "at": "build.sh:7",
+        "what": "Builds bin/spf"
+      },
+      {
+        "module": "github.com/yorukot/superfile",
+        "at": "release/release.sh:1",
+        "what": "Builds the archives of a version for three systems and two architectures; runs only on macOS"
+      },
+      {
+        "module": "github.com/yorukot/superfile",
+        "at": "release/remove_all_spf_config.sh:3",
+        "what": "Removes the settings and data of superfile from the computer, before a release check"
+      },
+      {
+        "module": "github.com/yorukot/superfile",
+        "at": "scripts/generate_notice.go:34",
+        "what": "Writes NOTICE.md from the licences of the Go dependencies"
+      },
+      {
+        "module": "github.com/yorukot/superfile",
+        "at": "cd_on_quit/cd_on_quit.sh:1",
+        "what": "Shell function that follows superfile to its last folder; the fish and PowerShell versions stand beside it"
+      },
+      {
+        "module": "superfile-website",
+        "at": "website/scripts/sync-versions.mjs:124",
+        "what": "Copies the docs of every release tag to website/.versions"
+      },
+      {
+        "module": "superfile-website",
+        "at": "website/public/install.sh:89",
+        "what": "Published install script for Linux and macOS"
+      },
+      {
+        "module": "superfile-website",
+        "at": "website/public/install.ps1:133",
+        "what": "Published install script for Windows"
+      },
+      {
+        "module": "superfile-website",
+        "at": "website/public/uninstall.sh:52",
+        "what": "Published uninstall script for Linux and macOS"
+      },
+      {
+        "module": "superfile-website",
+        "at": "website/public/uninstall.ps1:43",
+        "what": "Published uninstall script for Windows"
+      }
+    ],
+    "workflow": [
+      {
+        "module": "github.com/yorukot/superfile",
+        "at": ".github/workflows/superfile-build-test.yml:3",
+        "what": "Push to main and pull requests: build, Go tests, format and golangci-lint on three systems"
+      },
+      {
+        "module": "testsuite",
+        "at": ".github/workflows/testsuite-run.yml:3",
+        "what": "Push to main and pull requests: builds the program and runs the Python testsuite on Ubuntu"
+      },
+      {
+        "module": "superfile-website",
+        "at": ".github/workflows/website-ci.yml:3",
+        "what": "Changes of the website or of the files it embeds: format check and build"
+      },
+      {
+        "module": "github.com/yorukot/superfile",
+        "at": ".github/workflows/winget.yml:5",
+        "what": "Published release: submits the package to WinGet"
+      },
+      {
+        "module": "github.com/yorukot/superfile",
+        "at": ".github/workflows/mirror.yml:5",
+        "what": "Every push: copies the refs to Codeberg"
+      },
+      {
+        "module": "github.com/yorukot/superfile",
+        "at": ".github/workflows/update-gomod2nix.yml:3",
+        "what": "Push that changes go.mod or go.sum: regenerates and commits gomod2nix.toml"
+      },
+      {
+        "module": "github.com/yorukot/superfile",
+        "at": ".github/workflows/notice.yml:3",
+        "what": "Changes of the Go modules or of the notice files: checks that NOTICE.md is up to date"
+      },
+      {
+        "module": "github.com/yorukot/superfile",
+        "at": ".github/workflows/go-mod-tidy.yml:3",
+        "what": "Changes of Go code or modules: checks go.mod and go.sum"
+      },
+      {
+        "module": "github.com/yorukot/superfile",
+        "at": ".github/workflows/first-interaction.yml:3",
+        "what": "First issue or pull request of a person: welcome message"
+      },
+      {
+        "module": "github.com/yorukot/superfile",
+        "at": ".github/workflows/labeler.yml:3",
+        "what": "Pull request: labels by changed files"
+      },
+      {
+        "module": "github.com/yorukot/superfile",
+        "at": ".github/workflows/default-pr-labels.yml:3",
+        "what": "Pull request opened: label awaiting pr review"
+      },
+      {
+        "module": "github.com/yorukot/superfile",
+        "at": ".github/workflows/lint-pr-title.yml:3",
+        "what": "Pull request opened or edited: checks the title"
       }
     ]
   },
@@ -120,14 +645,536 @@
       "what": "Enumerates entries for the active directory pane."
     },
     {
-      "caller": "src/internal/model.go:600",
-      "at": "src/internal/model.go:600",
+      "caller": "src/internal/model.go:508",
+      "at": "src/internal/model.go:508",
       "to": "Interactive terminal",
       "kind": "terminal frame",
-      "what": "Builds the file manager frame displayed by Bubble Tea."
+      "what": "Hands the drawn frame to Bubble Tea."
+    },
+    {
+      "caller": "src/internal/file_operations.go:150",
+      "at": "src/internal/file_operations.go:150",
+      "to": "Local filesystem",
+      "kind": "file write",
+      "what": "Copies the content of a file."
+    },
+    {
+      "caller": "src/internal/file_operations.go:57",
+      "at": "src/internal/file_operations.go:57",
+      "to": "Local filesystem",
+      "kind": "file write",
+      "what": "Moves an item on the same partition."
+    },
+    {
+      "caller": "src/internal/handle_modal.go:35",
+      "at": "src/internal/handle_modal.go:35",
+      "to": "Local filesystem",
+      "kind": "file write",
+      "what": "Creates a file; line 42 creates a folder."
+    },
+    {
+      "caller": "src/internal/handle_modal.go:145",
+      "at": "src/internal/handle_modal.go:145",
+      "to": "Local filesystem",
+      "kind": "file write",
+      "what": "Renames an item."
+    },
+    {
+      "caller": "src/internal/handle_file_operations.go:191",
+      "at": "src/internal/handle_file_operations.go:191",
+      "to": "Local filesystem",
+      "kind": "file write",
+      "what": "Deletes items permanently."
+    },
+    {
+      "caller": "src/internal/file_operations_compress.go:105",
+      "at": "src/internal/file_operations_compress.go:105",
+      "to": "Local filesystem",
+      "kind": "file write",
+      "what": "Writes a zip archive."
+    },
+    {
+      "caller": "src/internal/file_operations_extract.go:30",
+      "at": "src/internal/file_operations_extract.go:30",
+      "to": "Local filesystem",
+      "kind": "file write",
+      "what": "Extracts an archive."
+    },
+    {
+      "caller": "src/internal/handle_file_operations.go:194",
+      "at": "src/internal/handle_file_operations.go:194",
+      "to": "System trash",
+      "kind": "file write",
+      "what": "Moves an item to the trash."
+    },
+    {
+      "caller": "src/cmd/main.go:322",
+      "at": "src/cmd/main.go:322",
+      "to": "GitHub",
+      "kind": "https request",
+      "path": "/repos/yorukot/superfile/releases/latest",
+      "what": "Asks for the latest release."
+    },
+    {
+      "caller": "src/internal/ui/metadata/metadata.go:165",
+      "at": "src/internal/ui/metadata/metadata.go:165",
+      "to": "ExifTool",
+      "kind": "child process",
+      "what": "Reads the metadata of the item under the cursor."
+    },
+    {
+      "caller": "src/internal/config_function.go:124",
+      "at": "src/internal/config_function.go:124",
+      "to": "zoxide",
+      "kind": "child process",
+      "what": "Looks up a start folder that does not exist."
+    },
+    {
+      "caller": "src/internal/ui/zoxide/model.go:121",
+      "at": "src/internal/ui/zoxide/model.go:121",
+      "to": "zoxide",
+      "kind": "child process",
+      "what": "Lists the folders for the typed words."
+    },
+    {
+      "caller": "src/internal/model.go:484",
+      "at": "src/internal/model.go:484",
+      "to": "zoxide",
+      "kind": "child process",
+      "what": "Records a visited folder."
+    },
+    {
+      "caller": "src/pkg/file_preview/thumbnail_generator.go:59",
+      "at": "src/pkg/file_preview/thumbnail_generator.go:59",
+      "to": "FFmpeg",
+      "kind": "child process",
+      "what": "Extracts a frame of a video."
+    },
+    {
+      "caller": "src/pkg/file_preview/thumbnail_generator.go:94",
+      "at": "src/pkg/file_preview/thumbnail_generator.go:94",
+      "to": "Poppler pdftoppm",
+      "kind": "child process",
+      "what": "Renders the first page of a PDF."
+    },
+    {
+      "caller": "src/pkg/file_preview/thumbnail_generator.go:134",
+      "at": "src/pkg/file_preview/thumbnail_generator.go:134",
+      "to": "Ghostscript",
+      "kind": "child process",
+      "what": "Renders the first page of a PostScript file."
+    },
+    {
+      "caller": "src/internal/ui/preview/render_utils.go:33",
+      "at": "src/internal/ui/preview/render_utils.go:33",
+      "to": "bat",
+      "kind": "child process",
+      "what": "Highlights code for the preview."
+    },
+    {
+      "caller": "src/pkg/utils/shell_utils.go:34",
+      "at": "src/pkg/utils/shell_utils.go:34",
+      "to": "Command shell",
+      "kind": "child process",
+      "what": "Runs a command of the prompt."
+    },
+    {
+      "caller": "src/internal/handle_file_operations.go:527",
+      "at": "src/internal/handle_file_operations.go:527",
+      "to": "Text editor",
+      "kind": "child process",
+      "what": "Opens a file in the editor; line 563 opens a folder."
+    },
+    {
+      "caller": "src/internal/handle_panel_movement.go:102",
+      "at": "src/internal/handle_panel_movement.go:102",
+      "to": "System opener",
+      "kind": "child process",
+      "what": "Opens a file with its program; line 85 does it on Windows."
+    },
+    {
+      "caller": "src/internal/handle_file_operations.go:602",
+      "at": "src/internal/handle_file_operations.go:602",
+      "to": "System clipboard",
+      "kind": "clipboard write",
+      "what": "Copies a path."
+    },
+    {
+      "caller": "website/src/scripts/copy.ts:26",
+      "at": "website/src/scripts/copy.ts:26",
+      "to": "System clipboard",
+      "kind": "clipboard write",
+      "what": "Copies a command or a code block of the website from the browser."
+    },
+    {
+      "caller": "website/public/install.sh:43",
+      "at": "website/public/install.sh:43",
+      "to": "GitHub",
+      "kind": "https request",
+      "path": "/repos/yorukot/superfile/releases/latest",
+      "what": "Asks for the latest version."
+    },
+    {
+      "caller": "website/public/install.sh:89",
+      "at": "website/public/install.sh:89",
+      "to": "GitHub",
+      "kind": "https request",
+      "path": "/yorukot/superfile/releases/download/",
+      "what": "Downloads the release archive."
+    },
+    {
+      "caller": "website/public/install.ps1:133",
+      "at": "website/public/install.ps1:133",
+      "to": "GitHub",
+      "kind": "https request",
+      "path": "/yorukot/superfile/releases/download/",
+      "what": "Downloads the release archive."
+    },
+    {
+      "caller": "website/src/scripts/github-stats.ts:21",
+      "at": "website/src/scripts/github-stats.ts:21",
+      "to": "GitHub",
+      "kind": "https request",
+      "path": "/repos/yorukot/superfile",
+      "what": "Asks for stars, contributors and downloads from the browser."
+    },
+    {
+      "caller": "website/scripts/sync-versions.mjs:133",
+      "at": "website/scripts/sync-versions.mjs:133",
+      "to": "GitHub",
+      "kind": "git fetch",
+      "what": "Fetches the release tags in a shallow clone, from the remote origin."
+    },
+    {
+      "caller": "website/src/components/Giscus.astro:50",
+      "at": "website/src/components/Giscus.astro:50",
+      "to": "giscus",
+      "kind": "browser script",
+      "what": "Loads the comments of a page."
+    },
+    {
+      "caller": "website/src/components/home/Videos.astro:166",
+      "at": "website/src/components/home/Videos.astro:166",
+      "to": "Youtube",
+      "kind": "browser frame",
+      "what": "Plays a video."
+    },
+    {
+      "caller": "website/src/components/home/Videos.astro:18",
+      "at": "website/src/components/home/Videos.astro:18",
+      "to": "Youtube",
+      "kind": "browser image",
+      "what": "Draws the thumbnail of a video; website/src/lib/videos.ts:22 makes its address."
+    },
+    {
+      "caller": "website/src/components/Head.astro:47",
+      "at": "website/src/components/Head.astro:47",
+      "to": "Google Fonts",
+      "kind": "style sheet",
+      "what": "Loads the fonts of the site."
+    },
+    {
+      "caller": "website/src/components/Head.astro:54",
+      "at": "website/src/components/Head.astro:54",
+      "to": "jsDelivr",
+      "kind": "browser script",
+      "what": "Loads the analytics script."
+    },
+    {
+      "caller": "website/src/components/Head.astro:52",
+      "at": "website/src/components/Head.astro:52",
+      "to": "Google Analytics",
+      "kind": "browser event",
+      "what": "Sends the page view."
+    },
+    {
+      "caller": "website/src/components/Head.astro:55",
+      "at": "website/src/components/Head.astro:55",
+      "to": "Umami",
+      "kind": "browser event",
+      "what": "Sends the page view."
+    },
+    {
+      "caller": "website/src/components/home/Contributing.astro:21",
+      "at": "website/src/components/home/Contributing.astro:21",
+      "to": "gthanks",
+      "kind": "browser image",
+      "what": "Draws the contributors."
+    },
+    {
+      "caller": "website/src/content/docs/special-thanks.mdx:17",
+      "at": "website/src/content/docs/special-thanks.mdx:17",
+      "to": "gthanks",
+      "kind": "browser image",
+      "what": "Draws the contributors on the special thanks page."
+    },
+    {
+      "caller": ".github/workflows/winget.yml:13",
+      "at": ".github/workflows/winget.yml:13",
+      "to": "WinGet community repository",
+      "kind": "GitHub Action",
+      "what": "Submits a released version."
+    },
+    {
+      "caller": ".github/workflows/mirror.yml:19",
+      "at": ".github/workflows/mirror.yml:19",
+      "to": "Codeberg",
+      "kind": "git push",
+      "what": "Pushes every ref."
+    },
+    {
+      "caller": ".github/workflows/update-gomod2nix.yml:31",
+      "at": ".github/workflows/update-gomod2nix.yml:31",
+      "to": "GitHub",
+      "kind": "git push",
+      "what": "Commits the new gomod2nix.toml on the same branch."
+    },
+    {
+      "caller": ".github/workflows/default-pr-labels.yml:23",
+      "at": ".github/workflows/default-pr-labels.yml:23",
+      "to": "GitHub",
+      "kind": "gh command",
+      "what": "Labels a pull request."
+    },
+    {
+      "caller": "testsuite/core/tmux_manager.py:53",
+      "at": "testsuite/core/tmux_manager.py:53",
+      "to": "tmux",
+      "kind": "child process",
+      "what": "Starts spf in a session, through libtmux; line 65 sends the keys."
+    },
+    {
+      "caller": "scripts/generate_notice.go:71",
+      "at": "scripts/generate_notice.go:71",
+      "to": "go-licenses",
+      "kind": "child process",
+      "what": "Reports the licences of the Go dependencies of one system and architecture."
     }
   ],
-  "stores": {},
+  "stores": {
+    "config.toml": {
+      "kind": "filesystem",
+      "declared_in": "src/config/fixed_variable.go:65",
+      "writes": [
+        "src/cmd/main.go:206",
+        "src/pkg/utils/file_utils.go:184"
+      ],
+      "reads": [
+        "src/internal/common/load_config.go:28"
+      ],
+      "what": "Settings of the person, in the superfile folder of the configuration directory."
+    },
+    "hotkeys.toml": {
+      "kind": "filesystem",
+      "declared_in": "src/config/fixed_variable.go:66",
+      "writes": [
+        "src/cmd/main.go:210",
+        "src/pkg/utils/file_utils.go:184"
+      ],
+      "reads": [
+        "src/internal/common/load_config.go:139"
+      ],
+      "what": "Keys of the person."
+    },
+    "theme folder": {
+      "kind": "filesystem",
+      "declared_in": "src/config/fixed_variable.go:40",
+      "writes": [
+        "src/internal/common/load_config.go:319"
+      ],
+      "reads": [
+        "src/internal/common/load_config.go:220"
+      ],
+      "what": "Shipped themes, written again when the version changes, and the themes of the person."
+    },
+    "pinned.json": {
+      "kind": "filesystem",
+      "declared_in": "src/config/fixed_variable.go:46",
+      "writes": [
+        "src/internal/ui/sidebar/pinned.go:56"
+      ],
+      "reads": [
+        "src/internal/ui/sidebar/pinned.go:31"
+      ],
+      "what": "Pinned folders with their labels."
+    },
+    "toggleDotFile": {
+      "kind": "filesystem",
+      "declared_in": "src/config/fixed_variable.go:47",
+      "writes": [
+        "src/internal/handle_panel_movement.go:130"
+      ],
+      "reads": [
+        "src/internal/config_function.go:91"
+      ],
+      "what": "Whether hidden files are shown."
+    },
+    "toggleFooter": {
+      "kind": "filesystem",
+      "declared_in": "src/config/fixed_variable.go:48",
+      "writes": [
+        "src/internal/handle_panel_movement.go:139"
+      ],
+      "reads": [
+        "src/internal/config_function.go:92"
+      ],
+      "what": "Whether the footer is shown."
+    },
+    "lastCheckVersion": {
+      "kind": "filesystem",
+      "declared_in": "src/config/fixed_variable.go:43",
+      "writes": [
+        "src/cmd/main.go:240"
+      ],
+      "reads": [
+        "src/cmd/main.go:267"
+      ],
+      "what": "Time of the last version check."
+    },
+    "themeFileVersion": {
+      "kind": "filesystem",
+      "declared_in": "src/config/fixed_variable.go:44",
+      "writes": [
+        "src/internal/common/load_config.go:263"
+      ],
+      "reads": [
+        "src/internal/common/load_config.go:239"
+      ],
+      "what": "Version whose themes were written."
+    },
+    "firstUseCheck": {
+      "kind": "filesystem",
+      "declared_in": "src/config/fixed_variable.go:45",
+      "writes": [
+        "src/cmd/main.go:222"
+      ],
+      "reads": [
+        "src/cmd/main.go:220"
+      ],
+      "what": "Empty file that marks the first use."
+    },
+    "lastdir": {
+      "kind": "filesystem",
+      "declared_in": "src/config/fixed_variable.go:52",
+      "writes": [
+        "src/internal/model.go:630"
+      ],
+      "reads": [
+        "cd_on_quit/cd_on_quit.sh:15"
+      ],
+      "what": "cd command for the shell function, removed after the read."
+    },
+    "superfile.log": {
+      "kind": "filesystem",
+      "declared_in": "src/config/fixed_variable.go:51",
+      "writes": [
+        "src/internal/config_function.go:34"
+      ],
+      "reads": [],
+      "what": "Log of the runs, read by the person."
+    },
+    "chooser file": {
+      "kind": "filesystem",
+      "declared_in": "src/config/fixed_variable.go:70",
+      "writes": [
+        "src/internal/handle_file_operations.go:478"
+      ],
+      "reads": [],
+      "what": "Chosen paths, for the program that started spf."
+    },
+    "superfiles-* temporary folder": {
+      "kind": "filesystem",
+      "declared_in": "src/pkg/file_preview/thumbnail_generator.go:154",
+      "writes": [
+        "src/pkg/file_preview/thumbnail_generator.go:56",
+        "src/pkg/file_preview/thumbnail_generator.go:91",
+        "src/pkg/file_preview/thumbnail_generator.go:130"
+      ],
+      "reads": [
+        "src/pkg/file_preview/image_preview.go:150"
+      ],
+      "what": "Thumbnails of one run, removed at the end."
+    },
+    "image preview cache": {
+      "kind": "memory",
+      "declared_in": "src/pkg/file_preview/image_preview.go:54",
+      "writes": [
+        "src/pkg/file_preview/image_preview.go:102"
+      ],
+      "reads": [
+        "src/pkg/file_preview/image_preview.go:83"
+      ],
+      "what": "Rendered images with an expiry time."
+    },
+    "metadata cache": {
+      "kind": "memory",
+      "declared_in": "src/internal/ui/metadata/model.go:30",
+      "writes": [
+        "src/internal/ui/metadata/update.go:6"
+      ],
+      "reads": [
+        "src/internal/ui/metadata/update.go:35"
+      ],
+      "what": "Metadata with an expiry time."
+    },
+    "item clipboard": {
+      "kind": "memory",
+      "declared_in": "src/internal/handle_file_operations.go:254",
+      "writes": [
+        "src/internal/handle_file_operations.go:254",
+        "src/internal/handle_file_operations.go:267"
+      ],
+      "reads": [
+        "src/internal/handle_file_operations.go:271"
+      ],
+      "what": "Paths marked for copy or cut."
+    },
+    "website/.versions": {
+      "kind": "filesystem",
+      "declared_in": "website/src/content.config.ts:22",
+      "writes": [
+        "website/scripts/sync-versions.mjs:116",
+        "website/scripts/sync-versions.mjs:112"
+      ],
+      "reads": [
+        "website/src/content.config.ts:22"
+      ],
+      "what": "Docs of the released versions, copied from the git tags."
+    },
+    "Pagefind index": {
+      "kind": "filesystem",
+      "declared_in": "website/package.json:5",
+      "writes": [
+        "website/package.json:5"
+      ],
+      "reads": [
+        "website/src/components/Search.astro:157"
+      ],
+      "what": "Search index in the built site."
+    },
+    "spf-theme": {
+      "kind": "browser local storage",
+      "declared_in": "website/src/components/ThemeToggle.astro:64",
+      "writes": [
+        "website/src/components/ThemeToggle.astro:64"
+      ],
+      "reads": [
+        "website/src/components/Head.astro:40"
+      ],
+      "what": "Theme chosen on the website."
+    },
+    "spf-stars, spf-contributors, spf-downloads": {
+      "kind": "browser local storage",
+      "declared_in": "website/src/scripts/github-stats.ts:26",
+      "writes": [
+        "website/src/scripts/github-stats.ts:13"
+      ],
+      "reads": [
+        "website/src/scripts/github-stats.ts:10"
+      ],
+      "what": "Numbers of the repository, kept for an hour."
+    }
+  },
   "config": [
     {
       "at": "main.go:10",
@@ -140,12 +1187,287 @@
     {
       "at": "website/README.md:12",
       "what": "Separate Astro development server uses port 4321."
+    },
+    {
+      "at": "src/config/fixed_variable.go:34",
+      "what": "The XDG base directories choose where settings, data and state are kept; adrg/xdg gives the defaults of each system."
+    },
+    {
+      "at": "src/internal/common/load_config.go:51",
+      "what": "Overrides of the command line are applied over the settings file, and are not saved."
+    },
+    {
+      "at": "src/internal/common/load_config.go:57",
+      "what": "Invalid settings stop the program with a message."
+    },
+    {
+      "at": "src/internal/handle_file_operations.go:506",
+      "what": "EDITOR chooses the editor of a file when the editor setting is empty."
+    },
+    {
+      "at": "src/pkg/file_preview/kitty.go:17",
+      "what": "TERM_PROGRAM and TERM decide whether images use the Kitty protocol."
+    },
+    {
+      "at": "testsuite/core/base_test.py:60",
+      "what": "The testsuite starts spf with the shipped settings and hotkeys, not with those of the person."
+    },
+    {
+      "at": "website/src/lib/themes.ts:11",
+      "what": "GITHUB_WORKSPACE, or the parent folder, is the root of the files the website reads."
+    },
+    {
+      "at": "website/docs.config.mjs:13",
+      "what": "The site root shows the docs of the branch; released versions have their own address."
+    },
+    {
+      "at": "website/scripts/sync-versions.mjs:150",
+      "what": "With CI set, a build without release tags fails unless DOCS_WITHOUT_VERSIONS is set."
+    },
+    {
+      "at": "website/src/components/Giscus.astro:36",
+      "what": "Repository, category and theme of the comments are fixed in the page; giscus.json at the root names the allowed sites."
+    },
+    {
+      "at": "website/public/install.sh:59",
+      "what": "SPF_INSTALL_VERSION chooses the version to install."
+    },
+    {
+      "at": "flake.nix:37",
+      "what": "The Nix package is built without the Go tests."
+    },
+    {
+      "at": ".github/renovate.json:9",
+      "what": "Renovate merges minor, patch, pin and digest updates by itself."
+    },
+    {
+      "at": "website/public/_redirects:3",
+      "what": "Old /docs addresses, and the removed /zh-tw pages (lines 7-8), go to the root with a 301."
+    },
+    {
+      "at": "website/public/_headers:3",
+      "what": "The two giscus style sheets allow any origin, because giscus loads them inside its own frame."
+    },
+    {
+      "at": "asset/spf.desktop:10",
+      "what": "The desktop entry opens a folder with spf in a terminal; asset/io.github.yorukot.superfile.metainfo.xml:27 names it for software centres."
+    },
+    {
+      "key": "FORCE_COLOR",
+      "kind": "environment variable",
+      "declared_in": [
+        "Makefile:8",
+        "Makefile:12",
+        "Makefile:24"
+      ],
+      "reads": [
+        "dev.sh:13"
+      ]
+    },
+    {
+      "key": "MAKEFLAGS",
+      "kind": "environment variable",
+      "declared_in": [
+        "dev.sh:13"
+      ],
+      "reads": [
+        "dev.sh:13"
+      ]
+    },
+    {
+      "key": "VIRTUAL_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        "dev.sh:88"
+      ],
+      "reads": [
+        "dev.sh:88"
+      ]
+    },
+    {
+      "key": "EDITOR",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/internal/handle_file_operations.go:506"
+      ],
+      "reads": [
+        "src/internal/handle_file_operations.go:506"
+      ]
+    },
+    {
+      "key": "SYSTEMROOT",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/internal/handle_panel_movement.go:80"
+      ],
+      "reads": [
+        "src/internal/handle_panel_movement.go:80"
+      ]
+    },
+    {
+      "key": "TERM",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/pkg/file_preview/kitty.go:18"
+      ],
+      "reads": [
+        "src/pkg/file_preview/kitty.go:18"
+      ]
+    },
+    {
+      "key": "TERM_PROGRAM",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/pkg/file_preview/kitty.go:17"
+      ],
+      "reads": [
+        "src/pkg/file_preview/kitty.go:17"
+      ]
+    },
+    {
+      "key": "XDG_DATA_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "testsuite/core/fs_manager.py:20"
+      ],
+      "reads": [
+        "src/internal/trash/trash_linux.go:130"
+      ]
+    },
+    {
+      "key": "SHELL",
+      "kind": "environment variable",
+      "declared_in": [
+        "website/public/install.sh:110"
+      ],
+      "reads": [
+        "website/public/install.sh:110"
+      ]
+    },
+    {
+      "key": "PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "website/public/install.ps1:158"
+      ],
+      "reads": [
+        "website/public/install.sh:108"
+      ]
+    },
+    {
+      "key": "SPF_INSTALL_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "website/src/content/docs/getting-started/installation.mdx:48",
+        "website/src/content/docs/getting-started/installation.mdx:86"
+      ],
+      "reads": [
+        "website/public/install.sh:59"
+      ]
+    },
+    {
+      "key": "CI",
+      "kind": "environment variable",
+      "declared_in": [
+        "website/scripts/sync-versions.mjs:150"
+      ],
+      "reads": [
+        "website/scripts/sync-versions.mjs:150"
+      ]
+    },
+    {
+      "key": "DOCS_WITHOUT_VERSIONS",
+      "kind": "environment variable",
+      "declared_in": [
+        "website/scripts/sync-versions.mjs:150"
+      ],
+      "reads": [
+        "website/scripts/sync-versions.mjs:150"
+      ]
+    },
+    {
+      "key": "GITHUB_WORKSPACE",
+      "kind": "environment variable",
+      "declared_in": [
+        "website/src/lib/themes.ts:11"
+      ],
+      "reads": [
+        "website/src/lib/themes.ts:11"
+      ]
+    },
+    {
+      "key": "WINGET_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/winget.yml:19"
+      ],
+      "reads": [
+        ".github/workflows/winget.yml:19"
+      ]
+    },
+    {
+      "key": "CODEBERG_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/mirror.yml:23"
+      ],
+      "reads": [
+        ".github/workflows/mirror.yml:23"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/lint-pr-title.yml:22",
+        ".github/workflows/first-interaction.yml:19",
+        ".github/workflows/update-gomod2nix.yml:19"
+      ],
+      "reads": [
+        ".github/workflows/lint-pr-title.yml:22"
+      ]
+    },
+    {
+      "key": "PR_NUMBER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/default-pr-labels.yml:21"
+      ],
+      "reads": [
+        ".github/workflows/default-pr-labels.yml:23"
+      ]
+    },
+    {
+      "key": "REPO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/default-pr-labels.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/default-pr-labels.yml:23"
+      ]
     }
   ],
   "gaps": [
     {
-      "what": "Representative local directory browsing",
-      "why": "File operations and optional preview tools are available through other handlers. The documentation site builds independently from the TUI."
+      "what": "Who hosts superfile.dev, and how it is deployed, is not declared.",
+      "why": "website-ci.yml ends with the build (line 60). The checkout has no netlify, vercel, wrangler or Pages file. website/public/_headers and _redirects are a format that more than one host reads. The changelog says that the site moved from superfile.netlify.app to superfile.dev (website/src/content/docs/changelog.md:360), which names an earlier address and not the present host."
+    },
+    {
+      "what": "How the archives reach a GitHub release is not declared.",
+      "why": "release/release.sh stops at the files in release/dist, and no workflow or script uploads them. winget.yml starts from a release that already exists."
+    },
+    {
+      "what": "The addresses of the released docs are not listed.",
+      "why": "website/src/pages/[...slug].astro makes them at build time from the docs of every v* tag in git (sync-versions.mjs:38), which depend on the tags of the clone. The entry point names only the 29 pages of the current docs as a count."
+    },
+    {
+      "what": "The local program that opens a file or edits it is not known.",
+      "why": "open_with and editor of the settings, EDITOR and the associations of the system choose it on the computer of the person (handle_panel_movement.go:96, handle_file_operations.go:504-506)."
+    },
+    {
+      "what": "What installs the desktop entry and its AppStream file is not declared.",
+      "why": "Only the pull request labels name asset/spf.desktop and asset/*.metainfo.xml (.github/labeler.yml:61-63). install.sh moves only the program (website/public/install.sh:102), flake.nix has no install step for them and release/release.sh does not pack them."
     }
   ]
 }

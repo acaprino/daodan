@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "locust",
   "commit": "e390185d51d815bc2443967c329b96cd78b60b14",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -29,7 +29,10 @@
         ]
       },
       "what": "Creates a virtual environment with uv in the build_package CI job.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/developing-locust.rst:22"
+      ]
     },
     {
       "kind": "prepares",
@@ -151,7 +154,7 @@
           }
         ]
       },
-      "what": "Installs only the matrix dependency group (test, lint, or docs) before running Hatch environments in CI.",
+      "what": "Installs the matrix dependency group (test, lint or docs) together with the default groups build, test and lint of pyproject.toml:76, without the locust package, before the Hatch environments run in CI.",
       "in_daodan": "not measured"
     },
     {
@@ -201,7 +204,10 @@
         ]
       },
       "what": "Builds the Python sdist and wheel in CI, triggering hatch_build.py to compile the Web UI into locust/webui/dist.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "locust-ui"
+      ]
     },
     {
       "kind": "builds",
@@ -238,7 +244,10 @@
         ]
       },
       "what": "Builds the reusable locust-ui ES module library bundle in CI.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "locust-ui"
+      ]
     },
     {
       "kind": "tests",
@@ -252,7 +261,7 @@
         "hatch",
         "run",
         "+py=${{ matrix.python }}",
-        "${{ matrix.env }}"
+        "test:all"
       ],
       "shell": true,
       "runner": "pytest",
@@ -297,8 +306,17 @@
           }
         ]
       },
-      "what": "Runs the CI matrix of Python 3.11-3.15 unit tests (test:all), OS integration tests (integration_test_ci:fail_fast, integration_test_ci:test_pytest), docs build, and lint checks via Hatch.",
-      "in_daodan": "not measured"
+      "what": "Runs the pytest suite of locust/test and the advanced debugging example with the Hatch script test:all on Python 3.11, 3.12, 3.13, 3.14 and 3.15 on Linux.",
+      "in_daodan": "not measured",
+      "configured_in": "pyproject.toml:252",
+      "also_in": [
+        ".github/workflows/tests.yml:204",
+        ".github/workflows/tests.yml:211",
+        ".github/workflows/tests.yml:218",
+        ".github/workflows/tests.yml:225",
+        ".github/workflows/tests.yml:232"
+      ],
+      "note": "The step reads the Hatch script from matrix.env. The matrix rows docs:build, integration_test_ci:fail_fast and integration_test_ci:test_pytest have entries of their own, the lint rows are named in a gap."
     },
     {
       "kind": "tests",
@@ -327,7 +345,8 @@
         ]
       },
       "what": "Smoke-tests the built base Locust Docker image by running locust --version.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "Runs the image that the docker/build-push-action step of the same job loads into the local daemon."
     },
     {
       "kind": "builds",
@@ -579,7 +598,7 @@
           }
         ]
       },
-      "what": "Runs the 40 Vitest + React Testing Library + MSW tests in jsdom in CI.",
+      "what": "Runs the 40 Vitest test files (React Testing Library and MSW, in jsdom) in CI.",
       "in_daodan": "not measured"
     },
     {
@@ -603,7 +622,11 @@
         ]
       },
       "what": "Installs local Python dependencies via uv sync.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/developing-locust.rst:26",
+        "AGENTS.md:48"
+      ]
     },
     {
       "kind": "prepares",
@@ -627,7 +650,10 @@
         ]
       },
       "what": "Installs all uv dependency groups including Sphinx docs and optional contrib packages.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/developing-locust.rst:104"
+      ]
     },
     {
       "kind": "prepares",
@@ -810,7 +836,10 @@
       },
       "note": "In Dockerfile:35 runs with SKIP_PRE_BUILD=true and WORKDIR /build after copying prebuilt Web UI assets.",
       "what": "Builds Python wheel and sdist artifacts using uv and Hatchling.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "locust-ui"
+      ]
     },
     {
       "kind": "builds",
@@ -828,6 +857,9 @@
       "in_daodan": "not measured",
       "targets": [
         "locust-ui"
+      ],
+      "also_in": [
+        "docs/developing-locust.rst:174"
       ]
     },
     {
@@ -1003,7 +1035,7 @@
       "declared_in": "pyproject.toml:253",
       "has": "\"pytest {args:locust/test}\"",
       "configured_in": "pyproject.toml:301",
-      "what": "Hatch test:all pytest step running all 33 Python test files in locust/test.",
+      "what": "Hatch test:all pytest step running the 33 test files of locust/test.",
       "in_daodan": "not measured"
     },
     {
@@ -1152,7 +1184,8 @@
       "declared_in": "examples/docker-compose/docker-compose.yml:10",
       "has": "command: -f /mnt/locust/locustfile.py --master -H http://master:8089",
       "what": "Starts the distributed Locust master node and Web UI in the Docker Compose example.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The container runs the image entrypoint locust (Dockerfile.ci:31). The folder mounted on /mnt/locust holds no locustfile.py in this repository: the person supplies it."
     },
     {
       "kind": "starts",
@@ -1179,7 +1212,8 @@
         ]
       },
       "what": "Starts a headless distributed Locust worker connecting to the master ZeroMQ port in Docker Compose.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The container runs the image entrypoint locust (Dockerfile.ci:31) and needs the same supplied locustfile.py as the master."
     },
     {
       "kind": "starts",
@@ -1237,7 +1271,19 @@
         ]
       },
       "what": "Starts a local Locust instance with Web UI on default port 8089 from the dispatch test script.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": "examples",
+          "argv": [
+            "${VIRTUAL_ENV}/bin/pip",
+            "install",
+            "--editable",
+            "."
+          ],
+          "declared_in": "examples/dispatch_test_scripts/run-local-web.sh:11"
+        }
+      ]
     },
     {
       "kind": "starts",
@@ -1338,7 +1384,15 @@
         "type": "debugpy",
         "request": "launch",
         "module": "locust",
-        "gevent": true
+        "gevent": true,
+        "args": [
+          "-f",
+          "${file}",
+          "--users=5",
+          "--autostart",
+          "--print-stats",
+          "-L=ERROR"
+        ]
       },
       "source": "project",
       "grade": "dichiarato",
@@ -1432,7 +1486,10 @@
       "declared_in": "locust/webui/package.json:25",
       "has": "\"build\": \"yarn clean && npm-run-all --parallel build:ui build:report\"",
       "what": "Cleans dist/ and builds both the Web UI SPA (index.html, auth.html) and single-file HTML report (report.html).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/developing-locust.rst:168"
+      ]
     },
     {
       "kind": "builds",
@@ -1525,8 +1582,11 @@
       "grade": "dichiarato",
       "declared_in": "locust/webui/package.json:19",
       "has": "\"watch\": \"npm-run-all --parallel watch:ui watch:report\"",
-      "what": "Continuously rebuilds Web UI and report bundles in watch mode.",
-      "in_daodan": "not measured"
+      "what": "Rebuilds in watch mode with watch:ui and watch:report. watch:report uses vite.lib.config.ts (locust/webui/package.json:24), so it rebuilds the library in lib/ and not the HTML report.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/developing-locust.rst:164"
+      ]
     },
     {
       "kind": "tests",
@@ -1543,7 +1603,7 @@
       "declared_in": "locust/webui/package.json:30",
       "has": "\"test\": \"vitest --silent=false\"",
       "configured_in": "locust/webui/vitest.config.ts:5",
-      "what": "Runs the 40 React component, hook, Redux slice, and utility Vitest tests in jsdom.",
+      "what": "Runs the 40 Vitest test files of the React components, hooks, Redux slices and utilities in jsdom.",
       "in_daodan": "not measured"
     },
     {
@@ -1563,32 +1623,10 @@
       "has": "\"dev\": \"vite\"",
       "configured_in": "locust/webui/vite.config.ts:20",
       "what": "Starts the Vite Web UI development server on port 4000 opening dev.html with mock templateArgs.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "debug",
-      "unit": "locust-ui",
-      "interface": "Web UI",
-      "surface": "web",
-      "root": "locust/webui",
-      "argv": [
-        "yarn",
-        "dev"
-      ],
-      "env": {
-        "NODE_OPTIONS": "--inspect"
-      },
-      "port": 4000,
-      "port_in": "locust/webui/vite.config.ts:21",
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "locust/webui/package.json:18",
-        "locust/webui/vite.config.ts:21"
-      ],
-      "why": "locust-ui declares no debug script; attaching Node.js inspector via NODE_OPTIONS=--inspect on yarn dev is the standard runtime convention.",
-      "what": "Starts the Vite Web UI dev server with the Node.js inspector enabled for debugging.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/developing-locust.rst:166"
+      ]
     },
     {
       "kind": "starts",
@@ -1619,19 +1657,29 @@
       "argv": [],
       "launcher": {
         "tool": "github-actions",
-        "type": "pypa/gh-action-pypi-publish@release/v1"
+        "type": "pypa/gh-action-pypi-publish@release/v1",
+        "job": "publish-pypi",
+        "step": 4,
+        "conditional": true
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/tests.yml:519",
       "has": "pypa/gh-action-pypi-publish@release/v1",
-      "what": "Upload the built Python distribution to PyPI.",
-      "in_daodan": "not measured"
+      "what": "Uploads the wheel and sdist of the build_package job to PyPI on a push to master (development version) or on a tag, in the locustio repository only. Versions already published are skipped.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "PYPI_API_TOKEN",
+            "at": ".github/workflows/tests.yml:522"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "locust",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -1645,13 +1693,20 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/tests.yml:442",
       "has": "docker/build-push-action@v7",
-      "what": "Build and push the container image when the workflow enables publishing.",
-      "in_daodan": "not measured"
+      "what": "Builds locustio/locust from Dockerfile.ci for linux/amd64 and linux/arm64 and pushes it to Docker Hub on a push to master or on a tag, in the locustio repository only.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_HUB_ACCESS_TOKEN",
+            "at": ".github/workflows/tests.yml:435"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "locust",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -1665,7 +1720,2226 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/tests.yml:485",
       "has": "docker/build-push-action@v7",
-      "what": "Build and push the container image when the workflow enables publishing.",
+      "what": "Builds locustio/locust-otel from Dockerfile.otel for linux/amd64 and linux/arm64 and pushes it to Docker Hub on a push to master or on a tag, in the locustio repository only.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_HUB_ACCESS_TOKEN",
+            "at": ".github/workflows/tests.yml:478"
+          },
+          {
+            "name": "BASE_IMAGE",
+            "at": ".github/workflows/tests.yml:493"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--group",
+        "test",
+        "hatch",
+        "run",
+        "+py=3.12",
+        "integration_test_ci:fail_fast"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:179",
+      "has": "env: \"integration_test_ci:fail_fast\"",
+      "runner": "pytest",
+      "scope": "integration",
+      "platform": "linux",
+      "configured_in": "pyproject.toml:258",
+      "note": "Matrix row of the step at .github/workflows/tests.yml:272.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "venv",
+            "--python",
+            "${{ matrix.python }}"
+          ],
+          "declared_in": ".github/workflows/tests.yml:252"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync",
+            "--group",
+            "${{ matrix.group }}",
+            "--no-install-package",
+            "locust"
+          ],
+          "declared_in": ".github/workflows/tests.yml:256"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/tests.yml:240"
+          },
+          {
+            "name": "uv",
+            "at": ".github/workflows/tests.yml:244"
+          }
+        ]
+      },
+      "what": "Runs locust/test/test_main.py on Linux with the web UI built by the build_package job and stops at the first failure.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--group",
+        "test",
+        "hatch",
+        "run",
+        "+py=3.12",
+        "integration_test_ci:fail_fast"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:186",
+      "has": "env: \"integration_test_ci:fail_fast\"",
+      "runner": "pytest",
+      "scope": "integration",
+      "platform": "windows",
+      "configured_in": "pyproject.toml:258",
+      "note": "Matrix row of the step at .github/workflows/tests.yml:272.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "venv",
+            "--python",
+            "${{ matrix.python }}"
+          ],
+          "declared_in": ".github/workflows/tests.yml:252"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync",
+            "--group",
+            "${{ matrix.group }}",
+            "--no-install-package",
+            "locust"
+          ],
+          "declared_in": ".github/workflows/tests.yml:256"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/tests.yml:240"
+          },
+          {
+            "name": "uv",
+            "at": ".github/workflows/tests.yml:244"
+          }
+        ]
+      },
+      "what": "Runs locust/test/test_main.py on Windows with the web UI built by the build_package job and stops at the first failure.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--group",
+        "test",
+        "hatch",
+        "run",
+        "+py=3.12",
+        "integration_test_ci:test_pytest"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:193",
+      "has": "env: \"integration_test_ci:test_pytest\"",
+      "runner": "pytest",
+      "scope": "integration",
+      "platform": "linux",
+      "configured_in": "pyproject.toml:261",
+      "note": "Matrix row of the step at .github/workflows/tests.yml:272.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "venv",
+            "--python",
+            "${{ matrix.python }}"
+          ],
+          "declared_in": ".github/workflows/tests.yml:252"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync",
+            "--group",
+            "${{ matrix.group }}",
+            "--no-install-package",
+            "locust"
+          ],
+          "declared_in": ".github/workflows/tests.yml:256"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/tests.yml:240"
+          },
+          {
+            "name": "uv",
+            "at": ".github/workflows/tests.yml:244"
+          }
+        ]
+      },
+      "what": "Runs the pytest style example locustfile through the pytest_locust plugin in CI, with real requests to www.locust.io.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--group",
+        "docs",
+        "hatch",
+        "run",
+        "+py=3.12",
+        "docs:build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:170",
+      "has": "env: \"docs:build\"",
+      "configured_in": "pyproject.toml:296",
+      "note": "Matrix row of the step at .github/workflows/tests.yml:272.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "venv",
+            "--python",
+            "${{ matrix.python }}"
+          ],
+          "declared_in": ".github/workflows/tests.yml:252"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync",
+            "--group",
+            "${{ matrix.group }}",
+            "--no-install-package",
+            "locust"
+          ],
+          "declared_in": ".github/workflows/tests.yml:256"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": ".github/workflows/tests.yml:240"
+          },
+          {
+            "name": "uv",
+            "at": ".github/workflows/tests.yml:244"
+          }
+        ]
+      },
+      "what": "Builds the Sphinx documentation in CI to verify it. The result is not published by this job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "locust",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:299",
+      "has": "docker/build-push-action@v7",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "test_docker_image",
+        "step": 5
+      },
+      "also_in": [
+        ".github/workflows/tests.yml:334"
+      ],
+      "configured_in": "Dockerfile.ci:4",
+      "what": "Builds the image of Dockerfile.ci for linux/amd64 and loads it into the local daemon for the image tests. Nothing is pushed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "."
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:4",
+      "has": "FROM node:22.0.0-alpine AS webui-builder",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Dockerfile:1"
+          }
+        ]
+      },
+      "note": "Dockerfile:1 says the file is for local use. The published image is built from Dockerfile.ci.",
+      "what": "Builds the local image of Locust from the checkout: web UI, wheel and runtime stage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "apt-get",
+        "install",
+        "-y",
+        "--no-install-recommends",
+        "curl",
+        "ca-certificates",
+        "git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:17",
+      "has": "apt-get install -y --no-install-recommends curl ca-certificates git",
+      "note": "Runs inside the image, after apt-get update.",
+      "what": "Installs the tools of the builder stage of Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "apt-get",
+        "install",
+        "-y",
+        "git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile.ci:7",
+      "has": "apt-get install -y git",
+      "note": "Runs inside the image, after apt-get update.",
+      "what": "Installs git in the builder stage of Dockerfile.ci.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "apt",
+        "install",
+        "-y",
+        "--no-install-recommends",
+        "gcc",
+        "python3-dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:19",
+      "has": "apt install -y --no-install-recommends gcc python3-dev",
+      "also_in": [
+        "Dockerfile.ci:9"
+      ],
+      "note": "Runs inside the image, only on arm64 or aarch64.",
+      "what": "Installs the compiler for dependencies that have no arm64 wheel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "sh",
+        "/uv-installer.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:33",
+      "has": "RUN sh /uv-installer.sh",
+      "note": "Runs inside the image.",
+      "what": "Installs uv 0.13.7 in the builder stage from the script downloaded at Dockerfile:32.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "git",
+        "fetch",
+        "--unshallow"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".readthedocs.yaml:10",
+      "has": "git fetch --unshallow",
+      "what": "Fetches the full history on Read the Docs, a failure being ignored.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "uv"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".readthedocs.yaml:12",
+      "has": "python -m pip install uv",
+      "what": "Installs uv in the Read the Docs build environment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "locust",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".readthedocs.yaml:16",
+      "has": "configuration: docs/conf.py",
+      "launcher": {
+        "tool": "readthedocs",
+        "type": "sphinx"
+      },
+      "configured_in": "docs/conf.py:94",
+      "needs": {
+        "tools": [
+          {
+            "name": "python",
+            "at": ".readthedocs.yaml:7"
+          }
+        ]
+      },
+      "what": "Read the Docs builds the Sphinx documentation with this configuration and publishes it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "twine",
+        "upload",
+        "dist/*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:25",
+      "has": "twine upload dist/*",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "build"
+          ],
+          "declared_in": "Makefile:6"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "twine",
+            "at": "pyproject.toml:95"
+          }
+        ]
+      },
+      "what": "Uploads the built distributions to the configured Python index by hand with make release, after the build target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "locust-ui",
+      "root": "locust/webui",
+      "argv": [
+        "vite",
+        "build",
+        "--watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "locust/webui/package.json:23",
+      "has": "\"watch:ui\": \"vite build --watch\"",
+      "configured_in": "locust/webui/vite.config.ts:6",
+      "what": "Rebuilds the web UI into dist/ at every change.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "locust-ui",
+      "root": "locust/webui",
+      "argv": [
+        "vite",
+        "build",
+        "--config",
+        "vite.lib.config.ts",
+        "--watch"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "locust/webui/package.json:24",
+      "has": "\"watch:report\": \"vite build --config vite.lib.config.ts --watch\"",
+      "configured_in": "locust/webui/vite.lib.config.ts:7",
+      "what": "Rebuilds the library into lib/ at every change: the script is named after the report but uses the library configuration.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "locust",
+      "root": "examples",
+      "argv": [
+        "${VIRTUAL_ENV}/bin/pip",
+        "install",
+        "--editable",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/dispatch_test_scripts/run-local-web.sh:11",
+      "has": "\"${VIRTUAL_ENV}/bin/pip\" install --editable .",
+      "shell": true,
+      "inside": "examples/dispatch_test_scripts/run-local-web.sh",
+      "also_in": [
+        "examples/dispatch_test_scripts/run-local-headless.sh:11",
+        "examples/dispatch_test_scripts/run-distributed-web.sh:11",
+        "examples/dispatch_test_scripts/run-distributed-headless.sh:11"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "VIRTUAL_ENV",
+            "at": "examples/dispatch_test_scripts/run-local-web.sh:11"
+          }
+        ]
+      },
+      "note": "The scripts resolve root_dir as examples/ (line 8), which has no Python manifest, and stop at the first error (errexit), so this step fails as written.",
+      "what": "Meant to install Locust in editable mode before a dispatch test script starts it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": "examples/dispatch_test_scripts",
+      "argv": [
+        "${VIRTUAL_ENV}/bin/python",
+        "-m",
+        "locust",
+        "--locustfile",
+        "${script_dir}/locustfile.py",
+        "--headless",
+        "--host",
+        "https://example.com",
+        "--loglevel",
+        "INFO"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/dispatch_test_scripts/run-local-headless.sh:15",
+      "has": "\"${VIRTUAL_ENV}/bin/python\" -m locust \\",
+      "shell": true,
+      "inside": "examples/dispatch_test_scripts/run-local-headless.sh",
+      "before": [
+        {
+          "root": "examples",
+          "argv": [
+            "${VIRTUAL_ENV}/bin/pip",
+            "install",
+            "--editable",
+            "."
+          ],
+          "declared_in": "examples/dispatch_test_scripts/run-local-headless.sh:11"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "VIRTUAL_ENV",
+            "at": "examples/dispatch_test_scripts/run-local-headless.sh:15"
+          }
+        ]
+      },
+      "what": "Starts one local Locust process without the web UI from the dispatch test script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": "examples/dispatch_test_scripts",
+      "argv": [
+        "${VIRTUAL_ENV}/bin/python",
+        "-m",
+        "locust",
+        "--locustfile",
+        "${script_dir}/locustfile.py",
+        "--host",
+        "https://example.com",
+        "--worker",
+        "--master-host",
+        "0.0.0.0",
+        "--master-port",
+        "5557",
+        "--logfile",
+        "${tmp_file}",
+        "--loglevel",
+        "DEBUG"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/dispatch_test_scripts/run-distributed-web.sh:36",
+      "has": "\"${VIRTUAL_ENV}/bin/python\" -m locust \\",
+      "shell": true,
+      "inside": "examples/dispatch_test_scripts/run-distributed-web.sh",
+      "before": [
+        {
+          "root": "examples",
+          "argv": [
+            "${VIRTUAL_ENV}/bin/pip",
+            "install",
+            "--editable",
+            "."
+          ],
+          "declared_in": "examples/dispatch_test_scripts/run-distributed-web.sh:11"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "VIRTUAL_ENV",
+            "at": "examples/dispatch_test_scripts/run-distributed-web.sh:36"
+          },
+          {
+            "name": "LOCUST_WORKER_ADDITIONAL_WAIT_BEFORE_READY_AFTER_STOP",
+            "at": "examples/dispatch_test_scripts/run-distributed-web.sh:28"
+          }
+        ]
+      },
+      "what": "Starts 13 worker processes in the background, each with its own log file, for the distributed dispatch test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": "examples/dispatch_test_scripts",
+      "argv": [
+        "${VIRTUAL_ENV}/bin/python",
+        "-m",
+        "locust",
+        "--locustfile",
+        "${script_dir}/locustfile.py",
+        "--host",
+        "https://example.com",
+        "--master",
+        "--master-bind-host",
+        "0.0.0.0",
+        "--master-bind-port",
+        "5557",
+        "--expect-workers",
+        "${n_workers}",
+        "--loglevel",
+        "DEBUG"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/dispatch_test_scripts/run-distributed-web.sh:48",
+      "has": "\"${VIRTUAL_ENV}/bin/python\" -m locust \\",
+      "shell": true,
+      "inside": "examples/dispatch_test_scripts/run-distributed-web.sh",
+      "before": [
+        {
+          "root": "examples",
+          "argv": [
+            "${VIRTUAL_ENV}/bin/pip",
+            "install",
+            "--editable",
+            "."
+          ],
+          "declared_in": "examples/dispatch_test_scripts/run-distributed-web.sh:11"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "VIRTUAL_ENV",
+            "at": "examples/dispatch_test_scripts/run-distributed-web.sh:48"
+          }
+        ]
+      },
+      "interface": "Web UI",
+      "surface": "web",
+      "port": 8089,
+      "port_in": "locust/argument_parser.py:541",
+      "what": "Starts the master of the distributed dispatch test with the web UI, waiting for 13 workers on port 5557.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": "examples/dispatch_test_scripts",
+      "argv": [
+        "${VIRTUAL_ENV}/bin/python",
+        "-m",
+        "locust",
+        "--locustfile",
+        "${script_dir}/locustfile.py",
+        "--host",
+        "https://example.com",
+        "--worker",
+        "--master-host",
+        "0.0.0.0",
+        "--master-port",
+        "5557",
+        "--logfile",
+        "${tmp_file}",
+        "--loglevel",
+        "DEBUG"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/dispatch_test_scripts/run-distributed-headless.sh:36",
+      "has": "\"${VIRTUAL_ENV}/bin/python\" -m locust \\",
+      "shell": true,
+      "inside": "examples/dispatch_test_scripts/run-distributed-headless.sh",
+      "before": [
+        {
+          "root": "examples",
+          "argv": [
+            "${VIRTUAL_ENV}/bin/pip",
+            "install",
+            "--editable",
+            "."
+          ],
+          "declared_in": "examples/dispatch_test_scripts/run-distributed-headless.sh:11"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "VIRTUAL_ENV",
+            "at": "examples/dispatch_test_scripts/run-distributed-headless.sh:36"
+          },
+          {
+            "name": "LOCUST_WORKER_ADDITIONAL_WAIT_BEFORE_READY_AFTER_STOP",
+            "at": "examples/dispatch_test_scripts/run-distributed-headless.sh:28"
+          }
+        ]
+      },
+      "what": "Starts 4 worker processes in the background, each with its own log file, for the distributed dispatch test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": "examples/dispatch_test_scripts",
+      "argv": [
+        "${VIRTUAL_ENV}/bin/python",
+        "-m",
+        "locust",
+        "--locustfile",
+        "${script_dir}/locustfile.py",
+        "--host",
+        "https://example.com",
+        "--headless",
+        "--master",
+        "--master-bind-host",
+        "0.0.0.0",
+        "--master-bind-port",
+        "5557",
+        "--expect-workers",
+        "${n_workers}",
+        "--loglevel",
+        "DEBUG"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/dispatch_test_scripts/run-distributed-headless.sh:48",
+      "has": "\"${VIRTUAL_ENV}/bin/python\" -m locust \\",
+      "shell": true,
+      "inside": "examples/dispatch_test_scripts/run-distributed-headless.sh",
+      "before": [
+        {
+          "root": "examples",
+          "argv": [
+            "${VIRTUAL_ENV}/bin/pip",
+            "install",
+            "--editable",
+            "."
+          ],
+          "declared_in": "examples/dispatch_test_scripts/run-distributed-headless.sh:11"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "VIRTUAL_ENV",
+            "at": "examples/dispatch_test_scripts/run-distributed-headless.sh:48"
+          }
+        ]
+      },
+      "port": 5557,
+      "port_in": "examples/dispatch_test_scripts/run-distributed-headless.sh:54",
+      "what": "Starts the master of the distributed dispatch test without the web UI, waiting for 4 workers on port 5557.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": "examples/grpc",
+      "argv": [
+        "python",
+        "hello_server.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/grpc/hello_server.py:28",
+      "has": "if __name__ == \"__main__\":",
+      "port": 50051,
+      "port_in": "examples/grpc/hello_server.py:22",
+      "note": "examples/grpc/locustfile.py:13 starts the same server inside the Locust process, so a separate start is not needed there.",
+      "what": "Starts the gRPC greeting server used as a target by the gRPC example.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": "examples/custom_xmlrpc_client",
+      "argv": [
+        "python",
+        "server.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/custom_xmlrpc_client/server.py:20",
+      "has": "server.serve_forever()",
+      "port": 8877,
+      "port_in": "examples/custom_xmlrpc_client/server.py:16",
+      "what": "Starts the XML-RPC server that the custom client example loads.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": "examples/socketio",
+      "argv": [
+        "python",
+        "echo_server.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/socketio/echo_server.py:66",
+      "has": "server.serve_forever()",
+      "port": 5001,
+      "port_in": "examples/socketio/echo_server.py:65",
+      "what": "Starts the Socket.IO server that socketio_ex.py uses as its target. It needs gevent-websocket, which no manifest declares.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": "examples",
+      "argv": [
+        "./use_as_lib.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "examples/use_as_lib.py:1",
+      "has": "#!/usr/bin/env python3",
+      "interface": "Web UI",
+      "surface": "web",
+      "port": 8089,
+      "port_in": "examples/use_as_lib.py:25",
+      "what": "Runs Locust as a library: a local runner with one user and the web UI, stopped after 30 seconds.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "locust",
+      "root": "examples",
+      "argv": [
+        "python3",
+        "debugging.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/debugging.py:13",
+      "has": "python3 debugging.py",
+      "also_in": [
+        "docs/running-in-debugger.rst:11"
+      ],
+      "configured_in": "locust/debug.py:106",
+      "note": "The same guard is in debugging_advanced.py, rest.py, openai_ex.py, dns_ex.py, markov_taskset.py, response_validations.py, testdata_from_csv.py, x-forwarded-for.py and bottlenecked_server.py.",
+      "what": "Runs one user of the example in the current process with run_single_user, to be used under a debugger.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "python",
+        "benchmarks/dispatch.py"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "benchmarks/dispatch.py:50",
+      "has": "if __name__ == \"__main__\":",
+      "runner": "benchmarks/dispatch.py",
+      "what": "Benchmark of the UsersDispatcher class, which prints times for the ramp up and ramp down. It needs prettytable, which no manifest declares.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "locust"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/installation.rst:16",
+      "has": "pip install locust",
+      "from_docs": true,
+      "what": "Installs the published package for a person who uses Locust.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "pip3",
+        "install",
+        "-U",
+        "--pre",
+        "locust"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/installation.rst:55",
+      "has": "pip3 install -U --pre locust",
+      "from_docs": true,
+      "what": "Installs the development version that CI publishes to PyPI from master.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "locust[otel]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/telemetry.rst:21",
+      "has": "pip install locust[otel]",
+      "from_docs": true,
+      "what": "Installs Locust with the OpenTelemetry packages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "locust",
+      "root": "examples/milvus",
+      "argv": [
+        "pip",
+        "install",
+        "locust[milvus]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/milvus/README.md:11",
+      "has": "pip install locust[milvus]",
+      "note": "examples/milvus/README.md:14 gives uv add locust[milvus] as the alternative.",
+      "from_docs": true,
+      "what": "Installs Locust with the Milvus client for the example.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "locust",
+      "root": "examples/milvus",
+      "argv": [
+        "uv",
+        "sync",
+        "--extra",
+        "milvus"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/milvus/README.md:16",
+      "has": "uv sync --extra milvus",
+      "configured_in": "pyproject.toml:58",
+      "from_docs": true,
+      "what": "Installs the checkout with the milvus extra.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "locust[mqtt]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/mqtt/README.md:20",
+      "has": "pip install locust[mqtt]",
+      "from_docs": true,
+      "what": "Installs Locust with the MQTT client for the example.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "locust",
+      "root": "examples/qdrant",
+      "argv": [
+        "pip",
+        "install",
+        "locust[qdrant]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/qdrant/README.md:11",
+      "has": "pip install locust[qdrant]",
+      "note": "examples/qdrant/README.md:14 gives uv add locust[qdrant] as the alternative.",
+      "from_docs": true,
+      "what": "Installs Locust with the Qdrant client for the example.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "locust",
+      "root": "examples/qdrant",
+      "argv": [
+        "uv",
+        "sync",
+        "--extra",
+        "qdrant"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/qdrant/README.md:16",
+      "has": "uv sync --extra qdrant",
+      "configured_in": "pyproject.toml:68",
+      "from_docs": true,
+      "what": "Installs the checkout with the qdrant extra.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "locust-ui",
+      "root": "locust/webui",
+      "argv": [
+        "yarn"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/developing-locust.rst:158",
+      "has": "$ yarn",
+      "from_docs": true,
+      "what": "Installs the dependencies of the web UI for development.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "locust-ui",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "locust-ui"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "locust/webui/README.md:13",
+      "has": "npm install locust-ui",
+      "note": "Runs in that other project. No active step of CI publishes the package at this commit.",
+      "from_docs": true,
+      "what": "Installs the web UI library from npm in the React project of a person who extends it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "-p",
+        "1883:1883",
+        "--name",
+        "mqtt-broker",
+        "-v",
+        "./examples/mqtt/mosquitto_config/mosquitto.conf:/mosquitto/config/mosquitto.conf",
+        "eclipse-mosquitto:latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/mqtt/README.md:13",
+      "has": "docker run -d -p 1883:1883 --name mqtt-broker",
+      "also_in": [
+        "examples/mqtt/README.md:11"
+      ],
+      "port": 1883,
+      "port_in": "examples/mqtt/README.md:13",
+      "configured_in": "examples/mqtt/mosquitto_config/mosquitto.conf",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "examples/mqtt/README.md:13"
+          }
+        ]
+      },
+      "from_docs": true,
+      "what": "Starts a local Mosquitto broker as the target of the MQTT example.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "locust",
+      "root": "examples/qdrant",
+      "argv": [
+        "docker",
+        "run",
+        "-p",
+        "6333:6333",
+        "-d",
+        "qdrant/qdrant"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/qdrant/README.md:32",
+      "has": "docker run -p 6333:6333 -d qdrant/qdrant",
+      "port": 6333,
+      "port_in": "examples/qdrant/README.md:32",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "examples/qdrant/README.md:32"
+          }
+        ]
+      },
+      "from_docs": true,
+      "what": "Starts a local Qdrant database as the target of the Qdrant example.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "hatch",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/developing-locust.rst:47",
+      "has": "$ hatch test",
+      "also_in": [
+        "AGENTS.md:55"
+      ],
+      "scope": "unit",
+      "runner": "pytest",
+      "configured_in": "pyproject.toml:213",
+      "from_docs": true,
+      "note": "docs/developing-locust.rst:53 chooses one Python version with -py=3.14.",
+      "what": "Runs the suite in the default Hatch test environment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "pytest",
+        "locust/test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:53",
+      "has": "uv run pytest locust/test",
+      "also_in": [
+        "AGENTS.md:133"
+      ],
+      "scope": "unit",
+      "runner": "pytest",
+      "configured_in": "pyproject.toml:301",
+      "from_docs": true,
+      "what": "Runs all the Python tests in the uv environment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "pytest",
+        "locust/test/test_main.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:54",
+      "has": "uv run pytest locust/test/test_main.py",
+      "scope": "integration",
+      "runner": "pytest",
+      "configured_in": "pyproject.toml:301",
+      "from_docs": true,
+      "what": "Runs one test file, the tests that start the locust command.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "pytest",
+        "locust/test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/developing-locust.rst:61",
+      "has": "$ pytest locust/test",
+      "scope": "unit",
+      "note": "docs/developing-locust.rst:67 runs one test by its node id.",
+      "runner": "pytest",
+      "configured_in": "pyproject.toml:301",
+      "from_docs": true,
+      "what": "Runs all the Python tests in the active environment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "locust",
+      "root": "examples",
+      "argv": [
+        "pytest",
+        "test_pytest.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/testing-other-systems.rst:86",
+      "has": "$ pytest test_pytest.py",
+      "runner": "pytest",
+      "configured_in": "pyproject.toml:299",
+      "from_docs": true,
+      "scope": "integration",
+      "what": "Runs a pytest style locustfile as an ordinary test, with the fixtures of the pytest_locust plugin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "locust",
+      "root": "examples",
+      "argv": [
+        "python",
+        "-m",
+        "gevent.monkey",
+        "-m",
+        "pytest",
+        "test_pytest.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/testing-other-systems.rst:88",
+      "has": "python -m gevent.monkey -m pytest test_pytest.py",
+      "runner": "pytest",
+      "configured_in": "pyproject.toml:299",
+      "from_docs": true,
+      "scope": "integration",
+      "what": "The same run with gevent patching applied first, for a recursion error of late patching.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "locust"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/quickstart.rst:26",
+      "has": "$ locust",
+      "note": "Locust needs a locustfile: with no -f it reads locustfile.py in the current folder, and the repository root has none.",
+      "interface": "Web UI",
+      "surface": "web",
+      "port": 8089,
+      "port_in": "locust/argument_parser.py:541",
+      "from_docs": true,
+      "what": "Starts the installed command with the locustfile.py of the current folder and the web UI on port 8089.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "locust"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:67",
+      "has": "uv run locust",
+      "note": "Locust needs a locustfile: with no -f it reads locustfile.py in the current folder, and the repository root has none.",
+      "interface": "Web UI",
+      "surface": "web",
+      "port": 8089,
+      "port_in": "locust/argument_parser.py:541",
+      "from_docs": true,
+      "what": "Starts the code of the checkout from the uv environment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "uv",
+        "--directory",
+        "locust",
+        "run",
+        "locust"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/developing-locust.rst:28",
+      "has": "uv --directory locust run locust",
+      "note": "Here locust is the folder of the clone, so the command runs from its parent.",
+      "interface": "Web UI",
+      "surface": "web",
+      "port": 8089,
+      "port_in": "locust/argument_parser.py:541",
+      "from_docs": true,
+      "what": "Starts the code of the checkout from the folder that contains the clone.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "locust",
+        "--headless",
+        "--users",
+        "10",
+        "--spawn-rate",
+        "1",
+        "-H",
+        "http://your-server.com"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/quickstart.rst:65",
+      "has": "locust --headless --users 10 --spawn-rate 1",
+      "from_docs": true,
+      "what": "Runs a load test without the web UI against the given host.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "locust",
+        "--processes",
+        "4"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/running-distributed.rst:28",
+      "has": "locust --processes 4",
+      "also_in": [
+        "docs/running-distributed.rst:32"
+      ],
+      "platform": "unix",
+      "interface": "Web UI",
+      "surface": "web",
+      "port": 8089,
+      "port_in": "locust/argument_parser.py:541",
+      "from_docs": true,
+      "what": "Starts a master and four forked worker processes on one machine. It is not supported on Windows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "locust",
+        "-f",
+        "my_locustfile.py",
+        "--master"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/running-distributed.rst:39",
+      "has": "locust -f my_locustfile.py --master",
+      "ports": [
+        {
+          "service": "Web UI",
+          "port": 8089,
+          "port_in": "locust/argument_parser.py:541"
+        },
+        {
+          "service": "Master ZeroMQ RPC",
+          "port": 5557,
+          "port_in": "locust/argument_parser.py:650"
+        }
+      ],
+      "interface": "Web UI",
+      "surface": "web",
+      "port": 8089,
+      "port_in": "locust/argument_parser.py:541",
+      "from_docs": true,
+      "what": "Starts the master of a distributed test with the web UI, accepting workers on port 5557.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "locust",
+        "-f",
+        "-",
+        "--worker",
+        "--master-host",
+        "<your master>",
+        "--processes",
+        "4"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/running-distributed.rst:45",
+      "has": "locust -f - --worker --master-host <your master> --processes 4",
+      "needs": {
+        "services": [
+          {
+            "name": "master",
+            "at": "docs/running-distributed.rst:39"
+          }
+        ]
+      },
+      "platform": "unix",
+      "from_docs": true,
+      "what": "Starts four workers that receive the locustfile from the master.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-p",
+        "8089:8089",
+        "-v",
+        "$PWD:/mnt/locust",
+        "locustio/locust",
+        "-f",
+        "/mnt/locust/locustfile.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/running-in-docker.rst:11",
+      "has": "docker run -p 8089:8089 -v $PWD:/mnt/locust locustio/locust",
+      "shell": true,
+      "also_in": [
+        "docs/running-in-docker.rst:15"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/running-in-docker.rst:11"
+          }
+        ]
+      },
+      "interface": "Web UI",
+      "surface": "web",
+      "port": 8089,
+      "port_in": "docs/running-in-docker.rst:11",
+      "from_docs": true,
+      "what": "Starts the published image with the locustfile of the current folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-p",
+        "8089:8089",
+        "-v",
+        "$PWD:/mnt/locust",
+        "locustio/locust-otel",
+        "-f",
+        "/mnt/locust/locustfile.py",
+        "--otel"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/running-in-docker.rst:35",
+      "has": "docker run -p 8089:8089 -v $PWD:/mnt/locust locustio/locust-otel",
+      "shell": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "docs/running-in-docker.rst:35"
+          }
+        ]
+      },
+      "interface": "Web UI",
+      "surface": "web",
+      "port": 8089,
+      "port_in": "docs/running-in-docker.rst:35",
+      "from_docs": true,
+      "what": "Starts the published OpenTelemetry image with export enabled.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "locust",
+        "--otel"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/telemetry.rst:27",
+      "has": "$ locust --otel",
+      "also_in": [
+        "docs/telemetry.rst:80"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "OTEL_TRACES_EXPORTER",
+            "at": "docs/telemetry.rst:77"
+          },
+          {
+            "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
+            "at": "docs/telemetry.rst:78"
+          },
+          {
+            "name": "OTEL_EXPORTER_OTLP_PROTOCOL",
+            "at": "docs/telemetry.rst:79"
+          }
+        ]
+      },
+      "interface": "Web UI",
+      "surface": "web",
+      "port": 8089,
+      "port_in": "locust/argument_parser.py:541",
+      "from_docs": true,
+      "what": "Starts Locust with the export of traces, metrics and logs to an OpenTelemetry collector.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "locust",
+        "-f",
+        "examples/basic.py",
+        "--csv",
+        "example",
+        "--headless",
+        "-t10m"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/configuration.rst:393",
+      "has": "locust -f examples/basic.py --csv example --headless -t10m",
+      "from_docs": true,
+      "what": "Runs the basic example without the web UI for ten minutes and writes the CSV statistics.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": "examples",
+      "argv": [
+        "locust",
+        "-f",
+        "test_pytest.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/testing-other-systems.rst:85",
+      "has": "$ locust -f test_pytest.py",
+      "interface": "Web UI",
+      "surface": "web",
+      "port": 8089,
+      "port_in": "locust/argument_parser.py:541",
+      "from_docs": true,
+      "what": "Runs a pytest style file as a load test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": "examples",
+      "argv": [
+        "locust",
+        "-f",
+        "testdata_management.py",
+        "--headless",
+        "-u",
+        "2",
+        "-t",
+        "5",
+        "--processes",
+        "2"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/testdata_management.py:22",
+      "has": "locust -f testdata_management.py --headless -u 2 -t 5 --processes 2",
+      "platform": "unix",
+      "what": "Runs the example that prints every phase of a test run, with two workers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "locust",
+        "-f",
+        "locust.py",
+        "--build-path",
+        "/home/user/custom-webui/dist"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "locust/webui/README.md:76",
+      "has": "locust -f locust.py --build-path /home/user/custom-webui/dist",
+      "interface": "Web UI",
+      "surface": "web",
+      "port": 8089,
+      "port_in": "locust/argument_parser.py:541",
+      "from_docs": true,
+      "what": "Starts Locust with a web UI built by the person in place of the packaged one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": "examples/milvus",
+      "argv": [
+        "locust",
+        "-f",
+        "locustfile.py",
+        "--host=http://localhost:19530"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/milvus/README.md:26",
+      "has": "locust -f locustfile.py --host=http://localhost:19530",
+      "needs": {
+        "services": [
+          {
+            "name": "milvus",
+            "at": "examples/milvus/README.md:26"
+          }
+        ]
+      },
+      "interface": "Web UI",
+      "surface": "web",
+      "port": 8089,
+      "port_in": "locust/argument_parser.py:541",
+      "from_docs": true,
+      "what": "Starts the Milvus example with the web UI against a local database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": "examples/milvus",
+      "argv": [
+        "locust",
+        "-f",
+        "locustfile.py",
+        "--host=http://localhost:19530",
+        "--headless",
+        "--users=10",
+        "--spawn-rate=2",
+        "--run-time=60s"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/milvus/README.md:29",
+      "has": "locust -f locustfile.py --host=http://localhost:19530 --headless",
+      "needs": {
+        "services": [
+          {
+            "name": "milvus",
+            "at": "examples/milvus/README.md:26"
+          }
+        ]
+      },
+      "from_docs": true,
+      "what": "Runs the Milvus example for 60 seconds without the web UI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": "examples/qdrant",
+      "argv": [
+        "locust",
+        "-f",
+        "locustfile.py",
+        "--host=http://localhost:6333"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/qdrant/README.md:40",
+      "has": "locust -f locustfile.py --host=http://localhost:6333",
+      "needs": {
+        "services": [
+          {
+            "name": "qdrant",
+            "at": "examples/qdrant/README.md:40"
+          }
+        ]
+      },
+      "interface": "Web UI",
+      "surface": "web",
+      "port": 8089,
+      "port_in": "locust/argument_parser.py:541",
+      "from_docs": true,
+      "what": "Starts the Qdrant example with the web UI against a local database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": "examples/qdrant",
+      "argv": [
+        "locust",
+        "-f",
+        "locustfile.py",
+        "--host=http://localhost:6333",
+        "--headless",
+        "--users=10",
+        "--spawn-rate=2",
+        "--run-time=60s"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/qdrant/README.md:37",
+      "has": "locust -f locustfile.py --host=http://localhost:6333 --headless",
+      "needs": {
+        "services": [
+          {
+            "name": "qdrant",
+            "at": "examples/qdrant/README.md:40"
+          }
+        ]
+      },
+      "from_docs": true,
+      "what": "Runs the Qdrant example for 60 seconds without the web UI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "locust",
+        "-f",
+        "examples/mqtt/locustfile.py",
+        "--headless"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/mqtt/README.md:27",
+      "has": "locust -f examples/mqtt/locustfile.py --headless",
+      "needs": {
+        "services": [
+          {
+            "name": "mqtt-broker",
+            "at": "examples/mqtt/README.md:13"
+          }
+        ]
+      },
+      "from_docs": true,
+      "what": "Runs the MQTT example against the local broker.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "locust",
+        "-f",
+        "examples/mqtt/locustfile_custom_mqtt_client.py",
+        "--headless"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/mqtt/README.md:29",
+      "has": "locust -f examples/mqtt/locustfile_custom_mqtt_client.py --headless",
+      "needs": {
+        "services": [
+          {
+            "name": "mqtt-broker",
+            "at": "examples/mqtt/README.md:13"
+          }
+        ]
+      },
+      "from_docs": true,
+      "what": "Runs the MQTT example with a custom client against the local broker.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "locust",
+        "--master",
+        "-f",
+        "examples/basic.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/vagrant/supervisord.conf:23",
+      "has": "command=locust --master -f examples/basic.py",
+      "interface": "Web UI",
+      "surface": "web",
+      "port": 8089,
+      "port_in": "Vagrantfile:3",
+      "inside": "examples/vagrant/supervisord.conf",
+      "note": "The Vagrantfile provisions the machine with examples/vagrant/vagrant.sh, which is not in the repository, so nothing here installs or starts supervisord with this file.",
+      "what": "Starts the master under supervisord in the Vagrant example.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": ".",
+      "argv": [
+        "locust",
+        "--worker",
+        "-f",
+        "examples/basic.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/vagrant/supervisord.conf:30",
+      "has": "command=locust --worker -f examples/basic.py",
+      "inside": "examples/vagrant/supervisord.conf",
+      "note": "The Vagrantfile provisions the machine with examples/vagrant/vagrant.sh, which is not in the repository, so nothing here installs or starts supervisord with this file.",
+      "what": "Starts two workers under supervisord in the Vagrant example.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "examples/terraform/aws",
+      "root": "examples/terraform/aws",
+      "argv": [
+        "terraform",
+        "init"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/terraform/aws/README.md:47",
+      "has": "terraform init",
+      "configured_in": "examples/terraform/aws/main.tf:4",
+      "from_docs": true,
+      "what": "Downloads the AWS provider and the loadtest module of the Terraform registry.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "examples/terraform/aws",
+      "root": "examples/terraform/aws",
+      "argv": [
+        "terraform",
+        "apply",
+        "--auto-approve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/terraform/aws/README.md:48",
+      "has": "terraform apply --auto-approve",
+      "before": [
+        {
+          "root": "examples/terraform/aws",
+          "argv": [
+            "terraform",
+            "init"
+          ],
+          "declared_in": "examples/terraform/aws/README.md:47"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "AWS_ACCESS_KEY_ID",
+            "at": "examples/terraform/aws/README.md:6"
+          },
+          {
+            "name": "AWS_SECRET_ACCESS_KEY",
+            "at": "examples/terraform/aws/README.md:7"
+          }
+        ]
+      },
+      "note": "examples/terraform/aws/README.md:1 says it does not work for some people. Region, node count, subnet and plan come from the defaults of variables.tf.",
+      "from_docs": true,
+      "what": "Creates a leader and the worker nodes on AWS and starts Locust on them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": "examples/terraform/aws",
+      "argv": [
+        "nohup",
+        "locust",
+        "-f",
+        "${var.locust_plan_filename}",
+        "--web-port=8080",
+        "--expect-workers=${var.node_size}",
+        "--master"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/terraform/aws/main.tf:13",
+      "has": "nohup locust \\",
+      "targets": [
+        "examples/terraform/aws"
+      ],
+      "shell": true,
+      "interface": "Web UI",
+      "surface": "web",
+      "port": 8080,
+      "port_in": "examples/terraform/aws/main.tf:15",
+      "note": "Runs on the AWS machine in the background, with the output in locust-leader.out.",
+      "what": "Starts the master on the leader machine that Terraform creates.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "locust",
+      "root": "examples/terraform/aws",
+      "argv": [
+        "nohup",
+        "locust",
+        "-f",
+        "${var.locust_plan_filename}",
+        "--worker",
+        "--master-host={LEADER_IP}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/terraform/aws/main.tf:22",
+      "has": "nohup locust \\",
+      "targets": [
+        "examples/terraform/aws"
+      ],
+      "shell": true,
+      "note": "Runs on the AWS machines in the background, with the output in locust-worker.out.",
+      "what": "Starts a worker on each node machine that Terraform creates.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "examples/azure",
+      "root": "examples/azure",
+      "argv": [
+        "az",
+        "load",
+        "test",
+        "create",
+        "--load-test-resource",
+        "my-load-test-resource",
+        "--resource-group",
+        "my-test-resource-group",
+        "--test-id",
+        "my-test-id",
+        "--load-test-config-file",
+        "grpc.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/azure/README.md:5",
+      "has": "az load test create",
+      "configured_in": "examples/azure/grpc.yaml:5",
+      "needs": {
+        "tools": [
+          {
+            "name": "az",
+            "at": "examples/azure/README.md:5"
+          }
+        ]
+      },
+      "from_docs": true,
+      "what": "Creates the gRPC load test in Azure Load Testing and uploads its files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "examples/azure",
+      "root": "examples/azure",
+      "argv": [
+        "az",
+        "load",
+        "test-run",
+        "create",
+        "--load-test-resource",
+        "my-load-test-resource",
+        "--resource-group",
+        "my-test-resource-group",
+        "--test-id",
+        "my-test-id"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "examples/azure/README.md:7",
+      "has": "az load test-run create",
+      "before": [
+        {
+          "root": "examples/azure",
+          "argv": [
+            "az",
+            "load",
+            "test",
+            "create",
+            "--load-test-resource",
+            "my-load-test-resource",
+            "--resource-group",
+            "my-test-resource-group",
+            "--test-id",
+            "my-test-id",
+            "--load-test-config-file",
+            "grpc.yaml"
+          ],
+          "declared_in": "examples/azure/README.md:5"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "az",
+            "at": "examples/azure/README.md:7"
+          }
+        ]
+      },
+      "from_docs": true,
+      "what": "Starts a run of that load test on Azure, where the service runs Locust.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "helm",
+        "repo",
+        "add",
+        "locust-operator",
+        "https://locustio.github.io/k8s-operator"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/kubernetes-operator.rst:24",
+      "has": "helm repo add locust-operator https://locustio.github.io/k8s-operator",
+      "also_in": [
+        "docs/kubernetes-operator.rst:59"
+      ],
+      "note": "The chart and the operator are in the locustio/k8s-operator repository, not in this one.",
+      "from_docs": true,
+      "what": "Adds the Helm repository of the Locust operator.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "helm",
+        "install",
+        "locust-operator",
+        "locust-operator/locust-operator",
+        "--namespace",
+        "locust-operator",
+        "--create-namespace"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/kubernetes-operator.rst:36",
+      "has": "helm install locust-operator locust-operator/locust-operator",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "helm",
+            "repo",
+            "add",
+            "locust-operator",
+            "https://locustio.github.io/k8s-operator"
+          ],
+          "declared_in": "docs/kubernetes-operator.rst:24"
+        }
+      ],
+      "note": "The chart and the operator are in the locustio/k8s-operator repository, not in this one.",
+      "from_docs": true,
+      "what": "Installs the Locust operator in a Kubernetes cluster.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "helm",
+        "upgrade",
+        "locust-operator",
+        "locust-operator/locust-operator",
+        "--namespace",
+        "locust-operator",
+        "--reuse-values"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/kubernetes-operator.rst:364",
+      "has": "helm upgrade locust-operator locust-operator/locust-operator",
+      "note": "The chart and the operator are in the locustio/k8s-operator repository, not in this one.",
+      "from_docs": true,
+      "what": "Upgrades the installed operator.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "locust-operator.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/kubernetes-operator.rst:68",
+      "has": "kubectl apply -f locust-operator.yaml",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "helm",
+            "repo",
+            "add",
+            "locust-operator",
+            "https://locustio.github.io/k8s-operator"
+          ],
+          "declared_in": "docs/kubernetes-operator.rst:24"
+        }
+      ],
+      "note": "The chart and the operator are in the locustio/k8s-operator repository, not in this one.",
+      "from_docs": true,
+      "what": "Installs the operator from the manifests that helm template writes at line 61, in place of helm install.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "locust-test.yaml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/kubernetes-operator.rst:98",
+      "has": "kubectl apply -f locust-test.yaml",
+      "note": "The chart and the operator are in the locustio/k8s-operator repository, not in this one.",
+      "from_docs": true,
+      "what": "Creates a LocustTest resource, for which the operator starts the master and the workers with the locustio/locust image.",
       "in_daodan": "not measured"
     }
   ],
@@ -1682,7 +3956,13 @@
       "read_in": "locust/argument_parser.py:246",
       "required": false,
       "default_in": "locust/argument_parser.py:244",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/configuration.rst:34",
+          "how": "literal"
+        }
+      ],
       "what": "Locustfile path, directory, comma-separated list, remote URL, or '-' for worker download from master (default locustfile.py)."
     },
     {
@@ -1710,22 +3990,18 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "locust/argument_parser.py:489",
-        "examples/azure/grpc.yaml:9",
-        "examples/azure/postgres.yaml:9"
-      ],
+      "read_in": "locust/argument_parser.py:489",
       "required": false,
       "default_in": null,
       "set_in": [
         {
           "where": "deployment",
-          "at": "examples/azure/grpc.yaml:10",
+          "at": "examples/azure/grpc.yaml:9",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "examples/azure/postgres.yaml:10",
+          "at": "examples/azure/postgres.yaml:9",
           "how": "literal"
         }
       ],
@@ -1741,16 +4017,13 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "locust/argument_parser.py:497",
-        "examples/azure/grpc.yaml:11"
-      ],
+      "read_in": "locust/argument_parser.py:497",
       "required": false,
       "default_in": null,
       "set_in": [
         {
           "where": "deployment",
-          "at": "examples/azure/grpc.yaml:12",
+          "at": "examples/azure/grpc.yaml:11",
           "how": "literal"
         }
       ],
@@ -1766,22 +4039,18 @@
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "locust/argument_parser.py:504",
-        "examples/azure/grpc.yaml:13",
-        "examples/azure/postgres.yaml:11"
-      ],
+      "read_in": "locust/argument_parser.py:504",
       "required": false,
       "default_in": null,
       "set_in": [
         {
           "where": "deployment",
-          "at": "examples/azure/grpc.yaml:14",
+          "at": "examples/azure/grpc.yaml:13",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "examples/azure/postgres.yaml:12",
+          "at": "examples/azure/postgres.yaml:11",
           "how": "literal"
         }
       ],
@@ -2332,7 +4601,13 @@
       "read_in": "locust/argument_parser.py:822",
       "required": false,
       "default_in": "locust/argument_parser.py:819",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/kubernetes-operator.rst:241",
+          "how": "literal"
+        }
+      ],
       "what": "Log level (DEBUG, INFO, WARNING, ERROR, CRITICAL; default INFO)."
     },
     {
@@ -2513,7 +4788,13 @@
       "required": false,
       "feature": "OpenTelemetry traces export",
       "default_in": "locust/opentelemetry.py:24",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/telemetry.rst:77",
+          "how": "literal"
+        }
+      ],
       "what": "Comma-separated OpenTelemetry trace exporters (otlp, console, none; default otlp)."
     },
     {
@@ -2581,7 +4862,13 @@
       "required": false,
       "feature": "OpenTelemetry OTLP transport",
       "default_in": "locust/opentelemetry.py:114",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/telemetry.rst:79",
+          "how": "literal"
+        }
+      ],
       "what": "Default OTLP protocol for traces, metrics, and logs (grpc or http/protobuf; default grpc)."
     },
     {
@@ -2889,7 +5176,7 @@
           "how": "secret"
         }
       ],
-      "what": "npm authentication token configured by Yarn in the publish-pypi job for locust-ui."
+      "what": "npm token that the publish-pypi job writes in the Yarn configuration. The npm publish steps are commented out (.github/workflows/tests.yml:553-567), so nothing uses it to publish."
     },
     {
       "name": "VIRTUAL_ENV",
@@ -2898,142 +5185,375 @@
         "locust"
       ],
       "used_for": [
+        "prepares",
         "starts"
       ],
       "read_in": [
         "examples/dispatch_test_scripts/run-local-web.sh:15",
-        "examples/dispatch_test_scripts/run-distributed-web.sh:36"
+        "examples/dispatch_test_scripts/run-local-headless.sh:15",
+        "examples/dispatch_test_scripts/run-distributed-web.sh:36",
+        "examples/dispatch_test_scripts/run-distributed-headless.sh:36"
       ],
       "required": false,
       "feature": "dispatch test shell scripts",
       "default_in": null,
       "set_in": [],
-      "what": "Path to the active Python virtual environment used by examples/dispatch_test_scripts/*.sh."
+      "what": "Path of the active Python virtual environment used by the four scripts of examples/dispatch_test_scripts, which stop when it is not set (nounset)."
     },
     {
       "name": "PGHOST",
       "secret": false,
       "units": [
+        "locust",
         "examples/azure"
       ],
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "examples/postgres/locustfile.py:30",
-        "examples/azure/postgres.yaml:13"
-      ],
+      "read_in": "examples/postgres/locustfile.py:30",
       "required": false,
-      "feature": "Azure Load Testing PostgreSQL example",
+      "feature": "PostgreSQL example",
       "default_in": "examples/postgres/locustfile.py:30",
       "set_in": [
         {
           "where": "deployment",
-          "at": "examples/azure/postgres.yaml:14",
+          "at": "examples/azure/postgres.yaml:13",
           "how": "literal"
         }
       ],
-      "what": "PostgreSQL target hostname configured in the Azure Load Testing Postgres example."
+      "what": "PostgreSQL target hostname of the PostgreSQL example locustfile, also set by its Azure Load Testing configuration."
     },
     {
       "name": "PGPORT",
       "secret": false,
       "units": [
+        "locust",
         "examples/azure"
       ],
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "examples/postgres/locustfile.py:31",
-        "examples/azure/postgres.yaml:15"
-      ],
+      "read_in": "examples/postgres/locustfile.py:31",
       "required": false,
-      "feature": "Azure Load Testing PostgreSQL example",
+      "feature": "PostgreSQL example",
       "default_in": "examples/postgres/locustfile.py:31",
       "set_in": [
         {
           "where": "deployment",
-          "at": "examples/azure/postgres.yaml:16",
+          "at": "examples/azure/postgres.yaml:15",
           "how": "literal"
         }
       ],
-      "what": "PostgreSQL target port configured in the Azure Load Testing Postgres example."
+      "what": "PostgreSQL target port of the PostgreSQL example locustfile, also set by its Azure Load Testing configuration."
     },
     {
       "name": "PGDATABASE",
       "secret": false,
       "units": [
+        "locust",
         "examples/azure"
       ],
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "examples/postgres/locustfile.py:32",
-        "examples/azure/postgres.yaml:17"
-      ],
+      "read_in": "examples/postgres/locustfile.py:32",
       "required": false,
-      "feature": "Azure Load Testing PostgreSQL example",
+      "feature": "PostgreSQL example",
       "default_in": "examples/postgres/locustfile.py:32",
       "set_in": [
         {
           "where": "deployment",
-          "at": "examples/azure/postgres.yaml:18",
+          "at": "examples/azure/postgres.yaml:17",
           "how": "literal"
         }
       ],
-      "what": "PostgreSQL target database name configured in the Azure Load Testing Postgres example."
+      "what": "PostgreSQL target database name of the PostgreSQL example locustfile, also set by its Azure Load Testing configuration."
     },
     {
       "name": "PGUSER",
       "secret": false,
       "units": [
+        "locust",
         "examples/azure"
       ],
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "examples/postgres/locustfile.py:33",
-        "examples/azure/postgres.yaml:19"
-      ],
+      "read_in": "examples/postgres/locustfile.py:33",
       "required": false,
-      "feature": "Azure Load Testing PostgreSQL example",
+      "feature": "PostgreSQL example",
       "default_in": "examples/postgres/locustfile.py:33",
       "set_in": [
         {
           "where": "deployment",
-          "at": "examples/azure/postgres.yaml:20",
+          "at": "examples/azure/postgres.yaml:19",
           "how": "literal"
         }
       ],
-      "what": "PostgreSQL target username configured in the Azure Load Testing Postgres example."
+      "what": "PostgreSQL target username of the PostgreSQL example locustfile, also set by its Azure Load Testing configuration."
     },
     {
       "name": "PGPASSWORD",
       "secret": true,
       "units": [
+        "locust",
         "examples/azure"
       ],
       "used_for": [
         "starts"
       ],
-      "read_in": [
-        "examples/postgres/locustfile.py:34",
-        "examples/azure/postgres.yaml:21"
-      ],
+      "read_in": "examples/postgres/locustfile.py:34",
       "required": false,
-      "feature": "Azure Load Testing PostgreSQL example",
-      "default_in": null,
+      "feature": "PostgreSQL example",
+      "default_in": "examples/postgres/locustfile.py:34",
       "set_in": [
         {
           "where": "deployment",
-          "at": "examples/azure/postgres.yaml:22",
+          "at": "examples/azure/postgres.yaml:21",
           "how": "literal"
         }
       ],
-      "what": "PostgreSQL target password configured in the Azure Load Testing Postgres example."
+      "what": "PostgreSQL target password of the PostgreSQL example locustfile, also set by its Azure Load Testing configuration. The default is an empty string."
+    },
+    {
+      "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
+      "secret": false,
+      "units": [
+        "locust"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "locust/opentelemetry.py:134",
+      "required": false,
+      "feature": "OpenTelemetry OTLP transport",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/telemetry.rst:78",
+          "how": "literal"
+        }
+      ],
+      "what": "Address of the OpenTelemetry collector. Locust creates the OTLP exporters with no address, so the SDK reads this variable or uses its own default."
+    },
+    {
+      "name": "FLASK_SECRET_KEY",
+      "secret": true,
+      "units": [
+        "locust"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "examples/web_ui_auth/basic.py:43",
+        "examples/web_ui_auth/custom_form.py:48"
+      ],
+      "required": false,
+      "feature": "Web UI login examples",
+      "default_in": null,
+      "set_in": [],
+      "what": "Key that signs the Flask session in the two web UI login examples. There is no default, and Flask refuses to write the session without it."
+    },
+    {
+      "name": "LOCUST_MY_ARGUMENT",
+      "secret": false,
+      "units": [
+        "locust"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "examples/add_command_line_argument.py:6",
+      "required": false,
+      "feature": "custom argument example",
+      "default_in": "examples/add_command_line_argument.py:6",
+      "set_in": [],
+      "what": "Variable of the example that adds its own command line argument (default empty)."
+    },
+    {
+      "name": "MONGODB_URI",
+      "secret": true,
+      "units": [
+        "locust"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "examples/mongodb/locustfile.py:8",
+      "required": false,
+      "feature": "MongoDB example",
+      "default_in": "examples/mongodb/locustfile.py:8",
+      "set_in": [],
+      "what": "Connection string of the MongoDB example, which can hold the user and password. The default is a local server without them."
+    },
+    {
+      "name": "API_HOST",
+      "secret": false,
+      "units": [
+        "locust"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "examples/multiple_hosts.py:13",
+      "required": false,
+      "feature": "multiple hosts example",
+      "default_in": null,
+      "set_in": [],
+      "what": "Second host that the multiple hosts example loads. The example fails when it is not set."
+    },
+    {
+      "name": "AWS_ACCESS_KEY_ID",
+      "secret": true,
+      "units": [
+        "examples/terraform/aws"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "examples/terraform/aws/provisioner.tf:1",
+      "required": false,
+      "feature": "Terraform AWS example",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "examples/terraform/aws/README.md:6",
+          "how": "literal"
+        }
+      ],
+      "what": "AWS access key id read by the Terraform AWS provider. The README shows a placeholder to replace."
+    },
+    {
+      "name": "AWS_SECRET_ACCESS_KEY",
+      "secret": true,
+      "units": [
+        "examples/terraform/aws"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "examples/terraform/aws/provisioner.tf:1",
+      "required": false,
+      "feature": "Terraform AWS example",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "examples/terraform/aws/README.md:7",
+          "how": "literal"
+        }
+      ],
+      "what": "AWS secret key read by the Terraform AWS provider. The README shows a placeholder to replace."
+    },
+    {
+      "name": "CHANGELOG_GITHUB_TOKEN",
+      "secret": true,
+      "units": [
+        "locust"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "generate_changelog.py:7",
+      "required": false,
+      "feature": "changelog generation",
+      "default_in": null,
+      "set_in": [],
+      "what": "GitHub token that generate_changelog.py passes to github_changelog_generator. When it is not set the script asks for it."
+    },
+    {
+      "name": "READTHEDOCS",
+      "secret": false,
+      "units": [
+        "locust"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "docs/conf.py:26",
+      "required": false,
+      "feature": "Read the Docs Sphinx build",
+      "default_in": "docs/conf.py:26",
+      "set_in": [],
+      "what": "Set to True by Read the Docs: the documentation build then marks its pages as hosted there."
+    },
+    {
+      "name": "READTHEDOCS_CANONICAL_URL",
+      "secret": false,
+      "units": [
+        "locust"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "docs/conf.py:23",
+      "required": false,
+      "feature": "Read the Docs Sphinx build",
+      "default_in": "docs/conf.py:23",
+      "set_in": [],
+      "what": "Canonical address of the documentation, supplied by Read the Docs."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [
+        "locust"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/stale.yml:21",
+      "required": true,
+      "feature": "sweep of stale issues",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/stale.yml:21",
+          "how": "secret"
+        }
+      ],
+      "what": "Token that GitHub Actions gives to each run. The stale workflow uses it to mark and close issues and pull requests."
+    },
+    {
+      "name": "GITHUB_SHA",
+      "secret": false,
+      "units": [
+        "locust"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/tests.yml:110",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Commit of the run, supplied by GitHub Actions: the build job counts its parents to know whether it is a merge."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [
+        "locust"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/tests.yml:102",
+        ".github/workflows/tests.yml:104",
+        ".github/workflows/tests.yml:108",
+        ".github/workflows/tests.yml:110",
+        ".github/workflows/tests.yml:112",
+        ".github/workflows/tests.yml:114"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "File supplied by GitHub Actions, where the build job writes the version, branch and tag that the publishing jobs read."
     }
   ],
   "logins": [
@@ -3047,13 +5567,13 @@
       "account": {
         "from": "none",
         "env": [],
-        "at": "examples/web_ui_auth/basic.py:39",
+        "at": "examples/web_ui_auth/basic.py:66",
         "documented_in": "docs/extending-locust.rst:143"
       },
       "needed_for": [
         "Optional Web UI authentication"
       ],
-      "what": "Optional Flask-Login form authentication enabled only when --web-login is passed; Locust has no built-in credential store and requires a user-supplied auth blueprint."
+      "what": "Optional login form, on only with --web-login. Locust has no store of accounts: the locustfile supplies the check and the user loader. The two examples accept any username with a non-empty password."
     },
     {
       "interface": "Web UI",
@@ -3073,6 +5593,64 @@
         "Optional Web UI authentication"
       ],
       "what": "Optional third-party auth provider redirect buttons rendered on /login when configured via web_ui.auth_args['auth_providers'] under --web-login."
+    },
+    {
+      "interface": null,
+      "unit": "locust",
+      "method": "token",
+      "external": "Docker Hub",
+      "at": ".github/workflows/tests.yml:432",
+      "has": "uses: docker/login-action@v4",
+      "account": {
+        "from": "external",
+        "env": [
+          "DOCKER_HUB_ACCESS_TOKEN"
+        ],
+        "at": ".github/workflows/tests.yml:434"
+      },
+      "needed_for": [
+        "CI build, Web UI bundling, containerization, and release publishing"
+      ],
+      "what": "Login of the two image publishing jobs to Docker Hub as the user locustbuild, with a token from the repository secrets (second use at .github/workflows/tests.yml:475)."
+    },
+    {
+      "interface": null,
+      "unit": "locust",
+      "method": "token",
+      "external": "PyPI",
+      "at": ".github/workflows/tests.yml:521",
+      "has": "user: __token__",
+      "account": {
+        "from": "external",
+        "env": [
+          "PYPI_API_TOKEN"
+        ],
+        "at": ".github/workflows/tests.yml:522"
+      },
+      "needed_for": [
+        "CI build, Web UI bundling, containerization, and release publishing"
+      ],
+      "what": "Login of the publish-pypi job with a PyPI API token from the repository secrets."
+    },
+    {
+      "interface": null,
+      "unit": "locust",
+      "method": "api key",
+      "external": "OpenAI API",
+      "at": "locust/contrib/oai.py:13",
+      "has": "\"OPENAI_API_KEY\" in os.environ",
+      "account": {
+        "from": "external",
+        "env": [
+          "OPENAI_API_KEY"
+        ],
+        "at": "locust/contrib/oai.py:14",
+        "documented_in": "examples/openai_ex.py:1"
+      },
+      "needed_for": [
+        "Non-HTTP protocol load testing via contrib clients"
+      ],
+      "what": "API key of the OpenAI client. The module refuses to load when the variable is not set."
     }
   ],
   "gaps": [
@@ -3080,7 +5658,7 @@
       "class": "no_ui_tests",
       "unit": "locust-ui",
       "what": "Web UI has no real-browser end-to-end UI tests",
-      "why": "The 40 Vitest tests in locust/webui/src/ run in jsdom with MSW mocks rather than driving a real browser against a live Locust Flask server."
+      "why": "The 40 Vitest test files of locust/webui/src run in jsdom with MSW mocks. No Playwright, Cypress or Selenium dependency or test is in the two manifests or in locust/test."
     },
     {
       "class": "no_test_account",
@@ -3092,31 +5670,61 @@
       "class": "external_account_required",
       "unit": "locust",
       "what": "OpenAIUser and CI release jobs require external service credentials",
-      "why": "locust/contrib/oai.py requires OPENAI_API_KEY at import time, and CI publishing jobs require DOCKER_HUB_ACCESS_TOKEN, PYPI_API_TOKEN, and NPM_AUTH_TOKEN."
+      "why": "locust/contrib/oai.py requires OPENAI_API_KEY at import time. The publishing jobs read DOCKER_HUB_ACCESS_TOKEN, PYPI_API_TOKEN and NPM_AUTH_TOKEN, and the Azure and AWS examples need an account of those clouds."
     },
     {
       "class": "other_kind",
       "unit": "locust",
-      "what": "Non-lifecycle commands declared in pyproject.toml, Makefile, and CI",
-      "why": "Lint, type-check, spell-check, release, and changelog commands (ruff check ., ruff format --check, mypy locust/, typos ., twine upload dist/*, ./generate_changelog.py) are outside the five command kinds."
+      "what": "Lint, type, spelling and metadata commands of the Python project and of CI",
+      "why": "The command kinds do not cover ruff check, ruff format, mypy and typos (pyproject.toml:284-286, matrix rows at .github/workflows/tests.yml:148, 155 and 162, .pre-commit-config.yaml), hatch version and git update-index (.github/workflows/tests.yml:65 and 102), generate_changelog.py, make changelog, which only prints that message, and the scheduled job of .github/workflows/stale.yml that closes old issues."
     },
     {
       "class": "other_kind",
       "unit": "locust-ui",
-      "what": "Non-lifecycle scripts declared in locust/webui/package.json and package.json",
-      "why": "Clean, lint, format, type-check, and version scripts (rimraf dist, eslint, prettier, tsc, yarn version) are outside the five command kinds."
-    },
-    {
-      "class": "secret_in_source",
-      "unit": "examples/azure",
-      "what": "Literal PGPASSWORD value committed in examples/azure/postgres.yaml:22",
-      "why": "The Azure Load Testing PostgreSQL example sets PGPASSWORD to a literal credential in source (value not copied)."
+      "what": "Clean, lint, format, type-check and version commands of the web UI",
+      "why": "The command kinds do not cover rimraf dist, eslint, prettier and tsc (locust/webui/package.json:26-29 and their wrappers at package.json:11-13), nor yarn version and yarn config set, which prepare an npm publication that is commented out (.github/workflows/tests.yml:536, 544 and 550)."
     },
     {
       "class": "outside_repository",
       "unit": "locust",
-      "what": "Optional locust-plugins package and third-party GitHub Actions live outside the checkout",
-      "why": "locust/main.py:37 optionally imports locust_plugins if installed, and .github/workflows/tests.yml invokes external actions (setup-uv, borales/actions-yarn, docker/build-push-action, pypa/gh-action-pypi-publish)."
+      "what": "Code that the project uses and that is outside the checkout",
+      "why": "locust/main.py:37 imports locust_plugins when it is installed, docs/kubernetes-operator.rst installs an operator kept in locustio/k8s-operator, and examples/terraform/aws/main.tf:4 takes the module marcosborges/loadtest-distribuited from the Terraform registry. Their commands and variables were not read."
+    },
+    {
+      "class": "no_debug",
+      "unit": "locust-ui",
+      "what": "No debug command or profile is declared for the web UI",
+      "why": "Searched .vscode, the scripts of the two package.json files, the four Vite and Vitest configurations and docs/developing-locust.rst: the five launch profiles are for Python, and no inspector flag appears."
+    },
+    {
+      "class": "not_established",
+      "unit": "locust",
+      "what": "What yarn webui:dev:watch should start",
+      "why": "package.json:6 calls yarn dev:watch in locust/webui, and locust/webui/package.json has no script of that name (it has watch and dev), so the command cannot run at this commit."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "locust",
+      "what": "The provisioning script of the Vagrant example is missing",
+      "why": "Vagrantfile:4 runs examples/vagrant/vagrant.sh, but the folder holds only an empty README.md and supervisord.conf. What it installs and how supervisord starts are unknown, so vagrant up has no entry."
+    },
+    {
+      "class": "other_kind",
+      "unit": "examples/terraform/aws",
+      "what": "Removal of the AWS machines",
+      "why": "terraform destroy --auto-approve (examples/terraform/aws/README.md:84) deletes what the example created, and no command kind covers a removal. The same holds for helm uninstall and kubectl delete in docs/kubernetes-operator.rst."
+    },
+    {
+      "class": "no_login",
+      "unit": "locust",
+      "what": "Workers join a master without any login",
+      "why": "No credential is in the client_ready message or in the ZeroMQ sockets of locust/rpc/zmqrpc.py, searched for curve, plain, username and password: whoever reaches port 5557 can register as a worker."
+    },
+    {
+      "class": "other_kind",
+      "unit": "locust",
+      "what": "Variants of the locust command shown in the documentation",
+      "why": "The option examples of docs/configuration.rst (config file, list, folder and address of locustfiles, class picker, user configuration), docs/running-without-web-ui.rst, docs/writing-a-locustfile.rst, docs/faq.rst and the locust-swarm wrapper start the same program as the entries here with other options. Only one entry for each way of running it is listed."
     }
   ]
 }

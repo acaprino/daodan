@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "ardalis-cleanarchitecture",
   "commit": "ecf2f4df89199e5d9e101484c990a6652bcf9065",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -148,6 +148,47 @@
       "argv": [
         "dotnet",
         "build",
+        "Clean.Architecture.slnx"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/content/contributing.md:69",
+      "has": "dotnet build Clean.Architecture.slnx",
+      "also_in": [
+        ".github/copilot-instructions.md:60"
+      ],
+      "from_docs": true,
+      "what": "Builds the full template solution locally; a warning fails the build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.template.md:9",
+      "has": "dotnet build",
+      "from_docs": true,
+      "also_in": [
+        "docs/content/getting-started.md:115",
+        "docs/content/testing.md:18"
+      ],
+      "what": "Builds the solution from its own folder: the README of a generated solution says it.",
+      "in_daodan": "not measured",
+      "note": "docs/content/testing.md:19 adds the name of the solution and -c Release."
+    },
+    {
+      "kind": "builds",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
         "${workspaceFolder}/Clean.Architecture.slnx",
         "/property:GenerateFullPaths=true",
         "/consoleloggerparameters:NoSummary;ForceNoAlign"
@@ -174,7 +215,7 @@
       "grade": "dichiarato",
       "declared_in": ".vscode/tasks.json:17",
       "has": "\"label\": \"publish\"",
-      "what": "The VS Code task «publish»: publishes the projects of the solution.",
+      "what": "The VS Code task «publish»: publishes the projects of the solution into their local bin folders; nothing leaves the machine.",
       "in_daodan": "not measured"
     },
     {
@@ -194,7 +235,7 @@
       "has": "\"label\": \"watch\"",
       "port": null,
       "what": "The VS Code task «watch»: a start that reloads at every change.",
-      "note": "It passes the solution to --project, which wants a project: as written it does not start the Web project.",
+      "note": "It passes the solution to --project, which wants a project: as written it does not start the Web project. It has no unit because a solution is no module that starts: it is not a start of the whole system.",
       "in_daodan": "not measured",
       "whole_system": true
     },
@@ -242,7 +283,15 @@
       "in_daodan": "not measured",
       "also_in": [
         ".github/workflows/publish.yml:48"
-      ]
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker with Linux containers, optional: without it the tests use a temporary SQLite file",
+            "at": "tests/Clean.Architecture.FunctionalTests/CustomWebApplicationFactory.cs:75"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -281,6 +330,155 @@
         "Clean.Architecture.FunctionalTests"
       ],
       "what": "Runs locally every test of the full template's solution.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker with Linux containers, optional: without it the tests use a temporary SQLite file",
+            "at": "tests/Clean.Architecture.FunctionalTests/CustomWebApplicationFactory.cs:75"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/content/testing.md:55",
+      "has": "dotnet test",
+      "from_docs": true,
+      "runner": "dotnet test",
+      "framework": "xunit",
+      "scope": "integration",
+      "also_in": [
+        "docs/content/getting-started.md:137"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker with Linux containers, optional: without it the tests use a temporary SQLite file",
+            "at": "tests/Clean.Architecture.FunctionalTests/CustomWebApplicationFactory.cs:75"
+          }
+        ]
+      },
+      "covers": [
+        "Clean.Architecture.UnitTests",
+        "Clean.Architecture.IntegrationTests",
+        "Clean.Architecture.FunctionalTests"
+      ],
+      "what": "Runs every test of the solution from its own folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "--configuration",
+        "Debug",
+        "--logger",
+        "\"trx\""
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/README.md:149",
+      "has": "dotnet test --configuration Debug --logger \"trx\"",
+      "from_docs": true,
+      "shell": true,
+      "runner": "dotnet test",
+      "framework": "xunit",
+      "scope": "integration",
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker with Linux containers, optional: without it the tests use a temporary SQLite file",
+            "at": "tests/Clean.Architecture.FunctionalTests/CustomWebApplicationFactory.cs:75"
+          }
+        ]
+      },
+      "covers": [
+        "Clean.Architecture.UnitTests",
+        "Clean.Architecture.IntegrationTests",
+        "Clean.Architecture.FunctionalTests"
+      ],
+      "what": "Runs every test of the solution in Debug and writes TRX files: the way to repeat a failure of CI on one's own machine.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "--settings",
+        ".runsettings"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/content/testing.md:116",
+      "has": "dotnet test --settings .runsettings",
+      "runner": "dotnet test",
+      "framework": "xunit",
+      "scope": "integration",
+      "from_docs": true,
+      "configured_in": ".runsettings:5",
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker with Linux containers, optional: without it the tests use a temporary SQLite file",
+            "at": "tests/Clean.Architecture.FunctionalTests/CustomWebApplicationFactory.cs:75"
+          }
+        ]
+      },
+      "covers": [
+        "Clean.Architecture.UnitTests",
+        "Clean.Architecture.IntegrationTests",
+        "Clean.Architecture.FunctionalTests"
+      ],
+      "what": "Runs every test of the solution with the test assemblies in parallel, as .runsettings says.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "--collect:\"XPlat Code Coverage\""
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/content/testing.md:151",
+      "has": "dotnet test --collect:\"XPlat Code Coverage\"",
+      "shell": true,
+      "runner": "dotnet test",
+      "framework": "xunit",
+      "scope": "integration",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker with Linux containers, optional: without it the tests use a temporary SQLite file",
+            "at": "tests/Clean.Architecture.FunctionalTests/CustomWebApplicationFactory.cs:75"
+          }
+        ]
+      },
+      "covers": [
+        "Clean.Architecture.UnitTests",
+        "Clean.Architecture.IntegrationTests",
+        "Clean.Architecture.FunctionalTests"
+      ],
+      "what": "Runs every test of the solution and writes a Cobertura coverage file for each test project under TestResults.",
       "in_daodan": "not measured"
     },
     {
@@ -372,6 +570,35 @@
         "Clean.Architecture.Core",
         "Clean.Architecture.UseCases"
       ]
+    },
+    {
+      "kind": "tests",
+      "unit": "Clean.Architecture.UnitTests",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "test",
+        "tests/Your.ProjectName.UnitTests"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/content/testing.md:56",
+      "has": "dotnet test tests/Your.ProjectName.UnitTests",
+      "from_docs": true,
+      "runner": "dotnet test",
+      "framework": "xunit",
+      "scope": "unit",
+      "covers": [
+        "Clean.Architecture.Core",
+        "Clean.Architecture.UseCases"
+      ],
+      "targets": [
+        "Clean.Architecture.Core",
+        "Clean.Architecture.UseCases"
+      ],
+      "what": "Runs one test project alone; the page takes the unit tests as its example.",
+      "in_daodan": "not measured",
+      "note": "Your.ProjectName is the name given to `dotnet new`: here it is Clean.Architecture (.template.config/template.json:16)."
     },
     {
       "kind": "tests",
@@ -590,6 +817,10 @@
         ],
         "tools": [
           {
+            "name": ".NET SDK 11.0.x",
+            "at": ".github/workflows/cross-platform-build-test.yml:48"
+          },
+          {
             "name": "Docker with Linux containers",
             "at": "tests/Clean.Architecture.FunctionalTests/DockerEnvironment.cs:18"
           }
@@ -600,7 +831,11 @@
         "Clean.Architecture.Infrastructure"
       ],
       "what": "Runs only the tests that want a real SQL Server: the migrations and one endpoint on the container; in CI it runs on Ubuntu.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "Clean.Architecture.Web",
+        "Clean.Architecture.Infrastructure"
+      ]
     },
     {
       "kind": "starts",
@@ -646,8 +881,12 @@
         ]
       },
       "what": "Starts the API of the full template alone, without Aspire, on https://localhost:57679 with the API reference on /scalar.",
-      "note": "The https profile sets ASPNETCORE_ENVIRONMENT to Development: migrations, sample data and the API reference exist only then.",
-      "in_daodan": "not measured"
+      "note": "The https profile sets ASPNETCORE_ENVIRONMENT to Development: migrations, sample data and the API reference exist only then. The pages of the site write Your.ProjectName in the place of Clean.Architecture.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/content/running.md:37",
+        "docs/content/getting-started.md:129"
+      ]
     },
     {
       "kind": "starts",
@@ -714,6 +953,77 @@
       },
       "what": "Starts the API on http://127.0.0.1:5010 in the workflow that reproduces bugs: on Linux, so on SQLite.",
       "note": "The workflow launches it in the background with setsid (line 221) and waits for /health with wait-on.",
+      "in_daodan": "not measured",
+      "interface": "Full template API"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Clean.Architecture.Web",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "--no-fund",
+        "--no-audit",
+        "@playwright/test",
+        "wait-on"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/repro-bug.yml:183",
+      "has": "npm install --no-fund --no-audit @playwright/test wait-on",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "init",
+            "-y"
+          ],
+          "declared_in": ".github/workflows/repro-bug.yml:182"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Node.js 22",
+            "at": ".github/workflows/repro-bug.yml:164"
+          }
+        ]
+      },
+      "what": "Installs Playwright and wait-on for the bug reproduction; the repository has no package.json, the line before writes one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Clean.Architecture.Web",
+      "root": ".",
+      "argv": [
+        "npx",
+        "playwright",
+        "install",
+        "--with-deps"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/repro-bug.yml:187",
+      "has": "npx playwright install --with-deps",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "--no-fund",
+            "--no-audit",
+            "@playwright/test",
+            "wait-on"
+          ],
+          "declared_in": ".github/workflows/repro-bug.yml:183"
+        }
+      ],
+      "what": "Installs the Playwright browsers and their system libraries for the bug reproduction.",
+      "note": "When the browser cache is hit only the system libraries are installed (install-deps, line 185).",
       "in_daodan": "not measured"
     },
     {
@@ -747,6 +1057,16 @@
             "wait-on"
           ],
           "declared_in": ".github/workflows/repro-bug.yml:183"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npx",
+            "playwright",
+            "install",
+            "--with-deps"
+          ],
+          "declared_in": ".github/workflows/repro-bug.yml:187"
         },
         {
           "root": ".",
@@ -847,6 +1167,29 @@
     {
       "kind": "prepares",
       "unit": "Clean.Architecture.Infrastructure",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "tool",
+        "install",
+        "--global",
+        "dotnet-ef"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/content/data-and-migrations.md:13",
+      "has": "dotnet tool install --global dotnet-ef",
+      "targets": [
+        "Clean.Architecture.Infrastructure",
+        "MinimalClean.Architecture.Web"
+      ],
+      "from_docs": true,
+      "what": "Installs the EF Core command line tool that the migration commands of both templates use.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Clean.Architecture.Infrastructure",
       "targets": [
         "Clean.Architecture.Web"
       ],
@@ -874,11 +1217,165 @@
             "name": "dotnet-ef (dotnet tool install --global dotnet-ef)",
             "at": "docs/content/data-and-migrations.md:13"
           }
+        ],
+        "env": [
+          {
+            "name": "USE_SQL_SERVER",
+            "at": "docs/content/data-and-migrations.md:46"
+          }
+        ],
+        "services": [
+          {
+            "name": "Microsoft SQL Server, the one of DefaultConnection (LocalDB by default)",
+            "at": "docs/content/data-and-migrations.md:59"
+          }
         ]
       },
       "what": "Applies the EF Core migrations to the database of the full template.",
-      "note": "In Development the API applies them by itself at start (MiddlewareConfig.cs:51).",
+      "note": "In Development the API applies them by itself at start (MiddlewareConfig.cs:51). Off Windows USE_SQL_SERVER=true is wanted: without it the tools choose SQLite, while the migrations are written for SQL Server (docs/content/data-and-migrations.md:43).",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Clean.Architecture.Infrastructure",
+      "root": "src/Clean.Architecture.Web",
+      "argv": [
+        "dotnet",
+        "ef",
+        "database",
+        "update",
+        "-c",
+        "AppDbContext",
+        "-p",
+        "../Clean.Architecture.Infrastructure/Clean.Architecture.Infrastructure.csproj",
+        "-s",
+        "Clean.Architecture.Web.csproj"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/copilot-instructions.md:69",
+      "has": "dotnet ef database update -c AppDbContext",
+      "targets": [
+        "Clean.Architecture.Web"
+      ],
+      "from_docs": true,
+      "also_in": [
+        "src/Clean.Architecture.AspireHost/README.md:35",
+        "docs/content/data-and-migrations.md:56"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "dotnet-ef (dotnet tool install --global dotnet-ef)",
+            "at": "docs/content/data-and-migrations.md:13"
+          }
+        ],
+        "env": [
+          {
+            "name": "USE_SQL_SERVER",
+            "at": "docs/content/data-and-migrations.md:46"
+          }
+        ],
+        "services": [
+          {
+            "name": "Microsoft SQL Server, the one of DefaultConnection (LocalDB by default)",
+            "at": "docs/content/data-and-migrations.md:59"
+          }
+        ]
+      },
+      "what": "Applies the EF Core migrations of the full template, from the folder of the Web project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Clean.Architecture.Infrastructure",
+      "root": "src/Clean.Architecture.Web",
+      "argv": [
+        "dotnet",
+        "ef",
+        "migrations",
+        "add",
+        "MigrationName",
+        "-c",
+        "AppDbContext",
+        "-p",
+        "../Clean.Architecture.Infrastructure/Clean.Architecture.Infrastructure.csproj",
+        "-s",
+        "Clean.Architecture.Web.csproj",
+        "-o",
+        "Data/Migrations"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/copilot-instructions.md:67",
+      "has": "dotnet ef migrations add MigrationName -c AppDbContext",
+      "from_docs": true,
+      "also_in": [
+        "src/Clean.Architecture.AspireHost/README.md:30",
+        "docs/content/data-and-migrations.md:27"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "dotnet-ef (dotnet tool install --global dotnet-ef)",
+            "at": "docs/content/data-and-migrations.md:13"
+          }
+        ],
+        "env": [
+          {
+            "name": "USE_SQL_SERVER",
+            "at": "docs/content/data-and-migrations.md:46"
+          }
+        ]
+      },
+      "what": "Generates a new migration in the Infrastructure project after a change of the model.",
+      "note": "MigrationName is a name to choose. It needs no reachable database, only the SQL Server provider (docs/content/data-and-migrations.md:49).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Clean.Architecture.Infrastructure",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "ef",
+        "migrations",
+        "add",
+        "MigrationName",
+        "-c",
+        "AppDbContext",
+        "-p",
+        "src/Your.ProjectName.Infrastructure",
+        "-s",
+        "src/Your.ProjectName.Web",
+        "-o",
+        "Data/Migrations"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/content/data-and-migrations.md:33",
+      "has": "dotnet ef migrations add MigrationName -c AppDbContext -p src/Your.ProjectName.Infrastructure",
+      "from_docs": true,
+      "also_in": [
+        "docs/content/data-and-migrations.md:75"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "dotnet-ef (dotnet tool install --global dotnet-ef)",
+            "at": "docs/content/data-and-migrations.md:13"
+          }
+        ],
+        "env": [
+          {
+            "name": "USE_SQL_SERVER",
+            "at": "docs/content/data-and-migrations.md:46"
+          }
+        ]
+      },
+      "what": "Generates a new migration in the Infrastructure project, from the folder of the solution.",
+      "in_daodan": "not measured",
+      "note": "Your.ProjectName is the name given to `dotnet new`: here it is Clean.Architecture (.template.config/template.json:16). Line 75 gives the first migration of a new model the name InitialCreate; line 39 writes the same operation for the Package Manager Console of Visual Studio (Add-Migration)."
     },
     {
       "kind": "starts",
@@ -941,8 +1438,11 @@
         ]
       },
       "what": "Starts the whole full template with Aspire: SQL Server container, Papercut container and Web project, with the dashboard.",
-      "note": "Your.ProjectName is the name given to `dotnet new`: in this repository it is Clean.Architecture. It is the start of the whole variant.",
-      "in_daodan": "not measured"
+      "note": "Your.ProjectName is the name given to `dotnet new`: it takes the place of sourceName, which is Clean.Architecture (.template.config/template.json:16), so here the project is src/Clean.Architecture.AspireHost. It is the start of the whole variant.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/content/getting-started.md:121"
+      ]
     },
     {
       "kind": "starts",
@@ -997,7 +1497,8 @@
         ]
       },
       "what": "Starts the whole full template with the Aspire CLI, which finds the AppHost from aspire.config.json.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": ".aspire/settings.json:2 points the Aspire CLI at the same AppHost."
     },
     {
       "kind": "prepares",
@@ -1109,6 +1610,22 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "builds",
+      "unit": "MinimalClean.Architecture",
+      "root": "MinimalClean",
+      "argv": [
+        "dotnet",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "MinimalClean/README.template.md:13",
+      "has": "dotnet build",
+      "from_docs": true,
+      "what": "Builds the minimal template from its own folder: the README of a generated solution says it.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "starts",
       "unit": "MinimalClean.Architecture.Web",
       "interface": "Minimal template API reference",
@@ -1149,7 +1666,12 @@
       },
       "what": "Starts the API of the minimal template alone on https://localhost:57379, with the API reference on /scalar.",
       "note": "In Development it drops and recreates the database at every start (appsettings.Development.json:3).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "MinimalClean/README.template.md:40",
+        "docs/content/running.md:37",
+        "docs/content/templates/minimal-clean.md:113"
+      ]
     },
     {
       "kind": "starts",
@@ -1168,7 +1690,9 @@
       "declared_in": "MinimalClean/README.template.md:19",
       "has": "dotnet run --project src/MinimalClean.Architecture.AspireHost",
       "also_in": [
-        "MinimalClean/README.template.md:29"
+        "MinimalClean/README.template.md:29",
+        "docs/content/running.md:13",
+        "docs/content/templates/minimal-clean.md:112"
       ],
       "configured_in": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:8",
       "port": 57379,
@@ -1206,10 +1730,16 @@
             "name": ".NET SDK 11.0.100",
             "at": "MinimalClean/global.json:3"
           }
+        ],
+        "commands": [
+          {
+            "name": "dotnet dev-certs https --trust",
+            "at": "docs/content/running.md:104"
+          }
         ]
       },
       "what": "Starts the whole minimal template with Aspire: SQL Server container, Papercut container and Web project, with the dashboard.",
-      "note": "It is the start of the whole variant.",
+      "note": "It is the start of the whole variant. docs/content/running.md:16 says that `aspire run` from this folder works too: only the full template has an aspire.config.json that names the host.",
       "in_daodan": "not measured"
     },
     {
@@ -1254,7 +1784,46 @@
         ]
       },
       "what": "Applies the EF Core migrations to the database of the minimal template, through the connection of the design-time factory.",
-      "note": "The API applies them by itself at every start anyway (MiddlewareConfig.cs:65).",
+      "note": "The API applies them by itself at every start anyway (MiddlewareConfig.cs:65). The factory does not read appsettings.json: without the variable the command goes to its own fallback (localhost,1433, database AppDb_Design) and not to the LocalDB that MinimalClean/README.template.md:36 speaks of.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/content/data-and-migrations.md:84"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "MinimalClean.Architecture.Web",
+      "root": "MinimalClean",
+      "argv": [
+        "dotnet",
+        "ef",
+        "migrations",
+        "add",
+        "MigrationName",
+        "-c",
+        "AppDbContext",
+        "-p",
+        "src/Your.ProjectName.Web",
+        "-s",
+        "src/Your.ProjectName.Web",
+        "-o",
+        "Infrastructure/Data/Migrations"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/content/data-and-migrations.md:83",
+      "has": "dotnet ef migrations add MigrationName -c AppDbContext -p src/Your.ProjectName.Web",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "dotnet-ef (dotnet tool install --global dotnet-ef)",
+            "at": "docs/content/data-and-migrations.md:13"
+          }
+        ]
+      },
+      "what": "Generates a new migration of the minimal template after a change of the model.",
+      "note": "Your.ProjectName is the name given to `dotnet new`: here MinimalClean.Architecture (MinimalClean/.template.config/template.json:17). The design-time factory always chooses SQL Server. MinimalClean/README.template.md:146 shortens it to `dotnet ef migrations add AddYourFeature`, with no project named: it is meant for the folder of the Web project.",
       "in_daodan": "not measured"
     },
     {
@@ -1389,6 +1958,156 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "starts",
+      "unit": "NimblePros.SampleToDo.Web",
+      "root": "sample",
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "src/NimblePros.SampleToDo.Web"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "sample/src/NimblePros.SampleToDo.Web/NimblePros.SampleToDo.Web.csproj:5",
+      "has": "<OutputType>Exe</OutputType>",
+      "interface": "ToDo sample API reference",
+      "configured_in": "sample/src/NimblePros.SampleToDo.Web/Properties/launchSettings.json:18",
+      "surface": "web",
+      "port": 57678,
+      "port_in": "sample/src/NimblePros.SampleToDo.Web/Properties/launchSettings.json:18",
+      "needs": {
+        "services": [
+          {
+            "name": "an SMTP server on localhost:25, only for the e-mail of a completed item",
+            "at": "sample/src/NimblePros.SampleToDo.Infrastructure/Email/MimeKitEmailSender.cs:21"
+          }
+        ],
+        "commands": [
+          {
+            "name": "dotnet dev-certs https --trust",
+            "at": "docs/content/running.md:104"
+          }
+        ],
+        "tools": [
+          {
+            "name": ".NET SDK 11.0.100",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "what": "Starts the API of the sample alone on https://localhost:57678, with Swagger on /swagger and a SQLite file as database.",
+      "note": "No page writes this command: it is the command of the .NET CLI for an executable project with a launch profile. When the ToDoItems table is empty the start deletes every project, item and contributor before it seeds (SeedData.cs:50), in every environment.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "NimblePros.SampleToDo.AspireHost",
+      "root": "sample",
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "src/NimblePros.SampleToDo.AspireHost"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "sample/src/NimblePros.SampleToDo.AspireHost/NimblePros.SampleToDo.AspireHost.csproj:6",
+      "has": "<OutputType>Exe</OutputType>",
+      "interface": "ToDo sample API reference",
+      "configured_in": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:8",
+      "port": 57678,
+      "port_in": "sample/src/NimblePros.SampleToDo.Web/Properties/launchSettings.json:18",
+      "ports": [
+        {
+          "service": "Aspire dashboard",
+          "port": 17143,
+          "port_in": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:8"
+        },
+        {
+          "service": "web",
+          "port": 57678,
+          "port_in": "sample/src/NimblePros.SampleToDo.Web/Properties/launchSettings.json:18"
+        },
+        {
+          "service": "papercut smtp",
+          "port": 25,
+          "port_in": "sample/src/NimblePros.SampleToDo.AspireHost/Program.cs:10"
+        },
+        {
+          "service": "papercut ui",
+          "port": 37408,
+          "port_in": "sample/src/NimblePros.SampleToDo.AspireHost/Program.cs:17"
+        }
+      ],
+      "starts_whole": "NimblePros.SampleToDo",
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker or another container engine",
+            "at": "docs/content/contributing.md:65"
+          },
+          {
+            "name": ".NET SDK 11.0.100",
+            "at": "global.json:3"
+          }
+        ],
+        "commands": [
+          {
+            "name": "dotnet dev-certs https --trust",
+            "at": "docs/content/running.md:104"
+          }
+        ]
+      },
+      "what": "Starts the sample with Aspire: Papercut container and Web project, with the dashboard.",
+      "note": "No page writes this command: it is the command of the .NET CLI for an executable project with a launch profile (the csproj, line 9, says that F5 and dotnet run work without the Aspire CLI).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "NimblePros.SampleToDo.Infrastructure",
+      "root": "sample",
+      "argv": [
+        "docker",
+        "run",
+        "--name=papercut",
+        "-p",
+        "25:25",
+        "-p",
+        "37408:37408",
+        "jijiechen/papercut:latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "sample/src/NimblePros.SampleToDo.Infrastructure/Email/MimeKitEmailSender.cs:37",
+      "has": "docker run --name=papercut -p 25:25 -p 37408:37408 jijiechen/papercut:latest",
+      "targets": [
+        "NimblePros.SampleToDo.Web"
+      ],
+      "ports": [
+        {
+          "service": "papercut smtp",
+          "port": 25,
+          "port_in": "sample/src/NimblePros.SampleToDo.Infrastructure/Email/MimeKitEmailSender.cs:37"
+        },
+        {
+          "service": "papercut ui",
+          "port": 37408,
+          "port_in": "sample/src/NimblePros.SampleToDo.Infrastructure/Email/MimeKitEmailSender.cs:37"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "sample/src/NimblePros.SampleToDo.Infrastructure/Email/MimeKitEmailSender.cs:37"
+          }
+        ]
+      },
+      "what": "Starts a local Papercut mail server for the sample run without Aspire; the API logs this advice when an e-mail cannot be sent.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "tests",
       "unit": "NimblePros.SampleToDo.UnitTests",
       "root": ".",
@@ -1440,7 +2159,11 @@
         "NimblePros.SampleToDo.UseCases"
       ],
       "what": "Runs the unit tests of the sample's domain and use cases.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "NimblePros.SampleToDo.Core",
+        "NimblePros.SampleToDo.UseCases"
+      ]
     },
     {
       "kind": "tests",
@@ -1493,7 +2216,10 @@
         "NimblePros.SampleToDo.Infrastructure"
       ],
       "what": "Runs the tests of the sample's repositories and queries.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "NimblePros.SampleToDo.Infrastructure"
+      ]
     },
     {
       "kind": "tests",
@@ -1560,7 +2286,10 @@
         "NimblePros.SampleToDo.Web"
       ],
       "what": "Runs the sample's functional tests: the API hosted in memory on an InMemory database and called over HTTP.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "NimblePros.SampleToDo.Web"
+      ]
     },
     {
       "kind": "builds",
@@ -1612,7 +2341,8 @@
       "declared_in": "CONTRIBUTING.md:75",
       "has": "bash docs/build.sh",
       "also_in": [
-        "docs/README.md:27"
+        "docs/README.md:27",
+        "docs/README.md:48"
       ],
       "needs": {
         "tools": [
@@ -1627,7 +2357,8 @@
         ]
       },
       "what": "Fetches the hugo-book theme and builds the documentation site locally into docs/public.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "docs/README.md:51 gives it BASE_URL to build for another address; extra arguments go to Hugo."
     },
     {
       "kind": "prepares",
@@ -1660,6 +2391,42 @@
       },
       "what": "Fetches the hugo-book theme at the pinned commit, into docs/themes/hugo-book.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "docs",
+      "root": "docs",
+      "argv": [
+        "git",
+        "-C",
+        "themes/hugo-book",
+        "fetch",
+        "--depth",
+        "1",
+        "https://github.com/alex-shpak/hugo-book",
+        "$ref"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/README.md:38",
+      "has": "git -C themes/hugo-book fetch --depth 1 https://github.com/alex-shpak/hugo-book $ref",
+      "from_docs": true,
+      "shell": true,
+      "platform": "windows",
+      "before": [
+        {
+          "root": "docs",
+          "argv": [
+            "git",
+            "init",
+            "themes/hugo-book"
+          ],
+          "declared_in": "docs/README.md:37"
+        }
+      ],
+      "what": "Fetches the hugo-book theme from PowerShell, for whoever has no Bash to run build.sh.",
+      "in_daodan": "not measured",
+      "note": "$ref is the commit written on line 36, the one of HUGO_BOOK_REF; `git -C themes/hugo-book checkout --detach FETCH_HEAD` (line 39) follows it."
     },
     {
       "kind": "builds",
@@ -1746,7 +2513,11 @@
       "declared_in": ".github/workflows/repro-bug.yml:195",
       "has": "dotnet restore \"${SOLUTION_FILE}\"",
       "what": "Restores packages for issue reproduction when the configured solution exists.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/publish.yml:40",
+        ".github/workflows/codeql-analysis.yml:49"
+      ]
     },
     {
       "kind": "builds",
@@ -1874,13 +2645,44 @@
       "argv": [],
       "launcher": {
         "tool": "github-actions",
-        "type": "actions/deploy-pages@v4"
+        "type": "actions/deploy-pages@v4",
+        "job": "deploy",
+        "step": 1
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/hugo-docs.yml:78",
       "has": "actions/deploy-pages@v4",
-      "what": "Publish the documentation redirect on GitHub Pages.",
+      "what": "Publishes on GitHub Pages the redirect page that forwards the old documentation address to the new site; the workflow writes that page itself, it does not build docs/.",
+      "in_daodan": "not measured",
+      "note": "Runs by hand or on a push to main that changes this workflow file (line 13)."
+    },
+    {
+      "kind": "deploys",
+      "unit": "docs",
+      "root": "docs",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/README.md:85",
+      "has": "Every push to `main` builds and publishes production",
+      "launcher": {
+        "tool": "cloudflare-pages",
+        "type": "git-integration",
+        "command": "bash build.sh"
+      },
+      "from_docs": true,
+      "interface": "Documentation site",
+      "needs": {
+        "env": [
+          {
+            "name": "HUGO_VERSION",
+            "at": "docs/README.md:104"
+          }
+        ]
+      },
+      "what": "Publishes the documentation site through the Git integration of Cloudflare Pages: a push to main goes to production, any other branch gets a preview.",
+      "note": "The build command (line 96), the output folder public (line 97) and the root folder docs (line 98) are set in the Cloudflare project. No workflow starts it: docs-build.yml only builds and keeps the site as an artifact.",
       "in_daodan": "not measured"
     },
     {
@@ -1915,7 +2717,27 @@
           "port": 15258,
           "port_in": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:8"
         }
-      ]
+      ],
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DOTNET_ENVIRONMENT": "Development",
+        "DOTNET_DASHBOARD_OTLP_ENDPOINT_URL": "https://localhost:21007",
+        "DOTNET_RESOURCE_SERVICE_ENDPOINT_URL": "https://localhost:22245"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker or another container engine",
+            "at": "docs/content/running.md:8"
+          }
+        ],
+        "commands": [
+          {
+            "name": "dotnet dev-certs https --trust",
+            "at": "docs/content/running.md:104"
+          }
+        ]
+      }
     },
     {
       "kind": "debug",
@@ -1937,7 +2759,21 @@
       "interface": "Aspire Dashboard",
       "surface": "web",
       "port": 15258,
-      "port_in": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:20"
+      "port_in": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:20",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DOTNET_ENVIRONMENT": "Development",
+        "DOTNET_DASHBOARD_OTLP_ENDPOINT_URL": "http://localhost:19187",
+        "DOTNET_RESOURCE_SERVICE_ENDPOINT_URL": "http://localhost:20134"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker or another container engine",
+            "at": "docs/content/running.md:8"
+          }
+        ]
+      }
     },
     {
       "kind": "debug",
@@ -1959,7 +2795,24 @@
       "interface": "Minimal template API reference",
       "surface": "web",
       "port": 57379,
-      "port_in": "MinimalClean/src/MinimalClean.Architecture.Web/Properties/launchSettings.json:10"
+      "port_in": "MinimalClean/src/MinimalClean.Architecture.Web/Properties/launchSettings.json:10",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "needs": {
+        "commands": [
+          {
+            "name": "dotnet dev-certs https --trust",
+            "at": "docs/content/running.md:104"
+          }
+        ],
+        "services": [
+          {
+            "name": "Microsoft SQL Server reachable with the AppDb connection string (LocalDB by default)",
+            "at": "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/InfrastructureServiceExtensions.cs:16"
+          }
+        ]
+      }
     },
     {
       "kind": "debug",
@@ -1993,7 +2846,27 @@
           "port": 15258,
           "port_in": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:8"
         }
-      ]
+      ],
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DOTNET_ENVIRONMENT": "Development",
+        "DOTNET_DASHBOARD_OTLP_ENDPOINT_URL": "https://localhost:21007",
+        "DOTNET_RESOURCE_SERVICE_ENDPOINT_URL": "https://localhost:22245"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker or another container engine",
+            "at": "docs/content/running.md:8"
+          }
+        ],
+        "commands": [
+          {
+            "name": "dotnet dev-certs https --trust",
+            "at": "docs/content/running.md:104"
+          }
+        ]
+      }
     },
     {
       "kind": "debug",
@@ -2015,7 +2888,21 @@
       "interface": "Aspire Dashboard",
       "surface": "web",
       "port": 15258,
-      "port_in": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:20"
+      "port_in": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:20",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DOTNET_ENVIRONMENT": "Development",
+        "DOTNET_DASHBOARD_OTLP_ENDPOINT_URL": "http://localhost:19187",
+        "DOTNET_RESOURCE_SERVICE_ENDPOINT_URL": "http://localhost:20134"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker or another container engine",
+            "at": "docs/content/running.md:8"
+          }
+        ]
+      }
     },
     {
       "kind": "debug",
@@ -2037,7 +2924,18 @@
       "interface": "ToDo sample API reference",
       "surface": "web",
       "port": 57678,
-      "port_in": "sample/src/NimblePros.SampleToDo.Web/Properties/launchSettings.json:18"
+      "port_in": "sample/src/NimblePros.SampleToDo.Web/Properties/launchSettings.json:18",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "needs": {
+        "commands": [
+          {
+            "name": "dotnet dev-certs https --trust",
+            "at": "docs/content/running.md:104"
+          }
+        ]
+      }
     },
     {
       "kind": "debug",
@@ -2058,7 +2956,19 @@
       "interface": "ToDo sample API",
       "surface": "web",
       "port": 57677,
-      "port_in": "sample/src/NimblePros.SampleToDo.Web/Properties/launchSettings.json:6"
+      "port_in": "sample/src/NimblePros.SampleToDo.Web/Properties/launchSettings.json:6",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "platform": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": "IIS Express, on Windows",
+            "at": "sample/src/NimblePros.SampleToDo.Web/Properties/launchSettings.json:21"
+          }
+        ]
+      }
     },
     {
       "kind": "debug",
@@ -2092,7 +3002,27 @@
           "port": 15258,
           "port_in": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:8"
         }
-      ]
+      ],
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DOTNET_ENVIRONMENT": "Development",
+        "DOTNET_DASHBOARD_OTLP_ENDPOINT_URL": "https://localhost:21007",
+        "DOTNET_RESOURCE_SERVICE_ENDPOINT_URL": "https://localhost:22245"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker or another container engine",
+            "at": "docs/content/running.md:8"
+          }
+        ],
+        "commands": [
+          {
+            "name": "dotnet dev-certs https --trust",
+            "at": "docs/content/running.md:104"
+          }
+        ]
+      }
     },
     {
       "kind": "debug",
@@ -2114,7 +3044,21 @@
       "interface": "Aspire Dashboard",
       "surface": "web",
       "port": 15258,
-      "port_in": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:20"
+      "port_in": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:20",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DOTNET_ENVIRONMENT": "Development",
+        "DOTNET_DASHBOARD_OTLP_ENDPOINT_URL": "http://localhost:19187",
+        "DOTNET_RESOURCE_SERVICE_ENDPOINT_URL": "http://localhost:20134"
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker or another container engine",
+            "at": "docs/content/running.md:8"
+          }
+        ]
+      }
     },
     {
       "kind": "debug",
@@ -2136,7 +3080,18 @@
       "interface": "Full template API reference",
       "surface": "web",
       "port": 57679,
-      "port_in": "src/Clean.Architecture.Web/Properties/launchSettings.json:18"
+      "port_in": "src/Clean.Architecture.Web/Properties/launchSettings.json:18",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "needs": {
+        "commands": [
+          {
+            "name": "dotnet dev-certs https --trust",
+            "at": "docs/content/running.md:104"
+          }
+        ]
+      }
     },
     {
       "kind": "debug",
@@ -2157,14 +3112,35 @@
       "interface": "Full template API",
       "surface": "web",
       "port": 57678,
-      "port_in": "src/Clean.Architecture.Web/Properties/launchSettings.json:6"
+      "port_in": "src/Clean.Architecture.Web/Properties/launchSettings.json:6",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "platform": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": "IIS Express, on Windows",
+            "at": "src/Clean.Architecture.Web/Properties/launchSettings.json:21"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "Clean.Architecture",
       "root": ".",
-      "argv": [],
+      "argv": [
+        "dotnet",
+        "nuget",
+        "push",
+        "$_.FullName",
+        "--api-key",
+        "${{ steps.login.outputs.NUGET_API_KEY }}",
+        "--source",
+        "https://api.nuget.org/v3/index.json",
+        "--skip-duplicate"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
@@ -2177,15 +3153,559 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish-templates.yml:142",
       "has": "dotnet nuget push",
-      "what": "Publish the NuGet package.",
+      "what": "Publishes to nuget.org the template packages packed by the job before: both on a GitHub Release, the ones ticked on a manual run.",
+      "in_daodan": "not measured",
+      "targets": [
+        "Clean.Architecture",
+        "MinimalClean.Architecture"
+      ],
+      "shell": true,
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET SDK 11.0.x",
+            "at": ".github/workflows/publish-templates.yml:126"
+          }
+        ],
+        "env": [
+          {
+            "name": "NUGET_USER",
+            "at": ".github/workflows/publish-templates.yml:135"
+          },
+          {
+            "name": "PACK_OUTPUT",
+            "at": ".github/workflows/publish-templates.yml:140"
+          }
+        ],
+        "commands": [
+          {
+            "name": "NuGet/login@v1, which exchanges the OIDC token of the job for a short-lived key",
+            "at": ".github/workflows/publish-templates.yml:132"
+          }
+        ]
+      },
+      "note": "On a push of a v* tag alone the job is skipped (line 112): the tag publishes only the full template, through publish.yml."
+    },
+    {
+      "kind": "builds",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "nuget",
+        "pack",
+        "${{ env.NUSPEC_FILE }}",
+        "-OutputDirectory",
+        "${{ env.PACK_OUTPUT }}",
+        "-NoDefaultExcludes"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish.yml:62",
+      "has": "nuget pack \"${{ env.NUSPEC_FILE }}\" -OutputDirectory \"${{ env.PACK_OUTPUT }}\" -NoDefaultExcludes",
+      "shell": true,
+      "configured_in": "CleanArchitecture.nuspec:4",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update",
+            "&&",
+            "sudo",
+            "apt-get",
+            "install",
+            "-y",
+            "mono-complete"
+          ],
+          "declared_in": ".github/workflows/publish.yml:58"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "NuGet CLI",
+            "at": ".github/workflows/publish.yml:52"
+          },
+          {
+            "name": "mono, for nuget.exe on Linux",
+            "at": ".github/workflows/publish.yml:58"
+          }
+        ],
+        "env": [
+          {
+            "name": "NUSPEC_FILE",
+            "at": ".github/workflows/publish.yml:15"
+          },
+          {
+            "name": "PACK_OUTPUT",
+            "at": ".github/workflows/publish.yml:16"
+          }
+        ]
+      },
+      "what": "Packs the full template into the NuGet package Ardalis.CleanArchitecture.Template.",
+      "note": "It packs the source files of the template, not the build output. The package is not kept as an artifact.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "nuget",
+        "pack",
+        "CleanArchitecture.nuspec",
+        "-OutputDirectory",
+        "${{ env.PACK_OUTPUT }}",
+        "-NoDefaultExcludes"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-templates.yml:95",
+      "has": "nuget pack CleanArchitecture.nuspec -OutputDirectory",
+      "shell": true,
+      "configured_in": "CleanArchitecture.nuspec:4",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update",
+            "&&",
+            "sudo",
+            "apt-get",
+            "install",
+            "-y",
+            "mono-complete"
+          ],
+          "declared_in": ".github/workflows/publish-templates.yml:88"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "NuGet CLI",
+            "at": ".github/workflows/publish-templates.yml:83"
+          },
+          {
+            "name": "mono, for nuget on Linux",
+            "at": ".github/workflows/publish-templates.yml:88"
+          }
+        ],
+        "env": [
+          {
+            "name": "PACK_OUTPUT",
+            "at": ".github/workflows/publish-templates.yml:27"
+          }
+        ]
+      },
+      "what": "Packs the full template on a GitHub Release or when publish-full is ticked, and keeps the package as a workflow artifact for the publish job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "MinimalClean.Architecture",
+      "root": ".",
+      "argv": [
+        "nuget",
+        "pack",
+        "MinimalClean.nuspec",
+        "-OutputDirectory",
+        "${{ env.PACK_OUTPUT }}",
+        "-NoDefaultExcludes"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-templates.yml:99",
+      "has": "nuget pack MinimalClean.nuspec -OutputDirectory",
+      "shell": true,
+      "configured_in": "MinimalClean.nuspec:4",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update",
+            "&&",
+            "sudo",
+            "apt-get",
+            "install",
+            "-y",
+            "mono-complete"
+          ],
+          "declared_in": ".github/workflows/publish-templates.yml:88"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "NuGet CLI",
+            "at": ".github/workflows/publish-templates.yml:83"
+          },
+          {
+            "name": "mono, for nuget on Linux",
+            "at": ".github/workflows/publish-templates.yml:88"
+          }
+        ],
+        "env": [
+          {
+            "name": "PACK_OUTPUT",
+            "at": ".github/workflows/publish-templates.yml:27"
+          }
+        ]
+      },
+      "what": "Packs the minimal template into Ardalis.MinimalClean.Template on a GitHub Release or when publish-minimal is ticked, and keeps it as a workflow artifact.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "nuget",
+        "pack",
+        "CleanArchitecture.nuspec",
+        "-NoDefaultExcludes",
+        "-OutputDirectory",
+        "artifacts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/content/contributing.md:109",
+      "has": "nuget pack CleanArchitecture.nuspec -NoDefaultExcludes -OutputDirectory artifacts",
+      "from_docs": true,
+      "configured_in": "CleanArchitecture.nuspec:4",
+      "needs": {
+        "tools": [
+          {
+            "name": "NuGet CLI",
+            "at": "docs/content/contributing.md:109"
+          }
+        ]
+      },
+      "what": "Packs the full template locally, to try the package the way CI builds it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "new",
+        "install",
+        "artifacts/Ardalis.CleanArchitecture.Template.<version>.nupkg"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/content/contributing.md:110",
+      "has": "dotnet new install artifacts/Ardalis.CleanArchitecture.Template.<version>.nupkg",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "nuget",
+            "pack",
+            "CleanArchitecture.nuspec",
+            "-NoDefaultExcludes",
+            "-OutputDirectory",
+            "artifacts"
+          ],
+          "declared_in": "docs/content/contributing.md:109"
+        }
+      ],
+      "what": "Installs the full template from the package packed locally.",
+      "note": "<version> is the one of CleanArchitecture.nuspec:6.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "new",
+        "install",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/content/contributing.md:97",
+      "has": "dotnet new install .",
+      "targets": [
+        "Clean.Architecture",
+        "MinimalClean.Architecture"
+      ],
+      "from_docs": true,
+      "what": "Installs both templates from the checkout, to try a change of the templates.",
+      "note": "`dotnet new uninstall .` (line 103) removes them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "MinimalClean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "new",
+        "install",
+        "./MinimalClean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/content/contributing.md:98",
+      "has": "dotnet new install ./MinimalClean",
+      "from_docs": true,
+      "what": "Installs only the minimal template from the checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "new",
+        "clean-arch",
+        "-o",
+        "../TryIt/My.App"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/content/contributing.md:100",
+      "has": "dotnet new clean-arch -o ../TryIt/My.App",
+      "from_docs": true,
+      "configured_in": ".template.config/template.json:15",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "new",
+            "install",
+            "."
+          ],
+          "declared_in": "docs/content/contributing.md:97"
+        }
+      ],
+      "what": "Generates a trial solution outside the repository from the installed full template.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "../TryIt/My.App"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/content/contributing.md:101",
+      "has": "dotnet build ../TryIt/My.App",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "new",
+            "clean-arch",
+            "-o",
+            "../TryIt/My.App"
+          ],
+          "declared_in": "docs/content/contributing.md:100"
+        }
+      ],
+      "what": "Builds the trial solution generated from the full template.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "new",
+        "install",
+        "Ardalis.CleanArchitecture.Template"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:33",
+      "has": "dotnet new install Ardalis.CleanArchitecture.Template",
+      "from_docs": true,
+      "also_in": [
+        "docs/content/getting-started.md:22",
+        ".github/copilot-instructions.md:74",
+        "docs/content/_index.md:35",
+        "docs/content/templates/_index.md:15",
+        "docs/content/templates/clean-architecture.md:9",
+        "docs/content/migration-guides/_index.md:33"
+      ],
+      "what": "Installs the published full template from nuget.org: the way a user of the product gets it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "new",
+        "install",
+        "Ardalis.CleanArchitecture.Template::11.1.1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/content/getting-started.md:43",
+      "has": "dotnet new install Ardalis.CleanArchitecture.Template::11.1.1",
+      "from_docs": true,
+      "also_in": [
+        "docs/content/versions.md:40",
+        "docs/content/migration-guides/_index.md:29"
+      ],
+      "what": "Installs an earlier published version of the full template, for whoever targets an earlier .NET.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Clean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "new",
+        "clean-arch",
+        "-o",
+        "Your.ProjectName"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:41",
+      "has": "dotnet new clean-arch -o Your.ProjectName",
+      "from_docs": true,
+      "also_in": [
+        "docs/content/getting-started.md:65",
+        ".github/copilot-instructions.md:75",
+        "docs/content/_index.md:39",
+        "docs/content/templates/clean-architecture.md:10"
+      ],
+      "configured_in": ".template.config/template.json:15",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "new",
+            "install",
+            "Ardalis.CleanArchitecture.Template"
+          ],
+          "declared_in": "README.md:33"
+        }
+      ],
+      "what": "Generates a new solution from the installed full template, in the folder the user names.",
+      "note": "The root is the folder where the user wants the solution, not this repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "MinimalClean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "new",
+        "install",
+        "Ardalis.MinimalClean.Template"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:34",
+      "has": "dotnet new install Ardalis.MinimalClean.Template",
+      "from_docs": true,
+      "also_in": [
+        "docs/content/getting-started.md:25",
+        "docs/content/_index.md:36",
+        "docs/content/templates/_index.md:16",
+        "docs/content/templates/minimal-clean.md:11"
+      ],
+      "what": "Installs the published minimal template from nuget.org: the way a user of the product gets it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "MinimalClean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "new",
+        "install",
+        "Ardalis.MinimalClean.Template::1.1.1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/content/versions.md:41",
+      "has": "dotnet new install Ardalis.MinimalClean.Template::1.1.1",
+      "from_docs": true,
+      "what": "Installs an earlier published version of the minimal template, for whoever targets an earlier .NET.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "MinimalClean.Architecture",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "new",
+        "min-clean",
+        "-o",
+        "Your.ProjectName"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:44",
+      "has": "dotnet new min-clean -o Your.ProjectName",
+      "from_docs": true,
+      "also_in": [
+        "docs/content/getting-started.md:71",
+        "docs/content/_index.md:41",
+        "docs/content/templates/minimal-clean.md:12"
+      ],
+      "configured_in": "MinimalClean/.template.config/template.json:16",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "new",
+            "install",
+            "Ardalis.MinimalClean.Template"
+          ],
+          "declared_in": "README.md:34"
+        }
+      ],
+      "what": "Generates a new solution from the installed minimal template, in the folder the user names.",
+      "note": "The root is the folder where the user wants the solution, not this repository.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "Clean.Architecture",
       "root": ".",
-      "argv": [],
+      "argv": [
+        "dotnet",
+        "nuget",
+        "push",
+        "$_.FullName",
+        "--api-key",
+        "${{ steps.login.outputs.NUGET_API_KEY }}",
+        "--source",
+        "https://api.nuget.org/v3/index.json",
+        "--skip-duplicate"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
@@ -2198,8 +3718,34 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish.yml:78",
       "has": "dotnet nuget push",
-      "what": "Publish the NuGet package.",
-      "in_daodan": "not measured"
+      "what": "Publishes the full template package (Ardalis.CleanArchitecture.Template) to nuget.org on a GitHub Release or a v* tag.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET SDK 11.0.x",
+            "at": ".github/workflows/publish.yml:33"
+          }
+        ],
+        "env": [
+          {
+            "name": "NUGET_USER",
+            "at": ".github/workflows/publish.yml:69"
+          },
+          {
+            "name": "PACK_OUTPUT",
+            "at": ".github/workflows/publish.yml:77"
+          }
+        ],
+        "commands": [
+          {
+            "name": "NuGet/login@v1, which exchanges the OIDC token of the job for a short-lived key",
+            "at": ".github/workflows/publish.yml:66"
+          }
+        ]
+      },
+      "note": "A manual run builds, tests and packs but does not push (line 74). On a release publish-templates.yml pushes the same package too: --skip-duplicate lets the second push pass."
     }
   ],
   "environment": [
@@ -2323,7 +3869,7 @@
       "used_for": [
         "starts"
       ],
-      "read_in": ".github/workflows/repro-bug.yml:217",
+      "read_in": "src/Clean.Architecture.Web/Program.cs:3",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2333,7 +3879,7 @@
           "how": "reference"
         }
       ],
-      "what": "The address Kestrel listens on when the API starts with no launch profile; ASP.NET Core reads it."
+      "what": "The address Kestrel listens on when the API starts with no launch profile; the ASP.NET Core builder reads it, not a line of the project."
     },
     {
       "name": "APP_URL",
@@ -2350,7 +3896,7 @@
         ".github/workflows/repro-bug.yml:263"
       ],
       "required": true,
-      "default_in": ".github/workflows/repro-bug.yml:42",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -2415,7 +3961,7 @@
           "how": "reference"
         }
       ],
-      "what": "SQL Server connection string injected by Aspire for the cleanarchitecture database resource."
+      "what": "SQL Server connection string injected by Aspire for the cleanarchitecture database resource; it wins over DefaultConnection and SqliteConnection."
     },
     {
       "name": "ConnectionStrings__DefaultConnection",
@@ -2461,6 +4007,7 @@
       "required": false,
       "default_in": [
         "src/Clean.Architecture.Web/appsettings.json:9",
+        "src/Clean.Architecture.Web/appsettings.Testing.json:10",
         "sample/src/NimblePros.SampleToDo.Web/appsettings.json:4"
       ],
       "set_in": [
@@ -2484,7 +4031,11 @@
       "read_in": "src/Clean.Architecture.Web/Configurations/MiddlewareConfig.cs:47",
       "required": false,
       "feature": "applying migrations and seeding outside Development",
-      "default_in": "src/Clean.Architecture.Web/appsettings.json:14",
+      "default_in": [
+        "src/Clean.Architecture.Web/appsettings.json:14",
+        "src/Clean.Architecture.Web/appsettings.Development.json:10",
+        "src/Clean.Architecture.Web/appsettings.Testing.json:13"
+      ],
       "set_in": [
         {
           "where": "docs",
@@ -2555,6 +4106,11 @@
           "where": "ci",
           "at": ".github/workflows/cross-platform-build-test.yml:88",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/content/testing.md:89",
+          "how": "literal"
         }
       ],
       "what": "With the value true the tests that want the SQL Server container cannot be skipped."
@@ -2596,7 +4152,7 @@
       "read_in": [
         "src/Clean.Architecture.AspireHost/AppHost.cs:31",
         "MinimalClean/src/MinimalClean.Architecture.AspireHost/AppHost.cs:30",
-        "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:11"
+        "sample/src/NimblePros.SampleToDo.AspireHost/Program.cs:3"
       ],
       "required": false,
       "default_in": null,
@@ -2632,7 +4188,7 @@
           "how": "literal"
         }
       ],
-      "what": "The environment of the Aspire AppHost, which passes it to the Web project as ASPNETCORE_ENVIRONMENT."
+      "what": "The environment of the Aspire AppHost; the hosts of the two templates pass it to the Web project as ASPNETCORE_ENVIRONMENT, the one of the sample does not write it."
     },
     {
       "name": "DOTNET_DASHBOARD_OTLP_ENDPOINT_URL",
@@ -2647,9 +4203,9 @@
         "debug"
       ],
       "read_in": [
-        "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:12",
-        "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:12",
-        "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:12"
+        "src/Clean.Architecture.AspireHost/AppHost.cs:3",
+        "MinimalClean/src/MinimalClean.Architecture.AspireHost/AppHost.cs:3",
+        "sample/src/NimblePros.SampleToDo.AspireHost/Program.cs:3"
       ],
       "required": false,
       "default_in": null,
@@ -2685,7 +4241,7 @@
           "how": "literal"
         }
       ],
-      "what": "The OTLP address of the Aspire dashboard; Aspire reads it."
+      "what": "The OTLP address of the Aspire dashboard, read by the Aspire host that the builder creates and not by a line of the project."
     },
     {
       "name": "DOTNET_RESOURCE_SERVICE_ENDPOINT_URL",
@@ -2700,9 +4256,9 @@
         "debug"
       ],
       "read_in": [
-        "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:13",
-        "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:13",
-        "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:13"
+        "src/Clean.Architecture.AspireHost/AppHost.cs:3",
+        "MinimalClean/src/MinimalClean.Architecture.AspireHost/AppHost.cs:3",
+        "sample/src/NimblePros.SampleToDo.AspireHost/Program.cs:3"
       ],
       "required": false,
       "default_in": null,
@@ -2738,7 +4294,7 @@
           "how": "literal"
         }
       ],
-      "what": "The address of the resource service of the Aspire dashboard; Aspire reads it."
+      "what": "The address of the resource service of the Aspire dashboard, read by the Aspire host that the builder creates and not by a line of the project."
     },
     {
       "name": "DOTNET_SKIP_FIRST_TIME_EXPERIENCE",
@@ -2747,7 +4303,11 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".github/workflows/cross-platform-build-test.yml:57",
+      "read_in": [
+        ".github/workflows/cross-platform-build-test.yml:55",
+        ".github/workflows/cross-platform-build-test.yml:131",
+        ".github/workflows/cross-platform-build-test-minimal.yml:41"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2767,7 +4327,7 @@
           "how": "literal"
         }
       ],
-      "what": "Skips the welcome message of the .NET CLI during the restore in CI."
+      "what": "Skips the welcome message of the .NET CLI during the restore in CI; the dotnet command of the step reads it."
     },
     {
       "name": "DOTNET_CLI_TELEMETRY_OPTOUT",
@@ -2776,7 +4336,11 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".github/workflows/cross-platform-build-test.yml:58",
+      "read_in": [
+        ".github/workflows/cross-platform-build-test.yml:55",
+        ".github/workflows/cross-platform-build-test.yml:131",
+        ".github/workflows/cross-platform-build-test-minimal.yml:41"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -2796,7 +4360,7 @@
           "how": "literal"
         }
       ],
-      "what": "Turns off the telemetry of the .NET CLI in CI."
+      "what": "Turns off the telemetry of the .NET CLI in CI; the dotnet command of the step reads it."
     },
     {
       "name": "HUGO_VERSION",
@@ -2805,10 +4369,11 @@
         "docs"
       ],
       "used_for": [
-        "builds"
+        "builds",
+        "release"
       ],
       "read_in": ".github/workflows/docs-build.yml:43",
-      "required": false,
+      "required": true,
       "default_in": null,
       "set_in": [
         {
@@ -2822,7 +4387,7 @@
           "how": "literal"
         }
       ],
-      "what": "The Hugo version the workflow installs; the Cloudflare Pages project must keep the same."
+      "what": "The Hugo version to install: the docs workflow gives it to its setup action, and the Cloudflare Pages project must hold the same value, because the default Hugo of Cloudflare is too old for the theme and the build fails (docs/README.md:106)."
     },
     {
       "name": "HUGO_BOOK_REF",
@@ -2852,7 +4417,13 @@
       "read_in": "docs/build.sh:36",
       "required": false,
       "default_in": "docs/hugo.toml:5",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/README.md:51",
+          "how": "literal"
+        }
+      ],
       "what": "Overrides the base address of the documentation site."
     },
     {
@@ -2867,7 +4438,13 @@
       "read_in": "docs/build.sh:38",
       "required": false,
       "default_in": null,
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/README.md:122",
+          "how": "reference"
+        }
+      ],
       "what": "The preview address, given by Cloudflare Pages: it is the base address of the builds of branches other than main."
     },
     {
@@ -2882,8 +4459,14 @@
       "read_in": "docs/build.sh:38",
       "required": false,
       "default_in": null,
-      "set_in": [],
-      "what": "The branch Cloudflare Pages is building."
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/README.md:122",
+          "how": "reference"
+        }
+      ],
+      "what": "The branch Cloudflare Pages is building, given by Cloudflare Pages: a branch other than PRODUCTION_BRANCH is a preview."
     },
     {
       "name": "PRODUCTION_BRANCH",
@@ -2897,7 +4480,13 @@
       "read_in": "docs/build.sh:34",
       "required": false,
       "default_in": "docs/build.sh:34",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/README.md:122",
+          "how": "reference"
+        }
+      ],
       "what": "The branch Cloudflare Pages deploys to production, main by default."
     },
     {
@@ -2998,6 +4587,7 @@
       "secret": false,
       "units": [],
       "used_for": [
+        "builds",
         "release"
       ],
       "read_in": [
@@ -3021,6 +4611,7 @@
       "secret": false,
       "units": [],
       "used_for": [
+        "builds",
         "release"
       ],
       "read_in": [
@@ -3058,6 +4649,8 @@
       "units": [],
       "used_for": [
         "prepares",
+        "builds",
+        "tests",
         "release"
       ],
       "read_in": [
@@ -3089,7 +4682,8 @@
       "secret": false,
       "units": [],
       "used_for": [
-        "prepares",
+        "builds",
+        "tests",
         "release"
       ],
       "read_in": [
@@ -3270,15 +4864,163 @@
         }
       ],
       "what": "Issue description exported for the reproduction job."
+    },
+    {
+      "name": "Mailserver__Hostname",
+      "secret": false,
+      "units": [
+        "Clean.Architecture.Infrastructure",
+        "MinimalClean.Architecture.Web",
+        "NimblePros.SampleToDo.Infrastructure"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/Clean.Architecture.Infrastructure/Email/MimeKitEmailSender.cs:16",
+        "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Email/MimeKitEmailSender.cs:18",
+        "sample/src/NimblePros.SampleToDo.Infrastructure/Email/MimeKitEmailSender.cs:21"
+      ],
+      "required": false,
+      "feature": "e-mail notices",
+      "default_in": [
+        "src/Clean.Architecture.Infrastructure/Email/MailserverConfiguration.cs:5",
+        "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Email/MailserverConfiguration.cs:5",
+        "sample/src/NimblePros.SampleToDo.Infrastructure/Email/MailserverConfiguration.cs:7"
+      ],
+      "set_in": [],
+      "what": "The SMTP server the e-mails go to, localhost by default. The appsettings.json of the two templates write Mailserver:Server instead, a name no property has: this variable, or a Hostname key, is what changes the server."
+    },
+    {
+      "name": "Mailserver__Port",
+      "secret": false,
+      "units": [
+        "Clean.Architecture.Infrastructure",
+        "MinimalClean.Architecture.Web",
+        "NimblePros.SampleToDo.Infrastructure"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "src/Clean.Architecture.Infrastructure/Email/MimeKitEmailSender.cs:17",
+        "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Email/MimeKitEmailSender.cs:19",
+        "sample/src/NimblePros.SampleToDo.Infrastructure/Email/MimeKitEmailSender.cs:22"
+      ],
+      "required": false,
+      "feature": "e-mail notices",
+      "default_in": [
+        "src/Clean.Architecture.Web/appsettings.json:47",
+        "MinimalClean/src/MinimalClean.Architecture.Web/appsettings.json:27",
+        "sample/src/NimblePros.SampleToDo.Infrastructure/Email/MailserverConfiguration.cs:8"
+      ],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/content/running.md:115",
+          "how": "reference"
+        }
+      ],
+      "what": "The port of the SMTP server, 25 by default: the one the Papercut container binds on the host."
+    },
+    {
+      "name": "DatabaseOptions__RecreateOnStartup",
+      "secret": false,
+      "units": [
+        "MinimalClean.Architecture.Web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "MinimalClean/src/MinimalClean.Architecture.Web/Configurations/MiddlewareConfig.cs:56",
+      "required": false,
+      "feature": "dropping the database at every start in Development",
+      "default_in": [
+        "MinimalClean/src/MinimalClean.Architecture.Web/appsettings.Development.json:3",
+        "MinimalClean/src/MinimalClean.Architecture.Web/Configurations/DatabaseOptions.cs:12"
+      ],
+      "set_in": [],
+      "what": "When true, and only in Development, the minimal template drops its database at start before it applies the migrations and seeds it. The Development settings turn it on."
+    },
+    {
+      "name": "Caching__DefaultDurationSeconds",
+      "secret": false,
+      "units": [
+        "NimblePros.SampleToDo.Web"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "sample/src/NimblePros.SampleToDo.Web/CachingBehavior.cs:28",
+      "required": false,
+      "feature": "cache of the query results",
+      "default_in": [
+        "sample/src/NimblePros.SampleToDo.Web/appsettings.json:40",
+        "sample/src/NimblePros.SampleToDo.Web/Configurations/CachingOptions.cs:6"
+      ],
+      "set_in": [],
+      "what": "How many seconds the sample keeps a cached query result when the query names no cache profile."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": "Aspire Dashboard",
+      "unit": "Clean.Architecture.AspireHost",
+      "method": "token",
+      "at": "docs/content/running.md:27",
+      "has": "The console prints the Aspire dashboard URL, including a login token",
+      "account": {
+        "from": "none",
+        "env": [],
+        "documented_in": "docs/content/running.md:27"
+      },
+      "needed_for": [
+        "Full template start with Aspire",
+        "Telemetry to the Aspire dashboard"
+      ],
+      "what": "The Aspire host of the full template prints at start the address of the dashboard with a token generated at that moment; the applications work without opening it."
+    },
+    {
+      "interface": "Aspire Dashboard",
+      "unit": "MinimalClean.Architecture.AspireHost",
+      "method": "token",
+      "at": "docs/content/running.md:27",
+      "has": "The console prints the Aspire dashboard URL, including a login token",
+      "account": {
+        "from": "none",
+        "env": [],
+        "documented_in": "docs/content/running.md:27"
+      },
+      "needed_for": [
+        "Minimal template start with Aspire",
+        "Telemetry to the Aspire dashboard"
+      ],
+      "what": "The Aspire host of the minimal template prints at start the address of the dashboard with a token generated at that moment; the applications work without opening it."
+    },
+    {
+      "interface": "Aspire Dashboard",
+      "unit": "NimblePros.SampleToDo.AspireHost",
+      "method": "token",
+      "at": "docs/content/running.md:27",
+      "has": "The console prints the Aspire dashboard URL, including a login token",
+      "account": {
+        "from": "none",
+        "env": [],
+        "documented_in": "docs/content/running.md:27"
+      },
+      "needed_for": [
+        "ToDo sample start with Aspire",
+        "Telemetry to the Aspire dashboard"
+      ],
+      "what": "The Aspire host of the sample starts the same dashboard (sample/src/NimblePros.SampleToDo.AspireHost/Program.cs:3), with a token generated at start; the page is written for the two templates, and nothing in the sample turns the token off."
+    }
+  ],
   "gaps": [
     {
       "class": "no_login",
       "unit": null,
       "what": "None of the three APIs has a login: every endpoint is AllowAnonymous and no authentication is configured.",
-      "why": "Read in every endpoint (for example src/Clean.Architecture.Web/Contributors/List.cs:15). The Aspire dashboard, an external tool, asks for the token the AppHost prints at start (docs/content/running.md:27)."
+      "why": "Read in every endpoint (for example src/Clean.Architecture.Web/Contributors/List.cs:15); no C# file calls AddAuthentication, AddAuthorization, UseAuthentication or UseAuthorization. The only login is that of the Aspire dashboard, an external tool, listed in logins."
     },
     {
       "class": "not_established",
@@ -3288,15 +5030,9 @@
     },
     {
       "class": "not_established",
-      "unit": "Clean.Architecture.AspireHost",
-      "what": "The variables Papercut__Smtp__Url and Papercut__Ui__Url that the AppHosts pass to the Web project (src/Clean.Architecture.AspireHost/AppHost.cs:32, sample/src/NimblePros.SampleToDo.AspireHost/Program.cs:25) are not in `environment`.",
-      "why": "No file reads them: there is no read_in to cite."
-    },
-    {
-      "class": "not_established",
-      "unit": "Clean.Architecture.AspireHost",
-      "what": "The `dotnet run` command on the AppHost of the full template is written only with the placeholder Your.ProjectName (docs/content/running.md:13); README.template.md gives the Web project only.",
-      "why": "The real name of the project, Clean.Architecture.AspireHost, is in no command of the repository."
+      "unit": null,
+      "what": "Three variables are set and never read, so they are not in `environment`: Papercut__Smtp__Url and Papercut__Ui__Url, which the AppHosts pass to the Web project (src/Clean.Architecture.AspireHost/AppHost.cs:32, sample/src/NimblePros.SampleToDo.AspireHost/Program.cs:25 and 26), and REPO_NAME, which the bug workflow exports (.github/workflows/repro-bug.yml:150).",
+      "why": "Searched by name in every tracked file: there is no read_in to cite."
     },
     {
       "class": "not_established",
@@ -3319,26 +5055,20 @@
     {
       "class": "outside_repository",
       "unit": "docs",
-      "what": "The site is published by the Git integration of Cloudflare Pages: root directory, build command and HUGO_VERSION live in the Cloudflare project; the hugo-book theme is fetched from GitHub at every build.",
-      "why": "docs/build.sh:4 and .github/workflows/docs-build.yml:33 say so; the configuration is not in the checkout."
+      "what": "The Cloudflare Pages project that publishes the site is not in the repository: docs/README.md:89 to 109 describes the settings it should have, but whether the live project has them, and the name of the project, cannot be read.",
+      "why": "No wrangler file and no workflow of the checkout deploys to Cloudflare; the wrangler step in docs/README.md:137 is only an alternative written as an example, and its two credentials are used by no workflow."
     },
     {
       "class": "outside_repository",
       "unit": "Clean.Architecture",
-      "what": ".github/workflows/README.md describes a workflow windows-build-test.yml and a file .github/NuGet.Config that are not in the repository; nuget.config names a local source (c:\\LocalNuget).",
-      "why": "No command is taken from that README; the local source belongs to whoever wrote the file."
+      "what": ".github/workflows/README.md describes a workflow windows-build-test.yml (line 7, and `gh workflow run` on line 109) and a file .github/NuGet.Config that are not in the repository; it also gives cross-platform-build-test.yml a Debug configuration that the workflow does not have (its matrix is Release only, line 35). nuget.config names a local source (c:\\LocalNuget).",
+      "why": "The page is older than the workflows: only its local test command (line 149) is taken from it. `gh workflow run cross-platform-build-test.yml` (line 112) starts the CI that is already listed. The local source belongs to whoever wrote the file."
     },
     {
       "class": "other_kind",
       "unit": "Clean.Architecture",
-      "what": "Release: nuget pack CleanArchitecture.nuspec (publish-templates.yml:95, publish.yml:62); CodeQL analysis (codeql-analysis.yml:57); use of the product: dotnet new install and dotnet new clean-arch (README.md:33 and 41).",
-      "why": "Packaging and use of the installed templates are separate operations."
-    },
-    {
-      "class": "other_kind",
-      "unit": "MinimalClean.Architecture",
-      "what": "Release: nuget pack MinimalClean.nuspec (publish-templates.yml:99); use of the product: dotnet new min-clean (README.md:44).",
-      "why": "Packaging and use of the installed templates are separate operations."
+      "what": "CodeQL analysis (codeql-analysis.yml:57); coverage report with reportgenerator and the installation of that tool (docs/content/testing.md:157 and 158); list, update and removal of the installed templates (docs/content/getting-started.md:31 and 52 to 57, docs/content/contributing.md:103); update of dotnet-ef (docs/content/data-and-migrations.md:15); removal of the SQL Server container to reset its data (`docker rm`, src/Clean.Architecture.AspireHost/README.md:44, docs/content/running.md:32).",
+      "why": "A security scan, a report on files already written, and the upkeep of tools and containers: none of the six kinds."
     },
     {
       "class": "port_not_declared",
@@ -3359,10 +5089,22 @@
       "why": "The minimal template has no tests."
     },
     {
+      "class": "no_ui_tests",
+      "unit": "NimblePros.SampleToDo.Web",
+      "what": "«ToDo sample API reference» has no interface test.",
+      "why": "The functional tests of the sample call the endpoints over HTTP; no browser test tool is in sample/Directory.Packages.props."
+    },
+    {
       "class": "no_tests",
       "unit": "Clean.Architecture.AspireHost",
       "what": "No test covers the AppHost of the full template.",
       "why": "The only project that references it, AspireTests, is empty."
+    },
+    {
+      "class": "no_tests",
+      "unit": "Clean.Architecture.AspireTests",
+      "what": "The project holds one empty class and no command names it: it is not in Clean.Architecture.slnx, so neither CI nor `dotnet test` on the solution builds it.",
+      "why": "Read in tests/Clean.Architecture.AspireTests/AspireIntegrationTests.cs and in Clean.Architecture.slnx:24 to 32; docs/content/testing.md:65 says the same."
     },
     {
       "class": "no_tests",
@@ -3387,6 +5129,24 @@
       "unit": "MinimalClean.Architecture.ServiceDefaults",
       "what": "The minimal template has no tests.",
       "why": "The solution has no test project."
+    },
+    {
+      "class": "not_established",
+      "unit": "NimblePros.SampleToDo.Web",
+      "what": "How Caching:Profiles of sample/src/NimblePros.SampleToDo.Web/appsettings.json:41 enters the application: the file writes names with a number (Short, Medium, Long), the class wants a list of objects with Name and CacheDurationSeconds (CachingProfile.cs:5).",
+      "why": "What the configuration binder makes of it is seen only by running; so no variable of the profiles is listed."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "The sections Serilog and Logging of the appsettings files are not listed one variable at a time, though each key can be replaced by an environment variable.",
+      "why": "The libraries read them whole (ReadFrom.Configuration in src/Clean.Architecture.Web/Configurations/LoggerConfigs.cs:12, MinimalClean/src/MinimalClean.Architecture.Web/Configurations/LoggerConfigs.cs:12 and sample/src/NimblePros.SampleToDo.Web/Configurations/LoggerConfig.cs:7): no line of the project names a single key."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "Which password the SQL Server container of the two Aspire hosts has: AddSqlServer(\"sqlserver\") gives none (src/Clean.Architecture.AspireHost/AppHost.cs:6, MinimalClean/src/MinimalClean.Architecture.AspireHost/AppHost.cs:6).",
+      "why": "No AddParameter, no Parameters section and no line of the appsettings files sets it: Aspire makes it at run time and puts it in the connection string it passes to the Web project."
     }
   ]
 }

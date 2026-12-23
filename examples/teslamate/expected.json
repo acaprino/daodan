@@ -134,8 +134,7 @@
     {"tool": "erlang", "version": "29", "declared_in": ".github/actions/setup-elixir-and-cache-deps/action.yml#inputs.otp-version"},
     {"tool": "node", "version": "20", "declared_in": ".node-version"},
     {"tool": "elixir", "version": "1.20", "declared_in": "nix/flake-modules/package.nix#elixir"},
-    {"tool": "erlang", "version": "29", "declared_in": "nix/flake-modules/package.nix#beamPackages"},
-    {"tool": "rust", "version": "2024", "declared_in": "rust/Cargo.toml#package.edition"}
+    {"tool": "erlang", "version": "29", "declared_in": "nix/flake-modules/package.nix#beamPackages"}
   ],
   "dependencies": [
     {"unit": "elixir", "name": "castore", "declared": "~> 1.0", "resolved": "1.0.22", "scope": "runtime", "declared_in": "elixir/mix.exs"},
@@ -264,6 +263,13 @@
       "provided_by": ["elixir"],
       "used_by": ["grafana"],
       "evidence": ["elixir/lib/teslamate_web/router.ex", "grafana/dashboards/internal/drive-details.json"]
+    },
+    {
+      "kind": "http-route",
+      "key": "/geo-fences/new",
+      "provided_by": ["elixir"],
+      "used_by": ["grafana"],
+      "evidence": ["elixir/lib/teslamate_web/router.ex", "grafana/dashboards/locations.json"]
     },
     {
       "kind": "http-route",

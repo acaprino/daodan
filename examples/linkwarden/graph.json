@@ -104,7 +104,7 @@
     "nodemailer",
     "next-i18next",
     "sharp",
-    "jimp",
+    "rss",
     "formidable",
     "bcrypt",
     "google-auth-library",
@@ -180,7 +180,6 @@
     "handlebars",
     "rss-parser",
     "axios",
-    "zod",
     "monolith",
     "typescript"
    ],
@@ -252,13 +251,11 @@
     "command": "yarn build && playwright test",
     "declared_in": "apps/extension/package.json:16"
    },
-   "runnable": true,
+   "runnable": false,
    "description": "Vite and React browser extension that saves the current page to a Linkwarden server.",
    "category": "module",
-   "kind": "app",
-   "surfaces": [
-    "web"
-   ]
+   "kind": "plugin",
+   "surfaces": []
   },
   {
    "name": "@linkwarden/mobile",
@@ -335,7 +332,8 @@
    "category": "module",
    "kind": "app",
    "surfaces": [
-    "android"
+    "android",
+    "ios"
    ]
   },
   {
@@ -685,7 +683,7 @@
    "from": "Linkwarden for Safari",
    "to": "Linkwarden Extension",
    "kind": "project-reference",
-   "declared_in": "apps/extension/safari/Linkwarden/Linkwarden.xcodeproj/project.pbxproj",
+   "declared_in": "apps/extension/safari/Linkwarden/Linkwarden.xcodeproj/project.pbxproj:190",
    "via": "xcode_target_dependency"
   },
   {
@@ -755,6 +753,34 @@
    "to": "@linkwarden/types",
    "kind": "workspace-member",
    "at": "package.json:8"
+  },
+  {
+   "from": "Linkwarden Extension",
+   "to": "@linkwarden/extension",
+   "kind": "assets",
+   "declared_in": "apps/extension/safari/Linkwarden/Linkwarden.xcodeproj/project.pbxproj:72",
+   "via": "dist-safari build output packed as target resources"
+  },
+  {
+   "from": "@linkwarden/router",
+   "to": "@linkwarden/web",
+   "kind": "http",
+   "declared_in": "packages/router/links.tsx:474",
+   "via": "http_api"
+  },
+  {
+   "from": "@linkwarden/worker",
+   "to": "@linkwarden/web",
+   "kind": "database",
+   "declared_in": "apps/worker/lib/getLinkBatchFairly.ts:88",
+   "via": "PostgreSQL tables: the worker finds the links the web app saves (apps/web/lib/api/controllers/links/postLink.ts:107) and writes the result on the same rows"
+  },
+  {
+   "from": "@linkwarden/worker",
+   "to": "@linkwarden/web",
+   "kind": "shared-storage",
+   "declared_in": "apps/worker/lib/preservationScheme/handleScreenshotAndPdf.ts:37",
+   "via": "archives folder or S3 bucket: the web app serves the files the worker writes (apps/web/pages/api/v1/archives/[linkId].ts:124)"
   }
  ],
  "externals": [
@@ -781,7 +807,11 @@
    "used_by": [
     "packages/lib/meilisearchClient.ts::meiliClient",
     "apps/worker/workers/linkIndexing.ts::startIndexing",
-    "apps/web/lib/api/controllers/search/searchLinks.ts::searchLinks"
+    "apps/web/lib/api/controllers/search/searchLinks.ts::searchLinks",
+    "apps/web/lib/api/controllers/links/linkId/deleteLinkById.ts",
+    "apps/web/lib/api/controllers/collections/collectionId/deleteCollectionById.ts",
+    "apps/web/lib/api/controllers/users/userId/deleteUserById.ts",
+    "apps/web/lib/api/controllers/links/bulk/deleteLinksById.ts"
    ]
   },
   {
@@ -795,7 +825,11 @@
    "used_by": [
     "packages/filesystem/s3Client.ts::s3Client",
     "packages/filesystem/createFile.ts::createFile",
-    "packages/filesystem/readFile.ts::readFile"
+    "packages/filesystem/readFile.ts::readFile",
+    "packages/filesystem/fileExists.ts::fileExists",
+    "packages/filesystem/moveFile.ts::moveFile",
+    "packages/filesystem/removeFile.ts::removeFile",
+    "packages/filesystem/removeFolder.ts::removeFolder"
    ]
   },
   {
@@ -810,7 +844,9 @@
     "apps/web/lib/api/sendPasswordResetRequest.ts",
     "apps/web/lib/api/sendInvitationRequest.ts",
     "apps/web/lib/api/sendChangeEmailVerificationRequest.ts",
-    "apps/worker/workers/trialEndEmailWorker.ts::trialEndEmailWorker"
+    "apps/worker/workers/trialEndEmailWorker.ts::trialEndEmailWorker",
+    "apps/web/lib/api/sendVerificationRequest.ts",
+    "apps/web/lib/api/controllers/users/userId/deleteUserById.ts::deleteUserById"
    ]
   },
   {
@@ -825,7 +861,11 @@
    "used_by": [
     "apps/web/lib/api/paymentCheckout.ts::paymentCheckout",
     "apps/web/pages/api/v1/webhooks/stripe.ts::webhook",
-    "apps/web/lib/api/billing/handleStripeSubscription.ts::handleSubscription"
+    "apps/web/lib/api/billing/handleStripeSubscription.ts::handleSubscription",
+    "apps/web/lib/api/billing/checkStripeSubscriptionByEmail.ts",
+    "apps/web/lib/api/billing/updateSeats.ts",
+    "apps/web/lib/api/billing/updateStripeCustomerEmail.ts",
+    "apps/web/lib/api/controllers/users/userId/deleteUserById.ts::deleteUserById"
    ]
   },
   {
@@ -852,7 +892,9 @@
    "used_by": [
     "apps/web/lib/api/billing/googlePlay.ts::getGoogleSubscriptionState",
     "apps/web/lib/api/billing/googlePlay.ts::acknowledgeGoogleSubscription",
-    "apps/web/pages/api/v1/webhooks/google-play.ts::googlePlayWebhook"
+    "apps/web/pages/api/v1/webhooks/google-play.ts::googlePlayWebhook",
+    "apps/mobile/app/subscribe.tsx::SubscribeScreen",
+    ".github/workflows/mobile-release.yml:149"
    ]
   },
   {
@@ -1073,7 +1115,10 @@
     "docker-compose.yml:13",
     ".github/workflows/release-container.yml:55"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/release-container.yml",
+    ".github/workflows/release-edge-container.yml"
+   ]
   },
   {
    "name": "Dependabot",
@@ -1083,6 +1128,41 @@
     ".github/dependabot.yml:1"
    ],
    "used_by": []
+  },
+  {
+   "name": "Linkwarden website",
+   "type": "servizio o API",
+   "declared_in": [
+    "apps/web/lib/client/getLatestAnnouncement.ts:9"
+   ],
+   "used_by": [
+    "apps/web/lib/client/getLatestAnnouncement.ts::getLatestAnnouncement"
+   ]
+  },
+  {
+   "name": "PubSub",
+   "registry": "gcp.pubsub",
+   "type": "coda",
+   "declared_in": [
+    "apps/web/pages/api/v1/webhooks/google-play.ts:35"
+   ],
+   "used_by": [
+    "apps/web/pages/api/v1/webhooks/google-play.ts::googlePlayWebhook"
+   ]
+  },
+  {
+   "name": "GitHub",
+   "registry": "github",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/mobile-release.yml:216",
+    ".github/workflows/close-inactive-issues.yml:23"
+   ],
+   "used_by": [
+    ".github/workflows/mobile-release.yml",
+    ".github/workflows/close-inactive-issues.yml",
+    ".github/workflows/reopen-issues-on-comment.yml"
+   ]
   }
  ],
  "entry_points": {
@@ -2234,6 +2314,12 @@
     "template": "apps/extension/src/pages/Options/options.html",
     "route": "options",
     "rendered_by": "apps/extension/src/pages/Options/App.tsx::App"
+   },
+   {
+    "module": "@linkwarden/mobile",
+    "template": "apps/mobile/app/+not-found.tsx",
+    "route": "/+not-found",
+    "rendered_by": "apps/mobile/app/+not-found.tsx::NotFoundScreen"
    }
   ],
   "layout": [
@@ -2260,6 +2346,36 @@
     "template": "apps/mobile/app/(tabs)/_layout.tsx",
     "symbol": "apps/mobile/app/(tabs)/_layout.tsx::TabLayout",
     "at": "apps/mobile/app/(tabs)/_layout.tsx:18"
+   },
+   {
+    "module": "@linkwarden/mobile",
+    "template": "apps/mobile/app/(tabs)/collections/_layout.tsx",
+    "symbol": "apps/mobile/app/(tabs)/collections/_layout.tsx::Layout",
+    "at": "apps/mobile/app/(tabs)/collections/_layout.tsx:8"
+   },
+   {
+    "module": "@linkwarden/mobile",
+    "template": "apps/mobile/app/(tabs)/dashboard/_layout.tsx",
+    "symbol": "apps/mobile/app/(tabs)/dashboard/_layout.tsx::Layout",
+    "at": "apps/mobile/app/(tabs)/dashboard/_layout.tsx:9"
+   },
+   {
+    "module": "@linkwarden/mobile",
+    "template": "apps/mobile/app/(tabs)/links/_layout.tsx",
+    "symbol": "apps/mobile/app/(tabs)/links/_layout.tsx::Layout",
+    "at": "apps/mobile/app/(tabs)/links/_layout.tsx:8"
+   },
+   {
+    "module": "@linkwarden/mobile",
+    "template": "apps/mobile/app/(tabs)/settings/_layout.tsx",
+    "symbol": "apps/mobile/app/(tabs)/settings/_layout.tsx::Layout",
+    "at": "apps/mobile/app/(tabs)/settings/_layout.tsx:6"
+   },
+   {
+    "module": "@linkwarden/mobile",
+    "template": "apps/mobile/app/(tabs)/tags/_layout.tsx",
+    "symbol": "apps/mobile/app/(tabs)/tags/_layout.tsx::Layout",
+    "at": "apps/mobile/app/(tabs)/tags/_layout.tsx:8"
    }
   ],
   "main": [
@@ -2298,6 +2414,30 @@
     "symbol": "packages/prisma/seed.js::main",
     "at": "packages/prisma/seed.js:9",
     "what": "Database seed script creating sample users, collections, and links"
+   },
+   {
+    "module": "@linkwarden/web",
+    "symbol": "apps/web/scripts/migration/migrateToV2.js::migrateToV2",
+    "at": "apps/web/scripts/migration/migrateToV2.js:56",
+    "what": "One-off script that rewrites stored avatar and archive paths for version 2"
+   },
+   {
+    "module": "@linkwarden/web",
+    "symbol": "apps/web/scripts/migration/v2.6.1/index.js::main",
+    "at": "apps/web/scripts/migration/v2.6.1/index.js:70",
+    "what": "One-off script that fills empty link names and rewrites stored archive paths for version 2.6.1"
+   },
+   {
+    "module": "@linkwarden/web",
+    "symbol": "apps/web/e2e/support/mail-sink.mjs",
+    "at": "apps/web/e2e/support/mail-sink.mjs:29",
+    "what": "SMTP server for the end-to-end tests, with an optional HTTP port to read the messages"
+   },
+   {
+    "module": "@linkwarden/web",
+    "symbol": "apps/web/e2e/support/oidc-provider.mjs",
+    "at": "apps/web/e2e/support/oidc-provider.mjs:51",
+    "what": "OIDC provider for the end-to-end tests"
    }
   ],
   "scheduled": [
@@ -2305,7 +2445,7 @@
     "module": "@linkwarden/worker",
     "symbol": "apps/worker/workers/migrationWorker.ts::migrationWorker",
     "at": "apps/worker/workers/migrationWorker.ts:4",
-    "schedule": "once on worker startup"
+    "schedule": "once on worker startup (the list of migrations is empty at this commit)"
    },
    {
     "module": "@linkwarden/worker",
@@ -2336,6 +2476,12 @@
     "symbol": "apps/worker/workers/trialEndEmailWorker.ts::trialEndEmailWorker",
     "at": "apps/worker/workers/trialEndEmailWorker.ts:21",
     "schedule": "disabled (commented out at apps/worker/worker.ts:19)"
+   },
+   {
+    "module": "linkwarden",
+    "symbol": ".github/workflows/close-inactive-issues.yml",
+    "at": ".github/workflows/close-inactive-issues.yml:5",
+    "schedule": "every day at 00:00 UTC on GitHub Actions: comments on and closes inactive issues"
    }
   ],
   "event": [
@@ -2353,6 +2499,41 @@
     "module": "@linkwarden/mobile",
     "event": "useShareIntent",
     "at": "apps/mobile/app/_layout.tsx:38"
+   },
+   {
+    "module": "@linkwarden/extension",
+    "event": "browser.runtime.onInstalled",
+    "at": "apps/extension/src/pages/Background/index.ts:283"
+   },
+   {
+    "module": "@linkwarden/extension",
+    "event": "browser.tabs.onUpdated",
+    "at": "apps/extension/src/pages/Background/index.ts:303"
+   },
+   {
+    "module": "@linkwarden/extension",
+    "event": "browser.omnibox.onInputStarted",
+    "at": "apps/extension/src/pages/Background/index.ts:315"
+   },
+   {
+    "module": "@linkwarden/extension",
+    "event": "browser.omnibox.onInputEntered",
+    "at": "apps/extension/src/pages/Background/index.ts:355"
+   },
+   {
+    "module": "@linkwarden/mobile",
+    "event": "NetInfo connectivity change (offline synchronisation)",
+    "at": "apps/mobile/lib/offlineSync.ts:722"
+   },
+   {
+    "module": "@linkwarden/mobile",
+    "event": "TanStack Query cache change (offline synchronisation)",
+    "at": "apps/mobile/lib/offlineSync.ts:749"
+   },
+   {
+    "module": "linkwarden",
+    "event": "GitHub issue comment on a closed issue",
+    "at": ".github/workflows/reopen-issues-on-comment.yml:6"
    }
   ],
   "test": [
@@ -2419,7 +2600,7 @@
    "method": "ALL",
    "path": "/api/v1/auth/[...nextauth]",
    "handler": "apps/web/pages/api/v1/auth/[...nextauth].ts::auth",
-   "how": "CSRF token fetch (/api/v1/auth/csrf)"
+   "how": "CSRF token fetch (/api/v1/auth/csrf) in getCsrfTokenFetch, reached only by commented-out code"
   },
   {
    "caller": "apps/extension/src/@/lib/auth/auth.ts:72",
@@ -2427,7 +2608,7 @@
    "method": "ALL",
    "path": "/api/v1/auth/[...nextauth]",
    "handler": "apps/web/pages/api/v1/auth/[...nextauth].ts::auth",
-   "how": "Session fetch (/api/v1/auth/session)"
+   "how": "Session fetch (/api/v1/auth/session) in getSessionFetch, reached only by commented-out code"
   },
   {
    "caller": "apps/web/pages/forgot.tsx:25",
@@ -2675,7 +2856,7 @@
    "method": "PUT",
    "path": "/api/v1/links/[id]",
    "handler": "apps/web/pages/api/v1/links/[id]/index.ts::links",
-   "how": "fetch"
+   "how": "fetch in the bookmark synchronisation, whose only call is commented out"
   },
   {
    "caller": "apps/extension/src/@/lib/actions/links.ts:92",
@@ -2683,7 +2864,7 @@
    "method": "DELETE",
    "path": "/api/v1/links/[id]",
    "handler": "apps/web/pages/api/v1/links/[id]/index.ts::links",
-   "how": "fetch"
+   "how": "fetch in the bookmark synchronisation, whose only call is commented out"
   },
   {
    "caller": "packages/router/links.tsx:981",
@@ -2747,7 +2928,7 @@
    "method": "GET",
    "path": "/api/v1/search",
    "handler": "apps/web/pages/api/v1/search/index.ts::search",
-   "how": "axios.get"
+   "how": "fetch"
   },
   {
    "caller": "packages/router/tags.tsx:192",
@@ -3149,8 +3330,209 @@
    "method": "POST",
    "path": "/api/v1/webhooks/google-play",
    "handler": "apps/web/pages/api/v1/webhooks/google-play.ts::googlePlayWebhook",
-   "from": "Google Play Billing",
+   "from": "PubSub",
    "how": "incoming Cloud Pub/Sub push notification"
+  },
+  {
+   "caller": "packages/router/links.tsx:1174",
+   "module": "@linkwarden/router",
+   "method": "POST",
+   "path": "/api/v1/archives/[linkId]",
+   "handler": "apps/web/pages/api/v1/archives/[linkId].ts::Index",
+   "how": "fetch (multipart upload of a file or preview for an existing link)"
+  },
+  {
+   "caller": "apps/web/components/DashboardLinks.tsx:172",
+   "module": "@linkwarden/web",
+   "method": "GET",
+   "path": "/api/v1/archives/[linkId]",
+   "handler": "apps/web/pages/api/v1/archives/[linkId].ts::Index",
+   "how": "img src (preview)"
+  },
+  {
+   "caller": "apps/web/components/LinkDetails.tsx:162",
+   "module": "@linkwarden/web",
+   "method": "GET",
+   "path": "/api/v1/archives/[linkId]",
+   "handler": "apps/web/pages/api/v1/archives/[linkId].ts::Index",
+   "how": "img src (preview)"
+  },
+  {
+   "caller": "apps/web/components/LinkViews/LinkComponents/LinkCard.tsx:106",
+   "module": "@linkwarden/web",
+   "method": "GET",
+   "path": "/api/v1/archives/[linkId]",
+   "handler": "apps/web/pages/api/v1/archives/[linkId].ts::Index",
+   "how": "img src (preview)"
+  },
+  {
+   "caller": "apps/web/components/LinkViews/LinkComponents/LinkMasonry.tsx:105",
+   "module": "@linkwarden/web",
+   "method": "GET",
+   "path": "/api/v1/archives/[linkId]",
+   "handler": "apps/web/pages/api/v1/archives/[linkId].ts::Index",
+   "how": "img src (preview)"
+  },
+  {
+   "caller": "apps/web/components/Preservation/PreservationContent.tsx:113",
+   "module": "@linkwarden/web",
+   "method": "GET",
+   "path": "/api/v1/archives/[linkId]",
+   "handler": "apps/web/pages/api/v1/archives/[linkId].ts::Index",
+   "how": "fetch (monolith HTML)"
+  },
+  {
+   "caller": "apps/web/components/Preservation/PreservationContent.tsx:205",
+   "module": "@linkwarden/web",
+   "method": "GET",
+   "path": "/api/v1/archives/[linkId]",
+   "handler": "apps/web/pages/api/v1/archives/[linkId].ts::Index",
+   "how": "iframe src (PDF)"
+  },
+  {
+   "caller": "apps/web/components/Preservation/PreservationContent.tsx:231",
+   "module": "@linkwarden/web",
+   "method": "GET",
+   "path": "/api/v1/archives/[linkId]",
+   "handler": "apps/web/pages/api/v1/archives/[linkId].ts::Index",
+   "how": "img src (screenshot)"
+  },
+  {
+   "caller": "apps/web/components/Preservation/PreservationNavbar.tsx:86",
+   "module": "@linkwarden/web",
+   "method": "GET",
+   "path": "/api/v1/archives/[linkId]",
+   "handler": "apps/web/pages/api/v1/archives/[linkId].ts::Index",
+   "how": "download link"
+  },
+  {
+   "caller": "apps/web/components/PreserverdFormatRow.tsx:51",
+   "module": "@linkwarden/web",
+   "method": "GET",
+   "path": "/api/v1/archives/[linkId]",
+   "handler": "apps/web/pages/api/v1/archives/[linkId].ts::Index",
+   "how": "download link"
+  },
+  {
+   "caller": "apps/mobile/app/links/[id].tsx:109",
+   "module": "@linkwarden/mobile",
+   "method": "GET",
+   "path": "/api/v1/archives/[linkId]",
+   "handler": "apps/web/pages/api/v1/archives/[linkId].ts::Index",
+   "how": "format URL"
+  },
+  {
+   "caller": "apps/mobile/components/LinkListing.tsx:76",
+   "module": "@linkwarden/mobile",
+   "method": "GET",
+   "path": "/api/v1/archives/[linkId]",
+   "handler": "apps/web/pages/api/v1/archives/[linkId].ts::Index",
+   "how": "image source (preview)"
+  },
+  {
+   "caller": "apps/mobile/components/ActionSheets/EditLinkSheet.tsx:84",
+   "module": "@linkwarden/mobile",
+   "method": "GET",
+   "path": "/api/v1/archives/[linkId]",
+   "handler": "apps/web/pages/api/v1/archives/[linkId].ts::Index",
+   "how": "image source (preview)"
+  },
+  {
+   "caller": "apps/mobile/components/Formats/ReadableFormat.tsx:266",
+   "module": "@linkwarden/mobile",
+   "method": "GET",
+   "path": "/api/v1/archives/[linkId]",
+   "handler": "apps/web/pages/api/v1/archives/[linkId].ts::Index",
+   "how": "cached download"
+  },
+  {
+   "caller": "apps/mobile/components/Formats/PdfFormat.tsx:28",
+   "module": "@linkwarden/mobile",
+   "method": "GET",
+   "path": "/api/v1/archives/[linkId]",
+   "handler": "apps/web/pages/api/v1/archives/[linkId].ts::Index",
+   "how": "cached download"
+  },
+  {
+   "caller": "apps/mobile/components/Formats/ImageFormat.tsx:44",
+   "module": "@linkwarden/mobile",
+   "method": "GET",
+   "path": "/api/v1/archives/[linkId]",
+   "handler": "apps/web/pages/api/v1/archives/[linkId].ts::Index",
+   "how": "cached download"
+  },
+  {
+   "caller": "apps/mobile/components/Formats/WebpageFormat.tsx:41",
+   "module": "@linkwarden/mobile",
+   "method": "GET",
+   "path": "/api/v1/archives/[linkId]",
+   "handler": "apps/web/pages/api/v1/archives/[linkId].ts::Index",
+   "how": "cached download"
+  },
+  {
+   "caller": "apps/web/components/Preservation/PreservationNavbar.tsx:78",
+   "module": "@linkwarden/web",
+   "method": "GET",
+   "path": "/api/v1/preserved/token",
+   "handler": "apps/web/pages/api/v1/preserved/token.ts::handler",
+   "how": "token request for the user-content domain"
+  },
+  {
+   "caller": "apps/web/components/PreserverdFormatRow.tsx:43",
+   "module": "@linkwarden/web",
+   "method": "GET",
+   "path": "/api/v1/preserved/token",
+   "handler": "apps/web/pages/api/v1/preserved/token.ts::handler",
+   "how": "token request for the user-content domain"
+  },
+  {
+   "caller": "apps/mobile/components/Formats/WebpageFormat.tsx:34",
+   "module": "@linkwarden/mobile",
+   "method": "GET",
+   "path": "/api/v1/preserved/token",
+   "handler": "apps/web/pages/api/v1/preserved/token.ts::handler",
+   "how": "token request for the user-content domain"
+  },
+  {
+   "caller": "apps/mobile/store/auth.ts:139",
+   "module": "@linkwarden/mobile",
+   "method": "GET",
+   "path": "/api/v1/config",
+   "handler": "apps/web/pages/api/v1/config/index.ts::handler",
+   "how": "fetch after sign-in"
+  },
+  {
+   "caller": "apps/mobile/lib/ensureCloudIsReachable.ts:21",
+   "module": "@linkwarden/mobile",
+   "method": "GET",
+   "path": "/api/v1/config",
+   "handler": "apps/web/pages/api/v1/config/index.ts::handler",
+   "how": "fetch (cloud reachability check)"
+  },
+  {
+   "caller": "apps/mobile/components/ActionSheets/SelfHostedServerSheet.tsx:95",
+   "module": "@linkwarden/mobile",
+   "method": "GET",
+   "path": "/api/v1/config",
+   "handler": "apps/web/pages/api/v1/config/index.ts::handler",
+   "how": "fetch (server check)"
+  },
+  {
+   "caller": "apps/mobile/store/auth.ts:349",
+   "module": "@linkwarden/mobile",
+   "method": "GET",
+   "path": "/api/v1/users/me",
+   "handler": "apps/web/pages/api/v1/users/me.ts::me",
+   "how": "fetch (sign-in with an access token)"
+  },
+  {
+   "caller": "apps/web/pages/api/v1/webhook/index.ts:9",
+   "module": "@linkwarden/web",
+   "method": "POST",
+   "path": "/api/v1/webhook",
+   "handler": "apps/web/pages/api/v1/webhook/index.ts::webhook",
+   "from": "Stripe",
+   "how": "older address of the Stripe webhook: exports the handler of /api/v1/webhooks/stripe"
   }
  ],
  "external_calls": [
@@ -3343,6 +3725,146 @@
    "to": "GitHub Container Registry",
    "caller": ".github/workflows/release-edge-container.yml:57",
    "what": "Push the edge image to ghcr.io."
+  },
+  {
+   "caller": "packages/filesystem/moveFile.ts:17",
+   "to": "aws.s3",
+   "what": "copyObject moving a file to another collection folder"
+  },
+  {
+   "caller": "packages/filesystem/removeFile.ts:14",
+   "to": "aws.s3",
+   "what": "DeleteObjectCommand removing one stored file"
+  },
+  {
+   "caller": "packages/filesystem/removeFolder.ts:22",
+   "to": "aws.s3",
+   "what": "ListObjectsCommand listing the files of a removed folder"
+  },
+  {
+   "caller": "packages/filesystem/removeFolder.ts:34",
+   "to": "aws.s3",
+   "what": "DeleteObjectsCommand removing the listed files"
+  },
+  {
+   "caller": "packages/filesystem/fileExists.ts:9",
+   "to": "aws.s3",
+   "what": "HeadObjectCommand checking that a preserved format exists"
+  },
+  {
+   "caller": "apps/worker/workers/linkIndexing.ts:49",
+   "to": "meilisearch",
+   "what": "getIndex('links') checking the index at startup"
+  },
+  {
+   "caller": "apps/worker/workers/linkIndexing.ts:55",
+   "to": "meilisearch",
+   "what": "createIndex('links') when the index is missing"
+  },
+  {
+   "caller": "apps/worker/workers/linkIndexing.ts:58",
+   "to": "meilisearch",
+   "what": "update of filterable, then sortable attributes of the index"
+  },
+  {
+   "caller": "apps/web/lib/api/controllers/links/bulk/deleteLinksById.ts:50",
+   "to": "meilisearch",
+   "what": "index('links').deleteDocuments removing links deleted in bulk"
+  },
+  {
+   "caller": "apps/web/lib/api/controllers/collections/collectionId/deleteCollectionById.ts:159",
+   "to": "meilisearch",
+   "what": "index('links').deleteDocuments removing links of deleted subcollections"
+  },
+  {
+   "caller": "apps/web/lib/api/paymentCheckout.ts:53",
+   "to": "stripe",
+   "what": "stripe.subscriptions.list looking for earlier subscriptions of the customer"
+  },
+  {
+   "caller": "apps/web/lib/api/billing/handleStripeSubscription.ts:53",
+   "to": "stripe",
+   "what": "stripe.customers.retrieve resolving the customer email"
+  },
+  {
+   "caller": "apps/web/lib/api/billing/checkStripeSubscriptionByEmail.ts:11",
+   "to": "stripe",
+   "what": "stripe.customers.list looking for a subscription by email"
+  },
+  {
+   "caller": "apps/web/lib/api/billing/updateSeats.ts:18",
+   "to": "stripe",
+   "what": "stripe.subscriptions.update changing the seat quantity"
+  },
+  {
+   "caller": "apps/web/lib/api/billing/updateStripeCustomerEmail.ts:20",
+   "to": "stripe",
+   "what": "stripe.customers.update after an email change"
+  },
+  {
+   "caller": "apps/web/lib/api/controllers/users/userId/deleteUserById.ts:196",
+   "to": "stripe",
+   "what": "stripe.subscriptions.cancel when the account is deleted"
+  },
+  {
+   "caller": "apps/web/lib/api/billing/googlePlay.ts:89",
+   "to": "Google Play Billing",
+   "what": "Android Publisher v3 subscriptionsv2 read of the authoritative subscription state"
+  },
+  {
+   "caller": "apps/mobile/app/subscribe.tsx:451",
+   "to": "app-store",
+   "what": "requestPurchase starting an in-app subscription purchase on iOS"
+  },
+  {
+   "caller": "apps/mobile/app/subscribe.tsx:451",
+   "to": "Google Play Billing",
+   "what": "requestPurchase starting an in-app subscription purchase on Android"
+  },
+  {
+   "caller": "apps/web/lib/client/analytics.ts:143",
+   "to": "posthog",
+   "what": "posthog-js client initialised in the browser after consent and configuration are read"
+  },
+  {
+   "caller": "apps/worker/lib/archiveHandler.ts:133",
+   "to": "Target websites and RSS feeds",
+   "what": "Playwright page.goto loading the saved page before it is preserved"
+  },
+  {
+   "caller": "apps/web/lib/client/getLatestAnnouncement.ts:8",
+   "to": "Linkwarden website",
+   "what": "fetch of latest-announcement.json shown in the main layout"
+  },
+  {
+   "caller": ".github/workflows/mobile-release.yml:69",
+   "to": "expodev",
+   "what": "eas build --local for iOS on the runner"
+  },
+  {
+   "caller": ".github/workflows/mobile-release.yml:86",
+   "to": "app-store",
+   "what": "eas submit of build.ipa to App Store Connect"
+  },
+  {
+   "caller": ".github/workflows/mobile-release.yml:149",
+   "to": "Google Play Billing",
+   "what": "eas submit of build.aab to Google Play Console"
+  },
+  {
+   "caller": ".github/workflows/mobile-release.yml:216",
+   "to": "github",
+   "what": "gh release create: draft APK release on linkwarden/builds"
+  },
+  {
+   "caller": ".github/workflows/close-inactive-issues.yml:78",
+   "to": "github",
+   "what": "issues.update closing an inactive issue"
+  },
+  {
+   "caller": ".github/workflows/reopen-issues-on-comment.yml:40",
+   "to": "github",
+   "what": "issues.update reopening an issue after a comment"
   }
  ],
  "stores": {
@@ -3360,7 +3882,18 @@
     "apps/web/lib/api/controllers/users/userId/deleteUserById.ts::deleteUserById",
     "apps/web/pages/api/v1/auth/reset-password.ts::resetPassword",
     "apps/web/pages/api/v1/auth/verify-email.ts::verifyEmail",
-    "apps/web/lib/api/emailVerificationCode.ts::verifyEmailWithCode"
+    "apps/web/lib/api/emailVerificationCode.ts::verifyEmailWithCode",
+    "apps/web/lib/api/checkPassword.ts::checkPassword",
+    "apps/web/lib/api/controllers/collections/collectionId/deleteCollectionById.ts::removeFromOrders",
+    "apps/web/lib/api/controllers/collections/postCollection.ts::postCollection",
+    "apps/web/lib/api/revokeUserSessions.ts::revokeUserSessions",
+    "apps/web/lib/api/sendChangeEmailVerificationRequest.ts::sendChangeEmailVerificationRequest",
+    "apps/web/lib/api/setCollection.ts::setCollection",
+    "apps/web/pages/api/v1/auth/[...nextauth].ts::auth",
+    "apps/web/pages/api/v1/auth/mobile/apple.ts::appleMobileAuth",
+    "apps/web/pages/api/v1/auth/mobile/google.ts::googleMobileAuth",
+    "apps/worker/lib/getLinkBatchFairly.ts::getLinkBatchFairly",
+    "apps/worker/workers/trialEndEmailWorker.ts::trialEndEmailWorker"
    ],
    "reads": [
     "apps/web/lib/api/verifyUser.ts::verifyUser",
@@ -3368,7 +3901,42 @@
     "apps/web/lib/api/controllers/users/getUsers.ts::getUsers",
     "apps/web/lib/api/controllers/users/userId/getUserById.ts::getUserById",
     "apps/web/lib/api/controllers/public/users/getPublicUser.ts::getPublicUser",
-    "apps/worker/workers/trialEndEmailWorker.ts::trialEndEmailWorker"
+    "apps/worker/workers/trialEndEmailWorker.ts::trialEndEmailWorker",
+    "apps/web/lib/api/billing/handleStripeSubscription.ts::handleSubscription",
+    "apps/web/lib/api/billing/syncStoreSubscription.ts::ownsAppleTransaction",
+    "apps/web/lib/api/billing/syncStoreSubscription.ts::ownsGooglePurchase",
+    "apps/web/lib/api/checkPassword.ts::checkPassword",
+    "apps/web/lib/api/controllers/collections/collectionId/deleteCollectionById.ts::removeFromOrders",
+    "apps/web/lib/api/controllers/collections/getCollections.ts::getCollection",
+    "apps/web/lib/api/controllers/links/postLink.ts::postLink",
+    "apps/web/lib/api/controllers/migration/exportData.ts::exportData",
+    "apps/web/lib/api/controllers/users/postUser.ts::postUser",
+    "apps/web/lib/api/controllers/users/userId/deleteUserById.ts::deleteUserById",
+    "apps/web/lib/api/controllers/users/userId/updateUserById.ts::updateUserById",
+    "apps/web/lib/api/isAuthenticatedRequest.ts::isAuthenticatedRequest",
+    "apps/web/lib/api/isTokenRevoked.ts::isTokenRevoked",
+    "apps/web/lib/api/paymentCheckout.ts::paymentCheckout",
+    "apps/web/lib/client/getServerSideProps.ts::getServerSideProps",
+    "apps/web/pages/api/v1/auth/[...nextauth].ts::EmailProvider",
+    "apps/web/pages/api/v1/auth/[...nextauth].ts::auth",
+    "apps/web/pages/api/v1/auth/forgot-password.ts::forgotPassword",
+    "apps/web/pages/api/v1/auth/mobile/apple.ts::appleMobileAuth",
+    "apps/web/pages/api/v1/auth/mobile/google.ts::googleMobileAuth",
+    "apps/web/pages/api/v1/auth/request-verification-email.ts::requestVerificationEmail",
+    "apps/web/pages/api/v1/auth/reset-password.ts::resetPassword",
+    "apps/web/pages/api/v1/auth/verify-email.ts::verifyEmail",
+    "apps/web/pages/api/v1/avatar/[id].ts::Index",
+    "apps/web/pages/api/v1/billing/verify-store-purchase.ts::verifyStorePurchase",
+    "apps/web/pages/api/v1/payment/index.ts::users",
+    "apps/web/pages/api/v1/users/[id]/index.ts::users",
+    "apps/web/pages/api/v1/users/me.ts::syncStoreSubscriptionIfNeeded",
+    "apps/web/pages/api/v1/webhooks/app-store.ts::appStoreWebhook",
+    "apps/web/pages/api/v1/webhooks/google-play.ts::googlePlayWebhook",
+    "apps/web/pages/login.tsx::getServerSideProps",
+    "apps/web/pages/register.tsx::getServerSideProps",
+    "apps/worker/lib/countUnprocessedBillableLinks.ts::countUnprocessedBillableLinks",
+    "apps/worker/lib/getLinkBatchFairly.ts::getLinkBatchFairly",
+    "packages/lib/verifyCapacity.ts::hasPassedLimit"
    ]
   },
   "postgres/Account": {
@@ -3387,7 +3955,9 @@
    "reads": [
     "apps/web/pages/api/v1/auth/mobile/apple.ts::appleMobileAuth",
     "apps/web/pages/api/v1/auth/mobile/google.ts::googleMobileAuth",
-    "apps/web/lib/api/controllers/users/userId/getUserById.ts::getUserById"
+    "apps/web/lib/api/controllers/users/userId/getUserById.ts::getUserById",
+    "apps/web/pages/api/v1/auth/[...nextauth].ts::auth",
+    "apps/web/lib/api/controllers/users/userId/updateUserById.ts::updateUserById"
    ]
   },
   "postgres/AccessToken": {
@@ -3401,11 +3971,15 @@
     "apps/web/lib/api/controllers/session/createSession.ts::createSession",
     "apps/web/lib/api/controllers/session/deleteSession.ts::deleteSession",
     "apps/web/lib/api/controllers/tokens/postToken.ts::postToken",
-    "apps/web/lib/api/controllers/tokens/tokenId/deleteTokenById.ts::deleteToken"
+    "apps/web/lib/api/controllers/tokens/tokenId/deleteTokenById.ts::deleteToken",
+    "apps/web/lib/api/revokeUserSessions.ts::revokeUserSessions",
+    "apps/web/pages/api/v1/auth/[...nextauth].ts::auth"
    ],
    "reads": [
     "apps/web/lib/api/controllers/tokens/getTokens.ts::getToken",
-    "apps/web/lib/api/isTokenRevoked.ts"
+    "apps/web/lib/api/controllers/tokens/postToken.ts::postToken",
+    "apps/web/lib/api/controllers/tokens/tokenId/deleteTokenById.ts::deleteToken",
+    "apps/web/lib/api/isTokenRevoked.ts::isTokenRevoked"
    ]
   },
   "postgres/EmailVerificationCode": {
@@ -3433,11 +4007,13 @@
    ],
    "holds": "NextAuth invite and email-change verification tokens",
    "writes": [
-    "apps/web/pages/api/v1/auth/verify-email.ts::verifyEmail"
+    "apps/web/pages/api/v1/auth/verify-email.ts::verifyEmail",
+    "apps/web/lib/api/sendChangeEmailVerificationRequest.ts::sendChangeEmailVerificationRequest",
+    "apps/web/pages/api/v1/auth/[...nextauth].ts::auth"
    ],
    "reads": [
-    "apps/web/pages/api/v1/auth/[...nextauth].ts::auth",
-    "apps/web/pages/api/v1/auth/verify-email.ts::verifyEmail"
+    "apps/web/pages/api/v1/auth/verify-email.ts::verifyEmail",
+    "apps/web/pages/api/v1/auth/[...nextauth].ts::EmailProvider"
    ]
   },
   "postgres/PasswordResetToken": {
@@ -3467,12 +4043,33 @@
     "apps/web/lib/api/controllers/collections/postCollection.ts::postCollection",
     "apps/web/lib/api/controllers/collections/collectionId/updateCollectionById.ts::updateCollection",
     "apps/web/lib/api/controllers/collections/collectionId/deleteCollectionById.ts::deleteCollection",
-    "apps/web/lib/api/controllers/migration/importFromHTMLFile.ts::importFromHTMLFile"
+    "apps/web/lib/api/controllers/collections/collectionId/deleteCollectionById.ts::deleteSubCollections",
+    "apps/web/lib/api/controllers/migration/importFromHTMLFile.ts::createCollection",
+    "apps/web/lib/api/controllers/migration/importFromLinkwarden.ts::importFromLinkwarden",
+    "apps/web/lib/api/controllers/migration/importFromOmnivore.ts::importFromOmnivore",
+    "apps/web/lib/api/controllers/migration/importFromPocket.ts::importFromPocket",
+    "apps/web/lib/api/controllers/migration/importFromWallabag.ts::importFromWallabag",
+    "apps/web/lib/api/setCollection.ts::setCollection"
    ],
    "reads": [
     "apps/web/lib/api/controllers/collections/getCollections.ts::getCollection",
     "apps/web/lib/api/controllers/collections/collectionId/getCollectionById.ts::getCollectionById",
-    "apps/web/pages/api/v1/public/collections/[id].ts::collection"
+    "apps/web/lib/api/archives/resolveAccessibleArchive.ts::getAccessibleCollection",
+    "apps/web/lib/api/controllers/collections/collectionId/deleteCollectionById.ts::deleteSubCollections",
+    "apps/web/lib/api/controllers/collections/collectionId/updateCollectionById.ts::updateCollection",
+    "apps/web/lib/api/controllers/dashboard/updateDashboardLayout.ts::updateDashboardLayout",
+    "apps/web/lib/api/controllers/highlights/postOrUpdateHighlight.ts::postOrUpdateHighlight",
+    "apps/web/lib/api/controllers/migration/importFromHTMLFile.ts::createCollection",
+    "apps/web/lib/api/controllers/public/collections/getPublicCollection.ts::getPublicCollection",
+    "apps/web/lib/api/controllers/users/userId/deleteUserById.ts::deleteUserById",
+    "apps/web/lib/api/getAccessibleCollectionIds.ts::getAccessibleCollectionIds",
+    "apps/web/lib/api/getCollectionAncestorIds.ts::getCollectionAncestorIds",
+    "apps/web/lib/api/getCollectionRootOwnerAndMembers.ts::getCollectionRootOwnerAndMembers",
+    "apps/web/lib/api/getPermission.ts::getPermission",
+    "apps/web/lib/api/setCollection.ts::setCollection",
+    "apps/web/pages/api/v1/public/collections/tags/index.ts::collections",
+    "apps/web/pages/public/collections/[id]/rss.tsx::getServerSideProps",
+    "packages/lib/rssHandler.ts::rssHandler"
    ]
   },
   "postgres/UsersAndCollections": {
@@ -3484,11 +4081,13 @@
    "holds": "Shared collection membership and canCreate/canUpdate/canDelete permissions",
    "writes": [
     "apps/web/lib/api/controllers/collections/collectionId/updateCollectionById.ts::updateCollection",
-    "apps/web/lib/api/controllers/collections/collectionId/deleteCollectionById.ts::deleteCollection"
+    "apps/web/lib/api/controllers/collections/collectionId/deleteCollectionById.ts::deleteCollection",
+    "apps/web/lib/api/controllers/collections/collectionId/deleteCollectionById.ts::deleteSubCollections",
+    "apps/web/lib/api/controllers/collections/postCollection.ts::postCollection"
    ],
    "reads": [
     "apps/web/lib/api/controllers/tags/getTags.ts::getTags",
-    "apps/web/lib/api/getAccessibleCollectionIds.ts"
+    "apps/web/lib/api/getAccessibleCollectionIds.ts::getAccessibleCollectionIds"
    ]
   },
   "postgres/Link": {
@@ -3502,20 +4101,38 @@
     "apps/web/lib/api/controllers/links/postLink.ts::postLink",
     "apps/web/lib/api/controllers/links/linkId/updateLinkById.ts::updateLinkById",
     "apps/web/lib/api/controllers/links/linkId/deleteLinkById.ts::deleteLink",
-    "apps/web/lib/api/controllers/links/bulk/updateLinks.ts::updateLinks",
     "apps/web/lib/api/controllers/links/bulk/deleteLinksById.ts::deleteLinksById",
     "apps/web/lib/api/controllers/links/linkId/updateLinkOrder.ts::updateLinkOrder",
-    "apps/web/pages/api/v1/archives/index.ts::Index",
-    "apps/web/pages/api/v1/archives/[linkId].ts::Index",
     "apps/web/pages/api/v1/worker/preservation.tsx::links",
     "apps/worker/lib/archiveHandler.ts::archiveHandler",
     "apps/worker/lib/preservationScheme/handleMonolith.ts::handleMonolith",
-    "apps/worker/lib/preservationScheme/handleScreenshotAndPdf.ts",
     "apps/worker/lib/preservationScheme/handleReadability.ts::handleReadability",
-    "apps/worker/lib/preservationScheme/handleArchivePreview.ts",
     "apps/worker/workers/autoTagPreservedLinks.ts::autoTagPreservedLinks",
     "apps/worker/workers/linkIndexing.ts::startIndexing",
-    "packages/lib/rssHandler.ts::rssHandler"
+    "packages/lib/rssHandler.ts::rssHandler",
+    "apps/web/lib/api/controllers/collections/collectionId/deleteCollectionById.ts::deleteCollection",
+    "apps/web/lib/api/controllers/collections/collectionId/deleteCollectionById.ts::deleteSubCollections",
+    "apps/web/lib/api/controllers/collections/collectionId/updateCollectionById.ts::updateCollection",
+    "apps/web/lib/api/controllers/migration/importFromHTMLFile.ts::createLink",
+    "apps/web/lib/api/controllers/migration/importFromLinkwarden.ts::importFromLinkwarden",
+    "apps/web/lib/api/controllers/migration/importFromOmnivore.ts::importFromOmnivore",
+    "apps/web/lib/api/controllers/migration/importFromPocket.ts::importFromPocket",
+    "apps/web/lib/api/controllers/migration/importFromWallabag.ts::importFromWallabag",
+    "apps/web/lib/api/controllers/tags/bulkTagDelete.ts::bulkTagDelete",
+    "apps/web/lib/api/controllers/tags/mergeTags.ts::mergeTags",
+    "apps/web/lib/api/controllers/tags/tagId/deleteTagById.ts::deleteTagById",
+    "apps/web/lib/api/controllers/tags/tagId/updateTagById.ts::updateTagById",
+    "apps/web/pages/api/v1/archives/[linkId].ts::handlePost",
+    "apps/web/pages/api/v1/archives/index.ts::handlePost",
+    "apps/web/pages/api/v1/links/[id]/archive/index.ts::links",
+    "apps/web/pages/api/v1/links/archive/index.ts::links",
+    "apps/worker/lib/archiveHandler.ts::determineLinkType",
+    "apps/worker/lib/autoTagLink.ts::autoTagLink",
+    "apps/worker/lib/preservationScheme/handleArchivePreview.ts::handleArchivePreview",
+    "apps/worker/lib/preservationScheme/handleScreenshotAndPdf.ts::handleScreenshotAndPdf",
+    "apps/worker/lib/preservationScheme/imageHandler.ts::imageHandler",
+    "apps/worker/lib/preservationScheme/pdfHandler.ts::pdfHandler",
+    "packages/lib/generatePreview.ts::generatePreview"
    ],
    "reads": [
     "apps/web/lib/api/controllers/links/getLinks.ts::getLink",
@@ -3525,8 +4142,36 @@
     "apps/web/lib/api/controllers/dashboard/getDashboardDataV2.ts::getDashboardData",
     "apps/web/lib/api/controllers/public/links/linkId/getLinkById.ts::getLinkById",
     "apps/web/lib/api/controllers/worker/getWorkerStats.ts::getWorkerStats",
-    "apps/worker/lib/getLinkBatchFairly.ts",
-    "apps/worker/lib/getLinkBatch.ts"
+    "apps/web/lib/api/controllers/collections/collectionId/deleteCollectionById.ts::deleteCollection",
+    "apps/web/lib/api/controllers/collections/collectionId/deleteCollectionById.ts::deleteSubCollections",
+    "apps/web/lib/api/controllers/collections/getCollections.ts::getCollection",
+    "apps/web/lib/api/controllers/links/bulk/updateLinks.ts::updateLinks",
+    "apps/web/lib/api/controllers/links/linkId/updateLinkById.ts::updateLinkById",
+    "apps/web/lib/api/controllers/links/linkId/updateLinkOrder.ts::updateLinkOrder",
+    "apps/web/lib/api/controllers/links/postLink.ts::postLink",
+    "apps/web/lib/api/controllers/tags/bulkTagDelete.ts::bulkTagDelete",
+    "apps/web/lib/api/controllers/tags/getTags.ts::withLinkCounts",
+    "apps/web/lib/api/controllers/tags/mergeTags.ts::mergeTags",
+    "apps/web/lib/api/controllers/users/userId/deleteUserById.ts::deleteUserById",
+    "apps/web/lib/api/controllers/users/userId/getUserById.ts::getUserById",
+    "apps/web/pages/api/v1/archives/[linkId].ts::verifyLinkLimit",
+    "apps/web/pages/api/v1/archives/[linkId].ts::handlePost",
+    "apps/web/pages/api/v1/archives/index.ts::verifyLinkLimit",
+    "apps/web/pages/api/v1/links/[id]/archive/index.ts::links",
+    "apps/web/pages/api/v1/links/archive/index.ts::links",
+    "apps/web/pages/api/v1/worker/preservation.tsx::links",
+    "apps/worker/lib/archiveHandler.ts::archiveHandler",
+    "apps/worker/lib/autoTagLink.ts::autoTagLink",
+    "apps/worker/lib/countUnprocessedBillableLinks.ts::countUnprocessedBillableLinks",
+    "apps/worker/lib/getLinkBatch.ts::getLinkBatch",
+    "apps/worker/lib/getLinkBatchFairly.ts::getLinkBatchFairly",
+    "apps/worker/lib/preservationScheme/handleReadability.ts::handleReadability",
+    "apps/worker/lib/preservationScheme/handleScreenshotAndPdf.ts::handleScreenshotAndPdf",
+    "apps/worker/lib/preservationScheme/imageHandler.ts::imageHandler",
+    "apps/worker/lib/preservationScheme/pdfHandler.ts::pdfHandler",
+    "apps/worker/workers/linkIndexing.ts::startIndexing",
+    "packages/lib/linkOrder.ts::nextCollectionOrder",
+    "packages/lib/verifyCapacity.ts::hasPassedLimit"
    ]
   },
   "postgres/Tag": {
@@ -3542,12 +4187,22 @@
     "apps/web/lib/api/controllers/tags/tagId/deleteTagById.ts::deleteTagById",
     "apps/web/lib/api/controllers/tags/bulkTagDelete.ts::bulkTagDelete",
     "apps/web/lib/api/controllers/tags/mergeTags.ts::mergeTags",
-    "apps/worker/lib/autoTagLink.ts::autoTagLink"
+    "apps/worker/lib/autoTagLink.ts::autoTagLink",
+    "apps/web/lib/api/controllers/links/postLink.ts::postLink",
+    "apps/web/lib/api/controllers/links/linkId/updateLinkById.ts::updateLinkById",
+    "apps/web/lib/api/controllers/migration/importFromHTMLFile.ts::createLink",
+    "apps/web/lib/api/controllers/migration/importFromLinkwarden.ts::importFromLinkwarden",
+    "apps/web/lib/api/controllers/migration/importFromOmnivore.ts::importFromOmnivore",
+    "apps/web/lib/api/controllers/migration/importFromPocket.ts::importFromPocket",
+    "apps/web/lib/api/controllers/migration/importFromWallabag.ts::importFromWallabag"
    ],
    "reads": [
     "apps/web/lib/api/controllers/tags/getTags.ts::getTags",
     "apps/web/lib/api/controllers/tags/tagId/getTagById.ts::getTagById",
-    "apps/worker/lib/autoTagLink.ts::autoTagLink"
+    "apps/worker/lib/autoTagLink.ts::autoTagLink",
+    "apps/web/lib/api/controllers/dashboard/getDashboardDataV2.ts::getDashboardData",
+    "apps/web/lib/api/controllers/tags/tagId/deleteTagById.ts::deleteTagById",
+    "apps/web/lib/api/controllers/tags/tagId/updateTagById.ts::updateTagById"
    ]
   },
   "postgres/Highlight": {
@@ -3562,7 +4217,8 @@
     "apps/web/lib/api/controllers/highlights/deleteHighlightById.ts::deleteHighlightById"
    ],
    "reads": [
-    "apps/web/lib/api/controllers/links/linkId/highlight/getLinkHighlights.ts::getLinkHighlights"
+    "apps/web/lib/api/controllers/links/linkId/highlight/getLinkHighlights.ts::getLinkHighlights",
+    "apps/web/lib/api/controllers/highlights/postOrUpdateHighlight.ts::postOrUpdateHighlight"
    ]
   },
   "postgres/Subscription": {
@@ -3575,12 +4231,24 @@
    "writes": [
     "apps/web/lib/api/billing/handleStripeSubscription.ts::handleSubscription",
     "apps/web/lib/api/billing/syncStoreSubscription.ts::writeAppleSubscription",
-    "apps/web/lib/api/billing/syncStoreSubscription.ts::writeGoogleSubscription"
+    "apps/web/lib/api/billing/syncStoreSubscription.ts::writeGoogleSubscription",
+    "apps/web/lib/api/billing/syncStoreSubscription.ts::syncStoreSubscription",
+    "apps/web/lib/api/billing/verifySubscription.ts::verifySubscription",
+    "apps/web/lib/api/controllers/users/postUser.ts::postUser"
    ],
    "reads": [
     "apps/web/lib/api/verifyUser.ts::verifyUser",
     "apps/web/lib/api/controllers/users/getUsers.ts::getUsers",
-    "apps/worker/workers/rssPolling.ts::startRSSPolling"
+    "apps/worker/workers/rssPolling.ts::startRSSPolling",
+    "apps/web/lib/api/billing/handleStripeSubscription.ts::handleSubscription",
+    "apps/web/lib/api/billing/syncStoreSubscription.ts::ownsAppleTransaction",
+    "apps/web/lib/api/billing/syncStoreSubscription.ts::ownsGooglePurchase",
+    "apps/web/lib/api/billing/syncStoreSubscription.ts::syncStoreSubscription",
+    "apps/web/lib/api/controllers/users/userId/deleteUserById.ts::deleteUserById",
+    "apps/web/pages/api/v1/auth/[...nextauth].ts::auth",
+    "apps/web/pages/api/v1/webhooks/app-store.ts::appStoreWebhook",
+    "apps/web/pages/api/v1/webhooks/google-play.ts::googlePlayWebhook",
+    "packages/lib/verifyCapacity.ts::hasPassedLimit"
    ]
   },
   "postgres/RssSubscription": {
@@ -3592,11 +4260,13 @@
    "holds": "Subscribed RSS feed URLs and lastBuildDate cursors",
    "writes": [
     "apps/web/pages/api/v1/rss/index.ts::handler",
-    "apps/web/pages/api/v1/rss/[id].ts::handler"
+    "apps/web/pages/api/v1/rss/[id].ts::handler",
+    "packages/lib/rssHandler.ts::rssHandler"
    ],
    "reads": [
     "apps/web/pages/api/v1/rss/index.ts::handler",
-    "apps/worker/workers/rssPolling.ts::startRSSPolling"
+    "apps/worker/workers/rssPolling.ts::startRSSPolling",
+    "apps/web/pages/api/v1/rss/[id].ts::handler"
    ]
   },
   "postgres/DashboardSection": {
@@ -3607,10 +4277,16 @@
    ],
    "holds": "User-ordered dashboard sections (stats, recent, pinned, collections)",
    "writes": [
-    "apps/web/lib/api/controllers/dashboard/updateDashboardLayout.ts::updateDashboardLayout"
+    "apps/web/lib/api/controllers/dashboard/updateDashboardLayout.ts::updateDashboardLayout",
+    "apps/web/lib/api/controllers/collections/collectionId/deleteCollectionById.ts::updateDashboardSectionLayout",
+    "apps/web/lib/api/controllers/users/postUser.ts::postUser",
+    "apps/web/pages/api/v1/auth/[...nextauth].ts::auth",
+    "apps/web/pages/api/v1/auth/mobile/apple.ts::appleMobileAuth",
+    "apps/web/pages/api/v1/auth/mobile/google.ts::googleMobileAuth"
    ],
    "reads": [
-    "apps/web/lib/api/controllers/dashboard/getDashboardDataV2.ts::getDashboardData"
+    "apps/web/lib/api/controllers/dashboard/getDashboardDataV2.ts::getDashboardData",
+    "apps/web/lib/api/controllers/collections/collectionId/deleteCollectionById.ts::updateDashboardSectionLayout"
    ]
   },
   "postgres/AppMigration": {
@@ -3639,7 +4315,9 @@
     "apps/worker/workers/linkIndexing.ts::startIndexing",
     "apps/web/lib/api/controllers/links/linkId/deleteLinkById.ts::deleteLink",
     "apps/web/lib/api/controllers/collections/collectionId/deleteCollectionById.ts::deleteCollection",
-    "apps/web/lib/api/controllers/users/userId/deleteUserById.ts::deleteUserById"
+    "apps/web/lib/api/controllers/users/userId/deleteUserById.ts::deleteUserById",
+    "apps/web/lib/api/controllers/links/bulk/deleteLinksById.ts::deleteLinksById",
+    "apps/web/lib/api/controllers/collections/collectionId/deleteCollectionById.ts::deleteSubCollections"
    ],
    "reads": [
     "apps/web/lib/api/controllers/search/searchLinks.ts::searchLinks"
@@ -3655,18 +4333,30 @@
    "holds": "Preserved PDFs, JPEG/PNG screenshots, previews, readability JSON, and monolith HTML",
    "writes": [
     "apps/worker/lib/preservationScheme/handleMonolith.ts::handleMonolith",
-    "apps/worker/lib/preservationScheme/handleScreenshotAndPdf.ts",
+    "apps/worker/lib/preservationScheme/handleScreenshotAndPdf.ts::handleScreenshotAndPdf",
     "apps/worker/lib/preservationScheme/handleReadability.ts::handleReadability",
-    "apps/worker/lib/preservationScheme/handleArchivePreview.ts",
-    "apps/web/pages/api/v1/archives/index.ts::Index",
-    "apps/web/pages/api/v1/archives/[linkId].ts::Index",
+    "apps/worker/lib/preservationScheme/handleArchivePreview.ts::handleArchivePreview",
+    "apps/worker/lib/preservationScheme/imageHandler.ts::imageHandler",
+    "apps/worker/lib/preservationScheme/pdfHandler.ts::pdfHandler",
+    "packages/lib/generatePreview.ts::generatePreview",
+    "apps/worker/lib/archiveHandler.ts::archiveHandler",
+    "apps/web/pages/api/v1/archives/index.ts::handlePost",
+    "apps/web/pages/api/v1/archives/[linkId].ts::handlePost",
     "apps/web/lib/api/controllers/links/linkId/deleteLinkById.ts::deleteLink",
     "apps/web/lib/api/controllers/links/linkId/updateLinkById.ts::updateLinkById",
+    "apps/web/lib/api/controllers/links/bulk/deleteLinksById.ts::deleteLinksById",
+    "apps/web/lib/api/controllers/collections/collectionId/deleteCollectionById.ts::deleteCollection",
+    "apps/web/lib/api/controllers/collections/collectionId/deleteCollectionById.ts::deleteSubCollections",
+    "apps/web/lib/api/controllers/users/userId/deleteUserById.ts::deleteUserById",
+    "apps/web/pages/api/v1/links/[id]/archive/index.ts::links",
+    "apps/web/pages/api/v1/links/archive/index.ts::links",
     "apps/web/pages/api/v1/worker/preservation.tsx::links"
    ],
    "reads": [
-    "apps/web/pages/api/v1/archives/[linkId].ts::Index",
-    "apps/web/pages/api/v1/preserved/view.ts::handler"
+    "apps/web/pages/api/v1/archives/[linkId].ts::handleGet",
+    "apps/web/pages/api/v1/preserved/view.ts::handler",
+    "apps/web/pages/api/v1/preserved/token.ts::handler",
+    "apps/worker/lib/archiveHandler.ts::archiveHandler"
    ]
   },
   "filesystem/avatars": {
@@ -3678,7 +4368,8 @@
    ],
    "holds": "Uploaded user profile avatar images",
    "writes": [
-    "apps/web/lib/api/controllers/users/userId/updateUserById.ts::updateUserById"
+    "apps/web/lib/api/controllers/users/userId/updateUserById.ts::updateUserById",
+    "apps/web/lib/api/controllers/users/userId/deleteUserById.ts::deleteUserById"
    ],
    "reads": [
     "apps/web/pages/api/v1/avatar/[id].ts::Index"
@@ -3692,10 +4383,10 @@
    ],
    "holds": "Persisted TanStack Query JSON cache for offline mobile browsing",
    "writes": [
-    "apps/mobile/lib/queryPersister.ts"
+    "apps/mobile/lib/queryPersister.ts::queryPersister"
    ],
    "reads": [
-    "apps/mobile/lib/queryPersister.ts"
+    "apps/mobile/lib/queryPersister.ts::queryPersister"
    ]
   },
   "mobile-fs/cache": {
@@ -3719,7 +4410,7 @@
    "declared_in": [
     "apps/mobile/store/auth.ts:205"
    ],
-   "holds": "Mobile bearer session token and INSTANCE URL",
+   "holds": "Mobile bearer session token",
    "writes": [
     "apps/mobile/store/auth.ts"
    ],
@@ -3731,36 +4422,181 @@
    "node_type": "entità",
    "kind": "Browser WebExtension storage",
    "declared_in": [
-    "apps/extension/src/@/lib/config.ts:11",
-    "apps/extension/src/@/lib/cache.ts:13"
+    "apps/extension/src/@/lib/config.ts:11"
    ],
-   "holds": "Extension baseUrl, apiKey, defaultCollection, and bookmark metadata cache",
+   "holds": "Extension baseUrl, apiKey, defaultCollection, and bookmark sync flag",
    "writes": [
     "apps/extension/src/@/lib/config.ts::saveConfig",
-    "apps/extension/src/@/lib/cache.ts::saveBookmarksMetadata"
+    "apps/extension/src/@/lib/config.ts::clearConfig"
    ],
    "reads": [
-    "apps/extension/src/@/lib/config.ts::getConfig",
-    "apps/extension/src/@/lib/cache.ts::getBookmarksMetadata"
+    "apps/extension/src/@/lib/config.ts::getConfig"
    ]
   },
   "expo-secure-store/INSTANCE": {
    "node_type": "entità",
    "kind": "iOS Keychain / Android Keystore entry",
    "declared_in": [
-    "apps/mobile/store/auth.ts:205"
+    "apps/mobile/store/auth.ts:206"
    ],
-   "writes": [],
-   "reads": []
+   "holds": "URL of the Linkwarden server the mobile app is signed in to",
+   "writes": [
+    "apps/mobile/store/auth.ts"
+   ],
+   "reads": [
+    "apps/mobile/store/auth.ts"
+   ]
   },
   "browser-storage/lw_bookmarks_metadata_cache": {
    "node_type": "entità",
    "kind": "Browser WebExtension storage",
    "declared_in": [
-    "apps/extension/src/@/lib/config.ts:11"
+    "apps/extension/src/@/lib/cache.ts:13"
    ],
-   "writes": [],
-   "reads": []
+   "holds": "Metadata of links saved from the browser, searched by the omnibox and used for the saved-page badge",
+   "writes": [
+    "apps/extension/src/@/lib/cache.ts::saveBookmarksMetadata",
+    "apps/extension/src/@/lib/cache.ts::clearBookmarksMetadata"
+   ],
+   "reads": [
+    "apps/extension/src/@/lib/cache.ts::getBookmarksMetadata"
+   ]
+  },
+  "expo-secure-store/custom headers": {
+   "node_type": "entità",
+   "kind": "iOS Keychain / Android Keystore entry",
+   "declared_in": [
+    "apps/mobile/lib/customHeaders.ts:7"
+   ],
+   "holds": "Extra HTTP headers the app sends to a self-hosted server behind a proxy",
+   "writes": [
+    "apps/mobile/lib/customHeaders.ts::setCustomHeaders"
+   ],
+   "reads": [
+    "apps/mobile/lib/customHeaders.ts::loadCustomHeaders"
+   ]
+  },
+  "AsyncStorage/data": {
+   "node_type": "entità",
+   "kind": "React Native AsyncStorage entry",
+   "declared_in": [
+    "apps/mobile/store/data.ts:24"
+   ],
+   "holds": "Mobile app preferences kept on the device",
+   "writes": [
+    "apps/mobile/store/data.ts::useDataStore"
+   ],
+   "reads": [
+    "apps/mobile/store/data.ts::useDataStore"
+   ]
+  },
+  "AsyncStorage/reader": {
+   "node_type": "entità",
+   "kind": "React Native AsyncStorage entry",
+   "declared_in": [
+    "apps/mobile/store/reader.ts:186"
+   ],
+   "holds": "Reader view font, size, line height, and background settings",
+   "writes": [
+    "apps/mobile/store/reader.ts::useReaderStore"
+   ],
+   "reads": [
+    "apps/mobile/store/reader.ts::useReaderStore"
+   ]
+  },
+  "AsyncStorage/last seen What's New": {
+   "node_type": "entità",
+   "kind": "React Native AsyncStorage entry",
+   "declared_in": [
+    "apps/mobile/lib/whatsNew.ts:76"
+   ],
+   "holds": "Version of the last What's New screen the person saw",
+   "writes": [
+    "apps/mobile/lib/whatsNew.ts::markWhatsNewSeen"
+   ],
+   "reads": [
+    "apps/mobile/lib/whatsNew.ts"
+   ]
+  },
+  "localStorage/web view settings": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entries",
+   "declared_in": [
+    "apps/web/store/localSettings.ts:50"
+   ],
+   "holds": "Per-browser view mode, colour, column count, shown fields, sort order, collapsed sidebar sections, and recent searches",
+   "writes": [
+    "apps/web/store/localSettings.ts",
+    "apps/web/hooks/useLinkSort.ts",
+    "apps/web/hooks/useSidebarCollapse.ts",
+    "apps/web/components/Sidebar.tsx",
+    "apps/web/components/ModalContent/SearchModal.tsx"
+   ],
+   "reads": [
+    "apps/web/store/localSettings.ts",
+    "apps/web/hooks/useLinkSort.ts",
+    "apps/web/hooks/useSidebarCollapse.ts",
+    "apps/web/components/Sidebar.tsx",
+    "apps/web/components/ModalContent/SearchModal.tsx",
+    "packages/router/links.tsx",
+    "packages/router/publicLinks.tsx"
+   ]
+  },
+  "localStorage/tagDisclosure": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    "apps/web/components/Sidebar.tsx:79"
+   ],
+   "writes": [
+    "apps/web/components/Sidebar.tsx:79"
+   ],
+   "reads": [
+    "apps/web/components/Sidebar.tsx:46"
+   ]
+  },
+  "localStorage/color": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    "apps/web/store/localSettings.ts:54"
+   ],
+   "writes": [
+    "apps/web/store/localSettings.ts:54",
+    "apps/web/store/localSettings.ts:79"
+   ],
+   "reads": [
+    "apps/web/store/localSettings.ts:78"
+   ]
+  },
+  "localStorage/columns": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    "apps/web/store/localSettings.ts:59"
+   ],
+   "writes": [
+    "apps/web/store/localSettings.ts:59",
+    "apps/web/store/localSettings.ts:85"
+   ],
+   "reads": [
+    "apps/web/store/localSettings.ts:84"
+   ]
+  },
+  "localStorage/show": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    "apps/web/store/localSettings.ts:66"
+   ],
+   "writes": [
+    "apps/web/store/localSettings.ts:66",
+    "apps/web/store/localSettings.ts:102"
+   ],
+   "reads": [
+    "apps/web/store/localSettings.ts:62",
+    "apps/web/store/localSettings.ts:87"
+   ]
   }
  },
  "config": [
@@ -3772,7 +4608,8 @@
    ],
    "reads": [
     "packages/prisma/schema.prisma:7",
-    "apps/web/lib/api/controllers/links/getLinks.ts:14"
+    "apps/web/lib/api/controllers/links/getLinks.ts:14",
+    "apps/web/lib/api/controllers/migration/importConnections.integration.test.ts:27"
    ]
   },
   {
@@ -3782,7 +4619,8 @@
    ],
    "reads": [
     "apps/web/pages/api/v1/auth/[...nextauth].ts:55",
-    "apps/web/lib/api/setSessionCookie.ts:8"
+    "apps/web/lib/api/setSessionCookie.ts:8",
+    "apps/web/lib/api/sendInvitationRequest.ts:43"
    ]
   },
   {
@@ -3792,7 +4630,9 @@
    ],
    "reads": [
     "apps/web/lib/api/controllers/session/createSession.ts:38",
-    "apps/web/lib/api/controllers/tokens/postToken.ts:72"
+    "apps/web/lib/api/controllers/tokens/postToken.ts:72",
+    "apps/web/lib/api/preserved/createPreservedFormatUrl.ts:23",
+    "apps/web/lib/api/emailVerificationCode.ts:20"
    ]
   },
   {
@@ -3850,7 +4690,8 @@
    ],
    "reads": [
     "packages/lib/transporter.ts:5",
-    "apps/web/pages/api/v1/auth/[...nextauth].ts:44"
+    "apps/web/pages/api/v1/auth/[...nextauth].ts:44",
+    "apps/web/lib/api/verifyByCredentials.ts:25"
    ]
   },
   {
@@ -3860,7 +4701,8 @@
    ],
    "reads": [
     "apps/web/pages/api/v1/auth/[...nextauth].ts:44",
-    "apps/web/lib/api/controllers/users/postUser.ts:10"
+    "apps/web/lib/api/controllers/users/postUser.ts:10",
+    "apps/web/lib/api/sendPasswordResetRequest.ts:35"
    ]
   },
   {
@@ -3868,7 +4710,8 @@
    "declared_in": [],
    "reads": [
     "apps/web/pages/api/v1/payment/index.ts:9",
-    "apps/web/lib/api/billing/stripeSDK.ts:4"
+    "apps/web/lib/api/billing/stripeSDK.ts:4",
+    "apps/web/lib/api/verifyUser.ts:12"
    ]
   },
   {
@@ -3942,7 +4785,8 @@
    ],
    "reads": [
     "packages/lib/ssrf.ts:354",
-    "apps/worker/lib/preservationScheme/handleMonolith.ts:47"
+    "apps/worker/lib/preservationScheme/handleMonolith.ts:47",
+    "packages/lib/safeFetch.ts:76"
    ]
   },
   {
@@ -3952,7 +4796,8 @@
    ],
    "reads": [
     "apps/worker/lib/autoTagLink.ts:27",
-    "apps/web/pages/api/v1/config/index.ts:11"
+    "apps/web/pages/api/v1/config/index.ts:11",
+    "apps/worker/workers/autoTagPreservedLinks.ts:12"
    ]
   },
   {
@@ -3962,7 +4807,8 @@
    ],
    "reads": [
     "apps/worker/lib/autoTagLink.ts:47",
-    "apps/web/pages/api/v1/config/index.ts:10"
+    "apps/web/pages/api/v1/config/index.ts:10",
+    "apps/worker/workers/autoTagPreservedLinks.ts:11"
    ]
   },
   {
@@ -3972,7 +4818,8 @@
    ],
    "reads": [
     "apps/web/pages/api/v1/worker/index.ts:12",
-    "apps/web/pages/api/v1/config/index.ts:21"
+    "apps/web/pages/api/v1/config/index.ts:21",
+    "apps/web/lib/api/controllers/users/postUser.ts:24"
    ],
    "default": "1"
   },
@@ -3993,7 +4840,8 @@
    ],
    "reads": [
     "apps/web/lib/api/verifyUser.ts:51",
-    "apps/web/pages/api/v1/config/index.ts:24"
+    "apps/web/pages/api/v1/config/index.ts:24",
+    "apps/worker/lib/getLinkBatchFairly.ts:72"
    ]
   },
   {
@@ -4005,40 +4853,1655 @@
     "apps/extension/manifest.config.ts:130"
    ],
    "default": "default"
+  },
+  {
+   "key": "SPACES_KEY",
+   "declared_in": [
+    ".env.sample:90"
+   ],
+   "reads": [
+    "packages/filesystem/s3Client.ts:7"
+   ]
+  },
+  {
+   "key": "SPACES_SECRET",
+   "declared_in": [
+    ".env.sample:91"
+   ],
+   "reads": [
+    "packages/filesystem/s3Client.ts:8"
+   ]
+  },
+  {
+   "key": "SPACES_REGION",
+   "declared_in": [
+    ".env.sample:94"
+   ],
+   "reads": [
+    "packages/filesystem/s3Client.ts:6"
+   ]
+  },
+  {
+   "key": "SPACES_FORCE_PATH_STYLE",
+   "declared_in": [
+    ".env.sample:95"
+   ],
+   "reads": [
+    "packages/filesystem/s3Client.ts:10"
+   ]
+  },
+  {
+   "key": "OPENAI_MODEL",
+   "declared_in": [
+    ".env.sample:57"
+   ],
+   "reads": [
+    "apps/worker/lib/autoTagLink.ts:27",
+    "apps/worker/lib/autoTagLink.ts:37"
+   ]
+  },
+  {
+   "key": "CUSTOM_OPENAI_BASE_URL",
+   "declared_in": [
+    ".env.sample:59"
+   ],
+   "reads": [
+    "apps/worker/lib/autoTagLink.ts:30"
+   ],
+   "default": "https://api.openai.com/v1"
+  },
+  {
+   "key": "AZURE_API_KEY",
+   "declared_in": [
+    ".env.sample:63"
+   ],
+   "reads": [
+    "apps/worker/lib/autoTagLink.ts:40",
+    "apps/web/pages/api/v1/config/index.ts:12"
+   ]
+  },
+  {
+   "key": "AZURE_MODEL",
+   "declared_in": [
+    ".env.sample:65"
+   ],
+   "reads": [
+    "apps/worker/lib/autoTagLink.ts:42"
+   ]
+  },
+  {
+   "key": "ANTHROPIC_API_KEY",
+   "declared_in": [
+    ".env.sample:68"
+   ],
+   "reads": [
+    "apps/worker/lib/autoTagLink.ts:45",
+    "apps/web/pages/api/v1/config/index.ts:13"
+   ]
+  },
+  {
+   "key": "ANTHROPIC_MODEL",
+   "declared_in": [
+    ".env.sample:69"
+   ],
+   "reads": [
+    "apps/worker/lib/autoTagLink.ts:46",
+    "apps/worker/lib/autoTagLink.ts:45"
+   ]
+  },
+  {
+   "key": "OPENROUTER_API_KEY",
+   "declared_in": [
+    ".env.sample:72"
+   ],
+   "reads": [
+    "apps/worker/lib/autoTagLink.ts:57",
+    "apps/web/pages/api/v1/config/index.ts:14"
+   ]
+  },
+  {
+   "key": "PERPLEXITY_API_KEY",
+   "declared_in": [
+    ".env.sample:76"
+   ],
+   "reads": [
+    "apps/worker/lib/autoTagLink.ts:64",
+    "apps/web/pages/api/v1/config/index.ts:15"
+   ]
+  },
+  {
+   "key": "OLLAMA_MODEL",
+   "declared_in": [
+    ".env.sample:53"
+   ],
+   "reads": [
+    "apps/worker/lib/autoTagLink.ts:47"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_RSS_POLLING_INTERVAL_MINUTES",
+   "declared_in": [
+    ".env.sample:41"
+   ],
+   "reads": [
+    "apps/worker/workers/rssPolling.ts:9",
+    "apps/web/pages/api/v1/config/index.ts:23"
+   ],
+   "default": "60"
+  },
+  {
+   "key": "NEXT_PUBLIC_USER_CONTENT_DOMAIN",
+   "declared_in": [
+    ".env.sample:49"
+   ],
+   "reads": [
+    "apps/web/lib/api/preserved/createPreservedFormatUrl.ts:55",
+    "apps/web/pages/api/v1/preserved/token.ts:21",
+    "apps/web/pages/api/v1/preserved/view.ts:105"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_DISABLE_REGISTRATION",
+   "declared_in": [
+    ".env.sample:17"
+   ],
+   "reads": [
+    "apps/web/lib/api/controllers/users/postUser.ts:26",
+    "apps/web/pages/api/v1/config/index.ts:20"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_CREDENTIALS_ENABLED",
+   "declared_in": [
+    ".env.sample:18"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/auth/[...nextauth].ts:58",
+    "apps/web/pages/api/v1/session/index.ts:23"
+   ]
+  },
+  {
+   "key": "GOOGLE_PLAY_PACKAGE_NAME",
+   "declared_in": [],
+   "reads": [
+    "apps/web/lib/api/billing/googlePlay.ts:4",
+    "apps/web/pages/api/v1/webhooks/google-play.ts:12"
+   ],
+   "default": "app.linkwarden"
+  },
+  {
+   "key": "GOOGLE_PLAY_PUBSUB_TOKEN",
+   "declared_in": [],
+   "reads": [
+    "apps/web/pages/api/v1/webhooks/google-play.ts:15"
+   ]
+  },
+  {
+   "key": "APP_STORE_KEY_ID",
+   "declared_in": [],
+   "reads": [
+    "apps/web/lib/api/billing/appStore.ts:18"
+   ]
+  },
+  {
+   "key": "APP_STORE_PRIVATE_KEY",
+   "declared_in": [],
+   "reads": [
+    "apps/web/lib/api/billing/appStore.ts:19"
+   ]
+  },
+  {
+   "key": "MONTHLY_PRICE_ID",
+   "declared_in": [],
+   "reads": [
+    "apps/web/pages/api/v1/payment/index.ts:10"
+   ]
+  },
+  {
+   "key": "YEARLY_PRICE_ID",
+   "declared_in": [],
+   "reads": [
+    "apps/web/pages/api/v1/payment/index.ts:11"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_REQUIRE_CC",
+   "declared_in": [],
+   "reads": [
+    "apps/web/lib/api/billing/verifySubscription.ts:13",
+    "apps/worker/lib/getLinkBatchFairly.ts:10",
+    "apps/web/lib/api/paymentCheckout.ts:5",
+    "apps/worker/workers/rssPolling.ts:12"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_TRIAL_PERIOD_DAYS",
+   "declared_in": [],
+   "reads": [
+    "apps/web/lib/api/billing/verifySubscription.ts:12",
+    "apps/web/lib/api/paymentCheckout.ts:63",
+    "apps/worker/workers/rssPolling.ts:11",
+    "packages/lib/verifyCapacity.ts:5"
+   ],
+   "default": "14"
+  },
+  {
+   "key": "ARCHIVE_TAKE_COUNT",
+   "declared_in": [
+    ".env.sample:21"
+   ],
+   "reads": [
+    "apps/worker/workers/linkProcessing.ts:9",
+    "apps/worker/workers/autoTagPreservedLinks.ts:7"
+   ],
+   "default": "5"
+  },
+  {
+   "key": "INDEX_TAKE_COUNT",
+   "declared_in": [
+    ".env.sample:45"
+   ],
+   "reads": [
+    "apps/worker/workers/linkIndexing.ts:7"
+   ],
+   "default": "50"
+  },
+  {
+   "key": "BROWSER_TIMEOUT",
+   "declared_in": [
+    ".env.sample:22"
+   ],
+   "reads": [
+    "apps/worker/lib/archiveHandler.ts:24"
+   ],
+   "default": "5"
+  },
+  {
+   "key": "DISABLE_BROWSER",
+   "declared_in": [
+    ".env.sample:40"
+   ],
+   "reads": [
+    "apps/worker/lib/archiveHandler.ts:33"
+   ]
+  },
+  {
+   "key": "DISABLE_PRESERVATION",
+   "declared_in": [],
+   "reads": [
+    "apps/worker/lib/archiveHandler.ts:33"
+   ]
+  },
+  {
+   "key": "PROXY",
+   "declared_in": [
+    ".env.sample:104"
+   ],
+   "reads": [
+    "packages/lib/safeFetch.ts:60",
+    "apps/worker/lib/browser.ts:14"
+   ]
+  },
+  {
+   "key": "MAX_LINKS_PER_USER",
+   "declared_in": [
+    ".env.sample:20"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/archives/[linkId].ts:44",
+    "packages/lib/verifyCapacity.ts:3",
+    "apps/web/pages/api/v1/archives/index.ts:30"
+   ],
+   "default": "30000"
+  },
+  {
+   "key": "NEXT_PUBLIC_MAX_FILE_BUFFER",
+   "declared_in": [
+    ".env.sample:29"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/archives/[linkId].ts:203",
+    "apps/web/pages/api/v1/archives/index.ts:106",
+    "packages/lib/schemaValidation.ts:200"
+   ],
+   "default": "10"
+  },
+  {
+   "key": "MONOLITH_MAX_BUFFER",
+   "declared_in": [
+    ".env.sample:34"
+   ],
+   "reads": [
+    "apps/worker/lib/preservationScheme/handleMonolith.ts:108"
+   ],
+   "default": "100"
+  },
+  {
+   "key": "PDF_MAX_BUFFER",
+   "declared_in": [
+    ".env.sample:30"
+   ],
+   "reads": [
+    "apps/worker/lib/preservationScheme/handleScreenshotAndPdf.ts:70",
+    "apps/worker/lib/preservationScheme/pdfHandler.ts:11"
+   ],
+   "default": "100"
+  },
+  {
+   "key": "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID",
+   "declared_in": [
+    "apps/mobile/.env.sample:1"
+   ],
+   "reads": [
+    "apps/mobile/store/auth.ts:40"
+   ]
+  },
+  {
+   "key": "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID",
+   "declared_in": [
+    "apps/mobile/.env.sample:3"
+   ],
+   "reads": [
+    "apps/mobile/store/auth.ts:43"
+   ]
+  },
+  {
+   "key": "POSTGRES_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:11",
+    ".github/workflows/integration-tests.yml:25",
+    ".github/workflows/e2e-tests.yml:29"
+   ],
+   "reads": [
+    "docker-compose.yml:11"
+   ]
+  },
+  {
+   "key": "MEILI_TIMEOUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:46"
+   ],
+   "reads": [
+    "apps/worker/workers/linkIndexing.ts:76",
+    "apps/worker/workers/linkIndexing.ts:202"
+   ]
+  },
+  {
+   "key": "BASE_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:101"
+   ],
+   "reads": [
+    "apps/web/lib/api/paymentCheckout.ts:75",
+    "apps/web/lib/api/sendPasswordResetRequest.ts:41",
+    "apps/web/lib/api/sendChangeEmailVerificationRequest.ts:62",
+    "apps/worker/workers/trialEndEmailWorker.ts:92"
+   ]
+  },
+  {
+   "key": "DISABLE_NEW_SSO_USERS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:19"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/auth/[...nextauth].ts:46",
+    "apps/web/pages/api/v1/auth/mobile/apple.ts:7",
+    "apps/web/pages/api/v1/auth/mobile/google.ts:7"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_DEMO_USERNAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:26"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/config/index.ts:41",
+    "apps/web/lib/api/verifyByCredentials.ts:59"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_DEMO_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:27"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/config/index.ts:45"
+   ]
+  },
+  {
+   "key": "OIDC_CUSTOM_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:490"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:775"
+   ]
+  },
+  {
+   "key": "OIDC_SCOPES",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:494"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:777"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_APPLE_ENABLED",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:124"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/auth/mobile/apple.ts:17"
+   ]
+  },
+  {
+   "key": "APPLE_BUNDLE_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/pages/api/v1/auth/mobile/apple.ts:8"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/auth/mobile/apple.ts:8"
+   ]
+  },
+  {
+   "key": "APPLE_CLIENT_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:126"
+   ],
+   "reads": [
+    "apps/web/lib/api/apple.ts:20"
+   ]
+  },
+  {
+   "key": "APPLE_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/lib/api/apple.ts:20"
+   ],
+   "reads": [
+    "apps/web/lib/api/apple.ts:20"
+   ]
+  },
+  {
+   "key": "APPLE_TEAM_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:127"
+   ],
+   "reads": [
+    "apps/web/lib/api/apple.ts:48"
+   ]
+  },
+  {
+   "key": "APPLE_KEY_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:128"
+   ],
+   "reads": [
+    "apps/web/lib/api/apple.ts:51"
+   ]
+  },
+  {
+   "key": "APPLE_PRIVATE_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:129"
+   ],
+   "reads": [
+    "apps/web/lib/api/apple.ts:30"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_GOOGLE_ENABLED",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:277"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/auth/mobile/google.ts:16",
+    "apps/web/pages/api/v1/config/index.ts:47"
+   ]
+  },
+  {
+   "key": "GOOGLE_CLIENT_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:279"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/auth/mobile/google.ts:21"
+   ]
+  },
+  {
+   "key": "AUTOSCROLL_TIMEOUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:16"
+   ],
+   "reads": [
+    "apps/worker/lib/preservationScheme/handleScreenshotAndPdf.ts:12"
+   ]
+  },
+  {
+   "key": "PLAYWRIGHT_LAUNCH_OPTIONS_EXECUTABLE_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:37"
+   ],
+   "reads": [
+    "apps/worker/lib/browser.ts:24"
+   ]
+  },
+  {
+   "key": "ALLOW_INSECURE_TLS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:48"
+   ],
+   "reads": [
+    "apps/worker/lib/browser.ts:38",
+    "packages/lib/safeFetch.ts:87"
+   ]
+  },
+  {
+   "key": "IGNORE_HTTPS_ERRORS",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/worker/lib/browser.ts:39"
+   ],
+   "reads": [
+    "apps/worker/lib/browser.ts:39"
+   ]
+  },
+  {
+   "key": "IGNORE_UNAUTHORIZED_CA",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/lib/safeFetch.ts:88"
+   ],
+   "reads": [
+    "packages/lib/safeFetch.ts:88"
+   ]
+  },
+  {
+   "key": "IGNORE_URL_SIZE_LIMIT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:24"
+   ],
+   "reads": [
+    "apps/worker/lib/fetchHeaders.ts:4"
+   ]
+  },
+  {
+   "key": "PROXY_USERNAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:105"
+   ],
+   "reads": [
+    "apps/worker/lib/browser.ts:18",
+    "packages/lib/safeFetch.ts:63"
+   ]
+  },
+  {
+   "key": "PROXY_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:106"
+   ],
+   "reads": [
+    "apps/worker/lib/browser.ts:19",
+    "packages/lib/safeFetch.ts:65"
+   ]
+  },
+  {
+   "key": "PROXY_BYPASS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:107"
+   ],
+   "reads": [
+    "apps/worker/lib/browser.ts:17"
+   ]
+  },
+  {
+   "key": "MONOLITH_CUSTOM_OPTIONS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:35"
+   ],
+   "reads": [
+    "apps/worker/lib/preservationScheme/handleMonolith.ts:61"
+   ]
+  },
+  {
+   "key": "PDF_MARGIN_TOP",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:110"
+   ],
+   "reads": [
+    "apps/worker/lib/preservationScheme/handleScreenshotAndPdf.ts:54"
+   ]
+  },
+  {
+   "key": "PDF_MARGIN_BOTTOM",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:111"
+   ],
+   "reads": [
+    "apps/worker/lib/preservationScheme/handleScreenshotAndPdf.ts:55"
+   ]
+  },
+  {
+   "key": "SCREENSHOT_MAX_BUFFER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:31"
+   ],
+   "reads": [
+    "apps/worker/lib/preservationScheme/handleScreenshotAndPdf.ts:31"
+   ]
+  },
+  {
+   "key": "READABILITY_MAX_BUFFER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:32"
+   ],
+   "reads": [
+    "apps/worker/lib/preservationScheme/handleReadability.ts:45"
+   ]
+  },
+  {
+   "key": "PREVIEW_MAX_BUFFER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:33"
+   ],
+   "reads": [
+    "apps/worker/lib/preservationScheme/handleArchivePreview.ts:60",
+    "packages/lib/generatePreview.ts:24"
+   ]
+  },
+  {
+   "key": "TEXT_CONTENT_LIMIT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:43"
+   ],
+   "reads": [
+    "apps/worker/lib/preservationScheme/handleReadability.ts:14"
+   ]
+  },
+  {
+   "key": "CUSTOM_OPENAI_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:60"
+   ],
+   "reads": [
+    "apps/worker/lib/autoTagLink.ts:31"
+   ]
+  },
+  {
+   "key": "AZURE_RESOURCE_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:64"
+   ],
+   "reads": [
+    "apps/worker/lib/autoTagLink.ts:41"
+   ]
+  },
+  {
+   "key": "OPENROUTER_MODEL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:73"
+   ],
+   "reads": [
+    "apps/worker/lib/autoTagLink.ts:57"
+   ]
+  },
+  {
+   "key": "PERPLEXITY_MODEL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:77"
+   ],
+   "reads": [
+    "apps/worker/lib/autoTagLink.ts:65"
+   ]
+  },
+  {
+   "key": "AI_GENERATE_TAGS_PROMPT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:81"
+   ],
+   "reads": [
+    "apps/worker/lib/prompts.ts:19"
+   ]
+  },
+  {
+   "key": "AI_PREDEFINED_TAGS_PROMPT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:82"
+   ],
+   "reads": [
+    "apps/worker/lib/prompts.ts:42"
+   ]
+  },
+  {
+   "key": "AI_EXISTING_TAGS_PROMPT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:83"
+   ],
+   "reads": [
+    "apps/worker/lib/prompts.ts:61"
+   ]
+  },
+  {
+   "key": "STRIPE_API_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/lib/api/billing/stripeSDK.ts:12"
+   ],
+   "reads": [
+    "apps/web/lib/api/billing/stripeSDK.ts:12"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_STRIPE",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/pages/api/v1/config/index.ts:30"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/config/index.ts:30"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_STRIPE_BILLING_PORTAL_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/pages/api/v1/config/index.ts:34"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/config/index.ts:34"
+   ]
+  },
+  {
+   "key": "MANAGED_PAYMENTS_ENABLED",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/lib/api/paymentCheckout.ts:7"
+   ],
+   "reads": [
+    "apps/web/lib/api/paymentCheckout.ts:7"
+   ]
+  },
+  {
+   "key": "APP_STORE_BUNDLE_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/lib/api/billing/appStore.ts:13"
+   ],
+   "reads": [
+    "apps/web/lib/api/billing/appStore.ts:13"
+   ]
+  },
+  {
+   "key": "APP_STORE_WEBHOOK_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/pages/api/v1/webhooks/app-store.ts:14"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/webhooks/app-store.ts:14"
+   ]
+  },
+  {
+   "key": "STORE_ACCEPT_SANDBOX",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/lib/api/billing/syncStoreSubscription.ts:32"
+   ],
+   "reads": [
+    "apps/web/lib/api/billing/syncStoreSubscription.ts:32"
+   ]
+  },
+  {
+   "key": "RSS_SUBSCRIPTION_LIMIT_PER_USER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:42"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/rss/index.ts:60"
+   ]
+  },
+  {
+   "key": "PAGINATION_TAKE_COUNT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:14"
+   ],
+   "reads": [
+    "apps/web/lib/api/controllers/links/getLinks.ts:99",
+    "apps/web/lib/api/controllers/search/searchLinks.ts:25"
+   ]
+  },
+  {
+   "key": "SEARCH_FILTER_LIMIT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:44"
+   ],
+   "reads": [
+    "apps/web/lib/api/searchQueryBuilder.ts:74"
+   ]
+  },
+  {
+   "key": "IMPORT_LIMIT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:36"
+   ],
+   "reads": [
+    "apps/web/pages/api/v1/migration/index.ts:72"
+   ]
+  },
+  {
+   "key": "DISABLE_DEPRECATED_ROUTES",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/lib/api/controllers/links/getLinks.ts:6"
+   ],
+   "reads": [
+    "apps/web/lib/api/controllers/links/getLinks.ts:6"
+   ]
+  },
+  {
+   "key": "DEBUG",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/prisma/index.ts:9"
+   ],
+   "reads": [
+    "packages/prisma/index.ts:9"
+   ]
+  },
+  {
+   "key": "EXPO_PUBLIC_GOOGLE_IOS_URL_SCHEME",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/mobile/.env.sample:2"
+   ],
+   "reads": [
+    "apps/mobile/app.config.ts:57"
+   ]
+  },
+  {
+   "key": "EXPO_PUBLIC_IAP_MONTHLY_SKU_IOS",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/mobile/.env.sample:5"
+   ],
+   "reads": [
+    "apps/mobile/lib/iap.ts:12"
+   ]
+  },
+  {
+   "key": "EXPO_PUBLIC_IAP_YEARLY_SKU_IOS",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/mobile/.env.sample:6"
+   ],
+   "reads": [
+    "apps/mobile/lib/iap.ts:17"
+   ]
+  },
+  {
+   "key": "EXPO_PUBLIC_IAP_MONTHLY_SKU_ANDROID",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/mobile/.env.sample:7"
+   ],
+   "reads": [
+    "apps/mobile/lib/iap.ts:13"
+   ]
+  },
+  {
+   "key": "EXPO_PUBLIC_IAP_YEARLY_SKU_ANDROID",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/mobile/.env.sample:8"
+   ],
+   "reads": [
+    "apps/mobile/lib/iap.ts:18"
+   ]
+  },
+  {
+   "key": "EXPO_PUBLIC_SHOW_LOGS",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/mobile/.env.sample:10"
+   ],
+   "reads": [
+    "apps/mobile/store/auth.ts:340"
+   ]
+  },
+  {
+   "key": "E2E_BASE_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/e2e-tests.yml:42",
+    "apps/extension/README.md:80",
+    "apps/mobile/.maestro/README.md:74"
+   ],
+   "reads": [
+    "apps/web/playwright.config.ts:24",
+    "apps/extension/playwright.config.ts:19",
+    "apps/mobile/.maestro/subflows/self-hosted-server.yaml:10"
+   ]
+  },
+  {
+   "key": "E2E_MAIL_DIR",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/e2e-tests.yml:74"
+   ],
+   "reads": [
+    "apps/web/playwright.config.ts:54",
+    "apps/web/e2e/support/accounts.ts:10"
+   ]
+  },
+  {
+   "key": "E2E_OIDC_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/e2e-tests.yml:75"
+   ],
+   "reads": [
+    "apps/web/e2e/support/accounts.ts:166"
+   ]
+  },
+  {
+   "key": "MAIL_SINK_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/mobile/.maestro/README.md:74"
+   ],
+   "reads": [
+    "apps/mobile/.maestro/email/login-with-code.yaml:46",
+    "apps/mobile/.maestro/email/older-server-link.yaml:37",
+    "apps/mobile/.maestro/email/sign-up-with-code.yaml:33"
+   ]
+  },
+  {
+   "key": "TEST_USERNAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/e2e/.env.example:1",
+    ".github/workflows/e2e-tests.yml:43"
+   ],
+   "reads": [
+    "apps/web/e2e/tests/global/setup.dashboard.ts:6",
+    "apps/mobile/.maestro/subflows/login.yaml:13"
+   ]
+  },
+  {
+   "key": "TEST_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/e2e/.env.example:2",
+    ".github/workflows/e2e-tests.yml:44"
+   ],
+   "reads": [
+    "apps/web/e2e/tests/global/setup.dashboard.ts:7",
+    "apps/mobile/.maestro/subflows/login.yaml:18"
+   ]
+  },
+  {
+   "key": "MAX_WORKERS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:39"
+   ],
+   "reads": [
+    "apps/web/playwright.config.ts:18",
+    "apps/extension/playwright.config.ts:15"
+   ]
+  },
+  {
+   "key": "CI",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/playwright.config.ts:14"
+   ],
+   "reads": [
+    "apps/web/playwright.config.ts:14",
+    "apps/extension/playwright.config.ts:13"
+   ]
+  },
+  {
+   "key": "NODE_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    "Dockerfile:51"
+   ],
+   "reads": [
+    "packages/prisma/index.ts:14",
+    "apps/web/lib/api/billing/syncStoreSubscription.ts:33",
+    "apps/web/next-i18next.config.js:22"
+   ]
+  },
+  {
+   "key": "AREA",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/unit-tests.yml:35",
+    ".github/workflows/integration-tests.yml:53",
+    ".github/workflows/e2e-tests.yml:100"
+   ],
+   "reads": [
+    ".github/workflows/unit-tests.yml:37",
+    ".github/workflows/integration-tests.yml:55",
+    ".github/workflows/e2e-tests.yml:110"
+   ]
+  },
+  {
+   "key": "SUITE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/e2e-tests.yml:99"
+   ],
+   "reads": [
+    ".github/workflows/e2e-tests.yml:105",
+    ".github/workflows/e2e-tests.yml:110"
+   ]
+  },
+  {
+   "key": "AREAS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/unit-tests.yml:36",
+    ".github/workflows/integration-tests.yml:54",
+    ".github/workflows/e2e-tests.yml:101"
+   ],
+   "reads": [
+    ".github/scripts/test-areas.mjs:107"
+   ]
+  },
+  {
+   "key": "EXPO_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/mobile-release.yml:61",
+    ".github/workflows/mobile-release.yml:124",
+    ".github/workflows/mobile-release.yml:187"
+   ],
+   "reads": [
+    ".github/workflows/mobile-release.yml:61",
+    ".github/workflows/mobile-release.yml:124",
+    ".github/workflows/mobile-release.yml:187"
+   ]
+  },
+  {
+   "key": "APPLE_DIST_CERT_P12",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/extension-build.yml:220"
+   ],
+   "reads": [
+    ".github/workflows/extension-build.yml:220"
+   ]
+  },
+  {
+   "key": "APPLE_INSTALLER_CERT_P12",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/extension-build.yml:221"
+   ],
+   "reads": [
+    ".github/workflows/extension-build.yml:221"
+   ]
+  },
+  {
+   "key": "APPLE_CERT_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/extension-build.yml:222"
+   ],
+   "reads": [
+    ".github/workflows/extension-build.yml:222"
+   ]
+  },
+  {
+   "key": "ASC_KEY_P8",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/extension-build.yml:223"
+   ],
+   "reads": [
+    ".github/workflows/extension-build.yml:223"
+   ]
+  },
+  {
+   "key": "ASC_KEY_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/extension-build.yml:257",
+    ".github/workflows/extension-build.yml:274"
+   ],
+   "reads": [
+    ".github/workflows/extension-build.yml:257",
+    ".github/workflows/extension-build.yml:274"
+   ]
+  },
+  {
+   "key": "ASC_ISSUER_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/extension-build.yml:258",
+    ".github/workflows/extension-build.yml:275"
+   ],
+   "reads": [
+    ".github/workflows/extension-build.yml:258",
+    ".github/workflows/extension-build.yml:275"
+   ]
+  },
+  {
+   "key": "BUILDS_RELEASE_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/mobile-release.yml:212"
+   ],
+   "reads": [
+    ".github/workflows/mobile-release.yml:212"
+   ]
+  },
+  {
+   "key": "FORTY_TWO_CLIENT_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/lib/api/authProviders.ts:148"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:148"
+   ]
+  },
+  {
+   "key": "FORTY_TWO_CLIENT_SECRET",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/lib/api/authProviders.ts:149"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:149"
+   ]
+  },
+  {
+   "key": "AUTH0_ISSUER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:142"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:217"
+   ]
+  },
+  {
+   "key": "AUTHENTIK_ISSUER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:155"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:231"
+   ]
+  },
+  {
+   "key": "AZURE_AD_B2C_TENANT_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:161"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:247"
+   ]
+  },
+  {
+   "key": "AZURE_AD_B2C_PRIMARY_USER_FLOW",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:164"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:248"
+   ]
+  },
+  {
+   "key": "AZURE_AD_TENANT_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:170"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:263"
+   ]
+  },
+  {
+   "key": "BATTLENET_ISSUER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:177"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:277"
+   ]
+  },
+  {
+   "key": "COGNITO_ISSUER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:197"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:299"
+   ]
+  },
+  {
+   "key": "DUENDE_IDS6_ISSUER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:222"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:335"
+   ]
+  },
+  {
+   "key": "FOURSQUARE_APIVERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:247"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:374"
+   ]
+  },
+  {
+   "key": "FUSIONAUTH_ISSUER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:260"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:401"
+   ]
+  },
+  {
+   "key": "FUSIONAUTH_TENANT_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:261"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:402"
+   ]
+  },
+  {
+   "key": "GITLAB_CLIENT_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:272"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:421"
+   ]
+  },
+  {
+   "key": "GITLAB_CLIENT_SECRET",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:273"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:422"
+   ]
+  },
+  {
+   "key": "GITLAB_AUTH_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:274"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:426"
+   ]
+  },
+  {
+   "key": "KEYCLOAK_ISSUER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:304"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:488"
+   ]
+  },
+  {
+   "key": "OKTA_ISSUER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:349"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:550"
+   ]
+  },
+  {
+   "key": "ONELOGIN_ISSUER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:356"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:564"
+   ]
+  },
+  {
+   "key": "OSSO_ISSUER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:363"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:575"
+   ]
+  },
+  {
+   "key": "UNITED_EFFECTS_ISSUER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:443"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:682"
+   ]
+  },
+  {
+   "key": "ZITADEL_ISSUER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".env.sample:474"
+   ],
+   "reads": [
+    "apps/web/lib/api/authProviders.ts:733"
+   ]
+  },
+  {
+   "key": "VERCEL",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/web/lib/api/setSessionCookie.ts:8"
+   ],
+   "reads": [
+    "apps/web/lib/api/setSessionCookie.ts:8"
+   ]
+  },
+  {
+   "key": "EXPO_OS",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/mobile/components/HapticTab.tsx:10"
+   ],
+   "reads": [
+    "apps/mobile/components/HapticTab.tsx:10"
+   ]
+  },
+  {
+   "key": "NO_COLOR",
+   "kind": "environment variable",
+   "declared_in": [
+    "apps/extension/scripts/safari-next-steps.mjs:1"
+   ],
+   "reads": [
+    "apps/extension/scripts/safari-next-steps.mjs:1"
+   ]
+  },
+  {
+   "key": "MONOLITH_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "Dockerfile:5"
+   ],
+   "reads": [
+    "Dockerfile:6"
+   ]
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release-container.yml:45",
+    ".github/workflows/release-container.yml:99",
+    ".github/workflows/release-edge-container.yml:34",
+    ".github/workflows/release-edge-container.yml:39"
+   ],
+   "reads": [
+    ".github/workflows/release-container.yml:45",
+    ".github/workflows/release-container.yml:99",
+    ".github/workflows/release-edge-container.yml:34",
+    ".github/workflows/release-edge-container.yml:51"
+   ]
+  },
+  {
+   "key": "REGISTRY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release-container.yml:10",
+    ".github/workflows/release-edge-container.yml:12"
+   ],
+   "reads": [
+    ".github/workflows/release-container.yml:43",
+    ".github/workflows/release-container.yml:60",
+    ".github/workflows/release-container.yml:112",
+    ".github/workflows/release-edge-container.yml:32",
+    ".github/workflows/release-edge-container.yml:51"
+   ]
+  },
+  {
+   "key": "IMAGE_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release-container.yml:11",
+    ".github/workflows/release-edge-container.yml:13"
+   ],
+   "reads": [
+    ".github/workflows/release-container.yml:51",
+    ".github/workflows/release-container.yml:60",
+    ".github/workflows/release-container.yml:112",
+    ".github/workflows/release-edge-container.yml:51",
+    ".github/workflows/release-edge-container.yml:63"
+   ]
+  },
+  {
+   "key": "PLATFORM_PAIR",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release-container.yml:32"
+   ],
+   "reads": [
+    ".github/workflows/release-container.yml:71"
+   ]
+  },
+  {
+   "key": "VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/extension-build.yml:51",
+    ".github/workflows/extension-build.yml:103",
+    ".github/workflows/extension-build.yml:198"
+   ],
+   "reads": [
+    ".github/workflows/extension-build.yml:74",
+    ".github/workflows/extension-build.yml:137",
+    ".github/workflows/extension-build.yml:168",
+    ".github/workflows/extension-build.yml:311",
+    ".github/workflows/extension-build.yml:317"
+   ]
+  },
+  {
+   "key": "KEYCHAIN_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/extension-build.yml:228"
+   ],
+   "reads": [
+    ".github/workflows/extension-build.yml:326",
+    ".github/workflows/extension-build.yml:327"
+   ]
+  },
+  {
+   "key": "BASE_SHA",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/locale-action.yml:37"
+   ],
+   "reads": [
+    ".github/workflows/locale-action.yml:39"
+   ]
+  },
+  {
+   "key": "RUNNER_TEMP",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/e2e-tests.yml:69"
+   ],
+   "reads": [
+    ".github/workflows/e2e-tests.yml:69",
+    ".github/workflows/e2e-tests.yml:70",
+    ".github/workflows/e2e-tests.yml:74",
+    ".github/workflows/extension-build.yml:145",
+    ".github/workflows/extension-build.yml:146",
+    ".github/workflows/extension-build.yml:147",
+    ".github/workflows/extension-build.yml:152",
+    ".github/workflows/extension-build.yml:153",
+    ".github/workflows/extension-build.yml:154",
+    ".github/workflows/extension-build.yml:159",
+    ".github/workflows/extension-build.yml:163",
+    ".github/workflows/extension-build.yml:225",
+    ".github/workflows/extension-build.yml:234",
+    ".github/workflows/extension-build.yml:235",
+    ".github/workflows/extension-build.yml:238",
+    ".github/workflows/extension-build.yml:242",
+    ".github/workflows/extension-build.yml:253",
+    ".github/workflows/extension-build.yml:265",
+    ".github/workflows/extension-build.yml:266",
+    ".github/workflows/extension-build.yml:277",
+    ".github/workflows/extension-build.yml:297",
+    ".github/workflows/extension-build.yml:298",
+    ".github/workflows/extension-build.yml:299",
+    ".github/workflows/extension-build.yml:300",
+    ".github/workflows/extension-build.yml:305",
+    ".github/workflows/extension-build.yml:310",
+    ".github/workflows/extension-build.yml:311",
+    ".github/workflows/extension-build.yml:312",
+    ".github/workflows/extension-build.yml:325"
+   ]
+  },
+  {
+   "key": "GITHUB_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/e2e-tests.yml:83"
+   ],
+   "reads": [
+    ".github/workflows/e2e-tests.yml:83",
+    ".github/workflows/extension-build.yml:51",
+    ".github/workflows/extension-build.yml:103",
+    ".github/workflows/extension-build.yml:198",
+    ".github/workflows/extension-build.yml:228",
+    ".github/workflows/release-container.yml:32"
+   ]
+  },
+  {
+   "key": "GITHUB_ACTOR",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release-edge-container.yml:51"
+   ],
+   "reads": [
+    ".github/workflows/release-edge-container.yml:51"
+   ]
+  },
+  {
+   "key": "GITHUB_OUTPUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release-edge-container.yml:54"
+   ],
+   "reads": [
+    ".github/workflows/release-edge-container.yml:54"
+   ]
   }
  ],
  "gaps": [
   {
-   "what": "Next.js Pages Router (apps/web/pages/) and Expo Router (apps/mobile/app/) derive URL paths from filesystem paths rather than explicit router registrations",
-   "class": "file_based_routing"
-  },
-  {
-   "what": "Colocated unit test files under apps/web/pages/api/**/*.test.ts are excluded from production routes by a webpack NormalModuleReplacementPlugin in apps/web/next.config.js:33",
-   "class": "build_time_filter"
-  },
-  {
    "what": "apps/web/lib/api/authProviders.ts dynamically constructs up to 58 optional OAuth/OIDC NextAuth providers from environment flags; individual provider external calls are not enumerated one by one",
-   "class": "dynamic_registration"
+   "class": "dynamic_registration",
+   "why": "The environment flags of an installation choose which of the providers exist; searched authProviders.ts and .env.sample, which list the flags and set none."
   },
   {
-   "what": "Web (109 components) and mobile (41 components) UI callers invoke REST endpoints indirectly through shared TanStack Query hooks in packages/router; graph.routes joins the hooks and direct fetch/axios call sites rather than every React component calling a hook",
-   "class": "large_fanout"
+   "what": "graph.routes joins the hooks of packages/router and the direct fetch, axios and image addresses of web, mobile and extension with their handlers; it does not list the React components of web and mobile that call each hook",
+   "class": "large_fanout",
+   "why": "One row per component would repeat the same request for each screen; the hook is the caller of the HTTP route."
   },
   {
    "what": "apps/mobile/app/verify-email.tsx:45 posts to /api/v1/auth/verify-email-token, which has no matching API route file in apps/web/pages/api/v1/auth/ (only verify-email.ts exists)",
-   "class": "unmatched_caller"
-  },
-  {
-   "what": "apps/worker/workers/trialEndEmailWorker.ts is implemented and imported in apps/worker/worker.ts:6, but its startup call is commented out on apps/worker/worker.ts:19",
-   "class": "unused"
+   "class": "unmatched_caller",
+   "why": "Searched verify-email-token in every tracked file: besides this call only two end-to-end tests match, and apps/web/e2e/tests/email/verification.spec.ts:85 says that older instances sent the link this screen opens. On a server of this commit the address falls to the NextAuth catch-all route, which has no such action."
   },
   {
    "what": "Webhook destination URLs for Stripe, Apple App Store Server Notifications, and Google Play Cloud Pub/Sub are configured in external provider dashboards outside this repository",
-   "class": "outside_repository"
+   "class": "outside_repository",
+   "why": "Stripe, App Store Connect and Google Cloud hold the addresses; the checkout has only the receiving routes."
   },
   {
    "what": "Sibling repositories linkwarden/docs and linkwarden/website are referenced in AGENTS.md and README.md but live outside this checkout",
-   "class": "outside_repository"
+   "class": "outside_repository",
+   "why": "No submodule, script or workflow of the checkout fetches them."
+  },
+  {
+   "what": "No caller in the repository for POST /api/v1/archives, GET /api/v1/collections/[id], GET /api/v1/dashboard and GET /api/v1/links",
+   "class": "no_caller_in_repository",
+   "why": "Searched the four addresses in the tracked files of web, mobile, extension and router: only the handlers and the tests match. README.md:56 names SingleFile as an uploader, getLinks.ts:9 calls GET /api/v1/links deprecated in favour of /api/v1/search, and GET /api/v2/dashboard serves the current dashboards; other callers would be clients with an access token."
+  },
+  {
+   "what": "graph.config lists 63 keys and leaves out the other variables the code reads, mostly OAuth and OIDC provider settings, size limits, prompts and test variables",
+   "class": "not_enumerated",
+   "why": "Every variable is in the environment list of commands.json with its readers."
   }
  ]
 }

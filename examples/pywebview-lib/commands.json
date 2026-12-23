@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "pywebview-lib",
   "commit": "dbc7ad94f3985ed689771bdf9a3c69f3a07e5316",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -1065,6 +1065,201 @@
       "default_in": "tests/android/ci_check.sh:14",
       "set_in": [],
       "what": "File path where tests/android/ci_check.sh writes the Markdown run summary (default summary.md)."
+    },
+    {
+      "name": "GITHUB_WORKSPACE",
+      "secret": false,
+      "required": false,
+      "read_in": ".github/workflows/ci.yml:84",
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "prepares",
+        "tests",
+        "builds"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_STEP_SUMMARY",
+      "secret": false,
+      "required": false,
+      "read_in": ".github/workflows/ci.yml:478",
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "prepares",
+        "tests",
+        "builds"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/update-webview2.yml:36",
+        ".github/workflows/update-webview2.yml:49",
+        ".github/workflows/update-webview2.yml:74",
+        ".github/workflows/update-webview2.yml:77"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "APPDATA",
+      "secret": false,
+      "required": false,
+      "read_in": "webview/platforms/winui3.py:1556",
+      "default_in": null,
+      "what": "Runtime configuration used by webview/platforms/winui3.py.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "APPVEYOR",
+      "secret": false,
+      "required": false,
+      "read_in": "tests/test_user_agent.py:16",
+      "default_in": null,
+      "what": "Environment setting for the test process.",
+      "used_for": [
+        "tests"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "EGL_LOG_LEVEL",
+      "secret": false,
+      "required": false,
+      "read_in": "webview/platforms/gtk.py:27",
+      "default_in": null,
+      "what": "Runtime configuration used by webview/platforms/gtk.py.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [],
+      "set_in": [
+        {
+          "at": "webview/platforms/gtk.py:27",
+          "where": "script",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "HOMEDRIVE",
+      "secret": false,
+      "required": false,
+      "read_in": "webview/platforms/winforms.py:924",
+      "default_in": null,
+      "what": "Runtime configuration used by webview/platforms/winforms.py.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "HOMEPATH",
+      "secret": false,
+      "required": false,
+      "read_in": "webview/platforms/winforms.py:924",
+      "default_in": null,
+      "what": "Runtime configuration used by webview/platforms/winforms.py.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "PYWEBVIEW_APP",
+      "secret": false,
+      "required": false,
+      "read_in": "tests/test_single_instance.py:22",
+      "default_in": null,
+      "what": "Environment setting for the test process.",
+      "used_for": [
+        "tests"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "QTWEBENGINE_REMOTE_DEBUGGING",
+      "secret": false,
+      "required": false,
+      "read_in": "webview/platforms/qt.py:527",
+      "default_in": null,
+      "what": "Runtime configuration used by webview/platforms/qt.py.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [],
+      "set_in": [
+        {
+          "at": "webview/platforms/qt.py:527",
+          "where": "script",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "QT_STYLE_OVERRIDE",
+      "secret": false,
+      "required": false,
+      "read_in": "webview/platforms/qt.py:97",
+      "default_in": null,
+      "what": "Runtime configuration used by webview/platforms/qt.py.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [],
+      "set_in": [
+        {
+          "at": "webview/platforms/qt.py:97",
+          "where": "script",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "USERPROFILE",
+      "secret": false,
+      "required": false,
+      "read_in": "webview/platforms/winforms.py:923",
+      "default_in": null,
+      "what": "Runtime configuration used by webview/platforms/winforms.py.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "PYTEST_CURRENT_TEST",
+      "secret": false,
+      "required": true,
+      "read_in": "tests/util.py:137",
+      "default_in": null,
+      "units": [
+        "pywebview"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Name of the active test supplied by pytest. The helper splits it to identify the current test."
     }
   ],
   "logins": [],

@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "android-architecture",
   "commit": "ee66e1526b84c026615df032c705842b7d2a521f",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -602,6 +602,16 @@
       "unit": ":app",
       "what": "CI execution of local JVM unit tests under app/src/test",
       "why": ".github/workflows/build_test.yaml:52 only runs ./gradlew :app:connectedCheck; running :app:testDebugUnitTest is established by Gradle/AGP convention rather than a CI step."
+    },
+    {
+      "what": "No declared debugger launch or attach command.",
+      "why": "The app and shared-test Gradle scripts and CI workflow declare build and test variants. No committed debugger profile or attach invocation was found.",
+      "class": "no_debug"
+    },
+    {
+      "what": "No deployment or publication command was found.",
+      "why": "The test and branch-copy workflows and Gradle scripts contain no store upload or release step. Copying a branch does not publish an application.",
+      "class": "not_established"
     }
   ]
 }

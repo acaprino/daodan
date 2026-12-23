@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "healthchecks",
   "commit": "6c05a7adf266efb70f9517727bef9ea8b2bbf52f",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -115,6 +115,10 @@
       ],
       "what": "Runs the whole Django test suite on each database engine.",
       "note": "SQLite needs no service; the same command without DB runs on SQLite. The tests call views through Django's client and replace the outgoing HTTP calls. README.md:126 documents it as ./manage.py test.",
+      "also_in": [
+        "README.md:126",
+        "templates/docs/self_hosted.md:62"
+      ],
       "in_daodan": "not measured"
     },
     {
@@ -267,6 +271,10 @@
         ]
       },
       "what": "Starts PostgreSQL and the container with the web server, the alert sender, the report sender and, when SMTPD_PORT is set, the SMTP listener.",
+      "also_in": [
+        "templates/docs/self_hosted_docker.md:30"
+      ],
+      "note": "The page also starts the published image healthchecks/healthchecks with the same command, after its image line replaces the build section (docker/README.md:184).",
       "in_daodan": "not measured"
     },
     {
@@ -387,6 +395,9 @@
       },
       "what": "Starts Django's development server.",
       "note": "With no variables set it uses the SQLite file hc.sqlite.",
+      "also_in": [
+        "templates/docs/self_hosted.md:66"
+      ],
       "in_daodan": "not measured"
     },
     {
@@ -420,6 +431,9 @@
         ]
       },
       "what": "The same development server, whose /admin/ is the administration panel.",
+      "also_in": [
+        "templates/docs/self_hosted.md:66"
+      ],
       "in_daodan": "not measured"
     },
     {
@@ -490,6 +504,10 @@
       "port": null,
       "what": "Starts the alert sender outside the image.",
       "note": "Listens on no port.",
+      "also_in": [
+        "templates/docs/self_hosted.md:70",
+        "templates/docs/self_hosted.md:155"
+      ],
       "in_daodan": "not measured"
     },
     {
@@ -578,6 +596,7 @@
       },
       "what": "Starts the SMTP listener, only when SMTPD_PORT is set.",
       "note": "The port is the value of the variable; docker/docker-compose.yml:25 shows 2525 in a comment.",
+      "interface": "SMTP listener",
       "in_daodan": "not measured"
     },
     {
@@ -599,6 +618,10 @@
       "port": 2525,
       "port_in": "README.md:210",
       "what": "Starts the SMTP listener outside the image.",
+      "also_in": [
+        "templates/docs/self_hosted.md:137"
+      ],
+      "interface": "SMTP listener",
       "in_daodan": "not measured"
     },
     {
@@ -627,6 +650,9 @@
       },
       "what": "Collects the static files in static-collected.",
       "note": "The line also sets SECRET_KEY in front of the command, with a value written there.",
+      "also_in": [
+        "README.md:561"
+      ],
       "in_daodan": "not measured"
     },
     {
@@ -654,6 +680,41 @@
       },
       "what": "Writes the combined script and style bundles.",
       "note": "The line also sets SECRET_KEY in front of the command, with a value written there.",
+      "also_in": [
+        "README.md:559"
+      ],
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": "docker",
+      "argv": [
+        "docker",
+        "compose",
+        "build"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "docker/docker-compose.yml:13",
+      "has": "build:",
+      "configured_in": "docker/Dockerfile:1",
+      "needs": {
+        "files": [
+          {
+            "name": "docker/.env, copied from docker/.env.example",
+            "at": "docker/docker-compose.yml:20"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Docker Compose",
+            "at": "docker/README.md:4"
+          }
+        ]
+      },
+      "what": "Builds the image of the instance from docker/Dockerfile, with the repository as context.",
+      "note": "docker compose up builds it too, the first time.",
       "in_daodan": "not measured"
     },
     {
@@ -683,6 +744,54 @@
         ]
       },
       "what": "Renders the Markdown documentation to the fragments the site serves.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "populate_searchdb"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "hc/front/management/commands/populate_searchdb.py:13",
+      "has": "class Command(BaseCommand)",
+      "needs": {
+        "commands": [
+          {
+            "name": "./manage.py render_docs",
+            "at": "CONTRIBUTING.md:36"
+          }
+        ]
+      },
+      "what": "Writes search.db, the full-text index of the documentation, from the rendered fragments.",
+      "note": "Django runs a management command by the name of its file; no page writes the command line. The result is committed (search.db).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "pygmentize"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "hc/front/management/commands/pygmentize.py:28",
+      "has": "class Command(BaseCommand)",
+      "needs": {
+        "tools": [
+          {
+            "name": "Pygments",
+            "at": "requirements-dev.txt:6"
+          }
+        ]
+      },
+      "what": "Colours the code samples of templates/front/snippets and writes one HTML file beside each.",
+      "note": "Django runs a management command by the name of its file; no page writes the command line. It opens the samples by a path relative to the repository root. The results are committed.",
       "in_daodan": "not measured"
     },
     {
@@ -725,6 +834,11 @@
       "inside": "docker/run.sh",
       "what": "Creates or updates the tables of the database.",
       "note": "README.md:116 documents the same words for local use.",
+      "also_in": [
+        "README.md:116",
+        "README.md:563",
+        "templates/docs/self_hosted.md:54"
+      ],
       "in_daodan": "not measured"
     },
     {
@@ -752,6 +866,10 @@
       },
       "what": "Creates the account of the administrator, asking for e-mail and password.",
       "note": "It takes --email and --password (hc/accounts/management/commands/createsuperuser.py:41 and 46) and then asks nothing.",
+      "also_in": [
+        "templates/docs/self_hosted.md:55",
+        "templates/docs/self_hosted.md:82"
+      ],
       "in_daodan": "not measured"
     },
     {
@@ -774,6 +892,10 @@
       "configured_in": "docker/docker-compose.yml:12",
       "interactive": true,
       "what": "Creates the account of the administrator in the compose system.",
+      "also_in": [
+        "templates/docs/self_hosted_docker.md:34"
+      ],
+      "note": "templates/docs/self_hosted_docker.md:40 documents the same command with --email and --password, which asks nothing.",
       "in_daodan": "not measured"
     },
     {
@@ -914,6 +1036,7 @@
       "declared_in": ".github/workflows/tests.yml:38",
       "has": "systemctl start mysql.service",
       "what": "Starts MySQL for the tests.",
+      "note": "Only in the jobs of the matrix whose db is mysql (line 37).",
       "in_daodan": "not measured"
     },
     {
@@ -931,6 +1054,7 @@
       "declared_in": ".github/workflows/tests.yml:42",
       "has": "systemctl start postgresql.service",
       "what": "Starts PostgreSQL for the tests.",
+      "note": "Only in the jobs of the matrix whose db is postgres (line 40).",
       "in_daodan": "not measured"
     },
     {
@@ -950,6 +1074,26 @@
       "declared_in": ".github/workflows/tests.yml:43",
       "has": "createuser -s runner",
       "what": "Creates the PostgreSQL user of the tests.",
+      "note": "Only in the jobs of the matrix whose db is postgres (line 40).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "ankane/setup-mariadb@v1",
+        "job": "test",
+        "step": 5
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:45",
+      "has": "ankane/setup-mariadb@v1",
+      "what": "Installs and starts MariaDB for the tests.",
+      "note": "Only in the jobs of the matrix whose db is mariadb (line 46).",
       "in_daodan": "not measured"
     },
     {
@@ -1024,6 +1168,23 @@
       "argv": [
         "pip",
         "install",
+        "--upgrade",
+        "pip"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/Dockerfile:37",
+      "has": "pip install --upgrade pip",
+      "what": "Updates pip in the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
         "--no-cache",
         "/wheels/*"
       ],
@@ -1052,6 +1213,403 @@
       "from_docs": true,
       "what": "Creates the virtual environment for local use.",
       "note": "The documentation runs it in the parent folder of the checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "-y",
+        "python3-venv"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:69",
+      "has": "sudo apt install -y python3-venv",
+      "from_docs": true,
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt",
+            "update"
+          ],
+          "declared_in": "README.md:68"
+        }
+      ],
+      "what": "Installs the venv module of Python on Debian and Ubuntu.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "-y",
+        "gcc",
+        "python3-dev",
+        "python3-venv"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "templates/docs/self_hosted.md:27",
+      "has": "apt-get install -y gcc python3-dev python3-venv",
+      "from_docs": true,
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": "templates/docs/self_hosted.md:26"
+        }
+      ],
+      "what": "Installs the compiler, the Python headers and the venv module on Debian and Ubuntu.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "healthchecks/requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "templates/docs/self_hosted.md:48",
+      "has": "pip install -r healthchecks/requirements.txt",
+      "from_docs": true,
+      "configured_in": "requirements.txt:1",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "wheel"
+          ],
+          "declared_in": "templates/docs/self_hosted.md:47"
+        }
+      ],
+      "what": "Installs only the dependencies the instance runs with.",
+      "note": "The documentation runs it in the parent folder of the checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "pycurl==$PYCURL_VERSION",
+        "--compile",
+        "--no-cache-dir"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:109",
+      "has": "pip install pycurl==$PYCURL_VERSION",
+      "from_docs": true,
+      "platform": "macos",
+      "needs": {
+        "env": [
+          {
+            "name": "PYCURL_VERSION",
+            "at": "README.md:109"
+          },
+          {
+            "name": "PYCURL_SSL_LIBRARY",
+            "at": "README.md:105"
+          },
+          {
+            "name": "LDFLAGS",
+            "at": "README.md:106"
+          },
+          {
+            "name": "CPPFLAGS",
+            "at": "README.md:107"
+          }
+        ],
+        "tools": [
+          {
+            "name": "OpenSSL installed with Homebrew",
+            "at": "README.md:104"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "uninstall",
+            "-y",
+            "pycurl"
+          ],
+          "declared_in": "README.md:108"
+        }
+      ],
+      "what": "Compiles pycurl again on macOS against the OpenSSL of Homebrew.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "minio"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:353",
+      "has": "pip install minio",
+      "from_docs": true,
+      "what": "Installs the client of the object storage, needed only when the S3 variables are set.",
+      "note": "requirements-dev.txt:4 and docker/Dockerfile:15 already install it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "apprise"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:494",
+      "has": "pip install apprise",
+      "from_docs": true,
+      "also_in": [
+        "templates/docs/self_hosted_configuration.md:154"
+      ],
+      "what": "Installs the library of the Apprise integration, needed only when APPRISE_ENABLED is True.",
+      "note": "requirements-dev.txt:1 and docker/Dockerfile:15 already install it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip3",
+        "install",
+        "uwsgi"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:570",
+      "has": "pip3 install uwsgi",
+      "from_docs": true,
+      "what": "Installs uWSGI for the example of a production server without the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "./manage.py",
+        "settelegramwebhook"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:480",
+      "has": "./manage.py settelegramwebhook",
+      "from_docs": true,
+      "configured_in": "hc/api/management/commands/settelegramwebhook.py:14",
+      "also_in": [
+        "templates/docs/self_hosted_configuration.md:1133"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "TELEGRAM_TOKEN",
+            "at": "hc/api/management/commands/settelegramwebhook.py:18"
+          },
+          {
+            "name": "SITE_ROOT",
+            "at": "README.md:484"
+          }
+        ]
+      },
+      "what": "Tells Telegram the address of this instance to which it sends the messages of the bot.",
+      "note": "It calls the Telegram service, and SITE_ROOT must be a public https address (README.md:484).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "signal-cli",
+        "-a",
+        "+xxxxxx",
+        "daemon",
+        "--socket",
+        "/tmp/signal-cli-socket"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:455",
+      "has": "daemon --socket /tmp/signal-cli-socket",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "signal-cli 0.11.2 or later",
+            "at": "README.md:449"
+          }
+        ]
+      },
+      "what": "Starts the signal-cli daemon on a UNIX socket, for the Signal integration.",
+      "note": "An outside program; -a takes the number of a registered Signal account. SIGNAL_CLI_SOCKET then holds the path of the socket.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "signal-cli",
+        "-a",
+        "+xxxxxx",
+        "daemon",
+        "--tcp",
+        "127.0.0.1:7583"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:461",
+      "has": "daemon --tcp 127.0.0.1:7583",
+      "from_docs": true,
+      "port": 7583,
+      "port_in": "README.md:461",
+      "needs": {
+        "tools": [
+          {
+            "name": "signal-cli 0.11.2 or later",
+            "at": "README.md:449"
+          }
+        ]
+      },
+      "what": "Starts the signal-cli daemon on a TCP socket, for the Signal integration.",
+      "note": "An outside program; -a takes the number of a registered Signal account. SIGNAL_CLI_SOCKET then holds host and port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": "docker",
+      "argv": [
+        "docker",
+        "compose",
+        "exec",
+        "-u",
+        "root",
+        "web",
+        "update-ca-certificates"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "templates/docs/self_hosted_docker.md:166",
+      "has": "docker compose exec -u root web update-ca-certificates",
+      "from_docs": true,
+      "configured_in": "docker/docker-compose.yml:12",
+      "before": [
+        {
+          "root": "docker",
+          "argv": [
+            "docker",
+            "compose",
+            "up"
+          ],
+          "declared_in": "templates/docs/self_hosted_docker.md:165"
+        }
+      ],
+      "what": "Makes the running container trust a certificate mounted from the host.",
+      "note": "Needs the volume line of the page (lines 154 and 155) in the compose file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "--name",
+        "pgauto",
+        "-it",
+        "--mount",
+        "type=volume,source=<pg-volume-name-here>,target=/var/lib/postgresql/data",
+        "-e",
+        "POSTGRES_PASSWORD",
+        "-e",
+        "PGAUTO_ONESHOT=yes",
+        "pgautoupgrade/pgautoupgrade:16-bookworm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/README.md:150",
+      "has": "docker run --rm --name pgauto -it",
+      "from_docs": true,
+      "also_in": [
+        "templates/docs/self_hosted_docker.md:184"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "POSTGRES_PASSWORD",
+            "at": "docker/README.md:152"
+          },
+          {
+            "name": "PGAUTO_ONESHOT",
+            "at": "docker/README.md:153"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Docker",
+            "at": "docker/README.md:4"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": "docker",
+          "argv": [
+            "docker",
+            "compose",
+            "stop"
+          ],
+          "declared_in": "docker/README.md:145"
+        }
+      ],
+      "what": "Upgrades the PostgreSQL data volume of the compose system to version 16.",
+      "note": "The page writes a sample value beside POSTGRES_PASSWORD, left out here.",
       "in_daodan": "not measured"
     },
     {
@@ -1098,13 +1656,29 @@
       "argv": [],
       "launcher": {
         "tool": "github-actions",
-        "type": "docker/build-push-action@v7"
+        "type": "docker/build-push-action@v7",
+        "job": "push_to_registry",
+        "step": 6
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish_docker_image.yml:37",
       "has": "docker/build-push-action@v7",
-      "what": "Publish the multi-architecture Healthchecks image.",
+      "what": "Builds the image of docker/Dockerfile for amd64, arm/v7 and arm64 and pushes it to Docker Hub as healthchecks/healthchecks, with a bill of materials.",
+      "configured_in": "docker/Dockerfile:1",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/publish_docker_image.yml:21"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/publish_docker_image.yml:22"
+          }
+        ]
+      },
+      "note": "Runs when a GitHub release is published or by hand (lines 4 to 6); docker/metadata-action makes the tags (line 26).",
       "in_daodan": "not measured"
     }
   ],
@@ -1159,7 +1733,9 @@
         "."
       ],
       "used_for": [
-        "starts"
+        "tests",
+        "starts",
+        "builds"
       ],
       "read_in": "hc/settings.py:57",
       "required": false,
@@ -1530,7 +2106,9 @@
         "."
       ],
       "used_for": [
-        "starts"
+        "tests",
+        "starts",
+        "prepares"
       ],
       "read_in": "hc/settings.py:57",
       "required": false,
@@ -1566,7 +2144,9 @@
         "."
       ],
       "used_for": [
-        "starts"
+        "tests",
+        "starts",
+        "prepares"
       ],
       "read_in": "hc/settings.py:234",
       "required": false,
@@ -1587,7 +2167,9 @@
         "."
       ],
       "used_for": [
-        "starts"
+        "tests",
+        "starts",
+        "prepares"
       ],
       "read_in": "hc/settings.py:236",
       "required": false,
@@ -1625,7 +2207,8 @@
       "secret": true,
       "units": [],
       "used_for": [
-        "starts"
+        "starts",
+        "prepares"
       ],
       "read_in": "docker/docker-compose.yml:11",
       "required": true,
@@ -1635,6 +2218,16 @@
           "where": "compose",
           "at": "docker/docker-compose.yml:11",
           "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "docker/README.md:152",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "templates/docs/self_hosted_docker.md:186",
+          "how": "literal"
         }
       ],
       "what": "Password the PostgreSQL image sets, from DB_PASSWORD."
@@ -1646,7 +2239,8 @@
         "."
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "prepares"
       ],
       "read_in": "hc/settings.py:267",
       "required": false,
@@ -1758,7 +2352,7 @@
           "how": "literal"
         }
       ],
-      "what": "Domain shown in the ping e-mail addresses."
+      "what": "Domain of the ping e-mail addresses: shown on the pages, and the only one whose recipients the SMTP listener accepts (hc/api/management/commands/smtpd.py:111)."
     },
     {
       "name": "PING_BODY_LIMIT",
@@ -3005,7 +3599,8 @@
         "."
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "prepares"
       ],
       "read_in": "hc/settings.py:426",
       "required": false,
@@ -3493,7 +4088,7 @@
       "secret": true,
       "units": [],
       "used_for": [
-        "release"
+        "tests"
       ],
       "read_in": ".github/workflows/coverage.yml:34",
       "required": true,
@@ -3544,6 +4139,201 @@
         }
       ],
       "what": "Token of that Docker Hub account."
+    },
+    {
+      "name": "http_proxy",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/lib/curl.py:138",
+      "required": false,
+      "feature": "outgoing requests through a proxy",
+      "default_in": null,
+      "set_in": [],
+      "what": "Proxy of the outgoing HTTP requests; libcurl reads it, the project names it only in its documentation."
+    },
+    {
+      "name": "https_proxy",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "hc/lib/curl.py:138",
+      "required": false,
+      "feature": "outgoing requests through a proxy",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "templates/docs/self_hosted_configuration.md:430",
+          "how": "literal"
+        }
+      ],
+      "what": "Proxy of the outgoing HTTPS requests; libcurl reads it, the project names it only in its documentation."
+    },
+    {
+      "name": "PYTHONUNBUFFERED",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docker/Dockerfile:27",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "docker/Dockerfile:27",
+          "how": "literal"
+        }
+      ],
+      "what": "Python writes the logs of the container at once."
+    },
+    {
+      "name": "PGAUTO_ONESHOT",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "docker/README.md:153",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docker/README.md:153",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "templates/docs/self_hosted_docker.md:187",
+          "how": "literal"
+        }
+      ],
+      "what": "The pgautoupgrade image ends after the upgrade and does not start the database."
+    },
+    {
+      "name": "PYCURL_VERSION",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "README.md:109",
+      "required": false,
+      "feature": "compilation of pycurl on macOS",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:103",
+          "how": "literal"
+        }
+      ],
+      "what": "Version of pycurl to compile, taken from requirements.txt."
+    },
+    {
+      "name": "OPENSSL_LOCATION",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "README.md:106",
+      "required": false,
+      "feature": "compilation of pycurl on macOS",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:104",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder of the OpenSSL of Homebrew."
+    },
+    {
+      "name": "PYCURL_SSL_LIBRARY",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "README.md:105",
+      "required": false,
+      "feature": "compilation of pycurl on macOS",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:105",
+          "how": "literal"
+        }
+      ],
+      "what": "TLS library pycurl is compiled with; the build of pycurl reads it."
+    },
+    {
+      "name": "LDFLAGS",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "README.md:106",
+      "required": false,
+      "feature": "compilation of pycurl on macOS",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:106",
+          "how": "literal"
+        }
+      ],
+      "what": "Where the linker finds OpenSSL."
+    },
+    {
+      "name": "CPPFLAGS",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "README.md:107",
+      "required": false,
+      "feature": "compilation of pycurl on macOS",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:107",
+          "how": "literal"
+        }
+      ],
+      "what": "Where the compiler finds the headers of OpenSSL."
     }
   ],
   "logins": [
@@ -3584,6 +4374,10 @@
         "Sign-in as another user",
         "Report sent by hand",
         "Account deletion scheduling",
+        "Authenticator app removal by an administrator",
+        "Account deletion by an administrator",
+        "Account activation and deactivation by an administrator",
+        "Integration disabling by an administrator",
         "Log record review"
       ],
       "what": "The same sign-in page, for an account with the superuser flag."
@@ -3621,7 +4415,7 @@
         "user": "alice"
       },
       "needed_for": [
-        "tests of ."
+        "Automated tests"
       ],
       "what": "Alice, the account the tests create: owner of a project with a team."
     },
@@ -3639,7 +4433,7 @@
         "user": "bob"
       },
       "needed_for": [
-        "tests of ."
+        "Automated tests"
       ],
       "what": "Bob, the account the tests create: a member of Alice's team."
     },
@@ -3657,7 +4451,7 @@
         "user": "charlie"
       },
       "needed_for": [
-        "tests of ."
+        "Automated tests"
       ],
       "what": "Charlie, the account the tests create: no access to Alice's project."
     },
@@ -3737,7 +4531,7 @@
       "what": "The e-mail address a trusted proxy puts in a header; the account is created when there is none."
     },
     {
-      "interface": null,
+      "interface": "Management API",
       "unit": ".",
       "method": "api key",
       "at": "hc/api/decorators.py:49",
@@ -3757,10 +4551,10 @@
         "Event history over the API",
         "Integration and badge listing over the API"
       ],
-      "what": "The key of a project, read-write or read-only, that a person creates in Project Settings."
+      "what": "The key of a project, read-write or read-only, that a person creates in Project Settings; the routes that write also take the read-write key as the api_key field of the JSON body (hc/api/decorators.py:51)."
     },
     {
-      "interface": null,
+      "interface": "Management API",
       "unit": ".",
       "method": "api key",
       "at": "hc/api/decorators.py:49",
@@ -3772,7 +4566,7 @@
         "at": "hc/test.py:35"
       },
       "needed_for": [
-        "tests of ."
+        "Automated tests"
       ],
       "what": "The API key of the project the tests create for Alice."
     },
@@ -3794,7 +4588,25 @@
       "what": "The read-only key of a project, in the fragment of the address."
     },
     {
-      "interface": null,
+      "interface": "Ping API",
+      "unit": ".",
+      "method": "api key",
+      "at": "hc/api/urls.py:77",
+      "has": "ping_key",
+      "checked_at": "hc/api/views.py:277",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "hc/accounts/views.py:394"
+      },
+      "needed_for": [
+        "Ping by slug with automatic check creation",
+        "Ping by e-mail"
+      ],
+      "what": "The ping key of a project, in the address of a check named by its slug or before the plus sign of the e-mail address (hc/api/management/commands/smtpd.py:61); a check named by its UUID needs no key."
+    },
+    {
+      "interface": "Prometheus integration",
       "unit": ".",
       "method": "token",
       "at": "hc/integrations/prometheus/views.py:41",
@@ -3811,7 +4623,7 @@
       "what": "The read-only key of a project, as a bearer token or in the address."
     },
     {
-      "interface": null,
+      "interface": "Instance status endpoints",
       "unit": ".",
       "method": "api key",
       "at": "hc/api/views.py:876",
@@ -3838,16 +4650,16 @@
       "why": "the tests use Django's test client; no Selenium, Playwright or live server test is in the repository."
     },
     {
-      "class": "other_kind",
+      "class": "no_debug",
       "unit": ".",
-      "what": "mypy --strict --show-traceback hc (.github/workflows/mypy.yml:28, after touch hc/local_settings.py); coveralls --service=github (.github/workflows/coverage.yml:32); ./manage.py pruneusers (README.md:267), prunetokenbucket (README.md:275) and pruneobjects (README.md:288), settelegramwebhook (README.md:480); docker compose stop and the upgrade of the PostgreSQL volume (docker/README.md:145 to 158)",
-      "why": "Type checks, coverage upload and maintenance."
+      "what": "no debug start or attach is declared",
+      "why": "there is no .vscode, .idea or .run folder, and no file names debugpy, pdb or breakpoint; the one entry of kind debug is a proposal on the development server."
     },
     {
-      "class": "not_established",
+      "class": "other_kind",
       "unit": ".",
-      "what": "the words that run populate_searchdb, pygmentize, prunepingsslow, sendinactivitynotices, senddeletionscheduled, sendflappingnotices, sendlogs and submitchallenge",
-      "why": "they are management commands of the project and no script, workflow or documentation page that was read writes their command line (submitchallenge is written in the text of an e-mail, hc/api/models.py:1097)."
+      "what": "Type check and coverage upload: mypy --strict --show-traceback hc (.github/workflows/mypy.yml:28, after touch hc/local_settings.py, line 26) and coveralls --service=github (.github/workflows/coverage.yml:32). Health check of the image: ./fetchstatus.py (docker/Dockerfile:55). Test e-mail to the SMTP listener with curl (README.md:216). Maintenance by hand or by cron: ./manage.py pruneusers (README.md:267), prunetokenbucket (README.md:275), pruneobjects (README.md:288) and submitchallenge (hc/api/models.py:1097), and prunepingsslow, sendlogs, sendinactivitynotices, senddeletionscheduled and sendflappingnotices, which only their files declare (hc/api/management/commands, hc/logs/management/commands, hc/accounts/management/commands).",
+      "why": "None of the kinds of command covers a check, an upload or the maintenance of the data of a running instance."
     },
     {
       "class": "port_not_declared",
@@ -3859,7 +4671,7 @@
       "class": "secret_in_source",
       "unit": ".",
       "what": "the default of SECRET_KEY (hc/settings.py:69)",
-      "why": "a value is written in the code."
+      "why": "a value is written in the code; secrets.json lists it with the other places."
     },
     {
       "class": "secret_in_source",
@@ -3894,14 +4706,14 @@
     {
       "class": "not_established",
       "unit": ".",
-      "what": "variables of the documentation only: PYCURL_VERSION, OPENSSL_LOCATION, PYCURL_SSL_LIBRARY, LDFLAGS, CPPFLAGS (README.md:103 to 107)",
-      "why": "they are for compiling pycurl on macOS and nothing of the project reads them, so environment does not list them."
-    },
-    {
-      "class": "not_established",
-      "unit": ".",
       "what": "settings given by hc/local_settings.py",
       "why": "an optional untracked file that can override any setting (hc/settings.py:451); only its example is in the repository."
+    },
+    {
+      "class": "outside_repository",
+      "unit": ".",
+      "what": "the deployment of the hosted service healthchecks.io (README.md:22) and the step that creates the GitHub release which starts the publication of the image (.github/workflows/publish_docker_image.yml:4)",
+      "why": "the four workflows and the docker folder were read: none deploys to a server or creates a tag or a release."
     }
   ]
 }

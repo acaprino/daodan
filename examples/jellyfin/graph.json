@@ -77,7 +77,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "Emby.Server.Implementations/Emby.Server.Implementations.csproj"
+     "declared_in": "Emby.Server.Implementations/Emby.Server.Implementations.csproj:41"
     },
     {
      "tool": "dotnet-sdk",
@@ -113,7 +113,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "Jellyfin.Api/Jellyfin.Api.csproj"
+     "declared_in": "Jellyfin.Api/Jellyfin.Api.csproj:9"
     },
     {
      "tool": "dotnet-sdk",
@@ -145,7 +145,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "Jellyfin.Data/Jellyfin.Data.csproj"
+     "declared_in": "Jellyfin.Data/Jellyfin.Data.csproj:4"
     },
     {
      "tool": "dotnet-sdk",
@@ -179,7 +179,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "Jellyfin.Server/Jellyfin.Server.csproj"
+     "declared_in": "Jellyfin.Server/Jellyfin.Server.csproj:11"
     },
     {
      "tool": "dotnet-sdk",
@@ -194,7 +194,9 @@
     "serilog",
     "prometheus-net",
     "commandlineparser",
-    "morestachio"
+    "morestachio",
+    "microsoft-data-sqlite",
+    "json-net"
    ],
    "sdk": "Microsoft.NET.Sdk.Web",
    "assembly": "jellyfin",
@@ -219,7 +221,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "Jellyfin.Server.Implementations/Jellyfin.Server.Implementations.csproj"
+     "declared_in": "Jellyfin.Server.Implementations/Jellyfin.Server.Implementations.csproj:4"
     },
     {
      "tool": "dotnet-sdk",
@@ -251,7 +253,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "MediaBrowser.Common/MediaBrowser.Common.csproj"
+     "declared_in": "MediaBrowser.Common/MediaBrowser.Common.csproj:26"
     },
     {
      "tool": "dotnet-sdk",
@@ -283,7 +285,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "MediaBrowser.Controller/MediaBrowser.Controller.csproj"
+     "declared_in": "MediaBrowser.Controller/MediaBrowser.Controller.csproj:36"
     },
     {
      "tool": "dotnet-sdk",
@@ -314,7 +316,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "MediaBrowser.LocalMetadata/MediaBrowser.LocalMetadata.csproj"
+     "declared_in": "MediaBrowser.LocalMetadata/MediaBrowser.LocalMetadata.csproj:14"
     },
     {
      "tool": "dotnet-sdk",
@@ -344,7 +346,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "MediaBrowser.MediaEncoding/MediaBrowser.MediaEncoding.csproj"
+     "declared_in": "MediaBrowser.MediaEncoding/MediaBrowser.MediaEncoding.csproj:9"
     },
     {
      "tool": "dotnet-sdk",
@@ -379,7 +381,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "MediaBrowser.Model/MediaBrowser.Model.csproj"
+     "declared_in": "MediaBrowser.Model/MediaBrowser.Model.csproj:17"
     },
     {
      "tool": "dotnet-sdk",
@@ -413,7 +415,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "MediaBrowser.Providers/MediaBrowser.Providers.csproj"
+     "declared_in": "MediaBrowser.Providers/MediaBrowser.Providers.csproj:33"
     },
     {
      "tool": "dotnet-sdk",
@@ -454,7 +456,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "MediaBrowser.XbmcMetadata/MediaBrowser.XbmcMetadata.csproj"
+     "declared_in": "MediaBrowser.XbmcMetadata/MediaBrowser.XbmcMetadata.csproj:18"
     },
     {
      "tool": "dotnet-sdk",
@@ -498,8 +500,8 @@
    ],
    "runnable": false,
    "description": "Roslyn analyzer of the repository's own coding rules, loaded by the compiler.",
-   "category": "module",
-   "kind": "plugin",
+   "category": "support",
+   "kind": "tooling",
    "surfaces": []
   },
   {
@@ -515,7 +517,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "src/Jellyfin.Database/Jellyfin.Database.Implementations/Jellyfin.Database.Implementations.csproj"
+     "declared_in": "src/Jellyfin.Database/Jellyfin.Database.Implementations/Jellyfin.Database.Implementations.csproj:4"
     },
     {
      "tool": "dotnet-sdk",
@@ -548,7 +550,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/Jellyfin.Database.Providers.Sqlite.csproj"
+     "declared_in": "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/Jellyfin.Database.Providers.Sqlite.csproj:4"
     },
     {
      "tool": "dotnet-sdk",
@@ -559,7 +561,8 @@
    "technologies": [
     "dotnet",
     "entity-framework-core",
-    "sqlite"
+    "sqlite",
+    "microsoft-data-sqlite"
    ],
    "runnable": false,
    "description": "The SQLite database provider of the server, with its Entity Framework migrations.",
@@ -580,7 +583,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "src/Jellyfin.Drawing/Jellyfin.Drawing.csproj"
+     "declared_in": "src/Jellyfin.Drawing/Jellyfin.Drawing.csproj:9"
     },
     {
      "tool": "dotnet-sdk",
@@ -611,7 +614,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "src/Jellyfin.Drawing.Skia/Jellyfin.Drawing.Skia.csproj"
+     "declared_in": "src/Jellyfin.Drawing.Skia/Jellyfin.Drawing.Skia.csproj:9"
     },
     {
      "tool": "dotnet-sdk",
@@ -645,7 +648,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "src/Jellyfin.Extensions/Jellyfin.Extensions.csproj"
+     "declared_in": "src/Jellyfin.Extensions/Jellyfin.Extensions.csproj:4"
     },
     {
      "tool": "dotnet-sdk",
@@ -678,7 +681,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "src/Jellyfin.LiveTv/Jellyfin.LiveTv.csproj"
+     "declared_in": "src/Jellyfin.LiveTv/Jellyfin.LiveTv.csproj:3"
     },
     {
      "tool": "dotnet-sdk",
@@ -710,7 +713,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "src/Jellyfin.MediaEncoding.Hls/Jellyfin.MediaEncoding.Hls.csproj"
+     "declared_in": "src/Jellyfin.MediaEncoding.Hls/Jellyfin.MediaEncoding.Hls.csproj:4"
     },
     {
      "tool": "dotnet-sdk",
@@ -740,7 +743,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "src/Jellyfin.MediaEncoding.Keyframes/Jellyfin.MediaEncoding.Keyframes.csproj"
+     "declared_in": "src/Jellyfin.MediaEncoding.Keyframes/Jellyfin.MediaEncoding.Keyframes.csproj:4"
     },
     {
      "tool": "dotnet-sdk",
@@ -773,7 +776,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "src/Jellyfin.Networking/Jellyfin.Networking.csproj"
+     "declared_in": "src/Jellyfin.Networking/Jellyfin.Networking.csproj:3"
     },
     {
      "tool": "dotnet-sdk",
@@ -871,7 +874,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "tests/Directory.Build.props"
+     "declared_in": "tests/Directory.Build.props:7"
     },
     {
      "tool": "dotnet-sdk",
@@ -906,7 +909,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "tests/Directory.Build.props"
+     "declared_in": "tests/Directory.Build.props:7"
     },
     {
      "tool": "dotnet-sdk",
@@ -939,7 +942,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "tests/Directory.Build.props"
+     "declared_in": "tests/Directory.Build.props:7"
     },
     {
      "tool": "dotnet-sdk",
@@ -972,7 +975,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "tests/Directory.Build.props"
+     "declared_in": "tests/Directory.Build.props:7"
     },
     {
      "tool": "dotnet-sdk",
@@ -1004,7 +1007,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "tests/Directory.Build.props"
+     "declared_in": "tests/Directory.Build.props:7"
     },
     {
      "tool": "dotnet-sdk",
@@ -1037,7 +1040,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "tests/Directory.Build.props"
+     "declared_in": "tests/Jellyfin.LiveTv.Tests/Jellyfin.LiveTv.Tests.csproj:3"
     },
     {
      "tool": "dotnet-sdk",
@@ -1071,7 +1074,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "tests/Directory.Build.props"
+     "declared_in": "tests/Directory.Build.props:7"
     },
     {
      "tool": "dotnet-sdk",
@@ -1103,7 +1106,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "tests/Directory.Build.props"
+     "declared_in": "tests/Directory.Build.props:7"
     },
     {
      "tool": "dotnet-sdk",
@@ -1135,7 +1138,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "tests/Directory.Build.props"
+     "declared_in": "tests/Directory.Build.props:7"
     },
     {
      "tool": "dotnet-sdk",
@@ -1169,7 +1172,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "tests/Directory.Build.props"
+     "declared_in": "tests/Directory.Build.props:7"
     },
     {
      "tool": "dotnet-sdk",
@@ -1203,7 +1206,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "tests/Directory.Build.props"
+     "declared_in": "tests/Directory.Build.props:7"
     },
     {
      "tool": "dotnet-sdk",
@@ -1236,7 +1239,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "tests/Directory.Build.props"
+     "declared_in": "tests/Directory.Build.props:7"
     },
     {
      "tool": "dotnet-sdk",
@@ -1270,7 +1273,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "tests/Directory.Build.props"
+     "declared_in": "tests/Directory.Build.props:7"
     },
     {
      "tool": "dotnet-sdk",
@@ -1304,7 +1307,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "tests/Directory.Build.props"
+     "declared_in": "tests/Directory.Build.props:7"
     },
     {
      "tool": "dotnet-sdk",
@@ -1339,7 +1342,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "tests/Directory.Build.props"
+     "declared_in": "tests/Directory.Build.props:7"
     },
     {
      "tool": "dotnet-sdk",
@@ -1374,7 +1377,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "tests/Directory.Build.props"
+     "declared_in": "tests/Directory.Build.props:7"
     },
     {
      "tool": "dotnet-sdk",
@@ -1409,7 +1412,7 @@
     {
      "tool": "dotnet",
      "version": "net10.0",
-     "declared_in": "tests/Directory.Build.props"
+     "declared_in": "tests/Directory.Build.props:7"
     },
     {
      "tool": "dotnet-sdk",
@@ -1799,15 +1802,15 @@
    "from": "Emby.Server.Implementations.Fuzz",
    "to": "Emby.Server.Implementations",
    "kind": "dependency",
-   "at": "fuzz/Emby.Server.Implementations.Fuzz/fuzz.sh:5",
-   "via": "instrumented assembly"
+   "at": "fuzz/Emby.Server.Implementations.Fuzz/Emby.Server.Implementations.Fuzz.csproj:9",
+   "via": "reference to the instrumented assembly, built by fuzz.sh"
   },
   {
    "from": "Jellyfin.Api.Fuzz",
    "to": "Jellyfin.Api",
    "kind": "dependency",
-   "at": "fuzz/Jellyfin.Api.Fuzz/fuzz.sh:5",
-   "via": "instrumented assembly"
+   "at": "fuzz/Jellyfin.Api.Fuzz/Jellyfin.Api.Fuzz.csproj:9",
+   "via": "reference to the instrumented assembly, built by fuzz.sh"
   },
   {
    "from": "Jellyfin.Database.Providers.Sqlite",
@@ -2102,6 +2105,300 @@
    "kind": "project-reference",
    "at": "tests/Jellyfin.XbmcMetadata.Tests/Jellyfin.XbmcMetadata.Tests.csproj:26",
    "via": "project reference"
+  },
+  {
+   "from": "Emby.Naming",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Emby.Photos",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Emby.Server.Implementations",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.Api",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.Data",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.Server",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.Server.Implementations",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "MediaBrowser.Common",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "MediaBrowser.Controller",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "MediaBrowser.LocalMetadata",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "MediaBrowser.MediaEncoding",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "MediaBrowser.Model",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "MediaBrowser.Providers",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "MediaBrowser.XbmcMetadata",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.Database.Implementations",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.Database.Providers.Sqlite",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.Drawing",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.Drawing.Skia",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.Extensions",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.LiveTv",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.MediaEncoding.Hls",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.MediaEncoding.Keyframes",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.Networking",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Emby.Server.Implementations.Fuzz",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.Api.Fuzz",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.Api.Tests",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.Common.Tests",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.Controller.Tests",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.Drawing.Skia.Tests",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.Extensions.Tests",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.LiveTv.Tests",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.MediaEncoding.Hls.Tests",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.MediaEncoding.Keyframes.Tests",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.MediaEncoding.Tests",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.Model.Tests",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.Naming.Tests",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.Networking.Tests",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.Providers.Tests",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.Server.Implementations.Tests",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.Server.Integration.Tests",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.Server.Tests",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
+  },
+  {
+   "from": "Jellyfin.XbmcMetadata.Tests",
+   "to": "Jellyfin.CodeAnalysis",
+   "kind": "build-dependency",
+   "at": "Directory.Build.props:24",
+   "via": "analyzer, Debug configuration"
   }
  ],
  "externals": [
@@ -2115,7 +2412,9 @@
    ],
    "used_by": [
     "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/SqliteDatabaseProvider.cs::SqliteDatabaseProvider",
-    "Emby.Server.Implementations/Data/SqliteExtensions.cs"
+    "Emby.Server.Implementations/Data/SqliteExtensions.cs",
+    "Jellyfin.Server/Migrations/Routines/20250420200000_MigrateLibraryDb.cs:84",
+    "Jellyfin.Server/Migrations/Routines/20250420100000_MigrateUserDb.cs:76"
    ]
   },
   {
@@ -2126,7 +2425,19 @@
     "MediaBrowser.Providers/MediaBrowser.Providers.csproj:28"
    ],
    "used_by": [
-    "MediaBrowser.Providers/Plugins/Tmdb/TmdbClientManager.cs::TmdbClientManager"
+    "MediaBrowser.Providers/Plugins/Tmdb/TmdbClientManager.cs::TmdbClientManager",
+    "MediaBrowser.Providers/Plugins/Tmdb/BoxSets/TmdbBoxSetImageProvider.cs",
+    "MediaBrowser.Providers/Plugins/Tmdb/BoxSets/TmdbBoxSetProvider.cs",
+    "MediaBrowser.Providers/Plugins/Tmdb/Movies/TmdbMovieImageProvider.cs",
+    "MediaBrowser.Providers/Plugins/Tmdb/Movies/TmdbMovieProvider.cs",
+    "MediaBrowser.Providers/Plugins/Tmdb/People/TmdbPersonImageProvider.cs",
+    "MediaBrowser.Providers/Plugins/Tmdb/People/TmdbPersonProvider.cs",
+    "MediaBrowser.Providers/Plugins/Tmdb/TV/TmdbEpisodeImageProvider.cs",
+    "MediaBrowser.Providers/Plugins/Tmdb/TV/TmdbEpisodeProvider.cs",
+    "MediaBrowser.Providers/Plugins/Tmdb/TV/TmdbSeasonImageProvider.cs",
+    "MediaBrowser.Providers/Plugins/Tmdb/TV/TmdbSeasonProvider.cs",
+    "MediaBrowser.Providers/Plugins/Tmdb/TV/TmdbSeriesImageProvider.cs",
+    "MediaBrowser.Providers/Plugins/Tmdb/TV/TmdbSeriesProvider.cs"
    ]
   },
   {
@@ -2139,7 +2450,8 @@
    ],
    "used_by": [
     "MediaBrowser.Providers/Plugins/MusicBrainz/MusicBrainzAlbumProvider.cs::MusicBrainzAlbumProvider",
-    "MediaBrowser.Providers/Plugins/MusicBrainz/MusicBrainzArtistProvider.cs::MusicBrainzArtistProvider"
+    "MediaBrowser.Providers/Plugins/MusicBrainz/MusicBrainzArtistProvider.cs::MusicBrainzArtistProvider",
+    "MediaBrowser.Providers/Plugins/MusicBrainz/MusicBrainzQueryExtensions.cs"
    ]
   },
   {
@@ -2161,7 +2473,9 @@
    ],
    "used_by": [
     "MediaBrowser.Providers/Plugins/AudioDb/AudioDbAlbumProvider.cs::AudioDbAlbumProvider",
-    "MediaBrowser.Providers/Plugins/AudioDb/AudioDbArtistProvider.cs::AudioDbArtistProvider"
+    "MediaBrowser.Providers/Plugins/AudioDb/AudioDbArtistProvider.cs::AudioDbArtistProvider",
+    "MediaBrowser.Providers/Plugins/AudioDb/AudioDbAlbumImageProvider.cs",
+    "MediaBrowser.Providers/Plugins/AudioDb/AudioDbArtistImageProvider.cs"
    ]
   },
   {
@@ -2169,11 +2483,12 @@
    "name": "OMDb",
    "type": "servizio o API",
    "declared_in": [
-    "MediaBrowser.Providers/Plugins/Omdb/OmdbProvider.cs:267"
+    "MediaBrowser.Providers/Plugins/Omdb/OmdbProvider.cs:269"
    ],
    "used_by": [
     "MediaBrowser.Providers/Plugins/Omdb/OmdbProvider.cs::OmdbProvider",
-    "MediaBrowser.Providers/Plugins/Omdb/OmdbItemProvider.cs::OmdbItemProvider"
+    "MediaBrowser.Providers/Plugins/Omdb/OmdbItemProvider.cs::OmdbItemProvider",
+    "MediaBrowser.Providers/Plugins/Omdb/OmdbImageProvider.cs"
    ]
   },
   {
@@ -2184,7 +2499,10 @@
     "MediaBrowser.Providers/Plugins/StudioImages/Plugin.cs:22"
    ],
    "used_by": [
-    "MediaBrowser.Providers/Plugins/StudioImages/StudiosImageProvider.cs::StudiosImageProvider"
+    "MediaBrowser.Providers/Plugins/StudioImages/StudiosImageProvider.cs::StudiosImageProvider",
+    ".github/workflows/ci-compat.yml:126",
+    ".github/workflows/openapi-workflow-run.yml:54",
+    ".github/workflows/release-bump-version.yaml:82"
    ]
   },
   {
@@ -2216,7 +2534,9 @@
    ],
    "used_by": [
     "src/Jellyfin.LiveTv/TunerHosts/M3UTunerHost.cs::M3UTunerHost",
-    "src/Jellyfin.LiveTv/TunerHosts/SharedHttpStream.cs::SharedHttpStream"
+    "src/Jellyfin.LiveTv/TunerHosts/SharedHttpStream.cs::SharedHttpStream",
+    "src/Jellyfin.LiveTv/TunerHosts/M3uParser.cs",
+    "src/Jellyfin.LiveTv/IO/DirectRecorder.cs"
    ]
   },
   {
@@ -2227,7 +2547,8 @@
    ],
    "used_by": [
     "src/Jellyfin.LiveTv/TunerHosts/HdHomerun/HdHomerunHost.cs::HdHomerunHost",
-    "src/Jellyfin.LiveTv/TunerHosts/HdHomerun/HdHomerunManager.cs::HdHomerunManager"
+    "src/Jellyfin.LiveTv/TunerHosts/HdHomerun/HdHomerunManager.cs::HdHomerunManager",
+    "src/Jellyfin.LiveTv/TunerHosts/HdHomerun/HdHomerunUdpStream.cs"
    ]
   },
   {
@@ -2256,7 +2577,8 @@
     "MediaBrowser.MediaEncoding/Attachments/AttachmentExtractor.cs::AttachmentExtractor",
     "src/Jellyfin.LiveTv/IO/EncodedRecorder.cs::EncodedRecorder",
     "src/Jellyfin.MediaEncoding.Keyframes/FfProbe/FfProbeKeyframeExtractor.cs::FfProbeKeyframeExtractor",
-    "Emby.Server.Implementations/ScheduledTasks/Tasks/AudioNormalizationTask.cs::AudioNormalizationTask"
+    "Emby.Server.Implementations/ScheduledTasks/Tasks/AudioNormalizationTask.cs::AudioNormalizationTask",
+    "MediaBrowser.MediaEncoding/Encoder/EncoderValidator.cs:656"
    ]
   },
   {
@@ -2271,31 +2593,41 @@
    ]
   },
   {
-   "registry": "graylog",
-   "name": "Graylog",
-   "type": "servizio o API",
-   "declared_in": [
-    "Jellyfin.Server/Jellyfin.Server.csproj:58"
-   ],
-   "used_by": []
-  },
-  {
    "registry": "nuget",
    "name": "NuGet",
    "type": "servizio o API",
    "declared_in": [
-    "nuget.config"
+    "nuget.config:6"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/ci-tests.yml:31",
+    ".github/workflows/ci-compat.yml:26"
+   ]
   },
   {
    "registry": "github.actions",
    "name": "Github Actions",
    "type": "servizio o API",
    "declared_in": [
-    ".github/workflows"
+    ".github/workflows/ci-tests.yml:21"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/ci-codeql-analysis.yml",
+    ".github/workflows/ci-compat.yml",
+    ".github/workflows/ci-format.yml",
+    ".github/workflows/ci-tests.yml",
+    ".github/workflows/commands.yml",
+    ".github/workflows/issue-stale.yml",
+    ".github/workflows/issue-template-check.yml",
+    ".github/workflows/openapi-generate.yml",
+    ".github/workflows/openapi-merge.yml",
+    ".github/workflows/openapi-pull-request.yml",
+    ".github/workflows/openapi-workflow-run.yml",
+    ".github/workflows/project-automation.yml",
+    ".github/workflows/pull-request-conflict.yml",
+    ".github/workflows/pull-request-stale.yaml",
+    ".github/workflows/release-bump-version.yaml"
+   ]
   },
   {
    "registry": "github.codeql",
@@ -2304,7 +2636,10 @@
    "declared_in": [
     ".github/workflows/ci-codeql-analysis.yml:35"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/ci-codeql-analysis.yml:35",
+    ".github/workflows/ci-codeql-analysis.yml:44"
+   ]
   },
   {
    "name": "OpenAPI repository server",
@@ -2312,7 +2647,12 @@
    "declared_in": [
     ".github/workflows/openapi-merge.yml:44"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/openapi-merge.yml:37",
+    ".github/workflows/openapi-merge.yml:46",
+    ".github/workflows/openapi-merge.yml:98",
+    ".github/workflows/openapi-merge.yml:107"
+   ]
   },
   {
    "name": "Remote metadata image URL",
@@ -2321,7 +2661,7 @@
     "MediaBrowser.Providers/Manager/ProviderManager.cs:213"
    ],
    "used_by": [
-    "MediaBrowser.Providers/Manager/ProviderManager.cs"
+    "MediaBrowser.Providers/Manager/ProviderManager.cs::SaveImage"
    ]
   },
   {
@@ -2331,7 +2671,7 @@
     "Jellyfin.Api/Helpers/FileStreamResponseHelpers.cs:57"
    ],
    "used_by": [
-    "Jellyfin.Api/Helpers/FileStreamResponseHelpers.cs"
+    "Jellyfin.Api/Helpers/FileStreamResponseHelpers.cs::GetStaticRemoteStreamResult"
    ]
   },
   {
@@ -2342,7 +2682,8 @@
     "MediaBrowser.MediaEncoding/Subtitles/SubtitleEncoder.cs:1023"
    ],
    "used_by": [
-    "MediaBrowser.MediaEncoding/Subtitles/SubtitleEncoder.cs"
+    "MediaBrowser.MediaEncoding/Subtitles/SubtitleEncoder.cs::DetectCharset",
+    "MediaBrowser.MediaEncoding/Subtitles/SubtitleEncoder.cs:176"
    ]
   },
   {
@@ -2352,7 +2693,54 @@
     "src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:828"
    ],
    "used_by": [
-    "src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs"
+    "src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs::PostProcessRecording"
+   ]
+  },
+  {
+   "registry": "docker-hub",
+   "name": "Docker Hub",
+   "type": "altro",
+   "declared_in": [
+    ".github/workflows/openapi-pull-request.yml:75",
+    "deployment/unraid/docker-templates/jellyfin.xml:21"
+   ],
+   "used_by": [
+    ".github/workflows/openapi-pull-request.yml:75",
+    "deployment/unraid/docker-templates/jellyfin.xml:23"
+   ]
+  },
+  {
+   "name": "Jellyfin package repository",
+   "type": "servizio o API",
+   "declared_in": [
+    ".devcontainer/install-ffmpeg.sh:24"
+   ],
+   "used_by": [
+    ".devcontainer/install-ffmpeg.sh:18"
+   ]
+  },
+  {
+   "name": "Microsoft Container Registry",
+   "type": "altro",
+   "declared_in": [
+    ".devcontainer/devcontainer.json:3"
+   ],
+   "used_by": [
+    ".devcontainer/devcontainer.json:3"
+   ]
+  },
+  {
+   "name": "GitHub Container Registry",
+   "type": "altro",
+   "declared_in": [
+    ".devcontainer/devcontainer.json:25"
+   ],
+   "used_by": [
+    ".devcontainer/devcontainer.json:25",
+    ".devcontainer/devcontainer.json:30",
+    ".devcontainer/devcontainer.json:36",
+    ".devcontainer/devcontainer.json:39",
+    ".devcontainer/devcontainer.json:40"
    ]
   }
  ],
@@ -6069,7 +6457,7 @@
    {
     "module": "Emby.Server.Implementations",
     "what": "grouped notice of the user data changes",
-    "symbol": "Emby.Server.Implementations/EntryPoints/UserDataChangeNotifier.cs::UserDataChangeNotifier",
+    "symbol": "Emby.Server.Implementations/EntryPoints/UserDataChangeNotifier.cs::UpdateTimerCallback",
     "at": "Emby.Server.Implementations/EntryPoints/UserDataChangeNotifier.cs:77",
     "every": "once, after a delay from the first change"
    },
@@ -6079,6 +6467,62 @@
     "symbol": "src/Jellyfin.LiveTv/Timers/TimerManager.cs::TimerCallback",
     "at": "src/Jellyfin.LiveTv/Timers/TimerManager.cs:113",
     "every": "once, at the start of each recording timer"
+   },
+   {
+    "module": "Emby.Server.Implementations",
+    "what": "check of idle playback",
+    "symbol": "Emby.Server.Implementations/Session/SessionManager.cs::CheckForIdlePlayback",
+    "at": "Emby.Server.Implementations/Session/SessionManager.cs:609",
+    "every": "5 minutes, after the first playback"
+   },
+   {
+    "module": "Emby.Server.Implementations",
+    "what": "stop of the sessions paused for too long",
+    "symbol": "Emby.Server.Implementations/Session/SessionManager.cs::CheckForInactiveSteams",
+    "at": "Emby.Server.Implementations/Session/SessionManager.cs:613",
+    "every": "1 minute, when InactiveSessionThreshold is above 0"
+   },
+   {
+    "module": "Emby.Server.Implementations",
+    "what": "keep-alive of the WebSockets",
+    "symbol": "Emby.Server.Implementations/Session/SessionWebSocketListener.cs::KeepAliveSockets",
+    "at": "Emby.Server.Implementations/Session/SessionWebSocketListener.cs:80",
+    "every": "12 seconds, while a WebSocket is watched"
+   },
+   {
+    "module": "Emby.Server.Implementations",
+    "what": "timeout of a SyncPlay group that waits",
+    "symbol": "Emby.Server.Implementations/SyncPlay/SyncPlayManager.cs::OnGroupWaitTimerTick",
+    "at": "Emby.Server.Implementations/SyncPlay/SyncPlayManager.cs:103",
+    "every": "1 second, while a group exists"
+   },
+   {
+    "module": "MediaBrowser.MediaEncoding",
+    "what": "stop of an abandoned transcode",
+    "symbol": "MediaBrowser.MediaEncoding/Transcoding/TranscodeManager.cs::OnTranscodeKillTimerStopped",
+    "at": "MediaBrowser.MediaEncoding/Transcoding/TranscodeManager.cs:166",
+    "every": "once, 10 seconds after the last ping of a progressive stream, 60 of a segmented one"
+   },
+   {
+    "module": "MediaBrowser.Controller",
+    "what": "deletion of the segments already played",
+    "symbol": "MediaBrowser.Controller/MediaEncoding/TranscodingSegmentCleaner.cs::TimerCallback",
+    "at": "MediaBrowser.Controller/MediaEncoding/TranscodingSegmentCleaner.cs:49",
+    "every": "20 seconds, during a transcode with EnableSegmentDeletion"
+   },
+   {
+    "module": "MediaBrowser.Controller",
+    "what": "pause of a transcode that is ahead",
+    "symbol": "MediaBrowser.Controller/MediaEncoding/TranscodingThrottler.cs::TimerCallback",
+    "at": "MediaBrowser.Controller/MediaEncoding/TranscodingThrottler.cs:46",
+    "every": "5 seconds, during a transcode with EnableThrottling"
+   },
+   {
+    "module": "MediaBrowser.Controller",
+    "what": "automatic playback progress of a session",
+    "symbol": "MediaBrowser.Controller/Session/SessionInfo.cs::OnProgressTimerCallback",
+    "at": "MediaBrowser.Controller/Session/SessionInfo.cs:397",
+    "every": "1 second, while something plays"
    },
    {
     "what": "CodeQL",
@@ -8357,6 +8801,53 @@
    "caller": "src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:828",
    "to": "Configured post-processing command",
    "what": "the post-processing program the administrator chose for recordings"
+  },
+  {
+   "caller": "MediaBrowser.Providers/Plugins/Tmdb/TmdbClientManager.cs:410",
+   "to": "TMDb",
+   "what": "search of a person"
+  },
+  {
+   "caller": "MediaBrowser.Providers/Plugins/Tmdb/TmdbClientManager.cs:483",
+   "to": "TMDb",
+   "what": "search of a collection"
+  },
+  {
+   "caller": "MediaBrowser.Providers/Plugins/Tmdb/TmdbClientManager.cs:507",
+   "to": "TMDb",
+   "what": "movies recommended for a movie"
+  },
+  {
+   "caller": "MediaBrowser.Providers/Plugins/Tmdb/TmdbClientManager.cs:531",
+   "to": "TMDb",
+   "what": "series recommended for a series"
+  },
+  {
+   "caller": "src/Jellyfin.LiveTv/TunerHosts/HdHomerun/HdHomerunManager.cs:51",
+   "to": "HDHomeRun tuner",
+   "what": "TCP check of a free tuner"
+  },
+  {
+   "caller": "src/Jellyfin.LiveTv/TunerHosts/HdHomerun/HdHomerunManager.cs:158",
+   "to": "HDHomeRun tuner",
+   "what": "TCP command that changes the channel"
+  },
+  {
+   "caller": "MediaBrowser.MediaEncoding/Attachments/AttachmentExtractor.cs:309",
+   "to": "FFmpeg",
+   "what": "extraction of one attachment"
+  },
+  {
+   "caller": "MediaBrowser.MediaEncoding/Encoder/EncoderValidator.cs:638",
+   "to": "FFmpeg",
+   "what": "lists of decoders, encoders, filters and hardware types",
+   "at": "MediaBrowser.MediaEncoding/Encoder/EncoderValidator.cs:656"
+  },
+  {
+   "caller": "MediaBrowser.MediaEncoding/Encoder/EncoderValidator.cs:678",
+   "to": "FFmpeg",
+   "what": "test of a hardware feature by exit code",
+   "at": "MediaBrowser.MediaEncoding/Encoder/EncoderValidator.cs:690"
   }
  ],
  "stores": {
@@ -8376,14 +8867,16 @@
     "Jellyfin.Server.Implementations/Users/UserManager.cs::InitializeAsync",
     "Jellyfin.Server.Implementations/Users/UserManager.cs::RenameUser",
     "Jellyfin.Server.Implementations/Users/UserManager.cs::AuthenticateUser",
-    "Jellyfin.Server.Implementations/Users/UserManager.cs::ClearProfileImageAsync"
+    "Jellyfin.Server.Implementations/Users/UserManager.cs::ClearProfileImageAsync",
+    "Jellyfin.Server.Implementations/Users/UserManager.cs::UpdateUserInternalAsync"
    ],
    "reads": [
     "Jellyfin.Server.Implementations/Users/UserManager.cs::GetUsers",
     "Jellyfin.Server.Implementations/Users/UserManager.cs::GetUserById",
     "Jellyfin.Server.Implementations/Users/UserManager.cs::GetUserByName",
     "Jellyfin.Server.Implementations/Users/UserManager.cs::AuthenticateUser",
-    "Jellyfin.Server.Implementations/Activity/ActivityManager.cs::GetPagedResultAsync"
+    "Jellyfin.Server.Implementations/Activity/ActivityManager.cs::GetPagedResultAsync",
+    "Jellyfin.Server.Implementations/Users/UserManager.cs::GetUsersIds"
    ]
   },
   "jellyfin.db/Permissions": {
@@ -8552,7 +9045,8 @@
    ],
    "writes": [
     "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::SaveItems",
-    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::DeleteItem"
+    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::DeleteItem",
+    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::UpdateOrInsertItems"
    ],
    "reads": [
     "Jellyfin.Server.Implementations/Item/BaseItemRepository.Querying.cs::GetItems",
@@ -8576,7 +9070,7 @@
    ],
    "reads": [
     "Jellyfin.Server.Implementations/Item/BaseItemRepository.QueryBuilding.cs:658",
-    "Jellyfin.Server.Implementations/Item/BaseItemRepository.TranslateQuery.cs:1097"
+    "Jellyfin.Server.Implementations/Item/BaseItemRepository.QueryBuilding.cs:720"
    ]
   },
   "jellyfin.db/BaseItemProviders": {
@@ -8586,7 +9080,8 @@
     "src/Jellyfin.Database/Jellyfin.Database.Implementations/JellyfinDbContext.cs:154"
    ],
    "writes": [
-    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs:483"
+    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs:483",
+    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::DeleteItem"
    ],
    "reads": [
     "Jellyfin.Server.Implementations/Item/BaseItemMapper.cs"
@@ -8600,7 +9095,8 @@
    ],
    "writes": [
     "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::SaveImagesAsync",
-    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs:352"
+    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs:352",
+    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::DeleteItem"
    ],
    "reads": [
     "Jellyfin.Server.Implementations/Item/BaseItemMapper.cs:218"
@@ -8613,7 +9109,8 @@
     "src/Jellyfin.Database/Jellyfin.Database.Implementations/JellyfinDbContext.cs:164"
    ],
    "writes": [
-    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs:357"
+    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs:357",
+    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::DeleteItem"
    ],
    "reads": [
     "Jellyfin.Server.Implementations/Item/BaseItemMapper.cs"
@@ -8626,22 +9123,23 @@
     "src/Jellyfin.Database/Jellyfin.Database.Implementations/JellyfinDbContext.cs:169"
    ],
    "writes": [
-    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::SaveItems"
+    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::SaveItems",
+    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::DeleteItem"
    ],
    "reads": [
-    "Jellyfin.Server.Implementations/Item/BaseItemMapper.cs"
+    "Jellyfin.Server.Implementations/Item/BaseItemMapper.cs:165"
    ]
   },
   "jellyfin.db/ItemValues": {
    "node_type": "entità",
-   "kind": "SQLite tables ItemValues and ItemValuesMap: genres, studios, tags, artists",
+   "kind": "SQLite table: genres, studios, tags, artists",
    "declared_in": [
-    "src/Jellyfin.Database/Jellyfin.Database.Implementations/JellyfinDbContext.cs:124",
-    "src/Jellyfin.Database/Jellyfin.Database.Implementations/JellyfinDbContext.cs:129"
+    "src/Jellyfin.Database/Jellyfin.Database.Implementations/JellyfinDbContext.cs:124"
    ],
    "writes": [
     "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs:388",
-    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::UpdateInheritedValues"
+    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::DeleteItem",
+    "Emby.Server.Implementations/Data/CleanDatabaseScheduledTask.cs:116"
    ],
    "reads": [
     "Jellyfin.Server.Implementations/Item/BaseItemRepository.ByName.cs:164",
@@ -8657,7 +9155,8 @@
    "writes": [
     "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs:639",
     "Jellyfin.Server.Implementations/Item/LinkedChildrenService.cs::UpsertLinkedChild",
-    "Jellyfin.Server.Implementations/Item/LinkedChildrenService.cs::RerouteLinkedChildren"
+    "Jellyfin.Server.Implementations/Item/LinkedChildrenService.cs::RerouteLinkedChildren",
+    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::DeleteItem"
    ],
    "reads": [
     "Jellyfin.Server.Implementations/Item/LinkedChildrenService.cs::GetLinkedChildrenIds",
@@ -8675,11 +9174,13 @@
     "Emby.Server.Implementations/Library/UserDataManager.cs::ResetPlaybackStreamSelections",
     "Emby.Server.Implementations/ScheduledTasks/Tasks/CleanupUserDataTask.cs::ExecuteAsync",
     "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::ReattachUserDataAsync",
-    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::DeleteItem"
+    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::DeleteItem",
+    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::ReconcileUserDataAsync"
    ],
    "reads": [
     "Emby.Server.Implementations/Library/UserDataManager.cs::GetUserData",
-    "Jellyfin.Server.Implementations/Item/NextUpService.cs::GetNextUpEpisodesBatch"
+    "Jellyfin.Server.Implementations/Item/NextUpService.cs::GetNextUpEpisodesBatch",
+    "Emby.Server.Implementations/Library/UserDataManager.cs::GetUserDataBatch"
    ]
   },
   "jellyfin.db/Chapters": {
@@ -8690,7 +9191,8 @@
    ],
    "writes": [
     "Jellyfin.Server.Implementations/Item/ChapterRepository.cs::SaveChapters",
-    "Jellyfin.Server.Implementations/Item/ChapterRepository.cs::DeleteChaptersAsync"
+    "Jellyfin.Server.Implementations/Item/ChapterRepository.cs::DeleteChaptersAsync",
+    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::DeleteItem"
    ],
    "reads": [
     "Jellyfin.Server.Implementations/Item/ChapterRepository.cs::GetChapters",
@@ -8704,7 +9206,8 @@
     "src/Jellyfin.Database/Jellyfin.Database.Implementations/JellyfinDbContext.cs:134"
    ],
    "writes": [
-    "Jellyfin.Server.Implementations/Item/MediaStreamRepository.cs::SaveMediaStreams"
+    "Jellyfin.Server.Implementations/Item/MediaStreamRepository.cs::SaveMediaStreams",
+    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::DeleteItem"
    ],
    "reads": [
     "Jellyfin.Server.Implementations/Item/MediaStreamRepository.cs::GetMediaStreams",
@@ -8718,7 +9221,8 @@
     "src/Jellyfin.Database/Jellyfin.Database.Implementations/JellyfinDbContext.cs:109"
    ],
    "writes": [
-    "Jellyfin.Server.Implementations/Item/MediaAttachmentRepository.cs::SaveMediaAttachments"
+    "Jellyfin.Server.Implementations/Item/MediaAttachmentRepository.cs::SaveMediaAttachments",
+    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::DeleteItem"
    ],
    "reads": [
     "Jellyfin.Server.Implementations/Item/MediaAttachmentRepository.cs::GetMediaAttachments"
@@ -8733,7 +9237,9 @@
    "writes": [
     "Jellyfin.Server.Implementations/Item/PeopleRepository.cs::UpdatePeople",
     "Jellyfin.Server.Implementations/Item/PeopleRepository.cs::DeleteOrphanedCredits",
-    "Emby.Server.Implementations/ScheduledTasks/Tasks/PeopleValidationTask.cs::ExecuteAsync"
+    "Emby.Server.Implementations/ScheduledTasks/Tasks/PeopleValidationTask.cs::ExecuteAsync",
+    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::DeleteItem",
+    "Jellyfin.Server.Implementations/Item/PeopleRepository.cs::DeleteCreditsWithoutMapping"
    ],
    "reads": [
     "Jellyfin.Server.Implementations/Item/PeopleRepository.cs::GetPeople",
@@ -8748,7 +9254,8 @@
    ],
    "writes": [
     "Jellyfin.Server.Implementations/Item/PeopleRepository.cs::UpdatePeople",
-    "Emby.Server.Implementations/ScheduledTasks/Tasks/PeopleValidationTask.cs::ExecuteAsync"
+    "Emby.Server.Implementations/ScheduledTasks/Tasks/PeopleValidationTask.cs::ExecuteAsync",
+    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::DeleteItem"
    ],
    "reads": [
     "Jellyfin.Server.Implementations/Item/PeopleRepository.cs::GetPeopleByItems",
@@ -8763,7 +9270,8 @@
    ],
    "writes": [
     "Jellyfin.Server.Implementations/Item/KeyframeRepository.cs::SaveKeyframeDataAsync",
-    "Jellyfin.Server.Implementations/Item/KeyframeRepository.cs::DeleteKeyframeDataAsync"
+    "Jellyfin.Server.Implementations/Item/KeyframeRepository.cs::DeleteKeyframeDataAsync",
+    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::DeleteItem"
    ],
    "reads": [
     "Jellyfin.Server.Implementations/Item/KeyframeRepository.cs::GetKeyframeData"
@@ -8779,7 +9287,8 @@
     "Jellyfin.Server.Implementations/MediaSegments/MediaSegmentManager.cs::CreateSegmentAsync",
     "Jellyfin.Server.Implementations/MediaSegments/MediaSegmentManager.cs::DeleteSegmentAsync",
     "Jellyfin.Server.Implementations/MediaSegments/MediaSegmentManager.cs::DeleteSegmentsAsync",
-    "Jellyfin.Server.Implementations/MediaSegments/MediaSegmentManager.cs::RunSegmentPluginProviders"
+    "Jellyfin.Server.Implementations/MediaSegments/MediaSegmentManager.cs::RunSegmentPluginProviders",
+    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::DeleteItem"
    ],
    "reads": [
     "Jellyfin.Server.Implementations/MediaSegments/MediaSegmentManager.cs::GetSegmentsAsync"
@@ -8793,11 +9302,15 @@
    ],
    "writes": [
     "Jellyfin.Server.Implementations/Trickplay/TrickplayManager.cs::SaveTrickplayInfo",
-    "Jellyfin.Server.Implementations/Trickplay/TrickplayManager.cs::DeleteTrickplayDataAsync"
+    "Jellyfin.Server.Implementations/Trickplay/TrickplayManager.cs::DeleteTrickplayDataAsync",
+    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::DeleteItem",
+    "Jellyfin.Server.Implementations/Trickplay/TrickplayManager.cs::DiscoverExistingTrickplayAsync",
+    "Jellyfin.Server.Implementations/Trickplay/TrickplayManager.cs::RefreshTrickplayDataAsync"
    ],
    "reads": [
     "Jellyfin.Server.Implementations/Trickplay/TrickplayManager.cs::GetTrickplayResolutions",
-    "Jellyfin.Server.Implementations/Trickplay/TrickplayManager.cs::GetTrickplayItemsAsync"
+    "Jellyfin.Server.Implementations/Trickplay/TrickplayManager.cs::GetTrickplayItemsAsync",
+    "Jellyfin.Server.Implementations/Trickplay/TrickplayManager.cs::HasTrickplayResolutionAsync"
    ]
   },
   "configuration folder": {
@@ -8842,8 +9355,8 @@
    "writes": [
     "src/Jellyfin.Drawing/ImageProcessor.cs::ProcessImage",
     "src/Jellyfin.LiveTv/Listings/XmlTvListingsProvider.cs:68",
-    "MediaBrowser.Providers/Plugins/Omdb/OmdbProvider.cs:392",
-    "MediaBrowser.Providers/Plugins/AudioDb/AudioDbAlbumProvider.cs:192",
+    "MediaBrowser.Providers/Plugins/Omdb/OmdbProvider.cs:336",
+    "MediaBrowser.Providers/Plugins/AudioDb/AudioDbAlbumProvider.cs:194",
     "Emby.Server.Implementations/Library/SimilarItems/SimilarItemsManager.cs::SaveSimilarItemsCacheAsync",
     "Emby.Server.Implementations/ScheduledTasks/Tasks/DeleteCacheFileTask.cs::ExecuteAsync"
    ],
@@ -8864,7 +9377,7 @@
    "writes": [
     "MediaBrowser.MediaEncoding/Transcoding/TranscodeManager.cs::StartFfMpeg",
     "src/Jellyfin.LiveTv/TunerHosts/HdHomerun/HdHomerunUdpStream.cs::StartStreaming",
-    "src/Jellyfin.LiveTv/TunerHosts/SharedHttpStream.cs",
+    "src/Jellyfin.LiveTv/TunerHosts/SharedHttpStream.cs::StartStreaming",
     "Emby.Server.Implementations/ScheduledTasks/Tasks/DeleteTranscodeFileTask.cs::ExecuteAsync"
    ],
    "reads": [
@@ -8919,7 +9432,7 @@
    "node_type": "filesystem",
    "kind": "the person's media, with NFO files, images, subtitles and lyrics beside them",
    "declared_in": [
-    "MediaBrowser.Controller/Entities/CollectionFolder.cs"
+    "MediaBrowser.Controller/Entities/CollectionFolder.cs:65"
    ],
    "writes": [
     "MediaBrowser.XbmcMetadata/Savers/BaseNfoSaver.cs::SaveAsync",
@@ -8965,8 +9478,8 @@
     "Emby.Server.Implementations/Collections/CollectionManager.cs::CreateCollectionAsync"
    ],
    "reads": [
-    "MediaBrowser.LocalMetadata/Parsers/PlaylistXmlParser.cs",
-    "MediaBrowser.LocalMetadata/Parsers/BoxSetXmlParser.cs"
+    "MediaBrowser.LocalMetadata/Parsers/PlaylistXmlParser.cs::FetchFromCollectionItemsNode",
+    "MediaBrowser.LocalMetadata/Parsers/BoxSetXmlParser.cs::FetchFromCollectionItemsNode"
    ]
   },
   "plugins folder": {
@@ -9092,7 +9605,7 @@
    "node_type": "entità",
    "kind": "memory",
    "declared_in": [
-    "Emby.Server.Implementations/SyncPlay/SyncPlayManager.cs"
+    "Emby.Server.Implementations/SyncPlay/SyncPlayManager.cs:66"
    ],
    "writes": [
     "Emby.Server.Implementations/SyncPlay/SyncPlayManager.cs::NewGroup",
@@ -9105,12 +9618,95 @@
   },
   "jellyfin.db/ItemValuesMap": {
    "node_type": "entità",
-   "kind": "SQLite table, through Entity Framework Core",
+   "kind": "SQLite table, link of the items to their values",
    "declared_in": [
-    "src/Jellyfin.Database/Jellyfin.Database.Implementations/JellyfinDbContext.cs:124"
+    "src/Jellyfin.Database/Jellyfin.Database.Implementations/JellyfinDbContext.cs:129"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs:407",
+    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::UpdateInheritedValues",
+    "Jellyfin.Server.Implementations/Item/ItemPersistenceService.cs::DeleteItem"
+   ],
+   "reads": [
+    "Jellyfin.Server.Implementations/Item/BaseItemRepository.ByName.cs:134",
+    "Jellyfin.Server.Implementations/Item/BaseItemRepository.Querying.cs::GetQueryFiltersLegacy",
+    "Jellyfin.Server.Implementations/Item/ItemCountService.cs:219",
+    "Emby.Server.Implementations/Library/SimilarItems/MovieSimilarItemsProvider.cs:260"
+   ]
+  },
+  "legacy database files": {
+   "node_type": "filesystem",
+   "kind": "SQLite files of the releases before jellyfin.db: library.db, users.db, activitylog.db, displaypreferences.db, authentication.db; the migrations copy their rows and rename them to .old; library.db.bak{n} is the copy made before the migrations",
+   "declared_in": [
+    "Jellyfin.Server/Migrations/Routines/20250420200000_MigrateLibraryDb.cs:38",
+    "Jellyfin.Server/Migrations/Routines/20250420100000_MigrateUserDb.cs:30",
+    "Jellyfin.Server/Migrations/Routines/20250420070000_MigrateActivityLogDb.cs:22",
+    "Jellyfin.Server/Migrations/Routines/20250420120000_MigrateDisplayPreferencesDb.cs:28",
+    "Jellyfin.Server/Migrations/Routines/20250420140000_MigrateAuthenticationDb.cs:24"
+   ],
+   "writes": [
+    "Jellyfin.Server/Migrations/Routines/20250420080000_RemoveDuplicateExtras.cs:42",
+    "Jellyfin.Server/Migrations/Routines/20250420070000_MigrateActivityLogDb.cs:156",
+    "Jellyfin.Server/Migrations/Routines/20250420100000_MigrateUserDb.cs:211",
+    "Jellyfin.Server/Migrations/Routines/20250420140000_MigrateAuthenticationDb.cs:156",
+    "Jellyfin.Server/Migrations/Routines/20250420120000_MigrateDisplayPreferencesDb.cs:235",
+    "Jellyfin.Server/Migrations/Routines/20250420200000_MigrateLibraryDb.cs:487",
+    "Jellyfin.Server/Migrations/JellyfinMigrationService.cs:320"
+   ],
+   "reads": [
+    "Jellyfin.Server/Migrations/Routines/20250420200000_MigrateLibraryDb.cs:84",
+    "Jellyfin.Server/Migrations/Routines/20250420100000_MigrateUserDb.cs:76",
+    "Jellyfin.Server/Migrations/Routines/20250420070000_MigrateActivityLogDb.cs:72",
+    "Jellyfin.Server/Migrations/Routines/20250420120000_MigrateDisplayPreferencesDb.cs:95",
+    "Jellyfin.Server/Migrations/Routines/20250420140000_MigrateAuthenticationDb.cs:69",
+    "Jellyfin.Server/Migrations/Routines/20250420193000_MigrateLibraryDbCompatibilityCheck.cs:46",
+    "Jellyfin.Server/Migrations/Routines/20250618010000_MigrateLibraryUserData.cs:73",
+    "Jellyfin.Server/Migrations/Routines/20250730215000_ReseedFolderFlag.cs:59",
+    "Jellyfin.Server/Migrations/JellyfinMigrationService.cs:453"
+   ]
+  },
+  "database copies of the migrations": {
+   "node_type": "filesystem",
+   "kind": "data/SQLiteBackups/{key}_jellyfin.db, a copy of jellyfin.db made before the migrations and put back when one fails",
+   "declared_in": [
+    "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/SqliteDatabaseProvider.cs:25"
+   ],
+   "writes": [
+    "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/SqliteDatabaseProvider.cs::MigrationBackupFast",
+    "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/SqliteDatabaseProvider.cs::DeleteBackup"
+   ],
+   "reads": [
+    "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/SqliteDatabaseProvider.cs::RestoreBackupFast"
+   ]
+  },
+  "device id file": {
+   "node_type": "filesystem",
+   "kind": "data/device.txt, the id of this server",
+   "declared_in": [
+    "Emby.Server.Implementations/Devices/DeviceId.cs:38"
+   ],
+   "writes": [
+    "Emby.Server.Implementations/Devices/DeviceId.cs::SaveId"
+   ],
+   "reads": [
+    "Emby.Server.Implementations/Devices/DeviceId.cs::GetCachedId"
+   ]
+  },
+  "splash screen images": {
+   "node_type": "filesystem",
+   "kind": "data/splashscreen.png, generated, and data/splashscreen-upload, uploaded",
+   "declared_in": [
+    "src/Jellyfin.Drawing.Skia/SkiaEncoder.cs:795",
+    "Jellyfin.Api/Controllers/ImageController.cs:1737"
+   ],
+   "writes": [
+    "src/Jellyfin.Drawing.Skia/SkiaEncoder.cs::CreateSplashscreen",
+    "Jellyfin.Api/Controllers/ImageController.cs::UploadCustomSplashscreen",
+    "Jellyfin.Api/Controllers/ImageController.cs::DeleteCustomSplashscreen"
+   ],
+   "reads": [
+    "Jellyfin.Api/Controllers/ImageController.cs::GetSplashscreen"
+   ]
   }
  },
  "config": [
@@ -9237,7 +9833,7 @@
     "Emby.Server.Implementations/ConfigurationOptions.cs:17"
    ],
    "reads": [
-    "Jellyfin.Api/Middleware/BaseUrlRedirectionMiddleware.cs"
+    "Jellyfin.Api/Middleware/BaseUrlRedirectionMiddleware.cs:68"
    ]
   },
   {
@@ -9407,7 +10003,7 @@
    "key": "IsStartupWizardCompleted",
    "kind": "server configuration (system.xml)",
    "declared_in": [
-    "Emby.Server.Implementations/ApplicationHost.cs:445"
+    "MediaBrowser.Model/Configuration/BaseApplicationConfiguration.cs:31"
    ],
    "reads": [
     "Emby.Server.Implementations/ApplicationHost.cs:445",
@@ -9418,7 +10014,7 @@
    "key": "InternalHttpPort",
    "kind": "network configuration (network.xml), 8096",
    "declared_in": [
-    "Emby.Server.Implementations/ApplicationHost.cs:477"
+    "MediaBrowser.Common/Net/NetworkConfiguration.cs:85"
    ],
    "reads": [
     "Emby.Server.Implementations/ApplicationHost.cs:477",
@@ -9429,7 +10025,7 @@
    "key": "InternalHttpsPort",
    "kind": "network configuration (network.xml), 8920",
    "declared_in": [
-    "Emby.Server.Implementations/ApplicationHost.cs:478"
+    "MediaBrowser.Common/Net/NetworkConfiguration.cs:91"
    ],
    "reads": [
     "Emby.Server.Implementations/ApplicationHost.cs:478"
@@ -9439,17 +10035,27 @@
    "key": "CertificatePath",
    "kind": "network configuration (network.xml)",
    "declared_in": [
-    "Emby.Server.Implementations/ApplicationHost.cs:487"
+    "MediaBrowser.Common/Net/NetworkConfiguration.cs:74"
    ],
    "reads": [
     "Emby.Server.Implementations/ApplicationHost.cs:487"
    ]
   },
   {
+   "key": "CertificatePassword",
+   "kind": "network configuration (network.xml), password of the HTTPS certificate",
+   "declared_in": [
+    "MediaBrowser.Common/Net/NetworkConfiguration.cs:79"
+   ],
+   "reads": [
+    "Emby.Server.Implementations/ApplicationHost.cs:488"
+   ]
+  },
+  {
    "key": "BaseUrl",
    "kind": "network configuration (network.xml)",
    "declared_in": [
-    "Jellyfin.Server/Startup.cs:177"
+    "MediaBrowser.Common/Net/NetworkConfiguration.cs:27"
    ],
    "reads": [
     "Jellyfin.Server/Startup.cs:177"
@@ -9459,7 +10065,7 @@
    "key": "EncoderAppPath",
    "kind": "encoding configuration (encoding.xml)",
    "declared_in": [
-    "MediaBrowser.MediaEncoding/Encoder/MediaEncoder.cs:195"
+    "MediaBrowser.Model/Configuration/EncodingOptions.cs:136"
    ],
    "reads": [
     "MediaBrowser.MediaEncoding/Encoder/MediaEncoder.cs:195"
@@ -9469,7 +10075,7 @@
    "key": "RecordingPath",
    "kind": "live TV configuration (livetv.xml)",
    "declared_in": [
-    "src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:110"
+    "MediaBrowser.Model/LiveTv/LiveTvOptions.cs:20"
    ],
    "reads": [
     "src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:110"
@@ -9479,10 +10085,21 @@
    "key": "DatabaseType",
    "kind": "database configuration (database.xml), Jellyfin-SQLite by default",
    "declared_in": [
-    "Jellyfin.Server.Implementations/Extensions/ServiceCollectionExtensions.cs:99"
+    "src/Jellyfin.Database/Jellyfin.Database.Implementations/DbConfiguration/DatabaseConfigurationOptions.cs:13"
    ],
    "reads": [
-    "Jellyfin.Server.Implementations/Extensions/ServiceCollectionExtensions.cs:99"
+    "Jellyfin.Server.Implementations/Extensions/ServiceCollectionExtensions.cs:84",
+    "Jellyfin.Server.Implementations/Extensions/ServiceCollectionExtensions.cs:118"
+   ]
+  },
+  {
+   "key": "LockingBehavior",
+   "kind": "database configuration (database.xml): NoLock by default, Pessimistic or Optimistic",
+   "declared_in": [
+    "src/Jellyfin.Database/Jellyfin.Database.Implementations/DbConfiguration/DatabaseConfigurationOptions.cs:24"
+   ],
+   "reads": [
+    "Jellyfin.Server.Implementations/Extensions/ServiceCollectionExtensions.cs:126"
    ]
   },
   {
@@ -9493,6 +10110,605 @@
    ],
    "reads": [
     "Jellyfin.Server/Helpers/StartupHelpers.cs:265"
+   ]
+  },
+  {
+   "key": "migration-provider",
+   "kind": "command line argument of the Entity Framework tools: the database type when database.xml has none",
+   "declared_in": [
+    "Jellyfin.Server.Implementations/Extensions/ServiceCollectionExtensions.cs:86"
+   ],
+   "reads": [
+    "Jellyfin.Server.Implementations/Extensions/ServiceCollectionExtensions.cs:86"
+   ]
+  },
+  {
+   "key": "--restore-archive",
+   "kind": "command line: backup archive to restore at start",
+   "declared_in": [
+    "Jellyfin.Server/StartupOptions.cs:80"
+   ],
+   "reads": [
+    "Jellyfin.Server/Program.cs:87"
+   ]
+  },
+  {
+   "key": "--mode",
+   "kind": "command line: normal start, migration only or seed of the system",
+   "declared_in": [
+    "Jellyfin.Server/StartupOptions.cs:87"
+   ],
+   "reads": [
+    "Jellyfin.Server/Program.cs:233",
+    "Jellyfin.Server/Migrations/JellyfinMigrationService.cs:99",
+    "Jellyfin.Server/Migrations/JellyfinMigrationService.cs:135"
+   ]
+  },
+  {
+   "key": "--package-name",
+   "kind": "command line: name of the package that installed the server",
+   "declared_in": [
+    "Jellyfin.Server/StartupOptions.cs:64"
+   ],
+   "reads": [
+    "Emby.Server.Implementations/SystemManager.cs:80"
+   ]
+  },
+  {
+   "key": "MetadataPath",
+   "kind": "server configuration (system.xml)",
+   "declared_in": [
+    "MediaBrowser.Model/Configuration/ServerConfiguration.cs:97"
+   ],
+   "reads": [
+    "Emby.Server.Implementations/Configuration/ServerConfigurationManager.cs:76"
+   ]
+  },
+  {
+   "key": "LogFileRetentionDays",
+   "kind": "server configuration (system.xml)",
+   "declared_in": [
+    "MediaBrowser.Model/Configuration/BaseApplicationConfiguration.cs:25"
+   ],
+   "reads": [
+    "Emby.Server.Implementations/ScheduledTasks/Tasks/DeleteLogFileTask.cs:74"
+   ]
+  },
+  {
+   "key": "ActivityLogRetentionDays",
+   "kind": "server configuration (system.xml), 30 days",
+   "declared_in": [
+    "MediaBrowser.Model/Configuration/ServerConfiguration.cs:241"
+   ],
+   "reads": [
+    "Emby.Server.Implementations/ScheduledTasks/Tasks/CleanActivityLogTask.cs:61"
+   ]
+  },
+  {
+   "key": "InactiveSessionThreshold",
+   "kind": "server configuration (system.xml), minutes, 0 turns it off",
+   "declared_in": [
+    "MediaBrowser.Model/Configuration/ServerConfiguration.cs:164"
+   ],
+   "reads": [
+    "Emby.Server.Implementations/Session/SessionManager.cs:611"
+   ]
+  },
+  {
+   "key": "LibraryUpdateDuration",
+   "kind": "server configuration (system.xml), 30 seconds",
+   "declared_in": [
+    "MediaBrowser.Model/Configuration/ServerConfiguration.cs:178"
+   ],
+   "reads": [
+    "Emby.Server.Implementations/EntryPoints/LibraryChangedNotifier.cs:195"
+   ]
+  },
+  {
+   "key": "CacheSize",
+   "kind": "server configuration (system.xml), items kept in memory",
+   "declared_in": [
+    "MediaBrowser.Model/Configuration/ServerConfiguration.cs:183"
+   ],
+   "reads": [
+    "Emby.Server.Implementations/Library/LibraryManager.cs:181"
+   ]
+  },
+  {
+   "key": "ServerName",
+   "kind": "server configuration (system.xml)",
+   "declared_in": [
+    "MediaBrowser.Model/Configuration/ServerConfiguration.cs:195"
+   ],
+   "reads": [
+    "Emby.Server.Implementations/ApplicationHost.cs:280"
+   ]
+  },
+  {
+   "key": "RemoteClientBitrateLimit",
+   "kind": "server configuration (system.xml)",
+   "declared_in": [
+    "MediaBrowser.Model/Configuration/ServerConfiguration.cs:203"
+   ],
+   "reads": [
+    "Jellyfin.Api/Helpers/MediaInfoHelper.cs:525"
+   ]
+  },
+  {
+   "key": "EnableSlowResponseWarning",
+   "kind": "server configuration (system.xml)",
+   "declared_in": [
+    "MediaBrowser.Model/Configuration/ServerConfiguration.cs:226"
+   ],
+   "reads": [
+    "Jellyfin.Api/Middleware/ResponseTimeMiddleware.cs:45"
+   ]
+  },
+  {
+   "key": "CorsHosts",
+   "kind": "server configuration (system.xml), every host by default",
+   "declared_in": [
+    "MediaBrowser.Model/Configuration/ServerConfiguration.cs:236"
+   ],
+   "reads": [
+    "Jellyfin.Server/Configuration/CorsPolicyProvider.cs:28"
+   ]
+  },
+  {
+   "key": "LibraryScanFanoutConcurrency",
+   "kind": "server configuration (system.xml)",
+   "declared_in": [
+    "MediaBrowser.Model/Configuration/ServerConfiguration.cs:246"
+   ],
+   "reads": [
+    "MediaBrowser.Controller/LibraryTaskScheduler/LimitedConcurrencyLibraryScheduler.cs:164"
+   ]
+  },
+  {
+   "key": "AllowClientLogUpload",
+   "kind": "server configuration (system.xml)",
+   "declared_in": [
+    "MediaBrowser.Model/Configuration/ServerConfiguration.cs:256"
+   ],
+   "reads": [
+    "Jellyfin.Api/Controllers/ClientLogController.cs:53"
+   ]
+  },
+  {
+   "key": "ParallelImageEncodingLimit",
+   "kind": "server configuration (system.xml)",
+   "declared_in": [
+    "MediaBrowser.Model/Configuration/ServerConfiguration.cs:274"
+   ],
+   "reads": [
+    "src/Jellyfin.Drawing/ImageProcessor.cs:68",
+    "MediaBrowser.MediaEncoding/Encoder/MediaEncoder.cs:133"
+   ]
+  },
+  {
+   "key": "EnableLegacyAuthorization",
+   "kind": "server configuration (system.xml)",
+   "declared_in": [
+    "MediaBrowser.Model/Configuration/ServerConfiguration.cs:290"
+   ],
+   "reads": [
+    "Jellyfin.Server.Implementations/Security/AuthorizationContext.cs:93"
+   ]
+  },
+  {
+   "key": "EnableHttps",
+   "kind": "network configuration (network.xml)",
+   "declared_in": [
+    "MediaBrowser.Common/Net/NetworkConfiguration.cs:64"
+   ],
+   "reads": [
+    "Emby.Server.Implementations/ApplicationHost.cs:277"
+   ]
+  },
+  {
+   "key": "RequireHttps",
+   "kind": "network configuration (network.xml)",
+   "declared_in": [
+    "MediaBrowser.Common/Net/NetworkConfiguration.cs:69"
+   ],
+   "reads": [
+    "Jellyfin.Server/Startup.cs:197"
+   ]
+  },
+  {
+   "key": "AutoDiscovery",
+   "kind": "network configuration (network.xml): answers on UDP port 7359",
+   "declared_in": [
+    "MediaBrowser.Common/Net/NetworkConfiguration.cs:108"
+   ],
+   "reads": [
+    "src/Jellyfin.Networking/AutoDiscoveryHost.cs:55"
+   ]
+  },
+  {
+   "key": "EnableRemoteAccess",
+   "kind": "network configuration (network.xml)",
+   "declared_in": [
+    "MediaBrowser.Common/Net/NetworkConfiguration.cs:129"
+   ],
+   "reads": [
+    "src/Jellyfin.Networking/Manager/NetworkManager.cs:739"
+   ]
+  },
+  {
+   "key": "LocalNetworkSubnets",
+   "kind": "network configuration (network.xml)",
+   "declared_in": [
+    "MediaBrowser.Common/Net/NetworkConfiguration.cs:134"
+   ],
+   "reads": [
+    "src/Jellyfin.Networking/Manager/NetworkManager.cs:316"
+   ]
+  },
+  {
+   "key": "LocalNetworkAddresses",
+   "kind": "network configuration (network.xml): addresses to listen on",
+   "declared_in": [
+    "MediaBrowser.Common/Net/NetworkConfiguration.cs:139"
+   ],
+   "reads": [
+    "src/Jellyfin.Networking/Manager/NetworkManager.cs:374"
+   ]
+  },
+  {
+   "key": "KnownProxies",
+   "kind": "network configuration (network.xml)",
+   "declared_in": [
+    "MediaBrowser.Common/Net/NetworkConfiguration.cs:144"
+   ],
+   "reads": [
+    "Jellyfin.Server/Extensions/ApiServiceCollectionExtensions.cs:171"
+   ]
+  },
+  {
+   "key": "RemoteIPFilter",
+   "kind": "network configuration (network.xml)",
+   "declared_in": [
+    "MediaBrowser.Common/Net/NetworkConfiguration.cs:170"
+   ],
+   "reads": [
+    "src/Jellyfin.Networking/Manager/NetworkManager.cs:439"
+   ]
+  },
+  {
+   "key": "TranscodingTempPath",
+   "kind": "encoding configuration (encoding.xml)",
+   "declared_in": [
+    "MediaBrowser.Model/Configuration/EncodingOptions.cs:76"
+   ],
+   "reads": [
+    "MediaBrowser.Common/Configuration/EncodingConfigurationExtensions.cs:32"
+   ]
+  },
+  {
+   "key": "EnableThrottling",
+   "kind": "encoding configuration (encoding.xml)",
+   "declared_in": [
+    "MediaBrowser.Model/Configuration/EncodingOptions.cs:111"
+   ],
+   "reads": [
+    "MediaBrowser.Controller/MediaEncoding/TranscodingThrottler.cs:118"
+   ]
+  },
+  {
+   "key": "EnableSegmentDeletion",
+   "kind": "encoding configuration (encoding.xml)",
+   "declared_in": [
+    "MediaBrowser.Model/Configuration/EncodingOptions.cs:121"
+   ],
+   "reads": [
+    "MediaBrowser.Controller/MediaEncoding/TranscodingSegmentCleaner.cs:95"
+   ]
+  },
+  {
+   "key": "GuideDays",
+   "kind": "live TV configuration (livetv.xml)",
+   "declared_in": [
+    "MediaBrowser.Model/LiveTv/LiveTvOptions.cs:18"
+   ],
+   "reads": [
+    "src/Jellyfin.LiveTv/Guide/GuideManager.cs:174"
+   ]
+  },
+  {
+   "key": "TunerHosts",
+   "kind": "live TV configuration (livetv.xml)",
+   "declared_in": [
+    "MediaBrowser.Model/LiveTv/LiveTvOptions.cs:30"
+   ],
+   "reads": [
+    "src/Jellyfin.LiveTv/TunerHosts/BaseTunerHost.cs:72"
+   ]
+  },
+  {
+   "key": "ListingProviders",
+   "kind": "live TV configuration (livetv.xml)",
+   "declared_in": [
+    "MediaBrowser.Model/LiveTv/LiveTvOptions.cs:32"
+   ],
+   "reads": [
+    "src/Jellyfin.LiveTv/Listings/ListingsManager.cs:278"
+   ]
+  },
+  {
+   "key": "RecordingPostProcessor",
+   "kind": "live TV configuration (livetv.xml): program started after a recording",
+   "declared_in": [
+    "MediaBrowser.Model/LiveTv/LiveTvOptions.cs:40"
+   ],
+   "reads": [
+    "src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:806",
+    "src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:820"
+   ]
+  },
+  {
+   "key": "VERSION_OS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".devcontainer/install-ffmpeg.sh:19"
+   ],
+   "reads": [
+    ".devcontainer/install-ffmpeg.sh:24"
+   ]
+  },
+  {
+   "key": "VERSION_CODENAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".devcontainer/install-ffmpeg.sh:20"
+   ],
+   "reads": [
+    ".devcontainer/install-ffmpeg.sh:25"
+   ]
+  },
+  {
+   "key": "DPKG_ARCHITECTURE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".devcontainer/install-ffmpeg.sh:21"
+   ],
+   "reads": [
+    ".devcontainer/install-ffmpeg.sh:27"
+   ]
+  },
+  {
+   "key": "SDK_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-tests.yml:12",
+    ".github/workflows/ci-format.yml:12"
+   ],
+   "reads": [
+    ".github/workflows/ci-tests.yml:27",
+    ".github/workflows/ci-format.yml:22"
+   ]
+  },
+  {
+   "key": "JELLYFIN_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/openapi-merge.yml:30",
+    ".github/workflows/openapi-merge.yml:91"
+   ],
+   "reads": [
+    ".github/workflows/openapi-merge.yml:44",
+    ".github/workflows/openapi-merge.yml:62",
+    ".github/workflows/openapi-merge.yml:63",
+    ".github/workflows/openapi-merge.yml:67",
+    ".github/workflows/openapi-merge.yml:73",
+    ".github/workflows/openapi-merge.yml:105",
+    ".github/workflows/openapi-merge.yml:123",
+    ".github/workflows/openapi-merge.yml:124",
+    ".github/workflows/openapi-merge.yml:128",
+    ".github/workflows/openapi-merge.yml:134"
+   ]
+  },
+  {
+   "key": "TAG_BRANCH",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release-bump-version.yaml:21",
+    ".github/workflows/release-bump-version.yaml:65"
+   ],
+   "reads": [
+    ".github/workflows/release-bump-version.yaml:26",
+    ".github/workflows/release-bump-version.yaml:38",
+    ".github/workflows/release-bump-version.yaml:57",
+    ".github/workflows/release-bump-version.yaml:59",
+    ".github/workflows/release-bump-version.yaml:71",
+    ".github/workflows/release-bump-version.yaml:80",
+    ".github/workflows/release-bump-version.yaml:82"
+   ]
+  },
+  {
+   "key": "NEXT_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release-bump-version.yaml:48",
+    ".github/workflows/release-bump-version.yaml:66"
+   ],
+   "reads": [
+    ".github/workflows/release-bump-version.yaml:51",
+    ".github/workflows/release-bump-version.yaml:58",
+    ".github/workflows/release-bump-version.yaml:74",
+    ".github/workflows/release-bump-version.yaml:81"
+   ]
+  },
+  {
+   "key": "REPO_HOST",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/openapi-merge.yml:39",
+    ".github/workflows/openapi-merge.yml:48",
+    ".github/workflows/openapi-merge.yml:100",
+    ".github/workflows/openapi-merge.yml:109"
+   ],
+   "reads": [
+    ".github/workflows/openapi-merge.yml:39",
+    ".github/workflows/openapi-merge.yml:48",
+    ".github/workflows/openapi-merge.yml:100",
+    ".github/workflows/openapi-merge.yml:109"
+   ]
+  },
+  {
+   "key": "REPO_USER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/openapi-merge.yml:40",
+    ".github/workflows/openapi-merge.yml:49",
+    ".github/workflows/openapi-merge.yml:55",
+    ".github/workflows/openapi-merge.yml:101",
+    ".github/workflows/openapi-merge.yml:110",
+    ".github/workflows/openapi-merge.yml:116"
+   ],
+   "reads": [
+    ".github/workflows/openapi-merge.yml:40",
+    ".github/workflows/openapi-merge.yml:49",
+    ".github/workflows/openapi-merge.yml:55",
+    ".github/workflows/openapi-merge.yml:101",
+    ".github/workflows/openapi-merge.yml:110",
+    ".github/workflows/openapi-merge.yml:116"
+   ]
+  },
+  {
+   "key": "REPO_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/openapi-merge.yml:41",
+    ".github/workflows/openapi-merge.yml:50",
+    ".github/workflows/openapi-merge.yml:102",
+    ".github/workflows/openapi-merge.yml:111"
+   ],
+   "reads": [
+    ".github/workflows/openapi-merge.yml:41",
+    ".github/workflows/openapi-merge.yml:50",
+    ".github/workflows/openapi-merge.yml:102",
+    ".github/workflows/openapi-merge.yml:111"
+   ]
+  },
+  {
+   "key": "JF_BOT_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-compat.yml:132",
+    ".github/workflows/ci-compat.yml:151",
+    ".github/workflows/commands.yml:22",
+    ".github/workflows/commands.yml:29",
+    ".github/workflows/commands.yml:35",
+    ".github/workflows/commands.yml:60",
+    ".github/workflows/issue-stale.yml:21",
+    ".github/workflows/issue-template-check.yml:30",
+    ".github/workflows/openapi-workflow-run.yml:56",
+    ".github/workflows/pull-request-conflict.yml:24",
+    ".github/workflows/pull-request-stale.yaml:20"
+   ],
+   "reads": [
+    ".github/workflows/ci-compat.yml:132",
+    ".github/workflows/ci-compat.yml:151",
+    ".github/workflows/commands.yml:22",
+    ".github/workflows/commands.yml:29",
+    ".github/workflows/commands.yml:35",
+    ".github/workflows/commands.yml:60",
+    ".github/workflows/issue-stale.yml:21",
+    ".github/workflows/issue-template-check.yml:30",
+    ".github/workflows/openapi-workflow-run.yml:56",
+    ".github/workflows/pull-request-conflict.yml:24",
+    ".github/workflows/pull-request-stale.yaml:20"
+   ]
+  },
+  {
+   "key": "GH_PROJECTS_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/project-automation.yml:23"
+   ],
+   "reads": [
+    ".github/workflows/project-automation.yml:23"
+   ]
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/openapi-workflow-run.yml:21",
+    ".github/workflows/commands.yml:35"
+   ],
+   "reads": [
+    ".github/workflows/openapi-workflow-run.yml:52"
+   ]
+  },
+  {
+   "key": "HEAD_REF",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-compat.yml:56"
+   ],
+   "reads": [
+    ".github/workflows/ci-compat.yml:60"
+   ]
+  },
+  {
+   "key": "HEAD_SHA",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/openapi-workflow-run.yml:22"
+   ],
+   "reads": [
+    ".github/workflows/openapi-workflow-run.yml:24",
+    ".github/workflows/openapi-workflow-run.yml:28"
+   ]
+  },
+  {
+   "key": "GITHUB_REPOSITORY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/openapi-workflow-run.yml:24"
+   ],
+   "reads": [
+    ".github/workflows/openapi-workflow-run.yml:24",
+    ".github/workflows/openapi-workflow-run.yml:27"
+   ]
+  },
+  {
+   "key": "GITHUB_REF",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/openapi-merge.yml:91"
+   ],
+   "reads": [
+    ".github/workflows/openapi-merge.yml:91"
+   ]
+  },
+  {
+   "key": "GITHUB_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/openapi-merge.yml:30"
+   ],
+   "reads": [
+    ".github/workflows/openapi-merge.yml:30",
+    ".github/workflows/openapi-merge.yml:91",
+    ".github/workflows/release-bump-version.yaml:45",
+    ".github/workflows/release-bump-version.yaml:46",
+    ".github/workflows/release-bump-version.yaml:47",
+    ".github/workflows/release-bump-version.yaml:48"
+   ]
+  },
+  {
+   "key": "GITHUB_OUTPUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-compat.yml:115"
+   ],
+   "reads": [
+    ".github/workflows/ci-compat.yml:115",
+    ".github/workflows/openapi-pull-request.yml:28",
+    ".github/workflows/openapi-workflow-run.yml:32"
    ]
   }
  ],
@@ -9535,15 +10751,39 @@
   },
   {
    "class": "not_enumerated",
-   "what": "the readers of BaseItems beyond the repository, the search and the validation task (queries reach it through IQueryable helpers in seven files of Jellyfin.Server.Implementations/Item); the migrations as writers of every table"
+   "what": "the readers of BaseItems beyond the repository, the counts and the search, and the other queries on the tables beyond the functions cited (queries reach it through IQueryable helpers in seven files of Jellyfin.Server.Implementations/Item); the migrations as writers of every table"
   },
   {
    "class": "secret_in_source",
-   "what": "the API keys of TMDb (its settings can replace it), TheAudioDB and OMDb are constants of the source"
+   "what": "the API keys of TMDb (its settings can replace it), TheAudioDB and OMDb are constants of the source; the NFO file of a series holds an address of TheTVDB with a key in it (MediaBrowser.XbmcMetadata/Savers/SeriesNfoSaver.cs:73), which the server writes and does not call"
   },
   {
    "class": "unused_schema",
    "what": "the 37 classes of Entities/Libraries are commented out of JellyfinDbContext and have no table"
+  },
+  {
+   "class": "not_enumerated",
+   "what": "the settings an administrator can change are about 140 properties of ServerConfiguration, BaseApplicationConfiguration, NetworkConfiguration, EncodingOptions and LiveTvOptions; config lists those that change the listening, the storage, the timers, the access or the programs started. The metadata, branding, NFO and plugin settings are not listed"
+  },
+  {
+   "class": "not_buildable",
+   "what": "fuzz/Emby.Server.Implementations.Fuzz/Program.cs:47 uses SqliteItemRepository, a class that the product source no longer has: the project cannot compile against the current assembly. The two fuzz projects are not in Jellyfin.slnx, which lists the other 41"
+  },
+  {
+   "class": "missing_file",
+   "what": ".github/workflows/release-bump-version.yaml:42 reads the version from build.yaml, a file that this commit does not have; only a run of the workflow can tell what it does"
+  },
+  {
+   "class": "not_enumerated",
+   "what": "two workflows check out jellyfin-triage-script and install its Python packages (.github/workflows/commands.yml:54), and one uses an action of jellyfin-packaging: they serve the upkeep of the issues, their packages are named in the other repository, and they are not listed as externals"
+  },
+  {
+   "class": "unproved_use",
+   "what": "Graylog is not listed as an external: it is only the package Serilog.Sinks.Graylog (Jellyfin.Server/Jellyfin.Server.csproj:58). The logging.json shipped with the server writes to the console and to a file, and no code names the sink. A person can turn it on in the logging file"
+  },
+  {
+   "class": "undeclared_dependency",
+   "what": "Jellyfin.Server uses Newtonsoft.Json (Jellyfin.Server/Migrations/Routines/20250420060000_CreateUserLoggingConfigFile.cs:8) without a PackageReference of its own: it comes through MediaBrowser.Providers (MediaBrowser.Providers/MediaBrowser.Providers.csproj:23), whose own source never names it"
   }
  ]
 }

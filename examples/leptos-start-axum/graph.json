@@ -97,11 +97,25 @@
       "from": "end2end",
       "to": ".",
       "kind": "tests",
-      "declared_in": "Cargo.toml:71",
-      "via": "cargo-leptos end2end-dir; the test opens http://localhost:3000/ (end2end/tests/example.spec.ts:4)"
+      "declared_in": "end2end/tests/example.spec.ts:4",
+      "via": "the test opens http://localhost:3000/, the address of the running app; cargo-leptos runs the suite from end2end-dir with end2end-cmd (Cargo.toml:70-71)"
     }
   ],
-  "externals": [],
+  "externals": [
+    {
+      "registry": "github",
+      "name": "GitHub",
+      "type": "servizio o API",
+      "url": "https://github.com/leptos-rs/start-axum",
+      "declared_in": [
+        "README.md:20"
+      ],
+      "used_by": [
+        "README.md:20"
+      ],
+      "how": "cargo leptos new --git clones the template from its GitHub repository; the generated application itself calls no external system"
+    }
+  ],
   "entry_points": {
     "route": [
       {
@@ -157,6 +171,7 @@
     ],
     "action": [
       {
+        "module": ".",
         "label": "Click Me: {count}",
         "in": "src/app.rs",
         "at": "src/app.rs:59",
@@ -247,6 +262,19 @@
         "src/main.rs:22"
       ],
       "note": "written by cargo-leptos (not in the checkout) from style/main.scss, the compiled lib target and the public/ assets"
+    },
+    "files/playwright-report": {
+      "node_type": "filesystem",
+      "kind": "Playwright HTML report folder, generated and ignored by git",
+      "declared_in": [
+        "end2end/playwright.config.ts:33",
+        "end2end/.gitignore:2"
+      ],
+      "writes": [
+        "end2end/playwright.config.ts:33"
+      ],
+      "reads": [],
+      "note": "the folder name is read in end2end/.gitignore:2; the traces of a first retry (end2end/playwright.config.ts:42) go to test-results (end2end/.gitignore:3)"
     }
   },
   "config": [
@@ -513,6 +541,24 @@
       ]
     },
     {
+      "key": "conditional.'nightly == \"No\"'.ignore",
+      "kind": "cargo-generate setting",
+      "value": "[\"rust-toolchain.toml\"]",
+      "declared_in": [
+        "cargo-generate.toml:5"
+      ],
+      "reads": []
+    },
+    {
+      "key": "template.exclude",
+      "kind": "cargo-generate setting",
+      "value": "[\"public/*\"]",
+      "declared_in": [
+        "cargo-generate.toml:8"
+      ],
+      "reads": []
+    },
+    {
       "key": "project-name",
       "kind": "cargo-generate built-in placeholder",
       "declared_in": [
@@ -556,12 +602,12 @@
       "class": "no_lockfile"
     },
     {
-      "what": "end2end/playwright.config.ts:39 comments out baseURL and :101-104 comment out webServer: the test hard-codes http://localhost:3000/ and expects the server to be running (cargo leptos end-to-end starts it)",
+      "what": "the repository has no CI workflow, Dockerfile, compose file, deployment file, debug configuration or Rust unit test: searched in the list of all 17 tracked files and in their text",
       "class": "note"
     },
     {
-      "what": "the repository has no CI workflow, Dockerfile, compose file, debug configuration or Rust unit test",
-      "class": "note"
+      "what": "the package registries the tool installs and npm install reach (crates.io, the npm registry named by the resolved addresses of end2end/package-lock.json, the Rust toolchain servers) are not externals: only the package managers talk to them",
+      "class": "implicit_registry"
     }
   ]
 }

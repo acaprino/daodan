@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "elia",
   "commit": "3236532d20370317819d7023b832e9064c0e6eb0",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -38,6 +38,36 @@
       "unit": "elia_chat",
       "root": ".",
       "argv": [
+        "uv",
+        "sync"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "pyproject.toml:33",
+      "has": "managed = true",
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": "pyproject.toml:32"
+          }
+        ],
+        "files": [
+          {
+            "name": "../textual, a Textual checkout beside this one",
+            "at": "pyproject.toml:44"
+          }
+        ]
+      },
+      "what": "Creates the development environment with the locked dependencies, the dev tools and an editable Textual taken from ../textual.",
+      "note": "Fails in a checkout with no ../textual folder beside it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "elia_chat",
+      "root": ".",
+      "argv": [
         "pipx",
         "install",
         "--python",
@@ -51,6 +81,56 @@
       "from_docs": true,
       "what": "Installs the published elia-chat release from PyPI with its own environment.",
       "note": "Installs the PyPI release, not this checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "elia_chat",
+      "root": ".",
+      "argv": [
+        "ollama",
+        "pull",
+        "llama3"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:62",
+      "has": "ollama pull llama3",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "ollama",
+            "at": "README.md:61"
+          }
+        ]
+      },
+      "what": "Downloads the Llama 3 model for the local Ollama server; optional, only for local models.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "elia_chat",
+      "root": ".",
+      "argv": [
+        "ollama",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:63",
+      "has": "ollama serve",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "ollama",
+            "at": "README.md:61"
+          }
+        ]
+      },
+      "what": "Runs the local Ollama server that answers for the ollama/ models added to config.toml; optional, only for local models.",
+      "note": "Stays in the foreground; it is a service Elia uses, not Elia.",
       "in_daodan": "not measured"
     },
     {
@@ -127,6 +207,12 @@
       "from_docs": true,
       "configured_in": "elia_chat/__main__.py:57",
       "needs": {
+        "commands": [
+          {
+            "name": "pip install -e .",
+            "at": "pyproject.toml:28"
+          }
+        ],
         "env": [
           {
             "name": "OPENAI_API_KEY",
@@ -135,6 +221,179 @@
         ]
       },
       "what": "Starts the app inline under the shell prompt and opens a new chat with the given prompt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "elia_chat",
+      "root": ".",
+      "interface": "Chat TUI",
+      "argv": [
+        "elia",
+        "Tell me a cool fact about lizards!"
+      ],
+      "interactive": true,
+      "surface": "tui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:44",
+      "has": "elia \"Tell me a cool fact about lizards!\"",
+      "from_docs": true,
+      "configured_in": "elia_chat/__main__.py:48",
+      "needs": {
+        "commands": [
+          {
+            "name": "pip install -e .",
+            "at": "pyproject.toml:28"
+          }
+        ],
+        "env": [
+          {
+            "name": "OPENAI_API_KEY",
+            "at": "elia_chat/screens/help_screen.py:25"
+          }
+        ]
+      },
+      "what": "Starts the app in full screen and opens a new chat with the given prompt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "elia_chat",
+      "root": ".",
+      "interface": "Chat TUI",
+      "argv": [
+        "elia",
+        "-m",
+        "gpt-4o"
+      ],
+      "interactive": true,
+      "surface": "tui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:50",
+      "has": "elia -m gpt-4o",
+      "from_docs": true,
+      "configured_in": "elia_chat/__main__.py:50",
+      "needs": {
+        "commands": [
+          {
+            "name": "pip install -e .",
+            "at": "pyproject.toml:28"
+          }
+        ],
+        "env": [
+          {
+            "name": "OPENAI_API_KEY",
+            "at": "elia_chat/screens/help_screen.py:25"
+          }
+        ]
+      },
+      "what": "Starts the app with the given model in place of the default one of the config file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "elia_chat",
+      "root": ".",
+      "interface": "Chat TUI",
+      "argv": [
+        "elia",
+        "-i",
+        "-m",
+        "gemini/gemini-1.5-flash-latest",
+        "How do I call Rust code from Python?"
+      ],
+      "interactive": true,
+      "surface": "tui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:56",
+      "has": "elia -i -m gemini/gemini-1.5-flash-latest",
+      "from_docs": true,
+      "configured_in": "elia_chat/__main__.py:57",
+      "needs": {
+        "commands": [
+          {
+            "name": "pip install -e .",
+            "at": "pyproject.toml:28"
+          }
+        ],
+        "env": [
+          {
+            "name": "GEMINI_API_KEY",
+            "at": "README.md:53"
+          }
+        ]
+      },
+      "what": "Starts the app inline and opens a new chat with Gemini 1.5 Flash.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "elia_chat",
+      "root": ".",
+      "interface": "Chat TUI",
+      "argv": [
+        "python",
+        "-m",
+        "elia_chat"
+      ],
+      "interactive": true,
+      "surface": "tui",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "elia_chat/__main__.py:124",
+      "has": "if __name__ == \"__main__\":",
+      "needs": {
+        "commands": [
+          {
+            "name": "pip install -e .",
+            "at": "pyproject.toml:28"
+          }
+        ],
+        "env": [
+          {
+            "name": "OPENAI_API_KEY",
+            "at": "elia_chat/screens/help_screen.py:25"
+          }
+        ]
+      },
+      "what": "Starts the same command group as elia, as a Python module.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "elia_chat",
+      "root": ".",
+      "interface": "Chat TUI",
+      "argv": [
+        "python",
+        "-m",
+        "elia_chat.app"
+      ],
+      "interactive": true,
+      "surface": "tui",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "elia_chat/app.py:144",
+      "has": "if __name__ == \"__main__\":",
+      "needs": {
+        "commands": [
+          {
+            "name": "pip install -e .",
+            "at": "pyproject.toml:28"
+          }
+        ],
+        "env": [
+          {
+            "name": "OPENAI_API_KEY",
+            "at": "elia_chat/screens/help_screen.py:25"
+          }
+        ]
+      },
+      "what": "Starts the chat app directly with the default configuration.",
+      "note": "It skips the command group: config.toml is not read and the database tables are not created, so they must exist from an earlier run of elia.",
       "in_daodan": "not measured"
     },
     {
@@ -158,6 +417,10 @@
           {
             "name": "pip install -e .",
             "at": "pyproject.toml:28"
+          },
+          {
+            "name": "elia",
+            "at": "elia_chat/__main__.py:66"
           }
         ],
         "files": [
@@ -168,7 +431,43 @@
         ]
       },
       "what": "Imports the conversations of a ChatGPT export file into the chat database.",
-      "note": "path/to/conversations.json is the README's placeholder; click checks that the file exists (elia_chat/__main__.py:110).",
+      "note": "path/to/conversations.json is the README's placeholder; click checks that the file exists (elia_chat/__main__.py:110). The command does not create the database: only the default command (elia_chat/__main__.py:66) and reset (elia_chat/__main__.py:104) create the tables, so one of them must have run before.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "elia_chat",
+      "root": ".",
+      "interface": "Command line",
+      "argv": [
+        "python",
+        "-m",
+        "elia_chat.database.import_chatgpt"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "elia_chat/database/import_chatgpt.py:81",
+      "has": "if __name__ == \"__main__\":",
+      "needs": {
+        "commands": [
+          {
+            "name": "pip install -e .",
+            "at": "pyproject.toml:28"
+          },
+          {
+            "name": "elia",
+            "at": "elia_chat/__main__.py:66"
+          }
+        ],
+        "files": [
+          {
+            "name": "resources/conversations.json",
+            "at": "elia_chat/database/import_chatgpt.py:82"
+          }
+        ]
+      },
+      "what": "Imports the ChatGPT export at the fixed path resources/conversations.json into the chat database.",
+      "note": "The file is ignored by git (.gitignore:164) and is not in the checkout.",
       "in_daodan": "not measured"
     },
     {
@@ -218,7 +517,7 @@
         "pyproject.toml:39",
         "pyproject.toml:26"
       ],
-      "why": "textual-dev is a dev dependency, and its textual run --dev connects the app to the Textual devtools console, the framework's debugging convention.",
+      "why": "textual-dev is a dev dependency, and its textual run --dev connects the app to the Textual devtools console, the framework's debugging convention. No debug command is declared: README.md names none, there is no launch configuration and .vscode/settings.json only sets the analysis folders.",
       "needs": {
         "services": [
           {
@@ -388,20 +687,32 @@
     {
       "class": "outside_repository",
       "unit": "elia_chat",
-      "what": "uv sync and uv run: the editable textual source ../textual of [tool.uv.sources]",
-      "why": "pyproject.toml:44 points uv at a sibling folder that is not in the checkout (uv.lock:1431 records textual from it), so uv sync and uv run cannot run at this commit and are not listed as commands; uv.lock is also stale (elia-chat 1.9.0 at uv.lock:276 against version 1.10.0 at pyproject.toml:3)"
+      "what": "uv sync and uv run in a bare checkout: the editable textual source ../textual of [tool.uv.sources]",
+      "why": "pyproject.toml:44 points uv at a sibling folder that is not in the checkout (uv.lock:1431 records textual from it), so uv sync, listed as a command, works only where that folder exists; which Textual commit it should hold is written nowhere. uv.lock is also stale (elia-chat 1.9.0 at uv.lock:276 against version 1.10.0 at pyproject.toml:3)"
     },
     {
       "class": "other_kind",
       "unit": "elia_chat",
-      "what": "pre-commit hooks (check-ast, check-toml, end-of-file-fixer, trailing-whitespace, python-no-eval and others) and the black and mypy dev tools",
-      "why": ".pre-commit-config.yaml declares the hooks and pyproject.toml has a [tool.mypy] section, but no file declares the command that runs them; they are lint and format, none of the five kinds"
+      "what": "pre-commit hooks (check-ast, check-toml, end-of-file-fixer, trailing-whitespace, python-no-eval and others) and the black and mypy dev tools; pipx uninstall elia-chat of README.md:167",
+      "why": ".pre-commit-config.yaml declares the hooks and pyproject.toml has a [tool.mypy] section, but no file declares the command that runs them; they are lint and format, none of the kinds; an uninstall has no kind either"
     },
     {
       "class": "not_established",
       "unit": "elia_chat",
       "what": "API key variables of other LiteLLM providers (Groq and others) and api_key values written in config.toml",
-      "why": "they depend on the models a user adds to config.toml and are read by litellm, outside the repository"
+      "why": "they depend on the models a user adds to config.toml and are read by litellm, outside the repository; README.md:100 shows a Groq model but names no variable for it"
+    },
+    {
+      "class": "not_established",
+      "unit": "elia_chat",
+      "what": "how elia-chat is published on PyPI",
+      "why": "README.md:22 installs it from there, but the checkout has no workflow, script or document that publishes it: the tracked files were listed and none declares a release"
+    },
+    {
+      "unit": "elia_chat",
+      "class": "no_debug",
+      "what": "An explicit debugger launch or attach command.",
+      "why": "The review included pyproject.toml, the tracked IDE configurations, scripts and workflow steps. No debugger profile or invocation was confirmed. The suggested command remains a proposal."
     }
   ]
 }

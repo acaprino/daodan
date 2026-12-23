@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "quarkus-super-heroes",
   "commit": "f2404b0510d03d26238f476fe755e297040ba1c2",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -268,7 +268,19 @@
       "port_in": "rest-heroes/src/main/resources/application.yml:32",
       "what": "Runs the Playwright tests of the Heroes List page within the Maven tests.",
       "note": "Port 0 takes a free port at random.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": ".github/workflows/simple-build-test.yml:89"
+          },
+          {
+            "name": "docker",
+            "at": "docs/src/main/resources/content/running-locally.md:62"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -296,7 +308,19 @@
       "port_in": "rest-villains/src/main/resources/application.properties:6",
       "what": "Runs the Playwright tests of the Villains List page within the Maven tests.",
       "note": "Port 0 takes a free port at random.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": ".github/workflows/simple-build-test.yml:89"
+          },
+          {
+            "name": "docker",
+            "at": "docs/src/main/resources/content/running-locally.md:62"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -324,7 +348,19 @@
       "port_in": "ui-super-heroes/src/main/resources/application.properties:4",
       "what": "Runs the Playwright tests of the battle page against Microcks within the Maven tests.",
       "note": "Port 0 takes a free port at random.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": ".github/workflows/simple-build-test.yml:89"
+          },
+          {
+            "name": "docker",
+            "at": "docs/src/main/resources/content/running-locally.md:62"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -352,6 +388,10 @@
           {
             "name": "java 25",
             "at": ".github/workflows/simple-build-test.yml:122"
+          },
+          {
+            "name": "docker",
+            "at": "rest-heroes/pom.xml:89"
           }
         ]
       },
@@ -384,6 +424,10 @@
           {
             "name": "java 25",
             "at": ".github/workflows/simple-build-test.yml:122"
+          },
+          {
+            "name": "docker",
+            "at": "rest-villains/pom.xml:85"
           }
         ]
       },
@@ -416,6 +460,10 @@
           {
             "name": "java 25",
             "at": ".github/workflows/simple-build-test.yml:122"
+          },
+          {
+            "name": "docker",
+            "at": "rest-narration/pom.xml:93"
           }
         ]
       },
@@ -448,6 +496,10 @@
           {
             "name": "java 25",
             "at": ".github/workflows/simple-build-test.yml:122"
+          },
+          {
+            "name": "docker",
+            "at": "grpc-locations/pom.xml:74"
           }
         ]
       },
@@ -480,6 +532,10 @@
           {
             "name": "java 25",
             "at": ".github/workflows/simple-build-test.yml:122"
+          },
+          {
+            "name": "docker",
+            "at": "ui-super-heroes/pom.xml:59"
           }
         ]
       },
@@ -510,6 +566,10 @@
           {
             "name": "java 25",
             "at": ".github/workflows/simple-build-test.yml:155"
+          },
+          {
+            "name": "docker",
+            "at": "event-statistics/pom.xml:65"
           }
         ]
       },
@@ -540,6 +600,10 @@
           {
             "name": "java 25",
             "at": ".github/workflows/simple-build-test.yml:155"
+          },
+          {
+            "name": "docker",
+            "at": "rest-fights/pom.xml:92"
           }
         ]
       },
@@ -571,6 +635,10 @@
           {
             "name": "mandrel 25",
             "at": ".github/workflows/simple-build-test.yml:191"
+          },
+          {
+            "name": "docker",
+            "at": "docs/src/main/resources/content/running-locally.md:62"
           }
         ]
       },
@@ -602,6 +670,10 @@
           {
             "name": "mandrel 25",
             "at": ".github/workflows/simple-build-test.yml:191"
+          },
+          {
+            "name": "docker",
+            "at": "docs/src/main/resources/content/running-locally.md:62"
           }
         ]
       },
@@ -634,6 +706,10 @@
           {
             "name": "mandrel 25",
             "at": ".github/workflows/simple-build-test.yml:191"
+          },
+          {
+            "name": "docker",
+            "at": "docs/src/main/resources/content/running-locally.md:62"
           }
         ]
       },
@@ -665,6 +741,10 @@
           {
             "name": "mandrel 25",
             "at": ".github/workflows/simple-build-test.yml:191"
+          },
+          {
+            "name": "docker",
+            "at": "docs/src/main/resources/content/running-locally.md:62"
           }
         ]
       },
@@ -696,6 +776,10 @@
           {
             "name": "mandrel 25",
             "at": ".github/workflows/simple-build-test.yml:191"
+          },
+          {
+            "name": "docker",
+            "at": "docs/src/main/resources/content/running-locally.md:62"
           }
         ]
       },
@@ -727,6 +811,10 @@
           {
             "name": "mandrel 25",
             "at": ".github/workflows/simple-build-test.yml:191"
+          },
+          {
+            "name": "docker",
+            "at": "docs/src/main/resources/content/running-locally.md:62"
           }
         ]
       },
@@ -758,6 +846,10 @@
           {
             "name": "mandrel 25",
             "at": ".github/workflows/simple-build-test.yml:191"
+          },
+          {
+            "name": "docker",
+            "at": "docs/src/main/resources/content/running-locally.md:62"
           }
         ]
       },
@@ -792,6 +884,10 @@
           {
             "name": "mandrel 25",
             "at": ".github/workflows/simple-build-test.yml:226"
+          },
+          {
+            "name": "docker",
+            "at": "rest-heroes/pom.xml:89"
           }
         ]
       },
@@ -826,6 +922,10 @@
           {
             "name": "mandrel 25",
             "at": ".github/workflows/simple-build-test.yml:226"
+          },
+          {
+            "name": "docker",
+            "at": "rest-villains/pom.xml:85"
           }
         ]
       },
@@ -860,6 +960,10 @@
           {
             "name": "mandrel 25",
             "at": ".github/workflows/simple-build-test.yml:226"
+          },
+          {
+            "name": "docker",
+            "at": "rest-narration/pom.xml:93"
           }
         ]
       },
@@ -894,6 +998,10 @@
           {
             "name": "mandrel 25",
             "at": ".github/workflows/simple-build-test.yml:226"
+          },
+          {
+            "name": "docker",
+            "at": "grpc-locations/pom.xml:74"
           }
         ]
       },
@@ -928,6 +1036,10 @@
           {
             "name": "mandrel 25",
             "at": ".github/workflows/simple-build-test.yml:226"
+          },
+          {
+            "name": "docker",
+            "at": "ui-super-heroes/pom.xml:59"
           }
         ]
       },
@@ -960,6 +1072,10 @@
           {
             "name": "mandrel 25",
             "at": ".github/workflows/simple-build-test.yml:262"
+          },
+          {
+            "name": "docker",
+            "at": "event-statistics/pom.xml:65"
           }
         ]
       },
@@ -992,6 +1108,10 @@
           {
             "name": "mandrel 25",
             "at": ".github/workflows/simple-build-test.yml:262"
+          },
+          {
+            "name": "docker",
+            "at": "rest-fights/pom.xml:92"
           }
         ]
       },
@@ -1040,6 +1160,12 @@
             "name": "JVM_DOCKERFILE",
             "at": ".github/workflows/build-push-container-images.yml:142"
           }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "event-statistics/pom.xml:65"
+          }
         ]
       },
       "what": "Builds the JVM image to publish for one architecture.",
@@ -1086,6 +1212,12 @@
           {
             "name": "JVM_DOCKERFILE",
             "at": ".github/workflows/build-push-container-images.yml:142"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "grpc-locations/pom.xml:74"
           }
         ]
       },
@@ -1134,6 +1266,12 @@
             "name": "JVM_DOCKERFILE",
             "at": ".github/workflows/build-push-container-images.yml:142"
           }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-fights/pom.xml:92"
+          }
         ]
       },
       "what": "Builds the JVM image to publish for one architecture.",
@@ -1180,6 +1318,12 @@
           {
             "name": "JVM_DOCKERFILE",
             "at": ".github/workflows/build-push-container-images.yml:142"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-heroes/pom.xml:89"
           }
         ]
       },
@@ -1228,6 +1372,12 @@
             "name": "JVM_DOCKERFILE",
             "at": ".github/workflows/build-push-container-images.yml:142"
           }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-villains/pom.xml:85"
+          }
         ]
       },
       "what": "Builds the JVM image to publish for one architecture.",
@@ -1275,6 +1425,12 @@
             "name": "JVM_DOCKERFILE",
             "at": ".github/workflows/build-push-container-images.yml:142"
           }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "ui-super-heroes/pom.xml:59"
+          }
         ]
       },
       "what": "Builds the JVM image to publish for one architecture.",
@@ -1321,6 +1477,12 @@
           {
             "name": "JVM_DOCKERFILE",
             "at": ".github/workflows/build-push-container-images.yml:142"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-narration/pom.xml:93"
           }
         ]
       },
@@ -1372,6 +1534,12 @@
             "name": "MANDREL_IMAGE",
             "at": ".github/workflows/build-push-container-images.yml:5"
           }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "event-statistics/pom.xml:65"
+          }
         ]
       },
       "what": "Builds the native image to publish for one architecture.",
@@ -1421,6 +1589,12 @@
           {
             "name": "MANDREL_IMAGE",
             "at": ".github/workflows/build-push-container-images.yml:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "grpc-locations/pom.xml:74"
           }
         ]
       },
@@ -1472,6 +1646,12 @@
             "name": "MANDREL_IMAGE",
             "at": ".github/workflows/build-push-container-images.yml:5"
           }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-fights/pom.xml:92"
+          }
         ]
       },
       "what": "Builds the native image to publish for one architecture.",
@@ -1521,6 +1701,12 @@
           {
             "name": "MANDREL_IMAGE",
             "at": ".github/workflows/build-push-container-images.yml:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-heroes/pom.xml:89"
           }
         ]
       },
@@ -1572,6 +1758,12 @@
             "name": "MANDREL_IMAGE",
             "at": ".github/workflows/build-push-container-images.yml:5"
           }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-villains/pom.xml:85"
+          }
         ]
       },
       "what": "Builds the native image to publish for one architecture.",
@@ -1622,6 +1814,12 @@
             "name": "MANDREL_IMAGE",
             "at": ".github/workflows/build-push-container-images.yml:5"
           }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "ui-super-heroes/pom.xml:59"
+          }
         ]
       },
       "what": "Builds the native image to publish for one architecture.",
@@ -1671,6 +1869,12 @@
           {
             "name": "MANDREL_IMAGE",
             "at": ".github/workflows/build-push-container-images.yml:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-narration/pom.xml:93"
           }
         ]
       },
@@ -1982,6 +2186,881 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "builds",
+      "unit": "io.quarkus.sample.super-heroes:event-statistics",
+      "root": "event-statistics",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "src/main/docker/Dockerfile.jvm",
+        "-t",
+        "quarkus/event-statistics-jvm25",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "event-statistics/src/main/docker/Dockerfile.jvm:10",
+      "has": "docker build -f src/main/docker/Dockerfile.jvm -t quarkus/event-statistics-jvm25 .",
+      "from_docs": true,
+      "configured_in": "event-statistics/src/main/docker/Dockerfile.jvm:81",
+      "before": [
+        {
+          "root": "event-statistics",
+          "argv": [
+            "./mvnw",
+            "package"
+          ],
+          "declared_in": "event-statistics/src/main/docker/Dockerfile.jvm:6"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "event-statistics/src/main/docker/Dockerfile.jvm:10"
+          }
+        ]
+      },
+      "what": "Builds the JVM image of event-statistics from the packaged application.",
+      "note": "The command is in a comment of the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "io.quarkus.sample.super-heroes:event-statistics",
+      "root": "event-statistics",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "src/main/docker/Dockerfile.native",
+        "-t",
+        "quarkus/event-statistics",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "event-statistics/src/main/docker/Dockerfile.native:13",
+      "has": "docker build -f src/main/docker/Dockerfile.native -t quarkus/event-statistics .",
+      "from_docs": true,
+      "configured_in": "event-statistics/src/main/docker/Dockerfile.native:20",
+      "before": [
+        {
+          "root": "event-statistics",
+          "argv": [
+            "./mvnw",
+            "package",
+            "-Pnative"
+          ],
+          "declared_in": "event-statistics/src/main/docker/Dockerfile.native:9"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "event-statistics/src/main/docker/Dockerfile.native:13"
+          }
+        ]
+      },
+      "what": "Builds the native image of event-statistics from the packaged application.",
+      "note": "The command is in a comment of the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "io.quarkus.sample.super-heroes:event-statistics",
+      "root": "event-statistics",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "src/main/docker/Dockerfile.native-distroless",
+        "-t",
+        "quarkus/event-statistics",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "event-statistics/src/main/docker/Dockerfile.native-distroless:10",
+      "has": "docker build -f src/main/docker/Dockerfile.native-distroless -t quarkus/event-statistics .",
+      "from_docs": true,
+      "configured_in": "event-statistics/src/main/docker/Dockerfile.native-distroless:17",
+      "before": [
+        {
+          "root": "event-statistics",
+          "argv": [
+            "./mvnw",
+            "package",
+            "-Pnative"
+          ],
+          "declared_in": "event-statistics/src/main/docker/Dockerfile.native-distroless:6"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "event-statistics/src/main/docker/Dockerfile.native-distroless:10"
+          }
+        ]
+      },
+      "what": "Builds the native image on the distroless base of event-statistics from the packaged application.",
+      "note": "The command is in a comment of the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "io.quarkus.sample.super-heroes:grpc-locations",
+      "root": "grpc-locations",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "src/main/docker/Dockerfile.jvm",
+        "-t",
+        "quarkus/grpc-locations-jvm25",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "grpc-locations/src/main/docker/Dockerfile.jvm:10",
+      "has": "docker build -f src/main/docker/Dockerfile.jvm -t quarkus/grpc-locations-jvm25 .",
+      "from_docs": true,
+      "configured_in": "grpc-locations/src/main/docker/Dockerfile.jvm:81",
+      "before": [
+        {
+          "root": "grpc-locations",
+          "argv": [
+            "./mvnw",
+            "package"
+          ],
+          "declared_in": "grpc-locations/src/main/docker/Dockerfile.jvm:6"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "grpc-locations/src/main/docker/Dockerfile.jvm:10"
+          }
+        ]
+      },
+      "what": "Builds the JVM image of grpc-locations from the packaged application.",
+      "note": "The command is in a comment of the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "io.quarkus.sample.super-heroes:grpc-locations",
+      "root": "grpc-locations",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "src/main/docker/Dockerfile.native",
+        "-t",
+        "quarkus/grpc-locations",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "grpc-locations/src/main/docker/Dockerfile.native:13",
+      "has": "docker build -f src/main/docker/Dockerfile.native -t quarkus/grpc-locations .",
+      "from_docs": true,
+      "configured_in": "grpc-locations/src/main/docker/Dockerfile.native:20",
+      "before": [
+        {
+          "root": "grpc-locations",
+          "argv": [
+            "./mvnw",
+            "package",
+            "-Pnative"
+          ],
+          "declared_in": "grpc-locations/src/main/docker/Dockerfile.native:9"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "grpc-locations/src/main/docker/Dockerfile.native:13"
+          }
+        ]
+      },
+      "what": "Builds the native image of grpc-locations from the packaged application.",
+      "note": "The command is in a comment of the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "io.quarkus.sample.super-heroes:grpc-locations",
+      "root": "grpc-locations",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "src/main/docker/Dockerfile.native-distroless",
+        "-t",
+        "quarkus/grpc-locations",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "grpc-locations/src/main/docker/Dockerfile.native-distroless:10",
+      "has": "docker build -f src/main/docker/Dockerfile.native-distroless -t quarkus/grpc-locations .",
+      "from_docs": true,
+      "configured_in": "grpc-locations/src/main/docker/Dockerfile.native-distroless:17",
+      "before": [
+        {
+          "root": "grpc-locations",
+          "argv": [
+            "./mvnw",
+            "package",
+            "-Pnative"
+          ],
+          "declared_in": "grpc-locations/src/main/docker/Dockerfile.native-distroless:6"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "grpc-locations/src/main/docker/Dockerfile.native-distroless:10"
+          }
+        ]
+      },
+      "what": "Builds the native image on the distroless base of grpc-locations from the packaged application.",
+      "note": "The command is in a comment of the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "io.quarkus.sample.super-heroes:rest-fights",
+      "root": "rest-fights",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "src/main/docker/Dockerfile.jvm",
+        "-t",
+        "quarkus/rest-fights-jvm25",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rest-fights/src/main/docker/Dockerfile.jvm:10",
+      "has": "docker build -f src/main/docker/Dockerfile.jvm -t quarkus/rest-fights-jvm25 .",
+      "from_docs": true,
+      "configured_in": "rest-fights/src/main/docker/Dockerfile.jvm:81",
+      "before": [
+        {
+          "root": "rest-fights",
+          "argv": [
+            "./mvnw",
+            "package"
+          ],
+          "declared_in": "rest-fights/src/main/docker/Dockerfile.jvm:6"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-fights/src/main/docker/Dockerfile.jvm:10"
+          }
+        ]
+      },
+      "what": "Builds the JVM image of rest-fights from the packaged application.",
+      "note": "The command is in a comment of the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "io.quarkus.sample.super-heroes:rest-fights",
+      "root": "rest-fights",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "src/main/docker/Dockerfile.native",
+        "-t",
+        "quarkus/rest-fights",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rest-fights/src/main/docker/Dockerfile.native:13",
+      "has": "docker build -f src/main/docker/Dockerfile.native -t quarkus/rest-fights .",
+      "from_docs": true,
+      "configured_in": "rest-fights/src/main/docker/Dockerfile.native:20",
+      "before": [
+        {
+          "root": "rest-fights",
+          "argv": [
+            "./mvnw",
+            "package",
+            "-Pnative"
+          ],
+          "declared_in": "rest-fights/src/main/docker/Dockerfile.native:9"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-fights/src/main/docker/Dockerfile.native:13"
+          }
+        ]
+      },
+      "what": "Builds the native image of rest-fights from the packaged application.",
+      "note": "The command is in a comment of the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "io.quarkus.sample.super-heroes:rest-fights",
+      "root": "rest-fights",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "src/main/docker/Dockerfile.native-distroless",
+        "-t",
+        "quarkus/rest-fights",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rest-fights/src/main/docker/Dockerfile.native-distroless:10",
+      "has": "docker build -f src/main/docker/Dockerfile.native-distroless -t quarkus/rest-fights .",
+      "from_docs": true,
+      "configured_in": "rest-fights/src/main/docker/Dockerfile.native-distroless:17",
+      "before": [
+        {
+          "root": "rest-fights",
+          "argv": [
+            "./mvnw",
+            "package",
+            "-Pnative"
+          ],
+          "declared_in": "rest-fights/src/main/docker/Dockerfile.native-distroless:6"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-fights/src/main/docker/Dockerfile.native-distroless:10"
+          }
+        ]
+      },
+      "what": "Builds the native image on the distroless base of rest-fights from the packaged application.",
+      "note": "The command is in a comment of the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "io.quarkus.sample.super-heroes:rest-heroes",
+      "root": "rest-heroes",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "src/main/docker/Dockerfile.jvm",
+        "-t",
+        "quarkus/rest-heroes-jvm25",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rest-heroes/src/main/docker/Dockerfile.jvm:10",
+      "has": "docker build -f src/main/docker/Dockerfile.jvm -t quarkus/rest-heroes-jvm25 .",
+      "from_docs": true,
+      "configured_in": "rest-heroes/src/main/docker/Dockerfile.jvm:81",
+      "before": [
+        {
+          "root": "rest-heroes",
+          "argv": [
+            "./mvnw",
+            "package"
+          ],
+          "declared_in": "rest-heroes/src/main/docker/Dockerfile.jvm:6"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-heroes/src/main/docker/Dockerfile.jvm:10"
+          }
+        ]
+      },
+      "what": "Builds the JVM image of rest-heroes from the packaged application.",
+      "note": "The command is in a comment of the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "io.quarkus.sample.super-heroes:rest-heroes",
+      "root": "rest-heroes",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "src/main/docker/Dockerfile.native",
+        "-t",
+        "quarkus/rest-heroes",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rest-heroes/src/main/docker/Dockerfile.native:13",
+      "has": "docker build -f src/main/docker/Dockerfile.native -t quarkus/rest-heroes .",
+      "from_docs": true,
+      "configured_in": "rest-heroes/src/main/docker/Dockerfile.native:20",
+      "before": [
+        {
+          "root": "rest-heroes",
+          "argv": [
+            "./mvnw",
+            "package",
+            "-Pnative"
+          ],
+          "declared_in": "rest-heroes/src/main/docker/Dockerfile.native:9"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-heroes/src/main/docker/Dockerfile.native:13"
+          }
+        ]
+      },
+      "what": "Builds the native image of rest-heroes from the packaged application.",
+      "note": "The command is in a comment of the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "io.quarkus.sample.super-heroes:rest-heroes",
+      "root": "rest-heroes",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "src/main/docker/Dockerfile.native-distroless",
+        "-t",
+        "quarkus/rest-heroes",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rest-heroes/src/main/docker/Dockerfile.native-distroless:10",
+      "has": "docker build -f src/main/docker/Dockerfile.native-distroless -t quarkus/rest-heroes .",
+      "from_docs": true,
+      "configured_in": "rest-heroes/src/main/docker/Dockerfile.native-distroless:17",
+      "before": [
+        {
+          "root": "rest-heroes",
+          "argv": [
+            "./mvnw",
+            "package",
+            "-Pnative"
+          ],
+          "declared_in": "rest-heroes/src/main/docker/Dockerfile.native-distroless:6"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-heroes/src/main/docker/Dockerfile.native-distroless:10"
+          }
+        ]
+      },
+      "what": "Builds the native image on the distroless base of rest-heroes from the packaged application.",
+      "note": "The command is in a comment of the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "io.quarkus.sample.super-heroes:rest-narration",
+      "root": "rest-narration",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "src/main/docker/Dockerfile.jvm",
+        "-t",
+        "quarkus/rest-narration-jvm25",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rest-narration/src/main/docker/Dockerfile.jvm:10",
+      "has": "docker build -f src/main/docker/Dockerfile.jvm -t quarkus/rest-narration-jvm25 .",
+      "from_docs": true,
+      "configured_in": "rest-narration/src/main/docker/Dockerfile.jvm:81",
+      "before": [
+        {
+          "root": "rest-narration",
+          "argv": [
+            "./mvnw",
+            "package"
+          ],
+          "declared_in": "rest-narration/src/main/docker/Dockerfile.jvm:6"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-narration/src/main/docker/Dockerfile.jvm:10"
+          }
+        ]
+      },
+      "what": "Builds the JVM image of rest-narration from the packaged application.",
+      "note": "The command is in a comment of the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "io.quarkus.sample.super-heroes:rest-narration",
+      "root": "rest-narration",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "src/main/docker/Dockerfile.native",
+        "-t",
+        "quarkus/rest-narration",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rest-narration/src/main/docker/Dockerfile.native:13",
+      "has": "docker build -f src/main/docker/Dockerfile.native -t quarkus/rest-narration .",
+      "from_docs": true,
+      "configured_in": "rest-narration/src/main/docker/Dockerfile.native:20",
+      "before": [
+        {
+          "root": "rest-narration",
+          "argv": [
+            "./mvnw",
+            "package",
+            "-Pnative"
+          ],
+          "declared_in": "rest-narration/src/main/docker/Dockerfile.native:9"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-narration/src/main/docker/Dockerfile.native:13"
+          }
+        ]
+      },
+      "what": "Builds the native image of rest-narration from the packaged application.",
+      "note": "The command is in a comment of the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "io.quarkus.sample.super-heroes:rest-narration",
+      "root": "rest-narration",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "src/main/docker/Dockerfile.native-distroless",
+        "-t",
+        "quarkus/rest-narration",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rest-narration/src/main/docker/Dockerfile.native-distroless:10",
+      "has": "docker build -f src/main/docker/Dockerfile.native-distroless -t quarkus/rest-narration .",
+      "from_docs": true,
+      "configured_in": "rest-narration/src/main/docker/Dockerfile.native-distroless:17",
+      "before": [
+        {
+          "root": "rest-narration",
+          "argv": [
+            "./mvnw",
+            "package",
+            "-Pnative"
+          ],
+          "declared_in": "rest-narration/src/main/docker/Dockerfile.native-distroless:6"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-narration/src/main/docker/Dockerfile.native-distroless:10"
+          }
+        ]
+      },
+      "what": "Builds the native image on the distroless base of rest-narration from the packaged application.",
+      "note": "The command is in a comment of the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "io.quarkus.sample.super-heroes:rest-villains",
+      "root": "rest-villains",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "src/main/docker/Dockerfile.jvm",
+        "-t",
+        "quarkus/rest-villains-jvm25",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rest-villains/src/main/docker/Dockerfile.jvm:10",
+      "has": "docker build -f src/main/docker/Dockerfile.jvm -t quarkus/rest-villains-jvm25 .",
+      "from_docs": true,
+      "configured_in": "rest-villains/src/main/docker/Dockerfile.jvm:81",
+      "before": [
+        {
+          "root": "rest-villains",
+          "argv": [
+            "./mvnw",
+            "package"
+          ],
+          "declared_in": "rest-villains/src/main/docker/Dockerfile.jvm:6"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-villains/src/main/docker/Dockerfile.jvm:10"
+          }
+        ]
+      },
+      "what": "Builds the JVM image of rest-villains from the packaged application.",
+      "note": "The command is in a comment of the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "io.quarkus.sample.super-heroes:rest-villains",
+      "root": "rest-villains",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "src/main/docker/Dockerfile.native",
+        "-t",
+        "quarkus/rest-villains",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rest-villains/src/main/docker/Dockerfile.native:13",
+      "has": "docker build -f src/main/docker/Dockerfile.native -t quarkus/rest-villains .",
+      "from_docs": true,
+      "configured_in": "rest-villains/src/main/docker/Dockerfile.native:20",
+      "before": [
+        {
+          "root": "rest-villains",
+          "argv": [
+            "./mvnw",
+            "package",
+            "-Pnative"
+          ],
+          "declared_in": "rest-villains/src/main/docker/Dockerfile.native:9"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-villains/src/main/docker/Dockerfile.native:13"
+          }
+        ]
+      },
+      "what": "Builds the native image of rest-villains from the packaged application.",
+      "note": "The command is in a comment of the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "io.quarkus.sample.super-heroes:rest-villains",
+      "root": "rest-villains",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "src/main/docker/Dockerfile.native-distroless",
+        "-t",
+        "quarkus/rest-villains",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rest-villains/src/main/docker/Dockerfile.native-distroless:10",
+      "has": "docker build -f src/main/docker/Dockerfile.native-distroless -t quarkus/rest-villains .",
+      "from_docs": true,
+      "configured_in": "rest-villains/src/main/docker/Dockerfile.native-distroless:17",
+      "before": [
+        {
+          "root": "rest-villains",
+          "argv": [
+            "./mvnw",
+            "package",
+            "-Pnative"
+          ],
+          "declared_in": "rest-villains/src/main/docker/Dockerfile.native-distroless:6"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-villains/src/main/docker/Dockerfile.native-distroless:10"
+          }
+        ]
+      },
+      "what": "Builds the native image on the distroless base of rest-villains from the packaged application.",
+      "note": "The command is in a comment of the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "io.quarkus.sample.super-heroes:ui-super-heroes",
+      "root": "ui-super-heroes",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "src/main/docker/Dockerfile.jvm",
+        "-t",
+        "quarkus/ui-super-heroes-jvm25",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui-super-heroes/src/main/docker/Dockerfile.jvm:10",
+      "has": "docker build -f src/main/docker/Dockerfile.jvm -t quarkus/ui-super-heroes-jvm25 .",
+      "from_docs": true,
+      "configured_in": "ui-super-heroes/src/main/docker/Dockerfile.jvm:81",
+      "before": [
+        {
+          "root": "ui-super-heroes",
+          "argv": [
+            "./mvnw",
+            "package"
+          ],
+          "declared_in": "ui-super-heroes/src/main/docker/Dockerfile.jvm:6"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "ui-super-heroes/src/main/docker/Dockerfile.jvm:10"
+          }
+        ]
+      },
+      "what": "Builds the JVM image of ui-super-heroes from the packaged application.",
+      "note": "The command is in a comment of the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "io.quarkus.sample.super-heroes:ui-super-heroes",
+      "root": "ui-super-heroes",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "src/main/docker/Dockerfile.native",
+        "-t",
+        "quarkus/ui-super-heroes",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui-super-heroes/src/main/docker/Dockerfile.native:10",
+      "has": "docker build -f src/main/docker/Dockerfile.native -t quarkus/ui-super-heroes .",
+      "from_docs": true,
+      "configured_in": "ui-super-heroes/src/main/docker/Dockerfile.native:17",
+      "before": [
+        {
+          "root": "ui-super-heroes",
+          "argv": [
+            "./mvnw",
+            "package",
+            "-Pnative"
+          ],
+          "declared_in": "ui-super-heroes/src/main/docker/Dockerfile.native:6"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "ui-super-heroes/src/main/docker/Dockerfile.native:10"
+          }
+        ]
+      },
+      "what": "Builds the native image of ui-super-heroes from the packaged application.",
+      "note": "The command is in a comment of the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "io.quarkus.sample.super-heroes:ui-super-heroes",
+      "root": "ui-super-heroes",
+      "argv": [
+        "docker",
+        "build",
+        "-f",
+        "src/main/docker/Dockerfile.native-micro",
+        "-t",
+        "quarkus/ui-super-heroes",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui-super-heroes/src/main/docker/Dockerfile.native-micro:13",
+      "has": "docker build -f src/main/docker/Dockerfile.native-micro -t quarkus/ui-super-heroes .",
+      "from_docs": true,
+      "configured_in": "ui-super-heroes/src/main/docker/Dockerfile.native-micro:20",
+      "before": [
+        {
+          "root": "ui-super-heroes",
+          "argv": [
+            "./mvnw",
+            "package",
+            "-Pnative"
+          ],
+          "declared_in": "ui-super-heroes/src/main/docker/Dockerfile.native-micro:9"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "ui-super-heroes/src/main/docker/Dockerfile.native-micro:13"
+          }
+        ]
+      },
+      "what": "Builds the native image from Dockerfile.native-micro of ui-super-heroes from the packaged application.",
+      "note": "The command is in a comment of the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "starts",
       "unit": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
       "interface": "Battle UI",
@@ -2105,7 +3184,9 @@
       "has": "./mvnw quarkus:dev",
       "also_in": [
         "docs/src/main/resources/content/rest-heroes.md:69",
-        "docs/src/main/resources/content/running-locally.md:59"
+        "docs/src/main/resources/content/running-locally.md:59",
+        "README.md:35",
+        "CLAUDE.md:37"
       ],
       "from_docs": true,
       "configured_in": "rest-heroes/pom.xml:173",
@@ -2196,6 +3277,57 @@
         ]
       },
       "what": "Starts the service in dev mode, with MongoDB, Kafka and the registry from Dev Services and Microcks in place of the downstream services.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "io.quarkus.sample.super-heroes:rest-fights",
+      "root": "rest-fights",
+      "argv": [
+        "./mvnw",
+        "quarkus:dev",
+        "-Dquarkus.profile=no-microcks"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-fights.md:140",
+      "has": "-Dquarkus.profile=no-microcks",
+      "from_docs": true,
+      "configured_in": "rest-fights/src/main/resources/application.properties:92",
+      "port": 8082,
+      "port_in": "rest-fights/src/main/resources/application.properties:10",
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "rest-fights/pom.xml:16"
+          },
+          {
+            "name": "docker",
+            "at": "docs/src/main/resources/content/running-locally.md:62"
+          }
+        ],
+        "services": [
+          {
+            "name": "rest-heroes",
+            "at": "docs/src/main/resources/content/rest-fights.md:148"
+          },
+          {
+            "name": "rest-villains",
+            "at": "docs/src/main/resources/content/rest-fights.md:148"
+          },
+          {
+            "name": "rest-narration",
+            "at": "docs/src/main/resources/content/rest-fights.md:148"
+          },
+          {
+            "name": "grpc-locations",
+            "at": "docs/src/main/resources/content/rest-fights.md:148"
+          }
+        ]
+      },
+      "what": "Starts the service in dev mode with live calls to its downstream services, without Microcks.",
+      "note": "The documentation names only the option, to add to any form of the dev command.",
       "in_daodan": "not measured"
     },
     {
@@ -2436,7 +3568,10 @@
       },
       "what": "Starts the published image of the front end.",
       "note": "The image tags named elsewhere are java25-latest and native-latest; no workflow publishes the tag latest.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/src/main/resources/content/ui-super-heroes.md:86"
+      ]
     },
     {
       "kind": "starts",
@@ -2715,6 +3850,13 @@
     {
       "kind": "starts",
       "unit": "io.quarkus.sample.super-heroes:rest-fights",
+      "targets": [
+        "io.quarkus.sample.super-heroes:rest-fights",
+        "io.quarkus.sample.super-heroes:rest-heroes",
+        "io.quarkus.sample.super-heroes:rest-villains",
+        "io.quarkus.sample.super-heroes:rest-narration",
+        "io.quarkus.sample.super-heroes:grpc-locations"
+      ],
       "root": "rest-fights",
       "argv": [
         "docker",
@@ -2765,6 +3907,13 @@
     {
       "kind": "starts",
       "unit": "io.quarkus.sample.super-heroes:rest-fights",
+      "targets": [
+        "io.quarkus.sample.super-heroes:rest-fights",
+        "io.quarkus.sample.super-heroes:rest-heroes",
+        "io.quarkus.sample.super-heroes:rest-villains",
+        "io.quarkus.sample.super-heroes:rest-narration",
+        "io.quarkus.sample.super-heroes:grpc-locations"
+      ],
       "root": "rest-fights",
       "argv": [
         "docker",
@@ -2786,8 +3935,14 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
-      "unit": "io.quarkus.sample.super-heroes:rest-fights",
+      "kind": "starts",
+      "unit": "io.quarkus.sample.super-heroes:rest-heroes",
+      "targets": [
+        "io.quarkus.sample.super-heroes:rest-heroes",
+        "io.quarkus.sample.super-heroes:rest-villains",
+        "io.quarkus.sample.super-heroes:rest-narration",
+        "io.quarkus.sample.super-heroes:grpc-locations"
+      ],
       "root": ".",
       "argv": [
         "docker",
@@ -2809,12 +3964,42 @@
       "has": "docker compose -f rest-heroes/deploy/docker-compose/java25.yml",
       "from_docs": true,
       "configured_in": "rest-heroes/deploy/docker-compose/java25.yml:21",
+      "port": 8083,
+      "port_in": "rest-heroes/deploy/docker-compose/java25.yml:26",
+      "ports": [
+        {
+          "service": "rest-heroes-java25",
+          "port": 8083,
+          "port_in": "rest-heroes/deploy/docker-compose/java25.yml:26"
+        },
+        {
+          "service": "rest-villains-java25",
+          "port": 8084,
+          "port_in": "rest-villains/deploy/docker-compose/java25.yml:26"
+        },
+        {
+          "service": "rest-narration-java25",
+          "port": 8087,
+          "port_in": "rest-narration/deploy/docker-compose/java25.yml:12"
+        },
+        {
+          "service": "grpc-locations-java25",
+          "port": 8089,
+          "port_in": "grpc-locations/deploy/docker-compose/java25.yml:28"
+        }
+      ],
       "what": "Starts only the downstream services, for a fight service under development.",
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
-      "unit": "io.quarkus.sample.super-heroes:rest-fights",
+      "kind": "starts",
+      "unit": "io.quarkus.sample.super-heroes:rest-heroes",
+      "targets": [
+        "io.quarkus.sample.super-heroes:rest-heroes",
+        "io.quarkus.sample.super-heroes:rest-villains",
+        "io.quarkus.sample.super-heroes:rest-narration",
+        "io.quarkus.sample.super-heroes:grpc-locations"
+      ],
       "root": ".",
       "argv": [
         "docker",
@@ -2836,6 +4021,30 @@
       "has": "docker compose -f rest-heroes/deploy/docker-compose/native.yml",
       "from_docs": true,
       "configured_in": "rest-heroes/deploy/docker-compose/native.yml:21",
+      "port": 8083,
+      "port_in": "rest-heroes/deploy/docker-compose/native.yml:26",
+      "ports": [
+        {
+          "service": "rest-heroes-native",
+          "port": 8083,
+          "port_in": "rest-heroes/deploy/docker-compose/native.yml:26"
+        },
+        {
+          "service": "rest-villains-native",
+          "port": 8084,
+          "port_in": "rest-villains/deploy/docker-compose/native.yml:26"
+        },
+        {
+          "service": "rest-narration-native",
+          "port": 8087,
+          "port_in": "rest-narration/deploy/docker-compose/native.yml:12"
+        },
+        {
+          "service": "grpc-locations-java25",
+          "port": 8089,
+          "port_in": "grpc-locations/deploy/docker-compose/java25.yml:28"
+        }
+      ],
       "what": "Starts only the downstream services, native but for the locations.",
       "in_daodan": "not measured"
     },
@@ -3038,7 +4247,10 @@
       "port": 8080,
       "port_in": "ui-super-heroes/deploy/docker-compose/java25.yml:12",
       "what": "Starts the published JVM image of the front end.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/src/main/resources/content/running-locally.md:50"
+      ]
     },
     {
       "kind": "starts",
@@ -3062,7 +4274,10 @@
       "port": 8080,
       "port_in": "ui-super-heroes/deploy/docker-compose/native.yml:12",
       "what": "Starts the published native image of the front end.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/src/main/resources/content/running-locally.md:50"
+      ]
     },
     {
       "kind": "starts",
@@ -3097,6 +4312,56 @@
       "surface": "web",
       "root": "event-statistics",
       "argv": [
+        "docker",
+        "run",
+        "-i",
+        "--rm",
+        "-p",
+        "8085:8085",
+        "quarkus/event-statistics-jvm25"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "event-statistics/src/main/docker/Dockerfile.jvm:14",
+      "has": "docker run -i --rm -p 8085:8085 quarkus/event-statistics-jvm25",
+      "from_docs": true,
+      "configured_in": "event-statistics/src/main/docker/Dockerfile.jvm:105",
+      "port": 8085,
+      "port_in": "event-statistics/src/main/docker/Dockerfile.jvm:14",
+      "before": [
+        {
+          "root": "event-statistics",
+          "argv": [
+            "docker",
+            "build",
+            "-f",
+            "src/main/docker/Dockerfile.jvm",
+            "-t",
+            "quarkus/event-statistics-jvm25",
+            "."
+          ],
+          "declared_in": "event-statistics/src/main/docker/Dockerfile.jvm:10"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "event-statistics/src/main/docker/Dockerfile.jvm:14"
+          }
+        ]
+      },
+      "what": "Starts the JVM image of event-statistics built from its Dockerfile.",
+      "note": "The command is in a comment of the Dockerfile and sets no variable.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "io.quarkus.sample.super-heroes:event-statistics",
+      "interface": "Event Statistics",
+      "surface": "web",
+      "root": "event-statistics",
+      "argv": [
         "./application",
         "-Dquarkus.http.host=0.0.0.0"
       ],
@@ -3110,6 +4375,59 @@
       "port": 8085,
       "port_in": "event-statistics/src/main/docker/Dockerfile.native:27",
       "what": "Starts the service in its native image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "io.quarkus.sample.super-heroes:event-statistics",
+      "interface": "Event Statistics",
+      "surface": "web",
+      "root": "event-statistics",
+      "argv": [
+        "docker",
+        "run",
+        "-i",
+        "--rm",
+        "-p",
+        "8085:8085",
+        "quarkus/event-statistics"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "event-statistics/src/main/docker/Dockerfile.native:17",
+      "has": "docker run -i --rm -p 8085:8085 quarkus/event-statistics",
+      "also_in": [
+        "event-statistics/src/main/docker/Dockerfile.native-distroless:14"
+      ],
+      "from_docs": true,
+      "configured_in": "event-statistics/src/main/docker/Dockerfile.native:30",
+      "port": 8085,
+      "port_in": "event-statistics/src/main/docker/Dockerfile.native:17",
+      "before": [
+        {
+          "root": "event-statistics",
+          "argv": [
+            "docker",
+            "build",
+            "-f",
+            "src/main/docker/Dockerfile.native",
+            "-t",
+            "quarkus/event-statistics",
+            "."
+          ],
+          "declared_in": "event-statistics/src/main/docker/Dockerfile.native:13"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "event-statistics/src/main/docker/Dockerfile.native:17"
+          }
+        ]
+      },
+      "what": "Starts the native image of event-statistics built from its Dockerfile.",
+      "note": "The command is in a comment of the Dockerfile and sets no variable.",
       "in_daodan": "not measured"
     },
     {
@@ -3141,6 +4459,54 @@
       "unit": "io.quarkus.sample.super-heroes:grpc-locations",
       "root": "grpc-locations",
       "argv": [
+        "docker",
+        "run",
+        "-i",
+        "--rm",
+        "-p",
+        "8089:8089",
+        "quarkus/grpc-locations-jvm25"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "grpc-locations/src/main/docker/Dockerfile.jvm:14",
+      "has": "docker run -i --rm -p 8089:8089 quarkus/grpc-locations-jvm25",
+      "from_docs": true,
+      "configured_in": "grpc-locations/src/main/docker/Dockerfile.jvm:105",
+      "port": 8089,
+      "port_in": "grpc-locations/src/main/docker/Dockerfile.jvm:14",
+      "before": [
+        {
+          "root": "grpc-locations",
+          "argv": [
+            "docker",
+            "build",
+            "-f",
+            "src/main/docker/Dockerfile.jvm",
+            "-t",
+            "quarkus/grpc-locations-jvm25",
+            "."
+          ],
+          "declared_in": "grpc-locations/src/main/docker/Dockerfile.jvm:10"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "grpc-locations/src/main/docker/Dockerfile.jvm:14"
+          }
+        ]
+      },
+      "what": "Starts the JVM image of grpc-locations built from its Dockerfile.",
+      "note": "The command is in a comment of the Dockerfile and sets no variable.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "io.quarkus.sample.super-heroes:grpc-locations",
+      "root": "grpc-locations",
+      "argv": [
         "./application",
         "-Dquarkus.http.host=0.0.0.0"
       ],
@@ -3154,6 +4520,57 @@
       "port": 8089,
       "port_in": "grpc-locations/src/main/docker/Dockerfile.native:27",
       "what": "Starts the service in its native image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "io.quarkus.sample.super-heroes:grpc-locations",
+      "root": "grpc-locations",
+      "argv": [
+        "docker",
+        "run",
+        "-i",
+        "--rm",
+        "-p",
+        "8089:8089",
+        "quarkus/grpc-locations"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "grpc-locations/src/main/docker/Dockerfile.native:17",
+      "has": "docker run -i --rm -p 8089:8089 quarkus/grpc-locations",
+      "also_in": [
+        "grpc-locations/src/main/docker/Dockerfile.native-distroless:14"
+      ],
+      "from_docs": true,
+      "configured_in": "grpc-locations/src/main/docker/Dockerfile.native:30",
+      "port": 8089,
+      "port_in": "grpc-locations/src/main/docker/Dockerfile.native:17",
+      "before": [
+        {
+          "root": "grpc-locations",
+          "argv": [
+            "docker",
+            "build",
+            "-f",
+            "src/main/docker/Dockerfile.native",
+            "-t",
+            "quarkus/grpc-locations",
+            "."
+          ],
+          "declared_in": "grpc-locations/src/main/docker/Dockerfile.native:13"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "grpc-locations/src/main/docker/Dockerfile.native:17"
+          }
+        ]
+      },
+      "what": "Starts the native image of grpc-locations built from its Dockerfile.",
+      "note": "The command is in a comment of the Dockerfile and sets no variable.",
       "in_daodan": "not measured"
     },
     {
@@ -3185,6 +4602,54 @@
       "unit": "io.quarkus.sample.super-heroes:rest-fights",
       "root": "rest-fights",
       "argv": [
+        "docker",
+        "run",
+        "-i",
+        "--rm",
+        "-p",
+        "8082:8082",
+        "quarkus/rest-fights-jvm25"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rest-fights/src/main/docker/Dockerfile.jvm:14",
+      "has": "docker run -i --rm -p 8082:8082 quarkus/rest-fights-jvm25",
+      "from_docs": true,
+      "configured_in": "rest-fights/src/main/docker/Dockerfile.jvm:105",
+      "port": 8082,
+      "port_in": "rest-fights/src/main/docker/Dockerfile.jvm:14",
+      "before": [
+        {
+          "root": "rest-fights",
+          "argv": [
+            "docker",
+            "build",
+            "-f",
+            "src/main/docker/Dockerfile.jvm",
+            "-t",
+            "quarkus/rest-fights-jvm25",
+            "."
+          ],
+          "declared_in": "rest-fights/src/main/docker/Dockerfile.jvm:10"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-fights/src/main/docker/Dockerfile.jvm:14"
+          }
+        ]
+      },
+      "what": "Starts the JVM image of rest-fights built from its Dockerfile.",
+      "note": "The command is in a comment of the Dockerfile and sets no variable.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "io.quarkus.sample.super-heroes:rest-fights",
+      "root": "rest-fights",
+      "argv": [
         "./application",
         "-Dquarkus.http.host=0.0.0.0"
       ],
@@ -3198,6 +4663,57 @@
       "port": 8082,
       "port_in": "rest-fights/src/main/docker/Dockerfile.native:27",
       "what": "Starts the service in its native image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "io.quarkus.sample.super-heroes:rest-fights",
+      "root": "rest-fights",
+      "argv": [
+        "docker",
+        "run",
+        "-i",
+        "--rm",
+        "-p",
+        "8082:8082",
+        "quarkus/rest-fights"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rest-fights/src/main/docker/Dockerfile.native:17",
+      "has": "docker run -i --rm -p 8082:8082 quarkus/rest-fights",
+      "also_in": [
+        "rest-fights/src/main/docker/Dockerfile.native-distroless:14"
+      ],
+      "from_docs": true,
+      "configured_in": "rest-fights/src/main/docker/Dockerfile.native:30",
+      "port": 8082,
+      "port_in": "rest-fights/src/main/docker/Dockerfile.native:17",
+      "before": [
+        {
+          "root": "rest-fights",
+          "argv": [
+            "docker",
+            "build",
+            "-f",
+            "src/main/docker/Dockerfile.native",
+            "-t",
+            "quarkus/rest-fights",
+            "."
+          ],
+          "declared_in": "rest-fights/src/main/docker/Dockerfile.native:13"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-fights/src/main/docker/Dockerfile.native:17"
+          }
+        ]
+      },
+      "what": "Starts the native image of rest-fights built from its Dockerfile.",
+      "note": "The command is in a comment of the Dockerfile and sets no variable.",
       "in_daodan": "not measured"
     },
     {
@@ -3233,6 +4749,56 @@
       "surface": "web",
       "root": "rest-heroes",
       "argv": [
+        "docker",
+        "run",
+        "-i",
+        "--rm",
+        "-p",
+        "8083:8083",
+        "quarkus/rest-heroes-jvm25"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rest-heroes/src/main/docker/Dockerfile.jvm:14",
+      "has": "docker run -i --rm -p 8083:8083 quarkus/rest-heroes-jvm25",
+      "from_docs": true,
+      "configured_in": "rest-heroes/src/main/docker/Dockerfile.jvm:105",
+      "port": 8083,
+      "port_in": "rest-heroes/src/main/docker/Dockerfile.jvm:14",
+      "before": [
+        {
+          "root": "rest-heroes",
+          "argv": [
+            "docker",
+            "build",
+            "-f",
+            "src/main/docker/Dockerfile.jvm",
+            "-t",
+            "quarkus/rest-heroes-jvm25",
+            "."
+          ],
+          "declared_in": "rest-heroes/src/main/docker/Dockerfile.jvm:10"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-heroes/src/main/docker/Dockerfile.jvm:14"
+          }
+        ]
+      },
+      "what": "Starts the JVM image of rest-heroes built from its Dockerfile.",
+      "note": "The command is in a comment of the Dockerfile and sets no variable.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "io.quarkus.sample.super-heroes:rest-heroes",
+      "interface": "Heroes List",
+      "surface": "web",
+      "root": "rest-heroes",
+      "argv": [
         "./application",
         "-Dquarkus.http.host=0.0.0.0"
       ],
@@ -3246,6 +4812,59 @@
       "port": 8083,
       "port_in": "rest-heroes/src/main/docker/Dockerfile.native:27",
       "what": "Starts the service in its native image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "io.quarkus.sample.super-heroes:rest-heroes",
+      "interface": "Heroes List",
+      "surface": "web",
+      "root": "rest-heroes",
+      "argv": [
+        "docker",
+        "run",
+        "-i",
+        "--rm",
+        "-p",
+        "8083:8083",
+        "quarkus/rest-heroes"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rest-heroes/src/main/docker/Dockerfile.native:17",
+      "has": "docker run -i --rm -p 8083:8083 quarkus/rest-heroes",
+      "also_in": [
+        "rest-heroes/src/main/docker/Dockerfile.native-distroless:14"
+      ],
+      "from_docs": true,
+      "configured_in": "rest-heroes/src/main/docker/Dockerfile.native:30",
+      "port": 8083,
+      "port_in": "rest-heroes/src/main/docker/Dockerfile.native:17",
+      "before": [
+        {
+          "root": "rest-heroes",
+          "argv": [
+            "docker",
+            "build",
+            "-f",
+            "src/main/docker/Dockerfile.native",
+            "-t",
+            "quarkus/rest-heroes",
+            "."
+          ],
+          "declared_in": "rest-heroes/src/main/docker/Dockerfile.native:13"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-heroes/src/main/docker/Dockerfile.native:17"
+          }
+        ]
+      },
+      "what": "Starts the native image of rest-heroes built from its Dockerfile.",
+      "note": "The command is in a comment of the Dockerfile and sets no variable.",
       "in_daodan": "not measured"
     },
     {
@@ -3277,6 +4896,54 @@
       "unit": "io.quarkus.sample.super-heroes:rest-narration",
       "root": "rest-narration",
       "argv": [
+        "docker",
+        "run",
+        "-i",
+        "--rm",
+        "-p",
+        "8087:8087",
+        "quarkus/rest-narration-jvm25"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rest-narration/src/main/docker/Dockerfile.jvm:14",
+      "has": "docker run -i --rm -p 8087:8087 quarkus/rest-narration-jvm25",
+      "from_docs": true,
+      "configured_in": "rest-narration/src/main/docker/Dockerfile.jvm:105",
+      "port": 8087,
+      "port_in": "rest-narration/src/main/docker/Dockerfile.jvm:14",
+      "before": [
+        {
+          "root": "rest-narration",
+          "argv": [
+            "docker",
+            "build",
+            "-f",
+            "src/main/docker/Dockerfile.jvm",
+            "-t",
+            "quarkus/rest-narration-jvm25",
+            "."
+          ],
+          "declared_in": "rest-narration/src/main/docker/Dockerfile.jvm:10"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-narration/src/main/docker/Dockerfile.jvm:14"
+          }
+        ]
+      },
+      "what": "Starts the JVM image of rest-narration built from its Dockerfile.",
+      "note": "The command is in a comment of the Dockerfile and sets no variable.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "io.quarkus.sample.super-heroes:rest-narration",
+      "root": "rest-narration",
+      "argv": [
         "./application",
         "-Dquarkus.http.host=0.0.0.0"
       ],
@@ -3290,6 +4957,57 @@
       "port": 8087,
       "port_in": "rest-narration/src/main/docker/Dockerfile.native:27",
       "what": "Starts the service in its native image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "io.quarkus.sample.super-heroes:rest-narration",
+      "root": "rest-narration",
+      "argv": [
+        "docker",
+        "run",
+        "-i",
+        "--rm",
+        "-p",
+        "8087:8087",
+        "quarkus/rest-narration"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rest-narration/src/main/docker/Dockerfile.native:17",
+      "has": "docker run -i --rm -p 8087:8087 quarkus/rest-narration",
+      "also_in": [
+        "rest-narration/src/main/docker/Dockerfile.native-distroless:14"
+      ],
+      "from_docs": true,
+      "configured_in": "rest-narration/src/main/docker/Dockerfile.native:30",
+      "port": 8087,
+      "port_in": "rest-narration/src/main/docker/Dockerfile.native:17",
+      "before": [
+        {
+          "root": "rest-narration",
+          "argv": [
+            "docker",
+            "build",
+            "-f",
+            "src/main/docker/Dockerfile.native",
+            "-t",
+            "quarkus/rest-narration",
+            "."
+          ],
+          "declared_in": "rest-narration/src/main/docker/Dockerfile.native:13"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-narration/src/main/docker/Dockerfile.native:17"
+          }
+        ]
+      },
+      "what": "Starts the native image of rest-narration built from its Dockerfile.",
+      "note": "The command is in a comment of the Dockerfile and sets no variable.",
       "in_daodan": "not measured"
     },
     {
@@ -3325,6 +5043,56 @@
       "surface": "web",
       "root": "rest-villains",
       "argv": [
+        "docker",
+        "run",
+        "-i",
+        "--rm",
+        "-p",
+        "8084:8084",
+        "quarkus/rest-villains-jvm25"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rest-villains/src/main/docker/Dockerfile.jvm:14",
+      "has": "docker run -i --rm -p 8084:8084 quarkus/rest-villains-jvm25",
+      "from_docs": true,
+      "configured_in": "rest-villains/src/main/docker/Dockerfile.jvm:105",
+      "port": 8084,
+      "port_in": "rest-villains/src/main/docker/Dockerfile.jvm:14",
+      "before": [
+        {
+          "root": "rest-villains",
+          "argv": [
+            "docker",
+            "build",
+            "-f",
+            "src/main/docker/Dockerfile.jvm",
+            "-t",
+            "quarkus/rest-villains-jvm25",
+            "."
+          ],
+          "declared_in": "rest-villains/src/main/docker/Dockerfile.jvm:10"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-villains/src/main/docker/Dockerfile.jvm:14"
+          }
+        ]
+      },
+      "what": "Starts the JVM image of rest-villains built from its Dockerfile.",
+      "note": "The command is in a comment of the Dockerfile and sets no variable.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "io.quarkus.sample.super-heroes:rest-villains",
+      "interface": "Villains List",
+      "surface": "web",
+      "root": "rest-villains",
+      "argv": [
         "./application",
         "-Dquarkus.http.host=0.0.0.0"
       ],
@@ -3338,6 +5106,59 @@
       "port": 8084,
       "port_in": "rest-villains/src/main/docker/Dockerfile.native:27",
       "what": "Starts the service in its native image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "io.quarkus.sample.super-heroes:rest-villains",
+      "interface": "Villains List",
+      "surface": "web",
+      "root": "rest-villains",
+      "argv": [
+        "docker",
+        "run",
+        "-i",
+        "--rm",
+        "-p",
+        "8084:8084",
+        "quarkus/rest-villains"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rest-villains/src/main/docker/Dockerfile.native:17",
+      "has": "docker run -i --rm -p 8084:8084 quarkus/rest-villains",
+      "also_in": [
+        "rest-villains/src/main/docker/Dockerfile.native-distroless:14"
+      ],
+      "from_docs": true,
+      "configured_in": "rest-villains/src/main/docker/Dockerfile.native:30",
+      "port": 8084,
+      "port_in": "rest-villains/src/main/docker/Dockerfile.native:17",
+      "before": [
+        {
+          "root": "rest-villains",
+          "argv": [
+            "docker",
+            "build",
+            "-f",
+            "src/main/docker/Dockerfile.native",
+            "-t",
+            "quarkus/rest-villains",
+            "."
+          ],
+          "declared_in": "rest-villains/src/main/docker/Dockerfile.native:13"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "rest-villains/src/main/docker/Dockerfile.native:17"
+          }
+        ]
+      },
+      "what": "Starts the native image of rest-villains built from its Dockerfile.",
+      "note": "The command is in a comment of the Dockerfile and sets no variable.",
       "in_daodan": "not measured"
     },
     {
@@ -3373,6 +5194,59 @@
       "surface": "web",
       "root": "ui-super-heroes",
       "argv": [
+        "docker",
+        "run",
+        "-i",
+        "--rm",
+        "-p",
+        "8080:8080",
+        "quarkus/ui-super-heroes-jvm25"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui-super-heroes/src/main/docker/Dockerfile.jvm:14",
+      "has": "docker run -i --rm -p 8080:8080 quarkus/ui-super-heroes-jvm25",
+      "also_in": [
+        "ui-super-heroes/src/main/docker/Dockerfile.jvm:21"
+      ],
+      "from_docs": true,
+      "configured_in": "ui-super-heroes/src/main/docker/Dockerfile.jvm:105",
+      "port": 8080,
+      "port_in": "ui-super-heroes/src/main/docker/Dockerfile.jvm:14",
+      "before": [
+        {
+          "root": "ui-super-heroes",
+          "argv": [
+            "docker",
+            "build",
+            "-f",
+            "src/main/docker/Dockerfile.jvm",
+            "-t",
+            "quarkus/ui-super-heroes-jvm25",
+            "."
+          ],
+          "declared_in": "ui-super-heroes/src/main/docker/Dockerfile.jvm:10"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "ui-super-heroes/src/main/docker/Dockerfile.jvm:14"
+          }
+        ]
+      },
+      "what": "Starts the JVM image of ui-super-heroes built from its Dockerfile.",
+      "note": "The command is in a comment of the Dockerfile and sets no variable. The second place offers it as the way to open the debug port, but opens none.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "io.quarkus.sample.super-heroes:ui-super-heroes",
+      "interface": "Battle UI",
+      "surface": "web",
+      "root": "ui-super-heroes",
+      "argv": [
         "./application",
         "-Dquarkus.http.host=0.0.0.0"
       ],
@@ -3386,6 +5260,59 @@
       "port": 8080,
       "port_in": "ui-super-heroes/src/main/docker/Dockerfile.native:24",
       "what": "Starts the front end in its native image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "io.quarkus.sample.super-heroes:ui-super-heroes",
+      "interface": "Battle UI",
+      "surface": "web",
+      "root": "ui-super-heroes",
+      "argv": [
+        "docker",
+        "run",
+        "-i",
+        "--rm",
+        "-p",
+        "8080:8080",
+        "quarkus/ui-super-heroes"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "ui-super-heroes/src/main/docker/Dockerfile.native:14",
+      "has": "docker run -i --rm -p 8080:8080 quarkus/ui-super-heroes",
+      "also_in": [
+        "ui-super-heroes/src/main/docker/Dockerfile.native-micro:17"
+      ],
+      "from_docs": true,
+      "configured_in": "ui-super-heroes/src/main/docker/Dockerfile.native:27",
+      "port": 8080,
+      "port_in": "ui-super-heroes/src/main/docker/Dockerfile.native:14",
+      "before": [
+        {
+          "root": "ui-super-heroes",
+          "argv": [
+            "docker",
+            "build",
+            "-f",
+            "src/main/docker/Dockerfile.native",
+            "-t",
+            "quarkus/ui-super-heroes",
+            "."
+          ],
+          "declared_in": "ui-super-heroes/src/main/docker/Dockerfile.native:10"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "ui-super-heroes/src/main/docker/Dockerfile.native:14"
+          }
+        ]
+      },
+      "what": "Starts the native image of ui-super-heroes built from its Dockerfile.",
+      "note": "The command is in a comment of the Dockerfile and sets no variable.",
       "in_daodan": "not measured"
     },
     {
@@ -3608,27 +5535,6 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "starts",
-      "unit": null,
-      "whole_system": true,
-      "root": ".",
-      "argv": [
-        "kubectl",
-        "apply",
-        "-f",
-        "deploy/k8s/java25-minikube.yml"
-      ],
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "docs/src/main/resources/content/deploying.md:26",
-      "has": "kubectl apply -f deploy/k8s/java25-minikube.yml",
-      "from_docs": true,
-      "port": null,
-      "what": "Deploys the whole system to Minikube from the generated descriptor.",
-      "note": "The same folder has the descriptors of the JVM and native images for Kubernetes, OpenShift and Knative; they hold Secret manifests and were not opened.",
-      "in_daodan": "not measured"
-    },
-    {
       "kind": "prepares",
       "unit": null,
       "whole_system": true,
@@ -3649,10 +5555,88 @@
       "from_docs": true,
       "configured_in": "deploy/helm/kubernetes/Chart.yaml:1",
       "what": "Fetches the charts of the services into the umbrella chart.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "docs/src/main/resources/content/deploying.md:60"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "io.quarkus.sample.super-heroes:event-statistics",
+        "io.quarkus.sample.super-heroes:grpc-locations",
+        "io.quarkus.sample.super-heroes:rest-fights",
+        "io.quarkus.sample.super-heroes:rest-heroes",
+        "io.quarkus.sample.super-heroes:rest-narration",
+        "io.quarkus.sample.super-heroes:rest-villains",
+        "io.quarkus.sample.super-heroes:ui-super-heroes"
+      ],
+      "root": ".",
+      "argv": [
+        "scripts/generate-k8s-helm-resources.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/create-deploy-resources.yml:54",
+      "has": "scripts/generate-k8s-helm-resources.sh",
+      "configured_in": "scripts/generate-k8s-helm-resources.sh:1",
+      "also_in": [
+        "scripts/README.md:8"
+      ],
+      "what": "Packages the seven services with the Kubernetes extensions and writes the cluster descriptors and the Helm charts of deploy and of each service.",
+      "note": "The workflow then opens and merges a pull request with the files (create-deploy-resources.yml:92 to :110).",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": ".github/workflows/create-deploy-resources.yml:48"
+          },
+          {
+            "name": "yq",
+            "at": "scripts/generate-k8s-helm-resources.sh:38"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "io.quarkus.sample.super-heroes:event-statistics",
+        "io.quarkus.sample.super-heroes:grpc-locations",
+        "io.quarkus.sample.super-heroes:rest-fights",
+        "io.quarkus.sample.super-heroes:rest-heroes",
+        "io.quarkus.sample.super-heroes:rest-narration",
+        "io.quarkus.sample.super-heroes:rest-villains",
+        "io.quarkus.sample.super-heroes:ui-super-heroes"
+      ],
+      "root": ".",
+      "argv": [
+        "scripts/generate-docker-compose-resources.sh"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/create-deploy-resources.yml:58",
+      "has": "scripts/generate-docker-compose-resources.sh",
+      "configured_in": "scripts/generate-docker-compose-resources.sh:1",
+      "also_in": [
+        "scripts/README.md:7"
+      ],
+      "what": "Writes the Compose files, the database scripts and the dashboards of deploy/docker-compose and of each service from their sources under src/main/docker-compose and monitoring.",
+      "note": "The workflow then opens and merges a pull request with the files (create-deploy-resources.yml:92 to :110).",
       "in_daodan": "not measured"
     },
     {
-      "kind": "starts",
+      "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "root": ".",
@@ -3670,7 +5654,7 @@
       "has": "helm install super-heroes deploy/helm/kubernetes -f deploy/helm/kubernetes/values-java25.yaml",
       "from_docs": true,
       "configured_in": "deploy/helm/kubernetes/Chart.yaml:1",
-      "port": null,
+      "port": 80,
       "before": [
         {
           "root": ".",
@@ -3684,10 +5668,20 @@
         }
       ],
       "what": "Deploys the whole system with Helm from the JVM images.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "port_in": "ui-super-heroes/deploy/helm/kubernetes/templates/service.yaml:25",
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "docs/src/main/resources/content/deploying.md:61"
+          }
+        ]
+      },
+      "note": "The port is that of the Service of the Battle UI, which its Ingress exposes; kubernetes can be replaced by openshift, minikube or knative (deploying.md:71)."
     },
     {
-      "kind": "starts",
+      "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "root": ".",
@@ -3705,7 +5699,7 @@
       "has": "helm install super-heroes deploy/helm/kubernetes -f deploy/helm/kubernetes/values-native.yaml",
       "from_docs": true,
       "configured_in": "deploy/helm/kubernetes/Chart.yaml:1",
-      "port": null,
+      "port": 80,
       "before": [
         {
           "root": ".",
@@ -3719,7 +5713,17 @@
         }
       ],
       "what": "Deploys the whole system with Helm from the native images.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "port_in": "ui-super-heroes/deploy/helm/kubernetes/templates/service.yaml:25",
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "docs/src/main/resources/content/deploying.md:68"
+          }
+        ]
+      },
+      "note": "The port is that of the Service of the Battle UI, which its Ingress exposes; kubernetes can be replaced by openshift, minikube or knative (deploying.md:71)."
     },
     {
       "kind": "tests",
@@ -3852,6 +5856,45 @@
       },
       "what": "Starts the JVM image with the debug port open.",
       "note": "The command is in a comment of the Dockerfile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "io.quarkus.sample.super-heroes:rest-fights",
+      "root": "rest-fights",
+      "argv": [
+        "./mvnw",
+        "quarkus:remote-dev",
+        "-DskipTests",
+        "-Dquarkus.live-reload.url=\"http://$(oc get route rest-fights -o jsonpath={.spec.host})\"",
+        "-Dquarkus.profile=remotedevclient"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rest-fights/src/main/resources/application.properties:209",
+      "has": "./mvnw quarkus:remote-dev -DskipTests",
+      "from_docs": true,
+      "configured_in": "rest-fights/src/main/resources/application.properties:176",
+      "before": [
+        {
+          "root": "rest-fights",
+          "argv": [
+            "./deploy-for-remote-dev.sh"
+          ],
+          "declared_in": "rest-fights/deploy-for-remote-dev.sh:5"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "oc",
+            "at": "rest-fights/src/main/resources/application.properties:209"
+          }
+        ]
+      },
+      "what": "Attaches the local sources to the rest-fights deployed on OpenShift in dev mode and reloads it at each change.",
+      "note": "The command is in a comment of the configuration.",
       "in_daodan": "not measured"
     },
     {
@@ -4009,9 +6052,8 @@
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
-      "root": ".",
+      "unit": "io.quarkus.sample.super-heroes:ui-super-heroes",
+      "root": "ui-super-heroes",
       "argv": [],
       "launcher": {
         "tool": "github-actions",
@@ -4024,13 +6066,36 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/azure-static-web-apps-orange-rock-0d20a680f.yml:17",
       "has": "Azure/static-web-apps-deploy@v1",
-      "what": "Deploy the Azure Static Web App.",
+      "configured_in": ".github/workflows/azure-static-web-apps-orange-rock-0d20a680f.yml:24",
+      "needs": {
+        "env": [
+          {
+            "name": "AZURE_STATIC_WEB_APPS_API_TOKEN_ORANGE_ROCK_0D20A680F",
+            "at": ".github/workflows/azure-static-web-apps-orange-rock-0d20a680f.yml:19"
+          },
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/azure-static-web-apps-orange-rock-0d20a680f.yml:20"
+          }
+        ]
+      },
+      "what": "Uploads the folder ui-super-heroes to Azure Static Web Apps.",
+      "note": "The job never runs as the file stands: the workflow starts only by hand (line 4) and the job asks for a push or a pull request (line 8). The documentation (automation.md:40) still says that it publishes the documentation site.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
       "unit": null,
       "whole_system": true,
+      "targets": [
+        "io.quarkus.sample.super-heroes:event-statistics",
+        "io.quarkus.sample.super-heroes:grpc-locations",
+        "io.quarkus.sample.super-heroes:rest-fights",
+        "io.quarkus.sample.super-heroes:rest-heroes",
+        "io.quarkus.sample.super-heroes:rest-narration",
+        "io.quarkus.sample.super-heroes:rest-villains",
+        "io.quarkus.sample.super-heroes:ui-super-heroes"
+      ],
       "root": ".",
       "argv": [],
       "launcher": {
@@ -4044,8 +6109,75 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build-push-container-images.yml:286",
-      "has": "docker push",
-      "what": "Push the container image using the working directory selected by the workflow.",
+      "has": "docker push -a",
+      "needs": {
+        "env": [
+          {
+            "name": "QUAY_REPO_USERNAME",
+            "at": ".github/workflows/build-push-container-images.yml:281"
+          },
+          {
+            "name": "QUAY_REPO_TOKEN",
+            "at": ".github/workflows/build-push-container-images.yml:282"
+          },
+          {
+            "name": "IMAGE_BASE_NAME",
+            "at": ".github/workflows/build-push-container-images.yml:4"
+          }
+        ]
+      },
+      "what": "Pushes the images of one service and one architecture, built by the earlier jobs, to quay.io/quarkus-super-heroes.",
+      "note": "Runs every day, by hand or after a build of main, for the services with new commits, and only in the repository quarkusio/quarkus-super-heroes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "io.quarkus.sample.super-heroes:event-statistics",
+        "io.quarkus.sample.super-heroes:grpc-locations",
+        "io.quarkus.sample.super-heroes:rest-fights",
+        "io.quarkus.sample.super-heroes:rest-heroes",
+        "io.quarkus.sample.super-heroes:rest-narration",
+        "io.quarkus.sample.super-heroes:rest-villains",
+        "io.quarkus.sample.super-heroes:ui-super-heroes"
+      ],
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "docker manifest push",
+        "job": "create-app-multiarch-manifests",
+        "step": 4,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-push-container-images.yml:326",
+      "has": "docker manifest push",
+      "needs": {
+        "env": [
+          {
+            "name": "QUAY_REPO_USERNAME",
+            "at": ".github/workflows/build-push-container-images.yml:318"
+          },
+          {
+            "name": "QUAY_REPO_TOKEN",
+            "at": ".github/workflows/build-push-container-images.yml:319"
+          },
+          {
+            "name": "IMAGE_BASE_NAME",
+            "at": ".github/workflows/build-push-container-images.yml:4"
+          },
+          {
+            "name": "CONTAINER_TAG",
+            "at": ".github/workflows/build-push-container-images.yml:312"
+          }
+        ]
+      },
+      "what": "Joins the amd64 and arm64 images of a service in one manifest and pushes it to quay.io under the tag that Compose and the cluster descriptors use.",
       "in_daodan": "not measured"
     },
     {
@@ -4063,9 +6195,21 @@
       "grade": "dichiarato",
       "declared_in": "docs/src/main/resources/content/deploying.md:26",
       "has": "kubectl apply -f deploy/k8s/java25-minikube.yml",
-      "what": "Apply the Java 25 deployment to Minikube.",
+      "what": "Deploys the whole system to Minikube from the generated descriptor, with the JVM images of quay.io.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "configured_in": "deploy/k8s/java25-minikube.yml:1",
+      "port": 30904,
+      "port_in": "deploy/k8s/java25-minikube.yml:2020",
+      "needs": {
+        "tools": [
+          {
+            "name": "kubectl",
+            "at": "docs/src/main/resources/content/deploying.md:26"
+          }
+        ]
+      },
+      "note": "The port is the NodePort of the Battle UI; the Ingress at line 2152 serves it on the port 80 of the ingress controller and sends /api/fights to rest-fights. The same folder has the descriptors of the JVM and native images for Kubernetes (Ingress), OpenShift (Routes, whose host the cluster gives) and Knative; the documentation writes the command only for this one."
     },
     {
       "kind": "deploys",
@@ -4085,7 +6229,15 @@
       "has": "helm install event-statistics deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-java25.yaml",
       "what": "Install the event-statistics Helm release with deploy/helm/kubernetes/values-java25.yaml.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "docs/src/main/resources/content/event-statistics.md:128"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4105,7 +6257,15 @@
       "has": "helm install event-statistics deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-native.yaml",
       "what": "Install the event-statistics Helm release with deploy/helm/kubernetes/values-native.yaml.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "docs/src/main/resources/content/event-statistics.md:134"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4125,7 +6285,18 @@
       "has": "./mvnw clean package -Dquarkus.profile=kubernetes -Dquarkus.kubernetes.deploy=true -DskipTests",
       "what": "Build and deploy event-statistics with the kubernetes profile.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:87"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "event-statistics/pom.xml:15"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4143,6 +6314,21 @@
         "tool": "shell",
         "type": "command",
         "command": "./mvnw clean package -Dquarkus.profile=openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      },
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:88"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "event-statistics/pom.xml:15"
+          },
+          {
+            "name": "oc",
+            "at": "docs/src/main/resources/content/event-statistics.md:146"
+          }
+        ]
       }
     },
     {
@@ -4163,7 +6349,18 @@
       "has": "./mvnw clean package -Dquarkus.profile=minikube -Dquarkus.kubernetes.deploy=true -DskipTests",
       "what": "Build and deploy event-statistics with the minikube profile.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:89"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "event-statistics/pom.xml:15"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4183,7 +6380,18 @@
       "has": "./mvnw clean package -Dquarkus.profile=knative -Dquarkus.kubernetes.deploy=true -DskipTests",
       "what": "Build and deploy event-statistics with the knative profile.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:90"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "event-statistics/pom.xml:15"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4201,6 +6409,21 @@
         "tool": "shell",
         "type": "command",
         "command": "./mvnw clean package -Dquarkus.profile=knative-openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      },
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:91"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "event-statistics/pom.xml:15"
+          },
+          {
+            "name": "oc",
+            "at": "docs/src/main/resources/content/event-statistics.md:149"
+          }
+        ]
       }
     },
     {
@@ -4221,7 +6444,15 @@
       "has": "helm install grpc-locations deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-java25.yaml",
       "what": "Install the grpc-locations Helm release with deploy/helm/kubernetes/values-java25.yaml.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "docs/src/main/resources/content/grpc-locations.md:99"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4241,7 +6472,15 @@
       "has": "helm install grpc-locations deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-native.yaml",
       "what": "Install the grpc-locations Helm release with deploy/helm/kubernetes/values-native.yaml.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "docs/src/main/resources/content/grpc-locations.md:105"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4261,7 +6500,18 @@
       "has": "./mvnw clean package -Dquarkus.profile=kubernetes -Dquarkus.kubernetes.deploy=true -DskipTests",
       "what": "Build and deploy grpc-locations with the kubernetes profile.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:87"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "grpc-locations/pom.xml:14"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4279,6 +6529,21 @@
         "tool": "shell",
         "type": "command",
         "command": "./mvnw clean package -Dquarkus.profile=openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      },
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:88"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "grpc-locations/pom.xml:14"
+          },
+          {
+            "name": "oc",
+            "at": "docs/src/main/resources/content/grpc-locations.md:117"
+          }
+        ]
       }
     },
     {
@@ -4299,7 +6564,18 @@
       "has": "./mvnw clean package -Dquarkus.profile=minikube -Dquarkus.kubernetes.deploy=true -DskipTests",
       "what": "Build and deploy grpc-locations with the minikube profile.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:89"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "grpc-locations/pom.xml:14"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4319,7 +6595,18 @@
       "has": "./mvnw clean package -Dquarkus.profile=knative -Dquarkus.kubernetes.deploy=true -DskipTests",
       "what": "Build and deploy grpc-locations with the knative profile.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:90"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "grpc-locations/pom.xml:14"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4337,6 +6624,21 @@
         "tool": "shell",
         "type": "command",
         "command": "./mvnw clean package -Dquarkus.profile=knative-openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      },
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:91"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "grpc-locations/pom.xml:14"
+          },
+          {
+            "name": "oc",
+            "at": "docs/src/main/resources/content/grpc-locations.md:120"
+          }
+        ]
       }
     },
     {
@@ -4357,7 +6659,15 @@
       "has": "helm install rest-fights deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-java25.yaml",
       "what": "Install the rest-fights Helm release with deploy/helm/kubernetes/values-java25.yaml.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "docs/src/main/resources/content/rest-fights.md:249"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4377,11 +6687,53 @@
       "has": "helm install rest-fights deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-native.yaml",
       "what": "Install the rest-fights Helm release with deploy/helm/kubernetes/values-native.yaml.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "docs/src/main/resources/content/rest-fights.md:255"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "io.quarkus.sample.super-heroes:rest-fights",
+      "root": "rest-fights",
+      "argv": [
+        "helm",
+        "dependency",
+        "update",
+        "deploy/helm/kubernetes-all-downstream"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/main/resources/content/rest-fights.md:261",
+      "has": "helm dependency update deploy/helm/kubernetes-all-downstream",
+      "from_docs": true,
+      "configured_in": "rest-fights/deploy/helm/kubernetes-all-downstream/Chart.yaml:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "docs/src/main/resources/content/rest-fights.md:261"
+          }
+        ]
+      },
+      "what": "Fetches the charts of rest-fights and of its downstream services into the umbrella chart.",
+      "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
       "unit": "io.quarkus.sample.super-heroes:rest-fights",
+      "targets": [
+        "io.quarkus.sample.super-heroes:rest-fights",
+        "io.quarkus.sample.super-heroes:rest-heroes",
+        "io.quarkus.sample.super-heroes:rest-villains",
+        "io.quarkus.sample.super-heroes:rest-narration",
+        "io.quarkus.sample.super-heroes:grpc-locations"
+      ],
       "root": "rest-fights",
       "argv": [
         "helm",
@@ -4397,7 +6749,27 @@
       "has": "helm install super-heroes-fights deploy/helm/kubernetes-all-downstream/ -f deploy/helm/kubernetes-all-downstream/values-java25.yaml",
       "what": "Install the super-heroes-fights Helm release with deploy/helm/kubernetes-all-downstream/values-java25.yaml.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "before": [
+        {
+          "root": "rest-fights",
+          "argv": [
+            "helm",
+            "dependency",
+            "update",
+            "deploy/helm/kubernetes-all-downstream"
+          ],
+          "declared_in": "docs/src/main/resources/content/rest-fights.md:261"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "docs/src/main/resources/content/rest-fights.md:262"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4417,7 +6789,18 @@
       "has": "./mvnw clean package -Dquarkus.profile=kubernetes -Dquarkus.kubernetes.deploy=true -DskipTests",
       "what": "Build and deploy rest-fights with the kubernetes profile.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:87"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "rest-fights/pom.xml:16"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4435,6 +6818,21 @@
         "tool": "shell",
         "type": "command",
         "command": "./mvnw clean package -Dquarkus.profile=openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      },
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:88"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "rest-fights/pom.xml:16"
+          },
+          {
+            "name": "oc",
+            "at": "docs/src/main/resources/content/rest-fights.md:274"
+          }
+        ]
       }
     },
     {
@@ -4455,7 +6853,18 @@
       "has": "./mvnw clean package -Dquarkus.profile=minikube -Dquarkus.kubernetes.deploy=true -DskipTests",
       "what": "Build and deploy rest-fights with the minikube profile.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:89"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "rest-fights/pom.xml:16"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4475,7 +6884,18 @@
       "has": "./mvnw clean package -Dquarkus.profile=knative -Dquarkus.kubernetes.deploy=true -DskipTests",
       "what": "Build and deploy rest-fights with the knative profile.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:90"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "rest-fights/pom.xml:16"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4493,7 +6913,50 @@
         "tool": "shell",
         "type": "command",
         "command": "./mvnw clean package -Dquarkus.profile=knative-openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      },
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:91"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "rest-fights/pom.xml:16"
+          },
+          {
+            "name": "oc",
+            "at": "docs/src/main/resources/content/rest-fights.md:277"
+          }
+        ]
       }
+    },
+    {
+      "kind": "deploys",
+      "unit": "io.quarkus.sample.super-heroes:rest-fights",
+      "root": "rest-fights",
+      "argv": [
+        "./deploy-for-remote-dev.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rest-fights/deploy-for-remote-dev.sh:5",
+      "has": "./mvnw clean package -DskipTests",
+      "configured_in": "rest-fights/src/main/resources/application.properties:207",
+      "needs": {
+        "tools": [
+          {
+            "name": "oc",
+            "at": "rest-fights/deploy-for-remote-dev.sh:8"
+          },
+          {
+            "name": "jq",
+            "at": "rest-fights/deploy-for-remote-dev.sh:9"
+          }
+        ]
+      },
+      "what": "Builds rest-fights as a mutable application with the profile remotedev and deploys it to the current OpenShift project, ready for remote live reload.",
+      "note": "It reads the version of a rest-fights already deployed in the project (lines 9 and 10), so the service must be there first.",
+      "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
@@ -4513,7 +6976,18 @@
       "has": "helm install rest-heroes deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-java25.yaml",
       "what": "Install the rest-heroes Helm release with deploy/helm/kubernetes/values-java25.yaml.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "docs/src/main/resources/content/rest-heroes.md:130"
+          }
+        ]
+      },
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:76"
+      ]
     },
     {
       "kind": "deploys",
@@ -4533,7 +7007,15 @@
       "has": "helm install rest-heroes deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-native.yaml",
       "what": "Install the rest-heroes Helm release with deploy/helm/kubernetes/values-native.yaml.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "docs/src/main/resources/content/rest-heroes.md:136"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4553,7 +7035,18 @@
       "has": "./mvnw clean package -Dquarkus.profile=kubernetes -Dquarkus.kubernetes.deploy=true -DskipTests",
       "what": "Build and deploy rest-heroes with the kubernetes profile.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:87"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "rest-heroes/pom.xml:15"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4571,6 +7064,21 @@
         "tool": "shell",
         "type": "command",
         "command": "./mvnw clean package -Dquarkus.profile=openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      },
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:88"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "rest-heroes/pom.xml:15"
+          },
+          {
+            "name": "oc",
+            "at": "docs/src/main/resources/content/rest-heroes.md:148"
+          }
+        ]
       }
     },
     {
@@ -4591,7 +7099,18 @@
       "has": "./mvnw clean package -Dquarkus.profile=minikube -Dquarkus.kubernetes.deploy=true -DskipTests",
       "what": "Build and deploy rest-heroes with the minikube profile.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:89"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "rest-heroes/pom.xml:15"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4611,7 +7130,18 @@
       "has": "./mvnw clean package -Dquarkus.profile=knative -Dquarkus.kubernetes.deploy=true -DskipTests",
       "what": "Build and deploy rest-heroes with the knative profile.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:90"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "rest-heroes/pom.xml:15"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4629,6 +7159,21 @@
         "tool": "shell",
         "type": "command",
         "command": "./mvnw clean package -Dquarkus.profile=knative-openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      },
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:91"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "rest-heroes/pom.xml:15"
+          },
+          {
+            "name": "oc",
+            "at": "docs/src/main/resources/content/rest-heroes.md:151"
+          }
+        ]
       }
     },
     {
@@ -4649,7 +7194,15 @@
       "has": "helm install rest-narration deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-java25.yaml",
       "what": "Install the rest-narration Helm release with deploy/helm/kubernetes/values-java25.yaml.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "docs/src/main/resources/content/rest-narration.md:137"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4669,7 +7222,15 @@
       "has": "helm install rest-narration deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-native.yaml",
       "what": "Install the rest-narration Helm release with deploy/helm/kubernetes/values-native.yaml.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "docs/src/main/resources/content/rest-narration.md:143"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4689,7 +7250,18 @@
       "has": "./mvnw clean package -Dquarkus.profile=kubernetes -Dquarkus.kubernetes.deploy=true -DskipTests",
       "what": "Build and deploy rest-narration with the kubernetes profile.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:87"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "rest-narration/pom.xml:14"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4707,6 +7279,21 @@
         "tool": "shell",
         "type": "command",
         "command": "./mvnw clean package -Dquarkus.profile=openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      },
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:88"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "rest-narration/pom.xml:14"
+          },
+          {
+            "name": "oc",
+            "at": "docs/src/main/resources/content/rest-narration.md:155"
+          }
+        ]
       }
     },
     {
@@ -4727,7 +7314,18 @@
       "has": "./mvnw clean package -Dquarkus.profile=minikube -Dquarkus.kubernetes.deploy=true -DskipTests",
       "what": "Build and deploy rest-narration with the minikube profile.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:89"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "rest-narration/pom.xml:14"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4747,7 +7345,18 @@
       "has": "./mvnw clean package -Dquarkus.profile=knative -Dquarkus.kubernetes.deploy=true -DskipTests",
       "what": "Build and deploy rest-narration with the knative profile.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:90"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "rest-narration/pom.xml:14"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4765,7 +7374,50 @@
         "tool": "shell",
         "type": "command",
         "command": "./mvnw clean package -Dquarkus.profile=knative-openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      },
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:91"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "rest-narration/pom.xml:14"
+          },
+          {
+            "name": "oc",
+            "at": "docs/src/main/resources/content/rest-narration.md:158"
+          }
+        ]
       }
+    },
+    {
+      "kind": "prepares",
+      "unit": "io.quarkus.sample.super-heroes:rest-narration",
+      "root": "rest-narration",
+      "argv": [
+        "./deploy-openai-key.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "rest-narration/deploy-openai-key.sh:6",
+      "has": "oc create secret generic rest-narration-config-creds",
+      "needs": {
+        "tools": [
+          {
+            "name": "oc",
+            "at": "rest-narration/deploy-openai-key.sh:5"
+          }
+        ],
+        "env": [
+          {
+            "name": "OPENAI_API_KEY",
+            "at": "rest-narration/deploy-openai-key.sh:6"
+          }
+        ]
+      },
+      "what": "Writes the OpenAI key in a Secret of the current OpenShift project, turns the deployed rest-narration to the profile openai and restarts it.",
+      "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
@@ -4785,7 +7437,15 @@
       "has": "helm install rest-villains deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-java25.yaml",
       "what": "Install the rest-villains Helm release with deploy/helm/kubernetes/values-java25.yaml.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "docs/src/main/resources/content/rest-villains.md:130"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4805,7 +7465,15 @@
       "has": "helm install rest-villains deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-native.yaml",
       "what": "Install the rest-villains Helm release with deploy/helm/kubernetes/values-native.yaml.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "docs/src/main/resources/content/rest-villains.md:136"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4825,7 +7493,18 @@
       "has": "./mvnw clean package -Dquarkus.profile=kubernetes -Dquarkus.kubernetes.deploy=true -DskipTests",
       "what": "Build and deploy rest-villains with the kubernetes profile.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:87"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "rest-villains/pom.xml:15"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4843,6 +7522,21 @@
         "tool": "shell",
         "type": "command",
         "command": "./mvnw clean package -Dquarkus.profile=openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      },
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:88"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "rest-villains/pom.xml:15"
+          },
+          {
+            "name": "oc",
+            "at": "docs/src/main/resources/content/rest-villains.md:148"
+          }
+        ]
       }
     },
     {
@@ -4863,7 +7557,18 @@
       "has": "./mvnw clean package -Dquarkus.profile=minikube -Dquarkus.kubernetes.deploy=true -DskipTests",
       "what": "Build and deploy rest-villains with the minikube profile.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:89"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "rest-villains/pom.xml:15"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4883,7 +7588,18 @@
       "has": "./mvnw clean package -Dquarkus.profile=knative -Dquarkus.kubernetes.deploy=true -DskipTests",
       "what": "Build and deploy rest-villains with the knative profile.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:90"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "rest-villains/pom.xml:15"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4901,6 +7617,21 @@
         "tool": "shell",
         "type": "command",
         "command": "./mvnw clean package -Dquarkus.profile=knative-openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      },
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:91"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "rest-villains/pom.xml:15"
+          },
+          {
+            "name": "oc",
+            "at": "docs/src/main/resources/content/rest-villains.md:151"
+          }
+        ]
       }
     },
     {
@@ -4921,7 +7652,15 @@
       "has": "helm install ui-super-heroes deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-java25.yaml",
       "what": "Install the ui-super-heroes Helm release with deploy/helm/kubernetes/values-java25.yaml.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "docs/src/main/resources/content/ui-super-heroes.md:130"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4941,7 +7680,15 @@
       "has": "helm install ui-super-heroes deploy/helm/kubernetes/ -f deploy/helm/kubernetes/values-native.yaml",
       "what": "Install the ui-super-heroes Helm release with deploy/helm/kubernetes/values-native.yaml.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "helm",
+            "at": "docs/src/main/resources/content/ui-super-heroes.md:136"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4961,7 +7708,18 @@
       "has": "./mvnw clean package -Dquarkus.profile=kubernetes -Dquarkus.kubernetes.deploy=true -DskipTests",
       "what": "Build and deploy ui-super-heroes with the kubernetes profile.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:87"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "ui-super-heroes/pom.xml:13"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -4979,6 +7737,21 @@
         "tool": "shell",
         "type": "command",
         "command": "./mvnw clean package -Dquarkus.profile=openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      },
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:88"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "ui-super-heroes/pom.xml:13"
+          },
+          {
+            "name": "oc",
+            "at": "docs/src/main/resources/content/ui-super-heroes.md:148"
+          }
+        ]
       }
     },
     {
@@ -4999,7 +7772,18 @@
       "has": "./mvnw clean package -Dquarkus.profile=minikube -Dquarkus.kubernetes.deploy=true -DskipTests",
       "what": "Build and deploy ui-super-heroes with the minikube profile.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:89"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "ui-super-heroes/pom.xml:13"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -5019,7 +7803,18 @@
       "has": "./mvnw clean package -Dquarkus.profile=knative -Dquarkus.kubernetes.deploy=true -DskipTests",
       "what": "Build and deploy ui-super-heroes with the knative profile.",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:90"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "ui-super-heroes/pom.xml:13"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -5037,6 +7832,21 @@
         "tool": "shell",
         "type": "command",
         "command": "./mvnw clean package -Dquarkus.profile=knative-openshift -Dquarkus.container-image.registry=image-registry.openshift-image-registry.svc:5000 -Dquarkus.container-image.group=$(oc project -q) -Dquarkus.kubernetes.deploy=true -DskipTests"
+      },
+      "also_in": [
+        "docs/src/main/resources/content/deploying.md:91"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java 25",
+            "at": "ui-super-heroes/pom.xml:13"
+          },
+          {
+            "name": "oc",
+            "at": "docs/src/main/resources/content/ui-super-heroes.md:151"
+          }
+        ]
       }
     }
   ],
@@ -5997,7 +8807,7 @@
         "ui-super-heroes/src/main/docker/Dockerfile.jvm:102"
       ],
       "required": false,
-      "default_in": "rest-heroes/src/main/docker/Dockerfile.jvm:102",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -6062,7 +8872,7 @@
         "ui-super-heroes/src/main/docker/Dockerfile.jvm:103"
       ],
       "required": true,
-      "default_in": "rest-heroes/src/main/docker/Dockerfile.jvm:103",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -7200,6 +10010,551 @@
       "default_in": null,
       "set_in": [],
       "what": "Printed by the ecosystem test; the Maven wrapper uses it."
+    },
+    {
+      "name": "QUARKUS_LIQUIBASE_MONGODB_ENABLED",
+      "secret": false,
+      "units": [
+        "io.quarkus.sample.super-heroes:rest-fights"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "deploy/k8s/java25-kubernetes.yml:1526",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:1526",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:1642",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns the Liquibase migration off in the service and on in the job that loads the sample fights on a cluster."
+    },
+    {
+      "name": "QUARKUS_INIT_AND_EXIT",
+      "secret": false,
+      "units": [
+        "io.quarkus.sample.super-heroes:rest-fights"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "deploy/k8s/java25-kubernetes.yml:1640",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:1640",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes the job of the migration stop once the sample fights are loaded."
+    },
+    {
+      "name": "KUBERNETES_NAMESPACE",
+      "secret": false,
+      "units": [
+        "io.quarkus.sample.super-heroes:event-statistics",
+        "io.quarkus.sample.super-heroes:grpc-locations",
+        "io.quarkus.sample.super-heroes:rest-fights",
+        "io.quarkus.sample.super-heroes:rest-heroes",
+        "io.quarkus.sample.super-heroes:rest-narration",
+        "io.quarkus.sample.super-heroes:rest-villains",
+        "io.quarkus.sample.super-heroes:ui-super-heroes"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "deploy/k8s/java25-kubernetes.yml:230",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:230",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:395",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:685",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:974",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:1514",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:1918",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:2072",
+          "how": "reference"
+        }
+      ],
+      "what": "Namespace the pod runs in."
+    },
+    {
+      "name": "QUARKUS_OTEL_K8S_RESOURCE_NAMESPACE",
+      "secret": false,
+      "units": [
+        "io.quarkus.sample.super-heroes:event-statistics",
+        "io.quarkus.sample.super-heroes:grpc-locations",
+        "io.quarkus.sample.super-heroes:rest-fights",
+        "io.quarkus.sample.super-heroes:rest-heroes",
+        "io.quarkus.sample.super-heroes:rest-narration",
+        "io.quarkus.sample.super-heroes:rest-villains",
+        "io.quarkus.sample.super-heroes:ui-super-heroes"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "deploy/k8s/java25-kubernetes.yml:234",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:234",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:403",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:689",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:978",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:1528",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:1620",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:1922",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:2080",
+          "how": "reference"
+        }
+      ],
+      "what": "Namespace written in the telemetry.",
+      "feature": "telemetry"
+    },
+    {
+      "name": "QUARKUS_OTEL_K8S_RESOURCE_POD_NAME",
+      "secret": false,
+      "units": [
+        "io.quarkus.sample.super-heroes:event-statistics",
+        "io.quarkus.sample.super-heroes:grpc-locations",
+        "io.quarkus.sample.super-heroes:rest-fights",
+        "io.quarkus.sample.super-heroes:rest-heroes",
+        "io.quarkus.sample.super-heroes:rest-narration",
+        "io.quarkus.sample.super-heroes:rest-villains",
+        "io.quarkus.sample.super-heroes:ui-super-heroes"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "deploy/k8s/java25-kubernetes.yml:238",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:238",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:407",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:693",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:982",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:1532",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:1624",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:1926",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:2084",
+          "how": "reference"
+        }
+      ],
+      "what": "Name of the pod written in the telemetry.",
+      "feature": "telemetry"
+    },
+    {
+      "name": "QUARKUS_OTEL_K8S_RESOURCE_POD_UID",
+      "secret": false,
+      "units": [
+        "io.quarkus.sample.super-heroes:event-statistics",
+        "io.quarkus.sample.super-heroes:grpc-locations",
+        "io.quarkus.sample.super-heroes:rest-fights",
+        "io.quarkus.sample.super-heroes:rest-heroes",
+        "io.quarkus.sample.super-heroes:rest-narration",
+        "io.quarkus.sample.super-heroes:rest-villains",
+        "io.quarkus.sample.super-heroes:ui-super-heroes"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "deploy/k8s/java25-kubernetes.yml:242",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:242",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:411",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:697",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:986",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:1536",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:1628",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:1930",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:2088",
+          "how": "reference"
+        }
+      ],
+      "what": "Id of the pod written in the telemetry.",
+      "feature": "telemetry"
+    },
+    {
+      "name": "QUARKUS_OTEL_K8S_RESOURCE_NODE_NAME",
+      "secret": false,
+      "units": [
+        "io.quarkus.sample.super-heroes:event-statistics",
+        "io.quarkus.sample.super-heroes:grpc-locations",
+        "io.quarkus.sample.super-heroes:rest-fights",
+        "io.quarkus.sample.super-heroes:rest-heroes",
+        "io.quarkus.sample.super-heroes:rest-narration",
+        "io.quarkus.sample.super-heroes:rest-villains",
+        "io.quarkus.sample.super-heroes:ui-super-heroes"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "deploy/k8s/java25-kubernetes.yml:246",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:246",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:415",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:701",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:990",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:1540",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:1632",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:1934",
+          "how": "reference"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:2092",
+          "how": "reference"
+        }
+      ],
+      "what": "Name of the node written in the telemetry.",
+      "feature": "telemetry"
+    },
+    {
+      "name": "QUARKUS_OTEL_K8S_RESOURCE_CONTAINER_NAME",
+      "secret": false,
+      "units": [
+        "io.quarkus.sample.super-heroes:event-statistics",
+        "io.quarkus.sample.super-heroes:grpc-locations",
+        "io.quarkus.sample.super-heroes:rest-fights",
+        "io.quarkus.sample.super-heroes:rest-heroes",
+        "io.quarkus.sample.super-heroes:rest-narration",
+        "io.quarkus.sample.super-heroes:rest-villains",
+        "io.quarkus.sample.super-heroes:ui-super-heroes"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "deploy/k8s/java25-kubernetes.yml:250",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:250",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:419",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:705",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:994",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:1544",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:1636",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:1938",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:2096",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the container written in the telemetry.",
+      "feature": "telemetry"
+    },
+    {
+      "name": "QUARKUS_OTEL_K8S_RESOURCE_DEPLOYMENT_NAME",
+      "secret": false,
+      "units": [
+        "io.quarkus.sample.super-heroes:event-statistics",
+        "io.quarkus.sample.super-heroes:grpc-locations",
+        "io.quarkus.sample.super-heroes:rest-fights",
+        "io.quarkus.sample.super-heroes:rest-heroes",
+        "io.quarkus.sample.super-heroes:rest-narration",
+        "io.quarkus.sample.super-heroes:rest-villains",
+        "io.quarkus.sample.super-heroes:ui-super-heroes"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "deploy/k8s/java25-kubernetes.yml:252",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:252",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:421",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:707",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:996",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:1546",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:1638",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:1940",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "deploy/k8s/java25-kubernetes.yml:2098",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the deployment written in the telemetry.",
+      "feature": "telemetry"
+    },
+    {
+      "name": "GITHUB_RUN_ID",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/build-push-container-images.yml:353",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Run whose artifacts the cleanup dispatch asks to delete; GitHub sets it."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/actions/load-container-image/action.yml:17",
+        ".github/actions/save-container-image/action.yml:17",
+        ".github/workflows/build-push-container-images.yml:34",
+        ".github/workflows/build-push-container-images.yml:35",
+        ".github/workflows/build-push-container-images.yml:37",
+        ".github/workflows/build-push-container-images.yml:38",
+        ".github/workflows/build-push-container-images.yml:40",
+        ".github/workflows/build-push-container-images.yml:41",
+        ".github/workflows/build-push-container-images.yml:68",
+        ".github/workflows/build-push-container-images.yml:70",
+        ".github/workflows/build-push-container-images.yml:73",
+        ".github/workflows/build-push-container-images.yml:103",
+        ".github/workflows/build-push-container-images.yml:107",
+        ".github/workflows/create-deploy-resources.yml:83",
+        ".github/workflows/create-deploy-resources.yml:102",
+        ".github/workflows/create-deploy-resources.yml:103"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/build-push-container-images.yml:142",
+        ".github/workflows/build-push-container-images.yml:144",
+        ".github/workflows/build-push-container-images.yml:149",
+        ".github/workflows/build-push-container-images.yml:210",
+        ".github/workflows/build-push-container-images.yml:270",
+        ".github/workflows/build-push-container-images.yml:312",
+        ".github/workflows/create-deploy-resources.yml:31",
+        ".github/workflows/create-deploy-resources.yml:32",
+        ".github/workflows/create-deploy-resources.yml:37",
+        ".github/workflows/create-deploy-resources.yml:38"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [],
@@ -7237,38 +10592,32 @@
     {
       "class": "other_kind",
       "unit": "io.quarkus.sample:super-heroes",
-      "what": "The Sonar analysis (sonar-scan.yml:57 and :74, which also run the tests of each service with the profile it-coverage), docker push and docker manifest (build-push-container-images.yml:286, :323 and :326), docker save and docker load of the two actions, the generators of the deployment files (create-deploy-resources.yml:54 and :58, with the Maven build at scripts/generate-k8s-helm-resources.sh:71), gh and git commands of the workflows, scripts/watch-services.sh, kubectl port-forward (deploying.md:50).",
-      "why": "Analysis, release and watching are none of the five kinds."
+      "what": "The Sonar analysis (sonar-scan.yml:57 and :74, which also runs the tests of each service with the profile it-coverage), docker save and docker load of the two composite actions, the gh, git and curl commands of the workflows (pull requests, merges, deletion of artifacts), the JBang run of .github/calculateModules.java that chooses the images to rebuild (build-push-container-images.yml:101, with the installer of sh.jbang.dev), scripts/watch-services.sh (health of the running services), kubectl port-forward (deploying.md:50, which names svc/grafana while the service is otel-lgtm at monitoring/k8s/kubernetes.yml:5).",
+      "why": "Analysis, housekeeping of the repository and watching are none of the kinds; the same tests without Sonar are at simple-build-test.yml:98."
     },
     {
-      "class": "other_kind",
+      "class": "not_established",
+      "unit": null,
+      "what": "Commands that apply the descriptors of one service (deploy/k8s in the folder of each service, also with all the downstream services of rest-fights) and of the monitoring stack (deploy/k8s/monitoring-kubernetes.yml, monitoring-minikube.yml and monitoring-openshift.yml, and the charts deploy/helm/monitoring-kubernetes, monitoring-minikube and monitoring-openshift).",
+      "why": "The documentation only names the files (deploying.md:45 and :79, rest-fights.md:228 to :238 and the same table of the other services); the one kubectl apply it writes is for the whole system (deploying.md:26)."
+    },
+    {
+      "class": "not_established",
       "unit": "io.quarkus.sample.super-heroes:rest-fights",
-      "what": "The deployment for the remote dev mode (deploy-for-remote-dev.sh:5) and quarkus:remote-dev in a comment (application.properties:209), helm install of one service and the mvnw deployments to a cluster (rest-fights.md:249 to 277), the five Hyperfoil files.",
-      "why": "They deploy to a cluster, or no file writes the command that runs them."
-    },
-    {
-      "class": "other_kind",
-      "unit": "io.quarkus.sample.super-heroes:rest-narration",
-      "what": "Provisioning the OpenAI key with rest-narration/deploy-openai-key.sh.",
-      "why": "Configuring a cluster credential is separate from application deployment."
+      "what": "Invocation of the five Hyperfoil files.",
+      "why": "No file writes the command: git grep of hyperfoil finds the files, a heading of the documentation and the ignored paths of simple-build-test.yml:25 only, and the README of the folder links to the site of the tool."
     },
     {
       "class": "not_established",
       "unit": "io.quarkus.sample.super-heroes:rest-heroes",
       "what": "Invocation of the two Hyperfoil files.",
-      "why": "No invocation was established for these load profiles."
+      "why": "No file writes the command: git grep of hyperfoil finds the files, a heading of the documentation and the ignored paths of simple-build-test.yml:25 only, and the README of the folder links to the site of the tool."
     },
     {
       "class": "not_established",
       "unit": "io.quarkus.sample.super-heroes:rest-villains",
       "what": "Invocation of the two Hyperfoil files.",
-      "why": "No invocation was established for these load profiles."
-    },
-    {
-      "class": "port_not_declared",
-      "unit": null,
-      "what": "The port of the whole system on a cluster.",
-      "why": "It depends on the ingress or route of the cluster; the descriptors were not opened."
+      "why": "No file writes the command: git grep of hyperfoil finds the files, a heading of the documentation and the ignored paths of simple-build-test.yml:25 only, and the README of the folder links to the site of the tool."
     },
     {
       "class": "secret_in_source",
@@ -7286,13 +10635,7 @@
       "class": "secret_in_source",
       "unit": null,
       "what": "The documentation writes the default password of three databases: rest-heroes.md:81, rest-villains.md:81 and grpc-locations.md:50, all in docs/src/main/resources/content.",
-      "why": "The table of the defaults names them; the lines were not read."
-    },
-    {
-      "class": "not_established",
-      "unit": "io.quarkus.sample.super-heroes:rest-narration",
-      "what": "Whether the key references at rest-narration.md:71 and :79, the default of OPENAI_API_KEY at application.properties:9 and the Helm values at deploy/helm/kubernetes/values-java25.yaml:43 are placeholders.",
-      "why": "The lines were masked and not read; deploy-openai-key.sh:6 and the documented commands read $OPENAI_API_KEY from the environment."
+      "why": "The tables of the environment variables name them; each place is in secrets.json."
     },
     {
       "class": "external_account_required",
@@ -7327,7 +10670,7 @@
     {
       "class": "not_established",
       "unit": null,
-      "what": "The images that Dev Services start for the databases, Kafka and the registry in dev mode and tests.",
+      "what": "The images that Dev Services start for the databases, Kafka, the registry and Grafana LGTM (quarkus-observability-devservices-lgtm, in the poms of the seven services) in dev mode and tests.",
       "why": "The Quarkus extensions choose them; only MariaDB and Microcks are named in the configuration."
     },
     {
@@ -7347,6 +10690,24 @@
       "unit": "io.quarkus.sample.super-heroes:jmeter-scripts",
       "what": "./mvnw jmeter:configure jmeter:gui -DguiTestFile=src/test/jmeter/fight.jmx (scripts/jmeter/README.md:8) opens the JMeter GUI to view the test plan.",
       "why": "It runs no test; ./mvnw clean verify (README.md:9) runs the load test."
+    },
+    {
+      "class": "no_tests",
+      "unit": "io.quarkus.sample.super-heroes:docs",
+      "what": "The documentation site has no tests.",
+      "why": "docs/pom.xml:19 sets skipTests to true and there is no docs/src/test folder."
+    },
+    {
+      "class": "no_debug",
+      "unit": "io.quarkus.sample.super-heroes:docs",
+      "what": "No debug command of the documentation site.",
+      "why": "The module holds pages and one configuration file, and no document, script or IDE file names a debug command for it."
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "The other variables that the start script of the JVM base image reads (JAVA_OPTS, JAVA_MAX_MEM_RATIO, JAVA_INITIAL_MEM_RATIO, JAVA_MAX_INITIAL_MEM, JAVA_DIAGNOSTICS, JAVA_DEBUG, JAVA_DEBUG_PORT, CONTAINER_CORE_LIMIT, CONTAINER_MAX_MEMORY, the GC_ variables, HTTP_PROXY, HTTPS_PROXY, NO_PROXY) and those of the Maven wrapper (MVNW_REPOURL, MVNW_USERNAME, MVNW_PASSWORD, MVNW_VERBOSE, MAVEN_USER_HOME) are not entries.",
+      "why": "The comments of each Dockerfile.jvm (lines 27 to 75) and of mvnw (lines 26 to 29) list them, all are optional, and no file of the project sets one; the script that reads the first group is in the image openjdk-25-runtime."
     }
   ]
 }

@@ -13,7 +13,10 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "criterion",
+    "image (Rust crate)",
+    "thiserror"
    ],
    "runnable": false,
    "description": "Cross-platform GUI library inspired by Elm that re-exports the iced crates as one API.",
@@ -34,7 +37,10 @@
     "cargo",
     "rust",
     "tokio",
-    "serde"
+    "serde",
+    "bincode",
+    "futures",
+    "semver"
    ],
    "runnable": false,
    "description": "Client/server protocol used to monitor and supervise iced applications.",
@@ -54,7 +60,10 @@
    "technologies": [
     "cargo",
     "rust",
-    "serde"
+    "serde",
+    "glam",
+    "lilt",
+    "web-time"
    ],
    "runnable": false,
    "description": "Core types and ideas of iced shared by every other crate (layout, widgets, events, colors).",
@@ -73,7 +82,8 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "cargo-hot"
    ],
    "runnable": false,
    "description": "Pluggable debugging API that iced applications call to report metrics and hot reloading.",
@@ -151,10 +161,14 @@
     "cargo",
     "rust",
     "tokio",
-    "serde"
+    "serde",
+    "jiff",
+    "reqwest",
+    "webbrowser",
+    "tracing-subscriber"
    ],
    "runnable": false,
-   "description": "Iced example application demonstrating changelog.",
+   "description": "Iced example: tool for the maintainers of iced: reads the merged pull requests from git and GitHub, lets the person classify them and writes the unreleased section of CHANGELOG.md.",
    "category": "support",
    "kind": "example",
    "surfaces": []
@@ -189,7 +203,9 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "chrono",
+    "tracing-subscriber"
    ],
    "runnable": false,
    "description": "Iced example: An application that uses the `Canvas` widget to draw a clock and its hands to display the current time.",
@@ -208,7 +224,8 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "palette (Rust crate)"
    ],
    "runnable": false,
    "description": "Iced example: A color palette generator, based on a user-defined root color.",
@@ -249,7 +266,7 @@
     "rust"
    ],
    "runnable": false,
-   "description": "Iced example application demonstrating component.",
+   "description": "Iced example: a numeric input with plus and minus buttons, built as a reusable Component with its own events.",
    "category": "support",
    "kind": "example",
    "surfaces": []
@@ -265,7 +282,8 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "trunk (WebAssembly bundler)"
    ],
    "runnable": false,
    "description": "Iced example: The classic counter example explained in the `README`.",
@@ -287,7 +305,7 @@
     "rust"
    ],
    "runnable": false,
-   "description": "Iced example application demonstrating custom quad.",
+   "description": "Iced example: a custom widget that draws one quad, with sliders for its corner radii, border and shadow.",
    "category": "support",
    "kind": "example",
    "surfaces": []
@@ -303,10 +321,14 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "bytemuck",
+    "glam",
+    "image (Rust crate)",
+    "rand (Rust crate)"
    ],
    "runnable": false,
-   "description": "Iced example application demonstrating custom shader.",
+   "description": "Iced example: a scene of lit cubes drawn by a custom wgpu pipeline and WGSL shaders inside the shader widget.",
    "category": "support",
    "kind": "example",
    "surfaces": []
@@ -344,7 +366,7 @@
     "rust"
    ],
    "runnable": false,
-   "description": "Iced example application demonstrating delineate.",
+   "description": "Iced example: finds the visible bounds of two nested containers with selectors and shows them with the mouse position.",
    "category": "support",
    "kind": "example",
    "surfaces": []
@@ -360,7 +382,9 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "reqwest",
+    "trunk (WebAssembly bundler)"
    ],
    "runnable": false,
    "description": "Iced example: A basic application that asynchronously downloads multiple dummy files of 100 MB and tracks the download progress.",
@@ -380,10 +404,11 @@
    "technologies": [
     "cargo",
     "rust",
-    "tokio"
+    "tokio",
+    "rfd"
    ],
    "runnable": false,
-   "description": "Iced example application demonstrating editor.",
+   "description": "Iced example: a text editor with syntax highlighting, themes and word wrap that opens and saves files through the system dialogs.",
    "category": "support",
    "kind": "example",
    "surfaces": []
@@ -440,7 +465,7 @@
     "rust"
    ],
    "runnable": false,
-   "description": "Iced example application demonstrating ferris.",
+   "description": "Iced example: the Ferris picture with controls for its size, opacity, rotation and content fit.",
    "category": "support",
    "kind": "example",
    "surfaces": []
@@ -457,10 +482,15 @@
    "technologies": [
     "cargo",
     "rust",
-    "tokio"
+    "tokio",
+    "reqwest",
+    "serde",
+    "sipper",
+    "blurhash",
+    "image (Rust crate)"
    ],
    "runnable": false,
-   "description": "Iced example application demonstrating gallery.",
+   "description": "Iced example: a gallery of the featured images of Civitai, with lazy loading, blurhash previews and animations.",
    "category": "support",
    "kind": "example",
    "surfaces": []
@@ -477,7 +507,9 @@
    "technologies": [
     "cargo",
     "rust",
-    "tokio"
+    "tokio",
+    "itertools",
+    "tracing-subscriber"
    ],
    "runnable": false,
    "description": "Iced example: An interactive version of the Game of Life, invented by John Horton Conway.",
@@ -515,10 +547,11 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "tracing-subscriber"
    ],
    "runnable": false,
-   "description": "Iced example application demonstrating gradient.",
+   "description": "Iced example: a box filled by a linear gradient with a choice of its two colors, angle and transparency.",
    "category": "support",
    "kind": "example",
    "surfaces": []
@@ -534,7 +567,10 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "wasm-bindgen",
+    "web-sys",
+    "tracing-subscriber"
    ],
    "runnable": false,
    "description": "Iced example: A demonstration of how to integrate Iced in an existing `wgpu` application.",
@@ -556,7 +592,7 @@
     "rust"
    ],
    "runnable": false,
-   "description": "Iced example application demonstrating layout.",
+   "description": "Iced example: eight pages that show the layout widgets: centered, column, row, space, application, quotes, pinning and responsive.",
    "category": "support",
    "kind": "example",
    "surfaces": []
@@ -575,7 +611,7 @@
     "rust"
    ],
    "runnable": false,
-   "description": "Iced example application demonstrating lazy.",
+   "description": "Iced example: a list of colored items that is rebuilt only when it changes, with the lazy widget.",
    "category": "support",
    "kind": "example",
    "surfaces": []
@@ -591,7 +627,8 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "lyon_algorithms"
    ],
    "runnable": false,
    "description": "Iced example: Example implementation of animated indeterminate loading spinners.",
@@ -613,7 +650,7 @@
     "rust"
    ],
    "runnable": false,
-   "description": "Iced example application demonstrating loupe.",
+   "description": "Iced example: a counter shown through a custom widget that magnifies the content under the cursor.",
    "category": "support",
    "kind": "example",
    "surfaces": []
@@ -630,10 +667,14 @@
    "technologies": [
     "cargo",
     "rust",
-    "tokio"
+    "tokio",
+    "reqwest",
+    "image (Rust crate)",
+    "webbrowser",
+    "url (Rust crate)"
    ],
    "runnable": false,
-   "description": "Iced example application demonstrating markdown.",
+   "description": "Iced example: a Markdown editor with a live preview that streams text, downloads the images and opens the links in the browser.",
    "category": "support",
    "kind": "example",
    "surfaces": []
@@ -652,7 +693,7 @@
     "rust"
    ],
    "runnable": false,
-   "description": "Iced example application demonstrating modal.",
+   "description": "Iced example: a sign-up form shown in a modal dialog above the content.",
    "category": "support",
    "kind": "example",
    "surfaces": []
@@ -671,7 +712,7 @@
     "rust"
    ],
    "runnable": false,
-   "description": "Iced example application demonstrating multi window.",
+   "description": "Iced example: a daemon that opens several windows, each with its own title and scale factor.",
    "category": "support",
    "kind": "example",
    "surfaces": []
@@ -687,10 +728,12 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "voronator",
+    "tracing-subscriber"
    ],
    "runnable": false,
-   "description": "Iced example application demonstrating multitouch.",
+   "description": "Iced example: uses the touch events in a Canvas to draw a circle around each fingertip.",
    "category": "support",
    "kind": "example",
    "surfaces": []
@@ -745,7 +788,10 @@
    "technologies": [
     "cargo",
     "rust",
-    "serde-json"
+    "serde-json",
+    "reqwest",
+    "serde",
+    "rand (Rust crate)"
    ],
    "runnable": false,
    "description": "Iced example: An application that loads a random Pokédex entry using the PokéAPI.",
@@ -805,7 +851,7 @@
     "rust"
    ],
    "runnable": false,
-   "description": "Iced example application demonstrating sandpiles.",
+   "description": "Iced example: an animated sandpile model drawn in a Canvas, to which the person adds grains.",
    "category": "support",
    "kind": "example",
    "surfaces": []
@@ -822,10 +868,12 @@
    "technologies": [
     "cargo",
     "rust",
-    "tokio"
+    "tokio",
+    "image (Rust crate)",
+    "tracing-subscriber"
    ],
    "runnable": false,
-   "description": "Iced example application demonstrating screenshot.",
+   "description": "Iced example: takes a screenshot of the window, crops it and saves it as a PNG file.",
    "category": "support",
    "kind": "example",
    "surfaces": []
@@ -860,7 +908,8 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "rand (Rust crate)"
    ],
    "runnable": false,
    "description": "Iced example: A simple Sierpiński triangle Emulator, use canvas and slider.",
@@ -898,7 +947,9 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "tracing-subscriber",
+    "rand (Rust crate)"
    ],
    "runnable": false,
    "description": "Iced example: An animated solar system drawn using the `Canvas` widget and showcasing how to compose different transforms.",
@@ -936,7 +987,8 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "rayon"
    ],
    "runnable": false,
    "description": "Iced example: An example showcasing custom styling with a light and dark theme.",
@@ -974,10 +1026,11 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "bytesize"
    ],
    "runnable": false,
-   "description": "Iced example application demonstrating system information.",
+   "description": "Iced example: shows the operating system, processor, memory and graphics adapter of the computer.",
    "category": "support",
    "kind": "example",
    "surfaces": []
@@ -996,7 +1049,7 @@
     "rust"
    ],
    "runnable": false,
-   "description": "Iced example application demonstrating table.",
+   "description": "Iced example: a table of events with controls for the padding and the separators.",
    "category": "support",
    "kind": "example",
    "surfaces": []
@@ -1015,7 +1068,7 @@
     "rust"
    ],
    "runnable": false,
-   "description": "Iced example application demonstrating text.",
+   "description": "Iced example: the same sentence at every size from 5 to 32 physical pixels, with a choice among the fonts of the system.",
    "category": "support",
    "kind": "example",
    "surfaces": []
@@ -1031,10 +1084,12 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "tracing-subscriber",
+    "rand (Rust crate)"
    ],
    "runnable": false,
-   "description": "Iced example application demonstrating the matrix.",
+   "description": "Iced example: an animation of falling characters drawn in a Canvas.",
    "category": "support",
    "kind": "example",
    "surfaces": []
@@ -1054,7 +1109,7 @@
     "tokio"
    ],
    "runnable": false,
-   "description": "Iced example application demonstrating toast.",
+   "description": "Iced example: temporary notifications shown above the content by a custom overlay widget.",
    "category": "support",
    "kind": "example",
    "surfaces": []
@@ -1073,7 +1128,13 @@
     "rust",
     "serde",
     "serde-json",
-    "tokio"
+    "tokio",
+    "uuid",
+    "directories",
+    "web-sys",
+    "wasmtimer",
+    "trunk (WebAssembly bundler)",
+    "tracing-subscriber"
    ],
    "runnable": false,
    "description": "Iced example: A todos tracker inspired by TodoMVC.",
@@ -1092,7 +1153,11 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "open (Rust crate)",
+    "console_log",
+    "trunk (WebAssembly bundler)",
+    "tracing-subscriber"
    ],
    "runnable": false,
    "description": "Iced example: A simple UI tour that can run both on native platforms and the web! It showcases different widgets that can be built using Iced.",
@@ -1114,7 +1179,7 @@
     "rust"
    ],
    "runnable": false,
-   "description": "Iced example application demonstrating url handler.",
+   "description": "Iced example: shows the last URL that the system sent to the application.",
    "category": "support",
    "kind": "example",
    "surfaces": []
@@ -1133,7 +1198,7 @@
     "rust"
    ],
    "runnable": false,
-   "description": "Iced example application demonstrating vectorial text.",
+   "description": "Iced example: text drawn as vector paths in a Canvas, with controls for its size, angle and scale.",
    "category": "support",
    "kind": "example",
    "surfaces": []
@@ -1149,7 +1214,10 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "warp (Rust web server crate)",
+    "async-tungstenite",
+    "tokio"
    ],
    "runnable": false,
    "description": "Iced example: A simple example that keeps a WebSocket connection open to an echo server.",
@@ -1169,7 +1237,11 @@
    "technologies": [
     "cargo",
     "rust",
-    "tokio"
+    "tokio",
+    "futures",
+    "smol",
+    "wasm-bindgen-futures",
+    "wasmtimer"
    ],
    "runnable": false,
    "description": "Commands, subscriptions and future executors used by the iced runtime.",
@@ -1188,7 +1260,13 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "cosmic-text",
+    "image (Rust crate)",
+    "kamadak-exif",
+    "lyon_path",
+    "bytemuck",
+    "half"
    ],
    "runnable": false,
    "description": "Backend-agnostic graphics types used to build an iced renderer.",
@@ -1207,7 +1285,8 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "two-face"
    ],
    "runnable": false,
    "description": "Syntax highlighter for iced text editors.",
@@ -1264,7 +1343,8 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "sipper"
    ],
    "runnable": false,
    "description": "Renderer-agnostic runtime of iced that drives the user interface and tasks.",
@@ -1302,12 +1382,15 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "nom",
+    "png",
+    "sha2"
    ],
    "runnable": false,
-   "description": "Library for testing iced applications in headless mode.",
-   "category": "support",
-   "kind": "test",
+   "description": "Library for testing iced applications in headless mode: a simulator with snapshots, an emulator and the runner of .ice files. Applications add it as a development dependency, and iced_tester links it.",
+   "category": "module",
+   "kind": "library",
    "surfaces": []
   },
   {
@@ -1321,7 +1404,8 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "rfd"
    ],
    "runnable": false,
    "description": "Test recorder, editor and runner attached to an iced application at run time through the tester feature.",
@@ -1340,7 +1424,10 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "vello_cpu",
+    "softbuffer",
+    "resvg"
    ],
    "runnable": false,
    "description": "Software renderer for iced built on vello_cpu.",
@@ -1360,7 +1447,11 @@
    "technologies": [
     "cargo",
     "rust",
-    "wgpu"
+    "wgpu",
+    "cryoglyph",
+    "lyon",
+    "guillotiere",
+    "resvg"
    ],
    "runnable": false,
    "description": "GPU renderer for iced built on wgpu.",
@@ -1379,7 +1470,10 @@
    ],
    "technologies": [
     "cargo",
-    "rust"
+    "rust",
+    "pulldown-cmark",
+    "qrcode",
+    "unicode-segmentation"
    ],
    "runnable": false,
    "description": "Built-in widgets of iced.",
@@ -1400,7 +1494,12 @@
     "cargo",
     "rust",
     "winit",
-    "tracing"
+    "tracing",
+    "arboard",
+    "mundy",
+    "sysinfo",
+    "web-sys",
+    "wasm-bindgen-futures"
    ],
    "runnable": false,
    "description": "Native windowing runtime for iced built on winit.",
@@ -1412,7 +1511,7 @@
  "module_edges": [
   {
    "kind": "dependency",
-   "at": "Cargo.toml",
+   "at": "Cargo.toml:98",
    "scope": "runtime",
    "from": "iced",
    "to": "iced_debug",
@@ -1420,7 +1519,7 @@
   },
   {
    "kind": "dependency",
-   "at": "Cargo.toml",
+   "at": "Cargo.toml:99",
    "scope": "runtime",
    "from": "iced",
    "to": "iced_core",
@@ -1428,7 +1527,7 @@
   },
   {
    "kind": "dependency",
-   "at": "Cargo.toml",
+   "at": "Cargo.toml:100",
    "scope": "runtime",
    "from": "iced",
    "to": "iced_futures",
@@ -1436,15 +1535,16 @@
   },
   {
    "kind": "dependency",
-   "at": "Cargo.toml",
+   "at": "Cargo.toml:101",
    "scope": "runtime",
    "from": "iced",
    "to": "iced_renderer",
-   "via": "cargo-path-dependency"
+   "via": "cargo-path-dependency",
+   "note": "Also a development dependency (Cargo.toml:125)"
   },
   {
    "kind": "dependency",
-   "at": "Cargo.toml",
+   "at": "Cargo.toml:102",
    "scope": "runtime",
    "from": "iced",
    "to": "iced_runtime",
@@ -1452,7 +1552,7 @@
   },
   {
    "kind": "dependency",
-   "at": "Cargo.toml",
+   "at": "Cargo.toml:103",
    "scope": "runtime",
    "from": "iced",
    "to": "iced_widget",
@@ -1460,7 +1560,7 @@
   },
   {
    "kind": "dependency",
-   "at": "Cargo.toml",
+   "at": "Cargo.toml:104",
    "scope": "runtime",
    "from": "iced",
    "to": "iced_winit",
@@ -1468,39 +1568,42 @@
   },
   {
    "kind": "dependency",
-   "at": "Cargo.toml",
+   "at": "Cargo.toml:106",
    "scope": "runtime",
    "from": "iced",
    "to": "iced_devtools",
-   "via": "cargo-path-dependency"
+   "via": "cargo-path-dependency",
+   "optional": true
   },
   {
    "kind": "dependency",
-   "at": "Cargo.toml",
+   "at": "Cargo.toml:109",
    "scope": "runtime",
    "from": "iced",
    "to": "iced_tester",
-   "via": "cargo-path-dependency"
+   "via": "cargo-path-dependency",
+   "optional": true
   },
   {
    "kind": "dependency",
-   "at": "Cargo.toml",
+   "at": "Cargo.toml:112",
    "scope": "runtime",
    "from": "iced",
    "to": "iced_highlighter",
-   "via": "cargo-path-dependency"
+   "via": "cargo-path-dependency",
+   "optional": true
   },
   {
-   "kind": "dependency",
-   "at": "Cargo.toml",
+   "kind": "dev-dependency",
+   "at": "Cargo.toml:123",
    "scope": "dev",
    "from": "iced",
    "to": "iced_test",
    "via": "cargo-path-dependency"
   },
   {
-   "kind": "dependency",
-   "at": "Cargo.toml",
+   "kind": "dev-dependency",
+   "at": "Cargo.toml:124",
    "scope": "dev",
    "from": "iced",
    "to": "iced_wgpu",
@@ -1508,7 +1611,7 @@
   },
   {
    "kind": "dependency",
-   "at": "beacon/Cargo.toml",
+   "at": "beacon/Cargo.toml:14",
    "scope": "runtime",
    "from": "iced_beacon",
    "to": "iced_core",
@@ -1516,7 +1619,7 @@
   },
   {
    "kind": "dependency",
-   "at": "debug/Cargo.toml",
+   "at": "debug/Cargo.toml:18",
    "scope": "runtime",
    "from": "iced_debug",
    "to": "iced_core",
@@ -1524,7 +1627,7 @@
   },
   {
    "kind": "dependency",
-   "at": "debug/Cargo.toml",
+   "at": "debug/Cargo.toml:19",
    "scope": "runtime",
    "from": "iced_debug",
    "to": "iced_futures",
@@ -1532,15 +1635,17 @@
   },
   {
    "kind": "dependency",
-   "at": "debug/Cargo.toml",
+   "at": "debug/Cargo.toml:23",
    "scope": "runtime",
    "from": "iced_debug",
    "to": "iced_beacon",
-   "via": "cargo-path-dependency"
+   "via": "cargo-path-dependency",
+   "optional": true,
+   "note": "Declared only for cfg(not(target_arch = \"wasm32\"))"
   },
   {
    "kind": "dependency",
-   "at": "devtools/Cargo.toml",
+   "at": "devtools/Cargo.toml:21",
    "scope": "runtime",
    "from": "iced_devtools",
    "to": "iced_debug",
@@ -1548,7 +1653,7 @@
   },
   {
    "kind": "dependency",
-   "at": "devtools/Cargo.toml",
+   "at": "devtools/Cargo.toml:22",
    "scope": "runtime",
    "from": "iced_devtools",
    "to": "iced_widget",
@@ -1556,7 +1661,7 @@
   },
   {
    "kind": "dependency",
-   "at": "devtools/Cargo.toml",
+   "at": "devtools/Cargo.toml:25",
    "scope": "runtime",
    "from": "iced_devtools",
    "to": "iced_program",
@@ -1564,7 +1669,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/arc/Cargo.toml",
+   "at": "examples/arc/Cargo.toml:9",
    "scope": "runtime",
    "from": "arc",
    "to": "iced",
@@ -1572,7 +1677,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/bezier_tool/Cargo.toml",
+   "at": "examples/bezier_tool/Cargo.toml:9",
    "scope": "runtime",
    "from": "bezier_tool",
    "to": "iced",
@@ -1580,7 +1685,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/changelog/Cargo.toml",
+   "at": "examples/changelog/Cargo.toml:12",
    "scope": "runtime",
    "from": "changelog",
    "to": "iced",
@@ -1588,7 +1693,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/checkbox/Cargo.toml",
+   "at": "examples/checkbox/Cargo.toml:9",
    "scope": "runtime",
    "from": "checkbox",
    "to": "iced",
@@ -1596,7 +1701,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/clock/Cargo.toml",
+   "at": "examples/clock/Cargo.toml:9",
    "scope": "runtime",
    "from": "clock",
    "to": "iced",
@@ -1604,7 +1709,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/color_palette/Cargo.toml",
+   "at": "examples/color_palette/Cargo.toml:9",
    "scope": "runtime",
    "from": "color_palette",
    "to": "iced",
@@ -1612,7 +1717,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/combo_box/Cargo.toml",
+   "at": "examples/combo_box/Cargo.toml:9",
    "scope": "runtime",
    "from": "combo_box",
    "to": "iced",
@@ -1620,7 +1725,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/component/Cargo.toml",
+   "at": "examples/component/Cargo.toml:9",
    "scope": "runtime",
    "from": "component",
    "to": "iced",
@@ -1628,15 +1733,15 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/counter/Cargo.toml",
+   "at": "examples/counter/Cargo.toml:9",
    "scope": "runtime",
    "from": "counter",
    "to": "iced",
    "via": "cargo-path-dependency"
   },
   {
-   "kind": "dependency",
-   "at": "examples/counter/Cargo.toml",
+   "kind": "dev-dependency",
+   "at": "examples/counter/Cargo.toml:16",
    "scope": "dev",
    "from": "counter",
    "to": "iced_test",
@@ -1644,7 +1749,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/custom_quad/Cargo.toml",
+   "at": "examples/custom_quad/Cargo.toml:9",
    "scope": "runtime",
    "from": "custom_quad",
    "to": "iced",
@@ -1652,7 +1757,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/custom_shader/Cargo.toml",
+   "at": "examples/custom_shader/Cargo.toml:8",
    "scope": "runtime",
    "from": "custom_shader",
    "to": "iced",
@@ -1660,7 +1765,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/custom_widget/Cargo.toml",
+   "at": "examples/custom_widget/Cargo.toml:9",
    "scope": "runtime",
    "from": "custom_widget",
    "to": "iced",
@@ -1668,7 +1773,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/delineate/Cargo.toml",
+   "at": "examples/delineate/Cargo.toml:9",
    "scope": "runtime",
    "from": "delineate",
    "to": "iced",
@@ -1676,7 +1781,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/download_progress/Cargo.toml",
+   "at": "examples/download_progress/Cargo.toml:9",
    "scope": "runtime",
    "from": "download_progress",
    "to": "iced",
@@ -1684,7 +1789,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/editor/Cargo.toml",
+   "at": "examples/editor/Cargo.toml:9",
    "scope": "runtime",
    "from": "editor",
    "to": "iced",
@@ -1692,7 +1797,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/events/Cargo.toml",
+   "at": "examples/events/Cargo.toml:9",
    "scope": "runtime",
    "from": "events",
    "to": "iced",
@@ -1700,7 +1805,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/exit/Cargo.toml",
+   "at": "examples/exit/Cargo.toml:8",
    "scope": "runtime",
    "from": "exit",
    "to": "iced",
@@ -1708,7 +1813,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/ferris/Cargo.toml",
+   "at": "examples/ferris/Cargo.toml:9",
    "scope": "runtime",
    "from": "ferris",
    "to": "iced",
@@ -1716,7 +1821,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/gallery/Cargo.toml",
+   "at": "examples/gallery/Cargo.toml:9",
    "scope": "runtime",
    "from": "gallery",
    "to": "iced",
@@ -1724,7 +1829,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/game_of_life/Cargo.toml",
+   "at": "examples/game_of_life/Cargo.toml:9",
    "scope": "runtime",
    "from": "game_of_life",
    "to": "iced",
@@ -1732,7 +1837,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/geometry/Cargo.toml",
+   "at": "examples/geometry/Cargo.toml:9",
    "scope": "runtime",
    "from": "geometry",
    "to": "iced",
@@ -1740,7 +1845,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/gradient/Cargo.toml",
+   "at": "examples/gradient/Cargo.toml:8",
    "scope": "runtime",
    "from": "gradient",
    "to": "iced",
@@ -1748,7 +1853,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/integration/Cargo.toml",
+   "at": "examples/integration/Cargo.toml:9",
    "scope": "runtime",
    "from": "integration",
    "to": "iced_winit",
@@ -1756,7 +1861,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/integration/Cargo.toml",
+   "at": "examples/integration/Cargo.toml:11",
    "scope": "runtime",
    "from": "integration",
    "to": "iced_wgpu",
@@ -1764,7 +1869,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/integration/Cargo.toml",
+   "at": "examples/integration/Cargo.toml:14",
    "scope": "runtime",
    "from": "integration",
    "to": "iced_widget",
@@ -1772,7 +1877,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/layout/Cargo.toml",
+   "at": "examples/layout/Cargo.toml:9",
    "scope": "runtime",
    "from": "layout",
    "to": "iced",
@@ -1780,7 +1885,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/lazy/Cargo.toml",
+   "at": "examples/lazy/Cargo.toml:9",
    "scope": "runtime",
    "from": "lazy",
    "to": "iced",
@@ -1788,7 +1893,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/loading_spinners/Cargo.toml",
+   "at": "examples/loading_spinners/Cargo.toml:9",
    "scope": "runtime",
    "from": "loading_spinners",
    "to": "iced",
@@ -1796,7 +1901,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/loupe/Cargo.toml",
+   "at": "examples/loupe/Cargo.toml:9",
    "scope": "runtime",
    "from": "loupe",
    "to": "iced",
@@ -1804,7 +1909,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/markdown/Cargo.toml",
+   "at": "examples/markdown/Cargo.toml:9",
    "scope": "runtime",
    "from": "markdown",
    "to": "iced",
@@ -1812,7 +1917,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/modal/Cargo.toml",
+   "at": "examples/modal/Cargo.toml:9",
    "scope": "runtime",
    "from": "modal",
    "to": "iced",
@@ -1820,7 +1925,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/multi_window/Cargo.toml",
+   "at": "examples/multi_window/Cargo.toml:9",
    "scope": "runtime",
    "from": "multi_window",
    "to": "iced",
@@ -1828,7 +1933,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/multitouch/Cargo.toml",
+   "at": "examples/multitouch/Cargo.toml:9",
    "scope": "runtime",
    "from": "multitouch",
    "to": "iced",
@@ -1836,7 +1941,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/pane_grid/Cargo.toml",
+   "at": "examples/pane_grid/Cargo.toml:9",
    "scope": "runtime",
    "from": "pane_grid",
    "to": "iced",
@@ -1844,7 +1949,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/pick_list/Cargo.toml",
+   "at": "examples/pick_list/Cargo.toml:9",
    "scope": "runtime",
    "from": "pick_list",
    "to": "iced",
@@ -1852,7 +1957,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/pokedex/Cargo.toml",
+   "at": "examples/pokedex/Cargo.toml:9",
    "scope": "runtime",
    "from": "pokedex",
    "to": "iced",
@@ -1860,7 +1965,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/progress_bar/Cargo.toml",
+   "at": "examples/progress_bar/Cargo.toml:9",
    "scope": "runtime",
    "from": "progress_bar",
    "to": "iced",
@@ -1868,7 +1973,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/qr_code/Cargo.toml",
+   "at": "examples/qr_code/Cargo.toml:9",
    "scope": "runtime",
    "from": "qr_code",
    "to": "iced",
@@ -1876,7 +1981,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/sandpiles/Cargo.toml",
+   "at": "examples/sandpiles/Cargo.toml:9",
    "scope": "runtime",
    "from": "sandpiles",
    "to": "iced",
@@ -1884,7 +1989,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/screenshot/Cargo.toml",
+   "at": "examples/screenshot/Cargo.toml:9",
    "scope": "runtime",
    "from": "screenshot",
    "to": "iced",
@@ -1892,7 +1997,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/scrollable/Cargo.toml",
+   "at": "examples/scrollable/Cargo.toml:9",
    "scope": "runtime",
    "from": "scrollable",
    "to": "iced",
@@ -1900,7 +2005,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/sierpinski_triangle/Cargo.toml",
+   "at": "examples/sierpinski_triangle/Cargo.toml:9",
    "scope": "runtime",
    "from": "sierpinski_triangle",
    "to": "iced",
@@ -1908,7 +2013,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/slider/Cargo.toml",
+   "at": "examples/slider/Cargo.toml:9",
    "scope": "runtime",
    "from": "slider",
    "to": "iced",
@@ -1916,7 +2021,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/solar_system/Cargo.toml",
+   "at": "examples/solar_system/Cargo.toml:9",
    "scope": "runtime",
    "from": "solar_system",
    "to": "iced",
@@ -1924,7 +2029,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/stopwatch/Cargo.toml",
+   "at": "examples/stopwatch/Cargo.toml:9",
    "scope": "runtime",
    "from": "stopwatch",
    "to": "iced",
@@ -1932,15 +2037,15 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/styling/Cargo.toml",
+   "at": "examples/styling/Cargo.toml:9",
    "scope": "runtime",
    "from": "styling",
    "to": "iced",
    "via": "cargo-path-dependency"
   },
   {
-   "kind": "dependency",
-   "at": "examples/styling/Cargo.toml",
+   "kind": "dev-dependency",
+   "at": "examples/styling/Cargo.toml:12",
    "scope": "dev",
    "from": "styling",
    "to": "iced_test",
@@ -1948,7 +2053,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/svg/Cargo.toml",
+   "at": "examples/svg/Cargo.toml:9",
    "scope": "runtime",
    "from": "svg",
    "to": "iced",
@@ -1956,7 +2061,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/system_information/Cargo.toml",
+   "at": "examples/system_information/Cargo.toml:9",
    "scope": "runtime",
    "from": "system_information",
    "to": "iced",
@@ -1964,7 +2069,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/table/Cargo.toml",
+   "at": "examples/table/Cargo.toml:9",
    "scope": "runtime",
    "from": "table",
    "to": "iced",
@@ -1972,7 +2077,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/text/Cargo.toml",
+   "at": "examples/text/Cargo.toml:9",
    "scope": "runtime",
    "from": "text",
    "to": "iced",
@@ -1980,7 +2085,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/the_matrix/Cargo.toml",
+   "at": "examples/the_matrix/Cargo.toml:9",
    "scope": "runtime",
    "from": "the_matrix",
    "to": "iced",
@@ -1988,7 +2093,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/toast/Cargo.toml",
+   "at": "examples/toast/Cargo.toml:9",
    "scope": "runtime",
    "from": "toast",
    "to": "iced",
@@ -1996,15 +2101,15 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/todos/Cargo.toml",
+   "at": "examples/todos/Cargo.toml:12",
    "scope": "runtime",
    "from": "todos",
    "to": "iced",
    "via": "cargo-path-dependency"
   },
   {
-   "kind": "dependency",
-   "at": "examples/todos/Cargo.toml",
+   "kind": "dev-dependency",
+   "at": "examples/todos/Cargo.toml:34",
    "scope": "dev",
    "from": "todos",
    "to": "iced_test",
@@ -2012,7 +2117,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/tour/Cargo.toml",
+   "at": "examples/tour/Cargo.toml:9",
    "scope": "runtime",
    "from": "tour",
    "to": "iced",
@@ -2020,7 +2125,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/url_handler/Cargo.toml",
+   "at": "examples/url_handler/Cargo.toml:9",
    "scope": "runtime",
    "from": "url_handler",
    "to": "iced",
@@ -2028,7 +2133,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/vectorial_text/Cargo.toml",
+   "at": "examples/vectorial_text/Cargo.toml:9",
    "scope": "runtime",
    "from": "vectorial_text",
    "to": "iced",
@@ -2036,7 +2141,7 @@
   },
   {
    "kind": "dependency",
-   "at": "examples/websocket/Cargo.toml",
+   "at": "examples/websocket/Cargo.toml:9",
    "scope": "runtime",
    "from": "websocket",
    "to": "iced",
@@ -2044,7 +2149,7 @@
   },
   {
    "kind": "dependency",
-   "at": "futures/Cargo.toml",
+   "at": "futures/Cargo.toml:24",
    "scope": "runtime",
    "from": "iced_futures",
    "to": "iced_core",
@@ -2052,7 +2157,7 @@
   },
   {
    "kind": "dependency",
-   "at": "graphics/Cargo.toml",
+   "at": "graphics/Cargo.toml:28",
    "scope": "runtime",
    "from": "iced_graphics",
    "to": "iced_core",
@@ -2060,7 +2165,7 @@
   },
   {
    "kind": "dependency",
-   "at": "graphics/Cargo.toml",
+   "at": "graphics/Cargo.toml:29",
    "scope": "runtime",
    "from": "iced_graphics",
    "to": "iced_futures",
@@ -2068,7 +2173,7 @@
   },
   {
    "kind": "dependency",
-   "at": "highlighter/Cargo.toml",
+   "at": "highlighter/Cargo.toml:17",
    "scope": "runtime",
    "from": "iced_highlighter",
    "to": "iced_core",
@@ -2076,7 +2181,7 @@
   },
   {
    "kind": "dependency",
-   "at": "program/Cargo.toml",
+   "at": "program/Cargo.toml:22",
    "scope": "runtime",
    "from": "iced_program",
    "to": "iced_graphics",
@@ -2084,7 +2189,7 @@
   },
   {
    "kind": "dependency",
-   "at": "program/Cargo.toml",
+   "at": "program/Cargo.toml:23",
    "scope": "runtime",
    "from": "iced_program",
    "to": "iced_runtime",
@@ -2092,7 +2197,7 @@
   },
   {
    "kind": "dependency",
-   "at": "renderer/Cargo.toml",
+   "at": "renderer/Cargo.toml:34",
    "scope": "runtime",
    "from": "iced_renderer",
    "to": "iced_graphics",
@@ -2100,23 +2205,25 @@
   },
   {
    "kind": "dependency",
-   "at": "renderer/Cargo.toml",
+   "at": "renderer/Cargo.toml:36",
    "scope": "runtime",
    "from": "iced_renderer",
    "to": "iced_vello_cpu",
-   "via": "cargo-path-dependency"
+   "via": "cargo-path-dependency",
+   "optional": true
   },
   {
    "kind": "dependency",
-   "at": "renderer/Cargo.toml",
+   "at": "renderer/Cargo.toml:39",
    "scope": "runtime",
    "from": "iced_renderer",
    "to": "iced_wgpu",
-   "via": "cargo-path-dependency"
+   "via": "cargo-path-dependency",
+   "optional": true
   },
   {
    "kind": "dependency",
-   "at": "runtime/Cargo.toml",
+   "at": "runtime/Cargo.toml:22",
    "scope": "runtime",
    "from": "iced_runtime",
    "to": "iced_core",
@@ -2124,7 +2231,7 @@
   },
   {
    "kind": "dependency",
-   "at": "runtime/Cargo.toml",
+   "at": "runtime/Cargo.toml:23",
    "scope": "runtime",
    "from": "iced_runtime",
    "to": "iced_futures",
@@ -2132,15 +2239,16 @@
   },
   {
    "kind": "dependency",
-   "at": "runtime/Cargo.toml",
+   "at": "runtime/Cargo.toml:30",
    "scope": "runtime",
    "from": "iced_runtime",
    "to": "iced_selector",
-   "via": "cargo-path-dependency"
+   "via": "cargo-path-dependency",
+   "optional": true
   },
   {
    "kind": "dependency",
-   "at": "selector/Cargo.toml",
+   "at": "selector/Cargo.toml:15",
    "scope": "runtime",
    "from": "iced_selector",
    "to": "iced_core",
@@ -2148,7 +2256,7 @@
   },
   {
    "kind": "dependency",
-   "at": "test/Cargo.toml",
+   "at": "test/Cargo.toml:18",
    "scope": "runtime",
    "from": "iced_test",
    "to": "iced_runtime",
@@ -2156,7 +2264,7 @@
   },
   {
    "kind": "dependency",
-   "at": "test/Cargo.toml",
+   "at": "test/Cargo.toml:19",
    "scope": "runtime",
    "from": "iced_test",
    "to": "iced_program",
@@ -2164,7 +2272,7 @@
   },
   {
    "kind": "dependency",
-   "at": "test/Cargo.toml",
+   "at": "test/Cargo.toml:20",
    "scope": "runtime",
    "from": "iced_test",
    "to": "iced_selector",
@@ -2172,7 +2280,7 @@
   },
   {
    "kind": "dependency",
-   "at": "test/Cargo.toml",
+   "at": "test/Cargo.toml:22",
    "scope": "runtime",
    "from": "iced_test",
    "to": "iced_futures",
@@ -2180,7 +2288,7 @@
   },
   {
    "kind": "dependency",
-   "at": "test/Cargo.toml",
+   "at": "test/Cargo.toml:25",
    "scope": "runtime",
    "from": "iced_test",
    "to": "iced_renderer",
@@ -2188,7 +2296,7 @@
   },
   {
    "kind": "dependency",
-   "at": "tester/Cargo.toml",
+   "at": "tester/Cargo.toml:15",
    "scope": "runtime",
    "from": "iced_tester",
    "to": "iced_test",
@@ -2196,7 +2304,7 @@
   },
   {
    "kind": "dependency",
-   "at": "tester/Cargo.toml",
+   "at": "tester/Cargo.toml:16",
    "scope": "runtime",
    "from": "iced_tester",
    "to": "iced_widget",
@@ -2204,7 +2312,7 @@
   },
   {
    "kind": "dependency",
-   "at": "vello_cpu/Cargo.toml",
+   "at": "vello_cpu/Cargo.toml:29",
    "scope": "runtime",
    "from": "iced_vello_cpu",
    "to": "iced_debug",
@@ -2212,7 +2320,7 @@
   },
   {
    "kind": "dependency",
-   "at": "vello_cpu/Cargo.toml",
+   "at": "vello_cpu/Cargo.toml:30",
    "scope": "runtime",
    "from": "iced_vello_cpu",
    "to": "iced_graphics",
@@ -2220,7 +2328,7 @@
   },
   {
    "kind": "dependency",
-   "at": "wgpu/Cargo.toml",
+   "at": "wgpu/Cargo.toml:32",
    "scope": "runtime",
    "from": "iced_wgpu",
    "to": "iced_debug",
@@ -2228,7 +2336,7 @@
   },
   {
    "kind": "dependency",
-   "at": "wgpu/Cargo.toml",
+   "at": "wgpu/Cargo.toml:33",
    "scope": "runtime",
    "from": "iced_wgpu",
    "to": "iced_graphics",
@@ -2236,15 +2344,16 @@
   },
   {
    "kind": "dependency",
-   "at": "widget/Cargo.toml",
+   "at": "widget/Cargo.toml:31",
    "scope": "runtime",
    "from": "iced_widget",
    "to": "iced_renderer",
-   "via": "cargo-path-dependency"
+   "via": "cargo-path-dependency",
+   "note": "Also a development dependency (widget/Cargo.toml:52)"
   },
   {
    "kind": "dependency",
-   "at": "widget/Cargo.toml",
+   "at": "widget/Cargo.toml:32",
    "scope": "runtime",
    "from": "iced_widget",
    "to": "iced_runtime",
@@ -2252,15 +2361,16 @@
   },
   {
    "kind": "dependency",
-   "at": "widget/Cargo.toml",
+   "at": "widget/Cargo.toml:46",
    "scope": "runtime",
    "from": "iced_widget",
    "to": "iced_highlighter",
-   "via": "cargo-path-dependency"
+   "via": "cargo-path-dependency",
+   "optional": true
   },
   {
-   "kind": "dependency",
-   "at": "widget/Cargo.toml",
+   "kind": "dev-dependency",
+   "at": "widget/Cargo.toml:50",
    "scope": "dev",
    "from": "iced_widget",
    "to": "iced_test",
@@ -2268,7 +2378,7 @@
   },
   {
    "kind": "dependency",
-   "at": "winit/Cargo.toml",
+   "at": "winit/Cargo.toml:29",
    "scope": "runtime",
    "from": "iced_winit",
    "to": "iced_debug",
@@ -2276,7 +2386,7 @@
   },
   {
    "kind": "dependency",
-   "at": "winit/Cargo.toml",
+   "at": "winit/Cargo.toml:30",
    "scope": "runtime",
    "from": "iced_winit",
    "to": "iced_program",
@@ -2284,7 +2394,7 @@
   },
   {
    "kind": "dependency",
-   "at": "winit/Cargo.toml",
+   "at": "winit/Cargo.toml:31",
    "scope": "runtime",
    "from": "iced_winit",
    "to": "iced_runtime",
@@ -2729,8 +2839,246 @@
    "registry": "github.actions",
    "type": "servizio o API",
    "used_by": [
+    ".github/workflows/audit.yml:9",
+    ".github/workflows/build.yml:8",
+    ".github/workflows/check.yml:5",
+    ".github/workflows/document.yml:5",
+    ".github/workflows/format.yml:5",
+    ".github/workflows/lint.yml:5",
     ".github/workflows/test.yml:26"
+   ],
+   "declared_in": [
+    ".github/workflows/audit.yml:1",
+    ".github/workflows/build.yml:1",
+    ".github/workflows/check.yml:1",
+    ".github/workflows/document.yml:1",
+    ".github/workflows/format.yml:1",
+    ".github/workflows/lint.yml:1",
+    ".github/workflows/test.yml:1"
    ]
+  },
+  {
+   "name": "GitHub",
+   "registry": "github",
+   "type": "servizio o API",
+   "url": "https://github.com",
+   "declared_in": [
+    "examples/changelog/src/changelog.rs:344",
+    "docs/release_summary.py:5",
+    "Cargo.toml:206"
+   ],
+   "used_by": [
+    "examples/changelog/src/changelog.rs:341",
+    "examples/pokedex/src/main.rs:175",
+    "devtools/src/comet.rs:53",
+    "docs/release_summary.py:17",
+    "Cargo.toml:206",
+    "Cargo.toml:207",
+    "Cargo.toml:249"
+   ],
+   "note": "REST API for the pull requests, raw files for the sprites, and git source of cosmic-text, cryoglyph, winit and Comet."
+  },
+  {
+   "name": "Hugging Face",
+   "registry": "huggingface",
+   "type": "servizio o API",
+   "url": "https://huggingface.co",
+   "declared_in": [
+    "examples/download_progress/src/main.rs:116"
+   ],
+   "used_by": [
+    "examples/download_progress/src/download.rs:8"
+   ]
+  },
+  {
+   "name": "Civitai API",
+   "type": "servizio o API",
+   "url": "https://civitai.com/api/v1/images",
+   "declared_in": [
+    "examples/gallery/src/civitai.rs:28"
+   ],
+   "used_by": [
+    "examples/gallery/src/civitai.rs:28",
+    "examples/gallery/src/civitai.rs:81"
+   ]
+  },
+  {
+   "name": "PokéAPI",
+   "type": "servizio o API",
+   "url": "https://pokeapi.co/",
+   "declared_in": [
+    "examples/pokedex/src/main.rs:142"
+   ],
+   "used_by": [
+    "examples/pokedex/src/main.rs:144"
+   ]
+  },
+  {
+   "name": "Web servers of Markdown images",
+   "type": "servizio o API",
+   "declared_in": [
+    "examples/markdown/src/main.rs:316"
+   ],
+   "used_by": [
+    "examples/markdown/src/main.rs:321"
+   ],
+   "note": "Any http or https address that the person writes in the text."
+  },
+  {
+   "name": "Comet debugger",
+   "type": "applicazione",
+   "url": "https://github.com/iced-rs/comet",
+   "declared_in": [
+    "devtools/src/comet.rs:34",
+    "beacon/src/client.rs:222"
+   ],
+   "used_by": [
+    "devtools/src/comet.rs:34",
+    "beacon/src/client.rs:229"
+   ],
+   "note": "A separate program that listens on the address of ICED_BEACON_SERVER_ADDRESS, by default 127.0.0.1:9167."
+  },
+  {
+   "name": "cargo-hot server",
+   "type": "applicazione",
+   "declared_in": [
+    "debug/Cargo.toml:26",
+    "debug/src/lib.rs:431"
+   ],
+   "used_by": [
+    "debug/src/lib.rs:431"
+   ],
+   "note": "Only with the feature hot."
+  },
+  {
+   "name": "System clipboard",
+   "type": "dispositivo",
+   "declared_in": [
+    "winit/src/clipboard.rs:35"
+   ],
+   "used_by": [
+    "winit/src/clipboard.rs:35",
+    "winit/src/clipboard.rs:69",
+    "winit/src/clipboard.rs:116"
+   ],
+   "note": "Reached with arboard. Unavailable in the browser build."
+  },
+  {
+   "name": "Desktop operating system",
+   "type": "altro",
+   "declared_in": [
+    "winit/src/lib.rs:506",
+    "winit/src/lib.rs:1881",
+    "tester/src/lib.rs:295"
+   ],
+   "used_by": [
+    "winit/src/lib.rs:506",
+    "winit/src/lib.rs:1881",
+    "winit/src/lib.rs:242",
+    "tester/src/lib.rs:295",
+    "tester/src/lib.rs:323",
+    "examples/editor/src/main.rs:234",
+    "examples/editor/src/main.rs:260"
+   ],
+   "note": "Color scheme, hardware information, file dialogs and, on macOS, the URLs opened with the application."
+  },
+  {
+   "name": "Web browser",
+   "type": "applicazione",
+   "declared_in": [
+    "examples/changelog/src/main.rs:116",
+    "examples/markdown/src/main.rs:102",
+    "examples/tour/src/main.rs:133"
+   ],
+   "used_by": [
+    "examples/changelog/src/main.rs:116",
+    "examples/changelog/src/main.rs:194",
+    "examples/markdown/src/main.rs:102",
+    "examples/tour/src/main.rs:133"
+   ],
+   "note": "The default browser of the person."
+  },
+  {
+   "name": "Native GUI display",
+   "type": "dispositivo",
+   "declared_in": [
+    "winit/src/lib.rs:81"
+   ],
+   "used_by": [
+    "winit/src/lib.rs:423",
+    "wgpu/src/window/compositor.rs:56",
+    "vello_cpu/src/lib.rs:691"
+   ],
+   "note": "Window system and graphics adapter of the computer, or the canvas of the page in a browser."
+  },
+  {
+   "name": "Local git and cargo commands",
+   "type": "altro",
+   "declared_in": [
+    "examples/changelog/src/changelog.rs:292",
+    "devtools/src/comet.rs:9"
+   ],
+   "used_by": [
+    "examples/changelog/src/changelog.rs:292",
+    "devtools/src/comet.rs:9",
+    "devtools/src/comet.rs:53"
+   ]
+  },
+  {
+   "name": "crates.io",
+   "registry": "crates-io",
+   "type": "servizio o API",
+   "url": "https://crates.io",
+   "declared_in": [
+    "Cargo.lock:8",
+    ".github/workflows/audit.yml:13"
+   ],
+   "used_by": [
+    "Cargo.lock:8",
+    ".github/workflows/audit.yml:13",
+    ".github/workflows/build.yml:12",
+    ".github/workflows/build.yml:79"
+   ],
+   "note": "Source of the locked crates and of cargo-audit, cargo-deb and cross. No file publishes iced there."
+  },
+  {
+   "name": "RustSec Advisory Database",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/audit.yml:18"
+   ],
+   "used_by": [
+    ".github/workflows/audit.yml:18"
+   ],
+   "note": "The default source of the advisories of cargo audit. The workflow does not name it."
+  },
+  {
+   "name": "GitHub Container Registry",
+   "type": "servizio o API",
+   "url": "https://ghcr.io",
+   "declared_in": [
+    "Cross.toml:2",
+    "Cross.toml:6"
+   ],
+   "used_by": [
+    "Cross.toml:2",
+    "Cross.toml:6",
+    ".github/workflows/build.yml:81"
+   ]
+  },
+  {
+   "name": "Github Pages",
+   "registry": "github.pages",
+   "type": "servizio o API",
+   "url": "https://docs.iced.rs",
+   "declared_in": [
+    ".github/workflows/document.yml:39",
+    ".github/workflows/document.yml:42"
+   ],
+   "used_by": [
+    ".github/workflows/document.yml:39"
+   ],
+   "note": "The documentation goes to the repository iced-rs/docs, with the domain docs.iced.rs (document.yml:34)."
   }
  ],
  "entry_points": {
@@ -2739,6 +3087,42 @@
     "module": "iced",
     "at": "src/application.rs:82",
     "symbol": "src/application.rs::application"
+   },
+   {
+    "module": "iced",
+    "at": "src/lib.rs:712",
+    "symbol": "src/lib.rs::run",
+    "what": "Shortest way to run an application with an update and a view function."
+   },
+   {
+    "module": "iced",
+    "at": "src/daemon.rs:26",
+    "symbol": "src/daemon.rs::daemon",
+    "what": "Runs a program that stays alive without a window and can open several."
+   },
+   {
+    "module": "iced",
+    "at": "src/application/timed.rs:21",
+    "symbol": "src/application/timed.rs::timed",
+    "what": "Application whose update function also receives the time of each message."
+   },
+   {
+    "module": "iced_winit",
+    "at": "winit/src/lib.rs:70",
+    "symbol": "winit/src/lib.rs::run",
+    "what": "Starts the event loop of winit and runs the program in it."
+   },
+   {
+    "module": "iced_beacon",
+    "at": "beacon/src/lib.rs:94",
+    "symbol": "beacon/src/lib.rs::run",
+    "what": "TCP server of the debugging protocol. A debugger such as Comet uses it. No code of this repository calls it."
+   },
+   {
+    "module": "iced_beacon",
+    "at": "beacon/src/client.rs:88",
+    "symbol": "beacon/src/client.rs::connect",
+    "what": "Client of the debugging protocol, used by iced_debug."
    }
   ],
   "main": [
@@ -2751,6 +3135,271 @@
     "module": "tour",
     "at": "examples/tour/src/main.rs:9",
     "symbol": "examples/tour/src/main.rs::main"
+   },
+   {
+    "module": "arc",
+    "at": "examples/arc/src/main.rs:8",
+    "symbol": "examples/arc/src/main.rs::main"
+   },
+   {
+    "module": "bezier_tool",
+    "at": "examples/bezier_tool/src/main.rs:5",
+    "symbol": "examples/bezier_tool/src/main.rs::main"
+   },
+   {
+    "module": "changelog",
+    "at": "examples/changelog/src/main.rs:12",
+    "symbol": "examples/changelog/src/main.rs::main"
+   },
+   {
+    "module": "checkbox",
+    "at": "examples/checkbox/src/main.rs:6",
+    "symbol": "examples/checkbox/src/main.rs::main"
+   },
+   {
+    "module": "clock",
+    "at": "examples/clock/src/main.rs:10",
+    "symbol": "examples/clock/src/main.rs::main"
+   },
+   {
+    "module": "color_palette",
+    "at": "examples/color_palette/src/main.rs:12",
+    "symbol": "examples/color_palette/src/main.rs::main"
+   },
+   {
+    "module": "combo_box",
+    "at": "examples/combo_box/src/main.rs:4",
+    "symbol": "examples/combo_box/src/main.rs::main"
+   },
+   {
+    "module": "component",
+    "at": "examples/component/src/main.rs:6",
+    "symbol": "examples/component/src/main.rs::main"
+   },
+   {
+    "module": "counter",
+    "at": "examples/counter/src/main.rs:4",
+    "symbol": "examples/counter/src/main.rs::main"
+   },
+   {
+    "module": "custom_quad",
+    "at": "examples/custom_quad/src/main.rs:6",
+    "symbol": "examples/custom_quad/src/main.rs::main"
+   },
+   {
+    "module": "custom_shader",
+    "at": "examples/custom_shader/src/main.rs:11",
+    "symbol": "examples/custom_shader/src/main.rs::main"
+   },
+   {
+    "module": "custom_widget",
+    "at": "examples/custom_widget/src/main.rs:72",
+    "symbol": "examples/custom_widget/src/main.rs::main"
+   },
+   {
+    "module": "delineate",
+    "at": "examples/delineate/src/main.rs:7",
+    "symbol": "examples/delineate/src/main.rs::main"
+   },
+   {
+    "module": "download_progress",
+    "at": "examples/download_progress/src/main.rs:9",
+    "symbol": "examples/download_progress/src/main.rs::main"
+   },
+   {
+    "module": "editor",
+    "at": "examples/editor/src/main.rs:14",
+    "symbol": "examples/editor/src/main.rs::main"
+   },
+   {
+    "module": "events",
+    "at": "examples/events/src/main.rs:6",
+    "symbol": "examples/events/src/main.rs::main"
+   },
+   {
+    "module": "exit",
+    "at": "examples/exit/src/main.rs:5",
+    "symbol": "examples/exit/src/main.rs::main"
+   },
+   {
+    "module": "ferris",
+    "at": "examples/ferris/src/main.rs:9",
+    "symbol": "examples/ferris/src/main.rs::main"
+   },
+   {
+    "module": "gallery",
+    "at": "examples/gallery/src/main.rs:22",
+    "symbol": "examples/gallery/src/main.rs::main"
+   },
+   {
+    "module": "game_of_life",
+    "at": "examples/game_of_life/src/main.rs:12",
+    "symbol": "examples/game_of_life/src/main.rs::main"
+   },
+   {
+    "module": "geometry",
+    "at": "examples/geometry/src/main.rs:163",
+    "symbol": "examples/geometry/src/main.rs::main"
+   },
+   {
+    "module": "gradient",
+    "at": "examples/gradient/src/main.rs:6",
+    "symbol": "examples/gradient/src/main.rs::main"
+   },
+   {
+    "module": "integration",
+    "at": "examples/integration/src/main.rs:28",
+    "symbol": "examples/integration/src/main.rs::main"
+   },
+   {
+    "module": "layout",
+    "at": "examples/layout/src/main.rs:13",
+    "symbol": "examples/layout/src/main.rs::main"
+   },
+   {
+    "module": "lazy",
+    "at": "examples/lazy/src/main.rs:7",
+    "symbol": "examples/lazy/src/main.rs::main"
+   },
+   {
+    "module": "loading_spinners",
+    "at": "examples/loading_spinners/src/main.rs:13",
+    "symbol": "examples/loading_spinners/src/main.rs::main"
+   },
+   {
+    "module": "loupe",
+    "at": "examples/loupe/src/main.rs:6",
+    "symbol": "examples/loupe/src/main.rs::main"
+   },
+   {
+    "module": "markdown",
+    "at": "examples/markdown/src/main.rs:18",
+    "symbol": "examples/markdown/src/main.rs::main"
+   },
+   {
+    "module": "modal",
+    "at": "examples/modal/src/main.rs:12",
+    "symbol": "examples/modal/src/main.rs::main"
+   },
+   {
+    "module": "multi_window",
+    "at": "examples/multi_window/src/main.rs:9",
+    "symbol": "examples/multi_window/src/main.rs::main"
+   },
+   {
+    "module": "multitouch",
+    "at": "examples/multitouch/src/main.rs:12",
+    "symbol": "examples/multitouch/src/main.rs::main"
+   },
+   {
+    "module": "pane_grid",
+    "at": "examples/pane_grid/src/main.rs:6",
+    "symbol": "examples/pane_grid/src/main.rs::main"
+   },
+   {
+    "module": "pick_list",
+    "at": "examples/pick_list/src/main.rs:4",
+    "symbol": "examples/pick_list/src/main.rs::main"
+   },
+   {
+    "module": "pokedex",
+    "at": "examples/pokedex/src/main.rs:5",
+    "symbol": "examples/pokedex/src/main.rs::main"
+   },
+   {
+    "module": "progress_bar",
+    "at": "examples/progress_bar/src/main.rs:7",
+    "symbol": "examples/progress_bar/src/main.rs::main"
+   },
+   {
+    "module": "qr_code",
+    "at": "examples/qr_code/src/main.rs:6",
+    "symbol": "examples/qr_code/src/main.rs::main"
+   },
+   {
+    "module": "sandpiles",
+    "at": "examples/sandpiles/src/main.rs:11",
+    "symbol": "examples/sandpiles/src/main.rs::main"
+   },
+   {
+    "module": "screenshot",
+    "at": "examples/screenshot/src/main.rs:10",
+    "symbol": "examples/screenshot/src/main.rs::main"
+   },
+   {
+    "module": "scrollable",
+    "at": "examples/scrollable/src/main.rs:6",
+    "symbol": "examples/scrollable/src/main.rs::main"
+   },
+   {
+    "module": "sierpinski_triangle",
+    "at": "examples/sierpinski_triangle/src/main.rs:8",
+    "symbol": "examples/sierpinski_triangle/src/main.rs::main"
+   },
+   {
+    "module": "slider",
+    "at": "examples/slider/src/main.rs:4",
+    "symbol": "examples/slider/src/main.rs::main"
+   },
+   {
+    "module": "solar_system",
+    "at": "examples/solar_system/src/main.rs:22",
+    "symbol": "examples/solar_system/src/main.rs::main"
+   },
+   {
+    "module": "stopwatch",
+    "at": "examples/stopwatch/src/main.rs:6",
+    "symbol": "examples/stopwatch/src/main.rs::main"
+   },
+   {
+    "module": "styling",
+    "at": "examples/styling/src/main.rs:8",
+    "symbol": "examples/styling/src/main.rs::main"
+   },
+   {
+    "module": "svg",
+    "at": "examples/svg/src/main.rs:4",
+    "symbol": "examples/svg/src/main.rs::main"
+   },
+   {
+    "module": "system_information",
+    "at": "examples/system_information/src/main.rs:5",
+    "symbol": "examples/system_information/src/main.rs::main"
+   },
+   {
+    "module": "table",
+    "at": "examples/table/src/main.rs:8",
+    "symbol": "examples/table/src/main.rs::main"
+   },
+   {
+    "module": "text",
+    "at": "examples/text/src/main.rs:7",
+    "symbol": "examples/text/src/main.rs::main"
+   },
+   {
+    "module": "the_matrix",
+    "at": "examples/the_matrix/src/main.rs:8",
+    "symbol": "examples/the_matrix/src/main.rs::main"
+   },
+   {
+    "module": "toast",
+    "at": "examples/toast/src/main.rs:13",
+    "symbol": "examples/toast/src/main.rs::main"
+   },
+   {
+    "module": "url_handler",
+    "at": "examples/url_handler/src/main.rs:5",
+    "symbol": "examples/url_handler/src/main.rs::main"
+   },
+   {
+    "module": "vectorial_text",
+    "at": "examples/vectorial_text/src/main.rs:6",
+    "symbol": "examples/vectorial_text/src/main.rs::main"
+   },
+   {
+    "module": "websocket",
+    "at": "examples/websocket/src/main.rs:6",
+    "symbol": "examples/websocket/src/main.rs::main"
    }
   ],
   "test": [
@@ -2758,11 +3407,429 @@
     "module": "iced_test",
     "at": "test/src/simulator.rs:260",
     "symbol": "test/src/simulator.rs::snapshot"
+   },
+   {
+    "module": "iced_test",
+    "at": "test/src/lib.rs:123",
+    "symbol": "test/src/lib.rs::run",
+    "what": "Runs every .ice file of a folder against a program in the emulator."
+   },
+   {
+    "module": "iced_test",
+    "at": "test/src/lib.rs:261",
+    "symbol": "test/src/lib.rs::screenshot",
+    "what": "Runs a program for a given time and takes a picture of it."
+   },
+   {
+    "module": "iced_test",
+    "at": "test/src/simulator.rs:391",
+    "symbol": "test/src/simulator.rs::simulator",
+    "what": "Simulates the interactions with one interface and returns its messages."
+   },
+   {
+    "module": "todos",
+    "at": "examples/todos/src/main.rs:655",
+    "symbol": "examples/todos/src/main.rs::it_passes_the_ice_tests",
+    "what": "Ignored by default: runs the .ice files of examples/todos/tests."
+   },
+   {
+    "module": "iced_widget",
+    "at": "widget/tests/component.rs:38",
+    "what": "One test of a component with an overlay."
+   },
+   {
+    "module": "iced_widget",
+    "at": "widget/tests/layout.rs:17",
+    "what": "16 tests of the layout of containers, rows and columns."
+   },
+   {
+    "module": "iced_widget",
+    "at": "widget/tests/lazy.rs:47",
+    "what": "3 tests of the size hint of the lazy widget."
+   },
+   {
+    "module": "iced_widget",
+    "at": "widget/tests/markdown.rs:14",
+    "what": "45 tests of the Markdown parser. Two are ignored by default."
+   },
+   {
+    "module": "iced_widget",
+    "at": "widget/tests/opaque.rs:141",
+    "what": "6 tests of the events that the opaque widget captures."
+   },
+   {
+    "module": "iced_widget",
+    "at": "widget/tests/pane_grid.rs:36",
+    "what": "3 tests of the pane grid."
+   },
+   {
+    "module": "iced_widget",
+    "at": "widget/tests/popover.rs:132",
+    "what": "11 tests of the popover widget."
+   },
+   {
+    "module": "iced_widget",
+    "at": "widget/tests/scrollable.rs:81",
+    "what": "41 tests of the scrollable widget."
+   },
+   {
+    "module": "iced_widget",
+    "at": "widget/tests/sticky.rs:134",
+    "what": "8 tests of the sticky widget."
+   },
+   {
+    "module": "iced_widget",
+    "at": "widget/tests/void.rs:16",
+    "what": "3 tests of the column macros with optional widgets."
+   },
+   {
+    "module": "iced_runtime",
+    "at": "runtime/tests/user_interface.rs:104",
+    "what": "2 tests of the user interface with overlays."
+   },
+   {
+    "module": "counter",
+    "at": "examples/counter/src/main.rs:48",
+    "what": "One test of the two buttons, with the simulator."
+   },
+   {
+    "module": "styling",
+    "at": "examples/styling/src/main.rs:206",
+    "what": "One test that compares a snapshot of every theme. Ignored by default."
+   },
+   {
+    "module": "todos",
+    "at": "examples/todos/src/main.rs:627",
+    "symbol": "examples/todos/src/main.rs::it_creates_a_new_task",
+    "what": "Ignored by default: creates a task in the simulator and compares the snapshot."
+   }
+  ],
+  "benchmark": [
+   {
+    "module": "iced",
+    "at": "benches/cpu.rs:15",
+    "declared_in": "Cargo.toml:133",
+    "runner": "criterion",
+    "what": "Benchmark of the software renderer."
+   },
+   {
+    "module": "iced",
+    "at": "benches/wgpu.rs:11",
+    "declared_in": "Cargo.toml:128",
+    "runner": "criterion",
+    "what": "Benchmark of the GPU renderer."
+   }
+  ],
+  "scheduled": [
+   {
+    "module": null,
+    "name": "Audit",
+    "schedule": "0 0 * * *",
+    "at": ".github/workflows/audit.yml:6",
+    "what": "Checks the dependencies for known vulnerabilities every night, and at each push and pull request."
+   }
+  ],
+  "workflow": [
+   {
+    "module": null,
+    "name": "Test",
+    "at": ".github/workflows/test.yml:1",
+    "triggers": [
+     "push",
+     "pull_request"
+    ]
+   },
+   {
+    "module": null,
+    "name": "Check",
+    "at": ".github/workflows/check.yml:1",
+    "triggers": [
+     "push",
+     "pull_request"
+    ]
+   },
+   {
+    "module": null,
+    "name": "Lint",
+    "at": ".github/workflows/lint.yml:1",
+    "triggers": [
+     "push",
+     "pull_request"
+    ]
+   },
+   {
+    "module": null,
+    "name": "Format",
+    "at": ".github/workflows/format.yml:1",
+    "triggers": [
+     "push",
+     "pull_request"
+    ]
+   },
+   {
+    "module": null,
+    "name": "Document",
+    "at": ".github/workflows/document.yml:1",
+    "triggers": [
+     "push",
+     "pull_request"
+    ]
+   },
+   {
+    "module": null,
+    "name": "Build",
+    "at": ".github/workflows/build.yml:1",
+    "triggers": [
+     "push:master"
+    ]
    }
   ]
  },
- "routes": [],
- "external_calls": [],
+ "routes": [
+  {
+   "caller": "examples/websocket/src/echo.rs:20",
+   "module": "websocket",
+   "method": "GET",
+   "path": "/",
+   "kind": "websocket",
+   "handler": "examples/websocket/src/echo/server.rs::run",
+   "at": "examples/websocket/src/echo/server.rs:30",
+   "literal": "warp::path::end()",
+   "note": "Echo server of the example on 127.0.0.1:3030 (server.rs:34). The application starts it by itself (examples/websocket/src/main.rs:34)."
+  }
+ ],
+ "external_calls": [
+  {
+   "caller": "examples/changelog/src/changelog.rs:341",
+   "to": "GitHub",
+   "kind": "http",
+   "method": "GET",
+   "path": "/repos/iced-rs/iced/pulls/{id}",
+   "what": "Reads one pull request of iced. It needs the variable GITHUB_TOKEN (changelog.rs:354)."
+  },
+  {
+   "caller": "docs/release_summary.py:17",
+   "to": "GitHub",
+   "kind": "http",
+   "method": "GET",
+   "path": "/repos/{repo}/pulls",
+   "what": "Reads the closed pull requests, page by page, for the notes of a release."
+  },
+  {
+   "caller": "examples/pokedex/src/main.rs:175",
+   "to": "GitHub",
+   "kind": "http",
+   "method": "GET",
+   "path": "/PokeAPI/sprites/master/sprites/pokemon/{id}.png",
+   "what": "Downloads the picture of the Pokémon from raw.githubusercontent.com."
+  },
+  {
+   "caller": "devtools/src/comet.rs:53",
+   "to": "GitHub",
+   "kind": "git",
+   "what": "cargo install builds the compatible revision of Comet from its repository."
+  },
+  {
+   "caller": "examples/download_progress/src/download.rs:8",
+   "to": "Hugging Face",
+   "kind": "http",
+   "method": "GET",
+   "path": "/mattshumer/Reflection-Llama-3.1-70B/resolve/main/model-00001-of-00162.safetensors",
+   "what": "Downloads one large model file and reports the progress."
+  },
+  {
+   "caller": "examples/gallery/src/civitai.rs:28",
+   "to": "Civitai API",
+   "kind": "http",
+   "method": "GET",
+   "path": "/api/v1/images",
+   "what": "Lists the images with the most reactions of the month."
+  },
+  {
+   "caller": "examples/gallery/src/civitai.rs:81",
+   "to": "Civitai API",
+   "kind": "http",
+   "method": "GET",
+   "what": "Downloads one image or its thumbnail from the address in the list."
+  },
+  {
+   "caller": "examples/pokedex/src/main.rs:144",
+   "to": "PokéAPI",
+   "kind": "http",
+   "method": "GET",
+   "path": "/api/v2/pokemon-species/{id}",
+   "what": "Reads the species of a random Pokémon."
+  },
+  {
+   "caller": "examples/markdown/src/main.rs:321",
+   "to": "Web servers of Markdown images",
+   "kind": "http",
+   "method": "GET",
+   "what": "Downloads an image when it becomes visible."
+  },
+  {
+   "caller": "devtools/src/comet.rs:34",
+   "to": "Comet debugger",
+   "kind": "process",
+   "what": "Starts iced_comet when the compatible revision is installed."
+  },
+  {
+   "caller": "beacon/src/client.rs:229",
+   "to": "Comet debugger",
+   "kind": "tcp",
+   "what": "Sends the events of the application and receives the commands to go back in time. Messages are bincode with a length before each one."
+  },
+  {
+   "caller": "debug/src/lib.rs:431",
+   "to": "cargo-hot server",
+   "kind": "local connection",
+   "what": "Connects to the tool that sends the recompiled functions to the running application."
+  },
+  {
+   "caller": "winit/src/clipboard.rs:35",
+   "to": "System clipboard",
+   "kind": "system api",
+   "what": "Opens the clipboard with arboard."
+  },
+  {
+   "caller": "winit/src/lib.rs:506",
+   "to": "Desktop operating system",
+   "kind": "system api",
+   "what": "Follows the light or dark preference of the system."
+  },
+  {
+   "caller": "winit/src/lib.rs:1881",
+   "to": "Desktop operating system",
+   "kind": "system api",
+   "what": "Reads the operating system, processor and memory. Only with the feature sysinfo."
+  },
+  {
+   "caller": "tester/src/lib.rs:295",
+   "to": "Desktop operating system",
+   "kind": "system dialog",
+   "what": "Asks for a .ice file to import."
+  },
+  {
+   "caller": "tester/src/lib.rs:323",
+   "to": "Desktop operating system",
+   "kind": "system dialog",
+   "what": "Asks where to export a .ice file."
+  },
+  {
+   "caller": "examples/editor/src/main.rs:234",
+   "to": "Desktop operating system",
+   "kind": "system dialog",
+   "what": "Asks for the file to open."
+  },
+  {
+   "caller": "examples/editor/src/main.rs:260",
+   "to": "Desktop operating system",
+   "kind": "system dialog",
+   "what": "Asks where to save a new file."
+  },
+  {
+   "caller": "examples/changelog/src/main.rs:116",
+   "to": "Web browser",
+   "kind": "browser",
+   "what": "Opens a link in the default browser."
+  },
+  {
+   "caller": "examples/changelog/src/main.rs:194",
+   "to": "Web browser",
+   "kind": "browser",
+   "what": "Opens the pull request on github.com in the default browser."
+  },
+  {
+   "caller": "examples/markdown/src/main.rs:102",
+   "to": "Web browser",
+   "kind": "browser",
+   "what": "Opens a link of the document in the default browser."
+  },
+  {
+   "caller": "examples/tour/src/main.rs:133",
+   "to": "Web browser",
+   "kind": "browser",
+   "what": "Opens the site of trunk in the default browser. Not in the browser build."
+  },
+  {
+   "caller": "winit/src/lib.rs:423",
+   "to": "Native GUI display",
+   "kind": "window events",
+   "what": "Runs the event loop that opens the windows and receives the input."
+  },
+  {
+   "caller": "wgpu/src/window/compositor.rs:56",
+   "to": "Native GUI display",
+   "kind": "gpu",
+   "what": "Creates the wgpu instance on Vulkan, Metal, DirectX 12, OpenGL or WebGPU."
+  },
+  {
+   "caller": "vello_cpu/src/lib.rs:691",
+   "to": "Native GUI display",
+   "kind": "software surface",
+   "what": "Creates the surface that shows the pixels drawn by the processor."
+  },
+  {
+   "caller": "examples/changelog/src/changelog.rs:292",
+   "to": "Local git and cargo commands",
+   "kind": "process",
+   "what": "git log lists the merged contributions since the latest release."
+  },
+  {
+   "caller": "devtools/src/comet.rs:9",
+   "to": "Local git and cargo commands",
+   "kind": "process",
+   "what": "cargo install --list tells whether Comet is installed and at which revision."
+  },
+  {
+   "caller": "devtools/src/comet.rs:53",
+   "to": "Local git and cargo commands",
+   "kind": "process",
+   "what": "cargo install installs Comet."
+  },
+  {
+   "caller": ".github/workflows/audit.yml:13",
+   "to": "crates.io",
+   "kind": "package registry",
+   "what": "Installs cargo-audit."
+  },
+  {
+   "caller": ".github/workflows/build.yml:12",
+   "to": "crates.io",
+   "kind": "package registry",
+   "what": "Installs cargo-deb."
+  },
+  {
+   "caller": ".github/workflows/build.yml:79",
+   "to": "crates.io",
+   "kind": "package registry",
+   "what": "Installs cross."
+  },
+  {
+   "caller": ".github/workflows/audit.yml:18",
+   "to": "RustSec Advisory Database",
+   "kind": "advisories",
+   "what": "cargo audit compares the resolved crates with the advisories."
+  },
+  {
+   "caller": ".github/workflows/build.yml:81",
+   "to": "GitHub Container Registry",
+   "kind": "container image",
+   "what": "cross takes the build image for aarch64."
+  },
+  {
+   "caller": ".github/workflows/build.yml:88",
+   "to": "GitHub Container Registry",
+   "kind": "container image",
+   "what": "cross takes the build image for armv7."
+  },
+  {
+   "caller": ".github/workflows/document.yml:39",
+   "to": "Github Pages",
+   "kind": "git",
+   "what": "Publishes the generated documentation. Only on the branch master."
+  }
+ ],
  "stores": {
   "todos_json": {
    "kind": "filesystem",
@@ -2772,7 +3839,8 @@
    ],
    "writes": [
     "examples/todos/src/main.rs:535"
-   ]
+   ],
+   "what": "The tasks and the filter of the Todos example on the desktop. todos.json in the data folder of the user, or in the current folder when that one is unknown."
   },
   "todos_browser": {
    "kind": "browser local storage",
@@ -2782,13 +3850,131 @@
    ],
    "writes": [
     "examples/todos/src/main.rs:572"
-   ]
+   ],
+   "what": "The same state in the browser build, under the key state."
+  },
+  "project_changelog": {
+   "kind": "filesystem",
+   "declared_in": "examples/changelog/src/changelog.rs:40",
+   "reads": [
+    "examples/changelog/src/changelog.rs:40",
+    "examples/changelog/src/changelog.rs:127"
+   ],
+   "writes": [
+    "examples/changelog/src/changelog.rs:142"
+   ],
+   "what": "CHANGELOG.md of the current folder. The changelog example rewrites its unreleased section."
+  },
+  "ice_tests": {
+   "kind": "filesystem",
+   "declared_in": "test/src/lib.rs:146",
+   "reads": [
+    "test/src/lib.rs:150",
+    "tester/src/lib.rs:303"
+   ],
+   "writes": [
+    "tester/src/lib.rs:332"
+   ],
+   "what": "Recorded tests in .ice files, such as examples/todos/tests/carl_sagan.ice. The tester exports and imports them, and iced_test runs them."
+  },
+  "ice_test_errors": {
+   "kind": "filesystem",
+   "declared_in": "test/src/lib.rs:134",
+   "reads": [],
+   "writes": [
+    "test/src/lib.rs:213",
+    "test/src/lib.rs:237"
+   ],
+   "what": "Folder errors beside the .ice files, with a picture and a reduced test for each failure. It is deleted at the start of a run (test/src/lib.rs:137)."
+  },
+  "test_snapshots": {
+   "kind": "filesystem",
+   "declared_in": "test/src/simulator.rs:307",
+   "reads": [
+    "test/src/simulator.rs:310",
+    "test/src/simulator.rs:360"
+   ],
+   "writes": [
+    "test/src/simulator.rs:326",
+    "test/src/simulator.rs:368"
+   ],
+   "what": "PNG or SHA-256 snapshots of an interface. A missing file is created and the comparison passes. examples/styling/snapshots and examples/todos/snapshots hold the committed ones."
+  },
+  "screenshot_png": {
+   "kind": "filesystem",
+   "declared_in": "examples/screenshot/src/main.rs:232",
+   "reads": [],
+   "writes": [
+    "examples/screenshot/src/main.rs:235"
+   ],
+   "what": "screenshot.png in the current folder."
+  },
+  "edited_text_file": {
+   "kind": "filesystem",
+   "declared_in": "examples/editor/src/main.rs:248",
+   "reads": [
+    "examples/editor/src/main.rs:248"
+   ],
+   "writes": [
+    "examples/editor/src/main.rs:269"
+   ],
+   "what": "The file that the person picks in the dialogs of the editor example."
+  },
+  "local_image_files": {
+   "kind": "filesystem",
+   "declared_in": "graphics/src/image.rs:115",
+   "reads": [
+    "graphics/src/image.rs:115",
+    "graphics/src/image.rs:120",
+    "wgpu/src/image/vector.rs:76",
+    "vello_cpu/src/vector.rs:142"
+   ],
+   "writes": [],
+   "what": "Pictures and SVG files that a widget names by path, such as the ones in the folders of ferris, svg and tour. The library only reads them."
   }
  },
  "config": [
   {
    "name": "Default features and renderer selection",
-   "at": "Cargo.toml:25"
+   "at": "Cargo.toml:25",
+   "keys": [
+    "default",
+    "wgpu",
+    "wgpu-bare",
+    "vello-cpu",
+    "vello-cpu-multithreading",
+    "image",
+    "image-without-codecs",
+    "svg",
+    "canvas",
+    "qr_code",
+    "markdown",
+    "debug",
+    "time-travel",
+    "hot",
+    "tester",
+    "thread-pool",
+    "tokio",
+    "smol",
+    "sysinfo",
+    "web-colors",
+    "crisp",
+    "webgl",
+    "highlighter",
+    "selector",
+    "advanced",
+    "fira-sans",
+    "basic-shaping",
+    "advanced-shaping",
+    "strict-assertions",
+    "unconditional-rendering",
+    "sipper",
+    "linux-theme-detection",
+    "x11",
+    "wayland",
+    "wayland-dlopen",
+    "wayland-decorations"
+   ]
   },
   {
    "name": "Workspace Rust MSRV",
@@ -2797,12 +3983,205 @@
   {
    "name": "Headless test renderer",
    "at": ".github/workflows/test.yml:8"
+  },
+  {
+   "key": "ICED_BACKEND",
+   "declared_in": [
+    "core/src/backend.rs:102"
+   ],
+   "reads": [
+    "core/src/backend.rs:102"
+   ],
+   "note": "Chooses the renderer. Without it the best one available is used."
+  },
+  {
+   "key": "ICED_THEME",
+   "declared_in": [
+    "core/src/theme.rs:259"
+   ],
+   "reads": [
+    "core/src/theme.rs:259"
+   ],
+   "note": "Name of the default theme."
+  },
+  {
+   "key": "ICED_PRESENT_MODE",
+   "declared_in": [
+    "wgpu/src/window/compositor.rs:435"
+   ],
+   "reads": [
+    "wgpu/src/window/compositor.rs:435"
+   ],
+   "note": "Present mode of wgpu: vsync, no_vsync, immediate, fifo, fifo_relaxed or mailbox."
+  },
+  {
+   "key": "WGPU_BACKEND",
+   "declared_in": [
+    "CHANGELOG.md:1164"
+   ],
+   "reads": [
+    "wgpu/src/window/compositor.rs:287",
+    "wgpu/src/lib.rs:899",
+    "examples/integration/src/main.rs:73"
+   ],
+   "note": "Graphics backends of wgpu, read by its function Backends::from_env. The code does not write the name, only the changelog does."
+  },
+  {
+   "key": "WGPU_POWER_PREF",
+   "declared_in": [
+    "wgpu/src/window/compositor.rs:92"
+   ],
+   "reads": [
+    "wgpu/src/window/compositor.rs:92"
+   ],
+   "note": "Low power or high performance adapter, read by PowerPreference::from_env of wgpu. The code does not write the name."
+  },
+  {
+   "key": "WGPU_ADAPTER_NAME",
+   "declared_in": [
+    "examples/integration/src/main.rs:85"
+   ],
+   "reads": [
+    "examples/integration/src/main.rs:85"
+   ],
+   "note": "Adapter to use, read by initialize_adapter_from_env_or_default of wgpu. Only the integration example calls it. The code does not write the name."
+  },
+  {
+   "key": "RUST_LOG",
+   "declared_in": [
+    "examples/changelog/src/main.rs:13"
+   ],
+   "reads": [
+    "examples/changelog/src/main.rs:13",
+    "examples/clock/src/main.rs:11",
+    "examples/game_of_life/src/main.rs:13",
+    "examples/gradient/src/main.rs:7",
+    "examples/integration/src/main.rs:29",
+    "examples/multitouch/src/main.rs:13",
+    "examples/screenshot/src/main.rs:11",
+    "examples/solar_system/src/main.rs:23",
+    "examples/the_matrix/src/main.rs:9",
+    "examples/todos/src/main.rs:17",
+    "examples/tour/src/main.rs:17"
+   ],
+   "note": "Log filter of the examples that install tracing_subscriber, read by its fmt::init. The code does not write the name."
+  },
+  {
+   "key": "ICED_TEST_BACKEND",
+   "declared_in": [
+    ".github/workflows/test.yml:8"
+   ],
+   "reads": [
+    "test/src/emulator.rs:99",
+    "test/src/simulator.rs:67"
+   ],
+   "note": "Renderer of the tests."
+  },
+  {
+   "key": "ICED_BEACON_SERVER_ADDRESS",
+   "declared_in": [
+    "beacon/src/client.rs:224"
+   ],
+   "reads": [
+    "beacon/src/client.rs:224"
+   ],
+   "default": "127.0.0.1:9167",
+   "note": "Address of the debugger."
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "declared_in": [
+    "examples/changelog/src/changelog.rs:354"
+   ],
+   "reads": [
+    "examples/changelog/src/changelog.rs:354",
+    "docs/release_summary.py:53"
+   ],
+   "note": "Token for the GitHub API. Only the changelog example and the script of the release notes need it."
+  },
+  {
+   "name": "Optimized release profile",
+   "at": "Cargo.toml:137",
+   "keys": [
+    "codegen-units",
+    "debug",
+    "lto",
+    "incremental",
+    "opt-level",
+    "overflow-checks",
+    "strip"
+   ]
+  },
+  {
+   "name": "Cargo aliases",
+   "at": ".cargo/config.toml:2",
+   "keys": [
+    "lint",
+    "lint-fix"
+   ]
+  },
+  {
+   "name": "Images of the cross builds",
+   "at": "Cross.toml:1",
+   "keys": [
+    "aarch64-unknown-linux-gnu",
+    "armv7-unknown-linux-gnueabihf"
+   ]
+  },
+  {
+   "name": "Debian package of the Todos example",
+   "at": "examples/todos/Cargo.toml:36"
+  },
+  {
+   "name": "Echo server address of the websocket example",
+   "at": "examples/websocket/src/echo/server.rs:34"
+  },
+  {
+   "key": "DOCS_DEPLOY_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/document.yml:41"
+   ],
+   "reads": [
+    ".github/workflows/document.yml:41"
+   ]
   }
  ],
  "gaps": [
   {
-   "what": "No inbound application routes in the representative library and Todos flows",
-   "why": "The application API uses local messages and event callbacks. Optional networking demonstrations are not modeled as library-wide routes."
+   "class": "one_example_route",
+   "what": "routes holds only the WebSocket echo server of the websocket example.",
+   "why": "iced is a GUI library. No other file of the workspace opens an HTTP server."
+  },
+  {
+   "class": "renderer_at_run_time",
+   "what": "Which renderer and graphics adapter a program uses.",
+   "why": "The fallback compositor tries wgpu and then vello_cpu (renderer/src/lib.rs:27). The result depends on the features, on ICED_BACKEND and on the computer."
+  },
+  {
+   "class": "variables_of_wgpu",
+   "what": "The exact names and accepted values of WGPU_POWER_PREF, WGPU_ADAPTER_NAME and RUST_LOG at the locked versions.",
+   "why": "The code calls the from_env functions of wgpu (wgpu/src/window/compositor.rs:92, examples/integration/src/main.rs:85) and fmt::init of tracing-subscriber. The names are the documented ones of those crates, whose code is not in the checkout. Only WGPU_BACKEND is written here (CHANGELOG.md:1164)."
+  },
+  {
+   "class": "debugger_outside",
+   "what": "The other end of the debugging protocol and of hot reloading.",
+   "why": "Comet and the cargo-hot tool are other projects. This repository has the client, the messages and the server function that Comet uses."
+  },
+  {
+   "class": "loose_script",
+   "what": "docs/release_summary.py belongs to no module.",
+   "why": "It is one Python script without a manifest. It needs the library requests (docs/release_summary.py:1), whose version no file declares."
+  },
+  {
+   "class": "example_messages",
+   "what": "The interface messages of the examples are not listed as actions.",
+   "why": "Each example has its own Message type. The entry points stop at the function main of each one."
+  },
+  {
+   "class": "unit_tests_not_listed",
+   "what": "The 43 unit tests inside the source files of the crates are not listed as entry points.",
+   "why": "They are in 12 files beside the code they check. The entry points list the files of widget/tests and runtime/tests, the tests of the examples and the functions of iced_test."
   }
  ]
 }

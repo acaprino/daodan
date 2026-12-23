@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "reflex-chat",
   "commit": "b5c02280292a5e9550974cc242a3096ba67099b0",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -464,6 +464,12 @@
       "unit": ".",
       "what": "a literal value for OPENAI_API_KEY is written at .github/workflows/ci.yml:3",
       "why": "CI assigns a literal value to the secret variable so chat/state.py can be imported; the value was not read"
+    },
+    {
+      "what": "No deployment or publication command found.",
+      "why": "The tracked manifests, CI jobs, container definitions and setup instructions do not identify a publication step or a delivery destination.",
+      "class": "not_established",
+      "unit": "."
     }
   ]
 }

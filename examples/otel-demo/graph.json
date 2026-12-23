@@ -159,7 +159,6 @@
         "langchain",
         "langgraph",
         "mcp",
-        "fastmcp",
         "httpx",
         "python-dotenv",
         "pydantic",
@@ -260,7 +259,6 @@
       ],
       "technologies": [
         "gradio",
-        "fastapi",
         "requests",
         "httpx",
         "python-dotenv",
@@ -386,12 +384,11 @@
         "sinatra",
         "puma",
         "pony",
-        "protobuf",
         "openfeature",
         "opentelemetry"
       ],
       "runnable": true,
-      "description": "Email service: a Sinatra server that renders the order confirmation email as a log message.",
+      "description": "Email service: a Sinatra server that composes the order confirmation from a template and hands it to Pony's test delivery, with no SMTP server.",
       "category": "module",
       "kind": "service",
       "surfaces": []
@@ -486,7 +483,7 @@
         "log4j"
       ],
       "runnable": true,
-      "description": "Fraud detection service: consumes new orders from a Kafka topic and reports the ones suspected of fraud.",
+      "description": "Kotlin worker that reads the placed orders from the Kafka topic orders and logs the id of each with a running count; it takes no decision about fraud.",
       "category": "module",
       "kind": "worker",
       "surfaces": []
@@ -562,7 +559,6 @@
       ],
       "technologies": [
         "locust",
-        "flask",
         "playwright",
         "openfeature",
         "opentelemetry"
@@ -592,11 +588,8 @@
       "technologies": [
         "fastmcp",
         "mcp",
-        "fastapi",
-        "langchain",
         "traceloop",
         "httpx",
-        "requests",
         "python-dotenv",
         "opentelemetry"
       ],
@@ -759,7 +752,9 @@
       "category": "module",
       "kind": "app",
       "surfaces": [
-        "android"
+        "android",
+        "ios",
+        "web"
       ]
     },
     {
@@ -921,7 +916,7 @@
       "from": "frontend",
       "to": "src/ad",
       "kind": "rpc",
-      "at": "src/frontend/gateways/rpc/Ad.gateway.ts:9",
+      "at": "src/frontend/gateways/rpc/Ad.gateway.ts:14",
       "via": "AD_ADDR",
       "declared_in": [
         "compose.yaml:273"
@@ -931,7 +926,7 @@
       "from": "frontend",
       "to": "cart",
       "kind": "rpc",
-      "at": "src/frontend/gateways/rpc/Cart.gateway.ts:9",
+      "at": "src/frontend/gateways/rpc/Cart.gateway.ts:14",
       "via": "CART_ADDR",
       "declared_in": [
         "compose.yaml:274"
@@ -941,7 +936,7 @@
       "from": "frontend",
       "to": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
       "kind": "rpc",
-      "at": "src/frontend/gateways/rpc/Checkout.gateway.ts:9",
+      "at": "src/frontend/gateways/rpc/Checkout.gateway.ts:14",
       "via": "CHECKOUT_ADDR",
       "declared_in": [
         "compose.yaml:275"
@@ -951,7 +946,7 @@
       "from": "frontend",
       "to": "currency",
       "kind": "rpc",
-      "at": "src/frontend/gateways/rpc/Currency.gateway.ts:9",
+      "at": "src/frontend/gateways/rpc/Currency.gateway.ts:14",
       "via": "CURRENCY_ADDR",
       "declared_in": [
         "compose.yaml:276"
@@ -961,7 +956,7 @@
       "from": "frontend",
       "to": "github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
       "kind": "rpc",
-      "at": "src/frontend/gateways/rpc/ProductCatalog.gateway.ts:9",
+      "at": "src/frontend/gateways/rpc/ProductCatalog.gateway.ts:14",
       "via": "PRODUCT_CATALOG_ADDR",
       "declared_in": [
         "compose.yaml:277"
@@ -971,7 +966,7 @@
       "from": "frontend",
       "to": "src/recommendation",
       "kind": "rpc",
-      "at": "src/frontend/gateways/rpc/Recommendations.gateway.ts:9",
+      "at": "src/frontend/gateways/rpc/Recommendations.gateway.ts:14",
       "via": "RECOMMENDATION_ADDR",
       "declared_in": [
         "compose.yaml:278"
@@ -991,7 +986,7 @@
       "from": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
       "to": "cart",
       "kind": "rpc",
-      "at": "src/checkout/main.go:230",
+      "at": "src/checkout/main.go:528",
       "via": "CART_ADDR",
       "declared_in": [
         "compose.yaml:137"
@@ -1001,7 +996,7 @@
       "from": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
       "to": "currency",
       "kind": "rpc",
-      "at": "src/checkout/main.go:235",
+      "at": "src/checkout/main.go:563",
       "via": "CURRENCY_ADDR",
       "declared_in": [
         "compose.yaml:138"
@@ -1021,7 +1016,7 @@
       "from": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
       "to": "payment",
       "kind": "rpc",
-      "at": "src/checkout/main.go:245",
+      "at": "src/checkout/main.go:582",
       "via": "PAYMENT_ADDR",
       "declared_in": [
         "compose.yaml:140"
@@ -1031,7 +1026,7 @@
       "from": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
       "to": "github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
       "kind": "rpc",
-      "at": "src/checkout/main.go:225",
+      "at": "src/checkout/main.go:546",
       "via": "PRODUCT_CATALOG_ADDR",
       "declared_in": [
         "compose.yaml:141"
@@ -1051,7 +1046,7 @@
       "from": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
       "to": "Accounting",
       "kind": "message",
-      "at": "src/checkout/main.go:672",
+      "at": "src/checkout/main.go:683",
       "via": "Kafka topic KAFKA_TOPIC (orders), message oteldemo.OrderResult",
       "declared_in": [
         "compose.full.yaml:132",
@@ -1062,7 +1057,7 @@
       "from": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
       "to": "src/fraud-detection",
       "kind": "message",
-      "at": "src/checkout/main.go:672",
+      "at": "src/checkout/main.go:683",
       "via": "Kafka topic KAFKA_TOPIC (orders), message oteldemo.OrderResult",
       "declared_in": [
         "compose.full.yaml:132",
@@ -1138,9 +1133,10 @@
       "from": "src/agent",
       "to": "src/mcp",
       "kind": "http",
-      "at": "src/agent/src/agents/agents.py:45",
+      "at": "src/agent/src/agents/mcp_client.py:19",
       "via": "MCP_ENDPOINT and MCP_PORT, when MCP_ENABLED is True",
       "declared_in": [
+        "src/agent/src/agents/agents.py:45",
         "compose.agent.yaml:34",
         "compose.agent.yaml:35",
         "compose.agent.yaml:36"
@@ -1160,7 +1156,7 @@
       "from": "currency",
       "to": "demo-proto",
       "kind": "project-reference",
-      "at": "src/currency/CMakeLists.txt",
+      "at": "src/currency/CMakeLists.txt:14",
       "via": "add_subdirectory and target_link_libraries",
       "declared_in": [
         "src/currency/genproto/CMakeLists.txt"
@@ -1205,6 +1201,72 @@
       "declared_in": [
         "test/telemetry/conftest.py:71"
       ]
+    },
+    {
+      "from": "src/agent",
+      "to": "frontend",
+      "kind": "http",
+      "at": "src/shared/tools.py:46",
+      "via": "APPLICATION_ENDPOINT (frontend:8080): the ten tools of the copied tools.py, which the agent calls itself when MCP_ENABLED is not True, the default",
+      "declared_in": [
+        "src/agent/Dockerfile:19",
+        "src/agent/src/agents/agents.py:69",
+        "compose.agent.yaml:46"
+      ]
+    },
+    {
+      "from": "src/mcp",
+      "to": "frontend",
+      "kind": "http",
+      "at": "src/shared/tools.py:46",
+      "via": "APPLICATION_ENDPOINT (frontend:8080): the ten tools of the copied tools.py",
+      "declared_in": [
+        "src/mcp/Dockerfile:19",
+        "src/mcp/src/mcp_server/astronomy_shop_mcp_server.py:26",
+        "compose.agent.yaml:87"
+      ]
+    },
+    {
+      "from": "frontend",
+      "to": "flagd_ui",
+      "kind": "tests",
+      "at": "src/frontend/cypress/e2e/CheckoutPaymentFailure.cy.ts:8",
+      "via": "the Cypress tests read and write the flags at /feature/api/read and /feature/api/write, through the proxy",
+      "declared_in": [
+        "src/frontend-proxy/envoy.tmpl.yaml:76"
+      ]
+    },
+    {
+      "from": "react-native-app",
+      "to": "src/react-native-app@bundler",
+      "kind": "build-dependency",
+      "at": ".github/workflows/react-native-build.yml:70",
+      "via": "bundle exec pod install, for the iOS build",
+      "declared_in": [
+        ".github/workflows/react-native-build.yml:55"
+      ]
+    },
+    {
+      "from": "opentelemetry-demo",
+      "to": "github.com/open-telemetry/opentelemetry-specification/internal/tools",
+      "kind": "dev-dependency",
+      "at": "Makefile:61",
+      "via": "make builds misspell and addlicense with go build in internal/tools",
+      "declared_in": [
+        "Makefile:64",
+        "Makefile:9"
+      ]
+    },
+    {
+      "from": "opentelemetry-demo",
+      "to": "test/telemetry",
+      "kind": "launches",
+      "at": "Makefile:239",
+      "via": "make run-telemetry-tests, run-telemetry-tests-minimal and run-telemetry-tests-agentic build its image and run it",
+      "declared_in": [
+        "Makefile:257",
+        "Makefile:276"
+      ]
     }
   ],
   "externals": [
@@ -1247,7 +1309,8 @@
         "src/checkout/kafka/producer.go::CreateKafkaProducer",
         "src/accounting/Consumer.cs::Consumer",
         "src/fraud-detection/src/main/kotlin/frauddetection/main.kt::main",
-        "src/otel-collector/otelcol-config-full.yml:11"
+        "src/otel-collector/otelcol-config-full.yml:11",
+        "src/checkout/main.go"
       ]
     },
     {
@@ -1270,7 +1333,10 @@
         "src/agent/src/agents/feature_flags.py::init_feature_flags",
         "src/load-generator/locustfile.py",
         "src/frontend/pages/_app.tsx",
-        "src/flagd-ui/lib/flagd_ui/storage.ex::write_state"
+        "src/flagd-ui/lib/flagd_ui/storage.ex::write_state",
+        "src/frontend-proxy/envoy.tmpl.yaml:72",
+        "src/cart/src/services/CartService.cs",
+        "src/recommendation/src/main/java/oteldemo/recommendation/RecommendationService.java"
       ]
     },
     {
@@ -1293,7 +1359,15 @@
         "src/shipping/src/telemetry_conf.rs",
         "src/chatbot/run.py::_configure_telemetry",
         "src/quote/public/index.php",
-        "src/currency/src/tracer_common.h"
+        "src/currency/src/tracer_common.h",
+        "src/frontend-proxy/envoy.tmpl.yaml:46",
+        "src/image-provider/nginx.conf.template:11",
+        "src/telemetry-docs/nginx.conf.template:20",
+        "src/jaeger/config.yml:23",
+        "src/flagd-ui/config/runtime.exs:65",
+        "src/load-generator/locustfile.py",
+        "src/otel-collector/otelcol-ebpf-profiling.yml:20",
+        "test/telemetry/test_collector.py"
       ]
     },
     {
@@ -1335,7 +1409,8 @@
       "used_by": [
         "src/otel-collector/otelcol-config-observability.yml:20",
         "src/grafana/provisioning/datasources/jaeger.yaml",
-        "test/telemetry/conftest.py"
+        "test/telemetry/conftest.py",
+        "src/frontend-proxy/envoy.tmpl.yaml:52"
       ]
     },
     {
@@ -1373,7 +1448,9 @@
         "src/grafana/grafana.ini",
         "src/grafana/provisioning"
       ],
-      "used_by": []
+      "used_by": [
+        "src/frontend-proxy/envoy.tmpl.yaml:56"
+      ]
     },
     {
       "name": "OpAMP server",
@@ -1386,7 +1463,9 @@
         "src/cart/src/OpAmpClientSetup.cs",
         "src/product-catalog/opamp.go::startOpAMPClient",
         "src/chatbot/src/opamp.py::start_opamp_agent",
-        "src/otel-collector/otelcol-config-observability.yml:47"
+        "src/otel-collector/otelcol-config-observability.yml:47",
+        "src/frontend-proxy/envoy.tmpl.yaml:60",
+        "src/cart/src/Program.cs"
       ]
     },
     {
@@ -1397,7 +1476,9 @@
         "compose.profiling.yaml:11",
         "src/otel-collector/otelcol-ebpf-profiling.yml"
       ],
-      "used_by": []
+      "used_by": [
+        "Makefile:358"
+      ]
     },
     {
       "registry": "firepit",
@@ -1445,7 +1526,9 @@
       "declared_in": [
         ".github/workflows"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/checks.yml"
+      ]
     },
     {
       "name": "GitHub Container Registry",
@@ -1454,7 +1537,9 @@
         ".github/workflows/component-build-images.yml:269",
         ".github/workflows/component-build-images.yml:31"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/component-build-images.yml:267"
+      ]
     },
     {
       "registry": "docker-hub",
@@ -1463,16 +1548,20 @@
       "declared_in": [
         ".github/workflows/component-build-images.yml:273"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/component-build-images.yml:274"
+      ]
     },
     {
       "name": "Google Fonts",
       "type": "servizio o API",
       "declared_in": [
-        "src/frontend/pages/_document.tsx:53"
+        "src/frontend/pages/_document.tsx:53",
+        "src/email/views/confirmation.erb:21"
       ],
       "used_by": [
-        "src/frontend/pages/_document.tsx::MyDocument"
+        "src/frontend/pages/_document.tsx::MyDocument",
+        "src/email/views/confirmation.erb:21"
       ]
     },
     {
@@ -1481,7 +1570,9 @@
       "declared_in": [
         ".github/workflows/fossa.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/fossa.yml:37"
+      ]
     },
     {
       "registry": "github.codeql",
@@ -1489,7 +1580,9 @@
       "declared_in": [
         ".github/workflows/codeql-analysis.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/codeql-analysis.yml:85"
+      ]
     },
     {
       "registry": "dependabot",
@@ -1498,7 +1591,28 @@
         ".github/dependabot.yml",
         ".github/workflows/dependabot-auto-update-protobuf-diff.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/dependabot-auto-update-protobuf-diff.yml"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/ad/Dockerfile:28",
+        "src/fraud-detection/Dockerfile:21",
+        "src/kafka/Dockerfile:12",
+        "src/currency/Dockerfile:28",
+        "src/opamp-server/Dockerfile:12"
+      ],
+      "used_by": [
+        "src/ad/Dockerfile:28",
+        "src/fraud-detection/Dockerfile:21",
+        "src/kafka/Dockerfile:12",
+        "src/currency/Dockerfile:28",
+        "src/opamp-server/Dockerfile:12",
+        ".github/workflows/dependabot-auto-update-protobuf-diff.yml:46"
+      ]
     }
   ],
   "entry_points": {
@@ -1667,6 +1781,15 @@
         "at": "src/flagd-ui/lib/flagd_ui_web/router.ex:35"
       },
       {
+        "module": "flagd_ui",
+        "method": "WS",
+        "path": "/live",
+        "literal": "/live",
+        "kind": "Phoenix LiveView socket of the three pages, over websocket or long poll",
+        "handler": "src/flagd-ui/lib/flagd_ui_web/endpoint.ex:17",
+        "at": "src/flagd-ui/lib/flagd_ui_web/endpoint.ex:17"
+      },
+      {
         "module": "cart",
         "method": "GET",
         "path": "/",
@@ -1788,6 +1911,87 @@
         "path": "/metrics",
         "handler": "src/ad/src/main/java/oteldemo/AdService.java::AdService.start",
         "at": "src/ad/src/main/java/oteldemo/AdService.java:109"
+      },
+      {
+        "module": "cart",
+        "method": "RPC",
+        "path": "/grpc.health.v1.Health/Check",
+        "literal": "HealthServiceImpl",
+        "kind": "grpc",
+        "handler": "src/cart/src/services/HealthCheckService.cs",
+        "at": "src/cart/src/Program.cs:123"
+      },
+      {
+        "module": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+        "method": "RPC",
+        "path": "/grpc.health.v1.Health/Check",
+        "literal": "RegisterHealthServer",
+        "kind": "grpc",
+        "handler": "src/checkout/main.go:271",
+        "at": "src/checkout/main.go:272"
+      },
+      {
+        "module": "currency",
+        "method": "RPC",
+        "path": "/grpc.health.v1.Health/Check",
+        "literal": "healthService",
+        "kind": "grpc",
+        "handler": "src/currency/src/server.cpp::HealthServer.Check",
+        "at": "src/currency/src/server.cpp:299"
+      },
+      {
+        "module": "payment",
+        "method": "RPC",
+        "path": "/grpc.health.v1.Health/Check",
+        "literal": "health.service",
+        "kind": "grpc",
+        "handler": "src/payment/index.js:42",
+        "at": "src/payment/index.js:42"
+      },
+      {
+        "module": "github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
+        "method": "RPC",
+        "path": "/grpc.health.v1.Health/Check",
+        "literal": "RegisterHealthServer",
+        "kind": "grpc",
+        "handler": "src/product-catalog/main.go:207",
+        "at": "src/product-catalog/main.go:208"
+      },
+      {
+        "module": "src/ad",
+        "method": "RPC",
+        "path": "/grpc.health.v1.Health/Check",
+        "literal": "getHealthService",
+        "kind": "grpc",
+        "handler": "src/ad/src/main/java/oteldemo/AdService.java:110",
+        "at": "src/ad/src/main/java/oteldemo/AdService.java:125"
+      },
+      {
+        "module": "src/telemetry-docs",
+        "method": "GET",
+        "path": "/status",
+        "kind": "nginx stub_status",
+        "handler": "src/telemetry-docs/nginx.conf.template:65",
+        "at": "src/telemetry-docs/nginx.conf.template:63"
+      },
+      {
+        "module": "flagd_ui",
+        "method": "GET",
+        "path": "/dev/dashboard",
+        "literal": "live_dashboard",
+        "env": "dev",
+        "handler": "src/flagd-ui/lib/flagd_ui_web/router.ex:50",
+        "at": "src/flagd-ui/lib/flagd_ui_web/router.ex:50"
+      },
+      {
+        "module": "flagd_ui",
+        "method": "ANY",
+        "path": "/dev/mailbox",
+        "literal": "/mailbox",
+        "kind": "forward",
+        "env": "dev",
+        "handler": "src/flagd-ui/lib/flagd_ui_web/router.ex:51",
+        "at": "src/flagd-ui/lib/flagd_ui_web/router.ex:51"
       }
     ],
     "page": [
@@ -2269,6 +2473,22 @@
         "at": "src/quote/public/index.php:61",
         "every": "OTEL_BSP_SCHEDULE_DELAY, OTEL_BLRP_SCHEDULE_DELAY and OTEL_METRIC_EXPORT_INTERVAL milliseconds",
         "started_at": "src/quote/public/index.php:61"
+      },
+      {
+        "module": "src/chatbot",
+        "what": "heartbeat of the OpAMP agent: its health and attributes to the OpAMP server",
+        "symbol": "src/chatbot/src/opamp.py::start_opamp_agent",
+        "at": "src/chatbot/src/opamp.py:157",
+        "every": "30 seconds, when OPAMP_SERVER_ENDPOINT is set",
+        "started_at": "src/chatbot/src/opamp.py:161"
+      },
+      {
+        "module": "flagd_ui",
+        "what": "clock of the open scheduler page: updates the time shown",
+        "symbol": "src/flagd-ui/lib/flagd_ui_web/live/scheduler.ex::handle_info",
+        "at": "src/flagd-ui/lib/flagd_ui_web/live/scheduler.ex:20",
+        "every": "1 second, while the page is connected",
+        "started_at": "src/flagd-ui/lib/flagd_ui_web/live/scheduler.ex:20"
       }
     ],
     "consumer": [
@@ -2356,7 +2576,7 @@
         "runs_in": "Github Actions"
       },
       {
-        "what": "Test image generation: builds every image without pushing, on a push",
+        "what": "Test image generation: builds every image without pushing, on a push to any branch that changes src or test",
         "at": ".github/workflows/build-images.yml:5",
         "runs_in": "Github Actions"
       },
@@ -2426,9 +2646,48 @@
         "runs_in": "Github Actions"
       },
       {
-        "what": "repository housekeeping: stale issues, pull request labels, first-time contributor greeting, reviewer assignment",
+        "what": "Stale: marks as stale the pull requests without activity for 7 days and closes them 7 days later, cron 12 3 * * *; issues are left out (days-before-issue-stale -1)",
         "at": ".github/workflows/stale.yml:7",
         "runs_in": "Github Actions"
+      },
+      {
+        "what": "Assign reviewers: asks the owners of the changed components for a review, on a pull request",
+        "at": ".github/workflows/assign-reviewers.yml:11",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "First time contributor: posts a welcome comment when a pull request is opened",
+        "at": ".github/workflows/first-time-pr.yml:6",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Label Pull Requests: labels a pull request by the files it changes",
+        "at": ".github/workflows/label-pr.yml:7",
+        "runs_in": "Github Actions"
+      },
+      {
+        "module": "flagd_ui",
+        "what": "Phoenix.PubSub flags_changed, sent after every write of the flags: the open dashboard shows the new variants",
+        "symbol": "src/flagd-ui/lib/flagd_ui_web/live/dashboard.ex::handle_info",
+        "at": "src/flagd-ui/lib/flagd_ui_web/live/dashboard.ex:72",
+        "subscribed_at": "src/flagd-ui/lib/flagd_ui_web/live/dashboard.ex:12",
+        "emitted_at": "src/flagd-ui/lib/flagd_ui/storage.ex:116"
+      },
+      {
+        "module": "flagd_ui",
+        "what": "Phoenix.PubSub flags_changed: the open scheduler page reads again the flags that can be scheduled",
+        "symbol": "src/flagd-ui/lib/flagd_ui_web/live/scheduler.ex::handle_info",
+        "at": "src/flagd-ui/lib/flagd_ui_web/live/scheduler.ex:331",
+        "subscribed_at": "src/flagd-ui/lib/flagd_ui_web/live/scheduler.ex:19",
+        "emitted_at": "src/flagd-ui/lib/flagd_ui/storage.ex:116"
+      },
+      {
+        "module": "flagd_ui",
+        "what": "Phoenix.PubSub scheduler_state, sent at every change of the schedule: the open scheduler page shows it",
+        "symbol": "src/flagd-ui/lib/flagd_ui_web/live/scheduler.ex::handle_info",
+        "at": "src/flagd-ui/lib/flagd_ui_web/live/scheduler.ex:328",
+        "subscribed_at": "src/flagd-ui/lib/flagd_ui_web/live/scheduler.ex:18",
+        "emitted_at": "src/flagd-ui/lib/flagd_ui/scheduler.ex:480"
       }
     ],
     "test": [
@@ -3360,6 +3619,24 @@
       "path": "/api/checkout",
       "handler": "src/frontend/pages/api/checkout.ts::handler",
       "address": "/api/checkout?currencyCode=USD, relative to CYPRESS_baseUrl"
+    },
+    {
+      "caller": "compose.yaml:152",
+      "from": "container healthcheck",
+      "module": "github.com/open-telemetry/opentelemetry-demo/src/checkout",
+      "method": "RPC",
+      "path": "/grpc.health.v1.Health/Check",
+      "handler": "src/checkout/main.go:271",
+      "address": "grpc_health_probe on CHECKOUT_PORT"
+    },
+    {
+      "caller": "compose.yaml:550",
+      "from": "container healthcheck",
+      "module": "github.com/opentelemetry/opentelemetry-demo/src/product-catalog",
+      "method": "RPC",
+      "path": "/grpc.health.v1.Health/Check",
+      "handler": "src/product-catalog/main.go:207",
+      "address": "grpc_health_probe on PRODUCT_CATALOG_PORT"
     }
   ],
   "external_calls": [
@@ -3386,7 +3663,7 @@
     {
       "caller": "src/fraud-detection/src/main/kotlin/frauddetection/main.kt:83",
       "to": "apache_kafka",
-      "what": "poll of the topic KAFKA_TOPIC every 100 ms"
+      "what": "consume from the topic KAFKA_TOPIC, group fraud-detection, polling in a loop with a wait of 100 ms"
     },
     {
       "caller": "src/cart/src/cartstore/ValkeyCartStore.cs:103",
@@ -3474,12 +3751,12 @@
       "what": "OpAMP client on OPAMP_SERVER_ENDPOINT, when set"
     },
     {
-      "caller": "src/product-catalog/opamp.go:79",
+      "caller": "src/product-catalog/opamp.go:150",
       "to": "OpAMP server",
-      "what": "OpAMP client on OPAMP_SERVER_ENDPOINT, when set"
+      "what": "OpAMP client started over a websocket on OPAMP_SERVER_ENDPOINT, when set"
     },
     {
-      "caller": "src/chatbot/src/opamp.py:136",
+      "caller": "src/chatbot/src/opamp.py:97",
       "to": "OpAMP server",
       "what": "OpAMP agent over a websocket on OPAMP_SERVER_ENDPOINT, when set"
     },
@@ -3791,13 +4068,59 @@
       "reads": [
         "src/recommendation/src/main/java/oteldemo/recommendation/RecommendationService.java::getProductsFromLeakyCache"
       ]
+    },
+    "opensearch/otel-logs": {
+      "node_type": "entità",
+      "kind": "OpenSearch index of the log records, one per day (otel-logs-yyyy-MM-dd)",
+      "declared_in": [
+        "src/otel-collector/otelcol-config-observability.yml:33"
+      ],
+      "writes": [
+        "src/otel-collector/otelcol-config-observability.yml:32"
+      ],
+      "reads": [
+        "test/telemetry/conftest.py::_opensearch_log_count",
+        "test/telemetry/conftest.py::_opensearch_service_log_count",
+        "src/grafana/provisioning/datasources/opensearch.yaml:15"
+      ]
+    },
+    "jaeger memory/memory_backend": {
+      "node_type": "entità",
+      "kind": "in-memory trace store of Jaeger, at most MEMORY_MAX_TRACES traces; the collector exports to it",
+      "declared_in": [
+        "src/jaeger/config.yml:41"
+      ],
+      "writes": [
+        "src/jaeger/config.yml:62"
+      ],
+      "reads": [
+        "src/jaeger/config.yml:34",
+        "test/telemetry/conftest.py::_jaeger_service_count",
+        "src/grafana/provisioning/datasources/jaeger.yaml"
+      ]
+    },
+    "prometheus/tsdb": {
+      "node_type": "database",
+      "kind": "time series of Prometheus, received from the collector over OTLP",
+      "declared_in": [
+        "src/prometheus/prometheus-config.yaml:54"
+      ],
+      "writes": [
+        "src/otel-collector/otelcol-config-observability.yml:26"
+      ],
+      "reads": [
+        "test/telemetry/conftest.py::_prometheus_service_count",
+        "src/grafana/provisioning/datasources/default.yaml",
+        "src/jaeger/config.yml:47"
+      ]
     }
   },
   "config": [
     {
       "key": "AD_ADDR",
       "declared_in": [
-        "compose.yaml:273"
+        "compose.yaml:273",
+        ".env"
       ],
       "reads": [
         "src/frontend/gateways/rpc/Ad.gateway.ts:7",
@@ -3808,7 +4131,8 @@
       "key": "CART_ADDR",
       "declared_in": [
         "compose.yaml:137",
-        "compose.yaml:274"
+        "compose.yaml:274",
+        ".env"
       ],
       "reads": [
         "src/checkout/main.go:228",
@@ -3819,7 +4143,8 @@
     {
       "key": "CHECKOUT_ADDR",
       "declared_in": [
-        "compose.yaml:275"
+        "compose.yaml:275",
+        ".env"
       ],
       "reads": [
         "src/frontend/gateways/rpc/Checkout.gateway.ts:7",
@@ -3830,7 +4155,8 @@
       "key": "CURRENCY_ADDR",
       "declared_in": [
         "compose.yaml:138",
-        "compose.yaml:276"
+        "compose.yaml:276",
+        ".env"
       ],
       "reads": [
         "src/checkout/main.go:233",
@@ -3841,7 +4167,8 @@
     {
       "key": "EMAIL_ADDR",
       "declared_in": [
-        "compose.yaml:139"
+        "compose.yaml:139",
+        ".env"
       ],
       "reads": [
         "src/checkout/main.go:238"
@@ -3850,7 +4177,8 @@
     {
       "key": "PAYMENT_ADDR",
       "declared_in": [
-        "compose.yaml:140"
+        "compose.yaml:140",
+        ".env"
       ],
       "reads": [
         "src/checkout/main.go:243"
@@ -3861,7 +4189,8 @@
       "declared_in": [
         "compose.yaml:141",
         "compose.yaml:277",
-        "compose.yaml:624"
+        "compose.yaml:624",
+        ".env"
       ],
       "reads": [
         "src/checkout/main.go:223",
@@ -3873,7 +4202,8 @@
     {
       "key": "RECOMMENDATION_ADDR",
       "declared_in": [
-        "compose.yaml:278"
+        "compose.yaml:278",
+        ".env"
       ],
       "reads": [
         "src/frontend/gateways/rpc/Recommendations.gateway.ts:7",
@@ -3884,7 +4214,8 @@
       "key": "SHIPPING_ADDR",
       "declared_in": [
         "compose.yaml:142",
-        "compose.yaml:279"
+        "compose.yaml:279",
+        ".env"
       ],
       "reads": [
         "src/checkout/main.go:218",
@@ -3895,7 +4226,8 @@
     {
       "key": "QUOTE_ADDR",
       "declared_in": [
-        "compose.yaml:671"
+        "compose.yaml:671",
+        ".env"
       ],
       "reads": [
         "src/shipping/src/shipping_service/quote.rs:52"
@@ -3907,12 +4239,15 @@
         "compose.full.yaml:26",
         "compose.full.yaml:65",
         "compose.full.yaml:132",
-        "compose.full.yaml:150"
+        "compose.full.yaml:150",
+        ".env",
+        "compose.observability.yaml:196"
       ],
       "reads": [
         "src/checkout/main.go:248",
         "src/accounting/Consumer.cs:42",
-        "src/fraud-detection/src/main/kotlin/frauddetection/main.kt:50"
+        "src/fraud-detection/src/main/kotlin/frauddetection/main.kt:50",
+        "src/otel-collector/otelcol-config-full.yml:17"
       ]
     },
     {
@@ -3920,7 +4255,8 @@
       "declared_in": [
         "compose.full.yaml:27",
         "compose.full.yaml:66",
-        "compose.full.yaml:133"
+        "compose.full.yaml:133",
+        ".env"
       ],
       "reads": [
         "src/checkout/kafka/producer.go:19",
@@ -3943,7 +4279,8 @@
     {
       "key": "VALKEY_ADDR",
       "declared_in": [
-        "compose.yaml:99"
+        "compose.yaml:99",
+        ".env"
       ],
       "reads": [
         "src/cart/src/Program.cs:25"
@@ -3971,7 +4308,8 @@
       "key": "AD_PORT",
       "declared_in": [
         "compose.yaml:51",
-        "src/ad/Dockerfile:31"
+        "src/ad/Dockerfile:31",
+        ".env"
       ],
       "reads": [
         "src/ad/src/main/java/oteldemo/AdService.java:100"
@@ -3981,7 +4319,9 @@
       "key": "AD_PROMETHEUS_PORT",
       "declared_in": [
         "compose.yaml:52",
-        "src/ad/Dockerfile:32"
+        "src/ad/Dockerfile:32",
+        ".env",
+        "compose.yaml:871"
       ],
       "reads": [
         "src/ad/src/main/java/oteldemo/AdService.java:106",
@@ -3993,15 +4333,19 @@
       "declared_in": [
         "compose.yaml:96",
         "compose.yaml:107",
-        "src/cart/src/Dockerfile:53"
+        "src/cart/src/Dockerfile:53",
+        ".env"
       ],
-      "reads": []
+      "reads": [
+        "compose.yaml:107"
+      ]
     },
     {
       "key": "CHECKOUT_PORT",
       "declared_in": [
         "compose.yaml:136",
-        "src/checkout/Dockerfile:31"
+        "src/checkout/Dockerfile:31",
+        ".env"
       ],
       "reads": [
         "src/checkout/main.go:165"
@@ -4011,7 +4355,8 @@
       "key": "CURRENCY_PORT",
       "declared_in": [
         "compose.yaml:198",
-        "src/currency/Dockerfile:57"
+        "src/currency/Dockerfile:57",
+        ".env"
       ],
       "reads": [
         "src/currency/Dockerfile:60",
@@ -4022,7 +4367,8 @@
       "key": "EMAIL_PORT",
       "declared_in": [
         "compose.yaml:235",
-        "src/email/Dockerfile:26"
+        "src/email/Dockerfile:26",
+        ".env"
       ],
       "reads": [
         "src/email/email_server.rb:18"
@@ -4040,7 +4386,8 @@
       "declared_in": [
         "compose.yaml:272",
         "compose.tests.yaml:18",
-        "compose.tests.yaml:19"
+        "compose.tests.yaml:19",
+        ".env"
       ],
       "reads": [
         "src/frontend/cypress.config.ts:14"
@@ -4050,7 +4397,8 @@
       "key": "PAYMENT_PORT",
       "declared_in": [
         "compose.yaml:488",
-        "src/payment/Dockerfile:37"
+        "src/payment/Dockerfile:37",
+        ".env"
       ],
       "reads": [
         "src/payment/index.js:58"
@@ -4060,7 +4408,8 @@
       "key": "PRODUCT_CATALOG_PORT",
       "declared_in": [
         "compose.yaml:536",
-        "src/product-catalog/Dockerfile:30"
+        "src/product-catalog/Dockerfile:30",
+        ".env"
       ],
       "reads": [
         "src/product-catalog/main.go:188"
@@ -4070,7 +4419,8 @@
       "key": "QUOTE_PORT",
       "declared_in": [
         "compose.yaml:591",
-        "src/quote/Dockerfile:37"
+        "src/quote/Dockerfile:37",
+        ".env"
       ],
       "reads": [
         "src/quote/public/index.php:100"
@@ -4080,7 +4430,8 @@
       "key": "RECOMMENDATION_PORT",
       "declared_in": [
         "compose.yaml:623",
-        "src/recommendation/Dockerfile:27"
+        "src/recommendation/Dockerfile:27",
+        ".env"
       ],
       "reads": [
         "src/recommendation/src/main/resources/application.yaml:9"
@@ -4090,7 +4441,8 @@
       "key": "SHIPPING_PORT",
       "declared_in": [
         "compose.yaml:670",
-        "src/shipping/Dockerfile:45"
+        "src/shipping/Dockerfile:45",
+        ".env"
       ],
       "reads": [
         "src/shipping/src/main.rs:29",
@@ -4103,7 +4455,8 @@
         "compose.yaml:199",
         "compose.yaml:487",
         "compose.yaml:586",
-        "compose.yaml:669"
+        "compose.yaml:669",
+        ".env"
       ],
       "reads": [
         "src/currency/src/server.cpp:283",
@@ -4126,7 +4479,9 @@
         "compose.yaml:625",
         "compose.yaml:672",
         "compose.full.yaml:63",
-        "compose.agent.yaml:50"
+        "compose.agent.yaml:50",
+        ".env",
+        "compose.yaml:363"
       ],
       "reads": [
         "src/email/email_server.rb:23",
@@ -4150,7 +4505,9 @@
         "compose.yaml:673",
         "compose.yaml:721",
         "compose.full.yaml:64",
-        "compose.agent.yaml:51"
+        "compose.agent.yaml:51",
+        ".env",
+        "compose.yaml:364"
       ],
       "reads": [
         "src/email/email_server.rb:24",
@@ -4162,7 +4519,8 @@
       "key": "FLAGD_OFREP_PORT",
       "declared_in": [
         "compose.yaml:456",
-        "compose.yaml:722"
+        "compose.yaml:722",
+        ".env"
       ],
       "reads": [
         "src/load-generator/locustfile.py:95"
@@ -4172,7 +4530,9 @@
       "key": "FLAGD_UI_PORT",
       "declared_in": [
         "compose.yaml:742",
-        "src/flagd-ui/Dockerfile:109"
+        "src/flagd-ui/Dockerfile:109",
+        ".env",
+        "compose.yaml:366"
       ],
       "reads": [
         "src/flagd-ui/config/runtime.exs:46",
@@ -4209,7 +4569,8 @@
     {
       "key": "ENV_PLATFORM",
       "declared_in": [
-        "compose.yaml:282"
+        "compose.yaml:282",
+        ".env"
       ],
       "reads": [
         "src/frontend/pages/_document.tsx:8",
@@ -4228,7 +4589,8 @@
     {
       "key": "PUBLIC_OTEL_EXPORTER_OTLP_TRACES_ENDPOINT",
       "declared_in": [
-        "compose.yaml:284"
+        "compose.yaml:284",
+        ".env"
       ],
       "reads": [
         "src/frontend/pages/_document.tsx:8",
@@ -4242,7 +4604,10 @@
         "compose.yaml:350",
         "compose.yaml:406",
         "compose.yaml:784",
-        "compose.yaml:876"
+        "compose.yaml:876",
+        ".env",
+        "compose.observability.yaml:30",
+        "compose.profiling.yaml:19"
       ],
       "reads": [
         "src/frontend/pages/_document.tsx:8",
@@ -4252,7 +4617,12 @@
         "src/jaeger/config.yml:23",
         "src/image-provider/nginx.conf.template:11",
         "src/telemetry-docs/nginx.conf.template:20",
-        "test/telemetry/conftest.py:58"
+        "test/telemetry/conftest.py:58",
+        "src/frontend-proxy/envoy.tmpl.yaml:197",
+        "src/otel-collector/otelcol-config.yml:17",
+        "src/otel-collector/otelcol-config.yml:283",
+        "src/otel-collector/otelcol-config.yml:291",
+        "compose.yaml:55"
       ]
     },
     {
@@ -4274,10 +4644,15 @@
         "compose.yaml:743",
         "compose.full.yaml:28",
         "compose.full.yaml:67",
-        "compose.agent.yaml:121"
+        "compose.agent.yaml:121",
+        ".env",
+        "compose.full.yaml:108"
       ],
       "reads": [
-        "src/flagd-ui/config/runtime.exs:40"
+        "src/flagd-ui/config/runtime.exs:40",
+        "otel-config.yml:12",
+        "otel-config.yml:18",
+        "otel-config.yml:25"
       ]
     },
     {
@@ -4304,7 +4679,15 @@
         "compose.yaml:786",
         "compose.agent.yaml:49",
         "compose.agent.yaml:89",
-        "compose.agent.yaml:120"
+        "compose.agent.yaml:120",
+        "compose.full.yaml:32",
+        "compose.full.yaml:73",
+        "compose.full.yaml:112",
+        "compose.yaml:356",
+        "compose.yaml:409",
+        "compose.yaml:450",
+        "compose.yaml:714",
+        "compose.yaml:747"
       ],
       "reads": [
         "src/frontend/next.config.js:25",
@@ -4312,7 +4695,9 @@
         "src/agent/run.py:24",
         "src/mcp/run.py:21",
         "src/image-provider/nginx.conf.template:15",
-        "src/telemetry-docs/nginx.conf.template:27"
+        "src/telemetry-docs/nginx.conf.template:27",
+        "src/frontend-proxy/envoy.tmpl.yaml:27",
+        "src/frontend-proxy/envoy.tmpl.yaml:125"
       ]
     },
     {
@@ -4344,7 +4729,8 @@
     {
       "key": "LOCUST_HTTP_USER_WEIGHT",
       "declared_in": [
-        "compose.yaml:444"
+        "compose.yaml:444",
+        ".env"
       ],
       "reads": [
         "src/load-generator/locustfile.py:142"
@@ -4353,7 +4739,8 @@
     {
       "key": "LOCUST_BROWSER_USER_WEIGHT",
       "declared_in": [
-        "compose.yaml:445"
+        "compose.yaml:445",
+        ".env"
       ],
       "reads": [
         "src/load-generator/locustfile.py:267"
@@ -4371,7 +4758,8 @@
     {
       "key": "LOCUST_HOST",
       "declared_in": [
-        "compose.yaml:440"
+        "compose.yaml:440",
+        ".env"
       ],
       "reads": []
     },
@@ -4380,7 +4768,8 @@
       "declared_in": [
         "compose.agent.yaml:37",
         "compose.agent.yaml:116",
-        "compose.agent.yaml:146"
+        "compose.agent.yaml:146",
+        ".env"
       ],
       "reads": [
         "src/chatbot/src/chat_interface/chat_interface.py:151",
@@ -4394,7 +4783,8 @@
         "compose.agent.yaml:38",
         "compose.agent.yaml:115",
         "compose.agent.yaml:147",
-        "src/agent/Dockerfile:22"
+        "src/agent/Dockerfile:22",
+        ".env"
       ],
       "reads": [
         "src/agent/src/agents/agents.py:111",
@@ -4407,7 +4797,8 @@
       "key": "MCP_ENDPOINT",
       "declared_in": [
         "compose.agent.yaml:34",
-        "compose.agent.yaml:84"
+        "compose.agent.yaml:84",
+        ".env"
       ],
       "reads": [
         "src/agent/src/agents/agents.py:45",
@@ -4419,7 +4810,8 @@
       "declared_in": [
         "compose.agent.yaml:35",
         "compose.agent.yaml:85",
-        "src/mcp/Dockerfile:22"
+        "src/mcp/Dockerfile:22",
+        ".env"
       ],
       "reads": [
         "src/agent/src/agents/agents.py:45",
@@ -4430,7 +4822,8 @@
     {
       "key": "MCP_ENABLED",
       "declared_in": [
-        "compose.agent.yaml:36"
+        "compose.agent.yaml:36",
+        ".env"
       ],
       "reads": [
         "src/agent/src/agents/agents.py:51",
@@ -4440,7 +4833,8 @@
     {
       "key": "GRAPH_RECURSION_LIMIT",
       "declared_in": [
-        "compose.agent.yaml:33"
+        "compose.agent.yaml:33",
+        ".env"
       ],
       "reads": [
         "src/agent/src/agents/agents.py:44"
@@ -4449,7 +4843,8 @@
     {
       "key": "LLM_BASE_URL",
       "declared_in": [
-        "compose.agent.yaml:39"
+        "compose.agent.yaml:39",
+        ".env"
       ],
       "reads": [
         "src/agent/src/agents/llm.py:32"
@@ -4458,7 +4853,8 @@
     {
       "key": "LLM_MODEL",
       "declared_in": [
-        "compose.agent.yaml:40"
+        "compose.agent.yaml:40",
+        ".env"
       ],
       "reads": [
         "src/agent/src/agents/llm.py:24"
@@ -4467,7 +4863,8 @@
     {
       "key": "LLM_TLS_VERIFY",
       "declared_in": [
-        "compose.agent.yaml:41"
+        "compose.agent.yaml:41",
+        ".env"
       ],
       "reads": [
         "src/agent/src/agents/llm.py:26"
@@ -4477,7 +4874,8 @@
       "key": "API_KEY",
       "declared_in": [
         "compose.agent.yaml:42",
-        "compose.agent.yaml:45"
+        "compose.agent.yaml:45",
+        ".env"
       ],
       "reads": [
         "src/agent/src/agents/llm.py:35"
@@ -4486,7 +4884,8 @@
     {
       "key": "USE_VCR",
       "declared_in": [
-        "compose.agent.yaml:43"
+        "compose.agent.yaml:43",
+        ".env"
       ],
       "reads": [
         "src/agent/src/agents/llm.py:25",
@@ -4496,7 +4895,8 @@
     {
       "key": "VCR_MATCH_THRESHOLD",
       "declared_in": [
-        "compose.agent.yaml:44"
+        "compose.agent.yaml:44",
+        ".env"
       ],
       "reads": [
         "src/agent/src/agents/patch_vcr.py:105"
@@ -4506,7 +4906,8 @@
       "key": "APPLICATION_ENDPOINT",
       "declared_in": [
         "compose.agent.yaml:46",
-        "compose.agent.yaml:87"
+        "compose.agent.yaml:87",
+        ".env"
       ],
       "reads": [
         "src/shared/tools.py:16"
@@ -4516,7 +4917,9 @@
       "key": "CHATBOT_PORT",
       "declared_in": [
         "compose.agent.yaml:117",
-        "src/chatbot/Dockerfile:21"
+        "src/chatbot/Dockerfile:21",
+        ".env",
+        "compose.yaml:370"
       ],
       "reads": [
         "src/chatbot/src/chat_interface/chat_interface.py:148",
@@ -4527,7 +4930,8 @@
     {
       "key": "CHATBOT_ROOT_PATH",
       "declared_in": [
-        "compose.agent.yaml:118"
+        "compose.agent.yaml:118",
+        ".env"
       ],
       "reads": [
         "src/chatbot/src/chat_interface/chat_interface.py:152"
@@ -4538,7 +4942,8 @@
       "declared_in": [
         "compose.yaml:337",
         "compose.yaml:358",
-        "src/frontend-proxy/Dockerfile:17"
+        "src/frontend-proxy/Dockerfile:17",
+        ".env"
       ],
       "reads": [
         "src/frontend-proxy/envoy.tmpl.yaml:9",
@@ -4548,7 +4953,8 @@
     {
       "key": "FRONTEND_HOST",
       "declared_in": [
-        "compose.yaml:341"
+        "compose.yaml:341",
+        ".env"
       ],
       "reads": [
         "src/frontend-proxy/envoy.tmpl.yaml:210"
@@ -4559,7 +4965,8 @@
       "declared_in": [
         "compose.yaml:269",
         "compose.yaml:340",
-        "src/frontend/Dockerfile:58"
+        "src/frontend/Dockerfile:58",
+        ".env"
       ],
       "reads": [
         "src/frontend-proxy/envoy.tmpl.yaml:211",
@@ -4571,12 +4978,15 @@
       "declared_in": [
         "compose.yaml:352",
         "compose.yaml:405",
-        "src/image-provider/Dockerfile:11"
+        "src/image-provider/Dockerfile:11",
+        ".env",
+        "compose.yaml:875"
       ],
       "reads": [
         "src/image-provider/nginx.conf.template:22",
         "src/frontend-proxy/envoy.tmpl.yaml:224",
-        "src/otel-collector/otelcol-config.yml:30"
+        "src/otel-collector/otelcol-config.yml:30",
+        "src/image-provider/nginx.conf.template:23"
       ]
     },
     {
@@ -4584,16 +4994,21 @@
       "declared_in": [
         "compose.yaml:368",
         "compose.yaml:783",
-        "src/telemetry-docs/Dockerfile:50"
+        "src/telemetry-docs/Dockerfile:50",
+        ".env"
       ],
       "reads": [
         "src/frontend-proxy/envoy.tmpl.yaml:316",
-        "src/telemetry-docs/nginx.conf.template:34"
+        "src/telemetry-docs/nginx.conf.template:34",
+        "src/telemetry-docs/nginx.conf.template:35",
+        "src/telemetry-docs/Dockerfile:56"
       ]
     },
     {
       "key": "EXPO_PUBLIC_FRONTEND_PROXY_PORT",
-      "declared_in": [],
+      "declared_in": [
+        "src/react-native-app/.env"
+      ],
       "reads": [
         "src/react-native-app/utils/Settings.ts:14"
       ]
@@ -4616,15 +5031,1195 @@
       ],
       "reads": [
         "test/telemetry/conftest.py:85",
-        "test/telemetry/test_agentic.py:18"
+        "test/telemetry/test_agentic.py:18",
+        "test/telemetry/conftest.py:521"
+      ]
+    },
+    {
+      "key": "AGENT_CHAT_INTERFACE_TIMEOUT",
+      "declared_in": [],
+      "reads": [
+        "src/chatbot/src/chat_interface/chat_interface.py:150"
+      ]
+    },
+    {
+      "key": "CHATBOT_ENDPOINT",
+      "declared_in": [],
+      "reads": [
+        "src/chatbot/src/chat_interface/chat_interface.py:147"
+      ]
+    },
+    {
+      "key": "CHATBOT_HOST",
+      "declared_in": [
+        ".env",
+        "compose.yaml:369"
+      ],
+      "reads": [
+        "src/frontend-proxy/envoy.tmpl.yaml:328",
+        "test/telemetry/conftest.py:69"
+      ]
+    },
+    {
+      "key": "DNS_CLUSTER_QUERY",
+      "declared_in": [],
+      "reads": [
+        "src/flagd-ui/config/runtime.exs:48"
+      ]
+    },
+    {
+      "key": "ENVOY_ADDR",
+      "declared_in": [
+        ".env",
+        "compose.yaml:359"
+      ],
+      "reads": [
+        "src/frontend-proxy/envoy.tmpl.yaml:8"
+      ]
+    },
+    {
+      "key": "ENVOY_ADMIN_PORT",
+      "declared_in": [
+        ".env",
+        "compose.yaml:360"
+      ],
+      "reads": [
+        "src/frontend-proxy/envoy.tmpl.yaml:346"
+      ]
+    },
+    {
+      "key": "FIREPIT_HOST",
+      "declared_in": [
+        ".env",
+        "compose.yaml:361"
+      ],
+      "reads": [
+        "src/frontend-proxy/envoy.tmpl.yaml:340"
+      ]
+    },
+    {
+      "key": "FIREPIT_PORT",
+      "declared_in": [
+        ".env",
+        "compose.yaml:362"
+      ],
+      "reads": [
+        "src/frontend-proxy/envoy.tmpl.yaml:341"
+      ]
+    },
+    {
+      "key": "FLAGD_TLS",
+      "declared_in": [],
+      "reads": [
+        "src/email/email_server.rb:25"
+      ]
+    },
+    {
+      "key": "FLAGD_UI_HOST",
+      "declared_in": [
+        ".env",
+        "compose.yaml:365"
+      ],
+      "reads": [
+        "src/frontend-proxy/envoy.tmpl.yaml:249"
+      ]
+    },
+    {
+      "key": "FRONTEND_PROXY_ADDR",
+      "declared_in": [
+        ".env",
+        "compose.yaml:872"
+      ],
+      "reads": [
+        "src/otel-collector/otelcol-config.yml:28"
+      ]
+    },
+    {
+      "key": "FRONTEND_PROXY_HOST",
+      "declared_in": [],
+      "reads": [
+        "test/telemetry/conftest.py:80"
+      ]
+    },
+    {
+      "key": "GRAFANA_HOST",
+      "declared_in": [
+        ".env",
+        "compose.yaml:345"
+      ],
+      "reads": [
+        "src/frontend-proxy/envoy.tmpl.yaml:275"
+      ]
+    },
+    {
+      "key": "GRAFANA_PORT",
+      "declared_in": [
+        ".env",
+        "compose.yaml:344"
+      ],
+      "reads": [
+        "src/frontend-proxy/envoy.tmpl.yaml:276"
+      ]
+    },
+    {
+      "key": "IMAGE_PROVIDER_HOST",
+      "declared_in": [
+        ".env",
+        "compose.yaml:351",
+        "compose.yaml:874"
+      ],
+      "reads": [
+        "src/frontend-proxy/envoy.tmpl.yaml:223",
+        "src/otel-collector/otelcol-config.yml:30"
+      ]
+    },
+    {
+      "key": "JAEGER_GRPC_PORT",
+      "declared_in": [
+        ".env",
+        "compose.observability.yaml:28"
+      ],
+      "reads": [
+        "src/jaeger/config.yml:55"
+      ]
+    },
+    {
+      "key": "JAEGER_HOST",
+      "declared_in": [
+        ".env",
+        "compose.observability.yaml:27",
+        "compose.yaml:347"
+      ],
+      "reads": [
+        "src/frontend-proxy/envoy.tmpl.yaml:288",
+        "src/jaeger/config.yml:55",
+        "test/telemetry/conftest.py:15"
+      ]
+    },
+    {
+      "key": "JAEGER_UI_PORT",
+      "declared_in": [
+        ".env",
+        "compose.yaml:346"
+      ],
+      "reads": [
+        "src/frontend-proxy/envoy.tmpl.yaml:289",
+        "test/telemetry/conftest.py:16"
+      ]
+    },
+    {
+      "key": "JAEGER_URL",
+      "declared_in": [],
+      "reads": [
+        "test/telemetry/conftest.py:17"
+      ]
+    },
+    {
+      "key": "LOCUST_WEB_HOST",
+      "declared_in": [
+        ".env",
+        "compose.yaml:342",
+        "compose.yaml:453"
+      ],
+      "reads": [
+        "src/frontend-proxy/envoy.tmpl.yaml:262"
+      ]
+    },
+    {
+      "key": "LOCUST_WEB_PORT",
+      "declared_in": [
+        ".env",
+        "compose.yaml:343",
+        "compose.yaml:438"
+      ],
+      "reads": [
+        "src/frontend-proxy/envoy.tmpl.yaml:263"
+      ]
+    },
+    {
+      "key": "LOG_LEVEL",
+      "declared_in": [],
+      "reads": [
+        "src/frontend/utils/telemetry/logger.ts:7"
+      ]
+    },
+    {
+      "key": "NODE_ENV",
+      "declared_in": [
+        "compose.tests.yaml:20"
+      ],
+      "reads": [
+        "src/flagd-ui/assets/js/app.js:38",
+        "src/frontend/cypress.config.ts:14"
+      ]
+    },
+    {
+      "key": "OPAMP_SERVER_HOST",
+      "declared_in": [
+        ".env",
+        "compose.yaml:348"
+      ],
+      "reads": [
+        "src/frontend-proxy/envoy.tmpl.yaml:302",
+        "compose.observability.yaml:207"
+      ]
+    },
+    {
+      "key": "OPAMP_SERVER_UI_PORT",
+      "declared_in": [
+        ".env",
+        "compose.yaml:349"
+      ],
+      "reads": [
+        "src/frontend-proxy/envoy.tmpl.yaml:303"
+      ]
+    },
+    {
+      "key": "OPENSEARCH_HOST",
+      "declared_in": [
+        ".env"
+      ],
+      "reads": [
+        "test/telemetry/conftest.py:54"
+      ]
+    },
+    {
+      "key": "OPENSEARCH_PORT",
+      "declared_in": [
+        ".env"
+      ],
+      "reads": [
+        "test/telemetry/conftest.py:55"
+      ]
+    },
+    {
+      "key": "OPENSEARCH_URL",
+      "declared_in": [],
+      "reads": [
+        "test/telemetry/conftest.py:56"
+      ]
+    },
+    {
+      "key": "OTEL_COLLECTOR_PORT_GRPC",
+      "declared_in": [
+        ".env",
+        "compose.profiling.yaml:20",
+        "compose.yaml:353",
+        "compose.yaml:407",
+        "compose.yaml:785",
+        "compose.yaml:877"
+      ],
+      "reads": [
+        "src/frontend-proxy/envoy.tmpl.yaml:185",
+        "src/image-provider/nginx.conf.template:11",
+        "src/otel-collector/otelcol-config.yml:15",
+        "src/otel-collector/otelcol-ebpf-profiling.yml:20",
+        "src/telemetry-docs/nginx.conf.template:20",
+        "test/telemetry/conftest.py:59",
+        "compose.yaml:867"
+      ]
+    },
+    {
+      "key": "OTEL_COLLECTOR_PORT_HTTP",
+      "declared_in": [
+        ".env",
+        "compose.observability.yaml:31",
+        "compose.yaml:354",
+        "compose.yaml:878"
+      ],
+      "reads": [
+        "src/frontend-proxy/envoy.tmpl.yaml:198",
+        "src/jaeger/config.yml:23",
+        "src/otel-collector/otelcol-config.yml:17",
+        "src/otel-collector/otelcol-config.yml:283",
+        "src/otel-collector/otelcol-config.yml:291",
+        "compose.yaml:868"
+      ]
+    },
+    {
+      "key": "OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE",
+      "declared_in": [
+        ".env",
+        "compose.full.yaml:29",
+        "compose.full.yaml:68",
+        "compose.full.yaml:109",
+        "compose.yaml:56",
+        "compose.yaml:103",
+        "compose.yaml:146",
+        "compose.yaml:202",
+        "compose.yaml:239",
+        "compose.yaml:285",
+        "compose.yaml:447",
+        "compose.yaml:492",
+        "compose.yaml:541",
+        "compose.yaml:588",
+        "compose.yaml:628",
+        "compose.yaml:678",
+        "compose.yaml:744"
+      ],
+      "reads": [
+        "otel-config.yml:19"
+      ]
+    },
+    {
+      "key": "OTEL_RESOURCE_ATTRIBUTES",
+      "declared_in": [
+        ".env",
+        "compose.agent.yaml:48",
+        "compose.agent.yaml:88",
+        "compose.agent.yaml:119",
+        "compose.full.yaml:31",
+        "compose.full.yaml:72",
+        "compose.full.yaml:111",
+        "compose.yaml:58",
+        "compose.yaml:105",
+        "compose.yaml:149",
+        "compose.yaml:204",
+        "compose.yaml:241",
+        "compose.yaml:281",
+        "compose.yaml:355",
+        "compose.yaml:408",
+        "compose.yaml:449",
+        "compose.yaml:495",
+        "compose.yaml:544",
+        "compose.yaml:593",
+        "compose.yaml:630",
+        "compose.yaml:676",
+        "compose.yaml:713",
+        "compose.yaml:746"
+      ],
+      "reads": [
+        "otel-config.yml:31",
+        "src/product-catalog/opamp.go:66"
+      ]
+    },
+    {
+      "key": "OTEL_SERVICE_NAMESPACE",
+      "declared_in": [
+        ".env",
+        "compose.yaml:357"
+      ],
+      "reads": [
+        "src/frontend-proxy/envoy.tmpl.yaml:128"
+      ]
+    },
+    {
+      "key": "POLL_TIMEOUT",
+      "declared_in": [
+        "Makefile:243",
+        "Makefile:261",
+        "Makefile:280"
+      ],
+      "reads": [
+        "test/telemetry/conftest.py:106"
+      ]
+    },
+    {
+      "key": "POSTGRES_HOST",
+      "declared_in": [
+        ".env",
+        "compose.yaml:879"
+      ],
+      "reads": [
+        "src/otel-collector/otelcol-config.yml:54",
+        "compose.yaml:548",
+        "compose.full.yaml:33"
+      ]
+    },
+    {
+      "key": "POSTGRES_MONITORING_PASSWORD",
+      "declared_in": [
+        ".env",
+        "compose.yaml:881"
+      ],
+      "reads": [
+        "src/otel-collector/otelcol-config.yml:56"
+      ]
+    },
+    {
+      "key": "POSTGRES_PORT",
+      "declared_in": [
+        ".env",
+        "compose.yaml:880"
+      ],
+      "reads": [
+        "src/otel-collector/otelcol-config.yml:54",
+        "compose.yaml:805"
+      ]
+    },
+    {
+      "key": "PROMETHEUS_ADDR",
+      "declared_in": [
+        ".env",
+        "compose.observability.yaml:29"
+      ],
+      "reads": [
+        "src/jaeger/config.yml:47"
+      ]
+    },
+    {
+      "key": "PROMETHEUS_HOST",
+      "declared_in": [
+        ".env"
+      ],
+      "reads": [
+        "test/telemetry/conftest.py:50"
+      ]
+    },
+    {
+      "key": "PROMETHEUS_PORT",
+      "declared_in": [
+        ".env"
+      ],
+      "reads": [
+        "test/telemetry/conftest.py:51",
+        "compose.observability.yaml:86"
+      ]
+    },
+    {
+      "key": "PROMETHEUS_URL",
+      "declared_in": [],
+      "reads": [
+        "test/telemetry/conftest.py:52"
+      ]
+    },
+    {
+      "key": "TELEMETRY_DOCS_HOST",
+      "declared_in": [
+        ".env",
+        "compose.yaml:367"
+      ],
+      "reads": [
+        "src/frontend-proxy/envoy.tmpl.yaml:315"
+      ]
+    },
+    {
+      "key": "VERSION",
+      "declared_in": [
+        "compose.yaml:200"
+      ],
+      "reads": [
+        "src/currency/src/server.cpp:122"
+      ]
+    },
+    {
+      "key": "WARMUP_PROBE_CHECKOUTS",
+      "declared_in": [
+        "Makefile:245",
+        "Makefile:263",
+        "Makefile:282"
+      ],
+      "reads": [
+        "test/telemetry/conftest.py:93"
+      ]
+    },
+    {
+      "key": "WARMUP_PROBE_ENABLED",
+      "declared_in": [
+        "Makefile:244",
+        "Makefile:262",
+        "Makefile:281"
+      ],
+      "reads": [
+        "test/telemetry/conftest.py:92"
+      ]
+    },
+    {
+      "key": "WARMUP_PROBE_TIMEOUT",
+      "declared_in": [
+        "Makefile:246",
+        "Makefile:264",
+        "Makefile:283"
+      ],
+      "reads": [
+        "test/telemetry/conftest.py:94"
+      ]
+    },
+    {
+      "key": "WARMUP_SECONDS",
+      "declared_in": [
+        "Makefile:242",
+        "Makefile:260",
+        "Makefile:279"
+      ],
+      "reads": [
+        "test/telemetry/conftest.py:86"
+      ]
+    },
+    {
+      "key": "TRACELOOP_BASE_URL",
+      "declared_in": [
+        ".env",
+        "compose.agent.yaml:32",
+        "compose.agent.yaml:83"
+      ],
+      "reads": [
+        "src/agent/run.py:23",
+        "src/mcp/run.py:20"
+      ]
+    },
+    {
+      "key": "RECOMMENDATION_CATALOG_TIMEOUT_MS",
+      "declared_in": [
+        "src/recommendation/README.md:20"
+      ],
+      "reads": [
+        "src/recommendation/src/main/java/oteldemo/recommendation/RecommendationService.java:61"
+      ]
+    },
+    {
+      "key": "FRONTEND_PROXY_URL",
+      "declared_in": [],
+      "reads": [
+        "test/telemetry/conftest.py:81"
+      ]
+    },
+    {
+      "key": "IMAGE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:33"
+      ],
+      "reads": [
+        "compose.yaml:33"
+      ]
+    },
+    {
+      "key": "DEMO_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:33"
+      ],
+      "reads": [
+        "compose.yaml:33"
+      ]
+    },
+    {
+      "key": "IMAGE_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:39"
+      ],
+      "reads": [
+        "compose.yaml:39"
+      ]
+    },
+    {
+      "key": "OTEL_JAVA_AGENT_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/component-build-images.yml:300",
+        "compose.yaml:41",
+        "compose.full.yaml:56",
+        "compose.full.yaml:98"
+      ],
+      "reads": [
+        "compose.yaml:41"
+      ]
+    },
+    {
+      "key": "COLLECTOR_CONTRIB_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:847"
+      ],
+      "reads": [
+        "compose.yaml:847"
+      ]
+    },
+    {
+      "key": "COLLECTOR_EBPF_PROFILER_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.profiling.yaml:11"
+      ],
+      "reads": [
+        "compose.profiling.yaml:11"
+      ]
+    },
+    {
+      "key": "FIREPIT_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.profiling.yaml:32"
+      ],
+      "reads": [
+        "compose.profiling.yaml:32"
+      ]
+    },
+    {
+      "key": "FLAGD_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:702"
+      ],
+      "reads": [
+        "compose.yaml:702"
+      ]
+    },
+    {
+      "key": "GRAFANA_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.observability.yaml:44"
+      ],
+      "reads": [
+        "compose.observability.yaml:44"
+      ]
+    },
+    {
+      "key": "JAEGERTRACING_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.observability.yaml:14"
+      ],
+      "reads": [
+        "compose.observability.yaml:14"
+      ]
+    },
+    {
+      "key": "POSTGRES_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:797"
+      ],
+      "reads": [
+        "compose.yaml:797"
+      ]
+    },
+    {
+      "key": "PROMETHEUS_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.observability.yaml:66"
+      ],
+      "reads": [
+        "compose.observability.yaml:66"
+      ]
+    },
+    {
+      "key": "VALKEY_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:821"
+      ],
+      "reads": [
+        "compose.yaml:821"
+      ]
+    },
+    {
+      "key": "ACCOUNTING_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.full.yaml:17"
+      ],
+      "reads": [
+        "compose.full.yaml:17"
+      ]
+    },
+    {
+      "key": "AD_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:37"
+      ],
+      "reads": [
+        "compose.yaml:37"
+      ]
+    },
+    {
+      "key": "AGENT_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.agent.yaml:21"
+      ],
+      "reads": [
+        "compose.agent.yaml:21"
+      ]
+    },
+    {
+      "key": "CART_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:85"
+      ],
+      "reads": [
+        "compose.yaml:85"
+      ]
+    },
+    {
+      "key": "CHATBOT_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.agent.yaml:106"
+      ],
+      "reads": [
+        "compose.agent.yaml:106"
+      ]
+    },
+    {
+      "key": "CHECKOUT_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:123"
+      ],
+      "reads": [
+        "compose.yaml:123"
+      ]
+    },
+    {
+      "key": "CURRENCY_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:185"
+      ],
+      "reads": [
+        "compose.yaml:185"
+      ]
+    },
+    {
+      "key": "EMAIL_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:223"
+      ],
+      "reads": [
+        "compose.yaml:223"
+      ]
+    },
+    {
+      "key": "FLAGD_UI_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:733"
+      ],
+      "reads": [
+        "compose.yaml:733"
+      ]
+    },
+    {
+      "key": "FRAUD_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.full.yaml:52"
+      ],
+      "reads": [
+        "compose.full.yaml:52"
+      ]
+    },
+    {
+      "key": "FRONTEND_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:260"
+      ],
+      "reads": [
+        "compose.yaml:260"
+      ]
+    },
+    {
+      "key": "FRONTEND_PROXY_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:328"
+      ],
+      "reads": [
+        "compose.yaml:328"
+      ]
+    },
+    {
+      "key": "IMAGE_PROVIDER_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:394"
+      ],
+      "reads": [
+        "compose.yaml:394"
+      ]
+    },
+    {
+      "key": "KAFKA_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.full.yaml:94"
+      ],
+      "reads": [
+        "compose.full.yaml:94"
+      ]
+    },
+    {
+      "key": "LOAD_GENERATOR_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:427"
+      ],
+      "reads": [
+        "compose.yaml:427"
+      ]
+    },
+    {
+      "key": "MCP_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.agent.yaml:74"
+      ],
+      "reads": [
+        "compose.agent.yaml:74"
+      ]
+    },
+    {
+      "key": "OPAMP_SERVER_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.observability.yaml:146"
+      ],
+      "reads": [
+        "compose.observability.yaml:146"
+      ]
+    },
+    {
+      "key": "OPENSEARCH_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.observability.yaml:99"
+      ],
+      "reads": [
+        "compose.observability.yaml:99"
+      ]
+    },
+    {
+      "key": "PAYMENT_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:476"
+      ],
+      "reads": [
+        "compose.yaml:476"
+      ]
+    },
+    {
+      "key": "PRODUCT_CATALOG_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:525"
+      ],
+      "reads": [
+        "compose.yaml:525"
+      ]
+    },
+    {
+      "key": "QUOTE_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:575"
+      ],
+      "reads": [
+        "compose.yaml:575"
+      ]
+    },
+    {
+      "key": "RECOMMENDATION_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:612"
+      ],
+      "reads": [
+        "compose.yaml:612"
+      ]
+    },
+    {
+      "key": "SHIPPING_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:658"
+      ],
+      "reads": [
+        "compose.yaml:658"
+      ]
+    },
+    {
+      "key": "TELEMETRY_DOCS_DOCKERFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:772"
+      ],
+      "reads": [
+        "compose.yaml:772"
+      ]
+    },
+    {
+      "key": "HOST_FILESYSTEM",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:862"
+      ],
+      "reads": [
+        "compose.yaml:862"
+      ]
+    },
+    {
+      "key": "DOCKER_SOCK",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:863"
+      ],
+      "reads": [
+        "compose.yaml:863"
+      ]
+    },
+    {
+      "key": "OTEL_COLLECTOR_CONFIG",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:864"
+      ],
+      "reads": [
+        "compose.yaml:864"
+      ]
+    },
+    {
+      "key": "OTEL_COLLECTOR_CONFIG_FULL",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.full.yaml:147"
+      ],
+      "reads": [
+        "compose.full.yaml:147"
+      ]
+    },
+    {
+      "key": "OTEL_COLLECTOR_CONFIG_OBSERVABILITY",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.observability.yaml:193"
+      ],
+      "reads": [
+        "compose.observability.yaml:193"
+      ]
+    },
+    {
+      "key": "OTEL_COLLECTOR_CONFIG_EXTRAS",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:865"
+      ],
+      "reads": [
+        "compose.yaml:865"
+      ]
+    },
+    {
+      "key": "OTEL_COLLECTOR_SELINUX_LABEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:860"
+      ],
+      "reads": [
+        "compose.yaml:860"
+      ]
+    },
+    {
+      "key": "MIX_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/flagd-ui/Dockerfile:34",
+        "src/flagd-ui/Dockerfile:51"
+      ],
+      "reads": [
+        "src/flagd-ui/Dockerfile:37"
+      ]
+    },
+    {
+      "key": "KAFKA_HOST",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.full.yaml:105"
+      ],
+      "reads": [
+        "compose.full.yaml:105"
+      ]
+    },
+    {
+      "key": "VALKEY_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:830"
+      ],
+      "reads": [
+        "compose.yaml:830"
+      ]
+    },
+    {
+      "key": "POSTGRES_ASTRONOMY_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "compose.yaml:548"
+      ],
+      "reads": [
+        "compose.yaml:548"
+      ]
+    },
+    {
+      "key": "TARGETARCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/accounting/Dockerfile:10"
+      ],
+      "reads": [
+        "src/accounting/Dockerfile:10",
+        "src/accounting/Dockerfile:20",
+        "src/cart/src/Dockerfile:26",
+        "src/cart/src/Dockerfile:38"
+      ]
+    },
+    {
+      "key": "TARGETPLATFORM",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/shipping/Dockerfile:14"
+      ],
+      "reads": [
+        "src/shipping/Dockerfile:14",
+        "src/shipping/Dockerfile:26"
+      ]
+    },
+    {
+      "key": "BUILDPLATFORM",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/accounting/Dockerfile:4"
+      ],
+      "reads": [
+        "src/accounting/Dockerfile:4",
+        "src/ad/Dockerfile:5",
+        "src/cart/src/Dockerfile:18",
+        "src/fraud-detection/Dockerfile:5",
+        "src/recommendation/Dockerfile:5",
+        "src/shipping/Dockerfile:5",
+        "src/shipping/Dockerfile:14"
+      ]
+    },
+    {
+      "key": "BUILD_CONFIGURATION",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/accounting/Dockerfile:13"
+      ],
+      "reads": [
+        "src/accounting/Dockerfile:13"
+      ]
+    },
+    {
+      "key": "DOCKER_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:24",
+        ".github/workflows/checks.yml:34",
+        ".github/workflows/nightly-release.yml:25"
+      ],
+      "reads": [
+        ".github/workflows/component-build-images.yml:276"
+      ]
+    },
+    {
+      "key": "DOCKER_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:25",
+        ".github/workflows/checks.yml:35",
+        ".github/workflows/nightly-release.yml:26"
+      ],
+      "reads": [
+        ".github/workflows/component-build-images.yml:277"
+      ]
+    },
+    {
+      "key": "DEPENDABOT_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/dependabot-auto-update-protobuf-diff.yml:38"
+      ],
+      "reads": [
+        ".github/workflows/dependabot-auto-update-protobuf-diff.yml:31",
+        ".github/workflows/dependabot-auto-update-protobuf-diff.yml:38"
+      ]
+    },
+    {
+      "key": "FOSSA_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/fossa.yml:39"
+      ],
+      "reads": [
+        ".github/workflows/fossa.yml:39"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/component-build-images.yml:185"
+      ],
+      "reads": [
+        ".github/workflows/component-build-images.yml:185"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/component-build-images.yml:216"
+      ],
+      "reads": [
+        ".github/workflows/component-build-images.yml:216",
+        ".github/workflows/component-build-images.yml:236",
+        ".github/workflows/component-build-images.yml:246",
+        ".github/workflows/component-build-images.yml:254",
+        ".github/workflows/component-build-images.yml:261",
+        ".github/workflows/component-build-images.yml:264",
+        ".github/workflows/run-agentic-telemetry-tests.yml:78",
+        ".github/workflows/run-agentic-telemetry-tests.yml:86",
+        ".github/workflows/run-agentic-telemetry-tests.yml:88",
+        ".github/workflows/run-agentic-telemetry-tests.yml:103",
+        ".github/workflows/run-agentic-telemetry-tests.yml:105",
+        ".github/workflows/run-agentic-telemetry-tests.yml:110",
+        ".github/workflows/run-telemetry-tests.yml:69",
+        ".github/workflows/run-telemetry-tests.yml:71"
+      ]
+    },
+    {
+      "key": "GITHUB_EVENT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/component-build-images.yml:225"
+      ],
+      "reads": [
+        ".github/workflows/component-build-images.yml:225",
+        ".github/workflows/component-build-images.yml:228",
+        ".github/workflows/component-build-images.yml:245"
+      ]
+    },
+    {
+      "key": "GITHUB_REF_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/component-build-images.yml:233"
+      ],
+      "reads": [
+        ".github/workflows/component-build-images.yml:233"
+      ]
+    },
+    {
+      "key": "GITHUB_WORKSPACE_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/checks.yml:157"
+      ],
+      "reads": [
+        ".github/workflows/checks.yml:163"
       ]
     }
   ],
   "gaps": [
-    {
-      "what": "every address between services is an environment variable (X_ADDR, X_HOST, X_PORT) whose value is in the tracked .env, which was not opened: a call joins a route by method and path plus the Compose line that passes the variable, and the port numbers known here are the ARG defaults of the Dockerfiles",
-      "class": "address_from_environment"
-    },
     {
       "what": "the gRPC routes are named by the service and method of pb/demo.proto; each unit gets its client and server from that file in its own way (generated code checked in for Go and TypeScript, generated at build for C#, Java, Kotlin and C++, loaded at run time by payment with loadSync('demo.proto')), so a caller joins a handler only by the proto's names",
       "class": "generated_client"
@@ -4638,7 +6233,7 @@
       "class": "unused_contract"
     },
     {
-      "what": "the browser, the app, the load generator and the telemetry tests reach the frontend's /api routes through the Envoy proxy, whose routes are prefixes in a template filled by envsubst at start (src/frontend-proxy/envoy.tmpl.yaml): the proxy is not a module, and its prefixes (/images/, /flagservice/, /feature, /loadgen/, /jaeger/, /grafana/, /opamp/, /telemetry/, /chatbot/, /otlp-http/, /profiles/) are not in entry_points",
+      "what": "the browser, the app, the load generator and the telemetry tests reach the frontend, flagd-ui, the image provider and the other pages through the Envoy proxy, whose routes are prefixes in a template filled by envsubst at start: the proxy is not a module, so its prefixes are not in entry_points but here, each with its line of src/frontend-proxy/envoy.tmpl.yaml: /loadgen/ (41), /otlp-http/ (43), /jaeger/ (51), /grafana/ (55), /opamp/ (59), /telemetry/ (63), /images/ (66), /flagservice/ (69), /feature (76), /profiles/ (84), /chatbot/ (88) and / to the frontend (95)",
       "class": "proxy_prefix"
     },
     {
@@ -4674,11 +6269,11 @@
       "class": "framework_route"
     },
     {
-      "what": "the health checks (grpc.health.v1.Health in cart, checkout, currency, payment, product-catalog, ad, recommendation; /status of image-provider and telemetry-docs) and the Locust web interface are not listed as routes",
+      "what": "the web interface of Locust (a page of the framework, reached at /loadgen/) and the reflection or health services a framework may register by itself are not listed as routes: src/recommendation declares no health service in its code, its container check only opens the port, and whether the Spring gRPC starter adds grpc.health.v1.Health is known only by running it",
       "class": "framework_route"
     },
     {
-      "what": "telemetry leaves every service through its OpenTelemetry SDK or agent, configured only by OTEL_* variables in the Compose files: no line of the project's code names the collector, except the browser tracer, the app tracer and flagd-ui's runtime.exs",
+      "what": "telemetry leaves every service through its OpenTelemetry SDK or agent, configured only by OTEL_* variables in the Compose files: no line of the project's code names the collector, except the browser tracer, the app tracer, flagd-ui's runtime.exs and the configuration of Envoy, nginx and Jaeger",
       "class": "configured_by_environment"
     },
     {
@@ -4694,8 +6289,12 @@
       "class": "module_without_name"
     },
     {
-      "what": "frontend-proxy, image-provider, kafka, opensearch, opamp-server, flagd, otel-collector, jaeger, grafana, prometheus, astronomy-db and valkey-cart are Compose services without a manifest: they are externals here, with the files that configure them",
+      "what": "frontend-proxy, image-provider, kafka, opensearch and opamp-server are built from a Dockerfile with no manifest, and flagd, otel-collector, jaeger, grafana, prometheus, astronomy-db, valkey-cart, ebpf-profiler and firepit run a published image: all are externals here, with the files that configure them; the image provider's nginx also answers /status (src/image-provider/nginx.conf.template:34), read by the collector and by its container check, which is in no list of routes for the same reason",
       "class": "service_without_unit"
+    },
+    {
+      "what": "the Compose files of the root start every service (make start and its variants, Makefile:314): the root has an edge only to the modules it builds or runs outside that start, internal/tools and test/telemetry, and no edge for each service started by Compose",
+      "class": "orchestrated_by_compose"
     },
     {
       "what": "the frontend's server entry is server.js of the Next.js standalone build and Instrumentation.js is copied beside it by the Dockerfile: neither exists at those paths in a checkout",
@@ -4704,6 +6303,14 @@
     {
       "what": "the email body is the template src/email/views/confirmation.erb, delivered by Pony with via: :test: no SMTP server and no external call",
       "class": "no_external_call"
+    },
+    {
+      "what": "src/shared holds only tools.py, with no manifest and no Dockerfile: it cannot be a module here, where a manifest is required, so the callers of tools.py have from src/shared and the edges start from src/agent and src/mcp, whose images copy the file",
+      "class": "module_without_manifest"
+    },
+    {
+      "what": "config holds the variables read by the code, the tests and the configuration templates; the others are read only by the Compose files, the Dockerfiles, the Makefile, the CI workflows or a third-party program (image names, Dockerfile paths, registry credentials, Locust options and the like): they are in commands.json, environment, each with the place that reads it",
+      "class": "config_scope"
     }
   ]
 }

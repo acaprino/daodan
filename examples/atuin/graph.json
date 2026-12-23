@@ -57,7 +57,7 @@
         "shellcheck",
         "git-cliff",
         "cachix",
-        "cloudflare-pages",
+        "cloudflare.pages",
         "depot"
       ],
       "start": null,
@@ -1058,21 +1058,21 @@
       "from": "atuin-client",
       "to": "atuin-server",
       "kind": "http",
-      "at": "crates/atuin-client/src/settings.rs:1674",
+      "at": "crates/atuin-client/src/api_client.rs:533",
       "via": "sync_address, api.atuin.sh by default: the edge holds when it names a server built from this repository"
     },
     {
       "from": "atuin",
       "to": "atuin-daemon",
       "kind": "rpc",
-      "at": "crates/atuin/src/command/client/daemon.rs:120",
+      "at": "crates/atuin/src/command/client/daemon.rs:159",
       "via": "Unix socket, or a TCP port on Windows"
     },
     {
       "from": "atuin-ai",
       "to": "atuin-daemon",
       "kind": "rpc",
-      "at": "crates/atuin-ai/src/tools/session/mod.rs:24",
+      "at": "crates/atuin-ai/src/tools/session/mod.rs:45",
       "via": "Unix socket, or a TCP port on Windows"
     },
     {
@@ -1152,6 +1152,62 @@
       "to": "atuin-server",
       "kind": "workspace-member",
       "at": "Cargo.toml:3"
+    },
+    {
+      "from": "atuin-domain",
+      "to": "atuin-server",
+      "kind": "http",
+      "at": "crates/atuin-domain/src/caps/client.rs:192",
+      "via": "GET of the capabilities document, at the address atuin-client builds from sync_address"
+    },
+    {
+      "from": "atuin",
+      "to": "atuin-pty-proxy",
+      "kind": "ipc",
+      "at": "crates/atuin/src/command/client/search/interactive.rs:1650",
+      "via": "Unix socket of the proxy: the search interface reads the screen it has to restore"
+    },
+    {
+      "from": "atuin-daemon",
+      "to": "atuin",
+      "kind": "launches",
+      "at": "crates/atuin-daemon/src/grpc/history/mod.rs:77",
+      "via": "the daemon runs atuin import; crates/atuin-daemon/src/service/backend/subproc/mod.rs:81 runs atuin daemon start --daemonize"
+    },
+    {
+      "from": "atuin-ai",
+      "to": "atuin-daemon",
+      "kind": "shared-storage",
+      "at": "crates/atuin-ai/src/resume_tui/sidecar.rs:39",
+      "via": "threads.db, written by the daemon and opened read-only by the thread picker"
+    },
+    {
+      "from": ".",
+      "to": "axoasset",
+      "kind": "dependency",
+      "at": "Cargo.toml:255",
+      "via": "cargo [patch.crates-io]: the copy replaces the crate that axoupdater, an optional dependency of atuin, takes"
+    },
+    {
+      "from": ".",
+      "to": "atuin",
+      "kind": "launches",
+      "at": "demos/rigs/common.sh:66",
+      "via": "the rig of the README demos starts the daemon"
+    },
+    {
+      "from": ".",
+      "to": "atuin-server",
+      "kind": "launches",
+      "at": "demos/rigs/threads.sh:73",
+      "via": "the rig of the threads demo starts a sync server on SQLite"
+    },
+    {
+      "from": "atuin-cli-docs",
+      "to": ".",
+      "kind": "docs",
+      "at": "docs/main.py:17",
+      "via": "the site quotes the Rust version of rust-toolchain.toml"
     }
   ],
   "externals": [
@@ -1253,6 +1309,7 @@
       "registry": "discord",
       "type": "servizio o API",
       "declared_in": [
+        "crates/atuin-server/src/handlers/user.rs",
         "crates/atuin-server/src/settings.rs"
       ],
       "used_by": [
@@ -1268,7 +1325,8 @@
       "used_by": [
         "crates/atuin-daemon/src/session_capture/engine/mod.rs",
         "crates/atuin-ai/src/mcp.rs",
-        "crates/atuin/src/command/client/hook.rs"
+        "crates/atuin/src/command/client/hook.rs",
+        "crates/atuin-ai/src/commands/resume.rs:810"
       ]
     },
     {
@@ -1277,7 +1335,9 @@
       "declared_in": [
         ".buildkite/pipeline.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".buildkite/pipeline.yml"
+      ]
     },
     {
       "registry": "github.actions",
@@ -1285,7 +1345,16 @@
       "declared_in": [
         ".github/workflows"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/beta-release.yml",
+        ".github/workflows/devcontainer.yaml",
+        ".github/workflows/docker.yaml",
+        ".github/workflows/docs-main.yml",
+        ".github/workflows/docs-release.yml",
+        ".github/workflows/publish-winget.yml",
+        ".github/workflows/release.yml",
+        ".github/workflows/update-nix-deps.yml"
+      ]
     },
     {
       "registry": "github",
@@ -1297,7 +1366,9 @@
         "scripts/release.sh"
       ],
       "used_by": [
-        "crates/atuin/src/command/client/update.rs"
+        "crates/atuin/src/command/client/update.rs",
+        "install.sh",
+        ".github/workflows/release.yml"
       ]
     },
     {
@@ -1307,7 +1378,12 @@
         ".github/actions/docs-deploy-main/action.yml",
         "docs/root-files/CNAME"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/actions/docs-deploy-main/action.yml",
+        ".github/actions/docs-deploy-prerelease/action.yml",
+        ".github/actions/docs-deploy-stable/action.yml",
+        ".github/actions/docs-root-files/action.yml"
+      ]
     },
     {
       "registry": "cloudflare.pages",
@@ -1316,7 +1392,9 @@
         ".buildkite/scripts/demos-publish.sh",
         ".buildkite/pipeline.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".buildkite/scripts/demos-publish.sh"
+      ]
     },
     {
       "registry": "depot",
@@ -1326,7 +1404,11 @@
         ".github/workflows/docker.yaml",
         "dist-workspace.toml"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/docker.yaml",
+        ".github/workflows/beta-release.yml",
+        ".github/workflows/update-nix-deps.yml"
+      ]
     },
     {
       "registry": "kubernetes",
@@ -1343,7 +1425,9 @@
       "declared_in": [
         "scripts/release.sh"
       ],
-      "used_by": []
+      "used_by": [
+        "scripts/release.sh"
+      ]
     },
     {
       "name": "Cachix",
@@ -1352,7 +1436,34 @@
         ".buildkite/pipeline.yml",
         ".buildkite/scripts/lib.sh"
       ],
-      "used_by": []
+      "used_by": [
+        ".buildkite/pipeline.yml",
+        ".buildkite/scripts/lib.sh"
+      ]
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "servizio o API",
+      "url": "https://ghcr.io",
+      "declared_in": [
+        ".github/workflows/docker.yaml",
+        ".github/workflows/devcontainer.yaml",
+        ".buildkite/pipeline.yml"
+      ],
+      "used_by": [
+        ".github/workflows/docker.yaml",
+        ".github/workflows/devcontainer.yaml"
+      ]
+    },
+    {
+      "name": "WinGet",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/publish-winget.yml"
+      ],
+      "used_by": [
+        ".github/workflows/publish-winget.yml"
+      ]
     }
   ],
   "entry_points": {
@@ -1658,7 +1769,7 @@
       {
         "module": "atuin-ai",
         "name": "atuin_output",
-        "handler": "crates/atuin-ai/src/tools/mod.rs::AtuinOutputToolCall",
+        "handler": "crates/atuin-ai/src/tools/output/get.rs::AtuinOutputToolCall",
         "at": "crates/atuin-ai/src/mcp.rs:509"
       },
       {
@@ -1872,6 +1983,24 @@
       },
       {
         "module": "atuin",
+        "command": "atuin ai init",
+        "at": "crates/atuin-ai/src/commands.rs:49",
+        "hidden": true
+      },
+      {
+        "module": "atuin",
+        "command": "atuin ai session",
+        "at": "crates/atuin-ai/src/commands.rs:56",
+        "hidden": true
+      },
+      {
+        "module": "atuin",
+        "command": "atuin ai resume",
+        "at": "crates/atuin-ai/src/commands.rs:60",
+        "hidden": true
+      },
+      {
+        "module": "atuin",
         "command": "atuin threads",
         "at": "crates/atuin/src/command/client.rs:146",
         "subcommands": [
@@ -1925,7 +2054,10 @@
       {
         "module": "atuin",
         "command": "atuin workspace",
-        "at": "crates/atuin/src/command/client.rs:179"
+        "at": "crates/atuin/src/command/client.rs:179",
+        "subcommands": [
+          "init"
+        ]
       },
       {
         "module": "atuin",
@@ -1962,7 +2094,10 @@
       {
         "module": "atuin",
         "command": "atuin pty-proxy",
-        "at": "crates/atuin/src/command/mod.rs:44"
+        "at": "crates/atuin/src/command/mod.rs:44",
+        "subcommands": [
+          "init"
+        ]
       },
       {
         "module": "atuin",
@@ -2091,6 +2226,66 @@
         "shell": "powershell",
         "what": "PSConsoleHostReadLine of PSReadLine",
         "at": "crates/atuin/src/shell/atuin.ps1:59"
+      },
+      {
+        "module": "atuin",
+        "agent": "Claude Code",
+        "what": "PreToolUse, PostToolUse and PostToolUseFailure on the Bash tool run atuin hook claude-code",
+        "at": "crates/atuin-common/src/harnesstools/ccode/mod.rs:54"
+      },
+      {
+        "module": "atuin",
+        "agent": "Codex",
+        "what": "PreToolUse, PostToolUse and PostToolUseFailure on the Bash tool run atuin hook codex",
+        "at": "crates/atuin-common/src/harnesstools/codex/mod.rs:53"
+      },
+      {
+        "module": "atuin",
+        "agent": "Copilot",
+        "what": "PreToolUse, PostToolUse and PostToolUseFailure on the Bash tool run atuin hook copilot",
+        "at": "crates/atuin-common/src/harnesstools/copilot/mod.rs:61"
+      },
+      {
+        "module": "atuin",
+        "agent": "Grok Build",
+        "what": "PreToolUse, PostToolUse and PostToolUseFailure on the Bash tool run atuin hook grok",
+        "at": "crates/atuin-common/src/harnesstools/grok/mod.rs:60"
+      },
+      {
+        "module": "atuin",
+        "agent": "Kiro",
+        "what": "PreToolUse and PostToolUse on the shell tool run atuin hook kiro",
+        "at": "crates/atuin-common/src/harnesstools/kiro/hooks.rs:62"
+      },
+      {
+        "module": "atuin",
+        "agent": "Hermes",
+        "what": "pre_tool_call and post_tool_call of the installed plugin run atuin hook hermes",
+        "at": "crates/atuin-common/res/harnesstools/hermes/__init__.py:56"
+      },
+      {
+        "module": "atuin",
+        "agent": "opencode",
+        "what": "tool.execute.before, shell.env and tool.execute.after of the installed plugin run atuin history start and end",
+        "at": "crates/atuin-common/res/harnesstools/opencode/atuin.ts:197"
+      },
+      {
+        "module": "atuin",
+        "agent": "opencode 2",
+        "what": "execute.before, create.before and execute.after of the installed plugin run atuin history start and end",
+        "at": "crates/atuin-common/res/harnesstools/opencode/atuin.v2.ts:165"
+      },
+      {
+        "module": "atuin",
+        "agent": "pi",
+        "what": "tool_call and tool_execution_end of the installed extension run atuin history start and end",
+        "at": "crates/atuin-common/res/harnesstools/pi/atuin.ts:101"
+      },
+      {
+        "module": "atuin",
+        "agent": "Amp",
+        "what": "agent.end of the installed plugin runs atuin threads push",
+        "at": "crates/atuin-common/res/harnesstools/amp/atuin.ts:62"
       }
     ],
     "main": [
@@ -2159,6 +2354,27 @@
         "every": "30 minutes, in the daemon process"
       },
       {
+        "module": "atuin-daemon",
+        "what": "flush of the captured outputs from memory to the disk",
+        "symbol": "crates/atuin-daemon/src/output_capture/persistence/blob/fjall/mod.rs::Flusher.spawn",
+        "at": "crates/atuin-daemon/src/output_capture/persistence/blob/fjall/mod.rs:264",
+        "every": "5 seconds"
+      },
+      {
+        "module": "atuin-daemon",
+        "what": "touch of the daemon's Unix socket, so that no cleaner of temporary files removes it",
+        "symbol": "crates/atuin-daemon/src/service/address/unix/socket_file.rs::SocketFile.keep_fresh",
+        "at": "crates/atuin-daemon/src/service/address/unix/socket_file.rs:65",
+        "every": "1 minute"
+      },
+      {
+        "module": "atuin-common",
+        "what": "forced checkpoint of a SQLite write-ahead log past 32 MiB",
+        "symbol": "crates/atuin-common/src/db/sqlite/compactor.rs::ActiveCompactor.run",
+        "at": "crates/atuin-common/src/db/sqlite/compactor.rs:72",
+        "every": "1 minute, while a database is open"
+      },
+      {
         "what": "Beta Release workflow",
         "at": ".github/workflows/beta-release.yml:19",
         "every": "cron 0 15 and 0 16 UTC, Tuesday to Friday; one of the two goes on",
@@ -2192,6 +2408,11 @@
         "module": "atuin-daemon",
         "what": "SIGTERM or SIGINT: the daemon shuts down",
         "at": "crates/atuin-daemon/src/lib.rs:246"
+      },
+      {
+        "module": "atuin-pty-proxy",
+        "what": "a connection to the screen socket: the proxy answers with the screen of the terminal",
+        "at": "crates/atuin-pty-proxy/src/screen.rs:182"
       },
       {
         "module": "atuin-server",
@@ -2382,6 +2603,51 @@
         "module": "atuin-server",
         "at": "crates/atuin-server/tests/users.rs",
         "runner": "cargo nextest"
+      },
+      {
+        "module": "axoasset",
+        "at": "vendor/axoasset/tests/local_copy.rs",
+        "runner": "cargo test"
+      },
+      {
+        "module": "axoasset",
+        "at": "vendor/axoasset/tests/local_load.rs",
+        "runner": "cargo test"
+      },
+      {
+        "module": "axoasset",
+        "at": "vendor/axoasset/tests/local_new.rs",
+        "runner": "cargo test"
+      },
+      {
+        "module": "axoasset",
+        "at": "vendor/axoasset/tests/local_remove.rs",
+        "runner": "cargo test"
+      },
+      {
+        "module": "axoasset",
+        "at": "vendor/axoasset/tests/local_write.rs",
+        "runner": "cargo test"
+      },
+      {
+        "module": "axoasset",
+        "at": "vendor/axoasset/tests/remote_copy.rs",
+        "runner": "cargo test"
+      },
+      {
+        "module": "axoasset",
+        "at": "vendor/axoasset/tests/remote_load.rs",
+        "runner": "cargo test"
+      },
+      {
+        "module": "axoasset",
+        "at": "vendor/axoasset/tests/remote_write.rs",
+        "runner": "cargo test"
+      },
+      {
+        "module": "axoasset",
+        "at": "vendor/axoasset/tests/source.rs",
+        "runner": "cargo test"
       }
     ]
   },
@@ -2995,6 +3261,66 @@
       "caller": "install.sh:39",
       "to": "github",
       "what": "GET of the latest release's installer"
+    },
+    {
+      "caller": ".github/workflows/release.yml:310",
+      "to": "github",
+      "what": "gh release create, with the archives and the installers"
+    },
+    {
+      "caller": ".github/workflows/docker.yaml:69",
+      "to": "depot",
+      "what": "build of the server image for amd64 and arm64"
+    },
+    {
+      "caller": ".github/workflows/docker.yaml:71",
+      "to": "GitHub Container Registry",
+      "what": "push of the server image"
+    },
+    {
+      "caller": ".github/workflows/devcontainer.yaml:51",
+      "to": "GitHub Container Registry",
+      "what": "push of the development container image, not on a pull request"
+    },
+    {
+      "caller": ".github/workflows/publish-winget.yml:61",
+      "to": "WinGet",
+      "what": "komac opens the pull request of a stable version on microsoft/winget-pkgs"
+    },
+    {
+      "caller": ".github/actions/docs-deploy-main/action.yml:10",
+      "to": "github.pages",
+      "what": "mike deploys the documentation of main to the gh-pages branch"
+    },
+    {
+      "caller": ".github/actions/docs-deploy-prerelease/action.yml:25",
+      "to": "github.pages",
+      "what": "mike deploys the documentation of a pre-release"
+    },
+    {
+      "caller": ".github/actions/docs-deploy-stable/action.yml:26",
+      "to": "github.pages",
+      "what": "mike deploys the documentation of a stable version"
+    },
+    {
+      "caller": ".github/actions/docs-root-files/action.yml:40",
+      "to": "github.pages",
+      "what": "push of the root files of the site"
+    },
+    {
+      "caller": ".buildkite/scripts/demos-publish.sh:18",
+      "to": "cloudflare.pages",
+      "what": "wrangler deploys the recordings of the demos"
+    },
+    {
+      "caller": ".buildkite/pipeline.yml:418",
+      "to": "Cachix",
+      "what": "cachix watch-exec pushes what nix build produces"
+    },
+    {
+      "caller": "scripts/release.sh:488",
+      "to": "crates-io",
+      "what": "cargo publish of each crate"
     }
   ],
   "stores": {
@@ -3051,7 +3377,8 @@
         "writes": [
           "crates/atuin-server/src/handlers/user.rs::register",
           "crates/atuin-server/src/handlers/user.rs::delete",
-          "crates/atuin-server/src/admin/user.rs::create"
+          "crates/atuin-server/src/admin/user.rs::create",
+          "crates/atuin-server/src/admin/user.rs::delete"
         ],
         "reads": [
           "crates/atuin-server/src/handlers/user.rs::login",
@@ -3079,7 +3406,9 @@
       "through": {
         "writes": [
           "crates/atuin-server/src/handlers/v0/record.rs::post",
-          "crates/atuin-server/src/handlers/v0/store.rs::delete"
+          "crates/atuin-server/src/handlers/v0/store.rs::delete",
+          "crates/atuin-server/src/handlers/user.rs::delete",
+          "crates/atuin-server/src/admin/user.rs::delete"
         ],
         "reads": [
           "crates/atuin-server/src/handlers/v0/record.rs::next",
@@ -3098,7 +3427,13 @@
       "writes": [
         "crates/atuin-server/src/db/mod.rs::delete_user"
       ],
-      "reads": []
+      "reads": [],
+      "through": {
+        "writes": [
+          "crates/atuin-server/src/handlers/user.rs::delete",
+          "crates/atuin-server/src/admin/user.rs::delete"
+        ]
+      }
     },
     "history.db/history": {
       "node_type": "entità",
@@ -3268,6 +3603,52 @@
           "crates/atuin-daemon/src/grpc/ai/session/mod.rs::get_session",
           "crates/atuin-daemon/src/grpc/ai/session/mod.rs::search_sessions",
           "crates/atuin-ai/src/resume_tui/sidecar.rs::SidecarSource"
+        ]
+      }
+    },
+    "threads.db/checkpoints": {
+      "node_type": "entità",
+      "kind": "SQLite table, where the capture resumes each session file",
+      "declared_in": [
+        "crates/atuin-client/src/ai_session/migrations/0001_init.sql:161"
+      ],
+      "writes": [
+        "crates/atuin-client/src/ai_session/database.rs::set_checkpoint"
+      ],
+      "reads": [
+        "crates/atuin-client/src/ai_session/database.rs::checkpoint"
+      ],
+      "through": {
+        "writes": [
+          "crates/atuin-daemon/src/session_capture/engine/mod.rs:349"
+        ],
+        "reads": [
+          "crates/atuin-daemon/src/session_capture/engine/mod.rs:568"
+        ]
+      }
+    },
+    "threads.db/reproject_watermark": {
+      "node_type": "entità",
+      "kind": "SQLite table, how far the record store is projected, by host and tag",
+      "declared_in": [
+        "crates/atuin-client/src/ai_session/migrations/0001_init.sql:189"
+      ],
+      "writes": [
+        "crates/atuin-client/src/ai_session/database/watermark.rs::advance_reproject_watermark",
+        "crates/atuin-client/src/ai_session/database/watermark.rs::forget_reproject_watermark",
+        "crates/atuin-client/src/ai_session/database/watermark.rs::clear_reproject_watermarks"
+      ],
+      "reads": [
+        "crates/atuin-client/src/ai_session/database/watermark.rs::reproject_watermarks"
+      ],
+      "through": {
+        "writes": [
+          "crates/atuin-client/src/ai_session/store.rs:361",
+          "crates/atuin-client/src/ai_session/store.rs:486"
+        ],
+        "reads": [
+          "crates/atuin-client/src/ai_session/store.rs:343",
+          "crates/atuin-client/src/ai_session/store.rs:596"
         ]
       }
     },
@@ -3524,6 +3905,22 @@
         "crates/atuin-octavo/src/queue/shares.rs::pending_closes"
       ]
     },
+    "octavo.db/skipped_share_orgs": {
+      "node_type": "entità",
+      "kind": "SQLite table, organisations a user is not in, to warn once",
+      "declared_in": [
+        "crates/atuin-octavo/migrations/0007_thread_org_shares.sql:18"
+      ],
+      "writes": [
+        "crates/atuin-octavo/src/queue/shares.rs::note_skipped_org"
+      ],
+      "reads": [],
+      "through": {
+        "writes": [
+          "crates/atuin-daemon/src/octavo/client/active/engine.rs:739"
+        ]
+      }
+    },
     "octavo.db/thread_dirs": {
       "node_type": "entità",
       "kind": "SQLite table",
@@ -3605,6 +4002,37 @@
         "crates/atuin-ai/src/mcp.rs::Remote"
       ]
     },
+    "data directory/ai/snapshots": {
+      "node_type": "filesystem",
+      "kind": "copies of the files the inline assistant edits, by session, with a manifest",
+      "declared_in": [
+        "crates/atuin-ai/src/commands/inline.rs:182"
+      ],
+      "writes": [
+        "crates/atuin-ai/src/snapshots.rs::ensure_snapshot",
+        "crates/atuin-ai/src/snapshots.rs::save_manifest"
+      ],
+      "reads": [
+        "crates/atuin-ai/src/snapshots.rs::open"
+      ],
+      "through": {
+        "writes": [
+          "crates/atuin-ai/src/tui/app.rs:612"
+        ]
+      }
+    },
+    "logs directory": {
+      "node_type": "filesystem",
+      "kind": "daily log files of the search, the daemon and the assistant",
+      "declared_in": [
+        "crates/atuin-client/src/settings.rs:1602"
+      ],
+      "writes": [
+        "crates/atuin/src/logs/mod.rs::make_file_writer",
+        "crates/atuin/src/logs/mod.rs::clean_up_old_logs"
+      ],
+      "reads": []
+    },
     "config directory/config.toml": {
       "node_type": "filesystem",
       "kind": "configuration of the client",
@@ -3614,12 +4042,57 @@
       "writes": [
         "crates/atuin-client/src/settings.rs::build_config",
         "crates/atuin/src/command/client/config.rs",
-        "crates/atuin/src/command/client/setup.rs::update_config_file"
+        "crates/atuin/src/command/client/setup.rs::update_config_file",
+        "crates/atuin-ai/src/commands/inline.rs::set_ai_enabled",
+        "crates/atuin-ai/src/models.rs::save_model_selection"
       ],
       "reads": [
         "crates/atuin-client/src/settings.rs::build_config",
         "crates/atuin-client/src/settings/watcher.rs"
       ]
+    },
+    "config directory/permissions.ai.toml": {
+      "node_type": "filesystem",
+      "kind": "rules of what the inline assistant may do, one global file and one in .atuin of a project",
+      "declared_in": [
+        "crates/atuin-ai/src/permissions/writer.rs:128",
+        "crates/atuin-ai/src/permissions/writer.rs:123"
+      ],
+      "writes": [
+        "crates/atuin-ai/src/permissions/writer.rs::write_rule"
+      ],
+      "reads": [
+        "crates/atuin-ai/src/permissions/walker.rs::load_permissions_file"
+      ],
+      "through": {
+        "writes": [
+          "crates/atuin-ai/src/tui/app.rs:458"
+        ],
+        "reads": [
+          "crates/atuin-ai/src/permissions/resolver.rs::new"
+        ]
+      }
+    },
+    "project directory/.atuin.lua": {
+      "node_type": "filesystem",
+      "kind": "Lua configuration of a project: the organisations that own it",
+      "declared_in": [
+        "crates/atuin-client/src/lua_config/mod.rs:88"
+      ],
+      "writes": [
+        "crates/atuin-client/src/lua_config/mod.rs::create"
+      ],
+      "reads": [
+        "crates/atuin-client/src/lua_config/mod.rs::in_dir"
+      ],
+      "through": {
+        "writes": [
+          "crates/atuin/src/command/client/workspace.rs:39"
+        ],
+        "reads": [
+          "crates/atuin-octavo/src/shares.rs::nearest"
+        ]
+      }
     },
     "server config directory/server.toml": {
       "node_type": "filesystem",
@@ -3778,6 +4251,36 @@
       ]
     },
     {
+      "key": "ai.endpoint",
+      "kind": "setting, unset by default: the hub answers",
+      "declared_in": [
+        "crates/atuin-client/src/settings.rs:758"
+      ],
+      "reads": [
+        "crates/atuin-ai/src/commands/inline.rs:51"
+      ]
+    },
+    {
+      "key": "metrics.enable",
+      "kind": "server setting, false by default",
+      "declared_in": [
+        "crates/atuin-server/src/settings.rs:106"
+      ],
+      "reads": [
+        "crates/atuin-server/src/bin/main.rs:60"
+      ]
+    },
+    {
+      "key": "register_webhook_url",
+      "kind": "server setting, unset by default",
+      "declared_in": [
+        "crates/atuin-server/src/settings.rs:45"
+      ],
+      "reads": [
+        "crates/atuin-server/src/handlers/user.rs:111"
+      ]
+    },
+    {
       "key": "ATUIN_HOME",
       "declared_in": [
         "devenv.nix:188"
@@ -3886,6 +4389,1257 @@
         "crates/atuin-client/src/database.rs:79",
         "crates/atuin-client/src/history.rs:448"
       ]
+    },
+    {
+      "key": "ATUIN_TEST_DB_URI",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-server/tests/db_story.rs:38"
+      ]
+    },
+    {
+      "key": "TZ",
+      "declared_in": [
+        "Dockerfile:39"
+      ],
+      "reads": [
+        "Dockerfile:39"
+      ]
+    },
+    {
+      "key": "ATUIN_DB_NAME",
+      "declared_in": [],
+      "reads": [
+        "docs/docs/self-hosting/docker.md:38"
+      ]
+    },
+    {
+      "key": "ATUIN_DB_USERNAME",
+      "declared_in": [
+        "k8s/secrets.yaml:7"
+      ],
+      "reads": [
+        "docs/docs/self-hosting/docker.md:38"
+      ]
+    },
+    {
+      "key": "ATUIN_DB_PASSWORD",
+      "declared_in": [
+        "k8s/secrets.yaml:8"
+      ],
+      "reads": [
+        "docs/docs/self-hosting/docker.md:38"
+      ]
+    },
+    {
+      "key": "POSTGRES_USER",
+      "declared_in": [
+        "k8s/atuin.yaml:76",
+        ".buildkite/scripts/start-postgres.sh:8"
+      ],
+      "reads": [
+        "k8s/atuin.yaml:76"
+      ]
+    },
+    {
+      "key": "POSTGRES_PASSWORD",
+      "declared_in": [
+        "k8s/atuin.yaml:70",
+        ".buildkite/scripts/start-postgres.sh:8"
+      ],
+      "reads": [
+        "k8s/atuin.yaml:70"
+      ]
+    },
+    {
+      "key": "POSTGRES_DB",
+      "declared_in": [
+        "k8s/atuin.yaml:68",
+        ".buildkite/scripts/start-postgres.sh:8"
+      ],
+      "reads": [
+        "k8s/atuin.yaml:68"
+      ]
+    },
+    {
+      "key": "ATUIN_THEME_DIR",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-common/src/dirs.rs:187"
+      ]
+    },
+    {
+      "key": "ATUIN_AI__ADDITIONAL_CAPS",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-ai/src/context.rs:77"
+      ]
+    },
+    {
+      "key": "OTEL_BSP_MAX_QUEUE_SIZE",
+      "declared_in": [],
+      "reads": [
+        "CONTRIBUTING.md:298"
+      ]
+    },
+    {
+      "key": "OTEL_BSP_MAX_EXPORT_BATCH_SIZE",
+      "declared_in": [],
+      "reads": [
+        "CONTRIBUTING.md:299"
+      ]
+    },
+    {
+      "key": "OTEL_BSP_SCHEDULE_DELAY",
+      "declared_in": [],
+      "reads": [
+        "CONTRIBUTING.md:300"
+      ]
+    },
+    {
+      "key": "ATUIN_SHLVL",
+      "declared_in": [
+        "crates/atuin/src/shell/atuin.zsh:32"
+      ],
+      "reads": [
+        "crates/atuin/src/shell/atuin.zsh:30"
+      ]
+    },
+    {
+      "key": "ATUIN_SHELL",
+      "declared_in": [
+        "crates/atuin/src/shell/atuin.zsh:84"
+      ],
+      "reads": [
+        "crates/atuin-common/src/shell.rs:73"
+      ]
+    },
+    {
+      "key": "ATUIN_QUERY",
+      "declared_in": [
+        "crates/atuin/src/shell/atuin.zsh:184"
+      ],
+      "reads": [
+        "crates/atuin/src/command/client/search.rs:164"
+      ]
+    },
+    {
+      "key": "ATUIN_HISTORY_ID",
+      "declared_in": [
+        "crates/atuin/src/shell/atuin.zsh:85"
+      ],
+      "reads": [
+        "crates/atuin/src/shell/atuin.zsh:60"
+      ]
+    },
+    {
+      "key": "ATUIN_COMMAND_LINE",
+      "declared_in": [
+        "crates/atuin/src/shell/atuin.ps1:118"
+      ],
+      "reads": [
+        "crates/atuin/src/command/client/history.rs:1143"
+      ]
+    },
+    {
+      "key": "ATUIN_HOST_NAME",
+      "declared_in": [
+        "demos/render.sh:68"
+      ],
+      "reads": [
+        "crates/atuin-domain/src/record/cmd_origin.rs:25"
+      ]
+    },
+    {
+      "key": "ATUIN_HOST_USER",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-domain/src/record/cmd_origin.rs:63"
+      ]
+    },
+    {
+      "key": "ATUIN_NOBIND",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin/src/command/client/init/zsh.rs:18"
+      ]
+    },
+    {
+      "key": "ATUIN_NO_BUILTIN_PREEXEC",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin/src/command/client/init/bash.rs:31"
+      ]
+    },
+    {
+      "key": "ATUIN_PREEXEC_BACKEND",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin/src/command/client/doctor.rs:56"
+      ]
+    },
+    {
+      "key": "ATUIN_TERMINAL",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin/src/command/mod.rs:121"
+      ]
+    },
+    {
+      "key": "ATUIN_TMUX_POPUP",
+      "declared_in": [
+        "crates/atuin/src/command/client/init/zsh.rs:10"
+      ],
+      "reads": [
+        "crates/atuin/src/shell/atuin.zsh:130"
+      ]
+    },
+    {
+      "key": "ATUIN_TMUX_POPUP_WIDTH",
+      "declared_in": [
+        "crates/atuin/src/command/client/init/zsh.rs:7"
+      ],
+      "reads": [
+        "crates/atuin/src/shell/atuin.zsh:172"
+      ]
+    },
+    {
+      "key": "ATUIN_TMUX_POPUP_HEIGHT",
+      "declared_in": [
+        "crates/atuin/src/command/client/init/zsh.rs:8"
+      ],
+      "reads": [
+        "crates/atuin/src/shell/atuin.zsh:173"
+      ]
+    },
+    {
+      "key": "ATUIN_PTY_PROXY_ACTIVE",
+      "declared_in": [
+        "crates/atuin-pty-proxy/src/runtime.rs:123"
+      ],
+      "reads": [
+        "crates/atuin/src/shell/atuin.zsh:36"
+      ]
+    },
+    {
+      "key": "ATUIN_PTY_PROXY_DEBUG",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-pty-proxy/src/pty_proxy.rs:65"
+      ]
+    },
+    {
+      "key": "ATUIN_PID",
+      "declared_in": [
+        "crates/atuin/src/shell/atuin.ps1:35"
+      ],
+      "reads": [
+        "crates/atuin/src/shell/atuin.ps1:33"
+      ]
+    },
+    {
+      "key": "ATUIN_POWERSHELL_PROMPT_OFFSET",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin/src/shell/atuin.ps1:180"
+      ]
+    },
+    {
+      "key": "ATUIN_STTY",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin/src/shell/atuin.bash:296"
+      ]
+    },
+    {
+      "key": "ATUIN_TEST_LOCAL_TIMEOUT",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-client/src/settings.rs:2159"
+      ]
+    },
+    {
+      "key": "ATUIN_E2E_REQUIRE_SHELLS",
+      "declared_in": [
+        ".buildkite/pipeline.yml:108",
+        "devenv.nix:286"
+      ],
+      "reads": [
+        "crates/atuin/tests/common/shell.rs:134"
+      ]
+    },
+    {
+      "key": "ATUIN_E2E_BLESH",
+      "declared_in": [
+        "devenv.nix:199"
+      ],
+      "reads": [
+        "crates/atuin/tests/shells/bash-blesh.toml:4"
+      ]
+    },
+    {
+      "key": "ATUIN_E2E_LOG",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin/tests/common/ai.rs:255"
+      ]
+    },
+    {
+      "key": "HISTFILE",
+      "declared_in": [
+        "demos/render.sh:69"
+      ],
+      "reads": [
+        "crates/atuin-client/src/import/mod.rs:76"
+      ]
+    },
+    {
+      "key": "fish_history",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-client/src/import/fish.rs:32"
+      ]
+    },
+    {
+      "key": "HISTDB_FILE",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-client/src/import/zsh_histdb.rs:106"
+      ]
+    },
+    {
+      "key": "XONSH_DATA_DIR",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-client/src/import/xonsh.rs:110"
+      ]
+    },
+    {
+      "key": "XONSH_HISTORY_FILE",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin/src/command/client/import.rs:80"
+      ]
+    },
+    {
+      "key": "PSModulePath",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin/src/command/client/import.rs:67"
+      ]
+    },
+    {
+      "key": "CLAUDE_CONFIG_DIR",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-common/src/harnesstools/ccode/mod.rs:16"
+      ]
+    },
+    {
+      "key": "CODEX_HOME",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-common/src/harnesstools/codex/mod.rs:17"
+      ]
+    },
+    {
+      "key": "COPILOT_HOME",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-common/src/harnesstools/copilot/mod.rs:24"
+      ]
+    },
+    {
+      "key": "GROK_HOME",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-common/src/harnesstools/grok/mod.rs:17"
+      ]
+    },
+    {
+      "key": "HERMES_HOME",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-common/src/harnesstools/hermes/mod.rs:34"
+      ]
+    },
+    {
+      "key": "HERMES_DATA_DIR_SUFFIX",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-common/src/harnesstools/hermes/mod.rs:35"
+      ]
+    },
+    {
+      "key": "KIRO_HOME",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-common/src/harnesstools/kiro/mod.rs:22"
+      ]
+    },
+    {
+      "key": "OPENCODE_DB",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-common/src/harnesstools/opencode/session.rs:188"
+      ]
+    },
+    {
+      "key": "OPENCODE_DISABLE_CHANNEL_DB",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-common/src/harnesstools/opencode/session.rs:204"
+      ]
+    },
+    {
+      "key": "PI_CODING_AGENT_DIR",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-common/src/harnesstools/pi/mod.rs:34"
+      ]
+    },
+    {
+      "key": "PI_CODING_AGENT_SESSION_DIR",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-common/src/harnesstools/pi/session.rs:83"
+      ]
+    },
+    {
+      "key": "CLAUDE_CODE_SESSION_ID",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-ai/src/tools/session/caller.rs:88"
+      ]
+    },
+    {
+      "key": "GROK_SESSION_ID",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-ai/src/tools/session/caller.rs:89"
+      ]
+    },
+    {
+      "key": "GROK_HOOK_EVENT",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin/src/command/client/hook.rs:122"
+      ]
+    },
+    {
+      "key": "EDITOR",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin/src/command/client/scripts.rs:135"
+      ]
+    },
+    {
+      "key": "VISUAL",
+      "declared_in": [],
+      "reads": [
+        "scripts/release.sh:319"
+      ]
+    },
+    {
+      "key": "NEW_VERSION",
+      "declared_in": [
+        ".github/workflows/beta-release.yml:94",
+        ".github/workflows/beta-release.yml:167"
+      ],
+      "reads": [
+        "scripts/release.sh:175",
+        ".github/workflows/beta-release.yml:117"
+      ]
+    },
+    {
+      "key": "NO_COLOR",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin/src/command/client/output/search/mod.rs:127"
+      ]
+    },
+    {
+      "key": "NO_MOTION",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-client/src/settings.rs:1760"
+      ]
+    },
+    {
+      "key": "ZDOTDIR",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin/src/command/client/setup.rs:728"
+      ]
+    },
+    {
+      "key": "XDG_CONFIG_HOME",
+      "declared_in": [
+        "devenv.nix:193"
+      ],
+      "reads": [
+        "crates/atuin-common/src/harnesstools/opencode/mod.rs:26"
+      ]
+    },
+    {
+      "key": "XDG_DATA_HOME",
+      "declared_in": [
+        "devenv.nix:194"
+      ],
+      "reads": [
+        "crates/atuin-client/src/import/fish.rs:23"
+      ]
+    },
+    {
+      "key": "XDG_RUNTIME_DIR",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-client/src/settings/daemon.rs:206"
+      ]
+    },
+    {
+      "key": "LIBSQLITE3_FLAGS",
+      "declared_in": [],
+      "reads": [
+        ".cargo/config.toml:6"
+      ]
+    },
+    {
+      "key": "OPENSSL_NO_VENDOR",
+      "declared_in": [
+        ".buildkite/pipeline.yml:282",
+        "atuin.nix:33",
+        "devenv.nix:265"
+      ],
+      "reads": [
+        "atuin.nix:33"
+      ]
+    },
+    {
+      "key": "CARGO_TARGET_DIR",
+      "declared_in": [
+        ".devcontainer/devcontainer.json:40"
+      ],
+      "reads": [
+        ".buildkite/scripts/prune-target.sh:14"
+      ]
+    },
+    {
+      "key": "CARGO_HOME",
+      "declared_in": [
+        ".buildkite/scripts/toolchain.sh:31",
+        "devenv.nix:282"
+      ],
+      "reads": [
+        ".devcontainer/Dockerfile:23"
+      ]
+    },
+    {
+      "key": "CARGO_PROFILE_DEV_DEBUG",
+      "declared_in": [
+        ".buildkite/pipeline.yml:72"
+      ],
+      "reads": [
+        ".buildkite/pipeline.yml:72"
+      ]
+    },
+    {
+      "key": "CARGO_PROFILE_TEST_DEBUG",
+      "declared_in": [
+        ".buildkite/pipeline.yml:73"
+      ],
+      "reads": [
+        ".buildkite/pipeline.yml:73"
+      ]
+    },
+    {
+      "key": "CARGO_INCREMENTAL",
+      "declared_in": [
+        ".buildkite/scripts/toolchain.sh:33"
+      ],
+      "reads": [
+        ".buildkite/scripts/toolchain.sh:33"
+      ]
+    },
+    {
+      "key": "CARGO_TERM_COLOR",
+      "declared_in": [
+        ".buildkite/pipeline.yml:68",
+        ".buildkite/scripts/toolchain.sh:33"
+      ],
+      "reads": [
+        ".buildkite/pipeline.yml:68"
+      ]
+    },
+    {
+      "key": "RUST_TOOLCHAIN",
+      "declared_in": [
+        ".buildkite/pipeline.yml:104",
+        ".buildkite/pipeline.yml:266",
+        ".buildkite/pipeline.yml:312"
+      ],
+      "reads": [
+        ".buildkite/scripts/toolchain.sh:60"
+      ]
+    },
+    {
+      "key": "RUST_COMPONENTS",
+      "declared_in": [
+        ".buildkite/pipeline.yml:279",
+        ".buildkite/pipeline.yml:313"
+      ],
+      "reads": [
+        ".buildkite/scripts/toolchain.sh:75"
+      ]
+    },
+    {
+      "key": "CARGO_TOOLS",
+      "declared_in": [
+        ".buildkite/pipeline.yml:85",
+        ".buildkite/pipeline.yml:105",
+        ".buildkite/pipeline.yml:189",
+        ".buildkite/pipeline.yml:211",
+        ".buildkite/pipeline.yml:323",
+        ".buildkite/pipeline.yml:377"
+      ],
+      "reads": [
+        ".buildkite/scripts/toolchain.sh:83"
+      ]
+    },
+    {
+      "key": "APT_PACKAGES",
+      "declared_in": [
+        ".buildkite/pipeline.yml:106"
+      ],
+      "reads": [
+        ".buildkite/scripts/toolchain.sh:38"
+      ]
+    },
+    {
+      "key": "BREW_PACKAGES",
+      "declared_in": [
+        ".buildkite/pipeline.yml:190"
+      ],
+      "reads": [
+        ".buildkite/scripts/toolchain.sh:43"
+      ]
+    },
+    {
+      "key": "TEST_TMPDIR",
+      "declared_in": [
+        ".buildkite/pipeline.yml:111"
+      ],
+      "reads": [
+        ".buildkite/scripts/run-tests.sh:42"
+      ]
+    },
+    {
+      "key": "NEXTEST_PROFILE",
+      "declared_in": [
+        ".buildkite/pipeline.yml:76",
+        "devenv.nix:286"
+      ],
+      "reads": [
+        ".buildkite/pipeline.yml:76"
+      ]
+    },
+    {
+      "key": "NEXTEST_COMMAND",
+      "declared_in": [
+        ".buildkite/scripts/run-tests.sh:47",
+        ".buildkite/pipeline.yml:378"
+      ],
+      "reads": [
+        ".buildkite/scripts/nextest-bktec.py:58"
+      ]
+    },
+    {
+      "key": "BUILDKITE_TEST_ENGINE_SUITE_SLUG",
+      "declared_in": [
+        ".buildkite/pipeline.yml:58"
+      ],
+      "reads": [
+        ".buildkite/pipeline.yml:58"
+      ]
+    },
+    {
+      "key": "BUILDKITE_TEST_ENGINE_TEST_RUNNER",
+      "declared_in": [
+        ".buildkite/pipeline.yml:59"
+      ],
+      "reads": [
+        ".buildkite/pipeline.yml:59"
+      ]
+    },
+    {
+      "key": "BUILDKITE_TEST_ENGINE_TEST_CMD",
+      "declared_in": [
+        ".buildkite/pipeline.yml:60"
+      ],
+      "reads": [
+        ".buildkite/pipeline.yml:60"
+      ]
+    },
+    {
+      "key": "BUILDKITE_TEST_ENGINE_RESULT_PATH",
+      "declared_in": [
+        ".buildkite/pipeline.yml:61"
+      ],
+      "reads": [
+        ".buildkite/scripts/nextest-bktec.py:99"
+      ]
+    },
+    {
+      "key": "BUILDKITE_TEST_ENGINE_SELECTOR_FILE",
+      "declared_in": [
+        ".buildkite/scripts/run-tests.sh:46",
+        ".buildkite/pipeline.yml:379"
+      ],
+      "reads": [
+        ".buildkite/scripts/run-tests.sh:46"
+      ]
+    },
+    {
+      "key": "BUILDKITE_TEST_ENGINE_UPLOAD_RESULTS",
+      "declared_in": [
+        ".buildkite/scripts/lib.sh:78"
+      ],
+      "reads": [
+        ".buildkite/scripts/lib.sh:78"
+      ]
+    },
+    {
+      "key": "RUSTDOCFLAGS",
+      "declared_in": [
+        ".buildkite/pipeline.yml:298",
+        "devenv.nix:335"
+      ],
+      "reads": [
+        ".buildkite/pipeline.yml:298"
+      ]
+    },
+    {
+      "key": "RUSTFLAGS",
+      "declared_in": [],
+      "reads": [
+        "CONTRIBUTING.md:330"
+      ]
+    },
+    {
+      "key": "SHELLCHECK_OPTS",
+      "declared_in": [
+        ".buildkite/pipeline.yml:457",
+        "devenv.nix:345"
+      ],
+      "reads": [
+        ".buildkite/pipeline.yml:457"
+      ]
+    },
+    {
+      "key": "CACHIX_AUTH_TOKEN",
+      "declared_in": [
+        ".buildkite/pipeline.yml:414"
+      ],
+      "reads": [
+        ".buildkite/pipeline.yml:414"
+      ]
+    },
+    {
+      "key": "ANTHROPIC_API_KEY",
+      "declared_in": [
+        ".buildkite/pipeline.yml:141"
+      ],
+      "reads": [
+        ".buildkite/scripts/demos.sh:49"
+      ]
+    },
+    {
+      "key": "OPENAI_API_KEY",
+      "declared_in": [
+        ".buildkite/pipeline.yml:142"
+      ],
+      "reads": [
+        "demos/rigs/threads.sh:23"
+      ]
+    },
+    {
+      "key": "ATUIN_BIN",
+      "declared_in": [],
+      "reads": [
+        "demos/render.sh:24"
+      ]
+    },
+    {
+      "key": "RENDER_DEMOS",
+      "declared_in": [],
+      "reads": [
+        ".buildkite/pipeline.yml:134"
+      ]
+    },
+    {
+      "key": "ATUIN_SERVER_BIN",
+      "declared_in": [],
+      "reads": [
+        "demos/rigs/threads.sh:17"
+      ]
+    },
+    {
+      "key": "BETAMAX",
+      "declared_in": [],
+      "reads": [
+        "demos/render.sh:30"
+      ]
+    },
+    {
+      "key": "CLAUDE_BIN",
+      "declared_in": [],
+      "reads": [
+        "demos/rigs/common.sh:36"
+      ]
+    },
+    {
+      "key": "CODEX_BIN",
+      "declared_in": [],
+      "reads": [
+        "demos/rigs/threads.sh:25"
+      ]
+    },
+    {
+      "key": "SYNC_PORT",
+      "declared_in": [],
+      "reads": [
+        "demos/rigs/threads.sh:19"
+      ]
+    },
+    {
+      "key": "SSH_PORT",
+      "declared_in": [],
+      "reads": [
+        "demos/rigs/threads.sh:19"
+      ]
+    },
+    {
+      "key": "CLOUDFLARE_API_TOKEN",
+      "declared_in": [
+        ".buildkite/pipeline.yml:169"
+      ],
+      "reads": [
+        ".buildkite/pipeline.yml:169"
+      ]
+    },
+    {
+      "key": "CLOUDFLARE_ACCOUNT_ID",
+      "declared_in": [
+        ".buildkite/pipeline.yml:171"
+      ],
+      "reads": [
+        ".buildkite/pipeline.yml:171"
+      ]
+    },
+    {
+      "key": "WRANGLER_SEND_METRICS",
+      "declared_in": [
+        ".buildkite/pipeline.yml:172"
+      ],
+      "reads": [
+        ".buildkite/pipeline.yml:172"
+      ]
+    },
+    {
+      "key": "MISE_NODE_VERSION",
+      "declared_in": [
+        ".buildkite/pipeline.yml:175"
+      ],
+      "reads": [
+        ".buildkite/pipeline.yml:175"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/publish-winget.yml:44",
+        ".github/workflows/devcontainer.yaml:39",
+        ".github/workflows/docker.yaml:48",
+        ".github/workflows/release.yml:57",
+        ".github/workflows/release.yml:113",
+        ".github/workflows/release.yml:206",
+        ".github/workflows/release.yml:254",
+        ".github/workflows/release.yml:337",
+        ".github/workflows/docs-main.yml:25",
+        ".github/workflows/docs-release.yml:21",
+        ".github/workflows/docs-release.yml:38"
+      ],
+      "reads": [
+        ".github/workflows/publish-winget.yml:44"
+      ]
+    },
+    {
+      "key": "GH_TOKEN",
+      "declared_in": [
+        ".github/workflows/beta-release.yml:146",
+        ".github/workflows/release.yml:57",
+        ".github/workflows/release.yml:113",
+        ".github/workflows/release.yml:206",
+        ".github/workflows/release.yml:254",
+        ".github/workflows/release.yml:337",
+        ".github/workflows/beta-release.yml:170"
+      ],
+      "reads": [
+        ".github/workflows/beta-release.yml:146",
+        ".devcontainer/entrypoint.sh:21"
+      ]
+    },
+    {
+      "key": "RELEASE_TOKEN",
+      "declared_in": [
+        ".github/workflows/beta-release.yml:145",
+        ".github/workflows/beta-release.yml:169"
+      ],
+      "reads": [
+        ".github/workflows/beta-release.yml:154",
+        ".github/workflows/beta-release.yml:190"
+      ]
+    },
+    {
+      "key": "KOMAC_VERSION",
+      "declared_in": [
+        ".github/workflows/publish-winget.yml:31"
+      ],
+      "reads": [
+        ".github/workflows/publish-winget.yml:37"
+      ]
+    },
+    {
+      "key": "MKDOCS_GIT_COMMITTERS_ENABLED",
+      "declared_in": [
+        ".github/workflows/docs-main.yml:24",
+        ".github/workflows/docs-release.yml:20",
+        ".github/workflows/docs-release.yml:37"
+      ],
+      "reads": [
+        "docs/mkdocs.yml:71"
+      ]
+    },
+    {
+      "key": "MKDOCS_GIT_COMMITTERS_APIKEY",
+      "declared_in": [
+        ".github/workflows/docs-main.yml:25",
+        ".github/workflows/docs-release.yml:21",
+        ".github/workflows/docs-release.yml:38"
+      ],
+      "reads": [
+        "docs/mkdocs.yml:72"
+      ]
+    },
+    {
+      "key": "SBX_REPOS",
+      "declared_in": [],
+      "reads": [
+        ".devcontainer/entrypoint.sh:20"
+      ]
+    },
+    {
+      "key": "DOTFILES_REPO",
+      "declared_in": [],
+      "reads": [
+        ".devcontainer/entrypoint.sh:42"
+      ]
+    },
+    {
+      "key": "SYNCADDRESS",
+      "declared_in": [],
+      "reads": [
+        ".devcontainer/features/atuin/install.sh:25"
+      ]
+    },
+    {
+      "key": "POSTGRES_PASSWORD_FILE",
+      "declared_in": [],
+      "reads": [
+        "docs/docs/self-hosting/docker.md:91"
+      ]
+    },
+    {
+      "key": "CONFIG",
+      "declared_in": [],
+      "reads": [
+        "docs/docs/self-hosting/docker.md:14",
+        "docs/docs/self-hosting/docker.md:15",
+        "docs/docs/self-hosting/docker.md:16"
+      ]
+    },
+    {
+      "key": "ATUIN_PTY_PROXY_SOCKET",
+      "declared_in": [
+        "crates/atuin-pty-proxy/src/runtime.rs:126"
+      ],
+      "reads": [
+        "crates/atuin/tests/e2e_pty_proxy_stdin.rs:20"
+      ]
+    },
+    {
+      "key": "ATUIN_PTY_PROXY_FAILED",
+      "declared_in": [
+        "crates/atuin-pty-proxy/src/runtime.rs:130",
+        "crates/atuin-pty-proxy/src/runtime.rs:481"
+      ],
+      "reads": [
+        "crates/atuin-pty-proxy/src/pty_proxy.rs:224",
+        "crates/atuin-pty-proxy/src/pty_proxy.rs:278",
+        "crates/atuin-pty-proxy/src/pty_proxy.rs:318"
+      ]
+    },
+    {
+      "key": "ATUIN_BUILD_SHA",
+      "declared_in": [
+        "crates/atuin-daemon/build.rs:17"
+      ],
+      "reads": [
+        "crates/atuin-daemon/src/grpc/versioning.rs:149"
+      ]
+    },
+    {
+      "key": "GIT_HASH",
+      "declared_in": [
+        "crates/atuin/build.rs:10"
+      ],
+      "reads": [
+        "crates/atuin/src/main.rs:25"
+      ]
+    },
+    {
+      "key": "AXOASSET_GZ_LEVEL",
+      "declared_in": [],
+      "reads": [
+        "vendor/axoasset/src/compression.rs:26"
+      ]
+    },
+    {
+      "key": "AXOASSET_XZ_LEVEL",
+      "declared_in": [],
+      "reads": [
+        "vendor/axoasset/src/compression.rs:32"
+      ]
+    },
+    {
+      "key": "AXOASSET_ZSTD_LEVEL",
+      "declared_in": [],
+      "reads": [
+        "vendor/axoasset/src/compression.rs:38"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/devcontainer.yaml:31",
+        ".github/workflows/docker.yaml:40",
+        ".github/workflows/release.yml:155",
+        ".github/build-setup.yml:26"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/beta-release.yml:55",
+        ".github/workflows/beta-release.yml:64",
+        ".github/workflows/beta-release.yml:82",
+        ".github/workflows/beta-release.yml:83",
+        ".github/workflows/beta-release.yml:84",
+        ".github/workflows/beta-release.yml:159",
+        ".github/workflows/release.yml:83",
+        ".github/workflows/release.yml:186",
+        ".github/workflows/release.yml:187",
+        ".github/workflows/release.yml:188",
+        ".github/workflows/release.yml:233",
+        ".github/workflows/release.yml:234",
+        ".github/workflows/release.yml:235",
+        ".github/workflows/release.yml:282"
+      ]
+    },
+    {
+      "key": "GITHUB_PATH",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/release.yml:132",
+        ".github/workflows/release.yml:154",
+        ".github/build-setup.yml:25"
+      ]
+    },
+    {
+      "key": "RUNNER_TEMP",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/release.yml:151",
+        ".github/workflows/release.yml:152",
+        ".github/workflows/release.yml:153",
+        ".github/workflows/release.yml:154",
+        ".github/workflows/release.yml:308",
+        ".github/workflows/release.yml:310",
+        ".github/build-setup.yml:22",
+        ".github/build-setup.yml:23",
+        ".github/build-setup.yml:24",
+        ".github/build-setup.yml:25"
+      ]
+    },
+    {
+      "key": "CARGO_MANIFEST_DIR",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-client/src/ai_session/database.rs:5273",
+        "crates/atuin-common/src/harnesstools/codex/rehydrate.rs:867",
+        "crates/atuin-common/src/harnesstools/codex/session.rs:2064",
+        "crates/atuin-common/src/harnesstools/codex/session.rs:2734",
+        "crates/atuin-common/src/harnesstools/continuation/tests.rs:42",
+        "crates/atuin-common/src/harnesstools/grok/session.rs:1842",
+        "crates/atuin-common/src/harnesstools/session/pushed.rs:458",
+        "crates/atuin-common/src/harnesstools/sync/codex/tests.rs:17",
+        "crates/atuin-daemon/src/session_capture/mod.rs:4335"
+      ]
+    },
+    {
+      "key": "CARGO_PKG_NAME",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin/src/command/gen_completions.rs:70",
+        "crates/atuin/src/command/gen_completions.rs:73"
+      ]
+    },
+    {
+      "key": "CARGO_PKG_VERSION",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-ai/src/mcp.rs:251",
+        "crates/atuin-ai/src/resume_tui/render.rs:38",
+        "crates/atuin-ai/src/resume_tui/tests.rs:104",
+        "crates/atuin-ai/src/stream.rs:20",
+        "crates/atuin-client/src/api_client.rs:35",
+        "crates/atuin-client/src/auth.rs:19",
+        "crates/atuin-client/src/hub.rs:32",
+        "crates/atuin-client/src/settings.rs:1509",
+        "crates/atuin-client/src/settings.rs:1542",
+        "crates/atuin-common/src/docs.rs:9",
+        "crates/atuin-daemon/build.rs:14",
+        "crates/atuin-daemon/src/lib.rs:57",
+        "crates/atuin-domain/src/api.rs:12",
+        "crates/atuin-server/src/handlers/mod.rs:15",
+        "crates/atuin/src/command/client/update.rs:25",
+        "crates/atuin/src/main.rs:24",
+        "crates/atuin/src/main.rs:27",
+        "crates/atuin/tests/e2e_daemon.rs:109"
+      ]
+    },
+    {
+      "key": "CARGO_TARGET_TMPDIR",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin/tests/common/ai.rs:116"
+      ]
+    },
+    {
+      "key": "HOME",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin/tests/common/shell.rs:85"
+      ]
+    },
+    {
+      "key": "LOGNAME",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin/tests/common/mod.rs:61"
+      ]
+    },
+    {
+      "key": "OUT_DIR",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-daemon/build.rs:47",
+        "crates/atuin-daemon/src/grpc/ai/agent/pb.rs:703",
+        "crates/atuin-octavo/build.rs:16",
+        "crates/atuin-octavo/src/pb/threads.rs:997"
+      ]
+    },
+    {
+      "key": "PATH",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-common/src/executable.rs:33",
+        "crates/atuin-common/src/harnesstools/mcp.rs:262",
+        "crates/atuin-common/src/harnesstools/opencode/mod.rs:195",
+        "crates/atuin-common/src/harnesstools/opencode/mod.rs:200",
+        "crates/atuin/tests/common/ai.rs:241",
+        "crates/atuin/tests/common/mod.rs:41",
+        "crates/atuin/tests/common/shell.rs:74",
+        "crates/atuin/tests/e2e_capture.rs:64",
+        "crates/atuin/tests/e2e_pty_proxy_init.rs:76"
+      ]
+    },
+    {
+      "key": "PATHEXT",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-common/src/executable.rs:64"
+      ]
+    },
+    {
+      "key": "PWD",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-ai/src/commands/resume.rs:799",
+        "crates/atuin-common/src/utils.rs:118",
+        "crates/atuin/tests/common/ai.rs:376",
+        "crates/atuin/tests/e2e_ai_sessions.rs:184"
+      ]
+    },
+    {
+      "key": "SHELL",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-pty-proxy/src/pty_proxy.rs:116",
+        "crates/atuin-pty-proxy/src/runtime.rs:83",
+        "crates/atuin-pty-proxy/src/runtime.rs:91",
+        "crates/atuin-pty-proxy/src/runtime.rs:207",
+        "crates/atuin/src/command/client/import.rs:81",
+        "crates/atuin/tests/common/pty.rs:96"
+      ]
+    },
+    {
+      "key": "SHLVL",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin/src/command/client/doctor.rs:61"
+      ]
+    },
+    {
+      "key": "SSH_CONNECTION",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-ai/src/resume_tui/mod.rs:1071"
+      ]
+    },
+    {
+      "key": "SYSTEMD_EXEC_PID",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-daemon/src/service/systemd/linux.rs:86"
+      ]
+    },
+    {
+      "key": "USER",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-common/src/shell.rs:103",
+        "crates/atuin/tests/common/mod.rs:60"
+      ]
+    },
+    {
+      "key": "XPC_SERVICE_NAME",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin-daemon/src/service/backend/launchd/macos.rs:348"
+      ]
     }
   ],
   "gaps": [
@@ -3918,7 +5672,7 @@
       "class": "outside_repository"
     },
     {
-      "what": "the tests inside the crates' src folders (mod tests with rstest and proptest) are not listed one by one; every crate has some, and the list of test entry points holds the 29 files of the tests folders",
+      "what": "the tests inside the crates' src folders (mod tests with rstest and proptest) are not listed one by one; each of the thirteen crates has some, and the list of test entry points holds the 38 files of the tests folders, nine of them of vendor/axoasset",
       "class": "not_enumerated"
     },
     {
@@ -3930,8 +5684,16 @@
       "class": "not_enumerated"
     },
     {
-      "what": "vendor/axoasset is a vendored third-party crate with its own lockfile: it is a module because it has a manifest and tests, and no other module names it but through [patch.crates-io]",
-      "class": "vendored"
+      "what": "the OpenTelemetry exporter (crates/atuin/src/logs/otel/enabled.rs:70) sends traces over HTTP to the address of ATUIN_OTEL, only in a build with the feature profiling-traced: no file names a collector, so it is neither an external nor a call",
+      "class": "address_from_environment"
+    },
+    {
+      "what": "the scheduled entries hold the periodic work of the daemon and of the databases; the polls that follow the session files of the agents (tree_watcher/poller.rs and the hermes, kiro and opencode readers of atuin-common), the waits between retries and the ticks of the terminal interfaces are not listed",
+      "class": "not_enumerated"
+    },
+    {
+      "what": "threads.db also has the tables interned, calls, regrouped and projection_state (0001_init.sql:76, 137, 153, 207), written and read only inside AiSessionDatabase as parts of the projection of messages and sessions: they are not listed as stores",
+      "class": "not_enumerated"
     }
   ]
 }

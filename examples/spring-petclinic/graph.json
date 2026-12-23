@@ -165,7 +165,10 @@
       "used_by": [
         "src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java::OwnerRepository",
         "src/main/java/org/springframework/samples/petclinic/owner/PetTypeRepository.java::PetTypeRepository",
-        "src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java::VetRepository"
+        "src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java::VetRepository",
+        "src/main/resources/application-mysql.properties:3",
+        "src/test/java/org/springframework/samples/petclinic/MySqlIntegrationTests.java:50",
+        "src/test/java/org/springframework/samples/petclinic/MysqlTestApplication.java:39"
       ],
       "when": "profile mysql"
     },
@@ -182,7 +185,9 @@
       "used_by": [
         "src/main/java/org/springframework/samples/petclinic/owner/OwnerRepository.java::OwnerRepository",
         "src/main/java/org/springframework/samples/petclinic/owner/PetTypeRepository.java::PetTypeRepository",
-        "src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java::VetRepository"
+        "src/main/java/org/springframework/samples/petclinic/vet/VetRepository.java::VetRepository",
+        "src/main/resources/application-postgres.properties:3",
+        "src/test/java/org/springframework/samples/petclinic/PostgresIntegrationTests.java:52"
       ],
       "when": "profile postgres"
     },
@@ -2332,6 +2337,99 @@
       "reads": [
         "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:144",
         "src/main/java/org/springframework/samples/petclinic/vet/VetController.java:68"
+      ]
+    },
+    {
+      "key": "JAVA_HOME",
+      "declared_in": [],
+      "reads": [
+        "mvnw:47",
+        "gradlew:120"
+      ]
+    },
+    {
+      "key": "MAVEN_USER_HOME",
+      "declared_in": [],
+      "reads": [
+        "mvnw:145"
+      ]
+    },
+    {
+      "key": "GRADLE_USER_HOME",
+      "declared_in": [],
+      "reads": [
+        "gradle/wrapper/gradle-wrapper.properties:1",
+        "gradle/wrapper/gradle-wrapper.properties:8"
+      ]
+    },
+    {
+      "key": "MVNW_REPOURL",
+      "declared_in": [],
+      "reads": [
+        "mvnw:141"
+      ]
+    },
+    {
+      "key": "MVNW_USERNAME",
+      "declared_in": [],
+      "reads": [
+        "mvnw:194"
+      ]
+    },
+    {
+      "key": "MVNW_PASSWORD",
+      "declared_in": [],
+      "reads": [
+        "mvnw:189"
+      ]
+    },
+    {
+      "key": "MVNW_VERBOSE",
+      "declared_in": [],
+      "reads": [
+        "mvnw:33"
+      ]
+    },
+    {
+      "key": "JAVA_OPTS",
+      "declared_in": [],
+      "reads": [
+        "gradlew:242"
+      ]
+    },
+    {
+      "key": "GRADLE_OPTS",
+      "declared_in": [],
+      "reads": [
+        "gradlew:242"
+      ]
+    },
+    {
+      "key": "VARIANT",
+      "declared_in": [],
+      "reads": [
+        ".devcontainer/Dockerfile:3"
+      ]
+    },
+    {
+      "key": "NODE_VERSION",
+      "declared_in": [],
+      "reads": [
+        ".devcontainer/Dockerfile:5"
+      ]
+    },
+    {
+      "key": "USER",
+      "declared_in": [],
+      "reads": [
+        ".devcontainer/Dockerfile:10"
+      ]
+    },
+    {
+      "key": "JAVA_VERSION",
+      "declared_in": [],
+      "reads": [
+        ".devcontainer/Dockerfile:11"
       ]
     }
   ],

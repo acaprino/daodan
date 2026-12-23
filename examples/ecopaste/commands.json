@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "ecopaste",
   "commit": "5139d30b0f4c1309356a9b308c05092f1038bc9b",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -815,7 +815,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "deploys",
+      "kind": "prepares",
       "unit": null,
       "whole_system": true,
       "root": ".",
@@ -828,11 +828,15 @@
       "grade": "dichiarato",
       "declared_in": "package.json:31",
       "has": "\"release\"",
-      "what": "Run the release-it publication workflow.",
-      "in_daodan": "not measured"
+      "what": "Prepare the version, changelog, Git commit and tag. This release-it configuration disables npm publication and GitHub release creation.",
+      "in_daodan": "not measured",
+      "configured_in": [
+        ".release-it.ts:23",
+        ".release-it.ts:27"
+      ]
     },
     {
-      "kind": "deploys",
+      "kind": "prepares",
       "unit": null,
       "whole_system": true,
       "root": ".",
@@ -845,11 +849,15 @@
       "grade": "dichiarato",
       "declared_in": "package.json:32",
       "has": "\"release-beta\"",
-      "what": "Run the beta release workflow.",
-      "in_daodan": "not measured"
+      "what": "Prepare the version, changelog, Git commit and tag. This release-it configuration disables npm publication and GitHub release creation.",
+      "in_daodan": "not measured",
+      "configured_in": [
+        ".release-it.ts:23",
+        ".release-it.ts:27"
+      ]
     },
     {
-      "kind": "deploys",
+      "kind": "prepares",
       "unit": null,
       "whole_system": true,
       "root": ".",
@@ -862,8 +870,60 @@
       "grade": "dichiarato",
       "declared_in": "package.json:33",
       "has": "\"release-rc\"",
-      "what": "Run the release candidate workflow.",
-      "in_daodan": "not measured"
+      "what": "Prepare the version, changelog, Git commit and tag. This release-it configuration disables npm publication and GitHub release creation.",
+      "in_daodan": "not measured",
+      "configured_in": [
+        ".release-it.ts:23",
+        ".release-it.ts:27"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "eco-paste",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "prepare"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:36",
+      "has": "\"prepare\"",
+      "what": "Install local Git hooks.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "package.json:36"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "eco-paste",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "preinstall"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:37",
+      "has": "\"preinstall\"",
+      "what": "Check that the package manager is pnpm before installation.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "package.json:37"
+          }
+        ]
+      }
     }
   ],
   "environment": [
@@ -1113,6 +1173,294 @@
         "release"
       ],
       "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/nightly.yml:105",
+        ".github/workflows/nightly.yml:151",
+        ".github/workflows/pr-check.yml:53",
+        ".github/workflows/release.yml:142",
+        ".github/workflows/release.yml:257"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "prepares",
+        "tests",
+        "builds",
+        "release"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_REF_NAME",
+      "secret": false,
+      "required": false,
+      "read_in": ".github/workflows/release.yml:44",
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_EVENT_NAME",
+      "secret": false,
+      "required": false,
+      "read_in": ".github/workflows/release.yml:45",
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "APPDATA",
+      "secret": false,
+      "required": false,
+      "read_in": "src-tauri/src/commands/onboarding.rs:643",
+      "default_in": null,
+      "what": "Runtime configuration used by src-tauri/src/commands/onboarding.rs.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [
+        "EcoPaste"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "CLAUDE_ENV_FILE",
+      "secret": false,
+      "required": false,
+      "read_in": ".claude/hooks/session-start.py:245",
+      "default_in": null,
+      "what": "Development hook context.",
+      "used_for": [
+        "prepares"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "CODEX_NON_INTERACTIVE",
+      "secret": false,
+      "required": false,
+      "read_in": ".codex/hooks/session-start.py:105",
+      "default_in": null,
+      "what": "Development hook context.",
+      "used_for": [
+        "prepares"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "COPILOT_NON_INTERACTIVE",
+      "secret": false,
+      "required": false,
+      "read_in": ".github/copilot/hooks/session-start.py:110",
+      "default_in": null,
+      "what": "Development hook context.",
+      "used_for": [
+        "prepares"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "DEV",
+      "secret": false,
+      "required": false,
+      "read_in": "src/utils/is.ts:18",
+      "default_in": null,
+      "what": "Build or development mode selected by the frontend toolchain.",
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "required": false,
+      "read_in": "src-tauri/src/commands/onboarding.rs:634",
+      "default_in": null,
+      "what": "Runtime configuration used by src-tauri/src/commands/onboarding.rs.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [
+        "EcoPaste"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "LOCALAPPDATA",
+      "secret": false,
+      "required": false,
+      "read_in": "src-tauri/src/admin.rs:344",
+      "default_in": null,
+      "what": "Runtime configuration used by src-tauri/src/admin.rs.",
+      "used_for": [
+        "starts"
+      ],
+      "units": [
+        "EcoPaste"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "OPENCODE_NON_INTERACTIVE",
+      "secret": false,
+      "required": false,
+      "read_in": ".opencode/plugins/inject-workflow-state.js:140",
+      "default_in": null,
+      "what": "Development hook context.",
+      "used_for": [
+        "prepares"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "OPENCODE_RUN_ID",
+      "secret": false,
+      "required": false,
+      "read_in": ".opencode/lib/trellis-context.js:115",
+      "default_in": null,
+      "what": "Development hook context.",
+      "used_for": [
+        "prepares"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "PYTHONIOENCODING",
+      "secret": false,
+      "required": false,
+      "read_in": ".claude/hooks/session-start.py:273",
+      "default_in": null,
+      "what": "Development hook context.",
+      "used_for": [
+        "prepares"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "TASK_JSON_PATH",
+      "secret": false,
+      "required": false,
+      "read_in": ".trellis/scripts/hooks/linear_sync.py:50",
+      "default_in": null,
+      "what": "Development hook context.",
+      "used_for": [
+        "prepares"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "TERM_SESSION_ID",
+      "secret": false,
+      "required": false,
+      "read_in": ".trellis/scripts/common/session_context.py:370",
+      "default_in": null,
+      "what": "Development hook context.",
+      "used_for": [
+        "prepares"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "TRELLIS_CONTEXT_ID",
+      "secret": false,
+      "required": false,
+      "read_in": ".claude/hooks/session-start.py:275",
+      "default_in": null,
+      "what": "Development hook context.",
+      "used_for": [
+        "prepares"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "TRELLIS_DISABLE_HOOKS",
+      "secret": false,
+      "required": false,
+      "read_in": ".claude/hooks/inject-subagent-context.py:688",
+      "default_in": null,
+      "what": "Development hook context.",
+      "used_for": [
+        "prepares"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "TRELLIS_HOOKS",
+      "secret": false,
+      "required": false,
+      "read_in": ".claude/hooks/inject-subagent-context.py:688",
+      "default_in": null,
+      "what": "Development hook context.",
+      "used_for": [
+        "prepares"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "TRELLIS_PLATFORM",
+      "secret": false,
+      "required": false,
+      "read_in": ".trellis/scripts/common/cli_adapter.py:719",
+      "default_in": null,
+      "what": "Development hook context.",
+      "used_for": [
+        "prepares"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "NIGHTLY_VERSION",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/nightly.yml:209"
+      ],
+      "default_in": null,
+      "units": [
+        "eco-paste"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "The nightly step stops if the preparation job provides no version. Its Node script rewrites the package version before packaging.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:202",
+          "how": "reference"
+        }
+      ]
     }
   ],
   "logins": [],

@@ -19,6 +19,22 @@
     {
       "path": "README.md",
       "language": "Markdown"
+    },
+    {
+      "path": "scripts/run_integration_tests.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "flake.nix",
+      "language": "Nix"
+    },
+    {
+      "path": "demo/fonts/fit_flog_symbols.py",
+      "language": "Python"
+    },
+    {
+      "path": "schema-master/config.json",
+      "language": "JSON"
     }
   ],
   "excluded": [
@@ -29,6 +45,22 @@
     {
       "path": "LICENSE",
       "why": "documentation"
+    },
+    {
+      "path": "vendor/",
+      "why": "vendored"
+    },
+    {
+      "path": "schema-master/config.json",
+      "why": "generated"
+    },
+    {
+      "path": "docs-master/keybindings/Keybindings_en.md",
+      "why": "generated"
+    },
+    {
+      "path": "pkg/integration/tests/test_list.go",
+      "why": "generated"
     }
   ],
   "units": [
@@ -61,6 +93,36 @@
       "tool": "go",
       "version": "1.26.x",
       "declared_in": ".github/workflows/ci.yml#L4"
+    },
+    {
+      "tool": "go",
+      "version": "~1.27.4",
+      "declared_in": ".github/workflows/ci.yml#L65"
+    },
+    {
+      "tool": "go",
+      "version": "1.26",
+      "declared_in": ".golangci.yml#L3"
+    },
+    {
+      "tool": "go",
+      "version": "1.26",
+      "declared_in": "Dockerfile#L5"
+    },
+    {
+      "tool": "go",
+      "version": "1-trixie",
+      "declared_in": ".devcontainer/Dockerfile#L4"
+    },
+    {
+      "tool": "golangci-lint",
+      "version": "v2.15.0",
+      "declared_in": ".github/workflows/ci.yml#L187"
+    },
+    {
+      "tool": "goreleaser",
+      "version": "v2",
+      "declared_in": ".github/workflows/release.yml#L201"
     }
   ],
   "dependencies": [
@@ -245,7 +307,7 @@
       "name": "github.com/sanity-io/litter",
       "declared": "v1.5.8",
       "resolved": "v1.5.8",
-      "scope": "runtime",
+      "scope": "test",
       "declared_in": "go.mod"
     },
     {
@@ -309,7 +371,7 @@
       "name": "github.com/xo/terminfo",
       "declared": "v1.2.0",
       "resolved": "v1.2.0",
-      "scope": "runtime",
+      "scope": "test",
       "declared_in": "go.mod"
     },
     {
@@ -351,6 +413,14 @@
       "resolved": "v3.0.1",
       "scope": "runtime",
       "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/jesseduffield/lazygit",
+      "name": "mvdan.cc/gofumpt",
+      "declared": "v0.11.0",
+      "resolved": "v0.11.0",
+      "scope": "dev",
+      "declared_in": "go.mod"
     }
   ],
   "frameworks": [
@@ -358,6 +428,11 @@
       "name": "tcell",
       "unit": "github.com/jesseduffield/lazygit",
       "evidence": "go.mod#L40"
+    },
+    {
+      "name": "testify",
+      "unit": "github.com/jesseduffield/lazygit",
+      "evidence": "go.mod#L41"
     }
   ],
   "services": [],
@@ -367,7 +442,12 @@
   },
   "traps": [
     "The Unix just test recipe includes integration tests. Its Windows variant runs unit tests only.",
-    "go.sum records checksums and is not a module lockfile.",
-    "Installing @latest can select a version other than this pinned checkout."
+    "go.sum holds the checksums of the modules. The versions are those of go.mod and their code is in vendor/, so an ordinary build downloads nothing. The Dockerfile still runs go mod download.",
+    "Installing @latest can select a version other than this pinned checkout.",
+    "pkg/gocui is the terminal library kept in the repository. It is not a module of go.mod, although docs-master/dev/Codebase_Guide.md places it in vendor.",
+    "pkg/integration/components/random.go holds Go code as text for the sample files of the tests. The HTTP server and the updater in it are not part of the program.",
+    "Makefile, justfile and .vscode/tasks.json call scripts/bump_gocui.sh, and .vscode/tasks.json calls scripts/cheatsheet/main.go. Neither is in the checkout.",
+    "The package channels of README.md, such as Homebrew and Scoop, are kept elsewhere. This repository publishes only GitHub Releases.",
+    "Crowdin is not called by any command. scripts/update_language_files.sh works on an archive downloaded by hand."
   ]
 }

@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "jellyfin-ios",
   "commit": "38cf41817f46cda9d3c24b81e8b4538894b2e363",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -199,9 +199,9 @@
     },
     {
       "kind": "prepares",
-      "unit": "jellyfin-ios",
+      "unit": ".@bundler",
       "targets": [
-        "jellyfin-ios",
+        ".@bundler",
         "Jellyfin"
       ],
       "root": ".",
@@ -222,7 +222,30 @@
         ]
       },
       "what": "Installs the gems: CocoaPods and fastlane.",
-      "note": "CI installs them through the step ruby/setup-ruby with bundler-cache, which writes no command.",
+      "note": "CI installs them through the step ruby/setup-ruby with bundler-cache: true (.github/workflows/publish-beta.yml:30 to 33), which writes no command.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".@bundler",
+      "targets": [
+        "Jellyfin"
+      ],
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "fastlane",
+        "type": "xcodes",
+        "request": "lane beta",
+        "version": "26.6"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "inside": "fastlane/Fastfile:22",
+      "declared_in": "fastlane/Fastfile:33",
+      "has": "xcodes(version: \"26.6\")",
+      "what": "Makes sure that Xcode 26.6 is there and selects it, as the first action of the lane beta after the check of the variables.",
+      "note": "Only on macOS.",
       "in_daodan": "not measured"
     },
     {
@@ -422,9 +445,12 @@
         ]
       },
       "what": "Starts the Metro bundler that serves the JavaScript to a native build of the app.",
-      "note": "It shows nothing by itself: a Debug build of the module Jellyfin on a simulator or a device loads the bundle from it. The app goes past its first screen only with the address of a running Jellyfin server.",
+      "note": "It shows nothing by itself: a Debug build of the module Jellyfin on a simulator or a device loads the bundle from it. The app goes past its first screen only with the address of a running Jellyfin server. The README gives it as npm start. The option --dev-client asks for a development client, but expo-dev-client is neither in package.json nor in the lockfile.",
       "in_daodan": "not measured",
-      "surface": "ios"
+      "surface": "ios",
+      "also_in": [
+        "README.md:55"
+      ]
     },
     {
       "kind": "starts",
@@ -707,8 +733,8 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "builds",
-      "unit": "jellyfin-ios",
+      "kind": "deploys",
+      "unit": ".@bundler",
       "targets": [
         "Jellyfin"
       ],
@@ -734,6 +760,14 @@
             "--no-audit"
           ],
           "declared_in": ".github/workflows/publish-beta.yml:43"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "bundle",
+            "install"
+          ],
+          "declared_in": "Gemfile:1"
         }
       ],
       "needs": {
@@ -788,8 +822,8 @@
           }
         ]
       },
-      "what": "Runs the lane beta: pods, signing, Release build and, when upload is true, the upload to TestFlight.",
-      "note": "The steps before it also import the signing certificate and the provisioning profile (.github/workflows/publish-beta.yml:45). Only on macOS.",
+      "what": "Runs the lane beta of the workflow Publish Beta: pods, signing, Release build and, when the input upload is true, the upload to TestFlight.",
+      "note": "The input upload is false unless the person sets it (.github/workflows/publish-beta.yml:9): without it the run only makes the signed build, which no step of the workflow keeps. The steps before it also import the signing certificate and the provisioning profile (.github/workflows/publish-beta.yml:45). Only on macOS.",
       "in_daodan": "not measured"
     },
     {
@@ -833,21 +867,216 @@
     },
     {
       "kind": "deploys",
-      "unit": "jellyfin-ios",
+      "unit": "Jellyfin",
       "root": ".",
       "argv": [],
       "launcher": {
-        "tool": "github-actions",
-        "type": "run",
-        "command": "bundle exec fastlane beta",
-        "job": "publish",
-        "step": 7
+        "tool": "fastlane",
+        "type": "upload_to_testflight",
+        "request": "lane beta"
       },
-      "source": "ci",
+      "source": "project",
       "grade": "dichiarato",
-      "declared_in": ".github/workflows/publish-beta.yml:89",
-      "has": "bundle exec fastlane beta",
-      "what": "Build the beta and upload it only when requested by the workflow input.",
+      "inside": "fastlane/Fastfile:22",
+      "declared_in": "fastlane/Fastfile:58",
+      "has": "upload_to_testflight()",
+      "needs": {
+        "env": [
+          {
+            "name": "APP_STORE_CONNECT_API_KEY_KEY_ID",
+            "at": "fastlane/Fastfile:25"
+          },
+          {
+            "name": "APP_STORE_CONNECT_API_KEY_ISSUER_ID",
+            "at": "fastlane/Fastfile:26"
+          },
+          {
+            "name": "APP_STORE_CONNECT_API_KEY_KEY",
+            "at": "fastlane/Fastfile:27"
+          }
+        ],
+        "services": [
+          {
+            "name": "App Store Connect",
+            "at": "fastlane/Fastfile:40"
+          }
+        ]
+      },
+      "what": "Uploads the signed build to TestFlight, as the last action of the lane beta.",
+      "note": "Only when the lane is called with the option upload (fastlane/Fastfile:57).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".@bundler",
+      "targets": [
+        "Jellyfin"
+      ],
+      "root": ".",
+      "argv": [
+        "bundle",
+        "exec",
+        "fastlane",
+        "ios",
+        "beta"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "fastlane/Fastfile:22",
+      "declared_in": "fastlane/README.md:21",
+      "has": "fastlane ios beta",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci",
+            "--no-audit"
+          ],
+          "declared_in": ".github/workflows/publish-beta.yml:43"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "bundle",
+            "install"
+          ],
+          "declared_in": "Gemfile:1"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "APP_STORE_CONNECT_API_KEY_KEY_ID",
+            "at": "fastlane/Fastfile:25"
+          },
+          {
+            "name": "APP_STORE_CONNECT_API_KEY_ISSUER_ID",
+            "at": "fastlane/Fastfile:26"
+          },
+          {
+            "name": "APP_STORE_CONNECT_API_KEY_KEY",
+            "at": "fastlane/Fastfile:27"
+          },
+          {
+            "name": "FL_CODE_SIGN_IDENTITY",
+            "at": "fastlane/Fastfile:28"
+          },
+          {
+            "name": "FL_PROVISIONING_PROFILE_SPECIFIER",
+            "at": "fastlane/Fastfile:29"
+          }
+        ],
+        "tools": [
+          {
+            "name": "ruby 3.1",
+            "at": ".github/workflows/publish-beta.yml:32"
+          },
+          {
+            "name": "Xcode 26.6",
+            "at": "fastlane/Fastfile:33"
+          }
+        ]
+      },
+      "what": "Runs the lane beta by hand: pods, signing and Release build.",
+      "note": "The document writes bundle exec as optional. Without the option upload the lane uploads nothing (fastlane/Fastfile:57). Only on macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".@bundler",
+      "targets": [
+        "Jellyfin"
+      ],
+      "root": ".",
+      "argv": [
+        "xcode-select",
+        "--install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "fastlane/README.md:9",
+      "has": "xcode-select --install",
+      "what": "Installs the command line tools of Xcode that fastlane needs.",
+      "note": "Only on macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Jellyfin",
+      "root": "ios",
+      "argv": [
+        "xcodebuild",
+        "archive",
+        "-workspace",
+        "Jellyfin.xcworkspace",
+        "-scheme",
+        "Jellyfin"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "ios/Jellyfin.xcodeproj/xcshareddata/xcschemes/Jellyfin.xcscheme:84",
+      "has": "<ArchiveAction",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "ci",
+            "--no-audit"
+          ],
+          "declared_in": ".github/workflows/code-quality.yml:30"
+        },
+        {
+          "root": "ios",
+          "argv": [
+            "pod",
+            "install"
+          ],
+          "declared_in": "ios/Podfile:12"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Xcode",
+            "at": "fastlane/Fastfile:33"
+          }
+        ],
+        "files": [
+          {
+            "name": "ios/Jellyfin.xcworkspace",
+            "at": "fastlane/Fastfile:53"
+          }
+        ]
+      },
+      "what": "Archives the Release configuration of the scheme Jellyfin.",
+      "note": "Signing needs a certificate and a provisioning profile. Only on macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "jellyfin-ios",
+      "root": ".",
+      "argv": [
+        "scripts/generate_langs.js"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "scripts/generate_langs.js:1",
+      "has": "#!/usr/bin/env node",
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": "scripts/generate_langs.js:1"
+          }
+        ]
+      },
+      "what": "Writes languages.ts from the files of langs/, without the languages with fewer than two translated keys.",
+      "note": "The script is an executable file that names node as its interpreter, and languages.ts:8 names it as the generator. The generated file is committed.",
       "in_daodan": "not measured"
     }
   ],
@@ -871,7 +1100,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": "ios/.xcode.env",
+          "at": "ios/.xcode.env:11",
           "how": "literal"
         }
       ],
@@ -1028,7 +1257,7 @@
       "name": "PILOT_CHANGELOG",
       "secret": false,
       "units": [
-        "jellyfin-ios"
+        ".@bundler"
       ],
       "used_for": [
         "release"
@@ -1050,7 +1279,7 @@
       "name": "PILOT_NOTIFY_EXTERNAL_TESTERS",
       "secret": false,
       "units": [
-        "jellyfin-ios"
+        ".@bundler"
       ],
       "used_for": [
         "release"
@@ -1151,8 +1380,8 @@
     },
     {
       "name": "APP_STORE_KEY_ID_EXPO",
-      "secret": true,
-      "required": false,
+      "secret": false,
+      "required": true,
       "units": [],
       "read_in": ".github/workflows/publish-beta.yml:84",
       "default_in": null,
@@ -1166,12 +1395,13 @@
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Repository secret with the identifier of the App Store Connect API key, given to the lane as APP_STORE_CONNECT_API_KEY_KEY_ID.",
+      "note": "An identifier, which CI keeps as a secret."
     },
     {
       "name": "APP_STORE_ISSUER_ID",
-      "secret": true,
-      "required": false,
+      "secret": false,
+      "required": true,
       "units": [],
       "read_in": ".github/workflows/publish-beta.yml:85",
       "default_in": null,
@@ -1185,12 +1415,13 @@
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Repository secret with the issuer of the App Store Connect API key, given to the lane as APP_STORE_CONNECT_API_KEY_ISSUER_ID.",
+      "note": "An identifier, which CI keeps as a secret."
     },
     {
       "name": "APP_STORE_KEY_CONTENTS_EXPO",
       "secret": true,
-      "required": false,
+      "required": true,
       "units": [],
       "read_in": ".github/workflows/publish-beta.yml:86",
       "default_in": null,
@@ -1204,7 +1435,186 @@
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Repository secret with the private key of the App Store Connect API in base64, given to the lane as APP_STORE_CONNECT_API_KEY_KEY."
+    },
+    {
+      "name": "BUILD_PROVISION_PROFILE_BASE64_EXPO",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish-beta.yml:48",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-beta.yml:48",
+          "how": "secret"
+        }
+      ],
+      "what": "Repository secret with the provisioning profile in base64, given to the signing step as BUILD_PROVISION_PROFILE_BASE64.",
+      "note": "No credential in itself; CI keeps it as a secret."
+    },
+    {
+      "name": "CODE_SIGN_64",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish-beta.yml:79",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-beta.yml:79",
+          "how": "secret"
+        }
+      ],
+      "what": "Repository secret with the name of the code signing identity in base64, decoded into FL_CODE_SIGN_IDENTITY.",
+      "note": "A name, which CI keeps as a secret."
+    },
+    {
+      "name": "PROFILE_NAME_64_EXPO",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish-beta.yml:80",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-beta.yml:80",
+          "how": "secret"
+        }
+      ],
+      "what": "Repository secret with the name of the provisioning profile in base64, decoded into FL_PROVISIONING_PROFILE_SPECIFIER.",
+      "note": "A name, which CI keeps as a secret."
+    },
+    {
+      "name": "JF_BOT_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/automation.yml:25",
+        ".github/workflows/bump-version.yml:61",
+        ".github/workflows/repo-stale.yaml:15",
+        ".github/workflows/sonarcloud.yml:36"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/automation.yml:25",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/bump-version.yml:61",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/repo-stale.yaml:15",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/sonarcloud.yml:36",
+          "how": "secret"
+        }
+      ],
+      "what": "Repository secret with the token of the project's bot: labels and comments on pull requests, the pull request of a version bump, stale issues and the SonarCloud scan."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/sonarcloud.yml:31",
+        ".github/workflows/sonarcloud.yml:36",
+        ".github/workflows/sonarcloud.yml:42",
+        ".github/workflows/bump-version.yml:61"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/sonarcloud.yml:36",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/bump-version.yml:61",
+          "how": "secret"
+        }
+      ],
+      "what": "Token of GitHub: the scan action and the version bump receive the bot's one under this name, while the download of the coverage artifact (.github/workflows/sonarcloud.yml:31) and the scanner argument of the pull request (.github/workflows/sonarcloud.yml:42) use the one GitHub Actions makes for the run."
+    },
+    {
+      "name": "SONAR_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/sonarcloud.yml:37",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/sonarcloud.yml:37",
+          "how": "secret"
+        }
+      ],
+      "what": "Token of SonarCloud, for the scan of a pull request."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/bump-version.yml:40",
+        ".github/workflows/publish-beta.yml:79",
+        ".github/workflows/publish-beta.yml:80"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "RUNNER_TEMP",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/publish-beta.yml:53",
+        ".github/workflows/publish-beta.yml:54",
+        ".github/workflows/publish-beta.yml:55"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the temporary directory of the runner on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [
@@ -1254,27 +1664,21 @@
     },
     {
       "class": "not_established",
-      "unit": "jellyfin-ios",
-      "what": "The command that regenerates languages.ts.",
-      "why": "languages.ts:8 says scripts/generate_langs.js makes it and the script names node as its interpreter (scripts/generate_langs.js:1), but no file writes the command; the generated file is committed."
-    },
-    {
-      "class": "not_established",
       "unit": "Jellyfin",
-      "what": "The variables that Xcode gives its build phases (PODS_ROOT, PROJECT_DIR, CONFIGURATION and the like) and those of the CI runner (RUNNER_TEMP, GITHUB_ENV, the version of .github/workflows/bump-version.yml:40).",
-      "why": "Xcode, GitHub Actions and the workflow itself set them: they are not in environment, since nobody gives them a value."
+      "what": "The variables that Xcode gives its build phases or that the phases set themselves (PODS_ROOT, PROJECT_DIR, CONFIGURATION, PROJECT_ROOT, SKIP_BUNDLING) and those of the CI runner (RUNNER_TEMP, GITHUB_ENV, the version of .github/workflows/bump-version.yml:40).",
+      "why": "Xcode, the phase (ios/Jellyfin.xcodeproj/project.pbxproj:224), GitHub Actions and the workflow itself set them: they are not in environment, since nobody gives them a value."
     },
     {
-      "class": "not_established",
-      "unit": null,
-      "what": "The variables of the SonarCloud scan (SONAR_TOKEN, GITHUB_TOKEN) and the secret JF_BOT_TOKEN of the housekeeping workflows and of the version pull request.",
-      "why": "None is read when the project is tested, started, built, prepared or debugged (.github/workflows/sonarcloud.yml:36, .github/workflows/bump-version.yml:61): they are not in environment."
+      "class": "outside_repository",
+      "unit": "Jellyfin",
+      "what": "The variables that the pod install reads inside react-native and expo.",
+      "why": "ios/Podfile:19 says that the flags change with the environment and takes them from get_default_flags(), whose code is in node_modules: no file of the repository names a variable."
     },
     {
       "class": "environment_file",
       "unit": "Jellyfin",
-      "what": "ios/.xcode.env, a tracked shell file that exports NODE_BINARY.",
-      "why": "Its name is listed in environment; the value is not copied."
+      "what": "ios/.xcode.env, a tracked shell file that exports NODE_BINARY, and ios/.xcode.env.local, which a developer may add.",
+      "why": "The name is listed in environment; the value is not copied. The build phases read the local file when it exists (ios/Jellyfin.xcodeproj/project.pbxproj:224) and it is not tracked."
     },
     {
       "class": "secret_in_source",
@@ -1284,7 +1688,7 @@
     },
     {
       "class": "external_account_required",
-      "unit": "jellyfin-ios",
+      "unit": ".@bundler",
       "what": "The lane beta needs an Apple developer account: an App Store Connect API key, a signing certificate and a provisioning profile.",
       "why": "fastlane/Fastfile:23 stops without the variables, and the values are secrets of the CI."
     },
@@ -1315,14 +1719,14 @@
     {
       "class": "other_kind",
       "unit": "jellyfin-ios",
-      "what": "npm run lint (eslint \".\", package.json:10, .github/workflows/code-quality.yml:33), npx tsc --noEmit (.github/workflows/code-quality.yml:75), scripts/bump_version and the commands of the workflow Bump Version (jq on app.json, npm version, git add), the SonarCloud and CodeQL scans.",
-      "why": "Lint, type check, release and analysis."
+      "what": "npm run lint (eslint \".\", package.json:10, .github/workflows/code-quality.yml:33), npx tsc --noEmit (.github/workflows/code-quality.yml:75), scripts/bump_version and the commands of the workflow Bump Version (jq on app.json, npm version, git add, git push), the SonarCloud and CodeQL scans, the Profile action of the scheme Jellyfin (ios/Jellyfin.xcodeproj/xcshareddata/xcschemes/Jellyfin.xcscheme:64).",
+      "why": "Lint, type check, version change, analysis and profiling."
     },
     {
       "class": "other_kind",
       "unit": ".@bundler",
-      "what": "The release part of the lane beta (upload_to_testflight, fastlane/Fastfile:58) and the signing steps of the workflow (security create-keychain, security import and the others, .github/workflows/publish-beta.yml:61 to 75).",
-      "why": "Release: they have no use in a local run or a test."
+      "what": "The signing steps of the workflow Publish Beta (security create-keychain, security import and the others, .github/workflows/publish-beta.yml:61 to 75) and the action update_code_signing_settings of the lane beta (fastlane/Fastfile:46).",
+      "why": "They set up the certificate, the profile and the signing of the Xcode project for the release build: they have no use in a local run or a test."
     }
   ]
 }

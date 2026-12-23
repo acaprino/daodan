@@ -3,7 +3,7 @@
   "root": "pywebview-lib",
   "scope": "sistema",
   "commit": "dbc7ad94f3985ed689771bdf9a3c69f3a07e5316",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "pywebview",
@@ -252,7 +252,7 @@
       "on": [
         "Desktop host"
       ],
-      "what": "Cross-platform Qt5/Qt6 QtWebEngine and QtWebKit backend using QtPy.",
+      "what": "Cross-platform Qt5/Qt6 QtWebEngine and QtWebKit backend using QtPy. During setup, a configured REMOTE_DEBUGGING_PORT extends QTWEBENGINE_CHROMIUM_FLAGS before QApplication is initialized (webview/platforms/qt.py:1113-1118). This does not declare a separate debug launch command.",
       "members": [
         "webview/platforms/qt.py"
       ],
@@ -911,12 +911,12 @@
         "funzionale"
       ],
       "nodes": [
-        "Application user",
         "Python library",
         "Platform backends",
         "Browser storage directory",
         "JS-Python bridge and DOM API",
-        "Injected JS runtime"
+        "Injected JS runtime",
+        "Feature examples"
       ],
       "entries": [
         {
@@ -937,12 +937,20 @@
       ],
       "arrows": [
         {
-          "from": "Application user",
+          "from": "Feature examples",
           "to": "Python library",
-          "data": "window creation options and startup request",
-          "kind": "attiva",
-          "cite": "webview/__init__.py:174",
-          "has": "def start("
+          "data": "Create a window from the DOM manipulation example.",
+          "kind": "chiama",
+          "cite": "examples/dom_manipulation.py:77",
+          "has": "webview.create_window("
+        },
+        {
+          "from": "Feature examples",
+          "to": "Python library",
+          "data": "Start the event loop with a binding callback and the created window.",
+          "kind": "chiama",
+          "cite": "examples/dom_manipulation.py:134",
+          "has": "webview.start("
         },
         {
           "from": "Python library",
@@ -971,10 +979,10 @@
         {
           "from": "JS-Python bridge and DOM API",
           "to": "Injected JS runtime",
-          "data": "serialized API stubs, session token, state, and finish script",
+          "data": "Expose the collected Python functions to the injected JavaScript runtime",
           "kind": "scrive",
-          "cite": "webview/util.py:551",
-          "has": "def inject_pywebview("
+          "cite": "webview/util.py:642",
+          "has": "window.run_js(finish_script"
         }
       ]
     },
@@ -1186,10 +1194,10 @@
         "funzionale"
       ],
       "nodes": [
-        "Python library",
         "JS-Python bridge and DOM API",
         "Platform backends",
-        "Injected JS runtime"
+        "Injected JS runtime",
+        "Feature examples"
       ],
       "entries": [
         {
@@ -1206,17 +1214,17 @@
       ],
       "arrows": [
         {
-          "from": "Python library",
+          "from": "Feature examples",
           "to": "JS-Python bridge and DOM API",
-          "data": "DOM query or element creation call",
+          "data": "Request creation of a rectangle through the window DOM API.",
           "kind": "chiama",
-          "cite": "webview/dom/dom.py:37",
-          "has": "def create_element("
+          "cite": "examples/dom_manipulation.py:27",
+          "has": "window.dom.create_element("
         },
         {
           "from": "JS-Python bridge and DOM API",
           "to": "Platform backends",
-          "data": "generated JavaScript DOM manipulation snippet",
+          "data": "Evaluate the DOM insertion script after waiting for page load. A timeout raises WebViewException.",
           "kind": "chiama",
           "cite": "webview/dom/dom.py:55",
           "has": "self.__window.evaluate_js("
@@ -1224,10 +1232,10 @@
         {
           "from": "Platform backends",
           "to": "Injected JS runtime",
-          "data": "DOM insertion and node id tagging helpers",
+          "data": "Script supplied to the backend inserts the new element into the selected parent.",
           "kind": "chiama",
-          "cite": "webview/js/api.js:276",
-          "has": "_insertNode: function"
+          "cite": "webview/dom/dom.py:61",
+          "has": "pywebview._insertNode"
         }
       ]
     },
@@ -1612,11 +1620,11 @@
         "operativo"
       ],
       "nodes": [
-                 "Github Actions",
-                 "CI and release automation",
-                 "NuGet",
-                 "Platform backends"
-               ],
+        "Github Actions",
+        "CI and release automation",
+        "NuGet",
+        "Platform backends"
+      ],
       "entries": [
         {
           "node": "Github Actions",
@@ -1630,37 +1638,37 @@
         }
       ],
       "effects": [
-                   {
-                     "node": "Platform backends",
-                     "what": "Bundled WebView2 DLLs in webview/lib/ are refreshed via PR."
-                   }
-                 ],
+        {
+          "node": "Platform backends",
+          "what": "Bundled WebView2 DLLs in webview/lib/ are refreshed via PR."
+        }
+      ],
       "arrows": [
-                  {
-                    "from": "Github Actions",
-                    "to": "CI and release automation",
-                    "data": "weekly Monday 03:00 UTC schedule",
-                    "kind": "attiva",
-                    "cite": ".github/workflows/update-webview2.yml:6",
-                    "has": "cron: \"0 3 * * 1\""
-                  },
-                  {
-                    "from": "NuGet",
-                    "to": "CI and release automation",
-                    "data": "latest stable Microsoft.Web.WebView2 version index and nupkg archive",
-                    "kind": "legge",
-                    "cite": ".github/workflows/update-webview2.yml:28",
-                    "has": "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/index.json"
-                  },
-                  {
-                    "from": "CI and release automation",
-                    "to": "Platform backends",
-                    "data": "extracted WebView2 .NET assemblies and native WebView2Loader.dll binaries",
-                    "kind": "scrive",
-                    "cite": ".github/workflows/update-webview2.yml:61",
-                    "has": "cp \"${extracted}/lib_manual/netcoreapp3.0/${filename}\" \"${lib}/${filename}\""
-                  }
-                ]
+        {
+          "from": "Github Actions",
+          "to": "CI and release automation",
+          "data": "weekly Monday 03:00 UTC schedule",
+          "kind": "attiva",
+          "cite": ".github/workflows/update-webview2.yml:6",
+          "has": "cron: \"0 3 * * 1\""
+        },
+        {
+          "from": "NuGet",
+          "to": "CI and release automation",
+          "data": "latest stable Microsoft.Web.WebView2 version index and nupkg archive",
+          "kind": "legge",
+          "cite": ".github/workflows/update-webview2.yml:28",
+          "has": "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/index.json"
+        },
+        {
+          "from": "CI and release automation",
+          "to": "Platform backends",
+          "data": "extracted WebView2 .NET assemblies and native WebView2Loader.dll binaries",
+          "kind": "scrive",
+          "cite": ".github/workflows/update-webview2.yml:61",
+          "has": "cp \"${extracted}/lib_manual/netcoreapp3.0/${filename}\" \"${lib}/${filename}\""
+        }
+      ]
     },
     {
       "name": "Publish a release to PyPI",
@@ -1702,6 +1710,56 @@
           "kind": "scrive",
           "cite": ".github/workflows/release.yml:72",
           "has": "pypa/gh-action-pypi-publish@release/v1"
+        }
+      ]
+    },
+    {
+      "name": "Open the Qt element inspector",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Application user",
+        "Qt backend"
+      ],
+      "entries": [
+        {
+          "node": "Application user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Choose Inspect Element when inspection is enabled."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Application user",
+          "to": "Qt backend",
+          "kind": "attiva",
+          "data": "Connect the context-menu action to the inspector.",
+          "cite": "webview/platforms/qt.py:246",
+          "has": "triggered.connect(self.show_inspector)"
+        },
+        {
+          "from": "Qt backend",
+          "to": "Qt backend",
+          "kind": "trasforma",
+          "data": "Create a separate inspector window if it is not already open.",
+          "cite": "webview/platforms/qt.py:284",
+          "has": "Window('web_inspector'"
+        },
+        {
+          "from": "Qt backend",
+          "to": "Qt backend",
+          "kind": "trasforma",
+          "data": "Show the inspector browser view.",
+          "cite": "webview/platforms/qt.py:288",
+          "has": "inspector.show()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Qt backend",
+          "what": "The inspector becomes visible. An existing window is brought to the front."
         }
       ]
     }

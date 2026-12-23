@@ -21,6 +21,16 @@
    "evidence": "pyproject.toml#L33"
   },
   {
+   "name": "Jinja2",
+   "unit": "ctfd",
+   "evidence": "pyproject.toml#L11"
+  },
+  {
+   "name": "Flask-RESTX",
+   "unit": "ctfd",
+   "evidence": "pyproject.toml#L28"
+  },
+  {
    "name": "pytest",
    "unit": "ctfd",
    "evidence": "pyproject.toml#L50"
@@ -116,6 +126,46 @@
    "name": "MajorLeagueCyber",
    "kind": "authentication",
    "evidence": "CTFd/auth.py#L521"
+  },
+  {
+   "name": "GitHub",
+   "kind": "git-provider",
+   "evidence": "CTFd/utils/git/github.py#L13"
+  },
+  {
+   "name": "GitLab",
+   "kind": "git-provider",
+   "evidence": "CTFd/utils/git/gitlab.py#L12"
+  },
+  {
+   "name": "CTFd update server",
+   "kind": "http",
+   "evidence": "CTFd/utils/updates/__init__.py#L59"
+  },
+  {
+   "name": "CTFd newsletter",
+   "kind": "http",
+   "evidence": "CTFd/themes/core/assets/js/setup.js#L280"
+  },
+  {
+   "name": "Docker Hub",
+   "kind": "registry",
+   "evidence": ".github/workflows/docker-build.yml#L23"
+  },
+  {
+   "name": "GitHub Container Registry",
+   "kind": "registry",
+   "evidence": ".github/workflows/docker-build.yml#L28"
+  },
+  {
+   "name": "Codecov",
+   "kind": "coverage",
+   "evidence": ".github/workflows/sqlite.yml#L43"
+  },
+  {
+   "name": "Crowdin",
+   "kind": "localization",
+   "evidence": "crowdin.yml#L3"
   }
  ],
  "unknown": [
@@ -129,12 +179,14 @@
  ],
  "traps": [
   "requirements.txt is exported by uv from pyproject.toml and lists transitive packages: Flask-SQLAlchemy, marshmallow-sqlalchemy and alembic are there next to the direct dependencies",
-  "the themes are two npm packages, admin and core-beta (folder CTFd/themes/core); CTFd/themes/core-deprecated holds only built assets and no package.json",
-  "both themes build with Vite and Vue but also ship Alpine.js and Bootstrap, at different major versions (4.3 and 5.3)",
+  "the themes are two npm packages, admin and core-beta (folder CTFd/themes/core); CTFd/themes/core-deprecated holds templates, script sources and built assets but no package.json, so it is no unit",
+  "both themes build with Vite and also ship Alpine.js and Bootstrap, at different major versions (4.3 and 5.3); the admin theme is written with Vue components, while the core theme only declares vue and loads its Vite plugin (CTFd/themes/core/vite.config.js:3) and holds no component",
   "the compose file uses MariaDB and Redis; MySQL and PostgreSQL appear only as CI service containers, and SQLite is the default when DATABASE_URL is empty",
   "mail goes either to SMTP (MAIL_SERVER) or to Mailgun (MAILGUN_API_KEY), uploads either to the filesystem or to S3 (UPLOAD_PROVIDER), all keys of CTFd/config.ini",
-  "the only OAuth login is MajorLeagueCyber, whose URLs are defaults in CTFd/auth.py",
+  "the only OAuth login of players is MajorLeagueCyber, whose URLs are defaults in CTFd/auth.py; the device login of GitHub and GitLab links a challenge repository to the instance and signs nobody in",
   "pytest is in the dev group; the GeoIP lookup reads a bundled MaxMind database, not a service",
+  "the share buttons of a solved challenge only open X, Facebook and Linkedin with the address to share (CTFd/themes/core/templates/challenge.html:222): they are externals of the graph, not services of this list, as is GitHub Actions",
+  "the admin theme uses dayjs, howler and whatwg-fetch without declaring them: they come with @ctfdio/ctfd-js",
   "only frameworks and services are measured; the other facets are in unknown"
  ],
  "cases": [

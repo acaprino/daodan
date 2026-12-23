@@ -3,7 +3,7 @@
  "root": "stack-ardalis-cleanarchitecture-ecf2f4df",
  "scope": "sistema",
  "commit": "ecf2f4df89199e5d9e101484c990a6652bcf9065",
- "made": "2026-11-29",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Clean Architecture",
@@ -85,7 +85,7 @@
    "members": [
     "src/Clean.Architecture.Infrastructure/Data"
    ],
-   "what": "The `cleanarchitecture` database: SQL Server under Aspire or on Windows, a SQLite file otherwise; schema from the EF Core migrations.",
+   "what": "The `cleanarchitecture` database: SQL Server under Aspire, on Windows or with USE_SQL_SERVER=true, a SQLite file otherwise; schema from the EF Core migrations on SQL Server, from EnsureCreated on SQLite.",
    "proof": [
     {
      "at": "src/Clean.Architecture.Infrastructure/Data/AppDbContext.cs:4",
@@ -246,7 +246,7 @@
    "members": [
     "store:file/database.sqlite"
    ],
-   "what": "The SQLite file used when the API starts without Aspire off Windows.",
+   "what": "The SQLite file used when the API starts without Aspire off Windows, unless USE_SQL_SERVER is true.",
    "proof": [
     {
      "at": "src/Clean.Architecture.Web/appsettings.json:9",
@@ -502,15 +502,20 @@
    "members": [
     "MinimalClean/src/MinimalClean.Architecture.Web/Configurations/MiddlewareConfig.cs"
    ],
-   "what": "The Scalar page with the OpenAPI document, in Development only.",
+   "what": "The Scalar and Swagger UI pages with the OpenAPI document, in Development only.",
    "routes": [
     "GET /scalar",
+    "GET /swagger",
     "GET /openapi/{documentName}.json"
    ],
    "proof": [
     {
      "at": "MinimalClean/src/MinimalClean.Architecture.Web/Configurations/MiddlewareConfig.cs:34",
      "has": "MapScalarApiReference"
+    },
+    {
+     "at": "MinimalClean/src/MinimalClean.Architecture.Web/Configurations/MiddlewareConfig.cs:30",
+     "has": "UseSwaggerGen"
     }
    ]
   },
@@ -722,7 +727,7 @@
    "members": [
     "sample/src/NimblePros.SampleToDo.Web/Configurations/MiddlewareConfig.cs"
    ],
-   "what": "The Swagger UI page with the OpenAPI document.",
+   "what": "The Swagger UI page with the OpenAPI document, in every environment.",
    "routes": [
     "GET /swagger"
    ],
@@ -774,7 +779,8 @@
    "type": "filesystem",
    "inside": "ToDo sample API",
    "members": [
-    "sample/src/NimblePros.SampleToDo.Web/i18n"
+    "sample/src/NimblePros.SampleToDo.Web/i18n",
+    "store:file/i18n"
    ],
    "what": "The JSON files of the messages in English, French and Persian, read while the API runs.",
    "proof": [
@@ -1005,7 +1011,7 @@
     "src/Clean.Architecture.Web/Properties/launchSettings.json:14",
     "docs/hugo.toml:5"
    ],
-   "what": "The browser that opens the API reference and the documentation site.",
+   "what": "The browser that shows the API reference, the list of the registered services, the Aspire dashboard and the documentation site.",
    "proof": [
     {
      "at": "src/Clean.Architecture.Web/Properties/launchSettings.json:14",
@@ -1197,6 +1203,51 @@
     {
      "at": ".github/dependabot.yml:6",
      "has": "package-ecosystem: nuget"
+    }
+   ]
+  },
+  {
+   "name": "GitHub CodeQL",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github.codeql",
+   "family": "provider",
+   "role": "static security analysis of the code",
+   "mode": "actions of a workflow that build the solution and analyse it",
+   "evidence": [
+    ".github/workflows/codeql-analysis.yml:42",
+    ".github/workflows/codeql-analysis.yml:57"
+   ],
+   "what": "The analysis that looks for vulnerabilities in the C# code of the full template.",
+   "proof": [
+    {
+     "at": ".github/workflows/codeql-analysis.yml:57",
+     "has": "github/codeql-action/analyze"
+    }
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "family": "provider",
+   "role": "issues and pull requests of the repository, source of the documentation theme",
+   "mode": "REST API called by a workflow, git fetch of a pinned commit",
+   "evidence": [
+    ".github/workflows/repro-bug.yml:95",
+    ".github/workflows/repro-bug.yml:324",
+    "docs/build.sh:27"
+   ],
+   "what": "Holds the issue or pull request that the bug reproduction reads and comments, and the hugo-book theme that the documentation build fetches.",
+   "proof": [
+    {
+     "at": ".github/workflows/repro-bug.yml:324",
+     "has": "github.rest.issues.createComment"
+    },
+    {
+     "at": "docs/build.sh:27",
+     "has": "https://github.com/alex-shpak/hugo-book"
     }
    ]
   }
@@ -2177,7 +2228,8 @@
     "ToDo sample use cases",
     "ToDo sample domain",
     "ToDo sample contributor",
-    "Project"
+    "Project",
+    "ToDo item"
    ],
    "entries": [
     {
@@ -2192,7 +2244,7 @@
      "what": "the contributor deleted"
     },
     {
-     "node": "Project",
+     "node": "ToDo item",
      "what": "the items that were assigned to them have no assignee"
     }
    ],
@@ -2247,8 +2299,8 @@
     },
     {
      "from": "ToDo sample domain",
-     "to": "Project",
-     "data": "the projects whose items lose the deleted assignee",
+     "to": "ToDo item",
+     "data": "the items without the deleted assignee, saved with their project",
      "kind": "scrive",
      "cite": "sample/src/NimblePros.SampleToDo.Core/ContributorAggregate/Handlers/ContributorDeletedHandler.cs:32",
      "has": "_repository.UpdateAsync"
@@ -2564,7 +2616,7 @@
    "effects": [
     {
      "node": "ToDo item",
-     "what": "the item saved in the project"
+     "what": "the item saved in the project; NewItemAddedEvent and ContributorAddedToItemEvent are only logged"
     }
    ],
    "arrows": [
@@ -2877,23 +2929,24 @@
     "Cart routes",
     "ToDo sample API reference",
     "ToDo sample contributor routes",
-    "Project routes"
+    "Project routes",
+    "Browser"
    ],
    "entries": [
     {
      "node": "Full template API reference",
      "kind": "controllo dell'interfaccia",
-     "what": "the browser opened on the launchUrl at start"
+     "what": "the page opened at /scalar, the launchUrl of the https profile (launchBrowser is not set)"
     },
     {
      "node": "Minimal template API reference",
      "kind": "controllo dell'interfaccia",
-     "what": "the browser opened on the launchUrl at start"
+     "what": "the page opened at /scalar, the launchUrl of the https profile (launchBrowser is not set)"
     },
     {
      "node": "ToDo sample API reference",
      "kind": "controllo dell'interfaccia",
-     "what": "the browser opened on the launchUrl at start"
+     "what": "the page opened at /swagger, the launchUrl of the https profile (launchBrowser is not set)"
     }
    ],
    "effects": [
@@ -2974,6 +3027,30 @@
      "kind": "legge",
      "cite": "sample/src/NimblePros.SampleToDo.Web/Configurations/MiddlewareConfig.cs:24",
      "has": "UseSwaggerGen"
+    },
+    {
+     "from": "Full template API reference",
+     "to": "Browser",
+     "data": "the Scalar page",
+     "kind": "trasferisce",
+     "cite": "src/Clean.Architecture.Web/Configurations/MiddlewareConfig.cs:36",
+     "has": "MapScalarApiReference"
+    },
+    {
+     "from": "Minimal template API reference",
+     "to": "Browser",
+     "data": "the Scalar page",
+     "kind": "trasferisce",
+     "cite": "MinimalClean/src/MinimalClean.Architecture.Web/Configurations/MiddlewareConfig.cs:34",
+     "has": "MapScalarApiReference"
+    },
+    {
+     "from": "ToDo sample API reference",
+     "to": "Browser",
+     "data": "the Swagger UI page",
+     "kind": "trasferisce",
+     "cite": "sample/src/NimblePros.SampleToDo.Web/Configurations/MiddlewareConfig.cs:24",
+     "has": "UseSwaggerGen"
     }
    ]
   },
@@ -2988,7 +3065,8 @@
     "Full template Aspire host",
     "Microsoft SQL Server",
     "Papercut SMTP",
-    "Full template API"
+    "Full template API",
+    "Browser"
    ],
    "entries": [
     {
@@ -3035,6 +3113,14 @@
      "kind": "attiva",
      "cite": "src/Clean.Architecture.AspireHost/AppHost.cs:29",
      "has": "AddProject<Projects.Clean_Architecture_Web>"
+    },
+    {
+     "from": "Full template Aspire host",
+     "to": "Browser",
+     "data": "the Aspire dashboard, opened when the host starts from its launch profile",
+     "kind": "attiva",
+     "cite": "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:7",
+     "has": "\"launchBrowser\": true"
     }
    ]
   },
@@ -3049,7 +3135,8 @@
     "Minimal template Aspire host",
     "Microsoft SQL Server",
     "Papercut SMTP",
-    "Minimal template API"
+    "Minimal template API",
+    "Browser"
    ],
    "entries": [
     {
@@ -3096,6 +3183,14 @@
      "kind": "attiva",
      "cite": "MinimalClean/src/MinimalClean.Architecture.AspireHost/AppHost.cs:29",
      "has": "AddProject<Projects.MinimalClean_Architecture_Web>"
+    },
+    {
+     "from": "Minimal template Aspire host",
+     "to": "Browser",
+     "data": "the Aspire dashboard, opened when the host starts from its launch profile",
+     "kind": "attiva",
+     "cite": "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:7",
+     "has": "\"launchBrowser\": true"
     }
    ]
   },
@@ -3109,7 +3204,8 @@
     "Developer",
     "ToDo sample Aspire host",
     "Papercut SMTP",
-    "ToDo sample API"
+    "ToDo sample API",
+    "Browser"
    ],
    "entries": [
     {
@@ -3148,6 +3244,14 @@
      "kind": "attiva",
      "cite": "sample/src/NimblePros.SampleToDo.AspireHost/Program.cs:22",
      "has": "AddProject<Projects.NimblePros_SampleToDo_Web>"
+    },
+    {
+     "from": "ToDo sample Aspire host",
+     "to": "Browser",
+     "data": "the Aspire dashboard, opened when the host starts from its launch profile",
+     "kind": "attiva",
+     "cite": "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:7",
+     "has": "\"launchBrowser\": true"
     }
    ]
   },
@@ -3160,7 +3264,8 @@
    "nodes": [
     "Full template API",
     "Full template database",
-    "Contributor"
+    "Contributor",
+    "Full template database.sqlite file"
    ],
    "entries": [
     {
@@ -3177,13 +3282,17 @@
     {
      "node": "Contributor",
      "what": "the sample contributors"
+    },
+    {
+     "node": "Full template database.sqlite file",
+     "what": "the file with its tables, when the database is SQLite"
     }
    ],
    "arrows": [
     {
      "from": "Full template API",
      "to": "Full template database",
-     "data": "the schema: migrations on SQL Server, EnsureCreated on SQLite",
+     "data": "the pending migrations, on SQL Server",
      "kind": "scrive",
      "cite": "src/Clean.Architecture.Web/Configurations/MiddlewareConfig.cs:78",
      "has": "MigrateAsync"
@@ -3195,6 +3304,14 @@
      "kind": "scrive",
      "cite": "src/Clean.Architecture.Web/Configurations/MiddlewareConfig.cs:99",
      "has": "SeedData.InitializeAsync"
+    },
+    {
+     "from": "Full template API",
+     "to": "Full template database.sqlite file",
+     "data": "the tables, created with EnsureCreated when the database is SQLite",
+     "kind": "scrive",
+     "cite": "src/Clean.Architecture.Web/Configurations/MiddlewareConfig.cs:73",
+     "has": "EnsureCreatedAsync"
     }
    ]
   },
@@ -3256,7 +3373,8 @@
     "ToDo sample database",
     "ToDo sample contributor",
     "Project",
-    "ToDo item"
+    "ToDo item",
+    "ToDo sample database.sqlite file"
    ],
    "entries": [
     {
@@ -3315,6 +3433,14 @@
      "kind": "scrive",
      "cite": "sample/src/NimblePros.SampleToDo.Web/SeedData.cs:75",
      "has": "TestProject1.AddItem"
+    },
+    {
+     "from": "ToDo sample database",
+     "to": "ToDo sample database.sqlite file",
+     "data": "the tables and the rows, kept in one file",
+     "kind": "scrive",
+     "cite": "sample/src/NimblePros.SampleToDo.Infrastructure/InfrastructureServiceExtensions.cs:49",
+     "has": "UseSqlite"
     }
    ]
   },
@@ -3408,54 +3534,26 @@
    ]
   },
   {
-   "name": "Service health check",
+   "name": "Full template health check",
    "area": "esercizio",
    "types": [
     "tecnico"
    ],
    "nodes": [
     "Full template API",
-    "Full template service defaults",
-    "Minimal template API",
-    "Minimal template service defaults",
-    "ToDo sample Aspire host",
-    "ToDo sample API",
-    "ToDo sample service defaults"
+    "Full template service defaults"
    ],
    "entries": [
-    {
-     "node": "ToDo sample service defaults",
-     "kind": "rotta",
-     "what": "GET /health and GET /alive, in Development only"
-    },
     {
      "node": "Full template service defaults",
      "kind": "rotta",
      "what": "GET /health and GET /alive, in Development only"
-    },
-    {
-     "node": "Minimal template service defaults",
-     "kind": "rotta",
-     "what": "GET /health and GET /alive, in Development only"
-    },
-    {
-     "node": "ToDo sample Aspire host",
-     "kind": "avvio di un processo",
-     "what": "Aspire starts the sample Web project and checks /health"
     }
    ],
    "effects": [
     {
      "node": "Full template service defaults",
      "what": "the health status of the full template API"
-    },
-    {
-     "node": "Minimal template service defaults",
-     "what": "the health status of the minimal template API"
-    },
-    {
-     "node": "ToDo sample service defaults",
-     "what": "the health status of the ToDo sample API"
     }
    ],
    "arrows": [
@@ -3471,10 +3569,36 @@
      "from": "Full template service defaults",
      "to": "Full template API",
      "kind": "attiva",
-     "data": "register health and liveness endpoints in development",
+     "data": "the /health and /alive endpoints added to the API, in Development only",
      "cite": "src/Clean.Architecture.ServiceDefaults/Extensions.cs:116",
      "has": "app.MapHealthChecks(HealthEndpointPath)"
-    },
+    }
+   ]
+  },
+  {
+   "name": "Minimal template health check",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Minimal template API",
+    "Minimal template service defaults"
+   ],
+   "entries": [
+    {
+     "node": "Minimal template service defaults",
+     "kind": "rotta",
+     "what": "GET /health and GET /alive, in Development only"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Minimal template service defaults",
+     "what": "the health status of the minimal template API"
+    }
+   ],
+   "arrows": [
     {
      "from": "Minimal template API",
      "to": "Minimal template service defaults",
@@ -3487,10 +3611,42 @@
      "from": "Minimal template service defaults",
      "to": "Minimal template API",
      "kind": "attiva",
-     "data": "register health and liveness endpoints in development",
+     "data": "the /health and /alive endpoints added to the API, in Development only",
      "cite": "MinimalClean/src/MinimalClean.Architecture.ServiceDefaults/Extensions.cs:116",
      "has": "app.MapHealthChecks(HealthEndpointPath)"
+    }
+   ]
+  },
+  {
+   "name": "ToDo sample health check",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "ToDo sample Aspire host",
+    "ToDo sample API",
+    "ToDo sample service defaults"
+   ],
+   "entries": [
+    {
+     "node": "ToDo sample service defaults",
+     "kind": "rotta",
+     "what": "GET /health and GET /alive, in Development only"
     },
+    {
+     "node": "ToDo sample Aspire host",
+     "kind": "avvio di un processo",
+     "what": "Aspire starts the sample Web project and checks /health"
+    }
+   ],
+   "effects": [
+    {
+     "node": "ToDo sample service defaults",
+     "what": "the health status of the ToDo sample API"
+    }
+   ],
+   "arrows": [
     {
      "from": "ToDo sample API",
      "to": "ToDo sample service defaults",
@@ -3503,7 +3659,7 @@
      "from": "ToDo sample service defaults",
      "to": "ToDo sample API",
      "kind": "attiva",
-     "data": "register health and liveness endpoints in development",
+     "data": "the /health and /alive endpoints added to the API, in Development only",
      "cite": "sample/src/NimblePros.SampleToDo.ServiceDefaults/Extensions.cs:116",
      "has": "app.MapHealthChecks(HealthEndpointPath)"
     },
@@ -3522,6 +3678,93 @@
      "data": "health result for the sample Web project in development",
      "cite": "sample/src/NimblePros.SampleToDo.ServiceDefaults/Extensions.cs:116",
      "has": "MapHealthChecks(HealthEndpointPath)"
+    }
+   ]
+  },
+  {
+   "name": "Registered services list",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Developer",
+    "Full template API",
+    "Browser",
+    "Minimal template API",
+    "ToDo sample API"
+   ],
+   "entries": [
+    {
+     "node": "Full template API",
+     "kind": "rotta",
+     "what": "GET /listservices, in Development only"
+    },
+    {
+     "node": "Minimal template API",
+     "kind": "rotta",
+     "what": "GET /listservices, in Development only"
+    },
+    {
+     "node": "ToDo sample API",
+     "kind": "rotta",
+     "what": "GET /listservices, in Development only"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "what": "the page with every service registered in the container"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Full template API",
+     "data": "request for the list",
+     "kind": "chiama",
+     "cite": "src/Clean.Architecture.Web/Configurations/OptionConfigs.cs:29",
+     "has": "/listservices"
+    },
+    {
+     "from": "Full template API",
+     "to": "Browser",
+     "data": "the page with the services registered in the container",
+     "kind": "trasferisce",
+     "cite": "src/Clean.Architecture.Web/Configurations/MiddlewareConfig.cs:14",
+     "has": "UseShowAllServicesMiddleware"
+    },
+    {
+     "from": "Developer",
+     "to": "Minimal template API",
+     "data": "request for the list",
+     "kind": "chiama",
+     "cite": "MinimalClean/src/MinimalClean.Architecture.Web/Configurations/OptionConfigs.cs:30",
+     "has": "/listservices"
+    },
+    {
+     "from": "Minimal template API",
+     "to": "Browser",
+     "data": "the page with the services registered in the container",
+     "kind": "trasferisce",
+     "cite": "MinimalClean/src/MinimalClean.Architecture.Web/Configurations/MiddlewareConfig.cs:18",
+     "has": "UseShowAllServicesMiddleware"
+    },
+    {
+     "from": "Developer",
+     "to": "ToDo sample API",
+     "data": "request for the list",
+     "kind": "chiama",
+     "cite": "sample/src/NimblePros.SampleToDo.Web/Configurations/OptionConfigs.cs:33",
+     "has": "/listservices"
+    },
+    {
+     "from": "ToDo sample API",
+     "to": "Browser",
+     "data": "the page with the services registered in the container",
+     "kind": "trasferisce",
+     "cite": "sample/src/NimblePros.SampleToDo.Web/Configurations/MiddlewareConfig.cs:15",
+     "has": "UseShowAllServicesMiddleware"
     }
    ]
   },
@@ -3624,29 +3867,102 @@
    ],
    "nodes": [
     "ToDo sample API",
+    "Project routes",
+    "ToDo sample domain",
     "Localized texts"
    ],
    "entries": [
     {
      "node": "ToDo sample API",
      "kind": "rotta",
-     "what": "every request, with its culture among en, fr and fa"
+     "what": "a request that gives a project name, an item title or a description, with its culture among en, fr and fa"
     }
    ],
    "effects": [
     {
-     "node": "ToDo sample API",
-     "what": "the error messages of the projects in the language asked for"
+     "node": "ToDo sample domain",
+     "what": "the message of the broken rule in the language of the request, or a fixed English text when it has no translation"
     }
    ],
    "arrows": [
     {
+     "from": "ToDo sample API",
+     "to": "Project routes",
+     "data": "the request with its culture chosen",
+     "kind": "attiva",
+     "cite": "sample/src/NimblePros.SampleToDo.Web/Program.cs:96",
+     "has": "UseRequestLocalization"
+    },
+    {
+     "from": "Project routes",
+     "to": "ToDo sample domain",
+     "data": "the name of the project to check",
+     "kind": "chiama",
+     "cite": "sample/src/NimblePros.SampleToDo.Web/Projects/Create.cs:43",
+     "has": "ProjectName.From"
+    },
+    {
      "from": "Localized texts",
-     "to": "ToDo sample API",
-     "data": "the messages in the language of the request",
+     "to": "ToDo sample domain",
+     "data": "the message of the broken rule",
      "kind": "legge",
-     "cite": "sample/src/NimblePros.SampleToDo.Web/Program.cs:71",
-     "has": "options.ResourcesPath = \"i18n\""
+     "cite": "sample/src/NimblePros.SampleToDo.Core/ProjectAggregate/ProjectErrorMessages.cs:32",
+     "has": "localizer[key, args]"
+    }
+   ]
+  },
+  {
+   "name": "Unhandled error response of the ToDo sample",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "API user",
+    "ToDo sample API",
+    "log.txt file"
+   ],
+   "entries": [
+    {
+     "node": "ToDo sample API",
+     "kind": "rotta",
+     "what": "any request whose handling throws an exception, in every environment"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API user",
+     "what": "a 500 answer in JSON; the message of the exception only in Development"
+    },
+    {
+     "node": "log.txt file",
+     "what": "the exception logged"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API user",
+     "to": "ToDo sample API",
+     "data": "the request that fails",
+     "kind": "chiama",
+     "cite": "sample/src/NimblePros.SampleToDo.Web/Configurations/MiddlewareConfig.cs:11",
+     "has": "UseExceptionHandler"
+    },
+    {
+     "from": "ToDo sample API",
+     "to": "log.txt file",
+     "data": "the exception, through Serilog",
+     "kind": "scrive",
+     "cite": "sample/src/NimblePros.SampleToDo.Web/Configurations/GlobalExceptionHandler.cs:11",
+     "has": "logger.LogError"
+    },
+    {
+     "from": "ToDo sample API",
+     "to": "API user",
+     "data": "title, status, detail and path of the error",
+     "kind": "trasferisce",
+     "cite": "sample/src/NimblePros.SampleToDo.Web/Configurations/GlobalExceptionHandler.cs:25",
+     "has": "WriteAsJsonAsync"
     }
    ]
   },
@@ -3667,7 +3983,7 @@
     {
      "node": "GitHub Actions",
      "kind": "evento del repository",
-     "what": "a push or a pull request"
+     "what": "a push that touches the sources of the solutions, any pull request, or a manual start"
     }
    ],
    "effects": [
@@ -3725,7 +4041,7 @@
     {
      "node": "GitHub Actions",
      "kind": "evento del repository",
-     "what": "a push or a pull request that touches MinimalClean/"
+     "what": "a push or a pull request that touches MinimalClean/, or a manual start"
     }
    ],
    "effects": [
@@ -3762,7 +4078,7 @@
     {
      "node": "GitHub Actions",
      "kind": "evento del repository",
-     "what": "a push or a pull request"
+     "what": "a push that touches the sources of the solutions, any pull request, or a manual start"
     }
    ],
    "effects": [
@@ -3817,13 +4133,19 @@
     "GitHub Actions",
     "Full template definition",
     "Minimal template definition",
-    "NuGet"
+    "NuGet",
+    "Full template tests"
    ],
    "entries": [
     {
      "node": "GitHub Actions",
      "kind": "evento del repository",
-     "what": "a v* tag, a published release or workflow_dispatch (publish-templates.yml; publish.yml does the same for the full template alone)"
+     "what": "a published release, or a manual start with publish-full or publish-minimal chosen (publish-templates.yml: on a v* tag it only builds and tests)"
+    },
+    {
+     "node": "GitHub Actions",
+     "kind": "evento del repository",
+     "what": "a v* tag or a published release (publish.yml, the full template alone; started by hand it packs without pushing)"
     }
    ],
    "effects": [
@@ -3860,10 +4182,34 @@
     {
      "from": "GitHub Actions",
      "to": "NuGet",
-     "data": "the .nupkg packages of the templates",
+     "data": "the OIDC identity of the workflow, exchanged for a temporary key",
+     "kind": "chiama",
+     "cite": ".github/workflows/publish-templates.yml:132",
+     "has": "NuGet/login"
+    },
+    {
+     "from": "GitHub Actions",
+     "to": "NuGet",
+     "data": "the .nupkg packages of the chosen templates (publish-templates.yml)",
      "kind": "trasferisce",
      "cite": ".github/workflows/publish-templates.yml:142",
      "has": "dotnet nuget push"
+    },
+    {
+     "from": "GitHub Actions",
+     "to": "NuGet",
+     "data": "the .nupkg package of the full template alone, on a tag or a release (publish.yml)",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/publish.yml:78",
+     "has": "dotnet nuget push"
+    },
+    {
+     "from": "GitHub Actions",
+     "to": "Full template tests",
+     "data": "the tests of the full template, before the packages are made",
+     "kind": "attiva",
+     "cite": ".github/workflows/publish-templates.yml:49",
+     "has": "dotnet test ./Clean.Architecture.slnx"
     }
    ]
   },
@@ -3876,7 +4222,8 @@
    "nodes": [
     "Cloudflare Pages",
     "GitHub Actions",
-    "Documentation site"
+    "Documentation site",
+    "GitHub"
    ],
    "entries": [
     {
@@ -3887,7 +4234,7 @@
     {
      "node": "GitHub Actions",
      "kind": "evento del repository",
-     "what": "a push to main or a pull request that touches docs/"
+     "what": "a push to main or a pull request that touches docs/, or a manual start"
     }
    ],
    "effects": [
@@ -3912,6 +4259,14 @@
      "kind": "chiama",
      "cite": ".github/workflows/docs-build.yml:48",
      "has": "bash docs/build.sh"
+    },
+    {
+     "from": "GitHub",
+     "to": "Documentation site",
+     "data": "the hugo-book theme at a pinned commit",
+     "kind": "legge",
+     "cite": "docs/build.sh:29",
+     "has": "fetch -q --depth 1 origin"
     }
    ]
   },
@@ -3923,7 +4278,9 @@
    ],
    "nodes": [
     "GitHub Actions",
-    "GitHub Pages"
+    "GitHub Pages",
+    "Browser",
+    "Documentation site"
    ],
    "entries": [
     {
@@ -3946,6 +4303,22 @@
      "kind": "trasferisce",
      "cite": ".github/workflows/hugo-docs.yml:78",
      "has": "actions/deploy-pages"
+    },
+    {
+     "from": "GitHub Pages",
+     "to": "Browser",
+     "data": "the page with the script that computes the new address",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/hugo-docs.yml:47",
+     "has": "location.pathname.replace"
+    },
+    {
+     "from": "Browser",
+     "to": "Documentation site",
+     "data": "the same path on the new domain",
+     "kind": "chiama",
+     "cite": ".github/workflows/hugo-docs.yml:48",
+     "has": "location.replace"
     }
    ]
   },
@@ -3958,7 +4331,8 @@
    ],
    "nodes": [
     "GitHub Actions",
-    "Full template"
+    "Full template",
+    "GitHub CodeQL"
    ],
    "entries": [
     {
@@ -3969,7 +4343,7 @@
    ],
    "effects": [
     {
-     "node": "GitHub Actions",
+     "node": "GitHub CodeQL",
      "what": "the security alerts of the repository"
     }
    ],
@@ -3981,6 +4355,14 @@
      "kind": "legge",
      "cite": ".github/workflows/codeql-analysis.yml:53",
      "has": "dotnet build ./Clean.Architecture.slnx"
+    },
+    {
+     "from": "GitHub Actions",
+     "to": "GitHub CodeQL",
+     "data": "the database of the built solution, to analyse with the security-and-quality queries",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/codeql-analysis.yml:57",
+     "has": "github/codeql-action/analyze"
     }
    ]
   },
@@ -3992,7 +4374,9 @@
    ],
    "nodes": [
     "GitHub Actions",
-    "Full template API"
+    "Full template API",
+    "GitHub",
+    "Full template service defaults"
    ],
    "entries": [
     {
@@ -4004,7 +4388,11 @@
    "effects": [
     {
      "node": "GitHub Actions",
-     "what": "video, traces and logs as artifacts, with a comment on the issue"
+     "what": "video, traces and logs as artifacts of the run"
+    },
+    {
+     "node": "GitHub",
+     "what": "a comment on the issue or pull request, with the address of the run"
     }
    ],
    "arrows": [
@@ -4023,6 +4411,30 @@
      "kind": "chiama",
      "cite": ".github/workflows/repro-bug.yml:263",
      "has": "page.goto(process.env.APP_URL"
+    },
+    {
+     "from": "GitHub",
+     "to": "GitHub Actions",
+     "data": "title, body and labels of the issue, on a manual start",
+     "kind": "legge",
+     "cite": ".github/workflows/repro-bug.yml:95",
+     "has": "github.rest.issues.get"
+    },
+    {
+     "from": "GitHub Actions",
+     "to": "Full template service defaults",
+     "data": "GET /health until the API answers",
+     "kind": "chiama",
+     "cite": ".github/workflows/repro-bug.yml:231",
+     "has": "APP_HEALTH_PATH"
+    },
+    {
+     "from": "GitHub Actions",
+     "to": "GitHub",
+     "data": "the comment with the address of the run",
+     "kind": "scrive",
+     "cite": ".github/workflows/repro-bug.yml:324",
+     "has": "github.rest.issues.createComment"
     }
    ]
   },
@@ -4385,7 +4797,7 @@
  ],
  "gaps": [
   {
-   "what": "Who receives the e-mails of the API when it runs under Aspire: the Papercut container listens on host port 25 and the API connects to Mailserver (localhost:25), but no line links them. The variables Papercut__Smtp__Url and Papercut__Ui__Url that the Aspire hosts pass to the Web project are read by no file.",
+   "what": "Who receives the e-mails of the API when it runs under Aspire: the Papercut container listens on host port 25 and the API connects to Mailserver (localhost:25), but no line links them. The variables Papercut__Smtp__Url (full template and sample) and Papercut__Ui__Url (sample) that the Aspire hosts pass to the Web project are read by no file.",
    "why": "The link is only the same port number (flow «Mail server port»): no arrow from the API to Papercut SMTP can be cited, so the mail goes to the SMTP node."
   },
   {
@@ -4394,7 +4806,7 @@
   },
   {
    "what": "Azure Application Insights is not a node: it is a package of the sample's Web project (Serilog.Sinks.ApplicationInsights) whose configuration is commented out in appsettings.json, like the Azure Monitor exporter in ServiceDefaults.",
-   "why": "No flow reaches it: it stays in graph.json among the declared externals."
+   "why": "No line that runs reaches it: it is an external neither here nor in graph.json, whose gap declared_not_used names the package."
   },
   {
    "what": "The minimal template registers IEmailSender (MimeKitEmailSender) but no file calls SendEmailAsync: it has no mail flow, though its Aspire host starts Papercut.",
@@ -4435,6 +4847,22 @@
   {
    "what": "sample/src/NimblePros.SampleToDo.Web/wwwroot holds Bootstrap, jQuery and the style sheets of the MVC template, but the sample has no Razor page.",
    "why": "Vendored third-party files that no page of the project uses."
+  },
+  {
+   "what": "How long the sample keeps a cached query: appsettings.json writes Caching:Profiles as an object of names and seconds (Short, Medium, Long), while CachingOptions.Profiles is a list of CachingProfile and CachingBehavior looks a profile up by its Name.",
+   "why": "Read in the code (sample/src/NimblePros.SampleToDo.Web/appsettings.json:41, sample/src/NimblePros.SampleToDo.Web/Configurations/CachingOptions.cs:7, sample/src/NimblePros.SampleToDo.Web/CachingBehavior.cs:31): what the configuration binder makes of the object, and so whether the 10 seconds of the default hold, is seen only by running."
+  },
+  {
+   "what": "Whether an e-mail notice ends without an error: both MimeKitEmailSender classes that a flow calls disconnect from the server with a token that is already cancelled, after the message is sent.",
+   "why": "Read in the code (src/Clean.Architecture.Infrastructure/Email/MimeKitEmailSender.cs:26, sample/src/NimblePros.SampleToDo.Infrastructure/Email/MimeKitEmailSender.cs:31): how MailKit treats that token is in the library, not in the repository, and is seen only by running."
+  },
+  {
+   "what": "Whether the Swagger UI page of the minimal template finds its document: the project moves the OpenAPI document to /openapi/{documentName}.json but, unlike the full template, gives no path to the page, which keeps the defaults of the library.",
+   "why": "Read in the code (MinimalClean/src/MinimalClean.Architecture.Web/Configurations/MiddlewareConfig.cs:30); docs/content/running.md:71 gives the address /swagger for it. What the page loads is seen only by running."
+  },
+  {
+   "what": "Docker, Docker Hub, Microsoft Artifact Registry and npm are externals of graph.json without a node here: the engine that runs the containers of Aspire and of the tests, the two registries their images come from, and the registry the bug workflow installs Playwright and wait-on from.",
+   "why": "They only supply tools and images: their effects are in the flows through the nodes they act on (Microsoft SQL Server and Papercut SMTP in the Aspire start and verification flows, GitHub Actions in «Bug reproduction on video»)."
   }
  ]
 }

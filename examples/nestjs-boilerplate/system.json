@@ -3,7 +3,7 @@
  "root": "stack-nestjs-boilerplate-9620f159",
  "scope": "sistema",
  "commit": "9620f159eefe38f47747d02ab162852367c5472c",
- "made": "2026-11-29",
+ "made": "2026-12-23",
  "nodes": [
   {"name": "NestJS Boilerplate", "type": "altro", "what": "A NestJS REST API template with authentication, users, files and mail, that runs on PostgreSQL through TypeORM or on MongoDB through Mongoose.", "members": ["src", "test", ".hygen", ".hygen.js", ".install-scripts"], "proof": [{"at": "package.json:2", "has": "nestjs-boilerplate"}]},
   {"name": "API", "type": "servizio o API", "inside": "NestJS Boilerplate", "what": "The NestJS server: bootstrap, root module, configuration, global prefix, URI versioning, validation and serialization.", "members": ["src/main.ts", "src/app.module.ts", "src/config", "src/utils"], "proof": [{"at": "src/main.ts:18", "has": "NestFactory.create(AppModule)"}]},
@@ -36,6 +36,7 @@
   {"name": "Install scripts", "type": "altro", "inside": "NestJS Boilerplate", "what": "The one-off prompt that removes from the template the persistence and the sign-in providers a new project does not want.", "members": [".install-scripts"], "proof": [{"at": "package.json:32", "has": "./.install-scripts/index.ts"}]},
   {"name": "End-to-end tests", "type": "altro", "inside": "NestJS Boilerplate", "what": "The Jest specs that call the running API over HTTP, and the suites that run the code generators and check what they wrote.", "members": ["test"], "proof": [{"at": "test/jest-e2e.json:5", "has": ".e2e-spec.ts$"}]},
   {"name": "Container stacks", "type": "altro", "inside": "NestJS Boilerplate", "what": "The compose files, the images and the start scripts that run the API with its database and MailDev: one set per persistence, for development, for the tests and for the CI.", "members": ["docker-compose.yaml", "docker-compose.document.yaml", "docker-compose.relational.test.yaml", "docker-compose.document.test.yaml", "docker-compose.generators-relational.test.yaml", "docker-compose.relational.ci.yaml", "docker-compose.document.ci.yaml", "Dockerfile", "document.Dockerfile", "relational.test.Dockerfile", "document.test.Dockerfile", "relational.e2e.Dockerfile", "document.e2e.Dockerfile", "maildev.Dockerfile", "startup.relational.dev.sh", "startup.document.dev.sh", "startup.relational.test.sh", "startup.document.test.sh", "startup.relational.ci.sh", "startup.document.ci.sh", "wait-for-it.sh"], "proof": [{"at": "docker-compose.yaml:36", "has": "dockerfile: Dockerfile"}]},
+  {"name": "Release tool", "type": "altro", "inside": "NestJS Boilerplate", "what": "The release-it command, configured in package.json, that tags a version, writes CHANGELOG.md and publishes a GitHub release.", "members": ["CHANGELOG.md"], "proof": [{"at": "package.json:162", "has": "\"release-it\""}]},
   {"name": "Frontend app", "type": "applicazione", "position": "unseen", "inside": "NestJS Boilerplate", "where": "another repository, github.com/brocoders/extensive-react-boilerplate (README.md:22); the API knows it only as FRONTEND_DOMAIN", "what": "The web front end that calls the API and that the links of the e-mails open.", "evidence": ["README.md:22", "src/mail/mail.service.ts:37", "src/config/app.config.ts:63"], "proof": [{"at": "README.md:22", "has": "extensive-react-boilerplate"}]},
   {"name": "Postgres", "type": "database", "position": "external", "registry": "postgresql", "family": "provider", "role": "database server of the relational variant", "mode": "TypeORM connection with the pg driver", "what": "The PostgreSQL server of the relational compose files.", "evidence": ["docker-compose.yaml:3", "package.json:90", "env-example-relational:11"], "proof": [{"at": "docker-compose.yaml:3", "has": "postgres:17.9-alpine"}]},
   {"name": "MongoDB", "type": "database", "position": "external", "registry": "mongodb", "family": "provider", "role": "database server of the document variant", "mode": "Mongoose connection", "what": "The MongoDB server of the document compose files.", "evidence": ["docker-compose.document.yaml:11", "package.json:80", "env-example-document:11"], "proof": [{"at": "docker-compose.document.yaml:11", "has": "mongo:8.2.6"}]},
@@ -48,6 +49,7 @@
   {"name": "Sign in with Apple", "type": "autenticazione", "position": "external", "registry": "apple.signin", "family": "provider", "role": "identity provider of the Apple sign-in", "mode": "verification of the ID token with apple-signin-auth", "what": "Apple's identity service, which issues the ID token the client sends.", "evidence": ["src/auth-apple/auth-apple.service.ts:6", "package.json:72"], "proof": [{"at": "src/auth-apple/auth-apple.service.ts:19", "has": "appleSigninAuth.verifyIdToken("}]},
   {"name": "Facebook", "type": "servizio o API", "position": "external", "registry": "facebook", "family": "provider", "role": "identity provider of the Facebook sign-in", "mode": "HTTP calls to the Graph API, without an SDK", "what": "Facebook's Graph API, asked to check the access token and to give the profile.", "evidence": ["src/auth-facebook/auth-facebook.service.ts:11"], "proof": [{"at": "src/auth-facebook/auth-facebook.service.ts:11", "has": "https://graph.facebook.com"}]},
   {"name": "Github Actions", "type": "servizio o API", "position": "external", "registry": "github.actions", "family": "provider", "role": "continuous integration", "mode": "workflows started by a push or a pull request to main", "what": "The runner of the two workflows: the end-to-end tests in containers and the tests of the code generators.", "evidence": [".github/workflows/docker-e2e.yml", ".github/workflows/cli.yml"], "proof": [{"at": ".github/workflows/docker-e2e.yml:1", "has": "NestJS API CI"}]},
+  {"name": "GitHub", "type": "servizio o API", "position": "external", "registry": "github", "family": "provider", "role": "host of the releases of the project", "mode": "GitHub release created by release-it", "what": "Holds the tag and the release that release-it publishes.", "evidence": ["package.json:166"], "proof": [{"at": "package.json:167", "has": "\"release\": true"}]},
   {"name": "Heroku", "type": "servizio o API", "position": "external", "registry": "heroku", "family": "provider", "role": "hosting of the public demo", "mode": "the web and release processes of the Procfile", "what": "The platform of the demo the README links, which starts the processes the Procfile declares.", "evidence": ["README.md:20", "Procfile"], "proof": [{"at": "README.md:20", "has": "herokuapp.com"}]},
   {"name": "Uploaded files folder", "type": "filesystem", "position": "external", "what": "The folder ./files of the working directory, where the local driver saves the uploaded images; it is not tracked.", "evidence": ["src/files/infrastructure/uploader/local/files.module.ts:51", ".gitignore:38"], "proof": [{"at": "src/files/infrastructure/uploader/local/files.module.ts:51", "has": "destination: './files'"}]},
   {"name": "Browser", "type": "dispositivo", "position": "external", "what": "The browser that opens the Swagger page of the API.", "evidence": ["src/main.ts:70"], "proof": [{"at": "src/main.ts:70", "has": "SwaggerModule.setup('docs'"}]},
@@ -76,13 +78,14 @@
    "arrows": [
     {"from": "Guest", "to": "E-mail authentication", "data": "e-mail and password", "kind": "chiama", "cite": "src/auth/auth.controller.ts:42", "has": "@Post('email/login')"},
     {"from": "User", "to": "E-mail authentication", "data": "user with that e-mail and its password hash", "kind": "legge", "cite": "src/auth/auth.service.ts:43", "has": "this.usersService.findByEmail(loginDto.email)"},
+    {"from": "E-mail authentication", "to": "E-mail authentication", "data": "comparison of the given password with the saved hash: an unknown e-mail, a wrong password or an account of a provider is refused, with one uniform answer where AUTH_UNIFORM_ERRORS is on", "kind": "trasforma", "cite": "src/auth/auth.service.ts:63", "has": "bcrypt.compare("},
     {"from": "E-mail authentication", "to": "Session", "data": "new session with a random hash", "kind": "scrive", "cite": "src/auth/auth.service.ts:79", "has": "this.sessionService.create({"}
    ]},
   {"name": "Sign-in with Google", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Guest", "Google sign-in", "Google OAuth", "User", "Session"], "entries": [{"node": "Google sign-in", "kind": "rotta", "what": "POST /api/v1/auth/google/login"}], "effects": [{"node": "Session", "kind": "state change", "what": "a session is opened"}, {"node": "User", "kind": "state change", "what": "a new active user is saved, or the one found is updated"}, {"node": "Google sign-in", "kind": "value returned", "what": "access token, refresh token, expiry and the user"}],
    "arrows": [
     {"from": "Guest", "to": "Google sign-in", "data": "Google ID token", "kind": "chiama", "cite": "src/auth-google/auth-google.controller.ts:32", "has": "@Post('login')"},
     {"from": "Google sign-in", "to": "Google OAuth", "data": "verification of the ID token for the client id", "kind": "chiama", "cite": "src/auth-google/auth-google.service.ts:26", "has": "this.google.verifyIdToken("},
-    {"from": "User", "to": "Google sign-in", "data": "user with that e-mail", "kind": "legge", "cite": "src/auth/auth.service.ts:117", "has": "this.usersService.findByEmail(socialEmail)"},
+    {"from": "User", "to": "Google sign-in", "data": "user with that e-mail; an e-mail the provider has not verified is refused before", "kind": "legge", "cite": "src/auth/auth.service.ts:117", "has": "this.usersService.findByEmail(socialEmail)"},
     {"from": "User", "to": "Google sign-in", "data": "user with that social id and provider", "kind": "legge", "cite": "src/auth/auth.service.ts:121", "has": "this.usersService.findBySocialIdAndProvider({"},
     {"from": "Google sign-in", "to": "User", "data": "existing user with that social id, with the e-mail of the provider where no user has it", "kind": "scrive", "cite": "src/auth/auth.service.ts:131", "has": "this.usersService.update(user.id, user)"},
     {"from": "Google sign-in", "to": "User", "data": "provider and social id, on a still inactive user with that e-mail", "kind": "scrive", "cite": "src/auth/auth.service.ts:139", "has": "this.usersService.update(user.id, user)"},
@@ -93,7 +96,7 @@
    "arrows": [
     {"from": "Guest", "to": "Apple sign-in", "data": "Apple ID token, first and last name", "kind": "chiama", "cite": "src/auth-apple/auth-apple.controller.ts:32", "has": "@Post('login')"},
     {"from": "Apple sign-in", "to": "Sign in with Apple", "data": "verification of the ID token for the app audience", "kind": "chiama", "cite": "src/auth-apple/auth-apple.service.ts:19", "has": "appleSigninAuth.verifyIdToken("},
-    {"from": "User", "to": "Apple sign-in", "data": "user with that e-mail", "kind": "legge", "cite": "src/auth/auth.service.ts:117", "has": "this.usersService.findByEmail(socialEmail)"},
+    {"from": "User", "to": "Apple sign-in", "data": "user with that e-mail; an e-mail the provider has not verified is refused before", "kind": "legge", "cite": "src/auth/auth.service.ts:117", "has": "this.usersService.findByEmail(socialEmail)"},
     {"from": "User", "to": "Apple sign-in", "data": "user with that social id and provider", "kind": "legge", "cite": "src/auth/auth.service.ts:121", "has": "this.usersService.findBySocialIdAndProvider({"},
     {"from": "Apple sign-in", "to": "User", "data": "existing user with that social id, with the e-mail of the provider where no user has it", "kind": "scrive", "cite": "src/auth/auth.service.ts:131", "has": "this.usersService.update(user.id, user)"},
     {"from": "Apple sign-in", "to": "User", "data": "provider and social id, on a still inactive user with that e-mail", "kind": "scrive", "cite": "src/auth/auth.service.ts:139", "has": "this.usersService.update(user.id, user)"},
@@ -124,10 +127,10 @@
     {"from": "Signed-in user", "to": "Profile and session", "data": "access token", "kind": "chiama", "cite": "src/auth/auth.controller.ts:126", "has": "@Post('logout')"},
     {"from": "Profile and session", "to": "Session", "data": "removal of the session of the token", "kind": "scrive", "cite": "src/auth/auth.service.ts:567", "has": "this.sessionService.deleteById(data.sessionId)"}
    ]},
-  {"name": "Password reset request", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Guest", "E-mail authentication", "User", "Mail", "SMTP server", "Frontend app"], "entries": [{"node": "E-mail authentication", "kind": "rotta", "what": "POST /api/v1/auth/forgot/password"}], "effects": [{"node": "SMTP server", "kind": "event emitted", "what": "the password reset e-mail is sent"}],
+  {"name": "Password reset request", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Guest", "E-mail authentication", "User", "Mail", "SMTP server", "Frontend app"], "entries": [{"node": "E-mail authentication", "kind": "rotta", "what": "POST /api/v1/auth/forgot/password"}], "effects": [{"node": "SMTP server", "kind": "event emitted", "what": "the password reset e-mail is sent, where a user has that e-mail"}],
    "arrows": [
     {"from": "Guest", "to": "E-mail authentication", "data": "e-mail of the account", "kind": "chiama", "cite": "src/auth/auth.controller.ts:73", "has": "@Post('forgot/password')"},
-    {"from": "User", "to": "E-mail authentication", "data": "user with that e-mail", "kind": "legge", "cite": "src/auth/auth.service.ts:320", "has": "this.usersService.findByEmail(email)"},
+    {"from": "User", "to": "E-mail authentication", "data": "user with that e-mail: without one the request is refused, or ends as if the e-mail had been sent where AUTH_UNIFORM_ERRORS is on", "kind": "legge", "cite": "src/auth/auth.service.ts:320", "has": "this.usersService.findByEmail(email)"},
     {"from": "E-mail authentication", "to": "Mail", "data": "recipient, reset token and its expiry", "kind": "chiama", "cite": "src/auth/auth.service.ts:358", "has": "this.mailService.forgotPassword({"},
     {"from": "Mail", "to": "Frontend app", "data": "address of the password page with the token", "kind": "usa", "cite": "src/mail/mail.service.ts:89", "has": "'/password-change'"},
     {"from": "Mail", "to": "SMTP server", "data": "password reset e-mail", "kind": "trasferisce", "cite": "src/mailer/mailer.service.ts:41", "has": "this.transporter.sendMail("}
@@ -250,10 +253,17 @@
    "arrows": [
     {"from": "Guest", "to": "Home", "data": "request of the root address", "kind": "chiama", "cite": "src/home/home.controller.ts:11", "has": "@Get()"}
    ]},
-  {"name": "API documentation", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Developer", "API docs", "API"], "entries": [{"node": "API docs", "kind": "rotta", "what": "GET /docs"}], "effects": [{"node": "API docs", "kind": "value returned", "what": "the page that lists and tries the routes"}],
+  {"name": "API documentation", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Developer", "API docs", "API", "Browser"], "entries": [{"node": "API docs", "kind": "rotta", "what": "GET /docs"}], "effects": [{"node": "API docs", "kind": "value returned", "what": "the page that lists and tries the routes"}],
    "arrows": [
     {"from": "Developer", "to": "API docs", "data": "request of the Swagger page", "kind": "usa", "cite": "src/main.ts:70", "has": "SwaggerModule.setup('docs'"},
-    {"from": "API", "to": "API docs", "data": "OpenAPI document of every controller, with bearer authentication and the language header", "kind": "legge", "cite": "src/main.ts:69", "has": "SwaggerModule.createDocument(app, options)"}
+    {"from": "API", "to": "API docs", "data": "OpenAPI document of every controller, with bearer authentication and the language header", "kind": "legge", "cite": "src/main.ts:69", "has": "SwaggerModule.createDocument(app, options)"},
+    {"from": "API docs", "to": "Browser", "data": "Swagger page with the document", "kind": "trasferisce", "cite": "src/main.ts:70", "has": "SwaggerModule.setup('docs'"}
+   ]},
+  {"name": "Configuration check at start", "area": "esercizio", "types": ["tecnico"], "nodes": ["API", "E-mail authentication"], "entries": [{"node": "API", "kind": "avvio di un processo", "what": "the root module loads the configurations, when the API starts"}], "effects": [{"node": "API", "kind": "value returned", "what": "the checked configuration, or an error that stops the start"}],
+   "arrows": [
+    {"from": "API", "to": "API", "data": "variables of each configuration, converted and checked: an invalid one stops the start", "kind": "trasforma", "cite": "src/utils/validate-config.ts:17", "has": "throw new Error(errors.toString())"},
+    {"from": "API", "to": "E-mail authentication", "data": "variables of the authentication", "kind": "usa", "cite": "src/app.module.ts:51", "has": "authConfig"},
+    {"from": "E-mail authentication", "to": "E-mail authentication", "data": "signing keys compared with the placeholders of the templates: one left stops the start in production and only warns elsewhere", "kind": "trasforma", "cite": "src/auth/config/auth.config.ts:28", "has": "throw new Error(message)"}
    ]},
   {"name": "Database selection at start", "area": "esercizio", "types": ["tecnico"], "nodes": ["API", "Database", "Postgres", "MongoDB"], "entries": [{"node": "API", "kind": "avvio di un processo", "what": "the modules load, when the API starts (each seed imports one persistence, without the choice)"}], "effects": [{"node": "Database", "kind": "state change", "what": "the repositories of one persistence are bound for the life of the process"}],
    "arrows": [
@@ -271,6 +281,16 @@
     {"from": "Developer", "to": "Migrations", "data": "command npm run migration:generate with the path of the new migration", "kind": "attiva", "cite": "package.json:10", "has": "migration:generate"},
     {"from": "Database", "to": "Migrations", "data": "TypeORM entities", "kind": "legge", "cite": "src/database/data-source.ts:18", "has": "entities: [__dirname"},
     {"from": "Postgres", "to": "Migrations", "data": "connection to the schema that the entities are compared with", "kind": "legge", "cite": "src/database/data-source.ts:4", "has": "new DataSource({"}
+   ]},
+  {"name": "Revert of the last migration", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Migrations", "Postgres"], "entries": [{"node": "Migrations", "kind": "comando", "what": "npm run migration:revert"}], "effects": [{"node": "Postgres", "kind": "state change", "what": "the schema is back to before the last migration; with the only one of the checkout, its tables and their data are gone"}],
+   "arrows": [
+    {"from": "Developer", "to": "Migrations", "data": "command npm run migration:revert", "kind": "attiva", "cite": "package.json:14", "has": "migration:revert"},
+    {"from": "Migrations", "to": "Postgres", "data": "removal of the constraints, the indexes and the tables session, user, file, status and role", "kind": "scrive", "cite": "src/database/migrations/1715028537217-CreateUser.ts:64", "has": "DROP TABLE \"session\""}
+   ]},
+  {"name": "Removal of the relational schema", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Migrations", "Postgres"], "entries": [{"node": "Migrations", "kind": "comando", "what": "npm run schema:drop"}], "effects": [{"node": "Postgres", "kind": "state change", "what": "every table of the database is dropped, with its data"}],
+   "arrows": [
+    {"from": "Developer", "to": "Migrations", "data": "command npm run schema:drop", "kind": "attiva", "cite": "package.json:15", "has": "schema:drop"},
+    {"from": "Migrations", "to": "Postgres", "data": "removal of every table, through the data source of the TypeORM command line", "kind": "scrive", "cite": "src/database/data-source.ts:4", "has": "new DataSource({"}
    ]},
   {"name": "Seeding of the relational database", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Relational seed", "Role", "Status", "User"], "entries": [{"node": "Relational seed", "kind": "comando", "what": "npm run seed:run:relational"}], "effects": [{"node": "Role", "kind": "state change", "what": "the two roles exist"}, {"node": "Status", "kind": "state change", "what": "the two statuses exist"}, {"node": "User", "kind": "state change", "what": "the administrator and the user of the tests exist"}],
    "arrows": [
@@ -290,10 +310,13 @@
     {"from": "Document seed", "to": "End-to-end tests", "data": "e-mail and password of the seeded administrator and user", "kind": "stessa informazione", "cite": "test/utils/constants.ts:2", "has": "TESTER_EMAIL"},
     {"from": "Relational seed", "to": "Document seed", "data": "the two seeded accounts, written once per persistence", "kind": "stessa informazione", "cite": "src/database/seeds/document/user/user-seed.service.ts:18", "has": "email: 'admin@example.com'"}
    ]},
-  {"name": "End-to-end tests in CI", "area": "esercizio", "types": ["devops"], "nodes": ["Github Actions", "Container stacks", "API", "Migrations", "Relational seed", "Document seed", "End-to-end tests", "E-mail authentication", "Profile and session", "User administration", "MailDev"], "entries": [{"node": "Github Actions", "kind": "evento del repository", "what": "push or pull request to main (workflow NestJS API CI)"}], "effects": [{"node": "Github Actions", "kind": "value returned", "what": "the result of the job; on a failure the log of the API is uploaded as an artifact"}],
+  {"name": "End-to-end tests in CI", "area": "esercizio", "types": ["devops"], "nodes": ["Github Actions", "Container stacks", "API", "Migrations", "Relational seed", "Document seed", "End-to-end tests", "E-mail authentication", "Profile and session", "User administration", "Postgres", "MongoDB", "MailDev"], "entries": [{"node": "Github Actions", "kind": "evento del repository", "what": "push or pull request to main (workflow NestJS API CI)"}], "effects": [{"node": "Github Actions", "kind": "value returned", "what": "the result of the job; on a failure the log of the API is uploaded as an artifact"}],
    "arrows": [
     {"from": "Github Actions", "to": "Container stacks", "data": "relational CI stack, built and started; the exit code is the one of the api container", "kind": "attiva", "cite": ".github/workflows/docker-e2e.yml:19", "has": "docker-compose.relational.ci.yaml"},
     {"from": "Github Actions", "to": "Container stacks", "data": "document CI stack, built and started; the exit code is the one of the api container", "kind": "attiva", "cite": ".github/workflows/docker-e2e.yml:29", "has": "docker-compose.document.ci.yaml"},
+    {"from": "Container stacks", "to": "Postgres", "data": "database container of the relational CI stack", "kind": "attiva", "cite": "docker-compose.relational.ci.yaml:3", "has": "postgres:17.9-alpine"},
+    {"from": "Container stacks", "to": "MongoDB", "data": "database container of the document CI stack", "kind": "attiva", "cite": "docker-compose.document.ci.yaml:3", "has": "mongo:8.2.6"},
+    {"from": "Container stacks", "to": "MailDev", "data": "mail catcher container, in both CI stacks", "kind": "attiva", "cite": "docker-compose.relational.ci.yaml:14", "has": "maildev.Dockerfile"},
     {"from": "Container stacks", "to": "Migrations", "data": "start script of the relational container: migrations first", "kind": "attiva", "cite": "startup.relational.ci.sh:5", "has": "npm run migration:run"},
     {"from": "Container stacks", "to": "Relational seed", "data": "start script of the relational container: seed", "kind": "attiva", "cite": "startup.relational.ci.sh:6", "has": "npm run seed:run:relational"},
     {"from": "Container stacks", "to": "Document seed", "data": "start script of the document container: seed", "kind": "attiva", "cite": "startup.document.ci.sh:5", "has": "npm run seed:run:document"},
@@ -304,7 +327,8 @@
     {"from": "End-to-end tests", "to": "E-mail authentication", "data": "registration, sign-in, confirmation and password reset requests", "kind": "chiama", "cite": "test/user/auth.e2e-spec.ts:23", "has": ".post('/api/v1/auth/email/register')"},
     {"from": "End-to-end tests", "to": "Profile and session", "data": "profile, refresh, update, new e-mail confirmation and deletion requests", "kind": "chiama", "cite": "test/user/auth.e2e-spec.ts:199", "has": ".get('/api/v1/auth/me')"},
     {"from": "End-to-end tests", "to": "User administration", "data": "user creation, update and list requests as the administrator", "kind": "chiama", "cite": "test/admin/users.e2e-spec.ts:83", "has": ".post(`/api/v1/users`)"},
-    {"from": "MailDev", "to": "End-to-end tests", "data": "received e-mails, to take the token out of the link", "kind": "legge", "cite": "test/user/auth.e2e-spec.ts:63", "has": ".get('/email')"}
+    {"from": "MailDev", "to": "End-to-end tests", "data": "received e-mails, to take the token out of the link", "kind": "legge", "cite": "test/user/auth.e2e-spec.ts:63", "has": ".get('/email')"},
+    {"from": "Container stacks", "to": "Github Actions", "data": "log of the API, copied out of the container when the suite fails", "kind": "legge", "cite": ".github/workflows/docker-e2e.yml:23", "has": "docker cp ci-relational-api-1"}
    ]},
   {"name": "Generator tests in CI", "area": "esercizio", "types": ["devops"], "nodes": ["Github Actions", "End-to-end tests", "Code generators", "Container stacks", "API"], "entries": [{"node": "Github Actions", "kind": "evento del repository", "what": "push or pull request to main (workflow CLI tests)"}], "effects": [{"node": "Github Actions", "kind": "value returned", "what": "the result of the four jobs; the generated code is removed at the end of each script"}],
    "arrows": [
@@ -364,6 +388,12 @@
     {"from": "Install scripts", "to": "Google sign-in", "data": "removal of the module, where not wanted", "kind": "scrive", "cite": ".install-scripts/index.ts:82", "has": "removeGoogleAuth()"},
     {"from": "Install scripts", "to": "Apple sign-in", "data": "removal of the module, where not wanted", "kind": "scrive", "cite": ".install-scripts/index.ts:86", "has": "removeAppleAuth()"}
    ]},
+  {"name": "Publication of a GitHub release", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Release tool", "GitHub"], "entries": [{"node": "Release tool", "kind": "comando", "what": "npm run release"}], "effects": [{"node": "Release tool", "kind": "state change", "what": "CHANGELOG.md has the section of the new version"}, {"node": "GitHub", "kind": "state change", "what": "a release of the new version is published; nothing goes to npm"}],
+   "arrows": [
+    {"from": "Developer", "to": "Release tool", "data": "command npm run release", "kind": "attiva", "cite": "package.json:56", "has": "\"release\": \"release-it\""},
+    {"from": "Release tool", "to": "Release tool", "data": "commits since the last release, turned into a section of CHANGELOG.md", "kind": "trasforma", "cite": "package.json:174", "has": "\"infile\": \"CHANGELOG.md\""},
+    {"from": "Release tool", "to": "GitHub", "data": "release of the new version", "kind": "trasferisce", "cite": "package.json:167", "has": "\"release\": true"}
+   ]},
   {"name": "Release phase on the hosting platform", "area": "esercizio", "types": ["devops"], "nodes": ["Heroku", "Migrations", "Relational seed", "API"], "entries": [{"node": "Heroku", "kind": "avvio di un processo", "what": "the release and web processes of the Procfile"}], "effects": [{"node": "API", "kind": "state change", "what": "the API runs on a migrated and seeded relational database"}],
    "arrows": [
     {"from": "Heroku", "to": "Migrations", "data": "release process: an empty .env, then the migrations", "kind": "attiva", "cite": "Procfile:2", "has": "npm run migration:run"},
@@ -399,7 +429,7 @@
   {"what": "GET /docs-json and GET /docs-yaml, the OpenAPI document beside the Swagger page", "why": "Swagger's setup adds them with its own defaults, no line of the checkout names them"},
   {"what": "Redis and WORKER_HOST", "why": "the redis service is commented out in every compose file and no code reads WORKER_HOST (env-example-relational:62): not a node"},
   {"what": "AuthFacebookService.exchangeForLongLivedToken (src/auth-facebook/auth-facebook.service.ts:164) is in no flow", "why": "nothing in the checkout calls it"},
-  {"what": "Renovate (renovate.json) and the release with release-it (package.json:56, 162) have no node and no flow", "why": "repository tooling outside the running product; the release publishes a GitHub release and writes CHANGELOG.md, with no line of code to cite beyond the configuration"},
+  {"what": "Renovate (renovate.json) has no node and no flow", "why": "the file only configures the bot: whether it is connected to the repository is a setting of GitHub, outside the checkout (docs/automatic-update-dependencies.md:3)"},
   {"what": "docs", "why": "documentation"},
   {"what": ".github", "why": "CI configuration: cited as the evidence of Github Actions and of the two CI flows, not a member of a node"},
   {"what": ".husky, .vscode, .claude", "why": "tooling: git hooks (commitlint, lint and jest before a commit), editor settings and an assistant skill"}

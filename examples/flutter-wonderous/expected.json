@@ -306,7 +306,7 @@
    "manifest": "ios/Runner.xcodeproj/project.pbxproj",
    "source_roots": [],
    "depends_on": [
-    "ios"
+    "Runner"
    ],
    "config": {}
   },
@@ -914,7 +914,8 @@
   "No Dart unit or widget tests exist (no test/ directory and no flutter_test dev_dependency)",
   "CocoaPods versions in ios/Podfile.lock (1.16.2) and macos/Podfile.lock (1.15.0) differ, and pubspec.yaml requests Flutter ^3.44.0 while CI pins Flutter 3.47.1",
   "pubspec.yaml declares flutter (sdk: flutter) both under dependencies and environment.flutter; Flutter is modeled as a toolchain rather than a pub.dev package dependency",
-  "py/builder.py invokes build_runner even though build_runner is not listed in pubspec.yaml"
+  "py/builder.py invokes build_runner even though build_runner is not listed in pubspec.yaml",
+  "internet_connection_checker is declared in pubspec.yaml but its only use, PlatformInfo.isConnected, has no caller"
  ],
  "cases": [
   "independent-units",

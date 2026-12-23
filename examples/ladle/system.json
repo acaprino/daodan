@@ -3,7 +3,7 @@
   "root": "ladle",
   "scope": "sistema",
   "commit": "592a3fc3bb83a2fe945cb0d8ab2c3ef35d19bc3e",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Ladle workspace",
@@ -22,7 +22,7 @@
     {
       "name": "Component developer",
       "type": "attore",
-      "what": "Starts a catalogue with project-local React stories and selects stories to inspect.",
+      "what": "Starts a catalogue with project-local React stories, inspects and adjusts them in the browser, builds the catalogue and reads the documentation.",
       "proof": [
         {
           "at": "README.md:37",
@@ -88,14 +88,25 @@
       ],
       "members": [
         "packages/example/src",
-        "e2e"
+        "e2e/addons/src",
+        "e2e/babel/src",
+        "e2e/config/src",
+        "e2e/config-ts/src",
+        "e2e/css/src",
+        "e2e/decorators/src",
+        "e2e/playwright/src",
+        "e2e/programmatic/src",
+        "e2e/provider/src",
+        "e2e/baseweb/src",
+        "e2e/msw/src",
+        "store:Consumer story files"
       ],
       "inside": "Ladle workspace"
     },
     {
       "name": "Development server",
       "type": "funzionalità",
-      "what": "Koa serves the Vite middleware, metadata handler and client reload lifecycle on a configurable local port.",
+      "what": "Koa serves the metadata handler and the Vite middleware on a configurable local port over HTTP, HTTPS or HTTP/2, watches the story files and asks the page to reload.",
       "proof": [
         {
           "at": "packages/ladle/lib/cli/vite-dev.js:94",
@@ -126,7 +137,7 @@
     {
       "name": "Ladle story browser",
       "type": "schermata",
-      "what": "React renders the story picker and selected lazy story. Selection updates the browser URL and the story exposes a load marker.",
+      "what": "React page with the story tree, the search and the selected lazy story, drawn directly or in an iframe. Its state is kept in the address and the story exposes a load marker.",
       "proof": [
         {
           "at": "packages/ladle/lib/app/src/index.tsx:9",
@@ -141,7 +152,7 @@
     {
       "name": "Story addons",
       "type": "funzionalità",
-      "what": "Configurable addons provide story controls, source, display modes and opt-in accessibility checks.",
+      "what": "Toolbar of controls, theme, mode, width, right-to-left, source, accessibility report, action log and hotkey help, each enabled by the configuration.",
       "proof": [
         {
           "at": "packages/ladle/lib/app/src/app.tsx:199",
@@ -165,7 +176,24 @@
         }
       ],
       "members": [
-        "packages/ladle/lib/app/src/local-storage.tsx"
+        "packages/ladle/lib/app/src/local-storage.tsx",
+        "store:Browser settings storage"
+      ],
+      "inside": "Ladle workspace"
+    },
+    {
+      "name": "Page address",
+      "type": "entità",
+      "what": "Query string of the page: story, theme, mode, width, direction, source and the changed controls. It restores the same state when it is opened again.",
+      "proof": [
+        {
+          "at": "packages/ladle/lib/app/src/history.ts:8",
+          "has": "createBrowserHistory()"
+        }
+      ],
+      "members": [
+        "packages/ladle/lib/app/src/history.ts",
+        "store:Page address"
       ],
       "inside": "Ladle workspace"
     },
@@ -200,13 +228,14 @@
       "inside": "Ladle workspace",
       "members": [
         "packages/ladle/lib/cli/build.js",
-        "packages/ladle/lib/cli/vite-prod.js"
+        "packages/ladle/lib/cli/vite-prod.js",
+        "store:Static catalogue and metadata"
       ]
     },
     {
       "name": "Unit and browser tests",
       "type": "funzionalità",
-      "what": "Vitest covers story parsing and metadata. Playwright launches fixtures against the development server and the built preview.",
+      "what": "Vitest covers story parsing, naming and metadata. Playwright runs the suites against the development server and then the built preview. Type tests are checked by the type checker.",
       "proof": [
         {
           "at": "e2e/playwright-config/src/index.ts:32",
@@ -215,14 +244,42 @@
       ],
       "members": [
         "packages/ladle/tests",
-        "e2e"
+        "e2e/addons/tests",
+        "e2e/babel/tests",
+        "e2e/config/tests",
+        "e2e/config-ts/tests",
+        "e2e/css/tests",
+        "e2e/decorators/tests",
+        "e2e/playwright/tests",
+        "e2e/programmatic/tests",
+        "e2e/provider/tests",
+        "e2e/baseweb/tests",
+        "e2e/msw/tests",
+        "e2e/playwright-config",
+        "type-tests"
+      ],
+      "inside": "Ladle workspace"
+    },
+    {
+      "name": "Saved story screenshots",
+      "type": "filesystem",
+      "what": "Reference pictures of the stories of the Playwright fixture, one for each platform.",
+      "proof": [
+        {
+          "at": "e2e/playwright/tests/snapshot.spec.ts:31",
+          "has": "toHaveScreenshot("
+        }
+      ],
+      "members": [
+        "e2e/playwright/tests/snapshot.spec.ts-snapshots",
+        "store:Saved story screenshots"
       ],
       "inside": "Ladle workspace"
     },
     {
       "name": "Github Actions",
       "type": "servizio o API",
-      "what": "Installs workspace dependencies and Playwright browsers, then runs checks, build and tests on Windows and Ubuntu.",
+      "what": "Installs the workspace and the Playwright browsers and runs checks, build and tests on Windows and Ubuntu. On main it also runs the release.",
       "proof": [
         {
           "at": ".github/workflows/ci.yml:52",
@@ -232,7 +289,7 @@
       "position": "external",
       "registry": "github.actions",
       "family": "provider",
-      "role": "Workspace build and browser test automation",
+      "role": "Workspace build, browser tests and release automation",
       "mode": "GitHub Actions workflow"
     },
     {
@@ -265,6 +322,154 @@
       "family": "provider",
       "role": "Documentation search",
       "mode": "Docusaurus DocSearch"
+    },
+    {
+      "name": "Story network mocking",
+      "type": "funzionalità",
+      "what": "Mock Service Worker addon: the command copies the worker script to the public folder and the page starts the worker with the handlers of the story.",
+      "proof": [
+        {
+          "at": "packages/ladle/lib/app/src/msw.tsx:17",
+          "has": "setupWorker()"
+        }
+      ],
+      "members": [
+        "packages/ladle/lib/app/src/msw.tsx",
+        "packages/ladle/lib/cli/copy-msw-worker.js",
+        "packages/ladle/api/msw-node.js",
+        "store:Mock service worker file"
+      ],
+      "inside": "Ladle workspace"
+    },
+    {
+      "name": "Release automation",
+      "type": "funzionalità",
+      "what": "Release script and helpers that compile the types, swap the package exports, publish with Changesets and publish a next version at each push.",
+      "proof": [
+        {
+          "at": "release.sh:17",
+          "has": "changeset publish"
+        }
+      ],
+      "members": [
+        "release.sh",
+        "packages/ladle/scripts",
+        "packages/ladle/publish-next.js",
+        ".changeset",
+        "store:Compiled package",
+        "store:Package manifest backup"
+      ],
+      "inside": "Ladle workspace"
+    },
+    {
+      "name": "npm registry",
+      "type": "servizio o API",
+      "what": "Receives the released packages and the next version published at each push to main.",
+      "proof": [
+        {
+          "at": "packages/ladle/publish-next.js:22",
+          "has": "npm publish --tag next"
+        }
+      ],
+      "position": "external",
+      "registry": "npm",
+      "family": "provider",
+      "role": "Package publication",
+      "mode": "npm and Changesets publish commands with trusted publishing"
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "what": "Hosts the version pull request that Changesets opens from the pending changesets, and the tags and releases it creates when it publishes.",
+      "proof": [
+        {
+          "at": ".github/workflows/release.yml:51",
+          "has": "changesets/action@v1"
+        }
+      ],
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "Version pull requests, tags and releases",
+      "mode": "GitHub App token used by changesets/action"
+    },
+    {
+      "name": "Github Pages",
+      "type": "servizio o API",
+      "what": "Serves the pages branch that the documented manual deploy of the docs site pushes.",
+      "proof": [
+        {
+          "at": "packages/website/README.md:33",
+          "has": "`gh-pages` branch"
+        }
+      ],
+      "position": "external",
+      "registry": "github.pages",
+      "family": "provider",
+      "role": "Documentation hosting",
+      "mode": "docusaurus deploy"
+    },
+    {
+      "name": "Google Analytics",
+      "type": "servizio o API",
+      "what": "Counts the visits of the documentation site.",
+      "proof": [
+        {
+          "at": "packages/website/docusaurus.config.js:103",
+          "has": "googleAnalytics:"
+        }
+      ],
+      "position": "external",
+      "registry": "google.analytics",
+      "family": "provider",
+      "role": "Documentation analytics",
+      "mode": "Tag of the Docusaurus classic preset"
+    },
+    {
+      "name": "Vercel Remote Cache",
+      "type": "servizio o API",
+      "what": "Stores the results of the Turbo tasks that CI can reuse.",
+      "proof": [
+        {
+          "at": ".github/workflows/ci.yml:16",
+          "has": "TURBO_TEAM"
+        }
+      ],
+      "position": "external",
+      "registry": "vercel",
+      "family": "provider",
+      "role": "Build cache",
+      "mode": "Turborepo remote cache with a token from the repository secrets"
+    },
+    {
+      "name": "Microsoft Artifact Registry",
+      "type": "servizio o API",
+      "what": "Serves the Playwright image the development container starts from.",
+      "proof": [
+        {
+          "at": ".devcontainer/Dockerfile:2",
+          "has": "mcr.microsoft.com/playwright"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Container image registry",
+      "mode": "Image pull when the development container is built"
+    },
+    {
+      "name": "Development container",
+      "type": "altro",
+      "what": "Dev container for contributors: the Playwright image with git, zsh, npm and pnpm.",
+      "proof": [
+        {
+          "at": ".devcontainer/devcontainer.json:4",
+          "has": "\"dockerfile\": \"Dockerfile\""
+        }
+      ],
+      "members": [
+        ".devcontainer"
+      ],
+      "inside": "Ladle workspace"
     }
   ],
   "flows": [
@@ -326,6 +531,14 @@
         },
         {
           "from": "Web browser",
+          "to": "Development server",
+          "kind": "chiama",
+          "data": "Request the page, the modules and the public files",
+          "cite": "packages/ladle/lib/cli/vite-dev.js:94",
+          "has": "app.use(connectToKoa(vite.middlewares))"
+        },
+        {
+          "from": "Web browser",
           "to": "Ladle story browser",
           "kind": "attiva",
           "data": "Mount the React story browser",
@@ -359,9 +572,19 @@
         "Consumer story files",
         "Ladle story discovery",
         "Component developer",
-        "Web browser"
+        "Web browser",
+        "Page address",
+        "Project configuration"
       ],
       "arrows": [
+        {
+          "from": "Ladle story browser",
+          "to": "Ladle story discovery",
+          "kind": "chiama",
+          "data": "Request the generated story list module",
+          "cite": "packages/ladle/lib/cli/vite-plugin/vite-plugin.js:100",
+          "has": "async load(id)"
+        },
         {
           "from": "Consumer story files",
           "to": "Ladle story discovery",
@@ -372,23 +595,39 @@
         },
         {
           "from": "Ladle story discovery",
+          "to": "Ladle story discovery",
+          "kind": "trasforma",
+          "data": "Turn MDX sources into named story exports before parsing",
+          "cite": "packages/ladle/lib/cli/vite-plugin/parse/get-entry-data.js:39",
+          "has": "await mdxToStories(fileCode, entry, true)"
+        },
+        {
+          "from": "Project configuration",
+          "to": "Ladle story discovery",
+          "kind": "legge",
+          "data": "Provider, arguments and source header of .ladle/components",
+          "cite": "packages/ladle/lib/cli/vite-plugin/generate/get-components-import.js:54",
+          "has": "fs.readFileSync(firstFoundComponentsPath"
+        },
+        {
+          "from": "Ladle story discovery",
           "to": "Ladle story browser",
           "kind": "trasferisce",
-          "data": "Import generated story registry and provider",
-          "cite": "packages/ladle/lib/app/src/story.tsx:5",
-          "has": "from \"virtual:generated-list\""
+          "data": "Generated list of lazy stories, configuration and provider",
+          "cite": "packages/ladle/lib/cli/vite-plugin/vite-plugin.js:111",
+          "has": "return await getGeneratedList(entryData, configFolder, config)"
         },
         {
           "from": "Component developer",
           "to": "Ladle story browser",
           "kind": "attiva",
           "data": "Select a story in the navigation tree",
-          "cite": "packages/ladle/lib/app/src/sidebar/tree-view.tsx:291",
-          "has": "onClick={() => onItemClick(treeProps)}"
+          "cite": "packages/ladle/lib/app/src/sidebar/tree-view.tsx:277",
+          "has": "updateStory(treeProps.id)"
         },
         {
           "from": "Ladle story browser",
-          "to": "Web browser",
+          "to": "Page address",
           "kind": "scrive",
           "data": "Update the URL to reflect the selected story",
           "cite": "packages/ladle/lib/app/src/history.ts:50",
@@ -407,13 +646,368 @@
         {
           "node": "Ladle story browser",
           "kind": "controllo dell'interfaccia",
-          "what": "The browser loads the catalogue or the user selects a story."
+          "what": "The browser loads the catalogue."
+        },
+        {
+          "node": "Component developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "The developer selects a story in the tree."
         }
       ],
       "effects": [
         {
           "node": "Ladle story browser",
           "what": "The selected React story mounts and the document receives a readiness marker."
+        }
+      ]
+    },
+    {
+      "name": "Search the story tree",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Component developer",
+        "Ladle story browser"
+      ],
+      "entries": [
+        {
+          "node": "Component developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "The developer types in the search field, reached with a click or its hotkey."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Component developer",
+          "what": "The tree lists only the stories whose id contains the text."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Component developer",
+          "to": "Ladle story browser",
+          "kind": "attiva",
+          "data": "Text of the search field",
+          "cite": "packages/ladle/lib/app/src/sidebar/main.tsx:140",
+          "has": "setSearch(e.target.value)"
+        },
+        {
+          "from": "Ladle story browser",
+          "to": "Ladle story browser",
+          "kind": "trasforma",
+          "data": "Keep the stories whose id contains the text",
+          "cite": "packages/ladle/lib/app/src/sidebar/main.tsx:94",
+          "has": "story.includes(canonicalSearch)"
+        },
+        {
+          "from": "Ladle story browser",
+          "to": "Component developer",
+          "kind": "trasferisce",
+          "data": "Tree of the stories found",
+          "cite": "packages/ladle/lib/app/src/sidebar/main.tsx:145",
+          "has": "stories={filteredStories}"
+        }
+      ]
+    },
+    {
+      "name": "Move between stories with the hotkeys",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Component developer",
+        "Ladle story browser",
+        "Page address"
+      ],
+      "entries": [
+        {
+          "node": "Component developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "The developer presses a hotkey for the next or previous story or component."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Ladle story browser",
+          "what": "The page shows the new story and the tree puts the focus on it."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Component developer",
+          "to": "Ladle story browser",
+          "kind": "attiva",
+          "data": "Hotkey of the next story; the other three follow the same path",
+          "cite": "packages/ladle/lib/app/src/sidebar/tree-view.tsx:72",
+          "has": "config.hotkeys.nextStory"
+        },
+        {
+          "from": "Ladle story browser",
+          "to": "Ladle story browser",
+          "kind": "trasforma",
+          "data": "Open the story that follows in the filtered tree",
+          "cite": "packages/ladle/lib/app/src/sidebar/tree-view.tsx:66",
+          "has": "updateStory(story)"
+        },
+        {
+          "from": "Ladle story browser",
+          "to": "Page address",
+          "kind": "scrive",
+          "data": "Address of the new story",
+          "cite": "packages/ladle/lib/app/src/history.ts:50",
+          "has": "history.push(getHref(params))"
+        }
+      ]
+    },
+    {
+      "name": "Open another story from a story",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Component developer",
+        "Consumer story files",
+        "Ladle story browser",
+        "Page address"
+      ],
+      "entries": [
+        {
+          "node": "Component developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "The developer clicks an element whose handler comes from linkTo."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Ladle story browser",
+          "what": "The page shows the named story, with its controls, width and action log reset."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Component developer",
+          "to": "Consumer story files",
+          "kind": "attiva",
+          "data": "Click the link button of the story",
+          "cite": "packages/example/src/controls.stories.tsx:28",
+          "has": "linkTo(\"a11y--issues\")"
+        },
+        {
+          "from": "Consumer story files",
+          "to": "Ladle story browser",
+          "kind": "invia",
+          "data": "Id of the story to open",
+          "cite": "packages/ladle/lib/app/exports.ts:43",
+          "has": "type: ActionType.UpdateStory, value"
+        },
+        {
+          "from": "Ladle story browser",
+          "to": "Ladle story browser",
+          "kind": "trasforma",
+          "data": "Change the current story and reset its state",
+          "cite": "packages/ladle/lib/app/src/reducer.ts:26",
+          "has": "story: action.value"
+        },
+        {
+          "from": "Ladle story browser",
+          "to": "Page address",
+          "kind": "scrive",
+          "data": "Address of the new story",
+          "cite": "packages/ladle/lib/app/src/history.ts:50",
+          "has": "history.push(getHref(params))"
+        }
+      ]
+    },
+    {
+      "name": "Restore the catalogue with Back and Forward",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Web browser",
+        "Ladle story browser",
+        "Page address"
+      ],
+      "entries": [
+        {
+          "node": "Web browser",
+          "kind": "controllo dell'interfaccia",
+          "what": "The developer presses Back or Forward in the browser."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Ladle story browser",
+          "what": "The story, the addons and the controls return to the state of that address."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Web browser",
+          "to": "Ladle story browser",
+          "kind": "attiva",
+          "data": "Change of the browser history",
+          "cite": "packages/ladle/lib/app/src/app.tsx:134",
+          "has": "history.listen("
+        },
+        {
+          "from": "Page address",
+          "to": "Ladle story browser",
+          "kind": "legge",
+          "data": "Story, addon state and controls of the address",
+          "cite": "packages/ladle/lib/app/src/app.tsx:148",
+          "has": "getUrlState(location.search, globalState)"
+        },
+        {
+          "from": "Ladle story browser",
+          "to": "Ladle story browser",
+          "kind": "trasforma",
+          "data": "Replace the whole state of the page",
+          "cite": "packages/ladle/lib/app/src/app.tsx:150",
+          "has": "ActionType.UpdateAll"
+        }
+      ]
+    },
+    {
+      "name": "Fix the date a story sees",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Component developer",
+        "Ladle story browser",
+        "Consumer story files",
+        "Ladle story discovery",
+        "Web browser"
+      ],
+      "entries": [
+        {
+          "node": "Component developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "The developer opens a story whose metadata has mockDate."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Web browser",
+          "what": "new Date() and Date.now() of the page give the fixed date until a story without mockDate is opened."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Component developer",
+          "to": "Ladle story browser",
+          "kind": "attiva",
+          "data": "Select a story in the navigation tree",
+          "cite": "packages/ladle/lib/app/src/sidebar/tree-view.tsx:277",
+          "has": "updateStory(treeProps.id)"
+        },
+        {
+          "from": "Consumer story files",
+          "to": "Ladle story discovery",
+          "kind": "legge",
+          "data": "mockDate in the metadata of the story",
+          "cite": "packages/ladle/lib/cli/vite-plugin/parse/get-entry-data.js:37",
+          "has": "fs.readFileSync(path.join(IMPORT_ROOT, entry)"
+        },
+        {
+          "from": "Ladle story discovery",
+          "to": "Ladle story browser",
+          "kind": "trasferisce",
+          "data": "Metadata of the story",
+          "cite": "packages/ladle/lib/app/src/story.tsx:62",
+          "has": "storyDataMeta.mockDate"
+        },
+        {
+          "from": "Ladle story browser",
+          "to": "Web browser",
+          "kind": "scrive",
+          "data": "Replace the Date of the page with the fixed one",
+          "cite": "packages/ladle/lib/app/src/mock-date.ts:86",
+          "has": "Date = MockDate"
+        },
+        {
+          "from": "Ladle story browser",
+          "to": "Web browser",
+          "kind": "scrive",
+          "data": "Put the real Date back",
+          "cite": "packages/ladle/lib/app/src/mock-date.ts:92",
+          "has": "Date = RealDate"
+        }
+      ]
+    },
+    {
+      "name": "Show that a story is missing or fails",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Page address",
+        "Ladle story browser",
+        "Component developer",
+        "Consumer story files"
+      ],
+      "entries": [
+        {
+          "node": "Page address",
+          "kind": "controllo dell'interfaccia",
+          "what": "The opened address names a story id that does not exist."
+        },
+        {
+          "node": "Consumer story files",
+          "kind": "controllo dell'interfaccia",
+          "what": "The component of a story throws while it is drawn."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Component developer",
+          "what": "The page says that the story was not found, with links to the home, to GitHub and to the documentation. For a story that throws, the story area stays empty and the sidebar keeps working."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Page address",
+          "to": "Ladle story browser",
+          "kind": "legge",
+          "data": "Story id of the address",
+          "cite": "packages/ladle/lib/app/src/app.tsx:56",
+          "has": "getUrlState(location.search)"
+        },
+        {
+          "from": "Ladle story browser",
+          "to": "Component developer",
+          "kind": "trasferisce",
+          "data": "Page with the unknown story id",
+          "cite": "packages/ladle/lib/app/src/story.tsx:142",
+          "has": "<StoryNotFound activeStory={globalState.story} />"
+        },
+        {
+          "from": "Consumer story files",
+          "to": "Ladle story browser",
+          "kind": "trasferisce",
+          "data": "Component of the story, drawn inside an error boundary",
+          "cite": "packages/ladle/lib/app/src/story.tsx:140",
+          "has": "React.createElement(storyData.component)"
+        },
+        {
+          "from": "Ladle story browser",
+          "to": "Ladle story browser",
+          "kind": "trasforma",
+          "data": "Draw nothing after an error of the story",
+          "cite": "packages/ladle/lib/app/src/error-boundary.tsx:20",
+          "has": "return null"
         }
       ]
     },
@@ -447,6 +1041,14 @@
           "has": "await getEntryData("
         },
         {
+          "from": "Consumer story files",
+          "to": "Ladle story discovery",
+          "kind": "legge",
+          "data": "Read the sources again to compare the inventory",
+          "cite": "packages/ladle/lib/cli/vite-plugin/parse/get-entry-data.js:37",
+          "has": "fs.readFileSync(path.join(IMPORT_ROOT, entry)"
+        },
+        {
           "from": "Development server",
           "to": "Web browser",
           "kind": "trasferisce",
@@ -470,16 +1072,99 @@
       ]
     },
     {
-      "name": "Adjust story controls and sidebar width",
+      "name": "Hot update an edited story",
       "area": "funzioni principali",
       "types": [
-        "funzionale"
+        "tecnico"
+      ],
+      "nodes": [
+        "Consumer story files",
+        "Development server",
+        "Ladle story discovery",
+        "Ladle story browser",
+        "Story addons"
+      ],
+      "entries": [
+        {
+          "node": "Consumer story files",
+          "kind": "evento del sistema operativo",
+          "what": "A story file is saved while the development server watches."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Ladle story browser",
+          "what": "The new code replaces the old one without a full reload."
+        },
+        {
+          "node": "Story addons",
+          "what": "The accessibility report is computed again."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Consumer story files",
+          "to": "Development server",
+          "kind": "attiva",
+          "data": "Change seen while hot updates are on",
+          "cite": "packages/ladle/lib/cli/vite-dev.js:45",
+          "has": "hmr: config.noWatch ? false : hmr"
+        },
+        {
+          "from": "Development server",
+          "to": "Ladle story discovery",
+          "kind": "chiama",
+          "data": "Transform the changed story module",
+          "cite": "packages/ladle/lib/cli/vite-plugin/vite-plugin.js:68",
+          "has": "async transform(code, id)"
+        },
+        {
+          "from": "Ladle story discovery",
+          "to": "Ladle story browser",
+          "kind": "trasferisce",
+          "data": "Story module with the code that accepts the update",
+          "cite": "packages/ladle/lib/cli/vite-plugin/vite-plugin.js:88",
+          "has": "import.meta.hot.accept(() => {"
+        },
+        {
+          "from": "Ladle story browser",
+          "to": "Story addons",
+          "kind": "attiva",
+          "data": "Notify the subscribed addons",
+          "cite": "packages/ladle/lib/app/src/story-hmr.ts:5",
+          "has": "watchers.forEach((watcher) => watcher())"
+        }
+      ]
+    },
+    {
+      "name": "Adjust the controls of a story",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
       ],
       "nodes": [
         "Component developer",
         "Story addons",
         "Ladle story browser",
-        "Browser settings storage"
+        "Page address"
+      ],
+      "entries": [
+        {
+          "node": "Component developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "The developer changes the input of a story control."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Ladle story browser",
+          "what": "The story renders with the new argument."
+        },
+        {
+          "node": "Page address",
+          "what": "The address keeps the changed value and restores it when it is opened again."
+        }
       ],
       "arrows": [
         {
@@ -500,6 +1185,119 @@
         },
         {
           "from": "Ladle story browser",
+          "to": "Page address",
+          "kind": "scrive",
+          "data": "Changed values as arg-* parameters of the address",
+          "cite": "packages/ladle/lib/app/src/history.ts:76",
+          "has": "encodedParams[`arg-${argKey}`] = value"
+        },
+        {
+          "from": "Page address",
+          "to": "Ladle story browser",
+          "kind": "legge",
+          "data": "Values of the controls found in the address",
+          "cite": "packages/ladle/lib/app/src/args-provider.tsx:125",
+          "has": "getQuery(location.search, controls)"
+        }
+      ]
+    },
+    {
+      "name": "Change the theme, width, direction or mode of a story",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Component developer",
+        "Story addons",
+        "Ladle story browser",
+        "Web browser"
+      ],
+      "entries": [
+        {
+          "node": "Component developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "The developer uses a toolbar button or its hotkey."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Ladle story browser",
+          "what": "The story is drawn with the chosen theme, viewport width, direction or full screen."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Component developer",
+          "to": "Story addons",
+          "kind": "attiva",
+          "data": "Press the theme button or choose a width",
+          "cite": "packages/ladle/lib/app/src/addons/theme.tsx:42",
+          "has": "onClick={changeTheme}"
+        },
+        {
+          "from": "Story addons",
+          "to": "Ladle story browser",
+          "kind": "trasferisce",
+          "data": "New theme, or width, direction and mode, dispatched to the page state",
+          "cite": "packages/ladle/lib/app/src/addons/theme.tsx:30",
+          "has": "ActionType.UpdateTheme"
+        },
+        {
+          "from": "Ladle story browser",
+          "to": "Ladle story browser",
+          "kind": "trasforma",
+          "data": "Draw the story in an iframe of the chosen width",
+          "cite": "packages/ladle/lib/app/src/story.tsx:31",
+          "has": "<Frame"
+        },
+        {
+          "from": "Ladle story browser",
+          "to": "Web browser",
+          "kind": "scrive",
+          "data": "Theme attribute of the document",
+          "cite": "packages/ladle/lib/app/src/app.tsx:111",
+          "has": "setAttribute(\"data-theme\", globalState.theme)"
+        }
+      ]
+    },
+    {
+      "name": "Keep the sidebar width between visits",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Component developer",
+        "Ladle story browser",
+        "Browser settings storage"
+      ],
+      "entries": [
+        {
+          "node": "Component developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "The developer drags the edge of the sidebar."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Browser settings storage",
+          "what": "The width is saved under a key of the project and used at the next visit."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Component developer",
+          "to": "Ladle story browser",
+          "kind": "attiva",
+          "data": "Drag the resize handle",
+          "cite": "packages/ladle/lib/app/src/sidebar/main.tsx:120",
+          "has": "onMouseDown={(e) =>"
+        },
+        {
+          "from": "Ladle story browser",
           "to": "Browser settings storage",
           "kind": "scrive",
           "data": "Persist sidebar size by app ID",
@@ -514,23 +1312,319 @@
           "cite": "packages/ladle/lib/app/src/sidebar/main.tsx:32",
           "has": "getSettings().sidebarWidth"
         }
+      ]
+    },
+    {
+      "name": "Show the source code of a story",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Consumer story files",
+        "Ladle story discovery",
+        "Story addons",
+        "Component developer"
       ],
       "entries": [
         {
           "node": "Component developer",
           "kind": "controllo dell'interfaccia",
-          "what": "The user changes a story control or resizes the navigation panel."
+          "what": "The developer presses the source button or its hotkey."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Story addons",
+          "what": "A dialog shows the highlighted source at the lines of the story."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Consumer story files",
+          "to": "Ladle story discovery",
+          "kind": "legge",
+          "data": "Source text of the story file",
+          "cite": "packages/ladle/lib/cli/vite-plugin/parse/get-entry-data.js:37",
+          "has": "fs.readFileSync(path.join(IMPORT_ROOT, entry)"
+        },
+        {
+          "from": "Ladle story discovery",
+          "to": "Story addons",
+          "kind": "trasferisce",
+          "data": "Encoded source of each story in the generated list",
+          "cite": "packages/ladle/lib/cli/vite-plugin/generate/get-generated-list.js:18",
+          "has": "getStorySource(entryData, config.addons.source.enabled)"
+        },
+        {
+          "from": "Component developer",
+          "to": "Story addons",
+          "kind": "attiva",
+          "data": "Open the source dialog",
+          "cite": "packages/ladle/lib/app/src/addons/source.tsx:186",
+          "has": "onClick={() => {"
+        },
+        {
+          "from": "Story addons",
+          "to": "Story addons",
+          "kind": "trasforma",
+          "data": "Decode and highlight the source",
+          "cite": "packages/ladle/lib/app/src/addons/source.tsx:159",
+          "has": "decodeURIComponent(storySource[globalState.story])"
+        }
+      ]
+    },
+    {
+      "name": "Log the actions of a story",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Component developer",
+        "Ladle story browser",
+        "Story addons"
+      ],
+      "entries": [
+        {
+          "node": "Component developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "The developer triggers an event of the rendered component."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Story addons",
+          "what": "The action log lists each event with its name and data until it is cleared."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Component developer",
+          "to": "Ladle story browser",
+          "kind": "attiva",
+          "data": "Click the component of the story",
+          "cite": "e2e/addons/tests/action.spec.ts:6",
+          "has": ".click("
+        },
+        {
+          "from": "Ladle story browser",
+          "to": "Story addons",
+          "kind": "invia",
+          "data": "Name and event of the action",
+          "cite": "packages/ladle/lib/app/src/args-provider.tsx:33",
+          "has": "dispatch({"
+        },
+        {
+          "from": "Component developer",
+          "to": "Story addons",
+          "kind": "attiva",
+          "data": "Open the action log",
+          "cite": "packages/ladle/lib/app/src/addons/action.tsx:15",
+          "has": "onClick={() => setOpen(true)}"
+        }
+      ]
+    },
+    {
+      "name": "Check the accessibility of a story",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Component developer",
+        "Story addons",
+        "Ladle story browser"
+      ],
+      "entries": [
+        {
+          "node": "Component developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "The developer presses the accessibility button or its hotkey, where the addon is enabled."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Component developer",
+          "what": "A dialog lists the violations with their impact and the nodes."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Component developer",
+          "to": "Story addons",
+          "kind": "attiva",
+          "data": "Open the accessibility report",
+          "cite": "packages/ladle/lib/app/src/addons/a11y.tsx:141",
+          "has": "onClick={openReport}"
+        },
+        {
+          "from": "Ladle story browser",
+          "to": "Story addons",
+          "kind": "legge",
+          "data": "Rendered main element, analysed by axe-core",
+          "cite": "packages/ladle/lib/app/src/addons/a11y.tsx:26",
+          "has": "axe.default.run("
+        },
+        {
+          "from": "Story addons",
+          "to": "Component developer",
+          "kind": "trasferisce",
+          "data": "Report with the violations",
+          "cite": "packages/ladle/lib/app/src/addons/a11y.tsx:156",
+          "has": "<AxeReport reportFinished={reportFinished} violations={violations} />"
+        }
+      ]
+    },
+    {
+      "name": "Mock the network requests of a story",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Project configuration",
+        "Story network mocking",
+        "Ladle story browser",
+        "Web browser"
+      ],
+      "entries": [
+        {
+          "node": "Project configuration",
+          "kind": "avvio di un processo",
+          "what": "The command runs with the msw addon enabled in the configuration."
         }
       ],
       "effects": [
         {
           "node": "Ladle story browser",
-          "what": "The addon updates control state and the browser retains the catalogue's sidebar width."
+          "what": "The story receives the answers of its handlers instead of the network."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Project configuration",
+          "to": "Story network mocking",
+          "kind": "attiva",
+          "data": "Enabled msw addon and public folder",
+          "cite": "packages/ladle/lib/cli/vite-base.js:182",
+          "has": "copyMswWorker(config.publicDir || \"\")"
+        },
+        {
+          "from": "Story network mocking",
+          "to": "Story network mocking",
+          "kind": "trasforma",
+          "data": "Copy the worker script into the public folder",
+          "cite": "packages/ladle/lib/cli/copy-msw-worker.js:32",
+          "has": "await copyFile("
+        },
+        {
+          "from": "Ladle story browser",
+          "to": "Story network mocking",
+          "kind": "chiama",
+          "data": "Handlers of the story or of its file",
+          "cite": "packages/ladle/lib/app/src/compose-enhancers.tsx:53",
+          "has": "<Msw msw={mswHandlers}>"
+        },
+        {
+          "from": "Story network mocking",
+          "to": "Web browser",
+          "kind": "attiva",
+          "data": "Start the service worker",
+          "cite": "packages/ladle/lib/app/src/msw.tsx:20",
+          "has": ".start({"
+        },
+        {
+          "from": "Story network mocking",
+          "to": "Ladle story browser",
+          "kind": "trasferisce",
+          "data": "Answer of the handler to the request of the story",
+          "cite": "e2e/msw/src/posts.stories.tsx:64",
+          "has": "msw.HttpResponse.json("
         }
       ]
     },
     {
-      "name": "Read the story manifest",
+      "name": "Report a story discovery failure",
+      "area": "funzioni principali",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Ladle story browser",
+        "Ladle story discovery",
+        "Consumer story files",
+        "Component developer",
+        "Ladle CLI and API"
+      ],
+      "entries": [
+        {
+          "node": "Ladle story browser",
+          "kind": "controllo dell'interfaccia",
+          "what": "The page or the build asks for the generated story list."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Component developer",
+          "what": "The terminal and the page show the error; a production run stops with exit code 1."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Ladle story browser",
+          "to": "Ladle story discovery",
+          "kind": "chiama",
+          "data": "Request the generated story list module",
+          "cite": "packages/ladle/lib/cli/vite-plugin/vite-plugin.js:100",
+          "has": "async load(id)"
+        },
+        {
+          "from": "Consumer story files",
+          "to": "Ladle story discovery",
+          "kind": "legge",
+          "data": "Source with a syntax error, a duplicate story id or unsupported metadata",
+          "cite": "packages/ladle/lib/cli/vite-plugin/parse/get-entry-data.js:37",
+          "has": "fs.readFileSync(path.join(IMPORT_ROOT, entry)"
+        },
+        {
+          "from": "Ladle story discovery",
+          "to": "Component developer",
+          "kind": "invia",
+          "data": "Error message in the terminal",
+          "cite": "packages/ladle/lib/cli/vite-plugin/vite-plugin.js:113",
+          "has": "Story discovering failed"
+        },
+        {
+          "from": "Ladle story discovery",
+          "to": "Ladle CLI and API",
+          "kind": "attiva",
+          "data": "Stop the process in production mode",
+          "cite": "packages/ladle/lib/cli/vite-plugin/vite-plugin.js:117",
+          "has": "process.exit(1)"
+        },
+        {
+          "from": "Ladle story discovery",
+          "to": "Ladle story browser",
+          "kind": "trasferisce",
+          "data": "Empty story list with the error message",
+          "cite": "packages/ladle/lib/cli/vite-plugin/vite-plugin.js:119",
+          "has": "defaultListModule(e.message)"
+        },
+        {
+          "from": "Ladle story browser",
+          "to": "Component developer",
+          "kind": "trasferisce",
+          "data": "Error page in place of the story",
+          "cite": "packages/ladle/lib/app/src/app.tsx:176",
+          "has": "<NoStoriesError error={errorMessage} />"
+        }
+      ]
+    },
+    {
+      "name": "Compare visual snapshots of every story",
       "area": "funzioni principali",
       "types": [
         "tecnico"
@@ -539,8 +1633,10 @@
         "Unit and browser tests",
         "Development server",
         "Ladle story discovery",
+        "Consumer story files",
         "Ladle story browser",
-        "Web browser"
+        "Web browser",
+        "Saved story screenshots"
       ],
       "arrows": [
         {
@@ -558,6 +1654,14 @@
           "data": "Generate metadata from current entries",
           "cite": "packages/ladle/lib/cli/vite-dev.js:69",
           "has": "await getEntryData("
+        },
+        {
+          "from": "Consumer story files",
+          "to": "Ladle story discovery",
+          "kind": "legge",
+          "data": "Sources of the matched stories",
+          "cite": "packages/ladle/lib/cli/vite-plugin/parse/get-entry-data.js:37",
+          "has": "fs.readFileSync(path.join(IMPORT_ROOT, entry)"
         },
         {
           "from": "Development server",
@@ -582,24 +1686,117 @@
           "data": "Wait for the story readiness marker",
           "cite": "e2e/playwright/tests/snapshot.spec.ts:29",
           "has": "page.waitForSelector(\"[data-storyloaded]\")"
+        },
+        {
+          "from": "Web browser",
+          "to": "Unit and browser tests",
+          "kind": "trasferisce",
+          "data": "Screenshot of the story, compared with the saved one",
+          "cite": "e2e/playwright/tests/snapshot.spec.ts:31",
+          "has": "toHaveScreenshot("
+        },
+        {
+          "from": "Saved story screenshots",
+          "to": "Unit and browser tests",
+          "kind": "legge",
+          "data": "Saved picture of the story for this platform",
+          "cite": "e2e/playwright/tests/snapshot.spec.ts:31",
+          "has": "toHaveScreenshot("
+        },
+        {
+          "from": "Unit and browser tests",
+          "to": "Saved story screenshots",
+          "kind": "scrive",
+          "data": "New pictures, only with the test:update script",
+          "cite": "e2e/playwright/package.json:15",
+          "has": "playwright test -u"
         }
       ],
       "entries": [
         {
           "node": "Unit and browser tests",
           "kind": "avvio di un processo",
-          "what": "A browser test obtains the list of story IDs from the local metadata URL."
+          "what": "The Playwright suite asks the running catalogue for the list of its stories."
         }
       ],
       "effects": [
         {
           "node": "Unit and browser tests",
-          "what": "The snapshot fixture creates a test for each eligible story and waits for the story to load before capture."
+          "what": "Each story that is not marked as skipped is compared with its saved screenshot."
         }
       ]
     },
     {
-      "name": "Build and serve the production catalogue",
+      "name": "Read the story metadata from the JavaScript API",
+      "area": "funzioni principali",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Component developer",
+        "Ladle CLI and API",
+        "Project configuration",
+        "Ladle story discovery",
+        "Consumer story files"
+      ],
+      "entries": [
+        {
+          "node": "Component developer",
+          "kind": "avvio di un processo",
+          "what": "A script of the project imports @ladle/react/meta."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Component developer",
+          "what": "The script receives the same metadata object that the server and the build expose as meta.json."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Component developer",
+          "to": "Ladle CLI and API",
+          "kind": "chiama",
+          "data": "Call the metadata function",
+          "cite": "e2e/programmatic/get-meta.js:3",
+          "has": "getMeta()"
+        },
+        {
+          "from": "Ladle CLI and API",
+          "to": "Project configuration",
+          "kind": "chiama",
+          "data": "Resolve the story glob",
+          "cite": "packages/ladle/lib/cli/get-meta.js:9",
+          "has": "await applyCLIConfig(params)"
+        },
+        {
+          "from": "Ladle CLI and API",
+          "to": "Ladle story discovery",
+          "kind": "chiama",
+          "data": "Parse the matched stories",
+          "cite": "packages/ladle/lib/cli/get-meta.js:10",
+          "has": "await getEntryData("
+        },
+        {
+          "from": "Consumer story files",
+          "to": "Ladle story discovery",
+          "kind": "legge",
+          "data": "Sources of the matched stories",
+          "cite": "packages/ladle/lib/cli/vite-plugin/parse/get-entry-data.js:37",
+          "has": "fs.readFileSync(path.join(IMPORT_ROOT, entry)"
+        },
+        {
+          "from": "Ladle CLI and API",
+          "to": "Component developer",
+          "kind": "trasferisce",
+          "data": "Metadata object",
+          "cite": "packages/ladle/lib/cli/get-meta.js:16",
+          "has": "return meta"
+        }
+      ]
+    },
+    {
+      "name": "Build the static story catalogue",
       "area": "esercizio",
       "types": [
         "funzionale",
@@ -608,9 +1805,24 @@
       "nodes": [
         "Component developer",
         "Ladle CLI and API",
+        "Project configuration",
         "Production build and preview",
+        "Ladle story discovery",
         "Static catalogue and metadata",
-        "Web browser"
+        "Consumer story files"
+      ],
+      "entries": [
+        {
+          "node": "Component developer",
+          "kind": "avvio di un processo",
+          "what": "The developer runs ladle build in the project."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Static catalogue and metadata",
+          "what": "The output folder holds the static site and meta.json, ready to be hosted."
+        }
       ],
       "arrows": [
         {
@@ -623,6 +1835,14 @@
         },
         {
           "from": "Ladle CLI and API",
+          "to": "Project configuration",
+          "kind": "chiama",
+          "data": "Resolve effective Ladle options",
+          "cite": "packages/ladle/lib/cli/build.js:22",
+          "has": "await applyCLIConfig(params)"
+        },
+        {
+          "from": "Ladle CLI and API",
           "to": "Production build and preview",
           "kind": "chiama",
           "data": "Invoke the production Vite build",
@@ -631,19 +1851,89 @@
         },
         {
           "from": "Production build and preview",
+          "to": "Ladle story discovery",
+          "kind": "chiama",
+          "data": "Parse the stories for the metadata file",
+          "cite": "packages/ladle/lib/cli/build.js:24",
+          "has": "await getEntryData("
+        },
+        {
+          "from": "Consumer story files",
+          "to": "Ladle story discovery",
+          "kind": "legge",
+          "data": "Sources of the matched stories",
+          "cite": "packages/ladle/lib/cli/vite-plugin/parse/get-entry-data.js:37",
+          "has": "fs.readFileSync(path.join(IMPORT_ROOT, entry)"
+        },
+        {
+          "from": "Production build and preview",
+          "to": "Static catalogue and metadata",
+          "kind": "scrive",
+          "data": "Bundle of the site in the output folder",
+          "cite": "packages/ladle/lib/cli/vite-prod.js:32",
+          "has": "await build(viteConfig)"
+        },
+        {
+          "from": "Production build and preview",
           "to": "Static catalogue and metadata",
           "kind": "scrive",
           "data": "Write meta.json next to the bundle",
-          "cite": "packages/ladle/lib/cli/build.js:31",
-          "has": "config.outDir, \"meta.json\""
+          "cite": "packages/ladle/lib/cli/build.js:30",
+          "has": "await fs.writeFile("
+        }
+      ]
+    },
+    {
+      "name": "Preview the built catalogue",
+      "area": "esercizio",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Component developer",
+        "Ladle CLI and API",
+        "Production build and preview",
+        "Static catalogue and metadata",
+        "Web browser"
+      ],
+      "entries": [
+        {
+          "node": "Component developer",
+          "kind": "avvio di un processo",
+          "what": "The developer runs ladle preview after a build."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Web browser",
+          "what": "The preview server serves the built site and its metadata, on port 8080 by default."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Component developer",
+          "to": "Ladle CLI and API",
+          "kind": "chiama",
+          "data": "Run the preview command",
+          "cite": "packages/website/docs/setup.mdx:117",
+          "has": "pnpm ladle preview"
+        },
+        {
+          "from": "Ladle CLI and API",
+          "to": "Production build and preview",
+          "kind": "chiama",
+          "data": "Start the preview server",
+          "cite": "packages/ladle/lib/cli/preview.js:13",
+          "has": "await vitePreview(config, configFolder)"
         },
         {
           "from": "Static catalogue and metadata",
           "to": "Production build and preview",
           "kind": "legge",
-          "data": "Use the configured directory for preview assets",
-          "cite": "packages/ladle/lib/cli/vite-preview.js:19",
-          "has": "path.join(process.cwd(), config.outDir)"
+          "data": "Serve the files of the output folder",
+          "cite": "packages/ladle/lib/cli/vite-preview.js:49",
+          "has": "await preview(viteConfig)"
         },
         {
           "from": "Production build and preview",
@@ -652,19 +1942,6 @@
           "data": "Open the preview URL when enabled",
           "cite": "packages/ladle/lib/cli/vite-preview.js:67",
           "has": "openBrowser(serverUrl)"
-        }
-      ],
-      "entries": [
-        {
-          "node": "Component developer",
-          "kind": "avvio di un processo",
-          "what": "The developer builds story assets and starts preview from the same package root."
-        }
-      ],
-      "effects": [
-        {
-          "node": "Web browser",
-          "what": "The preview server hosts the built web catalogue and static metadata."
         }
       ]
     },
@@ -679,7 +1956,8 @@
         "Ladle workspace",
         "Production build and preview",
         "Unit and browser tests",
-        "Development server"
+        "Development server",
+        "Vercel Remote Cache"
       ],
       "arrows": [
         {
@@ -689,6 +1967,14 @@
           "data": "Install the frozen pnpm dependency graph",
           "cite": ".github/workflows/ci.yml:37",
           "has": "pnpm install --frozen-lockfile"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Vercel Remote Cache",
+          "kind": "usa",
+          "data": "Token of the task cache used by build and test",
+          "cite": ".github/workflows/ci.yml:15",
+          "has": "secrets.TURBO_TOKEN"
         },
         {
           "from": "Github Actions",
@@ -738,6 +2024,233 @@
       ]
     },
     {
+      "name": "Prepare the development container",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Component developer",
+        "Development container",
+        "Microsoft Artifact Registry",
+        "GitHub",
+        "npm registry"
+      ],
+      "entries": [
+        {
+          "node": "Component developer",
+          "kind": "avvio di un processo",
+          "what": "A contributor opens the repository in its dev container."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Development container",
+          "what": "The container has the Playwright browsers, git, npm 8 and pnpm 9. The workspace is still to be installed."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Component developer",
+          "to": "Development container",
+          "kind": "attiva",
+          "data": "Build the image of the dev container",
+          "cite": ".devcontainer/devcontainer.json:4",
+          "has": "\"dockerfile\": \"Dockerfile\""
+        },
+        {
+          "from": "Microsoft Artifact Registry",
+          "to": "Development container",
+          "kind": "legge",
+          "data": "Playwright base image",
+          "cite": ".devcontainer/Dockerfile:2",
+          "has": "mcr.microsoft.com/playwright"
+        },
+        {
+          "from": "GitHub",
+          "to": "Development container",
+          "kind": "legge",
+          "data": "oh-my-zsh installer",
+          "cite": ".devcontainer/Dockerfile:27",
+          "has": "raw.githubusercontent.com"
+        },
+        {
+          "from": "npm registry",
+          "to": "Development container",
+          "kind": "legge",
+          "data": "npm and pnpm",
+          "cite": ".devcontainer/Dockerfile:63",
+          "has": "npm install --location=global"
+        }
+      ]
+    },
+    {
+      "name": "Publish a release to npm",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "GitHub",
+        "Release automation",
+        "npm registry"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "A push to main starts the release workflow."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "While changesets are pending, a pull request collects the new version and changelog."
+        },
+        {
+          "node": "npm registry",
+          "what": "Once that pull request is merged, the new version of @ladle/react is published."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Open or update the version pull request",
+          "cite": ".github/workflows/release.yml:51",
+          "has": "changesets/action@v1"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Release automation",
+          "kind": "attiva",
+          "data": "Run the release script when no changeset is pending",
+          "cite": ".github/workflows/release.yml:53",
+          "has": "publish: pnpm release"
+        },
+        {
+          "from": "Release automation",
+          "to": "Release automation",
+          "kind": "trasforma",
+          "data": "Point the package exports to the compiled types",
+          "cite": "release.sh:11",
+          "has": "update-package-types.js"
+        },
+        {
+          "from": "Release automation",
+          "to": "Release automation",
+          "kind": "trasforma",
+          "data": "Compile the app and its types",
+          "cite": "release.sh:14",
+          "has": "pnpm --filter @ladle/react types"
+        },
+        {
+          "from": "Release automation",
+          "to": "npm registry",
+          "kind": "invia",
+          "data": "Versioned package",
+          "cite": "release.sh:17",
+          "has": "changeset publish"
+        }
+      ]
+    },
+    {
+      "name": "Publish a next version at each push to main",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Release automation",
+        "npm registry"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "A push to main reaches the last step of the release workflow."
+        }
+      ],
+      "effects": [
+        {
+          "node": "npm registry",
+          "what": "A version named after the commit is published under the next tag. A refused publication is only logged."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Release automation",
+          "kind": "attiva",
+          "data": "Compile the types and run the next publication",
+          "cite": ".github/workflows/release.yml:58",
+          "has": "./publish-next.js"
+        },
+        {
+          "from": "Release automation",
+          "to": "Release automation",
+          "kind": "trasforma",
+          "data": "Version built from the short commit hash",
+          "cite": "packages/ladle/publish-next.js:11",
+          "has": "0.0.0-next-"
+        },
+        {
+          "from": "Release automation",
+          "to": "npm registry",
+          "kind": "invia",
+          "data": "Package under the next tag",
+          "cite": "packages/ladle/publish-next.js:22",
+          "has": "npm publish --tag next"
+        }
+      ]
+    },
+    {
+      "name": "Deploy the documentation site",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Component developer",
+        "Documentation website",
+        "Github Pages"
+      ],
+      "entries": [
+        {
+          "node": "Component developer",
+          "kind": "avvio di un processo",
+          "what": "A maintainer runs the deploy script of the website by hand."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Github Pages",
+          "what": "The built site is on the branch that GitHub Pages serves."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Component developer",
+          "to": "Documentation website",
+          "kind": "attiva",
+          "data": "Run the deploy script with a GitHub user",
+          "cite": "packages/website/README.md:30",
+          "has": "pnpm deploy"
+        },
+        {
+          "from": "Documentation website",
+          "to": "Github Pages",
+          "kind": "invia",
+          "data": "Built site pushed to the pages branch",
+          "cite": "packages/website/package.json:10",
+          "has": "docusaurus deploy"
+        }
+      ]
+    },
+    {
       "name": "Search the documentation",
       "area": "integrazioni esterne",
       "types": [
@@ -753,9 +2266,9 @@
           "from": "Component developer",
           "to": "Documentation website",
           "kind": "attiva",
-          "data": "Use the documentation site",
-          "cite": "packages/website/package.json:7",
-          "has": "docusaurus start"
+          "data": "Search from the docs site",
+          "cite": "packages/website/docusaurus.config.js:41",
+          "has": "searchPagePath: \"search\""
         },
         {
           "from": "Documentation website",
@@ -777,6 +2290,50 @@
         {
           "node": "Documentation website",
           "what": "Docusaurus uses the configured hosted search index for documentation results."
+        }
+      ]
+    },
+    {
+      "name": "Count the visits of the documentation",
+      "area": "integrazioni esterne",
+      "types": [
+        "tecnico",
+        "dati"
+      ],
+      "nodes": [
+        "Component developer",
+        "Documentation website",
+        "Google Analytics"
+      ],
+      "entries": [
+        {
+          "node": "Component developer",
+          "kind": "controllo dell'interfaccia",
+          "what": "A reader opens a page of the documentation site."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Google Analytics",
+          "what": "The page view is sent with the address of the reader shortened."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Component developer",
+          "to": "Documentation website",
+          "kind": "attiva",
+          "data": "Open the documentation",
+          "cite": "packages/website/docusaurus.config.js:57",
+          "has": "to: \"docs/\""
+        },
+        {
+          "from": "Documentation website",
+          "to": "Google Analytics",
+          "kind": "invia",
+          "data": "Page view with a shortened address",
+          "cite": "packages/website/docusaurus.config.js:103",
+          "has": "googleAnalytics:"
         }
       ]
     }
@@ -866,7 +2423,15 @@
   "gaps": [
     {
       "what": "Workspace member without a package",
-      "why": "e2e/commonjs is listed in workspace configuration. This commit has neither its package manifest nor a pnpm lockfile importer."
+      "why": "e2e/commonjs is listed at pnpm-workspace.yaml:7 and package.json:24. This commit tracks no file under that folder and pnpm-lock.yaml has no importer for it."
+    },
+    {
+      "what": "Where the production docs site is hosted",
+      "why": "The site address is set at packages/website/docusaurus.config.js:4, but no workflow deploys it and there is no CNAME or host configuration. The only declared deployment is the manual script for the GitHub Pages branch (packages/website/README.md:27-33)."
+    },
+    {
+      "what": "Whether Google Analytics still accepts the page views",
+      "why": "The preset is configured with an identifier of the old Universal Analytics form (packages/website/docusaurus.config.js:104). Only a run of the built site against the service can tell."
     }
   ],
   "areas": [

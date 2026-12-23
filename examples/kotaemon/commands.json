@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "kotaemon",
   "commit": "9ad3e4e49aa35b8acddd235918a5d9753c1cfdf9",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -61,7 +61,11 @@
           }
         ]
       },
-      "note": "Activate the environment in the current shell before the documented editable installs."
+      "note": "Activate the environment in the current shell before the documented editable installs.",
+      "also_in": [
+        "docs/development/contributing.md:17",
+        "libs/kotaemon/README.md:22"
+      ]
     },
     {
       "kind": "prepares",
@@ -179,7 +183,10 @@
             "at": ".github/workflows/unit-test.yaml:59"
           }
         ]
-      }
+      },
+      "also_in": [
+        "Dockerfile:49"
+      ]
     },
     {
       "kind": "starts",
@@ -234,12 +241,16 @@
             "name": "Local .env based on the documented template for first-run settings",
             "at": "README.md:171"
           }
+        ],
+        "env": [
+          {
+            "name": "GRADIO_TEMP_DIR",
+            "at": "app.py:7"
+          }
         ]
       },
-      "also_in": [
-        "launch.sh:21"
-      ],
-      "note": "Run activation and python in the same shell. The documented Conda install path is an alternative."
+      "note": "Run activation and python in the same shell. The documented Conda install path is an alternative. No line passes a port to launch(): Gradio chooses it, or takes GRADIO_SERVER_PORT.",
+      "evidence": "app.py:18"
     },
     {
       "kind": "starts",
@@ -278,7 +289,8 @@
           }
         ]
       },
-      "note": "The main-full tag tracks the upstream branch."
+      "note": "The image tag main-full is the branch tag of the metadata step (.github/workflows/build-push-docker.yaml:77); that workflow has no branch push trigger, so only a manual run on main moves it.",
+      "configured_in": ".github/workflows/build-push-docker.yaml:29"
     },
     {
       "kind": "starts",
@@ -319,44 +331,7 @@
           }
         ]
       },
-      "note": "The main-lite tag tracks the upstream branch."
-    },
-    {
-      "kind": "builds",
-      "unit": null,
-      "root": ".",
-      "argv": [],
-      "declared_in": ".github/workflows/build-push-docker.yaml:95",
-      "has": "docker/build-push-action@v6",
-      "source": "ci",
-      "grade": "dichiarato",
-      "what": "Build lite, full and Ollama container variants for amd64 and arm64.",
-      "in_daodan": "not measured",
-      "whole_system": true,
-      "interface": "Kotaemon web app",
-      "launcher": {
-        "tool": "docker/build-push-action@v6",
-        "workflow": ".github/workflows/build-push-docker.yaml",
-        "target": "${{ matrix.target }}",
-        "platforms": [
-          "linux/amd64",
-          "linux/arm64"
-        ],
-        "file": "Dockerfile"
-      },
-      "needs": {
-        "tools": [
-          {
-            "name": "Docker Buildx",
-            "at": ".github/workflows/build-push-docker.yaml:68"
-          },
-          {
-            "name": "QEMU for cross-platform builds",
-            "at": ".github/workflows/build-push-docker.yaml:61"
-          }
-        ]
-      },
-      "note": "This CI step also publishes its output when the workflow runs with registry authorization."
+      "note": "The image tag main-lite is a branch tag too: only a manual run of the image workflow on main moves it. Step 2 of the same README section, for newer Mac computers."
     },
     {
       "kind": "tests",
@@ -382,6 +357,15 @@
             "--no-cache"
           ],
           "declared_in": ".github/workflows/unit-test.yaml:93"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "source",
+            ".venv/bin/activate"
+          ],
+          "declared_in": ".github/workflows/unit-test.yaml:111",
+          "shell": true
         }
       ],
       "env": {
@@ -395,11 +379,13 @@
           }
         ]
       },
+      "scope": "unit",
+      "configured_in": "libs/kotaemon/pytest.ini:3",
       "also_in": [
-        ".github/workflows/unit-test.yaml:111",
-        ".github/workflows/unit-test.yaml:113"
+        "docs/development/contributing.md:42",
+        "libs/kotaemon/README.md:48"
       ],
-      "scope": "unit"
+      "note": "The two documents write pytest tests in libs/kotaemon, the testpaths of pytest.ini. Tests of haystack, SBert, FastEmbed, Cohere, VoyageAI, llama-cpp, unstructured and PaddleOCR are skipped when their package is missing."
     },
     {
       "kind": "starts",
@@ -419,7 +405,20 @@
       "port": 7860,
       "port_in": "libs/kotaemon/kotaemon/cli.py:119",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "files": [
+          {
+            "name": "The YAML config written by kotaemon promptui export",
+            "at": "docs/development/utilities.md:40"
+          }
+        ]
+      },
+      "also_in": [
+        "docs/development/utilities.md:27"
+      ],
+      "note": "Options at libs/kotaemon/kotaemon/cli.py:51: --share, --username, --password, --appname and --port. The port default is GRADIO_SERVER_PORT, else 7860. The help text calls the program kh, but the package declares only kotaemon (libs/kotaemon/pyproject.toml:118).",
+      "configured_in": "libs/kotaemon/pyproject.toml:118"
     },
     {
       "kind": "tests",
@@ -436,7 +435,8 @@
       "evidence": "libs/ktem/ktem_tests/test_conversation.py:51",
       "what": "Runs the pytest tests in ktem_tests of the ktem package.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "CI does not run this suite: the workflow enters only libs/kotaemon. ktem_tests/test_qa.py:6 imports ReaderIndexingPipeline from a module named index that is not in the repository, so its collection must fail; test_conversation.py and test_mcp_manager.py stand alone."
     },
     {
       "kind": "starts",
@@ -460,7 +460,28 @@
       "surface": "web",
       "port": 7860,
       "port_in": "launch.sh:7",
-      "interface": "Kotaemon web app"
+      "interface": "Kotaemon web app",
+      "note": "Image path /app/launch.sh; the image working directory is /app (Dockerfile:30) and .env.example is copied there as .env (Dockerfile:44).",
+      "needs": {
+        "env": [
+          {
+            "name": "KH_DEMO_MODE",
+            "at": "launch.sh:11"
+          },
+          {
+            "name": "KH_SSO_ENABLED",
+            "at": "launch.sh:16"
+          },
+          {
+            "name": "GRADIO_SERVER_NAME",
+            "at": "launch.sh:3"
+          },
+          {
+            "name": "GRADIO_SERVER_PORT",
+            "at": "launch.sh:6"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -478,14 +499,39 @@
       "grade": "dichiarato",
       "declared_in": "launch.sh:14",
       "has": "sso_app_demo:app",
-      "what": "Serves the demo application with Uvicorn using the configured Gradio bind address and port.",
+      "what": "Serves the demo application with Uvicorn when KH_DEMO_MODE is true, without user management and LightRAG, with a Google sign-in of its own.",
       "in_daodan": "not measured",
       "shell": true,
       "inside": "Dockerfile:56",
       "surface": "web",
       "port": 7860,
       "port_in": "launch.sh:7",
-      "interface": "Kotaemon web app"
+      "interface": "Kotaemon web app",
+      "env": {
+        "GR_FILE_ROOT_PATH": "/app",
+        "KH_FEATURE_USER_MANAGEMENT": "false",
+        "USE_LIGHTRAG": "false"
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "KH_DEMO_MODE",
+            "at": "launch.sh:11"
+          },
+          {
+            "name": "GOOGLE_CLIENT_ID",
+            "at": "sso_app_demo.py:22"
+          },
+          {
+            "name": "GOOGLE_CLIENT_SECRET",
+            "at": "sso_app_demo.py:23"
+          },
+          {
+            "name": "SECRET_KEY",
+            "at": "sso_app_demo.py:24"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -503,14 +549,38 @@
       "grade": "dichiarato",
       "declared_in": "launch.sh:18",
       "has": "sso_app:app",
-      "what": "Serves the single sign-on application with Uvicorn using the configured Gradio bind address and port.",
+      "what": "Serves the single sign-on application with Uvicorn when KH_SSO_ENABLED is true: Google by default, Keycloak when AUTHENTICATION_METHOD says so.",
       "in_daodan": "not measured",
       "shell": true,
       "inside": "Dockerfile:56",
       "surface": "web",
       "port": 7860,
       "port_in": "launch.sh:7",
-      "interface": "Kotaemon web app"
+      "interface": "Kotaemon web app",
+      "env": {
+        "GR_FILE_ROOT_PATH": "/app",
+        "KH_SSO_ENABLED": "true"
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "KH_SSO_ENABLED",
+            "at": "launch.sh:16"
+          },
+          {
+            "name": "AUTHENTICATION_METHOD",
+            "at": "sso_app.py:11"
+          },
+          {
+            "name": "GOOGLE_CLIENT_ID",
+            "at": "sso_app.py:19"
+          },
+          {
+            "name": "KEYCLOAK_SERVER_URL",
+            "at": "sso_app.py:23"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -524,7 +594,7 @@
       "grade": "dichiarato",
       "declared_in": "launch.sh:21",
       "has": ".venv/bin/python app.py",
-      "what": "Starts the standard application after launching the Ollama server in the background.",
+      "what": "Starts the standard application of the container, after asking the shell to run the Ollama server in the background.",
       "in_daodan": "not measured",
       "before": [
         {
@@ -540,7 +610,8 @@
       "surface": "web",
       "port": 7860,
       "port_in": "launch.sh:7",
-      "interface": "Kotaemon web app"
+      "interface": "Kotaemon web app",
+      "note": "Only the ollama image installs the ollama program (Dockerfile:119); in the other images the background command finds nothing and the application starts all the same."
     },
     {
       "kind": "deploys",
@@ -559,8 +630,28 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/auto-bump-and-release.yaml:46",
       "has": "softprops/action-gh-release@v2",
-      "what": "Create or update a GitHub release.",
-      "in_daodan": "not measured"
+      "what": "Publishes the GitHub Release of the new version tag, with kotaemon-app.zip and generated notes, marked as latest; on every push to main that yields a new tag.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "zip",
+            "-r",
+            "kotaemon-app.zip",
+            "kotaemon-app"
+          ],
+          "declared_in": ".github/workflows/auto-bump-and-release.yaml:43"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/auto-bump-and-release.yaml:50"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -572,13 +663,1645 @@
         "tool": "github-actions",
         "type": "docker/build-push-action@v6",
         "job": "build",
-        "step": 8
+        "step": 8,
+        "workflow": ".github/workflows/build-push-docker.yaml",
+        "target": "${{ matrix.target }}",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ],
+        "file": "Dockerfile"
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build-push-docker.yaml:95",
       "has": "docker/build-push-action@v6",
-      "what": "Build and push the container image.",
+      "what": "Builds the lite, full and ollama targets for linux/amd64 and linux/arm64 and pushes them to the GitHub container registry ghcr.io, on a created release, a version tag or by hand.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker Buildx",
+            "at": ".github/workflows/build-push-docker.yaml:68"
+          },
+          {
+            "name": "QEMU for cross-platform builds",
+            "at": ".github/workflows/build-push-docker.yaml:61"
+          }
+        ],
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/build-push-docker.yaml:92"
+          }
+        ]
+      },
+      "note": "push is true for every run (line 99). The matrix has no paddle target, which only the Dockerfile declares."
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-e",
+        "libs/kotaemon[dev]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:36",
+      "has": "pip install -e \"libs/kotaemon[dev]\"",
+      "what": "Installs the core library with its development tools, for a contributor.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon",
+      "root": "libs/kotaemon",
+      "argv": [
+        "pip",
+        "install",
+        "-e",
+        ".[all]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/development/contributing.md:22",
+      "has": "pip install -e \".[all]\"",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "conda",
+            "create",
+            "-n",
+            "kotaemon",
+            "python=3.10"
+          ],
+          "declared_in": "docs/development/contributing.md:17"
+        }
+      ],
+      "what": "Installs the core library with all its extras from its own folder, in the developer guide.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon",
+      "root": "libs/kotaemon",
+      "argv": [
+        "pip",
+        "install",
+        "-e",
+        ".[dev]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "libs/kotaemon/README.md:36",
+      "has": "pip install -e \".[dev]\"",
+      "note": "The README enters the clone's root before this line, but only libs/kotaemon/pyproject.toml has an extra named dev; the root manifest has a dependency group.",
+      "what": "Installs the core library with its dev extra, in the README of the package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "kotaemon@git+ssh://git@github.com/Cinnamon/kotaemon.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "libs/kotaemon/README.md:12",
+      "has": "pip install kotaemon@git+ssh",
+      "note": "The address names no subdirectory: the root of the repository is the package kotaemon-app, not kotaemon.",
+      "what": "Installs the library in another project from its Git repository over SSH.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pre-commit",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/development/contributing.md:36",
+      "has": "pre-commit install",
+      "also_in": [
+        "libs/kotaemon/README.md:42"
+      ],
+      "configured_in": ".pre-commit-config.yaml:1",
+      "what": "Installs the Git hook that runs the checks of .pre-commit-config.yaml before a commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "-y",
+        "poppler-utils",
+        "libpoppler-dev",
+        "tesseract-ocr"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/unit-test.yaml:107",
+      "has": "sudo apt install -y poppler-utils libpoppler-dev tesseract-ocr",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt",
+            "update",
+            "-qqy"
+          ],
+          "declared_in": ".github/workflows/unit-test.yaml:106"
+        }
+      ],
+      "what": "Installs the system packages of the PDF and OCR readers on the runner of the tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "setuptools-git-versioning>=2.0,<3"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/unit-test.yaml:68",
+      "has": "pip install \"setuptools-git-versioning>=2.0,<3\"",
+      "what": "Installs the tool that reads the version from the Git tags; the next line uses it for the key of the dependency cache.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "graphrag<=0.3.6",
+        "future"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:229",
+      "has": "pip install \"graphrag<=0.3.6\" future",
+      "evidence": "libs/ktem/ktem/index/file/graph/pipelines.py:121",
+      "what": "Installs the optional Microsoft GraphRAG package outside Docker.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "nano-graphrag"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:202",
+      "has": "pip install nano-graphrag",
+      "what": "Installs the optional NanoGraphRAG package, used with USE_NANO_GRAPHRAG=true.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "git+https://github.com/HKUDS/LightRAG.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:214",
+      "has": "pip install git+https://github.com/HKUDS/LightRAG.git",
+      "what": "Installs the optional LightRAG package from its Git repository, used with USE_LIGHTRAG=true.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "pip",
+        "uninstall",
+        "hnswlib",
+        "chroma-hnswlib",
+        "&&",
+        "pip",
+        "install",
+        "chroma-hnswlib"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:204",
+      "has": "pip uninstall hnswlib chroma-hnswlib && pip install chroma-hnswlib",
+      "shell": true,
+      "interactive": true,
+      "also_in": [
+        "README.md:216"
+      ],
+      "what": "Repairs the version conflict of the HNSW packages that installing NanoGraphRAG or LightRAG may cause.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon",
+      "root": ".",
+      "argv": [
+        "uv",
+        "pip",
+        "install",
+        "-e",
+        "libs/kotaemon[docling]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/integrations/docling.md:11",
+      "has": "uv pip install -e \"libs/kotaemon[docling]\"",
+      "what": "Installs the optional Docling document reader.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon",
+      "root": ".",
+      "argv": [
+        "uv",
+        "pip",
+        "install",
+        "paddlepaddle==3.3.0",
+        "-i",
+        "https://www.paddlepaddle.org.cn/packages/stable/cpu/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/integrations/paddle_ocr.md:18",
+      "has": "uv pip install paddlepaddle==3.3.0",
+      "what": "Installs the CPU build of PaddlePaddle for the PaddleOCR readers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon",
+      "root": ".",
+      "argv": [
+        "uv",
+        "pip",
+        "install",
+        "paddlepaddle-gpu==3.3.0",
+        "-i",
+        "https://www.paddlepaddle.org.cn/packages/stable/cu130/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/integrations/paddle_ocr.md:21",
+      "has": "uv pip install paddlepaddle-gpu==3.3.0",
+      "needs": {
+        "devices": [
+          {
+            "name": "NVIDIA GPU with driver 550.54.14 or later",
+            "at": "docs/integrations/paddle_ocr.md:20"
+          }
+        ]
+      },
+      "what": "Installs the GPU build of PaddlePaddle for the PaddleOCR readers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon",
+      "root": ".",
+      "argv": [
+        "uv",
+        "pip",
+        "install",
+        "-e",
+        "libs/kotaemon[paddleocr]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/integrations/paddle_ocr.md:27",
+      "has": "uv pip install -e \"libs/kotaemon[paddleocr]\"",
+      "what": "Installs the document parser extra of PaddleOCR.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "pdfservices-sdk@git+https://github.com/niallcm/pdfservices-python-sdk.git@bump-and-unfreeze-requirements"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".env.example:43",
+      "has": "pip install \"pdfservices-sdk@git+https",
+      "what": "Installs the optional Adobe PDF Extract SDK from a fork; the comment of the template asks for it beside the Adobe variables.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "ollama",
+        "pull",
+        "llama3.1:8b"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:340",
+      "has": "ollama pull llama3.1:8b",
+      "also_in": [
+        "docs/local_model.md:16"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "ollama",
+            "at": "README.md:335"
+          }
+        ]
+      },
+      "what": "Downloads an example chat model into a local Ollama server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "ollama",
+        "pull",
+        "nomic-embed-text"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:341",
+      "has": "ollama pull nomic-embed-text",
+      "also_in": [
+        "docs/local_model.md:17"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "ollama",
+            "at": "README.md:335"
+          }
+        ]
+      },
+      "what": "Downloads the embedding model that LOCAL_MODEL_EMBEDDINGS names into a local Ollama server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon",
+      "root": ".",
+      "argv": [
+        "kotaemon",
+        "promptui",
+        "export",
+        "<module.path.piplineclass>",
+        "--output",
+        "<path/to/config/file.yml>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/development/utilities.md:40",
+      "has": "kotaemon promptui export <module.path.piplineclass>",
+      "also_in": [
+        "docs/development/utilities.md:25"
+      ],
+      "configured_in": "libs/kotaemon/pyproject.toml:118",
+      "evidence": "libs/kotaemon/kotaemon/cli.py:35",
+      "what": "Writes the YAML config of a pipeline class, the input of kotaemon promptui run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon",
+      "root": ".",
+      "argv": [
+        "kotaemon",
+        "start-project"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "libs/kotaemon/kotaemon/cli.py:173",
+      "has": "def start_project(template):",
+      "configured_in": "libs/kotaemon/pyproject.toml:118",
+      "also_in": [
+        "templates/project-default/{{cookiecutter.project_name}}/README.md:23"
+      ],
+      "interactive": true,
+      "note": "The template's README calls the program kh, a name no manifest declares. The command clones over SSH (cli.py:184), so it needs a GitHub SSH key.",
+      "what": "Creates a new client project with cookiecutter from templates/project-default of the GitHub repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "{{ cookiecutter.project_name }}",
+      "root": "templates/project-default/{{cookiecutter.project_name}}",
+      "argv": [
+        "conda",
+        "create",
+        "-n",
+        "{{ cookiecutter.project_name }}",
+        "python=3.10"
+      ],
+      "source": "project",
+      "declared_in": "templates/project-default/{{cookiecutter.project_name}}/README.md:13",
+      "has": "conda create -n",
+      "needs": {
+        "tools": [
+          {
+            "name": "Conda",
+            "at": "templates/project-default/{{cookiecutter.project_name}}/README.md:12"
+          }
+        ]
+      },
+      "note": "The name is filled in when kotaemon start-project renders the template.",
+      "what": "Creates the optional Conda environment of a generated project.",
+      "in_daodan": "not measured",
+      "grade": "dichiarato"
+    },
+    {
+      "kind": "prepares",
+      "unit": "{{ cookiecutter.project_name }}",
+      "root": "templates/project-default/{{cookiecutter.project_name}}",
+      "argv": [
+        "pip",
+        "install",
+        "-e",
+        "."
+      ],
+      "source": "project",
+      "declared_in": "templates/project-default/{{cookiecutter.project_name}}/README.md:19",
+      "has": "pip install -e .",
+      "configured_in": "templates/project-default/{{cookiecutter.project_name}}/setup.py:18",
+      "note": "It runs in the generated project, not in the template folder, whose setup.py still holds the placeholders. The dependency on kotaemon is taken over SSH and needs a GitHub key.",
+      "what": "Installs a generated project with kotaemon in editable mode.",
+      "in_daodan": "not measured",
+      "grade": "dichiarato"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon",
+      "root": ".",
+      "argv": [
+        "git-secret",
+        "reveal",
+        "[filename]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "libs/kotaemon/README.md:83",
+      "has": "git-secret reveal [filename]",
+      "also_in": [
+        "libs/kotaemon/README.md:77"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "git-secret and gpg",
+            "at": "libs/kotaemon/README.md:62"
+          }
+        ]
+      },
+      "note": "Obsolete at this commit: the repository tracks no .gitsecret folder and no .secret file. Line 77 prints a file with git-secret cat instead.",
+      "what": "Decrypts the shared .env of the maintainers with a personal GPG key.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "bash",
+        "scripts/update_linux.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/update_linux.sh:82",
+      "has": "Updating Kotaemon to latest",
+      "platform": "linux",
+      "interactive": true,
+      "evidence": "scripts/update_linux.sh:48",
+      "needs": {
+        "files": [
+          {
+            "name": "The Conda environment install_dir/env that run_linux.sh creates",
+            "at": "scripts/update_linux.sh:75"
+          }
+        ]
+      },
+      "note": "It stops when a pyproject.toml is present, asking for git pull. On that path and after a failed install it calls deactivate_environment, which the script does not define.",
+      "what": "Updates an installation made from the release archive: reinstalls the three packages from the latest branch on GitHub in the Conda environment of the installer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "bash",
+        "scripts/update_macos.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/update_macos.sh:82",
+      "has": "Updating Kotaemon to latest",
+      "platform": "macos",
+      "interactive": true,
+      "what": "Updates an installation made from the release archive on macOS, as update_linux.sh does.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "scripts\\update_windows.bat"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/update_windows.bat:21",
+      "has": "Updating Kotaemon to latest",
+      "platform": "windows",
+      "interactive": true,
+      "evidence": "scripts/update_windows.bat:65",
+      "what": "Updates an installation made from the release archive on Windows and writes the new version into the file VERSION.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon-app",
+      "root": "scripts",
+      "argv": [
+        "python",
+        "migrate/migrate_chroma_db.py"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "scripts/migrate/migrate_chroma_db.py:188",
+        "scripts/migrate/migrate_chroma_db.py:189",
+        "scripts/migrate/migrate_chroma_db.py:190"
+      ],
+      "why": "The file has a main block and paths relative to a direct child of the root (../ktem_app_data), and no document, script or workflow names the command. The Chroma folder is fixed in the code to vectorstore/kan_db: the person has to edit it.",
+      "what": "Writes the file_id of each document into the Chroma metadata of the vectors indexed by an older version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "apt-get",
+        "install",
+        "-y",
+        "--no-install-recommends",
+        "ssh",
+        "git",
+        "gcc",
+        "g++",
+        "poppler-utils",
+        "libpoppler-dev",
+        "unzip",
+        "curl",
+        "cargo"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:6",
+      "has": "apt-get install -y --no-install-recommends",
+      "inside": "Dockerfile:2",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "apt-get",
+            "update",
+            "-qqy"
+          ],
+          "declared_in": "Dockerfile:5"
+        }
+      ],
+      "what": "Installs the system packages of the lite image: compilers, Git, Poppler and the download tools.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "bash",
+        "scripts/download_pdfjs.sh",
+        "$PDFJS_PREBUILT_DIR"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:36",
+      "has": "bash scripts/download_pdfjs.sh $PDFJS_PREBUILT_DIR",
+      "inside": "Dockerfile:2",
+      "needs": {
+        "tools": [
+          {
+            "name": "curl and unzip",
+            "at": "Dockerfile:13"
+          }
+        ],
+        "env": [
+          {
+            "name": "PDFJS_PREBUILT_DIR",
+            "at": "Dockerfile:35"
+          }
+        ]
+      },
+      "evidence": "scripts/download_pdfjs.sh:51",
+      "what": "Downloads and unpacks PDF.js 4.0.379 from GitHub for the document viewer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "--no-cache-dir",
+        "uv"
+      ],
+      "source": "project",
+      "declared_in": "Dockerfile:39",
+      "has": "pip install --no-cache-dir",
+      "inside": "Dockerfile:2",
+      "what": "Installs uv in the lite image.",
+      "in_daodan": "not measured",
+      "grade": "dichiarato"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon",
+      "root": ".",
+      "argv": [
+        "uv",
+        "pip",
+        "install",
+        "--python",
+        ".venv",
+        "pdfservices-sdk@git+https://github.com/niallcm/pdfservices-python-sdk.git@bump-and-unfreeze-requirements"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:50",
+      "has": "uv pip install --python .venv \"pdfservices-sdk@git+https",
+      "inside": "Dockerfile:2",
+      "what": "Adds the Adobe PDF Extract SDK to the lite image and to those built on it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "uv",
+        "pip",
+        "install",
+        "--python",
+        ".venv",
+        "graphrag<=0.3.6",
+        "future"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:54",
+      "has": "uv pip install --python .venv \"graphrag<=0.3.6\" future",
+      "inside": "Dockerfile:2",
+      "needs": {
+        "env": [
+          {
+            "name": "TARGETARCH",
+            "at": "Dockerfile:54"
+          }
+        ]
+      },
+      "what": "Adds Microsoft GraphRAG to the images for amd64 only.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "apt-get",
+        "install",
+        "-y",
+        "--no-install-recommends",
+        "tesseract-ocr",
+        "tesseract-ocr-jpn",
+        "libsm6",
+        "libxext6",
+        "libreoffice",
+        "ffmpeg",
+        "libmagic-dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:63",
+      "has": "apt-get install -y --no-install-recommends",
+      "inside": "Dockerfile:59",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "apt-get",
+            "update",
+            "-qqy"
+          ],
+          "declared_in": "Dockerfile:62"
+        }
+      ],
+      "what": "Installs the OCR, office and media packages of the full image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon",
+      "root": ".",
+      "argv": [
+        "uv",
+        "pip",
+        "install",
+        "--python",
+        ".venv",
+        "torch",
+        "torchvision",
+        "torchaudio",
+        "--index-url",
+        "https://download.pytorch.org/whl/cpu"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:77",
+      "has": "uv pip install --python .venv torch torchvision torchaudio",
+      "inside": "Dockerfile:59",
+      "what": "Adds the CPU build of PyTorch to the full image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon",
+      "root": ".",
+      "argv": [
+        "uv",
+        "pip",
+        "install",
+        "--python",
+        ".venv",
+        "libs/kotaemon[adv]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:82",
+      "has": "uv pip install --python .venv \"libs/kotaemon[adv]\"",
+      "inside": "Dockerfile:59",
+      "what": "Adds the advanced extras of the core library to the full image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon",
+      "root": ".",
+      "argv": [
+        "uv",
+        "pip",
+        "install",
+        "--python",
+        ".venv",
+        "unstructured[all-docs]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:83",
+      "has": "uv pip install --python .venv unstructured[all-docs]",
+      "inside": "Dockerfile:59",
+      "what": "Adds the Unstructured readers for office documents to the full image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon",
+      "root": ".",
+      "argv": [
+        "/app/.venv/bin/python",
+        "-c",
+        "from llama_index.core.readers.base import BaseReader"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:86",
+      "has": "from llama_index.core.readers.base import BaseReader",
+      "inside": "Dockerfile:59",
+      "what": "Makes LlamaIndex download its NLTK data into the full image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon",
+      "root": ".",
+      "argv": [
+        "uv",
+        "pip",
+        "install",
+        "--python",
+        ".venv",
+        "libs/kotaemon[docling]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:91",
+      "has": "uv pip install --python .venv \"libs/kotaemon[docling]\"",
+      "inside": "Dockerfile:59",
+      "what": "Adds the Docling reader to the full image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon",
+      "root": ".",
+      "argv": [
+        "uv",
+        "pip",
+        "install",
+        "--python",
+        ".venv",
+        "libs/kotaemon[lightrag]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:97",
+      "has": "uv pip install --python .venv \"libs/kotaemon[lightrag]\"",
+      "inside": "Dockerfile:59",
+      "what": "Adds LightRAG to the full image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon",
+      "root": ".",
+      "argv": [
+        "uv",
+        "pip",
+        "install",
+        "--python",
+        ".venv",
+        "paddlepaddle-gpu==3.3.0",
+        "-i",
+        "https://www.paddlepaddle.org.cn/packages/stable/cu${CUDA_VERSION}/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:109",
+      "has": "uv pip install --python .venv paddlepaddle-gpu==3.3.0",
+      "inside": "Dockerfile:102",
+      "needs": {
+        "env": [
+          {
+            "name": "CUDA_VERSION",
+            "at": "Dockerfile:110"
+          }
+        ]
+      },
+      "what": "Adds the GPU build of PaddlePaddle to the paddle image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon",
+      "root": ".",
+      "argv": [
+        "uv",
+        "pip",
+        "install",
+        "--python",
+        ".venv",
+        "libs/kotaemon[paddleocr]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:111",
+      "has": "uv pip install --python .venv \"libs/kotaemon[paddleocr]\"",
+      "inside": "Dockerfile:102",
+      "what": "Adds the PaddleOCR document parser to the paddle image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-fsSL",
+        "https://ollama.com/install.sh",
+        "|",
+        "sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:119",
+      "has": "curl -fsSL https://ollama.com/install.sh | sh",
+      "inside": "Dockerfile:116",
+      "shell": true,
+      "what": "Installs Ollama in the ollama image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "ollama",
+        "pull",
+        "nomic-embed-text"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:122",
+      "has": "ollama pull nomic-embed-text",
+      "inside": "Dockerfile:116",
+      "shell": true,
+      "what": "Stores the embedding model in the ollama image, with an Ollama server started for that build step.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "zip",
+        "-r",
+        "kotaemon-app.zip",
+        "kotaemon-app"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/auto-bump-and-release.yaml:43",
+      "has": "zip -r kotaemon-app.zip kotaemon-app",
+      "note": "It holds no pyproject.toml, no library source, no sso_app.py and no Dockerfile: the installers in it fetch the packages from GitHub.",
+      "what": "Packs the archive of the release: the VERSION file, app.py, flowsettings.py, the .env template, the scripts and the assets of ktem.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "--target",
+        "paddle",
+        "."
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:102",
+      "has": "FROM full AS paddle",
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker with BuildKit",
+            "at": "Dockerfile:47"
+          }
+        ]
+      },
+      "note": "No workflow or document builds or names this image.",
+      "what": "Builds the GPU image with PaddleOCR on top of the full image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "kotaemon",
+      "root": "libs/kotaemon",
+      "argv": [
+        "uv",
+        "build"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "libs/kotaemon/pyproject.toml:4",
+      "has": "build-backend = \"setuptools.build_meta\"",
+      "note": "No workflow builds or publishes a package: the installers take the packages from GitHub. The version comes from the Git tags (setuptools-git-versioning).",
+      "what": "Builds the sdist and wheel of kotaemon with setuptools.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ktem",
+      "root": "libs/ktem",
+      "argv": [
+        "uv",
+        "build"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "libs/ktem/pyproject.toml:3",
+      "has": "build-backend = \"setuptools.build_meta\"",
+      "note": "No workflow builds or publishes a package: the installers take the packages from GitHub.",
+      "what": "Builds the sdist and wheel of ktem with setuptools, with the assets MANIFEST.in names.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "docs",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "doc_env_reqs.txt"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "doc_env_reqs.txt:1",
+      "has": "mkdocs",
+      "note": "The file does not list the plugin mkdocs-video that mkdocs.yml:82 loads, so the build needs one more package.",
+      "what": "Installs MkDocs, its theme and its plugins.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "docs",
+      "root": ".",
+      "argv": [
+        "mkdocs",
+        "build"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "mkdocs.yml:3",
+      "has": "site_name: kotaemon Docs",
+      "needs": {
+        "files": [
+          {
+            "name": "The documentation requirements",
+            "at": "doc_env_reqs.txt:1"
+          }
+        ]
+      },
+      "evidence": "mkdocs.yml:63",
+      "note": "mkdocs.yml also loads the plugin mkdocs-video (line 82), which doc_env_reqs.txt does not list.",
+      "what": "Builds the documentation site, with the API reference that docs/scripts/generate_reference_docs.py makes from the source of kotaemon.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "doc_env_reqs.txt"
+          ],
+          "declared_in": "doc_env_reqs.txt:1"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "kotaemon",
+      "root": ".",
+      "argv": [
+        "kotaemon",
+        "makedoc",
+        "kotaemon"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "libs/kotaemon/kotaemon/cli.py:157",
+      "has": "$ kh makedoc kotaemon",
+      "configured_in": "libs/kotaemon/pyproject.toml:118",
+      "note": "The help text calls the program kh; the package declares it as kotaemon.",
+      "what": "Writes the Markdown documentation of the components of a module into docs.md.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-e",
+        "GRADIO_SERVER_NAME=0.0.0.0",
+        "-e",
+        "GRADIO_SERVER_PORT=7860",
+        "-v",
+        "./ktem_app_data:/app/ktem_app_data",
+        "-p",
+        "7860:7860",
+        "-it",
+        "--rm",
+        "ghcr.io/cinnamon/kotaemon:main-ollama"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:116",
+      "has": "docker run <...> ghcr.io/cinnamon/kotaemon:main-ollama",
+      "surface": "web",
+      "interface": "Kotaemon web app",
+      "port": 7860,
+      "port_in": "README.md:106",
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker",
+            "at": "README.md:94"
+          }
+        ]
+      },
+      "note": "The README writes <...> for the options of the full example above it (lines 104 to 108).",
+      "what": "Launches the published image with a bundled Ollama server for a private, local setup.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-e",
+        "GRADIO_SERVER_NAME=0.0.0.0",
+        "-e",
+        "GRADIO_SERVER_PORT=7860",
+        "-v",
+        "./ktem_app_data:/app/ktem_app_data",
+        "-p",
+        "7860:7860",
+        "-it",
+        "--rm",
+        "ghcr.io/cinnamon/kotaemon:main-lite"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:123",
+      "has": "docker run <...> ghcr.io/cinnamon/kotaemon:main-lite",
+      "surface": "web",
+      "interface": "Kotaemon web app",
+      "port": 7860,
+      "port_in": "README.md:106",
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker",
+            "at": "README.md:94"
+          }
+        ]
+      },
+      "note": "The README writes <...> for the options of the full example above it (lines 104 to 108).",
+      "what": "Launches the published lite image, without the extra readers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "kotaemon-app",
+      "root": "scripts",
+      "argv": [
+        "bash",
+        "run_linux.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/index.md:28",
+      "has": "bash run_linux.sh",
+      "surface": "web",
+      "interface": "Kotaemon web app",
+      "platform": "linux",
+      "interactive": true,
+      "evidence": "scripts/run_linux.sh:174",
+      "needs": {
+        "tools": [
+          {
+            "name": "curl",
+            "at": "scripts/run_linux.sh:31"
+          },
+          {
+            "name": "unzip",
+            "at": "scripts/run_linux.sh:165"
+          }
+        ]
+      },
+      "note": "With a pyproject.toml it installs the checkout (line 107); from the release archive it installs from GitHub at the version in VERSION (line 115). It refuses a path with spaces.",
+      "what": "One-step installer and launcher for Linux: Miniconda, a Conda environment, the three packages, PDF.js, an optional local model, then app.py.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "kotaemon-app",
+      "root": "scripts",
+      "argv": [
+        "./run_macos.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/index.md:23",
+      "has": "run_macos.sh",
+      "surface": "web",
+      "interface": "Kotaemon web app",
+      "platform": "macos",
+      "interactive": true,
+      "evidence": "scripts/run_macos.sh:175",
+      "needs": {
+        "tools": [
+          {
+            "name": "curl",
+            "at": "scripts/run_macos.sh:30"
+          },
+          {
+            "name": "unzip",
+            "at": "scripts/run_macos.sh:166"
+          }
+        ]
+      },
+      "what": "One-step installer and launcher for macOS, opened with Terminal; the same steps as run_linux.sh.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "kotaemon-app",
+      "root": "scripts",
+      "argv": [
+        "run_windows.bat"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/index.md:22",
+      "has": "run_windows.bat",
+      "surface": "web",
+      "interface": "Kotaemon web app",
+      "platform": "windows",
+      "interactive": true,
+      "evidence": "scripts/run_windows.bat:278",
+      "needs": {
+        "tools": [
+          {
+            "name": "curl",
+            "at": "scripts/run_windows.bat:137"
+          },
+          {
+            "name": "PowerShell",
+            "at": "scripts/run_windows.bat:256"
+          }
+        ]
+      },
+      "what": "One-step installer and launcher for Windows: portable Git, Miniconda, the three packages, an optional local model, PDF.js, then app.py.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "python",
+        "scripts/serve_local.py"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/local_model.md:65",
+      "has": "LOCAL_MODEL=<path/to/GGUF> python scripts/serve_local.py",
+      "env": {
+        "LOCAL_MODEL": "<path/to/GGUF>"
+      },
+      "port": 31415,
+      "port_in": "scripts/serve_local.py:31",
+      "interactive": true,
+      "evidence": "scripts/serve_local.py:50",
+      "needs": {
+        "env": [
+          {
+            "name": "LOCAL_MODEL",
+            "at": "scripts/serve_local.py:54"
+          }
+        ],
+        "files": [
+          {
+            "name": "The Conda installation of run_linux.sh, run_macos.sh or run_windows.bat",
+            "at": "scripts/server_llamacpp_linux.sh:80"
+          }
+        ]
+      },
+      "also_in": [
+        "scripts/run_linux.sh:143",
+        "scripts/run_macos.sh:144",
+        "scripts/run_windows.bat:270"
+      ],
+      "note": "The document tells the person to use port 8000 (docs/local_model.md:72), but the script passes 31415.",
+      "what": "Asks for consent, then starts a llama-cpp-python server for the GGUF file in LOCAL_MODEL, through the script of the operating system.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "llama_cpp.server",
+        "$@"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/server_llamacpp_linux.sh:93",
+      "has": "python -m llama_cpp.server $@",
+      "shell": true,
+      "platform": "linux",
+      "inside": "scripts/server_llamacpp_linux.sh",
+      "port": 31415,
+      "port_in": "scripts/serve_local.py:31",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "llama-cpp-python[server]==0.2.55"
+          ],
+          "declared_in": "scripts/server_llamacpp_linux.sh:90"
+        }
+      ],
+      "what": "Runs the llama-cpp-python OpenAI-compatible server in a Conda environment of its own, with the model and port serve_local.py passes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "llama_cpp.server",
+        "$@"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/server_llamacpp_macos.sh:94",
+      "has": "python -m llama_cpp.server $@",
+      "shell": true,
+      "platform": "macos",
+      "inside": "scripts/server_llamacpp_macos.sh",
+      "port": 31415,
+      "port_in": "scripts/serve_local.py:31",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "llama-cpp-python[server]==0.2.55"
+          ],
+          "declared_in": "scripts/server_llamacpp_macos.sh:91"
+        }
+      ],
+      "what": "Runs the llama-cpp-python OpenAI-compatible server in a Conda environment of its own, with the model and port serve_local.py passes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "python",
+        "-m",
+        "llama_cpp.server",
+        "%*"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/server_llamacpp_windows.bat:34",
+      "has": "python -m llama_cpp.server %*",
+      "shell": true,
+      "platform": "windows",
+      "inside": "scripts/server_llamacpp_windows.bat",
+      "port": 31415,
+      "port_in": "scripts/serve_local.py:31",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "llama-cpp-python[server]==0.2.55"
+          ],
+          "declared_in": "scripts/server_llamacpp_windows.bat:31"
+        }
+      ],
+      "what": "Runs the llama-cpp-python OpenAI-compatible server in a Conda environment of its own, with the model and port serve_local.py passes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "kotaemon",
+      "root": ".",
+      "argv": [
+        "kotaemon",
+        "ui"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "libs/kotaemon/kotaemon/cli.py:18",
+      "has": "@tui(command=\"ui\", help=\"Open the terminal UI\")",
+      "surface": "tui",
+      "interactive": true,
+      "configured_in": "libs/kotaemon/pyproject.toml:118",
+      "what": "Opens the Trogon terminal interface over the commands of the kotaemon program.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "kotaemon",
+      "root": ".",
+      "argv": [
+        "pytest",
+        "libs/kotaemon/tests/"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:50",
+      "has": "pytest libs/kotaemon/tests/",
+      "runner": "pytest",
+      "scope": "unit",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-e",
+            "libs/kotaemon[dev]"
+          ],
+          "declared_in": "CONTRIBUTING.md:36"
+        }
+      ],
+      "what": "Runs the core test suite from the root of the repository, in the contributing guide.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/auto-bump-and-release.yaml:18",
+      "has": "anothrNick/github-tag-action@v1",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "anothrNick/github-tag-action@v1",
+        "job": "auto-bump-and-release",
+        "step": 2
+      },
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/auto-bump-and-release.yaml:20"
+          },
+          {
+            "name": "DEFAULT_BUMP",
+            "at": ".github/workflows/auto-bump-and-release.yaml:22"
+          },
+          {
+            "name": "WITH_V",
+            "at": ".github/workflows/auto-bump-and-release.yaml:21"
+          }
+        ]
+      },
+      "what": "Creates and pushes the next version tag, a patch unless a commit message names another step, on every push to main.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "-f",
+        "-u",
+        "origin",
+        "latest"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/auto-bump-and-release.yaml:62",
+      "has": "git push -f -u origin latest",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "auto-bump-and-release",
+        "step": 6,
+        "conditional": true
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "fetch",
+            "origin",
+            "latest:latest"
+          ],
+          "declared_in": ".github/workflows/auto-bump-and-release.yaml:56"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "branch",
+            "-f",
+            "latest",
+            "tags/${{ steps.update-version.outputs.new_tag }}"
+          ],
+          "declared_in": ".github/workflows/auto-bump-and-release.yaml:60"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "checkout",
+            "latest"
+          ],
+          "declared_in": ".github/workflows/auto-bump-and-release.yaml:61"
+        }
+      ],
+      "evidence": "scripts/update_linux.sh:72",
+      "what": "Moves the latest branch to the new version tag: the update scripts, and the installers without a VERSION file, install from that branch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "kotaemon-app",
+      "root": ".",
+      "argv": [
+        "fly",
+        "deploy"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "fly.toml:6",
+      "has": "app = 'kotaemon'",
+      "port": 7860,
+      "port_in": "fly.toml:16",
+      "surface": "web",
+      "interface": "Kotaemon web app",
+      "configured_in": "fly.toml:9",
+      "needs": {
+        "tools": [
+          {
+            "name": "flyctl",
+            "at": "fly.toml:1"
+          }
+        ]
+      },
+      "note": "No workflow or document runs it. The build section is empty, so flyctl would build the last stage of the Dockerfile, the ollama image.",
+      "what": "Deploys the application to Fly.io in the region sin, with a volume mounted on the application data.",
       "in_daodan": "not measured"
     }
   ],
@@ -588,16 +2311,31 @@
       "secret": false,
       "required": false,
       "read_in": [
-        ".github/workflows/unit-test.yaml:114"
+        ".github/workflows/unit-test.yaml:10",
+        "scripts/run_windows.bat:275"
       ],
-      "default_in": ".github/workflows/unit-test.yaml:10",
+      "default_in": null,
       "units": [
+        "kotaemon-app",
         "kotaemon"
       ],
       "used_for": [
-        "tests"
+        "tests",
+        "starts"
       ],
-      "what": "Test temporary path used by the CI workflow."
+      "what": "Folder of the temporary files of the theflow library, which reads it; no line of the repository does. CI sets it for the tests, the Windows launcher to avoid a folder that starts with a dot.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/unit-test.yaml:10",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/run_windows.bat:275",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "GRADIO_SERVER_NAME",
@@ -613,39 +2351,96 @@
       "used_for": [
         "starts"
       ],
-      "what": "Gradio server bind address, set explicitly in the Docker examples."
+      "what": "Bind address of the web server: launch.sh gives 0.0.0.0 when it is empty and passes it to Uvicorn; for app.py Gradio itself reads it.",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "launch.sh:4",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:105",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:131",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "GRADIO_SERVER_PORT",
       "secret": false,
       "required": false,
       "read_in": [
-        "launch.sh:6"
+        "launch.sh:6",
+        "libs/kotaemon/kotaemon/cli.py:119"
       ],
       "default_in": "launch.sh:7",
       "units": [
-        "kotaemon-app"
+        "kotaemon-app",
+        "kotaemon"
       ],
       "used_for": [
         "starts"
       ],
-      "what": "Gradio server port used by Docker; documented as 7860."
+      "what": "Port of the web server, 7860 in the container; also the default port of kotaemon promptui run.",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "launch.sh:7",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:106",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:132",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "GRADIO_TEMP_DIR",
       "secret": false,
       "required": false,
       "read_in": [
-        "app.py:7"
+        "app.py:7",
+        "sso_app.py:10",
+        "sso_app_demo.py:15",
+        "libs/ktem/ktem/index/file/ui.py:1345"
       ],
       "default_in": "app.py:10",
       "units": [
-        "kotaemon-app"
+        "kotaemon-app",
+        "ktem"
       ],
       "used_for": [
         "starts"
       ],
-      "what": "Directory made available for Gradio temporary files."
+      "what": "Folder of the files Gradio serves and of the downloaded web pages; the entry points set it inside the application data when it is missing.",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "app.py:11",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "sso_app.py:16",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "sso_app_demo.py:19",
+          "how": "variable"
+        }
+      ]
     },
     {
       "name": "KH_DEMO_MODE",
@@ -663,7 +2458,7 @@
         "starts"
       ],
       "set_in": [],
-      "what": "Selects the demo application before the SSO branch."
+      "what": "Selects the public demo application, before the SSO branch, and hides the files, resources and settings tabs."
     },
     {
       "name": "KH_SSO_ENABLED",
@@ -687,7 +2482,7 @@
           "how": "literal"
         }
       ],
-      "what": "Selects the single sign-on branch when demo mode is off."
+      "what": "Selects the single sign-on application when demo mode is off, and hides the resources tab."
     },
     {
       "name": "KH_FEATURE_USER_MANAGEMENT",
@@ -698,7 +2493,8 @@
       ],
       "default_in": "flowsettings.py:75",
       "units": [
-        "kotaemon-app"
+        "kotaemon-app",
+        "ktem"
       ],
       "used_for": [
         "starts"
@@ -710,7 +2506,7 @@
           "how": "literal"
         }
       ],
-      "what": "Controls user management for the demo application."
+      "what": "Turns on the login page and the users of the application; on by default, off in the demo."
     },
     {
       "name": "USE_LIGHTRAG",
@@ -731,16 +2527,27 @@
           "where": "script",
           "at": "launch.sh:14",
           "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:94",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:217",
+          "how": "literal"
         }
       ],
-      "what": "Controls the LightRAG option in demo mode."
+      "what": "Adds the LightRAG index to the application; on by default and in the full image, off in the demo."
     },
     {
       "name": "GR_FILE_ROOT_PATH",
       "secret": false,
       "required": false,
       "read_in": [
-        "libs/ktem/ktem/app.py:16"
+        "libs/ktem/ktem/app.py:16",
+        "libs/ktem/ktem/utils/render.py:8"
       ],
       "default_in": "libs/ktem/ktem/app.py:16",
       "units": [
@@ -762,47 +2569,2136 @@
           "how": "literal"
         }
       ],
-      "what": "Provides the file root used by the embedded document viewer."
+      "what": "Prefix of the file addresses in the document viewer, needed when the interface is mounted under /app. The value is the mount path of the page, not a folder of the image."
     },
     {
       "name": "GITHUB_TOKEN",
       "secret": true,
       "required": false,
       "units": [],
-      "read_in": ".github/workflows/auto-bump-and-release.yaml:50",
+      "read_in": [
+        ".github/workflows/auto-bump-and-release.yaml:20",
+        ".github/workflows/auto-bump-and-release.yaml:50",
+        ".github/workflows/build-push-docker.yaml:92",
+        ".github/workflows/pr-lint.yaml:22",
+        ".github/workflows/pr-lint.yaml:56"
+      ],
       "default_in": null,
       "set_in": [
         {
           "where": "ci",
+          "at": ".github/workflows/auto-bump-and-release.yaml:20",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
           "at": ".github/workflows/auto-bump-and-release.yaml:50",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-push-docker.yaml:92",
           "how": "secret"
         }
       ],
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Token GitHub Actions gives to each run: pushes the version tag, publishes the release, signs in to ghcr.io and comments on pull requests."
+    },
+    {
+      "name": "OPENAI_API_KEY",
+      "secret": true,
+      "required": false,
+      "units": [
+        "kotaemon-app",
+        "kotaemon"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:144",
+        "templates/project-default/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/pipeline.py:39"
+      ],
+      "default_in": "flowsettings.py:144",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:5",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:312",
+          "how": "literal"
+        }
+      ],
+      "what": "Key of the OpenAI models, saved into the model tables at the first start; without a real one the Google entries become the default.",
+      "feature": "OpenAI models"
+    },
+    {
+      "name": "OPENAI_API_BASE",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:153",
+        "flowsettings.py:164"
+      ],
+      "default_in": "flowsettings.py:154",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:4",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:311",
+          "how": "literal"
+        }
+      ],
+      "what": "Address of the OpenAI API or of a compatible server.",
+      "feature": "OpenAI models"
+    },
+    {
+      "name": "OPENAI_CHAT_MODEL",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:156"
+      ],
+      "default_in": "flowsettings.py:156",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:6",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:313",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the OpenAI chat model.",
+      "feature": "OpenAI models"
+    },
+    {
+      "name": "OPENAI_EMBEDDINGS_MODEL",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:167"
+      ],
+      "default_in": "flowsettings.py:167",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:7",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:314",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the OpenAI embedding model.",
+      "feature": "OpenAI models"
+    },
+    {
+      "name": "AZURE_OPENAI_ENDPOINT",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app",
+        "kotaemon"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:111",
+        "flowsettings.py:118",
+        "flowsettings.py:131",
+        "flowsettings.py:327",
+        "libs/kotaemon/kotaemon/loaders/adobe_loader.py:17"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:10",
+          "how": "empty"
+        }
+      ],
+      "what": "Address of the Azure OpenAI resource; with the key it adds the Azure models, and it makes the address of the vision model.",
+      "feature": "Azure OpenAI models"
+    },
+    {
+      "name": "AZURE_OPENAI_API_KEY",
+      "secret": true,
+      "required": false,
+      "units": [
+        "kotaemon-app",
+        "kotaemon"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:110",
+        "flowsettings.py:119",
+        "flowsettings.py:132",
+        "libs/kotaemon/kotaemon/loaders/utils/gpt4v.py:19",
+        "libs/kotaemon/kotaemon/loaders/utils/gpt4v.py:69"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:11",
+          "how": "empty"
+        }
+      ],
+      "what": "Key of the Azure OpenAI resource, for the models and for the captions of figures.",
+      "feature": "Azure OpenAI models"
+    },
+    {
+      "name": "OPENAI_API_VERSION",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app",
+        "kotaemon"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:120",
+        "flowsettings.py:133",
+        "flowsettings.py:329",
+        "libs/kotaemon/kotaemon/loaders/adobe_loader.py:19"
+      ],
+      "default_in": "flowsettings.py:121",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:12",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:326",
+          "how": "literal"
+        }
+      ],
+      "what": "Version of the Azure OpenAI API.",
+      "feature": "Azure OpenAI models"
+    },
+    {
+      "name": "AZURE_OPENAI_CHAT_DEPLOYMENT",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:113",
+        "flowsettings.py:122"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:13",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:327",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the Azure deployment of the chat model.",
+      "feature": "Azure OpenAI models"
+    },
+    {
+      "name": "AZURE_OPENAI_EMBEDDINGS_DEPLOYMENT",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:127",
+        "flowsettings.py:136"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:14",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:328",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the Azure deployment of the embedding model.",
+      "feature": "Azure OpenAI models"
+    },
+    {
+      "name": "OPENAI_VISION_DEPLOYMENT_NAME",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:328"
+      ],
+      "default_in": "flowsettings.py:328",
+      "set_in": [],
+      "what": "Name of the Azure deployment that reads figures.",
+      "feature": "Azure OpenAI models"
+    },
+    {
+      "name": "COHERE_API_KEY",
+      "secret": true,
+      "required": false,
+      "units": [
+        "kotaemon-app",
+        "kotaemon"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:261",
+        "flowsettings.py:280",
+        "flowsettings.py:314",
+        "libs/kotaemon/kotaemon/indices/rankings/cohere.py:12",
+        "libs/kotaemon/kotaemon/rerankings/cohere.py:25"
+      ],
+      "default_in": "flowsettings.py:261",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:17",
+          "how": "literal"
+        }
+      ],
+      "what": "Key of Cohere for chat, embeddings and the default reranking model; without it the reranking step returns the documents as they are.",
+      "feature": "Cohere models"
+    },
+    {
+      "name": "CO_API_URL",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "libs/kotaemon/kotaemon/rerankings/cohere.py:50"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Other address of the Cohere API for the reranking client.",
+      "feature": "Cohere models"
+    },
+    {
+      "name": "GOOGLE_API_KEY",
+      "secret": true,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:145"
+      ],
+      "default_in": "flowsettings.py:145",
+      "set_in": [],
+      "what": "Key of the Google Gemini models, the default when no OpenAI key is set.",
+      "feature": "Google models"
+    },
+    {
+      "name": "MISTRAL_API_KEY",
+      "secret": true,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:270",
+        "flowsettings.py:297"
+      ],
+      "default_in": "flowsettings.py:270",
+      "set_in": [],
+      "what": "Key of the Mistral models; the template holds it only as a comment.",
+      "feature": "Mistral models"
+    },
+    {
+      "name": "VOYAGE_API_KEY",
+      "secret": true,
+      "required": false,
+      "units": [
+        "kotaemon-app",
+        "kotaemon"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:175",
+        "libs/kotaemon/kotaemon/rerankings/voyageai.py:33"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:23",
+          "how": "literal"
+        }
+      ],
+      "what": "Key of VoyageAI; it adds its embedding and reranking models.",
+      "feature": "VoyageAI models"
+    },
+    {
+      "name": "VOYAGE_EMBEDDINGS_MODEL",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:181"
+      ],
+      "default_in": "flowsettings.py:181",
+      "set_in": [],
+      "what": "Name of the VoyageAI embedding model.",
+      "feature": "VoyageAI models"
+    },
+    {
+      "name": "LOCAL_MODEL",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app",
+        "ktem"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:194",
+        "flowsettings.py:199",
+        "flowsettings.py:208",
+        "libs/ktem/ktem/pages/setup.py:122",
+        "scripts/serve_local.py:54"
+      ],
+      "default_in": "flowsettings.py:199",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:26",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/local_model.md:65",
+          "how": "variable"
+        }
+      ],
+      "what": "Two uses: the name of the Ollama chat model, and for serve_local.py the path of a GGUF file.",
+      "feature": "Local models"
+    },
+    {
+      "name": "LOCAL_MODEL_EMBEDDINGS",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app",
+        "ktem"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:218",
+        "libs/ktem/ktem/pages/setup.py:126"
+      ],
+      "default_in": "flowsettings.py:218",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:27",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the Ollama embedding model.",
+      "feature": "Local models"
+    },
+    {
+      "name": "KH_OLLAMA_URL",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:31"
+      ],
+      "default_in": "flowsettings.py:31",
+      "set_in": [],
+      "what": "Address of the Ollama server, OpenAI-compatible path included; the first setup page also asks it to download models.",
+      "feature": "Local models"
+    },
+    {
+      "name": "GRAPHRAG_API_KEY",
+      "secret": true,
+      "required": false,
+      "units": [
+        "ktem"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "libs/ktem/ktem/index/file/graph/pipelines.py:56",
+        "libs/ktem/ktem/index/file/graph/pipelines.py:256",
+        "settings.yaml.example:8"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:30",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": "settings.yaml.example:8",
+          "how": "reference"
+        }
+      ],
+      "what": "Key of the models of Microsoft GraphRAG; indexing a graph collection stops without it.",
+      "feature": "Microsoft GraphRAG"
+    },
+    {
+      "name": "GRAPHRAG_LLM_MODEL",
+      "secret": false,
+      "required": false,
+      "units": [
+        "ktem"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        ".env.example:31"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:31",
+          "how": "literal"
+        }
+      ],
+      "what": "Chat model of Microsoft GraphRAG in the template; no line of the repository reads it, only the graphrag program that ktem starts could.",
+      "feature": "Microsoft GraphRAG"
+    },
+    {
+      "name": "GRAPHRAG_EMBEDDING_MODEL",
+      "secret": false,
+      "required": false,
+      "units": [
+        "ktem"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "libs/ktem/ktem/index/file/graph/pipelines.py:254"
+      ],
+      "default_in": "libs/ktem/ktem/index/file/graph/pipelines.py:254",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:32",
+          "how": "literal"
+        }
+      ],
+      "what": "Embedding model of the Microsoft GraphRAG search.",
+      "feature": "Microsoft GraphRAG"
+    },
+    {
+      "name": "USE_CUSTOMIZED_GRAPHRAG_SETTING",
+      "secret": false,
+      "required": false,
+      "units": [
+        "ktem"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "libs/ktem/ktem/index/file/graph/pipelines.py:139",
+        "libs/ktem/ktem/index/file/graph/pipelines.py:260"
+      ],
+      "default_in": "libs/ktem/ktem/index/file/graph/pipelines.py:139",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:35",
+          "how": "literal"
+        }
+      ],
+      "what": "When true, settings.yaml.example is copied into each graph index and its models are used.",
+      "feature": "Microsoft GraphRAG"
+    },
+    {
+      "name": "USE_MS_GRAPHRAG",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:359"
+      ],
+      "default_in": "flowsettings.py:359",
+      "set_in": [],
+      "what": "Adds the Microsoft GraphRAG index to the application.",
+      "feature": "Microsoft GraphRAG"
+    },
+    {
+      "name": "USE_NANO_GRAPHRAG",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:357"
+      ],
+      "default_in": "flowsettings.py:357",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:205",
+          "how": "literal"
+        }
+      ],
+      "what": "Adds the NanoGraphRAG index to the application.",
+      "feature": "NanoGraphRAG"
+    },
+    {
+      "name": "USE_GLOBAL_GRAPHRAG",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:356"
+      ],
+      "default_in": "flowsettings.py:356",
+      "set_in": [],
+      "what": "Keeps one graph for the whole collection in NanoGraphRAG and LightRAG, instead of one for each indexing.",
+      "feature": "NanoGraphRAG and LightRAG"
+    },
+    {
+      "name": "AZURE_DI_ENDPOINT",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "libs/kotaemon/kotaemon/indices/ingests/files.py:34"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:38",
+          "how": "empty"
+        }
+      ],
+      "what": "Address of Azure AI Document Intelligence.",
+      "feature": "Azure AI Document Intelligence"
+    },
+    {
+      "name": "AZURE_DI_CREDENTIAL",
+      "secret": true,
+      "required": false,
+      "units": [
+        "kotaemon"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "libs/kotaemon/kotaemon/indices/ingests/files.py:35"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:39",
+          "how": "empty"
+        }
+      ],
+      "what": "Key of Azure AI Document Intelligence.",
+      "feature": "Azure AI Document Intelligence"
+    },
+    {
+      "name": "AZUREAI_DOCUMENT_INTELLIGENT_ENDPOINT",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "libs/kotaemon/kotaemon/loaders/azureai_document_intelligence_loader.py:69"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Default address of the reader class when the library is used without the application.",
+      "feature": "Azure AI Document Intelligence"
+    },
+    {
+      "name": "AZUREAI_DOCUMENT_INTELLIGENT_CREDENTIAL",
+      "secret": true,
+      "required": false,
+      "units": [
+        "kotaemon"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "libs/kotaemon/kotaemon/loaders/azureai_document_intelligence_loader.py:73"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Default key of the reader class when the library is used without the application.",
+      "feature": "Azure AI Document Intelligence"
+    },
+    {
+      "name": "PDF_SERVICES_CLIENT_ID",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "libs/kotaemon/kotaemon/loaders/utils/adobe.py:65"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:44",
+          "how": "empty"
+        }
+      ],
+      "what": "Client id of the Adobe PDF Extract API.",
+      "feature": "Adobe PDF Extract"
+    },
+    {
+      "name": "PDF_SERVICES_CLIENT_SECRET",
+      "secret": true,
+      "required": false,
+      "units": [
+        "kotaemon"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "libs/kotaemon/kotaemon/loaders/utils/adobe.py:66"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:45",
+          "how": "empty"
+        }
+      ],
+      "what": "Client secret of the Adobe PDF Extract API.",
+      "feature": "Adobe PDF Extract"
+    },
+    {
+      "name": "MATHPIX_API_KEY",
+      "secret": true,
+      "required": false,
+      "units": [
+        "kotaemon"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "libs/kotaemon/kotaemon/loaders/mathpix_loader.py:38"
+      ],
+      "default_in": "libs/kotaemon/kotaemon/loaders/mathpix_loader.py:38",
+      "set_in": [],
+      "what": "Key of the Mathpix PDF reader.",
+      "feature": "Mathpix"
+    },
+    {
+      "name": "MATHPIX_API_ID",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "libs/kotaemon/kotaemon/loaders/mathpix_loader.py:41"
+      ],
+      "default_in": "libs/kotaemon/kotaemon/loaders/mathpix_loader.py:41",
+      "set_in": [],
+      "what": "Application id of the Mathpix PDF reader.",
+      "feature": "Mathpix"
+    },
+    {
+      "name": "OCR_READER_ENDPOINT",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "libs/kotaemon/kotaemon/loaders/ocr_loader.py:58",
+        "libs/kotaemon/kotaemon/loaders/ocr_loader.py:154"
+      ],
+      "default_in": "libs/kotaemon/kotaemon/loaders/ocr_loader.py:18",
+      "set_in": [],
+      "what": "Address of a FullOCR server for the OCR and image readers.",
+      "feature": "OCR server"
+    },
+    {
+      "name": "PADDLE_DEVICE",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "libs/kotaemon/kotaemon/indices/ingests/files.py:43"
+      ],
+      "default_in": "libs/kotaemon/kotaemon/indices/ingests/files.py:43",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:51",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/integrations/paddle_ocr.md:33",
+          "how": "literal"
+        }
+      ],
+      "what": "Device the PaddleOCR readers run on.",
+      "feature": "PaddleOCR"
+    },
+    {
+      "name": "PDF_LOADER_DPI",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "libs/kotaemon/kotaemon/loaders/pdf_loader.py:13"
+      ],
+      "default_in": "libs/kotaemon/kotaemon/loaders/pdf_loader.py:13",
+      "set_in": [],
+      "what": "Resolution of the page thumbnails made from a PDF."
+    },
+    {
+      "name": "JINA_API_KEY",
+      "secret": true,
+      "required": false,
+      "units": [
+        "kotaemon"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "libs/kotaemon/kotaemon/indices/retrievers/jina_web_search.py:6",
+        "libs/kotaemon/kotaemon/loaders/web_loader.py:11"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Key of Jina for reading web pages, optional there, and for its web search, which refuses to run without it.",
+      "feature": "Jina reader and search"
+    },
+    {
+      "name": "JINA_URL",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "libs/kotaemon/kotaemon/indices/retrievers/jina_web_search.py:7",
+        "libs/kotaemon/kotaemon/loaders/web_loader.py:12"
+      ],
+      "default_in": "libs/kotaemon/kotaemon/loaders/web_loader.py:12",
+      "set_in": [],
+      "what": "Address of the Jina reader.",
+      "feature": "Jina reader and search"
+    },
+    {
+      "name": "TAVILY_API_KEY",
+      "secret": true,
+      "required": false,
+      "units": [
+        "kotaemon"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "libs/kotaemon/kotaemon/indices/retrievers/tavily_web_search.py:5"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Key of Tavily, the default web search of the chat; the search refuses to run without it.",
+      "feature": "Web search"
+    },
+    {
+      "name": "CONTEXT_RELEVANT_WARNING_SCORE",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "libs/kotaemon/kotaemon/indices/qa/citation_qa.py:37"
+      ],
+      "default_in": "libs/kotaemon/kotaemon/indices/qa/citation_qa.py:37",
+      "set_in": [],
+      "what": "Relevance score under which an answer carries a warning."
+    },
+    {
+      "name": "LOG_PATH",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "libs/kotaemon/kotaemon/agents/io/base.py:19"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "When set, the agents consider logging enabled."
+    },
+    {
+      "name": "HAYSTACK_TELEMETRY_ENABLED",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "libs/kotaemon/kotaemon/__init__.py:18",
+        "libs/kotaemon/tests/test_telemetry.py:39"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "libs/kotaemon/kotaemon/__init__.py:18",
+          "how": "literal"
+        }
+      ],
+      "what": "Written by the library when it is imported, to turn off the telemetry of Haystack; its tests read it back."
+    },
+    {
+      "name": "KH_APP_VERSION",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:19"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Version shown in the interface and used for the release notes; empty, it is read from the installed package, else local."
+    },
+    {
+      "name": "KH_GRADIO_SHARE",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:28"
+      ],
+      "default_in": "flowsettings.py:28",
+      "set_in": [],
+      "what": "Opens a public Gradio share link."
+    },
+    {
+      "name": "KH_ENABLE_FIRST_SETUP",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:29"
+      ],
+      "default_in": "flowsettings.py:29",
+      "set_in": [],
+      "what": "Includes the first setup page, where a person chooses the model provider."
+    },
+    {
+      "name": "KH_FIRST_SETUP",
+      "secret": false,
+      "required": false,
+      "units": [
+        "ktem"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "libs/ktem/ktem/main.py:17"
+      ],
+      "default_in": "libs/ktem/ktem/main.py:17",
+      "set_in": [],
+      "what": "Shows the first setup page again although the application data exist."
+    },
+    {
+      "name": "KH_FEATURE_CHAT_SUGGESTION",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:72"
+      ],
+      "default_in": "flowsettings.py:72",
+      "set_in": [],
+      "what": "Shows sample questions in the chat."
+    },
+    {
+      "name": "KH_FEATURE_USER_MANAGEMENT_ADMIN",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:79"
+      ],
+      "default_in": "flowsettings.py:79",
+      "set_in": [],
+      "what": "Name of the administrator created at the first start."
+    },
+    {
+      "name": "KH_FEATURE_USER_MANAGEMENT_PASSWORD",
+      "secret": true,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:82"
+      ],
+      "default_in": "flowsettings.py:82",
+      "set_in": [],
+      "what": "Password of the administrator created at the first start; the default is written in the code and in the documentation."
+    },
+    {
+      "name": "USE_MULTIMODAL",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:325"
+      ],
+      "default_in": "flowsettings.py:325",
+      "set_in": [],
+      "what": "Sends the figures of the documents to a vision model."
+    },
+    {
+      "name": "USE_LOW_LLM_REQUESTS",
+      "secret": false,
+      "required": false,
+      "units": [
+        "ktem"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "libs/ktem/ktem/index/file/pipelines.py:276",
+        "libs/ktem/ktem/pages/chat/__init__.py:378",
+        "libs/ktem/ktem/reasoning/simple.py:424"
+      ],
+      "default_in": "libs/ktem/ktem/index/file/pipelines.py:276",
+      "set_in": [],
+      "what": "Turns off by default the steps that call the model most: relevance scoring, mind map and suggestions."
+    },
+    {
+      "name": "RATE_LIMIT",
+      "secret": false,
+      "required": false,
+      "units": [
+        "ktem"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "libs/ktem/ktem/utils/rate_limit.py:11"
+      ],
+      "default_in": "libs/ktem/ktem/utils/rate_limit.py:11",
+      "set_in": [],
+      "what": "Requests a signed-in user of the demo may make in 24 hours."
+    },
+    {
+      "name": "HF_SPACE_URL",
+      "secret": false,
+      "required": false,
+      "units": [
+        "ktem"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "libs/ktem/ktem/pages/help.py:10"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Address behind the button that creates one's own space, in the demo."
+    },
+    {
+      "name": "HF_HOME",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:62"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "flowsettings.py:62",
+          "how": "variable"
+        }
+      ],
+      "what": "Written by the settings: folder of the downloaded Hugging Face models, inside the application data. The Hugging Face libraries read it."
+    },
+    {
+      "name": "HF_HUB_CACHE",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "flowsettings.py:63"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "flowsettings.py:63",
+          "how": "variable"
+        }
+      ],
+      "what": "Written by the settings beside HF_HOME, with the same folder."
+    },
+    {
+      "name": "PDFJS_VERSION_DIST",
+      "secret": false,
+      "required": false,
+      "units": [
+        "ktem"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "libs/ktem/ktem/assets/__init__.py:7"
+      ],
+      "default_in": "libs/ktem/ktem/assets/__init__.py:7",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:48",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the PDF.js folder under the assets of ktem."
+    },
+    {
+      "name": "PDFJS_PREBUILT_DIR",
+      "secret": false,
+      "required": false,
+      "units": [
+        "ktem",
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "libs/ktem/ktem/assets/__init__.py:9",
+        "Dockerfile:36"
+      ],
+      "default_in": "libs/ktem/ktem/assets/__init__.py:9",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:35",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/run_linux.sh:174",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "scripts/run_macos.sh:175",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "scripts/run_windows.bat:276",
+          "how": "variable"
+        }
+      ],
+      "what": "Folder of PDF.js for the document viewer; the image and the launchers set it."
+    },
+    {
+      "name": "AUTHENTICATION_METHOD",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "sso_app.py:11"
+      ],
+      "default_in": "sso_app.py:11",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:58",
+          "how": "empty"
+        }
+      ],
+      "what": "Identity provider of the SSO application: KEYCLOAK, any other value is Google.",
+      "feature": "Single sign-on"
+    },
+    {
+      "name": "GOOGLE_CLIENT_ID",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "sso_app.py:19",
+        "sso_app_demo.py:22"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Client id of the Google sign-in.",
+      "feature": "Single sign-on"
+    },
+    {
+      "name": "GOOGLE_CLIENT_SECRET",
+      "secret": true,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "sso_app.py:20",
+        "sso_app_demo.py:23"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Client secret of the Google sign-in.",
+      "feature": "Single sign-on"
+    },
+    {
+      "name": "KEYCLOAK_SERVER_URL",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "sso_app.py:23"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:61",
+          "how": "empty"
+        }
+      ],
+      "what": "Address of the Keycloak server.",
+      "feature": "Single sign-on"
+    },
+    {
+      "name": "KEYCLOAK_REALM",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "sso_app.py:24"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:63",
+          "how": "empty"
+        }
+      ],
+      "what": "Keycloak realm.",
+      "feature": "Single sign-on"
+    },
+    {
+      "name": "KEYCLOAK_CLIENT_ID",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "sso_app.py:25"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:62",
+          "how": "empty"
+        }
+      ],
+      "what": "Client id in Keycloak.",
+      "feature": "Single sign-on"
+    },
+    {
+      "name": "KEYCLOAK_CLIENT_SECRET",
+      "secret": true,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "sso_app.py:26"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:64",
+          "how": "empty"
+        }
+      ],
+      "what": "Client secret in Keycloak.",
+      "feature": "Single sign-on"
+    },
+    {
+      "name": "SECRET_KEY",
+      "secret": true,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "sso_app_demo.py:24"
+      ],
+      "default_in": "sso_app_demo.py:24",
+      "set_in": [],
+      "what": "Signs the session cookie of the demo application; the default is written in the code.",
+      "feature": "Single sign-on"
+    },
+    {
+      "name": "TARGETARCH",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Dockerfile:27",
+        "Dockerfile:54"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:27",
+          "how": "variable"
+        }
+      ],
+      "what": "Architecture BuildKit is building for; GraphRAG is added only for amd64."
+    },
+    {
+      "name": "CUDA_VERSION",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Dockerfile:110"
+      ],
+      "default_in": "Dockerfile:104",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:104",
+          "how": "literal"
+        }
+      ],
+      "what": "Build argument of the paddle image: CUDA version of the PaddlePaddle index."
+    },
+    {
+      "name": "PYTHONDONTWRITEBYTECODE",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "Dockerfile:24"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:24",
+          "how": "literal"
+        }
+      ],
+      "what": "Set in the images for the Python interpreter: no bytecode files."
+    },
+    {
+      "name": "PYTHONUNBUFFERED",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "Dockerfile:25"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:25",
+          "how": "literal"
+        }
+      ],
+      "what": "Set in the images for the Python interpreter: output without buffering."
+    },
+    {
+      "name": "PYTHONIOENCODING",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "Dockerfile:26"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:26",
+          "how": "literal"
+        }
+      ],
+      "what": "Set in the images for the Python interpreter: UTF-8 output."
+    },
+    {
+      "name": "PYTHONNOUSERSITE",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "scripts/server_llamacpp_linux.sh:58",
+        "scripts/server_llamacpp_macos.sh:56",
+        "scripts/server_llamacpp_windows.bat:102"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/server_llamacpp_linux.sh:58",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/server_llamacpp_macos.sh:56",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "scripts/server_llamacpp_windows.bat:102",
+          "how": "literal"
+        }
+      ],
+      "what": "Set for the local model server, so that Python ignores the packages of the user."
+    },
+    {
+      "name": "CONDA_PREFIX",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": [
+        "scripts/run_linux.sh:85",
+        "scripts/run_macos.sh:84",
+        "scripts/run_windows.bat:193",
+        "scripts/update_linux.sh:31"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Active Conda environment, set by conda; the scripts compare it with their own before leaving it."
+    },
+    {
+      "name": "PROCESSOR_ARCHITECTURE",
+      "secret": false,
+      "required": false,
+      "units": [
+        "kotaemon-app"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "scripts/run_windows.bat:16"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by Windows; it chooses the 32-bit or 64-bit downloads of the installer."
+    },
+    {
+      "name": "REGISTRY",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build-push-docker.yaml:53",
+        ".github/workflows/build-push-docker.yaml:90"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-push-docker.yaml:15",
+          "how": "literal"
+        }
+      ],
+      "what": "Host of the container registry, ghcr.io."
+    },
+    {
+      "name": "IMAGE_NAME",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build-push-docker.yaml:53"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-push-docker.yaml:55",
+          "how": "variable"
+        }
+      ],
+      "what": "Repository name, written in lower case into the image name."
+    },
+    {
+      "name": "FULL_IMAGE_NAME",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build-push-docker.yaml:74"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-push-docker.yaml:53",
+          "how": "variable"
+        }
+      ],
+      "what": "Registry and image name, made by one step for the tags of the next."
+    },
+    {
+      "name": "WITH_V",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/auto-bump-and-release.yaml:21"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/auto-bump-and-release.yaml:21",
+          "how": "literal"
+        }
+      ],
+      "what": "Asks the tag action for a tag that begins with v."
+    },
+    {
+      "name": "DEFAULT_BUMP",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/auto-bump-and-release.yaml:22"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/auto-bump-and-release.yaml:22",
+          "how": "literal"
+        }
+      ],
+      "what": "Version step of the tag action when no commit message names one."
+    },
+    {
+      "name": "MAJOR_STRING_TOKEN",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/auto-bump-and-release.yaml:23"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/auto-bump-and-release.yaml:23",
+          "how": "literal"
+        }
+      ],
+      "what": "Text in a commit message that asks the tag action for a major version; a marker, not a credential."
+    },
+    {
+      "name": "MINOR_STRING_TOKEN",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/auto-bump-and-release.yaml:24"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/auto-bump-and-release.yaml:24",
+          "how": "literal"
+        }
+      ],
+      "what": "Text in a commit message that asks the tag action for a minor version; a marker, not a credential."
+    },
+    {
+      "name": "PATCH_STRING_TOKEN",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/auto-bump-and-release.yaml:25"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/auto-bump-and-release.yaml:25",
+          "how": "literal"
+        }
+      ],
+      "what": "Text in a commit message that asks the tag action for a patch version; a marker, not a credential."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/build-push-docker.yaml:53",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "units": [],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "secret": false,
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "at": ".github/workflows/unit-test.yaml:29",
+          "where": "ci",
+          "how": "reference"
+        }
+      ],
+      "read_in": [
+        ".github/workflows/unit-test.yaml:44",
+        ".github/workflows/unit-test.yaml:50",
+        ".github/workflows/unit-test.yaml:71",
+        ".github/workflows/unit-test.yaml:89"
+      ],
+      "what": "The job matrix carries a shell reference to the output file. Steps expand this entry to pass values between steps."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": "Kotaemon web app",
+      "unit": "ktem",
+      "method": "form",
+      "at": "libs/ktem/ktem/pages/login.py:42",
+      "has": "triggers=[self.btn_login.click, self.pwd.submit]",
+      "checked_at": "libs/ktem/ktem/pages/login.py:123",
+      "account": {
+        "from": "seed",
+        "env": [
+          "KH_FEATURE_USER_MANAGEMENT_ADMIN",
+          "KH_FEATURE_USER_MANAGEMENT_PASSWORD"
+        ],
+        "at": "libs/ktem/ktem/pages/resources/user.py:131"
+      },
+      "needed_for": [
+        "Index uploaded documents",
+        "Retrieve context and stream a chat answer",
+        "Create, reopen, rename and delete conversations",
+        "Save the user settings",
+        "Attach a file or a link while chatting",
+        "Index a web page by its link",
+        "Group files and chat with the group",
+        "Delete an indexed file",
+        "Download the extracted text of a file",
+        "Share a conversation with the other users",
+        "Rate an answer and report a problem",
+        "Change the password",
+        "Manage the users",
+        "Add, test, change and remove a model",
+        "Create, change and delete an index collection",
+        "Register an MCP server and list its tools"
+      ],
+      "what": "User name and password on the Welcome tab, the default setup. The administrator is created at the first start; he creates the other users in the resources tab. The page keeps name and password in the local storage of the browser and signs in again when it loads."
+    },
+    {
+      "interface": "Kotaemon web app",
+      "unit": "kotaemon-app",
+      "method": "external provider",
+      "at": "sso_app.py:52",
+      "has": "grlogin.register(",
+      "checked_at": "libs/ktem/ktem/pages/login.py:93",
+      "account": {
+        "from": "external",
+        "env": [
+          "GOOGLE_CLIENT_ID",
+          "GOOGLE_CLIENT_SECRET"
+        ],
+        "at": "libs/ktem/ktem/pages/login.py:110"
+      },
+      "needed_for": [
+        "Index uploaded documents",
+        "Retrieve context and stream a chat answer",
+        "Create, reopen, rename and delete conversations",
+        "Attach a file or a link while chatting",
+        "Index a web page by its link",
+        "Group files and chat with the group",
+        "Delete an indexed file",
+        "Download the extracted text of a file"
+      ],
+      "what": "Google sign-in of the SSO application (KH_SSO_ENABLED). A user seen for the first time gets an account that is not an administrator."
+    },
+    {
+      "interface": "Kotaemon web app",
+      "unit": "kotaemon-app",
+      "method": "external provider",
+      "at": "sso_app.py:37",
+      "has": "grlogin.register(",
+      "checked_at": "libs/ktem/ktem/pages/login.py:93",
+      "account": {
+        "from": "external",
+        "env": [
+          "AUTHENTICATION_METHOD",
+          "KEYCLOAK_SERVER_URL",
+          "KEYCLOAK_REALM",
+          "KEYCLOAK_CLIENT_ID",
+          "KEYCLOAK_CLIENT_SECRET"
+        ],
+        "at": "libs/ktem/ktem/pages/login.py:110"
+      },
+      "needed_for": [
+        "Index uploaded documents",
+        "Retrieve context and stream a chat answer",
+        "Create, reopen, rename and delete conversations",
+        "Attach a file or a link while chatting",
+        "Index a web page by its link",
+        "Group files and chat with the group",
+        "Delete an indexed file",
+        "Download the extracted text of a file"
+      ],
+      "what": "Keycloak OpenID Connect sign-in of the SSO application, when AUTHENTICATION_METHOD is KEYCLOAK."
+    },
+    {
+      "interface": "Kotaemon web app",
+      "unit": "kotaemon-app",
+      "method": "external provider",
+      "at": "sso_app_demo.py:76",
+      "has": "oauth.google.authorize_redirect(request, redirect_uri)",
+      "checked_at": "sso_app_demo.py:82",
+      "account": {
+        "from": "external",
+        "env": [
+          "GOOGLE_CLIENT_ID",
+          "GOOGLE_CLIENT_SECRET",
+          "SECRET_KEY"
+        ],
+        "at": "sso_app_demo.py:85"
+      },
+      "needed_for": [
+        "Retrieve context and stream a chat answer",
+        "Index an arXiv paper in the demo within the limit"
+      ],
+      "what": "Google sign-in of the public demo, kept in a signed session cookie. The page opens without it, but the limits on chat and on uploads refuse a person who is not signed in (libs/ktem/ktem/utils/rate_limit.py:29)."
+    },
+    {
+      "interface": null,
+      "unit": "kotaemon",
+      "method": "form",
+      "at": "libs/kotaemon/kotaemon/cli.py:117",
+      "has": "params[\"auth\"] = auth",
+      "checked_at": null,
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [],
+      "what": "Optional login form of the prompt engineering UI, checked by Gradio: the person who starts it chooses name and password on the command line, and a shared link requires them."
+    }
+  ],
   "gaps": [
     {
       "class": "no_debug",
       "unit": "kotaemon-app",
-      "what": "No standalone debugger configuration is declared.",
-      "why": "The README describes Python and Docker startup. CI invokes pytest for the core package."
+      "what": "No debug command or debugger configuration is declared for any module.",
+      "why": "The tree tracks no .vscode, .idea or .run file, and no script, workflow, Dockerfile or document names debugpy, pdb or an inspector port."
     },
     {
-      "class": "outside_repository",
-      "unit": null,
-      "what": "Optional external model and SSO accounts are configured separately.",
-      "why": "The native launch may start before providers are configured. The command inventory represents the documented default web startup."
+      "class": "port_not_declared",
+      "unit": "kotaemon-app",
+      "what": "The port of python app.py outside the container is not written.",
+      "why": "app.py:18 calls launch() without a port and the launch scripts set none: Gradio takes GRADIO_SERVER_PORT or its own default. The repository writes 7860 only for the container (launch.sh:7) and for promptui (cli.py:119)."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "kotaemon-app",
+      "what": "A chat answer needs an account of a model provider or a local model server, and SSO needs an application registered at Google or in Keycloak.",
+      "why": "Every key is empty or a placeholder in .env.example and flowsettings.py; the server and the login page start without them, but no command of the repository can create these accounts."
     },
     {
       "class": "no_tests",
       "unit": "kotaemon-app",
-      "what": "Root app has no tests of its own",
-      "why": "No test file at the root beside app.py; CI runs pytest only in libs/kotaemon."
+      "what": "The root application has no tests of its own.",
+      "why": "No test file is tracked beside app.py, sso_app.py and flowsettings.py; CI runs pytest only in libs/kotaemon."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "kotaemon-app",
+      "what": "No test drives the web interface.",
+      "why": "The tracked tests are pytest files of libs/kotaemon/tests and libs/ktem/ktem_tests on Python objects; no manifest names a browser driver."
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "Linters and checks of pull requests have no entry.",
+      "why": "pre-commit run --all-files (CONTRIBUTING.md:44), the pre-commit action (style-check.yaml:20), the title check (pr-lint.yaml:19) and commitlint, disabled with if: false (pr-lint.yaml:47), are not tests, builds or preparation."
+    },
+    {
+      "class": "environment_file",
+      "unit": "kotaemon-app",
+      "what": "It is not settled that the variables read with os.getenv take their value from .env.",
+      "why": "python-decouple reads .env for its own calls only, and no line of the repository loads the file into the process. GRAPHRAG_API_KEY, GRAPHRAG_EMBEDDING_MODEL, GRADIO_TEMP_DIR and OCR_READER_ENDPOINT use os.getenv, while README.md:232 says that .env works for the first: only a run shows whether a dependency loads it."
+    },
+    {
+      "class": "environment_file",
+      "unit": "kotaemon",
+      "what": "KH_VLM_ENDPOINT is documented as a variable of .env, but nothing reads it from there.",
+      "why": "docs/integrations/docling.md:19 sets it, while flowsettings.py:326 computes a setting of that name from the Azure variables. It is not in the environment list."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "kotaemon",
+      "what": "The tunnel of kotaemon promptui run --share --appname passes a token written in the source.",
+      "why": "libs/kotaemon/kotaemon/contribs/promptui/tunnel.py:98 has no variable for it. The place is in secrets.json."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "kotaemon-app",
+      "what": "The administrator password and the key of the demo session cookie have defaults written in the source.",
+      "why": "flowsettings.py:82 and sso_app_demo.py:24 use them when the variables are missing; the places are in secrets.json."
+    },
+    {
+      "class": "not_established",
+      "unit": "ktem",
+      "what": "No command creates or applies database migrations.",
+      "why": "libs/ktem has alembic.ini and migrations/env.py, but migrations/versions holds no revision, no manifest nor uv.lock names alembic, and flowsettings.py:84 turns it off: the tables come from create_all (libs/ktem/ktem/db/models.py:49)."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "kotaemon-app",
+      "what": "The Hugging Face Space the documentation offers has no command here.",
+      "why": "docs/online_install.md:3 links a template Space of its own repository; no Space configuration, script or workflow of this tree publishes to it."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "docs",
+      "what": "How the documentation site is published is not declared.",
+      "why": "pyproject.toml:56 gives its address on GitHub Pages; the five workflows and the scripts name neither mkdocs nor a gh-pages branch."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "kotaemon-app",
+      "what": "The commands of text-generation-webui in the local model guide have no entry.",
+      "why": "docs/local_model.md:41-43 installs sentence_transformers and runs server.py --api in the folder of another project (docs/local_model.md:32): no server.py is tracked here."
     }
   ]
 }

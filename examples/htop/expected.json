@@ -244,6 +244,46 @@
       "declared_in": "configure.ac#--enable-static"
     },
     {
+      "unit": "htop",
+      "name": "libkvm",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "configure.ac#AC_SEARCH_LIBS"
+    },
+    {
+      "unit": "htop",
+      "name": "libdevstat",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "configure.ac#AC_SEARCH_LIBS"
+    },
+    {
+      "unit": "htop",
+      "name": "libprop",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "configure.ac#AC_SEARCH_LIBS"
+    },
+    {
+      "unit": "htop",
+      "name": "libkstat",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "configure.ac#AC_SEARCH_LIBS"
+    },
+    {
+      "unit": "htop",
+      "name": "libproc",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "configure.ac#AC_SEARCH_LIBS"
+    },
+    {
       "unit": "pcp-htop",
       "name": "ncursesw",
       "declared": null,
@@ -306,6 +346,14 @@
       "resolved": null,
       "scope": "optional",
       "declared_in": "configure.ac#--enable-static"
+    },
+    {
+      "unit": "pcp-htop",
+      "name": "libcap",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "configure.ac#--enable-capabilities"
     }
   ],
   "frameworks": [

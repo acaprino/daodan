@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "next-subscriptions",
   "commit": "bdd0813206e47e6b218d42f15a7976c8a0d3c3eb",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "starts",
@@ -834,6 +834,62 @@
       "has": "npx supabase db push",
       "what": "Apply local database migrations to the linked Supabase project. This only publishes the schema.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "supabase:generate-migration"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:19",
+      "has": "\"supabase:generate-migration\"",
+      "what": "Pipe the local Supabase schema diff into the migration generator.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "package.json:19"
+          },
+          {
+            "name": "npx",
+            "at": "package.json:19"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "supabase:pull"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:22",
+      "has": "\"supabase:pull\"",
+      "what": "Pull the linked Supabase schema to prepare local migrations.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "package.json:22"
+          },
+          {
+            "name": "npx",
+            "at": "package.json:22"
+          }
+        ]
+      }
     }
   ],
   "environment": [
@@ -1320,8 +1376,8 @@
     {
       "class": "other_kind",
       "unit": ".",
-      "what": "Declared commands of no kind: next lint (package.json:7), prettier --write . (package.json:8), npx supabase stop (package.json:13), npx supabase status (package.json:14), npx supabase db diff | npx supabase migration new (package.json:19), npx supabase db pull (package.json:22).",
-      "why": "Code quality checks, local database maintenance and schema import."
+      "what": "next lint, prettier --write ., npx supabase stop and npx supabase status (package.json lines 7, 8, 13 and 14).",
+      "why": "These check code style, stop a local service or report its status."
     },
     {
       "class": "port_not_declared",
@@ -1376,6 +1432,11 @@
       "unit": ".",
       "what": "A login entry for the Stripe webhook.",
       "why": "Its caller is checked by the signature of the event (app/api/webhooks/route.ts:33), which is none of the login methods."
+    },
+    {
+      "what": "No declared debugger session",
+      "why": "Checked the tracked IDE launch profiles, task declarations, CI, startup instructions and debugger flags. No tracked command launches or attaches a debugger.",
+      "class": "no_debug"
     }
   ]
 }

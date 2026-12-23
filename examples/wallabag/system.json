@@ -2,7 +2,7 @@
  "case": "wallabag",
  "root": "stack-wallabag-15a90c68",
  "scope": "sistema",
- "made": "2026-11-29",
+ "made": "2026-12-23",
  "commit": "15a90c68cde2aaf2591740c949449e07ac477f32",
  "nodes": [
   {
@@ -1812,9 +1812,10 @@
    "mode": "SQL connection by address",
    "evidence": [
     "src/Command/InstallCommand.php:223",
-    "docker/php/Dockerfile:54"
+    "docker/php/Dockerfile:54",
+    ".github/workflows/continuous-integration.yml:27"
    ],
-   "what": "A documented alternative to SQLite.",
+   "what": "A documented alternative to SQLite, one of the engines of the continuous integration.",
    "proof": [
     {
      "at": "src/Command/InstallCommand.php:223",
@@ -1831,13 +1832,13 @@
    "role": "alternative relational database",
    "mode": "SQL connection by address",
    "evidence": [
-    "compose.yaml:61"
+    "doc/content/admin/parameters.md:126"
    ],
-   "what": "A documented alternative to SQLite, a commented service of the Compose stack.",
+   "what": "A documented alternative to SQLite.",
    "proof": [
     {
-     "at": "compose.yaml:61",
-     "has": "mariadb:10"
+     "at": "doc/content/admin/parameters.md:126",
+     "has": "MySQL/MariaDB"
     }
    ]
   },
@@ -1850,14 +1851,14 @@
    "role": "alternative relational database",
    "mode": "SQL connection by address",
    "evidence": [
-    "compose.yaml:49",
-    "src/Command/InstallCommand.php:224"
+    "src/Command/InstallCommand.php:224",
+    ".github/workflows/continuous-integration.yml:28"
    ],
-   "what": "A documented alternative to SQLite, a commented service of the Compose stack.",
+   "what": "A documented alternative to SQLite, one of the engines of the continuous integration.",
    "proof": [
     {
-     "at": "compose.yaml:49",
-     "has": "postgres:11-alpine"
+     "at": "src/Command/InstallCommand.php:224",
+     "has": "pdo_pgsql"
     }
    ]
   },
@@ -1927,7 +1928,8 @@
    "role": "alternative outgoing e-mail",
    "mode": "mail transport of Symfony Mailer, when the address names it",
    "evidence": [
-    "composer.json:139"
+    "composer.json:139",
+    "doc/content/admin/mailer.md:10"
    ],
    "what": "An installed transport of the mailer.",
    "proof": [
@@ -2369,7 +2371,8 @@
    "role": "host of the repository and of the releases",
    "mode": "git operations, release uploads and API calls",
    "evidence": [
-    "scripts/release.sh:12"
+    "scripts/release.sh:12",
+    ".github/workflows/upload-release-package.yml:45"
    ],
    "what": "Where the source and the release packages live.",
    "proof": [
@@ -2546,6 +2549,48 @@
      "has": "tar.gz"
     }
    ]
+  },
+  {
+   "name": "Blackfire",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "blackfire",
+   "family": "provider",
+   "role": "profiler of the development image",
+   "mode": "probe and command line downloaded while the image is built",
+   "evidence": [
+    "docker/php/Dockerfile:71",
+    "docker/php/Dockerfile:80"
+   ],
+   "what": "Gives the PHP probe and the command line of the development image; its agent is a commented service.",
+   "proof": [
+    {
+     "at": "docker/php/Dockerfile:71",
+     "has": "blackfire.io/api/v1/releases/probe"
+    }
+   ]
+  },
+  {
+   "name": "Docker Hub",
+   "type": "altro",
+   "position": "external",
+   "registry": "docker-hub",
+   "family": "provider",
+   "role": "source of the base images",
+   "mode": "image pull",
+   "evidence": [
+    "docker/php/Dockerfile:1",
+    "docker/php/Dockerfile:10",
+    "compose.yaml:75",
+    ".github/workflows/continuous-integration.yml:32"
+   ],
+   "what": "The registry of the Go, PHP, Composer, Redis and RabbitMQ images: no image name carries another host.",
+   "proof": [
+    {
+     "at": "docker/php/Dockerfile:10",
+     "has": "php:8.2-fpm-trixie"
+    }
+   ]
   }
  ],
  "flows": [
@@ -2572,7 +2617,7 @@
    "effects": [
     {
      "node": "Session files",
-     "what": "an open session"
+     "what": "Full access requires successful authentication, including a second factor when enabled."
     }
    ],
    "arrows": [
@@ -2593,6 +2638,14 @@
      "has": "fos_user_security_check"
     },
     {
+     "from": "Authentication",
+     "to": "Authentication",
+     "kind": "trasforma",
+     "data": "Authenticate the form submission with the configured provider.",
+     "cite": "app/config/security.yml:42",
+     "has": "form_login:"
+    },
+    {
      "from": "User",
      "to": "Authentication",
      "data": "account by name or e-mail",
@@ -2602,8 +2655,16 @@
     },
     {
      "from": "Authentication",
+     "to": "Authentication",
+     "kind": "trasforma",
+     "data": "Require completion of the second factor for an account that uses it.",
+     "cite": "app/config/security.yml:58",
+     "has": "two_factor:"
+    },
+    {
+     "from": "Authentication",
      "to": "Session files",
-     "data": "session",
+     "data": "Session data for the authentication process.",
      "kind": "scrive",
      "cite": "app/config/config.yml:32",
      "has": "save_path"
@@ -2749,6 +2810,58 @@
    ]
   },
   {
+   "name": "Sign-out",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "Web application",
+    "Authentication",
+    "Session files"
+   ],
+   "entries": [
+    {
+     "node": "Web application",
+     "kind": "controllo dell'interfaccia",
+     "what": "log out item of the account menu"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Session files",
+     "what": "the session is closed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Web application",
+     "data": "sign-out request",
+     "kind": "usa",
+     "cite": "templates/layout.html.twig:158",
+     "has": "fos_user_security_logout"
+    },
+    {
+     "from": "Web application",
+     "to": "Authentication",
+     "data": "sign-out request",
+     "kind": "chiama",
+     "cite": "app/config/security.yml:55",
+     "has": "/logout"
+    },
+    {
+     "from": "Authentication",
+     "to": "Session files",
+     "data": "end of the session",
+     "kind": "scrive",
+     "cite": "app/config/security.yml:54",
+     "has": "logout:"
+    }
+   ]
+  },
+  {
    "name": "Account registration",
    "area": "accesso e identità",
    "types": [
@@ -2828,6 +2941,49 @@
      "kind": "trasferisce",
      "cite": "app/config/config.yml:207",
      "has": "WALLABAG_CONFIRMATION_ENABLED"
+    }
+   ]
+  },
+  {
+   "name": "Closed registration",
+   "area": "accesso e identità",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Create an account",
+    "Authentication",
+    "Log in"
+   ],
+   "entries": [
+    {
+     "node": "Create an account",
+     "kind": "rotta",
+     "what": "GET /register/ while registration is off"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Log in",
+     "what": "the visitor is sent to the sign-in page"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Create an account",
+     "to": "Authentication",
+     "data": "request of the registration page",
+     "kind": "attiva",
+     "cite": "src/Event/Listener/RegistrationListener.php:25",
+     "has": "REGISTRATION_INITIALIZE"
+    },
+    {
+     "from": "Authentication",
+     "to": "Log in",
+     "data": "redirect",
+     "kind": "trasferisce",
+     "cite": "src/Event/Listener/RegistrationListener.php:35",
+     "has": "fos_user_security_login"
     }
    ]
   },
@@ -3012,6 +3168,65 @@
    ]
   },
   {
+   "name": "Second factor removal",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "Config",
+    "User"
+   ],
+   "entries": [
+    {
+     "node": "Config",
+     "kind": "controllo dell'interfaccia",
+     "what": "button that disables the e-mail or the app factor"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User",
+     "what": "the factor is off and the backup codes are gone"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Config",
+     "data": "request to remove the e-mail factor",
+     "kind": "usa",
+     "cite": "templates/Config/index.html.twig:318",
+     "has": "disable_otp_email"
+    },
+    {
+     "from": "Config",
+     "to": "User",
+     "data": "e-mail factor off",
+     "kind": "scrive",
+     "cite": "src/Controller/ConfigController.php:261",
+     "has": "setEmailTwoFactor(false)"
+    },
+    {
+     "from": "Reader",
+     "to": "Config",
+     "data": "request to remove the app factor",
+     "kind": "usa",
+     "cite": "templates/Config/index.html.twig:336",
+     "has": "disable_otp_app"
+    },
+    {
+     "from": "Config",
+     "to": "User",
+     "data": "app factor off, shared key and backup codes removed",
+     "kind": "scrive",
+     "cite": "src/Controller/ConfigController.php:316",
+     "has": "setGoogleAuthenticator(false)"
+    }
+   ]
+  },
+  {
    "name": "Password change",
    "area": "accesso e identità",
    "types": [
@@ -3176,7 +3391,8 @@
    "nodes": [
     "Visitor",
     "Log in",
-    "Session files"
+    "Session files",
+    "Web application"
    ],
    "entries": [
     {
@@ -3207,6 +3423,22 @@
      "kind": "scrive",
      "cite": "src/Controller/ConfigController.php:678",
      "has": "_locale"
+    },
+    {
+     "from": "Web application",
+     "to": "Web application",
+     "kind": "trasforma",
+     "cite": "src/Event/Listener/LocaleListener.php:22",
+     "has": "hasPreviousSession()",
+     "data": "Only with a previous session, persist the requested locale or restore it from the session."
+    },
+    {
+     "from": "Web application",
+     "to": "Session files",
+     "kind": "scrive",
+     "cite": "src/Event/Listener/LocaleListener.php:28",
+     "has": "->set(",
+     "data": "Remember the requested locale in the session."
     }
    ]
   },
@@ -3312,6 +3544,82 @@
      "kind": "attiva",
      "cite": "src/Controller/EntryController.php:209",
      "has": "EntrySavedEvent"
+    },
+    {
+     "from": "Save new entry",
+     "to": "Save new entry",
+     "kind": "trasforma",
+     "cite": "src/Controller/EntryController.php:192",
+     "has": "checkIfEntryAlreadyExists",
+     "data": "Redirect to the existing entry on a duplicate. Persist a new entry otherwise."
+    },
+    {
+     "from": "Save new entry",
+     "to": "Entry",
+     "kind": "scrive",
+     "cite": "src/Controller/EntryController.php:205",
+     "has": "->persist($entry)",
+     "data": "Save a new entry from the form."
+    }
+   ]
+  },
+  {
+   "name": "Failed article fetch",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Save new entry",
+    "Content fetching",
+    "Article web site",
+    "Entry"
+   ],
+   "entries": [
+    {
+     "node": "Save new entry",
+     "kind": "rotta",
+     "what": "POST /new-entry with a page that gives no content"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Entry",
+     "what": "the entry is saved, with an error message in place of the article"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Save new entry",
+     "to": "Content fetching",
+     "data": "entry and URL",
+     "kind": "chiama",
+     "cite": "src/Controller/EntryController.php:725",
+     "has": "contentProxy->updateEntry"
+    },
+    {
+     "from": "Content fetching",
+     "to": "Article web site",
+     "data": "page request",
+     "kind": "chiama",
+     "cite": "src/Helper/ContentProxy.php:54",
+     "has": "fetchContent"
+    },
+    {
+     "from": "Content fetching",
+     "to": "Content fetching",
+     "data": "no content becomes the error message and the not parsed mark",
+     "kind": "trasforma",
+     "cite": "src/Helper/ContentProxy.php:266",
+     "has": "fetchingErrorMessage"
+    },
+    {
+     "from": "Save new entry",
+     "to": "Entry",
+     "data": "entry",
+     "kind": "scrive",
+     "cite": "src/Controller/EntryController.php:205",
+     "has": "persist"
     }
    ]
   },
@@ -3391,6 +3699,22 @@
      "kind": "attiva",
      "cite": "src/Controller/EntryController.php:238",
      "has": "EntrySavedEvent"
+    },
+    {
+     "from": "Save new entry",
+     "to": "Save new entry",
+     "kind": "trasforma",
+     "cite": "src/Controller/EntryController.php:229",
+     "has": "$entry->setUrl",
+     "data": "Read the bookmarklet URL from the query and save only a new entry."
+    },
+    {
+     "from": "Save new entry",
+     "to": "Entry",
+     "kind": "scrive",
+     "cite": "src/Controller/EntryController.php:234",
+     "has": "->persist($entry)",
+     "data": "Save the new entry from the bookmarklet."
     }
    ]
   },
@@ -3418,7 +3742,7 @@
    "effects": [
     {
      "node": "Entry",
-     "what": "the page is saved"
+     "what": "Only a valid entry is persisted and followed by a saved-entry event."
     }
    ],
    "arrows": [
@@ -3440,11 +3764,51 @@
     },
     {
      "from": "Content fetching",
+     "to": "Content fetching",
+     "kind": "trasforma",
+     "data": "Use supplied HTML when available.",
+     "cite": "src/Helper/ContentProxy.php:49",
+     "has": "setContentAsPrefetched("
+    },
+    {
+     "from": "Content fetching",
+     "to": "Content fetching",
+     "kind": "trasforma",
+     "data": "Check whether content updates are allowed.",
+     "cite": "src/Helper/ContentProxy.php:53",
+     "has": "false === $disableContentUpdate"
+    },
+    {
+     "from": "Content fetching",
      "to": "Article web site",
-     "data": "page request",
+     "data": "Allow fetching only when content updates are enabled. A prefetched page can supply the content.",
      "kind": "chiama",
      "cite": "src/Helper/ContentProxy.php:54",
      "has": "fetchContent"
+    },
+    {
+     "from": "Entries API",
+     "to": "Entries API",
+     "kind": "trasforma",
+     "data": "Log a fetch exception and continue applying the submitted data.",
+     "cite": "src/Controller/Api/EntryRestController.php:792",
+     "has": "$logger->error("
+    },
+    {
+     "from": "Entries API",
+     "to": "Entries API",
+     "kind": "trasforma",
+     "data": "Validate the resulting entry.",
+     "cite": "src/Controller/Api/EntryRestController.php:808",
+     "has": "$validator->validate($entry)"
+    },
+    {
+     "from": "Entries API",
+     "to": "Entries API",
+     "kind": "trasforma",
+     "data": "Reject an invalid entry before persistence and event dispatch.",
+     "cite": "src/Controller/Api/EntryRestController.php:815",
+     "has": "throw new BadRequestHttpException("
     },
     {
      "from": "Entries API",
@@ -3456,10 +3820,96 @@
     },
     {
      "from": "Entries API",
+     "to": "Entries API",
+     "kind": "trasforma",
+     "data": "Flush the valid entry before dispatching its event.",
+     "cite": "src/Controller/Api/EntryRestController.php:819",
+     "has": "$this->entityManager->flush()"
+    },
+    {
+     "from": "Entries API",
      "to": "Image downloading",
      "data": "saved entry event",
      "kind": "attiva",
      "cite": "src/Controller/Api/EntryRestController.php:822",
+     "has": "EntrySavedEvent"
+    }
+   ]
+  },
+  {
+   "name": "Bulk entry saving by the API",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client app",
+    "Entries API",
+    "Entry",
+    "Content fetching",
+    "Article web site",
+    "Image downloading"
+   ],
+   "entries": [
+    {
+     "node": "Entries API",
+     "kind": "rotta",
+     "what": "POST /api/entries/lists"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Entry",
+     "what": "each new URL is saved, within the limit of the mass actions"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client app",
+     "to": "Entries API",
+     "data": "list of URLs",
+     "kind": "chiama",
+     "cite": "src/Controller/Api/EntryRestController.php:562",
+     "has": "api_post_entries_list"
+    },
+    {
+     "from": "Entry",
+     "to": "Entries API",
+     "data": "existing entry with the URL",
+     "kind": "legge",
+     "cite": "src/Controller/Api/EntryRestController.php:589",
+     "has": "findByUrlAndUserId"
+    },
+    {
+     "from": "Entries API",
+     "to": "Content fetching",
+     "data": "entry and URL",
+     "kind": "chiama",
+     "cite": "src/Controller/Api/EntryRestController.php:599",
+     "has": "updateEntry"
+    },
+    {
+     "from": "Content fetching",
+     "to": "Article web site",
+     "data": "page request",
+     "kind": "chiama",
+     "cite": "src/Helper/ContentProxy.php:54",
+     "has": "fetchContent"
+    },
+    {
+     "from": "Entries API",
+     "to": "Entry",
+     "data": "entries",
+     "kind": "scrive",
+     "cite": "src/Controller/Api/EntryRestController.php:602",
+     "has": "persist($entry)"
+    },
+    {
+     "from": "Entries API",
+     "to": "Image downloading",
+     "data": "saved entry event",
+     "kind": "attiva",
+     "cite": "src/Controller/Api/EntryRestController.php:608",
      "has": "EntrySavedEvent"
     }
    ]
@@ -3522,6 +3972,22 @@
      "kind": "scrive",
      "cite": "src/Command/Import/UrlCommand.php:101",
      "has": "persist($entry)"
+    },
+    {
+     "from": "Import commands",
+     "to": "Import commands",
+     "kind": "trasforma",
+     "cite": "src/Command/Import/UrlCommand.php:55",
+     "has": "->findOneById",
+     "data": "Look up a numeric user by ID or resolve a username. Stop on duplicates before persisting the new entry."
+    },
+    {
+     "from": "Entry",
+     "to": "Import commands",
+     "kind": "legge",
+     "cite": "src/Command/Import/UrlCommand.php:79",
+     "has": "->findByUrlAndUserId",
+     "data": "Look for a URL already saved by this user."
     }
    ]
   },
@@ -3707,6 +4173,49 @@
    ]
   },
   {
+   "name": "Entry existence check by the API",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client app",
+    "Entries API",
+    "Entry"
+   ],
+   "entries": [
+    {
+     "node": "Entries API",
+     "kind": "rotta",
+     "what": "GET /api/entries/exists"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API client app",
+     "what": "whether each URL is already saved"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client app",
+     "to": "Entries API",
+     "data": "URLs or their hashes",
+     "kind": "chiama",
+     "cite": "src/Controller/Api/EntryRestController.php:90",
+     "has": "api_get_entries_exists"
+    },
+    {
+     "from": "Entry",
+     "to": "Entries API",
+     "data": "entries with those hashes",
+     "kind": "legge",
+     "cite": "src/Controller/Api/EntryRestController.php:120",
+     "has": "findByUserIdAndBatchHashedUrls"
+    }
+   ]
+  },
+  {
    "name": "Random entry opening",
    "area": "funzioni principali",
    "types": [
@@ -3728,7 +4237,11 @@
    "effects": [
     {
      "node": "Entry view",
-     "what": "an entry is shown"
+     "what": "A successful draw shows the entry."
+    },
+    {
+     "node": "Entries",
+     "what": "An empty draw returns to the list with a notice."
     }
    ],
    "arrows": [
@@ -3751,10 +4264,26 @@
     {
      "from": "Entries",
      "to": "Entry view",
-     "data": "redirect to the entry",
+     "data": "Redirect to the entry when the query returns one.",
      "kind": "attiva",
      "cite": "src/Controller/EntryController.php:391",
      "has": "'view'"
+    },
+    {
+     "from": "Entries",
+     "to": "Entries",
+     "kind": "trasforma",
+     "data": "If no entry is available, set a notice instead.",
+     "cite": "src/Controller/EntryController.php:385",
+     "has": "catch (NoResultException)"
+    },
+    {
+     "from": "Entries",
+     "to": "Reader",
+     "kind": "invia",
+     "data": "Redirect back to the requested list when the draw is empty.",
+     "cite": "src/Controller/EntryController.php:388",
+     "has": "$this->generateUrl($type)"
     }
    ]
   },
@@ -3807,6 +4336,49 @@
      "kind": "legge",
      "cite": "src/Controller/EntryController.php:405",
      "has": "'entry' => $entry"
+    }
+   ]
+  },
+  {
+   "name": "Entry reading by the API",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client app",
+    "Entries API",
+    "Entry"
+   ],
+   "entries": [
+    {
+     "node": "Entries API",
+     "kind": "rotta",
+     "what": "GET /api/entries/{entry}"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API client app",
+     "what": "the entry, with or without its content"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client app",
+     "to": "Entries API",
+     "data": "entry id and level of detail",
+     "kind": "chiama",
+     "cite": "src/Controller/Api/EntryRestController.php:416",
+     "has": "api_get_entry"
+    },
+    {
+     "from": "Entry",
+     "to": "Entries API",
+     "data": "entry",
+     "kind": "legge",
+     "cite": "src/Controller/Api/EntryRestController.php:418",
+     "has": "Entry $entry"
     }
    ]
   },
@@ -3962,6 +4534,92 @@
      "kind": "attiva",
      "cite": "src/Controller/EntryController.php:436",
      "has": "EntrySavedEvent"
+    },
+    {
+     "from": "Entry view",
+     "to": "Entry view",
+     "kind": "trasforma",
+     "cite": "src/Controller/EntryController.php:419",
+     "has": "isCsrfTokenValid",
+     "data": "Require a valid CSRF token before changing the entry."
+    },
+    {
+     "from": "Entry view",
+     "to": "Entry view",
+     "kind": "trasforma",
+     "cite": "src/Controller/EntryController.php:426",
+     "has": "fetchingErrorMessage",
+     "data": "After CSRF verification, show a failure notice on a download error before persisting the result."
+    }
+   ]
+  },
+  {
+   "name": "Entry reload by the API",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client app",
+    "Entries API",
+    "Content fetching",
+    "Article web site",
+    "Entry",
+    "Image downloading"
+   ],
+   "entries": [
+    {
+     "node": "Entries API",
+     "kind": "rotta",
+     "what": "PATCH /api/entries/{entry}/reload"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Entry",
+     "what": "the content is fetched again; with a failed fetch the old one stays"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client app",
+     "to": "Entries API",
+     "data": "entry",
+     "kind": "chiama",
+     "cite": "src/Controller/Api/EntryRestController.php:993",
+     "has": "api_patch_entries_reload"
+    },
+    {
+     "from": "Entries API",
+     "to": "Content fetching",
+     "data": "entry and URL",
+     "kind": "chiama",
+     "cite": "src/Controller/Api/EntryRestController.php:998",
+     "has": "updateEntry"
+    },
+    {
+     "from": "Content fetching",
+     "to": "Article web site",
+     "data": "page request",
+     "kind": "chiama",
+     "cite": "src/Helper/ContentProxy.php:54",
+     "has": "fetchContent"
+    },
+    {
+     "from": "Entries API",
+     "to": "Entry",
+     "data": "entry",
+     "kind": "scrive",
+     "cite": "src/Controller/Api/EntryRestController.php:1013",
+     "has": "persist($entry)"
+    },
+    {
+     "from": "Entries API",
+     "to": "Image downloading",
+     "data": "saved entry event",
+     "kind": "attiva",
+     "cite": "src/Controller/Api/EntryRestController.php:1017",
+     "has": "EntrySavedEvent"
     }
    ]
   },
@@ -4074,6 +4732,22 @@
      "kind": "scrive",
      "cite": "src/Controller/EntryController.php:454",
      "has": "toggleArchive"
+    },
+    {
+     "from": "Entry view",
+     "to": "Entry view",
+     "kind": "trasforma",
+     "cite": "src/Controller/EntryController.php:450",
+     "has": "isCsrfTokenValid",
+     "data": "Require a valid CSRF token before changing the entry."
+    },
+    {
+     "from": "Entry view",
+     "to": "Entry",
+     "kind": "scrive",
+     "cite": "src/Controller/EntryController.php:454",
+     "has": "toggleArchive",
+     "data": "Toggle the archive state and flush before redirecting."
     }
    ]
   },
@@ -4117,6 +4791,22 @@
      "kind": "scrive",
      "cite": "src/Controller/EntryController.php:485",
      "has": "toggleStar"
+    },
+    {
+     "from": "Entry view",
+     "to": "Entry view",
+     "kind": "trasforma",
+     "cite": "src/Controller/EntryController.php:481",
+     "has": "isCsrfTokenValid",
+     "data": "Require a valid CSRF token before changing the entry."
+    },
+    {
+     "from": "Entry view",
+     "to": "Entry",
+     "kind": "scrive",
+     "cite": "src/Controller/EntryController.php:485",
+     "has": "toggleStar",
+     "data": "Toggle the favorite state and flush before redirecting."
     }
    ]
   },
@@ -4221,6 +4911,14 @@
      "kind": "scrive",
      "cite": "src/Controller/EntryController.php:268",
      "has": "persist($entry)"
+    },
+    {
+     "from": "Edit an entry",
+     "to": "Entry",
+     "kind": "scrive",
+     "cite": "src/Controller/EntryController.php:268",
+     "has": "->persist($entry)",
+     "data": "Persist the edit and redirect to the entry."
     }
    ]
   },
@@ -4234,7 +4932,9 @@
     "API client app",
     "Entries API",
     "Entry",
-    "Image downloading"
+    "Image downloading",
+    "Content fetching",
+    "Tag"
    ],
    "entries": [
     {
@@ -4257,6 +4957,22 @@
      "kind": "chiama",
      "cite": "src/Controller/Api/EntryRestController.php:922",
      "has": "api_patch_entries"
+    },
+    {
+     "from": "Entries API",
+     "to": "Content fetching",
+     "data": "content given by the client, to clean",
+     "kind": "chiama",
+     "cite": "src/Controller/Api/EntryRestController.php:933",
+     "has": "contentProxy->updateEntry"
+    },
+    {
+     "from": "Entries API",
+     "to": "Tag",
+     "data": "given tags",
+     "kind": "scrive",
+     "cite": "src/Controller/Api/EntryRestController.php:1428",
+     "has": "assignTagsToEntry"
     },
     {
      "from": "Entries API",
@@ -4338,6 +5054,22 @@
      "kind": "scrive",
      "cite": "src/Controller/EntryController.php:527",
      "has": "remove($entry)"
+    },
+    {
+     "from": "Entry view",
+     "to": "Entry view",
+     "kind": "trasforma",
+     "cite": "src/Controller/EntryController.php:513",
+     "has": "isCsrfTokenValid",
+     "data": "Require a valid CSRF token before changing the entry."
+    },
+    {
+     "from": "Entry view",
+     "to": "Entry",
+     "kind": "scrive",
+     "cite": "src/Controller/EntryController.php:527",
+     "has": "->remove($entry)",
+     "data": "Remove the entry and flush the deletion."
     }
    ]
   },
@@ -4389,6 +5121,66 @@
      "data": "deletion",
      "kind": "scrive",
      "cite": "src/Controller/Api/EntryRestController.php:1068",
+     "has": "remove($entry)"
+    }
+   ]
+  },
+  {
+   "name": "Bulk entry deletion by the API",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client app",
+    "Entries API",
+    "Entry",
+    "Image downloading"
+   ],
+   "entries": [
+    {
+     "node": "Entries API",
+     "kind": "rotta",
+     "what": "DELETE /api/entries/list"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Entry",
+     "what": "the entries with those URLs are gone"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client app",
+     "to": "Entries API",
+     "data": "list of URLs",
+     "kind": "chiama",
+     "cite": "src/Controller/Api/EntryRestController.php:500",
+     "has": "api_delete_entries_list"
+    },
+    {
+     "from": "Entry",
+     "to": "Entries API",
+     "data": "entry with the URL",
+     "kind": "legge",
+     "cite": "src/Controller/Api/EntryRestController.php:514",
+     "has": "findByUrlAndUserId"
+    },
+    {
+     "from": "Entries API",
+     "to": "Image downloading",
+     "data": "deleted entry event",
+     "kind": "attiva",
+     "cite": "src/Controller/Api/EntryRestController.php:523",
+     "has": "EntryDeletedEvent"
+    },
+    {
+     "from": "Entries API",
+     "to": "Entry",
+     "data": "deletion",
+     "kind": "scrive",
+     "cite": "src/Controller/Api/EntryRestController.php:525",
      "has": "remove($entry)"
     }
    ]
@@ -4452,6 +5244,14 @@
      "kind": "scrive",
      "cite": "src/Event/Subscriber/DownloadImagesSubscriber.php:59",
      "has": "persist($entry)"
+    },
+    {
+     "from": "Image downloading",
+     "to": "Image downloading",
+     "kind": "trasforma",
+     "cite": "src/Helper/DownloadImages.php:153",
+     "has": "->sanitize($res->getContent())",
+     "data": "Sanitize downloaded SVG content and remove remote references before saving the local copy."
     }
    ]
   },
@@ -4612,6 +5412,66 @@
    ]
   },
   {
+   "name": "Bulk tag assignment by the API",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client app",
+    "Entries API",
+    "Entry",
+    "Tag"
+   ],
+   "entries": [
+    {
+     "node": "Entries API",
+     "kind": "rotta",
+     "what": "POST /api/entries/tags/lists"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Entry",
+     "what": "the entries with those URLs have the tags"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client app",
+     "to": "Entries API",
+     "data": "URLs with their labels",
+     "kind": "chiama",
+     "cite": "src/Controller/Api/EntryRestController.php:1286",
+     "has": "api_post_entries_tags_list"
+    },
+    {
+     "from": "Entry",
+     "to": "Entries API",
+     "data": "entry with the URL",
+     "kind": "legge",
+     "cite": "src/Controller/Api/EntryRestController.php:1300",
+     "has": "findByUrlAndUserId"
+    },
+    {
+     "from": "Entries API",
+     "to": "Tag",
+     "data": "existing or new tags",
+     "kind": "scrive",
+     "cite": "src/Controller/Api/EntryRestController.php:1311",
+     "has": "assignTagsToEntry"
+    },
+    {
+     "from": "Entries API",
+     "to": "Entry",
+     "data": "tagged entry",
+     "kind": "scrive",
+     "cite": "src/Controller/Api/EntryRestController.php:1313",
+     "has": "persist($entry)"
+    }
+   ]
+  },
+  {
    "name": "Tag removal from an entry",
    "area": "funzioni principali",
    "types": [
@@ -4669,6 +5529,109 @@
      "kind": "scrive",
      "cite": "src/Controller/TagController.php:102",
      "has": "remove($tag)"
+    }
+   ]
+  },
+  {
+   "name": "Tag removal from an entry by the API",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client app",
+    "Entries API",
+    "Entry"
+   ],
+   "entries": [
+    {
+     "node": "Entries API",
+     "kind": "rotta",
+     "what": "DELETE /api/entries/{entry}/tags/{tag}"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Entry",
+     "what": "the tag is off the entry"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client app",
+     "to": "Entries API",
+     "data": "entry and tag",
+     "kind": "chiama",
+     "cite": "src/Controller/Api/EntryRestController.php:1188",
+     "has": "api_delete_entries_tags"
+    },
+    {
+     "from": "Entries API",
+     "to": "Entry",
+     "data": "entry without the tag",
+     "kind": "scrive",
+     "cite": "src/Controller/Api/EntryRestController.php:1194",
+     "has": "persist($entry)"
+    }
+   ]
+  },
+  {
+   "name": "Bulk tag removal by the API",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client app",
+    "Entries API",
+    "Entry",
+    "Tag"
+   ],
+   "entries": [
+    {
+     "node": "Entries API",
+     "kind": "rotta",
+     "what": "DELETE /api/entries/tags/list"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Entry",
+     "what": "the tags are off the entries with those URLs"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client app",
+     "to": "Entries API",
+     "data": "URLs with their labels",
+     "kind": "chiama",
+     "cite": "src/Controller/Api/EntryRestController.php:1221",
+     "has": "api_delete_entries_tags_list"
+    },
+    {
+     "from": "Entry",
+     "to": "Entries API",
+     "data": "entry with the URL",
+     "kind": "legge",
+     "cite": "src/Controller/Api/EntryRestController.php:1235",
+     "has": "findByUrlAndUserId"
+    },
+    {
+     "from": "Tag",
+     "to": "Entries API",
+     "data": "tag with the label",
+     "kind": "legge",
+     "cite": "src/Controller/Api/EntryRestController.php:1250",
+     "has": "findOneByLabel"
+    },
+    {
+     "from": "Entries API",
+     "to": "Entry",
+     "data": "entries without the tags",
+     "kind": "scrive",
+     "cite": "src/Controller/Api/EntryRestController.php:1257",
+     "has": "persist($entry)"
     }
    ]
   },
@@ -4746,7 +5709,7 @@
    "effects": [
     {
      "node": "Tag",
-     "what": "the tag is gone for the user"
+     "what": "A valid request unlinks the tag for this user. The tag itself remains if other entries still reference it."
     }
    ],
    "arrows": [
@@ -4760,11 +5723,35 @@
     },
     {
      "from": "Tags",
+     "to": "Tags",
+     "kind": "trasforma",
+     "data": "Require a valid CSRF check before removing tags.",
+     "cite": "src/Controller/TagController.php:279",
+     "has": "isCsrfTokenValid("
+    },
+    {
+     "from": "Tags",
+     "to": "Tags",
+     "kind": "trasforma",
+     "data": "Reject an invalid request before modifying any entries.",
+     "cite": "src/Controller/TagController.php:280",
+     "has": "throw new BadRequestHttpException"
+    },
+    {
+     "from": "Tags",
      "to": "Entry",
-     "data": "entries without the tag",
+     "data": "Remove the association from the signed-in user’s entries.",
      "kind": "scrive",
      "cite": "src/Controller/TagController.php:284",
      "has": "removeTag"
+    },
+    {
+     "from": "Tags",
+     "to": "Tags",
+     "kind": "trasforma",
+     "data": "Delete the tag entity only when no entries still use it.",
+     "cite": "src/Controller/TagController.php:288",
+     "has": "count($tag->getEntries())"
     },
     {
      "from": "Tags",
@@ -4773,6 +5760,14 @@
      "kind": "scrive",
      "cite": "src/Controller/TagController.php:289",
      "has": "remove($tag)"
+    },
+    {
+     "from": "Tags",
+     "to": "Tag",
+     "kind": "scrive",
+     "data": "Flush removal of the orphaned tag.",
+     "cite": "src/Controller/TagController.php:290",
+     "has": "$this->entityManager->flush()"
     }
    ]
   },
@@ -4825,6 +5820,49 @@
      "kind": "scrive",
      "cite": "src/Controller/Api/TagRestController.php:193",
      "has": "remove($tag)"
+    }
+   ]
+  },
+  {
+   "name": "Tag list by the API",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client app",
+    "Tags API",
+    "Tag"
+   ],
+   "entries": [
+    {
+     "node": "Tags API",
+     "kind": "rotta",
+     "what": "GET /api/tags"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API client app",
+     "what": "the tags of the user with their number of entries"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client app",
+     "to": "Tags API",
+     "data": "request of the tags",
+     "kind": "chiama",
+     "cite": "src/Controller/Api/TagRestController.php:31",
+     "has": "api_get_tags"
+    },
+    {
+     "from": "Tag",
+     "to": "Tags API",
+     "data": "tags of the user",
+     "kind": "legge",
+     "cite": "src/Controller/Api/TagRestController.php:36",
+     "has": "findAllFlatTagsWithNbEntries"
     }
    ]
   },
@@ -4886,6 +5924,14 @@
      "kind": "scrive",
      "cite": "src/Controller/TagController.php:251",
      "has": "assignTagsToEntry"
+    },
+    {
+     "from": "Tags",
+     "to": "Entry",
+     "data": "tagged entries",
+     "kind": "scrive",
+     "cite": "src/Controller/TagController.php:261",
+     "has": "persist($entry)"
     }
    ]
   },
@@ -4942,6 +5988,58 @@
    ]
   },
   {
+   "name": "Annotation change",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "Entry view",
+    "Annotation endpoints",
+    "Annotation"
+   ],
+   "entries": [
+    {
+     "node": "Entry view",
+     "kind": "controllo dell'interfaccia",
+     "what": "save of a changed note in the annotator"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Annotation",
+     "what": "the note has the new text"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Entry view",
+     "data": "changed note",
+     "kind": "usa",
+     "cite": "assets/controllers/annotations_controller.js:16",
+     "has": "annotator.ui.main"
+    },
+    {
+     "from": "Entry view",
+     "to": "Annotation endpoints",
+     "data": "changed annotation",
+     "kind": "chiama",
+     "cite": "assets/controllers/annotations_controller.js:29",
+     "has": "updateUrlValue"
+    },
+    {
+     "from": "Annotation endpoints",
+     "to": "Annotation",
+     "data": "changed annotation",
+     "kind": "scrive",
+     "cite": "src/Controller/AnnotationController.php:106",
+     "has": "persist($annotation)"
+    }
+   ]
+  },
+  {
    "name": "Annotations display",
    "area": "funzioni principali",
    "types": [
@@ -4993,7 +6091,8 @@
    "nodes": [
     "Entry view",
     "Annotation endpoints",
-    "Annotation"
+    "Annotation",
+    "Reader"
    ],
    "entries": [
     {
@@ -5009,6 +6108,14 @@
     }
    ],
    "arrows": [
+    {
+     "from": "Reader",
+     "to": "Entry view",
+     "data": "note to delete",
+     "kind": "usa",
+     "cite": "assets/controllers/annotations_controller.js:16",
+     "has": "annotator.ui.main"
+    },
     {
      "from": "Entry view",
      "to": "Annotation endpoints",
@@ -5076,6 +6183,162 @@
      "kind": "scrive",
      "cite": "src/Controller/AnnotationController.php:74",
      "has": "persist($annotation)"
+    }
+   ]
+  },
+  {
+   "name": "Annotations reading by the API",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client app",
+    "Annotations API",
+    "Annotation endpoints",
+    "Annotation"
+   ],
+   "entries": [
+    {
+     "node": "Annotations API",
+     "kind": "rotta",
+     "what": "GET /api/annotations/{entry}"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API client app",
+     "what": "the notes of the user on the entry"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client app",
+     "to": "Annotations API",
+     "data": "entry id",
+     "kind": "chiama",
+     "cite": "src/Controller/Api/AnnotationRestController.php:40",
+     "has": "api_get_annotations"
+    },
+    {
+     "from": "Annotations API",
+     "to": "Annotation endpoints",
+     "data": "entry",
+     "kind": "chiama",
+     "cite": "src/Controller/Api/AnnotationRestController.php:44",
+     "has": "getAnnotationsAction"
+    },
+    {
+     "from": "Annotation",
+     "to": "Annotation endpoints",
+     "data": "notes of the user on the entry",
+     "kind": "legge",
+     "cite": "src/Controller/AnnotationController.php:41",
+     "has": "findByEntryIdAndUserId"
+    }
+   ]
+  },
+  {
+   "name": "Annotation change by the API",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client app",
+    "Annotations API",
+    "Annotation endpoints",
+    "Annotation"
+   ],
+   "entries": [
+    {
+     "node": "Annotations API",
+     "kind": "rotta",
+     "what": "PUT /api/annotations/{annotation}"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Annotation",
+     "what": "the note has the new text"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client app",
+     "to": "Annotations API",
+     "data": "changed annotation",
+     "kind": "chiama",
+     "cite": "src/Controller/Api/AnnotationRestController.php:138",
+     "has": "api_put_annotation"
+    },
+    {
+     "from": "Annotations API",
+     "to": "Annotation endpoints",
+     "data": "request and annotation",
+     "kind": "chiama",
+     "cite": "src/Controller/Api/AnnotationRestController.php:142",
+     "has": "putAnnotationAction"
+    },
+    {
+     "from": "Annotation endpoints",
+     "to": "Annotation",
+     "data": "changed annotation",
+     "kind": "scrive",
+     "cite": "src/Controller/AnnotationController.php:106",
+     "has": "persist($annotation)"
+    }
+   ]
+  },
+  {
+   "name": "Annotation deletion by the API",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client app",
+    "Annotations API",
+    "Annotation endpoints",
+    "Annotation"
+   ],
+   "entries": [
+    {
+     "node": "Annotations API",
+     "kind": "rotta",
+     "what": "DELETE /api/annotations/{annotation}"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Annotation",
+     "what": "the note is gone"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client app",
+     "to": "Annotations API",
+     "data": "annotation id",
+     "kind": "chiama",
+     "cite": "src/Controller/Api/AnnotationRestController.php:172",
+     "has": "api_delete_annotation"
+    },
+    {
+     "from": "Annotations API",
+     "to": "Annotation endpoints",
+     "data": "annotation",
+     "kind": "chiama",
+     "cite": "src/Controller/Api/AnnotationRestController.php:176",
+     "has": "deleteAnnotationAction"
+    },
+    {
+     "from": "Annotation endpoints",
+     "to": "Annotation",
+     "data": "deletion",
+     "kind": "scrive",
+     "cite": "src/Controller/AnnotationController.php:132",
+     "has": "remove($annotation)"
     }
    ]
   },
@@ -5297,6 +6560,49 @@
    ]
   },
   {
+   "name": "Wrong display report",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "Entry view",
+    "Browser"
+   ],
+   "entries": [
+    {
+     "node": "Entry view",
+     "kind": "controllo dell'interfaccia",
+     "what": "problem item of the side menu"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "what": "a message to the maintainers, or the page set by the administrator, opens with the address of the entry"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Entry view",
+     "data": "badly displayed article",
+     "kind": "usa",
+     "cite": "templates/Entry/entry.html.twig:285",
+     "has": "generate_article_reporting_url"
+    },
+    {
+     "from": "Entry view",
+     "to": "Browser",
+     "data": "reporting address with the URL of the entry",
+     "kind": "trasferisce",
+     "cite": "src/Twig/WallabagExtension.php:65",
+     "has": "withQuery"
+    }
+   ]
+  },
+  {
    "name": "Entries export",
    "area": "funzioni principali",
    "types": [
@@ -5306,7 +6612,9 @@
     "Entries",
     "Export",
     "Entry",
-    "Browser"
+    "Browser",
+    "Article web site",
+    "Reader"
    ],
    "entries": [
     {
@@ -5323,6 +6631,14 @@
    ],
    "arrows": [
     {
+     "from": "Reader",
+     "to": "Entries",
+     "data": "chosen format",
+     "kind": "usa",
+     "cite": "templates/Entry/entries.html.twig:145",
+     "has": "export_epub"
+    },
+    {
      "from": "Entries",
      "to": "Export",
      "data": "list and format",
@@ -5337,6 +6653,14 @@
      "kind": "legge",
      "cite": "src/Controller/ExportController.php:91",
      "has": "entryRepository"
+    },
+    {
+     "from": "Export",
+     "to": "Article web site",
+     "data": "pictures of the content for an EPUB",
+     "kind": "chiama",
+     "cite": "src/Helper/EntriesExport.php:245",
+     "has": "EXTERNAL_REF_ADD"
     },
     {
      "from": "Export",
@@ -5357,7 +6681,9 @@
    "nodes": [
     "Entry view",
     "Export",
-    "Browser"
+    "Browser",
+    "Article web site",
+    "Reader"
    ],
    "entries": [
     {
@@ -5374,12 +6700,36 @@
    ],
    "arrows": [
     {
+     "from": "Reader",
+     "to": "Entry view",
+     "data": "chosen format",
+     "kind": "usa",
+     "cite": "templates/Entry/entry.html.twig:272",
+     "has": "export_epub"
+    },
+    {
      "from": "Entry view",
      "to": "Export",
      "data": "entry and format",
      "kind": "chiama",
      "cite": "templates/Entry/entry.html.twig:272",
      "has": "export_entry"
+    },
+    {
+     "from": "Export",
+     "to": "Article web site",
+     "data": "preview picture for the cover of an EPUB",
+     "kind": "chiama",
+     "cite": "src/Helper/EntriesExport.php:206",
+     "has": "setCoverImage"
+    },
+    {
+     "from": "Export",
+     "to": "Article web site",
+     "data": "pictures of the content for an EPUB",
+     "kind": "chiama",
+     "cite": "src/Helper/EntriesExport.php:245",
+     "has": "EXTERNAL_REF_ADD"
     },
     {
      "from": "Export",
@@ -5400,7 +6750,8 @@
    "nodes": [
     "API client app",
     "Entries API",
-    "Export"
+    "Export",
+    "Article web site"
    ],
    "entries": [
     {
@@ -5431,6 +6782,22 @@
      "kind": "chiama",
      "cite": "src/Controller/Api/EntryRestController.php:472",
      "has": "entriesExport"
+    },
+    {
+     "from": "Export",
+     "to": "Article web site",
+     "data": "preview picture for the cover of an EPUB",
+     "kind": "chiama",
+     "cite": "src/Helper/EntriesExport.php:206",
+     "has": "setCoverImage"
+    },
+    {
+     "from": "Export",
+     "to": "Article web site",
+     "data": "pictures of the content for an EPUB",
+     "kind": "chiama",
+     "cite": "src/Helper/EntriesExport.php:245",
+     "has": "EXTERNAL_REF_ADD"
     }
    ]
   },
@@ -5444,7 +6811,8 @@
     "Administrator",
     "Entry maintenance commands",
     "Export",
-    "Export file"
+    "Export file",
+    "Entry"
    ],
    "entries": [
     {
@@ -5467,6 +6835,14 @@
      "kind": "usa",
      "cite": "src/Command/ExportCommand.php:17",
      "has": "wallabag:export"
+    },
+    {
+     "from": "Entry",
+     "to": "Entry maintenance commands",
+     "data": "entries of the user",
+     "kind": "legge",
+     "cite": "src/Command/ExportCommand.php:59",
+     "has": "getBuilderForAllByUser"
     },
     {
      "from": "Entry maintenance commands",
@@ -5526,6 +6902,92 @@
      "kind": "scrive",
      "cite": "src/Controller/ConfigController.php:440",
      "has": "setFeedToken"
+    }
+   ]
+  },
+  {
+   "name": "Feed token revocation",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "Config",
+    "User configuration"
+   ],
+   "entries": [
+    {
+     "node": "Config",
+     "kind": "controllo dell'interfaccia",
+     "what": "revoke token button"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User configuration",
+     "what": "the addresses of the feeds and of the catalog stop working"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Config",
+     "data": "request to revoke the token",
+     "kind": "usa",
+     "cite": "templates/Config/index.html.twig:209",
+     "has": "revoke_token"
+    },
+    {
+     "from": "Config",
+     "to": "User configuration",
+     "data": "empty feed token",
+     "kind": "scrive",
+     "cite": "src/Controller/ConfigController.php:465",
+     "has": "setFeedToken(null)"
+    }
+   ]
+  },
+  {
+   "name": "Feed settings change",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "Config",
+    "User configuration"
+   ],
+   "entries": [
+    {
+     "node": "Config",
+     "kind": "controllo dell'interfaccia",
+     "what": "submit of the feed form"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User configuration",
+     "what": "the number of articles of the feeds is kept"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Config",
+     "data": "number of articles of a feed",
+     "kind": "usa",
+     "cite": "templates/Config/index.html.twig:240",
+     "has": "form_start(form.feed)"
+    },
+    {
+     "from": "Config",
+     "to": "User configuration",
+     "data": "feed limit",
+     "kind": "scrive",
+     "cite": "src/Controller/ConfigController.php:126",
+     "has": "persist($config)"
     }
    ]
   },
@@ -5644,7 +7106,8 @@
     "OPDS reader",
     "OPDS catalog",
     "Entry",
-    "Export"
+    "Export",
+    "Article web site"
    ],
    "entries": [
     {
@@ -5683,6 +7146,22 @@
      "kind": "chiama",
      "cite": "src/Controller/OpdsController.php:170",
      "has": "entriesExport"
+    },
+    {
+     "from": "Export",
+     "to": "Article web site",
+     "data": "preview picture for the cover of an EPUB",
+     "kind": "chiama",
+     "cite": "src/Helper/EntriesExport.php:206",
+     "has": "setCoverImage"
+    },
+    {
+     "from": "Export",
+     "to": "Article web site",
+     "data": "pictures of the content for an EPUB",
+     "kind": "chiama",
+     "cite": "src/Helper/EntriesExport.php:245",
+     "has": "EXTERNAL_REF_ADD"
     }
    ]
   },
@@ -5696,7 +7175,8 @@
     "OPDS reader",
     "OPDS catalog",
     "Entry",
-    "Export"
+    "Export",
+    "Article web site"
    ],
    "entries": [
     {
@@ -5735,6 +7215,14 @@
      "kind": "chiama",
      "cite": "src/Controller/OpdsController.php:145",
      "has": "entriesExport"
+    },
+    {
+     "from": "Export",
+     "to": "Article web site",
+     "data": "pictures of the content for an EPUB",
+     "kind": "chiama",
+     "cite": "src/Helper/EntriesExport.php:245",
+     "has": "EXTERNAL_REF_ADD"
     }
    ]
   },
@@ -5930,6 +7418,22 @@
      "kind": "attiva",
      "cite": "src/Import/AbstractImport.php:190",
      "has": "EntrySavedEvent"
+    },
+    {
+     "from": "Import",
+     "to": "Import",
+     "kind": "trasforma",
+     "cite": "src/Controller/Import/WallabagController.php:42",
+     "has": "getClientMimeType()",
+     "data": "For the Wallabag importer, check the uploaded MIME type before calling the importer."
+    },
+    {
+     "from": "Import",
+     "to": "Import upload folder",
+     "kind": "scrive",
+     "cite": "src/Controller/Import/WallabagController.php:50",
+     "has": "@unlink",
+     "data": "Remove the uploaded file after the import call."
     }
    ]
   },
@@ -6100,6 +7604,77 @@
    ]
   },
   {
+   "name": "Queued entry that is not saved",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "User",
+    "Import queues",
+    "Log files"
+   ],
+   "entries": [
+    {
+     "node": "Import queues",
+     "kind": "messaggio",
+     "what": "an entry whose user is gone, that is invalid, already there or refused by the database"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Import queues",
+     "what": "the message is skipped, or answered with false when the database refuses the entry"
+    },
+    {
+     "node": "Log files",
+     "what": "a warning, when the log level and the handler keep it"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Import queues",
+     "data": "user of the message",
+     "kind": "legge",
+     "cite": "src/Consumer/AbstractConsumer.php:44",
+     "has": "userRepository->find"
+    },
+    {
+     "from": "Import queues",
+     "to": "Log files",
+     "data": "unknown user",
+     "kind": "scrive",
+     "cite": "src/Consumer/AbstractConsumer.php:48",
+     "has": "Unable to retrieve user"
+    },
+    {
+     "from": "Import queues",
+     "to": "Log files",
+     "data": "invalid entry",
+     "kind": "scrive",
+     "cite": "src/Consumer/AbstractConsumer.php:67",
+     "has": "Entry is invalid"
+    },
+    {
+     "from": "Import queues",
+     "to": "Log files",
+     "data": "entry already saved",
+     "kind": "scrive",
+     "cite": "src/Consumer/AbstractConsumer.php:76",
+     "has": "Entry already exists"
+    },
+    {
+     "from": "Import queues",
+     "to": "Log files",
+     "data": "error of the database",
+     "kind": "scrive",
+     "cite": "src/Consumer/AbstractConsumer.php:90",
+     "has": "Unable to save entry"
+    }
+   ]
+  },
+  {
    "name": "Queue size display",
    "area": "amministrazione",
    "types": [
@@ -6109,7 +7684,8 @@
     "Administrator",
     "Import",
     "Redis",
-    "RabbitMQ"
+    "RabbitMQ",
+    "Internal setting"
    ],
    "entries": [
     {
@@ -6132,6 +7708,14 @@
      "kind": "usa",
      "cite": "templates/Import/index.html.twig:6",
      "has": "checkQueueAction"
+    },
+    {
+     "from": "Internal setting",
+     "to": "Import",
+     "data": "which queue is on",
+     "kind": "legge",
+     "cite": "src/Controller/Import/ImportController.php:46",
+     "has": "import_with_rabbitmq"
     },
     {
      "from": "Redis",
@@ -6225,7 +7809,7 @@
    "effects": [
     {
      "node": "Site credential",
-     "what": "the account is stored"
+     "what": "A valid submission stores the encrypted account."
     }
    ],
    "arrows": [
@@ -6236,6 +7820,90 @@
      "kind": "usa",
      "cite": "templates/SiteCredential/new.html.twig:15",
      "has": "form_start"
+    },
+    {
+     "from": "Site credentials management",
+     "to": "Site credentials management",
+     "kind": "trasforma",
+     "data": "Continue only after a valid form submission.",
+     "cite": "src/Controller/SiteCredentialController.php:66",
+     "has": "$form->isSubmitted() && $form->isValid()"
+    },
+    {
+     "from": "Site credentials key",
+     "to": "Site credentials management",
+     "data": "encryption key",
+     "kind": "legge",
+     "cite": "src/Helper/CryptoProxy.php:29",
+     "has": "file_get_contents"
+    },
+    {
+     "from": "Site credentials management",
+     "to": "Site credentials management",
+     "kind": "trasforma",
+     "data": "Encrypt the account name.",
+     "cite": "src/Controller/SiteCredentialController.php:67",
+     "has": "->crypt("
+    },
+    {
+     "from": "Site credentials management",
+     "to": "Site credentials management",
+     "kind": "trasforma",
+     "data": "Encrypt the corresponding password.",
+     "cite": "src/Controller/SiteCredentialController.php:68",
+     "has": "->crypt("
+    },
+    {
+     "from": "Site credentials management",
+     "to": "Site credential",
+     "data": "encrypted account",
+     "kind": "scrive",
+     "cite": "src/Controller/SiteCredentialController.php:70",
+     "has": "persist($credential)"
+    },
+    {
+     "from": "Site credentials management",
+     "to": "Site credential",
+     "kind": "scrive",
+     "data": "Flush the persisted account after encryption.",
+     "cite": "src/Controller/SiteCredentialController.php:71",
+     "has": "$this->entityManager->flush()"
+    }
+   ]
+  },
+  {
+   "name": "Site credential change",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "Site credentials management",
+    "Site credentials key",
+    "Site credential"
+   ],
+   "entries": [
+    {
+     "node": "Site credentials management",
+     "kind": "controllo dell'interfaccia",
+     "what": "submit of the edit form"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Site credential",
+     "what": "the account is changed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Site credentials management",
+     "data": "host, name and password",
+     "kind": "usa",
+     "cite": "templates/SiteCredential/edit.html.twig:15",
+     "has": "form_start(edit_form)"
     },
     {
      "from": "Site credentials key",
@@ -6250,8 +7918,51 @@
      "to": "Site credential",
      "data": "encrypted account",
      "kind": "scrive",
-     "cite": "src/Controller/SiteCredentialController.php:70",
-     "has": "persist($credential)"
+     "cite": "src/Controller/SiteCredentialController.php:106",
+     "has": "persist($siteCredential)"
+    }
+   ]
+  },
+  {
+   "name": "Site credential deletion",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "Site credentials management",
+    "Site credential"
+   ],
+   "entries": [
+    {
+     "node": "Site credentials management",
+     "kind": "controllo dell'interfaccia",
+     "what": "delete button of the edit form"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Site credential",
+     "what": "the account is removed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Site credentials management",
+     "data": "confirmed deletion",
+     "kind": "usa",
+     "cite": "templates/SiteCredential/edit.html.twig:49",
+     "has": "delete_form"
+    },
+    {
+     "from": "Site credentials management",
+     "to": "Site credential",
+     "data": "account to remove",
+     "kind": "scrive",
+     "cite": "src/Controller/SiteCredentialController.php:144",
+     "has": "remove($siteCredential)"
     }
    ]
   },
@@ -6309,6 +8020,14 @@
     {
      "from": "Content fetching",
      "to": "Article web site",
+     "data": "page read for the extra fields of the login form, when the site configuration asks for it",
+     "kind": "chiama",
+     "cite": "src/ExpressionLanguage/AuthenticatorProvider.php:35",
+     "has": "request('GET'"
+    },
+    {
+     "from": "Content fetching",
+     "to": "Article web site",
      "data": "login form",
      "kind": "chiama",
      "cite": "src/SiteConfig/LoginFormAuthenticator.php:34",
@@ -6320,6 +8039,14 @@
      "data": "page request with the session cookie",
      "kind": "chiama",
      "cite": "src/HttpClient/WallabagClient.php:46",
+     "has": "httpClient->request"
+    },
+    {
+     "from": "Content fetching",
+     "to": "Article web site",
+     "data": "page request again, after the login the page asked for",
+     "kind": "chiama",
+     "cite": "src/HttpClient/WallabagClient.php:58",
      "has": "httpClient->request"
     }
    ]
@@ -6446,6 +8173,49 @@
    ]
   },
   {
+   "name": "Preferences reading by the API",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client app",
+    "Account API",
+    "User configuration"
+   ],
+   "entries": [
+    {
+     "node": "Account API",
+     "kind": "rotta",
+     "what": "GET /api/config"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API client app",
+     "what": "the preferences of the user"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client app",
+     "to": "Account API",
+     "data": "request of the preferences",
+     "kind": "chiama",
+     "cite": "src/Controller/Api/ConfigRestController.php:28",
+     "has": "api_get_config"
+    },
+    {
+     "from": "User configuration",
+     "to": "Account API",
+     "data": "preferences of the user",
+     "kind": "legge",
+     "cite": "src/Controller/Api/ConfigRestController.php:34",
+     "has": "getConfig"
+    }
+   ]
+  },
+  {
    "name": "Personal data change",
    "area": "dati dell'utente",
    "types": [
@@ -6485,6 +8255,57 @@
      "kind": "scrive",
      "cite": "src/Controller/ConfigController.php:110",
      "has": "updateUser"
+    }
+   ]
+  },
+  {
+   "name": "Account reading by the API",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client app",
+    "Account API",
+    "User"
+   ],
+   "entries": [
+    {
+     "node": "Account API",
+     "kind": "rotta",
+     "what": "GET /api/user"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API client app",
+     "what": "the data of the signed-in account"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client app",
+     "to": "Account API",
+     "data": "request of the account",
+     "kind": "chiama",
+     "cite": "src/Controller/Api/UserRestController.php:37",
+     "has": "api_get_user"
+    },
+    {
+     "from": "User",
+     "to": "Account API",
+     "data": "signed-in account",
+     "kind": "legge",
+     "cite": "src/Controller/Api/UserRestController.php:45",
+     "has": "getUser()"
+    },
+    {
+     "from": "Account API",
+     "to": "API client app",
+     "kind": "invia",
+     "data": "Return the current account data to the requesting application.",
+     "cite": "src/Controller/Api/UserRestController.php:45",
+     "has": "return $this->sendUser("
     }
    ]
   },
@@ -6571,6 +8392,49 @@
      "kind": "scrive",
      "cite": "src/Controller/ConfigController.php:156",
      "has": "persist($taggingRule)"
+    }
+   ]
+  },
+  {
+   "name": "Tagging rule deletion",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "Config",
+    "Tagging rule"
+   ],
+   "entries": [
+    {
+     "node": "Config",
+     "kind": "controllo dell'interfaccia",
+     "what": "delete button of a tagging rule"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Tagging rule",
+     "what": "the rule is removed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Config",
+     "data": "rule",
+     "kind": "usa",
+     "cite": "templates/Config/index.html.twig:403",
+     "has": "delete_tagging_rule"
+    },
+    {
+     "from": "Config",
+     "to": "Tagging rule",
+     "data": "rule to remove",
+     "kind": "scrive",
+     "cite": "src/Controller/ConfigController.php:491",
+     "has": "remove($taggingRule)"
     }
    ]
   },
@@ -6666,6 +8530,49 @@
      "kind": "trasferisce",
      "cite": "src/Controller/ConfigController.php:704",
      "has": "Content-Disposition"
+    }
+   ]
+  },
+  {
+   "name": "Tagging rules export by the API",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client app",
+    "Account API",
+    "Tagging rule"
+   ],
+   "entries": [
+    {
+     "node": "Account API",
+     "kind": "rotta",
+     "what": "GET /api/taggingrule/export"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API client app",
+     "what": "the JSON file of the rules"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client app",
+     "to": "Account API",
+     "data": "export request",
+     "kind": "chiama",
+     "cite": "src/Controller/Api/TaggingRuleRestController.php:28",
+     "has": "api_get_taggingrule_export"
+    },
+    {
+     "from": "Tagging rule",
+     "to": "Account API",
+     "data": "rules of the user",
+     "kind": "legge",
+     "cite": "src/Controller/Api/TaggingRuleRestController.php:34",
+     "has": "getTaggingRules"
     }
    ]
   },
@@ -6770,6 +8677,49 @@
      "kind": "scrive",
      "cite": "src/Controller/ConfigController.php:220",
      "has": "persist($ignoreOriginUserRule)"
+    }
+   ]
+  },
+  {
+   "name": "Ignore origin rule deletion",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "Config",
+    "Ignore origin user rule"
+   ],
+   "entries": [
+    {
+     "node": "Config",
+     "kind": "controllo dell'interfaccia",
+     "what": "delete button of an ignore origin rule"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Ignore origin user rule",
+     "what": "the rule is removed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "Config",
+     "data": "rule",
+     "kind": "usa",
+     "cite": "templates/Config/index.html.twig:587",
+     "has": "delete_ignore_origin_rule"
+    },
+    {
+     "from": "Config",
+     "to": "Ignore origin user rule",
+     "data": "rule to remove",
+     "kind": "scrive",
+     "cite": "src/Controller/ConfigController.php:527",
+     "has": "remove($ignoreOriginUserRule)"
     }
    ]
   },
@@ -7077,6 +9027,49 @@
    ]
   },
   {
+   "name": "User details from the console",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Administrator",
+    "User commands",
+    "User"
+   ],
+   "entries": [
+    {
+     "node": "User commands",
+     "kind": "comando",
+     "what": "wallabag:user:show"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User commands",
+     "what": "the details of the account are printed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "User commands",
+     "data": "user name",
+     "kind": "usa",
+     "cite": "src/Command/ShowUserCommand.php:16",
+     "has": "wallabag:user:show"
+    },
+    {
+     "from": "User",
+     "to": "User commands",
+     "data": "account",
+     "kind": "legge",
+     "cite": "src/Command/ShowUserCommand.php:78",
+     "has": "findOneByUserName"
+    }
+   ]
+  },
+  {
    "name": "User registration by the API",
    "area": "accesso e identità",
    "types": [
@@ -7233,6 +9226,92 @@
    ]
   },
   {
+   "name": "Global ignore origin rule change",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Administrator",
+    "Global ignore origin rules",
+    "Ignore origin instance rule"
+   ],
+   "entries": [
+    {
+     "node": "Global ignore origin rules",
+     "kind": "controllo dell'interfaccia",
+     "what": "submit of the edit form"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Ignore origin instance rule",
+     "what": "the rule is changed for every user"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Global ignore origin rules",
+     "data": "changed condition",
+     "kind": "usa",
+     "cite": "templates/IgnoreOriginInstanceRule/edit.html.twig:15",
+     "has": "form_start(edit_form)"
+    },
+    {
+     "from": "Global ignore origin rules",
+     "to": "Ignore origin instance rule",
+     "data": "changed rule",
+     "kind": "scrive",
+     "cite": "src/Controller/IgnoreOriginInstanceRuleController.php:89",
+     "has": "persist($ignoreOriginInstanceRule)"
+    }
+   ]
+  },
+  {
+   "name": "Global ignore origin rule deletion",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Administrator",
+    "Global ignore origin rules",
+    "Ignore origin instance rule"
+   ],
+   "entries": [
+    {
+     "node": "Global ignore origin rules",
+     "kind": "controllo dell'interfaccia",
+     "what": "delete button of the edit form"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Ignore origin instance rule",
+     "what": "the rule is removed for every user"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Global ignore origin rules",
+     "data": "confirmed deletion",
+     "kind": "usa",
+     "cite": "templates/IgnoreOriginInstanceRule/edit.html.twig:33",
+     "has": "delete_form"
+    },
+    {
+     "from": "Global ignore origin rules",
+     "to": "Ignore origin instance rule",
+     "data": "rule to remove",
+     "kind": "scrive",
+     "cite": "src/Controller/IgnoreOriginInstanceRuleController.php:125",
+     "has": "remove($ignoreOriginInstanceRule)"
+    }
+   ]
+  },
+  {
    "name": "API client creation",
    "area": "accesso e identità",
    "types": [
@@ -7272,6 +9351,49 @@
      "kind": "scrive",
      "cite": "src/Controller/Api/DeveloperController.php:48",
      "has": "persist($client)"
+    }
+   ]
+  },
+  {
+   "name": "API documentation reading",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Reader",
+    "API clients management",
+    "API documentation"
+   ],
+   "entries": [
+    {
+     "node": "API clients management",
+     "kind": "controllo dell'interfaccia",
+     "what": "link to the list of the API methods"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API documentation",
+     "what": "the methods of the API are shown"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Reader",
+     "to": "API clients management",
+     "data": "request of the documentation",
+     "kind": "usa",
+     "cite": "templates/Developer/index.html.twig:18",
+     "has": "nelmio_api_doc.swagger_ui"
+    },
+    {
+     "from": "API clients management",
+     "to": "API documentation",
+     "data": "page request",
+     "kind": "chiama",
+     "cite": "app/config/routing.yml:11",
+     "has": "/api/doc"
     }
    ]
   },
@@ -7948,7 +10070,9 @@
     "Maintainer",
     "Development stack",
     "Web application",
-    "Redis"
+    "Redis",
+    "Docker Hub",
+    "Blackfire"
    ],
    "entries": [
     {
@@ -7971,6 +10095,22 @@
      "kind": "usa",
      "cite": "Makefile:47",
      "has": "docker compose up -d"
+    },
+    {
+     "from": "Docker Hub",
+     "to": "Development stack",
+     "data": "PHP base image",
+     "kind": "legge",
+     "cite": "docker/php/Dockerfile:10",
+     "has": "php:8.2-fpm-trixie"
+    },
+    {
+     "from": "Development stack",
+     "to": "Blackfire",
+     "data": "download of the PHP probe",
+     "kind": "chiama",
+     "cite": "docker/php/Dockerfile:71",
+     "has": "blackfire.io/api"
     },
     {
      "from": "Development stack",
@@ -8004,7 +10144,11 @@
     "Database",
     "Redis",
     "RabbitMQ",
-    "Codecov"
+    "Codecov",
+    "Docker Hub",
+    "Mysql",
+    "Postgres",
+    "SQLite"
    ],
    "entries": [
     {
@@ -8051,6 +10195,38 @@
      "kind": "chiama",
      "cite": ".github/workflows/continuous-integration.yml:96",
      "has": "yarn build:dev"
+    },
+    {
+     "from": "Docker Hub",
+     "to": "Continuous integration",
+     "data": "images of the service containers",
+     "kind": "legge",
+     "cite": ".github/workflows/continuous-integration.yml:32",
+     "has": "rabbitmq:3-alpine"
+    },
+    {
+     "from": "Continuous integration",
+     "to": "Mysql",
+     "data": "engine of the mysql jobs",
+     "kind": "attiva",
+     "cite": ".github/workflows/continuous-integration.yml:76",
+     "has": "mysql.service"
+    },
+    {
+     "from": "Continuous integration",
+     "to": "Postgres",
+     "data": "engine of the pgsql jobs",
+     "kind": "attiva",
+     "cite": ".github/workflows/continuous-integration.yml:82",
+     "has": "postgresql"
+    },
+    {
+     "from": "Continuous integration",
+     "to": "SQLite",
+     "data": "database file of the sqlite jobs",
+     "kind": "usa",
+     "cite": ".github/workflows/continuous-integration.yml:29",
+     "has": "sqlite:///"
     },
     {
      "from": "Continuous integration",
@@ -8467,10 +10643,6 @@
    "why": "the documentation says to run them from cron (doc/content/admin/asynchronous.md); no file of the project declares a schedule or a service unit"
   },
   {
-   "what": "Blackfire has no node",
-   "why": "only a commented service of compose.yaml, the probe in docker/php/Dockerfile and an example of environment file name it: developer tooling"
-  },
-  {
    "what": "the profile and change password pages of FOSUserBundle have no node",
    "why": "the bundle's routes mount them (app/config/routing.yml:18) and the template of the password page is overridden, but no page of the project links to them"
   },
@@ -8479,16 +10651,32 @@
    "why": "doc/netlify.toml holds only the build; the site's settings are on Netlify"
   },
   {
-   "what": "the address opened by the wrong display report has no node",
-   "why": "it is a mailto or an https address given by WALLABAG_ARTICLE_REPORTING_URL, not a service the code names"
+   "what": "where the wrong display report goes has no node of its own",
+   "why": "it is a mailto by default, or the mailto or https address given by WALLABAG_ARTICLE_REPORTING_URL (src/DependencyInjection/Compiler/ArticleReportingUrlPass.php:10), not a service the code names: the flow stops at the Browser that opens it"
   },
   {
    "what": "the files AppCache.php and web/js/fos_js_routes.js are used by no page or class found",
-   "why": "no file of the project names them: the routes of the pages come from the fos_js_routing_js route (templates/base.html.twig:44)"
+   "why": "AppCache.php is only in the classmap of composer.json:221 and no front controller wraps the kernel with it; no file names web/js/fos_js_routes.js: the routes of the pages come from the fos_js_routing_js route (templates/base.html.twig:44)"
   },
   {
    "what": "docs, licences, changelog, code of conduct and the linter settings of the root are owned only by the whole system",
    "why": "documentation and tooling: CHANGELOG.md, COPYING.md, phpstan.neon, rector.php and similar"
+  },
+  {
+   "what": "no arrow touches MariaDB and Gmail",
+   "why": "they are chosen by the address in DATABASE_URL (app/config/config.yml:78) and MAILER_DSN (app/config/config.yml:42): the flows go to Database and to SMTP server, and no file of the project uses either of the two by itself"
+  },
+  {
+   "what": "no arrow touches Terminal and Github Actions",
+   "why": "they are where other nodes run: the console commands start from Administrator, the workflows are the node Continuous integration, on Github Actions (.github/workflows/continuous-integration.yml:24)"
+  },
+  {
+   "what": "no flow touches Authorization code",
+   "why": "the entity exists for the OAuth bundle (src/Entity/Api/AuthCode.php), but the project mounts only the token route (app/config/routing.yml:21) and no authorization page"
+  },
+  {
+   "what": "no deployment with Capistrano has a flow",
+   "why": "make deploy calls bundle exec cap staging deploy (Makefile:127), but the tree holds no Capfile, Gemfile or deployment file: where it goes is not known"
   }
  ]
 }

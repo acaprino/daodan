@@ -3,7 +3,7 @@
  "root": "notepad-next",
  "scope": "sistema",
  "commit": "594670bc397a7319cded5e95114105576b095af3",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Notepad Next",
@@ -72,9 +72,12 @@
     "src/NotepadNextApplication.cpp:175",
     "src/NotepadNextApplication.cpp:438",
     "src/decorators/URLFinder.cpp:152",
-    "src/EditorPrintPreviewRenderer.cpp:64"
+    "src/EditorPrintPreviewRenderer.cpp:64",
+    "src/ScintillaNext.cpp:581",
+    "src/dialogs/MainWindow.cpp:959",
+    "src/dialogs/MainWindow.cpp:1555"
    ],
-   "what": "The user's Windows, macOS or Linux desktop: application activation and macOS file-open events, the default browser, printers and the clipboard.",
+   "what": "The user's Windows, macOS or Linux desktop: application activation and macOS file-open events, the default browser, printers, the clipboard, the trash, Windows Explorer and the command prompt.",
    "proof": [
     {
      "at": "src/NotepadNextApplication.cpp:438",
@@ -181,7 +184,7 @@
     "src/dialogs/FindReplaceDialog.h",
     "src/dialogs/FindReplaceDialog.ui"
    ],
-   "what": "Find and replace dialog: find next, find all in the current or all documents, replace, replace all.",
+   "what": "Find, Replace and Mark dialog: find next, count, find all in the current or all documents, replace, replace all; the Mark tab marks every match, can bookmark its lines and copies the marked text.",
    "proof": [
     {
      "at": "src/dialogs/FindReplaceDialog.ui:20",
@@ -190,6 +193,10 @@
     {
      "at": "src/dialogs/FindReplaceDialog.cpp:361",
      "has": "finder->replaceAll(replaceText)"
+    },
+    {
+     "at": "src/dialogs/FindReplaceDialog.cpp:157",
+     "has": "buttonMarkAll"
     }
    ]
   },
@@ -408,6 +415,71 @@
    ]
   },
   {
+   "name": "Quick find",
+   "type": "schermata",
+   "inside": "Main window",
+   "members": [
+    "src/widgets/QuickFindWidget.cpp",
+    "src/widgets/QuickFindWidget.h",
+    "src/widgets/QuickFindWidget.ui"
+   ],
+   "what": "Small search field over the editor that searches at each keystroke (case, whole word, regular expression), highlights every match and moves between them.",
+   "proof": [
+    {
+     "at": "src/widgets/QuickFindWidget.cpp:49",
+     "has": "&QuickFindWidget::performNewSearch"
+    },
+    {
+     "at": "src/dialogs/MainWindow.cpp:457",
+     "has": "new QuickFindWidget(this)"
+    }
+   ]
+  },
+  {
+   "name": "Editor Inspector",
+   "type": "schermata",
+   "inside": "Main window",
+   "members": [
+    "src/docks/EditorInspectorDock.cpp",
+    "src/docks/EditorInspectorDock.h",
+    "src/docks/EditorInspectorDock.ui"
+   ],
+   "what": "Dock showing live position, selection, document, view and fold values of the current Scintilla editor.",
+   "proof": [
+    {
+     "at": "src/docks/EditorInspectorDock.ui:14",
+     "has": "Editor Inspector"
+    },
+    {
+     "at": "src/docks/EditorInspectorDock.cpp:129",
+     "has": "ScintillaNext::updateUi"
+    }
+   ]
+  },
+  {
+   "name": "Language Inspector",
+   "type": "schermata",
+   "inside": "Main window",
+   "members": [
+    "src/docks/LanguageInspectorDock.cpp",
+    "src/docks/LanguageInspectorDock.h",
+    "src/docks/LanguageInspectorDock.ui",
+    "src/LanguageStylesModel.cpp",
+    "src/LanguageStylesModel.h"
+   ],
+   "what": "Dock showing the lexer of the current editor with its properties, keyword sets and styles; a property or a style changed here is applied to the editor at once.",
+   "proof": [
+    {
+     "at": "src/docks/LanguageInspectorDock.ui:14",
+     "has": "Language Inspector"
+    },
+    {
+     "at": "src/docks/LanguageInspectorDock.cpp:215",
+     "has": "editor->setProperty"
+    }
+   ]
+  },
+  {
    "name": "Document manager",
    "type": "funzionalità",
    "inside": "Desktop editor",
@@ -467,7 +539,7 @@
     "src/SessionManager.cpp",
     "src/SessionManager.h"
    ],
-   "what": "Saves the open documents (saved, unsaved and temporary) to the CurrentSession group of the settings and copies of unsaved buffers to the session folder; restores them at start.",
+   "what": "Saves the open documents of the kinds enabled in the preferences (saved, unsaved, temporary; all three off by default) to the CurrentSession group of the settings, with copies of unsaved buffers in the session folder; restores them at start.",
    "proof": [
     {
      "at": "src/SessionManager.cpp:141",
@@ -476,6 +548,10 @@
     {
      "at": "src/SessionManager.cpp:79",
      "has": "saveCopyAs(sessionDirectory()"
+    },
+    {
+     "at": "src/ApplicationSettings.cpp:54",
+     "has": "RestorePreviousSession, restorePreviousSession, bool, false"
     }
    ]
   },
@@ -533,7 +609,7 @@
     "src/decorators/EditorConfigAppDecorator.cpp",
     "src/decorators/EditorConfigAppDecorator.h"
    ],
-   "what": "On every new editor of a file, reads the matching .editorconfig settings through editorconfig-core-qt and applies indent style, indent size and similar options.",
+   "what": "On every new editor of a file, reads the matching .editorconfig settings through editorconfig-core-qt, applies indent style, indent size, tab width and line ending, and at each save trims trailing spaces or fixes the final newline when the file asks for it.",
    "proof": [
     {
      "at": "src/decorators/EditorConfigAppDecorator.cpp:57",
@@ -598,11 +674,120 @@
     "src/decorators/URLFinder.cpp",
     "src/decorators/URLFinder.h"
    ],
-   "what": "Editor decorator that marks URLs with an indicator and opens a URL in the default browser on Ctrl+click.",
+   "what": "Editor decorator that marks URLs with an indicator, opens a URL in the default browser on Ctrl+click and copies it to the clipboard.",
    "proof": [
     {
      "at": "src/decorators/URLFinder.cpp:140",
      "has": "IndicatorClick"
+    },
+    {
+     "at": "src/decorators/URLFinder.cpp:176",
+     "has": "copyRange"
+    }
+   ]
+  },
+  {
+   "name": "Bookmarks",
+   "type": "funzionalità",
+   "inside": "Desktop editor",
+   "members": [
+    "src/decorators/BookMarkDecorator.cpp",
+    "src/decorators/BookMarkDecorator.h"
+   ],
+   "what": "Editor decorator that marks lines as bookmarks, moves between them and cuts, copies or deletes the bookmarked lines; the session keeps the bookmarks of each document.",
+   "proof": [
+    {
+     "at": "src/decorators/BookMarkDecorator.cpp:47",
+     "has": "markerAdd(line, MARK_BOOKMARK)"
+    },
+    {
+     "at": "src/SessionManager.cpp:408",
+     "has": "BookMarks"
+    }
+   ]
+  },
+  {
+   "name": "Text marking",
+   "type": "funzionalità",
+   "inside": "Desktop editor",
+   "members": [
+    "src/decorators/MarkerAppDecorator.cpp",
+    "src/decorators/MarkerAppDecorator.h"
+   ],
+   "what": "Colours every occurrence of the selected text, or of the word at the caret, in one of the marker styles.",
+   "proof": [
+    {
+     "at": "src/decorators/MarkerAppDecorator.cpp:87",
+     "has": "editor->forEachMatch(selText"
+    },
+    {
+     "at": "src/dialogs/MainWindow.cpp:505",
+     "has": "markerAppDecorator->mark"
+    }
+   ]
+  },
+  {
+   "name": "Line sorting",
+   "type": "funzionalità",
+   "inside": "Desktop editor",
+   "members": [
+    "src/ScintillaSorter.cpp",
+    "src/ScintillaSorter.h",
+    "src/Sorter.cpp",
+    "src/Sorter.h",
+    "src/ByteArrayUtils.h"
+   ],
+   "what": "Sorts or reverses the selected lines, or the whole document without a selection: by text with or without case, or by length, in both directions.",
+   "proof": [
+    {
+     "at": "src/ScintillaSorter.cpp:38",
+     "has": "sorter.sort(lines)"
+    },
+    {
+     "at": "src/dialogs/MainWindow.cpp:307",
+     "has": "CaseSensitiveSorter"
+    }
+   ]
+  },
+  {
+   "name": "Word completion",
+   "type": "funzionalità",
+   "inside": "Desktop editor",
+   "members": [
+    "src/decorators/AutoCompletion.cpp",
+    "src/decorators/AutoCompletion.h"
+   ],
+   "what": "Editor decorator that, from the third character of a word, offers the matching words of the document and the keywords of its language.",
+   "proof": [
+    {
+     "at": "src/decorators/AutoCompletion.cpp:92",
+     "has": "autoCShow"
+    },
+    {
+     "at": "src/decorators/AutoCompletion.cpp:60",
+     "has": "(curPos - startPos) < 3"
+    }
+   ]
+  },
+  {
+   "name": "Recent files list",
+   "type": "funzionalità",
+   "inside": "Desktop editor",
+   "members": [
+    "src/RecentFilesListManager.cpp",
+    "src/RecentFilesListManager.h",
+    "src/RecentFilesListMenuBuilder.cpp",
+    "src/RecentFilesListMenuBuilder.h"
+   ],
+   "what": "Keeps the ten most recent file paths and builds the Recent Files menu from them.",
+   "proof": [
+    {
+     "at": "src/RecentFilesListManager.cpp:35",
+     "has": "recentFiles.size() >= 10"
+    },
+    {
+     "at": "src/RecentFilesListMenuBuilder.cpp:55",
+     "has": "emit fileOpenRequest"
     }
    ]
   },
@@ -616,7 +801,7 @@
     "src/dialogs/MainWindow.cpp::initUpdateCheck",
     "updates.json"
    ],
-   "what": "Windows-only QSimpleUpdater check of updates.json on GitHub, enabled by the installer's AutoUpdate registry value, run on demand or 15 seconds after start when the last check is older than 7 days.",
+   "what": "Windows-only QSimpleUpdater check of updates.json on GitHub, enabled by the installer's AutoUpdate registry value: run on demand, or 15 seconds after start when the stored App/LastUpdateCheck is older than 7 days. With no stored date the default is now, so the first check is always the manual one.",
    "proof": [
     {
      "at": "src/dialogs/MainWindow.cpp:2198",
@@ -625,6 +810,10 @@
     {
      "at": "src/dialogs/MainWindow.cpp:2240",
      "has": "registry.value(\"AutoUpdate\", 0)"
+    },
+    {
+     "at": "src/dialogs/MainWindow.cpp:2250",
+     "has": "\"App/LastUpdateCheck\", QDateTime::currentDateTime()"
     }
    ]
   },
@@ -639,7 +828,7 @@
     "src/ApplicationSettings.cpp",
     "src/ApplicationSettings.h"
    ],
-   "what": "NotepadNext INI file in the user's configuration location (QSettings with IniFormat as default): preferences, recent files, the current session, saved macros, workspace root and last update check.",
+   "what": "NotepadNext INI file in the user's configuration location (QSettings with IniFormat as default): preferences, recent files, the current session, saved macros, the options and history of the find dialog, window geometry, workspace root, custom shortcuts and menus, and last update check.",
    "proof": [
     {
      "at": "src/main.cpp:44",
@@ -666,6 +855,21 @@
     {
      "at": "src/SessionManager.cpp:69",
      "has": "QStandardPaths::AppDataLocation"
+    }
+   ]
+  },
+  {
+   "name": "Custom style sheet",
+   "type": "filesystem",
+   "position": "external",
+   "evidence": [
+    "src/dialogs/MainWindow.cpp:1889"
+   ],
+   "what": "Optional custom.css file that the user puts beside the settings file; the editor adds it to its own style sheet at start.",
+   "proof": [
+    {
+     "at": "src/dialogs/MainWindow.cpp:1889",
+     "has": "custom.css"
     }
    ]
   },
@@ -711,9 +915,10 @@
    "position": "external",
    "evidence": [
     "installer/installer.nsi:251",
-    "src/dialogs/MainWindow.cpp:2239"
+    "src/dialogs/MainWindow.cpp:2239",
+    "installer/installer.nsi:229"
    ],
-   "what": "Windows registry key Software\\NotepadNext\\NotepadNext whose AutoUpdate value the NSIS installer writes (1 with the auto updater, 0 without) and the editor reads.",
+   "what": "Windows registry: the AutoUpdate value of Software\\NotepadNext\\NotepadNext, which the installer writes (1 with the auto updater, 0 without) and the editor reads, and the keys of the App Paths, the open and edit verbs and the «Edit with Notepad Next» context menu, which the installer writes and the uninstaller removes.",
    "proof": [
     {
      "at": "installer/installer.nsi:251",
@@ -722,6 +927,10 @@
     {
      "at": "src/dialogs/MainWindow.cpp:2239",
      "has": "QSettings::NativeFormat"
+    },
+    {
+     "at": "installer/installer.nsi:229",
+     "has": "Edit with Notepad Next"
     }
    ]
   },
@@ -756,7 +965,7 @@
     "installer/installer.nsi",
     "installer/utils.nsh"
    ],
-   "what": "NSIS script built by makensis into NotepadNext-<version>-Installer.exe; installs the program and writes the AutoUpdate registry value.",
+   "what": "NSIS script built by makensis into NotepadNext-v<version>-Installer.exe; removes a previous installation, installs the program, registers it in Windows, writes the AutoUpdate registry value and holds the uninstaller.",
    "proof": [
     {
      "at": "installer/installer.nsi:174",
@@ -804,6 +1013,27 @@
     {
      "at": ".github/workflows/post_release.yml:28",
      "has": "winget-releaser"
+    }
+   ]
+  },
+  {
+   "name": "Repository checks",
+   "type": "altro",
+   "inside": "Notepad Next",
+   "members": [
+    ".github/workflows/codespell.yml",
+    ".github/workflows/label.yml",
+    ".github/labeler.yml"
+   ],
+   "what": "Two workflows that check the spelling of src with codespell and label the pull requests that touch i18n or installer.",
+   "proof": [
+    {
+     "at": ".github/workflows/codespell.yml:16",
+     "has": "actions-codespell"
+    },
+    {
+     "at": ".github/workflows/label.yml:20",
+     "has": "actions/labeler"
     }
    ]
   },
@@ -889,6 +1119,25 @@
     {
      "at": ".github/workflows/build.yml:103",
      "has": "runs-on: ${{ matrix.os }}"
+    }
+   ]
+  },
+  {
+   "name": "Dependabot",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "dependabot",
+   "family": "provider",
+   "role": "proposes new versions of the actions used by the workflows",
+   "mode": "daily schedule declared in .github/dependabot.yml",
+   "evidence": [
+    ".github/dependabot.yml:3"
+   ],
+   "what": "GitHub service that opens pull requests for the github-actions ecosystem of the repository.",
+   "proof": [
+    {
+     "at": ".github/dependabot.yml:3",
+     "has": "package-ecosystem: \"github-actions\""
     }
    ]
   },
@@ -986,6 +1235,11 @@
      "node": "User",
      "what": "File > Open and a choice in the file dialog",
      "kind": "controllo dell'interfaccia"
+    },
+    {
+     "node": "User",
+     "what": "drops files, folders or text on the window",
+     "kind": "controllo dell'interfaccia"
     }
    ],
    "effects": [
@@ -1002,6 +1256,22 @@
      "kind": "attiva",
      "cite": "src/dialogs/MainWindow.cpp:127",
      "has": "&MainWindow::openFileDialog"
+    },
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "dropped files, with every file of a dropped folder; dropped text goes to a new document",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:2319",
+     "has": "event->mimeData()->hasUrls()"
+    },
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "answer to the question that offers to create a file that does not exist",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:1206",
+     "has": "QMessageBox::question"
     },
     {
      "from": "Main window",
@@ -1080,12 +1350,13 @@
     "User",
     "Main window",
     "Document manager",
-    "User text files"
+    "User text files",
+    "EditorConfig support"
    ],
    "entries": [
     {
      "node": "User",
-     "what": "File > Save or Save As",
+     "what": "File > Save, Save As, Save a Copy As or Save All",
      "kind": "controllo dell'interfaccia"
     }
    ],
@@ -1093,6 +1364,10 @@
     {
      "node": "User text files",
      "what": "the document text, with its BOM, written to the file"
+    },
+    {
+     "node": "Main window",
+     "what": "error message when the file cannot be written"
     }
    ],
    "arrows": [
@@ -1114,11 +1389,35 @@
     },
     {
      "from": "Document manager",
+     "to": "EditorConfig support",
+     "data": "aboutToSave signal, connected when the .editorconfig file asks to trim spaces or fix the final newline",
+     "kind": "attiva",
+     "cite": "src/decorators/EditorConfigAppDecorator.cpp:91",
+     "has": "ScintillaNext::aboutToSave"
+    },
+    {
+     "from": "EditorConfig support",
+     "to": "Document manager",
+     "data": "text without trailing spaces, with or without the final newline",
+     "kind": "scrive",
+     "cite": "src/decorators/EditorConfigAppDecorator.cpp:116",
+     "has": "f.replaceAll"
+    },
+    {
+     "from": "Document manager",
      "to": "User text files",
      "data": "document bytes with the BOM",
      "kind": "scrive",
      "cite": "src/ScintillaNext.cpp:74",
      "has": "file.open(QIODevice::WriteOnly)"
+    },
+    {
+     "from": "Document manager",
+     "to": "Main window",
+     "data": "error of the write, shown in the Error Saving File message",
+     "kind": "trasferisce",
+     "cite": "src/dialogs/MainWindow.cpp:1428",
+     "has": "showSaveErrorMessage(editor, error)"
     }
    ]
   },
@@ -1309,6 +1608,10 @@
     {
      "node": "Document manager",
      "what": "the files open in the running instance's window"
+    },
+    {
+     "node": "Main window",
+     "what": "the running window brought to the foreground"
     }
    ],
    "arrows": [
@@ -1359,6 +1662,96 @@
      "kind": "chiama",
      "cite": "src/dialogs/MainWindow.cpp:1220",
      "has": "createEditorFromFile(filePath)"
+    },
+    {
+     "from": "Application core",
+     "to": "Main window",
+     "data": "signal of the second instance: the window comes to the foreground",
+     "kind": "attiva",
+     "cite": "src/NotepadNextApplication.cpp:172",
+     "has": "SingleApplication::instanceStarted"
+    }
+   ]
+  },
+  {
+   "name": "Start with files or a folder from the command line",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "User",
+    "Application core",
+    "Main window",
+    "Document manager",
+    "Folder as Workspace"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "starts NotepadNext with files, -n <line> or --workspace <folder> while no instance is running",
+     "kind": "avvio di un processo"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Document manager",
+     "what": "the given files open, with the caret of the first one on the given line"
+    },
+    {
+     "node": "Folder as Workspace",
+     "what": "the given folder shown"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Application core",
+     "data": "process start with the command line of the first instance",
+     "kind": "attiva",
+     "cite": "src/main.cpp:57",
+     "has": "app.init()"
+    },
+    {
+     "from": "Application core",
+     "to": "Main window",
+     "data": "each file path of the command line",
+     "kind": "chiama",
+     "cite": "src/NotepadNextApplication.cpp:456",
+     "has": "window->openFile"
+    },
+    {
+     "from": "Main window",
+     "to": "Document manager",
+     "data": "file path to open",
+     "kind": "chiama",
+     "cite": "src/dialogs/MainWindow.cpp:1220",
+     "has": "createEditorFromFile(filePath)"
+    },
+    {
+     "from": "Application core",
+     "to": "Document manager",
+     "data": "line number of -n for the first file",
+     "kind": "chiama",
+     "cite": "src/NotepadNextApplication.cpp:205",
+     "has": "editor->gotoLine(n - 1)"
+    },
+    {
+     "from": "Application core",
+     "to": "Main window",
+     "data": "folder of --workspace",
+     "kind": "chiama",
+     "cite": "src/NotepadNextApplication.cpp:223",
+     "has": "window->setFolderAsWorkspacePath(dir)"
+    },
+    {
+     "from": "Main window",
+     "to": "Folder as Workspace",
+     "data": "root folder to show",
+     "kind": "chiama",
+     "cite": "src/dialogs/MainWindow.cpp:1294",
+     "has": "fawDock->setRootPath(dir)"
     }
    ]
   },
@@ -1374,7 +1767,8 @@
     "Find",
     "Text search",
     "Document manager",
-    "Search Results"
+    "Search Results",
+    "Settings file"
    ],
    "entries": [
     {
@@ -1391,6 +1785,10 @@
     {
      "node": "Search Results",
      "what": "matches listed per file"
+    },
+    {
+     "node": "Settings file",
+     "what": "search options and history kept for the next start"
     }
    ],
    "arrows": [
@@ -1441,6 +1839,109 @@
      "kind": "attiva",
      "cite": "src/dialogs/MainWindow.cpp:396",
      "has": "SearchResultsDock::searchResultActivated"
+    },
+    {
+     "from": "Find",
+     "to": "Settings file",
+     "data": "geometry, options and history of searched and replaced texts, when the dialog is destroyed",
+     "kind": "scrive",
+     "cite": "src/dialogs/FindReplaceDialog.cpp:647",
+     "has": "RecentSearchList"
+    }
+   ]
+  },
+  {
+   "name": "Marking and bookmarking of search matches",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Main window",
+    "Find",
+    "Text search",
+    "Document manager",
+    "Bookmarks",
+    "Desktop computer"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "Search > Bookmarks > Search and Bookmark Lines, then Mark All or Copy Marked Text",
+     "kind": "controllo dell'interfaccia"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Document manager",
+     "what": "every match highlighted"
+    },
+    {
+     "node": "Bookmarks",
+     "what": "lines of the matches bookmarked when the option is on"
+    },
+    {
+     "node": "Desktop computer",
+     "what": "marked text on the clipboard"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "Search and Bookmark Lines action",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:469",
+     "has": "actionSearchAndBookmark"
+    },
+    {
+     "from": "Main window",
+     "to": "Find",
+     "data": "Mark tab to show",
+     "kind": "chiama",
+     "cite": "src/dialogs/MainWindow.cpp:470",
+     "has": "MARK_TAB"
+    },
+    {
+     "from": "User",
+     "to": "Find",
+     "data": "Mark All, Clear All Marks or Copy Marked Text",
+     "kind": "attiva",
+     "cite": "src/dialogs/FindReplaceDialog.cpp:157",
+     "has": "buttonMarkAll"
+    },
+    {
+     "from": "Find",
+     "to": "Text search",
+     "data": "search text and options",
+     "kind": "chiama",
+     "cite": "src/dialogs/FindReplaceDialog.cpp:769",
+     "has": "finder->forEachMatch"
+    },
+    {
+     "from": "Find",
+     "to": "Document manager",
+     "data": "highlight on each match",
+     "kind": "scrive",
+     "cite": "src/dialogs/FindReplaceDialog.cpp:770",
+     "has": "indicatorFillRange"
+    },
+    {
+     "from": "Find",
+     "to": "Bookmarks",
+     "data": "line of each match",
+     "kind": "chiama",
+     "cite": "src/dialogs/FindReplaceDialog.cpp:776",
+     "has": "addBookmark"
+    },
+    {
+     "from": "Find",
+     "to": "Desktop computer",
+     "data": "marked texts, one per line, on the clipboard",
+     "kind": "trasferisce",
+     "cite": "src/dialogs/FindReplaceDialog.cpp:822",
+     "has": "clipboard()->setText"
     }
    ]
   },
@@ -1487,6 +1988,14 @@
      "kind": "chiama",
      "cite": "src/dialogs/MainWindow.cpp:811",
      "has": "macroManager.startRecording(currentEditor())"
+    },
+    {
+     "from": "Macro recorder",
+     "to": "Document manager",
+     "data": "start of the recording in the editor",
+     "kind": "chiama",
+     "cite": "src/MacroRecorder.cpp:40",
+     "has": "editor->startRecord()"
     },
     {
      "from": "Document manager",
@@ -1858,13 +2367,19 @@
     "Preferences",
     "Settings file",
     "Translation manager",
-    "Translation sources"
+    "Translation sources",
+    "Application core"
    ],
    "entries": [
     {
      "node": "User",
      "what": "Settings > Preferences and a language in the translation list",
      "kind": "controllo dell'interfaccia"
+    },
+    {
+     "node": "User",
+     "what": "starts NotepadNext with --translation <language>",
+     "kind": "avvio di un processo"
     }
    ],
    "effects": [
@@ -1905,6 +2420,22 @@
      "kind": "legge",
      "cite": "src/NotepadNextApplication.cpp:121",
      "has": "translationManager->loadTranslation(settings->translation())"
+    },
+    {
+     "from": "User",
+     "to": "Application core",
+     "data": "--translation option of the start, which overrides the saved language",
+     "kind": "attiva",
+     "cite": "src/NotepadNextApplication.cpp:117",
+     "has": "parser.value(\"translation\")"
+    },
+    {
+     "from": "Application core",
+     "to": "Translation manager",
+     "data": "language name of the --translation option",
+     "kind": "chiama",
+     "cite": "src/NotepadNextApplication.cpp:118",
+     "has": "loadTranslation(parser.value(\"translation\"))"
     },
     {
      "from": "Translation sources",
@@ -1968,6 +2499,58 @@
    ]
   },
   {
+   "name": "Link copying",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Main window",
+    "Link detection",
+    "Desktop computer"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "copy of the URL under the pointer from the context menu of the editor",
+     "kind": "controllo dell'interfaccia"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop computer",
+     "what": "URL on the clipboard"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "copy URL action",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:205",
+     "has": "actionCopyURL"
+    },
+    {
+     "from": "Main window",
+     "to": "Link detection",
+     "data": "position of the context menu",
+     "kind": "chiama",
+     "cite": "src/dialogs/MainWindow.cpp:209",
+     "has": "copyURLToClipboard"
+    },
+    {
+     "from": "Link detection",
+     "to": "Desktop computer",
+     "data": "URL text on the clipboard",
+     "kind": "trasferisce",
+     "cite": "src/decorators/URLFinder.cpp:176",
+     "has": "copyRange"
+    }
+   ]
+  },
+  {
    "name": "Reload of a file changed on disk",
    "area": "dati dell'utente",
    "types": [
@@ -1987,6 +2570,11 @@
      "node": "Desktop computer",
      "what": "the application becomes active again",
      "kind": "evento del sistema operativo"
+    },
+    {
+     "node": "User",
+     "what": "File > Reload, then the confirmation",
+     "kind": "controllo dell'interfaccia"
     },
     {
      "node": "User",
@@ -2048,6 +2636,1561 @@
      "kind": "chiama",
      "cite": "src/dialogs/MainWindow.cpp:1967",
      "has": "editor->reload()"
+    },
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "Reload action of the menu, confirmed in the Reload File question",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:128",
+     "has": "&MainWindow::reloadFile"
+    },
+    {
+     "from": "Main window",
+     "to": "Document manager",
+     "data": "confirmed reload that drops the unsaved changes",
+     "kind": "chiama",
+     "cite": "src/dialogs/MainWindow.cpp:1311",
+     "has": "editor->reload()"
+    }
+   ]
+  },
+  {
+   "name": "New document creation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Main window",
+    "Document manager",
+    "Settings file",
+    "Lua scripting engine"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "File > New, the plus button of the tabs or a double click on the tab bar",
+     "kind": "controllo dell'interfaccia"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Document manager",
+     "what": "an empty document named New <n> in the default language"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "New action",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:126",
+     "has": "&MainWindow::newFile"
+    },
+    {
+     "from": "Main window",
+     "to": "Document manager",
+     "data": "first free name New <n>",
+     "kind": "chiama",
+     "cite": "src/dialogs/MainWindow.cpp:1155",
+     "has": "createEditor(newFileName)"
+    },
+    {
+     "from": "Document manager",
+     "to": "Main window",
+     "data": "editorCreated signal with the new editor",
+     "kind": "attiva",
+     "cite": "src/EditorManager.cpp:186",
+     "has": "emit editorCreated(editor);"
+    },
+    {
+     "from": "Settings file",
+     "to": "Main window",
+     "data": "Editor/DefaultLanguage",
+     "kind": "legge",
+     "cite": "src/dialogs/MainWindow.cpp:1846",
+     "has": "defaultLanguage()"
+    },
+    {
+     "from": "Main window",
+     "to": "Lua scripting engine",
+     "data": "editor and language name",
+     "kind": "chiama",
+     "cite": "src/dialogs/MainWindow.cpp:1907",
+     "has": "app->setEditorLanguage(editor, languageName)"
+    },
+    {
+     "from": "Lua scripting engine",
+     "to": "Document manager",
+     "data": "Lexilla lexer, keywords and styles of the language",
+     "kind": "scrive",
+     "cite": "src/NotepadNextApplication.cpp:288",
+     "has": "editor->setILexer"
+    }
+   ]
+  },
+  {
+   "name": "Recent file reopening",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Settings file",
+    "Recent files list",
+    "Document manager",
+    "User",
+    "Main window"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "closes a document",
+     "kind": "controllo dell'interfaccia"
+    },
+    {
+     "node": "User",
+     "what": "File > Recent Files and a file, or Restore Recently Closed File",
+     "kind": "controllo dell'interfaccia"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Document manager",
+     "what": "the file opens again in an editor"
+    },
+    {
+     "node": "Recent files list",
+     "what": "closed files enter the list; at most ten are kept"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Settings file",
+     "to": "Recent files list",
+     "data": "App/RecentFilesList at start",
+     "kind": "legge",
+     "cite": "src/NotepadNextApplication.cpp:462",
+     "has": "App/RecentFilesList"
+    },
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "Close action or the close button of a tab",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:129",
+     "has": "&MainWindow::closeCurrentFile"
+    },
+    {
+     "from": "Main window",
+     "to": "Document manager",
+     "data": "request to close the document",
+     "kind": "chiama",
+     "cite": "src/dialogs/MainWindow.cpp:1331",
+     "has": "editor->close()"
+    },
+    {
+     "from": "Document manager",
+     "to": "Recent files list",
+     "data": "path of a closed file",
+     "kind": "trasferisce",
+     "cite": "src/NotepadNextApplication.cpp:144",
+     "has": "recentFilesListManager->addFile"
+    },
+    {
+     "from": "User",
+     "to": "Recent files list",
+     "data": "file chosen in the Recent Files menu",
+     "kind": "attiva",
+     "cite": "src/RecentFilesListMenuBuilder.cpp:42",
+     "has": "recentFileActionTriggered"
+    },
+    {
+     "from": "Recent files list",
+     "to": "Main window",
+     "data": "path of the chosen file",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:238",
+     "has": "RecentFilesListMenuBuilder::fileOpenRequest"
+    },
+    {
+     "from": "Main window",
+     "to": "Document manager",
+     "data": "file path to open",
+     "kind": "chiama",
+     "cite": "src/dialogs/MainWindow.cpp:1220",
+     "has": "createEditorFromFile(filePath)"
+    },
+    {
+     "from": "Recent files list",
+     "to": "Settings file",
+     "data": "App/RecentFilesList",
+     "kind": "scrive",
+     "cite": "src/NotepadNextApplication.cpp:467",
+     "has": "App/RecentFilesList"
+    }
+   ]
+  },
+  {
+   "name": "Unsaved changes check on closing",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "User",
+    "Main window",
+    "Session manager",
+    "Document manager",
+    "User text files"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "closes the window, one tab or all the tabs",
+     "kind": "controllo dell'interfaccia"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User text files",
+     "what": "the documents the user chose to save"
+    },
+    {
+     "node": "Main window",
+     "what": "the window stays open when the user cancels or a save fails"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "Exit action, or a close of the window",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:131",
+     "has": "&MainWindow::close"
+    },
+    {
+     "from": "Main window",
+     "to": "Session manager",
+     "data": "each open document, to leave out those the session will keep",
+     "kind": "chiama",
+     "cite": "src/dialogs/MainWindow.cpp:2278",
+     "has": "willFileGetStoredInSession(editor)"
+    },
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "Save All, Discard All or Cancel",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:2037",
+     "has": "UserSaveAction::SaveAll"
+    },
+    {
+     "from": "Main window",
+     "to": "Document manager",
+     "data": "save of each unsaved document",
+     "kind": "chiama",
+     "cite": "src/dialogs/MainWindow.cpp:1423",
+     "has": "editor->save()"
+    },
+    {
+     "from": "Document manager",
+     "to": "User text files",
+     "data": "document bytes with the BOM",
+     "kind": "scrive",
+     "cite": "src/ScintillaNext.cpp:74",
+     "has": "file.open(QIODevice::WriteOnly)"
+    }
+   ]
+  },
+  {
+   "name": "File renaming",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "User",
+    "Main window",
+    "Document manager",
+    "User text files"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "File > Rename and a new path",
+     "kind": "controllo dell'interfaccia"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User text files",
+     "what": "the content at the new path; the old file is removed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "Rename action and the new path",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:165",
+     "has": "&MainWindow::renameFile"
+    },
+    {
+     "from": "Main window",
+     "to": "Document manager",
+     "data": "new path",
+     "kind": "chiama",
+     "cite": "src/dialogs/MainWindow.cpp:1577",
+     "has": "editor->rename(fileName)"
+    },
+    {
+     "from": "Document manager",
+     "to": "User text files",
+     "data": "copy at the new path, then removal of the old file",
+     "kind": "scrive",
+     "cite": "src/ScintillaNext.cpp:512",
+     "has": "QFile::remove(oldPath)"
+    }
+   ]
+  },
+  {
+   "name": "File moving to the trash",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "User",
+    "Main window",
+    "Document manager",
+    "Desktop computer",
+    "Recent files list"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "File > Move to Trash and the confirmation",
+     "kind": "controllo dell'interfaccia"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop computer",
+     "what": "the file is in the trash"
+    },
+    {
+     "node": "Recent files list",
+     "what": "the path leaves the list"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "Move to Trash action",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:215",
+     "has": "&MainWindow::moveCurrentFileToTrash"
+    },
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "answer to the Delete File question",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:1602",
+     "has": "QMessageBox::question"
+    },
+    {
+     "from": "Main window",
+     "to": "Document manager",
+     "data": "request to move the file",
+     "kind": "chiama",
+     "cite": "src/dialogs/MainWindow.cpp:1605",
+     "has": "editor->moveToTrash()"
+    },
+    {
+     "from": "Document manager",
+     "to": "Desktop computer",
+     "data": "file to put in the trash",
+     "kind": "chiama",
+     "cite": "src/ScintillaNext.cpp:581",
+     "has": "f.moveToTrash()"
+    },
+    {
+     "from": "Main window",
+     "to": "Recent files list",
+     "data": "path to forget",
+     "kind": "chiama",
+     "cite": "src/dialogs/MainWindow.cpp:1609",
+     "has": "removeFile(editor->getFilePath())"
+    }
+   ]
+  },
+  {
+   "name": "Quick search while typing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Main window",
+    "Quick find",
+    "Text search",
+    "Document manager"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "Search > Quick Find and some text",
+     "kind": "controllo dell'interfaccia"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Document manager",
+     "what": "every match highlighted and the next one selected"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "Quick Find action",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:453",
+     "has": "actionQuickFind"
+    },
+    {
+     "from": "Main window",
+     "to": "Quick find",
+     "data": "current editor",
+     "kind": "chiama",
+     "cite": "src/dialogs/MainWindow.cpp:460",
+     "has": "quickFind->setEditor(currentEditor())"
+    },
+    {
+     "from": "User",
+     "to": "Quick find",
+     "data": "each change of the text or of an option",
+     "kind": "attiva",
+     "cite": "src/widgets/QuickFindWidget.cpp:49",
+     "has": "QLineEdit::textChanged"
+    },
+    {
+     "from": "Quick find",
+     "to": "Text search",
+     "data": "text and options",
+     "kind": "chiama",
+     "cite": "src/widgets/QuickFindWidget.cpp:127",
+     "has": "finder->forEachMatch"
+    },
+    {
+     "from": "Quick find",
+     "to": "Document manager",
+     "data": "highlight of each match and selection of the current one",
+     "kind": "scrive",
+     "cite": "src/widgets/QuickFindWidget.cpp:149",
+     "has": "editor->indicatorFillRange"
+    }
+   ]
+  },
+  {
+   "name": "Line bookmarking",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Main window",
+    "Bookmarks",
+    "Document manager",
+    "Desktop computer",
+    "Session manager",
+    "Settings file"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "Search > Bookmarks > Toggle Bookmark, or a click in the margin",
+     "kind": "controllo dell'interfaccia"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Document manager",
+     "what": "bookmark markers on the lines"
+    },
+    {
+     "node": "Settings file",
+     "what": "bookmarked lines of the documents kept in the session"
+    },
+    {
+     "node": "Desktop computer",
+     "what": "bookmarked lines on the clipboard after Cut or Copy"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "Toggle Bookmark action",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:537",
+     "has": "actionToggleBookmark"
+    },
+    {
+     "from": "Main window",
+     "to": "Bookmarks",
+     "data": "each line of the selection",
+     "kind": "chiama",
+     "cite": "src/dialogs/MainWindow.cpp:543",
+     "has": "bookMarkDecorator->toggleBookmark(line)"
+    },
+    {
+     "from": "User",
+     "to": "Bookmarks",
+     "data": "click in the bookmark margin",
+     "kind": "attiva",
+     "cite": "src/decorators/BookMarkDecorator.cpp:170",
+     "has": "Notification::MarginClick"
+    },
+    {
+     "from": "Bookmarks",
+     "to": "Document manager",
+     "data": "bookmark marker of the line",
+     "kind": "scrive",
+     "cite": "src/decorators/BookMarkDecorator.cpp:47",
+     "has": "markerAdd(line, MARK_BOOKMARK)"
+    },
+    {
+     "from": "Main window",
+     "to": "Desktop computer",
+     "data": "text of the bookmarked lines, to the clipboard",
+     "kind": "trasferisce",
+     "cite": "src/dialogs/MainWindow.cpp:619",
+     "has": "QApplication::clipboard()->setText(s)"
+    },
+    {
+     "from": "Bookmarks",
+     "to": "Session manager",
+     "data": "bookmarked lines of the document",
+     "kind": "trasferisce",
+     "cite": "src/SessionManager.cpp:406",
+     "has": "decorator->bookMarkedLines()"
+    },
+    {
+     "from": "Session manager",
+     "to": "Settings file",
+     "data": "BookMarks of the session entry",
+     "kind": "scrive",
+     "cite": "src/SessionManager.cpp:408",
+     "has": "\"BookMarks\""
+    }
+   ]
+  },
+  {
+   "name": "Marking of all occurrences",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Main window",
+    "Text marking",
+    "Document manager"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "Mark All Occurrences and a style, from the menu",
+     "kind": "controllo dell'interfaccia"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Document manager",
+     "what": "every occurrence coloured with the chosen style"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "Mark Style action",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:521",
+     "has": "actionMarkStyle1"
+    },
+    {
+     "from": "Main window",
+     "to": "Text marking",
+     "data": "editor and number of the style",
+     "kind": "chiama",
+     "cite": "src/dialogs/MainWindow.cpp:505",
+     "has": "markerAppDecorator->mark"
+    },
+    {
+     "from": "Text marking",
+     "to": "Document manager",
+     "data": "indicator over each occurrence",
+     "kind": "scrive",
+     "cite": "src/decorators/MarkerAppDecorator.cpp:88",
+     "has": "indicatorFillRange"
+    }
+   ]
+  },
+  {
+   "name": "Line order change",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Main window",
+    "Line sorting",
+    "Document manager"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "Edit > Line Operations and a sort or Reverse Line Order",
+     "kind": "controllo dell'interfaccia"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Document manager",
+     "what": "the lines replaced in the new order"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "sort action",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:305",
+     "has": "actionSortLinesAsc"
+    },
+    {
+     "from": "Main window",
+     "to": "Line sorting",
+     "data": "kind of sort and direction",
+     "kind": "chiama",
+     "cite": "src/dialogs/MainWindow.cpp:307",
+     "has": "scintillaSorter.sort"
+    },
+    {
+     "from": "Document manager",
+     "to": "Line sorting",
+     "data": "selected lines or the whole text",
+     "kind": "legge",
+     "cite": "src/ScintillaSorter.cpp:60",
+     "has": "editor->rangePointer"
+    },
+    {
+     "from": "Line sorting",
+     "to": "Document manager",
+     "data": "sorted text",
+     "kind": "scrive",
+     "cite": "src/ScintillaSorter.cpp:68",
+     "has": "editor->replaceTarget"
+    }
+   ]
+  },
+  {
+   "name": "Column text insertion",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Main window",
+    "Column Mode",
+    "Document manager"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "Edit > Column Mode, then a text or a first number and a step",
+     "kind": "controllo dell'interfaccia"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Document manager",
+     "what": "the text or the number sequence at the same column of each line, in one undo action"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "Column Mode action",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:330",
+     "has": "actionColumnMode"
+    },
+    {
+     "from": "Main window",
+     "to": "Column Mode",
+     "data": "request to open the dialog",
+     "kind": "chiama",
+     "cite": "src/dialogs/MainWindow.cpp:334",
+     "has": "new ColumnEditorDialog(this)"
+    },
+    {
+     "from": "User",
+     "to": "Column Mode",
+     "data": "text, or start and step of the numbers",
+     "kind": "attiva",
+     "cite": "src/dialogs/ColumnEditorDialog.cpp:48",
+     "has": "QDialogButtonBox::accepted"
+    },
+    {
+     "from": "Column Mode",
+     "to": "Document manager",
+     "data": "text to insert in each line",
+     "kind": "scrive",
+     "cite": "src/dialogs/ColumnEditorDialog.cpp:119",
+     "has": "editor->replaceTarget"
+    }
+   ]
+  },
+  {
+   "name": "Word completion while typing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Word completion",
+    "Lua scripting engine",
+    "Document manager"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "types at least three characters of a word",
+     "kind": "controllo dell'interfaccia"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Document manager",
+     "what": "list of the words that complete the typed one"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Word completion",
+     "data": "typed character",
+     "kind": "attiva",
+     "cite": "src/decorators/AutoCompletion.cpp:45",
+     "has": "Notification::CharAdded"
+    },
+    {
+     "from": "Lua scripting engine",
+     "to": "Word completion",
+     "data": "keywords of the language, read when the lexer changes",
+     "kind": "legge",
+     "cite": "src/decorators/AutoCompletion.cpp:39",
+     "has": "app->getLanguageKeywords"
+    },
+    {
+     "from": "Document manager",
+     "to": "Word completion",
+     "data": "words of the document that start with the typed text",
+     "kind": "legge",
+     "cite": "src/decorators/AutoCompletion.cpp:72",
+     "has": "forEachMatchInRange"
+    },
+    {
+     "from": "Word completion",
+     "to": "Document manager",
+     "data": "list of the proposed words",
+     "kind": "scrive",
+     "cite": "src/decorators/AutoCompletion.cpp:92",
+     "has": "autoCShow"
+    }
+   ]
+  },
+  {
+   "name": "Document language choice",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Main window",
+    "Lua scripting engine",
+    "Document manager"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "Language menu and a language",
+     "kind": "controllo dell'interfaccia"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Document manager",
+     "what": "the document styled with the chosen lexer"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "language name",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:1095",
+     "has": "&MainWindow::languageMenuTriggered"
+    },
+    {
+     "from": "Main window",
+     "to": "Lua scripting engine",
+     "data": "current editor and language name",
+     "kind": "chiama",
+     "cite": "src/dialogs/MainWindow.cpp:1907",
+     "has": "app->setEditorLanguage(editor, languageName)"
+    },
+    {
+     "from": "Lua scripting engine",
+     "to": "Document manager",
+     "data": "Lexilla lexer, keywords and styles of the language",
+     "kind": "scrive",
+     "cite": "src/NotepadNextApplication.cpp:288",
+     "has": "editor->setILexer"
+    }
+   ]
+  },
+  {
+   "name": "Macro editing",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "User",
+    "Main window",
+    "Macro Editor",
+    "Macro recorder",
+    "Settings file"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "Macro > Edit Macros",
+     "kind": "controllo dell'interfaccia"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Settings file",
+     "what": "Macros array with the changed macros, written when the macro manager is destroyed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "Edit Macros action",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:886",
+     "has": "actionEditMacros"
+    },
+    {
+     "from": "Main window",
+     "to": "Macro Editor",
+     "data": "macro manager with the saved macros",
+     "kind": "chiama",
+     "cite": "src/dialogs/MainWindow.cpp:887",
+     "has": "MacroEditorDialog med(this, &macroManager)"
+    },
+    {
+     "from": "User",
+     "to": "Macro Editor",
+     "data": "new name, copy, deletion, or steps added, removed and moved",
+     "kind": "attiva",
+     "cite": "src/dialogs/MacroEditorDialog.cpp:47",
+     "has": "macroNameChanged"
+    },
+    {
+     "from": "Macro Editor",
+     "to": "Macro recorder",
+     "data": "changed name and steps of the macro",
+     "kind": "scrive",
+     "cite": "src/dialogs/MacroEditorDialog.cpp:116",
+     "has": "macro->setName(text)"
+    },
+    {
+     "from": "Macro recorder",
+     "to": "Settings file",
+     "data": "saved macros",
+     "kind": "scrive",
+     "cite": "src/MacroManager.cpp:111",
+     "has": "beginWriteArray(\"Macros\")"
+    }
+   ]
+  },
+  {
+   "name": "Copy as HTML or RTF",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Main window",
+    "Export converters",
+    "Desktop computer"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "Edit > Copy Special > Copy as HTML or RTF",
+     "kind": "controllo dell'interfaccia"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop computer",
+     "what": "styled text on the clipboard"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "Copy as HTML or RTF action",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:372",
+     "has": "actionCopyAsHtml"
+    },
+    {
+     "from": "Main window",
+     "to": "Export converters",
+     "data": "selection, or the whole document",
+     "kind": "chiama",
+     "cite": "src/dialogs/MainWindow.cpp:1549",
+     "has": "converter->convertRange"
+    },
+    {
+     "from": "Main window",
+     "to": "Desktop computer",
+     "data": "converted text with its MIME type, to the clipboard",
+     "kind": "trasferisce",
+     "cite": "src/dialogs/MainWindow.cpp:1555",
+     "has": "QApplication::clipboard()->setMimeData"
+    }
+   ]
+  },
+  {
+   "name": "File path copying",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Main window",
+    "Desktop computer"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "Edit > Copy More: full path, file name or folder",
+     "kind": "controllo dell'interfaccia"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop computer",
+     "what": "path, name or folder on the clipboard"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "copy action",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:356",
+     "has": "actionCopyFullPath"
+    },
+    {
+     "from": "Main window",
+     "to": "Desktop computer",
+     "data": "path, name or folder of the current file on the clipboard",
+     "kind": "trasferisce",
+     "cite": "src/dialogs/MainWindow.cpp:359",
+     "has": "QApplication::clipboard()->setText(editor->getFilePath())"
+    }
+   ]
+  },
+  {
+   "name": "Opening the folder of a file on Windows",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Main window",
+    "Desktop computer",
+    "Settings file"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "Show in Explorer or Open Terminal Here in the menu of a tab, on Windows",
+     "kind": "controllo dell'interfaccia"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop computer",
+     "what": "Explorer with the file selected, or a terminal in its folder"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "Show in Explorer or Open Terminal Here action",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:956",
+     "has": "actionShowInExplorer"
+    },
+    {
+     "from": "Main window",
+     "to": "Desktop computer",
+     "data": "explorer process with the path of the file",
+     "kind": "chiama",
+     "cite": "src/dialogs/MainWindow.cpp:959",
+     "has": "QProcess::startDetached(\"explorer\""
+    },
+    {
+     "from": "Settings file",
+     "to": "Main window",
+     "data": "App/TerminalCommand, cmd by default",
+     "kind": "legge",
+     "cite": "src/dialogs/MainWindow.cpp:966",
+     "has": "App/TerminalCommand"
+    },
+    {
+     "from": "Main window",
+     "to": "Desktop computer",
+     "data": "cmd process that starts the terminal in the folder",
+     "kind": "chiama",
+     "cite": "src/dialogs/MainWindow.cpp:969",
+     "has": "QProcess::startDetached(\"cmd\""
+    }
+   ]
+  },
+  {
+   "name": "Switching between open documents",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Main window",
+    "File List",
+    "User"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "a click on a name in the File List dock, or Next Tab and Previous Tab",
+     "kind": "controllo dell'interfaccia"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Main window",
+     "what": "the chosen document is in front"
+    },
+    {
+     "node": "File List",
+     "what": "the document in front is the selected one"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "Next Tab or Previous Tab action",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:637",
+     "has": "actionNextTab"
+    },
+    {
+     "from": "Main window",
+     "to": "File List",
+     "data": "added, closed, activated and moved editors",
+     "kind": "attiva",
+     "cite": "src/docks/FileListDock.cpp:52",
+     "has": "DockedEditor::editorAdded"
+    },
+    {
+     "from": "User",
+     "to": "File List",
+     "data": "click on a document",
+     "kind": "attiva",
+     "cite": "src/docks/FileListDock.cpp:82",
+     "has": "QListWidget::itemClicked"
+    },
+    {
+     "from": "File List",
+     "to": "Main window",
+     "data": "editor to show",
+     "kind": "chiama",
+     "cite": "src/docks/FileListDock.cpp:160",
+     "has": "switchToEditor(editor)"
+    }
+   ]
+  },
+  {
+   "name": "Preference change in the open editors",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "User",
+    "Preferences",
+    "Settings file",
+    "Document manager",
+    "Main window"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "Settings > Preferences and a new font, size or option",
+     "kind": "controllo dell'interfaccia"
+    },
+    {
+     "node": "User",
+     "what": "View > Show Symbol: whitespace, end of line, indent guide or wrap symbol",
+     "kind": "controllo dell'interfaccia"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Settings file",
+     "what": "the new value"
+    },
+    {
+     "node": "Document manager",
+     "what": "every open editor shows it at once"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Preferences",
+     "data": "new value of a control",
+     "kind": "attiva",
+     "cite": "src/dialogs/PreferencesDialog.cpp:82",
+     "has": "spbDefaultFontSize"
+    },
+    {
+     "from": "Preferences",
+     "to": "Settings file",
+     "data": "changed option",
+     "kind": "scrive",
+     "cite": "src/dialogs/PreferencesDialog.cpp:75",
+     "has": "settings->setFontName"
+    },
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "Show Whitespace or another display action",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:704",
+     "has": "actionShowWhitespace"
+    },
+    {
+     "from": "Main window",
+     "to": "Settings file",
+     "data": "changed display option",
+     "kind": "scrive",
+     "cite": "src/dialogs/MainWindow.cpp:704",
+     "has": "setShowWhitespace"
+    },
+    {
+     "from": "Settings file",
+     "to": "Document manager",
+     "data": "signal of the changed setting",
+     "kind": "attiva",
+     "cite": "src/EditorManager.cpp:98",
+     "has": "ApplicationSettings::fontNameChanged"
+    }
+   ]
+  },
+  {
+   "name": "Interface customization at start",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Settings file",
+    "Main window",
+    "Custom style sheet",
+    "User",
+    "Application core"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "starts the program",
+     "kind": "avvio di un processo"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Main window",
+     "what": "shortcuts, toolbar and style sheet of the user"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Application core",
+     "data": "start of the program",
+     "kind": "attiva",
+     "cite": "src/main.cpp:57",
+     "has": "app.init()"
+    },
+    {
+     "from": "Application core",
+     "to": "Main window",
+     "data": "creation of the window",
+     "kind": "chiama",
+     "cite": "src/NotepadNextApplication.cpp:487",
+     "has": "new MainWindow(this)"
+    },
+    {
+     "from": "Settings file",
+     "to": "Main window",
+     "data": "key sequences of the Shortcuts group",
+     "kind": "legge",
+     "cite": "src/dialogs/MainWindow.cpp:1037",
+     "has": "beginGroup(\"Shortcuts\")"
+    },
+    {
+     "from": "Settings file",
+     "to": "Main window",
+     "data": "actions of the toolbar, from Gui/ToolBar",
+     "kind": "legge",
+     "cite": "src/dialogs/MainWindow.cpp:2064",
+     "has": "Gui/ToolBar"
+    },
+    {
+     "from": "Custom style sheet",
+     "to": "Main window",
+     "data": "rules added to the built-in style sheet",
+     "kind": "legge",
+     "cite": "src/dialogs/MainWindow.cpp:1895",
+     "has": "custom.readAll()"
+    }
+   ]
+  },
+  {
+   "name": "Window layout keeping",
+   "area": "dati dell'utente",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "User",
+    "Main window",
+    "Settings file",
+    "Application core"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "closes the main window",
+     "kind": "controllo dell'interfaccia"
+    },
+    {
+     "node": "User",
+     "what": "starts the program again",
+     "kind": "avvio di un processo"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Settings file",
+     "what": "window geometry, dock layout and zoom level"
+    },
+    {
+     "node": "Main window",
+     "what": "window as it was left, with the search results hidden"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Main window",
+     "data": "close of the window",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:116",
+     "has": "&MainWindow::aboutToClose"
+    },
+    {
+     "from": "Main window",
+     "to": "Settings file",
+     "data": "MainWindow/geometry, MainWindow/windowState and Editor/ZoomLevel",
+     "kind": "scrive",
+     "cite": "src/dialogs/MainWindow.cpp:2048",
+     "has": "MainWindow/geometry"
+    },
+    {
+     "from": "User",
+     "to": "Application core",
+     "data": "next start of the program",
+     "kind": "attiva",
+     "cite": "src/main.cpp:57",
+     "has": "app.init()"
+    },
+    {
+     "from": "Application core",
+     "to": "Main window",
+     "data": "request to restore the window",
+     "kind": "chiama",
+     "cite": "src/NotepadNextApplication.cpp:217",
+     "has": "window->restoreWindowState()"
+    },
+    {
+     "from": "Settings file",
+     "to": "Main window",
+     "data": "saved geometry, dock layout and zoom level",
+     "kind": "legge",
+     "cite": "src/dialogs/MainWindow.cpp:2089",
+     "has": "MainWindow/geometry"
+    }
+   ]
+  },
+  {
+   "name": "Settings reset from the command line",
+   "area": "dati dell'utente",
+   "types": [
+    "operativo",
+    "dati"
+   ],
+   "nodes": [
+    "User",
+    "Application core",
+    "Settings file"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "starts NotepadNext with --reset-settings",
+     "kind": "avvio di un processo"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Settings file",
+     "what": "a .backup copy of the old file and an empty settings file"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Application core",
+     "data": "--reset-settings option",
+     "kind": "attiva",
+     "cite": "src/NotepadNextApplication.cpp:100",
+     "has": "parser.isSet(\"reset-settings\")"
+    },
+    {
+     "from": "Application core",
+     "to": "Settings file",
+     "data": "rename of the file to <name>.backup, then an empty file",
+     "kind": "scrive",
+     "cite": "src/NotepadNextApplication.cpp:108",
+     "has": "QFile::rename(settings->fileName(), backup)"
+    }
+   ]
+  },
+  {
+   "name": "Editor state inspection",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "User",
+    "Editor Inspector",
+    "Document manager"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "Help > Editor Inspector",
+     "kind": "controllo dell'interfaccia"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Editor Inspector",
+     "what": "position, selection and fold values that follow the editor"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Editor Inspector",
+     "data": "request to show the dock",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:992",
+     "has": "editorInspectorDock->toggleViewAction()"
+    },
+    {
+     "from": "Document manager",
+     "to": "Editor Inspector",
+     "data": "updateUi signal at each change of content, selection or scroll",
+     "kind": "attiva",
+     "cite": "src/docks/EditorInspectorDock.cpp:129",
+     "has": "ScintillaNext::updateUi"
+    },
+    {
+     "from": "Document manager",
+     "to": "Editor Inspector",
+     "data": "values of the editor",
+     "kind": "legge",
+     "cite": "src/docks/EditorInspectorDock.cpp:161",
+     "has": "func(editor)"
+    }
+   ]
+  },
+  {
+   "name": "Lexer property adjustment",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Document manager",
+    "Language Inspector",
+    "User"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "Help > Language Inspector and a new value of a property",
+     "kind": "controllo dell'interfaccia"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Document manager",
+     "what": "the document coloured again with the new property"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Document manager",
+     "to": "Language Inspector",
+     "data": "lexer properties, keyword sets and styles",
+     "kind": "legge",
+     "cite": "src/docks/LanguageInspectorDock.cpp:225",
+     "has": "editor->describeKeyWordSets()"
+    },
+    {
+     "from": "User",
+     "to": "Language Inspector",
+     "data": "new value of a property",
+     "kind": "attiva",
+     "cite": "src/docks/LanguageInspectorDock.cpp:212",
+     "has": "QTableWidget::itemChanged"
+    },
+    {
+     "from": "Language Inspector",
+     "to": "Document manager",
+     "data": "property of the lexer, then a new colouring",
+     "kind": "scrive",
+     "cite": "src/docks/LanguageInspectorDock.cpp:215",
+     "has": "editor->setProperty"
+    }
+   ]
+  },
+  {
+   "name": "Debug log reading",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "User",
+    "Debug Log",
+    "Application core"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "Help > Debug Log",
+     "kind": "controllo dell'interfaccia"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Debug Log",
+     "what": "the messages logged since the start of the application"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Debug Log",
+     "data": "request to show the dock",
+     "kind": "attiva",
+     "cite": "src/dialogs/MainWindow.cpp:993",
+     "has": "debugLogDock->toggleViewAction()"
+    },
+    {
+     "from": "Application core",
+     "to": "Debug Log",
+     "data": "messages buffered during the start, then released",
+     "kind": "trasferisce",
+     "cite": "src/NotepadNextApplication.cpp:228",
+     "has": "DebugManager::resumeDebugOutput()"
+    },
+    {
+     "from": "Debug Log",
+     "to": "Debug Log",
+     "data": "Qt log message formatted and appended to the dock",
+     "kind": "trasforma",
+     "cite": "src/docks/DebugLogDock.cpp:30",
+     "has": "output->appendPlainText(msg)"
     }
    ]
   },
@@ -2068,7 +4211,7 @@
    "entries": [
     {
      "node": "Update checker",
-     "what": "15 seconds after start on Windows, when the last check is older than 7 days",
+     "what": "15 seconds after start on Windows, when the stored last check is older than 7 days; never before a first manual check",
      "kind": "orario"
     },
     {
@@ -2115,7 +4258,7 @@
     {
      "from": "Update checker",
      "to": "GitHub",
-     "data": "HTTPS GET of updates.json (windows or windows-arm64 key)",
+     "data": "HTTPS GET of updates.json (windows or windows-arm64 key; updates.json:3 has only windows, so an ARM64 build never finds an update)",
      "kind": "chiama",
      "cite": "src/dialogs/MainWindow.cpp:2208",
      "has": "QSimpleUpdater::getInstance()->checkForUpdates(url)"
@@ -2148,12 +4291,13 @@
     "User",
     "Windows installer",
     "Desktop computer",
-    "Windows registry"
+    "Windows registry",
+    "Application core"
    ],
    "entries": [
     {
      "node": "User",
-     "what": "runs NotepadNext-<version>-Installer.exe",
+     "what": "runs NotepadNext-v<version>-Installer.exe",
      "kind": "avvio di un processo"
     }
    ],
@@ -2164,7 +4308,11 @@
     },
     {
      "node": "Windows registry",
-     "what": "AutoUpdate 1 with the auto updater section, 0 without"
+     "what": "AutoUpdate 1 with the auto updater section, 0 without; verbs and context menu that open files with the editor"
+    },
+    {
+     "node": "Application core",
+     "what": "the installed editor started from the last page"
     }
    ],
    "arrows": [
@@ -2177,12 +4325,28 @@
      "has": "Section \"Notepad Next\""
     },
     {
+     "from": "Application core",
+     "to": "Windows installer",
+     "data": "named mutex NotepadNextMutex held by a running editor: the installation waits until every instance is closed",
+     "kind": "legge",
+     "cite": "installer/utils.nsh:77",
+     "has": "NotepadNextMutex"
+    },
+    {
+     "from": "Windows registry",
+     "to": "Windows installer",
+     "data": "QuietUninstallString of a previous installation, then run to remove it",
+     "kind": "legge",
+     "cite": "installer/installer.nsi:160",
+     "has": "QuietUninstallString"
+    },
+    {
      "from": "Windows installer",
      "to": "Desktop computer",
      "data": "program files",
      "kind": "scrive",
-     "cite": "installer/installer.nsi:176",
-     "has": "SetOutPath $INSTDIR"
+     "cite": "installer/installer.nsi:181",
+     "has": "File /r"
     },
     {
      "from": "Windows installer",
@@ -2191,6 +4355,87 @@
      "kind": "scrive",
      "cite": "installer/installer.nsi:251",
      "has": "\"AutoUpdate\" 1"
+    },
+    {
+     "from": "Windows installer",
+     "to": "Windows registry",
+     "data": "App Paths, open and edit verbs and the «Edit with Notepad Next» context menu",
+     "kind": "scrive",
+     "cite": "installer/installer.nsi:229",
+     "has": "Edit with Notepad Next"
+    },
+    {
+     "from": "Windows installer",
+     "to": "Application core",
+     "data": "start of NotepadNext.exe from the last page, chosen by default",
+     "kind": "attiva",
+     "cite": "installer/installer.nsi:65",
+     "has": "MUI_FINISHPAGE_RUN"
+    }
+   ]
+  },
+  {
+   "name": "Windows uninstallation",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "User",
+    "Windows installer",
+    "Desktop computer",
+    "Windows registry",
+    "Application core"
+   ],
+   "entries": [
+    {
+     "node": "User",
+     "what": "runs uninstall.exe or removes the program from Windows",
+     "kind": "avvio di un processo"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop computer",
+     "what": "install folder and shortcuts removed"
+    },
+    {
+     "node": "Windows registry",
+     "what": "context menu, verbs and App Paths removed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Windows installer",
+     "data": "start of the uninstaller",
+     "kind": "attiva",
+     "cite": "installer/installer.nsi:294",
+     "has": "Section \"Uninstall\""
+    },
+    {
+     "from": "Application core",
+     "to": "Windows installer",
+     "data": "named mutex NotepadNextMutex held by a running editor: the removal waits until every instance is closed",
+     "kind": "legge",
+     "cite": "installer/utils.nsh:77",
+     "has": "NotepadNextMutex"
+    },
+    {
+     "from": "Windows installer",
+     "to": "Desktop computer",
+     "data": "removal of the install folder and of the shortcuts",
+     "kind": "scrive",
+     "cite": "installer/installer.nsi:297",
+     "has": "RMDir /r $INSTDIR"
+    },
+    {
+     "from": "Windows installer",
+     "to": "Windows registry",
+     "data": "removal of the keys the installer wrote; the AutoUpdate value stays",
+     "kind": "scrive",
+     "cite": "installer/installer.nsi:306",
+     "has": "DeleteRegKey SHCTX"
     }
    ]
   },
@@ -2248,6 +4493,14 @@
      "kind": "legge",
      "cite": "thirdparty/CMakeLists.txt:6",
      "has": "GITHUB_REPOSITORY githubuser0xFFFF/Qt-Advanced-Docking-System"
+    },
+    {
+     "from": "GitHub",
+     "to": "CMake build and packaging",
+     "data": "linuxdeploy and its Qt plugin, downloaded with wget for the AppImage",
+     "kind": "legge",
+     "cite": "cmake/PackagingLinux.cmake:83",
+     "has": "linuxdeploy-x86_64.AppImage"
     },
     {
      "from": "CMake build and packaging",
@@ -2326,6 +4579,14 @@
      "kind": "scrive",
      "cite": ".github/workflows/create_release.yml:24",
      "has": "CMakeLists.txt"
+    },
+    {
+     "from": "Release workflows",
+     "to": "CMake build and packaging",
+     "data": "release entry with version and date in the AppStream metainfo of the Linux package",
+     "kind": "scrive",
+     "cite": ".github/workflows/create_release.yml:28",
+     "has": "<releases>"
     },
     {
      "from": "Release workflows",
@@ -2413,8 +4674,8 @@
      "to": "GitHub",
      "data": "commit of the English source file",
      "kind": "scrive",
-     "cite": ".github/workflows/lupdate.yml:35",
-     "has": "i18n/NotepadNext_en.ts"
+     "cite": ".github/workflows/lupdate.yml:32",
+     "has": "stefanzweifel/git-auto-commit-action"
     },
     {
      "from": "Translation sources",
@@ -2425,9 +4686,176 @@
      "has": "/i18n/NotepadNext_en.ts"
     }
    ]
+  },
+  {
+   "name": "Pull request labelling",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Github Actions",
+    "Repository checks"
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "what": "a pull request is opened or updated",
+     "kind": "evento del repository"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "label translation or installer on the pull request"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "data": "pull_request_target event",
+     "kind": "attiva",
+     "cite": ".github/workflows/label.yml:9",
+     "has": "pull_request_target"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Repository checks",
+     "data": "run of the Labeler workflow",
+     "kind": "attiva",
+     "cite": ".github/workflows/label.yml:14",
+     "has": "runs-on"
+    },
+    {
+     "from": "GitHub",
+     "to": "Repository checks",
+     "data": "paths changed by the pull request, compared with i18n/** and installer/**",
+     "kind": "legge",
+     "cite": ".github/labeler.yml:3",
+     "has": "any-glob-to-any-file"
+    },
+    {
+     "from": "Repository checks",
+     "to": "GitHub",
+     "data": "label of the matching paths",
+     "kind": "scrive",
+     "cite": ".github/workflows/label.yml:20",
+     "has": "actions/labeler"
+    }
+   ]
+  },
+  {
+   "name": "Spelling check of the source",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Github Actions",
+    "Repository checks",
+    "Desktop editor"
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "what": "push on master or pull request",
+     "kind": "evento del repository"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "what": "the run fails when a word is misspelt"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "data": "push or pull_request event",
+     "kind": "attiva",
+     "cite": ".github/workflows/codespell.yml:4",
+     "has": "push"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Repository checks",
+     "data": "run of the Codespell workflow",
+     "kind": "attiva",
+     "cite": ".github/workflows/codespell.yml:12",
+     "has": "runs-on"
+    },
+    {
+     "from": "Desktop editor",
+     "to": "Repository checks",
+     "data": "file names and text of src, without the .lua and .ui files",
+     "kind": "legge",
+     "cite": ".github/workflows/codespell.yml:19",
+     "has": "path: ./src"
+    },
+    {
+     "from": "Repository checks",
+     "to": "Github Actions",
+     "data": "result of the check",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/codespell.yml:16",
+     "has": "actions-codespell"
+    }
+   ]
+  },
+  {
+   "name": "Update of the workflow actions",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Build workflow",
+    "Dependabot",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Dependabot",
+     "what": "every day",
+     "kind": "orario"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "pull requests with the new versions of the actions"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Build workflow",
+     "to": "Dependabot",
+     "data": "versions of the actions used by the workflows",
+     "kind": "legge",
+     "cite": ".github/dependabot.yml:3",
+     "has": "package-ecosystem: \"github-actions\""
+    },
+    {
+     "from": "Dependabot",
+     "to": "GitHub",
+     "data": "pull request for each new version",
+     "kind": "scrive",
+     "cite": ".github/dependabot.yml:6",
+     "has": "interval: \"daily\""
+    }
+   ]
   }
  ],
  "packages": [
+  {
+   "path": ".",
+   "manifest": "CMakeLists.txt",
+   "kind": "cmake-project"
+  },
   {
    "path": "src",
    "manifest": "src/CMakeLists.txt",
@@ -2457,7 +4885,7 @@
  "gaps": [
   {
    "what": "the update checker is compiled only on Windows",
-   "why": "src/dialogs/MainWindow.cpp:2195 and :2235 wrap checkForUpdates and initUpdateCheck in #ifdef Q_OS_WIN; QSimpleUpdater is linked by src/CMakeLists.txt:237; in release builds without the installer's AutoUpdate=1 registry value (zip package, other platforms) the action is disabled, while #ifdef QT_DEBUG at line 2236 always enables it"
+   "why": "src/dialogs/MainWindow.cpp:2195 and :2235 wrap checkForUpdates and initUpdateCheck in #ifdef Q_OS_WIN; QSimpleUpdater is linked by src/CMakeLists.txt:237; in release builds without the installer's AutoUpdate=1 registry value (zip package, other platforms) the action is disabled, while #ifdef QT_DEBUG at line 2236 always enables it; with no stored date the default is now (:2250), so the automatic check waits for a first check started by hand"
   },
   {
    "what": "src/NppImporter.cpp is compiled but never used",
@@ -2476,16 +4904,24 @@
    "why": ".github/workflows/post_release.yml:17-18 only opens reminder issues pointing to repositories outside this one"
   },
   {
-   "what": "copy as HTML or RTF to the clipboard, column mode, inspectors and other editor decorators are not modelled as flows",
-   "why": "they stay inside one editor (src/dialogs/MainWindow.cpp:1555, src/decorators/) and touch no store or external system"
-  },
-  {
-   "what": "Codespell and Labeler workflows are not modelled",
-   "why": ".github/workflows/codespell.yml:16 checks spelling of src and .github/workflows/label.yml:20 labels pull requests; neither touches the program"
+   "what": "editing commands that stay inside one editor are not modelled as flows",
+   "why": "comment toggling, case change, Base64 and URL encoding, removal of empty or duplicate lines, trimming of trailing spaces, duplicate, move, split and join of lines, selection of the next occurrence, end-of-line conversion, go to line, zoom, split view, full screen (src/dialogs/MainWindow.cpp:179-355, :473, :659, :735, :1636) and the decorators for the highlight of the selected word, the marks on the scroll bar, multiple selections, brace matching, indentation, line numbers, surrounding selection and HTML tag closing (src/EditorManager.cpp:381-411) touch no store and no external system"
   },
   {
    "what": "no automated test of the application",
    "why": "no add_test or enable_testing outside thirdparty; the only add_test is in thirdparty/uchardet, whose test folder is never added"
+  },
+  {
+   "what": "Find in Files is a menu entry with no behaviour",
+   "why": "src/dialogs/MainWindow.ui:244 and :909 declare actionFindInFiles, and no file of src/ connects or enables it (searched by name in .cpp and .h)"
+  },
+  {
+   "what": "whether the tag pushed by Create Release starts the build of the draft release",
+   "why": ".github/workflows/create_release.yml:20 checks out without a token of its own, so line 43 pushes with the token of the run, and GitHub does not start push workflows for events made with that token; the settings of the repository, which only a run shows, may differ"
+  },
+  {
+   "what": "what QSimpleUpdater does with a found update is not seen",
+   "why": "the library is fetched by CPM at configure time (thirdparty/CMakeLists.txt:13-20) and is not in the repository: the code here only starts the check and shows the no-update message (src/dialogs/MainWindow.cpp:2208, :2227)"
   }
  ]
 }

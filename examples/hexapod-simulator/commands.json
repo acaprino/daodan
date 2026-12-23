@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "hexapod-simulator",
   "commit": "35d83a83880e633ce13489d14ab1b19048332f51",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -417,6 +417,16 @@
       "unit": ".",
       "what": "publishing external_css/dark.css and external_css/light.css to GitHub Pages",
       "why": "style_settings.py:3-4 loads stylesheets from mithi.github.io/hexapod-robot-simulator/, and no script or workflow in this repository deploys them"
+    },
+    {
+      "what": "No declared debugger launch or attach command.",
+      "why": "The Procfile starts Gunicorn. The Dash development mode setting, Travis workflow and checker do not declare a debugger or attach endpoint.",
+      "class": "no_debug"
+    },
+    {
+      "what": "No deployment or publication command was found.",
+      "why": "The Procfile names a web process. Travis runs tests and coverage, with no hosting or publication step.",
+      "class": "not_established"
     }
   ]
 }

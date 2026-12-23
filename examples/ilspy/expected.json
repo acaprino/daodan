@@ -39,6 +39,26 @@
     {
       "path": "README.md",
       "language": "Markdown"
+    },
+    {
+      "path": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/script.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/styles.less",
+      "language": "Less"
+    },
+    {
+      "path": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/template.html",
+      "language": "HTML"
+    },
+    {
+      "path": "ICSharpCode.ILSpyCmd/AsContainer/Dockerfile",
+      "language": "Dockerfile"
+    },
+    {
+      "path": "ICSharpCode.ILSpyCmd/AsContainer/sbob/record-sbob.sh",
+      "language": "Shell"
     }
   ],
   "excluded": [
@@ -60,6 +80,10 @@
     },
     {
       "path": "ICSharpCode.Decompiler/Humanizer",
+      "why": "vendored"
+    },
+    {
+      "path": "ICSharpCode.Decompiler/Metadata/LightJson",
       "why": "vendored"
     }
   ],
@@ -107,7 +131,8 @@
         "ICSharpCode.Decompiler.PowerShell"
       ],
       "depends_on": [
-        "ICSharpCode.Decompiler"
+        "ICSharpCode.Decompiler",
+        "ICSharpCode.ILSpyX"
       ]
     },
     {
@@ -190,7 +215,8 @@
         "ICSharpCode.ILSpyX"
       ],
       "depends_on": [
-        "ICSharpCode.Decompiler"
+        "ICSharpCode.Decompiler",
+        "ICSharpCode.ILSpyX/MermaidDiagrammer/html"
       ]
     },
     {
@@ -201,7 +227,9 @@
       "source_roots": [
         "ILSpy.AddIn.VS2022"
       ],
-      "depends_on": []
+      "depends_on": [
+        "ICSharpCode.Decompiler"
+      ]
     },
     {
       "name": "ILSpy.BamlDecompiler.Tests.Windows",
@@ -237,7 +265,9 @@
         "ILSpy.Installer"
       ],
       "depends_on": [
-        "ICSharpCode.Decompiler"
+        "ICSharpCode.Decompiler",
+        "ILSpy",
+        "ILSpy.ReadyToRun"
       ]
     },
     {
@@ -341,6 +371,48 @@
         "ICSharpCode.ILSpyX/MermaidDiagrammer/html"
       ],
       "depends_on": []
+    },
+    {
+      "name": "ILSpy.slnx",
+      "kind": "dotnet-solution",
+      "root": ".",
+      "manifest": "ILSpy.slnx",
+      "source_roots": [
+        "."
+      ],
+      "depends_on": []
+    },
+    {
+      "name": "ILSpy.Installer.slnx",
+      "kind": "dotnet-solution",
+      "root": ".",
+      "manifest": "ILSpy.Installer.slnx",
+      "source_roots": [
+        "."
+      ],
+      "depends_on": []
+    },
+    {
+      "name": "ILSpy.VSExtensions.slnx",
+      "kind": "dotnet-solution",
+      "root": ".",
+      "manifest": "ILSpy.VSExtensions.slnx",
+      "source_roots": [
+        "."
+      ],
+      "depends_on": []
+    },
+    {
+      "name": null,
+      "kind": "docker-project",
+      "root": "ICSharpCode.ILSpyCmd/AsContainer",
+      "manifest": "ICSharpCode.ILSpyCmd/AsContainer/Dockerfile",
+      "source_roots": [
+        "ICSharpCode.ILSpyCmd/AsContainer"
+      ],
+      "depends_on": [
+        "ICSharpCode.ILSpyCmd"
+      ]
     }
   ],
   "workspace": [
@@ -1322,7 +1394,7 @@
       "unit": "Generate",
       "name": "Magick.NET-Q8-AnyCPU",
       "declared": "14.17.2",
-      "resolved": null,
+      "resolved": "14.17.2",
       "scope": "runtime",
       "declared_in": "TestFixtures.Resources/Generate.csproj"
     },
@@ -1349,6 +1421,142 @@
       "resolved": "8.4.2",
       "scope": "runtime",
       "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "ICSharpCode.BamlDecompiler",
+      "name": "TomsToolbox.Composition.Analyzer",
+      "declared": "2.26.1",
+      "resolved": "2.26.1",
+      "scope": "build",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "ICSharpCode.Decompiler.PowerShell",
+      "name": "TomsToolbox.Composition.Analyzer",
+      "declared": "2.26.1",
+      "resolved": "2.26.1",
+      "scope": "build",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "ICSharpCode.Decompiler.TestRunner",
+      "name": "TomsToolbox.Composition.Analyzer",
+      "declared": "2.26.1",
+      "resolved": "2.26.1",
+      "scope": "build",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "ICSharpCode.Decompiler.Tests",
+      "name": "TomsToolbox.Composition.Analyzer",
+      "declared": "2.26.1",
+      "resolved": "2.26.1",
+      "scope": "build",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "ICSharpCode.ILSpyCmd.Tests",
+      "name": "TomsToolbox.Composition.Analyzer",
+      "declared": "2.26.1",
+      "resolved": "2.26.1",
+      "scope": "build",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "ICSharpCode.ILSpyCmd",
+      "name": "TomsToolbox.Composition.Analyzer",
+      "declared": "2.26.1",
+      "resolved": "2.26.1",
+      "scope": "build",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "ICSharpCode.ILSpyX",
+      "name": "TomsToolbox.Composition.Analyzer",
+      "declared": "2.26.1",
+      "resolved": "2.26.1",
+      "scope": "build",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "ILSpy.BamlDecompiler.Tests.Windows",
+      "name": "TomsToolbox.Composition.Analyzer",
+      "declared": "2.26.1",
+      "resolved": "2.26.1",
+      "scope": "build",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "ILSpy.BamlDecompiler.Tests",
+      "name": "TomsToolbox.Composition.Analyzer",
+      "declared": "2.26.1",
+      "resolved": "2.26.1",
+      "scope": "build",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "ILSpy.ReadyToRun",
+      "name": "TomsToolbox.Composition.Analyzer",
+      "declared": "2.26.1",
+      "resolved": "2.26.1",
+      "scope": "build",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "ILSpy.Tests.Windows",
+      "name": "TomsToolbox.Composition.Analyzer",
+      "declared": "2.26.1",
+      "resolved": "2.26.1",
+      "scope": "build",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "ILSpy.Tests",
+      "name": "TomsToolbox.Composition.Analyzer",
+      "declared": "2.26.1",
+      "resolved": "2.26.1",
+      "scope": "build",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "ILSpy",
+      "name": "TomsToolbox.Composition.Analyzer",
+      "declared": "2.26.1",
+      "resolved": "2.26.1",
+      "scope": "build",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "TestPlugin",
+      "name": "TomsToolbox.Composition.Analyzer",
+      "declared": "2.26.1",
+      "resolved": "2.26.1",
+      "scope": "build",
+      "declared_in": "Directory.Packages.props"
+    },
+    {
+      "unit": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "name": "eslint",
+      "declared": "^8.57.1",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/package.json"
+    },
+    {
+      "unit": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "name": "gulp",
+      "declared": "^4.0.2",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/package.json"
+    },
+    {
+      "unit": "ICSharpCode.ILSpyX/MermaidDiagrammer/html",
+      "name": "gulp-less",
+      "declared": "^5.0.0",
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/package.json"
     }
   ],
   "frameworks": [
@@ -1365,13 +1573,119 @@
     {
       "name": "NUnit",
       "unit": "ICSharpCode.Decompiler.Tests",
-      "evidence": "Directory.Build.props#L19"
+      "evidence": "ICSharpCode.Decompiler.Tests/CorrectnessTestRunner.cs#L36"
+    },
+    {
+      "name": "Avalonia",
+      "unit": "ILSpy.ReadyToRun",
+      "evidence": "ILSpy.ReadyToRun/ILSpy.ReadyToRun.csproj#L42"
+    },
+    {
+      "name": "NUnit",
+      "unit": "ICSharpCode.ILSpyCmd.Tests",
+      "evidence": "ICSharpCode.ILSpyCmd.Tests/ArgumentParsingTests.cs#L82"
+    },
+    {
+      "name": "NUnit",
+      "unit": "ILSpy.BamlDecompiler.Tests",
+      "evidence": "ILSpy.BamlDecompiler.Tests/FacadeAssemblyTests.cs#L75"
+    },
+    {
+      "name": "NUnit",
+      "unit": "ILSpy.BamlDecompiler.Tests.Windows",
+      "evidence": "ILSpy.BamlDecompiler.Tests.Windows/BamlSecurityTests.cs#L85"
+    },
+    {
+      "name": "NUnit",
+      "unit": "ILSpy.Tests.Windows",
+      "evidence": "ILSpy.Tests.Windows/ImageList/ImageListDecoderTests.cs#L41"
     }
   ],
-  "services": [],
+  "services": [
+    {
+      "name": "Github Actions",
+      "kind": "CI",
+      "evidence": ".github/workflows/build-ilspy.yml#L1"
+    },
+    {
+      "name": "NuGet package index",
+      "kind": "HTTP",
+      "evidence": "ICSharpCode.ILSpyCmd/DotNetToolUpdateChecker.cs#L43"
+    },
+    {
+      "name": "Azure Artifacts feeds of the .NET project (dnceng)",
+      "kind": "HTTPS",
+      "evidence": "ICSharpCode.Decompiler.Tests/Helpers/RoslynToolset.cs#L104"
+    },
+    {
+      "name": "Github Pages (ILSpy update feed)",
+      "kind": "HTTPS",
+      "evidence": "ILSpy/Updates/UpdateService.cs#L75"
+    },
+    {
+      "name": "GitHub",
+      "kind": "HTTPS and git",
+      "evidence": "ILSpy/ViewModels/UpdatePanelViewModel.cs#L112"
+    },
+    {
+      "name": "GitHub Packages (NuGet feed)",
+      "kind": "dotnet nuget push",
+      "evidence": ".github/workflows/build-ilspy.yml#L219"
+    },
+    {
+      "name": "GitHub CodeQL",
+      "kind": "GitHub action",
+      "evidence": ".github/workflows/codeql-analysis.yml#L49"
+    },
+    {
+      "name": "OpenSSF Scorecard",
+      "kind": "GitHub action",
+      "evidence": ".github/workflows/scorecard.yml#L32"
+    },
+    {
+      "name": "jsDelivr",
+      "kind": "HTTPS from the browser",
+      "evidence": "ICSharpCode.ILSpyX/MermaidDiagrammer/html/template.html#L191"
+    },
+    {
+      "name": "Microsoft Learn",
+      "kind": "opens in the browser",
+      "evidence": "ILSpy/Commands/SearchMsdnContextMenuEntry.cs#L127"
+    },
+    {
+      "name": "Microsoft Artifact Registry",
+      "kind": "image pull",
+      "evidence": "ICSharpCode.ILSpyCmd/AsContainer/Dockerfile#L1"
+    },
+    {
+      "name": "Apple notary service",
+      "kind": "notarytool",
+      "evidence": "BuildTools/packaging/macos/create-dmg.ps1#L59"
+    },
+    {
+      "name": "Running .NET processes",
+      "kind": "named pipe",
+      "evidence": "ILSpy/Processes/DiagnosticsIpcClient.cs#L298"
+    },
+    {
+      "name": "Visual Studio 2022",
+      "kind": "extension host",
+      "evidence": "ILSpy.AddIn.VS2022/ILSpyAddInPackage.cs#L106"
+    },
+    {
+      "name": "Operating system file manager and terminal",
+      "kind": "process",
+      "evidence": "ILSpy/Util/ShellHelper.cs#L52"
+    },
+    {
+      "name": "Graphviz",
+      "kind": "process",
+      "evidence": "ILSpy/Util/GraphVizGraph.cs#L66"
+    }
+  ],
   "needs": {
     "container": false,
-    "reason": "Normal desktop and CLI builds run on native targets. The CLI has optional container recipes; the desktop build does not depend on them."
+    "reason": "Normal desktop and CLI builds run on native targets. The CLI has two optional container recipes; the desktop build does not depend on them."
   },
   "traps": [
     "The solution uses XML .slnx. ILSpy.Desktop.slnf and ILSpy.XPlat.slnf select different subsets of the main solution; the installer and VS add-in solutions are separate.",
@@ -1379,7 +1693,10 @@
     "NuGet versions are managed centrally and most projects commit packages.lock.json. Some lock files contain per-RID dependency graphs.",
     "Some tests require the pinned ILSpy-tests git submodule.",
     "The .NET tool package selects a platform-specific Native AOT or framework-dependent implementation. The desktop app launches separately.",
-    "UI tests use headless Avalonia. The runner script shards fixtures across multiple separate test host processes."
+    "UI tests use headless Avalonia. The runner script shards fixtures across multiple separate test host processes.",
+    "Two projects share the folder TestFixtures.Resources and its packages.lock.json: the committed lock file describes Generate.csproj, not TestFixtures.Resources.csproj.",
+    "Some links between projects are not project references: linked source files, the published ILSpy folder in the extension and in the installer, and plugins found by the name *.Plugin.dll.",
+    "The container recipes install the published ilspycmd package, not the code of the checkout."
   ],
   "cases": [
     "nested-module",

@@ -23,6 +23,34 @@
   {
    "path": "prepare-test-env.sh",
    "language": "Shell"
+  },
+  {
+   "path": ".github/workflows/cd.yml",
+   "language": "YAML"
+  },
+  {
+   "path": ".github/workflows/docker.yml",
+   "language": "YAML"
+  },
+  {
+   "path": ".github/workflows/audit.yml",
+   "language": "YAML"
+  },
+  {
+   "path": "docker-compose.yml",
+   "language": "YAML"
+  },
+  {
+   "path": "Dockerfile",
+   "language": "Dockerfile"
+  },
+  {
+   "path": "cliff.toml",
+   "language": "TOML"
+  },
+  {
+   "path": "demo/rec.sh",
+   "language": "Shell"
   }
  ],
  "excluded": [
@@ -45,6 +73,30 @@
   {
    "path": "man/gpg-tui.toml.5",
    "why": "documentation"
+  },
+  {
+   "path": "COMMANDS.md",
+   "why": "documentation"
+  },
+  {
+   "path": "RELEASE.md",
+   "why": "documentation"
+  },
+  {
+   "path": "CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "CODE_OF_CONDUCT.md",
+   "why": "documentation"
+  },
+  {
+   "path": "demo/README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "assets/logo.jpg",
+   "why": "picture"
   }
  ],
  "units": [
@@ -76,6 +128,11 @@
    "tool": "rust",
    "version": "stable",
    "declared_in": ".github/workflows/ci.yml#L30"
+  },
+  {
+   "tool": "rust",
+   "version": "1.87.0-slim-bullseye",
+   "declared_in": "Dockerfile#L1"
   }
  ],
  "dependencies": [
@@ -258,9 +315,60 @@
    "name": "GPGME",
    "unit": "gpg-tui",
    "evidence": "Cargo.toml#L37"
+  },
+  {
+   "name": "Crossterm",
+   "unit": "gpg-tui",
+   "evidence": "Cargo.toml#L56"
   }
  ],
- "services": [],
+ "services": [
+  {
+   "name": "GitHub Actions",
+   "kind": "CI",
+   "evidence": ".github/workflows/ci.yml"
+  },
+  {
+   "name": "GitHub",
+   "kind": "code hosting and releases",
+   "evidence": ".github/workflows/cd.yml#L61"
+  },
+  {
+   "name": "crates.io",
+   "kind": "package registry",
+   "evidence": ".github/workflows/cd.yml#L90"
+  },
+  {
+   "name": "Docker Hub",
+   "kind": "container registry",
+   "evidence": ".github/workflows/docker.yml#L28"
+  },
+  {
+   "name": "GitHub Container Registry",
+   "kind": "container registry",
+   "evidence": ".github/workflows/docker.yml#L29"
+  },
+  {
+   "name": "Codecov",
+   "kind": "coverage",
+   "evidence": ".github/workflows/ci.yml#L75"
+  },
+  {
+   "name": "Dependabot",
+   "kind": "dependency updates",
+   "evidence": ".github/dependabot.yml#L4"
+  },
+  {
+   "name": "Mergify",
+   "kind": "automatic merge",
+   "evidence": ".github/mergify.yml#L1"
+  },
+  {
+   "name": "OpenPGP keyserver",
+   "kind": "exchange of public keys",
+   "evidence": "src/gpg/context.rs#L225"
+  }
+ ],
  "needs": {
   "container": false,
   "reason": "The normal application uses local native GnuPG and GPGME. Docker is optional."
@@ -268,7 +376,15 @@
  "traps": [
   "GPGME needs system GnuPG and development libraries beyond Cargo dependencies.",
   "The local binary is different from the shell-completion binary, which disables its test harness.",
-  "The optional gpg-tests feature requires an isolated fixture home; CI prepares it and contacts a public keyserver using synthetic test data.",
-  "The Dockerfile builds the TUI binary in a Rust stage and copies it into an unprivileged Debian runtime."
+  "The optional gpg-tests feature requires an isolated fixture home; CI prepares it with a generated test key and the real public key of the maintainer, downloaded from keyserver.ubuntu.com (prepare-test-env.sh:11-16).",
+  "The Dockerfile builds the TUI binary in a Rust stage and copies it into an unprivileged Debian runtime.",
+  "The configuration file wins over the command-line arguments and their variables (src/config.rs:201-262, README.md:315): a [gpg] section without homedir or outdir drops the ones given on the command line (src/config.rs:209-210), and a file without a [gpg] section sets both to tilde paths that this code does not expand (src/config.rs:219-221).",
+  "The tui-tests feature has a test that calls tui.exit() (src/term/tui.rs:133), a method the Tui type does not define: CI never enables that feature.",
+  "env_logger is declared in Cargo.toml:53, but no file of src uses it; RUST_LOG is read by src/main.rs:24.",
+  "Signing, editing, generating, receiving, refreshing and the export of secret subkeys start the gpg program, the other operations go through GPGME.",
+  "The interface is drawn on standard error, so that --select can print the chosen value on standard output.",
+  "Every reload of the keys resets the state of the interface except style, detail level and color (src/app/state.rs:71-79): the selection mode ends and the file explorer goes back to xplr after an import, a deletion, a gpg child process or the r key.",
+  "After a gpg child process the exit status is not checked (src/app/launcher.rs:486-492): the export of secret subkeys shows its path also when gpg fails.",
+  "README.md:767 names Ctrl-y for the refresh of the keyring, but the key is Ctrl-r (src/app/handler.rs:167-169)."
  ]
 }

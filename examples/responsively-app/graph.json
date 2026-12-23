@@ -10,15 +10,16 @@
       "lockfile": "desktop-app/yarn.lock",
       "languages": [
         "typescript",
-        "javascript"
+        "javascript",
+        "css"
       ],
       "technologies": [
-        "Electron",
-        "React",
-        "Webpack",
-        "Vitest",
-        "Playwright",
-        "Electron Builder",
+        "electron",
+        "react",
+        "webpack",
+        "vitest",
+        "playwright",
+        "electron-builder",
         "mcp",
         "react-dom",
         "redux",
@@ -29,7 +30,32 @@
         "postcss",
         "prettier",
         "tailwind",
-        "typescript"
+        "typescript",
+        "nodejs",
+        "yarn",
+        "headlessui",
+        "tsnode",
+        "tsx",
+        "@reduxjs/toolkit",
+        "react-redux",
+        "browser-sync",
+        "electron-store",
+        "electron-updater",
+        "electron-log",
+        "electron-debug",
+        "electron-devtools-installer",
+        "electronmon",
+        "@iconify/react",
+        "mousetrap",
+        "re-resizable",
+        "react-dnd",
+        "@scena/react-guides",
+        "use-sound",
+        "@electron/notarize",
+        "lefthook",
+        "github.actions",
+        "github.codeql",
+        "dependabot"
       ],
       "runnable": true,
       "description": "Electron desktop browser that shows a web page in many device viewports at once for responsive development.",
@@ -37,7 +63,39 @@
       "kind": "app",
       "surfaces": [
         "webview"
-      ]
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": ">=24.x",
+          "declared_in": "desktop-app/package.json:232"
+        },
+        {
+          "tool": "node",
+          "version": "24.19.0",
+          "declared_in": ".tool-versions:1"
+        },
+        {
+          "tool": "node",
+          "version": "24",
+          "declared_in": ".github/workflows/test.yml:31"
+        },
+        {
+          "tool": "node",
+          "version": "24",
+          "declared_in": ".github/workflows/publish.yml:37"
+        }
+      ],
+      "start": {
+        "command": "yarn dev",
+        "declared_in": "desktop-app/package.json:36",
+        "port": 1212
+      },
+      "test": {
+        "command": "vitest run",
+        "declared_in": "desktop-app/package.json:42",
+        "runner": "vitest"
+      }
     },
     {
       "name": "Responsively-Helper",
@@ -49,17 +107,28 @@
         "javascript"
       ],
       "technologies": [
-        "Manifest V3",
-        "React",
-        "Webpack",
+        "react",
+        "webpack",
         "babel",
-        "react-dom"
+        "react-dom",
+        "npm",
+        "web-ext",
+        "custom-protocol-check",
+        "webextension-polyfill",
+        "github.actions"
       ],
       "runnable": false,
       "description": "Browser extension that opens the current page in Responsively App.",
       "category": "module",
       "kind": "plugin",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "24",
+          "declared_in": ".github/workflows/publish-extension.yml:29"
+        }
+      ]
     },
     {
       "name": "@responsively/mcp",
@@ -71,14 +140,33 @@
         "javascript"
       ],
       "technologies": [
-        "Node.js",
-        "MCP stdio"
+        "nodejs",
+        "npm",
+        "node-test",
+        "github.actions"
       ],
       "runnable": true,
-      "description": "Stdio MCP server bootstrap that finds the installed Responsively App and runs its bundled MCP bridge.",
+      "description": "npx bootstrap of the stdio MCP server: it finds the installed Responsively App and loads its bundled MCP bridge, or answers every request with install instructions.",
       "category": "module",
       "kind": "service",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": ">=18",
+          "declared_in": "responsively-mcp/package.json:47"
+        },
+        {
+          "tool": "node",
+          "version": "24",
+          "declared_in": ".github/workflows/publish-mcp-cli.yml:27"
+        }
+      ],
+      "test": {
+        "command": "node --test",
+        "declared_in": "responsively-mcp/package.json:44",
+        "runner": "node-test"
+      }
     },
     {
       "name": "ResponsivelyApp",
@@ -90,10 +178,13 @@
         "javascript"
       ],
       "technologies": [
-        "Electron Builder"
+        "yarn",
+        "browser-sync",
+        "electron-builder",
+        "tsnode"
       ],
       "runnable": false,
-      "description": "Release manifest of the packaged Electron app, holding its native dependencies for electron-builder.",
+      "description": "Two-package manifest that electron-builder packs: it holds the version, the built main entry and browser-sync, the only runtime dependency left out of the webpack bundles.",
       "category": "support",
       "kind": "config",
       "surfaces": []
@@ -103,26 +194,215 @@
     {
       "from": "Responsively-App",
       "to": "ResponsivelyApp",
-      "kind": "dependency",
-      "at": "desktop-app/package.json:33",
-      "via": "packaging"
+      "kind": "build-dependency",
+      "at": "desktop-app/package.json:205",
+      "via": "electron-builder packs release/app, where webpack writes dist"
     },
     {
       "from": "Responsively-Helper",
       "to": "Responsively-App",
-      "kind": "codegen",
+      "kind": "ipc",
       "at": "browser-extension/src/popup.js:37",
-      "via": "native protocol"
+      "via": "responsively:// protocol link opened by the popup (line 37 for Firefox and others, line 90 for Chrome)"
     },
     {
       "from": "@responsively/mcp",
       "to": "Responsively-App",
-      "kind": "assets",
+      "kind": "embeds",
       "at": "responsively-mcp/index.js:61",
-      "via": "loads bundled bridge"
+      "via": "loads in its own process the MCP bridge that the installed app carries"
+    },
+    {
+      "from": "Responsively-App",
+      "to": "ResponsivelyApp",
+      "kind": "config",
+      "at": "desktop-app/.erb/configs/webpack.config.base.ts:9",
+      "via": "the dependencies of release/app are the webpack externals"
+    },
+    {
+      "from": "ResponsivelyApp",
+      "to": "Responsively-App",
+      "kind": "build-dependency",
+      "at": "desktop-app/release/app/package.json:12",
+      "via": "postinstall runs the scripts of desktop-app/.erb"
+    },
+    {
+      "from": "@responsively/mcp",
+      "to": "Responsively-App",
+      "kind": "http",
+      "at": "desktop-app/src/mcp-cli/backend.ts:59",
+      "via": "the loaded bridge proxies tool calls to http://127.0.0.1:<port>/mcp of the running app"
+    },
+    {
+      "from": "@responsively/mcp",
+      "to": "Responsively-App",
+      "kind": "launches",
+      "at": "desktop-app/src/mcp-cli/launch.ts:55",
+      "via": "the loaded bridge starts the app on the first tool call"
+    },
+    {
+      "from": "@responsively/mcp",
+      "to": "Responsively-App",
+      "kind": "shared-storage",
+      "at": "responsively-mcp/lib/resolve.js:57",
+      "via": "app-location.json that the app writes in its user data folder"
+    },
+    {
+      "from": "Responsively-App",
+      "to": "@responsively/mcp",
+      "kind": "config",
+      "at": "desktop-app/src/main/mcp/agent-config.ts:13",
+      "via": "the app writes npx -y @responsively/mcp in the MCP configuration of AI tools"
+    },
+    {
+      "from": "Responsively-App",
+      "to": "ResponsivelyApp",
+      "kind": "tests",
+      "at": "desktop-app/e2e/fixtures/electron-app.ts:53",
+      "via": "the Playwright fixture launches the built release/app"
     }
   ],
-  "externals": [],
+  "externals": [
+    {
+      "name": "Previewed websites",
+      "type": "servizio o API",
+      "declared_in": [
+        "desktop-app/src/renderer/components/Previewer/Device/DeviceFrame.tsx:129"
+      ],
+      "used_by": [
+        "desktop-app/src/main/native-functions/index.ts:34"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "desktop-app/package.json:221"
+      ],
+      "used_by": [
+        "desktop-app/src/main/app-updater.ts:34",
+        ".github/workflows/publish.yml:83",
+        ".github/workflows/publish.yml:60",
+        "desktop-app/.erb/scripts/device-frames/generate.ts:95"
+      ]
+    },
+    {
+      "name": "Github Actions",
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/test.yml:1",
+        ".github/workflows/publish.yml:1",
+        ".github/workflows/publish-extension.yml:1",
+        ".github/workflows/publish-mcp-cli.yml:1",
+        ".github/workflows/codeql-analysis.yml:12"
+      ],
+      "used_by": [
+        ".github/workflows/test.yml:40"
+      ]
+    },
+    {
+      "name": "GitHub CodeQL",
+      "registry": "github.codeql",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/codeql-analysis.yml:48"
+      ],
+      "used_by": [
+        ".github/workflows/codeql-analysis.yml:75"
+      ]
+    },
+    {
+      "name": "Dependabot",
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/dependabot.yml:8"
+      ],
+      "used_by": [
+        ".github/dependabot.yml:9"
+      ]
+    },
+    {
+      "name": "npm registry",
+      "registry": "npm",
+      "type": "servizio o API",
+      "url": "https://registry.npmjs.org",
+      "declared_in": [
+        ".github/workflows/publish-mcp-cli.yml:28"
+      ],
+      "used_by": [
+        ".github/workflows/publish-mcp-cli.yml:38",
+        "desktop-app/src/main/mcp/agent-config.ts:13"
+      ]
+    },
+    {
+      "name": "Chrome Web Store",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/publish-extension.yml:45"
+      ],
+      "used_by": [
+        ".github/workflows/publish-extension.yml:45",
+        "desktop-app/src/main/main.ts:214"
+      ]
+    },
+    {
+      "name": "Firefox Add-ons",
+      "type": "servizio o API",
+      "url": "https://addons.mozilla.org",
+      "declared_in": [
+        ".github/workflows/publish-extension.yml:59"
+      ],
+      "used_by": [
+        ".github/workflows/publish-extension.yml:59"
+      ]
+    },
+    {
+      "name": "Iconify API",
+      "type": "servizio o API",
+      "declared_in": [
+        "desktop-app/package.json:56"
+      ],
+      "used_by": [
+        "desktop-app/src/renderer/components/ToolBar/index.tsx:130"
+      ]
+    },
+    {
+      "name": "Responsively website",
+      "type": "servizio o API",
+      "url": "https://responsively.app",
+      "declared_in": [
+        "desktop-app/src/main/menu/help.ts:32"
+      ],
+      "used_by": [
+        "desktop-app/src/main/menu/help.ts:32",
+        "desktop-app/src/renderer/components/Notifications/Notifications.tsx:10"
+      ]
+    },
+    {
+      "name": "Android Open Source Project",
+      "type": "servizio o API",
+      "url": "https://android.googlesource.com",
+      "declared_in": [
+        "desktop-app/.erb/scripts/device-frames/generate.ts:84"
+      ],
+      "used_by": [
+        "desktop-app/.erb/scripts/device-frames/generate.ts:84"
+      ]
+    },
+    {
+      "name": "Wikimedia Commons",
+      "type": "servizio o API",
+      "declared_in": [
+        "desktop-app/.erb/scripts/device-frames/generate.ts:100"
+      ],
+      "used_by": [
+        "desktop-app/.erb/scripts/device-frames/generate.ts:100"
+      ]
+    }
+  ],
   "entry_points": {
     "main": [
       {
@@ -132,13 +412,43 @@
       },
       {
         "module": "Responsively-Helper",
-        "at": "browser-extension/src/popup.js:28",
+        "at": "browser-extension/src/popup.js:124",
         "name": "Extension popup"
       },
       {
         "module": "@responsively/mcp",
-        "at": "responsively-mcp/index.js:45",
+        "at": "responsively-mcp/index.js:1",
         "name": "Stdio bootstrap"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/main.ts:398",
+        "name": "Electron main process: opens the window when the app is ready"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/preload.ts:4",
+        "name": "Preload script of the window: exposes IPC and settings to the renderer"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/preload-webview.ts:56",
+        "name": "Preload script of every device webview"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/renderer/index.tsx:15",
+        "name": "React renderer of the window"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/mcp-cli/index.ts:12",
+        "name": "Stdio MCP bridge, packed in the resources of the app as mcp/cli.js"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/cli.ts:13",
+        "name": "Command line of the installed app: --help, --version and an address to open"
       }
     ],
     "server": [
@@ -147,6 +457,18 @@
         "at": "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:20",
         "port": 1212,
         "name": "Local renderer development server"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/mcp/index.ts:100",
+        "name": "MCP server of the app, streamable HTTP on /mcp",
+        "port": 12720
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/browser-sync.ts:33",
+        "name": "BrowserSync server that mirrors events between previews and reloads local files, HTTPS on localhost",
+        "port": 12719
       }
     ],
     "test": [
@@ -154,30 +476,1398 @@
         "module": "@responsively/mcp",
         "at": "responsively-mcp/test/resolve.test.mjs",
         "name": "Bridge resolution tests"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/package.json:42",
+        "name": "Unit tests beside the sources, run by Vitest with jsdom"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/e2e/playwright.config.ts:55",
+        "name": "Playwright end-to-end tests of the built Electron app, 42 spec files"
+      }
+    ],
+    "deeplink": [
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/main.ts:360",
+        "name": "responsively:// link on macOS"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/main.ts:74",
+        "name": "responsively:// link or address given to a second launch on Windows and Linux"
+      }
+    ],
+    "mcp_tool": [
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/mcp/tools.ts:32",
+        "name": "get_app_state"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/mcp/tools.ts:41",
+        "name": "navigate"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/mcp/tools.ts:66",
+        "name": "list_devices"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/mcp/tools.ts:75",
+        "name": "set_active_devices"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/mcp/tools.ts:88",
+        "name": "read_page"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/mcp/tools.ts:96",
+        "name": "set_mirroring"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/mcp/tools.ts:111",
+        "name": "set_device_options"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/mcp/tools.ts:126",
+        "name": "click"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/mcp/tools.ts:135",
+        "name": "type_text"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/mcp/tools.ts:148",
+        "name": "scroll_to"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/mcp/tools.ts:157",
+        "name": "screenshot"
+      }
+    ],
+    "event": [
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/main.ts:388",
+        "name": "Page with an invalid certificate: accepted for BrowserSync or when the setting allows it"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/http-basic-auth/index.ts:40",
+        "name": "Site that asks for HTTP authentication"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/main.ts:227",
+        "name": "Response headers of every page: the BrowserSync host is added to the content security policy"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/web-permissions/index.ts:12",
+        "name": "Permission asked by a page"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/web-permissions/index.ts:27",
+        "name": "Request headers of every page: the Accept-Language of the settings is set"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/webview-registry.ts:64",
+        "name": "Key pressed inside a preview, matched to an app shortcut"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/webview-registry.ts:76",
+        "name": "Window that a page asks to open"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/logging.ts:18",
+        "name": "Crash of a renderer process, written in the log"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/src/main/logging.ts:25",
+        "name": "Crash of a child process, written in the log"
+      }
+    ],
+    "script": [
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/.erb/scripts/generate-mcp-manifest.ts:42",
+        "name": "Writes the tool manifest of the MCP bridge during build:mcp"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/.erb/scripts/check-port-in-use.js:6",
+        "name": "Refuses to start when the renderer port is taken"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/.erb/scripts/notarize.js:3",
+        "name": "afterSign hook of electron-builder"
+      },
+      {
+        "module": "Responsively-App",
+        "at": "desktop-app/.erb/scripts/device-frames/generate.ts:740",
+        "name": "Generates the device frames, run by hand by a maintainer"
+      }
+    ],
+    "workflow": [
+      {
+        "at": ".github/workflows/test.yml:1",
+        "name": "Test",
+        "on": "push to main, pull request"
+      },
+      {
+        "at": ".github/workflows/codeql-analysis.yml:12",
+        "name": "CodeQL",
+        "on": "push to main, pull request to main, weekly schedule"
+      },
+      {
+        "at": ".github/workflows/publish.yml:1",
+        "name": "Publish",
+        "on": "manual, with the beta or stable channel"
+      },
+      {
+        "at": ".github/workflows/publish-extension.yml:1",
+        "name": "Publish Browser Extension",
+        "on": "manual, with the target store"
+      },
+      {
+        "at": ".github/workflows/publish-mcp-cli.yml:1",
+        "name": "Publish @responsively/mcp",
+        "on": "manual"
+      }
+    ],
+    "scheduled": [
+      {
+        "at": ".github/workflows/codeql-analysis.yml:21",
+        "name": "CodeQL analysis",
+        "every": "Thursday at 16:44 UTC"
+      },
+      {
+        "at": ".github/dependabot.yml:11",
+        "name": "Dependabot updates of desktop-app",
+        "every": "day"
       }
     ]
   },
-  "routes": [],
-  "external_calls": [],
-  "stores": {},
-  "config": [
+  "routes": [
     {
-      "name": "Renderer dev port override",
-      "at": "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:20"
+      "caller": "desktop-app/src/mcp-cli/backend.ts:59",
+      "module": "Responsively-App",
+      "method": "POST",
+      "path": "/mcp",
+      "handler": "desktop-app/src/main/mcp/index.ts:60",
+      "kind": "http",
+      "note": "MCP over streamable HTTP on 127.0.0.1, port RESPONSIVELY_MCP_PORT or 12720; one server per request, requests with another Host header are refused"
     },
+    {
+      "caller": "desktop-app/src/renderer/index.tsx:15",
+      "module": "Responsively-App",
+      "method": "INVOKE",
+      "path": "app-meta",
+      "handler": "desktop-app/src/main/app-meta/index.ts:28",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": "desktop-app/src/main/preload.ts:30",
+      "module": "Responsively-App",
+      "method": "SEND_SYNC",
+      "path": "electron-store-get",
+      "handler": "desktop-app/src/main/app-meta/index.ts:40",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": "desktop-app/src/main/preload.ts:33",
+      "module": "Responsively-App",
+      "method": "SEND",
+      "path": "electron-store-set",
+      "handler": "desktop-app/src/main/app-meta/index.ts:48",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": [
+        "desktop-app/src/renderer/components/Notifications/Notifications.tsx:10",
+        "desktop-app/src/renderer/components/Notifications/Notifications.tsx:55",
+        "desktop-app/src/renderer/components/SupportPopover/index.tsx:79"
+      ],
+      "module": "Responsively-App",
+      "method": "SEND",
+      "path": "open-external",
+      "handler": "desktop-app/src/main/app-meta/index.ts:61",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": "desktop-app/src/main/preload-webview.ts:166",
+      "module": "Responsively-App",
+      "method": "SEND_SYNC",
+      "path": "get-browser-sync-port",
+      "handler": "desktop-app/src/main/main.ts:124",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": "desktop-app/src/renderer/store/features/renderer/index.ts:67",
+      "module": "Responsively-App",
+      "method": "SEND",
+      "path": "start-watching-file",
+      "handler": "desktop-app/src/main/main.ts:128",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": "desktop-app/src/renderer/store/features/renderer/index.ts:70",
+      "module": "Responsively-App",
+      "method": "SEND",
+      "path": "stop-watcher",
+      "handler": "desktop-app/src/main/main.ts:138",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": [
+        "desktop-app/src/renderer/components/Previewer/Device/useDeviceNavigation.ts:81",
+        "desktop-app/src/renderer/components/Previewer/Device/useDeviceNavigation.ts:205"
+      ],
+      "module": "Responsively-App",
+      "method": "INVOKE",
+      "path": "load-url-in-webview",
+      "handler": "desktop-app/src/main/native-functions/index.ts:24",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": "desktop-app/src/renderer/components/ToolBar/ColorSchemeToggle/index.tsx:13",
+      "module": "Responsively-App",
+      "method": "INVOKE",
+      "path": "set-native-theme",
+      "handler": "desktop-app/src/main/native-functions/index.ts:44",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": [
+        "desktop-app/src/renderer/components/ToolBar/McpPanel/index.tsx:81",
+        "desktop-app/src/renderer/components/SupportPopover/index.tsx:18",
+        "desktop-app/src/renderer/components/AboutDialog/index.tsx:110"
+      ],
+      "module": "Responsively-App",
+      "method": "INVOKE",
+      "path": "copy-to-clipboard",
+      "handler": "desktop-app/src/main/native-functions/index.ts:52",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": "desktop-app/src/renderer/lib/device-color-scheme.ts:15",
+      "module": "Responsively-App",
+      "method": "INVOKE",
+      "path": "set-device-color-scheme",
+      "handler": "desktop-app/src/main/device-color-scheme.ts:89",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": [
+        "desktop-app/src/renderer/components/Previewer/Device/useDeviceNavigation.ts:227",
+        "desktop-app/src/renderer/components/Previewer/Device/useDeviceNavigation.ts:238",
+        "desktop-app/src/renderer/components/Previewer/Device/useDeviceNavigation.ts:252"
+      ],
+      "module": "Responsively-App",
+      "method": "INVOKE",
+      "path": "delete-storage",
+      "handler": "desktop-app/src/main/webview-storage-manager/index.ts:31",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": [
+        "desktop-app/src/renderer/hooks/useScreenshot.ts:77",
+        "desktop-app/src/renderer/hooks/useScreenshot.ts:106"
+      ],
+      "module": "Responsively-App",
+      "method": "INVOKE",
+      "path": "screenshot",
+      "handler": "desktop-app/src/main/screenshot/index.ts:132",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": "desktop-app/src/renderer/components/ToolBar/index.tsx:76",
+      "module": "Responsively-App",
+      "method": "INVOKE",
+      "path": "screenshot:All",
+      "handler": "desktop-app/src/main/screenshot/index.ts:139",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": [
+        "desktop-app/src/renderer/components/Previewer/Device/useDevtoolsBridge.ts:47",
+        "desktop-app/src/renderer/components/Previewer/DevtoolsResizer/index.tsx:141"
+      ],
+      "module": "Responsively-App",
+      "method": "INVOKE",
+      "path": "open-devtools",
+      "handler": "desktop-app/src/main/devtools/index.ts:265",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": "desktop-app/src/renderer/components/Previewer/DevtoolsResizer/index.tsx:70",
+      "module": "Responsively-App",
+      "method": "INVOKE",
+      "path": "resize-devtools",
+      "handler": "desktop-app/src/main/devtools/index.ts:268",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": [
+        "desktop-app/src/renderer/components/Previewer/Device/useDevtoolsBridge.ts:69",
+        "desktop-app/src/renderer/components/Previewer/DevtoolsResizer/index.tsx:137",
+        "desktop-app/src/renderer/components/Previewer/DevtoolsResizer/index.tsx:156"
+      ],
+      "module": "Responsively-App",
+      "method": "INVOKE",
+      "path": "close-devtools",
+      "handler": "desktop-app/src/main/devtools/index.ts:271",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": "desktop-app/src/renderer/hooks/useOverlayRegistry.ts:22",
+      "module": "Responsively-App",
+      "method": "INVOKE",
+      "path": "set-overlay-open",
+      "handler": "desktop-app/src/main/devtools/index.ts:274",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": "desktop-app/src/renderer/components/Previewer/Device/useDevtoolsBridge.ts:118",
+      "module": "Responsively-App",
+      "method": "INVOKE",
+      "path": "enable-inspector-overlay",
+      "handler": "desktop-app/src/main/devtools/index.ts:277",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": "desktop-app/src/renderer/components/Previewer/Device/useDevtoolsBridge.ts:121",
+      "module": "Responsively-App",
+      "method": "INVOKE",
+      "path": "disable-inspector-overlay",
+      "handler": "desktop-app/src/main/devtools/index.ts:280",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": "desktop-app/src/renderer/components/ToolBar/AddressBar/SitePermissions/index.tsx:140",
+      "module": "Responsively-App",
+      "method": "INVOKE",
+      "path": "get-site-permissions",
+      "handler": "desktop-app/src/main/web-permissions/index.ts:43",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": "desktop-app/src/renderer/components/ToolBar/AddressBar/SitePermissions/index.tsx:187",
+      "module": "Responsively-App",
+      "method": "INVOKE",
+      "path": "update-site-permission",
+      "handler": "desktop-app/src/main/web-permissions/index.ts:48",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": "desktop-app/src/renderer/components/ToolBar/AddressBar/SitePermissions/index.tsx:199",
+      "module": "Responsively-App",
+      "method": "INVOKE",
+      "path": "clear-site-permissions",
+      "handler": "desktop-app/src/main/web-permissions/index.ts:59",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": "desktop-app/src/renderer/components/ToolBar/AddressBar/index.tsx:95",
+      "module": "Responsively-App",
+      "method": "INVOKE",
+      "path": "permission-response",
+      "handler": "desktop-app/src/main/web-permissions/PermissionsManager.ts:104",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": "desktop-app/src/renderer/components/ToolBar/AddressBar/AuthModal.tsx:30",
+      "module": "Responsively-App",
+      "method": "SEND",
+      "path": "auth-response",
+      "handler": "desktop-app/src/main/http-basic-auth/index.ts:29",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": "desktop-app/src/renderer/components/AboutDialog/index.tsx:45",
+      "module": "Responsively-App",
+      "method": "INVOKE",
+      "path": "get-about-info",
+      "handler": "desktop-app/src/main/menu/help.ts:19",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": "desktop-app/src/renderer/components/ToolBar/McpPanel/index.tsx:44",
+      "module": "Responsively-App",
+      "method": "INVOKE",
+      "path": "mcp-status",
+      "handler": "desktop-app/src/main/main.ts:142",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": "desktop-app/src/renderer/components/ToolBar/McpPanel/index.tsx:74",
+      "module": "Responsively-App",
+      "method": "INVOKE",
+      "path": "mcp-set-enabled",
+      "handler": "desktop-app/src/main/main.ts:144",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": "desktop-app/src/renderer/components/ToolBar/McpPanel/index.tsx:48",
+      "module": "Responsively-App",
+      "method": "INVOKE",
+      "path": "mcp-list-tools",
+      "handler": "desktop-app/src/main/main.ts:154",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": "desktop-app/src/renderer/components/ToolBar/McpPanel/index.tsx:62",
+      "module": "Responsively-App",
+      "method": "INVOKE",
+      "path": "mcp-set-tool",
+      "handler": "desktop-app/src/main/main.ts:157",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": "desktop-app/src/renderer/components/McpBridge/index.tsx:20",
+      "module": "Responsively-App",
+      "method": "SEND",
+      "path": "mcp-command-response",
+      "handler": "desktop-app/src/main/mcp/bridge.ts:17",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": "desktop-app/src/main/preload-webview.ts:61",
+      "module": "Responsively-App",
+      "method": "SEND",
+      "path": "show-context-menu",
+      "handler": "desktop-app/src/main/webview-context-menu/register.ts:8",
+      "kind": "electron-ipc"
+    },
+    {
+      "caller": "desktop-app/src/main/mcp/bridge.ts:57",
+      "module": "Responsively-App",
+      "method": "SEND",
+      "path": "mcp-command",
+      "handler": "desktop-app/src/renderer/components/McpBridge/index.tsx:17",
+      "kind": "electron-ipc",
+      "direction": "main->renderer"
+    },
+    {
+      "caller": "desktop-app/src/main/protocol-handler/index.ts:5",
+      "module": "Responsively-App",
+      "method": "SEND",
+      "path": "open-url",
+      "handler": "desktop-app/src/renderer/components/ToolBar/AddressBar/index.tsx:80",
+      "kind": "electron-ipc",
+      "direction": "main->renderer"
+    },
+    {
+      "caller": "desktop-app/src/main/http-basic-auth/index.ts:27",
+      "module": "Responsively-App",
+      "method": "SEND",
+      "path": "auth-request",
+      "handler": "desktop-app/src/renderer/components/ToolBar/AddressBar/index.tsx:77",
+      "kind": "electron-ipc",
+      "direction": "main->renderer"
+    },
+    {
+      "caller": "desktop-app/src/main/web-permissions/PermissionsManager.ts:167",
+      "module": "Responsively-App",
+      "method": "SEND",
+      "path": "permission-request",
+      "handler": "desktop-app/src/renderer/components/ToolBar/AddressBar/index.tsx:71",
+      "kind": "electron-ipc",
+      "direction": "main->renderer"
+    },
+    {
+      "caller": [
+        "desktop-app/src/main/web-permissions/PermissionsManager.ts:127",
+        "desktop-app/src/main/web-permissions/PermissionsManager.ts:233"
+      ],
+      "module": "Responsively-App",
+      "method": "SEND",
+      "path": "permission-updated",
+      "handler": "desktop-app/src/renderer/components/ToolBar/AddressBar/SitePermissions/index.tsx:175",
+      "kind": "electron-ipc",
+      "direction": "main->renderer"
+    },
+    {
+      "caller": "desktop-app/src/main/devtools/index.ts:71",
+      "module": "Responsively-App",
+      "method": "SEND",
+      "path": "inspect-element",
+      "handler": "desktop-app/src/renderer/components/Previewer/Device/useDevtoolsBridge.ts:100",
+      "kind": "electron-ipc",
+      "direction": "main->renderer"
+    },
+    {
+      "caller": "desktop-app/src/main/main.ts:287",
+      "module": "Responsively-App",
+      "method": "SEND",
+      "path": "shortcut-triggered",
+      "handler": "desktop-app/src/renderer/components/KeyboardShortcutsManager/index.tsx:16",
+      "kind": "electron-ipc",
+      "direction": "main->renderer"
+    },
+    {
+      "caller": "desktop-app/src/main/menu/help.ts:68",
+      "module": "Responsively-App",
+      "method": "SEND",
+      "path": "open-about-dialog",
+      "handler": "desktop-app/src/renderer/components/AboutDialog/index.tsx:30",
+      "kind": "electron-ipc",
+      "direction": "main->renderer"
+    },
+    {
+      "caller": [
+        "desktop-app/src/main/menu/view.ts:30",
+        "desktop-app/src/main/menu/view.ts:38"
+      ],
+      "module": "Responsively-App",
+      "method": "SEND",
+      "path": "reload",
+      "handler": "desktop-app/src/renderer/components/Previewer/Device/useDeviceNavigation.ts:177",
+      "kind": "electron-ipc",
+      "direction": "main->renderer"
+    },
+    {
+      "caller": "desktop-app/src/main/webview-context-menu/register.ts:14",
+      "module": "Responsively-App",
+      "method": "SEND",
+      "path": "context-menu-command",
+      "handler": "desktop-app/src/main/preload-webview.ts:157",
+      "kind": "electron-ipc",
+      "direction": "main->renderer"
+    },
+    {
+      "caller": "desktop-app/src/renderer/lib/event-mirroring.ts:30",
+      "module": "Responsively-App",
+      "method": "SEND",
+      "path": "set-event-mirroring",
+      "handler": "desktop-app/src/main/preload-webview.ts:162",
+      "kind": "electron-ipc",
+      "direction": "renderer->webview"
+    },
+    {
+      "caller": [
+        "desktop-app/src/main/preload-webview.ts:20",
+        "desktop-app/src/main/preload-webview.ts:31",
+        "desktop-app/src/main/preload-webview.ts:149"
+      ],
+      "module": "Responsively-App",
+      "method": "SEND",
+      "path": "pass-scroll-data",
+      "handler": "desktop-app/src/renderer/components/Previewer/Device/index.tsx:190",
+      "kind": "electron-ipc",
+      "direction": "webview->renderer"
+    },
+    {
+      "caller": "desktop-app/src/main/preload-webview.ts:88",
+      "module": "Responsively-App",
+      "method": "SEND",
+      "path": "pass-pinch-data",
+      "handler": "desktop-app/src/renderer/components/Previewer/Device/index.tsx:200",
+      "kind": "electron-ipc",
+      "direction": "webview->renderer"
+    },
+    {
+      "caller": "desktop-app/src/main/preload-webview.ts:158",
+      "module": "Responsively-App",
+      "method": "SEND",
+      "path": "context-menu-command",
+      "handler": "desktop-app/src/renderer/components/Previewer/Device/index.tsx:212",
+      "kind": "electron-ipc",
+      "direction": "webview->renderer"
+    },
+    {
+      "caller": "desktop-app/src/main/preload-webview.ts:56",
+      "module": "Responsively-App",
+      "method": "SEND",
+      "path": "event-mirroring-ready",
+      "handler": "desktop-app/src/renderer/hooks/useEventMirroring.ts:24",
+      "kind": "electron-ipc",
+      "direction": "webview->renderer"
+    },
+    {
+      "caller": [
+        "desktop-app/src/main/preload-webview.ts:171",
+        "desktop-app/src/main/preload-webview.ts:173"
+      ],
+      "module": "Responsively-App",
+      "method": "SEND",
+      "path": "event-mirroring-applied",
+      "handler": "desktop-app/src/renderer/lib/event-mirroring.ts:37",
+      "kind": "electron-ipc",
+      "direction": "webview->renderer"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "desktop-app/src/main/native-functions/index.ts:34",
+      "to": "Previewed websites",
+      "method": "GET",
+      "what": "loads the address of the address bar in the webview of one device"
+    },
+    {
+      "caller": "desktop-app/src/main/app-updater.ts:34",
+      "to": "GitHub",
+      "what": "checks for a newer release at start and downloads it, only in packaged builds outside CI"
+    },
+    {
+      "caller": "desktop-app/src/main/main.ts:214",
+      "to": "Chrome Web Store",
+      "what": "downloads React DevTools and Redux DevTools at start unless E2E_TEST is true; the address is inside electron-devtools-installer"
+    },
+    {
+      "caller": "desktop-app/src/renderer/components/ToolBar/index.tsx:130",
+      "to": "Iconify API",
+      "what": "loads by name the icon data that no code registers; 34 renderer files import the component"
+    },
+    {
+      "caller": ".github/workflows/publish.yml:83",
+      "to": "GitHub",
+      "what": "uploads the Windows, macOS and Linux packages as a prerelease or a draft release"
+    },
+    {
+      "caller": ".github/workflows/publish.yml:60",
+      "to": "GitHub",
+      "what": "pushes the version commit and its tag"
+    },
+    {
+      "caller": ".github/workflows/publish-extension.yml:45",
+      "to": "Chrome Web Store",
+      "what": "uploads the extension zip and publishes it"
+    },
+    {
+      "caller": ".github/workflows/publish-extension.yml:59",
+      "to": "Firefox Add-ons",
+      "what": "submits the built extension and its source archive for the listed channel"
+    },
+    {
+      "caller": ".github/workflows/publish-mcp-cli.yml:38",
+      "to": "npm registry",
+      "what": "publishes @responsively/mcp with trusted publishing (OIDC)"
+    },
+    {
+      "caller": ".github/workflows/codeql-analysis.yml:75",
+      "to": "GitHub CodeQL",
+      "what": "uploads the results of the JavaScript analysis"
+    },
+    {
+      "caller": "desktop-app/.erb/scripts/device-frames/generate.ts:84",
+      "to": "Android Open Source Project",
+      "method": "GET",
+      "what": "downloads the device art at a pinned commit, run by hand by a maintainer"
+    },
+    {
+      "caller": "desktop-app/.erb/scripts/device-frames/generate.ts:95",
+      "to": "GitHub",
+      "method": "GET",
+      "what": "downloads the device drawings of Chrome DevTools at a pinned commit from the raw file host of GitHub"
+    },
+    {
+      "caller": "desktop-app/.erb/scripts/device-frames/generate.ts:100",
+      "to": "Wikimedia Commons",
+      "method": "GET",
+      "what": "downloads the device drawings listed in sources.ts and checks their SHA-1"
+    }
+  ],
+  "stores": {
+    "config.json/history": {
+      "node_type": "filesystem",
+      "kind": "key of the electron-store file config.json in the user data folder: the last 100 visited pages",
+      "declared_in": [
+        "desktop-app/src/store/index.ts:343"
+      ],
+      "writes": [
+        "desktop-app/src/renderer/components/Previewer/Device/utils.ts:8",
+        "desktop-app/src/renderer/components/ToolBar/Menu/Flyout/index.tsx:74"
+      ],
+      "reads": [
+        "desktop-app/src/renderer/components/Previewer/Device/utils.ts:7",
+        "desktop-app/src/renderer/components/ToolBar/AddressBar/SuggestionList.tsx:17"
+      ]
+    },
+    "config.json/bookmarks": {
+      "node_type": "filesystem",
+      "kind": "key of the electron-store file config.json in the user data folder",
+      "declared_in": [
+        "desktop-app/src/store/index.ts:343"
+      ],
+      "writes": [
+        "desktop-app/src/renderer/store/persistence.ts:70"
+      ],
+      "reads": [
+        "desktop-app/src/renderer/store/preloadedState.ts:82"
+      ]
+    },
+    "config.json/homepage": {
+      "node_type": "filesystem",
+      "kind": "key of the electron-store file config.json in the user data folder",
+      "declared_in": [
+        "desktop-app/src/store/index.ts:343"
+      ],
+      "writes": [
+        "desktop-app/src/renderer/components/ToolBar/Menu/Flyout/Settings/SettingsContent.tsx:47"
+      ],
+      "reads": [
+        "desktop-app/src/renderer/store/preloadedState.ts:58",
+        "desktop-app/src/renderer/components/ToolBar/AddressBar/index.tsx:178",
+        "desktop-app/src/renderer/components/ToolBar/Menu/Flyout/Settings/SettingsContent.tsx:14"
+      ]
+    },
+    "config.json/deviceManager": {
+      "node_type": "filesystem",
+      "kind": "key of the electron-store file config.json in the user data folder: preview suites, active devices and custom devices",
+      "declared_in": [
+        "desktop-app/src/store/index.ts:343"
+      ],
+      "writes": [
+        "desktop-app/src/renderer/store/persistence.ts:151",
+        "desktop-app/src/renderer/store/preloadedState.ts:35",
+        "desktop-app/src/renderer/components/DeviceManager/index.tsx:81",
+        "desktop-app/src/renderer/components/DeviceManager/PreviewSuites/ManageSuitesTool/ManageSuitesTool.tsx:52",
+        "desktop-app/src/renderer/components/DeviceManager/PreviewSuites/ManageSuitesTool/helpers.ts:23",
+        "desktop-app/src/store/migrations.ts:102"
+      ],
+      "reads": [
+        "desktop-app/src/renderer/store/preloadedState.ts:31",
+        "desktop-app/src/renderer/store/preloadedState.ts:39",
+        "desktop-app/src/renderer/components/DeviceManager/index.tsx:55",
+        "desktop-app/src/renderer/components/DeviceManager/PreviewSuites/ManageSuitesTool/helpers.ts:31",
+        "desktop-app/src/common/deviceList.ts:1592"
+      ]
+    },
+    "config.json/userPreferences": {
+      "node_type": "filesystem",
+      "kind": "key of the electron-store file config.json in the user data folder: screenshot folder, Accept-Language, popup behaviour, insecure SSL, guides, design overlays and MCP switch",
+      "declared_in": [
+        "desktop-app/src/store/index.ts:343"
+      ],
+      "writes": [
+        "desktop-app/src/renderer/components/ToolBar/Menu/Flyout/Settings/SettingsContent.tsx:39",
+        "desktop-app/src/renderer/components/ToolBar/Menu/Flyout/Settings/SettingsContent.tsx:42",
+        "desktop-app/src/renderer/components/ToolBar/Menu/Flyout/Settings/SettingsContent.tsx:46",
+        "desktop-app/src/renderer/components/ToolBar/AddressBar/SiteToolsPopover.tsx:94",
+        "desktop-app/src/renderer/components/Previewer/Guides/index.tsx:132",
+        "desktop-app/src/renderer/components/Previewer/Guides/index.tsx:170",
+        "desktop-app/src/renderer/store/persistence.ts:84",
+        "desktop-app/src/main/mcp/index.ts:130"
+      ],
+      "reads": [
+        "desktop-app/src/main/screenshot/index.ts:103",
+        "desktop-app/src/main/web-permissions/index.ts:32",
+        "desktop-app/src/main/webview-registry.ts:80",
+        "desktop-app/src/main/main.ts:394",
+        "desktop-app/src/renderer/components/Previewer/Device/index.tsx:241",
+        "desktop-app/src/main/mcp/index.ts:145",
+        "desktop-app/src/renderer/store/preloadedState.ts:84",
+        "desktop-app/src/renderer/components/ToolBar/Menu/Flyout/Settings/SettingsContent.tsx:18",
+        "desktop-app/src/renderer/components/ToolBar/AddressBar/SiteToolsPopover.tsx:38"
+      ]
+    },
+    "config.json/webPermissions": {
+      "node_type": "filesystem",
+      "kind": "key of the electron-store file config.json in the user data folder: the answer given to each permission of each site",
+      "declared_in": [
+        "desktop-app/src/store/index.ts:343"
+      ],
+      "writes": [
+        "desktop-app/src/main/web-permissions/PermissionsManager.ts:74"
+      ],
+      "reads": [
+        "desktop-app/src/main/web-permissions/PermissionsManager.ts:37"
+      ]
+    },
+    "config.json/windowState": {
+      "node_type": "filesystem",
+      "kind": "key of the electron-store file config.json in the user data folder: position and size of the window, closed to the renderer",
+      "declared_in": [
+        "desktop-app/src/store/index.ts:343"
+      ],
+      "writes": [
+        "desktop-app/src/main/window-state.ts:54"
+      ],
+      "reads": [
+        "desktop-app/src/main/window-state.ts:27"
+      ]
+    },
+    "config.json/ui": {
+      "node_type": "filesystem",
+      "kind": "key of the electron-store file config.json in the user data folder: dark mode, announcements seen and preview layout",
+      "declared_in": [
+        "desktop-app/src/store/index.ts:343"
+      ],
+      "writes": [
+        "desktop-app/src/renderer/store/persistence.ts:49",
+        "desktop-app/src/renderer/store/persistence.ts:56",
+        "desktop-app/src/renderer/store/persistence.ts:91",
+        "desktop-app/src/main/main.ts:175"
+      ],
+      "reads": [
+        "desktop-app/src/renderer/store/preloadedState.ts:46",
+        "desktop-app/src/renderer/store/preloadedState.ts:51"
+      ]
+    },
+    "config.json/renderer": {
+      "node_type": "filesystem",
+      "kind": "key of the electron-store file config.json in the user data folder: zoom steps and canvas options",
+      "declared_in": [
+        "desktop-app/src/store/index.ts:343"
+      ],
+      "writes": [
+        "desktop-app/src/renderer/store/persistence.ts:98",
+        "desktop-app/src/renderer/store/persistence.ts:110",
+        "desktop-app/src/renderer/store/persistence.ts:115"
+      ],
+      "reads": [
+        "desktop-app/src/renderer/store/preloadedState.ts:63"
+      ]
+    },
+    "config.json/devtools": {
+      "node_type": "filesystem",
+      "kind": "key of the electron-store file config.json in the user data folder: side where DevTools is docked",
+      "declared_in": [
+        "desktop-app/src/store/index.ts:343"
+      ],
+      "writes": [
+        "desktop-app/src/renderer/store/persistence.ts:63"
+      ],
+      "reads": [
+        "desktop-app/src/renderer/store/preloadedState.ts:78"
+      ]
+    },
+    "userData/app-location.json": {
+      "node_type": "filesystem",
+      "kind": "beacon with the paths, version and MCP port of the app that listens",
+      "declared_in": [
+        "desktop-app/src/common/mcp.ts:37"
+      ],
+      "writes": [
+        "desktop-app/src/main/mcp/beacon.ts:45"
+      ],
+      "reads": [
+        "desktop-app/src/mcp-cli/beacon.ts:24",
+        "responsively-mcp/lib/resolve.js:57"
+      ]
+    },
+    "userData/mcp": {
+      "node_type": "filesystem",
+      "kind": "copy of the MCP bridge and of its tool manifest, made on Linux because an AppImage is mounted only while it runs",
+      "declared_in": [
+        "desktop-app/src/main/mcp/beacon.ts:23"
+      ],
+      "writes": [
+        "desktop-app/src/main/mcp/beacon.ts:26"
+      ],
+      "reads": [
+        "responsively-mcp/index.js:61"
+      ]
+    },
+    "resources/mcp/manifest.json": {
+      "node_type": "filesystem",
+      "kind": "tool manifest written at build time, served while the app is closed",
+      "declared_in": [
+        "desktop-app/.erb/scripts/generate-mcp-manifest.ts:33"
+      ],
+      "writes": [
+        "desktop-app/.erb/scripts/generate-mcp-manifest.ts:34"
+      ],
+      "reads": [
+        "desktop-app/src/mcp-cli/manifest.ts:20"
+      ]
+    },
+    "AI tool configuration files": {
+      "node_type": "filesystem",
+      "kind": "JSON or TOML files of Claude Desktop, Claude Code, Codex, Cursor and VS Code in the home folder",
+      "declared_in": [
+        "desktop-app/src/main/mcp/agent-config.ts:59"
+      ],
+      "writes": [
+        "desktop-app/src/main/mcp/agent-config.ts:143"
+      ],
+      "reads": [
+        "desktop-app/src/main/mcp/agent-config.ts:123"
+      ]
+    },
+    "Screenshots folder": {
+      "node_type": "filesystem",
+      "kind": "JPEG files, one for each captured device, in the folder of the settings",
+      "declared_in": [
+        "desktop-app/src/main/screenshot/index.ts:103"
+      ],
+      "writes": [
+        "desktop-app/src/main/screenshot/index.ts:106"
+      ],
+      "reads": [
+        "desktop-app/src/main/screenshot/index.ts:113"
+      ]
+    },
+    "Browser session": {
+      "node_type": "entità",
+      "kind": "Electron's default session: cookies, storage and cache of the previewed sites",
+      "declared_in": [
+        "desktop-app/src/main/webview-storage-manager/index.ts:20"
+      ],
+      "writes": [
+        "desktop-app/src/main/webview-storage-manager/index.ts:20",
+        "desktop-app/src/main/webview-storage-manager/index.ts:24"
+      ],
+      "reads": []
+    },
+    "localStorage/hasNewNotifications": {
+      "node_type": "entità",
+      "kind": "browser storage of the window: whether notifications wait to be read",
+      "declared_in": [
+        "desktop-app/src/renderer/components/StatusBar/index.tsx:53"
+      ],
+      "writes": [
+        "desktop-app/src/renderer/components/useLocalStorage/useLocalStorage.tsx:25"
+      ],
+      "reads": [
+        "desktop-app/src/renderer/components/useLocalStorage/useLocalStorage.tsx:6"
+      ]
+    },
+    "Application log": {
+      "node_type": "filesystem",
+      "kind": "log file of electron-log, with the crashes of renderer and child processes",
+      "declared_in": [
+        "desktop-app/src/main/logging.ts:10"
+      ],
+      "writes": [
+        "desktop-app/src/main/logging.ts:19",
+        "desktop-app/src/main/logging.ts:26"
+      ],
+      "reads": []
+    },
+    "Suite backup file": {
+      "node_type": "filesystem",
+      "kind": "JSON file with the custom devices and the suites, downloaded and chosen by the user",
+      "declared_in": [
+        "desktop-app/src/renderer/components/DeviceManager/PreviewSuites/ManageSuitesTool/helpers.ts:10"
+      ],
+      "writes": [
+        "desktop-app/src/renderer/components/DeviceManager/PreviewSuites/ManageSuitesTool/helpers.ts:13"
+      ],
+      "reads": [
+        "desktop-app/src/renderer/components/DeviceManager/PreviewSuites/ManageSuitesTool/utils.ts:22"
+      ]
+    }
+  },
+  "config": [
     {
       "name": "Electron native startup orchestrated by webpack",
       "at": "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:219"
     },
     {
-      "name": "Custom install path",
-      "at": "responsively-mcp/lib/resolve.js:48"
+      "key": "RESPONSIVELY_APP_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "responsively-mcp/lib/resolve.js:48"
+      ],
+      "reads": [
+        "responsively-mcp/lib/resolve.js:48"
+      ]
+    },
+    {
+      "key": "RESPONSIVELY_MCP_PORT",
+      "kind": "environment variable",
+      "value": 12720,
+      "declared_in": [
+        "desktop-app/src/common/mcp.ts:5"
+      ],
+      "reads": [
+        "desktop-app/src/main/mcp/utils.ts:4",
+        "desktop-app/src/mcp-cli/beacon.ts:39"
+      ]
+    },
+    {
+      "key": "RESPONSIVELY_MCP_BRIDGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "responsively-mcp/index.js:36"
+      ],
+      "reads": [
+        "responsively-mcp/lib/resolve.js:44"
+      ]
+    },
+    {
+      "key": "PORT",
+      "kind": "environment variable",
+      "value": 1212,
+      "declared_in": [
+        "desktop-app/src/main/util.ts:10"
+      ],
+      "reads": [
+        "desktop-app/src/main/util.ts:10",
+        "desktop-app/.erb/scripts/check-port-in-use.js:4",
+        "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:20"
+      ]
+    },
+    {
+      "key": "UPGRADE_EXTENSIONS",
+      "kind": "environment variable",
+      "declared_in": [
+        "desktop-app/src/main/main.ts:206"
+      ],
+      "reads": [
+        "desktop-app/src/main/main.ts:206"
+      ]
+    },
+    {
+      "key": "DEBUG_PROD",
+      "kind": "environment variable, fixed at build time",
+      "value": false,
+      "declared_in": [
+        "desktop-app/.erb/configs/webpack.config.main.prod.ts:72"
+      ],
+      "reads": [
+        "desktop-app/src/main/main.ts:182",
+        "desktop-app/src/main/menu/view.ts:4",
+        "desktop-app/src/main/logging.ts:12",
+        "desktop-app/src/main/menu/index.ts:26",
+        "desktop-app/.erb/configs/webpack.config.main.prod.ts:19",
+        "desktop-app/.erb/configs/webpack.config.renderer.prod.ts:22"
+      ]
+    },
+    {
+      "key": "E2E_TEST",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:57"
+      ],
+      "reads": [
+        "desktop-app/src/main/main.ts:174",
+        "desktop-app/src/main/app-updater.ts:31",
+        "desktop-app/src/main/main.ts:248",
+        "desktop-app/src/main/main.ts:252",
+        "desktop-app/src/main/main.ts:330",
+        "desktop-app/src/main/main.ts:332",
+        "desktop-app/src/main/app-meta/index.ts:29",
+        "desktop-app/src/main/app-meta/index.ts:35",
+        "desktop-app/src/main/browser-sync.ts:9",
+        "desktop-app/src/main/screenshot/index.ts:107"
+      ]
+    },
+    {
+      "key": "E2E_USER_DATA_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "desktop-app/e2e/fixtures/electron-app.ts:45"
+      ],
+      "reads": [
+        "desktop-app/src/store/index.ts:9",
+        "desktop-app/src/store/index.ts:8"
+      ]
+    },
+    {
+      "name": "electron-builder targets: macOS arm64 and x64, NSIS for Windows, AppImage for Linux",
+      "at": "desktop-app/package.json:154"
+    },
+    {
+      "name": "Schema and migrations of the settings file",
+      "at": "desktop-app/src/store/index.ts:343"
+    },
+    {
+      "name": "Extension manifest: version 3, permission activeTab",
+      "at": "browser-extension/public/manifest.json:6"
+    },
+    {
+      "key": "START_MINIMIZED",
+      "kind": "environment variable",
+      "declared_in": [
+        "desktop-app/.erb/configs/webpack.config.main.prod.ts:73"
+      ],
+      "reads": [
+        "desktop-app/src/main/main.ts:328"
+      ]
+    },
+    {
+      "key": "E2E_HEADLESS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:58"
+      ],
+      "reads": [
+        "desktop-app/src/main/main.ts:330",
+        "desktop-app/e2e/fixtures/electron-app.ts:48",
+        "desktop-app/e2e/tests/app-launch.spec.ts:9"
+      ]
+    },
+    {
+      "key": "MAIN_ARGS",
+      "kind": "environment variable",
+      "declared_in": [
+        "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:220"
+      ],
+      "reads": [
+        "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:220",
+        "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:221"
+      ]
+    },
+    {
+      "key": "NODE_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        "desktop-app/package.json:28",
+        "desktop-app/package.json:29",
+        "desktop-app/package.json:30",
+        "desktop-app/package.json:39",
+        "desktop-app/package.json:40",
+        "desktop-app/package.json:38",
+        "desktop-app/package.json:31",
+        "desktop-app/package.json:41",
+        "desktop-app/e2e/fixtures/electron-app.ts:43"
+      ],
+      "reads": [
+        "desktop-app/.erb/scripts/check-node-env.js:8",
+        "desktop-app/.erb/configs/webpack.config.renderer.dev.ts:16",
+        "desktop-app/.erb/configs/webpack.config.preload.dev.ts:11",
+        "desktop-app/.erb/configs/webpack.config.preload-webview.dev.ts:11",
+        "desktop-app/.erb/configs/webpack.config.renderer.prod.ts:163",
+        "desktop-app/src/main/util.ts:9",
+        "desktop-app/src/main/util.ts:20",
+        "desktop-app/src/main/main.ts:167",
+        "desktop-app/src/main/main.ts:182",
+        "desktop-app/src/main/logging.ts:12",
+        "desktop-app/src/main/menu/index.ts:26",
+        "desktop-app/src/main/menu/view.ts:4"
+      ]
+    },
+    {
+      "key": "CWS_EXTENSION_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-extension.yml:47"
+      ],
+      "reads": [
+        ".github/workflows/publish-extension.yml:47"
+      ]
+    },
+    {
+      "key": "CWS_CLIENT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-extension.yml:48"
+      ],
+      "reads": [
+        ".github/workflows/publish-extension.yml:48"
+      ]
+    },
+    {
+      "key": "CWS_CLIENT_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-extension.yml:49"
+      ],
+      "reads": [
+        ".github/workflows/publish-extension.yml:49"
+      ]
+    },
+    {
+      "key": "CWS_REFRESH_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-extension.yml:50"
+      ],
+      "reads": [
+        ".github/workflows/publish-extension.yml:50"
+      ]
+    },
+    {
+      "key": "AMO_JWT_ISSUER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-extension.yml:61"
+      ],
+      "reads": [
+        ".github/workflows/publish-extension.yml:61"
+      ]
+    },
+    {
+      "key": "AMO_JWT_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-extension.yml:62"
+      ],
+      "reads": [
+        ".github/workflows/publish-extension.yml:62"
+      ]
+    },
+    {
+      "key": "APPLE_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish.yml:71"
+      ],
+      "reads": [
+        "desktop-app/.erb/scripts/notarize.js:15",
+        "desktop-app/.erb/scripts/notarize.js:29"
+      ]
+    },
+    {
+      "key": "APPLE_ID_PASS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish.yml:72"
+      ],
+      "reads": [
+        "desktop-app/.erb/scripts/notarize.js:16",
+        "desktop-app/.erb/scripts/notarize.js:30"
+      ]
+    },
+    {
+      "key": "APPLE_TEAM_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "desktop-app/.erb/scripts/notarize.js:17"
+      ],
+      "reads": [
+        "desktop-app/.erb/scripts/notarize.js:17",
+        "desktop-app/.erb/scripts/notarize.js:31"
+      ]
+    },
+    {
+      "key": "ACT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish.yml:38"
+      ],
+      "reads": [
+        ".github/workflows/publish.yml:38",
+        ".github/workflows/test.yml:32",
+        ".github/workflows/test.yml:86"
+      ]
+    },
+    {
+      "key": "CI",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:56"
+      ],
+      "reads": [
+        "desktop-app/e2e/playwright.config.ts:72",
+        "desktop-app/e2e/playwright.config.ts:73",
+        "desktop-app/e2e/fixtures/electron-app.ts:48",
+        "desktop-app/e2e/fixtures/electron-app.ts:56",
+        "desktop-app/.erb/scripts/notarize.js:9",
+        "desktop-app/src/main/app-updater.ts:31"
+      ]
+    },
+    {
+      "key": "E2E_WORKERS",
+      "kind": "environment variable",
+      "declared_in": [
+        "desktop-app/e2e/playwright.config.ts:69"
+      ],
+      "reads": [
+        "desktop-app/e2e/playwright.config.ts:69",
+        "desktop-app/e2e/playwright.config.ts:70"
+      ]
+    },
+    {
+      "key": "ANALYZE",
+      "kind": "environment variable",
+      "declared_in": [
+        "desktop-app/.erb/configs/webpack.config.main.prod.ts:58"
+      ],
+      "reads": [
+        "desktop-app/.erb/configs/webpack.config.main.prod.ts:58",
+        "desktop-app/.erb/configs/webpack.config.renderer.prod.ts:151",
+        "desktop-app/.erb/configs/webpack.config.preload.dev.ts:34",
+        "desktop-app/.erb/configs/webpack.config.preload-webview.dev.ts:34"
+      ]
+    },
+    {
+      "key": "PLAYWRIGHT_CHROMIUM",
+      "kind": "environment variable",
+      "declared_in": [
+        "desktop-app/.erb/scripts/device-frames/generate.ts:740"
+      ],
+      "reads": [
+        "desktop-app/.erb/scripts/device-frames/generate.ts:740"
+      ]
+    },
+    {
+      "key": "APPDATA",
+      "kind": "environment variable",
+      "declared_in": [
+        "desktop-app/src/main/main.ts:151"
+      ],
+      "reads": [
+        "desktop-app/src/main/main.ts:151",
+        "desktop-app/src/mcp-cli/beacon.ts:17",
+        "responsively-mcp/lib/resolve.js:28"
+      ]
+    },
+    {
+      "key": "LOCALAPPDATA",
+      "kind": "environment variable",
+      "declared_in": [
+        "desktop-app/src/mcp-cli/launch.ts:93"
+      ],
+      "reads": [
+        "desktop-app/src/mcp-cli/launch.ts:93",
+        "desktop-app/src/mcp-cli/launch.ts:94",
+        "responsively-mcp/lib/resolve.js:75"
+      ]
+    },
+    {
+      "key": "XDG_CONFIG_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "desktop-app/src/mcp-cli/beacon.ts:19"
+      ],
+      "reads": [
+        "desktop-app/src/mcp-cli/beacon.ts:19",
+        "responsively-mcp/lib/resolve.js:30"
+      ]
+    },
+    {
+      "key": "APPIMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "desktop-app/src/main/mcp/beacon.ts:36"
+      ],
+      "reads": [
+        "desktop-app/src/main/mcp/beacon.ts:36"
+      ]
     }
   ],
   "gaps": [
     {
-      "what": "Published integration bootstrap requires a desktop install.",
-      "why": "The bootstrap resolves a bridge distributed with the installed desktop app. The standalone npm package does not contain the bridge."
+      "what": "macOS notarization in the release",
+      "class": "not_established",
+      "why": "The afterSign hook calls notarize only when APPLE_TEAM_ID is set together with the Apple account (desktop-app/.erb/scripts/notarize.js:14-18). No workflow sets APPLE_TEAM_ID (searched in .github), so publish.yml as written skips the step; a variable of the organization could only be seen in the GitHub settings."
+    },
+    {
+      "what": "Host that serves the icon data",
+      "class": "outside_repository",
+      "why": "The renderer names icons as text and never registers a collection (no addCollection, addIcon or offline import in desktop-app/src). The request is made by @iconify/react 6, and the repository names no host; the policy of src/renderer/index.ejs limits only script-src."
+    },
+    {
+      "what": "Address of the download of React DevTools and Redux DevTools",
+      "class": "outside_repository",
+      "why": "electron-devtools-installer receives two extension ids at desktop-app/src/main/main.ts:214; the address is in the package, not in the repository."
+    },
+    {
+      "what": "Homebrew, Chocolatey, winget and Edge Add-ons packages",
+      "class": "outside_repository",
+      "why": "README.md offers them as ways to install, but no workflow, manifest or script of the repository publishes to them."
     }
   ]
 }

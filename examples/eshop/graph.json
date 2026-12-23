@@ -1643,7 +1643,11 @@
         "src/Ordering.Infrastructure/OrderingContext.cs::OrderingContext",
         "src/Identity.API/Data/ApplicationDbContext.cs::ApplicationDbContext",
         "src/Webhooks.API/Infrastructure/WebhooksContext.cs::WebhooksContext",
-        "src/OrderProcessor/Services/GracePeriodOrdersRepository.cs::GracePeriodOrdersRepository"
+        "src/OrderProcessor/Services/GracePeriodOrdersRepository.cs::GracePeriodOrdersRepository",
+        "src/Catalog.API/Extensions/Extensions.cs:15",
+        "src/Ordering.API/Extensions/Extensions.cs:17",
+        "src/Identity.API/Program.cs:7",
+        "src/Webhooks.API/Extensions/Extensions.cs:10"
       ],
       "note": "image ankane/pgvector:latest, one server with the databases catalogdb, identitydb, orderingdb and webhooksdb"
     },
@@ -1682,7 +1686,8 @@
       ],
       "used_by": [
         "src/Catalog.API/Services/CatalogAI.cs::CatalogAI",
-        "src/WebApp/Components/Chatbot/ChatState.cs::ChatState"
+        "src/WebApp/Components/Chatbot/ChatState.cs::ChatState",
+        "src/eShop.AppHost/Extensions.cs:54"
       ],
       "note": "Microsoft Foundry deployments gpt-4.1-mini and text-embedding-3-small, only when the configuration key UseFoundry is true"
     },
@@ -1709,7 +1714,9 @@
         "src/eShop.AppHost/eShop.AppHost.csproj:14",
         "README.md:130"
       ],
-      "used_by": []
+      "used_by": [
+        "src/eShop.AppHost/AppHost.cs:7"
+      ]
     },
     {
       "registry": "gcp.maps",
@@ -3875,11 +3882,6 @@
       "what": "traces, metrics and logs, when OTEL_EXPORTER_OTLP_ENDPOINT is set"
     },
     {
-      "caller": "src/ClientApp/MauiProgram.cs:50",
-      "to": "Google Maps",
-      "what": "the map control of the MAP tab, on every target but Windows"
-    },
-    {
       "caller": "src/eShop.AppHost/AppHost.cs:7",
       "to": "azure.containerapps",
       "what": "the publish and deploy target of the application model"
@@ -4654,7 +4656,8 @@
         ".github/workflows/playwright.yml:37"
       ],
       "reads": [
-        "e2e/login.setup.ts:15"
+        "e2e/login.setup.ts:15",
+        "e2e/login.setup.ts:5"
       ]
     },
     {
@@ -4663,7 +4666,8 @@
         ".github/workflows/playwright.yml:38"
       ],
       "reads": [
-        "e2e/login.setup.ts:16"
+        "e2e/login.setup.ts:16",
+        "e2e/login.setup.ts:6"
       ]
     },
     {
@@ -4697,6 +4701,31 @@
         "src/eShop.AppHost/AppHost.cs:22"
       ],
       "note": "the AppHost starts Identity.API, WebApp and WebhookClient with the profile https, or http when ESHOP_USE_HTTP_ENDPOINTS is 1; the others with their first profile"
+    },
+    {
+      "at": "src/ClientApp/Platforms/Windows/Package.appxmanifest:2",
+      "what": "Windows packaging manifest."
+    },
+    {
+      "at": "src/HybridApp/Platforms/Windows/Package.appxmanifest:2",
+      "what": "Windows packaging manifest."
+    },
+    {
+      "at": "tests/Directory.Build.props:5",
+      "what": "Shared MSTest analysis configuration."
+    },
+    {
+      "key": "GITHUB_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/skills/aspire-deployment/references/cicd.md:281"
+      ],
+      "reads": [
+        ".github/skills/aspire-deployment/references/cicd.md:281",
+        ".github/skills/aspire-deployment/references/cicd.md:63",
+        ".github/skills/aspire-deployment/references/github-actions-azure-csharp.yml:37",
+        ".github/skills/aspire-deployment/references/github-actions-azure-typescript.yml:37"
+      ]
     }
   ],
   "gaps": [

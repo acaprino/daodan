@@ -3,7 +3,7 @@
  "root": "zustand",
  "scope": "sistema",
  "commit": "5d66d53be80363b94491868b41325ea058fd16bb",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Zustand",
@@ -22,7 +22,7 @@
   {
    "name": "Application developer",
    "type": "attore",
-   "what": "Imports the package into a React app or starts a development example.",
+   "what": "Imports the package into an app, wraps its stores with the middleware, or starts one of the examples.",
    "proof": [
     {
      "at": "README.md:24",
@@ -64,7 +64,7 @@
   {
    "name": "Persistence middleware",
    "type": "funzionalità",
-   "what": "Writes versioned state and rehydrates through the configured storage.",
+   "what": "Writes the versioned state at every update, reads it back when the store is created or on request, and migrates an older version.",
    "proof": [
     {
      "at": "src/middleware/persist.ts:212",
@@ -79,7 +79,7 @@
   {
    "name": "Application storage",
    "type": "filesystem",
-   "what": "Storage interface provided by the consuming application.",
+   "what": "Storage of the consuming application: window.localStorage by default (src/middleware/persist.ts:179), or the one it passes.",
    "proof": [
     {
      "at": "src/middleware/persist.ts:259",
@@ -123,15 +123,16 @@
    "type": "servizio o API",
    "position": "external",
    "family": "provider",
-   "role": "Publish the release package from dist",
+   "role": "Receive the release package and give the packages CI installs",
    "mode": "pnpm publish",
-   "what": "Publish the release package from dist",
+   "what": "Receives the release package from dist and gives the React and TypeScript versions CI tests.",
    "proof": [
     {
      "at": ".github/workflows/publish.yml:24",
      "has": "registry.npmjs.org"
     }
-   ]
+   ],
+   "registry": "npm"
   },
   {
    "name": "Redux DevTools",
@@ -170,7 +171,7 @@
    "members": [
     ".github/workflows/publish.yml"
    ],
-   "what": "Build and publish releases from dist.",
+   "what": "Builds the package and publishes dist on npm when a GitHub release is published.",
    "proof": [
     {
      "at": ".github/workflows/publish.yml:5",
@@ -185,13 +186,458 @@
    "members": [
     "src/middleware/devtools.ts"
    ],
-   "what": "Forward store updates to the optional browser extension.",
+   "what": "Sends the updates of a store to the optional browser extension and applies the state changes and actions it sends back.",
    "proof": [
     {
      "at": "src/middleware/devtools.ts:253",
      "has": "window.__REDUX_DEVTOOLS_EXTENSION__"
     }
    ]
+  },
+  {
+   "name": "Example visitor",
+   "type": "attore",
+   "what": "Opens a page of the demo or the starter in the browser and uses its controls.",
+   "proof": [
+    {
+     "at": "examples/demo/src/App.jsx:16",
+     "has": "onClick={inc}"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Contributor",
+   "type": "attore",
+   "what": "Works on a fork: installs, builds and tests the library.",
+   "proof": [
+    {
+     "at": "CONTRIBUTING.md:61",
+     "has": "pnpm run build"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Maintainer",
+   "type": "attore",
+   "what": "Opens the pull requests from the branches of the contributors and publishes the releases.",
+   "proof": [
+    {
+     "at": "CONTRIBUTING.md:54",
+     "has": "a maintainer may open a PR from your fork branch"
+    },
+    {
+     "at": ".github/workflows/publish.yml:5",
+     "has": "[published]"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Store state",
+   "type": "entità",
+   "what": "Current state of a store, in the memory of the process.",
+   "proof": [
+    {
+     "at": "src/vanilla.ts:63",
+     "has": "let state: TState"
+    }
+   ],
+   "members": [
+    "store:memory/store-state"
+   ],
+   "inside": "Vanilla store"
+  },
+  {
+   "name": "Equality function binding",
+   "type": "funzionalità",
+   "what": "Bound store and hook of zustand/traditional, which take a custom equality function.",
+   "proof": [
+    {
+     "at": "src/traditional.ts:36",
+     "has": "useSyncExternalStoreWithSelector("
+    }
+   ],
+   "members": [
+    "src/traditional.ts"
+   ],
+   "inside": "Zustand"
+  },
+  {
+   "name": "Shallow comparison",
+   "type": "funzionalità",
+   "what": "One-level comparison of two values, and the hook that keeps the previous selection while it is equal.",
+   "proof": [
+    {
+     "at": "src/vanilla/shallow.ts:48",
+     "has": "export function shallow"
+    },
+    {
+     "at": "src/react/shallow.ts:8",
+     "has": "shallow(prev.current, next)"
+    }
+   ],
+   "members": [
+    "src/shallow.ts",
+    "src/react/shallow.ts",
+    "src/vanilla/shallow.ts"
+   ],
+   "inside": "Zustand"
+  },
+  {
+   "name": "Selector subscription middleware",
+   "type": "funzionalità",
+   "what": "Lets a listener follow one selected slice of the state.",
+   "proof": [
+    {
+     "at": "src/middleware/subscribeWithSelector.ts:51",
+     "has": "api.subscribe = ((selector"
+    }
+   ],
+   "members": [
+    "src/middleware/subscribeWithSelector.ts"
+   ],
+   "inside": "Zustand"
+  },
+  {
+   "name": "Immer middleware",
+   "type": "funzionalità",
+   "what": "Turns an updater that mutates a draft into an immutable update.",
+   "proof": [
+    {
+     "at": "src/middleware/immer.ts:78",
+     "has": "produce(updater as any)"
+    }
+   ],
+   "members": [
+    "src/middleware/immer.ts"
+   ],
+   "inside": "Zustand"
+  },
+  {
+   "name": "Redux middleware",
+   "type": "funzionalità",
+   "what": "Updates the state through a reducer and a dispatch function.",
+   "proof": [
+    {
+     "at": "src/middleware/redux.ts:43",
+     "has": "reducer(state, action)"
+    }
+   ],
+   "members": [
+    "src/middleware/redux.ts"
+   ],
+   "inside": "Zustand"
+  },
+  {
+   "name": "Combine middleware",
+   "type": "funzionalità",
+   "what": "Joins an initial state and the actions in one state creator.",
+   "proof": [
+    {
+     "at": "src/middleware/combine.ts:14",
+     "has": "Object.assign({}, initialState"
+    }
+   ],
+   "members": [
+    "src/middleware/combine.ts"
+   ],
+   "inside": "Zustand"
+  },
+  {
+   "name": "Server rendering guard",
+   "type": "funzionalità",
+   "what": "Experimental middleware, exported as unstable_ssrSafe, that refuses state updates where there is no window.",
+   "proof": [
+    {
+     "at": "src/middleware/ssrSafe.ts:20",
+     "has": "Cannot set state of Zustand store in SSR"
+    }
+   ],
+   "members": [
+    "src/middleware/ssrSafe.ts"
+   ],
+   "inside": "Zustand"
+  },
+  {
+   "name": "Demo counter",
+   "type": "funzionalità",
+   "what": "Counter of the demo, kept in a store.",
+   "proof": [
+    {
+     "at": "examples/demo/src/App.jsx:16",
+     "has": "onClick={inc}"
+    }
+   ],
+   "members": [
+    "examples/demo/src/App.jsx"
+   ],
+   "inside": "Vite demo"
+  },
+  {
+   "name": "Demo code panel",
+   "type": "funzionalità",
+   "what": "Highlighted code sample with the language choice and the copy button.",
+   "proof": [
+    {
+     "at": "examples/demo/src/components/CodePreview.jsx:20",
+     "has": "<Highlight"
+    }
+   ],
+   "members": [
+    "examples/demo/src/components/CodePreview.jsx",
+    "examples/demo/src/components/CopyButton.jsx",
+    "examples/demo/src/components/SnippetLang.jsx",
+    "examples/demo/src/utils/copy-to-clipboard.js",
+    "examples/demo/src/resources/javascript-code.js",
+    "examples/demo/src/resources/typescript-code.js"
+   ],
+   "inside": "Vite demo"
+  },
+  {
+   "name": "Demo scene",
+   "type": "funzionalità",
+   "what": "Layered 3D picture that follows the pointer, with a still image when it cannot start.",
+   "proof": [
+    {
+     "at": "examples/demo/src/components/Scene.jsx:186",
+     "has": "<Canvas onError={setError}>"
+    }
+   ],
+   "members": [
+    "examples/demo/src/components/Scene.jsx",
+    "examples/demo/src/components/Fireflies.jsx",
+    "examples/demo/src/materials/layerMaterial.js"
+   ],
+   "inside": "Vite demo"
+  },
+  {
+   "name": "Package build",
+   "type": "funzionalità",
+   "what": "Rollup build of the entry points in CommonJS and ES modules, and the steps that prepare the published folder dist.",
+   "proof": [
+    {
+     "at": "rollup.config.mjs:102",
+     "has": "createCommonJSConfig(`src/${c}.ts`"
+    },
+    {
+     "at": "package.json:75",
+     "has": "\"postbuild\""
+    }
+   ],
+   "members": [
+    "rollup.config.mjs"
+   ],
+   "inside": "Zustand"
+  },
+  {
+   "name": "Test suite",
+   "type": "funzionalità",
+   "what": "Vitest suite in jsdom, with type tests that only tsc checks.",
+   "proof": [
+    {
+     "at": "vitest.config.mts:16",
+     "has": "environment: 'jsdom'"
+    }
+   ],
+   "members": [
+    "tests",
+    "vitest.config.mts"
+   ],
+   "inside": "Zustand"
+  },
+  {
+   "name": "Check workflows",
+   "type": "funzionalità",
+   "what": "Checks, tests and build of every change, also on the built files, on nine React versions and on fifteen TypeScript versions.",
+   "proof": [
+    {
+     "at": ".github/workflows/test.yml:28",
+     "has": "pnpm run test:spec"
+    },
+    {
+     "at": ".github/workflows/test-multiple-versions.yml:18",
+     "has": "react:"
+    }
+   ],
+   "members": [
+    ".github/workflows/test.yml",
+    ".github/workflows/test-multiple-builds.yml",
+    ".github/workflows/test-multiple-versions.yml",
+    ".github/workflows/test-old-typescript.yml"
+   ],
+   "inside": "Zustand"
+  },
+  {
+   "name": "Bundle size workflow",
+   "type": "funzionalità",
+   "what": "Reports the compressed size of the built files on a pull request.",
+   "proof": [
+    {
+     "at": ".github/workflows/compressed-size.yml:25",
+     "has": "preactjs/compressed-size-action"
+    }
+   ],
+   "members": [
+    ".github/workflows/compressed-size.yml"
+   ],
+   "inside": "Zustand"
+  },
+  {
+   "name": "Preview workflow",
+   "type": "funzionalità",
+   "what": "Publishes an installable preview of a commit.",
+   "proof": [
+    {
+     "at": ".github/workflows/preview-release.yml:29",
+     "has": "pkg-pr-new publish"
+    }
+   ],
+   "members": [
+    ".github/workflows/preview-release.yml"
+   ],
+   "inside": "Zustand"
+  },
+  {
+   "name": "Documentation workflow",
+   "type": "funzionalità",
+   "what": "Has the documentation site built and deploys it.",
+   "proof": [
+    {
+     "at": ".github/workflows/docs.yml:43",
+     "has": "actions/deploy-pages"
+    }
+   ],
+   "members": [
+    ".github/workflows/docs.yml"
+   ],
+   "inside": "Zustand"
+  },
+  {
+   "name": "Documentation pages",
+   "type": "altro",
+   "what": "Markdown sources of the documentation site: guides, reference and migrations.",
+   "proof": [
+    {
+     "at": "docs/index.md:2",
+     "has": "pageType: home"
+    }
+   ],
+   "members": [
+    "docs"
+   ],
+   "inside": "Zustand"
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "what": "Runs the eight workflows of the repository.",
+   "proof": [
+    {
+     "at": ".github/workflows/test.yml:3",
+     "has": "on:"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "continuous integration, publication and documentation",
+   "mode": "repository events",
+   "registry": "github.actions"
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "what": "Holds the releases and the pull requests: a published release starts the publication, and the size report is a comment on the pull request.",
+   "proof": [
+    {
+     "at": ".github/workflows/publish.yml:4",
+     "has": "release:"
+    },
+    {
+     "at": ".github/workflows/compressed-size.yml:15",
+     "has": "pull-requests: write"
+    }
+   ],
+   "position": "external",
+   "family": "piattaforma di integrazione",
+   "role": "host of the repository, its releases and pull requests",
+   "mode": "repository events and the token of the workflow run",
+   "registry": "github"
+  },
+  {
+   "name": "Github Pages",
+   "type": "servizio o API",
+   "what": "Hosts the documentation site.",
+   "proof": [
+    {
+     "at": ".github/workflows/docs.yml:38",
+     "has": "name: github-pages"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "host of the documentation site",
+   "mode": "deployment from the workflow",
+   "registry": "github.pages"
+  },
+  {
+   "name": "pkg.pr.new",
+   "type": "servizio o API",
+   "what": "Hosts the preview packages of the commits.",
+   "proof": [
+    {
+     "at": ".github/workflows/preview-release.yml:29",
+     "has": "pkg-pr-new publish"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "registry of the preview packages",
+   "mode": "pnpm dlx pkg-pr-new publish"
+  },
+  {
+   "name": "pmndrs/docs build workflow",
+   "type": "servizio o API",
+   "what": "Reusable workflow of another repository that builds the documentation site.",
+   "proof": [
+    {
+     "at": ".github/workflows/docs.yml:18",
+     "has": "pmndrs/docs/.github/workflows/build.yml@v4"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "build of the documentation site",
+   "mode": "reusable workflow call"
+  },
+  {
+   "name": "Dependabot",
+   "type": "servizio o API",
+   "what": "Proposes the major updates of the npm packages and of the GitHub Actions.",
+   "proof": [
+    {
+     "at": ".github/dependabot.yml:3",
+     "has": "package-ecosystem: 'npm'"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "dependency updates",
+   "mode": "schedule of the repository",
+   "registry": "dependabot"
+  },
+  {
+   "name": "System clipboard",
+   "type": "dispositivo",
+   "what": "Clipboard of the visitor's computer, written through the browser.",
+   "proof": [
+    {
+     "at": "examples/demo/src/utils/copy-to-clipboard.js:2",
+     "has": "navigator.clipboard.writeText"
+    }
+   ],
+   "position": "external"
   }
  ],
  "flows": [
@@ -202,31 +648,56 @@
     "funzionale"
    ],
    "nodes": [
-    "Application developer",
+    "React binding",
     "Vanilla store",
-    "React binding"
+    "Application developer",
+    "Store state"
    ],
    "entries": [
     {
      "node": "Application developer",
      "kind": "comando",
-     "what": "Changes application state."
+     "what": "Reads a slice of the store in a component, then changes the state."
     }
    ],
    "effects": [
     {
      "node": "React binding",
-     "what": "React re-reads the selected snapshot for the component."
+     "what": "React re-reads the selected snapshot and renders the component when the slice changed; an update that leaves the same state notifies nobody."
     }
    ],
    "arrows": [
     {
      "from": "Application developer",
+     "to": "React binding",
+     "kind": "chiama",
+     "data": "Component that reads a slice with a selector",
+     "cite": "README.md:49",
+     "has": "useBearStore((state) => state.bears)"
+    },
+    {
+     "from": "React binding",
      "to": "Vanilla store",
+     "kind": "ascolta",
+     "data": "Subscribe the component through useSyncExternalStore",
+     "cite": "src/react.ts:31",
+     "has": "api.subscribe"
+    },
+    {
+     "from": "Application developer",
+     "to": "Vanilla store",
+     "kind": "chiama",
+     "data": "New state, partial state or updater",
+     "cite": "README.md:182",
+     "has": "useDogStore.setState({ paw: false })"
+    },
+    {
+     "from": "Vanilla store",
+     "to": "Store state",
      "kind": "scrive",
-     "data": "Update the store through setState",
-     "cite": "src/vanilla.ts:66",
-     "has": "const setState"
+     "data": "Merge the change, or replace the state when asked",
+     "cite": "src/vanilla.ts:78",
+     "has": "Object.assign({}, state, nextState)"
     },
     {
      "from": "Vanilla store",
@@ -237,7 +708,7 @@
      "has": "listeners.forEach("
     },
     {
-     "from": "Vanilla store",
+     "from": "Store state",
      "to": "React binding",
      "kind": "legge",
      "data": "Read the selected snapshot",
@@ -247,62 +718,131 @@
    ]
   },
   {
-   "name": "Persist and hydrate application state",
+   "name": "Listen to every change of a store outside React",
    "area": "funzioni principali",
    "types": [
     "funzionale"
    ],
    "nodes": [
     "Application developer",
-    "Persistence middleware",
-    "Application storage",
-    "Vanilla store"
+    "Vanilla store",
+    "Store state"
    ],
    "entries": [
     {
      "node": "Application developer",
      "kind": "comando",
-     "what": "Uses the persist middleware for the application store."
+     "what": "Subscribes a listener to a store, with no component."
     }
    ],
    "effects": [
     {
-     "node": "Vanilla store",
-     "what": "The store holds the restored state."
+     "node": "Application developer",
+     "what": "The listener receives the new and the previous state at every actual change, until it is unsubscribed."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Vanilla store",
+     "kind": "ascolta",
+     "data": "Listener",
+     "cite": "README.md:180",
+     "has": "useDogStore.subscribe(console.log)"
+    },
+    {
+     "from": "Application developer",
+     "to": "Vanilla store",
+     "kind": "chiama",
+     "data": "State change",
+     "cite": "README.md:182",
+     "has": "useDogStore.setState({ paw: false })"
+    },
+    {
+     "from": "Vanilla store",
+     "to": "Store state",
+     "kind": "scrive",
+     "data": "New state",
+     "cite": "src/vanilla.ts:78",
+     "has": "Object.assign({}, state, nextState)"
+    },
+    {
+     "from": "Vanilla store",
+     "to": "Application developer",
+     "kind": "invia",
+     "data": "New and previous state",
+     "cite": "src/vanilla.ts:79",
+     "has": "listener(state, previousState)"
+    }
+   ]
+  },
+  {
+   "name": "Persist a state update",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Application developer",
+    "Persistence middleware",
+    "Vanilla store",
+    "Store state",
+    "Application storage"
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "comando",
+     "what": "Updates a store wrapped with the persist middleware."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application storage",
+     "what": "Holds the selected state and its version under the name of the store."
     }
    ],
    "arrows": [
     {
      "from": "Application developer",
      "to": "Persistence middleware",
-     "kind": "attiva",
-     "data": "Wrap store updates to persist the new state",
-     "cite": "src/middleware/persist.ts:220",
-     "has": "api.setState ="
+     "kind": "chiama",
+     "data": "State change of a persisted store",
+     "cite": "README.md:304",
+     "has": "set({ fishes: get().fishes + 1 })"
+    },
+    {
+     "from": "Persistence middleware",
+     "to": "Vanilla store",
+     "kind": "chiama",
+     "data": "Apply the update",
+     "cite": "src/middleware/persist.ts:227",
+     "has": "set(...(args"
+    },
+    {
+     "from": "Vanilla store",
+     "to": "Store state",
+     "kind": "scrive",
+     "data": "New state",
+     "cite": "src/vanilla.ts:78",
+     "has": "Object.assign({}, state, nextState)"
+    },
+    {
+     "from": "Store state",
+     "to": "Persistence middleware",
+     "kind": "legge",
+     "data": "State to persist, filtered by partialize",
+     "cite": "src/middleware/persist.ts:211",
+     "has": "options.partialize({ ...get() })"
     },
     {
      "from": "Persistence middleware",
      "to": "Application storage",
      "kind": "scrive",
-     "data": "Write the selected state under the configured key",
+     "data": "Write the selected state and its version under the configured key",
      "cite": "src/middleware/persist.ts:212",
      "has": "setItem(options.name"
-    },
-    {
-     "from": "Application storage",
-     "to": "Persistence middleware",
-     "kind": "legge",
-     "data": "Read state on hydration",
-     "cite": "src/middleware/persist.ts:259",
-     "has": "storage.getItem.bind(storage)"
-    },
-    {
-     "from": "Persistence middleware",
-     "to": "Vanilla store",
-     "kind": "scrive",
-     "data": "Replace current state after merging the stored snapshot",
-     "cite": "src/middleware/persist.ts:296",
-     "has": "set(stateFromStorage as S, true)"
     }
    ]
   },
@@ -310,7 +850,7 @@
    "name": "Start the Vite demo",
    "area": "esercizio",
    "types": [
-    "funzionale"
+    "operativo"
    ],
    "nodes": [
     "Application developer",
@@ -334,7 +874,7 @@
      "from": "Application developer",
      "to": "Vite demo",
      "kind": "attiva",
-     "data": "Start the large demo development server",
+     "data": "Start the demo development server",
      "cite": "examples/demo/package.json:7",
      "has": "vite"
     }
@@ -344,7 +884,7 @@
    "name": "Start the Vite starter",
    "area": "esercizio",
    "types": [
-    "funzionale"
+    "operativo"
    ],
    "nodes": [
     "Application developer",
@@ -369,7 +909,7 @@
      "from": "Application developer",
      "to": "Vite starter",
      "kind": "attiva",
-     "data": "Start the small starter development server",
+     "data": "Start the starter development server",
      "cite": "examples/starter/README.md:15",
      "has": "pnpm dev"
     },
@@ -390,12 +930,12 @@
     "funzionale"
    ],
    "nodes": [
-    "Application developer",
+    "Example visitor",
     "Vite starter"
    ],
    "entries": [
     {
-     "node": "Application developer",
+     "node": "Example visitor",
      "kind": "controllo dell'interfaccia",
      "what": "Click the increment button."
     }
@@ -408,12 +948,28 @@
    ],
    "arrows": [
     {
-     "from": "Application developer",
+     "from": "Example visitor",
      "to": "Vite starter",
-     "kind": "chiama",
+     "kind": "attiva",
      "data": "Increment the starter counter with its subscribed handler",
      "cite": "examples/starter/src/index.tsx:28",
      "has": "onClick={inc}"
+    },
+    {
+     "from": "Vite starter",
+     "to": "Vite starter",
+     "kind": "trasforma",
+     "data": "Add one to the count of the store",
+     "cite": "examples/starter/src/index.tsx:16",
+     "has": "count: state.count + 1"
+    },
+    {
+     "from": "Vite starter",
+     "to": "Example visitor",
+     "kind": "invia",
+     "data": "New count",
+     "cite": "examples/starter/src/index.tsx:25",
+     "has": "{count}"
     }
    ]
   },
@@ -424,15 +980,17 @@
     "devops"
    ],
    "nodes": [
+    "Maintainer",
+    "GitHub",
     "Release workflow",
-    "Zustand",
+    "Package build",
     "npm registry"
    ],
    "entries": [
     {
-     "node": "Release workflow",
+     "node": "Maintainer",
      "kind": "evento del repository",
-     "what": "A release is published."
+     "what": "Publishes a release on GitHub."
     }
    ],
    "effects": [
@@ -443,15 +1001,31 @@
    ],
    "arrows": [
     {
+     "from": "Maintainer",
+     "to": "GitHub",
+     "kind": "attiva",
+     "data": "Published release",
+     "cite": ".github/workflows/publish.yml:4",
+     "has": "release:"
+    },
+    {
+     "from": "GitHub",
+     "to": "Release workflow",
+     "kind": "attiva",
+     "data": "Release event",
+     "cite": ".github/workflows/publish.yml:5",
+     "has": "types: [published]"
+    },
+    {
      "from": "Release workflow",
-     "to": "Zustand",
+     "to": "Package build",
      "kind": "attiva",
      "data": "Build the distribution",
      "cite": ".github/workflows/publish.yml:27",
      "has": "pnpm run build"
     },
     {
-     "from": "Zustand",
+     "from": "Release workflow",
      "to": "npm registry",
      "kind": "invia",
      "data": "Publish dist to npm",
@@ -490,9 +1064,9 @@
      "from": "Application developer",
      "to": "DevTools middleware",
      "kind": "chiama",
-     "data": "Invoke the wrapped setter",
-     "cite": "src/middleware/devtools.ts:267",
-     "has": "api.setState ="
+     "data": "State change, with an optional action name",
+     "cite": "README.md:409",
+     "has": "eatFish: () => set("
     },
     {
      "from": "DevTools middleware",
@@ -517,6 +1091,2033 @@
      "data": "Send the action and state for the untracked store",
      "cite": "src/middleware/devtools.ts:282",
      "has": "connection?.send(action, get())"
+    },
+    {
+     "from": "DevTools middleware",
+     "to": "Redux DevTools",
+     "kind": "invia",
+     "data": "Send the action and the combined state, for the stores that share a connection",
+     "cite": "src/middleware/devtools.ts:285",
+     "has": "connection?.send("
+    }
+   ]
+  },
+  {
+   "name": "Create a store bound to a React hook",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Application developer",
+    "React binding",
+    "Vanilla store",
+    "Store state"
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "comando",
+     "what": "Calls create with the function that gives the initial state and the actions."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Store state",
+     "what": "Holds the initial state."
+    },
+    {
+     "node": "Application developer",
+     "what": "Receives a hook that also has getState, setState, subscribe and getInitialState."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "React binding",
+     "kind": "chiama",
+     "data": "State creator",
+     "cite": "README.md:36",
+     "has": "create((set) => ({"
+    },
+    {
+     "from": "React binding",
+     "to": "Vanilla store",
+     "kind": "chiama",
+     "data": "Create the vanilla store with the same creator",
+     "cite": "src/react.ts:54",
+     "has": "createStore(createState)"
+    },
+    {
+     "from": "Vanilla store",
+     "to": "Store state",
+     "kind": "scrive",
+     "data": "Initial state the creator returns",
+     "cite": "src/vanilla.ts:95",
+     "has": "createState(setState, getState, api)"
+    },
+    {
+     "from": "React binding",
+     "to": "React binding",
+     "kind": "trasforma",
+     "data": "Attach the functions of the store to the hook",
+     "cite": "src/react.ts:58",
+     "has": "Object.assign(useBoundStore, api)"
+    },
+    {
+     "from": "React binding",
+     "to": "Application developer",
+     "kind": "trasferisce",
+     "data": "Hook bound to the store",
+     "cite": "src/react.ts:60",
+     "has": "return useBoundStore"
+    }
+   ]
+  },
+  {
+   "name": "Skip a render with a custom equality function",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Application developer",
+    "Equality function binding",
+    "Vanilla store"
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "comando",
+     "what": "Reads a slice with an equality function in a component."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Equality function binding",
+     "what": "Returns the previous slice while the function says it is equal, so the component does not render again."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Equality function binding",
+     "kind": "chiama",
+     "data": "Store, selector and equality function",
+     "cite": "docs/learn/guides/initialize-state-with-props.md:165",
+     "has": "useStoreWithEqualityFn(store, selector, equalityFn)"
+    },
+    {
+     "from": "Equality function binding",
+     "to": "Vanilla store",
+     "kind": "ascolta",
+     "data": "Subscribe the component",
+     "cite": "src/traditional.ts:37",
+     "has": "api.subscribe"
+    },
+    {
+     "from": "Vanilla store",
+     "to": "Equality function binding",
+     "kind": "attiva",
+     "data": "Notify listeners of the changed state",
+     "cite": "src/vanilla.ts:79",
+     "has": "listeners.forEach("
+    },
+    {
+     "from": "Vanilla store",
+     "to": "Equality function binding",
+     "kind": "legge",
+     "data": "Current state",
+     "cite": "src/traditional.ts:38",
+     "has": "api.getState"
+    },
+    {
+     "from": "Equality function binding",
+     "to": "Equality function binding",
+     "kind": "trasforma",
+     "data": "Compare the new slice with the previous one",
+     "cite": "src/traditional.ts:41",
+     "has": "equalityFn"
+    }
+   ]
+  },
+  {
+   "name": "Keep a selection that is shallow-equal",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Application developer",
+    "Shallow comparison",
+    "Store state",
+    "React binding"
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "comando",
+     "what": "Wraps with useShallow a selector that builds a new object or array."
+    }
+   ],
+   "effects": [
+    {
+     "node": "React binding",
+     "what": "Receives the previous reference while the content is the same, and does not render the component again."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Shallow comparison",
+     "kind": "chiama",
+     "data": "Selector to wrap",
+     "cite": "README.md:108",
+     "has": "useShallow((state)"
+    },
+    {
+     "from": "Store state",
+     "to": "React binding",
+     "kind": "legge",
+     "data": "State given to the wrapped selector",
+     "cite": "src/react.ts:32",
+     "has": "selector(api.getState())"
+    },
+    {
+     "from": "React binding",
+     "to": "Shallow comparison",
+     "kind": "chiama",
+     "data": "Run the wrapped selector",
+     "cite": "src/react.ts:32",
+     "has": "selector(api.getState())"
+    },
+    {
+     "from": "Shallow comparison",
+     "to": "Shallow comparison",
+     "kind": "trasforma",
+     "data": "Compare the new selection with the previous one, one level deep",
+     "cite": "src/react/shallow.ts:8",
+     "has": "shallow(prev.current, next)"
+    },
+    {
+     "from": "Shallow comparison",
+     "to": "React binding",
+     "kind": "trasferisce",
+     "data": "Previous selection when equal, else the new one",
+     "cite": "src/react/shallow.ts:9",
+     "has": "(prev.current as U)"
+    }
+   ]
+  },
+  {
+   "name": "Listen to a selected slice of the state",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Application developer",
+    "Selector subscription middleware",
+    "Vanilla store"
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "comando",
+     "what": "Subscribes with a selector and a listener outside a component."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application developer",
+     "what": "The listener receives the new and the previous slice, only when the slice changed."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Selector subscription middleware",
+     "kind": "chiama",
+     "data": "Selector, listener and options",
+     "cite": "README.md:212",
+     "has": "useDogStore.subscribe("
+    },
+    {
+     "from": "Selector subscription middleware",
+     "to": "Vanilla store",
+     "kind": "ascolta",
+     "data": "Subscribe the wrapping listener",
+     "cite": "src/middleware/subscribeWithSelector.ts:67",
+     "has": "origSubscribe(listener)"
+    },
+    {
+     "from": "Vanilla store",
+     "to": "Selector subscription middleware",
+     "kind": "attiva",
+     "data": "Notify listeners of the changed state",
+     "cite": "src/vanilla.ts:79",
+     "has": "listeners.forEach("
+    },
+    {
+     "from": "Selector subscription middleware",
+     "to": "Selector subscription middleware",
+     "kind": "trasforma",
+     "data": "Select the slice and compare it with the previous one",
+     "cite": "src/middleware/subscribeWithSelector.ts:58",
+     "has": "equalityFn(currentSlice, nextSlice)"
+    },
+    {
+     "from": "Selector subscription middleware",
+     "to": "Application developer",
+     "kind": "invia",
+     "data": "New and previous slice",
+     "cite": "src/middleware/subscribeWithSelector.ts:60",
+     "has": "optListener((currentSlice = nextSlice), previousSlice)"
+    }
+   ]
+  },
+  {
+   "name": "Update the state by mutating an Immer draft",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Application developer",
+    "Immer middleware",
+    "Vanilla store",
+    "Store state"
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "comando",
+     "what": "Calls set with a function that changes the draft."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Store state",
+     "what": "Holds a new immutable state."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Immer middleware",
+     "kind": "chiama",
+     "data": "Updater that mutates the draft",
+     "cite": "README.md:328",
+     "has": "set((state) => {"
+    },
+    {
+     "from": "Immer middleware",
+     "to": "Immer middleware",
+     "kind": "trasforma",
+     "data": "Turn the updater into an immutable one",
+     "cite": "src/middleware/immer.ts:78",
+     "has": "produce(updater as any)"
+    },
+    {
+     "from": "Immer middleware",
+     "to": "Vanilla store",
+     "kind": "chiama",
+     "data": "Set the produced state",
+     "cite": "src/middleware/immer.ts:81",
+     "has": "set(nextState, replace as any"
+    },
+    {
+     "from": "Vanilla store",
+     "to": "Store state",
+     "kind": "scrive",
+     "data": "New state",
+     "cite": "src/vanilla.ts:78",
+     "has": "Object.assign({}, state, nextState)"
+    }
+   ]
+  },
+  {
+   "name": "Dispatch an action to a reducer",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Application developer",
+    "Redux middleware",
+    "Vanilla store",
+    "Store state"
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "comando",
+     "what": "Dispatches an action."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Store state",
+     "what": "Holds the state the reducer returned."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Redux middleware",
+     "kind": "chiama",
+     "data": "Action",
+     "cite": "docs/reference/middlewares/redux.md:113",
+     "has": "personStore.dispatch({"
+    },
+    {
+     "from": "Redux middleware",
+     "to": "Vanilla store",
+     "kind": "chiama",
+     "data": "Set the state the reducer computes for the action",
+     "cite": "src/middleware/redux.ts:43",
+     "has": "reducer(state, action)"
+    },
+    {
+     "from": "Vanilla store",
+     "to": "Store state",
+     "kind": "scrive",
+     "data": "New state",
+     "cite": "src/vanilla.ts:78",
+     "has": "Object.assign({}, state, nextState)"
+    }
+   ]
+  },
+  {
+   "name": "Create a store from an initial state and its actions",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Application developer",
+    "Combine middleware",
+    "Vanilla store",
+    "Store state"
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "comando",
+     "what": "Passes the initial state and the action creator to combine."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Store state",
+     "what": "Holds the initial state and the actions together."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Combine middleware",
+     "kind": "chiama",
+     "data": "Initial state and action creator",
+     "cite": "docs/reference/middlewares/combine.md:63",
+     "has": "combine({ position"
+    },
+    {
+     "from": "Vanilla store",
+     "to": "Combine middleware",
+     "kind": "chiama",
+     "data": "Run the combined state creator",
+     "cite": "src/vanilla.ts:95",
+     "has": "createState(setState, getState, api)"
+    },
+    {
+     "from": "Combine middleware",
+     "to": "Combine middleware",
+     "kind": "trasforma",
+     "data": "Merge the initial state with the actions",
+     "cite": "src/middleware/combine.ts:14",
+     "has": "Object.assign({}, initialState"
+    },
+    {
+     "from": "Vanilla store",
+     "to": "Store state",
+     "kind": "scrive",
+     "data": "Merged initial state",
+     "cite": "src/vanilla.ts:95",
+     "has": "createState(setState, getState, api)"
+    }
+   ]
+  },
+  {
+   "name": "Render a store on the server and hydrate it",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Application developer",
+    "React binding",
+    "Vanilla store"
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "comando",
+     "what": "Renders a component that reads the store to a string, then hydrates it in the browser."
+    }
+   ],
+   "effects": [
+    {
+     "node": "React binding",
+     "what": "Server and first browser render use the same initial state, so React finds no mismatch."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "React binding",
+     "kind": "chiama",
+     "data": "Component rendered on the server",
+     "cite": "tests/ssr.test.tsx:41",
+     "has": "renderToString("
+    },
+    {
+     "from": "Vanilla store",
+     "to": "React binding",
+     "kind": "legge",
+     "data": "Initial state as the server snapshot",
+     "cite": "src/react.ts:33",
+     "has": "api.getInitialState()"
+    },
+    {
+     "from": "React binding",
+     "to": "Application developer",
+     "kind": "trasferisce",
+     "data": "Selected slice for the markup",
+     "cite": "src/react.ts:36",
+     "has": "return slice"
+    }
+   ]
+  },
+  {
+   "name": "Refuse a state update during server rendering",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Application developer",
+    "Server rendering guard",
+    "Vanilla store"
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "comando",
+     "what": "Wraps the state creator with unstable_ssrSafe and updates the store where there is no window."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application developer",
+     "what": "Receives an error; in the browser the store works as usual."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Server rendering guard",
+     "kind": "chiama",
+     "data": "State creator to guard",
+     "cite": "src/middleware.ts:17",
+     "has": "ssrSafe as unstable_ssrSafe"
+    },
+    {
+     "from": "Server rendering guard",
+     "to": "Vanilla store",
+     "kind": "scrive",
+     "data": "Replace setState with a function that throws",
+     "cite": "src/middleware/ssrSafe.ts:22",
+     "has": "api.setState = ssrSet"
+    },
+    {
+     "from": "Server rendering guard",
+     "to": "Application developer",
+     "kind": "invia",
+     "data": "Error for the refused update",
+     "cite": "src/middleware/ssrSafe.ts:20",
+     "has": "Cannot set state of Zustand store in SSR"
+    }
+   ]
+  },
+  {
+   "name": "Hydrate a store from its storage",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Application developer",
+    "Persistence middleware",
+    "Application storage",
+    "Vanilla store",
+    "Store state"
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "comando",
+     "what": "Creates a store wrapped with the persist middleware, without skipHydration."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Store state",
+     "what": "Holds the stored state merged into the initial one."
+    },
+    {
+     "node": "Application developer",
+     "what": "The onRehydrateStorage callback receives the state, or the error of a failed read."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Persistence middleware",
+     "kind": "chiama",
+     "data": "State creator, storage name and options",
+     "cite": "README.md:301",
+     "has": "persist("
+    },
+    {
+     "from": "Application storage",
+     "to": "Persistence middleware",
+     "kind": "legge",
+     "data": "Read state on hydration",
+     "cite": "src/middleware/persist.ts:259",
+     "has": "storage.getItem.bind(storage)"
+    },
+    {
+     "from": "Persistence middleware",
+     "to": "Persistence middleware",
+     "kind": "trasforma",
+     "data": "Merge the stored state with the current one",
+     "cite": "src/middleware/persist.ts:291",
+     "has": "options.merge("
+    },
+    {
+     "from": "Persistence middleware",
+     "to": "Vanilla store",
+     "kind": "chiama",
+     "data": "Replace current state after merging the stored snapshot",
+     "cite": "src/middleware/persist.ts:296",
+     "has": "set(stateFromStorage as S, true)"
+    },
+    {
+     "from": "Vanilla store",
+     "to": "Store state",
+     "kind": "scrive",
+     "data": "Hydrated state",
+     "cite": "src/vanilla.ts:77",
+     "has": "(nextState as TState)"
+    },
+    {
+     "from": "Persistence middleware",
+     "to": "Application developer",
+     "kind": "invia",
+     "data": "End of the hydration, with the state or the error",
+     "cite": "src/middleware/persist.ts:306",
+     "has": "postRehydrationCallback?.(get(), undefined)"
+    }
+   ]
+  },
+  {
+   "name": "Migrate a stored state of another version",
+   "area": "funzioni principali",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Application storage",
+    "Persistence middleware",
+    "Application developer",
+    "Vanilla store"
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "comando",
+     "what": "Changes the version option and gives a migrate function."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application storage",
+     "what": "Holds the migrated state with the new version; without a migrate function the stored state is ignored with an error in the console."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application storage",
+     "to": "Persistence middleware",
+     "kind": "legge",
+     "data": "Stored state with its version",
+     "cite": "src/middleware/persist.ts:259",
+     "has": "storage.getItem.bind(storage)"
+    },
+    {
+     "from": "Persistence middleware",
+     "to": "Application developer",
+     "kind": "chiama",
+     "data": "Stored state and version, to the migrate function",
+     "cite": "src/middleware/persist.ts:267",
+     "has": "options.migrate("
+    },
+    {
+     "from": "Application developer",
+     "to": "Persistence middleware",
+     "kind": "trasferisce",
+     "data": "Migrated state",
+     "cite": "src/middleware/persist.ts:274",
+     "has": "[true, migration]"
+    },
+    {
+     "from": "Persistence middleware",
+     "to": "Vanilla store",
+     "kind": "chiama",
+     "data": "Set the migrated state",
+     "cite": "src/middleware/persist.ts:296",
+     "has": "set(stateFromStorage as S, true)"
+    },
+    {
+     "from": "Persistence middleware",
+     "to": "Application storage",
+     "kind": "scrive",
+     "data": "Write the migrated state back",
+     "cite": "src/middleware/persist.ts:298",
+     "has": "return setItem()"
+    }
+   ]
+  },
+  {
+   "name": "Rehydrate a store on request",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Application developer",
+    "Persistence middleware",
+    "Application storage",
+    "Vanilla store"
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "comando",
+     "what": "Calls persist.rehydrate, for example after a server render with skipHydration."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Vanilla store",
+     "what": "Holds the stored state; an older hydration still in progress is dropped."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Persistence middleware",
+     "kind": "chiama",
+     "data": "Rehydration request",
+     "cite": "docs/reference/integrations/persisting-store-data.md:330",
+     "has": "persist.rehydrate()"
+    },
+    {
+     "from": "Persistence middleware",
+     "to": "Persistence middleware",
+     "kind": "trasforma",
+     "data": "Invalidate the hydration in progress",
+     "cite": "src/middleware/persist.ts:251",
+     "has": "++hydrationVersion"
+    },
+    {
+     "from": "Application storage",
+     "to": "Persistence middleware",
+     "kind": "legge",
+     "data": "Stored state",
+     "cite": "src/middleware/persist.ts:259",
+     "has": "storage.getItem.bind(storage)"
+    },
+    {
+     "from": "Persistence middleware",
+     "to": "Vanilla store",
+     "kind": "chiama",
+     "data": "Set the merged state, if no newer hydration started",
+     "cite": "src/middleware/persist.ts:296",
+     "has": "set(stateFromStorage as S, true)"
+    }
+   ]
+  },
+  {
+   "name": "Clear the stored state",
+   "area": "funzioni principali",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Application developer",
+    "Persistence middleware",
+    "Application storage"
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "comando",
+     "what": "Calls persist.clearStorage."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application storage",
+     "what": "No longer holds the key; the state in memory does not change."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Persistence middleware",
+     "kind": "chiama",
+     "data": "Request to clear",
+     "cite": "tests/persistAsync.test.tsx:1101",
+     "has": "store.persist.clearStorage()"
+    },
+    {
+     "from": "Persistence middleware",
+     "to": "Application storage",
+     "kind": "scrive",
+     "data": "Remove the key",
+     "cite": "src/middleware/persist.ts:342",
+     "has": "storage?.removeItem(options.name)"
+    }
+   ]
+  },
+  {
+   "name": "Run a store without its storage",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Persistence middleware",
+    "Application storage",
+    "Application developer",
+    "Vanilla store",
+    "Store state"
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "comando",
+     "what": "Creates and updates a persisted store where the storage does not exist, as on a server."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Store state",
+     "what": "Holds the update, which is not persisted."
+    },
+    {
+     "node": "Application developer",
+     "what": "Sees a warning in the console at every update made through set."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Persistence middleware",
+     "kind": "chiama",
+     "data": "State creator, storage name and options",
+     "cite": "README.md:301",
+     "has": "persist("
+    },
+    {
+     "from": "Persistence middleware",
+     "to": "Application storage",
+     "kind": "chiama",
+     "data": "Ask for the storage; an error leaves the store without one",
+     "cite": "src/middleware/persist.ts:37",
+     "has": "storage = getStorage()"
+    },
+    {
+     "from": "Application developer",
+     "to": "Persistence middleware",
+     "kind": "chiama",
+     "data": "State change",
+     "cite": "README.md:304",
+     "has": "set({ fishes: get().fishes + 1 })"
+    },
+    {
+     "from": "Persistence middleware",
+     "to": "Application developer",
+     "kind": "invia",
+     "data": "Warning that the item cannot be updated",
+     "cite": "src/middleware/persist.ts:200",
+     "has": "console.warn("
+    },
+    {
+     "from": "Persistence middleware",
+     "to": "Vanilla store",
+     "kind": "chiama",
+     "data": "Apply the update in memory",
+     "cite": "src/middleware/persist.ts:203",
+     "has": "set(...(args"
+    },
+    {
+     "from": "Vanilla store",
+     "to": "Store state",
+     "kind": "scrive",
+     "data": "New state",
+     "cite": "src/vanilla.ts:78",
+     "has": "Object.assign({}, state, nextState)"
+    }
+   ]
+  },
+  {
+   "name": "Increment the demo counter",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Example visitor",
+    "Demo counter"
+   ],
+   "entries": [
+    {
+     "node": "Example visitor",
+     "kind": "controllo dell'interfaccia",
+     "what": "Click the button one up."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Demo counter",
+     "what": "Displays the updated count."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Example visitor",
+     "to": "Demo counter",
+     "kind": "attiva",
+     "data": "Click",
+     "cite": "examples/demo/src/App.jsx:16",
+     "has": "onClick={inc}"
+    },
+    {
+     "from": "Demo counter",
+     "to": "Demo counter",
+     "kind": "trasforma",
+     "data": "Add one to the count of the store",
+     "cite": "examples/demo/src/App.jsx:8",
+     "has": "count: state.count + 1"
+    },
+    {
+     "from": "Demo counter",
+     "to": "Example visitor",
+     "kind": "invia",
+     "data": "New count",
+     "cite": "examples/demo/src/App.jsx:15",
+     "has": "{count}"
+    }
+   ]
+  },
+  {
+   "name": "Choose the language of the demo code",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Example visitor",
+    "Demo code panel"
+   ],
+   "entries": [
+    {
+     "node": "Example visitor",
+     "kind": "controllo dell'interfaccia",
+     "what": "Choose JavaScript or TypeScript."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Demo code panel",
+     "what": "Shows the sample in the chosen language."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Example visitor",
+     "to": "Demo code panel",
+     "kind": "attiva",
+     "data": "Chosen language",
+     "cite": "examples/demo/src/components/SnippetLang.jsx:6",
+     "has": "setLang(e.currentTarget.value)"
+    },
+    {
+     "from": "Demo code panel",
+     "to": "Demo code panel",
+     "kind": "trasforma",
+     "data": "Keep the language in the store and take its sample",
+     "cite": "examples/demo/src/components/CodePreview.jsx:10",
+     "has": "set(() => ({ lang }))"
+    },
+    {
+     "from": "Demo code panel",
+     "to": "Example visitor",
+     "kind": "invia",
+     "data": "Highlighted sample",
+     "cite": "examples/demo/src/components/CodePreview.jsx:20",
+     "has": "<Highlight"
+    }
+   ]
+  },
+  {
+   "name": "Copy the demo code",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Example visitor",
+    "Demo code panel",
+    "System clipboard"
+   ],
+   "entries": [
+    {
+     "node": "Example visitor",
+     "kind": "controllo dell'interfaccia",
+     "what": "Click the copy button."
+    }
+   ],
+   "effects": [
+    {
+     "node": "System clipboard",
+     "what": "Holds the sample."
+    },
+    {
+     "node": "Demo code panel",
+     "what": "Says Copied! for three seconds."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Example visitor",
+     "to": "Demo code panel",
+     "kind": "attiva",
+     "data": "Click",
+     "cite": "examples/demo/src/components/CopyButton.jsx:22",
+     "has": "onClick={handleCopy}"
+    },
+    {
+     "from": "Demo code panel",
+     "to": "System clipboard",
+     "kind": "scrive",
+     "data": "Text of the sample",
+     "cite": "examples/demo/src/utils/copy-to-clipboard.js:2",
+     "has": "navigator.clipboard.writeText(str)"
+    },
+    {
+     "from": "Demo code panel",
+     "to": "Example visitor",
+     "kind": "invia",
+     "data": "Confirmation",
+     "cite": "examples/demo/src/components/CopyButton.jsx:24",
+     "has": "'Copied!'"
+    }
+   ]
+  },
+  {
+   "name": "Move the demo scene with the pointer",
+   "area": "funzioni principali",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Example visitor",
+    "Demo scene"
+   ],
+   "entries": [
+    {
+     "node": "Example visitor",
+     "kind": "controllo dell'interfaccia",
+     "what": "Moves the pointer on the page."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Demo scene",
+     "what": "Tilts its layers towards the pointer."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Example visitor",
+     "to": "Demo scene",
+     "kind": "attiva",
+     "data": "Pointer position",
+     "cite": "examples/demo/src/components/Scene.jsx:209",
+     "has": "state.pointer.set("
+    },
+    {
+     "from": "Demo scene",
+     "to": "Demo scene",
+     "kind": "trasforma",
+     "data": "Ease the position and the rotation of the layers at every frame",
+     "cite": "examples/demo/src/components/Scene.jsx:71",
+     "has": "MathUtils.lerp("
+    },
+    {
+     "from": "Demo scene",
+     "to": "Example visitor",
+     "kind": "invia",
+     "data": "Layers at the new position",
+     "cite": "examples/demo/src/components/Scene.jsx:116",
+     "has": "movement={movement}"
+    }
+   ]
+  },
+  {
+   "name": "Show a still image when the demo scene cannot start",
+   "area": "funzioni principali",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Example visitor",
+    "Demo scene"
+   ],
+   "entries": [
+    {
+     "node": "Example visitor",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens the demo in a browser where the 3D canvas fails to start."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Example visitor",
+     "what": "Sees the picture of the scene instead of the canvas."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Example visitor",
+     "to": "Demo scene",
+     "kind": "attiva",
+     "data": "Page opened",
+     "cite": "examples/demo/src/App.jsx:24",
+     "has": "<Scene />"
+    },
+    {
+     "from": "Demo scene",
+     "to": "Demo scene",
+     "kind": "trasforma",
+     "data": "Keep the error the canvas raised while starting",
+     "cite": "examples/demo/src/components/Scene.jsx:228",
+     "has": "onError?.(e)"
+    },
+    {
+     "from": "Demo scene",
+     "to": "Example visitor",
+     "kind": "invia",
+     "data": "Still image",
+     "cite": "examples/demo/src/components/Scene.jsx:182",
+     "has": "<FallbackScene />"
+    }
+   ]
+  },
+  {
+   "name": "Connect a store to Redux DevTools",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Application developer",
+    "DevTools middleware",
+    "Redux DevTools"
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "comando",
+     "what": "Creates a store wrapped with the devtools middleware."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Redux DevTools",
+     "what": "Shows the store with its initial state; without the extension, or in production by default, the store works with no connection."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "DevTools middleware",
+     "kind": "chiama",
+     "data": "State creator and options",
+     "cite": "README.md:374",
+     "has": "create(devtools((set) => ...))"
+    },
+    {
+     "from": "DevTools middleware",
+     "to": "Redux DevTools",
+     "kind": "chiama",
+     "data": "Open a connection, or join the one of the same name",
+     "cite": "src/middleware/devtools.ts:189",
+     "has": "extensionConnector.connect("
+    },
+    {
+     "from": "DevTools middleware",
+     "to": "Redux DevTools",
+     "kind": "invia",
+     "data": "Initial state",
+     "cite": "src/middleware/devtools.ts:345",
+     "has": "connection?.init(initialState)"
+    },
+    {
+     "from": "DevTools middleware",
+     "to": "Redux DevTools",
+     "kind": "ascolta",
+     "data": "Messages of the extension",
+     "cite": "src/middleware/devtools.ts:386",
+     "has": ".subscribe((message)"
+    }
+   ]
+  },
+  {
+   "name": "Restore a state from Redux DevTools",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Redux DevTools",
+    "DevTools middleware",
+    "Vanilla store"
+   ],
+   "entries": [
+    {
+     "node": "Redux DevTools",
+     "kind": "messaggio",
+     "what": "The developer resets, rolls back, jumps to an action or imports a history in the extension."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Vanilla store",
+     "what": "Holds the chosen state; the change is not sent back as a new action."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Redux DevTools",
+     "to": "DevTools middleware",
+     "kind": "invia",
+     "data": "Message DISPATCH with the state as text",
+     "cite": "src/middleware/devtools.ts:386",
+     "has": ".subscribe((message)"
+    },
+    {
+     "from": "DevTools middleware",
+     "to": "DevTools middleware",
+     "kind": "trasforma",
+     "data": "Parse the state; a malformed one is logged and ignored",
+     "cite": "src/middleware/devtools.ts:571",
+     "has": "JSON.parse(stringified, reviver)"
+    },
+    {
+     "from": "DevTools middleware",
+     "to": "Vanilla store",
+     "kind": "chiama",
+     "data": "Set the state with the recording off",
+     "cite": "src/middleware/devtools.ts:316",
+     "has": "set(...(a"
+    },
+    {
+     "from": "DevTools middleware",
+     "to": "Redux DevTools",
+     "kind": "invia",
+     "data": "Restart the history after a rollback",
+     "cite": "src/middleware/devtools.ts:514",
+     "has": "connection?.init(api.getState())"
+    }
+   ]
+  },
+  {
+   "name": "Pause the recording from Redux DevTools",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Redux DevTools",
+    "DevTools middleware",
+    "Vanilla store"
+   ],
+   "entries": [
+    {
+     "node": "Redux DevTools",
+     "kind": "messaggio",
+     "what": "The developer pauses the recording in the extension, or starts it again."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Redux DevTools",
+     "what": "Receives no action while the recording is off; the store keeps updating."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Redux DevTools",
+     "to": "DevTools middleware",
+     "kind": "invia",
+     "data": "Message PAUSE_RECORDING",
+     "cite": "src/middleware/devtools.ts:553",
+     "has": "'PAUSE_RECORDING'"
+    },
+    {
+     "from": "DevTools middleware",
+     "to": "DevTools middleware",
+     "kind": "trasforma",
+     "data": "Turn the recording off or on",
+     "cite": "src/middleware/devtools.ts:554",
+     "has": "isRecording = !isRecording"
+    },
+    {
+     "from": "DevTools middleware",
+     "to": "Vanilla store",
+     "kind": "chiama",
+     "data": "Update the store at the next change",
+     "cite": "src/middleware/devtools.ts:268",
+     "has": "set(state, replace"
+    },
+    {
+     "from": "DevTools middleware",
+     "to": "DevTools middleware",
+     "kind": "trasforma",
+     "data": "Skip the send while the recording is off",
+     "cite": "src/middleware/devtools.ts:269",
+     "has": "if (!isRecording) return r"
+    }
+   ]
+  },
+  {
+   "name": "Run an action written in Redux DevTools",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Redux DevTools",
+    "DevTools middleware",
+    "Redux middleware",
+    "Application developer",
+    "Vanilla store"
+   ],
+   "entries": [
+    {
+     "node": "Redux DevTools",
+     "kind": "messaggio",
+     "what": "The developer dispatches a custom action or picks one in the list."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Redux middleware",
+     "what": "A store with a reducer receives the action."
+    },
+    {
+     "node": "Application developer",
+     "what": "In the other stores, the function of the state with that name runs, if the actionCreators option allows it; an unknown one is logged."
+    },
+    {
+     "node": "Vanilla store",
+     "what": "Holds the state of a __setState action."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Redux DevTools",
+     "to": "DevTools middleware",
+     "kind": "invia",
+     "data": "Message ACTION",
+     "cite": "src/middleware/devtools.ts:386",
+     "has": ".subscribe((message)"
+    },
+    {
+     "from": "DevTools middleware",
+     "to": "DevTools middleware",
+     "kind": "trasforma",
+     "data": "Parse the JSON action",
+     "cite": "src/middleware/devtools.ts:422",
+     "has": "JSON.parse(message.payload, reviver)"
+    },
+    {
+     "from": "DevTools middleware",
+     "to": "Redux middleware",
+     "kind": "chiama",
+     "data": "Dispatch the action to the reducer",
+     "cite": "src/middleware/devtools.ts:481",
+     "has": "api.dispatch(action)"
+    },
+    {
+     "from": "DevTools middleware",
+     "to": "Application developer",
+     "kind": "chiama",
+     "data": "Run the action creator picked in the list, with the typed arguments",
+     "cite": "src/middleware/devtools.ts:413",
+     "has": "actionCreator.func(...args)"
+    },
+    {
+     "from": "DevTools middleware",
+     "to": "Application developer",
+     "kind": "chiama",
+     "data": "Run the action creator a custom JSON action names",
+     "cite": "src/middleware/devtools.ts:488",
+     "has": "actionCreator.func("
+    },
+    {
+     "from": "DevTools middleware",
+     "to": "Vanilla store",
+     "kind": "chiama",
+     "data": "Set the state a __setState action carries, with the recording off",
+     "cite": "src/middleware/devtools.ts:455",
+     "has": "setStateFromDevtools(action.state"
+    }
+   ]
+  },
+  {
+   "name": "Disconnect a store from Redux DevTools",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Application developer",
+    "DevTools middleware",
+    "Redux DevTools"
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "comando",
+     "what": "Calls devtools.cleanup on a store no longer used."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Redux DevTools",
+     "what": "Loses the connection once its last store is gone."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "DevTools middleware",
+     "kind": "chiama",
+     "data": "Request to disconnect",
+     "cite": "docs/reference/middlewares/devtools.md:295",
+     "has": "useStore.devtools.cleanup()"
+    },
+    {
+     "from": "DevTools middleware",
+     "to": "DevTools middleware",
+     "kind": "trasforma",
+     "data": "Remove the store from the shared connection",
+     "cite": "src/middleware/devtools.ts:302",
+     "has": "removeStoreFromTrackedConnections("
+    },
+    {
+     "from": "DevTools middleware",
+     "to": "Redux DevTools",
+     "kind": "chiama",
+     "data": "Close the connection",
+     "cite": "src/middleware/devtools.ts:308",
+     "has": ".unsubscribe()"
+    }
+   ]
+  },
+  {
+   "name": "Build the package",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Contributor",
+    "Package build",
+    "Vanilla store"
+   ],
+   "entries": [
+    {
+     "node": "Contributor",
+     "kind": "comando",
+     "what": "Runs pnpm run build."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Package build",
+     "what": "The folder dist holds the publishable package."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "Package build",
+     "kind": "attiva",
+     "data": "Build command",
+     "cite": "CONTRIBUTING.md:61",
+     "has": "pnpm run build"
+    },
+    {
+     "from": "Vanilla store",
+     "to": "Package build",
+     "kind": "legge",
+     "data": "Source of the entry point, as of the other eight",
+     "cite": "package.json:67",
+     "has": "--config-vanilla"
+    },
+    {
+     "from": "Package build",
+     "to": "Package build",
+     "kind": "trasforma",
+     "data": "Bundle each entry point in CommonJS and ES modules",
+     "cite": "rollup.config.mjs:102",
+     "has": "createCommonJSConfig(`src/${c}.ts`"
+    },
+    {
+     "from": "Package build",
+     "to": "Package build",
+     "kind": "trasforma",
+     "data": "Copy the declarations and write the public package.json in dist",
+     "cite": "package.json:85",
+     "has": "this.private=false"
+    }
+   ]
+  },
+  {
+   "name": "Check a change on the contributor's computer",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Contributor",
+    "Test suite",
+    "Vanilla store"
+   ],
+   "entries": [
+    {
+     "node": "Contributor",
+     "kind": "comando",
+     "what": "Runs pnpm run test."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Contributor",
+     "what": "Reads which checks and tests passed or failed."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "Test suite",
+     "kind": "attiva",
+     "data": "Test command",
+     "cite": "CONTRIBUTING.md:62",
+     "has": "pnpm run test"
+    },
+    {
+     "from": "Test suite",
+     "to": "Vanilla store",
+     "kind": "chiama",
+     "data": "Create and update stores of the source files",
+     "cite": "tests/vanilla/basic.test.ts:15",
+     "has": "createStore("
+    },
+    {
+     "from": "Test suite",
+     "to": "Contributor",
+     "kind": "invia",
+     "data": "Report of the run",
+     "cite": "vitest.config.mts:20",
+     "has": "['default']"
+    }
+   ]
+  },
+  {
+   "name": "Check a change",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Check workflows",
+    "Test suite",
+    "Package build"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A push to main, or a pull request opened or updated."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Check workflows",
+     "what": "Pass or fail of the format, the types, the lint, the tests and the build."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Check workflows",
+     "kind": "attiva",
+     "data": "Push or pull request",
+     "cite": ".github/workflows/test.yml:3",
+     "has": "on:"
+    },
+    {
+     "from": "Check workflows",
+     "to": "Test suite",
+     "kind": "attiva",
+     "data": "Type check of the tests",
+     "cite": ".github/workflows/test.yml:26",
+     "has": "pnpm run test:types"
+    },
+    {
+     "from": "Check workflows",
+     "to": "Test suite",
+     "kind": "attiva",
+     "data": "Vitest suite against the sources",
+     "cite": ".github/workflows/test.yml:28",
+     "has": "pnpm run test:spec"
+    },
+    {
+     "from": "Check workflows",
+     "to": "Package build",
+     "kind": "attiva",
+     "data": "Build",
+     "cite": ".github/workflows/test.yml:29",
+     "has": "pnpm run build"
+    }
+   ]
+  },
+  {
+   "name": "Test the built files",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Check workflows",
+    "Package build",
+    "Test suite"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A push to main, or a pull request opened or updated."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Check workflows",
+     "what": "Pass or fail of the suite on the CommonJS and on the ES module files."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Check workflows",
+     "kind": "attiva",
+     "data": "Push or pull request",
+     "cite": ".github/workflows/test-multiple-builds.yml:3",
+     "has": "on:"
+    },
+    {
+     "from": "Check workflows",
+     "to": "Package build",
+     "kind": "attiva",
+     "data": "Build",
+     "cite": ".github/workflows/test-multiple-builds.yml:30",
+     "has": "pnpm run build"
+    },
+    {
+     "from": "Check workflows",
+     "to": "Test suite",
+     "kind": "scrive",
+     "data": "Point the aliases of the suite to dist",
+     "cite": ".github/workflows/test-multiple-builds.yml:44",
+     "has": "vitest.config.mts"
+    },
+    {
+     "from": "Check workflows",
+     "to": "Test suite",
+     "kind": "attiva",
+     "data": "Vitest suite against dist",
+     "cite": ".github/workflows/test-multiple-builds.yml:54",
+     "has": "pnpm run test:spec"
+    }
+   ]
+  },
+  {
+   "name": "Test the supported React versions",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Check workflows",
+    "npm registry",
+    "Test suite"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A push to main, or a pull request opened or updated."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Check workflows",
+     "what": "Pass or fail of the suite for each of the nine versions."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Check workflows",
+     "kind": "attiva",
+     "data": "Push or pull request",
+     "cite": ".github/workflows/test-multiple-versions.yml:3",
+     "has": "on:"
+    },
+    {
+     "from": "npm registry",
+     "to": "Check workflows",
+     "kind": "trasferisce",
+     "data": "React version of the matrix",
+     "cite": ".github/workflows/test-multiple-versions.yml:40",
+     "has": "pnpm add -D react@$REACT_VER"
+    },
+    {
+     "from": "Check workflows",
+     "to": "Test suite",
+     "kind": "attiva",
+     "data": "Vitest suite",
+     "cite": ".github/workflows/test-multiple-versions.yml:41",
+     "has": "pnpm run test:spec"
+    }
+   ]
+  },
+  {
+   "name": "Check the types with older TypeScript versions",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Check workflows",
+    "Package build",
+    "npm registry",
+    "Test suite"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A push to main, or a pull request opened or updated."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Check workflows",
+     "what": "Pass or fail of the type check for each of the fifteen versions."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Check workflows",
+     "kind": "attiva",
+     "data": "Push or pull request",
+     "cite": ".github/workflows/test-old-typescript.yml:3",
+     "has": "on:"
+    },
+    {
+     "from": "Check workflows",
+     "to": "Package build",
+     "kind": "attiva",
+     "data": "Build with the current version",
+     "cite": ".github/workflows/test-old-typescript.yml:44",
+     "has": "pnpm run build"
+    },
+    {
+     "from": "npm registry",
+     "to": "Check workflows",
+     "kind": "trasferisce",
+     "data": "TypeScript version of the matrix",
+     "cite": ".github/workflows/test-old-typescript.yml:66",
+     "has": "pnpm add -D typescript@$TS_VER"
+    },
+    {
+     "from": "Check workflows",
+     "to": "Test suite",
+     "kind": "attiva",
+     "data": "Type check of the tests",
+     "cite": ".github/workflows/test-old-typescript.yml:70",
+     "has": "pnpm run test:types"
+    }
+   ]
+  },
+  {
+   "name": "Report the package size on a pull request",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Bundle size workflow",
+    "Package build",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A pull request is opened or updated."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "The pull request has a comment with the compressed sizes."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Bundle size workflow",
+     "kind": "attiva",
+     "data": "Pull request",
+     "cite": ".github/workflows/compressed-size.yml:4",
+     "has": "pull_request:"
+    },
+    {
+     "from": "Package build",
+     "to": "Bundle size workflow",
+     "kind": "legge",
+     "data": "Built .js and .mjs files",
+     "cite": ".github/workflows/compressed-size.yml:27",
+     "has": "./dist/**/*.{js,mjs}"
+    },
+    {
+     "from": "Bundle size workflow",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Compressed sizes of the built files",
+     "cite": ".github/workflows/compressed-size.yml:25",
+     "has": "preactjs/compressed-size-action"
+    }
+   ]
+  },
+  {
+   "name": "Publish a preview of a commit",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Preview workflow",
+    "Package build",
+    "Vite demo",
+    "Vite starter",
+    "pkg.pr.new"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A push to main, or a pull request opened or updated."
+    }
+   ],
+   "effects": [
+    {
+     "node": "pkg.pr.new",
+     "what": "Holds the package of the commit and the examples as templates."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Preview workflow",
+     "kind": "attiva",
+     "data": "Push or pull request",
+     "cite": ".github/workflows/preview-release.yml:3",
+     "has": "on:"
+    },
+    {
+     "from": "Preview workflow",
+     "to": "Package build",
+     "kind": "attiva",
+     "data": "Build",
+     "cite": ".github/workflows/preview-release.yml:28",
+     "has": "pnpm run build"
+    },
+    {
+     "from": "Vite demo",
+     "to": "Preview workflow",
+     "kind": "legge",
+     "data": "Example template",
+     "cite": ".github/workflows/preview-release.yml:29",
+     "has": "--template './examples/*'"
+    },
+    {
+     "from": "Vite starter",
+     "to": "Preview workflow",
+     "kind": "legge",
+     "data": "Example template",
+     "cite": ".github/workflows/preview-release.yml:29",
+     "has": "--template './examples/*'"
+    },
+    {
+     "from": "Preview workflow",
+     "to": "pkg.pr.new",
+     "kind": "invia",
+     "data": "Package in dist and templates",
+     "cite": ".github/workflows/preview-release.yml:29",
+     "has": "pkg-pr-new publish './dist'"
+    }
+   ]
+  },
+  {
+   "name": "Deploy the documentation site",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Documentation workflow",
+    "pmndrs/docs build workflow",
+    "Documentation pages",
+    "Github Pages"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A push to main, or a start by hand."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Pages",
+     "what": "Serves the new documentation."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Documentation workflow",
+     "kind": "attiva",
+     "data": "Push or start by hand",
+     "cite": ".github/workflows/docs.yml:3",
+     "has": "on:"
+    },
+    {
+     "from": "Documentation workflow",
+     "to": "pmndrs/docs build workflow",
+     "kind": "chiama",
+     "data": "Folder, name, first page, icon and logo of the site",
+     "cite": ".github/workflows/docs.yml:18",
+     "has": "pmndrs/docs/.github/workflows/build.yml@v4"
+    },
+    {
+     "from": "Documentation pages",
+     "to": "pmndrs/docs build workflow",
+     "kind": "legge",
+     "data": "Markdown pages",
+     "cite": ".github/workflows/docs.yml:20",
+     "has": "mdx: 'docs'"
+    },
+    {
+     "from": "Documentation workflow",
+     "to": "Github Pages",
+     "kind": "invia",
+     "data": "Built site",
+     "cite": ".github/workflows/docs.yml:43",
+     "has": "actions/deploy-pages"
+    }
+   ]
+  },
+  {
+   "name": "Propose a major dependency update",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Zustand",
+    "Dependabot",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Dependabot",
+     "kind": "orario",
+     "what": "Every day for the npm packages, every week for the GitHub Actions."
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Has a pull request for a major version; minor and patch versions are ignored."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Zustand",
+     "to": "Dependabot",
+     "kind": "legge",
+     "data": "Declared versions in the root folder",
+     "cite": ".github/dependabot.yml:4",
+     "has": "directory: '/'"
+    },
+    {
+     "from": "Dependabot",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Pull request with the update",
+     "cite": ".github/dependabot.yml:3",
+     "has": "package-ecosystem: 'npm'"
     }
    ]
   }
@@ -575,7 +3176,11 @@
  "gaps": [
   {
    "what": "Repository has no docs server package.",
-   "why": "Local preview is provided by the separate pmndrs/docs repository documented in CONTRIBUTING.md."
+   "why": "The docs folder holds only Markdown and two images. The site is built by the workflow of the separate pmndrs/docs repository (.github/workflows/docs.yml:18), and CONTRIBUTING.md:80 asks to clone that repository for a local preview."
+  },
+  {
+   "what": "Where the demo at zustand-demo.pmnd.rs is deployed from",
+   "why": "README.md:21 and examples/starter/src/index.tsx:39 link the address, but no workflow and no hosting file builds or deploys examples/demo: the eight workflows and the tracked configuration files were read. It is a setting outside the repository."
   }
  ]
 }

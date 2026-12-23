@@ -2,8 +2,37 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "nx-examples",
   "commit": "5be502c280a451cf73b790da688442cf755cd372",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
+    {
+      "kind": "prepares",
+      "unit": "nx-example",
+      "root": ".",
+      "argv": [
+        "sh",
+        "-c",
+        "curl -fsSL https://mise.run | MISE_VERSION=v2025.12.2 sh"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".circleci/config.yml:28",
+      "has": "curl -fsSL https://mise.run | MISE_VERSION=v2025.12.2 sh",
+      "needs": {
+        "env": [
+          {
+            "name": "MISE_VERSION",
+            "at": ".circleci/config.yml:28"
+          },
+          {
+            "name": "BASH_ENV",
+            "at": ".circleci/config.yml:29"
+          }
+        ]
+      },
+      "what": "Downloads and installs the pinned mise version in the CircleCI job; the next line of the same step puts it on the PATH of the later steps.",
+      "in_daodan": "not measured"
+    },
     {
       "kind": "prepares",
       "unit": "nx-example",
@@ -40,12 +69,6 @@
       "has": "\"$HOME/.local/bin/mise\" install",
       "configured_in": "mise.toml:7",
       "needs": {
-        "env": [
-          {
-            "name": "MISE_VERSION",
-            "at": ".circleci/config.yml:28"
-          }
-        ],
         "files": [
           {
             "name": "mise.toml",
@@ -57,8 +80,22 @@
           }
         ]
       },
-      "what": "Installs pinned Node.js 26.13.0, .NET 10 SDK, and Corepack via mise in CircleCI.",
-      "in_daodan": "not measured"
+      "what": "Installs the toolchain of mise.toml: Node.js 26.13.0 (from .node-version), the .NET 10 SDK and Corepack. CircleCI runs it as a command, the Nx Cloud agents through the install-mise step.",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".nx/workflows/agents.yaml:46"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sh",
+            "-c",
+            "curl -fsSL https://mise.run | MISE_VERSION=v2025.12.2 sh"
+          ],
+          "declared_in": ".circleci/config.yml:28"
+        }
+      ]
     },
     {
       "kind": "prepares",
@@ -154,7 +191,79 @@
         ]
       },
       "what": "Installs all Yarn Berry workspace dependencies into node_modules.",
-      "note": "CircleCI runs this via the circleci/node@5.3.0 node/install-packages orb step with pkg-manager: yarn (.circleci/config.yml:36-37).",
+      "note": "CircleCI runs it through the node/install-packages step of the circleci/node@5.3.0 orb with pkg-manager: yarn (.circleci/config.yml:36-37), the Nx Cloud agents through the install-node-modules step.",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".circleci/config.yml:36",
+        ".nx/workflows/agents.yaml:55"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "nx-example",
+      "targets": [
+        "@nx-example/products-e2e",
+        "@nx-example/cart-e2e"
+      ],
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "nx-cloud",
+        "type": "nrwl/nx-cloud-workflows/v5/workflow-steps/install-browsers/main.yaml",
+        "template": "linux-medium-js-dotnet"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".nx/workflows/agents.yaml:58",
+      "has": "workflow-steps/install-browsers/main.yaml",
+      "what": "Installs the browser binaries the Cypress suites need on an Nx Cloud agent, when the restored cache does not hold them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "nx-example",
+      "targets": [
+        "@nx-example/products-e2e",
+        "@nx-example/cart-e2e"
+      ],
+      "root": ".",
+      "argv": [
+        "sh",
+        "-c",
+        "nohup Xvfb :99 -screen 0 1280x1024x24 >/tmp/xvfb.log 2>&1 &"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".nx/workflows/agents.yaml:73",
+      "has": "nohup Xvfb :99 -screen 0 1280x1024x24",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update",
+            "-qq"
+          ],
+          "declared_in": ".nx/workflows/agents.yaml:71"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "install",
+            "-y",
+            "-qq",
+            "xvfb",
+            "x11-utils"
+          ],
+          "declared_in": ".nx/workflows/agents.yaml:72"
+        }
+      ],
+      "platform": "linux",
+      "what": "Installs and starts one shared X display on an Nx Cloud agent for the Cypress tasks that run side by side; the step then waits up to 30 seconds for the display and fails without it.",
       "in_daodan": "not measured"
     },
     {
@@ -191,7 +300,10 @@
         "@nx-example/shared-product-types",
         "@nx-example/shared-product-data",
         "@nx-example/shared-product-state",
+        "@nx-example/shared-cart-state",
+        "@nx-example/cart-cart-page",
         "@nx-example/products-home-page",
+        "@nx-example/products-product-detail-page",
         "@nx-example/products",
         "@nx-example/cart"
       ],
@@ -244,7 +356,10 @@
         "@nx-example/shared-product-types",
         "@nx-example/shared-product-data",
         "@nx-example/shared-product-state",
+        "@nx-example/shared-cart-state",
+        "@nx-example/cart-cart-page",
         "@nx-example/products-home-page",
+        "@nx-example/products-product-detail-page",
         "@nx-example/products",
         "@nx-example/cart"
       ],
@@ -268,7 +383,10 @@
         ]
       },
       "what": "Runs the Nx codegen target for shared-product-types after building upstream ProductsApi (^build).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "libs/shared/product/types/src/index.ts:2"
+      ]
     },
     {
       "kind": "tests",
@@ -288,7 +406,6 @@
       ],
       "shell": true,
       "runner": "nx",
-      "scope": "integration",
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".circleci/config.yml:44",
@@ -309,6 +426,14 @@
             "enable"
           ],
           "declared_in": ".circleci/config.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "install"
+          ],
+          "declared_in": ".circleci/config.yml:36"
         }
       ],
       "needs": {
@@ -342,7 +467,7 @@
     },
     {
       "kind": "starts",
-      "unit": null,
+      "unit": "@nx-example/products",
       "interface": "Products web application",
       "surface": "web",
       "root": ".",
@@ -357,12 +482,8 @@
       "configured_in": "nx.json:79",
       "port": 4200,
       "port_in": "apps/products-e2e/cypress.config.ts:15",
-      "what": "Starts the default Nx project (products Angular dev server) on port 4200 via the root start script.",
-      "in_daodan": "not measured",
-      "targets": [
-        "@nx-example/products"
-      ],
-      "whole_system": true
+      "what": "Starts the default project of nx.json, the Products Angular dev server, on port 4200 through the root start script. It does not start Cart or ProductsApi.",
+      "in_daodan": "not measured"
     },
     {
       "kind": "builds",
@@ -435,13 +556,14 @@
       "has": "\"affected:test\": \"nx affected:test\"",
       "configured_in": "jest.config.ts:3",
       "what": "Runs Jest unit tests for all affected workspace projects.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:72"
+      ]
     },
     {
       "kind": "tests",
       "unit": "nx-example",
-      "interface": "Products web application",
-      "surface": "web",
       "root": ".",
       "argv": [
         "yarn",
@@ -449,14 +571,13 @@
       ],
       "runner": "cypress",
       "scope": "ui",
-      "port": 4200,
-      "port_in": "apps/products-e2e/cypress.config.ts:15",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "package.json:16",
       "has": "\"e2e\": \"nx e2e\"",
-      "what": "Runs Cypress end-to-end tests via the root e2e script.",
-      "in_daodan": "not measured"
+      "what": "Asks Nx for the e2e target of the default project, products. That project has no Cypress configuration and so no e2e target: without a project name the script reaches no suite; the suites belong to products-e2e and cart-e2e.",
+      "in_daodan": "not measured",
+      "configured_in": "nx.json:79"
     },
     {
       "kind": "tests",
@@ -474,7 +595,10 @@
       "declared_in": "package.json:20",
       "has": "\"affected:e2e\": \"nx affected:e2e\"",
       "what": "Runs Cypress E2E suites for affected web applications.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:78"
+      ]
     },
     {
       "kind": "starts",
@@ -506,6 +630,41 @@
         }
       ],
       "what": "Starts the Angular Products storefront dev server on http://localhost:4200 (running upstream ^codegen first).",
+      "in_daodan": "not measured",
+      "also_in": [
+        "apps/products-e2e/cypress.config.ts:10"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "@nx-example/products",
+      "interface": "Products web application",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "nx",
+        "serve",
+        "products",
+        "--configuration=production"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/products/project.json:92",
+      "has": "\"buildTarget\": \"products:build:production\"",
+      "port": 4200,
+      "port_in": "apps/products-e2e/cypress.config.ts:15",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "nx",
+            "codegen",
+            "shared-product-types"
+          ],
+          "declared_in": "nx.json:96"
+        }
+      ],
+      "what": "Serves the Products application from its production build configuration.",
       "in_daodan": "not measured"
     },
     {
@@ -532,8 +691,39 @@
           "declared_in": "nx.json:93"
         }
       ],
-      "what": "Builds the Angular Products application into dist/apps/products using @nx/angular:application.",
+      "what": "Builds the Angular Products application into dist/apps/products with @nx/angular:application. The target names no default configuration, so without one the development environment file stays in the bundle.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "@nx-example/products",
+      "root": ".",
+      "argv": [
+        "nx",
+        "build",
+        "products",
+        "--configuration=production"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/products/project.json:58",
+      "has": "\"production\": {",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "nx",
+            "codegen",
+            "shared-product-types"
+          ],
+          "declared_in": "nx.json:93"
+        }
+      ],
+      "what": "Builds Products for production: environment.prod.ts, optimization, hashed file names, extracted licences and size budgets. The README names the older --prod flag for it, and CI does not choose it.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:66"
+      ]
     },
     {
       "kind": "tests",
@@ -552,32 +742,6 @@
       "has": "displayName: 'products'",
       "configured_in": "nx.json:140",
       "what": "Runs Jest unit tests for the Angular Products application.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "debug",
-      "unit": "@nx-example/products",
-      "interface": "Products web application",
-      "surface": "web",
-      "root": ".",
-      "argv": [
-        "node",
-        "--inspect",
-        "./node_modules/.bin/nx",
-        "serve",
-        "products"
-      ],
-      "port": 4200,
-      "port_in": "apps/products-e2e/cypress.config.ts:15",
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "apps/products/project.json:84",
-        "apps/products-e2e/cypress.config.ts:8",
-        "package.json:120"
-      ],
-      "why": "No debug launcher is declared; Node --inspect attaches to the Nx Angular dev-server process.",
-      "what": "Starts the Angular Products dev server with Node inspector enabled for debugging.",
       "in_daodan": "not measured"
     },
     {
@@ -701,6 +865,38 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "starts",
+      "unit": "@nx-example/cart",
+      "interface": "Cart web application",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "nx",
+        "preview",
+        "cart"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "nx.json:162",
+      "has": "\"previewTargetName\": \"preview\"",
+      "configured_in": "apps/cart/rsbuild.config.ts:32",
+      "port": 4201,
+      "port_in": "apps/cart/rsbuild.config.ts:33",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "nx",
+            "build",
+            "cart"
+          ],
+          "declared_in": "apps/cart/project.json:8"
+        }
+      ],
+      "what": "Serves the built Cart application of dist/apps/cart with the preview server of Rsbuild.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "tests",
       "unit": "@nx-example/cart",
       "root": ".",
@@ -717,32 +913,6 @@
       "has": "displayName: 'cart'",
       "configured_in": "nx.json:140",
       "what": "Runs Jest unit tests for the React Cart application with @swc/jest.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "debug",
-      "unit": "@nx-example/cart",
-      "interface": "Cart web application",
-      "surface": "web",
-      "root": ".",
-      "argv": [
-        "node",
-        "--inspect",
-        "./node_modules/.bin/nx",
-        "serve",
-        "cart"
-      ],
-      "port": 4201,
-      "port_in": "apps/cart/rsbuild.config.ts:33",
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "apps/cart/rsbuild.config.ts:33",
-        "apps/cart-e2e/cypress.config.ts:8",
-        "package.json:120"
-      ],
-      "why": "No debug launcher is declared; Node --inspect attaches to the Nx Rsbuild dev-server process.",
-      "what": "Starts the React Cart dev server with Node inspector enabled for debugging.",
       "in_daodan": "not measured"
     },
     {
@@ -839,7 +1009,10 @@
         ]
       },
       "what": "Builds the ASP.NET Core 10 ProductsApi project via the @nx/dotnet plugin and emits obj/ProductsApi.json.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        ".gitignore:61"
+      ]
     },
     {
       "kind": "builds",
@@ -898,10 +1071,17 @@
             "name": "dotnet",
             "at": "mise.toml:8"
           }
+        ],
+        "env": [
+          {
+            "name": "ASPNETCORE_ENVIRONMENT",
+            "at": "apps/products-api/Program.cs:18"
+          }
         ]
       },
-      "what": "Starts the ASP.NET Core 10 Minimal API serving GET /products (and GET /openapi/v1.json in Development).",
-      "in_daodan": "not measured"
+      "what": "Starts the ASP.NET Core 10 Minimal API serving GET /products. GET /openapi/v1.json is there only when the environment is Development, which no file of the repository sets.",
+      "in_daodan": "not measured",
+      "interface": "Products API"
     },
     {
       "kind": "tests",
@@ -1037,62 +1217,6 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "starts",
-      "unit": null,
-      "whole_system": true,
-      "surface": "web",
-      "root": ".",
-      "argv": [
-        "nx",
-        "serve",
-        "cart"
-      ],
-      "ports": [
-        {
-          "service": "products",
-          "port": 4200,
-          "port_in": "apps/products-e2e/cypress.config.ts:15"
-        },
-        {
-          "service": "cart",
-          "port": 4201,
-          "port_in": "apps/cart/rsbuild.config.ts:33"
-        }
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "dotnet",
-            "run",
-            "--project",
-            "apps/products-api/ProductsApi.csproj"
-          ],
-          "declared_in": "apps/products-api/ProductsApi.csproj:1"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "nx",
-            "serve",
-            "products"
-          ],
-          "declared_in": "apps/products-e2e/cypress.config.ts:8"
-        }
-      ],
-      "rests_on": [
-        "apps/products-api/ProductsApi.csproj:1",
-        "apps/products-e2e/cypress.config.ts:8",
-        "apps/cart-e2e/cypress.config.ts:8",
-        "apps/cart/rsbuild.config.ts:33"
-      ],
-      "why": "No single script starts all three runnable apps together; starting ProductsApi, Products on 4200, and Cart on 4201 runs the full local system.",
-      "what": "Starts the ASP.NET Core Products API and both the Angular Products (4200) and React Cart (4201) web applications locally.",
-      "in_daodan": "not measured"
-    },
-    {
       "unit": "nx-example",
       "kind": "deploys",
       "root": ".",
@@ -1111,7 +1235,60 @@
       "source": "ci",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "what": "Deploy affected Nx targets on the main CircleCI executor."
+      "what": "Publishes to Netlify the affected storefronts, Products and Cart, from the CircleCI job itself and not from an agent. The workflow has no branch filter, so the step belongs to every pipeline.",
+      "shell": true,
+      "targets": [
+        "@nx-example/products",
+        "@nx-example/cart"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "yarn",
+            "nx",
+            "affected",
+            "--base=$NX_BASE",
+            "--head=$NX_HEAD",
+            "-t",
+            "lint,test,build,typecheck,e2e-ci",
+            "--parallel",
+            "4"
+          ],
+          "declared_in": ".circleci/config.yml:44"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "apps/products-api/ProductsApi.csproj"
+          ],
+          "declared_in": ".circleci/config.yml:53"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "NX_BASE",
+            "at": ".circleci/config.yml:54"
+          },
+          {
+            "name": "NX_HEAD",
+            "at": ".circleci/config.yml:54"
+          },
+          {
+            "name": "NETLIFY_AUTH_TOKEN",
+            "at": "tools/scripts/deploy.ts:6"
+          }
+        ],
+        "tools": [
+          {
+            "name": "dotnet",
+            "at": "mise.toml:8"
+          }
+        ]
+      }
     },
     {
       "unit": "@nx-example/products",
@@ -1133,7 +1310,39 @@
       "source": "project",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "what": "Publish products to Netlify through the Nx deploy target."
+      "what": "Publishes dist/apps/products to the Netlify site nrwl-nx-examples-products, which must exist already. The deploy target does not build first: the bundle must be there.",
+      "configured_in": "tools/scripts/deploy.ts:26",
+      "launcher": {
+        "tool": "nx",
+        "type": "nx:run-commands",
+        "target": "products:deploy"
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "nx",
+            "build",
+            "products"
+          ],
+          "declared_in": ".circleci/config.yml:44"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "NETLIFY_AUTH_TOKEN",
+            "at": "tools/scripts/deploy.ts:6"
+          }
+        ],
+        "files": [
+          {
+            "name": "dist/apps/products",
+            "at": "tools/scripts/deploy.ts:14"
+          }
+        ]
+      },
+      "note": "The script catches every error of the Netlify calls and prints one message about the token, so a failed publication ends with exit code 0 (tools/scripts/deploy.ts:30-32)."
     },
     {
       "unit": "@nx-example/cart",
@@ -1155,7 +1364,39 @@
       "source": "project",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "what": "Publish cart to Netlify through the Nx deploy target."
+      "what": "Publishes dist/apps/cart to the Netlify site nrwl-nx-examples-cart, which must exist already. The deploy target builds first.",
+      "configured_in": "tools/scripts/deploy.ts:26",
+      "launcher": {
+        "tool": "nx",
+        "type": "nx:run-commands",
+        "target": "cart:deploy"
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "nx",
+            "build",
+            "cart"
+          ],
+          "declared_in": "apps/cart/project.json:19"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "NETLIFY_AUTH_TOKEN",
+            "at": "tools/scripts/deploy.ts:6"
+          }
+        ],
+        "files": [
+          {
+            "name": "dist/apps/cart",
+            "at": "tools/scripts/deploy.ts:14"
+          }
+        ]
+      },
+      "note": "The script catches every error of the Netlify calls and prints one message about the token, so a failed publication ends with exit code 0 (tools/scripts/deploy.ts:30-32)."
     }
   ],
   "environment": [
@@ -1275,7 +1516,7 @@
       "read_in": ".circleci/config.yml:28",
       "required": false,
       "feature": "Pinned mise installer version in CircleCI",
-      "default_in": ".circleci/config.yml:28",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -1298,7 +1539,7 @@
       "read_in": ".nx/workflows/agents.yaml:20",
       "required": false,
       "feature": "Shared Xvfb X11 display for parallel Cypress runs on Nx Cloud agents",
-      "default_in": ".nx/workflows/agents.yaml:20",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -1307,6 +1548,38 @@
         }
       ],
       "what": "Points parallel Cypress tasks on Nx Cloud agents at the shared :99 Xvfb display."
+    },
+    {
+      "name": "ASPNETCORE_ENVIRONMENT",
+      "secret": false,
+      "units": [
+        "ProductsApi"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "apps/products-api/Program.cs:18",
+      "required": false,
+      "feature": "OpenAPI document over HTTP",
+      "default_in": null,
+      "set_in": [],
+      "what": "Name of the ASP.NET Core environment behind IsDevelopment(): only Development serves GET /openapi/v1.json. The framework takes Production when it is absent. The code asks the framework, it does not name the variable."
+    },
+    {
+      "name": "BASH_ENV",
+      "secret": false,
+      "units": [
+        "nx-example"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".circleci/config.yml:29",
+      "required": false,
+      "feature": "PATH of the later CircleCI steps",
+      "default_in": null,
+      "set_in": [],
+      "what": "File CircleCI reads before each step; the toolchain step appends to it the PATH of mise and its shims. CircleCI supplies it."
     }
   ],
   "logins": [],
@@ -1333,55 +1606,109 @@
       "class": "no_debug",
       "unit": "ProductsApi",
       "what": "No debug launcher is declared for ProductsApi",
-      "why": "The repository contains no .vscode/launch.json or dotnet debug configuration for ProductsApi."
+      "why": "Searched .vscode (only extensions.json), .run, .idea, launchSettings.json and inspector or debugger flags in scripts and documents: none is tracked."
     },
     {
       "class": "no_tests",
       "unit": "@nx-example/shared-jsxify",
       "what": "shared-jsxify has no test files or Jest config",
-      "why": "Contains only a compile-time TypeScript utility type."
+      "why": "The library holds one type helper. Its folder has no jest.config.ts and no spec file, so @nx/jest gives it no test target, although libs/shared/jsxify/README.md:7 names a unit test command."
     },
     {
       "class": "no_tests",
       "unit": "@nx-example/shared-product-data",
       "what": "shared-product-data has no test files or Jest config",
-      "why": "Contains only static product catalog and mock data arrays."
+      "why": "The library holds the static catalogue and its mock. Its folder has no jest.config.ts and no spec file, so @nx/jest gives it no test target, although libs/shared/product/data/README.md:7 names a unit test command."
     },
     {
       "class": "no_tests",
       "unit": "@nx-example/shared-product-types",
       "what": "shared-product-types has no test files or Jest config",
-      "why": "Re-exports build-time generated OpenAPI TypeScript types."
+      "why": "The library re-exports the generated types. Its folder has no jest.config.ts and no spec file, so @nx/jest gives it no test target, although libs/shared/product/types/README.md:7 names a unit test command."
     },
     {
       "class": "no_debug",
       "unit": null,
-      "what": "No debug launcher is declared for the 13 libraries or 2 Cypress E2E packages",
-      "why": "There is no .vscode/launch.json and libraries/E2E suites are not standalone server processes."
+      "what": "No debug launcher or inspector flag is declared for Products, Cart, the Cypress suites or the libraries",
+      "why": "The same search found nothing. Running Nx under node --inspect is not a substitute the source supports: Nx starts the dev server in a process of its own, and the application code runs in the browser."
     },
     {
       "class": "outside_repository",
       "unit": "nx-example",
-      "what": "Reusable Nx Cloud workflow steps (nrwl/nx-cloud-workflows/v5), CircleCI orbs (nrwl/nx@1.6.2, circleci/node@5.3.0), and CI secret NETLIFY_AUTH_TOKEN live outside this checkout",
-      "why": ".nx/workflows/agents.yaml:25-58 and .circleci/config.yml:4-5 reference external workflow/orb definitions, and NETLIFY_AUTH_TOKEN (tools/scripts/deploy.ts:6) is supplied by CircleCI project settings outside git."
+      "what": "Nx Cloud workflow steps (nrwl/nx-cloud-workflows/v5), CircleCI orbs (nrwl/nx@1.6.2, circleci/node@5.3.0) and the value of NETLIFY_AUTH_TOKEN live outside this checkout",
+      "why": ".nx/workflows/agents.yaml:25-58 and .circleci/config.yml:4-5 name the steps and orbs without their commands; tools/scripts/deploy.ts:6 reads the token and no tracked file sets it, so it must come from the settings of the CircleCI project."
     },
     {
       "class": "other_kind",
       "unit": "nx-example",
       "what": "Root package.json and .circleci/config.yml declare lint, format, dependency graph, migration, and Nx Cloud orchestration commands",
-      "why": "Scripts lint, affected:apps, affected:libs, affected:lint, affected:dep-graph, affected, format, format:write, format:check, update, dep-graph, help, nx, workspace-generator (package.json:15-32) and CI steps nx-cloud start-ci-run, nx-cloud record format:check (.circleci/config.yml:22,43) are maintenance and CI orchestration."
+      "why": "Scripts lint, affected:apps, affected:libs, affected:lint, affected:dep-graph, affected, format, format:write, format:check, update, dep-graph, help, nx and workspace-generator (package.json:15-32); CI steps nx-cloud start-ci-run, nx/set-shas, nx-cloud record format:check and the record of the last deployed commit in the CI cache (.circleci/config.yml:22, 38, 40, 43, 55-59). They check, format, inspect or coordinate and have no kind among the commands."
     },
     {
       "class": "other_kind",
       "unit": "@nx-example/products",
-      "what": "Internationalization, lint and type checking",
-      "why": "The extract-i18n target (apps/products/project.json:99) exports translations."
+      "what": "extract-i18n, lint and typecheck of products",
+      "why": "extract-i18n (apps/products/project.json:99) writes the texts to translate; lint and typecheck come from nx.json:126 and nx.json:147. None has a kind among the commands."
     },
     {
       "class": "other_kind",
       "unit": "@nx-example/cart",
-      "what": "apps/cart/project.json and nx.json declare preview, inspect, lint, and typecheck targets",
-      "why": "The @nx/rsbuild preview and inspect targets are configured in nx.json:162-163."
+      "what": "inspect, lint and typecheck of cart",
+      "why": "inspect (nx.json:163) prints the resolved Rsbuild configuration; lint and typecheck come from nx.json:126 and nx.json:147. None has a kind among the commands."
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "lint and typecheck of the libraries and of the Cypress suites",
+      "why": "The plugins of nx.json:126 and nx.json:147 give them for eslint.config.mjs and tsconfig.json, and CI runs them (.circleci/config.yml:44). A lint or a type check has no kind among the commands."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@nx-example/shared-e2e-utils",
+      "what": "shared-e2e-utils has no tests of its own, although its README names a unit test command",
+      "why": "libs/shared/e2e-utils has no jest.config.ts and no spec file. README.md:7 names ng test shared-product-e2e-utils, which is no project, and the workspace has no angular.json for ng. Its helper runs inside the two Cypress suites."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@nx-example/shared-assets",
+      "what": "shared-assets has no command of its own: no test, no build",
+      "why": "The library holds images and a favicon, which the builds of Products and Cart copy. Its folder has no jest.config.ts, spec file or tsconfig.json, and its project.json declares no target, although libs/shared/assets/README.md:7 names a unit test command."
+    },
+    {
+      "class": "no_tests",
+      "unit": "@nx-example/shared-styles",
+      "what": "shared-styles has no command of its own: no test, no build",
+      "why": "The library holds style sheets, which the builds of Products and Cart bundle. Its folder has no jest.config.ts, spec file or tsconfig.json, and its project.json declares no target, although libs/shared/styles/README.md:7 names a unit test command."
+    },
+    {
+      "class": "not_started",
+      "unit": null,
+      "what": "No command starts Products and Cart together",
+      "why": "Searched package.json, nx.json, project.json files, README.md and CI: each storefront has its own serve on 4200 and 4201. The product links of the cart page (/product/:id) and the home link of the header stay on the origin of the page, and only the Netlify _redirects files send them to the other application, so on the local port of Cart they do not reach Products. ProductsApi is called by neither while they run."
+    },
+    {
+      "class": "not_established",
+      "unit": "nx-example",
+      "what": "Which targets the Nx plugins really give: build, build-deps and watch-deps of the libraries, publish, run and watch of ProductsApi, component-test",
+      "why": "nx.json:122-167 configures plugins that infer targets when Nx loads the project graph. The exports of the libraries point at TypeScript sources and no component test is tracked, but only nx show project gives the list, and that is a run."
+    },
+    {
+      "class": "not_established",
+      "unit": "nx-example",
+      "what": "Whether Nx 24.2.0-beta.1 still accepts nx affected:build, affected:test, affected:e2e and workspace-lint",
+      "why": "package.json:15-23 and README.md:72-78 use these older forms, while CI uses nx affected -t (.circleci/config.yml:44). The Nx command line is not in the checkout, so only a run tells."
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "Netlify deploy previews",
+      "why": "mise.toml:4 says that they read .node-version. No netlify.toml is tracked, so their build command and publish folder are in the settings of the Netlify sites."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "nx-example",
+      "what": "How CI authenticates to Nx Cloud",
+      "why": "nx.json:119-120 gives the workspace id and the address of Nx Cloud. Searched every tracked file for an access token variable and found none; whether the CircleCI project sets one is not visible here."
     }
   ]
 }

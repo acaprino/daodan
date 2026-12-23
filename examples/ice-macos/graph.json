@@ -93,7 +93,11 @@
       "url": "https://github.com/jordanbaird/Ice",
       "declared_in": [
         "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:23",
-        "Ice.xcodeproj/project.pbxproj:393"
+        "Ice.xcodeproj/project.pbxproj:393",
+        "Ice.xcodeproj/project.pbxproj:401",
+        "Ice.xcodeproj/project.pbxproj:409",
+        "Ice.xcodeproj/project.pbxproj:417",
+        "Ice.xcodeproj/project.pbxproj:425"
       ],
       "used_by": [
         "Ice/Settings/SettingsPanes/AboutSettingsPane.swift::AboutSettingsPane",
@@ -380,10 +384,17 @@
       },
       {
         "module": "Ice",
-        "label": "Record or clear hotkey",
+        "label": "Record hotkey",
         "in": "Ice/UI/HotkeyRecorder/HotkeyRecorder.swift",
         "at": "Ice/UI/HotkeyRecorder/HotkeyRecorder.swift:46",
         "handler": "Ice/UI/HotkeyRecorder/HotkeyRecorderModel.swift::HotkeyRecorderModel.startRecording"
+      },
+      {
+        "module": "Ice",
+        "label": "Clear hotkey, or stop recording",
+        "in": "Ice/UI/HotkeyRecorder/HotkeyRecorder.swift",
+        "at": "Ice/UI/HotkeyRecorder/HotkeyRecorder.swift:61",
+        "does": "clears the saved shortcut, stops a recording, or starts one when no shortcut is set"
       },
       {
         "module": "Ice",
@@ -447,6 +458,62 @@
         "in": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift",
         "at": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:140",
         "does": "terminates NSApp"
+      },
+      {
+        "module": "Ice",
+        "label": "Go to Advanced Settings",
+        "in": "Ice/Settings/SettingsPanes/MenuBarLayoutSettingsPane.swift",
+        "at": "Ice/Settings/SettingsPanes/MenuBarLayoutSettingsPane.swift:65",
+        "does": "selects the Advanced pane when Screen Recording is missing"
+      },
+      {
+        "module": "Ice",
+        "label": "Open Ice Settings (Ice Bar)",
+        "in": "Ice/UI/IceBar/IceBar.swift",
+        "at": "Ice/UI/IceBar/IceBar.swift:315",
+        "handler": "Ice/Main/AppDelegate.swift::AppDelegate.openSettingsWindow"
+      },
+      {
+        "module": "Ice",
+        "label": "Settings (search panel)",
+        "in": "Ice/MenuBar/Search/MenuBarSearchPanel.swift",
+        "at": "Ice/MenuBar/Search/MenuBarSearchPanel.swift:215",
+        "handler": "Ice/Main/AppDelegate.swift::AppDelegate.openSettingsWindow"
+      },
+      {
+        "module": "Ice",
+        "label": "Show or click the selected item (search panel)",
+        "in": "Ice/MenuBar/Search/MenuBarSearchPanel.swift",
+        "at": "Ice/MenuBar/Search/MenuBarSearchPanel.swift:226",
+        "handler": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift::MenuBarItemManager.tempShowItem"
+      },
+      {
+        "module": "Ice",
+        "label": "Hold to Preview",
+        "in": "Ice/MenuBar/Appearance/MenuBarAppearanceEditor/MenuBarAppearanceEditor.swift",
+        "at": "Ice/MenuBar/Appearance/MenuBarAppearanceEditor/MenuBarAppearanceEditor.swift:313",
+        "does": "sets appearanceManager.previewConfiguration while pressed"
+      },
+      {
+        "module": "Ice",
+        "label": "Done (appearance popover)",
+        "in": "Ice/MenuBar/Appearance/MenuBarAppearanceEditor/MenuBarAppearanceEditor.swift",
+        "at": "Ice/MenuBar/Appearance/MenuBarAppearanceEditor/MenuBarAppearanceEditor.swift:42",
+        "does": "closes the appearance popover"
+      },
+      {
+        "module": "Ice",
+        "label": "Add gradient color stop",
+        "in": "Ice/UI/Pickers/CustomGradientPicker/CustomGradientPicker.swift",
+        "at": "Ice/UI/Pickers/CustomGradientPicker/CustomGradientPicker.swift:126",
+        "does": "inserts a color stop where the user clicks the gradient"
+      },
+      {
+        "module": "Ice",
+        "label": "Move, select, or space out gradient color stops",
+        "in": "Ice/UI/Pickers/CustomGradientPicker/CustomGradientPicker.swift",
+        "at": "Ice/UI/Pickers/CustomGradientPicker/CustomGradientPicker.swift:253",
+        "does": "drag moves a stop, click (line 282) selects it for the color panel, double click (line 268) spaces the stops evenly"
       }
     ],
     "event": [
@@ -468,7 +535,8 @@
         "module": "Ice",
         "kind": "NSEvent mouseDownMonitor",
         "at": "Ice/Events/EventManager.swift:21",
-        "handler": "Ice/Events/EventManager.swift::EventManager.handleShowOnClick"
+        "handler": "Ice/Events/EventManager.swift::EventManager.handleShowOnClick",
+        "what": "left click also runs handleSmartRehide, right click runs handleShowRightClickMenu, and both run handlePreventShowOnHover"
       },
       {
         "module": "Ice",
@@ -547,6 +615,196 @@
         "kind": "DistributedNotificationCenter AppleInterfaceThemeChangedNotification",
         "at": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift:115",
         "handler": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift::MenuBarOverlayPanel.configureCancellables"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSEvent mouse tracking monitor",
+        "at": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift:202",
+        "handler": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift::MenuBarItemManager.configureCancellables",
+        "what": "records the last mouse movement and whether a button is down"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSEvent mouseDown monitor of the search panel",
+        "at": "Ice/MenuBar/Search/MenuBarSearchPanel.swift:24",
+        "handler": "Ice/MenuBar/Search/MenuBarSearchPanel.swift::MenuBarSearchPanel.close",
+        "what": "closes the panel on a click outside it"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSEvent keyDown monitor of the search panel",
+        "at": "Ice/MenuBar/Search/MenuBarSearchPanel.swift:41",
+        "handler": "Ice/MenuBar/Search/MenuBarSearchPanel.swift::MenuBarSearchPanel.close",
+        "what": "closes the panel on Escape"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSWorkspace activeSpaceDidChangeNotification and screen parameters change (search panel)",
+        "at": "Ice/MenuBar/Search/MenuBarSearchPanel.swift:84",
+        "handler": "Ice/MenuBar/Search/MenuBarSearchPanel.swift::MenuBarSearchPanel.close"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSWorkspace activeSpaceDidChangeNotification and screen parameters change (Ice Bar)",
+        "at": "Ice/UI/IceBar/IceBar.swift:49",
+        "handler": "Ice/UI/IceBar/IceBar.swift::IceBarPanel.close",
+        "what": "closes the Ice Bar"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSWorkspace activeSpaceDidChangeNotification and screen parameters change (image cache)",
+        "at": "Ice/MenuBar/MenuBarItems/MenuBarItemImageCache.swift:49",
+        "handler": "Ice/MenuBar/MenuBarItems/MenuBarItemImageCache.swift::MenuBarItemImageCache.updateCache"
+      },
+      {
+        "module": "Ice",
+        "kind": "DistributedNotificationCenter AppleInterfaceThemeChangedNotification (Ice Bar color)",
+        "at": "Ice/UI/IceBar/IceBarColorManager.swift:67",
+        "handler": "Ice/UI/IceBar/IceBarColorManager.swift::IceBarColorManager.updateWindowImage"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSWorkspace activeSpaceDidChangeNotification (appearance popover)",
+        "at": "Ice/MenuBar/Appearance/MenuBarAppearanceEditor/MenuBarAppearanceEditorPanel.swift:36"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSEvent global leftMouseDown monitor of the appearance popover",
+        "at": "Ice/MenuBar/Appearance/MenuBarAppearanceEditor/MenuBarAppearanceEditorPanel.swift:85",
+        "what": "closes the popover on a click outside Ice"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSEvent local keyDown monitor of the hotkey recorder",
+        "at": "Ice/UI/HotkeyRecorder/HotkeyRecorderModel.swift:19",
+        "handler": "Ice/UI/HotkeyRecorder/HotkeyRecorderModel.swift::HotkeyRecorderModel.handleKeyDown"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSMenu didBeginTrackingNotification",
+        "at": "Ice/Hotkeys/HotkeyRegistry.swift:70",
+        "handler": "Ice/Hotkeys/HotkeyRegistry.swift::HotkeyRegistry.unregisterAndRetainAll",
+        "what": "hotkeys are suspended while a menu is open"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSMenu didEndTrackingNotification",
+        "at": "Ice/Hotkeys/HotkeyRegistry.swift:77",
+        "handler": "Ice/Hotkeys/HotkeyRegistry.swift::HotkeyRegistry.registerAllRetained"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSEvent mouseMoved monitor of the timed rehide",
+        "at": "Ice/MenuBar/MenuBarSection.swift:254",
+        "handler": "Ice/MenuBar/MenuBarSection.swift::MenuBarSection.startRehideChecks"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSApplication currentSystemPresentationOptions KVO",
+        "at": "Ice/MenuBar/MenuBarManager.swift:87",
+        "handler": "Ice/MenuBar/MenuBarManager.swift::MenuBarManager.configureCancellables",
+        "what": "records whether the system hides the menu bar"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSWorkspace menuBarOwningApplication KVO",
+        "at": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift:133",
+        "handler": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift::MenuBarOverlayPanel.configureCancellables"
+      },
+      {
+        "module": "Ice",
+        "kind": "SPUStandardUserDriverDelegate user attention callback",
+        "at": "Ice/Updates/UpdatesManager.swift:136",
+        "handler": "Ice/Updates/UpdatesManager.swift::UpdatesManager.standardUserDriverDidReceiveUserAttention",
+        "what": "removes the delivered update notification"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSWorkspace frontmostApplication KVO (app focus)",
+        "at": "Ice/Main/AppState.swift:112",
+        "handler": "Ice/Main/AppState.swift::AppState.configureCancellables",
+        "what": "records whether Ice is frontmost and captures the item images again when it is"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSWorkspace frontmostApplication KVO and NSEvent leftMouseDown monitor (fullscreen space)",
+        "at": "Ice/Main/AppState.swift:95",
+        "handler": "Ice/Main/AppState.swift::AppState.configureCancellables",
+        "what": "checks again whether the active space is fullscreen"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSWorkspace activeSpaceDidChangeNotification (overlay)",
+        "at": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift:106",
+        "handler": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift::MenuBarOverlayPanel.show",
+        "what": "shows the overlay panel on the active space"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSWorkspace frontmostApplication KVO (overlay)",
+        "at": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift:136",
+        "handler": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift::MenuBarOverlayPanel.configureCancellables",
+        "what": "measures the application menu frame again"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSEvent leftMouseUp monitor of the overlay",
+        "at": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift:182",
+        "handler": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift::MenuBarOverlayPanel.updateApplicationMenuFrame",
+        "what": "measures the application menu frame again after a click or a drag"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSEvent flagsChanged monitor",
+        "at": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift:548",
+        "handler": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift::MenuBarItemManager.waitForNoModifiersPressed",
+        "what": "waits until no modifier key is pressed"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSApplication effectiveAppearance KVO (search panel)",
+        "at": "Ice/MenuBar/Search/MenuBarSearchPanel.swift:76",
+        "handler": "Ice/MenuBar/Search/MenuBarSearchPanel.swift::MenuBarSearchPanel.configureCancellables",
+        "what": "gives the panel the light or dark appearance of the app"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSApplication effectiveAppearance KVO (appearance editor)",
+        "at": "Ice/MenuBar/Appearance/MenuBarAppearanceEditor/MenuBarAppearanceEditor.swift:231",
+        "what": "hides the preview button of the appearance in use"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSWorkspace activeSpaceDidChangeNotification and screen parameters change (Ice Bar color)",
+        "at": "Ice/UI/IceBar/IceBarColorManager.swift:61",
+        "handler": "Ice/UI/IceBar/IceBarColorManager.swift::IceBarColorManager.updateWindowImage",
+        "what": "samples the menu bar color again"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSEvent local keyDown monitors of the search list",
+        "at": "Ice/UI/Views/SectionedList.swift:77",
+        "what": "arrow keys move the selection and Return (line 91) runs the action of the selected item"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSEvent local monitors of the gradient picker",
+        "at": "Ice/UI/Pickers/CustomGradientPicker/CustomGradientPicker.swift:102",
+        "what": "a click outside clears the selected color stop, Escape (line 294) too, and Delete (line 297) removes it"
+      },
+      {
+        "module": "Ice",
+        "kind": "NSRunningApplication isTerminated KVO",
+        "at": "Ice/MenuBar/Spacing/MenuBarItemSpacingManager.swift:97",
+        "handler": "Ice/MenuBar/Spacing/MenuBarItemSpacingManager.swift::MenuBarItemSpacingManager.signalAppToQuit",
+        "what": "waits for a menu bar app to quit before its relaunch"
+      },
+      {
+        "module": "Ice",
+        "kind": "SPUStandardUserDriverDelegate scheduled update decision",
+        "at": "Ice/Updates/UpdatesManager.swift:108",
+        "handler": "Ice/Updates/UpdatesManager.swift::UpdatesManager.standardUserDriverShouldHandleShowingScheduledUpdate",
+        "what": "lets Sparkle show a scheduled update only when Ice is active and in immediate focus"
       }
     ],
     "scheduled": [
@@ -612,6 +870,20 @@
         "at": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift:1277",
         "handler": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift::MenuBarItemManager.rehideTempShownItems",
         "what": "returns temporarily shown items to their original menu bar positions"
+      },
+      {
+        "module": "Ice",
+        "every": "1s",
+        "at": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift:158",
+        "handler": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift::MenuBarOverlayPanel.configureCancellables",
+        "what": "checks the application menu frame again after the front app changes, for at most 10 seconds"
+      },
+      {
+        "module": "Ice",
+        "every": "1s",
+        "at": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift:125",
+        "handler": "Ice/MenuBar/Appearance/MenuBarOverlayPanel.swift::MenuBarOverlayPanel.configureCancellables",
+        "what": "captures the desktop wallpaper again after a theme change, for at most 5 seconds"
       }
     ],
     "ci": [
@@ -743,7 +1015,8 @@
       "node_type": "entità",
       "kind": "macOS UserDefaults.standard AppKit NSStatusItem Preferred Position and Visible keys for SItem, HItem, and AHItem",
       "declared_in": [
-        "Ice/Utilities/StatusItemDefaults.swift:52"
+        "Ice/Utilities/StatusItemDefaults.swift:52",
+        "Ice/Utilities/StatusItemDefaults.swift:57"
       ],
       "writes": [
         "Ice/MenuBar/ControlItem/ControlItem.swift::ControlItem.init",
@@ -764,7 +1037,7 @@
     },
     "userdefaults/migrations": {
       "node_type": "entità",
-      "kind": "macOS UserDefaults.standard migration flags (hasMigrated0_8_0, hasMigrated0_10_0, hasMigrated0_10_1, hasMigrated0_11_10) and deprecated migration source keys",
+      "kind": "macOS UserDefaults.standard migration flags (hasMigrated0_8_0, hasMigrated0_10_0, hasMigrated0_10_1, hasMigrated0_11_10)",
       "declared_in": [
         "Ice/Utilities/Defaults.swift:181"
       ],
@@ -779,6 +1052,22 @@
         "Ice/Utilities/MigrationManager.swift::MigrationManager.migrate0_10_0",
         "Ice/Utilities/MigrationManager.swift::MigrationManager.migrate0_10_1",
         "Ice/Utilities/MigrationManager.swift::MigrationManager.migrate0_11_10"
+      ]
+    },
+    "userdefaults/legacy_keys": {
+      "node_type": "entità",
+      "kind": "macOS UserDefaults.standard deprecated keys read by the migrations (Sections and MenuBarAppearanceConfiguration)",
+      "declared_in": [
+        "Ice/Utilities/Defaults.swift:188",
+        "Ice/Utilities/Defaults.swift:199"
+      ],
+      "writes": [
+        "Ice/Utilities/MigrationManager.swift::MigrationManager.migrateControlItems0_8_0",
+        "Ice/Utilities/MigrationManager.swift::MigrationManager.migrateSections0_8_0"
+      ],
+      "reads": [
+        "Ice/Utilities/MigrationManager.swift::MigrationManager.getMenuBarSectionArray",
+        "Ice/Utilities/MigrationManager.swift::MigrationManager.migrateAppearanceConfiguration0_11_10"
       ]
     },
     "userdefaults/global_domain": {
@@ -931,6 +1220,100 @@
         "Ice.xcodeproj/project.pbxproj:236"
       ],
       "reads": []
+    },
+    {
+      "key": "MARKETING_VERSION",
+      "kind": "Xcode build setting",
+      "value": "0.11.12",
+      "declared_in": [
+        "Ice.xcodeproj/project.pbxproj:327"
+      ],
+      "reads": [
+        "Ice/Utilities/Extensions.swift:27"
+      ],
+      "note": "shown in the About pane"
+    },
+    {
+      "key": "CURRENT_PROJECT_VERSION",
+      "kind": "Xcode build setting",
+      "value": "1117",
+      "declared_in": [
+        "Ice.xcodeproj/project.pbxproj:312"
+      ],
+      "reads": [
+        "Ice/Utilities/Extensions.swift:36"
+      ]
+    },
+    {
+      "key": "SWIFT_ACTIVE_COMPILATION_CONDITIONS",
+      "kind": "Xcode build setting",
+      "value": "DEBUG",
+      "declared_in": [
+        "Ice.xcodeproj/project.pbxproj:241"
+      ],
+      "reads": [
+        "Ice/Main/AppState.swift:68",
+        "Ice/Updates/UpdatesManager.swift:77"
+      ],
+      "note": "Debug configuration only: disables the update check and enables the SwiftUI preview detection"
+    },
+    {
+      "key": "CODE_SIGN_ENTITLEMENTS",
+      "kind": "Xcode build setting",
+      "value": "Ice/Ice.entitlements",
+      "declared_in": [
+        "Ice.xcodeproj/project.pbxproj:308"
+      ],
+      "reads": []
+    },
+    {
+      "key": "DEVELOPMENT_TEAM",
+      "kind": "Xcode build setting",
+      "value": "K2ATHQPJDP",
+      "declared_in": [
+        "Ice.xcodeproj/project.pbxproj:218"
+      ],
+      "reads": [],
+      "note": "team identifier used by automatic signing"
+    },
+    {
+      "key": "ENABLE_HARDENED_RUNTIME",
+      "kind": "Xcode build setting",
+      "value": true,
+      "declared_in": [
+        "Ice.xcodeproj/project.pbxproj:315"
+      ],
+      "reads": []
+    },
+    {
+      "key": "ENABLE_USER_SCRIPT_SANDBOXING",
+      "kind": "Xcode build setting",
+      "value": false,
+      "declared_in": [
+        "Ice.xcodeproj/project.pbxproj:317"
+      ],
+      "reads": [],
+      "note": "the target overrides the project value YES (line 221) for the build that runs the SwiftLint script"
+    },
+    {
+      "key": "INFOPLIST_FILE",
+      "kind": "Xcode build setting",
+      "value": "Ice/Info.plist",
+      "declared_in": [
+        "Ice.xcodeproj/project.pbxproj:319"
+      ],
+      "reads": [],
+      "note": "merged with the keys Xcode generates (GENERATE_INFOPLIST_FILE, line 318)"
+    },
+    {
+      "key": "PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "Ice.xcodeproj/project.pbxproj:167"
+      ],
+      "reads": [
+        "Ice.xcodeproj/project.pbxproj:167"
+      ]
     }
   ],
   "gaps": [
@@ -959,12 +1342,32 @@
       "class": "framework_callback"
     },
     {
-      "what": "MenuBarAppearanceConfigurationV1.swift contains legacy migration helpers that are unused at runtime since MigrationManager.migrateAppearanceConfiguration0_11_10 decodes MenuBarAppearanceConfigurationV1 directly",
+      "what": "MenuBarAppearanceConfigurationV1.migrate(encoder:decoder:) (Ice/MenuBar/Appearance/Configurations/MenuBarAppearanceConfigurationV1.swift:34) has no caller, so the ten separate MenuBar* appearance keys of Ice/Utilities/Defaults.swift:189-198 are never migrated; MigrationManager.swift:278 only decodes a saved MenuBarAppearanceConfigurationV1",
       "class": "no_caller_in_repository"
     },
     {
       "what": "Running and observing Ice dynamically requires macOS 14+, Xcode 16+, and interactive Accessibility and Screen Recording permissions, which cannot run in a Linux container",
       "class": "platform_unavailable"
+    },
+    {
+      "what": "IceBarPinnedLocation (Ice/Utilities/Defaults.swift:177) is declared but no code reads or writes it",
+      "class": "no_caller_in_repository"
+    },
+    {
+      "what": "entry_points.action lists buttons, menu items, and gestures; the 34 toggles, pickers, and sliders bound directly to a setting are not listed one by one (12 in General, 8 in Advanced, 2 in About, 12 in the appearance editor and shape picker)",
+      "class": "note"
+    },
+    {
+      "what": "entry_points.event lists input monitors, system notifications, and framework callbacks; observers of the app's own windows and published values are not listed",
+      "class": "note"
+    },
+    {
+      "what": "The address of the update archives is only inside the appcast of Ice/Info.plist:6, which is not in this repository",
+      "class": "address_in_library"
+    },
+    {
+      "what": "Without a saved MenuBarAppearanceConfiguration the 0.11.10 migration returns a failure (Ice/Utilities/MigrationManager.swift:275) and never sets hasMigrated0_11_10 (line 265), so it runs again and logs an error at every launch",
+      "class": "note"
     }
   ]
 }

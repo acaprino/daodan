@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "nicegui-fastapi-template",
   "commit": "2fad9e80bd714dd44acbde2641f32e0ad6eb4612",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -233,7 +233,14 @@
       "units": [
         "nicegui-fastapi-template"
       ],
-      "what": "Signing input for authentication."
+      "what": "Signing input for authentication.",
+      "set_in": [
+        {
+          "at": ".env.template:3",
+          "where": "template",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "ACCESS_TOKEN_EXPIRE_MINUTES",
@@ -246,7 +253,14 @@
       "units": [
         "nicegui-fastapi-template"
       ],
-      "what": "Configures the token lifetime."
+      "what": "Configures the token lifetime.",
+      "set_in": [
+        {
+          "at": ".env.template:4",
+          "where": "template",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "DATABASE_URL",
@@ -259,7 +273,14 @@
       "units": [
         "nicegui-fastapi-template"
       ],
-      "what": "Database connection string, which can include credentials."
+      "what": "Database connection string, which can include credentials.",
+      "set_in": [
+        {
+          "at": ".env.template:1",
+          "where": "template",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "SCHEMA_NAME",
@@ -272,7 +293,14 @@
       "units": [
         "nicegui-fastapi-template"
       ],
-      "what": "Selects the application database schema."
+      "what": "Selects the application database schema.",
+      "set_in": [
+        {
+          "at": ".env.template:2",
+          "where": "template",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "FIRST_SUPERUSER",
@@ -285,7 +313,14 @@
       "units": [
         "nicegui-fastapi-template"
       ],
-      "what": "First-run administrator account input."
+      "what": "First-run administrator account input.",
+      "set_in": [
+        {
+          "at": ".env.template:5",
+          "where": "template",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "FIRST_SUPERUSER_PASSWORD",
@@ -298,7 +333,14 @@
       "units": [
         "nicegui-fastapi-template"
       ],
-      "what": "First-run administrator credential."
+      "what": "First-run administrator credential.",
+      "set_in": [
+        {
+          "at": ".env.template:6",
+          "where": "template",
+          "how": "literal"
+        }
+      ]
     }
   ],
   "logins": [
@@ -311,7 +353,10 @@
       },
       "at": "src/frontend/pages/login.py:54",
       "has": "user_repo.authenticate",
-      "what": "The browser authenticates a registered user with the application sign-in form."
+      "what": "The browser authenticates a registered user with the application sign-in form.",
+      "needed_for": [
+        "Sign out and clear the browser session"
+      ]
     }
   ],
   "gaps": [
@@ -326,6 +371,12 @@
       "unit": "nicegui-fastapi-template",
       "what": "No distinct debugger launcher is declared.",
       "why": "The documented startup command runs the app with its development reload configuration."
+    },
+    {
+      "what": "No declared publication or deployment",
+      "why": "The setup instructions and manifests describe local execution. No workflow, registry publication or deployment to a cluster or host is defined in the checkout.",
+      "class": "not_established",
+      "unit": "nicegui-fastapi-template"
     }
   ]
 }

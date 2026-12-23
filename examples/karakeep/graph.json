@@ -39,7 +39,10 @@
     "oxfmt",
     "sherif",
     "docker",
-    "s6-overlay"
+    "s6-overlay",
+    "docker-compose",
+    "kubernetes",
+    "kustomize"
    ],
    "runnable": false,
    "description": "Workspace root: Turborepo and pnpm scripts, Docker and Kubernetes files, development scripts.",
@@ -67,15 +70,14 @@
    "technologies": [
     "nextjs",
     "react",
-    "better-auth",
-    "hono",
+    "betterauth",
+    "honojs",
     "trpc",
-    "tanstack-query",
-    "drizzle-orm",
-    "better-sqlite3",
-    "radix-ui",
+    "tanstackquery",
+    "drizzleorm",
+    "radixui",
     "tailwind",
-    "lexical",
+    "lexicaleditor",
     "i18next",
     "zustand",
     "vitest",
@@ -115,14 +117,13 @@
     "tsx",
     "tsdown",
     "patchright",
-    "liteque",
     "node-cron",
-    "hono",
+    "honojs",
     "metascraper",
     "tesseract.js",
     "pdfjs-dist",
     "rss-parser",
-    "drizzle-orm",
+    "drizzleorm",
     "winston",
     "vitest",
     "trpc",
@@ -130,7 +131,15 @@
     "dotenv",
     "jsdom",
     "zod",
-    "typescript"
+    "typescript",
+    "prom-client",
+    "execa",
+    "cheerio",
+    "readability",
+    "defuddle",
+    "pdf2pic",
+    "linkedom",
+    "archiver"
    ],
    "runnable": true,
    "description": "Background workers that crawl, index, tag and process bookmarks from the job queues.",
@@ -159,7 +168,7 @@
     "vite",
     "crxjs",
     "react",
-    "react-router",
+    "reactrouterdom",
     "trpc",
     "tailwind",
     "single-file-core",
@@ -167,15 +176,14 @@
     "react-dom",
     "zod",
     "postcss",
-    "typescript"
+    "typescript",
+    "radixui"
    ],
-   "runnable": true,
+   "runnable": false,
    "description": "Chrome and Firefox extension that saves pages and links to Karakeep, built with Vite and CRXJS.",
    "category": "module",
-   "kind": "app",
-   "surfaces": [
-    "web"
-   ]
+   "kind": "plugin",
+   "surfaces": []
   },
   {
    "name": "@karakeep/cli",
@@ -258,8 +266,7 @@
     }
    ],
    "technologies": [
-    "model-context-protocol",
-    "openapi-fetch",
+    "modelcontextprotocol",
     "turndown",
     "vite",
     "vitest",
@@ -295,7 +302,7 @@
     }
    ],
    "technologies": [
-    "expo",
+    "expojs",
     "expo-router",
     "react-native",
     "nativewind",
@@ -319,7 +326,8 @@
    "category": "module",
    "kind": "app",
    "surfaces": [
-    "android"
+    "android",
+    "ios"
    ]
   },
   {
@@ -369,12 +377,12 @@
     }
    ],
    "technologies": [
-    "hono",
+    "honojs",
     "trpc",
     "zod",
     "prom-client",
     "opentelemetry",
-    "drizzle-orm",
+    "drizzleorm",
     "vitest",
     "typescript"
    ],
@@ -405,7 +413,6 @@
     "tsx",
     "docker-compose",
     "trpc",
-    "zod",
     "typescript"
    ],
    "runnable": false,
@@ -432,7 +439,7 @@
     }
    ],
    "technologies": [
-    "drizzle-orm",
+    "drizzleorm",
     "drizzle-kit",
     "better-sqlite3",
     "rolldown",
@@ -616,11 +623,10 @@
    "technologies": [
     "react",
     "trpc",
-    "tanstack-query",
+    "tanstackquery",
     "zod",
     "typescript",
-    "react-dom",
-    "react-native"
+    "radixui"
    ],
    "runnable": false,
    "description": "React hooks, providers and components shared by the web, mobile and extension apps.",
@@ -651,7 +657,8 @@
     "vitest",
     "trpc",
     "zod",
-    "typescript"
+    "typescript",
+    "drizzleorm"
    ],
    "runnable": false,
    "description": "Server-side shared code: tracing, logging and services used by web and workers.",
@@ -677,14 +684,16 @@
    ],
    "technologies": [
     "trpc",
-    "drizzle-orm",
+    "drizzleorm",
     "stripe",
     "nodemailer",
     "bcryptjs",
     "prom-client",
     "vitest",
     "zod",
-    "typescript"
+    "typescript",
+    "turndown",
+    "opentelemetry"
    ],
    "runnable": false,
    "description": "tRPC routers and models of Karakeep's application logic.",
@@ -1468,6 +1477,363 @@
    "to": "@karakeep/docs",
    "kind": "workspace-member",
    "at": "pnpm-workspace.yaml:6"
+  },
+  {
+   "from": "@karakeep/browser-extension",
+   "to": "@karakeep/web",
+   "kind": "http",
+   "at": "apps/browser-extension/src/utils/trpc.ts:101",
+   "via": "tRPC client on the server address of the settings; pages saved by SingleFile are posted to /api/assets (apps/browser-extension/src/utils/singlefile.ts:101)"
+  },
+  {
+   "from": "@karakeep/cli",
+   "to": "@karakeep/web",
+   "kind": "http",
+   "at": "apps/cli/src/lib/trpc.ts:13",
+   "via": "tRPC client on --server-addr; assets, content and single-file uploads go through fetch on /api/v1 and /api/assets"
+  },
+  {
+   "from": "@karakeep/mcp",
+   "to": "@karakeep/web",
+   "kind": "http",
+   "at": "apps/mcp/src/shared.ts:29",
+   "via": "REST client of @karakeep/sdk on KARAKEEP_API_ADDR"
+  },
+  {
+   "from": "@karakeep/mobile",
+   "to": "@karakeep/web",
+   "kind": "http",
+   "at": "apps/mobile/lib/upload.ts:60",
+   "via": "uploads, assets, health and version with fetch; tRPC through the provider of @karakeep/shared-react"
+  },
+  {
+   "from": "@karakeep/compare-models",
+   "to": "@karakeep/web",
+   "kind": "http",
+   "at": "tools/compare-models/src/apiClient.ts:11",
+   "via": "REST client of @karakeep/sdk on KARAKEEP_SERVER_ADDR"
+  },
+  {
+   "from": "@karakeep/seed-snapshot",
+   "to": "@karakeep/web",
+   "kind": "http",
+   "at": "tools/seed-snapshot/src/index.ts:313",
+   "via": "tRPC client on the recorded stack; sign-up, assets and health with fetch"
+  },
+  {
+   "from": "@karakeep/e2e_tests",
+   "to": "@karakeep/web",
+   "kind": "tests",
+   "at": "packages/e2e_tests/utils/trpc.ts:14",
+   "via": "tRPC, REST and browser tests against the stack started by the suite"
+  },
+  {
+   "from": "@karakeep/e2e_tests",
+   "to": "@karakeep/workers",
+   "kind": "tests",
+   "at": "packages/e2e_tests/tests/workers/crawler.test.ts:63",
+   "via": "seven suites under tests/workers wait for the result of the crawler, feed, import, inference, embedding, video and asset workers"
+  },
+  {
+   "from": "@karakeep/e2e_tests",
+   "to": "@karakeep/plugins",
+   "kind": "tests",
+   "at": "packages/e2e_tests/tests/assetdb/local-filesystem-store.test.ts:5",
+   "via": "suites under tests/assetdb run the filesystem and S3 asset stores"
+  },
+  {
+   "from": "@karakeep/e2e_tests",
+   "to": "@karakeep/root",
+   "kind": "tests",
+   "at": "packages/e2e_tests/tests/docker/privileges.test.ts:53",
+   "via": "checks the user and the capabilities that the s6 services of docker/root give to web and workers"
+  },
+  {
+   "from": "@karakeep/benchmarks",
+   "to": "@karakeep/web",
+   "kind": "http",
+   "at": "packages/benchmarks/src/trpc.ts:17",
+   "via": "tRPC client that seeds and measures the running stack"
+  },
+  {
+   "from": "@karakeep/trpc",
+   "to": "@karakeep/workers",
+   "kind": "message",
+   "at": "packages/trpc/routers/bookmarks.ts:510",
+   "via": "jobs in the queues of @karakeep/shared-server (liteque or Restate), consumed by the runners started at apps/workers/index.ts:41"
+  },
+  {
+   "from": "@karakeep/workers",
+   "to": "@karakeep/web",
+   "kind": "shared-storage",
+   "at": "apps/workers/workers/crawlerWorker.ts:1239",
+   "via": "asset files under ASSETS_DIR or in the S3 bucket, written by the workers and served by the web app (packages/api/utils/assets.ts:52)"
+  },
+  {
+   "from": "@karakeep/web",
+   "to": "@karakeep/api",
+   "kind": "embeds",
+   "at": "apps/web/app/api/[[...route]]/route.ts:21",
+   "via": "the Hono app of @karakeep/api is mounted under /api in the Next.js server"
+  },
+  {
+   "from": "@karakeep/sdk",
+   "to": "@karakeep/open-api",
+   "kind": "codegen",
+   "at": "packages/sdk/package.json:35",
+   "via": "openapi-typescript reads packages/open-api/karakeep-openapi-spec.json"
+  },
+  {
+   "from": "@karakeep/docs",
+   "to": "@karakeep/open-api",
+   "kind": "codegen",
+   "at": "docs/docusaurus.config.ts:98",
+   "via": "docusaurus-plugin-openapi-docs writes the API pages from the OpenAPI spec"
+  },
+  {
+   "from": "@karakeep/e2e_tests",
+   "to": "@karakeep/web",
+   "kind": "launches",
+   "at": "packages/e2e_tests/setup/startContainers.ts:58",
+   "via": "docker compose builds and starts the aio image, which holds web, workers and db migration"
+  },
+  {
+   "from": "@karakeep/e2e_tests",
+   "to": "@karakeep/workers",
+   "kind": "launches",
+   "at": "packages/e2e_tests/setup/startContainers.ts:58",
+   "via": "the workers of the same aio image"
+  },
+  {
+   "from": "@karakeep/benchmarks",
+   "to": "@karakeep/web",
+   "kind": "launches",
+   "at": "packages/benchmarks/src/startContainers.ts:72",
+   "via": "docker compose builds and starts the aio image"
+  },
+  {
+   "from": "@karakeep/benchmarks",
+   "to": "@karakeep/workers",
+   "kind": "launches",
+   "at": "packages/benchmarks/src/startContainers.ts:72",
+   "via": "the workers of the same aio image"
+  },
+  {
+   "from": "@karakeep/seed-snapshot",
+   "to": "@karakeep/web",
+   "kind": "launches",
+   "at": "tools/seed-snapshot/src/index.ts:389",
+   "via": "docker compose starts the aio image that is recorded"
+  },
+  {
+   "from": "@karakeep/seed-snapshot",
+   "to": "@karakeep/workers",
+   "kind": "launches",
+   "at": "tools/seed-snapshot/src/index.ts:389",
+   "via": "the workers of the same aio image"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/web",
+   "kind": "launches",
+   "at": "start-dev.sh:70",
+   "via": "development script; scripts/dev-worktree.sh:140 does the same for a worktree; in the images the s6 service docker/root/etc/s6-overlay/s6-rc.d/svc-web/run:5 starts it"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/workers",
+   "kind": "launches",
+   "at": "start-dev.sh:71",
+   "via": "development script; scripts/dev-worktree.sh:136 does the same for a worktree; in the images the s6 service docker/root/etc/s6-overlay/s6-rc.d/svc-workers/run:5 starts it"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/db",
+   "kind": "launches",
+   "at": "start-dev.sh:67",
+   "via": "migrations before the start; also scripts/dev-worktree.sh:61; in the images docker/root/etc/s6-overlay/s6-rc.d/init-db-migration/run:6 runs them"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/seed-snapshot",
+   "kind": "launches",
+   "at": "scripts/dev-worktree.sh:57",
+   "via": "applies the seed snapshot to the database of a worktree"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/cli",
+   "kind": "launches",
+   "at": "docker/Dockerfile:285",
+   "via": "entrypoint of the cli image, which runs the bundle of apps/cli"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/mcp",
+   "kind": "launches",
+   "at": "docker/Dockerfile:300",
+   "via": "entrypoint of the mcp image, which runs the bundle of apps/mcp"
+  },
+  {
+   "from": "@karakeep/cli",
+   "to": "@karakeep/root",
+   "kind": "embeds",
+   "at": "apps/cli/vite.config.mts:8",
+   "via": "skills/SKILL.md is read at build time and defined as a constant of the bundle"
+  },
+  {
+   "from": "@karakeep/landing",
+   "to": "@karakeep/root",
+   "kind": "assets",
+   "at": "apps/landing/src/content.config.ts:48",
+   "via": "the release notes of the repository root are an Astro content collection"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/tailwind-config",
+   "kind": "config",
+   "at": ".oxfmtrc.json:4",
+   "via": "Tailwind configuration used by oxfmt to sort the classes"
+  },
+  {
+   "from": "@karakeep/root",
+   "to": "@karakeep/github",
+   "kind": "config",
+   "at": ".github/workflows/ci.yml:42",
+   "via": "composite action used 11 times by 7 workflows"
+  },
+  {
+   "from": "@karakeep/browser-extension",
+   "to": "oxlint",
+   "kind": "config",
+   "at": "apps/browser-extension/.oxlintrc.json:4",
+   "via": "extends the shared oxlint rules"
+  },
+  {
+   "from": "@karakeep/cli",
+   "to": "oxlint",
+   "kind": "config",
+   "at": "apps/cli/.oxlintrc.json:4",
+   "via": "extends the shared oxlint rules"
+  },
+  {
+   "from": "@karakeep/landing",
+   "to": "oxlint",
+   "kind": "config",
+   "at": "apps/landing/.oxlintrc.json:4",
+   "via": "extends the shared oxlint rules"
+  },
+  {
+   "from": "@karakeep/mcp",
+   "to": "oxlint",
+   "kind": "config",
+   "at": "apps/mcp/.oxlintrc.json:4",
+   "via": "extends the shared oxlint rules"
+  },
+  {
+   "from": "@karakeep/mobile",
+   "to": "oxlint",
+   "kind": "config",
+   "at": "apps/mobile/.oxlintrc.json:4",
+   "via": "extends the shared oxlint rules"
+  },
+  {
+   "from": "@karakeep/web",
+   "to": "oxlint",
+   "kind": "config",
+   "at": "apps/web/.oxlintrc.json:4",
+   "via": "extends the shared oxlint rules"
+  },
+  {
+   "from": "@karakeep/workers",
+   "to": "oxlint",
+   "kind": "config",
+   "at": "apps/workers/.oxlintrc.json:4",
+   "via": "extends the shared oxlint rules"
+  },
+  {
+   "from": "@karakeep/docs",
+   "to": "oxlint",
+   "kind": "config",
+   "at": "docs/.oxlintrc.json:4",
+   "via": "extends the shared oxlint rules"
+  },
+  {
+   "from": "@karakeep/api",
+   "to": "oxlint",
+   "kind": "config",
+   "at": "packages/api/.oxlintrc.json:4",
+   "via": "extends the shared oxlint rules"
+  },
+  {
+   "from": "@karakeep/db",
+   "to": "oxlint",
+   "kind": "config",
+   "at": "packages/db/.oxlintrc.json:4",
+   "via": "extends the shared oxlint rules"
+  },
+  {
+   "from": "@karakeep/e2e_tests",
+   "to": "oxlint",
+   "kind": "config",
+   "at": "packages/e2e_tests/.oxlintrc.json:4",
+   "via": "extends the shared oxlint rules"
+  },
+  {
+   "from": "@karakeep/open-api",
+   "to": "oxlint",
+   "kind": "config",
+   "at": "packages/open-api/.oxlintrc.json:4",
+   "via": "extends the shared oxlint rules"
+  },
+  {
+   "from": "@karakeep/plugins",
+   "to": "oxlint",
+   "kind": "config",
+   "at": "packages/plugins/.oxlintrc.json:4",
+   "via": "extends the shared oxlint rules"
+  },
+  {
+   "from": "@karakeep/sdk",
+   "to": "oxlint",
+   "kind": "config",
+   "at": "packages/sdk/.oxlintrc.json:4",
+   "via": "extends the shared oxlint rules"
+  },
+  {
+   "from": "@karakeep/shared-react",
+   "to": "oxlint",
+   "kind": "config",
+   "at": "packages/shared-react/.oxlintrc.json:4",
+   "via": "extends the shared oxlint rules"
+  },
+  {
+   "from": "@karakeep/shared-server",
+   "to": "oxlint",
+   "kind": "config",
+   "at": "packages/shared-server/.oxlintrc.json:4",
+   "via": "extends the shared oxlint rules"
+  },
+  {
+   "from": "@karakeep/shared",
+   "to": "oxlint",
+   "kind": "config",
+   "at": "packages/shared/.oxlintrc.json:4",
+   "via": "extends the shared oxlint rules"
+  },
+  {
+   "from": "@karakeep/trpc",
+   "to": "oxlint",
+   "kind": "config",
+   "at": "packages/trpc/.oxlintrc.json:4",
+   "via": "extends the shared oxlint rules"
+  },
+  {
+   "from": "@karakeep/tailwind-config",
+   "to": "oxlint",
+   "kind": "config",
+   "at": "tooling/tailwind/.oxlintrc.json:3",
+   "via": "extends the shared oxlint rules"
   }
  ],
  "externals": [
@@ -1480,7 +1846,8 @@
    ],
    "used_by": [
     "packages/db/drizzle.ts::db",
-    "packages/plugins/queue-liteque/src/index.ts:66"
+    "packages/plugins/queue-liteque/src/index.ts:66",
+    "packages/db/sqlite.ts"
    ]
   },
   {
@@ -1504,7 +1871,8 @@
    ],
    "used_by": [
     "apps/workers/workers/utils/browser.ts:222",
-    "apps/workers/workers/utils/browser.ts:238"
+    "apps/workers/workers/utils/browser.ts:238",
+    "packages/trpc/routers/admin.ts:811"
    ]
   },
   {
@@ -1514,7 +1882,10 @@
     "packages/shared/config.ts:71"
    ],
    "used_by": [
-    "packages/shared/inference.ts:202"
+    "packages/shared/inference.ts:352",
+    "packages/shared/inference.ts:389",
+    "packages/shared/inference.ts:271",
+    "packages/shared/inference.ts:437"
    ]
   },
   {
@@ -1524,7 +1895,8 @@
     "packages/shared/config.ts:82"
    ],
    "used_by": [
-    "packages/shared/inference.ts:470"
+    "packages/shared/inference.ts:470",
+    "packages/shared/inference.ts:511"
    ]
   },
   {
@@ -1534,7 +1906,8 @@
     "packages/shared/config.ts:279"
    ],
    "used_by": [
-    "packages/trpc/routers/subscriptions.ts:39",
+    "packages/trpc/routers/subscriptions.ts:546",
+    "packages/trpc/routers/subscriptions.ts:584",
     "packages/api/routes/webhooks.ts:14"
    ]
   },
@@ -1548,7 +1921,8 @@
    "used_by": [
     "packages/trpc/lib/revenueCat.ts:184",
     "apps/mobile/lib/purchases.ts:21",
-    "packages/api/routes/webhooks.ts:45"
+    "packages/api/routes/webhooks.ts:45",
+    "apps/mobile/app/dashboard/settings/subscription.tsx"
    ]
   },
   {
@@ -1558,17 +1932,18 @@
     "packages/shared/config.ts:69"
    ],
    "used_by": [
-    "packages/trpc/lib/turnstile.ts:34"
+    "packages/trpc/lib/turnstile.ts:34",
+    "apps/web/components/signup/SignUpForm.tsx:252"
    ]
   },
   {
    "name": "Custom OIDC provider",
-   "type": "servizio o API",
+   "type": "autenticazione",
    "declared_in": [
     "packages/shared/config.ts:61"
    ],
    "used_by": [
-    "apps/web/server/auth.ts:379"
+    "apps/web/server/auth.ts:380"
    ]
   },
   {
@@ -1578,7 +1953,8 @@
     "packages/shared/config.ts:222"
    ],
    "used_by": [
-    "packages/trpc/email.ts:17"
+    "packages/trpc/email.ts:17",
+    "packages/trpc/email.ts:95"
    ]
   },
   {
@@ -1588,7 +1964,9 @@
     "packages/shared/config.ts:234"
    ],
    "used_by": [
-    "packages/plugins/assetstore-s3/index.ts:27"
+    "packages/plugins/assetstore-s3/src/index.ts:67",
+    "packages/plugins/assetstore-s3/src/index.ts:122",
+    "packages/plugins/assetstore-s3/index.ts"
    ]
   },
   {
@@ -1603,12 +1981,13 @@
   },
   {
    "name": "Restate",
-   "type": "servizio o API",
+   "type": "coda",
    "declared_in": [
     "packages/plugins/queue-restate/src/env.ts:13"
    ],
    "used_by": [
-    "packages/plugins/queue-restate/src/index.ts:136"
+    "packages/plugins/queue-restate/src/index.ts:61",
+    "packages/plugins/queue-restate/src/admin.ts"
    ]
   },
   {
@@ -1630,7 +2009,8 @@
     "apps/mobile/app/_layout.tsx:25"
    ],
    "used_by": [
-    "apps/mobile/app/_layout.tsx:25"
+    "apps/mobile/app/_layout.tsx:25",
+    "apps/mobile/app.config.js:118"
    ]
   },
   {
@@ -1641,8 +2021,8 @@
     "apps/workers/server.ts:16"
    ],
    "used_by": [
-    "packages/api/routes/metrics.ts",
-    "apps/workers/server.ts"
+    "packages/api/routes/metrics.ts:27",
+    "apps/workers/server.ts:16"
    ]
   },
   {
@@ -1653,7 +2033,12 @@
     "apps/web/components/shared/sidebar/SidebarVersion.tsx:30"
    ],
    "used_by": [
-    "apps/web/components/shared/sidebar/SidebarVersion.tsx:94"
+    "apps/web/components/shared/sidebar/SidebarVersion.tsx:94",
+    "apps/web/components/admin/BasicStats.tsx:18",
+    "docker/Dockerfile:158",
+    "docker/Dockerfile:193",
+    "karakeep-linux.sh:220",
+    "karakeep-linux.sh:222"
    ]
   },
   {
@@ -1663,22 +2048,23 @@
     ".github/workflows/ci.yml:1"
    ],
    "used_by": [
-    ".github/workflows/ci.yml",
-    ".github/workflows/docker.yml",
-    ".github/workflows/android.yml",
-    ".github/workflows/ios.yml",
-    ".github/workflows/cli.yml",
-    ".github/workflows/mcp.yml",
-    ".github/workflows/sdk.yml",
-    ".github/workflows/extension.yml",
-    ".github/workflows/chrome.yml"
+    ".github/workflows/android.yml:1",
+    ".github/workflows/chrome.yml:1",
+    ".github/workflows/ci.yml:1",
+    ".github/workflows/cli.yml:1",
+    ".github/workflows/docker.yml:1",
+    ".github/workflows/extension.yml:1",
+    ".github/workflows/ios.yml:1",
+    ".github/workflows/mcp.yml:1",
+    ".github/workflows/pullfrog.yml:1",
+    ".github/workflows/sdk.yml:1"
    ]
   },
   {
    "registry": "expodev",
    "type": "servizio o API",
    "declared_in": [
-    "apps/mobile/eas.json"
+    "apps/mobile/eas.json:6"
    ],
    "used_by": [
     ".github/workflows/android.yml:40",
@@ -1709,22 +2095,26 @@
    "registry": "npm",
    "type": "servizio o API",
    "declared_in": [
-    "apps/cli/package.json"
+    "packages/sdk/package.json:14"
    ],
    "used_by": [
     ".github/workflows/cli.yml:35",
-    ".github/workflows/mcp.yml:27"
+    ".github/workflows/mcp.yml:27",
+    ".github/workflows/sdk.yml:27"
    ]
   },
   {
    "name": "GitHub Container Registry",
    "type": "servizio o API",
    "declared_in": [
-    "docker/docker-bake.hcl"
+    "docker/docker-bake.hcl:24",
+    "docker/docker-bake.hcl:65",
+    ".github/workflows/chrome.yml:21"
    ],
    "used_by": [
+    ".github/workflows/docker.yml:44",
     ".github/workflows/docker.yml:102",
-    ".github/workflows/chrome.yml:21"
+    ".github/workflows/chrome.yml:124"
    ]
   },
   {
@@ -1751,11 +2141,14 @@
    "name": "External web pages and RSS feeds",
    "type": "servizio o API",
    "declared_in": [
-    "apps/workers/workers/feedWorker.ts:60"
+    "packages/db/schema.ts:743",
+    "packages/db/schema.ts:312"
    ],
    "used_by": [
-    "apps/workers/workers/crawlerWorker.ts",
-    "apps/workers/workers/feedWorker.ts"
+    "apps/workers/workers/crawler/localCrawler.ts:225",
+    "apps/workers/workers/crawler/localCrawler.ts:864",
+    "apps/workers/workers/crawler/localCrawler.ts:889",
+    "apps/workers/workers/feedWorker.ts:203"
    ]
   },
   {
@@ -1772,10 +2165,12 @@
    "name": "Garage S3 (tests)",
    "type": "database",
    "declared_in": [
-    "packages/e2e_tests/docker-compose.yml:119"
+    "packages/e2e_tests/docker-compose.yml:119",
+    "packages/benchmarks/docker-compose.yml:41"
    ],
    "used_by": [
-    "packages/e2e_tests/docker-compose.yml"
+    "packages/e2e_tests/docker-compose.yml:119",
+    "packages/benchmarks/docker-compose.yml:41"
    ]
   },
   {
@@ -1785,17 +2180,133 @@
     "packages/e2e_tests/docker-compose.yml:138"
    ],
    "used_by": [
-    "packages/e2e_tests/docker-compose.yml"
+    "packages/e2e_tests/docker-compose.yml:138"
    ]
   },
   {
    "registry": "nginx",
    "type": "servizio o API",
    "declared_in": [
-    "packages/e2e_tests/docker-compose.yml:110"
+    "packages/e2e_tests/docker-compose.yml:111",
+    "packages/benchmarks/docker-compose.yml:36"
    ],
    "used_by": [
-    "packages/e2e_tests/docker-compose.yml"
+    "packages/e2e_tests/docker-compose.yml:111",
+    "packages/benchmarks/docker-compose.yml:36"
+   ]
+  },
+  {
+   "registry": "googlefonts",
+   "type": "servizio o API",
+   "declared_in": [
+    "apps/landing/src/layouts/BaseLayout.astro:120"
+   ],
+   "used_by": [
+    "apps/landing/src/layouts/BaseLayout.astro:120",
+    "apps/web/app/layout.tsx:18"
+   ]
+  },
+  {
+   "registry": "algolia",
+   "type": "database",
+   "declared_in": [
+    "docs/docusaurus.config.ts:156"
+   ],
+   "used_by": [
+    "docs/docusaurus.config.ts:156"
+   ]
+  },
+  {
+   "registry": "reddit",
+   "type": "servizio o API",
+   "declared_in": [
+    "apps/workers/workers/utils/html/sites/reddit/metascraper.ts:255"
+   ],
+   "used_by": [
+    "apps/workers/workers/utils/html/sites/reddit/metascraper.ts:255"
+   ]
+  },
+  {
+   "registry": "youtube",
+   "type": "servizio o API",
+   "declared_in": [
+    "apps/web/components/dashboard/preview/content-renderers/YouTubeRenderer.tsx:42"
+   ],
+   "used_by": [
+    "apps/web/components/dashboard/preview/content-renderers/YouTubeRenderer.tsx:48"
+   ]
+  },
+  {
+   "registry": "instagram",
+   "type": "servizio o API",
+   "declared_in": [
+    "apps/web/components/dashboard/preview/content-renderers/InstagramRenderer.tsx:57"
+   ],
+   "used_by": [
+    "apps/web/components/dashboard/preview/content-renderers/InstagramRenderer.tsx:62"
+   ]
+  },
+  {
+   "name": "TikTok",
+   "type": "servizio o API",
+   "declared_in": [
+    "apps/web/components/dashboard/preview/content-renderers/TikTokRenderer.tsx:47"
+   ],
+   "used_by": [
+    "apps/web/components/dashboard/preview/content-renderers/TikTokRenderer.tsx:53"
+   ]
+  },
+  {
+   "registry": "twitter",
+   "type": "servizio o API",
+   "declared_in": [
+    "apps/web/components/dashboard/preview/content-renderers/XRenderer.tsx:45"
+   ],
+   "used_by": [
+    "apps/web/components/dashboard/preview/content-renderers/XRenderer.tsx:45"
+   ]
+  },
+  {
+   "name": "Ghostery adblock filter lists",
+   "type": "servizio o API",
+   "declared_in": [
+    "apps/workers/workers/utils/browser.ts:286"
+   ],
+   "used_by": [
+    "apps/workers/workers/utils/browser.ts:286"
+   ]
+  },
+  {
+   "registry": "docker-hub",
+   "type": "altro",
+   "declared_in": [
+    "docker/docker-compose.yml:33",
+    "docker/chrome/Dockerfile:9"
+   ],
+   "used_by": [
+    "docker/docker-compose.yml:33",
+    "docker/Dockerfile:20",
+    "kubernetes/meilisearch-deployment.yaml:17"
+   ]
+  },
+  {
+   "registry": "crates-io",
+   "type": "servizio o API",
+   "declared_in": [
+    "docker/Dockerfile:17"
+   ],
+   "used_by": [
+    "docker/Dockerfile:17"
+   ]
+  },
+  {
+   "name": "Pullfrog",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/pullfrog.yml:29"
+   ],
+   "used_by": [
+    ".github/workflows/pullfrog.yml:29"
    ]
   }
  ],
@@ -2473,6 +2984,22 @@
     "literal": "\"/read-image-text\"",
     "handler": "apps/workers/workers/sandbox/server.ts",
     "at": "apps/workers/workers/sandbox/server.ts:408"
+   },
+   {
+    "module": "@karakeep/web",
+    "method": "GET",
+    "path": "/robots.txt",
+    "literal": "robots(",
+    "handler": "apps/web/app/robots.ts",
+    "at": "apps/web/app/robots.ts:16"
+   },
+   {
+    "module": "@karakeep/web",
+    "method": "GET",
+    "path": "/manifest.webmanifest",
+    "literal": "manifest(",
+    "handler": "apps/web/app/manifest.ts",
+    "at": "apps/web/app/manifest.ts:3"
    }
   ],
   "page": [
@@ -2757,6 +3284,84 @@
     "template": "apps/web/app/admin/admin_tools/page.tsx",
     "route": "/admin/admin_tools",
     "at": "apps/web/app/admin/admin_tools/page.tsx:1"
+   },
+   {
+    "module": "@karakeep/landing",
+    "template": "apps/landing/src/pages/ai-info.astro",
+    "route": "/ai-info",
+    "at": "apps/landing/src/pages/ai-info.astro:2"
+   },
+   {
+    "module": "@karakeep/landing",
+    "template": "apps/landing/src/pages/ai-info.md.ts",
+    "route": "/ai-info.md",
+    "at": "apps/landing/src/pages/ai-info.md.ts:5"
+   },
+   {
+    "module": "@karakeep/landing",
+    "template": "apps/landing/src/pages/apps.astro",
+    "route": "/apps",
+    "at": "apps/landing/src/pages/apps.astro:2"
+   },
+   {
+    "module": "@karakeep/landing",
+    "template": "apps/landing/src/pages/blog/[slug].astro",
+    "route": "/blog/[slug]",
+    "at": "apps/landing/src/pages/blog/[slug].astro:2"
+   },
+   {
+    "module": "@karakeep/landing",
+    "template": "apps/landing/src/pages/blog/index.astro",
+    "route": "/blog",
+    "at": "apps/landing/src/pages/blog/index.astro:2"
+   },
+   {
+    "module": "@karakeep/landing",
+    "template": "apps/landing/src/pages/blog/releases/[version].astro",
+    "route": "/blog/releases/[version]",
+    "at": "apps/landing/src/pages/blog/releases/[version].astro:2"
+   },
+   {
+    "module": "@karakeep/landing",
+    "template": "apps/landing/src/pages/blog/releases/index.astro",
+    "route": "/blog/releases",
+    "at": "apps/landing/src/pages/blog/releases/index.astro:2"
+   },
+   {
+    "module": "@karakeep/landing",
+    "template": "apps/landing/src/pages/blog/rss.xml.ts",
+    "route": "/blog/rss.xml",
+    "at": "apps/landing/src/pages/blog/rss.xml.ts:7"
+   },
+   {
+    "module": "@karakeep/landing",
+    "template": "apps/landing/src/pages/index.astro",
+    "route": "/",
+    "at": "apps/landing/src/pages/index.astro:2"
+   },
+   {
+    "module": "@karakeep/landing",
+    "template": "apps/landing/src/pages/pricing.astro",
+    "route": "/pricing",
+    "at": "apps/landing/src/pages/pricing.astro:2"
+   },
+   {
+    "module": "@karakeep/landing",
+    "template": "apps/landing/src/pages/pricing.md.ts",
+    "route": "/pricing.md",
+    "at": "apps/landing/src/pages/pricing.md.ts:5"
+   },
+   {
+    "module": "@karakeep/landing",
+    "template": "apps/landing/src/pages/privacy.astro",
+    "route": "/privacy",
+    "at": "apps/landing/src/pages/privacy.astro:2"
+   },
+   {
+    "module": "@karakeep/landing",
+    "template": "apps/landing/src/pages/terms.astro",
+    "route": "/terms",
+    "at": "apps/landing/src/pages/terms.astro:2"
    }
   ],
   "trpc_router": [
@@ -2923,6 +3528,72 @@
     "symbol": "apps/mobile/index.ts",
     "at": "apps/mobile/index.ts:1",
     "how": "Expo Router entry of the mobile app"
+   },
+   {
+    "module": "@karakeep/browser-extension",
+    "symbol": "apps/browser-extension/src/content-scripts/singlefile-content-script.ts",
+    "at": "apps/browser-extension/manifest.json:52",
+    "how": "Content script injected in the page to save it with SingleFile"
+   },
+   {
+    "module": "@karakeep/web",
+    "symbol": "apps/web/instrumentation.ts",
+    "at": "apps/web/instrumentation.ts:1",
+    "how": "Start-up hook of Next.js: loads the plugins, tracing and the event logger (apps/web/instrumentation.node.ts:7-9)"
+   },
+   {
+    "module": "@karakeep/workers",
+    "symbol": "apps/workers/scripts/parseHtmlSubprocess.ts",
+    "at": "apps/workers/scripts/parseHtmlSubprocess.ts:120",
+    "how": "Child process that parses the HTML of a page, started by apps/workers/workers/utils/html/parseSubprocess.ts:57"
+   },
+   {
+    "module": "@karakeep/workers",
+    "symbol": "apps/workers/scripts/parsePdfSubprocess.ts",
+    "at": "apps/workers/scripts/parsePdfSubprocess.ts:96",
+    "how": "Child process that extracts the text of a PDF, started by apps/workers/workers/utils/pdfSubprocess.ts:22"
+   },
+   {
+    "module": "@karakeep/workers",
+    "symbol": "apps/workers/scripts/migrateQueue.ts",
+    "at": "apps/workers/scripts/migrateQueue.ts:17",
+    "how": "Applies the migrations of the queue database"
+   },
+   {
+    "module": "@karakeep/workers",
+    "symbol": "apps/workers/scripts/crawlAdhoc.ts",
+    "at": "apps/workers/scripts/crawlAdhoc.ts:219",
+    "how": "Development command that crawls URLs on a scratch database"
+   },
+   {
+    "module": "@karakeep/open-api",
+    "symbol": "packages/open-api/index.ts",
+    "at": "packages/open-api/index.ts:139",
+    "how": "Writes or checks the OpenAPI spec"
+   },
+   {
+    "module": "@karakeep/compare-models",
+    "symbol": "tools/compare-models/src/index.ts",
+    "at": "tools/compare-models/src/index.ts:226",
+    "how": "Compares the tags of two models"
+   },
+   {
+    "module": "@karakeep/seed-snapshot",
+    "symbol": "tools/seed-snapshot/src/index.ts",
+    "at": "tools/seed-snapshot/src/index.ts:1323",
+    "how": "Records a seed snapshot of a running stack"
+   },
+   {
+    "module": "@karakeep/seed-snapshot",
+    "symbol": "tools/seed-snapshot/src/apply.ts",
+    "at": "tools/seed-snapshot/src/apply.ts:169",
+    "how": "Applies a seed snapshot to a development database"
+   },
+   {
+    "module": "@karakeep/benchmarks",
+    "symbol": "packages/benchmarks/src/index.ts",
+    "at": "packages/benchmarks/src/index.ts:92",
+    "how": "Starts the stack, seeds it and runs the benchmarks"
    }
   ],
   "job": [
@@ -3017,6 +3688,18 @@
     "what": "Hourly RSS feed refresh (0 * * * *)",
     "symbol": "apps/workers/workers/feedWorker.ts::FeedRefreshingWorker",
     "at": "apps/workers/workers/feedWorker.ts:60"
+   },
+   {
+    "module": "@karakeep/db",
+    "what": "SQLite optimize pass of the open connection (setInterval)",
+    "symbol": "packages/db/sqlite.ts",
+    "at": "packages/db/sqlite.ts:50"
+   },
+   {
+    "module": "@karakeep/workers",
+    "what": "Closes the browser contexts left open (setInterval)",
+    "symbol": "apps/workers/workers/utils/browser.ts",
+    "at": "apps/workers/workers/utils/browser.ts:154"
    }
   ],
   "test": [
@@ -3089,6 +3772,1801 @@
     "runner": "vitest",
     "scope": "unit",
     "what": "tRPC router and model tests on an in-memory SQLite database (26 files)"
+   }
+  ],
+  "event": [
+   {
+    "module": "@karakeep/browser-extension",
+    "what": "a click on the context menu saves the page, link, image or selection",
+    "symbol": "apps/browser-extension/src/background/background.ts",
+    "at": "apps/browser-extension/src/background/background.ts:262"
+   },
+   {
+    "module": "@karakeep/browser-extension",
+    "what": "the add-link keyboard command (apps/browser-extension/manifest.json:64)",
+    "symbol": "apps/browser-extension/src/background/background.ts",
+    "at": "apps/browser-extension/src/background/background.ts:285"
+   },
+   {
+    "module": "@karakeep/browser-extension",
+    "what": "a tab becomes active: the bookmark badge is refreshed",
+    "symbol": "apps/browser-extension/src/background/background.ts",
+    "at": "apps/browser-extension/src/background/background.ts:337"
+   },
+   {
+    "module": "@karakeep/browser-extension",
+    "what": "a tab loads: the bookmark badge is refreshed",
+    "symbol": "apps/browser-extension/src/background/background.ts",
+    "at": "apps/browser-extension/src/background/background.ts:341"
+   },
+   {
+    "module": "@karakeep/browser-extension",
+    "what": "messages from the popup",
+    "symbol": "apps/browser-extension/src/background/background.ts",
+    "at": "apps/browser-extension/src/background/background.ts:346"
+   },
+   {
+    "module": "@karakeep/browser-extension",
+    "what": "request of the popup to capture the page",
+    "symbol": "apps/browser-extension/src/content-scripts/singlefile-content-script.ts",
+    "at": "apps/browser-extension/src/content-scripts/singlefile-content-script.ts:20"
+   }
+  ],
+  "mcp_tool": [
+   {
+    "module": "@karakeep/mcp",
+    "name": "get-asset",
+    "handler": "apps/mcp/src/assets.ts",
+    "at": "apps/mcp/src/assets.ts:40"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "search-bookmarks",
+    "handler": "apps/mcp/src/bookmarks.ts",
+    "at": "apps/mcp/src/bookmarks.ts:93"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "get-bookmark",
+    "handler": "apps/mcp/src/bookmarks.ts",
+    "at": "apps/mcp/src/bookmarks.ts:102"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "get-bookmark-lists",
+    "handler": "apps/mcp/src/bookmarks.ts",
+    "at": "apps/mcp/src/bookmarks.ts:166"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "create-bookmark",
+    "handler": "apps/mcp/src/bookmarks.ts",
+    "at": "apps/mcp/src/bookmarks.ts:176"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "update-bookmark",
+    "handler": "apps/mcp/src/bookmarks.ts",
+    "at": "apps/mcp/src/bookmarks.ts:221"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "get-bookmark-content",
+    "handler": "apps/mcp/src/bookmarks.ts",
+    "at": "apps/mcp/src/bookmarks.ts:342"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "delete-bookmark",
+    "handler": "apps/mcp/src/bookmarks.ts",
+    "at": "apps/mcp/src/bookmarks.ts:387"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "list-highlights",
+    "handler": "apps/mcp/src/highlights.ts",
+    "at": "apps/mcp/src/highlights.ts:49"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "get-bookmark-highlights",
+    "handler": "apps/mcp/src/highlights.ts",
+    "at": "apps/mcp/src/highlights.ts:90"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "get-highlight",
+    "handler": "apps/mcp/src/highlights.ts",
+    "at": "apps/mcp/src/highlights.ts:123"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "create-highlight",
+    "handler": "apps/mcp/src/highlights.ts",
+    "at": "apps/mcp/src/highlights.ts:182"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "update-highlight",
+    "handler": "apps/mcp/src/highlights.ts",
+    "at": "apps/mcp/src/highlights.ts:228"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "delete-highlight",
+    "handler": "apps/mcp/src/highlights.ts",
+    "at": "apps/mcp/src/highlights.ts:263"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "get-lists",
+    "handler": "apps/mcp/src/lists.ts",
+    "at": "apps/mcp/src/lists.ts:18"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "get-list",
+    "handler": "apps/mcp/src/lists.ts",
+    "at": "apps/mcp/src/lists.ts:64"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "update-list",
+    "handler": "apps/mcp/src/lists.ts",
+    "at": "apps/mcp/src/lists.ts:141"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "delete-list",
+    "handler": "apps/mcp/src/lists.ts",
+    "at": "apps/mcp/src/lists.ts:183"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "add-bookmark-to-list",
+    "handler": "apps/mcp/src/lists.ts",
+    "at": "apps/mcp/src/lists.ts:192"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "remove-bookmark-from-list",
+    "handler": "apps/mcp/src/lists.ts",
+    "at": "apps/mcp/src/lists.ts:227"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "get-list-bookmarks",
+    "handler": "apps/mcp/src/lists.ts",
+    "at": "apps/mcp/src/lists.ts:319"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "create-list",
+    "handler": "apps/mcp/src/lists.ts",
+    "at": "apps/mcp/src/lists.ts:329"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "attach-tag-to-bookmark",
+    "handler": "apps/mcp/src/tags.ts",
+    "at": "apps/mcp/src/tags.ts:13"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "detach-tag-from-bookmark",
+    "handler": "apps/mcp/src/tags.ts",
+    "at": "apps/mcp/src/tags.ts:47"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "get-tags",
+    "handler": "apps/mcp/src/tags.ts",
+    "at": "apps/mcp/src/tags.ts:134"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "get-tag",
+    "handler": "apps/mcp/src/tags.ts",
+    "at": "apps/mcp/src/tags.ts:163"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "update-tag",
+    "handler": "apps/mcp/src/tags.ts",
+    "at": "apps/mcp/src/tags.ts:203"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "delete-tag",
+    "handler": "apps/mcp/src/tags.ts",
+    "at": "apps/mcp/src/tags.ts:245"
+   },
+   {
+    "module": "@karakeep/mcp",
+    "name": "get-tag-bookmarks",
+    "handler": "apps/mcp/src/tags.ts",
+    "at": "apps/mcp/src/tags.ts:315"
+   }
+  ],
+  "command": [
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep admin users list",
+    "at": "apps/cli/src/commands/admin.ts:68"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep admin users purge-over-quota",
+    "at": "apps/cli/src/commands/admin.ts:128"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep admin users delete",
+    "at": "apps/cli/src/commands/admin.ts:194"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep admin bookmarks debug",
+    "at": "apps/cli/src/commands/admin.ts:244"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep admin bookmarks recrawl",
+    "at": "apps/cli/src/commands/admin.ts:376"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep admin bookmarks reindex",
+    "at": "apps/cli/src/commands/admin.ts:390"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep admin bookmarks regenerate-embedding",
+    "at": "apps/cli/src/commands/admin.ts:404"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep admin bookmarks retag",
+    "at": "apps/cli/src/commands/admin.ts:424"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep admin bookmarks resummarize",
+    "at": "apps/cli/src/commands/admin.ts:438"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep admin jobs stats",
+    "at": "apps/cli/src/commands/admin.ts:463"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep admin jobs recrawl-links",
+    "at": "apps/cli/src/commands/admin.ts:538"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep admin jobs reindex-all",
+    "at": "apps/cli/src/commands/admin.ts:572"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep admin jobs retag-all",
+    "at": "apps/cli/src/commands/admin.ts:598"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep admin jobs resummarize-all",
+    "at": "apps/cli/src/commands/admin.ts:631"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep admin jobs regenerate-embeddings",
+    "at": "apps/cli/src/commands/admin.ts:664"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep admin jobs reprocess-assets",
+    "at": "apps/cli/src/commands/admin.ts:696"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep admin subscriptions sync",
+    "at": "apps/cli/src/commands/admin.ts:731"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep assets download",
+    "at": "apps/cli/src/commands/assets.ts:39"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep auth init",
+    "at": "apps/cli/src/commands/auth.ts:59"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep bookmarks add",
+    "at": "apps/cli/src/commands/bookmarks.ts:155"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep bookmarks import-singlefile",
+    "at": "apps/cli/src/commands/bookmarks.ts:325"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep bookmarks get",
+    "at": "apps/cli/src/commands/bookmarks.ts:378"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep bookmarks content",
+    "at": "apps/cli/src/commands/bookmarks.ts:433"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep bookmarks update",
+    "at": "apps/cli/src/commands/bookmarks.ts:538"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep bookmarks update-tags",
+    "at": "apps/cli/src/commands/bookmarks.ts:567"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep bookmarks list",
+    "at": "apps/cli/src/commands/bookmarks.ts:587"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep bookmarks search",
+    "at": "apps/cli/src/commands/bookmarks.ts:667"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep bookmarks delete",
+    "at": "apps/cli/src/commands/bookmarks.ts:763"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep highlights list",
+    "at": "apps/cli/src/commands/highlights.ts:33"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep highlights get",
+    "at": "apps/cli/src/commands/highlights.ts:101"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep highlights delete",
+    "at": "apps/cli/src/commands/highlights.ts:123"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep lists list",
+    "at": "apps/cli/src/commands/lists.ts:23"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep lists create",
+    "at": "apps/cli/src/commands/lists.ts:59"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep lists delete",
+    "at": "apps/cli/src/commands/lists.ts:87"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep lists get",
+    "at": "apps/cli/src/commands/lists.ts:122"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep lists add-bookmark",
+    "at": "apps/cli/src/commands/lists.ts:149"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep lists remove-bookmark",
+    "at": "apps/cli/src/commands/lists.ts:158"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep skill",
+    "at": "apps/cli/src/commands/skill.ts:15"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep tags list",
+    "at": "apps/cli/src/commands/tags.ts:18"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep tags get",
+    "at": "apps/cli/src/commands/tags.ts:47"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep tags merge",
+    "at": "apps/cli/src/commands/tags.ts:94"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep tags delete",
+    "at": "apps/cli/src/commands/tags.ts:114"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep whoami",
+    "at": "apps/cli/src/commands/whoami.ts:6"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep migrate",
+    "at": "apps/cli/src/commands/migrate.ts:66"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep wipe",
+    "at": "apps/cli/src/commands/wipe.ts:58"
+   },
+   {
+    "module": "@karakeep/cli",
+    "command": "karakeep dump",
+    "at": "apps/cli/src/commands/dump.ts:103"
+   }
+  ],
+  "screen": [
+   {
+    "module": "@karakeep/mobile",
+    "name": "/+not-found",
+    "symbol": "apps/mobile/app/+not-found.tsx",
+    "at": "apps/mobile/app/+not-found.tsx:4"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/(highlights)",
+    "symbol": "apps/mobile/app/dashboard/(tabs)/(highlights)/index.tsx",
+    "at": "apps/mobile/app/dashboard/(tabs)/(highlights)/index.tsx:7"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/(home)",
+    "symbol": "apps/mobile/app/dashboard/(tabs)/(home)/index.tsx",
+    "at": "apps/mobile/app/dashboard/(tabs)/(home)/index.tsx:221"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/(lists)",
+    "symbol": "apps/mobile/app/dashboard/(tabs)/(lists)/index.tsx",
+    "at": "apps/mobile/app/dashboard/(tabs)/(lists)/index.tsx:183"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/(search)",
+    "symbol": "apps/mobile/app/dashboard/(tabs)/(search)/index.ios.tsx",
+    "at": "apps/mobile/app/dashboard/(tabs)/(search)/index.ios.tsx:12",
+    "note": "iOS variant of the same screen"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/(search)",
+    "symbol": "apps/mobile/app/dashboard/(tabs)/(search)/index.tsx",
+    "at": "apps/mobile/app/dashboard/(tabs)/(search)/index.tsx:3"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/(tags)",
+    "symbol": "apps/mobile/app/dashboard/(tabs)/(tags)/index.tsx",
+    "at": "apps/mobile/app/dashboard/(tabs)/(tags)/index.tsx:31"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/archive",
+    "symbol": "apps/mobile/app/dashboard/archive.tsx",
+    "at": "apps/mobile/app/dashboard/archive.tsx:5"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/bookmarks/[slug]/highlights",
+    "symbol": "apps/mobile/app/dashboard/bookmarks/[slug]/highlights.tsx",
+    "at": "apps/mobile/app/dashboard/bookmarks/[slug]/highlights.tsx:10"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/bookmarks/[slug]",
+    "symbol": "apps/mobile/app/dashboard/bookmarks/[slug]/index.tsx",
+    "at": "apps/mobile/app/dashboard/bookmarks/[slug]/index.tsx:48"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/bookmarks/[slug]/info",
+    "symbol": "apps/mobile/app/dashboard/bookmarks/[slug]/info.tsx",
+    "at": "apps/mobile/app/dashboard/bookmarks/[slug]/info.tsx:728"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/bookmarks/[slug]/manage_lists",
+    "symbol": "apps/mobile/app/dashboard/bookmarks/[slug]/manage_lists.tsx",
+    "at": "apps/mobile/app/dashboard/bookmarks/[slug]/manage_lists.tsx:197"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/bookmarks/[slug]/manage_tags",
+    "symbol": "apps/mobile/app/dashboard/bookmarks/[slug]/manage_tags.tsx",
+    "at": "apps/mobile/app/dashboard/bookmarks/[slug]/manage_tags.tsx:317"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/bookmarks/new",
+    "symbol": "apps/mobile/app/dashboard/bookmarks/new.tsx",
+    "at": "apps/mobile/app/dashboard/bookmarks/new.tsx:149"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/favourites",
+    "symbol": "apps/mobile/app/dashboard/favourites.tsx",
+    "at": "apps/mobile/app/dashboard/favourites.tsx:5"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/lists/[slug]/add",
+    "symbol": "apps/mobile/app/dashboard/lists/[slug]/add.tsx",
+    "at": "apps/mobile/app/dashboard/lists/[slug]/add.tsx:85"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/lists/[slug]/edit",
+    "symbol": "apps/mobile/app/dashboard/lists/[slug]/edit.tsx",
+    "at": "apps/mobile/app/dashboard/lists/[slug]/edit.tsx:178"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/lists/[slug]",
+    "symbol": "apps/mobile/app/dashboard/lists/[slug]/index.tsx",
+    "at": "apps/mobile/app/dashboard/lists/[slug]/index.tsx:30"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/lists/[slug]/sharing",
+    "symbol": "apps/mobile/app/dashboard/lists/[slug]/sharing.tsx",
+    "at": "apps/mobile/app/dashboard/lists/[slug]/sharing.tsx:13"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/lists/new",
+    "symbol": "apps/mobile/app/dashboard/lists/new.tsx",
+    "at": "apps/mobile/app/dashboard/lists/new.tsx:154"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/lists/select-parent",
+    "symbol": "apps/mobile/app/dashboard/lists/select-parent.tsx",
+    "at": "apps/mobile/app/dashboard/lists/select-parent.tsx:19"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/settings/ai-curated-tags",
+    "symbol": "apps/mobile/app/dashboard/settings/ai-curated-tags.tsx",
+    "at": "apps/mobile/app/dashboard/settings/ai-curated-tags.tsx:38"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/settings/ai-rule",
+    "symbol": "apps/mobile/app/dashboard/settings/ai-rule.tsx",
+    "at": "apps/mobile/app/dashboard/settings/ai-rule.tsx:176"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/settings/ai-rules",
+    "symbol": "apps/mobile/app/dashboard/settings/ai-rules.tsx",
+    "at": "apps/mobile/app/dashboard/settings/ai-rules.tsx:21"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/settings/ai-tag-style",
+    "symbol": "apps/mobile/app/dashboard/settings/ai-tag-style.tsx",
+    "at": "apps/mobile/app/dashboard/settings/ai-tag-style.tsx:16"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/settings/ai",
+    "symbol": "apps/mobile/app/dashboard/settings/ai.tsx",
+    "at": "apps/mobile/app/dashboard/settings/ai.tsx:76"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/settings/bookmark-default-view",
+    "symbol": "apps/mobile/app/dashboard/settings/bookmark-default-view.tsx",
+    "at": "apps/mobile/app/dashboard/settings/bookmark-default-view.tsx:13"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/settings",
+    "symbol": "apps/mobile/app/dashboard/settings/index.tsx",
+    "at": "apps/mobile/app/dashboard/settings/index.tsx:41"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/settings/language",
+    "symbol": "apps/mobile/app/dashboard/settings/language.tsx",
+    "at": "apps/mobile/app/dashboard/settings/language.tsx:14"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/settings/offline-articles",
+    "symbol": "apps/mobile/app/dashboard/settings/offline-articles.tsx",
+    "at": "apps/mobile/app/dashboard/settings/offline-articles.tsx:42"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/settings/offline-lists",
+    "symbol": "apps/mobile/app/dashboard/settings/offline-lists.tsx",
+    "at": "apps/mobile/app/dashboard/settings/offline-lists.tsx:21"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/settings/offline",
+    "symbol": "apps/mobile/app/dashboard/settings/offline.tsx",
+    "at": "apps/mobile/app/dashboard/settings/offline.tsx:118"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/settings/reader-settings",
+    "symbol": "apps/mobile/app/dashboard/settings/reader-settings.tsx",
+    "at": "apps/mobile/app/dashboard/settings/reader-settings.tsx:25"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/settings/reading",
+    "symbol": "apps/mobile/app/dashboard/settings/reading.tsx",
+    "at": "apps/mobile/app/dashboard/settings/reading.tsx:12"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/settings/share-sheet",
+    "symbol": "apps/mobile/app/dashboard/settings/share-sheet.tsx",
+    "at": "apps/mobile/app/dashboard/settings/share-sheet.tsx:115"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/settings/subscription",
+    "symbol": "apps/mobile/app/dashboard/settings/subscription.tsx",
+    "at": "apps/mobile/app/dashboard/settings/subscription.tsx:65"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/settings/theme",
+    "symbol": "apps/mobile/app/dashboard/settings/theme.tsx",
+    "at": "apps/mobile/app/dashboard/settings/theme.tsx:11"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/settings/toolbar-settings",
+    "symbol": "apps/mobile/app/dashboard/settings/toolbar-settings.tsx",
+    "at": "apps/mobile/app/dashboard/settings/toolbar-settings.tsx:83"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/settings/uploads",
+    "symbol": "apps/mobile/app/dashboard/settings/uploads.tsx",
+    "at": "apps/mobile/app/dashboard/settings/uploads.tsx:12"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/settings/usage",
+    "symbol": "apps/mobile/app/dashboard/settings/usage.tsx",
+    "at": "apps/mobile/app/dashboard/settings/usage.tsx:3"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/tags/[slug]",
+    "symbol": "apps/mobile/app/dashboard/tags/[slug].tsx",
+    "at": "apps/mobile/app/dashboard/tags/[slug].tsx:22"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/tags/[slug]/edit",
+    "symbol": "apps/mobile/app/dashboard/tags/[slug]/edit.tsx",
+    "at": "apps/mobile/app/dashboard/tags/[slug]/edit.tsx:16"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/dashboard/tags/new",
+    "symbol": "apps/mobile/app/dashboard/tags/new.tsx",
+    "at": "apps/mobile/app/dashboard/tags/new.tsx:12"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/error",
+    "symbol": "apps/mobile/app/error.tsx",
+    "at": "apps/mobile/app/error.tsx:5"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/",
+    "symbol": "apps/mobile/app/index.tsx",
+    "at": "apps/mobile/app/index.tsx:5"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/server-address",
+    "symbol": "apps/mobile/app/server-address.tsx",
+    "at": "apps/mobile/app/server-address.tsx:14"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/sharing",
+    "symbol": "apps/mobile/app/sharing.tsx",
+    "at": "apps/mobile/app/sharing.tsx:144"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/signin",
+    "symbol": "apps/mobile/app/signin.tsx",
+    "at": "apps/mobile/app/signin.tsx:80"
+   },
+   {
+    "module": "@karakeep/mobile",
+    "name": "/test-connection",
+    "symbol": "apps/mobile/app/test-connection.tsx",
+    "at": "apps/mobile/app/test-connection.tsx:17"
+   }
+  ],
+  "rpc": [
+   {
+    "module": "@karakeep/trpc",
+    "service": "admin",
+    "method": "stats",
+    "handler": "packages/trpc/routers/admin.ts::stats",
+    "at": "packages/trpc/routers/admin.ts:68"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "admin",
+    "method": "backgroundJobsStats",
+    "handler": "packages/trpc/routers/admin.ts::backgroundJobsStats",
+    "at": "packages/trpc/routers/admin.ts:87"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "admin",
+    "method": "recrawlLinks",
+    "handler": "packages/trpc/routers/admin.ts::recrawlLinks",
+    "at": "packages/trpc/routers/admin.ts:268"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "admin",
+    "method": "reindexAllBookmarks",
+    "handler": "packages/trpc/routers/admin.ts::reindexAllBookmarks",
+    "at": "packages/trpc/routers/admin.ts:303"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "admin",
+    "method": "regenerateAllBookmarkEmbeddings",
+    "handler": "packages/trpc/routers/admin.ts::regenerateAllBookmarkEmbeddings",
+    "at": "packages/trpc/routers/admin.ts:330"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "admin",
+    "method": "reprocessAssetsFixMode",
+    "handler": "packages/trpc/routers/admin.ts::reprocessAssetsFixMode",
+    "at": "packages/trpc/routers/admin.ts:405"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "admin",
+    "method": "reRunInferenceOnAllBookmarks",
+    "handler": "packages/trpc/routers/admin.ts::reRunInferenceOnAllBookmarks",
+    "at": "packages/trpc/routers/admin.ts:435"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "admin",
+    "method": "runAdminMaintenanceTask",
+    "handler": "packages/trpc/routers/admin.ts::runAdminMaintenanceTask",
+    "at": "packages/trpc/routers/admin.ts:469"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "admin",
+    "method": "userStats",
+    "handler": "packages/trpc/routers/admin.ts::userStats",
+    "at": "packages/trpc/routers/admin.ts:474"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "admin",
+    "method": "getUser",
+    "handler": "packages/trpc/routers/admin.ts::getUser",
+    "at": "packages/trpc/routers/admin.ts:516"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "admin",
+    "method": "createUser",
+    "handler": "packages/trpc/routers/admin.ts::createUser",
+    "at": "packages/trpc/routers/admin.ts:540"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "admin",
+    "method": "updateUser",
+    "handler": "packages/trpc/routers/admin.ts::updateUser",
+    "at": "packages/trpc/routers/admin.ts:560"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "admin",
+    "method": "resetPassword",
+    "handler": "packages/trpc/routers/admin.ts::resetPassword",
+    "at": "packages/trpc/routers/admin.ts:607"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "admin",
+    "method": "purgeBookmarksOverQuota",
+    "handler": "packages/trpc/routers/admin.ts::purgeBookmarksOverQuota",
+    "at": "packages/trpc/routers/admin.ts:631"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "admin",
+    "method": "getAdminNoticies",
+    "handler": "packages/trpc/routers/admin.ts::getAdminNoticies",
+    "at": "packages/trpc/routers/admin.ts:686"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "admin",
+    "method": "checkConnections",
+    "handler": "packages/trpc/routers/admin.ts::checkConnections",
+    "at": "packages/trpc/routers/admin.ts:697"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "admin",
+    "method": "getBookmarkDebugInfo",
+    "handler": "packages/trpc/routers/admin.ts::getBookmarkDebugInfo",
+    "at": "packages/trpc/routers/admin.ts:850"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "admin",
+    "method": "adminRecrawlBookmark",
+    "handler": "packages/trpc/routers/admin.ts::adminRecrawlBookmark",
+    "at": "packages/trpc/routers/admin.ts:930"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "admin",
+    "method": "adminReindexBookmark",
+    "handler": "packages/trpc/routers/admin.ts::adminReindexBookmark",
+    "at": "packages/trpc/routers/admin.ts:959"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "admin",
+    "method": "adminRegenerateBookmarkEmbedding",
+    "handler": "packages/trpc/routers/admin.ts::adminRegenerateBookmarkEmbedding",
+    "at": "packages/trpc/routers/admin.ts:979"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "admin",
+    "method": "adminRetagBookmark",
+    "handler": "packages/trpc/routers/admin.ts::adminRetagBookmark",
+    "at": "packages/trpc/routers/admin.ts:1012"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "admin",
+    "method": "adminResummarizeBookmark",
+    "handler": "packages/trpc/routers/admin.ts::adminResummarizeBookmark",
+    "at": "packages/trpc/routers/admin.ts:1038"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "admin",
+    "method": "forceStripeSync",
+    "handler": "packages/trpc/routers/admin.ts::forceStripeSync",
+    "at": "packages/trpc/routers/admin.ts:1071"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "apiKeys",
+    "method": "create",
+    "handler": "packages/trpc/routers/apiKeys.ts::create",
+    "at": "packages/trpc/routers/apiKeys.ts:38"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "apiKeys",
+    "method": "regenerate",
+    "handler": "packages/trpc/routers/apiKeys.ts::regenerate",
+    "at": "packages/trpc/routers/apiKeys.ts:71"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "apiKeys",
+    "method": "revoke",
+    "handler": "packages/trpc/routers/apiKeys.ts::revoke",
+    "at": "packages/trpc/routers/apiKeys.ts:102"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "apiKeys",
+    "method": "list",
+    "handler": "packages/trpc/routers/apiKeys.ts::list",
+    "at": "packages/trpc/routers/apiKeys.ts:127"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "apiKeys",
+    "method": "exchange",
+    "handler": "packages/trpc/routers/apiKeys.ts::exchange",
+    "at": "packages/trpc/routers/apiKeys.ts:159"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "apiKeys",
+    "method": "validate",
+    "handler": "packages/trpc/routers/apiKeys.ts::validate",
+    "at": "packages/trpc/routers/apiKeys.ts:220"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "assets",
+    "method": "list",
+    "handler": "packages/trpc/routers/assets.ts::list",
+    "at": "packages/trpc/routers/assets.ts:15"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "assets",
+    "method": "attachAsset",
+    "handler": "packages/trpc/routers/assets.ts::attachAsset",
+    "at": "packages/trpc/routers/assets.ts:49"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "assets",
+    "method": "replaceAsset",
+    "handler": "packages/trpc/routers/assets.ts::replaceAsset",
+    "at": "packages/trpc/routers/assets.ts:64"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "assets",
+    "method": "detachAsset",
+    "handler": "packages/trpc/routers/assets.ts::detachAsset",
+    "at": "packages/trpc/routers/assets.ts:77"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "backups",
+    "method": "list",
+    "handler": "packages/trpc/routers/backups.ts::list",
+    "at": "packages/trpc/routers/backups.ts:15"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "backups",
+    "method": "get",
+    "handler": "packages/trpc/routers/backups.ts::get",
+    "at": "packages/trpc/routers/backups.ts:22"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "backups",
+    "method": "delete",
+    "handler": "packages/trpc/routers/backups.ts::delete",
+    "at": "packages/trpc/routers/backups.ts:34"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "backups",
+    "method": "triggerBackup",
+    "handler": "packages/trpc/routers/backups.ts::triggerBackup",
+    "at": "packages/trpc/routers/backups.ts:45"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "bookmarks",
+    "method": "createBookmark",
+    "handler": "packages/trpc/routers/bookmarks.ts::createBookmark",
+    "at": "packages/trpc/routers/bookmarks.ts:243"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "bookmarks",
+    "method": "updateBookmark",
+    "handler": "packages/trpc/routers/bookmarks.ts::updateBookmark",
+    "at": "packages/trpc/routers/bookmarks.ts:581"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "bookmarks",
+    "method": "updateBookmarkText",
+    "handler": "packages/trpc/routers/bookmarks.ts::updateBookmarkText",
+    "at": "packages/trpc/routers/bookmarks.ts:773"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "bookmarks",
+    "method": "deleteBookmark",
+    "handler": "packages/trpc/routers/bookmarks.ts::deleteBookmark",
+    "at": "packages/trpc/routers/bookmarks.ts:822"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "bookmarks",
+    "method": "recrawlBookmark",
+    "handler": "packages/trpc/routers/bookmarks.ts::recrawlBookmark",
+    "at": "packages/trpc/routers/bookmarks.ts:831"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "bookmarks",
+    "method": "preserveOfflineCopy",
+    "handler": "packages/trpc/routers/bookmarks.ts::preserveOfflineCopy",
+    "at": "packages/trpc/routers/bookmarks.ts:873"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "bookmarks",
+    "method": "preserveVideo",
+    "handler": "packages/trpc/routers/bookmarks.ts::preserveVideo",
+    "at": "packages/trpc/routers/bookmarks.ts:911"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "bookmarks",
+    "method": "updateReadingProgress",
+    "handler": "packages/trpc/routers/bookmarks.ts::updateReadingProgress",
+    "at": "packages/trpc/routers/bookmarks.ts:954"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "bookmarks",
+    "method": "getReadingProgress",
+    "handler": "packages/trpc/routers/bookmarks.ts::getReadingProgress",
+    "at": "packages/trpc/routers/bookmarks.ts:995"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "bookmarks",
+    "method": "getBookmark",
+    "handler": "packages/trpc/routers/bookmarks.ts::getBookmark",
+    "at": "packages/trpc/routers/bookmarks.ts:1015"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "bookmarks",
+    "method": "getBookmarkReadableContent",
+    "handler": "packages/trpc/routers/bookmarks.ts::getBookmarkReadableContent",
+    "at": "packages/trpc/routers/bookmarks.ts:1030"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "bookmarks",
+    "method": "searchBookmarks",
+    "handler": "packages/trpc/routers/bookmarks.ts::searchBookmarks",
+    "at": "packages/trpc/routers/bookmarks.ts:1045"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "bookmarks",
+    "method": "checkUrl",
+    "handler": "packages/trpc/routers/bookmarks.ts::checkUrl",
+    "at": "packages/trpc/routers/bookmarks.ts:1283"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "bookmarks",
+    "method": "getBookmarks",
+    "handler": "packages/trpc/routers/bookmarks.ts::getBookmarks",
+    "at": "packages/trpc/routers/bookmarks.ts:1331"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "bookmarks",
+    "method": "updateTags",
+    "handler": "packages/trpc/routers/bookmarks.ts::updateTags",
+    "at": "packages/trpc/routers/bookmarks.ts:1343"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "bookmarks",
+    "method": "getBrokenLinks",
+    "handler": "packages/trpc/routers/bookmarks.ts::getBrokenLinks",
+    "at": "packages/trpc/routers/bookmarks.ts:1545"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "bookmarks",
+    "method": "summarizeBookmark",
+    "handler": "packages/trpc/routers/bookmarks.ts::summarizeBookmark",
+    "at": "packages/trpc/routers/bookmarks.ts:1599"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "config",
+    "method": "clientConfig",
+    "handler": "packages/trpc/routers/config.ts::clientConfig",
+    "at": "packages/trpc/routers/config.ts:7"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "feeds",
+    "method": "create",
+    "handler": "packages/trpc/routers/feeds.ts::create",
+    "at": "packages/trpc/routers/feeds.ts:49"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "feeds",
+    "method": "update",
+    "handler": "packages/trpc/routers/feeds.ts::update",
+    "at": "packages/trpc/routers/feeds.ts:55"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "feeds",
+    "method": "get",
+    "handler": "packages/trpc/routers/feeds.ts::get",
+    "at": "packages/trpc/routers/feeds.ts:62"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "feeds",
+    "method": "list",
+    "handler": "packages/trpc/routers/feeds.ts::list",
+    "at": "packages/trpc/routers/feeds.ts:69"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "feeds",
+    "method": "delete",
+    "handler": "packages/trpc/routers/feeds.ts::delete",
+    "at": "packages/trpc/routers/feeds.ts:75"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "feeds",
+    "method": "fetchNow",
+    "handler": "packages/trpc/routers/feeds.ts::fetchNow",
+    "at": "packages/trpc/routers/feeds.ts:81"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "highlights",
+    "method": "create",
+    "handler": "packages/trpc/routers/highlights.ts::create",
+    "at": "packages/trpc/routers/highlights.ts:55"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "highlights",
+    "method": "getForBookmark",
+    "handler": "packages/trpc/routers/highlights.ts::getForBookmark",
+    "at": "packages/trpc/routers/highlights.ts:62"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "highlights",
+    "method": "get",
+    "handler": "packages/trpc/routers/highlights.ts::get",
+    "at": "packages/trpc/routers/highlights.ts:73"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "highlights",
+    "method": "getAll",
+    "handler": "packages/trpc/routers/highlights.ts::getAll",
+    "at": "packages/trpc/routers/highlights.ts:80"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "highlights",
+    "method": "search",
+    "handler": "packages/trpc/routers/highlights.ts::search",
+    "at": "packages/trpc/routers/highlights.ts:102"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "highlights",
+    "method": "delete",
+    "handler": "packages/trpc/routers/highlights.ts::delete",
+    "at": "packages/trpc/routers/highlights.ts:126"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "highlights",
+    "method": "update",
+    "handler": "packages/trpc/routers/highlights.ts::update",
+    "at": "packages/trpc/routers/highlights.ts:133"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "importSessions",
+    "method": "createImportSession",
+    "handler": "packages/trpc/routers/importSessions.ts::createImportSession",
+    "at": "packages/trpc/routers/importSessions.ts:56"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "importSessions",
+    "method": "getImportSessionStats",
+    "handler": "packages/trpc/routers/importSessions.ts::getImportSessionStats",
+    "at": "packages/trpc/routers/importSessions.ts:76"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "importSessions",
+    "method": "listImportSessions",
+    "handler": "packages/trpc/routers/importSessions.ts::listImportSessions",
+    "at": "packages/trpc/routers/importSessions.ts:84"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "importSessions",
+    "method": "deleteImportSession",
+    "handler": "packages/trpc/routers/importSessions.ts::deleteImportSession",
+    "at": "packages/trpc/routers/importSessions.ts:92"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "importSessions",
+    "method": "stageImportedBookmarks",
+    "handler": "packages/trpc/routers/importSessions.ts::stageImportedBookmarks",
+    "at": "packages/trpc/routers/importSessions.ts:101"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "importSessions",
+    "method": "finalizeImportStaging",
+    "handler": "packages/trpc/routers/importSessions.ts::finalizeImportStaging",
+    "at": "packages/trpc/routers/importSessions.ts:130"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "importSessions",
+    "method": "pauseImportSession",
+    "handler": "packages/trpc/routers/importSessions.ts::pauseImportSession",
+    "at": "packages/trpc/routers/importSessions.ts:137"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "importSessions",
+    "method": "resumeImportSession",
+    "handler": "packages/trpc/routers/importSessions.ts::resumeImportSession",
+    "at": "packages/trpc/routers/importSessions.ts:144"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "importSessions",
+    "method": "getImportSessionResults",
+    "handler": "packages/trpc/routers/importSessions.ts::getImportSessionResults",
+    "at": "packages/trpc/routers/importSessions.ts:151"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "invites",
+    "method": "create",
+    "handler": "packages/trpc/routers/invites.ts::create",
+    "at": "packages/trpc/routers/invites.ts:21"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "invites",
+    "method": "list",
+    "handler": "packages/trpc/routers/invites.ts::list",
+    "at": "packages/trpc/routers/invites.ts:79"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "invites",
+    "method": "get",
+    "handler": "packages/trpc/routers/invites.ts::get",
+    "at": "packages/trpc/routers/invites.ts:115"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "invites",
+    "method": "accept",
+    "handler": "packages/trpc/routers/invites.ts::accept",
+    "at": "packages/trpc/routers/invites.ts:152"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "invites",
+    "method": "revoke",
+    "handler": "packages/trpc/routers/invites.ts::revoke",
+    "at": "packages/trpc/routers/invites.ts:208"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "invites",
+    "method": "resend",
+    "handler": "packages/trpc/routers/invites.ts::resend",
+    "at": "packages/trpc/routers/invites.ts:232"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "lists",
+    "method": "create",
+    "handler": "packages/trpc/routers/lists.ts::create",
+    "at": "packages/trpc/routers/lists.ts:77"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "lists",
+    "method": "edit",
+    "handler": "packages/trpc/routers/lists.ts::edit",
+    "at": "packages/trpc/routers/lists.ts:86"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "lists",
+    "method": "merge",
+    "handler": "packages/trpc/routers/lists.ts::merge",
+    "at": "packages/trpc/routers/lists.ts:103"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "lists",
+    "method": "delete",
+    "handler": "packages/trpc/routers/lists.ts::delete",
+    "at": "packages/trpc/routers/lists.ts:117"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "lists",
+    "method": "addToList",
+    "handler": "packages/trpc/routers/lists.ts::addToList",
+    "at": "packages/trpc/routers/lists.ts:133"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "lists",
+    "method": "removeFromList",
+    "handler": "packages/trpc/routers/lists.ts::removeFromList",
+    "at": "packages/trpc/routers/lists.ts:146"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "lists",
+    "method": "get",
+    "handler": "packages/trpc/routers/lists.ts::get",
+    "at": "packages/trpc/routers/lists.ts:158"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "lists",
+    "method": "list",
+    "handler": "packages/trpc/routers/lists.ts::list",
+    "at": "packages/trpc/routers/lists.ts:169"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "lists",
+    "method": "getListsOfBookmark",
+    "handler": "packages/trpc/routers/lists.ts::getListsOfBookmark",
+    "at": "packages/trpc/routers/lists.ts:179"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "lists",
+    "method": "stats",
+    "handler": "packages/trpc/routers/lists.ts::stats",
+    "at": "packages/trpc/routers/lists.ts:191"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "lists",
+    "method": "previewSmartQuery",
+    "handler": "packages/trpc/routers/lists.ts::previewSmartQuery",
+    "at": "packages/trpc/routers/lists.ts:201"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "lists",
+    "method": "regenRssToken",
+    "handler": "packages/trpc/routers/lists.ts::regenRssToken",
+    "at": "packages/trpc/routers/lists.ts:216"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "lists",
+    "method": "clearRssToken",
+    "handler": "packages/trpc/routers/lists.ts::clearRssToken",
+    "at": "packages/trpc/routers/lists.ts:233"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "lists",
+    "method": "getRssToken",
+    "handler": "packages/trpc/routers/lists.ts::getRssToken",
+    "at": "packages/trpc/routers/lists.ts:244"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "lists",
+    "method": "addCollaborator",
+    "handler": "packages/trpc/routers/lists.ts::addCollaborator",
+    "at": "packages/trpc/routers/lists.ts:262"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "lists",
+    "method": "removeCollaborator",
+    "handler": "packages/trpc/routers/lists.ts::removeCollaborator",
+    "at": "packages/trpc/routers/lists.ts:292"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "lists",
+    "method": "updateCollaboratorRole",
+    "handler": "packages/trpc/routers/lists.ts::updateCollaboratorRole",
+    "at": "packages/trpc/routers/lists.ts:304"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "lists",
+    "method": "getCollaborators",
+    "handler": "packages/trpc/routers/lists.ts::getCollaborators",
+    "at": "packages/trpc/routers/lists.ts:317"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "lists",
+    "method": "acceptInvitation",
+    "handler": "packages/trpc/routers/lists.ts::acceptInvitation",
+    "at": "packages/trpc/routers/lists.ts:356"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "lists",
+    "method": "declineInvitation",
+    "handler": "packages/trpc/routers/lists.ts::declineInvitation",
+    "at": "packages/trpc/routers/lists.ts:367"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "lists",
+    "method": "revokeInvitation",
+    "handler": "packages/trpc/routers/lists.ts::revokeInvitation",
+    "at": "packages/trpc/routers/lists.ts:378"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "lists",
+    "method": "getPendingInvitations",
+    "handler": "packages/trpc/routers/lists.ts::getPendingInvitations",
+    "at": "packages/trpc/routers/lists.ts:389"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "lists",
+    "method": "leaveList",
+    "handler": "packages/trpc/routers/lists.ts::leaveList",
+    "at": "packages/trpc/routers/lists.ts:417"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "problemReports",
+    "method": "submit",
+    "handler": "packages/trpc/routers/problemReports.ts::submit",
+    "at": "packages/trpc/routers/problemReports.ts:13"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "prompts",
+    "method": "create",
+    "handler": "packages/trpc/routers/prompts.ts::create",
+    "at": "packages/trpc/routers/prompts.ts:49"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "prompts",
+    "method": "update",
+    "handler": "packages/trpc/routers/prompts.ts::update",
+    "at": "packages/trpc/routers/prompts.ts:64"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "prompts",
+    "method": "list",
+    "handler": "packages/trpc/routers/prompts.ts::list",
+    "at": "packages/trpc/routers/prompts.ts:88"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "prompts",
+    "method": "delete",
+    "handler": "packages/trpc/routers/prompts.ts::delete",
+    "at": "packages/trpc/routers/prompts.ts:96"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "publicBookmarks",
+    "method": "getPublicListMetadata",
+    "handler": "packages/trpc/routers/publicBookmarks.ts::getPublicListMetadata",
+    "at": "packages/trpc/routers/publicBookmarks.ts:16"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "publicBookmarks",
+    "method": "getPublicBookmarksInList",
+    "handler": "packages/trpc/routers/publicBookmarks.ts::getPublicBookmarksInList",
+    "at": "packages/trpc/routers/publicBookmarks.ts:38"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "rules",
+    "method": "create",
+    "handler": "packages/trpc/routers/rules.ts::create",
+    "at": "packages/trpc/routers/rules.ts:88"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "rules",
+    "method": "update",
+    "handler": "packages/trpc/routers/rules.ts::update",
+    "at": "packages/trpc/routers/rules.ts:96"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "rules",
+    "method": "delete",
+    "handler": "packages/trpc/routers/rules.ts::delete",
+    "at": "packages/trpc/routers/rules.ts:105"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "rules",
+    "method": "list",
+    "handler": "packages/trpc/routers/rules.ts::list",
+    "at": "packages/trpc/routers/rules.ts:111"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "subscriptions",
+    "method": "getSubscriptionStatus",
+    "handler": "packages/trpc/routers/subscriptions.ts::getSubscriptionStatus",
+    "at": "packages/trpc/routers/subscriptions.ts:327"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "subscriptions",
+    "method": "getSubscriptionPrice",
+    "handler": "packages/trpc/routers/subscriptions.ts::getSubscriptionPrice",
+    "at": "packages/trpc/routers/subscriptions.ts:401"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "subscriptions",
+    "method": "createCheckoutSession",
+    "handler": "packages/trpc/routers/subscriptions.ts::createCheckoutSession",
+    "at": "packages/trpc/routers/subscriptions.ts:441"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "subscriptions",
+    "method": "syncWithStripe",
+    "handler": "packages/trpc/routers/subscriptions.ts::syncWithStripe",
+    "at": "packages/trpc/routers/subscriptions.ts:554"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "subscriptions",
+    "method": "createPortalSession",
+    "handler": "packages/trpc/routers/subscriptions.ts::createPortalSession",
+    "at": "packages/trpc/routers/subscriptions.ts:568"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "subscriptions",
+    "method": "getQuotaUsage",
+    "handler": "packages/trpc/routers/subscriptions.ts::getQuotaUsage",
+    "at": "packages/trpc/routers/subscriptions.ts:594"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "subscriptions",
+    "method": "updateSubscriptionTier",
+    "handler": "packages/trpc/routers/subscriptions.ts::updateSubscriptionTier",
+    "at": "packages/trpc/routers/subscriptions.ts:641"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "subscriptions",
+    "method": "syncWithRevenueCat",
+    "handler": "packages/trpc/routers/subscriptions.ts::syncWithRevenueCat",
+    "at": "packages/trpc/routers/subscriptions.ts:729"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "subscriptions",
+    "method": "handleRevenueCatWebhook",
+    "handler": "packages/trpc/routers/subscriptions.ts::handleRevenueCatWebhook",
+    "at": "packages/trpc/routers/subscriptions.ts:754"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "subscriptions",
+    "method": "handleWebhook",
+    "handler": "packages/trpc/routers/subscriptions.ts::handleWebhook",
+    "at": "packages/trpc/routers/subscriptions.ts:821"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "tags",
+    "method": "create",
+    "handler": "packages/trpc/routers/tags.ts::create",
+    "at": "packages/trpc/routers/tags.ts:39"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "tags",
+    "method": "get",
+    "handler": "packages/trpc/routers/tags.ts::get",
+    "at": "packages/trpc/routers/tags.ts:49"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "tags",
+    "method": "delete",
+    "handler": "packages/trpc/routers/tags.ts::delete",
+    "at": "packages/trpc/routers/tags.ts:60"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "tags",
+    "method": "deleteUnused",
+    "handler": "packages/trpc/routers/tags.ts::deleteUnused",
+    "at": "packages/trpc/routers/tags.ts:70"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "tags",
+    "method": "update",
+    "handler": "packages/trpc/routers/tags.ts::update",
+    "at": "packages/trpc/routers/tags.ts:80"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "tags",
+    "method": "merge",
+    "handler": "packages/trpc/routers/tags.ts::merge",
+    "at": "packages/trpc/routers/tags.ts:88"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "tags",
+    "method": "list",
+    "handler": "packages/trpc/routers/tags.ts::list",
+    "at": "packages/trpc/routers/tags.ts:104"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "users",
+    "method": "list",
+    "handler": "packages/trpc/routers/users.ts::list",
+    "at": "packages/trpc/routers/users.ts:28"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "users",
+    "method": "delete",
+    "handler": "packages/trpc/routers/users.ts::delete",
+    "at": "packages/trpc/routers/users.ts:40"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "users",
+    "method": "deleteAccount",
+    "handler": "packages/trpc/routers/users.ts::deleteAccount",
+    "at": "packages/trpc/routers/users.ts:60"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "users",
+    "method": "whoami",
+    "handler": "packages/trpc/routers/users.ts::whoami",
+    "at": "packages/trpc/routers/users.ts:75"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "users",
+    "method": "bookmarkCounts",
+    "handler": "packages/trpc/routers/users.ts::bookmarkCounts",
+    "at": "packages/trpc/routers/users.ts:81"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "users",
+    "method": "stats",
+    "handler": "packages/trpc/routers/users.ts::stats",
+    "at": "packages/trpc/routers/users.ts:87"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "users",
+    "method": "wrapped",
+    "handler": "packages/trpc/routers/users.ts::wrapped",
+    "at": "packages/trpc/routers/users.ts:93"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "users",
+    "method": "hasWrapped",
+    "handler": "packages/trpc/routers/users.ts::hasWrapped",
+    "at": "packages/trpc/routers/users.ts:99"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "users",
+    "method": "settings",
+    "handler": "packages/trpc/routers/users.ts::settings",
+    "at": "packages/trpc/routers/users.ts:105"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "users",
+    "method": "updateSettings",
+    "handler": "packages/trpc/routers/users.ts::updateSettings",
+    "at": "packages/trpc/routers/users.ts:111"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "users",
+    "method": "updateProfile",
+    "handler": "packages/trpc/routers/users.ts::updateProfile",
+    "at": "packages/trpc/routers/users.ts:117"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "users",
+    "method": "updateAvatar",
+    "handler": "packages/trpc/routers/users.ts::updateAvatar",
+    "at": "packages/trpc/routers/users.ts:123"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "webhooks",
+    "method": "create",
+    "handler": "packages/trpc/routers/webhooks.ts::create",
+    "at": "packages/trpc/routers/webhooks.ts:59"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "webhooks",
+    "method": "update",
+    "handler": "packages/trpc/routers/webhooks.ts::update",
+    "at": "packages/trpc/routers/webhooks.ts:66"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "webhooks",
+    "method": "list",
+    "handler": "packages/trpc/routers/webhooks.ts::list",
+    "at": "packages/trpc/routers/webhooks.ts:74"
+   },
+   {
+    "module": "@karakeep/trpc",
+    "service": "webhooks",
+    "method": "delete",
+    "handler": "packages/trpc/routers/webhooks.ts::delete",
+    "at": "packages/trpc/routers/webhooks.ts:80"
    }
   ]
  },
@@ -3498,6 +5976,338 @@
    "method": "POST",
    "path": "/sandbox/v1/*",
    "handler": "apps/workers/workers/sandbox/server.ts"
+  },
+  {
+   "caller": "apps/cli/src/lib/trpc.ts:30",
+   "module": "@karakeep/api",
+   "method": "*",
+   "path": "/api/trpc/*",
+   "handler": "packages/api/routes/trpc.ts"
+  },
+  {
+   "caller": "packages/e2e_tests/utils/trpc.ts:14",
+   "module": "@karakeep/api",
+   "method": "*",
+   "path": "/api/trpc/*",
+   "handler": "packages/api/routes/trpc.ts"
+  },
+  {
+   "caller": "packages/benchmarks/src/trpc.ts:17",
+   "module": "@karakeep/api",
+   "method": "*",
+   "path": "/api/trpc/*",
+   "handler": "packages/api/routes/trpc.ts"
+  },
+  {
+   "caller": "tools/seed-snapshot/src/index.ts:313",
+   "module": "@karakeep/api",
+   "method": "*",
+   "path": "/api/trpc/*",
+   "handler": "packages/api/routes/trpc.ts"
+  },
+  {
+   "caller": "apps/cli/src/commands/migrate.ts:730",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/assets/:assetId",
+   "handler": "packages/api/routes/assets.ts"
+  },
+  {
+   "caller": "apps/cli/src/commands/migrate.ts:749",
+   "module": "@karakeep/api",
+   "method": "POST",
+   "path": "/api/assets",
+   "handler": "packages/api/routes/assets.ts"
+  },
+  {
+   "caller": "apps/mobile/lib/shareBookmark.ts:56",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/assets/:assetId",
+   "handler": "packages/api/routes/assets.ts"
+  },
+  {
+   "caller": "apps/mobile/lib/downloadAttachment.ts:43",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/assets/:assetId",
+   "handler": "packages/api/routes/assets.ts"
+  },
+  {
+   "caller": "apps/web/components/dashboard/preview/LinkContentSection.tsx:63",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/assets/:assetId",
+   "handler": "packages/api/routes/assets.ts"
+  },
+  {
+   "caller": "apps/web/components/dashboard/preview/LinkContentSection.tsx:91",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/assets/:assetId",
+   "handler": "packages/api/routes/assets.ts"
+  },
+  {
+   "caller": "apps/web/components/dashboard/preview/LinkContentSection.tsx:103",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/assets/:assetId",
+   "handler": "packages/api/routes/assets.ts"
+  },
+  {
+   "caller": "apps/web/components/dashboard/preview/LinkContentSection.tsx:267",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/assets/:assetId",
+   "handler": "packages/api/routes/assets.ts"
+  },
+  {
+   "caller": "apps/web/app/settings/assets/page.tsx:78",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/assets/:assetId",
+   "handler": "packages/api/routes/assets.ts"
+  },
+  {
+   "caller": "apps/web/app/settings/assets/page.tsx:105",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/assets/:assetId",
+   "handler": "packages/api/routes/assets.ts"
+  },
+  {
+   "caller": "apps/web/components/dashboard/bookmarks/AssetCard.tsx:48",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/assets/:assetId",
+   "handler": "packages/api/routes/assets.ts"
+  },
+  {
+   "caller": "apps/web/components/dashboard/bookmarks/AssetCard.tsx:83",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/assets/:assetId",
+   "handler": "packages/api/routes/assets.ts"
+  },
+  {
+   "caller": "apps/web/components/dashboard/bookmarks/BookmarkOptions.tsx:608",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/assets/:assetId",
+   "handler": "packages/api/routes/assets.ts"
+  },
+  {
+   "caller": "apps/web/components/dashboard/bookmarks/BookmarkOptions.tsx:621",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/assets/:assetId",
+   "handler": "packages/api/routes/assets.ts"
+  },
+  {
+   "caller": "apps/web/components/dashboard/bookmarks/BookmarkOptions.tsx:636",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/assets/:assetId",
+   "handler": "packages/api/routes/assets.ts"
+  },
+  {
+   "caller": "apps/web/components/dashboard/bookmarks/TextCard.tsx:135",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/assets/:assetId",
+   "handler": "packages/api/routes/assets.ts"
+  },
+  {
+   "caller": "apps/web/components/dashboard/preview/AssetContentSection.tsx:63",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/assets/:assetId",
+   "handler": "packages/api/routes/assets.ts"
+  },
+  {
+   "caller": "apps/web/components/dashboard/preview/AssetContentSection.tsx:74",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/assets/:assetId",
+   "handler": "packages/api/routes/assets.ts"
+  },
+  {
+   "caller": "apps/web/components/dashboard/preview/AssetContentSection.tsx:126",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/assets/:assetId",
+   "handler": "packages/api/routes/assets.ts"
+  },
+  {
+   "caller": "apps/web/components/dashboard/preview/AssetContentSection.tsx:136",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/assets/:assetId",
+   "handler": "packages/api/routes/assets.ts"
+  },
+  {
+   "caller": "apps/web/components/dashboard/preview/AttachmentBox.tsx:288",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/assets/:assetId",
+   "handler": "packages/api/routes/assets.ts"
+  },
+  {
+   "caller": "apps/web/components/dashboard/preview/AttachmentBox.tsx:309",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/assets/:assetId",
+   "handler": "packages/api/routes/assets.ts"
+  },
+  {
+   "caller": "apps/web/components/dashboard/preview/TextContentSection.tsx:38",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/assets/:assetId",
+   "handler": "packages/api/routes/assets.ts"
+  },
+  {
+   "caller": "apps/web/components/settings/BackupSettings.tsx:337",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/assets/:assetId",
+   "handler": "packages/api/routes/assets.ts"
+  },
+  {
+   "caller": "apps/web/components/ui/user-avatar.tsx:33",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/assets/:assetId",
+   "handler": "packages/api/routes/assets.ts"
+  },
+  {
+   "caller": "packages/e2e_tests/setup/startContainers.ts:24",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/health",
+   "handler": "packages/api/routes/health.ts"
+  },
+  {
+   "caller": "packages/e2e_tests/utils/api.ts:19",
+   "module": "@karakeep/api",
+   "method": "POST",
+   "path": "/api/v1/assets",
+   "handler": "packages/api/routes/assets.ts"
+  },
+  {
+   "caller": "docker/Dockerfile:247",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/health",
+   "handler": "packages/api/routes/health.ts",
+   "note": "health check of the aio image"
+  },
+  {
+   "caller": "docker/Dockerfile:257",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/health",
+   "handler": "packages/api/routes/health.ts",
+   "note": "health check of the web image"
+  },
+  {
+   "caller": "apps/mcp/src/bookmarks.ts:280",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/v1/bookmarks/:bookmarkId",
+   "handler": "packages/api/routes/bookmarks.ts"
+  },
+  {
+   "caller": "apps/mcp/src/bookmarks.ts:313",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/v1/bookmarks/:bookmarkId",
+   "handler": "packages/api/routes/bookmarks.ts"
+  },
+  {
+   "caller": "apps/mcp/src/bookmarks.ts:359",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/v1/bookmarks/:bookmarkId",
+   "handler": "packages/api/routes/bookmarks.ts"
+  },
+  {
+   "caller": "apps/mcp/src/lists.ts:158",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/v1/lists/:listId",
+   "handler": "packages/api/routes/lists.ts"
+  },
+  {
+   "caller": "apps/mcp/src/tags.ts:220",
+   "module": "@karakeep/api",
+   "method": "GET",
+   "path": "/api/v1/tags/:tagId",
+   "handler": "packages/api/routes/tags.ts"
+  },
+  {
+   "caller": "apps/web/lib/auth/client.ts:60",
+   "module": "@karakeep/web",
+   "method": "*",
+   "path": "/api/auth/[...all]",
+   "handler": "apps/web/app/api/auth/[...all]/route.tsx",
+   "note": "useSession of the Better Auth client, which decides the last part of the path"
+  },
+  {
+   "caller": "apps/web/lib/auth/client.ts:106",
+   "module": "@karakeep/web",
+   "method": "*",
+   "path": "/api/auth/[...all]",
+   "handler": "apps/web/app/api/auth/[...all]/route.tsx",
+   "note": "signIn.social of the Better Auth client, which decides the last part of the path"
+  },
+  {
+   "caller": "apps/web/lib/auth/client.ts:115",
+   "module": "@karakeep/web",
+   "method": "*",
+   "path": "/api/auth/[...all]",
+   "handler": "apps/web/app/api/auth/[...all]/route.tsx",
+   "note": "signOut of the Better Auth client, which decides the last part of the path"
+  },
+  {
+   "caller": "apps/web/lib/auth/client.ts:150",
+   "module": "@karakeep/web",
+   "method": "*",
+   "path": "/api/auth/[...all]",
+   "handler": "apps/web/app/api/auth/[...all]/route.tsx",
+   "note": "sendVerificationEmail of the Better Auth client, which decides the last part of the path"
+  },
+  {
+   "caller": "apps/web/lib/auth/client.ts:158",
+   "module": "@karakeep/web",
+   "method": "*",
+   "path": "/api/auth/[...all]",
+   "handler": "apps/web/app/api/auth/[...all]/route.tsx",
+   "note": "verifyEmail of the Better Auth client, which decides the last part of the path"
+  },
+  {
+   "caller": "apps/web/lib/auth/client.ts:162",
+   "module": "@karakeep/web",
+   "method": "*",
+   "path": "/api/auth/[...all]",
+   "handler": "apps/web/app/api/auth/[...all]/route.tsx",
+   "note": "requestPasswordReset of the Better Auth client, which decides the last part of the path"
+  },
+  {
+   "caller": "apps/web/lib/auth/client.ts:169",
+   "module": "@karakeep/web",
+   "method": "*",
+   "path": "/api/auth/[...all]",
+   "handler": "apps/web/app/api/auth/[...all]/route.tsx",
+   "note": "resetPassword of the Better Auth client, which decides the last part of the path"
+  },
+  {
+   "caller": "apps/web/lib/auth/client.ts:177",
+   "module": "@karakeep/web",
+   "method": "*",
+   "path": "/api/auth/[...all]",
+   "handler": "apps/web/app/api/auth/[...all]/route.tsx",
+   "note": "changePassword of the Better Auth client, which decides the last part of the path"
   }
  ],
  "external_calls": [
@@ -3572,14 +6382,14 @@
    "what": "Server-side verification of a Turnstile sign-up token"
   },
   {
-   "caller": "apps/web/server/auth.ts:379",
+   "caller": "apps/web/server/auth.ts:380",
    "to": "Custom OIDC provider",
    "what": "Better Auth generic OAuth provider configured from OAUTH_* settings"
   },
   {
    "caller": "packages/trpc/email.ts:95",
    "to": "SMTP mail server",
-   "what": "Nodemailer sends verification, reset and invitation e-mails"
+   "what": "Nodemailer sends the e-mail that verifies an address"
   },
   {
    "caller": "packages/plugins/assetstore-s3/index.ts:27",
@@ -3665,6 +6475,306 @@
    "caller": ".github/workflows/docker.yml:102",
    "to": "GitHub Container Registry",
    "what": "Creates the multi-arch image manifests on ghcr.io"
+  },
+  {
+   "caller": "packages/trpc/routers/subscriptions.ts:164",
+   "to": "stripe",
+   "what": "Lists the subscriptions of a customer to sync them"
+  },
+  {
+   "caller": "packages/trpc/routers/subscriptions.ts:411",
+   "to": "stripe",
+   "what": "Reads the monthly price"
+  },
+  {
+   "caller": "packages/trpc/routers/subscriptions.ts:430",
+   "to": "stripe",
+   "what": "Reads the yearly price"
+  },
+  {
+   "caller": "packages/trpc/routers/subscriptions.ts:499",
+   "to": "stripe",
+   "what": "Creates the customer of a user"
+  },
+  {
+   "caller": "packages/trpc/routers/subscriptions.ts:546",
+   "to": "stripe",
+   "what": "Opens a checkout session"
+  },
+  {
+   "caller": "packages/trpc/routers/subscriptions.ts:584",
+   "to": "stripe",
+   "what": "Opens a billing portal session"
+  },
+  {
+   "caller": "packages/shared/inference.ts:352",
+   "to": "openai",
+   "what": "Text inference request (tags and summaries)"
+  },
+  {
+   "caller": "packages/shared/inference.ts:389",
+   "to": "openai",
+   "what": "Image inference request"
+  },
+  {
+   "caller": "packages/shared/inference.ts:511",
+   "to": "ollama",
+   "what": "Text and image inference request"
+  },
+  {
+   "caller": "packages/shared/inference.ts:437",
+   "to": "openai",
+   "what": "Embeddings request of the inference client"
+  },
+  {
+   "caller": "packages/plugins/assetstore-s3/src/index.ts:67",
+   "to": "aws.s3",
+   "what": "Stores an asset held in memory"
+  },
+  {
+   "caller": "packages/plugins/assetstore-s3/src/index.ts:94",
+   "to": "aws.s3",
+   "what": "Stores an asset from a file"
+  },
+  {
+   "caller": "packages/plugins/assetstore-s3/src/index.ts:122",
+   "to": "aws.s3",
+   "what": "Reads an asset"
+  },
+  {
+   "caller": "packages/plugins/assetstore-s3/src/index.ts:156",
+   "to": "aws.s3",
+   "what": "Streams an asset"
+  },
+  {
+   "caller": "packages/plugins/assetstore-s3/src/index.ts:176",
+   "to": "aws.s3",
+   "what": "Reads the metadata of an asset"
+  },
+  {
+   "caller": "packages/plugins/assetstore-s3/src/index.ts:187",
+   "to": "aws.s3",
+   "what": "Reads the size of an asset"
+  },
+  {
+   "caller": "packages/plugins/assetstore-s3/src/index.ts:198",
+   "to": "aws.s3",
+   "what": "Deletes an asset"
+  },
+  {
+   "caller": "packages/plugins/assetstore-s3/src/index.ts:219",
+   "to": "aws.s3",
+   "what": "Deletes the assets of a user"
+  },
+  {
+   "caller": "packages/plugins/assetstore-s3/src/index.ts:256",
+   "to": "aws.s3",
+   "what": "Reads the metadata while listing all assets"
+  },
+  {
+   "caller": "packages/plugins/queue-restate/src/index.ts:61",
+   "to": "Restate",
+   "what": "Sends a job to the dispatcher service of its queue"
+  },
+  {
+   "caller": "packages/plugins/queue-restate/src/admin.ts:20",
+   "to": "Restate",
+   "what": "Admin API: registers the deployment, only from the plugin tests"
+  },
+  {
+   "caller": "packages/plugins/queue-restate/src/admin.ts:40",
+   "to": "Restate",
+   "what": "Admin API: SQL query on the state of the queues, only from the plugin tests"
+  },
+  {
+   "caller": "apps/workers/workers/crawler/localCrawler.ts:225",
+   "to": "External web pages and RSS feeds",
+   "what": "Probes the content type of a URL"
+  },
+  {
+   "caller": "apps/workers/workers/crawler/localCrawler.ts:864",
+   "to": "External web pages and RSS feeds",
+   "what": "Fetches a page or its asset without the browser"
+  },
+  {
+   "caller": "apps/workers/workers/crawler/localCrawler.ts:889",
+   "to": "External web pages and RSS feeds",
+   "what": "Downloads an asset of a page"
+  },
+  {
+   "caller": "apps/workers/workers/feedWorker.ts:203",
+   "to": "External web pages and RSS feeds",
+   "what": "Downloads an RSS feed"
+  },
+  {
+   "caller": "apps/workers/workers/utils/html/sites/reddit/metascraper.ts:255",
+   "to": "reddit",
+   "what": "Reads the JSON of a Reddit post while its page is parsed"
+  },
+  {
+   "caller": "apps/workers/workers/utils/browser.ts:286",
+   "to": "Ghostery adblock filter lists",
+   "what": "Downloads the prebuilt filter lists of the ad blocker"
+  },
+  {
+   "caller": "apps/web/components/signup/SignUpForm.tsx:252",
+   "to": "cloudflare.turnstile",
+   "what": "Turnstile widget of the sign-up form, loaded in the browser"
+  },
+  {
+   "caller": "apps/web/components/dashboard/preview/content-renderers/YouTubeRenderer.tsx:48",
+   "to": "youtube",
+   "what": "Embedded player in the bookmark preview"
+  },
+  {
+   "caller": "apps/web/components/dashboard/preview/content-renderers/InstagramRenderer.tsx:62",
+   "to": "instagram",
+   "what": "Embedded post in the bookmark preview"
+  },
+  {
+   "caller": "apps/web/components/dashboard/preview/content-renderers/TikTokRenderer.tsx:53",
+   "to": "TikTok",
+   "what": "Embedded video in the bookmark preview"
+  },
+  {
+   "caller": "apps/web/components/dashboard/preview/content-renderers/XRenderer.tsx:45",
+   "to": "twitter",
+   "what": "Tweet drawn by react-tweet in the bookmark preview"
+  },
+  {
+   "caller": "apps/landing/src/layouts/BaseLayout.astro:120",
+   "to": "googlefonts",
+   "what": "Stylesheet of the marketing site, loaded by the browser"
+  },
+  {
+   "caller": "apps/web/app/layout.tsx:18",
+   "to": "googlefonts",
+   "what": "next/font downloads Inter when the web app is built"
+  },
+  {
+   "caller": "docs/docusaurus.config.ts:156",
+   "to": "algolia",
+   "what": "DocSearch of the documentation site"
+  },
+  {
+   "caller": ".github/workflows/ios.yml:29",
+   "to": "expodev",
+   "what": "EAS build of the iOS app"
+  },
+  {
+   "caller": ".github/workflows/sdk.yml:27",
+   "to": "npm",
+   "what": "Publishes @karakeep/sdk to npm"
+  },
+  {
+   "caller": ".github/workflows/docker.yml:44",
+   "to": "GitHub Container Registry",
+   "what": "Builds and pushes the images of docker-bake.hcl"
+  },
+  {
+   "caller": ".github/workflows/chrome.yml:124",
+   "to": "GitHub Container Registry",
+   "what": "Builds and pushes the headless Chrome image"
+  },
+  {
+   "caller": "docker/Dockerfile:158",
+   "to": "github",
+   "what": "Downloads s6-overlay when the image is built"
+  },
+  {
+   "caller": "docker/Dockerfile:193",
+   "to": "github",
+   "what": "Downloads yt-dlp when the image is built"
+  },
+  {
+   "caller": "karakeep-linux.sh:220",
+   "to": "github",
+   "what": "The Linux installer reads the latest release"
+  },
+  {
+   "caller": "docker/Dockerfile:17",
+   "to": "crates-io",
+   "what": "Installs monolith from crates.io when the image is built"
+  },
+  {
+   "caller": ".github/workflows/pullfrog.yml:29",
+   "to": "Pullfrog",
+   "what": "Runs the Pullfrog agent action"
+  },
+  {
+   "caller": "packages/trpc/email.ts:143",
+   "to": "SMTP mail server",
+   "what": "Sends the invitation to the server"
+  },
+  {
+   "caller": "packages/trpc/email.ts:187",
+   "to": "SMTP mail server",
+   "what": "Sends the password reset link"
+  },
+  {
+   "caller": "packages/trpc/email.ts:236",
+   "to": "SMTP mail server",
+   "what": "Sends the invitation to a shared list"
+  },
+  {
+   "caller": "packages/trpc/email.ts:385",
+   "to": "SMTP mail server",
+   "what": "Sends a problem report to the operator"
+  },
+  {
+   "caller": "packages/trpc/routers/admin.ts:811",
+   "to": "Headless Chrome",
+   "what": "Reads the version of the browser to check the connection"
+  },
+  {
+   "caller": "packages/plugins/ratelimit-redis/src/index.ts:73",
+   "to": "redis",
+   "what": "Runs the script that counts the requests of a window"
+  },
+  {
+   "caller": "apps/mobile/app/dashboard/settings/subscription.tsx:117",
+   "to": "revenuecat",
+   "what": "Opens the paywall of the RevenueCat SDK"
+  },
+  {
+   "caller": "apps/mobile/app/dashboard/settings/subscription.tsx:145",
+   "to": "revenuecat",
+   "what": "Restores earlier purchases"
+  },
+  {
+   "caller": "apps/mobile/app.config.js:118",
+   "to": "sentry",
+   "what": "Expo plugin that uploads the source maps when EAS builds the app, with SENTRY_AUTH_TOKEN (.github/workflows/android.yml:43, .github/workflows/ios.yml:32)"
+  },
+  {
+   "caller": "karakeep-linux.sh:197",
+   "to": "github",
+   "what": "The Linux installer downloads yt-dlp"
+  },
+  {
+   "caller": "karakeep-linux.sh:200",
+   "to": "github",
+   "what": "The Linux installer downloads monolith"
+  },
+  {
+   "caller": "karakeep-linux.sh:202",
+   "to": "github",
+   "what": "The Linux installer downloads Meilisearch"
+  },
+  {
+   "caller": "karakeep-linux.sh:222",
+   "to": "github",
+   "what": "The Linux installer downloads the source archive of the release"
+  },
+  {
+   "caller": "karakeep-linux.sh:418",
+   "to": "github",
+   "what": "The Linux updater reads the latest release"
+  },
+  {
+   "caller": "karakeep-linux.sh:433",
+   "to": "github",
+   "what": "The Linux updater downloads the source archive of the release"
   }
  ],
  "stores": {
@@ -3677,11 +6787,29 @@
    "writes": [
     "apps/web/server/auth.ts:438",
     "packages/trpc/models/users.ts:99",
-    "packages/trpc/lib/subscriptionEntitlements.ts:56"
+    "packages/trpc/lib/subscriptionEntitlements.ts:56",
+    "packages/trpc/routers/admin.ts:596",
+    "packages/trpc/routers/subscriptions.ts:700"
    ],
    "reads": [
     "apps/web/server/auth.ts:175",
-    "apps/workers/workers/backupWorker.ts:46"
+    "apps/workers/workers/backupWorker.ts:46",
+    "apps/workers/workers/adminMaintenance/tasks/purgeBookmarksOverQuota.ts:40",
+    "apps/workers/workers/crawlerWorker.ts:287",
+    "apps/workers/workers/inference/summarize.ts:87",
+    "apps/workers/workers/inference/tagging.ts:650",
+    "packages/shared-server/src/services/quotaService.ts:26",
+    "packages/trpc/auth.ts:263",
+    "packages/trpc/lib/impersonate.ts:12",
+    "packages/trpc/lib/subscriptionEntitlements.ts:70",
+    "packages/trpc/models/listInvitations.ts:198",
+    "packages/trpc/models/lists.ts:939",
+    "packages/trpc/models/users.ts:52",
+    "packages/trpc/routers/admin.ts:78",
+    "packages/trpc/routers/bookmarks.ts:1703",
+    "packages/trpc/routers/invites.ts:28",
+    "packages/trpc/routers/subscriptions.ts:155",
+    "packages/trpc/stats.ts:102"
    ]
   },
   "sqlite/account": {
@@ -3735,7 +6863,8 @@
    "writes": [
     "packages/trpc/auth.ts:48",
     "packages/trpc/auth.ts:73",
-    "packages/trpc/auth.ts:160"
+    "packages/trpc/auth.ts:160",
+    "packages/trpc/routers/apiKeys.ts:124"
    ],
    "reads": [
     "packages/trpc/auth.ts:118",
@@ -3750,11 +6879,41 @@
    ],
    "writes": [
     "apps/workers/workers/assetPreprocessingWorker.ts:86",
-    "apps/workers/workers/assetPreprocessingWorker.ts:97"
+    "apps/workers/workers/assetPreprocessingWorker.ts:97",
+    "packages/trpc/routers/bookmarks.ts:365",
+    "apps/workers/workers/crawlerWorker.ts:204",
+    "apps/workers/workers/embeddingsWorker.ts:96",
+    "apps/workers/workers/inference/inferenceWorker.ts:31",
+    "apps/workers/workers/inference/summarize.ts:184",
+    "packages/trpc/lib/ruleEngine.ts:319",
+    "packages/trpc/models/bookmarks.ts:1056",
+    "packages/trpc/routers/admin.ts:377"
    ],
    "reads": [
     "apps/workers/workerUtils.ts:20",
-    "apps/workers/workers/adminMaintenance/tasks/purgeBookmarksOverQuota.ts:52"
+    "apps/workers/workers/adminMaintenance/tasks/purgeBookmarksOverQuota.ts:52",
+    "apps/workers/workers/adminMaintenance/tasks/migrateLinkHtmlContent.ts:36",
+    "apps/workers/workers/assetPreprocessingWorker.ts:389",
+    "apps/workers/workers/embeddingsWorker.ts:135",
+    "apps/workers/workers/inference/inferenceWorker.ts:158",
+    "apps/workers/workers/inference/summarize.ts:23",
+    "apps/workers/workers/inference/tagging.ts:527",
+    "apps/workers/workers/ruleEngineWorker.ts:61",
+    "apps/workers/workers/searchWorker.ts:69",
+    "apps/workers/workers/utils/fetchBookmarks.ts:19",
+    "apps/workers/workers/webhookWorker.ts:63",
+    "packages/shared-server/src/services/quotaService.ts:36",
+    "packages/trpc/lib/ruleEngine.ts:31",
+    "packages/trpc/lib/search.ts:306",
+    "packages/trpc/models/assets.ts:155",
+    "packages/trpc/models/bookmarks.ts:71",
+    "packages/trpc/models/highlights.repo.ts:123",
+    "packages/trpc/models/lists.ts:1060",
+    "packages/trpc/models/users.ts:449",
+    "packages/trpc/routers/admin.ts:79",
+    "packages/trpc/routers/bookmarks.ts:138",
+    "packages/trpc/routers/subscriptions.ts:613",
+    "packages/trpc/stats.ts:226"
    ]
   },
   "sqlite/bookmarkLinks": {
@@ -3765,11 +6924,21 @@
    ],
    "writes": [
     "apps/workers/workers/crawlerWorker.ts:175",
-    "apps/workers/workers/crawlerWorker.ts:198"
+    "apps/workers/workers/crawlerWorker.ts:198",
+    "packages/trpc/routers/bookmarks.ts:391",
+    "apps/workers/workers/adminMaintenance/tasks/migrateLinkHtmlContent.ts:108"
    ],
    "reads": [
     "apps/workers/workers/crawlerWorker.ts:547",
-    "packages/trpc/lib/search.ts:162"
+    "packages/trpc/lib/search.ts:162",
+    "apps/workers/workers/adminMaintenance/tasks/migrateLinkHtmlContent.ts:35",
+    "packages/trpc/models/assets.ts:156",
+    "packages/trpc/models/bookmarks.ts:636",
+    "packages/trpc/models/highlights.repo.ts:124",
+    "packages/trpc/models/lists.ts:1074",
+    "packages/trpc/models/users.ts:562",
+    "packages/trpc/routers/admin.ts:166",
+    "packages/trpc/routers/bookmarks.ts:137"
    ]
   },
   "sqlite/assets": {
@@ -3780,11 +6949,26 @@
    ],
    "writes": [
     "apps/workers/workerUtils.ts:13",
-    "apps/workers/workers/adminMaintenance/tasks/tidyAssets.ts:45"
+    "apps/workers/workers/adminMaintenance/tasks/tidyAssets.ts:45",
+    "packages/api/utils/upload.ts:111",
+    "apps/workers/workers/assetPreprocessingWorker.ts:357",
+    "apps/workers/workers/backupWorker.ts:257",
+    "apps/workers/workers/crawlerWorker.ts:965",
+    "packages/trpc/models/assets.ts:247",
+    "packages/trpc/models/backups.ts:118",
+    "packages/trpc/models/users.ts:401",
+    "packages/trpc/routers/bookmarks.ts:399"
    ],
    "reads": [
     "packages/api/routes/public/assets.ts:40",
-    "packages/shared-server/src/services/quotaService.ts:128"
+    "packages/shared-server/src/services/quotaService.ts:128",
+    "apps/workers/workers/adminMaintenance/tasks/tidyAssets.ts:26",
+    "packages/trpc/models/assets.ts:54",
+    "packages/trpc/models/bookmarks.ts:639",
+    "packages/trpc/models/users.ts:343",
+    "packages/trpc/routers/admin.ts:493",
+    "packages/trpc/routers/subscriptions.ts:619",
+    "packages/trpc/stats.ts:207"
    ]
   },
   "sqlite/highlights": {
@@ -3799,7 +6983,8 @@
    ],
    "reads": [
     "packages/trpc/models/highlights.repo.ts:34",
-    "packages/trpc/lib/search.ts:222"
+    "packages/trpc/lib/search.ts:222",
+    "packages/trpc/models/users.ts:543"
    ]
   },
   "sqlite/userReadingProgress": {
@@ -3825,7 +7010,15 @@
     "packages/trpc/routers/bookmarks.ts:420",
     "packages/trpc/routers/bookmarks.ts:635"
    ],
-   "reads": []
+   "reads": [
+    "apps/workers/workers/searchWorker.ts:73",
+    "apps/workers/workers/inference/summarize.ts:41",
+    "apps/workers/workers/inference/tagging.ts:199",
+    "packages/trpc/models/bookmarks.ts:79",
+    "packages/trpc/models/assets.ts:157",
+    "packages/trpc/models/highlights.repo.ts:125",
+    "packages/trpc/models/lists.ts:1075"
+   ]
   },
   "sqlite/bookmarkAssets": {
    "node_type": "entità",
@@ -3835,11 +7028,16 @@
    ],
    "writes": [
     "apps/workers/workers/assetPreprocessingWorker.ts:236",
-    "apps/workers/workers/crawlerWorker.ts:621"
+    "apps/workers/workers/crawlerWorker.ts:621",
+    "packages/trpc/routers/bookmarks.ts:437"
    ],
    "reads": [
     "packages/trpc/lib/search.ts:173",
-    "packages/trpc/routers/admin.ts:417"
+    "packages/trpc/routers/admin.ts:417",
+    "packages/trpc/models/assets.ts:158",
+    "packages/trpc/models/bookmarks.ts:638",
+    "packages/trpc/models/highlights.repo.ts:126",
+    "packages/trpc/models/lists.ts:1076"
    ]
   },
   "sqlite/bookmarkTags": {
@@ -3850,11 +7048,17 @@
    ],
    "writes": [
     "apps/workers/workers/inference/tagging.ts:465",
-    "packages/trpc/models/tags.ts:65"
+    "packages/trpc/models/tags.ts:65",
+    "packages/trpc/routers/bookmarks.ts:1425"
    ],
    "reads": [
     "apps/workers/workers/inference/tagging.ts:599",
-    "packages/trpc/models/tags.ts:37"
+    "packages/trpc/models/tags.ts:37",
+    "packages/trpc/lib/search.ts:75",
+    "packages/trpc/models/bookmarks.ts:635",
+    "packages/trpc/models/users.ts:535",
+    "packages/trpc/routers/bookmarks.ts:1375",
+    "packages/trpc/routers/rules.ts:53"
    ]
   },
   "sqlite/tagsOnBookmarks": {
@@ -3865,11 +7069,16 @@
    ],
    "writes": [
     "apps/workers/workers/inference/tagging.ts:480",
-    "packages/trpc/lib/ruleEngine.ts:272"
+    "packages/trpc/lib/ruleEngine.ts:272",
+    "packages/trpc/models/tags.ts:252",
+    "packages/trpc/routers/bookmarks.ts:1464"
    ],
    "reads": [
     "packages/trpc/lib/search.ts:74",
-    "packages/trpc/models/bookmarks.ts:575"
+    "packages/trpc/models/bookmarks.ts:575",
+    "apps/workers/workers/inference/tagging.ts:600",
+    "packages/trpc/models/tags.ts:116",
+    "packages/trpc/models/users.ts:632"
    ]
   },
   "sqlite/bookmarkLists": {
@@ -3884,7 +7093,8 @@
    ],
    "reads": [
     "packages/trpc/models/lists.ts:97",
-    "packages/trpc/lib/search.ts:97"
+    "packages/trpc/lib/search.ts:97",
+    "packages/trpc/models/users.ts:539"
    ]
   },
   "sqlite/bookmarksInLists": {
@@ -3899,7 +7109,10 @@
    ],
    "reads": [
     "apps/web/app/api/bookmarks/export/route.tsx:64",
-    "apps/workers/workers/backupWorker.ts:364"
+    "apps/workers/workers/backupWorker.ts:364",
+    "packages/trpc/lib/search.ts:128",
+    "packages/trpc/models/bookmarks.ts:557",
+    "packages/trpc/models/lists.ts:368"
    ]
   },
   "sqlite/listCollaborators": {
@@ -3943,7 +7156,9 @@
    ],
    "reads": [
     "apps/workers/workers/inference/tagging.ts:193",
-    "apps/workers/workers/inference/summarize.ts:138"
+    "apps/workers/workers/inference/summarize.ts:138",
+    "packages/trpc/routers/bookmarks.ts:1689",
+    "packages/trpc/routers/prompts.ts:20"
    ]
   },
   "sqlite/rssFeeds": {
@@ -3954,7 +7169,8 @@
    ],
    "writes": [
     "apps/workers/workers/feedWorker.ts:135",
-    "apps/workers/workers/feedWorker.ts:150"
+    "apps/workers/workers/feedWorker.ts:150",
+    "packages/trpc/models/feeds.repo.ts:28"
    ],
    "reads": [
     "apps/workers/workers/feedWorker.ts:65",
@@ -3987,7 +7203,8 @@
    ],
    "reads": [
     "apps/workers/workers/feedWorker.ts:271",
-    "packages/trpc/lib/search.ts:138"
+    "packages/trpc/lib/search.ts:138",
+    "packages/trpc/models/bookmarks.ts:593"
    ]
   },
   "sqlite/backups": {
@@ -4017,7 +7234,8 @@
    ],
    "reads": [
     "packages/trpc/lib/ruleEngine.ts:114",
-    "packages/trpc/models/rules.ts:22"
+    "packages/trpc/models/rules.ts:22",
+    "packages/trpc/models/lists.ts:568"
    ]
   },
   "sqlite/ruleEngineActions": {
@@ -4030,7 +7248,12 @@
     "packages/trpc/models/rules.ts:109",
     "packages/trpc/models/rules.ts:168"
    ],
-   "reads": []
+   "reads": [
+    "packages/trpc/models/rules.ts:28",
+    "packages/trpc/models/rules.ts:71",
+    "packages/trpc/models/rules.ts:214",
+    "packages/trpc/lib/ruleEngine.ts:53"
+   ]
   },
   "sqlite/invites": {
    "node_type": "entità",
@@ -4055,11 +7278,15 @@
    ],
    "writes": [
     "packages/trpc/routers/subscriptions.ts:181",
-    "packages/trpc/routers/subscriptions.ts:264"
+    "packages/trpc/routers/subscriptions.ts:264",
+    "packages/trpc/routers/subscriptions.ts:508"
    ],
    "reads": [
     "packages/trpc/lib/subscriptionEntitlements.ts:21",
-    "packages/trpc/routers/admin.ts:1075"
+    "packages/trpc/routers/admin.ts:1075",
+    "packages/trpc/models/users.ts:158",
+    "packages/trpc/routers/subscriptions.ts:131",
+    "packages/trpc/stats.ts:137"
    ]
   },
   "sqlite/inAppSubscriptions": {
@@ -4073,7 +7300,9 @@
    ],
    "reads": [
     "packages/trpc/lib/revenueCat.ts:285",
-    "packages/trpc/lib/subscriptionEntitlements.ts:30"
+    "packages/trpc/lib/subscriptionEntitlements.ts:30",
+    "packages/trpc/routers/subscriptions.ts:338",
+    "packages/trpc/stats.ts:180"
    ]
   },
   "sqlite/importSessions": {
@@ -4084,11 +7313,13 @@
    ],
    "writes": [
     "apps/workers/workers/importWorker.ts:232",
-    "apps/workers/workers/importWorker.ts:494"
+    "apps/workers/workers/importWorker.ts:494",
+    "packages/trpc/models/importSessions.repo.ts:33"
    ],
    "reads": [
     "apps/workers/workers/importBatchSelection.ts:67",
-    "apps/workers/workers/importWorker.ts:272"
+    "apps/workers/workers/importWorker.ts:272",
+    "packages/trpc/models/importSessions.repo.ts:22"
    ]
   },
   "sqlite/importSessionBookmarks": {
@@ -4110,11 +7341,13 @@
    ],
    "writes": [
     "apps/workers/workers/importWorker.ts:211",
-    "apps/workers/workers/importWorker.ts:364"
+    "apps/workers/workers/importWorker.ts:364",
+    "packages/trpc/models/importSessions.repo.ts:87"
    ],
    "reads": [
     "apps/workers/workers/importWorker.ts:311",
-    "apps/workers/workers/importWorker.ts:503"
+    "apps/workers/workers/importWorker.ts:503",
+    "packages/trpc/models/importSessions.repo.ts:60"
    ]
   },
   "sqlite/chatSessions": {
@@ -4151,10 +7384,11 @@
     "packages/plugins/queue-liteque/src/index.ts:66"
    ],
    "writes": [
-    "packages/plugins/queue-liteque/src/index.ts"
+    "packages/plugins/queue-liteque/src/index.ts:46",
+    "packages/plugins/queue-liteque/src/index.ts:73"
    ],
    "reads": [
-    "packages/plugins/queue-liteque/src/index.ts"
+    "packages/plugins/queue-liteque/src/index.ts:123"
    ]
   },
   "meilisearch/bookmarks": {
@@ -4164,7 +7398,10 @@
     "packages/plugins/search-meilisearch/src/index.ts:135"
    ],
    "writes": [
-    "apps/workers/workers/searchWorker.ts:126"
+    "apps/workers/workers/searchWorker.ts:126",
+    "apps/workers/workers/searchWorker.ts:139",
+    "apps/workers/workers/searchWorker.ts:148",
+    "packages/trpc/routers/admin.ts:315"
    ],
    "reads": [
     "packages/trpc/routers/bookmarks.ts:1108"
@@ -4178,12 +7415,19 @@
     "packages/shared/config.ts:557"
    ],
    "writes": [
-    "apps/workers/workers/crawlerWorker.ts",
-    "apps/workers/workers/assetPreprocessingWorker.ts",
-    "apps/workers/workers/videoWorker.ts"
+    "apps/workers/workers/crawlerWorker.ts:1239",
+    "apps/workers/workers/crawlerWorker.ts:1458",
+    "apps/workers/workers/crawlerWorker.ts:1549",
+    "apps/workers/workers/assetPreprocessingWorker.ts:345",
+    "apps/workers/workers/videoWorker.ts:129",
+    "apps/workers/workers/backupWorker.ts:266",
+    "packages/api/utils/upload.ts:125"
    ],
    "reads": [
-    "packages/api/utils/assets.ts"
+    "packages/api/utils/assets.ts:52",
+    "packages/api/utils/assets.ts:66",
+    "apps/workers/workers/assetPreprocessingWorker.ts:427",
+    "apps/workers/workers/inference/tagging.ts:154"
    ]
   },
   "cookies/hoarder-user-local-settings": {
@@ -4198,6 +7442,221 @@
    "reads": [
     "apps/web/lib/userLocalSettings/userLocalSettings.ts:13"
    ]
+  },
+  "meilisearch/bookmarks_vectors": {
+   "node_type": "archivio",
+   "kind": "Meilisearch index of the embeddings",
+   "declared_in": [
+    "packages/plugins/vectorstore-meilisearch/src/index.ts:162"
+   ],
+   "writes": [
+    "apps/workers/workers/embeddingsWorker.ts:392",
+    "apps/workers/workers/embeddingsWorker.ts:373",
+    "apps/workers/workers/embeddingsWorker.ts:381",
+    "apps/workers/workers/embeddingsWorker.ts:405",
+    "packages/trpc/routers/admin.ts:346"
+   ],
+   "reads": [
+    "apps/workers/workers/inference/tagging.ts:586",
+    "packages/trpc/routers/bookmarks.ts:1202"
+   ]
+  },
+  "s3/assets": {
+   "node_type": "archivio",
+   "kind": "S3 bucket of the assets, used instead of the files when ASSET_STORE_S3_* is set",
+   "declared_in": [
+    "packages/shared/config.ts:234",
+    "packages/plugins/assetstore-s3/index.ts:36"
+   ],
+   "writes": [
+    "packages/plugins/assetstore-s3/src/index.ts:67",
+    "packages/plugins/assetstore-s3/src/index.ts:94",
+    "packages/plugins/assetstore-s3/src/index.ts:198",
+    "packages/plugins/assetstore-s3/src/index.ts:219"
+   ],
+   "reads": [
+    "packages/plugins/assetstore-s3/src/index.ts:122",
+    "packages/plugins/assetstore-s3/src/index.ts:156",
+    "packages/plugins/assetstore-s3/src/index.ts:176"
+   ]
+  },
+  "redis/ratelimit": {
+   "node_type": "archivio",
+   "kind": "Redis counters of the rate limiter (prefix ratelimit:v1)",
+   "declared_in": [
+    "packages/plugins/ratelimit-redis/src/index.ts:12"
+   ],
+   "writes": [
+    "packages/plugins/ratelimit-redis/src/index.ts:73",
+    "packages/plugins/ratelimit-redis/src/index.ts:110"
+   ],
+   "reads": [
+    "packages/plugins/ratelimit-redis/src/index.ts:73"
+   ]
+  },
+  "chrome.storage.sync/settings": {
+   "node_type": "entità",
+   "kind": "Settings of the browser extension",
+   "declared_in": [
+    "apps/browser-extension/src/utils/settings.ts:36"
+   ],
+   "writes": [
+    "apps/browser-extension/src/utils/settings.ts:72"
+   ],
+   "reads": [
+    "apps/browser-extension/src/utils/settings.ts:80"
+   ]
+  },
+  "chrome.storage.session/karakeep-new-bookmark": {
+   "node_type": "entità",
+   "kind": "Bookmark passed from the background worker to the popup",
+   "declared_in": [
+    "apps/browser-extension/src/background/protocol.ts:1"
+   ],
+   "writes": [
+    "apps/browser-extension/src/background/background.ts:180",
+    "apps/browser-extension/src/SavePage.tsx:79"
+   ],
+   "reads": [
+    "apps/browser-extension/src/SavePage.tsx:74"
+   ]
+  },
+  "chrome.storage.local/tanstack-query-cache-key": {
+   "node_type": "entità",
+   "kind": "Query cache of the browser extension",
+   "declared_in": [
+    "apps/browser-extension/src/utils/storagePersister.ts:6"
+   ],
+   "writes": [
+    "apps/browser-extension/src/utils/storagePersister.ts:44",
+    "apps/browser-extension/src/utils/storagePersister.ts:53"
+   ],
+   "reads": [
+    "apps/browser-extension/src/utils/storagePersister.ts:47"
+   ]
+  },
+  "filesystem/karakeep-cli-config": {
+   "node_type": "entità",
+   "kind": "Configuration file of the CLI (karakeep/config.json under XDG_CONFIG_HOME or ~/.config)",
+   "declared_in": [
+    "apps/cli/src/lib/config.ts:32"
+   ],
+   "writes": [
+    "apps/cli/src/commands/auth.ts:118"
+   ],
+   "reads": [
+    "apps/cli/src/lib/config.ts:41"
+   ]
+  },
+  "securestore/settings": {
+   "node_type": "entità",
+   "kind": "Settings of the mobile app in Expo SecureStore",
+   "declared_in": [
+    "apps/mobile/lib/settings.ts:8"
+   ],
+   "writes": [
+    "apps/mobile/lib/settings.ts:103"
+   ],
+   "reads": [
+    "apps/mobile/lib/settings.ts:110"
+   ]
+  },
+  "mmkv/karakeep-query-cache": {
+   "node_type": "archivio",
+   "kind": "MMKV store of the offline query cache",
+   "declared_in": [
+    "apps/mobile/lib/offlineCache.ts:57"
+   ],
+   "writes": [
+    "apps/mobile/lib/offlineCache.ts:136",
+    "apps/mobile/lib/offlineCache.ts:157"
+   ],
+   "reads": [
+    "apps/mobile/lib/offlineCache.ts:197",
+    "apps/mobile/lib/offlineCache.ts:219"
+   ]
+  },
+  "mmkv/karakeep-offline-library": {
+   "node_type": "archivio",
+   "kind": "MMKV store of the articles kept offline",
+   "declared_in": [
+    "apps/mobile/lib/offlineLibrary.ts:28"
+   ],
+   "writes": [
+    "apps/mobile/lib/offlineLibrary.ts:155",
+    "apps/mobile/lib/offlineLibrary.ts:277",
+    "apps/mobile/lib/offlineLibrary.ts:316",
+    "apps/mobile/lib/offlineLibrary.ts:326"
+   ],
+   "reads": [
+    "apps/mobile/lib/offlineLibrary.ts:188",
+    "apps/mobile/lib/offlineLibrary.ts:216"
+   ]
+  },
+  "mmkv/karakeep-pending-links": {
+   "node_type": "archivio",
+   "kind": "MMKV store of the links saved while offline",
+   "declared_in": [
+    "apps/mobile/lib/pendingLinks.ts:23"
+   ],
+   "writes": [
+    "apps/mobile/lib/pendingLinks.ts:47"
+   ],
+   "reads": [
+    "apps/mobile/lib/pendingLinks.ts:31"
+   ]
+  },
+  "mmkv/karakeep-offline-downloads": {
+   "node_type": "archivio",
+   "kind": "MMKV store of the offline download preferences and status",
+   "declared_in": [
+    "apps/mobile/lib/offlineDownloadPrefs.ts:24"
+   ],
+   "writes": [
+    "apps/mobile/lib/offlineDownloadPrefs.ts:56",
+    "apps/mobile/lib/offlineSync.ts:123"
+   ],
+   "reads": [
+    "apps/mobile/lib/offlineDownloadPrefs.ts:48",
+    "apps/mobile/lib/offlineSync.ts:94"
+   ]
+  },
+  "asyncstorage/mobile": {
+   "node_type": "archivio",
+   "kind": "AsyncStorage of the mobile app: search history and the seen highlight hint",
+   "declared_in": [
+    "apps/mobile/components/bookmarks/BookmarkLinkPreview.tsx:69",
+    "apps/mobile/lib/useBookmarkSearchState.ts:31"
+   ],
+   "writes": [
+    "apps/mobile/components/bookmarks/BookmarkLinkPreview.tsx:268",
+    "apps/mobile/lib/useBookmarkSearchState.ts:33"
+   ],
+   "reads": [
+    "apps/mobile/components/bookmarks/BookmarkLinkPreview.tsx:266",
+    "apps/mobile/lib/useBookmarkSearchState.ts:32"
+   ]
+  },
+  "localstorage/web": {
+   "node_type": "archivio",
+   "kind": "Browser localStorage of the web app: reader settings, last seen version, search history and the open state of the attachments",
+   "declared_in": [
+    "apps/web/lib/readerSettings.tsx:20",
+    "apps/web/components/shared/sidebar/SidebarVersion.tsx:31",
+    "apps/web/components/dashboard/preview/AttachmentBox.tsx:74"
+   ],
+   "writes": [
+    "apps/web/lib/readerSettings.tsx:34",
+    "apps/web/components/shared/sidebar/SidebarVersion.tsx:168",
+    "apps/web/components/dashboard/search/SearchInput.tsx:93",
+    "apps/web/components/dashboard/preview/AttachmentBox.tsx:90"
+   ],
+   "reads": [
+    "apps/web/lib/readerSettings.tsx:25",
+    "apps/web/components/shared/sidebar/SidebarVersion.tsx:157",
+    "apps/web/components/dashboard/search/SearchInput.tsx:92",
+    "apps/web/components/dashboard/preview/AttachmentBox.tsx:82"
+   ]
   }
  },
  "config": [
@@ -4208,7 +7667,9 @@
     "docker/Dockerfile:127"
    ],
    "reads": [
-    "packages/shared/config.ts:369"
+    "packages/shared/config.ts:369",
+    "docker/root/etc/s6-overlay/scripts/drop-privileges:42",
+    "scripts/dev-worktree.sh:107"
    ]
   },
   {
@@ -4226,7 +7687,8 @@
     "packages/shared/config.ts:22"
    ],
    "reads": [
-    "packages/shared/config.ts:372"
+    "packages/shared/config.ts:372",
+    "docker/root/etc/s6-overlay/scripts/drop-privileges:42"
    ]
   },
   {
@@ -4276,20 +7738,25 @@
    "key": "MEILI_ADDR",
    "declared_in": [
     "packages/plugins/search-meilisearch/src/env.ts:5",
-    "docker/.env.sample:3"
+    "docker/.env.sample:3",
+    "packages/plugins/vectorstore-meilisearch/src/env.ts:5"
    ],
    "reads": [
-    "packages/plugins/search-meilisearch/src/index.ts:140"
+    "packages/plugins/search-meilisearch/src/index.ts:140",
+    "packages/plugins/search-meilisearch/src/index.ts:147",
+    "packages/plugins/vectorstore-meilisearch/src/env.ts:17"
    ]
   },
   {
    "key": "MEILI_MASTER_KEY",
    "declared_in": [
     "packages/plugins/search-meilisearch/src/env.ts:6",
-    "docker/.env.sample:4"
+    "docker/.env.sample:4",
+    "packages/plugins/vectorstore-meilisearch/src/env.ts:6"
    ],
    "reads": [
-    "packages/plugins/search-meilisearch/src/index.ts:141"
+    "packages/plugins/search-meilisearch/src/index.ts:141",
+    "packages/plugins/vectorstore-meilisearch/src/env.ts:19"
    ]
   },
   {
@@ -4313,10 +7780,12 @@
   {
    "key": "OPENAI_API_KEY",
    "declared_in": [
-    "packages/shared/config.ts:71"
+    "packages/shared/config.ts:71",
+    "tools/compare-models/src/config.ts:9"
    ],
    "reads": [
-    "packages/shared/config.ts:428"
+    "packages/shared/config.ts:428",
+    "tools/compare-models/src/inferenceClient.ts:12"
    ]
   },
   {
@@ -4442,54 +7911,2438 @@
     "apps/mcp/src/shared.ts:14"
    ],
    "reads": [
-    "apps/mcp/src/shared.ts:29"
+    "apps/mcp/src/shared.ts:29",
+    "apps/mcp/src/shared.ts:14"
    ]
   },
   {
    "key": "KARAKEEP_API_KEY",
    "declared_in": [
     "apps/mcp/src/shared.ts:15",
-    "apps/cli/src/index.ts:64"
+    "apps/cli/src/index.ts:64",
+    "tools/compare-models/src/config.ts:5"
    ],
    "reads": [
     "apps/mcp/src/shared.ts:33",
-    "apps/cli/src/index.ts:28"
+    "apps/cli/src/index.ts:28",
+    "tools/compare-models/src/apiClient.ts:14",
+    "apps/mcp/src/shared.ts:15"
    ]
   },
   {
    "key": "KARAKEEP_SERVER_ADDR",
    "declared_in": [
     "apps/cli/src/index.ts:71",
-    "tools/compare-models/.env.example:3"
+    "tools/compare-models/.env.example:3",
+    "tools/compare-models/src/config.ts:6"
    ],
    "reads": [
-    "apps/cli/src/index.ts:30"
+    "apps/cli/src/index.ts:30",
+    "tools/compare-models/src/apiClient.ts:11",
+    "apps/cli/src/index.ts:71"
+   ]
+  },
+  {
+   "key": "WORKERS_ENABLED_WORKERS",
+   "declared_in": [
+    "packages/shared/config.ts:23"
+   ],
+   "reads": [
+    "packages/shared/config.ts:373"
+   ]
+  },
+  {
+   "key": "WORKERS_DISABLED_WORKERS",
+   "declared_in": [
+    "packages/shared/config.ts:32"
+   ],
+   "reads": [
+    "packages/shared/config.ts:374"
+   ]
+  },
+  {
+   "key": "API_URL",
+   "declared_in": [
+    "packages/shared/config.ts:41"
+   ],
+   "reads": [
+    "packages/shared/config.ts:376"
+   ]
+  },
+  {
+   "key": "AUTH_TRUSTED_ORIGINS",
+   "declared_in": [
+    "packages/shared/config.ts:48"
+   ],
+   "reads": [
+    "packages/shared/config.ts:389"
+   ]
+  },
+  {
+   "key": "DISABLE_SIGNUPS",
+   "declared_in": [
+    "packages/shared/config.ts:57"
+   ],
+   "reads": [
+    "packages/shared/config.ts:386"
+   ]
+  },
+  {
+   "key": "DISABLE_PASSWORD_AUTH",
+   "declared_in": [
+    "packages/shared/config.ts:58"
+   ],
+   "reads": [
+    "packages/shared/config.ts:387"
+   ]
+  },
+  {
+   "key": "OAUTH_AUTO_REDIRECT",
+   "declared_in": [
+    "packages/shared/config.ts:59"
+   ],
+   "reads": [
+    "packages/shared/config.ts:391"
+   ]
+  },
+  {
+   "key": "OAUTH_ALLOW_DANGEROUS_EMAIL_ACCOUNT_LINKING",
+   "declared_in": [
+    "packages/shared/config.ts:60"
+   ],
+   "reads": [
+    "packages/shared/config.ts:393"
+   ]
+  },
+  {
+   "key": "OAUTH_CLIENT_SECRET",
+   "declared_in": [
+    "packages/shared/config.ts:62"
+   ],
+   "reads": [
+    "packages/shared/config.ts:395"
+   ]
+  },
+  {
+   "key": "OAUTH_CLIENT_ID",
+   "declared_in": [
+    "packages/shared/config.ts:63"
+   ],
+   "reads": [
+    "packages/shared/config.ts:396"
+   ]
+  },
+  {
+   "key": "OAUTH_SCOPE",
+   "declared_in": [
+    "packages/shared/config.ts:64"
+   ],
+   "reads": [
+    "packages/shared/config.ts:397"
+   ]
+  },
+  {
+   "key": "OAUTH_TOKEN_ENDPOINT_AUTH_METHOD",
+   "declared_in": [
+    "packages/shared/config.ts:65"
+   ],
+   "reads": [
+    "packages/shared/config.ts:398"
+   ]
+  },
+  {
+   "key": "OAUTH_PROVIDER_NAME",
+   "declared_in": [
+    "packages/shared/config.ts:68"
+   ],
+   "reads": [
+    "packages/shared/config.ts:399"
+   ]
+  },
+  {
+   "key": "TURNSTILE_SECRET_KEY",
+   "declared_in": [
+    "packages/shared/config.ts:70"
+   ],
+   "reads": [
+    "packages/shared/config.ts:404"
+   ]
+  },
+  {
+   "key": "OPENAI_BASE_URL",
+   "declared_in": [
+    "packages/shared/config.ts:72",
+    "tools/compare-models/src/config.ts:10"
+   ],
+   "reads": [
+    "packages/shared/config.ts:429",
+    "tools/compare-models/src/inferenceClient.ts:13"
+   ]
+  },
+  {
+   "key": "OPENAI_PROXY_URL",
+   "declared_in": [
+    "packages/shared/config.ts:73"
+   ],
+   "reads": [
+    "packages/shared/config.ts:430"
+   ]
+  },
+  {
+   "key": "OPENAI_TIMEOUT_SEC",
+   "declared_in": [
+    "packages/shared/config.ts:74"
+   ],
+   "reads": [
+    "packages/shared/config.ts:431"
+   ]
+  },
+  {
+   "key": "OPENAI_SERVICE_TIER",
+   "declared_in": [
+    "packages/shared/config.ts:75",
+    "tools/compare-models/src/config.ts:11"
+   ],
+   "reads": [
+    "packages/shared/config.ts:432",
+    "tools/compare-models/src/inferenceClient.ts:14"
+   ]
+  },
+  {
+   "key": "OPENAI_REASONING_EFFORT",
+   "declared_in": [
+    "packages/shared/config.ts:76"
+   ],
+   "reads": [
+    "packages/shared/config.ts:433"
+   ]
+  },
+  {
+   "key": "OPENAI_IMAGE_REASONING_EFFORT",
+   "declared_in": [
+    "packages/shared/config.ts:79"
+   ],
+   "reads": [
+    "packages/shared/config.ts:434"
+   ]
+  },
+  {
+   "key": "OLLAMA_KEEP_ALIVE",
+   "declared_in": [
+    "packages/shared/config.ts:83"
+   ],
+   "reads": [
+    "packages/shared/config.ts:436"
+   ]
+  },
+  {
+   "key": "CHAT_ENABLED",
+   "declared_in": [
+    "packages/shared/config.ts:84"
+   ],
+   "reads": [
+    "packages/shared/config.ts:463"
+   ]
+  },
+  {
+   "key": "CHAT_MODEL",
+   "declared_in": [
+    "packages/shared/config.ts:85"
+   ],
+   "reads": [
+    "packages/shared/config.ts:437"
+   ]
+  },
+  {
+   "key": "SEMANTIC_SEARCH_ENABLED",
+   "declared_in": [
+    "packages/shared/config.ts:86"
+   ],
+   "reads": [
+    "packages/shared/config.ts:466"
+   ]
+  },
+  {
+   "key": "INFERENCE_JOB_TIMEOUT_SEC",
+   "declared_in": [
+    "packages/shared/config.ts:87"
+   ],
+   "reads": [
+    "packages/shared/config.ts:426"
+   ]
+  },
+  {
+   "key": "INFERENCE_FETCH_TIMEOUT_SEC",
+   "declared_in": [
+    "packages/shared/config.ts:88"
+   ],
+   "reads": [
+    "packages/shared/config.ts:427"
+   ]
+  },
+  {
+   "key": "INFERENCE_TEXT_MODEL",
+   "declared_in": [
+    "packages/shared/config.ts:89"
+   ],
+   "reads": [
+    "packages/shared/config.ts:437"
+   ]
+  },
+  {
+   "key": "INFERENCE_IMAGE_MODEL",
+   "declared_in": [
+    "packages/shared/config.ts:90"
+   ],
+   "reads": [
+    "packages/shared/config.ts:439"
+   ]
+  },
+  {
+   "key": "EMBEDDING_ENABLE_AUTO_INDEXING",
+   "declared_in": [
+    "packages/shared/config.ts:91"
+   ],
+   "reads": [
+    "packages/shared/config.ts:474"
+   ]
+  },
+  {
+   "key": "EMBEDDING_OPENAI_API_KEY",
+   "declared_in": [
+    "packages/shared/config.ts:92"
+   ],
+   "reads": [
+    "packages/shared/config.ts:478"
+   ]
+  },
+  {
+   "key": "EMBEDDING_OPENAI_BASE_URL",
+   "declared_in": [
+    "packages/shared/config.ts:93"
+   ],
+   "reads": [
+    "packages/shared/config.ts:472"
+   ]
+  },
+  {
+   "key": "EMBEDDING_TEXT_MODEL",
+   "declared_in": [
+    "packages/shared/config.ts:94"
+   ],
+   "reads": [
+    "packages/shared/config.ts:480"
+   ]
+  },
+  {
+   "key": "EMBEDDING_TEXT_MODEL_DIMENSION_OVERRIDE",
+   "declared_in": [
+    "packages/shared/config.ts:95"
+   ],
+   "reads": [
+    "packages/shared/config.ts:481"
+   ]
+  },
+  {
+   "key": "EMBEDDING_DIMENSIONS",
+   "declared_in": [
+    "packages/shared/config.ts:100"
+   ],
+   "reads": [
+    "packages/shared/config.ts:482"
+   ]
+  },
+  {
+   "key": "EMBEDDING_CONTEXT_LENGTH",
+   "declared_in": [
+    "packages/shared/config.ts:101"
+   ],
+   "reads": [
+    "packages/shared/config.ts:483"
+   ]
+  },
+  {
+   "key": "EMBEDDING_NUM_WORKERS",
+   "declared_in": [
+    "packages/shared/config.ts:102"
+   ],
+   "reads": [
+    "packages/shared/config.ts:484"
+   ]
+  },
+  {
+   "key": "EMBEDDING_JOB_TIMEOUT_SEC",
+   "declared_in": [
+    "packages/shared/config.ts:103"
+   ],
+   "reads": [
+    "packages/shared/config.ts:485"
+   ]
+  },
+  {
+   "key": "INFERENCE_CONTEXT_LENGTH",
+   "declared_in": [
+    "packages/shared/config.ts:104",
+    "tools/compare-models/src/config.ts:19"
+   ],
+   "reads": [
+    "packages/shared/config.ts:441",
+    "tools/compare-models/src/index.ts:115",
+    "tools/compare-models/src/index.ts:140",
+    "tools/compare-models/src/inferenceClient.ts:17"
+   ]
+  },
+  {
+   "key": "INFERENCE_MAX_OUTPUT_TOKENS",
+   "declared_in": [
+    "packages/shared/config.ts:105",
+    "tools/compare-models/src/config.ts:23"
+   ],
+   "reads": [
+    "packages/shared/config.ts:442",
+    "tools/compare-models/src/inferenceClient.ts:18"
+   ]
+  },
+  {
+   "key": "INFERENCE_USE_MAX_COMPLETION_TOKENS",
+   "declared_in": [
+    "packages/shared/config.ts:106",
+    "tools/compare-models/src/config.ts:27"
+   ],
+   "reads": [
+    "packages/shared/config.ts:448",
+    "tools/compare-models/src/inferenceClient.ts:19"
+   ]
+  },
+  {
+   "key": "INFERENCE_SUPPORTS_STRUCTURED_OUTPUT",
+   "declared_in": [
+    "packages/shared/config.ts:107"
+   ],
+   "reads": [
+    "packages/shared/config.ts:454"
+   ]
+  },
+  {
+   "key": "INFERENCE_OUTPUT_SCHEMA",
+   "declared_in": [
+    "packages/shared/config.ts:108"
+   ],
+   "reads": [
+    "packages/shared/config.ts:458"
+   ]
+  },
+  {
+   "key": "INFERENCE_ENABLE_AUTO_TAGGING",
+   "declared_in": [
+    "packages/shared/config.ts:111"
+   ],
+   "reads": [
+    "packages/shared/config.ts:459"
+   ]
+  },
+  {
+   "key": "INFERENCE_ENABLE_AUTO_SUMMARIZATION",
+   "declared_in": [
+    "packages/shared/config.ts:112"
+   ],
+   "reads": [
+    "packages/shared/config.ts:460"
+   ]
+  },
+  {
+   "key": "OCR_CACHE_DIR",
+   "declared_in": [
+    "packages/shared/config.ts:113"
+   ],
+   "reads": [
+    "packages/shared/config.ts:539"
+   ]
+  },
+  {
+   "key": "OCR_LANGS",
+   "declared_in": [
+    "packages/shared/config.ts:114"
+   ],
+   "reads": [
+    "packages/shared/config.ts:538"
+   ]
+  },
+  {
+   "key": "OCR_CONFIDENCE_THRESHOLD",
+   "declared_in": [
+    "packages/shared/config.ts:118"
+   ],
+   "reads": [
+    "packages/shared/config.ts:540"
+   ]
+  },
+  {
+   "key": "OCR_USE_LLM",
+   "declared_in": [
+    "packages/shared/config.ts:119"
+   ],
+   "reads": [
+    "packages/shared/config.ts:541"
+   ]
+  },
+  {
+   "key": "CRAWLER_HEADLESS_BROWSER",
+   "declared_in": [
+    "packages/shared/config.ts:120"
+   ],
+   "reads": [
+    "packages/shared/config.ts:489"
+   ]
+  },
+  {
+   "key": "BROWSER_CONNECT_ONDEMAND",
+   "declared_in": [
+    "packages/shared/config.ts:123"
+   ],
+   "reads": [
+    "packages/shared/config.ts:492"
+   ]
+  },
+  {
+   "key": "BROWSER_COOKIE_PATH",
+   "declared_in": [
+    "packages/shared/config.ts:124"
+   ],
+   "reads": [
+    "packages/shared/config.ts:493"
+   ]
+  },
+  {
+   "key": "CRAWLER_JOB_TIMEOUT_SEC",
+   "declared_in": [
+    "packages/shared/config.ts:125"
+   ],
+   "reads": [
+    "packages/shared/config.ts:494"
+   ]
+  },
+  {
+   "key": "CRAWLER_NAVIGATE_TIMEOUT_SEC",
+   "declared_in": [
+    "packages/shared/config.ts:126"
+   ],
+   "reads": [
+    "packages/shared/config.ts:495"
+   ]
+  },
+  {
+   "key": "CRAWLER_CHALLENGE_WAIT_SEC",
+   "declared_in": [
+    "packages/shared/config.ts:127"
+   ],
+   "reads": [
+    "packages/shared/config.ts:496"
+   ]
+  },
+  {
+   "key": "CRAWLER_BROWSER_TIMEZONE",
+   "declared_in": [
+    "packages/shared/config.ts:128"
+   ],
+   "reads": [
+    "packages/shared/config.ts:497"
+   ]
+  },
+  {
+   "key": "CRAWLER_NUM_WORKERS",
+   "declared_in": [
+    "packages/shared/config.ts:142"
+   ],
+   "reads": [
+    "packages/shared/config.ts:488"
+   ]
+  },
+  {
+   "key": "INFERENCE_NUM_WORKERS",
+   "declared_in": [
+    "packages/shared/config.ts:143"
+   ],
+   "reads": [
+    "packages/shared/config.ts:425"
+   ]
+  },
+  {
+   "key": "SEARCH_NUM_WORKERS",
+   "declared_in": [
+    "packages/shared/config.ts:144"
+   ],
+   "reads": [
+    "packages/shared/config.ts:544"
+   ]
+  },
+  {
+   "key": "SEARCH_JOB_TIMEOUT_SEC",
+   "declared_in": [
+    "packages/shared/config.ts:145"
+   ],
+   "reads": [
+    "packages/shared/config.ts:545"
+   ]
+  },
+  {
+   "key": "WEBHOOK_NUM_WORKERS",
+   "declared_in": [
+    "packages/shared/config.ts:146"
+   ],
+   "reads": [
+    "packages/shared/config.ts:571"
+   ]
+  },
+  {
+   "key": "ASSET_PREPROCESSING_NUM_WORKERS",
+   "declared_in": [
+    "packages/shared/config.ts:147"
+   ],
+   "reads": [
+    "packages/shared/config.ts:584"
+   ]
+  },
+  {
+   "key": "ASSET_PREPROCESSING_JOB_TIMEOUT_SEC",
+   "declared_in": [
+    "packages/shared/config.ts:148"
+   ],
+   "reads": [
+    "packages/shared/config.ts:585"
+   ]
+  },
+  {
+   "key": "ASSET_PREPROCESSING_PDF_PARSER_MEM_LIMIT_MB",
+   "declared_in": [
+    "packages/shared/config.ts:149"
+   ],
+   "reads": [
+    "packages/shared/config.ts:586"
+   ]
+  },
+  {
+   "key": "RULE_ENGINE_NUM_WORKERS",
+   "declared_in": [
+    "packages/shared/config.ts:150"
+   ],
+   "reads": [
+    "packages/shared/config.ts:589"
+   ]
+  },
+  {
+   "key": "CRAWLER_DOWNLOAD_BANNER_IMAGE",
+   "declared_in": [
+    "packages/shared/config.ts:151"
+   ],
+   "reads": [
+    "packages/shared/config.ts:498"
+   ]
+  },
+  {
+   "key": "CRAWLER_STORE_SCREENSHOT",
+   "declared_in": [
+    "packages/shared/config.ts:152"
+   ],
+   "reads": [
+    "packages/shared/config.ts:499"
+   ]
+  },
+  {
+   "key": "CRAWLER_FULL_PAGE_SCREENSHOT",
+   "declared_in": [
+    "packages/shared/config.ts:153"
+   ],
+   "reads": [
+    "packages/shared/config.ts:500"
+   ]
+  },
+  {
+   "key": "CRAWLER_STORE_PDF",
+   "declared_in": [
+    "packages/shared/config.ts:154"
+   ],
+   "reads": [
+    "packages/shared/config.ts:501"
+   ]
+  },
+  {
+   "key": "CRAWLER_FULL_PAGE_ARCHIVE",
+   "declared_in": [
+    "packages/shared/config.ts:155"
+   ],
+   "reads": [
+    "packages/shared/config.ts:502"
+   ]
+  },
+  {
+   "key": "CRAWLER_FULL_PAGE_ARCHIVE_MAX_SIZE_MB",
+   "declared_in": [
+    "packages/shared/config.ts:156"
+   ],
+   "reads": [
+    "packages/shared/config.ts:503"
+   ]
+  },
+  {
+   "key": "CRAWLER_VIDEO_DOWNLOAD",
+   "declared_in": [
+    "packages/shared/config.ts:157"
+   ],
+   "reads": [
+    "packages/shared/config.ts:504"
+   ]
+  },
+  {
+   "key": "CRAWLER_VIDEO_DOWNLOAD_MAX_SIZE",
+   "declared_in": [
+    "packages/shared/config.ts:158"
+   ],
+   "reads": [
+    "packages/shared/config.ts:505"
+   ]
+  },
+  {
+   "key": "CRAWLER_VIDEO_DOWNLOAD_TIMEOUT_SEC",
+   "declared_in": [
+    "packages/shared/config.ts:159"
+   ],
+   "reads": [
+    "packages/shared/config.ts:506"
+   ]
+  },
+  {
+   "key": "CRAWLER_VIDEO_DOWNLOAD_ON_DEMAND",
+   "declared_in": [
+    "packages/shared/config.ts:160"
+   ],
+   "reads": [
+    "packages/shared/config.ts:508"
+   ]
+  },
+  {
+   "key": "CRAWLER_ENABLE_ADBLOCKER",
+   "declared_in": [
+    "packages/shared/config.ts:161"
+   ],
+   "reads": [
+    "packages/shared/config.ts:509"
+   ]
+  },
+  {
+   "key": "CRAWLER_ENABLE_AUTOCONSENT",
+   "declared_in": [
+    "packages/shared/config.ts:162"
+   ],
+   "reads": [
+    "packages/shared/config.ts:510"
+   ]
+  },
+  {
+   "key": "CRAWLER_YTDLP_ARGS",
+   "declared_in": [
+    "packages/shared/config.ts:163"
+   ],
+   "reads": [
+    "packages/shared/config.ts:511"
+   ]
+  },
+  {
+   "key": "CRAWLER_MONOLITH_TIMEOUT_SEC",
+   "declared_in": [
+    "packages/shared/config.ts:167"
+   ],
+   "reads": [
+    "packages/shared/config.ts:512"
+   ]
+  },
+  {
+   "key": "CRAWLER_MONOLITH_ARGS",
+   "declared_in": [
+    "packages/shared/config.ts:168"
+   ],
+   "reads": [
+    "packages/shared/config.ts:513"
+   ]
+  },
+  {
+   "key": "CRAWLER_PARSER_MEM_LIMIT_MB",
+   "declared_in": [
+    "packages/shared/config.ts:172"
+   ],
+   "reads": [
+    "packages/shared/config.ts:514"
+   ]
+  },
+  {
+   "key": "CRAWLER_PARSE_TIMEOUT_SEC",
+   "declared_in": [
+    "packages/shared/config.ts:173"
+   ],
+   "reads": [
+    "packages/shared/config.ts:515"
+   ]
+  },
+  {
+   "key": "CRAWLER_SCREENSHOT_TIMEOUT_SEC",
+   "declared_in": [
+    "packages/shared/config.ts:174"
+   ],
+   "reads": [
+    "packages/shared/config.ts:516"
+   ]
+  },
+  {
+   "key": "CRAWLER_IP_VALIDATION_DNS_RESOLVER_TIMEOUT_SEC",
+   "declared_in": [
+    "packages/shared/config.ts:175"
+   ],
+   "reads": [
+    "packages/shared/config.ts:520"
+   ]
+  },
+  {
+   "key": "CRAWLER_DOMAIN_RATE_LIMIT_WINDOW_MS",
+   "declared_in": [
+    "packages/shared/config.ts:176"
+   ],
+   "reads": [
+    "packages/shared/config.ts:523"
+   ]
+  },
+  {
+   "key": "CRAWLER_DOMAIN_RATE_LIMIT_MAX_REQUESTS",
+   "declared_in": [
+    "packages/shared/config.ts:177"
+   ],
+   "reads": [
+    "packages/shared/config.ts:524"
+   ]
+  },
+  {
+   "key": "CRAWLER_PREFLIGHT_USER_AGENT",
+   "declared_in": [
+    "packages/shared/config.ts:178"
+   ],
+   "reads": [
+    "packages/shared/config.ts:530"
+   ]
+  },
+  {
+   "key": "SANDBOX_REMOTE_SERVER_ENABLED",
+   "declared_in": [
+    "packages/shared/config.ts:179"
+   ],
+   "reads": [
+    "packages/shared/config.ts:533"
+   ]
+  },
+  {
+   "key": "SANDBOX_REMOTE_TOKEN",
+   "declared_in": [
+    "packages/shared/config.ts:181"
+   ],
+   "reads": [
+    "packages/shared/config.ts:535"
+   ]
+  },
+  {
+   "key": "LOG_LEVEL",
+   "declared_in": [
+    "packages/shared/config.ts:189"
+   ],
+   "reads": [
+    "packages/shared/config.ts:547"
+   ]
+  },
+  {
+   "key": "NO_COLOR",
+   "declared_in": [
+    "packages/shared/config.ts:191"
+   ],
+   "reads": [
+    "packages/shared/config.ts:548",
+    "karakeep-linux.sh:81"
+   ]
+  },
+  {
+   "key": "DEMO_MODE",
+   "declared_in": [
+    "packages/shared/config.ts:192"
+   ],
+   "reads": [
+    "packages/shared/config.ts:549"
+   ]
+  },
+  {
+   "key": "DEMO_MODE_EMAIL",
+   "declared_in": [
+    "packages/shared/config.ts:193"
+   ],
+   "reads": [
+    "packages/shared/config.ts:551"
+   ]
+  },
+  {
+   "key": "DEMO_MODE_PASSWORD",
+   "declared_in": [
+    "packages/shared/config.ts:194"
+   ],
+   "reads": [
+    "packages/shared/config.ts:552"
+   ]
+  },
+  {
+   "key": "DEGRADED_MODE",
+   "declared_in": [
+    "packages/shared/config.ts:195"
+   ],
+   "reads": [
+    "packages/shared/config.ts:555"
+   ]
+  },
+  {
+   "key": "MAX_ASSET_SIZE_MB",
+   "declared_in": [
+    "packages/shared/config.ts:198"
+   ],
+   "reads": [
+    "packages/shared/config.ts:558"
+   ]
+  },
+  {
+   "key": "HTML_CONTENT_SIZE_INLINE_THRESHOLD_BYTES",
+   "declared_in": [
+    "packages/shared/config.ts:199"
+   ],
+   "reads": [
+    "packages/shared/config.ts:517"
+   ]
+  },
+  {
+   "key": "INFERENCE_LANG",
+   "declared_in": [
+    "packages/shared/config.ts:200"
+   ],
+   "reads": [
+    "packages/shared/config.ts:440"
+   ]
+  },
+  {
+   "key": "WEBHOOK_TIMEOUT_SEC",
+   "declared_in": [
+    "packages/shared/config.ts:201"
+   ],
+   "reads": [
+    "packages/shared/config.ts:569"
+   ]
+  },
+  {
+   "key": "WEBHOOK_RETRY_TIMES",
+   "declared_in": [
+    "packages/shared/config.ts:202"
+   ],
+   "reads": [
+    "packages/shared/config.ts:570"
+   ]
+  },
+  {
+   "key": "MAX_RSS_FEEDS_PER_USER",
+   "declared_in": [
+    "packages/shared/config.ts:203"
+   ],
+   "reads": [
+    "packages/shared/config.ts:575"
+   ]
+  },
+  {
+   "key": "MAX_WEBHOOKS_PER_USER",
+   "declared_in": [
+    "packages/shared/config.ts:204"
+   ],
+   "reads": [
+    "packages/shared/config.ts:572"
+   ]
+  },
+  {
+   "key": "TERMS_OF_SERVICE_URL",
+   "declared_in": [
+    "packages/shared/config.ts:206"
+   ],
+   "reads": [
+    "packages/shared/config.ts:560"
+   ]
+  },
+  {
+   "key": "PRIVACY_POLICY_URL",
+   "declared_in": [
+    "packages/shared/config.ts:207"
+   ],
+   "reads": [
+    "packages/shared/config.ts:561"
+   ]
+  },
+  {
+   "key": "ALLOW_SIGNIN_PAGE_INDEXING",
+   "declared_in": [
+    "packages/shared/config.ts:208"
+   ],
+   "reads": [
+    "packages/shared/config.ts:563"
+   ]
+  },
+  {
+   "key": "SERVER_VERSION",
+   "declared_in": [
+    "packages/shared/config.ts:211"
+   ],
+   "reads": [
+    "packages/shared/config.ts:564"
+   ]
+  },
+  {
+   "key": "CHANGELOG_VERSION",
+   "declared_in": [
+    "packages/shared/config.ts:212"
+   ],
+   "reads": [
+    "packages/shared/config.ts:565"
+   ]
+  },
+  {
+   "key": "DISABLE_NEW_RELEASE_CHECK",
+   "declared_in": [
+    "packages/shared/config.ts:213"
+   ],
+   "reads": [
+    "packages/shared/config.ts:566"
+   ]
+  },
+  {
+   "key": "USING_LEGACY_SEPARATE_CONTAINERS",
+   "declared_in": [
+    "packages/shared/config.ts:216"
+   ],
+   "reads": [
+    "packages/shared/config.ts:567"
+   ]
+  },
+  {
+   "key": "SMTP_PORT",
+   "declared_in": [
+    "packages/shared/config.ts:223"
+   ],
+   "reads": [
+    "packages/shared/config.ts:411"
+   ]
+  },
+  {
+   "key": "SMTP_SECURE",
+   "declared_in": [
+    "packages/shared/config.ts:224"
+   ],
+   "reads": [
+    "packages/shared/config.ts:412"
+   ]
+  },
+  {
+   "key": "SMTP_USER",
+   "declared_in": [
+    "packages/shared/config.ts:225"
+   ],
+   "reads": [
+    "packages/shared/config.ts:413"
+   ]
+  },
+  {
+   "key": "SMTP_PASSWORD",
+   "declared_in": [
+    "packages/shared/config.ts:226"
+   ],
+   "reads": [
+    "packages/shared/config.ts:414"
+   ]
+  },
+  {
+   "key": "SMTP_FROM",
+   "declared_in": [
+    "packages/shared/config.ts:227"
+   ],
+   "reads": [
+    "packages/shared/config.ts:415"
+   ]
+  },
+  {
+   "key": "PROBLEM_REPORTS_EMAIL",
+   "declared_in": [
+    "packages/shared/config.ts:230"
+   ],
+   "reads": [
+    "packages/shared/config.ts:420"
+   ]
+  },
+  {
+   "key": "EMAIL_VERIFICATION_REQUIRED",
+   "declared_in": [
+    "packages/shared/config.ts:231"
+   ],
+   "reads": [
+    "packages/shared/config.ts:388"
+   ]
+  },
+  {
+   "key": "ASSET_STORE_S3_REGION",
+   "declared_in": [
+    "packages/shared/config.ts:235"
+   ],
+   "reads": [
+    "packages/shared/config.ts:597"
+   ]
+  },
+  {
+   "key": "ASSET_STORE_S3_BUCKET",
+   "declared_in": [
+    "packages/shared/config.ts:236"
+   ],
+   "reads": [
+    "packages/shared/config.ts:598"
+   ]
+  },
+  {
+   "key": "ASSET_STORE_S3_ACCESS_KEY_ID",
+   "declared_in": [
+    "packages/shared/config.ts:237"
+   ],
+   "reads": [
+    "packages/shared/config.ts:599"
+   ]
+  },
+  {
+   "key": "ASSET_STORE_S3_SECRET_ACCESS_KEY",
+   "declared_in": [
+    "packages/shared/config.ts:238"
+   ],
+   "reads": [
+    "packages/shared/config.ts:600"
+   ]
+  },
+  {
+   "key": "ASSET_STORE_S3_FORCE_PATH_STYLE",
+   "declared_in": [
+    "packages/shared/config.ts:239"
+   ],
+   "reads": [
+    "packages/shared/config.ts:601"
+   ]
+  },
+  {
+   "key": "RATE_LIMITING_ENABLED",
+   "declared_in": [
+    "packages/shared/config.ts:242"
+   ],
+   "reads": [
+    "packages/shared/config.ts:610"
+   ]
+  },
+  {
+   "key": "TRUSTED_PROXIES",
+   "declared_in": [
+    "packages/shared/config.ts:249"
+   ],
+   "reads": [
+    "packages/shared/config.ts:612"
+   ]
+  },
+  {
+   "key": "STRIPE_PUBLISHABLE_KEY",
+   "declared_in": [
+    "packages/shared/config.ts:280"
+   ],
+   "reads": [
+    "packages/shared/config.ts:618"
+   ]
+  },
+  {
+   "key": "STRIPE_WEBHOOK_SECRET",
+   "declared_in": [
+    "packages/shared/config.ts:281"
+   ],
+   "reads": [
+    "packages/shared/config.ts:619"
+   ]
+  },
+  {
+   "key": "STRIPE_PRICE_ID",
+   "declared_in": [
+    "packages/shared/config.ts:282"
+   ],
+   "reads": [
+    "packages/shared/config.ts:620"
+   ]
+  },
+  {
+   "key": "STRIPE_YEARLY_PRICE_ID",
+   "declared_in": [
+    "packages/shared/config.ts:283"
+   ],
+   "reads": [
+    "packages/shared/config.ts:621"
+   ]
+  },
+  {
+   "key": "REVENUECAT_PROJECT_ID",
+   "declared_in": [
+    "packages/shared/config.ts:286"
+   ],
+   "reads": [
+    "packages/shared/config.ts:625"
+   ]
+  },
+  {
+   "key": "REVENUECAT_WEBHOOK_AUTH_TOKEN",
+   "declared_in": [
+    "packages/shared/config.ts:288"
+   ],
+   "reads": [
+    "packages/shared/config.ts:627"
+   ]
+  },
+  {
+   "key": "REVENUECAT_ENTITLEMENT_ID",
+   "declared_in": [
+    "packages/shared/config.ts:289"
+   ],
+   "reads": [
+    "packages/shared/config.ts:628"
+   ]
+  },
+  {
+   "key": "REVENUECAT_ALLOW_SANDBOX_PURCHASES",
+   "declared_in": [
+    "packages/shared/config.ts:293"
+   ],
+   "reads": [
+    "packages/shared/config.ts:629"
+   ]
+  },
+  {
+   "key": "REVENUECAT_PURCHASE_PLATFORMS",
+   "declared_in": [
+    "packages/shared/config.ts:296"
+   ],
+   "reads": [
+    "packages/shared/config.ts:630"
+   ]
+  },
+  {
+   "key": "FREE_QUOTA_BOOKMARK_LIMIT",
+   "declared_in": [
+    "packages/shared/config.ts:307"
+   ],
+   "reads": [
+    "packages/shared/config.ts:638"
+   ]
+  },
+  {
+   "key": "FREE_QUOTA_ASSET_SIZE_BYTES",
+   "declared_in": [
+    "packages/shared/config.ts:308"
+   ],
+   "reads": [
+    "packages/shared/config.ts:639"
+   ]
+  },
+  {
+   "key": "FREE_BROWSER_CRAWLING_ENABLED",
+   "declared_in": [
+    "packages/shared/config.ts:309"
+   ],
+   "reads": [
+    "packages/shared/config.ts:640"
+   ]
+  },
+  {
+   "key": "PAID_QUOTA_BOOKMARK_LIMIT",
+   "declared_in": [
+    "packages/shared/config.ts:310"
+   ],
+   "reads": [
+    "packages/shared/config.ts:643"
+   ]
+  },
+  {
+   "key": "PAID_QUOTA_ASSET_SIZE_BYTES",
+   "declared_in": [
+    "packages/shared/config.ts:311"
+   ],
+   "reads": [
+    "packages/shared/config.ts:644"
+   ]
+  },
+  {
+   "key": "PAID_BROWSER_CRAWLING_ENABLED",
+   "declared_in": [
+    "packages/shared/config.ts:312"
+   ],
+   "reads": [
+    "packages/shared/config.ts:645"
+   ]
+  },
+  {
+   "key": "CRAWLER_HTTP_PROXY",
+   "declared_in": [
+    "packages/shared/config.ts:315"
+   ],
+   "reads": [
+    "packages/shared/config.ts:578"
+   ]
+  },
+  {
+   "key": "CRAWLER_HTTPS_PROXY",
+   "declared_in": [
+    "packages/shared/config.ts:324"
+   ],
+   "reads": [
+    "packages/shared/config.ts:579"
+   ]
+  },
+  {
+   "key": "CRAWLER_NO_PROXY",
+   "declared_in": [
+    "packages/shared/config.ts:333"
+   ],
+   "reads": [
+    "packages/shared/config.ts:580"
+   ]
+  },
+  {
+   "key": "CRAWLER_ALLOWED_INTERNAL_HOSTNAMES",
+   "declared_in": [
+    "packages/shared/config.ts:342"
+   ],
+   "reads": [
+    "packages/shared/config.ts:582"
+   ]
+  },
+  {
+   "key": "OTEL_TRACING_ENABLED",
+   "declared_in": [
+    "packages/shared/config.ts:356"
+   ],
+   "reads": [
+    "packages/shared/config.ts:652"
+   ]
+  },
+  {
+   "key": "OTEL_SERVICE_NAME",
+   "declared_in": [
+    "packages/shared/config.ts:358"
+   ],
+   "reads": [
+    "packages/shared/config.ts:654"
+   ]
+  },
+  {
+   "key": "OTEL_SAMPLE_RATE",
+   "declared_in": [
+    "packages/shared/config.ts:359"
+   ],
+   "reads": [
+    "packages/shared/config.ts:655"
+   ]
+  },
+  {
+   "key": "EVENT_LOGS_ENABLED",
+   "declared_in": [
+    "packages/shared/config.ts:362"
+   ],
+   "reads": [
+    "packages/shared/config.ts:658"
+   ]
+  },
+  {
+   "key": "OTEL_EVENT_LOGS_EXPORT_ENABLED",
+   "declared_in": [
+    "packages/shared/config.ts:363"
+   ],
+   "reads": [
+    "packages/shared/config.ts:660"
+   ]
+  },
+  {
+   "key": "OTEL_EXPORTER_OTLP_LOGS_ENDPOINT",
+   "declared_in": [
+    "packages/shared/config.ts:364"
+   ],
+   "reads": [
+    "packages/shared/config.ts:661"
+   ]
+  },
+  {
+   "key": "RESTATE_LISTEN_PORT",
+   "declared_in": [
+    "packages/plugins/queue-restate/src/env.ts:12"
+   ],
+   "reads": [
+    "packages/plugins/queue-restate/index.ts:12",
+    "packages/plugins/queue-restate/src/index.ts:161"
+   ]
+  },
+  {
+   "key": "RESTATE_ADMIN_ADDR",
+   "declared_in": [
+    "packages/plugins/queue-restate/src/env.ts:17"
+   ],
+   "reads": []
+  },
+  {
+   "key": "RESTATE_PUB_KEY",
+   "declared_in": [
+    "packages/plugins/queue-restate/src/env.ts:18"
+   ],
+   "reads": [
+    "packages/plugins/queue-restate/src/index.ts:163",
+    "packages/plugins/queue-restate/src/index.ts:164"
+   ]
+  },
+  {
+   "key": "RESTATE_EXPOSE_CORE_SERVICES",
+   "declared_in": [
+    "packages/plugins/queue-restate/src/env.ts:19"
+   ],
+   "reads": [
+    "packages/plugins/queue-restate/src/index.ts:156"
+   ]
+  },
+  {
+   "key": "RESTATE_ENABLE_DISPATCHERS",
+   "declared_in": [
+    "packages/plugins/queue-restate/src/env.ts:21"
+   ],
+   "reads": [
+    "packages/plugins/queue-restate/src/index.ts:148"
+   ]
+  },
+  {
+   "key": "RESTATE_ENABLE_RUNNERS",
+   "declared_in": [
+    "packages/plugins/queue-restate/src/env.ts:22"
+   ],
+   "reads": [
+    "packages/plugins/queue-restate/src/index.ts:151"
+   ]
+  },
+  {
+   "key": "RESTATE_DISPATCHER_INACTIVITY_TIMEOUT_SECS",
+   "declared_in": [
+    "packages/plugins/queue-restate/src/env.ts:23"
+   ],
+   "reads": [
+    "packages/plugins/queue-restate/src/dispatcher.ts:44"
+   ]
+  },
+  {
+   "key": "MEILI_BATCH_SIZE",
+   "declared_in": [
+    "packages/plugins/search-meilisearch/src/env.ts:7",
+    "packages/plugins/vectorstore-meilisearch/src/env.ts:11"
+   ],
+   "reads": [
+    "packages/plugins/search-meilisearch/src/index.ts:194",
+    "packages/plugins/vectorstore-meilisearch/src/env.ts:20"
+   ]
+  },
+  {
+   "key": "MEILI_BATCH_TIMEOUT_MS",
+   "declared_in": [
+    "packages/plugins/search-meilisearch/src/env.ts:8",
+    "packages/plugins/vectorstore-meilisearch/src/env.ts:12"
+   ],
+   "reads": [
+    "packages/plugins/search-meilisearch/src/index.ts:195",
+    "packages/plugins/vectorstore-meilisearch/src/env.ts:21"
+   ]
+  },
+  {
+   "key": "MEILI_VECTOR_ADDR",
+   "declared_in": [
+    "packages/plugins/vectorstore-meilisearch/src/env.ts:9"
+   ],
+   "reads": [
+    "packages/plugins/vectorstore-meilisearch/src/env.ts:17"
+   ]
+  },
+  {
+   "key": "MEILI_VECTOR_MASTER_KEY",
+   "declared_in": [
+    "packages/plugins/vectorstore-meilisearch/src/env.ts:10"
+   ],
+   "reads": [
+    "packages/plugins/vectorstore-meilisearch/src/env.ts:19"
+   ]
+  },
+  {
+   "key": "MODEL1_NAME",
+   "declared_in": [
+    "tools/compare-models/src/config.ts:7"
+   ],
+   "reads": [
+    "tools/compare-models/src/index.ts:40",
+    "tools/compare-models/src/index.ts:54",
+    "tools/compare-models/src/index.ts:110",
+    "tools/compare-models/src/index.ts:120",
+    "tools/compare-models/src/index.ts:159",
+    "tools/compare-models/src/index.ts:166",
+    "tools/compare-models/src/index.ts:216"
+   ]
+  },
+  {
+   "key": "MODEL2_NAME",
+   "declared_in": [
+    "tools/compare-models/src/config.ts:8"
+   ],
+   "reads": [
+    "tools/compare-models/src/index.ts:44",
+    "tools/compare-models/src/index.ts:54",
+    "tools/compare-models/src/index.ts:135",
+    "tools/compare-models/src/index.ts:145",
+    "tools/compare-models/src/index.ts:156",
+    "tools/compare-models/src/index.ts:217"
+   ]
+  },
+  {
+   "key": "COMPARISON_MODE",
+   "declared_in": [
+    "tools/compare-models/src/config.ts:12"
+   ],
+   "reads": [
+    "tools/compare-models/src/index.ts:35"
+   ]
+  },
+  {
+   "key": "COMPARE_LIMIT",
+   "declared_in": [
+    "tools/compare-models/src/config.ts:15"
+   ],
+   "reads": [
+    "tools/compare-models/src/index.ts:62"
+   ]
+  },
+  {
+   "key": "INFERENCE_REASONING_EFFORT",
+   "declared_in": [
+    "tools/compare-models/src/config.ts:32"
+   ],
+   "reads": [
+    "tools/compare-models/src/inferenceClient.ts:21"
+   ]
+  },
+  {
+   "key": "VITE_BUILD_FIREFOX",
+   "declared_in": [
+    "apps/browser-extension/vite.config.ts:13"
+   ],
+   "reads": [
+    "apps/browser-extension/vite.config.ts:13"
+   ]
+  },
+  {
+   "key": "KARAKEEP_CLOUD",
+   "declared_in": [
+    "apps/cli/src/commands/admin.ts:725"
+   ],
+   "reads": [
+    "apps/cli/src/commands/admin.ts:725"
+   ]
+  },
+  {
+   "key": "XDG_CONFIG_HOME",
+   "declared_in": [
+    "apps/cli/src/lib/config.ts:31"
+   ],
+   "reads": [
+    "apps/cli/src/lib/config.ts:31"
+   ]
+  },
+  {
+   "key": "KARAKEEP_CUSTOM_HEADERS",
+   "declared_in": [
+    "apps/mcp/src/shared.ts:19"
+   ],
+   "reads": [
+    "apps/mcp/src/shared.ts:19",
+    "apps/mcp/src/shared.ts:20"
+   ]
+  },
+  {
+   "key": "APP_VARIANT",
+   "declared_in": [
+    "apps/mobile/app.config.js:1"
+   ],
+   "reads": [
+    "apps/mobile/app.config.js:1"
+   ]
+  },
+  {
+   "key": "EXPO_PUBLIC_REVENUECAT_IOS_API_KEY",
+   "declared_in": [
+    "apps/mobile/lib/purchases.ts:13"
+   ],
+   "reads": [
+    "apps/mobile/lib/purchases.ts:13",
+    ".github/workflows/ios.yml:33"
+   ]
+  },
+  {
+   "key": "EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY",
+   "declared_in": [
+    "apps/mobile/lib/purchases.ts:14"
+   ],
+   "reads": [
+    "apps/mobile/lib/purchases.ts:14",
+    ".github/workflows/android.yml:44"
+   ]
+  },
+  {
+   "key": "ANALYZE",
+   "declared_in": [
+    "apps/web/next.config.mjs:4"
+   ],
+   "reads": [
+    "apps/web/next.config.mjs:4"
+   ]
+  },
+  {
+   "key": "ALLOWED_DEV_ORIGINS",
+   "declared_in": [
+    "apps/web/next.config.mjs:63"
+   ],
+   "reads": [
+    "apps/web/next.config.mjs:63"
+   ]
+  },
+  {
+   "key": "KARAKEEP_ADHOC_USE_REAL_DB",
+   "declared_in": [
+    "apps/workers/scripts/crawlAdhoc.ts:42"
+   ],
+   "reads": [
+    "apps/workers/scripts/crawlAdhoc.ts:42",
+    "apps/workers/scripts/crawlAdhoc.ts:127"
+   ]
+  },
+  {
+   "key": "REBROWSER_PATCHES_RUNTIME_FIX_MODE",
+   "declared_in": [
+    "apps/workers/scripts/crawlAdhoc.ts:126"
+   ],
+   "reads": [
+    "apps/workers/scripts/crawlAdhoc.ts:126"
+   ]
+  },
+  {
+   "key": "BENCH_BOOKMARKS",
+   "declared_in": [
+    "packages/benchmarks/src/index.ts:26"
+   ],
+   "reads": [
+    "packages/benchmarks/src/index.ts:26"
+   ]
+  },
+  {
+   "key": "BENCH_TAGS",
+   "declared_in": [
+    "packages/benchmarks/src/index.ts:27"
+   ],
+   "reads": [
+    "packages/benchmarks/src/index.ts:27"
+   ]
+  },
+  {
+   "key": "BENCH_LISTS",
+   "declared_in": [
+    "packages/benchmarks/src/index.ts:28"
+   ],
+   "reads": [
+    "packages/benchmarks/src/index.ts:28"
+   ]
+  },
+  {
+   "key": "BENCH_SEED_CONCURRENCY",
+   "declared_in": [
+    "packages/benchmarks/src/index.ts:29"
+   ],
+   "reads": [
+    "packages/benchmarks/src/index.ts:29"
+   ]
+  },
+  {
+   "key": "BENCH_USERS",
+   "declared_in": [
+    "packages/benchmarks/src/index.ts:30"
+   ],
+   "reads": [
+    "packages/benchmarks/src/index.ts:30"
+   ]
+  },
+  {
+   "key": "BENCH_KEEP_CONTAINERS",
+   "declared_in": [
+    "packages/benchmarks/src/index.ts:31"
+   ],
+   "reads": [
+    "packages/benchmarks/src/index.ts:31"
+   ]
+  },
+  {
+   "key": "BENCH_TIME_MS",
+   "declared_in": [
+    "packages/benchmarks/src/index.ts:32"
+   ],
+   "reads": [
+    "packages/benchmarks/src/index.ts:32"
+   ]
+  },
+  {
+   "key": "BENCH_WARMUP_MS",
+   "declared_in": [
+    "packages/benchmarks/src/index.ts:33"
+   ],
+   "reads": [
+    "packages/benchmarks/src/index.ts:33"
+   ]
+  },
+  {
+   "key": "BENCH_NO_BUILD",
+   "declared_in": [
+    "packages/benchmarks/src/startContainers.ts:68"
+   ],
+   "reads": [
+    "packages/benchmarks/src/startContainers.ts:68"
+   ]
+  },
+  {
+   "key": "BENCH_SKIP_BUILD",
+   "declared_in": [
+    "packages/benchmarks/src/startContainers.ts:68"
+   ],
+   "reads": [
+    "packages/benchmarks/src/startContainers.ts:68"
+   ]
+  },
+  {
+   "key": "KARAKEEP_PORT",
+   "declared_in": [
+    "packages/benchmarks/src/startContainers.ts:83",
+    "packages/e2e_tests/setup/startContainers.ts:85",
+    "tools/seed-snapshot/src/index.ts:395"
+   ],
+   "reads": [
+    "packages/benchmarks/src/trpc.ts:9",
+    "packages/benchmarks/src/trpc.ts:17",
+    "packages/benchmarks/src/trpc.ts:34",
+    "packages/e2e_tests/utils/api.ts:46",
+    "packages/e2e_tests/utils/api.ts:68",
+    "packages/e2e_tests/utils/trpc.ts:8",
+    "tools/seed-snapshot/src/index.ts:299",
+    "packages/e2e_tests/docker-compose.yml:22",
+    "packages/benchmarks/docker-compose.yml:9",
+    "tools/seed-snapshot/docker-compose.yml:11"
+   ]
+  },
+  {
+   "key": "E2E_TEST_NO_BUILD",
+   "declared_in": [
+    "packages/e2e_tests/setup/startContainers.ts:53"
+   ],
+   "reads": [
+    "packages/e2e_tests/setup/startContainers.ts:53"
+   ]
+  },
+  {
+   "key": "SEED_SNAPSHOT_RELEASE",
+   "declared_in": [
+    "tools/seed-snapshot/src/index.ts:235"
+   ],
+   "reads": [
+    "tools/seed-snapshot/src/index.ts:235"
+   ]
+  },
+  {
+   "key": "SEED_SNAPSHOT_HEALTH_TIMEOUT_MS",
+   "declared_in": [
+    "tools/seed-snapshot/src/index.ts:331"
+   ],
+   "reads": [
+    "tools/seed-snapshot/src/index.ts:331"
+   ]
+  },
+  {
+   "key": "SEED_SNAPSHOT_NO_BUILD",
+   "declared_in": [
+    "tools/seed-snapshot/src/index.ts:368"
+   ],
+   "reads": [
+    "tools/seed-snapshot/src/index.ts:368"
+   ]
+  },
+  {
+   "key": "SEED_SNAPSHOT_SKIP_BUILD",
+   "declared_in": [
+    "tools/seed-snapshot/src/index.ts:369"
+   ],
+   "reads": [
+    "tools/seed-snapshot/src/index.ts:369"
+   ]
+  },
+  {
+   "key": "SEED_SNAPSHOT_CRAWL_TIMEOUT_MS",
+   "declared_in": [
+    "tools/seed-snapshot/src/index.ts:782"
+   ],
+   "reads": [
+    "tools/seed-snapshot/src/index.ts:782"
+   ]
+  },
+  {
+   "key": "SEED_SNAPSHOT_IMPORT_TIMEOUT_MS",
+   "declared_in": [
+    "tools/seed-snapshot/src/index.ts:1050"
+   ],
+   "reads": [
+    "tools/seed-snapshot/src/index.ts:1050"
+   ]
+  },
+  {
+   "key": "SEED_SNAPSHOT_SETTLE_MS",
+   "declared_in": [
+    "tools/seed-snapshot/src/index.ts:1152"
+   ],
+   "reads": [
+    "tools/seed-snapshot/src/index.ts:1152"
+   ]
+  },
+  {
+   "key": "NODE_ENV",
+   "declared_in": [
+    "docker/Dockerfile:211"
+   ],
+   "reads": [
+    "packages/trpc/index.ts:85",
+    "packages/api/middlewares/trpcAdapter.ts:22",
+    "apps/web/lib/providers.tsx:77",
+    "apps/browser-extension/src/Layout.tsx:42"
+   ]
+  },
+  {
+   "key": "KARAKEEP_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "kubernetes/.env_sample:3"
+   ],
+   "reads": [
+    "docker/docker-compose.yml:3"
+   ]
+  },
+  {
+   "key": "KARAKEEP_DISABLE_PRIVILEGE_DROP",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/root/etc/s6-overlay/scripts/drop-privileges:22"
+   ],
+   "reads": [
+    "docker/root/etc/s6-overlay/scripts/drop-privileges:22"
+   ]
+  },
+  {
+   "key": "WATCHPACK_POLLING",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/docker-compose.dev.yml:31"
+   ],
+   "reads": [
+    "scripts/dev-worktree.sh:123"
+   ]
+  },
+  {
+   "key": "DEV_HOST",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/dev-worktree.sh:120"
+   ],
+   "reads": [
+    "scripts/dev-worktree.sh:120"
+   ]
+  },
+  {
+   "key": "KARAKEEP_REMOTE_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/e2e_tests/setup/startContainers.ts:64"
+   ],
+   "reads": [
+    "packages/e2e_tests/docker-compose.yml:47"
+   ]
+  },
+  {
+   "key": "MEILI_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/e2e_tests/setup/startContainers.ts:87",
+    "packages/e2e_tests/setup/startContainers.ts:66"
+   ],
+   "reads": [
+    "packages/e2e_tests/docker-compose.yml:92"
+   ]
+  },
+  {
+   "key": "AIMOCK_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/e2e_tests/setup/startContainers.ts:86",
+    "packages/e2e_tests/setup/startContainers.ts:65"
+   ],
+   "reads": [
+    "packages/e2e_tests/docker-compose.yml:141"
+   ]
+  },
+  {
+   "key": "KARAKEEP_CHROME_IMAGE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:113"
+   ],
+   "reads": [
+    "packages/e2e_tests/docker-compose.yml:97",
+    ".github/workflows/ci.yml:144"
+   ]
+  },
+  {
+   "key": "SEED_SNAPSHOT_IMAGE",
+   "kind": "environment variable",
+   "declared_in": [
+    "tools/seed-snapshot/src/index.ts:374"
+   ],
+   "reads": [
+    "tools/seed-snapshot/docker-compose.yml:4"
+   ]
+  },
+  {
+   "key": "KARAKEEP_CHROME_SANDBOX",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/chrome/entrypoint.sh:15"
+   ],
+   "reads": [
+    "docker/chrome/entrypoint.sh:15"
+   ]
+  },
+  {
+   "key": "RESTATE_INGRESS_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/plugins/queue-restate/src/tests/setup/startContainers.ts:60"
+   ],
+   "reads": [
+    "packages/plugins/queue-restate/src/tests/docker-compose.yml:5"
+   ]
+  },
+  {
+   "key": "RESTATE_ADMIN_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/plugins/queue-restate/src/tests/setup/startContainers.ts:61"
+   ],
+   "reads": [
+    "packages/plugins/queue-restate/src/tests/docker-compose.yml:6"
+   ]
+  },
+  {
+   "key": "REDIS_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "packages/plugins/ratelimit-redis/src/tests/setup/startContainers.ts:52"
+   ],
+   "reads": [
+    "packages/plugins/ratelimit-redis/src/tests/docker-compose.yml:5"
+   ]
+  },
+  {
+   "key": "EXPO_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/android.yml:36",
+    ".github/workflows/ios.yml:25"
+   ],
+   "reads": [
+    ".github/workflows/android.yml:36",
+    ".github/workflows/ios.yml:25"
+   ]
+  },
+  {
+   "key": "SENTRY_AUTH_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/android.yml:43",
+    ".github/workflows/ios.yml:32"
+   ],
+   "reads": [
+    ".github/workflows/android.yml:43",
+    ".github/workflows/ios.yml:32"
+   ]
+  },
+  {
+   "key": "IMAGE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/chrome.yml:21"
+   ],
+   "reads": [
+    ".github/workflows/chrome.yml:135"
+   ]
+  },
+  {
+   "key": "GOOGLE_CHROME_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/chrome.yml:23",
+    ".github/workflows/chrome.yml:67",
+    ".github/workflows/chrome.yml:129"
+   ],
+   "reads": [
+    ".github/workflows/chrome.yml:135"
+   ]
+  },
+  {
+   "key": "IMAGE_REVISION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/chrome.yml:24"
+   ],
+   "reads": [
+    ".github/workflows/chrome.yml:135"
+   ]
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/chrome.yml:112",
+    ".github/workflows/chrome.yml:159"
+   ],
+   "reads": [
+    ".github/workflows/chrome.yml:112",
+    ".github/workflows/chrome.yml:159"
+   ]
+  },
+  {
+   "key": "VERSION_TAG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/chrome.yml:116",
+    ".github/workflows/chrome.yml:165",
+    ".github/workflows/chrome.yml:178"
+   ],
+   "reads": [
+    ".github/workflows/chrome.yml:118",
+    ".github/workflows/chrome.yml:168",
+    ".github/workflows/chrome.yml:180"
+   ]
+  },
+  {
+   "key": "LATEST_TAG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/chrome.yml:163",
+    ".github/workflows/chrome.yml:176"
+   ],
+   "reads": [
+    ".github/workflows/chrome.yml:169",
+    ".github/workflows/chrome.yml:181"
+   ]
+  },
+  {
+   "key": "RELEASE_TAG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/chrome.yml:164",
+    ".github/workflows/chrome.yml:177"
+   ],
+   "reads": [
+    ".github/workflows/chrome.yml:170",
+    ".github/workflows/chrome.yml:182"
+   ]
+  },
+  {
+   "key": "BASE_SHA",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:133"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:137",
+    ".github/workflows/ci.yml:140"
+   ]
+  },
+  {
+   "key": "GHCR_GITHUB_PAT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker.yml:37",
+    ".github/workflows/docker.yml:89"
+   ],
+   "reads": [
+    ".github/workflows/docker.yml:37",
+    ".github/workflows/docker.yml:89"
+   ]
+  },
+  {
+   "key": "TAGS_LATEST",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker.yml:93"
+   ],
+   "reads": [
+    ".github/workflows/docker.yml:110"
+   ]
+  },
+  {
+   "key": "TAGS_RELEASE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker.yml:94"
+   ],
+   "reads": [
+    ".github/workflows/docker.yml:118"
+   ]
+  },
+  {
+   "key": "IS_RELEASE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker.yml:95"
+   ],
+   "reads": [
+    ".github/workflows/docker.yml:117"
+   ]
+  },
+  {
+   "key": "IS_PUSH",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker.yml:96"
+   ],
+   "reads": [
+    ".github/workflows/docker.yml:109"
+   ]
+  },
+  {
+   "key": "SEED_SNAPSHOT_DATA_DIR",
+   "kind": "environment variable",
+   "declared_in": [
+    "tools/seed-snapshot/src/index.ts:373"
+   ],
+   "reads": [
+    "tools/seed-snapshot/docker-compose.yml:21"
+   ]
+  },
+  {
+   "key": "PNPM_HOME",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/Dockerfile:23",
+    "docker/Dockerfile.dev:4"
+   ],
+   "reads": [
+    "docker/Dockerfile:24",
+    "docker/Dockerfile.dev:5"
+   ]
+  },
+  {
+   "key": "NODE_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/Dockerfile:20"
+   ],
+   "reads": [
+    "docker/Dockerfile:20"
+   ]
+  },
+  {
+   "key": "MONOLITH_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/Dockerfile:17"
+   ],
+   "reads": [
+    "docker/Dockerfile:17"
+   ]
+  },
+  {
+   "key": "S6_OVERLAY_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/Dockerfile:157"
+   ],
+   "reads": [
+    "docker/Dockerfile:157"
+   ]
+  },
+  {
+   "key": "YTDLP_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/Dockerfile:193"
+   ],
+   "reads": [
+    "docker/Dockerfile:193"
+   ]
+  },
+  {
+   "key": "DEBIAN_DIGEST",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/chrome/Dockerfile:9"
+   ],
+   "reads": [
+    "docker/chrome/Dockerfile:9",
+    "docker/chrome/Dockerfile:15",
+    "docker/chrome/Dockerfile:31"
+   ]
+  },
+  {
+   "key": "BUILD_REVISION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/chrome.yml:65",
+    ".github/workflows/chrome.yml:127"
+   ],
+   "reads": [
+    "docker/chrome/Dockerfile:28"
+   ]
+  },
+  {
+   "key": "BUILD_CREATED",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/chrome.yml:66",
+    ".github/workflows/chrome.yml:128"
+   ],
+   "reads": [
+    "docker/chrome/Dockerfile:29"
+   ]
+  },
+  {
+   "key": "TARGETARCH",
+   "kind": "environment variable",
+   "declared_in": [
+    "docker/Dockerfile:152"
+   ],
+   "reads": [
+    "docker/Dockerfile:152",
+    "docker/Dockerfile:188",
+    "docker/chrome/Dockerfile:17",
+    "docker/chrome/Dockerfile:42"
+   ]
+  },
+  {
+   "key": "TMPDIR",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/dev-worktree.sh:26"
+   ],
+   "reads": [
+    "scripts/dev-worktree.sh:26"
+   ]
+  },
+  {
+   "key": "ANTHROPIC_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pullfrog.yml:34"
+   ],
+   "reads": [
+    ".github/workflows/pullfrog.yml:34"
+   ]
+  },
+  {
+   "key": "CLAUDE_CODE_OAUTH_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pullfrog.yml:35"
+   ],
+   "reads": [
+    ".github/workflows/pullfrog.yml:35"
+   ]
+  },
+  {
+   "key": "GOOGLE_GENERATIVE_AI_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pullfrog.yml:38"
+   ],
+   "reads": [
+    ".github/workflows/pullfrog.yml:38"
+   ]
+  },
+  {
+   "key": "GEMINI_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pullfrog.yml:39"
+   ],
+   "reads": [
+    ".github/workflows/pullfrog.yml:39"
+   ]
+  },
+  {
+   "key": "XAI_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pullfrog.yml:40"
+   ],
+   "reads": [
+    ".github/workflows/pullfrog.yml:40"
+   ]
+  },
+  {
+   "key": "DEEPSEEK_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pullfrog.yml:41"
+   ],
+   "reads": [
+    ".github/workflows/pullfrog.yml:41"
+   ]
+  },
+  {
+   "key": "MOONSHOT_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pullfrog.yml:42"
+   ],
+   "reads": [
+    ".github/workflows/pullfrog.yml:42"
+   ]
+  },
+  {
+   "key": "KIMI_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pullfrog.yml:43"
+   ],
+   "reads": [
+    ".github/workflows/pullfrog.yml:43"
+   ]
+  },
+  {
+   "key": "META_MODEL_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pullfrog.yml:44"
+   ],
+   "reads": [
+    ".github/workflows/pullfrog.yml:44"
+   ]
+  },
+  {
+   "key": "OPENROUTER_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pullfrog.yml:45"
+   ],
+   "reads": [
+    ".github/workflows/pullfrog.yml:45"
+   ]
+  },
+  {
+   "key": "AI_GATEWAY_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pullfrog.yml:46"
+   ],
+   "reads": [
+    ".github/workflows/pullfrog.yml:46"
+   ]
+  },
+  {
+   "key": "OPENCODE_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/pullfrog.yml:47"
+   ],
+   "reads": [
+    ".github/workflows/pullfrog.yml:47"
+   ]
+  },
+  {
+   "key": "GITHUB_OUTPUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/chrome.yml:36"
+   ],
+   "reads": [
+    ".github/workflows/chrome.yml:36"
+   ]
+  },
+  {
+   "key": "GITHUB_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:113"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:113"
+   ]
+  },
+  {
+   "key": "GITHUB_RUN_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/cli.yml:26"
+   ],
+   "reads": [
+    ".github/workflows/cli.yml:26"
+   ]
+  },
+  {
+   "key": "GITHUB_RUN_ATTEMPT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/cli.yml:26"
+   ],
+   "reads": [
+    ".github/workflows/cli.yml:26"
    ]
   }
  ],
  "gaps": [
   {
-   "what": "19 tRPC routers under packages/trpc/routers/ expose about 150 query and mutation procedures (counted by .query( and .mutation( calls), reached through /api/trpc/*; only the routers are listed",
+   "what": "The Docusaurus pages of docs (583 Markdown and MDX files, versioned copies included) are not listed as pages; the 13 pages of apps/landing are",
    "class": "large_surface_not_enumerated"
   },
   {
-   "what": "58 Expo Router screen files under apps/mobile/app/ are not listed as pages",
+   "what": "The end-to-end tests call the REST API about 180 times through the SDK client and with fetch under packages/e2e_tests; only the shared helpers are listed as callers of the routes",
    "class": "large_surface_not_enumerated"
   },
   {
-   "what": "Astro pages of apps/landing and Docusaurus pages of docs (583 Markdown files) are not listed as pages",
-   "class": "large_surface_not_enumerated"
-  },
-  {
-   "what": "CLI subcommands (12 command groups added in apps/cli/src/index.ts:80-91) and the MCP tools registered in apps/mcp/src/*.ts are not listed one by one",
-   "class": "large_surface_not_enumerated"
-  },
-  {
-   "what": "The Restate queue provider (packages/plugins/queue-restate) also starts its own Restate service endpoint on RESTATE_LISTEN_PORT; its routes are built by the Restate SDK and were not enumerated",
+   "what": "The Restate queue provider serves its own endpoint on RESTATE_LISTEN_PORT (packages/plugins/queue-restate/src/index.ts:160): one dispatcher service per queue (dispatcher.ts:40), one runner service per queue (runner.ts:38) and the objects Semaphore (semaphore.ts:188) and IdProvider (idProvider.ts:4). The HTTP paths are decided by the Restate SDK and the source does not name them",
    "class": "not_established"
   },
   {
-   "what": "chatSessions, chatMessages and config tables are declared in the schema but no reader or writer was found outside the migrations",
+   "what": "chatSessions, chatMessages and config tables are declared in the schema but no reader or writer was found outside the migrations; importSessionBookmarks is only deleted (packages/trpc/models/importSessions.repo.ts:173), its rows being inserted and read only by the tests",
+   "class": "not_established"
+  },
+  {
+   "what": "The system packages that the images and karakeep-linux.sh install with apt (Debian, NodeSource at karakeep-linux.sh:208, a PPA at karakeep-linux.sh:191, Google Chrome at docker/chrome/Dockerfile:43) are not listed as externals",
+   "class": "large_surface_not_enumerated"
+  },
+  {
+   "what": "The variables that only shell scripts, Dockerfiles, compose files and workflows read are not in config, which holds the ones read by the TypeScript code; commands.json lists them",
+   "class": "large_surface_not_enumerated"
+  },
+  {
+   "what": "RESTATE_ADMIN_ADDR is declared (packages/plugins/queue-restate/src/env.ts:17) but no product code reads it: only the plugin tests build the client of the admin API",
    "class": "not_established"
   }
  ]

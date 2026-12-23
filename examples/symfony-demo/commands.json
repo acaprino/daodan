@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "symfony-demo",
   "commit": "f42980c690b4bf335fa41bbafdb075bb67b719c2",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -75,7 +75,7 @@
         ]
       },
       "what": "Runs the whole PHPUnit suite on Ubuntu with PHP 8.4 and 8.5, macOS and Windows.",
-      "note": "One suite for the unit tests (validator, Twig extension, tag transformer), the console command tests and the functional tests of the controllers with the in-process client. On Windows the tests of app:add-user are skipped. No step prepares a test database; that the suite uses the tracked data/database_test.sqlite is inferred from its name, because the address is in .env.test, which was not opened.",
+      "note": "One suite for the unit tests (validator, Twig extension, tag transformer), the console command tests and the functional tests of the controllers with the in-process client. On Windows the tests of app:add-user are skipped. No step prepares a test database: the suite uses the tracked data/database_test.sqlite that .env.test:4 names, which already holds the tables, the sample users, 30 posts, 9 tags and 150 comments.",
       "in_daodan": "not measured"
     },
     {
@@ -93,6 +93,16 @@
       "has": "./bin/phpunit",
       "from_docs": true,
       "configured_in": "phpunit.dist.xml:20",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "composer",
+            "install"
+          ],
+          "declared_in": "README.md:38"
+        }
+      ],
       "needs": {
         "files": [
           {
@@ -899,7 +909,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:18",
           "how": "literal"
         },
         {
@@ -927,7 +937,7 @@
       "default_in": null,
       "set_in": [],
       "what": "Whether the kernel runs in debug mode.",
-      "note": "Also read at bin/console:18 and tests/bootstrap.php:20. No file of the project sets it: Symfony's Dotenv and Runtime, vendor code, derive it from APP_ENV."
+      "note": "Also read at bin/console:18, tests/bootstrap.php:20 and tests/object-manager.php:19. No file of the project sets it: Symfony's Dotenv and Runtime, vendor code, derive it from APP_ENV."
     },
     {
       "name": "APP_SECRET",
@@ -946,21 +956,22 @@
       "set_in": [
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:19",
+          "how": "empty"
+        },
+        {
+          "where": "env file",
+          "at": ".env.local.demo:3",
           "how": "literal"
         },
         {
           "where": "env file",
-          "at": ".env.local.demo",
-          "how": "literal"
-        },
-        {
-          "where": "env file",
-          "at": ".env.test",
+          "at": ".env.test:3",
           "how": "literal"
         }
       ],
-      "what": "The secret of the kernel, which also signs the remember-me cookie (config/packages/security.yaml:46)."
+      "what": "The secret of the kernel, which also signs the remember-me cookie (config/packages/security.yaml:46).",
+      "note": ".env leaves it empty; Composer renames .env.local.demo to .env.local at the first installation (composer.json:100), which gives the local environment a public sample value."
     },
     {
       "name": "APP_SHARE_DIR",
@@ -977,7 +988,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:20",
           "how": "literal"
         }
       ],
@@ -1001,17 +1012,17 @@
       "set_in": [
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:27",
           "how": "literal"
         },
         {
           "where": "env file",
-          "at": ".env.test",
+          "at": ".env.test:4",
           "how": "literal"
         }
       ],
       "what": "The address of the database.",
-      "note": "Not a secret by default here: composer.json:12, src/EventSubscriber/CheckRequirementsSubscriber.php:25 and src/Controller/Admin/BlogController.php:172 state the application uses an SQLite database file by default. With a client-server database it would hold a password."
+      "note": "Not a secret by default: .env names the file data/database.sqlite and .env.test data/database_test.sqlite, without credentials. The commented examples for MySQL, MariaDB and PostgreSQL (.env:28-30) carry a user and a password, as a real address of those servers would."
     },
     {
       "name": "MAILER_DSN",
@@ -1029,12 +1040,12 @@
       "set_in": [
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:34",
           "how": "literal"
         }
       ],
       "what": "The address of the transport of the outgoing e-mail.",
-      "note": "Dev and test override it with a literal that disables delivery (config/packages/mailer.yaml:9 and :15); only prod reads MAILER_DSN, where a real mail transport DSN carries credentials (.env was not opened)."
+      "note": "The default of .env is the null transport, which discards every message. Dev and test override the variable with a literal that disables delivery (config/packages/mailer.yaml:9 and :15): only prod reads it, where a real mail transport carries credentials."
     },
     {
       "name": "DEFAULT_URI",
@@ -1053,7 +1064,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": ".env",
+          "at": ".env:40",
           "how": "literal"
         }
       ],
@@ -1074,7 +1085,7 @@
       "set_in": [
         {
           "where": "env file",
-          "at": ".env.test",
+          "at": ".env.test:2",
           "how": "literal"
         }
       ],
@@ -1197,6 +1208,121 @@
       ],
       "what": "The forwarded headers the application trusts.",
       "note": "Read by the framework: read_in is the line of the project that registers it."
+    },
+    {
+      "name": "NEEDS_CONTEXT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/end_to_end_tests.yaml:169",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/end_to_end_tests.yaml:166",
+          "how": "reference"
+        }
+      ],
+      "what": "The results of the three installation jobs as JSON, from which the script writes the list of the failed ones in the issue."
+    },
+    {
+      "name": "GITHUB_SERVER_URL",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/end_to_end_tests.yaml:182",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The address of GitHub, first part of the link to the failed run in the issue.",
+      "note": "The GitHub runner sets it."
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/end_to_end_tests.yaml:182",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The owner and the name of the repository, in the same link.",
+      "note": "The GitHub runner sets it."
+    },
+    {
+      "name": "GITHUB_RUN_ID",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/end_to_end_tests.yaml:182",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The number of the workflow run, in the same link.",
+      "note": "The GitHub runner sets it."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/end_to_end_tests.yaml:57",
+        ".github/workflows/end_to_end_tests.yaml:104",
+        ".github/workflows/end_to_end_tests.yaml:148",
+        ".github/workflows/end_to_end_tests.yaml:58",
+        ".github/workflows/end_to_end_tests.yaml:105",
+        ".github/workflows/end_to_end_tests.yaml:149"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The home folder of the runner's user, where the step that follows a failed job looks for the logs of the Symfony CLI."
+    },
+    {
+      "name": "XDG_DATA_HOME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/end_to_end_tests.yaml:58",
+        ".github/workflows/end_to_end_tests.yaml:105",
+        ".github/workflows/end_to_end_tests.yaml:149"
+      ],
+      "required": false,
+      "default_in": ".github/workflows/end_to_end_tests.yaml:58",
+      "set_in": [],
+      "what": "The data folder of the user, searched for the same logs."
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/end_to_end_tests.yaml:58",
+        ".github/workflows/end_to_end_tests.yaml:105",
+        ".github/workflows/end_to_end_tests.yaml:149"
+      ],
+      "required": false,
+      "default_in": ".github/workflows/end_to_end_tests.yaml:58",
+      "set_in": [],
+      "what": "The configuration folder of the user, searched for the same logs."
     }
   ],
   "logins": [
@@ -1215,9 +1341,9 @@
         "documented_in": "templates/security/login.html.twig:78"
       },
       "needed_for": [
-        "tests of symfony/symfony-demo",
         "Publication of a comment",
         "Sign-in with username and password",
+        "Return of a remembered user",
         "Sign-out",
         "Change of the password",
         "Editing of the user profile",
@@ -1228,7 +1354,7 @@
         "Deletion of a post"
       ],
       "what": "The sample administrator of the fixtures, author of the first post, signs in with the form.",
-      "note": "The password is written in the fixtures and shown on the login page: see the gaps secret_in_source. The functional tests sign in as this user through the test client (loginUser), without the form, and need it in the test database. Whether the tracked database files already hold it was not established."
+      "note": "The password is written in the fixtures and shown on the login page: see the gaps secret_in_source. The functional tests sign in as this user through the test client (loginUser), without the form, and need it in the test database. Both tracked database files already hold it. Command context · tests of symfony/symfony-demo."
     },
     {
       "interface": "Secure Sign in",
@@ -1245,10 +1371,10 @@
         "documented_in": "templates/security/login.html.twig:68"
       },
       "needed_for": [
-        "tests of symfony/symfony-demo"
+        "Sign-in with username and password"
       ],
       "what": "The sample user without the administrator's role signs in with the form.",
-      "note": "It comments and edits its profile, and gets the 403 page from the backend; the test of the denied access signs in as this user through the test client. Without redirect_to a sign-in sends it to the backend, hence to that page."
+      "note": "It comments and edits its profile, and gets the 403 page from the backend; the test of the denied access signs in as this user through the test client. Without redirect_to a sign-in sends it to the backend, hence to that page. Command context · tests of symfony/symfony-demo."
     },
     {
       "interface": "Secure Sign in",
@@ -1263,7 +1389,9 @@
         "at": "src/DataFixtures/AppFixtures.php:108",
         "user": "tom_admin"
       },
-      "needed_for": [],
+      "needed_for": [
+        "Display of an error page"
+      ],
       "what": "The second sample administrator signs in with the form; it shows that an administrator cannot open the posts of another."
     },
     {
@@ -1318,37 +1446,13 @@
       "class": "no_debug",
       "unit": "symfony/symfony-demo",
       "what": "No debug command or debug configuration.",
-      "why": "No launch configuration, no Xdebug setting and no such script in the checkout; the profiler, the toolbar and the dump server of the dev environment (config/packages/debug.yaml:4) observe the application and attach no debugger, and the commands brief gives no attach convention for PHP."
+      "why": "No launch configuration, no Xdebug setting and no such script in the checkout; the profiler, the toolbar and the dump server of the dev environment (config/packages/debug.yaml:4) observe the application and attach no debugger, and no script, setting or page names a debugger port."
     },
     {
       "class": "other_kind",
       "unit": "symfony/symfony-demo",
-      "what": "Linters, audits and operations: PHP-CS-Fixer (check --diff --using-cache=no), composer validate, lint:yaml, lint:twig, lint:xliff, lint:translations, lint:container, doctrine:schema:validate, composer audit and phpstan analyze; php bin/console about and symfony server:stop; app:list-users and app:delete-user.",
-      "why": ".github/workflows/lint.yaml:26, :48, :56, :60, :64, :68, :72, :76, :80 and :100; .github/workflows/end_to_end_tests.yaml:131 and :134; src/Command/ListUsersCommand.php:33 and src/Command/DeleteUserCommand.php:33. None of them tests, starts, builds, prepares or debugs."
-    },
-    {
-      "class": "environment_file",
-      "unit": "symfony/symfony-demo",
-      "what": ".env is a tracked file of values: APP_ENV, APP_SECRET, APP_SHARE_DIR, DATABASE_URL, MAILER_DSN, DEFAULT_URI.",
-      "why": "Its names were read, its values were not: what is empty there and what is not was not established."
-    },
-    {
-      "class": "environment_file",
-      "unit": "symfony/symfony-demo",
-      "what": ".env.dev is a tracked file with no variable.",
-      "why": "The listing of its names is empty; the file was not opened."
-    },
-    {
-      "class": "environment_file",
-      "unit": "symfony/symfony-demo",
-      "what": ".env.local.demo is a tracked file of values: APP_SECRET.",
-      "why": "Its names were read, its values were not. Composer renames it to .env.local at installation (composer.json:100)."
-    },
-    {
-      "class": "environment_file",
-      "unit": "symfony/symfony-demo",
-      "what": ".env.test is a tracked file of values: KERNEL_CLASS, APP_SECRET, DATABASE_URL.",
-      "why": "Its names were read, its values were not."
+      "what": "Linters, audits and operations: PHP-CS-Fixer (check --diff --using-cache=no), composer validate, lint:yaml, lint:twig, lint:xliff, lint:translations, lint:container, doctrine:schema:validate, composer audit and phpstan analyze; php bin/console about, php bin/console debug:router and symfony server:stop; app:list-users and app:delete-user.",
+      "why": ".github/workflows/lint.yaml:26, :48, :56, :60, :64, :68, :72, :76, :80 and :100; .github/workflows/end_to_end_tests.yaml:131 and :134; config/routes.yaml:8; src/Command/ListUsersCommand.php:33 and src/Command/DeleteUserCommand.php:33. None of them tests, starts, builds, prepares or debugs."
     },
     {
       "class": "secret_in_source",
@@ -1383,32 +1487,26 @@
     {
       "class": "not_established",
       "unit": "symfony/symfony-demo",
-      "what": "That the starts use the tracked data/database.sqlite and the tests data/database_test.sqlite, and whether the two files hold the schema, the sample users and the sample posts.",
-      "why": "The addresses are in .env and .env.test, which were not opened: the link is inferred from the files' names. The files are binary and were not opened either. The README says that nothing has to be configured before a start (README.md:44) and no CI step creates or fills a database, so the tests and the starts must find it ready."
-    },
-    {
-      "class": "not_established",
-      "unit": "symfony/symfony-demo",
       "what": "How the schema is created from nothing.",
-      "why": "There are no migrations and no file declares the commands; src/EventSubscriber/CheckRequirementsSubscriber.php:61 only names doctrine:database:create, doctrine:schema:create and doctrine:database:drop to give a better error."
+      "why": "There are no migrations and no file declares the commands; src/EventSubscriber/CheckRequirementsSubscriber.php:61 only names doctrine:database:create, doctrine:schema:create and doctrine:database:drop to give a better error. The two tracked database files already hold the schema."
     },
     {
       "class": "not_established",
       "unit": "symfony/symfony-demo",
       "what": "A build for production.",
-      "why": "No file declares one (asset-map:compile and dotenv dump are written nowhere); config/preload.php:3 and the when@prod blocks of config/packages only configure the environment."
+      "why": "No file declares one: asset-map:compile, the step that writes the assets for production, is written nowhere. The one line that names a production step is a comment, .env:14: composer dump-env prod compiles the .env files into one. It is not among the commands because a command cannot cite an env file as its declaration. config/preload.php:3 and the when@prod blocks of config/packages only configure the environment."
     },
     {
       "class": "not_established",
       "unit": "symfony/symfony-demo",
-      "what": "How APP_SHARE_DIR, KERNEL_CLASS, SHELL_VERBOSITY, SYMFONY_TRUSTED_PROXIES and SYMFONY_TRUSTED_HEADERS are read, and the defaults of APP_ENV, APP_DEBUG and VAR_DUMPER_SERVER.",
-      "why": "Only vendor code, which is not tracked, reads or defaults them: read_in is the line of the project that binds the reader, and what each is for is Symfony's documented meaning."
+      "what": "No publication or deployment is declared.",
+      "why": "The three workflows only test, lint and open an issue; the checkout has no Dockerfile, no Compose file, no file of a hosting platform and no release workflow. The demo exists as a Composer package (.github/workflows/end_to_end_tests.yaml:82 installs it), but no line says who publishes it."
     },
     {
       "class": "not_established",
       "unit": "symfony/symfony-demo",
-      "what": "The variables only the workflow steps read are not in environment: NEEDS_CONTEXT, GITHUB_SERVER_URL, GITHUB_REPOSITORY and GITHUB_RUN_ID in the issue script, HOME, XDG_DATA_HOME and XDG_CONFIG_HOME in the diagnostics.",
-      "why": ".github/workflows/end_to_end_tests.yaml:166-169, :182 and :57-58: the runner gives them and no test, start, build, preparation or release of the project needs them; so for the workflow variable fail-fast (tests.yaml:10, lint.yaml:10), which nothing reads."
+      "what": "How APP_SHARE_DIR, KERNEL_CLASS, SHELL_VERBOSITY, SYMFONY_TRUSTED_PROXIES and SYMFONY_TRUSTED_HEADERS are read, and the defaults of APP_DEBUG and VAR_DUMPER_SERVER.",
+      "why": "Only vendor code, which is not tracked, reads or defaults them: read_in is the line of the project that binds the reader, and what each is for is Symfony's documented meaning. The project sets APP_ENV in .env:18."
     },
     {
       "class": "not_established",
@@ -1421,6 +1519,12 @@
       "unit": "symfony/symfony-demo",
       "what": "The PHP version a person needs, by the documentation.",
       "why": "README.md:12 says 8.2.0 or higher and composer.json:9 requires 8.4 or higher: the commands follow the manifest."
+    },
+    {
+      "class": "not_established",
+      "unit": "symfony/symfony-demo",
+      "what": "What the workflow variable fail-fast is for.",
+      "why": ".github/workflows/tests.yaml:10 and .github/workflows/lint.yaml:10 set it to true in env and nothing in the checkout reads it, so it is not in environment. It has the name of a key of a job's strategy, which neither file sets."
     }
   ]
 }

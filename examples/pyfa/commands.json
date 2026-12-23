@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "pyfa",
   "commit": "dd627f7988f7469086be9d2c3f8c841a1e6f61b3",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -23,7 +23,7 @@
         "tools": [
           {
             "name": "uv",
-            "at": ".github/workflows/build.yml:48"
+            "at": "CONTRIBUTING.md:5"
           },
           {
             "name": "Supported Python >=3.12, with 3.14 selected by default",
@@ -56,7 +56,7 @@
         "tools": [
           {
             "name": "uv",
-            "at": ".github/workflows/build.yml:48"
+            "at": "CONTRIBUTING.md:5"
           },
           {
             "name": "Supported Python >=3.12, with 3.14 selected by default",
@@ -77,7 +77,7 @@
       ],
       "source": "project",
       "grade": "dichiarato",
-      "what": "Compile language catalogue files for the desktop UI.",
+      "what": "Compile every locale/*/LC_MESSAGES/lang.po into the lang.mo the interface loads. The .mo files are not tracked, so a source checkout stays in English without this step.",
       "in_daodan": "not measured",
       "declared_in": "CONTRIBUTING.md:41",
       "has": "uv run python scripts/compile_lang.py",
@@ -95,13 +95,15 @@
       "also_in": [
         ".github/workflows/build.yml:61",
         ".github/workflows/build.yml:113",
-        ".github/workflows/build.yml:182"
+        ".github/workflows/build.yml:182",
+        "locale/README.md:76",
+        "locale/README.md:151"
       ],
       "needs": {
         "tools": [
           {
             "name": "uv",
-            "at": ".github/workflows/build.yml:48"
+            "at": "CONTRIBUTING.md:5"
           },
           {
             "name": "Supported Python >=3.12, with 3.14 selected by default",
@@ -122,7 +124,7 @@
       ],
       "source": "project",
       "grade": "dichiarato",
-      "what": "Generate eve.db from bundled static game data. This is separate from the per-user saved fittings database.",
+      "what": "Generate eve.db in the repository root from the JSON files of staticdata. This is separate from the per-user saved fittings database.",
       "in_daodan": "not measured",
       "declared_in": "CONTRIBUTING.md:42",
       "has": "uv run python db_update.py",
@@ -146,7 +148,7 @@
         "tools": [
           {
             "name": "uv",
-            "at": ".github/workflows/build.yml:48"
+            "at": "CONTRIBUTING.md:5"
           },
           {
             "name": "Supported Python >=3.12, with 3.14 selected by default",
@@ -206,7 +208,7 @@
         "tools": [
           {
             "name": "uv",
-            "at": ".github/workflows/build.yml:48"
+            "at": "CONTRIBUTING.md:5"
           },
           {
             "name": "Supported Python >=3.12, with 3.14 selected by default",
@@ -221,7 +223,9 @@
         ]
       },
       "surface": "desktop",
-      "interface": "Desktop fitting editor"
+      "interface": "Desktop fitting editor",
+      "interactive": true,
+      "note": "pyfa.py also takes --root, --debug, --title, --savepath, --logginglevel, --profile and --language (pyfa.py:70-76). At startup it rebuilds eve.db by itself when the file is missing or older than staticdata (pyfa.py:125)."
     },
     {
       "kind": "debug",
@@ -236,14 +240,16 @@
       ],
       "source": "proposal",
       "grade": "proposto",
-      "what": "Open the desktop app with its CLI debug logging enabled.",
+      "what": "Open the desktop app in debug mode: every record goes to pyfa_debug.log in the save folder and the Help menu gains the widget inspector and the developer tools. The console still shows only errors unless --logginglevel debug is given.",
       "in_daodan": "not measured",
       "rests_on": [
         "CONTRIBUTING.md:47",
         "pyfa.py:71",
-        "pyfa.py:118"
+        "pyfa.py:105",
+        "config.py:198",
+        "gui/mainMenuBar.py:165"
       ],
-      "why": "Combine the documented source launch with the declared debug-log flag.",
+      "why": "The documented source launch combined with the debug option the program declares; no document, script or IDE profile writes the whole command.",
       "before": [
         {
           "argv": [
@@ -278,7 +284,7 @@
         "tools": [
           {
             "name": "uv",
-            "at": ".github/workflows/build.yml:48"
+            "at": "CONTRIBUTING.md:5"
           },
           {
             "name": "Supported Python >=3.12, with 3.14 selected by default",
@@ -293,7 +299,8 @@
         ]
       },
       "surface": "desktop",
-      "interface": "Desktop fitting editor"
+      "interface": "Desktop fitting editor",
+      "interactive": true
     },
     {
       "kind": "tests",
@@ -310,7 +317,7 @@
       ],
       "source": "project",
       "grade": "dichiarato",
-      "what": "Run the checkout’s documented pytest suite with pytest supplied for this run.",
+      "what": "Run the pytest suite of tests/, with pytest supplied for this run because it is not a project dependency.",
       "in_daodan": "not measured",
       "declared_in": "CONTRIBUTING.md:87",
       "has": "uv run --with pytest python -m pytest",
@@ -320,15 +327,42 @@
         "tools": [
           {
             "name": "uv",
-            "at": ".github/workflows/build.yml:48"
+            "at": "CONTRIBUTING.md:5"
           },
           {
             "name": "Supported Python >=3.12, with 3.14 selected by default",
             "at": "pyproject.toml:8"
           }
+        ],
+        "files": [
+          {
+            "name": "eve.db, read by the attribute test",
+            "at": "tests/test_modules/test_service/test_attribute.py:18"
+          }
         ]
       },
-      "scope": "unit"
+      "scope": "unit",
+      "before": [
+        {
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "root": ".",
+          "declared_in": "CONTRIBUTING.md:21"
+        },
+        {
+          "argv": [
+            "uv",
+            "run",
+            "python",
+            "db_update.py"
+          ],
+          "root": ".",
+          "declared_in": "CONTRIBUTING.md:42"
+        }
+      ],
+      "note": "No job of the CI workflow runs it."
     },
     {
       "kind": "prepares",
@@ -359,7 +393,8 @@
             "at": "pyproject.toml:8"
           }
         ]
-      }
+      },
+      "platform": "linux"
     },
     {
       "kind": "prepares",
@@ -387,14 +422,15 @@
         "tools": [
           {
             "name": "uv",
-            "at": ".github/workflows/build.yml:48"
+            "at": ".github/workflows/build.yml:101"
           },
           {
             "name": "Supported Python >=3.12, with 3.14 selected by default",
             "at": "pyproject.toml:8"
           }
         ]
-      }
+      },
+      "platform": "windows"
     },
     {
       "kind": "prepares",
@@ -422,14 +458,25 @@
         "tools": [
           {
             "name": "uv",
-            "at": ".github/workflows/build.yml:48"
+            "at": ".github/workflows/build.yml:170"
           },
           {
             "name": "Supported Python >=3.12, with 3.14 selected by default",
             "at": "pyproject.toml:8"
           }
+        ],
+        "env": [
+          {
+            "name": "MACOSX_DEPLOYMENT_TARGET",
+            "at": ".github/workflows/build.yml:160"
+          },
+          {
+            "name": "UV_PYTHON_PREFERENCE",
+            "at": ".github/workflows/build.yml:163"
+          }
         ]
-      }
+      },
+      "platform": "macos"
     },
     {
       "kind": "prepares",
@@ -445,7 +492,7 @@
       ],
       "source": "ci",
       "grade": "dichiarato",
-      "what": "Attempt to fetch translation progress summaries. The script skips the fetch when the CI credential reference is absent.",
+      "what": "Fetch the translation progress of each language from Crowdin into locale/progress.json. Without the API key it prints a notice and ends without error.",
       "in_daodan": "not measured",
       "declared_in": ".github/workflows/build.yml:62",
       "has": "uv run --no-sync python -B scripts/dump_crowdin_progress.py",
@@ -476,6 +523,22 @@
           {
             "name": "Supported Python >=3.12, with 3.14 selected by default",
             "at": "pyproject.toml:8"
+          }
+        ],
+        "env": [
+          {
+            "name": "CROWDIN_API_KEY",
+            "at": ".github/workflows/build.yml:19"
+          },
+          {
+            "name": "CROWDIN_PROJECT_ID",
+            "at": ".github/workflows/build.yml:20"
+          }
+        ],
+        "services": [
+          {
+            "name": "Crowdin",
+            "at": "scripts/dump_crowdin_progress.py:7"
           }
         ]
       }
@@ -528,7 +591,8 @@
             "at": "pyproject.toml:8"
           }
         ]
-      }
+      },
+      "platform": "linux"
     },
     {
       "kind": "builds",
@@ -541,7 +605,7 @@
       ],
       "source": "ci",
       "grade": "dichiarato",
-      "what": "Build the Linux x86-64 AppImage from the prepared AppDir using the configured Ubuntu recipe.",
+      "what": "Build the Linux x86-64 AppImage from AppDir: the recipe adds Python 3.14 and the libraries from the Ubuntu 22.04 archives and the deadsnakes PPA. The job keeps the file as a CI artifact; only a tag publishes it.",
       "in_daodan": "not measured",
       "declared_in": ".github/workflows/build.yml:74",
       "has": "--recipe dist_assets/linux/AppImageBuilder.yml",
@@ -561,6 +625,35 @@
         {
           "argv": [
             "uv",
+            "export",
+            "--frozen",
+            "--no-default-groups",
+            "--group",
+            "wx-binary",
+            "--no-hashes",
+            "--format",
+            "requirements-txt",
+            "-o",
+            "requirements-appimage.txt"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:60"
+        },
+        {
+          "argv": [
+            "uv",
+            "run",
+            "--no-sync",
+            "python",
+            "-B",
+            "scripts/compile_lang.py"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:61"
+        },
+        {
+          "argv": [
+            "uv",
             "run",
             "--no-sync",
             "python",
@@ -569,6 +662,53 @@
           ],
           "root": ".",
           "declared_in": ".github/workflows/build.yml:63"
+        },
+        {
+          "argv": [
+            "uv",
+            "run",
+            "--no-sync",
+            "python",
+            "-B",
+            "scripts/dump_version.py"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:64"
+        },
+        {
+          "argv": [
+            "curl",
+            "--fail-with-body",
+            "-o",
+            "$APPIMAGE_TOOL",
+            "-L",
+            "https://github.com/AppImageCrafters/appimage-builder/releases/download/v1.1.0/appimage-builder-1.1.0-x86_64.AppImage"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:69"
+        },
+        {
+          "argv": [
+            "cp",
+            "-r",
+            "eos",
+            "graphs",
+            "gui",
+            "imgs",
+            "locale",
+            "service",
+            "utils",
+            "eve.db",
+            "config.py",
+            "pyfa.py",
+            "db_update.py",
+            "README.md",
+            "LICENSE",
+            "version.yml",
+            "AppDir/opt/pyfa/"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:72"
         }
       ],
       "needs": {
@@ -582,11 +722,15 @@
             "at": "pyproject.toml:8"
           },
           {
-            "name": "AppImage Builder and prepared AppDir",
+            "name": "appimage-builder 1.1.0",
             "at": ".github/workflows/build.yml:69"
           }
         ],
         "env": [
+          {
+            "name": "APPIMAGE_TOOL",
+            "at": ".github/workflows/build.yml:28"
+          },
           {
             "name": "APPIMAGE_EXTRACT_AND_RUN",
             "at": ".github/workflows/build.yml:30"
@@ -596,7 +740,8 @@
             "at": ".github/workflows/build.yml:65"
           }
         ]
-      }
+      },
+      "platform": "linux"
     },
     {
       "kind": "builds",
@@ -642,17 +787,39 @@
             "run",
             "--no-sync",
             "python",
+            "scripts/compile_lang.py"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:113"
+        },
+        {
+          "argv": [
+            "uv",
+            "run",
+            "--no-sync",
+            "python",
             "db_update.py"
           ],
           "root": ".",
           "declared_in": ".github/workflows/build.yml:115"
+        },
+        {
+          "argv": [
+            "uv",
+            "run",
+            "--no-sync",
+            "python",
+            "scripts/dump_version.py"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:116"
         }
       ],
       "needs": {
         "tools": [
           {
             "name": "uv",
-            "at": ".github/workflows/build.yml:48"
+            "at": ".github/workflows/build.yml:101"
           },
           {
             "name": "Supported Python >=3.12, with 3.14 selected by default",
@@ -663,7 +830,9 @@
             "at": "pyproject.toml:36"
           }
         ]
-      }
+      },
+      "platform": "windows",
+      "note": "The spec names dist_assets/pyinstaller_hooks as its hook folder, which is not in the tree."
     },
     {
       "kind": "builds",
@@ -698,6 +867,15 @@
           ],
           "root": ".",
           "declared_in": ".github/workflows/build.yml:122"
+        },
+        {
+          "argv": [
+            "Copy-Item",
+            "dist_assets\\win\\pyfa.exe.manifest",
+            "dist\\pyfa\\"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:124"
         }
       ],
       "needs": {
@@ -711,9 +889,20 @@
           {
             "name": "PYFA_VERSION",
             "at": ".github/workflows/build.yml:117"
+          },
+          {
+            "name": "GITHUB_WORKSPACE",
+            "at": ".github/workflows/build.yml:128"
+          },
+          {
+            "name": "ProgramFiles(x86)",
+            "at": ".github/workflows/build.yml:126"
           }
         ]
-      }
+      },
+      "shell": true,
+      "platform": "windows",
+      "note": "Run by PowerShell from the Inno Setup folder under ProgramFiles(x86). $appVersion is version.yml normalized by packaging.version (.github/workflows/build.yml:125). The setup file is a CI artifact; only a tag publishes it."
     },
     {
       "kind": "builds",
@@ -759,10 +948,257 @@
             "run",
             "--no-sync",
             "python",
+            "scripts/compile_lang.py"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:182"
+        },
+        {
+          "argv": [
+            "uv",
+            "run",
+            "--no-sync",
+            "python",
             "db_update.py"
           ],
           "root": ".",
           "declared_in": ".github/workflows/build.yml:184"
+        },
+        {
+          "argv": [
+            "uv",
+            "run",
+            "--no-sync",
+            "python",
+            "scripts/dump_version.py"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:185"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/build.yml:170"
+          },
+          {
+            "name": "Supported Python >=3.12, with 3.14 selected by default",
+            "at": "pyproject.toml:8"
+          },
+          {
+            "name": "PyInstaller packaging group",
+            "at": "pyproject.toml:36"
+          },
+          {
+            "name": "Git with the tags of the history",
+            "at": "dist_assets/mac/pyfa.spec:8"
+          }
+        ],
+        "env": [
+          {
+            "name": "MACOSX_DEPLOYMENT_TARGET",
+            "at": ".github/workflows/build.yml:160"
+          },
+          {
+            "name": "PYFA_VERSION",
+            "at": "dist_assets/mac/pyfa.spec:16"
+          }
+        ]
+      },
+      "platform": "macos",
+      "note": "The spec runs git describe and writes .version. The spec names dist_assets/pyinstaller_hooks as its hook folder, which is not in the tree."
+    },
+    {
+      "kind": "deploys",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "gh",
+        "release",
+        "upload",
+        "$TAG",
+        "dist/*",
+        "--repo",
+        "$GITHUB_REPOSITORY",
+        "--clobber"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "release",
+        "step": 2,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:261",
+      "has": "gh release upload",
+      "what": "Replace the files of the draft GitHub Release of the tag, when the draft already exists (a re-run).",
+      "in_daodan": "not measured",
+      "shell": true,
+      "note": "A release that is already published stops the job with an error (.github/workflows/build.yml:257). The job runs only for tags (.github/workflows/build.yml:238), after the three build jobs.",
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/build.yml:251"
+          },
+          {
+            "name": "TAG",
+            "at": ".github/workflows/build.yml:252"
+          },
+          {
+            "name": "GITHUB_REPOSITORY",
+            "at": ".github/workflows/build.yml:261"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gh",
+            "at": ".github/workflows/build.yml:255"
+          }
+        ],
+        "files": [
+          {
+            "name": "dist/, the artifacts of the build jobs",
+            "at": ".github/workflows/build.yml:246"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "gh",
+        "release",
+        "create",
+        "$TAG",
+        "dist/*",
+        "--repo",
+        "$GITHUB_REPOSITORY",
+        "--verify-tag",
+        "--draft",
+        "--title",
+        "pyfa $TAG",
+        "--notes",
+        "Release description"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "release",
+        "step": 2,
+        "conditional": true
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build.yml:263",
+      "has": "gh release create",
+      "what": "Create the GitHub Release of the tag as a draft, with the AppImage, the Windows installer and zip and the two macOS zips.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "note": "The draft becomes public only when a maintainer publishes it by hand; the notes are a fixed placeholder. The job runs only for tags (.github/workflows/build.yml:238), after the three build jobs.",
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/build.yml:251"
+          },
+          {
+            "name": "TAG",
+            "at": ".github/workflows/build.yml:252"
+          },
+          {
+            "name": "GITHUB_REPOSITORY",
+            "at": ".github/workflows/build.yml:263"
+          }
+        ],
+        "tools": [
+          {
+            "name": "gh",
+            "at": ".github/workflows/build.yml:255"
+          }
+        ],
+        "files": [
+          {
+            "name": "dist/, the artifacts of the build jobs",
+            "at": ".github/workflows/build.yml:246"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "DEBIAN_FRONTEND=noninteractive",
+        "apt-get",
+        "-y",
+        "install",
+        "libfuse2",
+        "libgtk-3-0",
+        "libsdl2-2.0-0",
+        "libwebkit2gtk-4.0-37",
+        "libgstreamer1.0-0",
+        "libgstreamer-plugins-base1.0-0",
+        "libnotify4",
+        "libtiff5",
+        "libjpeg-turbo8",
+        "libpcre2-32-0",
+        "libsm6",
+        "libxtst6",
+        "libxxf86vm1",
+        "libcurl4",
+        "libegl1",
+        "libgl1"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Install the GTK, SDL, WebKit and GStreamer libraries wxPython needs on the Ubuntu 22.04 runner, and FUSE for the AppImage.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build.yml:41",
+      "has": "apt-get -y install",
+      "platform": "linux"
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "--no-sync",
+        "python",
+        "-B",
+        "scripts/dump_version.py"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Derive the version from git describe, or from PYFA_VERSION when it is set, write it into version.yml and print it. The jobs pass it on as PYFA_VERSION.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build.yml:64",
+      "has": "scripts/dump_version.py",
+      "also_in": [
+        ".github/workflows/build.yml:116",
+        ".github/workflows/build.yml:185"
+      ],
+      "before": [
+        {
+          "argv": [
+            "uv",
+            "sync",
+            "--frozen",
+            "--no-default-groups",
+            "--group",
+            "wx-binary"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:55"
         }
       ],
       "needs": {
@@ -776,63 +1212,842 @@
             "at": "pyproject.toml:8"
           },
           {
-            "name": "PyInstaller packaging group",
-            "at": "pyproject.toml:36"
+            "name": "Git with the tags of the history",
+            "at": "scripts/dump_version.py:22"
           }
-        ],
+        ]
+      },
+      "note": "It changes the tracked version.yml."
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "curl",
+        "--fail-with-body",
+        "-o",
+        "$APPIMAGE_TOOL",
+        "-L",
+        "https://github.com/AppImageCrafters/appimage-builder/releases/download/v1.1.0/appimage-builder-1.1.0-x86_64.AppImage"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Download the pinned appimage-builder 1.1.0 from GitHub Releases, without verifying a checksum.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build.yml:69",
+      "has": "curl --fail-with-body -o \"$APPIMAGE_TOOL\"",
+      "shell": true,
+      "platform": "linux",
+      "needs": {
         "env": [
           {
-            "name": "MACOSX_DEPLOYMENT_TARGET",
-            "at": ".github/workflows/build.yml:160"
+            "name": "APPIMAGE_TOOL",
+            "at": ".github/workflows/build.yml:28"
           }
         ]
       }
     },
     {
-      "kind": "deploys",
+      "kind": "prepares",
       "unit": "pyfa",
       "root": ".",
-      "argv": [],
-      "launcher": {
-        "tool": "github-actions",
-        "type": "run",
-        "command": "gh release upload",
-        "job": "release",
-        "step": 2,
-        "conditional": true
-      },
+      "argv": [
+        "cp",
+        "-r",
+        "eos",
+        "graphs",
+        "gui",
+        "imgs",
+        "locale",
+        "service",
+        "utils",
+        "eve.db",
+        "config.py",
+        "pyfa.py",
+        "db_update.py",
+        "README.md",
+        "LICENSE",
+        "version.yml",
+        "AppDir/opt/pyfa/"
+      ],
       "source": "ci",
       "grade": "dichiarato",
-      "declared_in": ".github/workflows/build.yml:261",
-      "has": "gh release upload",
-      "what": "Upload assets to the GitHub release.",
-      "in_daodan": "not measured"
+      "what": "Stage the program, its data and eve.db in AppDir, from which the AppImage is made.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build.yml:72",
+      "has": "AppDir/opt/pyfa/",
+      "platform": "linux",
+      "before": [
+        {
+          "argv": [
+            "uv",
+            "run",
+            "--no-sync",
+            "python",
+            "-B",
+            "db_update.py"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:63"
+        }
+      ],
+      "note": "The lines around it create the folders and copy the icon (.github/workflows/build.yml:71, .github/workflows/build.yml:73)."
     },
     {
-      "kind": "deploys",
+      "kind": "prepares",
       "unit": "pyfa",
       "root": ".",
-      "argv": [],
-      "launcher": {
-        "tool": "github-actions",
-        "type": "run",
-        "command": "gh release create",
-        "job": "release",
-        "step": 2,
-        "conditional": true
+      "argv": [
+        "uv",
+        "pip",
+        "install",
+        "--python",
+        "AppDir/usr/bin/python3.14",
+        "--target",
+        "$PYTHONPATH",
+        "certifi"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Install the certificate bundle into the Python of the AppImage.",
+      "in_daodan": "not measured",
+      "declared_in": "dist_assets/linux/AppImageBuilder.yml:52",
+      "has": "--target \"$PYTHONPATH\" certifi",
+      "shell": true,
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/build.yml:48"
+          }
+        ],
+        "env": [
+          {
+            "name": "PYTHONPATH",
+            "at": "dist_assets/linux/AppImageBuilder.yml:50"
+          },
+          {
+            "name": "PYTHONHOME",
+            "at": "dist_assets/linux/AppImageBuilder.yml:49"
+          }
+        ]
       },
+      "note": "appimage-builder runs it after it has filled AppDir (after_bundle)."
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "uv",
+        "pip",
+        "install",
+        "--python",
+        "AppDir/usr/bin/python3.14",
+        "--target",
+        "$PYTHONPATH",
+        "--find-links",
+        "https://github.com/wxWidgets/Phoenix/releases/expanded_assets/wxPython-4.3.1",
+        "-r",
+        "requirements-appimage.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Install the exported dependencies and the Ubuntu 22.04 wxPython wheel into the Python of the AppImage.",
+      "in_daodan": "not measured",
+      "declared_in": "dist_assets/linux/AppImageBuilder.yml:53",
+      "has": "-r requirements-appimage.txt",
+      "shell": true,
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/build.yml:48"
+          }
+        ],
+        "env": [
+          {
+            "name": "PYTHONPATH",
+            "at": "dist_assets/linux/AppImageBuilder.yml:50"
+          },
+          {
+            "name": "PYTHONHOME",
+            "at": "dist_assets/linux/AppImageBuilder.yml:49"
+          }
+        ]
+      },
+      "note": "appimage-builder runs it after it has filled AppDir (after_bundle).",
+      "before": [
+        {
+          "argv": [
+            "uv",
+            "export",
+            "--frozen",
+            "--no-default-groups",
+            "--group",
+            "wx-binary",
+            "--no-hashes",
+            "--format",
+            "requirements-txt",
+            "-o",
+            "requirements-appimage.txt"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:60"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "Copy-Item",
+        "dist_assets\\win\\pyfa.exe.manifest",
+        "dist\\pyfa\\"
+      ],
       "source": "ci",
       "grade": "dichiarato",
-      "declared_in": ".github/workflows/build.yml:263",
-      "has": "gh release create",
-      "what": "Create the GitHub release as a draft.",
-      "in_daodan": "not measured"
+      "what": "Put the application manifest beside the frozen pyfa.exe.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build.yml:124",
+      "has": "Copy-Item dist_assets\\win\\pyfa.exe.manifest",
+      "platform": "windows",
+      "before": [
+        {
+          "argv": [
+            "uv",
+            "run",
+            "--no-sync",
+            "python",
+            "-m",
+            "PyInstaller",
+            "--clean",
+            "-y",
+            "pyfa.spec"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:122"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "7z",
+        "a",
+        "pyfa-$env:PYFA_VERSION-win.zip",
+        "-r",
+        "$env:GITHUB_WORKSPACE\\dist\\pyfa\\*"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Pack the frozen Windows program as the portable zip, kept as a CI artifact and published only for a tag.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build.yml:131",
+      "has": "7z a \"pyfa-$env:PYFA_VERSION-win.zip\"",
+      "shell": true,
+      "platform": "windows",
+      "before": [
+        {
+          "argv": [
+            "uv",
+            "run",
+            "--no-sync",
+            "python",
+            "-m",
+            "PyInstaller",
+            "--clean",
+            "-y",
+            "pyfa.spec"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:122"
+        },
+        {
+          "argv": [
+            "Copy-Item",
+            "dist_assets\\win\\pyfa.exe.manifest",
+            "dist\\pyfa\\"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:124"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "7-Zip",
+            "at": ".github/workflows/build.yml:131"
+          }
+        ],
+        "env": [
+          {
+            "name": "PYFA_VERSION",
+            "at": ".github/workflows/build.yml:117"
+          },
+          {
+            "name": "GITHUB_WORKSPACE",
+            "at": ".github/workflows/build.yml:131"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "zip",
+        "-yr",
+        "pyfa-$PYFA_VERSION-mac-${{ matrix.arch }}.zip",
+        "pyfa.app"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "what": "Pack pyfa.app as the zip of its architecture (x86_64 or arm64), kept as a CI artifact and published only for a tag. The app is neither signed with a certificate nor notarized by the workflow.",
+      "in_daodan": "not measured",
+      "declared_in": ".github/workflows/build.yml:227",
+      "has": "zip -yr \"pyfa-$PYFA_VERSION-mac-",
+      "shell": true,
+      "platform": "macos",
+      "before": [
+        {
+          "argv": [
+            "uv",
+            "run",
+            "--no-sync",
+            "python",
+            "-m",
+            "PyInstaller",
+            "-y",
+            "--clean",
+            "dist_assets/mac/pyfa.spec"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:190"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "PYFA_VERSION",
+            "at": ".github/workflows/build.yml:186"
+          }
+        ]
+      },
+      "note": "Run inside dist/, which the build creates (cd dist)."
+    },
+    {
+      "kind": "starts",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "usr/bin/python3.14",
+        "-s",
+        "$APPDIR/opt/pyfa/pyfa.py",
+        "$@"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Start the program inside the AppImage with the bundled Python.",
+      "in_daodan": "not measured",
+      "declared_in": "dist_assets/linux/AppImageBuilder.yml:12",
+      "has": "exec_args: \"-s $APPDIR/opt/pyfa/pyfa.py $@\"",
+      "shell": true,
+      "platform": "linux",
+      "before": [
+        {
+          "argv": [
+            "./appimage-builder-x86_64.AppImage",
+            "--recipe",
+            "dist_assets/linux/AppImageBuilder.yml"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:74"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "APPDIR",
+            "at": "dist_assets/linux/AppImageBuilder.yml:82"
+          },
+          {
+            "name": "PYTHONHOME",
+            "at": "dist_assets/linux/AppImageBuilder.yml:82"
+          },
+          {
+            "name": "PYTHONPATH",
+            "at": "dist_assets/linux/AppImageBuilder.yml:83"
+          },
+          {
+            "name": "SSL_CERT_FILE",
+            "at": "dist_assets/linux/AppImageBuilder.yml:84"
+          },
+          {
+            "name": "XDG_DATA_DIRS",
+            "at": "dist_assets/linux/AppImageBuilder.yml:86"
+          }
+        ]
+      },
+      "surface": "desktop",
+      "interface": "Desktop fitting editor",
+      "interactive": true,
+      "note": "The paths are inside AppDir, the folder the build mounts."
+    },
+    {
+      "kind": "starts",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "pyfa.exe"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Start the installed Windows program from the last page of the installer, unless the setup is silent.",
+      "in_daodan": "not measured",
+      "declared_in": "dist_assets/win/pyfa-setup.iss:70",
+      "has": "Filename: \"{app}\\{#MyAppExeName}\"",
+      "platform": "windows",
+      "before": [
+        {
+          "argv": [
+            "ISCC.exe",
+            "dist_assets/win/pyfa-setup.iss",
+            "/dMyAppVersion=$appVersion",
+            "/dMyAppDir=$env:GITHUB_WORKSPACE\\dist\\pyfa",
+            "/dMyOutputDir=$env:GITHUB_WORKSPACE",
+            "/dMyOutputFile=pyfa-$env:PYFA_VERSION-win"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/build.yml:126"
+        }
+      ],
+      "surface": "desktop",
+      "interface": "Desktop fitting editor",
+      "interactive": true
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "--cask",
+        "pyfa"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Install the published macOS program from Homebrew. A third party maintains the cask.",
+      "in_daodan": "not measured",
+      "declared_in": "README.md:23",
+      "has": "brew install --cask pyfa",
+      "from_docs": true,
+      "platform": "macos",
+      "needs": {
+        "tools": [
+          {
+            "name": "Homebrew",
+            "at": "README.md:21"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "find",
+        "*",
+        "-name",
+        "*.py",
+        "|",
+        "xgettext",
+        "--from-code=UTF-8",
+        "-o",
+        "locale/lang.pot",
+        "-d",
+        "lang",
+        "-k_t",
+        "-k_t:1,2,3t",
+        "-k_t:1,2c,2t",
+        "-f",
+        "-",
+        "-s"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Extract the texts of the Python sources into locale/lang.pot, the template Crowdin translates from.",
+      "in_daodan": "not measured",
+      "declared_in": "locale/README.md:87",
+      "has": "xgettext --from-code=UTF-8 -o locale/lang.pot",
+      "from_docs": true,
+      "shell": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "GNU gettext",
+            "at": "locale/README.md:80"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "msginit",
+        "-i",
+        "locale/lang.pot",
+        "-l",
+        "ll_CC",
+        "-o",
+        "locale/ll_CC/LC_MESSAGES/lang.po",
+        "-s"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Create the translation file of a new language. ll_CC is a placeholder for its code.",
+      "in_daodan": "not measured",
+      "declared_in": "locale/README.md:112",
+      "has": "msginit -i locale/lang.pot",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "GNU gettext",
+            "at": "locale/README.md:80"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "msgmerge",
+        "-s",
+        "locale/ll_CC/LC_MESSAGES/lang.po",
+        "locale/lang.pot"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Bring the translation of a language up to the current template. As written it prints the result instead of changing the file.",
+      "in_daodan": "not measured",
+      "declared_in": "locale/README.md:129",
+      "has": "msgmerge -s locale/ll_CC",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "GNU gettext",
+            "at": "locale/README.md:80"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "msgfmt",
+        "locale/ll_CC/LC_MESSAGES/lang.po",
+        "-o",
+        "locale/ll_CC/LC_MESSAGES/lang.mo"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Compile one language with GNU gettext, in place of scripts/compile_lang.py.",
+      "in_daodan": "not measured",
+      "declared_in": "locale/README.md:141",
+      "has": "msgfmt locale/ll_CC/LC_MESSAGES/lang.po",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "GNU gettext",
+            "at": "locale/README.md:80"
+          }
+        ]
+      },
+      "note": "A shell loop does the same for every language (locale/README.md:146-149)."
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "msgcat",
+        "-s",
+        "path/to/old.po",
+        "[path/to/another.po]",
+        "-o",
+        "path/to/new.po"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Join two or more translation files. Entries with the same text are stacked and must be fixed by hand.",
+      "in_daodan": "not measured",
+      "declared_in": "locale/README.md:156",
+      "has": "msgcat -s path/to/old.po",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "GNU gettext",
+            "at": "locale/README.md:80"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "locale-gen"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Generate the en_US system locale on Debian-based Linux, after enabling it in /etc/locale.gen, when the program cannot set its locale.",
+      "in_daodan": "not measured",
+      "declared_in": "locale/README.md:61",
+      "has": "Run `locale-gen`",
+      "from_docs": true,
+      "platform": "linux"
+    },
+    {
+      "kind": "tests",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "py.test",
+        "--cov=./",
+        "--cov-report=html"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Run the tests with a local HTML coverage report.",
+      "in_daodan": "not measured",
+      "declared_in": "tests/test_unread_desc.py:47",
+      "has": "py.test --cov=./ --cov-report=html",
+      "runner": "pytest",
+      "scope": "unit",
+      "needs": {
+        "tools": [
+          {
+            "name": "pytest and pytest-cov, which the project does not declare",
+            "at": "CONTRIBUTING.md:85"
+          }
+        ]
+      },
+      "note": "Written in a comment of the test. No workflow uploads the coverage that .codecov.yml configures."
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "python",
+        "scripts/dump_data.py",
+        "--eve",
+        "<client",
+        "folder>",
+        "--phobos",
+        "<Phobos",
+        "folder>",
+        "--json",
+        "<output",
+        "folder>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Extract the game data of an EVE client into JSON files of the kind staticdata holds, through the external Phobos tool.",
+      "in_daodan": "not measured",
+      "declared_in": "scripts/dump_data.py:32",
+      "has": "This script extracts data from EVE client",
+      "needs": {
+        "tools": [
+          {
+            "name": "Python 2.7",
+            "at": "scripts/dump_data.py:25"
+          },
+          {
+            "name": "Phobos",
+            "at": "scripts/dump_data.py:36"
+          },
+          {
+            "name": "natsort",
+            "at": "scripts/dump_data.py:14"
+          }
+        ],
+        "files": [
+          {
+            "name": "Local EVE Online client files",
+            "at": "scripts/dump_data.py:34"
+          }
+        ]
+      },
+      "note": "It asks for Python 2.7, while the project requires Python 3.12 or later. --server and --translate are optional."
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "python2.7",
+        "scripts/icons_update.py",
+        "--eve",
+        "<shared",
+        "cache",
+        "folder>",
+        "--icons",
+        "<iconids.json>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Replace the market and item icons of imgs/icons from the client files, for the items of eve.db, and delete the unused ones.",
+      "in_daodan": "not measured",
+      "declared_in": "scripts/icons_update.py:24",
+      "has": "This script updates module icons for pyfa",
+      "needs": {
+        "tools": [
+          {
+            "name": "Python 2.7",
+            "at": "scripts/icons_update.py:1"
+          },
+          {
+            "name": "Pillow",
+            "at": "scripts/icons_update.py:14"
+          }
+        ],
+        "files": [
+          {
+            "name": "Local EVE Online client files",
+            "at": "scripts/icons_update.py:25"
+          },
+          {
+            "name": "iconids.json made by Phobos",
+            "at": "scripts/icons_update.py:27"
+          },
+          {
+            "name": "eve.db",
+            "at": "scripts/icons_update.py:32"
+          }
+        ]
+      },
+      "note": "It asks for Python 2.7, while the project requires Python 3.12 or later."
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "python2.7",
+        "scripts/dynamicattributes.py",
+        "--eve",
+        "<client",
+        "folder>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Write dynamicattributes.json in the working folder from the binary data of the client.",
+      "in_daodan": "not measured",
+      "declared_in": "scripts/dynamicattributes.py:14",
+      "has": "'--eve', required=True",
+      "needs": {
+        "tools": [
+          {
+            "name": "Python 2.7",
+            "at": "scripts/dynamicattributes.py:1"
+          }
+        ],
+        "files": [
+          {
+            "name": "Local EVE Online client files",
+            "at": "scripts/dynamicattributes.py:14"
+          }
+        ]
+      },
+      "note": "It asks for Python 2.7, while the project requires Python 3.12 or later."
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "python3",
+        "scripts/renders_update.py",
+        "--renders",
+        "<Renders",
+        "folder>"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Replace the ship renders of imgs/renders from the image export of the game publisher and delete the unused ones.",
+      "in_daodan": "not measured",
+      "declared_in": "scripts/renders_update.py:17",
+      "has": "'--renders', required=True",
+      "needs": {
+        "tools": [
+          {
+            "name": "Pillow, which the project does not declare",
+            "at": "scripts/renders_update.py:13"
+          }
+        ],
+        "files": [
+          {
+            "name": "Unpacked Renders folder of the image export",
+            "at": "scripts/renders_update.py:17"
+          },
+          {
+            "name": "eve.db",
+            "at": "scripts/renders_update.py:22"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "pyfa",
+      "root": ".",
+      "argv": [
+        "python3",
+        "scripts/effectUsedBy.py",
+        "--database=DB"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Rewrite the \"used by\" comments of eos/effects.py from the items of the game database.",
+      "in_daodan": "not measured",
+      "declared_in": "scripts/effectUsedBy.py:65",
+      "has": "--database=DB",
+      "needs": {
+        "files": [
+          {
+            "name": "eve.db",
+            "at": "scripts/effectUsedBy.py:69"
+          }
+        ]
+      },
+      "note": "--database defaults to eve.db; with --debug above 0 it changes no file."
     }
   ],
   "environment": [
     {
       "name": "CROWDIN_API_KEY",
-      "what": "CI secret reference for optional translation progress lookup. The script exits successfully when it is absent.",
+      "what": "Bearer token of the Crowdin API for the translation progress. The script ends without error when it is absent, for example in forks.",
       "secret": true,
       "required": false,
       "read_in": [
@@ -843,8 +2058,7 @@
         "pyfa"
       ],
       "used_for": [
-        "prepares",
-        "builds"
+        "prepares"
       ],
       "set_in": [
         {
@@ -879,19 +2093,26 @@
     },
     {
       "name": "PYFA_VERSION",
-      "what": "Packaged release version derived by dump_version.py and supplied to the platform artifact names.",
+      "what": "Version of the build, printed by dump_version.py and used in the names of the packages, the AppImage and the macOS bundle. Where it is not set, git describe gives it.",
       "secret": false,
       "required": false,
       "read_in": [
+        "scripts/dump_version.py:22",
+        "dist_assets/mac/pyfa.spec:16",
         "dist_assets/linux/AppImageBuilder.yml:10",
+        "dist_assets/linux/AppImageBuilder.yml:91",
+        ".github/workflows/build.yml:79",
         ".github/workflows/build.yml:130",
-        ".github/workflows/build.yml:227"
+        ".github/workflows/build.yml:131",
+        ".github/workflows/build.yml:227",
+        ".github/workflows/build.yml:232"
       ],
-      "default_in": null,
+      "default_in": "scripts/dump_version.py:22",
       "units": [
         "pyfa"
       ],
       "used_for": [
+        "prepares",
         "builds",
         "release"
       ],
@@ -939,11 +2160,11 @@
     },
     {
       "name": "APPIMAGE_EXTRACT_AND_RUN",
-      "what": "The Linux job extracts and runs AppImage tools without depending on FUSE at launch.",
+      "what": "Makes the AppImage tool extract itself and run, so that the job does not depend on FUSE.",
       "secret": false,
       "required": false,
       "read_in": [
-        ".github/workflows/build.yml:30"
+        ".github/workflows/build.yml:74"
       ],
       "default_in": null,
       "units": [
@@ -962,35 +2183,13 @@
     },
     {
       "name": "MACOSX_DEPLOYMENT_TARGET",
-      "what": "The macOS job targets version 12.0 and checks that bundled binaries do not require a newer system.",
+      "what": "Oldest macOS the app has to run on, 12.0. uv chooses the wheels for it and the job fails when a bundled binary needs a newer system.",
       "secret": false,
       "required": false,
       "read_in": [
-        ".github/workflows/build.yml:214"
-      ],
-      "default_in": null,
-      "units": [
-        "pyfa"
-      ],
-      "used_for": [
-        "builds"
-      ],
-      "set_in": [
-        {
-          "where": "ci",
-          "how": "literal",
-          "at": ".github/workflows/build.yml:160"
-        }
-      ]
-    },
-    {
-      "name": "UV_PYTHON_PREFERENCE",
-      "what": "The macOS packaging job chooses uv-managed interpreter distributions.",
-      "secret": false,
-      "required": false,
-      "read_in": [
-        ".github/workflows/build.yml:163",
-        ".github/workflows/build.yml:178"
+        ".github/workflows/build.yml:178",
+        ".github/workflows/build.yml:214",
+        ".github/workflows/build.yml:222"
       ],
       "default_in": null,
       "units": [
@@ -1004,9 +2203,415 @@
         {
           "where": "ci",
           "how": "literal",
+          "at": ".github/workflows/build.yml:160"
+        }
+      ]
+    },
+    {
+      "name": "UV_PYTHON_PREFERENCE",
+      "what": "Makes uv use its own Python builds, which target older macOS versions than those of Homebrew.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build.yml:178"
+      ],
+      "default_in": null,
+      "units": [
+        "pyfa"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
           "at": ".github/workflows/build.yml:163"
         }
       ]
+    },
+    {
+      "name": "GH_TOKEN",
+      "what": "Token of the workflow, with write access to the contents, used by gh to create or fill the draft release.",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/build.yml:255",
+        ".github/workflows/build.yml:261",
+        ".github/workflows/build.yml:263"
+      ],
+      "default_in": null,
+      "units": [
+        "pyfa"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/build.yml:251"
+        }
+      ]
+    },
+    {
+      "name": "TAG",
+      "what": "Tag that is released.",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/build.yml:255",
+        ".github/workflows/build.yml:261",
+        ".github/workflows/build.yml:263"
+      ],
+      "default_in": null,
+      "units": [
+        "pyfa"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/build.yml:252"
+        }
+      ]
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "what": "Repository of the release, given by the runner.",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/build.yml:255",
+        ".github/workflows/build.yml:261",
+        ".github/workflows/build.yml:263"
+      ],
+      "default_in": null,
+      "units": [
+        "pyfa"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_WORKSPACE",
+      "what": "Folder of the checkout, given by the runner and passed to Inno Setup and 7-Zip.",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/build.yml:128",
+        ".github/workflows/build.yml:129",
+        ".github/workflows/build.yml:131"
+      ],
+      "default_in": null,
+      "units": [
+        "pyfa"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_ENV",
+      "what": "File of the runner through which PYFA_VERSION reaches the later steps.",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/build.yml:65",
+        ".github/workflows/build.yml:117",
+        ".github/workflows/build.yml:186"
+      ],
+      "default_in": null,
+      "units": [
+        "pyfa"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "ProgramFiles(x86)",
+      "what": "Windows folder in which the runner has Inno Setup 6.",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/build.yml:126"
+      ],
+      "default_in": null,
+      "units": [
+        "pyfa"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "DEBIAN_FRONTEND",
+      "what": "Makes the installation of the system packages ask no question.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/build.yml:41"
+      ],
+      "default_in": null,
+      "units": [
+        "pyfa"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/build.yml:41"
+        }
+      ]
+    },
+    {
+      "name": "PYTHONHOME",
+      "what": "Home of the Python in the AppImage, while its packages are installed and when it runs.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "dist_assets/linux/AppImageBuilder.yml:52",
+        "dist_assets/linux/AppImageBuilder.yml:12"
+      ],
+      "default_in": null,
+      "units": [
+        "pyfa"
+      ],
+      "used_for": [
+        "prepares",
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "dist_assets/linux/AppImageBuilder.yml:49"
+        },
+        {
+          "where": "script",
+          "how": "reference",
+          "at": "dist_assets/linux/AppImageBuilder.yml:82"
+        }
+      ]
+    },
+    {
+      "name": "PYTHONPATH",
+      "what": "Package folder of the Python in the AppImage: the target of uv pip install and the import path at run time.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "dist_assets/linux/AppImageBuilder.yml:52",
+        "dist_assets/linux/AppImageBuilder.yml:53",
+        "dist_assets/linux/AppImageBuilder.yml:12"
+      ],
+      "default_in": null,
+      "units": [
+        "pyfa"
+      ],
+      "used_for": [
+        "prepares",
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "dist_assets/linux/AppImageBuilder.yml:50"
+        },
+        {
+          "where": "script",
+          "how": "reference",
+          "at": "dist_assets/linux/AppImageBuilder.yml:83"
+        }
+      ]
+    },
+    {
+      "name": "APPDIR",
+      "what": "Folder where the AppImage is mounted, given by its runtime.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "dist_assets/linux/AppImageBuilder.yml:12",
+        "dist_assets/linux/AppImageBuilder.yml:82",
+        "dist_assets/linux/AppImageBuilder.yml:83",
+        "dist_assets/linux/AppImageBuilder.yml:84",
+        "dist_assets/linux/AppImageBuilder.yml:86"
+      ],
+      "default_in": null,
+      "units": [
+        "pyfa"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "SSL_CERT_FILE",
+      "what": "Certificate bundle of the AppImage, from certifi.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "dist_assets/linux/AppImageBuilder.yml:12"
+      ],
+      "default_in": null,
+      "units": [
+        "pyfa"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "reference",
+          "at": "dist_assets/linux/AppImageBuilder.yml:84"
+        }
+      ]
+    },
+    {
+      "name": "XDG_DATA_DIRS",
+      "what": "Data folders of the desktop; the AppImage puts its own before them.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "dist_assets/linux/AppImageBuilder.yml:86"
+      ],
+      "default_in": null,
+      "units": [
+        "pyfa"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "reference",
+          "at": "dist_assets/linux/AppImageBuilder.yml:86"
+        }
+      ]
+    },
+    {
+      "name": "MPLCONFIGDIR",
+      "what": "Font cache folder of matplotlib. The frozen program points it at the save folder, so that the cache survives between launches.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "config.py:168"
+      ],
+      "default_in": null,
+      "units": [
+        "pyfa"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": [
+        {
+          "where": "script",
+          "how": "reference",
+          "at": "config.py:168"
+        }
+      ]
+    },
+    {
+      "name": "TRAVIS",
+      "what": "When it is true the saved fittings database is kept in memory. A remnant of the former CI: the present workflow does not set it.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "eos/config.py:7"
+      ],
+      "default_in": null,
+      "units": [
+        "pyfa"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "GDK_BACKEND",
+      "what": "Drawing backend chosen by the person; it decides whether windows can be placed under the cursor.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "gui/utils/helpers_wxPython.py:16"
+      ],
+      "default_in": "gui/utils/helpers_wxPython.py:16",
+      "units": [
+        "pyfa"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "WAYLAND_DISPLAY",
+      "what": "Tells a Wayland session, read only when GDK_BACKEND is not set.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "gui/utils/helpers_wxPython.py:19"
+      ],
+      "default_in": null,
+      "units": [
+        "pyfa"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "http_proxy",
+      "what": "System proxy found by Python in the automatic proxy mode, which is the default. The address of http_proxy is tried first, and credentials in it are dropped.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "service/settings.py:227"
+      ],
+      "default_in": null,
+      "units": [
+        "pyfa"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "https_proxy",
+      "what": "System proxy found by Python in the automatic proxy mode, which is the default. The address of https_proxy is used when http_proxy is absent, and credentials in it are dropped.",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "service/settings.py:227"
+      ],
+      "default_in": null,
+      "units": [
+        "pyfa"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "set_in": []
     }
   ],
   "logins": [
@@ -1017,22 +2622,120 @@
       "account": {
         "from": "external"
       },
-      "at": "gui/ssoLogin.py:25",
-      "has": "EVE Single Sign-On",
-      "what": "Connect an existing EVE account for optional character or fitting import."
+      "at": "gui/ssoLogin.py:69",
+      "has": "webbrowser.open(uri)",
+      "checked_at": "service/esiAccess.py:257",
+      "needed_for": [
+        "Authorize optional EVE account access",
+        "Synchronize character skills from EVE",
+        "List the fittings stored in the game",
+        "Save a fitting stored in the game as a local fit",
+        "Delete a fitting stored in the game",
+        "Export the active fit to the EVE account"
+      ],
+      "what": "Connect an EVE Online character through the browser with OAuth and PKCE. The answer returns to a local server opened for the login, or is pasted by hand when that option is off or fails. Fitting without an account needs no login."
+    },
+    {
+      "method": "external provider",
+      "unit": "pyfa",
+      "interface": "EVE account connection",
+      "account": {
+        "from": "external"
+      },
+      "at": "service/esi.py:146",
+      "has": "self.server_name == \"Serenity\"",
+      "checked_at": "service/esiAccess.py:257",
+      "needed_for": [
+        "Sign in to EVE by pasting the callback text"
+      ],
+      "what": "Connect a character of the Chinese server Serenity: the person pastes the address the provider returns to. No local server is opened and the state value is not verified."
+    },
+    {
+      "method": "basic",
+      "unit": "pyfa",
+      "interface": "Desktop fitting editor",
+      "account": {
+        "from": "external"
+      },
+      "at": "gui/builtinPreferenceViews/pyfaNetworkPreferences.py:77",
+      "has": "getProxyAuthDetails()",
+      "checked_at": "service/settings.py:289",
+      "needed_for": [],
+      "what": "Optional user and password of a network proxy, typed in the preferences and sent with every request of the program."
+    },
+    {
+      "method": "token",
+      "unit": null,
+      "external": "Crowdin",
+      "interface": null,
+      "account": {
+        "from": "external",
+        "env": [
+          "CROWDIN_API_KEY"
+        ],
+        "at": ".github/workflows/build.yml:19"
+      },
+      "at": "scripts/dump_crowdin_progress.py:19",
+      "has": "session.headers.update({'Authorization'",
+      "needed_for": [
+        "Prepare and package desktop releases"
+      ],
+      "what": "API token with which the build jobs read the translation progress. The build goes on without it."
     }
   ],
   "gaps": [
     {
       "class": "not_established",
-      "what": "Complete legacy fixture-backed test run",
-      "why": "The documented command is available, but legacy tests request fixtures such as DB and RifterFit that have no matching definition in the pinned checkout.",
+      "what": "Complete run of the pytest suite",
+      "why": "11 of the 27 test functions ask for a fixture called DB, which no file defines (_development/helpers.py names it DBInMemory), and for others that _development/helpers.py, _development/helpers_fits.py and _development/helpers_items.py define but no conftest.py, plugin declaration or import gives to pytest. By reading, the four codec tests (_development/helpers_locale.py:85) and the XML import test (tests/test_unread_desc.py:79) also use Python 2 string calls. Only a run can tell which of the others pass.",
+      "unit": "pyfa"
+    },
+    {
+      "class": "external_account_required",
+      "what": "EVE Online account for the login, and the registration of the OAuth clients",
+      "why": "The character import, the game fittings and the export to the game need an existing EVE account. The client identifiers in config.py:50 and config.py:53 belong to applications registered with the publisher; their settings are not in the repository. Local fitting needs neither.",
+      "unit": "pyfa"
+    },
+    {
+      "class": "no_ui_tests",
+      "what": "No automated test of the windows",
+      "why": "tests/test_modules/test_gui holds one test of the text of the About window. tests/test_locale/file_dialog.py opens a window for a person to use and asserts nothing.",
+      "unit": "pyfa"
+    },
+    {
+      "class": "no_debug",
+      "what": "No debugger profile or attach port",
+      "why": "The tree has no .vscode or .idea (.gitignore:120, .gitignore:131), and a search for pdb, debugpy, pydevd and breakpoint in the Python files finds nothing. CONTRIBUTING.md:77 only describes a PyCharm run configuration with a screenshot. The debug mode of the program is the proposal of this file.",
+      "unit": "pyfa"
+    },
+    {
+      "class": "port_not_declared",
+      "what": "Port of the local login server",
+      "why": "The server that receives the login answer is opened on localhost with port 0 (gui/ssoLogin.py:57, service/esi.py:185), so the system chooses the port at every login. The fixed number in service/server.py:103 belongs to a manual trial of that file.",
       "unit": "pyfa"
     },
     {
       "class": "outside_repository",
-      "what": "EVE account provisioning",
-      "why": "An existing account is optional for ESI imports. Core local fit creation and simulation use the local data.",
+      "what": "Publication of docs/ on GitHub Pages",
+      "why": "The login answer passes through https://pyfa-org.github.io/Pyfa/callback (config.py:50), whose page is docs/callback.html. docs/index.md:5 says GitHub Pages rebuilds the site at every commit, but the branch and the folder it serves are settings of the GitHub repository and no workflow publishes them.",
+      "unit": "pyfa"
+    },
+    {
+      "class": "outside_repository",
+      "what": "Who publishes the draft release, and the translation sync of Crowdin",
+      "why": "The workflow leaves the release as a draft (.github/workflows/build.yml:263) and declares no later step. crowdin.yml maps the files for the Crowdin integration, which opens the pull requests (locale/README.md:24) from settings kept in Crowdin.",
+      "unit": "pyfa"
+    },
+    {
+      "class": "not_established",
+      "what": "scripts/compile_data.py and scripts/findNonMarket.py have no command here",
+      "why": "By reading, neither can finish: compile_data.py imports jsonToSql (scripts/compile_data.py:32), which is not in the tree, and findNonMarket.py uses sys without importing it (scripts/findNonMarket.py:8). compile_data.py would also commit the converted data with git.exe.",
+      "unit": "pyfa"
+    },
+    {
+      "class": "other_kind",
+      "what": "Checks and aids of the CI: the wxPython import check, the version printed for Inno Setup, the lipo and otool checks of the macOS bundle, gh release view. In the documents: git clone, uv pip list. Scripts: itemDiff.py (compares two databases), conversion.py (prints a table of renamed items), msgfmt.py (used by compile_lang.py), locale_test/getTextLocale.py, tests/test_locale/file_dialog.py and the trial main of service/server.py.",
+      "why": "They check, print or try something by hand and neither prepare, build, test, start nor publish the program. ruff is configured (pyproject.toml:62) and in the dev group, but nothing declares a command for it. getTextLocale.py asks for the language zh_CH, which locale/ does not have.",
       "unit": "pyfa"
     }
   ]

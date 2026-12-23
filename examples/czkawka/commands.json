@@ -2,15 +2,14 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "czkawka",
   "commit": "9945e3521593e5c17247062942906aa0cc04b60e",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
       "unit": "czkawka_gui",
       "targets": [
         "czkawka_gui",
-        "krokiet",
-        "czkawka_core"
+        "krokiet"
       ],
       "root": ".",
       "argv": [
@@ -162,7 +161,7 @@
           }
         ]
       },
-      "what": "Downloads TestFiles.zip for local CLI regression testing via just itests.",
+      "what": "Downloads TestFiles.zip for local CLI regression testing via just itests, only when the file is not there yet.",
       "in_daodan": "not measured"
     },
     {
@@ -233,7 +232,10 @@
       "declared_in": "justfile:237",
       "has": "cargo install cargo-apk --locked",
       "what": "Installs cargo-apk locally via just setup_android.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "cedinia/TMP_INSTALL.md:33"
+      ]
     },
     {
       "kind": "prepares",
@@ -253,10 +255,20 @@
             "name": "keytool",
             "at": "justfile:378"
           }
+        ],
+        "files": [
+          {
+            "name": "keystore_pass",
+            "at": "justfile:376"
+          }
         ]
       },
       "what": "Generates local debug, rdebug, and release Android signing keystores under cedinia/android/keystore.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/android.yml:68",
+        "cedinia/TMP_INSTALL.md:43"
+      ]
     },
     {
       "kind": "prepares",
@@ -304,7 +316,10 @@
         ]
       },
       "what": "Installs the compiled Cedinia debug APK onto a connected Android device or emulator.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "cedinia/TMP_INSTALL.md:52"
+      ]
     },
     {
       "kind": "prepares",
@@ -400,6 +415,24 @@
       "declared_in": "justfile:334",
       "has": "cargo test --workspace",
       "what": "Runs all non-ignored Rust unit tests across all five workspace crates including czkawka_gui.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:17",
+      "has": "cargo test",
+      "what": "Runs the tests of the workspace members at the end of just build_all, after the two builds and clippy.",
       "in_daodan": "not measured"
     },
     {
@@ -853,7 +886,8 @@
       "declared_in": ".github/workflows/linux.yml:154",
       "has": "cargo build --release --bin czkawka_cli --target",
       "what": "Builds the static musl release binary of czkawka_cli for Linux x86_64 or arm64 in CI.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "Runs on master only."
     },
     {
       "kind": "builds",
@@ -890,7 +924,10 @@
       "declared_in": "justfile:35",
       "has": "cargo build --release --bin czkawka_cli",
       "what": "Builds the release czkawka_cli binary.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "instructions/Instruction_CLI.md:64"
+      ]
     },
     {
       "kind": "builds",
@@ -932,7 +969,8 @@
       "declared_in": ".github/workflows/linux.yml:60",
       "has": "winit_femtovg,winit_software,femtovg_wgpu,vello",
       "what": "Cross-compiles the Linux all-backends Krokiet release binary targeting glibc 2.17 via cargo-zigbuild.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "Runs on master only."
     },
     {
       "kind": "builds",
@@ -1007,7 +1045,8 @@
         ]
       },
       "what": "Builds the signed ARM64 release Android APK of Cedinia in CI.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "Runs on master only. The keystore is the one of the CI secrets, or a throwaway one when they are not set (.github/workflows/android.yml:57-69)."
     },
     {
       "kind": "builds",
@@ -1044,7 +1083,11 @@
         ]
       },
       "what": "Builds the local debug Android APK of Cedinia via cargo-apk.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "cedinia/TMP_INSTALL.md:50"
+      ],
+      "note": "Signed with cedinia/android/keystore/debug.keystore: the recipe puts the text of keystore_pass in cedinia/Cargo.toml and restores the placeholder on exit (justfile:401-403)."
     },
     {
       "kind": "builds",
@@ -1082,7 +1125,11 @@
         ]
       },
       "what": "Builds the local release Android APK of Cedinia via cargo-apk.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "cedinia/TMP_INSTALL.md:51"
+      ],
+      "note": "Signed with cedinia/android/keystore/release.keystore: the recipe puts the text of keystore_pass in cedinia/Cargo.toml and restores the placeholder on exit (justfile:411-413)."
     },
     {
       "kind": "builds",
@@ -1151,7 +1198,8 @@
       "in_daodan": "not measured",
       "targets": [
         ":"
-      ]
+      ],
+      "note": "The recipe first stages target/aarch64-linux-android/release/libcedinia.so in the Gradle jniLibs (justfile:567-568). It only writes cedinia.aab: no command uploads it to a store."
     },
     {
       "kind": "builds",
@@ -1186,19 +1234,32 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "builds",
+      "kind": "tests",
       "unit": "test_image_perf",
       "root": "misc/test_image_perf",
       "argv": [
-        "cargo",
-        "build",
-        "--release"
+        "sudo",
+        "./target/release/test_image_perf",
+        "{{arg}}"
       ],
+      "shell": true,
+      "runner": "test_image_perf",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "justfile:329",
-      "has": "cd misc/test_image_perf; cargo build --release",
-      "what": "Builds the standalone image resize/hash performance benchmark binary.",
+      "has": "sudo ./target/release/test_image_perf \"{{arg}}\"",
+      "before": [
+        {
+          "root": "misc/test_image_perf",
+          "argv": [
+            "cargo",
+            "build",
+            "--release"
+          ],
+          "declared_in": "justfile:329"
+        }
+      ],
+      "what": "Benchmark: measures image resizing and hashing on the images of the folder given as argument; it runs as root to drop the disk caches.",
       "in_daodan": "not measured"
     },
     {
@@ -1446,7 +1507,11 @@
         ]
       },
       "what": "Launches the Cedinia Android NativeActivity on a connected Android device or emulator.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "justfile:442"
+      ],
+      "note": "just android chains the debug build, the installation and this start; just androidr (justfile:445) does it with the release APK."
     },
     {
       "kind": "starts",
@@ -1471,8 +1536,7 @@
     },
     {
       "kind": "starts",
-      "unit": null,
-      "whole_system": true,
+      "unit": "krokiet",
       "interface": "Krokiet GUI",
       "surface": "desktop",
       "root": ".",
@@ -1483,15 +1547,14 @@
         "krokiet"
       ],
       "port": null,
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "Cargo.toml:2",
-        "krokiet/Cargo.toml:2",
-        "krokiet/src/main.rs:110"
-      ],
-      "why": "The four frontends (Krokiet, Czkawka GTK GUI, Cedinia, and CLI) are standalone single-process applications linking czkawka_core in-process with no companion server; starting Krokiet launches the primary product.",
-      "what": "Starts the primary Krokiet desktop application with the embedded czkawka_core engine.",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "AGENTS.md:365",
+      "has": "just run krokiet",
+      "configured_in": "justfile:43",
+      "note": "just run krokiet expands the recipe `cargo run --bin {{args}}`; the same recipe starts czkawka_cli and czkawka_gui.",
+      "what": "Compiles and starts the debug build of Krokiet, the main desktop application, with its default renderers.",
       "in_daodan": "not measured"
     },
     {
@@ -1526,13 +1589,15 @@
           }
         ]
       },
-      "what": "Builds an AddressSanitizer-instrumented debug APK of Cedinia, launches it via adb, and streams symbolized ndk-stack logcat output.",
-      "in_daodan": "not measured"
+      "what": "Builds an AddressSanitizer-instrumented debug APK of Cedinia, launches it via adb, and streams symbolized ndk-stack logcat output. With the argument smoke it triggers a deliberate heap overflow at startup, to prove AddressSanitizer is active.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "cedinia/TMP_INSTALL.md:58"
+      ]
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "cedinia",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -1546,8 +1611,21 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/android.yml:121",
       "has": "softprops/action-gh-release@v3",
-      "what": "Create or update a GitHub release.",
-      "in_daodan": "not measured"
+      "what": "Uploads the release APK of Cedinia to the GitHub Release with the tag Nightly.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "HAVE_PAT_REPOSITORY_TOKEN",
+            "at": ".github/workflows/android.yml:122"
+          },
+          {
+            "name": "PAT_REPOSITORY",
+            "at": ".github/workflows/android.yml:127"
+          }
+        ]
+      },
+      "note": "Only on master and when the repository variable HAVE_PAT_REPOSITORY_TOKEN is 1."
     },
     {
       "kind": "deploys",
@@ -1566,13 +1644,29 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/linux.yml:111",
       "has": "softprops/action-gh-release@v3",
-      "what": "Create or update a GitHub release.",
-      "in_daodan": "not measured"
+      "what": "Uploads the glibc 2.17 Linux programs of czkawka_cli and Krokiet (each renderer, and the zip with all of them), for x86_64 and arm64, to the GitHub Release with the tag Nightly.",
+      "in_daodan": "not measured",
+      "targets": [
+        "czkawka_cli",
+        "krokiet"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "HAVE_PAT_REPOSITORY_TOKEN",
+            "at": ".github/workflows/linux.yml:110"
+          },
+          {
+            "name": "PAT_REPOSITORY",
+            "at": ".github/workflows/linux.yml:121"
+          }
+        ]
+      },
+      "note": "Only on master and when the repository variable HAVE_PAT_REPOSITORY_TOKEN is 1."
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "czkawka_cli",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -1586,8 +1680,21 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/linux.yml:175",
       "has": "softprops/action-gh-release@v3",
-      "what": "Create or update a GitHub release.",
-      "in_daodan": "not measured"
+      "what": "Uploads the static musl czkawka_cli for x86_64 and arm64 to the GitHub Release with the tag Nightly.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "HAVE_PAT_REPOSITORY_TOKEN",
+            "at": ".github/workflows/linux.yml:176"
+          },
+          {
+            "name": "PAT_REPOSITORY",
+            "at": ".github/workflows/linux.yml:181"
+          }
+        ]
+      },
+      "note": "Only on master and when the repository variable HAVE_PAT_REPOSITORY_TOKEN is 1."
     },
     {
       "kind": "deploys",
@@ -1606,8 +1713,25 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/mac.yml:98",
       "has": "softprops/action-gh-release@v3",
-      "what": "Create or update a GitHub release.",
-      "in_daodan": "not measured"
+      "what": "Uploads the macOS programs of czkawka_cli and Krokiet, the zip with all renderers and the DMG to the GitHub Release with the tag Nightly.",
+      "in_daodan": "not measured",
+      "targets": [
+        "czkawka_cli",
+        "krokiet"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "HAVE_PAT_REPOSITORY_TOKEN",
+            "at": ".github/workflows/mac.yml:97"
+          },
+          {
+            "name": "PAT_REPOSITORY",
+            "at": ".github/workflows/mac.yml:109"
+          }
+        ]
+      },
+      "note": "Only on master and when the repository variable HAVE_PAT_REPOSITORY_TOKEN is 1."
     },
     {
       "kind": "deploys",
@@ -1626,64 +1750,3058 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/windows.yml:94",
       "has": "softprops/action-gh-release@v3",
-      "what": "Create or update a GitHub release.",
-      "in_daodan": "not measured"
+      "what": "Uploads the Windows programs of czkawka_cli and Krokiet and the zip with all renderers to the GitHub Release with the tag Nightly.",
+      "in_daodan": "not measured",
+      "targets": [
+        "czkawka_cli",
+        "krokiet"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "HAVE_PAT_REPOSITORY_TOKEN",
+            "at": ".github/workflows/windows.yml:95"
+          },
+          {
+            "name": "PAT_REPOSITORY",
+            "at": ".github/workflows/windows.yml:105"
+          }
+        ]
+      },
+      "note": "Only on master and when the repository variable HAVE_PAT_REPOSITORY_TOKEN is 1."
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
-      "root": ".",
-      "argv": [],
-      "launcher": {
-        "tool": "shell",
-        "type": "script",
-        "file": "misc/cargo/PublishCore.sh",
-        "command": "cargo publish"
-      },
+      "unit": "czkawka_core",
+      "root": "czkawka_core",
+      "argv": [
+        "cargo",
+        "publish"
+      ],
+      "inside": "misc/cargo/PublishCore.sh",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "misc/cargo/PublishCore.sh:22",
       "has": "cargo publish",
-      "what": "Publish the Rust crate from the script.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "clone",
+            "https://github.com/qarmin/czkawka.git",
+            "$CZKAWKA_PATH"
+          ],
+          "declared_in": "misc/cargo/PublishCore.sh:8"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "checkout",
+            "$NUMBER"
+          ],
+          "declared_in": "misc/cargo/PublishCore.sh:10"
+        },
+        {
+          "root": "czkawka_core",
+          "argv": [
+            "cargo",
+            "package"
+          ],
+          "declared_in": "misc/cargo/PublishCore.sh:13"
+        }
+      ],
+      "note": "The script works in a fresh clone under a fixed home folder of the maintainer, at the tag written in NUMBER. The crates.io credential is not declared.",
+      "what": "Publishes the crate czkawka_core on crates.io, after cargo package has verified it.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
-      "root": ".",
-      "argv": [],
-      "launcher": {
-        "tool": "shell",
-        "type": "script",
-        "file": "misc/cargo/PublishOther.sh",
-        "command": "cargo publish"
-      },
+      "unit": "czkawka_cli",
+      "root": "czkawka_cli",
+      "argv": [
+        "cargo",
+        "publish"
+      ],
+      "inside": "misc/cargo/PublishOther.sh",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "misc/cargo/PublishOther.sh:37",
       "has": "cargo publish",
-      "what": "Publish the Rust crate from the script.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "clone",
+            "https://github.com/qarmin/czkawka.git",
+            "$CZKAWKA_PATH"
+          ],
+          "declared_in": "misc/cargo/PublishOther.sh:8"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "checkout",
+            "$NUMBER"
+          ],
+          "declared_in": "misc/cargo/PublishOther.sh:10"
+        },
+        {
+          "root": "czkawka_cli",
+          "argv": [
+            "cargo",
+            "package"
+          ],
+          "declared_in": "misc/cargo/PublishOther.sh:14"
+        }
+      ],
+      "note": "The script works in a fresh clone under a fixed home folder of the maintainer, at the tag written in NUMBER. The crates.io credential is not declared.",
+      "what": "Publishes the crate czkawka_cli on crates.io, after cargo package has verified it.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
-      "root": ".",
-      "argv": [],
-      "launcher": {
-        "tool": "shell",
-        "type": "script",
-        "file": "misc/cargo/PublishOther.sh",
-        "command": "cargo publish"
-      },
+      "unit": "krokiet",
+      "root": "krokiet",
+      "argv": [
+        "cargo",
+        "publish"
+      ],
+      "inside": "misc/cargo/PublishOther.sh",
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "misc/cargo/PublishOther.sh:42",
       "has": "cargo publish",
-      "what": "Publish the Rust crate from the script.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "clone",
+            "https://github.com/qarmin/czkawka.git",
+            "$CZKAWKA_PATH"
+          ],
+          "declared_in": "misc/cargo/PublishOther.sh:8"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "checkout",
+            "$NUMBER"
+          ],
+          "declared_in": "misc/cargo/PublishOther.sh:10"
+        },
+        {
+          "root": "krokiet",
+          "argv": [
+            "cargo",
+            "package"
+          ],
+          "declared_in": "misc/cargo/PublishOther.sh:24"
+        }
+      ],
+      "note": "The script works in a fresh clone under a fixed home folder of the maintainer, at the tag written in NUMBER. The crates.io credential is not declared.",
+      "what": "Publishes the crate krokiet on crates.io, after cargo package has verified it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "rustup",
+        "default",
+        "1.94.1"
+      ],
+      "also_in": [
+        ".github/workflows/linux.yml:146",
+        ".github/workflows/linux.yml:199",
+        ".github/workflows/linux.yml:268",
+        ".github/workflows/linux.yml:300",
+        ".github/workflows/linux.yml:325",
+        ".github/workflows/mac.yml:30",
+        ".github/workflows/windows.yml:27",
+        ".github/workflows/windows.yml:114",
+        ".github/workflows/quality.yml:24"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:34",
+      "has": "rustup default 1.94.1",
+      "what": "Selects the Rust 1.94.1 toolchain that every CI job builds with.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "czkawka_cli",
+        "krokiet"
+      ],
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "p7zip-full",
+        "-y"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:30",
+      "has": "sudo apt install p7zip-full -y",
+      "what": "Installs 7z, which packs the Linux programs in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "czkawka_cli",
+        "krokiet"
+      ],
+      "root": ".",
+      "argv": [
+        "rustup",
+        "target",
+        "add",
+        "${TARGET_DIR#target/}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:35",
+      "has": "rustup target add ${TARGET_DIR#target/}",
+      "what": "Installs the Rust target of the Linux build of the matrix, x86_64 or aarch64 glibc.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "czkawka_cli",
+        "krokiet"
+      ],
+      "root": ".",
+      "argv": [
+        "curl",
+        "-fsSL",
+        "https://ziglang.org/download/0.16.0/zig-x86_64-linux-0.16.0.tar.xz",
+        "|",
+        "tar",
+        "-xJ",
+        "-C",
+        "~/.cargo"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:40",
+      "has": "curl -fsSL https://ziglang.org/download/0.16.0/zig-x86_64-linux-0.16.0.tar.xz | tar -xJ -C ~/.cargo",
+      "what": "Downloads Zig 0.16.0, the linker cargo-zigbuild uses to target an old glibc.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "czkawka_cli",
+        "krokiet"
+      ],
+      "root": ".",
+      "argv": [
+        "curl",
+        "-fsSL",
+        "https://github.com/rust-cross/cargo-zigbuild/releases/download/v0.24.0/cargo-zigbuild-x86_64-unknown-linux-musl.tar.xz",
+        "|",
+        "tar",
+        "-xJ",
+        "-C",
+        "~/.cargo/bin",
+        "--strip-components=1",
+        "--wildcards",
+        "*/cargo-zigbuild"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:42",
+      "has": "curl -fsSL https://github.com/rust-cross/cargo-zigbuild/releases/download/v0.24.0/cargo-zigbuild-x86_64-unknown-linux-musl.tar.xz",
+      "what": "Downloads cargo-zigbuild 0.24.0 and unpacks it among the Cargo programs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "czkawka_cli",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "musl-tools",
+        "-y"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:142",
+      "has": "sudo apt install musl-tools -y",
+      "what": "Installs the musl C tools for the static build of czkawka_cli.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "czkawka_cli",
+      "root": ".",
+      "argv": [
+        "rustup",
+        "target",
+        "add",
+        "${{ matrix.target }}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:147",
+      "has": "rustup target add ${{ matrix.target }}",
+      "what": "Installs the musl Rust target of the matrix, x86_64 or aarch64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "czkawka_cli",
+        "krokiet"
+      ],
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "gcc-multilib",
+        "-y"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:195",
+      "has": "sudo apt install gcc-multilib -y",
+      "what": "Installs the 32-bit C libraries for the i686 build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "czkawka_cli",
+        "krokiet"
+      ],
+      "root": ".",
+      "argv": [
+        "rustup",
+        "target",
+        "add",
+        "i686-unknown-linux-gnu"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:200",
+      "has": "rustup target add i686-unknown-linux-gnu",
+      "what": "Installs the 32-bit Linux Rust target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "czkawka_cli",
+        "krokiet"
+      ],
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "-y",
+        "mingw-w64",
+        "mingw-w64-x86-64-dev",
+        "wget",
+        "wget2",
+        "curl",
+        "wine"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/windows.yml:23",
+      "has": "sudo apt install -y mingw-w64 mingw-w64-x86-64-dev wget wget2 curl wine",
+      "what": "Installs MinGW and Wine on the Linux runner that cross-compiles the Windows programs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "czkawka_cli",
+        "krokiet"
+      ],
+      "root": ".",
+      "argv": [
+        "rustup",
+        "target",
+        "add",
+        "x86_64-pc-windows-gnu"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/windows.yml:28",
+      "has": "rustup target add x86_64-pc-windows-gnu",
+      "what": "Installs the Windows GNU Rust target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "curl",
+        "-L",
+        "https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe",
+        "-o",
+        "rcedit-x64.exe"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/windows.yml:32",
+      "has": "curl -L https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe -o rcedit-x64.exe",
+      "what": "Downloads rcedit, which puts the icon in the Windows programs of Krokiet.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cedinia",
+      "root": ".",
+      "argv": [
+        "yes",
+        "|",
+        "sdkmanager",
+        "--install",
+        "ndk;${NDK_VERSION}",
+        "platforms;android-${TARGET_SDK_VERSION}",
+        "build-tools;${TARGET_SDK_VERSION}.0.0"
+      ],
+      "shell": true,
+      "needs": {
+        "env": [
+          {
+            "name": "NDK_VERSION",
+            "at": ".github/workflows/android.yml:44"
+          },
+          {
+            "name": "TARGET_SDK_VERSION",
+            "at": ".github/workflows/android.yml:45"
+          }
+        ],
+        "tools": [
+          {
+            "name": "java",
+            "at": ".github/workflows/android.yml:30"
+          },
+          {
+            "name": "sdkmanager",
+            "at": ".github/workflows/android.yml:36"
+          }
+        ]
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/android.yml:43",
+      "has": "yes | sdkmanager --install",
+      "what": "Installs the Android NDK, the platform and the build tools of the workflow's versions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cedinia",
+      "root": ".",
+      "argv": [
+        "$SDKMANAGER",
+        "--sdk_root=$SDK",
+        "platform-tools",
+        "platforms;android-35",
+        "build-tools;35.0.0",
+        "ndk;$NDK_VERSION"
+      ],
+      "shell": true,
+      "also_in": [
+        "cedinia/TMP_INSTALL.md:26"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "justfile:240"
+          },
+          {
+            "name": "keytool",
+            "at": "justfile:240"
+          },
+          {
+            "name": "unzip",
+            "at": "justfile:244"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "curl",
+            "-fL",
+            "-o",
+            "$tmp/tools.zip",
+            "https://dl.google.com/android/repository/$CMDLINE_TOOLS_ZIP"
+          ],
+          "declared_in": "justfile:248"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "$SDKMANAGER",
+            "--sdk_root=$SDK",
+            "--licenses"
+          ],
+          "declared_in": "justfile:257"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:258",
+      "has": "\"$SDKMANAGER\" --sdk_root=\"$SDK\" \"platform-tools\" \"platforms;android-35\" \"build-tools;35.0.0\" \"ndk;$NDK_VERSION\"",
+      "what": "Installs the Android platform tools, platform 35, build tools and NDK 27.2 in the local SDK folder, via just setup_android.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cedinia",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "openjdk-17-jdk"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "cedinia/TMP_INSTALL.md:15",
+      "has": "sudo apt install openjdk-17-jdk",
+      "what": "Installs JDK 17, needed by the Android tools, on Ubuntu or Debian.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cedinia",
+      "root": ".",
+      "argv": [
+        "rustup",
+        "target",
+        "add",
+        "aarch64-linux-android",
+        "armv7-linux-androideabi"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "cedinia/TMP_INSTALL.md:36",
+      "has": "rustup target add aarch64-linux-android armv7-linux-androideabi",
+      "what": "Installs the 64-bit and 32-bit Android Rust targets by hand; every declared build uses only the 64-bit one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cedinia",
+      "root": ".",
+      "argv": [
+        "adb",
+        "install",
+        "-r",
+        "target/release/apk/cedinia.apk"
+      ],
+      "also_in": [
+        "cedinia/TMP_INSTALL.md:53"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "adb",
+            "at": "justfile:8"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:423",
+      "has": "install -r target/release/apk/cedinia.apk",
+      "what": "Installs the compiled release APK of Cedinia on a connected Android device or emulator.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cedinia",
+      "root": ".",
+      "argv": [
+        "adb",
+        "install",
+        "-r",
+        "{{apk}}"
+      ],
+      "shell": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "adb",
+            "at": "justfile:8"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:450",
+      "has": "install -r \"{{apk}}\"",
+      "what": "Installs an APK built elsewhere, for example downloaded from CI; the recipe then starts the app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "just",
+        "setup"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "just",
+            "at": ".github/workflows/android.yml:66"
+          }
+        ]
+      },
+      "note": "just setup_all (justfile:227) runs this recipe and then just setup_android.",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:203",
+      "has": "setup:",
+      "what": "Installs the Rust components and programs the other recipes need when they are missing: clippy, rustfmt, cargo-edit, uv, samply, slint-viewer, the sanitizer toolchain and the size tools.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "rustup",
+        "install",
+        "nightly"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:272",
+      "has": "rustup install nightly",
+      "what": "Installs the nightly toolchain for the AddressSanitizer runs, via just setup_sanitizer, followed by its rust-src and llvm-tools components (justfile:273-274).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "cargo-llvm-lines",
+        "cargo-bloat",
+        "cargo-deps",
+        "flamegraph"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:683",
+      "has": "cargo install cargo-llvm-lines cargo-bloat cargo-deps flamegraph",
+      "what": "Installs the programs of the size and profiling recipes, via just setup_verify_tools, between the llvm-tools-preview component and the measureme tools taken from git (justfile:682 and 684).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cedinia",
+      "root": ".",
+      "argv": [
+        "rustup",
+        "target",
+        "add",
+        "aarch64-linux-android",
+        "--toolchain",
+        "nightly"
+      ],
+      "also_in": [
+        "cedinia/TMP_INSTALL.md:57"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "rustup",
+            "install",
+            "nightly"
+          ],
+          "declared_in": "justfile:278"
+        }
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:279",
+      "has": "rustup target add aarch64-linux-android --toolchain nightly",
+      "what": "Installs the Android target of the nightly toolchain for just android_asan, via just setup_sanitizer_android.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "test",
+      "root": ".",
+      "argv": [
+        "ollama",
+        "pull",
+        "translategemma:12b"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "ollama",
+            "at": "justfile:612"
+          }
+        ]
+      },
+      "env": {
+        "OLLAMA_VULKAN": "1",
+        "HSA_OVERRIDE_GFX_VERSION": "10.3.0"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:618",
+      "has": "ollama pull translategemma:12b",
+      "what": "Downloads the language model that translates the missing Fluent texts, via just prepare_translations_deps.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "misc/change_version.py",
+        "{{version}}"
+      ],
+      "shell": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": "justfile:357"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:357",
+      "has": "uv run misc/change_version.py {{version}}",
+      "what": "Prepares a release: writes the new version in every crate, interface file and metainfo file, then refreshes Cargo.lock.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "uv",
+        "run",
+        "python3",
+        "flatpak-cargo-generator.py",
+        "./Cargo.lock",
+        "-o",
+        "flatpak/cargo-sources.json"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "venv",
+            "-p",
+            "3.11"
+          ],
+          "declared_in": "misc/flathub.sh:3"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "pip",
+            "install",
+            "aiohttp",
+            "toml",
+            "tomlkit"
+          ],
+          "declared_in": "misc/flathub.sh:4"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "wget",
+            "https://raw.githubusercontent.com/flatpak/flatpak-builder-tools/master/cargo/flatpak-cargo-generator.py"
+          ],
+          "declared_in": "misc/flathub.sh:5"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": "misc/flathub.sh:3"
+          },
+          {
+            "name": "wget",
+            "at": "misc/flathub.sh:5"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "misc/flathub.sh:7",
+      "has": "uv run python3 flatpak-cargo-generator.py ./Cargo.lock -o flatpak/cargo-sources.json",
+      "what": "Prepares the Flathub package: writes the list of the crate sources from Cargo.lock.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "czkawka_core",
+      "targets": [
+        "krokiet",
+        "czkawka_cli",
+        "czkawka_gui"
+      ],
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "ffmpeg"
+      ],
+      "also_in": [
+        "czkawka_cli/README.md:14",
+        "krokiet/README.md:25",
+        "instructions/Instruction_CLI.md:58",
+        "instructions/Instruction_Krokiet.md:44",
+        "instructions/FAQ.md:135"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "czkawka_core/README.md:19",
+      "has": "sudo apt install ffmpeg",
+      "what": "Installs ffmpeg and ffprobe, needed at runtime by the video tools, on Ubuntu or Debian.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "czkawka_core",
+      "targets": [
+        "krokiet",
+        "czkawka_cli",
+        "czkawka_gui"
+      ],
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "ffmpeg"
+      ],
+      "also_in": [
+        "czkawka_cli/README.md:13",
+        "krokiet/README.md:31",
+        "instructions/Instruction_CLI.md:59",
+        "instructions/Instruction_Krokiet.md:45",
+        "instructions/FAQ.md:136"
+      ],
+      "platform": "macos",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "czkawka_core/README.md:25",
+      "has": "brew install ffmpeg",
+      "what": "Installs ffmpeg and ffprobe, needed at runtime by the video tools, on macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "czkawka_core",
+      "targets": [
+        "krokiet",
+        "czkawka_cli",
+        "czkawka_gui"
+      ],
+      "root": ".",
+      "argv": [
+        "choco",
+        "install",
+        "ffmpeg"
+      ],
+      "also_in": [
+        "czkawka_cli/README.md:15",
+        "krokiet/README.md:38",
+        "instructions/Instruction_CLI.md:60",
+        "instructions/Instruction_Krokiet.md:46"
+      ],
+      "platform": "windows",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "czkawka_core/README.md:30",
+      "has": "choco install ffmpeg",
+      "what": "Installs ffmpeg and ffprobe, needed at runtime by the video tools, on Windows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "czkawka_core",
+      "targets": [
+        "krokiet",
+        "czkawka_cli",
+        "czkawka_gui"
+      ],
+      "root": ".",
+      "argv": [
+        "sudo",
+        "misc/install_scripts/install_linux.sh"
+      ],
+      "interactive": true,
+      "platform": "linux",
+      "evidence": [
+        "misc/install_scripts/install_linux.sh:65"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "instructions/FAQ.md:109",
+      "has": "sudo misc/install_scripts/install_linux.sh",
+      "what": "Finds the package manager (apt, dnf, pacman or zypper), asks for a confirmation and installs ffmpeg.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "czkawka_core",
+      "targets": [
+        "krokiet",
+        "czkawka_cli",
+        "czkawka_gui"
+      ],
+      "root": ".",
+      "argv": [
+        "misc/install_scripts/install_macos.sh"
+      ],
+      "interactive": true,
+      "platform": "macos",
+      "evidence": [
+        "misc/install_scripts/install_macos.sh:27"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "instructions/FAQ.md:118",
+      "has": "misc/install_scripts/install_macos.sh",
+      "what": "Offers to install Homebrew when it is missing, asks for a confirmation and installs ffmpeg.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "czkawka_core",
+      "targets": [
+        "krokiet",
+        "czkawka_cli",
+        "czkawka_gui"
+      ],
+      "root": ".",
+      "argv": [
+        "misc/install_scripts/install_windows.bat"
+      ],
+      "interactive": true,
+      "platform": "windows",
+      "evidence": [
+        "misc/install_scripts/install_windows.bat:21"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "instructions/FAQ.md:110",
+      "has": "misc/install_scripts/install_windows.bat",
+      "what": "Asks for a confirmation and installs ffmpeg with winget.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "czkawka_gui",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "libgtk-4-bin",
+        "libheif1",
+        "ffmpeg",
+        "-y"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "czkawka_gui/README.md:26",
+      "has": "sudo apt install libgtk-4-bin libheif1 ffmpeg -y",
+      "what": "Installs what a prebuilt or self-compiled czkawka_gui needs at runtime on Ubuntu.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "czkawka_gui",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "gtk4",
+        "ffmpeg",
+        "librsvg",
+        "libheif",
+        "dav1d"
+      ],
+      "platform": "macos",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "czkawka_gui/README.md:32",
+      "has": "brew install gtk4 ffmpeg librsvg libheif dav1d",
+      "what": "Installs what czkawka_gui needs at runtime on macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "czkawka_gui",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "libgtk-4-dev",
+        "-y"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "czkawka_gui/README.md:102",
+      "has": "sudo apt install libgtk-4-dev -y",
+      "what": "Installs the GTK 4 development files to compile czkawka_gui on Ubuntu.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "czkawka_gui",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "rustup",
+        "gtk4",
+        "adwaita-icon-theme",
+        "ffmpeg",
+        "librsvg",
+        "libheif",
+        "dav1d",
+        "pkg-config"
+      ],
+      "platform": "macos",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "czkawka_gui/README.md:113",
+      "has": "brew install rustup gtk4 adwaita-icon-theme ffmpeg librsvg libheif dav1d pkg-config",
+      "what": "Installs Rust, GTK 4 and the other libraries to compile czkawka_gui on macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "czkawka_gui",
+      "root": ".",
+      "argv": [
+        "flatpak",
+        "install",
+        "flathub",
+        "com.github.qarmin.czkawka"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "flatpak",
+            "remote-add",
+            "--if-not-exists",
+            "flathub",
+            "https://dl.flathub.org/repo/flathub.flatpakrepo"
+          ],
+          "declared_in": "czkawka_gui/README.md:49"
+        }
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "czkawka_gui/README.md:50",
+      "has": "flatpak install flathub com.github.qarmin.czkawka",
+      "what": "Installs the published czkawka_gui from Flathub; it does not build this checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "czkawka_gui",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "czkawka_gui"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "czkawka_gui/README.md:56",
+      "has": "sudo apt install czkawka_gui",
+      "what": "Installs the unofficial Debian package of the GTK app; it does not build this checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "czkawka_gui",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "czkawka"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "add-apt-repository",
+            "ppa:xtradeb/apps"
+          ],
+          "declared_in": "czkawka_gui/README.md:61"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt",
+            "update"
+          ],
+          "declared_in": "czkawka_gui/README.md:62"
+        }
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "czkawka_gui/README.md:63",
+      "has": "sudo apt install czkawka",
+      "what": "Installs the unofficial package of the xtradeb PPA; it does not build this checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "czkawka_gui",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "czkawka"
+      ],
+      "platform": "macos",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "czkawka_gui/README.md:71",
+      "has": "brew install czkawka",
+      "what": "Installs the unofficial Homebrew formula; it does not build this checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "czkawka_gui",
+      "root": ".",
+      "argv": [
+        "pacman",
+        "-S",
+        "mingw-w64-x86_64-czkawka-gui"
+      ],
+      "platform": "windows",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "czkawka_gui/README.md:79",
+      "has": "pacman -S mingw-w64-x86_64-czkawka-gui",
+      "what": "Installs the unofficial MSYS2 package of the GTK app; it does not build this checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "krokiet",
+        "--locked"
+      ],
+      "also_in": [
+        "instructions/Instruction_Krokiet.md:52",
+        "instructions/FAQ.md:96"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "krokiet/README.md:46",
+      "has": "cargo install krokiet --locked",
+      "what": "Compiles and installs the version of Krokiet published on crates.io; it does not build this checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "czkawka_core",
+        "krokiet"
+      ],
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "czkawka_core",
+        "-p",
+        "krokiet"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "platform": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "rustup",
+            "default",
+            "1.94.1"
+          ],
+          "declared_in": ".github/workflows/windows.yml:114"
+        }
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/windows.yml:119",
+      "has": "cargo test -p czkawka_core -p krokiet",
+      "what": "Runs the Rust tests of czkawka_core and Krokiet with their default features on Windows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "czkawka_cli",
+        "krokiet"
+      ],
+      "root": ".",
+      "argv": [
+        "bash",
+        "misc/compare_files.sh"
+      ],
+      "runner": "misc/compare_files.sh",
+      "scope": "integration",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "build",
+            "--bin",
+            "czkawka_cli",
+            "--bin",
+            "krokiet"
+          ],
+          "declared_in": ".github/workflows/linux.yml:238"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "build",
+            "--bin",
+            "czkawka_cli",
+            "--bin",
+            "krokiet",
+            "--release"
+          ],
+          "declared_in": ".github/workflows/linux.yml:243"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "build",
+            "--bin",
+            "czkawka_cli",
+            "--bin",
+            "krokiet"
+          ],
+          "declared_in": ".github/workflows/linux.yml:248"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "build",
+            "--bin",
+            "czkawka_cli",
+            "--bin",
+            "krokiet",
+            "--release"
+          ],
+          "declared_in": ".github/workflows/linux.yml:253"
+        }
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:257",
+      "has": "bash misc/compare_files.sh",
+      "what": "Reproducibility check on master: builds czkawka_cli and Krokiet twice from an empty target folder, in debug and in release, and fails when the MD5 of the two builds differ.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "bash",
+        "misc/screens.sh"
+      ],
+      "interface": "Krokiet GUI",
+      "surface": "desktop",
+      "runner": "misc/screens.sh",
+      "scope": "ui",
+      "also_in": [
+        "AGENTS.md:368"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "build",
+            "-p",
+            "krokiet"
+          ],
+          "declared_in": "justfile:28"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Xvfb",
+            "at": "misc/screens.sh:16"
+          },
+          {
+            "name": "xdotool",
+            "at": "misc/screens.sh:16"
+          },
+          {
+            "name": "import",
+            "at": "misc/screens.sh:16"
+          },
+          {
+            "name": "python3",
+            "at": "misc/screens.sh:16"
+          },
+          {
+            "name": "convert",
+            "at": "misc/screens.sh:16"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:29",
+      "has": "bash misc/screens.sh",
+      "what": "Starts Krokiet on a virtual display, scans a made-up folder and saves a picture of every screen in the dark and the light theme in tmp/screens. The pictures are for a person: nothing is compared.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "czkawka_core",
+      "root": "czkawka_core",
+      "argv": [
+        "cargo",
+        "bench"
+      ],
+      "runner": "criterion",
+      "evidence": [
+        "czkawka_core/Cargo.toml:129",
+        "czkawka_core/Cargo.toml:133",
+        "czkawka_core/Cargo.toml:137",
+        "czkawka_core/benches/similar_images_hash_benchmark.rs:1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:285",
+      "has": "cargo bench",
+      "what": "Benchmark: runs the criterion benchmarks of czkawka_core, for hashing, disk usage, the BK-tree and image hashes; the recipe then opens the HTML report.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "bash",
+        "misc/bench_disk_usage_matrix.sh"
+      ],
+      "runner": "disk_usage_render",
+      "evidence": [
+        "misc/bench_disk_usage_matrix.sh:87",
+        "krokiet/Cargo.toml:61",
+        "misc/bench_disk_usage_matrix.sh:119"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "misc/bench_disk_usage_matrix.sh:6",
+      "has": "bash misc/bench_disk_usage_matrix.sh",
+      "what": "Benchmark: runs the disk_usage_render bench of Krokiet in up to eight build configurations and writes a table that compares them.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "test_compilation_speed_size",
+      "targets": [
+        "krokiet"
+      ],
+      "root": ".",
+      "argv": [
+        "test_compilation_speed_size",
+        "misc/test_compilation_speed_size/krokiet.json"
+      ],
+      "runner": "test_compilation_speed_size",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "checkout",
+            "Cargo.toml"
+          ],
+          "declared_in": "justfile:593"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "test_compilation_speed_size",
+            "at": "justfile:594"
+          }
+        ]
+      },
+      "note": "The tool must be installed first with cargo install --path; it rewrites Cargo.toml during the run and restores it. The recipe then draws the charts with generate_md_and_plots.py (justfile:596).",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:595",
+      "has": "test_compilation_speed_size misc/test_compilation_speed_size/krokiet.json",
+      "what": "Benchmark: compiles Krokiet with each build configuration of krokiet.json and writes the times and sizes in compilation_results.txt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "czkawka_cli",
+      "root": ".",
+      "argv": [
+        "just",
+        "benchmark",
+        "{{media}}"
+      ],
+      "shell": true,
+      "runner": "hyperfine",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "wget",
+            "https://github.com/qarmin/czkawka/releases/download/Nightly/linux_czkawka_cli",
+            "-O",
+            "benchmarks/czkawka_cli_normal"
+          ],
+          "declared_in": "justfile:578"
+        },
+        {
+          "root": "czkawka_cli",
+          "argv": [
+            "cargo",
+            "build",
+            "--release"
+          ],
+          "declared_in": "justfile:579"
+        },
+        {
+          "root": "czkawka_cli",
+          "argv": [
+            "cargo",
+            "build",
+            "--profile",
+            "fastest"
+          ],
+          "declared_in": "justfile:580"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "hyperfine",
+            "at": "justfile:588"
+          },
+          {
+            "name": "sudo",
+            "at": "justfile:586"
+          }
+        ]
+      },
+      "note": "No recipe creates benchmarks/czkawka_cli_old, and the Nightly asset linux_czkawka_cli has no longer that name: the workflow adds the architecture to it (.github/workflows/linux.yml:115). A cache file of the author's home folder is written in the command.",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:588",
+      "has": "hyperfine --prepare",
+      "what": "Benchmark: compares the time of the image scan of four builds of czkawka_cli on a folder, dropping the disk caches before each run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "czkawka_cli",
+        "krokiet"
+      ],
+      "root": ".",
+      "argv": [
+        "cargo",
+        "zigbuild",
+        "--target",
+        "${{ matrix.target }}",
+        "--bin",
+        "czkawka_cli",
+        "--bin",
+        "krokiet",
+        "--release"
+      ],
+      "shell": true,
+      "note": "Runs on master only.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:53",
+      "has": "cargo zigbuild --target ${{ matrix.target }} --bin czkawka_cli --bin krokiet --release",
+      "what": "Builds czkawka_cli and Krokiet with its default renderers in release mode for Linux with glibc 2.17.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "zigbuild",
+        "--target",
+        "${{ matrix.target }}",
+        "--release",
+        "--bin",
+        "krokiet",
+        "--no-default-features",
+        "--features",
+        "vello"
+      ],
+      "shell": true,
+      "note": "Runs on master only.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:56",
+      "has": "cargo zigbuild --target ${{ matrix.target }} --release --bin krokiet --no-default-features --features \"vello\"",
+      "what": "Builds Krokiet with the Vello renderer in release mode for Linux with glibc 2.17.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "zigbuild",
+        "--target",
+        "${{ matrix.target }}",
+        "--release",
+        "--bin",
+        "krokiet",
+        "--no-default-features",
+        "--features",
+        "femtovg_wgpu"
+      ],
+      "shell": true,
+      "note": "Runs on master only.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:58",
+      "has": "cargo zigbuild --target ${{ matrix.target }} --release --bin krokiet --no-default-features --features \"femtovg_wgpu\"",
+      "what": "Builds Krokiet with the FemtoVG renderer on wgpu in release mode for Linux with glibc 2.17.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "czkawka_cli",
+        "krokiet"
+      ],
+      "root": ".",
+      "argv": [
+        "cargo",
+        "zigbuild",
+        "--target",
+        "${{ matrix.target }}",
+        "--bin",
+        "czkawka_cli",
+        "--bin",
+        "krokiet",
+        "--profile",
+        "fastci"
+      ],
+      "shell": true,
+      "note": "Runs on every ref but master; the result is only a CI artifact.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:73",
+      "has": "cargo zigbuild --target ${{ matrix.target }} --bin czkawka_cli --bin krokiet --profile fastci",
+      "what": "Builds czkawka_cli and Krokiet with its default renderers with the fastci profile for Linux with glibc 2.17.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "zigbuild",
+        "--target",
+        "${{ matrix.target }}",
+        "--bin",
+        "krokiet",
+        "--no-default-features",
+        "--features",
+        "vello",
+        "--profile",
+        "fastci"
+      ],
+      "shell": true,
+      "note": "Runs on every ref but master; the result is only a CI artifact.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:76",
+      "has": "cargo zigbuild --target ${{ matrix.target }} --bin krokiet --no-default-features --features \"vello\" --profile fastci",
+      "what": "Builds Krokiet with the Vello renderer with the fastci profile for Linux with glibc 2.17.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "zigbuild",
+        "--target",
+        "${{ matrix.target }}",
+        "--bin",
+        "krokiet",
+        "--no-default-features",
+        "--features",
+        "femtovg_wgpu",
+        "--profile",
+        "fastci"
+      ],
+      "shell": true,
+      "note": "Runs on every ref but master; the result is only a CI artifact.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:78",
+      "has": "cargo zigbuild --target ${{ matrix.target }} --bin krokiet --no-default-features --features \"femtovg_wgpu\" --profile fastci",
+      "what": "Builds Krokiet with the FemtoVG renderer on wgpu with the fastci profile for Linux with glibc 2.17.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "zigbuild",
+        "--target",
+        "${{ matrix.target }}",
+        "--bin",
+        "krokiet",
+        "--no-default-features",
+        "--features",
+        "winit_femtovg,winit_software,femtovg_wgpu,vello",
+        "--profile",
+        "fastci"
+      ],
+      "shell": true,
+      "note": "Runs on every ref but master; the result is only a CI artifact.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:80",
+      "has": "cargo zigbuild --target ${{ matrix.target }} --bin krokiet --no-default-features --features \"winit_femtovg,winit_software,femtovg_wgpu,vello\" --profile fastci",
+      "what": "Builds Krokiet with all four renderers with the fastci profile for Linux with glibc 2.17.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "czkawka_cli",
+        "krokiet"
+      ],
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--target",
+        "i686-unknown-linux-gnu",
+        "--bin",
+        "czkawka_cli",
+        "--bin",
+        "krokiet"
+      ],
+      "note": "Runs on every ref but master; the result is only a CI artifact.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:206",
+      "has": "cargo build --target i686-unknown-linux-gnu --bin czkawka_cli --bin krokiet",
+      "what": "Builds czkawka_cli and Krokiet with its default renderers in debug mode for 32-bit Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "czkawka_cli",
+        "krokiet"
+      ],
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--target",
+        "x86_64-pc-windows-gnu",
+        "--bin",
+        "krokiet",
+        "--bin",
+        "czkawka_cli"
+      ],
+      "note": "Runs on master only.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/windows.yml:39",
+      "has": "cargo build --release --target x86_64-pc-windows-gnu --bin krokiet --bin czkawka_cli",
+      "what": "Builds czkawka_cli and Krokiet with its default renderers in release mode for Windows, cross-compiled from Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--target",
+        "x86_64-pc-windows-gnu",
+        "--bin",
+        "krokiet",
+        "--no-default-features",
+        "--features",
+        "femtovg_wgpu"
+      ],
+      "note": "Runs on master only.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/windows.yml:42",
+      "has": "cargo build --release --target x86_64-pc-windows-gnu --bin krokiet --no-default-features --features \"femtovg_wgpu\"",
+      "what": "Builds Krokiet with the FemtoVG renderer on wgpu in release mode for Windows, cross-compiled from Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--target",
+        "x86_64-pc-windows-gnu",
+        "--bin",
+        "krokiet",
+        "--no-default-features",
+        "--features",
+        "vello"
+      ],
+      "note": "Runs on master only.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/windows.yml:44",
+      "has": "cargo build --release --target x86_64-pc-windows-gnu --bin krokiet --no-default-features --features \"vello\"",
+      "what": "Builds Krokiet with the Vello renderer in release mode for Windows, cross-compiled from Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--target",
+        "x86_64-pc-windows-gnu",
+        "--bin",
+        "krokiet",
+        "--no-default-features",
+        "--features",
+        "winit_femtovg,winit_software,femtovg_wgpu,vello"
+      ],
+      "note": "Runs on master only.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/windows.yml:46",
+      "has": "cargo build --release --target x86_64-pc-windows-gnu --bin krokiet --no-default-features --features \"winit_femtovg,winit_software,femtovg_wgpu,vello\"",
+      "what": "Builds Krokiet with all four renderers in release mode for Windows, cross-compiled from Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "czkawka_cli",
+        "krokiet"
+      ],
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--target",
+        "x86_64-pc-windows-gnu",
+        "--bin",
+        "krokiet",
+        "--bin",
+        "czkawka_cli"
+      ],
+      "note": "Runs on every ref but master; the result is only a CI artifact.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/windows.yml:58",
+      "has": "cargo build --target x86_64-pc-windows-gnu --bin krokiet --bin czkawka_cli",
+      "what": "Builds czkawka_cli and Krokiet with its default renderers in debug mode for Windows, cross-compiled from Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--target",
+        "x86_64-pc-windows-gnu",
+        "--bin",
+        "krokiet",
+        "--no-default-features",
+        "--features",
+        "femtovg_wgpu"
+      ],
+      "note": "Runs on every ref but master; the result is only a CI artifact.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/windows.yml:61",
+      "has": "cargo build --target x86_64-pc-windows-gnu --bin krokiet --no-default-features --features \"femtovg_wgpu\"",
+      "what": "Builds Krokiet with the FemtoVG renderer on wgpu in debug mode for Windows, cross-compiled from Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--target",
+        "x86_64-pc-windows-gnu",
+        "--bin",
+        "krokiet",
+        "--no-default-features",
+        "--features",
+        "vello"
+      ],
+      "note": "Runs on every ref but master; the result is only a CI artifact.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/windows.yml:63",
+      "has": "cargo build --target x86_64-pc-windows-gnu --bin krokiet --no-default-features --features \"vello\"",
+      "what": "Builds Krokiet with the Vello renderer in debug mode for Windows, cross-compiled from Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--target",
+        "x86_64-pc-windows-gnu",
+        "--bin",
+        "krokiet",
+        "--no-default-features",
+        "--features",
+        "winit_femtovg,winit_software,femtovg_wgpu,vello"
+      ],
+      "note": "Runs on every ref but master; the result is only a CI artifact.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/windows.yml:65",
+      "has": "cargo build --target x86_64-pc-windows-gnu --bin krokiet --no-default-features --features \"winit_femtovg,winit_software,femtovg_wgpu,vello\"",
+      "what": "Builds Krokiet with all four renderers in debug mode for Windows, cross-compiled from Linux.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "czkawka_cli",
+        "krokiet"
+      ],
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--bin",
+        "czkawka_cli",
+        "--bin",
+        "krokiet",
+        "--release"
+      ],
+      "note": "Runs on master only.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/mac.yml:41",
+      "has": "cargo build --bin czkawka_cli --bin krokiet --release",
+      "what": "Builds czkawka_cli and Krokiet with its default renderers in release mode for macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--bin",
+        "krokiet",
+        "--no-default-features",
+        "--features",
+        "vello"
+      ],
+      "note": "Runs on master only.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/mac.yml:44",
+      "has": "cargo build --release --bin krokiet --no-default-features --features \"vello\"",
+      "what": "Builds Krokiet with the Vello renderer in release mode for macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--bin",
+        "krokiet",
+        "--no-default-features",
+        "--features",
+        "femtovg_wgpu"
+      ],
+      "note": "Runs on master only.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/mac.yml:46",
+      "has": "cargo build --release --bin krokiet --no-default-features --features \"femtovg_wgpu\"",
+      "what": "Builds Krokiet with the FemtoVG renderer on wgpu in release mode for macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--bin",
+        "krokiet",
+        "--no-default-features",
+        "--features",
+        "winit_femtovg,winit_software,femtovg_wgpu,vello"
+      ],
+      "note": "Runs on master only.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/mac.yml:48",
+      "has": "cargo build --release --bin krokiet --no-default-features --features \"winit_femtovg,winit_software,femtovg_wgpu,vello\"",
+      "what": "Builds Krokiet with all four renderers in release mode for macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "czkawka_cli",
+        "krokiet"
+      ],
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--bin",
+        "czkawka_cli",
+        "--bin",
+        "krokiet",
+        "--profile",
+        "fastci"
+      ],
+      "note": "Runs on every ref but master; the result is only a CI artifact.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/mac.yml:61",
+      "has": "cargo build --bin czkawka_cli --bin krokiet --profile fastci",
+      "what": "Builds czkawka_cli and Krokiet with its default renderers with the fastci profile for macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--profile",
+        "fastci",
+        "--bin",
+        "krokiet",
+        "--no-default-features",
+        "--features",
+        "vello"
+      ],
+      "note": "Runs on every ref but master; the result is only a CI artifact.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/mac.yml:64",
+      "has": "cargo build --profile fastci --bin krokiet --no-default-features --features \"vello\"",
+      "what": "Builds Krokiet with the Vello renderer with the fastci profile for macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--profile",
+        "fastci",
+        "--bin",
+        "krokiet",
+        "--no-default-features",
+        "--features",
+        "femtovg_wgpu"
+      ],
+      "note": "Runs on every ref but master; the result is only a CI artifact.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/mac.yml:66",
+      "has": "cargo build --profile fastci --bin krokiet --no-default-features --features \"femtovg_wgpu\"",
+      "what": "Builds Krokiet with the FemtoVG renderer on wgpu with the fastci profile for macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--profile",
+        "fastci",
+        "--bin",
+        "krokiet",
+        "--no-default-features",
+        "--features",
+        "winit_femtovg,winit_software,femtovg_wgpu,vello"
+      ],
+      "note": "Runs on every ref but master; the result is only a CI artifact.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/mac.yml:68",
+      "has": "cargo build --profile fastci --bin krokiet --no-default-features --features \"winit_femtovg,winit_software,femtovg_wgpu,vello\"",
+      "what": "Builds Krokiet with all four renderers with the fastci profile for macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "czkawka_cli",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--bin",
+        "czkawka_cli",
+        "--target",
+        "${{ matrix.target }}"
+      ],
+      "shell": true,
+      "note": "Runs on every ref but master; the result is only a CI artifact.",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:163",
+      "has": "cargo build --bin czkawka_cli --target ${{ matrix.target }}",
+      "what": "Builds the static musl debug binary of czkawka_cli for x86_64 or arm64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "cedinia",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "apk",
+        "build",
+        "-p",
+        "cedinia",
+        "--lib",
+        "--target",
+        "aarch64-linux-android"
+      ],
+      "note": "Runs on every ref but master; the result is only a CI artifact.",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": ".github/workflows/android.yml:47"
+          }
+        ],
+        "tools": [
+          {
+            "name": "cargo-apk",
+            "at": ".github/workflows/android.yml:41"
+          }
+        ]
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/android.yml:96",
+      "has": "cargo apk build -p cedinia --lib --target aarch64-linux-android",
+      "what": "Builds the debug Android APK of Cedinia for ARM64 in CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "bash",
+        "misc/pack_all_backends.sh",
+        "linux_krokiet_all_backends_${{ env.ARCHNAME }}",
+        "linux_krokiet_all_backends_${{ env.ARCHNAME }}.zip"
+      ],
+      "shell": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "zip",
+            "at": "misc/pack_all_backends.sh:37"
+          }
+        ]
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:87",
+      "has": "bash misc/pack_all_backends.sh linux_krokiet_all_backends_${{ env.ARCHNAME }} linux_krokiet_all_backends_${{ env.ARCHNAME }}.zip",
+      "what": "Packs the Linux Krokiet with all renderers in a zip, with one launcher script for each renderer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "bash",
+        "misc/pack_all_backends.sh",
+        "mac_krokiet_all_backends_${{ env.ARCHNAME }}",
+        "mac_krokiet_all_backends_${{ env.ARCHNAME }}.zip"
+      ],
+      "shell": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "zip",
+            "at": "misc/pack_all_backends.sh:37"
+          }
+        ]
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/mac.yml:77",
+      "has": "bash misc/pack_all_backends.sh mac_krokiet_all_backends_${{ env.ARCHNAME }} mac_krokiet_all_backends_${{ env.ARCHNAME }}.zip",
+      "what": "Packs the macOS Krokiet with all renderers in a zip, with one launcher script for each renderer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "bash",
+        "misc/pack_macos_dmg.sh",
+        "mac_krokiet_all_backends_${{ env.ARCHNAME }}",
+        "mac_krokiet_${{ env.ARCHNAME }}.dmg"
+      ],
+      "shell": true,
+      "platform": "macos",
+      "needs": {
+        "tools": [
+          {
+            "name": "sips",
+            "at": "misc/pack_macos_dmg.sh:44"
+          },
+          {
+            "name": "iconutil",
+            "at": "misc/pack_macos_dmg.sh:48"
+          },
+          {
+            "name": "codesign",
+            "at": "misc/pack_macos_dmg.sh:96"
+          },
+          {
+            "name": "hdiutil",
+            "at": "misc/pack_macos_dmg.sh:104"
+          }
+        ]
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/mac.yml:81",
+      "has": "bash misc/pack_macos_dmg.sh mac_krokiet_all_backends_${{ env.ARCHNAME }} mac_krokiet_${{ env.ARCHNAME }}.dmg",
+      "what": "Makes Krokiet.app with an ad-hoc signature and packs it in a DMG.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "bash",
+        "misc/pack_all_backends.sh",
+        "windows_krokiet_all_backends.exe",
+        "windows_krokiet_all_backends.zip",
+        "windows"
+      ],
+      "also_in": [
+        ".github/workflows/windows.yml:70"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "wine",
+            "rcedit-x64.exe",
+            "$exe",
+            "--set-icon",
+            "krokiet/icons/krokiet_logo_flag.ico"
+          ],
+          "declared_in": ".github/workflows/windows.yml:50"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "wine",
+            "at": ".github/workflows/windows.yml:23"
+          },
+          {
+            "name": "zip",
+            "at": "misc/pack_all_backends.sh:37"
+          }
+        ]
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/windows.yml:51",
+      "has": "bash misc/pack_all_backends.sh windows_krokiet_all_backends.exe windows_krokiet_all_backends.zip windows",
+      "what": "Packs the Windows Krokiet with all renderers in a zip, with one batch launcher for each renderer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "czkawka_cli",
+        "krokiet"
+      ],
+      "root": ".",
+      "argv": [
+        "7z",
+        "a",
+        "-t7z",
+        "-mx=3",
+        "czkawka_all.7z",
+        "linux_czkawka_cli_${{ env.ARCHNAME }}",
+        "linux_krokiet_${{ env.ARCHNAME }}",
+        "linux_krokiet_femtovg_opengl_${{ env.ARCHNAME }}",
+        "linux_krokiet_vello_${{ env.ARCHNAME }}",
+        "linux_krokiet_femtovg_wgpu_${{ env.ARCHNAME }}",
+        "linux_krokiet_all_backends_${{ env.ARCHNAME }}.zip"
+      ],
+      "shell": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "7z",
+            "at": ".github/workflows/linux.yml:30"
+          }
+        ]
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/linux.yml:94",
+      "has": "7z a -t7z -mx=3 czkawka_all.7z",
+      "what": "Packs all the Linux programs in the archive czkawka_all.7z, which is only a CI artifact.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "czkawka_cli",
+        "krokiet"
+      ],
+      "root": ".",
+      "argv": [
+        "7z",
+        "a",
+        "-t7z",
+        "-mx=3",
+        "czkawka_all.7z",
+        "windows_krokiet.exe",
+        "windows_krokiet_femtovg_opengl.exe",
+        "windows_krokiet_femtovg_wgpu.exe",
+        "windows_krokiet_vello.exe",
+        "windows_krokiet_all_backends.zip",
+        "windows_czkawka_cli.exe"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/windows.yml:77",
+      "has": "7z a -t7z -mx=3 czkawka_all.7z",
+      "what": "Packs all the Windows programs in the archive czkawka_all.7z, which is only a CI artifact.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "czkawka_core",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "-p",
+        "czkawka_core"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "czkawka_core/README.md:35",
+      "has": "cargo build --release -p czkawka_core",
+      "what": "Builds the release library of czkawka_core.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "czkawka_cli",
+      "root": "czkawka_cli",
+      "argv": [
+        "cargo",
+        "build",
+        "--profile",
+        "fastest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:580",
+      "has": "cargo build --profile fastest",
+      "what": "Builds czkawka_cli with the fastest profile (fat LTO, abort on panic) for the hyperfine benchmark.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "build",
+        "--release"
+      ],
+      "env": {
+        "RUSTFLAGS": "-C target-cpu=native"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "instructions/Instruction.md:91",
+      "has": "cargo build --release",
+      "what": "Builds the workspace optimized for the processor of this computer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": "krokiet",
+      "argv": [
+        "cargo",
+        "build",
+        "--release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "krokiet/README.md:51",
+      "has": "cargo build --release",
+      "what": "Builds the release Krokiet with its default renderers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": "krokiet",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--features",
+        "femtovg_wgpu"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "krokiet/README.md:68",
+      "has": "cargo build --release --features \"femtovg_wgpu\"",
+      "what": "Builds the release Krokiet with the FemtoVG renderer on wgpu added.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": "krokiet",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--features",
+        "vello"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "krokiet/README.md:69",
+      "has": "cargo build --release --features \"vello\"",
+      "what": "Builds the release Krokiet with the Vello renderer added.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": "krokiet",
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--features",
+        "winit_software"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "krokiet/README.md:70",
+      "has": "cargo build --release --features \"winit_software\"",
+      "what": "Builds the release Krokiet with the software renderer, which is already among the default features.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "czkawka_cli",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "--path",
+        "czkawka_cli",
+        "--locked"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:604",
+      "has": "cargo install --path czkawka_cli --locked",
+      "what": "Builds czkawka_cli from this checkout and installs it among the Cargo programs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "install",
+        "--path",
+        "krokiet",
+        "--locked"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:605",
+      "has": "cargo install --path krokiet --locked",
+      "what": "Builds Krokiet from this checkout and installs it among the Cargo programs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "czkawka_cli",
+      "root": "misc/nix",
+      "argv": [
+        "nix",
+        "build",
+        ".#czkawka-cli"
+      ],
+      "evidence": [
+        "misc/nix/flake.nix:24",
+        "misc/nix/packages.nix:14"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "nix",
+            "at": "misc/nix/flake.nix:24"
+          }
+        ]
+      },
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "misc/nix/packages.nix:9",
+      "has": "czkawka-cli = let",
+      "what": "Builds czkawka_cli with Nix and crane, without its tests; the flake exports no other program.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": "misc/docker",
+      "argv": [
+        "docker",
+        "build",
+        "."
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "misc/docker/Dockerfile:1"
+          }
+        ]
+      },
+      "note": "No script, workflow or page of this commit builds or names this image.",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "misc/docker/Dockerfile:1",
+      "has": "FROM ubuntu:26.04",
+      "what": "Builds an Ubuntu image with only the C tools and the latest stable Rust, to compile the project in; it copies no source and has no start command.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "run",
+        "--profile",
+        "fast_release",
+        "--bin",
+        "krokiet"
+      ],
+      "interface": "Krokiet GUI",
+      "surface": "desktop",
+      "port": null,
+      "configured_in": "justfile:47",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "AGENTS.md:366",
+      "has": "just runr krokiet",
+      "what": "Compiles and starts Krokiet with the fast_release profile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "krokiet",
+        "czkawka_cli",
+        "czkawka_gui"
+      ],
+      "root": ".",
+      "argv": [
+        "cargo",
+        "+nightly",
+        "run",
+        "-Zcodegen-backend",
+        "--bin",
+        "{{args}}"
+      ],
+      "shell": true,
+      "env": {
+        "CARGO_PROFILE_DEV_CODEGEN_BACKEND": "cranelift"
+      },
+      "port": null,
+      "needs": {
+        "tools": [
+          {
+            "name": "nightly Rust toolchain",
+            "at": "justfile:140"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:72",
+      "has": "cargo +nightly run -Zcodegen-backend --bin {{args}}",
+      "what": "Compiles the chosen program with the Cranelift backend, faster to build, and starts it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "./mac_krokiet_arm64"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "chmod",
+            "+x",
+            "mac_krokiet_arm64"
+          ],
+          "declared_in": "instructions/FAQ.md:114"
+        }
+      ],
+      "interface": "Krokiet GUI",
+      "surface": "desktop",
+      "port": null,
+      "platform": "macos",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "instructions/FAQ.md:115",
+      "has": "./mac_krokiet_arm64",
+      "what": "Starts the Krokiet binary downloaded from a release; it does not build this checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "./target/release/krokiet"
+      ],
+      "env": {
+        "SLINT_BACKEND": "winit-femtovg"
+      },
+      "interface": "Krokiet GUI",
+      "surface": "desktop",
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "krokiet/README.md:76",
+      "has": "SLINT_BACKEND=winit-femtovg ./target/release/krokiet",
+      "what": "Starts the compiled release Krokiet with the FemtoVG on OpenGL renderer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "./target/release/krokiet"
+      ],
+      "env": {
+        "SLINT_BACKEND": "software"
+      },
+      "interface": "Krokiet GUI",
+      "surface": "desktop",
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "krokiet/README.md:77",
+      "has": "SLINT_BACKEND=software ./target/release/krokiet",
+      "what": "Starts the compiled release Krokiet with the software renderer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "./target/release/krokiet"
+      ],
+      "env": {
+        "SLINT_BACKEND": "femtovg-wgpu"
+      },
+      "interface": "Krokiet GUI",
+      "surface": "desktop",
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "krokiet/README.md:78",
+      "has": "SLINT_BACKEND=femtovg-wgpu ./target/release/krokiet",
+      "what": "Starts the compiled release Krokiet with the FemtoVG on wgpu renderer.",
+      "in_daodan": "not measured",
+      "note": "The program must be compiled with the feature of this renderer."
+    },
+    {
+      "kind": "starts",
+      "unit": "krokiet",
+      "root": ".",
+      "argv": [
+        "./target/release/krokiet"
+      ],
+      "env": {
+        "SLINT_BACKEND": "vello"
+      },
+      "interface": "Krokiet GUI",
+      "surface": "desktop",
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "krokiet/README.md:79",
+      "has": "SLINT_BACKEND=vello ./target/release/krokiet",
+      "what": "Starts the compiled release Krokiet with the Vello renderer.",
+      "in_daodan": "not measured",
+      "note": "The program must be compiled with the feature of this renderer."
+    },
+    {
+      "kind": "debug",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "krokiet",
+        "czkawka_cli",
+        "czkawka_gui"
+      ],
+      "root": ".",
+      "argv": [
+        "cargo",
+        "+nightly",
+        "run",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--bin",
+        "{{args}}"
+      ],
+      "shell": true,
+      "env": {
+        "RUST_BACKTRACE": "1",
+        "ASAN_OPTIONS": "symbolize=1:detect_leaks=0",
+        "RUSTFLAGS": "-Zsanitizer=address"
+      },
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "nightly Rust toolchain",
+            "at": "justfile:272"
+          },
+          {
+            "name": "llvm-symbolizer",
+            "at": "justfile:78"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:80",
+      "has": "cargo +nightly run --target x86_64-unknown-linux-gnu --bin {{args}}",
+      "what": "Runs the chosen program with AddressSanitizer on Linux, without the leak check, via just runs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "krokiet",
+        "czkawka_cli",
+        "czkawka_gui"
+      ],
+      "root": ".",
+      "argv": [
+        "valgrind",
+        "--leak-check=full",
+        "--show-leak-kinds=definite",
+        "--track-origins=yes",
+        "target/debug/{{bin}}"
+      ],
+      "shell": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "valgrind",
+            "at": "justfile:84"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:84",
+      "has": "valgrind --leak-check=full --show-leak-kinds=definite --track-origins=yes target/debug/{{bin}}",
+      "what": "Runs the chosen debug program under Valgrind with the full leak check, via just val.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "krokiet",
+        "czkawka_cli",
+        "czkawka_gui"
+      ],
+      "root": ".",
+      "argv": [
+        "valgrind",
+        "--leak-check=full",
+        "--show-leak-kinds=definite",
+        "--track-origins=yes",
+        "target/release/{{bin}}"
+      ],
+      "shell": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "valgrind",
+            "at": "justfile:88"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:88",
+      "has": "valgrind --leak-check=full --show-leak-kinds=definite --track-origins=yes target/release/{{bin}}",
+      "what": "Runs the chosen release program under Valgrind with the full leak check, via just valr.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "krokiet",
+      "root": "krokiet",
+      "argv": [
+        "cargo",
+        "run"
+      ],
+      "env": {
+        "SLINT_DEBUG_PERFORMANCE": "refresh_lazy,console,overlay"
+      },
+      "interface": "Krokiet GUI",
+      "surface": "desktop",
+      "also_in": [
+        "instructions/Instruction_Krokiet.md:69"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "krokiet/README.md:91",
+      "has": "SLINT_DEBUG_PERFORMANCE=refresh_lazy,console,overlay cargo run",
+      "what": "Starts Krokiet with the Slint overlay that shows which renderer is in use.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "cedinia",
+      "root": ".",
+      "argv": [
+        "$ANDROID_NDK_HOME/ndk-stack",
+        "-sym",
+        "target/aarch64-linux-android/debug",
+        "-dump",
+        "{{dump}}"
+      ],
+      "shell": true,
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_NDK_HOME",
+            "at": "justfile:541"
+          }
+        ],
+        "files": [
+          {
+            "name": "target/aarch64-linux-android/debug/libcedinia.so",
+            "at": "justfile:537"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:541",
+      "has": "\"$ANDROID_NDK_HOME/ndk-stack\" -sym target/aarch64-linux-android/debug -dump {{dump}}",
+      "what": "Turns the addresses of a saved Android crash log into function names and source lines, via just android_symbolize.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "cedinia",
+      "root": ".",
+      "argv": [
+        "adb",
+        "logcat",
+        "-s",
+        "RustStdoutStderr:V",
+        "*:S"
+      ],
+      "interface": "Cedinia Android app",
+      "surface": "android",
+      "also_in": [
+        "cedinia/TMP_INSTALL.md:62"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "adb",
+            "at": "justfile:8"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:431",
+      "has": "logcat -s RustStdoutStderr:V *:S",
+      "what": "Shows the Rust output of Cedinia from the log of the connected device.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "cedinia",
+      "root": ".",
+      "argv": [
+        "adb",
+        "logcat",
+        "|",
+        "grep",
+        "edinia"
+      ],
+      "shell": true,
+      "interface": "Cedinia Android app",
+      "surface": "android",
+      "also_in": [
+        "cedinia/TMP_INSTALL.md:63"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "adb",
+            "at": "justfile:8"
+          }
+        ]
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "justfile:435",
+      "has": "logcat | grep edinia",
+      "what": "Shows every line about Cedinia from the log of the connected device.",
       "in_daodan": "not measured"
     }
   ],
@@ -1706,7 +4824,18 @@
       "required": false,
       "feature": "custom configuration directory override",
       "default_in": "czkawka_core/src/common/config_cache_path.rs:127",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "instructions/Instruction.md:65",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "instructions/FAQ.md:670",
+          "how": "literal"
+        }
+      ],
       "what": "Overrides the default OS project config directory used for settings files."
     },
     {
@@ -1727,7 +4856,18 @@
       "required": false,
       "feature": "custom cache and log directory override",
       "default_in": "czkawka_core/src/common/config_cache_path.rs:124",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "instructions/Instruction.md:65",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "instructions/FAQ.md:669",
+          "how": "literal"
+        }
+      ],
       "what": "Overrides the default OS project cache directory used for scan caches, thumbnails, and log files."
     },
     {
@@ -1744,8 +4884,14 @@
       "required": false,
       "feature": "Android app-private storage root",
       "default_in": null,
-      "set_in": [],
-      "what": "Base app-private storage directory on Android (populated at startup by cedinia/src/lib.rs:41)."
+      "set_in": [
+        {
+          "where": "script",
+          "at": "cedinia/src/lib.rs:41",
+          "how": "reference"
+        }
+      ],
+      "what": "Base app-private storage directory on Android. Cedinia sets it at startup from the path Android gives; when it is missing HOME is used, and then no folder at all."
     },
     {
       "name": "ENABLE_TERMINAL_LOGS_IN_CLI",
@@ -1859,6 +5005,11 @@
           "where": "script",
           "at": "justfile:72",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "misc/test_compilation_speed_size/src/main.rs:99",
+          "how": "literal"
         }
       ],
       "what": "Selects an alternate Cargo dev codegen backend such as cranelift and sets USING_CRANELIFT."
@@ -1953,6 +5104,16 @@
           "where": "docs",
           "at": "krokiet/README.md:76",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "krokiet/src/renderer_selection.rs:36",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "instructions/FAQ.md:165",
+          "how": "literal"
         }
       ],
       "what": "Selects the Slint winit renderer backend (winit-femtovg, femtovg-wgpu, vello, winit-software)."
@@ -1970,7 +5131,18 @@
       "required": false,
       "feature": "renderer fallback retry index on startup failure",
       "default_in": "krokiet/src/renderer_selection.rs:29",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "krokiet/src/renderer_selection.rs:37",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "krokiet/src/renderer_selection.rs:53",
+          "how": "reference"
+        }
+      ],
       "what": "Internal retry counter passed when Krokiet re-executes itself to try the next Slint renderer."
     },
     {
@@ -2007,6 +5179,11 @@
         {
           "where": "docs",
           "at": "krokiet/README.md:91",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "instructions/Instruction_Krokiet.md:69",
           "how": "literal"
         }
       ],
@@ -2140,7 +5317,13 @@
       "required": false,
       "feature": "iteration count override for disk_usage_render benchmark",
       "default_in": "krokiet/benches/disk_usage_render.rs:209",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "misc/bench_disk_usage_matrix.sh:80",
+          "how": "reference"
+        }
+      ],
       "what": "Overrides the number of measurement iterations in krokiet's disk_usage_render benchmark."
     },
     {
@@ -2156,7 +5339,13 @@
       "required": false,
       "feature": "viewport width override for disk_usage_render benchmark",
       "default_in": "krokiet/benches/disk_usage_render.rs:210",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "misc/bench_disk_usage_matrix.sh:80",
+          "how": "reference"
+        }
+      ],
       "what": "Overrides the rendered chart width in krokiet's disk_usage_render benchmark."
     },
     {
@@ -2172,7 +5361,13 @@
       "required": false,
       "feature": "viewport height override for disk_usage_render benchmark",
       "default_in": "krokiet/benches/disk_usage_render.rs:210",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "misc/bench_disk_usage_matrix.sh:80",
+          "how": "reference"
+        }
+      ],
       "what": "Overrides the rendered chart height in krokiet's disk_usage_render benchmark."
     },
     {
@@ -2188,7 +5383,13 @@
       "required": false,
       "feature": "synthetic file count override for disk_usage_render benchmark",
       "default_in": "krokiet/benches/disk_usage_render.rs:213",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "misc/bench_disk_usage_matrix.sh:84",
+          "how": "reference"
+        }
+      ],
       "what": "Overrides the synthetic tree file count in krokiet's disk_usage_render benchmark when BENCH_PATH is unset."
     },
     {
@@ -2300,7 +5501,7 @@
           "how": "reference"
         }
       ],
-      "what": "Password for the Android release keystore used by Gradle and the Android CI workflow."
+      "what": "Password for the Android release keystore used by Gradle and the Android CI workflow. In CI it comes from the repository secret ANDROID_KEYSTORE_PASSWORD."
     },
     {
       "name": "KEY_PASSWORD",
@@ -2345,7 +5546,7 @@
           "how": "secret"
         }
       ],
-      "what": "Base64-encoded Android signing keystore restored in CI; falls back to a throwaway local keystore if unset."
+      "what": "Base64-encoded Android signing keystore restored in CI; falls back to a throwaway local keystore if unset. It comes from the repository secret ANDROID_KEYSTORE_B64."
     },
     {
       "name": "PAT_REPOSITORY",
@@ -2429,7 +5630,9 @@
       ],
       "read_in": [
         ".github/workflows/quality.yml:11",
-        ".github/workflows/linux.yml:11"
+        ".github/workflows/linux.yml:11",
+        ".github/workflows/mac.yml:11",
+        ".github/workflows/windows.yml:11"
       ],
       "required": false,
       "default_in": null,
@@ -2438,12 +5641,1118 @@
           "where": "ci",
           "at": ".github/workflows/quality.yml:11",
           "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/linux.yml:11",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/mac.yml:11",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/windows.yml:11",
+          "how": "literal"
         }
       ],
       "what": "Forces colored Cargo diagnostics output in GitHub Actions logs."
+    },
+    {
+      "name": "NDK_VERSION",
+      "secret": false,
+      "units": [
+        "cedinia"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": ".github/workflows/android.yml:44",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/android.yml:17",
+          "how": "literal"
+        }
+      ],
+      "what": "Version of the Android NDK the workflow installs."
+    },
+    {
+      "name": "MIN_SDK_VERSION",
+      "secret": false,
+      "units": [
+        "cedinia"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/android.yml:76",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/android.yml:21",
+          "how": "literal"
+        }
+      ],
+      "what": "Lowest Android API level the workflow writes in cedinia/Cargo.toml before the build."
+    },
+    {
+      "name": "TARGET_SDK_VERSION",
+      "secret": false,
+      "units": [
+        "cedinia"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/android.yml:45",
+        ".github/workflows/android.yml:77"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/android.yml:23",
+          "how": "literal"
+        }
+      ],
+      "what": "Android API level the workflow installs and writes in cedinia/Cargo.toml as the target."
+    },
+    {
+      "name": "JAVA_HOME",
+      "secret": false,
+      "units": [
+        "cedinia",
+        ":app"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": "cedinia/TMP_INSTALL.md:5",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "cedinia/TMP_INSTALL.md:5",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder of JDK 17. The code never reads it by name: the Android tools and Gradle do, and the setup page asks to export it."
+    },
+    {
+      "name": "RUSTFLAGS",
+      "secret": false,
+      "units": [
+        "czkawka_core",
+        "krokiet",
+        "cedinia",
+        "test_compilation_speed_size"
+      ],
+      "used_for": [
+        "builds",
+        "debug",
+        "tests"
+      ],
+      "read_in": [
+        "justfile:80",
+        "justfile:496",
+        "instructions/Instruction.md:91"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "justfile:80",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "justfile:496",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "misc/bench_disk_usage_matrix.sh:69",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "misc/test_compilation_speed_size/src/main.rs:128",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "instructions/Instruction.md:91",
+          "how": "literal"
+        }
+      ],
+      "what": "Extra flags of the Rust compiler, read by Cargo: AddressSanitizer in the debug recipes, the processor level in the benchmarks and in the build for this computer."
+    },
+    {
+      "name": "CARGO_ENCODED_RUSTFLAGS",
+      "secret": false,
+      "units": [
+        "czkawka_core"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "czkawka_core/build.rs:12",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The compiler flags as Cargo gives them to the build script, copied in the build information."
+    },
+    {
+      "name": "TARGET",
+      "secret": false,
+      "units": [
+        "cedinia"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "cedinia/build.rs:12",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Target triple Cargo gives to the build script; the Java helpers are compiled only when it is an Android one."
+    },
+    {
+      "name": "OUT_DIR",
+      "secret": false,
+      "units": [
+        "cedinia"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "cedinia/build.rs:40",
+        "cedinia/src/file_picker_android.rs:4"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Output folder Cargo gives to the build script; it holds the classes.dex that Cedinia embeds."
+    },
+    {
+      "name": "PROFILE",
+      "secret": false,
+      "units": [
+        "cedinia"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "cedinia/build.rs:50",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Build profile Cargo gives to the build script; release drops the debug information of the Java helpers."
+    },
+    {
+      "name": "RUST_BACKTRACE",
+      "secret": false,
+      "units": [
+        "ci_tester",
+        "czkawka_cli",
+        "cedinia"
+      ],
+      "used_for": [
+        "tests",
+        "debug",
+        "builds"
+      ],
+      "read_in": [
+        "justfile:37",
+        "justfile:77"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "justfile:37",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "justfile:77",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "ci_tester/src/main.rs:208",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "cedinia/TMP_INSTALL.md:70",
+          "how": "literal"
+        }
+      ],
+      "what": "Asks the Rust runtime for a backtrace on a panic."
+    },
+    {
+      "name": "RUST_LOG",
+      "secret": false,
+      "units": [
+        "krokiet",
+        "czkawka_gui"
+      ],
+      "used_for": [
+        "tests",
+        "debug"
+      ],
+      "read_in": "e2e/src/krokiet.rs:43",
+      "required": false,
+      "default_in": "czkawka_core/src/common/logger.rs:21",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "e2e/src/krokiet.rs:43",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": ".github/ISSUE_TEMPLATE/bug_report.md:21",
+          "how": "literal"
+        }
+      ],
+      "what": "Log level the e2e tests and the bug report page set. The code of the applications never reads it by name: their logger fixes its levels."
+    },
+    {
+      "name": "ASAN_OPTIONS",
+      "secret": false,
+      "units": [
+        "cedinia",
+        "krokiet",
+        "czkawka_cli",
+        "czkawka_gui"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": [
+        "justfile:80",
+        "cedinia/android/asan_wrap.sh:19"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "justfile:80",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "cedinia/android/asan_wrap.sh:19",
+          "how": "literal"
+        }
+      ],
+      "what": "Options of the AddressSanitizer runtime in the sanitizer runs, on the computer and on Android."
+    },
+    {
+      "name": "ASAN_SYMBOLIZER_PATH",
+      "secret": false,
+      "units": [
+        "krokiet",
+        "czkawka_cli",
+        "czkawka_gui"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": "justfile:78",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "justfile:78",
+          "how": "reference"
+        }
+      ],
+      "what": "Path of llvm-symbolizer for the AddressSanitizer reports."
+    },
+    {
+      "name": "LD_PRELOAD",
+      "secret": false,
+      "units": [
+        "cedinia"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": "cedinia/android/asan_wrap.sh:23",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "cedinia/android/asan_wrap.sh:23",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "cedinia/android/asan_wrap.sh:25",
+          "how": "reference"
+        }
+      ],
+      "what": "Loads the AddressSanitizer runtime before Cedinia in the sanitizer APK."
+    },
+    {
+      "name": "CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER",
+      "secret": false,
+      "units": [
+        "cedinia"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": "justfile:492",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "justfile:492",
+          "how": "reference"
+        }
+      ],
+      "what": "Linker of the NDK for the Android sanitizer build, read by Cargo and the cc crate."
+    },
+    {
+      "name": "CC_aarch64_linux_android",
+      "secret": false,
+      "units": [
+        "cedinia"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": "justfile:493",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "justfile:493",
+          "how": "reference"
+        }
+      ],
+      "what": "C compiler of the NDK for the Android sanitizer build, read by Cargo and the cc crate."
+    },
+    {
+      "name": "CXX_aarch64_linux_android",
+      "secret": false,
+      "units": [
+        "cedinia"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": "justfile:494",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "justfile:494",
+          "how": "reference"
+        }
+      ],
+      "what": "C++ compiler of the NDK for the Android sanitizer build, read by Cargo and the cc crate."
+    },
+    {
+      "name": "AR_aarch64_linux_android",
+      "secret": false,
+      "units": [
+        "cedinia"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": "justfile:495",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "justfile:495",
+          "how": "reference"
+        }
+      ],
+      "what": "Archiver of the NDK for the Android sanitizer build, read by Cargo and the cc crate."
+    },
+    {
+      "name": "SLINT_SCALE_FACTOR",
+      "secret": false,
+      "units": [
+        "krokiet"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "krokiet/src/main.rs:125",
+        "e2e/src/krokiet.rs:42"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "krokiet/src/main.rs:125",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "e2e/src/krokiet.rs:42",
+          "how": "reference"
+        }
+      ],
+      "what": "Scale of the Slint window, read by Slint. Krokiet sets it from its settings when the manual scale is on; the e2e tests set it too."
+    },
+    {
+      "name": "SLINT_WGPU_CPU",
+      "secret": false,
+      "units": [
+        "krokiet",
+        "e2e"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "e2e/src/scenarios/renderers.rs:35",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "e2e/src/scenarios/renderers.rs:35",
+          "how": "literal"
+        }
+      ],
+      "what": "Lets the wgpu renderers of Slint use the software Vulkan device of the virtual display."
+    },
+    {
+      "name": "DISPLAY",
+      "secret": false,
+      "units": [
+        "krokiet",
+        "e2e"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "krokiet/src/gpu_info.rs:21",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "e2e/src/krokiet.rs:36",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "misc/screens.sh:14",
+          "how": "reference"
+        }
+      ],
+      "what": "X11 display of the window. Krokiet writes it in its log; the e2e tests and misc/screens.sh point it to their virtual display."
+    },
+    {
+      "name": "WAYLAND_DISPLAY",
+      "secret": false,
+      "units": [
+        "krokiet",
+        "e2e"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "krokiet/src/gpu_info.rs:21",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Wayland display of the window. Krokiet writes it in its log; the e2e tests remove it so that X11 is used (e2e/src/krokiet.rs:37)."
+    },
+    {
+      "name": "XDG_SESSION_TYPE",
+      "secret": false,
+      "units": [
+        "krokiet"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "krokiet/src/gpu_info.rs:21",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Kind of the desktop session, only written in the log of Krokiet."
+    },
+    {
+      "name": "XDG_CURRENT_DESKTOP",
+      "secret": false,
+      "units": [
+        "krokiet"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "krokiet/src/gpu_info.rs:21",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Name of the desktop, only written in the log of Krokiet."
+    },
+    {
+      "name": "XDG_CONFIG_HOME",
+      "secret": false,
+      "units": [
+        "czkawka_core",
+        "krokiet",
+        "e2e"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "czkawka_core/src/common/config_cache_path.rs:127",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "e2e/src/krokiet.rs:39",
+          "how": "reference"
+        }
+      ],
+      "what": "Base folder of the settings on Linux, read by directories-next through ProjectDirs; the e2e tests point it to a temporary home."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "units": [
+        "czkawka_core",
+        "czkawka_gui",
+        "krokiet",
+        "cedinia"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "czkawka_core/src/common/config_cache_path.rs:37",
+        "czkawka_gui/src/gui_structs/gui_bottom_buttons.rs:185",
+        "cedinia/src/volumes.rs:16",
+        "cedinia/src/callbacks/misc.rs:262",
+        "cedinia/src/thumbnail_loader.rs:61"
+      ],
+      "required": false,
+      "default_in": "cedinia/src/volumes.rs:16",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "e2e/src/krokiet.rs:38",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "misc/screens.sh:67",
+          "how": "reference"
+        }
+      ],
+      "what": "Home folder of the person: first folder Cedinia scans, base of its thumbnails and log export, folder where the GTK app tries hard links, and storage root on Android when DATA_DIR is missing."
+    },
+    {
+      "name": "USERPROFILE",
+      "secret": false,
+      "units": [
+        "czkawka_gui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "czkawka_gui/src/gui_structs/gui_bottom_buttons.rs:185",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Home folder on Windows, where the GTK app tries to create a hard link; HOME is read when it is missing."
+    },
+    {
+      "name": "EUID",
+      "secret": false,
+      "units": [
+        "test_image_perf",
+        "test_read_perf",
+        "krokiet",
+        "czkawka_cli",
+        "czkawka_gui"
+      ],
+      "used_for": [
+        "tests",
+        "prepares"
+      ],
+      "read_in": [
+        "misc/test_image_perf/src/main.rs:178",
+        "misc/test_read_perf/src/main.rs:168",
+        "misc/install_scripts/install_linux.sh:4"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "User number read by the two benchmarks and by the script that installs ffmpeg on Linux, which refuse to run without root; the benchmarks read USER when it is missing."
+    },
+    {
+      "name": "USER",
+      "secret": false,
+      "units": [
+        "test_image_perf",
+        "test_read_perf"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "misc/test_image_perf/src/main.rs:180",
+        "misc/test_read_perf/src/main.rs:170"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "User name the two benchmarks compare with root when EUID is missing."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "units": [
+        "krokiet",
+        "e2e",
+        "cedinia"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "prepares"
+      ],
+      "read_in": [
+        "krokiet/src/macos_path.rs:11",
+        "e2e/src/main.rs:45"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "misc/docker/Dockerfile:10",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "cedinia/TMP_INSTALL.md:8",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "cedinia/TMP_INSTALL.md:9",
+          "how": "reference"
+        }
+      ],
+      "what": "Folders where ffmpeg and ffprobe are searched: on macOS Krokiet adds the Homebrew ones at startup, and the end-to-end runner checks there that its tools are installed."
+    },
+    {
+      "name": "BIN",
+      "secret": false,
+      "units": [
+        "krokiet"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "misc/screens.sh:7",
+      "required": false,
+      "default_in": "misc/screens.sh:7",
+      "set_in": [],
+      "what": "Path of the Krokiet program misc/screens.sh photographs."
+    },
+    {
+      "name": "SCREENS_WIDTH",
+      "secret": false,
+      "units": [
+        "krokiet"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "misc/screens.sh:11",
+      "required": false,
+      "default_in": "misc/screens.sh:11",
+      "set_in": [],
+      "what": "Width of the window in the pictures of misc/screens.sh."
+    },
+    {
+      "name": "SCREENS_HEIGHT",
+      "secret": false,
+      "units": [
+        "krokiet"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "misc/screens.sh:12",
+      "required": false,
+      "default_in": "misc/screens.sh:12",
+      "set_in": [],
+      "what": "Height of the window in the pictures of misc/screens.sh."
+    },
+    {
+      "name": "SCREENS_DISPLAY",
+      "secret": false,
+      "units": [
+        "krokiet"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "misc/screens.sh:13",
+      "required": false,
+      "default_in": "misc/screens.sh:13",
+      "set_in": [],
+      "what": "Number of the virtual display of misc/screens.sh."
+    },
+    {
+      "name": "CARGO_TARGET_DIR",
+      "secret": false,
+      "units": [
+        "krokiet"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "misc/bench_disk_usage_matrix.sh:86",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "misc/bench_disk_usage_matrix.sh:86",
+          "how": "reference"
+        }
+      ],
+      "what": "Build folder of Cargo; the benchmark matrix gives one to each configuration."
+    },
+    {
+      "name": "CARGO_PROFILE_RELEASE_LTO",
+      "secret": false,
+      "units": [
+        "krokiet"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "misc/bench_disk_usage_matrix.sh:68",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "misc/bench_disk_usage_matrix.sh:68",
+          "how": "literal"
+        }
+      ],
+      "what": "Link-time optimization of the release profile, set to fat by one configuration of the benchmark matrix."
+    },
+    {
+      "name": "RUSTUP_TOOLCHAIN",
+      "secret": false,
+      "units": [
+        "test_compilation_speed_size"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "misc/test_compilation_speed_size/src/main.rs:100",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "misc/test_compilation_speed_size/src/main.rs:100",
+          "how": "literal"
+        }
+      ],
+      "what": "Selects the nightly toolchain when the compilation benchmark uses Cranelift."
+    },
+    {
+      "name": "OLLAMA_VULKAN",
+      "secret": false,
+      "units": [
+        "test"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "justfile:618",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "justfile:618",
+          "how": "literal"
+        }
+      ],
+      "what": "Lets Ollama use the graphics card through Vulkan while it downloads the translation model."
+    },
+    {
+      "name": "HSA_OVERRIDE_GFX_VERSION",
+      "secret": false,
+      "units": [
+        "test"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "justfile:618",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "justfile:618",
+          "how": "literal"
+        }
+      ],
+      "what": "Makes the AMD libraries accept the author's graphics card for Ollama."
+    },
+    {
+      "name": "WINEPREFIX",
+      "secret": false,
+      "units": [
+        "krokiet"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/windows.yml:49",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/windows.yml:49",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/windows.yml:68",
+          "how": "reference"
+        }
+      ],
+      "what": "Temporary Wine folder in which the workflow runs rcedit to put the icon in the Windows programs."
+    },
+    {
+      "name": "ARCHNAME",
+      "secret": false,
+      "units": [
+        "czkawka_cli",
+        "krokiet"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/linux.yml:54",
+        ".github/workflows/mac.yml:42"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/linux.yml:24",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/mac.yml:27",
+          "how": "reference"
+        }
+      ],
+      "what": "Name of the architecture in the file names of the Linux and macOS programs."
+    },
+    {
+      "name": "TARGET_DIR",
+      "secret": false,
+      "units": [
+        "czkawka_cli",
+        "krokiet"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/linux.yml:35",
+        ".github/workflows/linux.yml:54"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/linux.yml:25",
+          "how": "reference"
+        }
+      ],
+      "what": "Build folder of the Linux target of the matrix."
+    },
+    {
+      "name": "OUTPUT_NAME",
+      "secret": false,
+      "units": [
+        "czkawka_cli"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/linux.yml:156",
+        ".github/workflows/linux.yml:172",
+        ".github/workflows/linux.yml:180"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/linux.yml:136",
+          "how": "reference"
+        }
+      ],
+      "what": "File name of the static musl czkawka_cli."
+    },
+    {
+      "name": "VERS",
+      "secret": false,
+      "units": [
+        "czkawka_cli",
+        "krokiet",
+        "cedinia"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/linux.yml:105",
+        ".github/workflows/mac.yml:86",
+        ".github/workflows/android.yml:116"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/linux.yml:51",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/linux.yml:71",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/mac.yml:39",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/mac.yml:59",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/android.yml:88",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/android.yml:95",
+          "how": "literal"
+        }
+      ],
+      "what": "The word release or debug in the names of the CI artifacts."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/android.yml:47",
+        ".github/workflows/android.yml:88",
+        ".github/workflows/android.yml:95",
+        ".github/workflows/linux.yml:51",
+        ".github/workflows/linux.yml:71",
+        ".github/workflows/mac.yml:27",
+        ".github/workflows/mac.yml:39",
+        ".github/workflows/mac.yml:59"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": null,
+      "unit": null,
+      "external": "GitHub",
+      "method": "token",
+      "at": ".github/workflows/linux.yml:121",
+      "has": "token:",
+      "account": {
+        "from": "external",
+        "env": [
+          "PAT_REPOSITORY"
+        ],
+        "at": ".github/workflows/linux.yml:121"
+      },
+      "needed_for": [
+        "Nightly release publication",
+        "Cedinia APK build, signing and publication"
+      ],
+      "what": "The release steps write the Nightly GitHub Release and its files with a personal access token kept in the repository secrets.",
+      "note": "The same input is in linux.yml:181, mac.yml:109, windows.yml:105 and android.yml:127."
+    }
+  ],
   "gaps": [
     {
       "class": "no_login",
@@ -2455,31 +6764,31 @@
       "class": "no_ui_tests",
       "unit": "czkawka_gui",
       "what": "Czkawka GTK GUI has no automated UI tests",
-      "why": "czkawka_gui contains only 9 unit tests and is excluded from CI tests"
+      "why": "its 9 tests are unit tests of helper functions, linux.yml:274 excludes the crate from the tests, and e2e/src/scenarios only starts Krokiet"
     },
     {
       "class": "no_ui_tests",
       "unit": "cedinia",
       "what": "Cedinia Android app has no automated Android or desktop UI tests",
-      "why": "cedinia contains only 32 host unit tests and no UI automation harness"
+      "why": "its 32 tests run on the host, e2e/src/scenarios only starts Krokiet, and no test uses adb"
     },
     {
       "class": "no_debug",
       "unit": "krokiet",
       "what": "no interactive debugger launcher is declared for krokiet",
-      "why": "no .vscode/launch.json or gdb/lldb attach config exists; krokiet/README.md:91 documents SLINT_DEBUG_PERFORMANCE for renderer diagnostics and justfile offers parameterized runs/val/valr sanitizer and Valgrind recipes"
+      "why": "no .vscode, .idea, .run or gdb/lldb configuration is tracked; the debug commands listed run it under AddressSanitizer, Valgrind or the Slint overlay"
     },
     {
       "class": "no_debug",
       "unit": "czkawka_gui",
       "what": "no interactive debugger launcher is declared for czkawka_gui",
-      "why": "no .vscode/launch.json or gdb/lldb attach config exists for the legacy GTK4 binary"
+      "why": "no .vscode, .idea, .run or gdb/lldb configuration is tracked; the debug commands listed only run it under AddressSanitizer or Valgrind"
     },
     {
       "class": "no_debug",
       "unit": "czkawka_cli",
       "what": "no interactive debugger launcher is declared for czkawka_cli",
-      "why": "no .vscode/launch.json or gdb/lldb attach config exists; native Rust binaries have no single runtime attach flag"
+      "why": "no .vscode, .idea, .run or gdb/lldb configuration is tracked; the debug commands listed only run it under AddressSanitizer or Valgrind"
     },
     {
       "class": "secret_in_source",
@@ -2490,14 +6799,50 @@
     {
       "class": "secret_in_source",
       "unit": "cedinia",
-      "what": "throwaway local keystore password written in .github/workflows/android.yml:67 and justfile:260",
-      "why": "fallback value written to keystore_pass when Android signing secrets are unset; its value was not copied"
+      "what": "throwaway local keystore password written in .github/workflows/android.yml:67, justfile:186 and justfile:260",
+      "why": "value written to keystore_pass when the Android signing secrets are unset or on a local setup; its value was not copied"
     },
     {
       "class": "other_kind",
       "unit": null,
-      "what": "formatting, linting, benchmarking, profiling, screenshot capture, and release scripts (cargo fmt, cargo clippy, just fix, just clip, just bench, just samply, just heaptrack, just val, just runs, just screens, just translate, just validate_translations, just pack_translations, just change-version, misc/run_checks.sh, misc/cargo/PublishCore.sh, misc/cargo/PublishOther.sh, misc/flathub.sh, misc/pack_all_backends.sh, misc/pack_macos_dmg.sh)",
-      "why": "code quality, profiling, localization, and release automation commands outside the five command kinds"
+      "what": "commands with no kind of their own: format and lint (cargo fmt, cargo clippy, just fix, clip, fixn, misc/run_checks.sh and the Python checkers it runs, misc/ai_translate/validate_charset.py), profilers (just samply, samplyrd, heaptrack, test_heaptrack, llvm_lines, bloat_by_function, bloat_by_crate, dependencies_graph, profiling, timings, time_passes, unused_features), translations (just translate, validate_translations, pack_translations, unpack_translations), checks and helpers (just doctor, upgrade, bench_clean, tags, diffs, cache, configc, configk, android_devices, adb uninstall, misc/gen_android_icons.py, misc/simplify_and_minify_svg.py, misc/remove_comments.py)",
+      "why": "they neither test, start, build, prepare, debug nor deploy a module; test_heaptrack also needs a folder test/ that is not in the repository"
+    },
+    {
+      "class": "external_account_required",
+      "unit": null,
+      "what": "the crates.io credential of cargo publish",
+      "why": "misc/cargo/PublishCore.sh:22 and PublishOther.sh:37 and :42 call cargo publish with no token, and no CARGO_REGISTRY_TOKEN or cargo login is written in the scripts, the justfile, the workflows or the pages: it is the login the maintainer already has on his computer"
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "how the stable GitHub Releases, the Flathub packages and the packages of Homebrew, Debian, the PPA and MSYS2 are published",
+      "why": "every tag_name of the workflows is Nightly, no script creates a version tag or release, misc/flathub.sh only writes the list of crate sources, and the package recipes of the distributors live in their own repositories (czkawka_gui/README.md:47-85)"
+    },
+    {
+      "class": "outside_repository",
+      "unit": ":app",
+      "what": "no command uploads the Android App Bundle to Google Play",
+      "why": "just android_build_aab ends with the copy of cedinia.aab (justfile:570), and cedinia/README.md:17 says there is no distribution on Google Play or F-Droid"
+    },
+    {
+      "class": "not_established",
+      "unit": "czkawka_gui",
+      "what": "the documented start with --features \"heif,libavif\" (czkawka_gui/README.md:106 and :117) and the libraries to install for it (czkawka_gui/README.md:103) are left out",
+      "why": "czkawka_gui/Cargo.toml:46-50 declares only default and xdg_portal_trash, so Cargo would refuse those features: the page is older than the manifest"
+    },
+    {
+      "class": "not_started",
+      "unit": "test_read_perf",
+      "what": "no command builds or runs this benchmark",
+      "why": "no recipe, workflow or page names it, and it reads a folder of the author's computer written in misc/test_read_perf/src/main.rs:13"
+    },
+    {
+      "class": "not_started",
+      "unit": "add_icon_exe",
+      "what": "no command builds or runs this helper",
+      "why": "only its Cargo.toml is tracked, with no source file, and the Windows workflow puts the icon with rcedit instead (.github/workflows/windows.yml:50)"
     }
   ]
 }

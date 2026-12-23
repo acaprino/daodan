@@ -23,15 +23,12 @@
         "reflex",
         "agno",
         "google-genai",
-        "google-generativeai",
         "pgvector",
         "postgresql",
         "psycopg",
         "sqlalchemy",
         "pypdf",
         "duckduckgo-search",
-        "qdrant-client",
-        "beautifulsoup4",
         "react-loading-icons",
         "uv",
         "docker"
@@ -74,9 +71,7 @@
         "reflex",
         "agno",
         "google-genai",
-        "google-generativeai",
         "yfinance",
-        "duckduckgo-search",
         "react-loading-icons",
         "uv"
       ],
@@ -90,7 +85,7 @@
         "declared_in": ".github/workflows/export.yml:43"
       },
       "runnable": true,
-      "description": "Reflex web app with an Agno agent on Gemini that analyses stocks from Yahoo Finance data and web search.",
+      "description": "Reflex web app with an Agno agent on Gemini that analyses stocks from Yahoo Finance data.",
       "category": "module",
       "kind": "app",
       "surfaces": [
@@ -121,9 +116,6 @@
         "langchain-ollama",
         "ollama",
         "playwright",
-        "react",
-        "chakra-ui",
-        "next-themes",
         "uv"
       ],
       "start": {
@@ -208,9 +200,6 @@
         "embedchain",
         "ollama",
         "chromadb",
-        "react",
-        "chakra-ui",
-        "next-themes",
         "react-loading-icons",
         "uv"
       ],
@@ -295,9 +284,6 @@
         "ollama",
         "llamaindex",
         "huggingface",
-        "react",
-        "chakra-ui",
-        "next-themes",
         "react-loading-icons",
         "uv"
       ],
@@ -338,9 +324,6 @@
         "python",
         "reflex",
         "google-generativeai",
-        "phidata",
-        "duckduckgo-search",
-        "agno",
         "tailwind",
         "uv"
       ],
@@ -354,7 +337,7 @@
         "declared_in": ".github/workflows/export.yml:43"
       },
       "runnable": true,
-      "description": "Reflex web app that answers questions on an uploaded video with a Gemini agent that also searches the web.",
+      "description": "Reflex web app that uploads a video and shows the description Gemini writes of it.",
       "category": "module",
       "kind": "app",
       "surfaces": [
@@ -381,7 +364,6 @@
         "python",
         "reflex",
         "phidata",
-        "agno",
         "google-generativeai",
         "duckduckgo-search",
         "pillow",
@@ -511,7 +493,7 @@
       ],
       "start": {
         "command": "reflex run",
-        "declared_in": null,
+        "declared_in": "rag_app/rxconfig.py:3",
         "port": null
       },
       "build": {
@@ -519,7 +501,7 @@
         "declared_in": ".github/workflows/export.yml:43"
       },
       "runnable": true,
-      "description": "Reflex chat web app on Google Gemini.",
+      "description": "Reflex web app with a fitness profile form and a Google Gemini chat that takes the profile into account.",
       "category": "module",
       "kind": "app",
       "surfaces": [
@@ -545,7 +527,6 @@
       "technologies": [
         "python",
         "reflex",
-        "agno",
         "llamaindex",
         "docling",
         "ollama",
@@ -589,7 +570,6 @@
         "agentic_rag/chat/components/chat.py::get_agentic_rag_agent",
         "ai_stock_analyst_agent/agent/agent.py::State._create_agent",
         "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py::State.analyze_video",
-        "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent_agno.py::State.analyze_video",
         "multi_modal_medical_agent/agent/agent.py::MedicalState.medical_agent",
         "open_deep_researcher/researcher/researcher.py::call_google_gemini",
         "rag_app/rag_app/rag/state.py::State.send_message_to_chat"
@@ -637,13 +617,11 @@
       "type": "servizio o API",
       "declared_in": [
         "agentic_rag/requirements.txt:5",
-        "multi_modal_ai_agent/requirements.txt:4",
         "multi_modal_medical_agent/requirements.txt:4",
         "news_agent/requirements.txt:3"
       ],
       "used_by": [
         "agentic_rag/chat/components/chat.py::get_agentic_rag_agent",
-        "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent_agno.py::State.analyze_video",
         "multi_modal_medical_agent/agent/agent.py::MedicalState.medical_agent",
         "news_agent/news_agent/news_agent.py::fetch_latest_news"
       ]
@@ -668,7 +646,8 @@
       ],
       "used_by": [
         "chat_with_github/chat/chat.py::State.get_loader",
-        "chat_with_github/chat/chat.py::State.handle_repo_input"
+        "chat_with_github/chat/chat.py::State.handle_repo_input",
+        "news_agent/requirements.txt"
       ]
     },
     {
@@ -737,7 +716,7 @@
     },
     {
       "registry": "docker-hub",
-      "type": "servizio o API",
+      "type": "altro",
       "declared_in": [
         "agentic_rag/README.md:52"
       ],
@@ -1100,6 +1079,14 @@
       },
       {
         "module": "deepseek_r1_chatui",
+        "label": "New chat name",
+        "in": "deepseek_r1_chatui/chat/components/navbar.py",
+        "at": "deepseek_r1_chatui/chat/components/navbar.py:69",
+        "handler": "deepseek_r1_chatui/chat/state.py::State",
+        "does": "updates new_chat_name via Reflex auto-setter"
+      },
+      {
+        "module": "deepseek_r1_chatui",
         "label": "Select chat",
         "in": "deepseek_r1_chatui/chat/components/navbar.py",
         "at": "deepseek_r1_chatui/chat/components/navbar.py:15",
@@ -1153,6 +1140,14 @@
         "at": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:126",
         "handler": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py::State.handle_upload",
         "does": "saves an uploaded video file to Reflex upload storage"
+      },
+      {
+        "module": "multi_modal_ai_agent",
+        "label": "Question textarea",
+        "in": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py",
+        "at": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py:147",
+        "handler": "multi_modal_ai_agent/multi_modal_agent/multi_modal_agent.py::State",
+        "does": "updates question via Reflex auto-setter"
       },
       {
         "module": "multi_modal_ai_agent",
@@ -1227,11 +1222,27 @@
       },
       {
         "module": "rag_app",
+        "label": "Height, weight and age inputs",
+        "in": "rag_app/rag_app/rag/shared/profile.py",
+        "at": "rag_app/rag_app/rag/shared/profile.py:13",
+        "handler": "rag_app/rag_app/rag/state.py::State",
+        "does": "update height, weight and age via Reflex auto-setters"
+      },
+      {
+        "module": "rag_app",
         "label": "Profile dropdowns",
         "in": "rag_app/rag_app/rag/shared/profile_components.py",
         "at": "rag_app/rag_app/rag/shared/profile_components.py:44",
         "handler": "rag_app/rag_app/rag/state.py::State.set_profile_stats",
         "does": "stores physical stats and lifestyle selections into State.data"
+      },
+      {
+        "module": "rag_app",
+        "label": "Prompt input",
+        "in": "rag_app/rag_app/rag/shared/chat.py",
+        "at": "rag_app/rag_app/rag/shared/chat.py:38",
+        "handler": "rag_app/rag_app/rag/state.py::State",
+        "does": "updates prompt via Reflex auto-setter"
       },
       {
         "module": "rag_app",
@@ -1386,7 +1397,7 @@
   ],
   "external_calls": [
     {
-      "caller": "agentic_rag/chat/components/chat.py:52",
+      "caller": "agentic_rag/chat/components/chat.py:247",
       "to": "geminiai",
       "what": "GeminiEmbedder generates embeddings for PDF chunks",
       "used_by": [
@@ -1655,7 +1666,7 @@
     },
     "chroma/chat_with_github": {
       "node_type": "filesystem",
-      "kind": "embedded ChromaDB vector store in temporary directory",
+      "kind": "embedded ChromaDB vector store in temporary directory, one for all the sessions of the server",
       "declared_in": [
         "chat_with_github/chat/chat.py:55",
         "chat_with_github/chat/chat.py:77"
@@ -1682,7 +1693,7 @@
     },
     "chroma/chat_with_pdf_locally": {
       "node_type": "filesystem",
-      "kind": "embedded ChromaDB vector store in temporary directory",
+      "kind": "embedded ChromaDB vector store in temporary directory, one for all the sessions of the server",
       "declared_in": [
         "chat_with_pdf_locally/chat/components/chat.py:74",
         "chat_with_pdf_locally/chat/components/chat.py:92"
@@ -1766,7 +1777,7 @@
     },
     "memory/rag_with_docling_file_cache": {
       "node_type": "entità",
-      "kind": "in-memory dict caching LlamaIndex query engines by session and filename",
+      "kind": "in-memory dict of the session caching LlamaIndex query engines by file name",
       "declared_in": [
         "rag_with_docling/chat/chat.py:88"
       ],
@@ -1775,6 +1786,19 @@
       ],
       "reads": [
         "rag_with_docling/chat/chat.py::State.handle_upload"
+      ]
+    },
+    "memory/deepseek_r1_rag_query_engine": {
+      "node_type": "entità",
+      "kind": "in-memory LlamaIndex query engine over the vector index of the first uploaded PDF",
+      "declared_in": [
+        "deepseek_r1_rag/chat/components/chat.py:83"
+      ],
+      "writes": [
+        "deepseek_r1_rag/chat/components/chat.py::State.setup_llamaindex"
+      ],
+      "reads": [
+        "deepseek_r1_rag/chat/components/chat.py::State.process_question"
       ]
     }
   },
@@ -1799,7 +1823,8 @@
       ],
       "reads": [
         "multi_modal_medical_agent/agent/agent.py:86",
-        "multi_modal_medical_agent/agent/agent.py:88"
+        "multi_modal_medical_agent/agent/agent.py:88",
+        "multi_modal_medical_agent/agent/agent.py:10"
       ],
       "note": "also read implicitly inside google-genai, google-generativeai, and Agno Gemini clients"
     },
@@ -1809,7 +1834,8 @@
         "chat_with_github/chat/chat.py:10"
       ],
       "reads": [
-        "chat_with_github/chat/chat.py:90"
+        "chat_with_github/chat/chat.py:90",
+        "chat_with_github/chat/chat.py:10"
       ]
     },
     {
@@ -1818,7 +1844,8 @@
         "rag_app/rag_app/rag/state.py:7"
       ],
       "reads": [
-        "rag_app/rag_app/rag/state.py:8"
+        "rag_app/rag_app/rag/state.py:8",
+        "rag_app/rag_app/rag/state.py:7"
       ],
       "note": "Gemini API key name specific to rag_app"
     },
@@ -1830,7 +1857,7 @@
       "reads": [
         "news_agent/news_agent/news_agent.py:14"
       ],
-      "note": "defined in tracked news_agent/.env (values not read) and loaded by load_dotenv for OpenAI Swarm"
+      "note": "set in the tracked news_agent/.env, loaded by load_dotenv and read by the OpenAI client inside Swarm; it points at the OpenAI-compatible endpoint of the local Ollama, http://localhost:11434/v1"
     },
     {
       "key": "OPENAI_API_KEY",
@@ -1840,7 +1867,7 @@
       "reads": [
         "news_agent/news_agent/news_agent.py:14"
       ],
-      "note": "defined in tracked news_agent/.env (values not read) and loaded by load_dotenv for OpenAI Swarm"
+      "note": "set in the tracked news_agent/.env, loaded by load_dotenv and read by the OpenAI client inside Swarm"
     },
     {
       "key": "db_url",
@@ -1926,6 +1953,62 @@
         "browser_use_locally/rxconfig.py:4"
       ],
       "reads": []
+    },
+    {
+      "key": "app_name",
+      "kind": "Reflex config constant",
+      "declared_in": [
+        "agentic_rag/rxconfig.py:5",
+        "ai_stock_analyst_agent/rxconfig.py:5",
+        "browser_use_locally/rxconfig.py:4",
+        "chat_with_github/rxconfig.py:5",
+        "chat_with_pdf_locally/rxconfig.py:5",
+        "deepseek_r1_chatui/rxconfig.py:5",
+        "deepseek_r1_rag/rxconfig.py:5",
+        "multi_modal_ai_agent/rxconfig.py:4",
+        "multi_modal_medical_agent/rxconfig.py:5",
+        "news_agent/rxconfig.py:5",
+        "open_deep_researcher/rxconfig.py:5",
+        "rag_app/rxconfig.py:4",
+        "rag_with_docling/rxconfig.py:5"
+      ],
+      "reads": [],
+      "note": "names the package whose module of the same name Reflex loads; in multi_modal_ai_agent it selects multi_modal_agent.py and leaves multi_modal_agent_agno.py out"
+    },
+    {
+      "key": "base_url",
+      "kind": "literal constant",
+      "value": "http://localhost:11434",
+      "declared_in": [
+        "chat_with_github/chat/chat.py:74",
+        "chat_with_github/chat/chat.py:82",
+        "chat_with_pdf_locally/chat/components/chat.py:89",
+        "chat_with_pdf_locally/chat/components/chat.py:97"
+      ],
+      "reads": [],
+      "note": "address of the local Ollama given to EmbedChain for the model and the embedder; no variable changes it"
+    },
+    {
+      "key": "HOSTING_REPOSITORY_DISPATCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "chat_with_pdf_locally/.github/workflows/repository_dispatch.yml:13",
+        "deepseek_r1_chatui/.github/workflows/repository_dispatch.yml:13"
+      ],
+      "reads": [
+        "chat_with_pdf_locally/.github/workflows/repository_dispatch.yml:13",
+        "deepseek_r1_chatui/.github/workflows/repository_dispatch.yml:13"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/export.yml:23"
+      ],
+      "reads": [
+        ".github/workflows/export.yml:23"
+      ]
     }
   ],
   "gaps": [
@@ -1936,10 +2019,6 @@
     {
       "what": "none of the 13 apps contains any automated unit, integration, or UI test files",
       "class": "no_tests"
-    },
-    {
-      "what": "values of news_agent/.env were not read, only its variable names OPENAI_BASE_URL and OPENAI_API_KEY",
-      "class": "environment_file"
     },
     {
       "what": "agentic_rag/chat/components/chat.py:25 embeds default PostgreSQL credentials in db_url instead of reading an environment variable",
@@ -1958,7 +2037,7 @@
       "class": "note"
     },
     {
-      "what": "dead code never imported or rendered: deepseek_r1_chatui/chat/components/modal.py, rag_app/rag_app/rag/shared/navigation.py, multi_modal_ai_agent/multi_modal_agent/multi_modal_agent_agno.py, and excel_preview/reset_chat in rag_with_docling/chat/chat.py:185,228",
+      "what": "dead code never imported or rendered: deepseek_r1_chatui/chat/components/modal.py, rag_app/rag_app/rag/shared/navigation.py, multi_modal_ai_agent/multi_modal_agent/multi_modal_agent_agno.py, and excel_preview/reset_chat in rag_with_docling/chat/chat.py:185,228; assets/chakra_color_mode_provider.js in browser_use_locally, chat_with_pdf_locally and deepseek_r1_rag, which imports @chakra-ui/react and next-themes and is referenced nowhere",
       "class": "no_caller_in_repository"
     },
     {
@@ -1966,11 +2045,11 @@
       "class": "note"
     },
     {
-      "what": "unused manifest dependencies (qdrant-client, bs4 in agentic_rag; duckduckgo-search in ai_stock_analyst_agent; phidata, duckduckgo-search in multi_modal_ai_agent; agno in multi_modal_medical_agent and rag_with_docling) and undeclared direct imports (pandas in rag_with_docling/chat/chat.py:5; agno in multi_modal_ai_agent/multi_modal_agent/multi_modal_agent_agno.py:3)",
+      "what": "unused manifest dependencies (qdrant-client, bs4 in agentic_rag; google-generativeai in agentic_rag and ai_stock_analyst_agent, whose code imports only Agno; duckduckgo-search in ai_stock_analyst_agent; phidata, and duckduckgo-search outside the unwired Agno variant, in multi_modal_ai_agent; agno in multi_modal_medical_agent and rag_with_docling) and undeclared direct imports (pandas in rag_with_docling/chat/chat.py:5; agno in multi_modal_ai_agent/multi_modal_agent/multi_modal_agent_agno.py:3)",
       "class": "dependency_outside_manifest"
     },
     {
-      "what": "six apps declare a custom Reflex component LoadingIcon referencing the npm package react-loading-icons without any package.json in the repository",
+      "what": "seven apps declare a custom Reflex component LoadingIcon referencing the npm package react-loading-icons without any package.json in the repository",
       "class": "dependency_outside_manifest"
     },
     {
@@ -1978,8 +2057,28 @@
       "class": "note"
     },
     {
-      "what": "running the apps end-to-end requires live external APIs (Gemini AI, GitHub, SerpApi, Jina Reader, DuckDuckGo, Yahoo Finance) and local services (Ollama with pulled models, PostgreSQL+pgvector container, Playwright browser binaries)",
+      "what": "running the apps end-to-end requires live external APIs (Gemini AI, GitHub, SerpApi, Jina Reader, DuckDuckGo, Yahoo Finance, Hugging Face) and local services (Ollama with pulled models, PostgreSQL+pgvector container, Playwright browser binaries)",
       "class": "needs_live_service"
+    },
+    {
+      "what": "no app has a lockfile and only reflex and langchain-ollama carry a version, so the versions of Agno, Phidata, EmbedChain, LlamaIndex, browser-use and the Gemini SDKs, and what they do by themselves, depend on the day of the installation",
+      "class": "no_lockfile"
+    },
+    {
+      "what": "schema of the Agentic RAG vector table: agentic_rag/README.md:71 creates pdf_documents_v2 with no schema name, while agentic_rag/chat/components/chat.py:51 opens it in the schema ai. Whether the two are the same table depends on the schemas of the agnohq/pgvector:16 image and on what the unpinned Agno creates by itself: only a run tells.",
+      "class": "not_established"
+    },
+    {
+      "what": "what the browser receives of the medical agent: multi_modal_medical_agent/agent/agent.py:84-91 returns the Phidata Agent, built with the Gemini API key, from a public computed variable of the Reflex state. Whether Reflex sends it to the page, and with which fields, or fails to serialize it depends on Reflex 0.7.11 and is not visible in the source.",
+      "class": "framework_behaviour"
+    },
+    {
+      "what": "where Reflex keeps the state of a session (chats, watchlist, fitness profile, indexed file names) and for how long: only browser_use_locally/rxconfig.py:4 chooses a state manager, in memory; the other 12 rxconfig.py choose none, so it is the default of the installed Reflex, and stores lists only what the code itself writes",
+      "class": "framework_behaviour"
+    },
+    {
+      "what": "open_deep_researcher/README.md:12-13 promises concurrent requests and links without repeats, while open_deep_researcher/researcher/researcher.py:253,268 awaits them one at a time and lines 255-258 add the whole result list again for each of its links until ten are collected, with nothing that removes repeats",
+      "class": "note"
     }
   ]
 }

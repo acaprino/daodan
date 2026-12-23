@@ -47,8 +47,7 @@
         "zxcvbn-core",
         "wmi",
         "ldap",
-        "win32",
-        "protobuf"
+        "win32"
       ],
       "start": {
         "command": "mRemoteNG\\bin\\x64\\Debug\\mRemoteNG.exe",
@@ -179,9 +178,7 @@
         "nsubstitute",
         "coverlet",
         "microsoft-testing-platform",
-        "sqlite",
-        "bouncycastle",
-        "opentelemetry"
+        "sqlite"
       ],
       "test": {
         "command": "dotnet test mRemoteNGTests/mRemoteNGTests.csproj",
@@ -343,7 +340,7 @@
         "aws-ec2"
       ],
       "runnable": false,
-      "description": "mRemoteNG plugin that imports AWS EC2 instances as connections.",
+      "description": "mRemoteNG plugin that resolves a connection's hostname from an AWS EC2 instance before connecting.",
       "category": "module",
       "kind": "plugin",
       "surfaces": []
@@ -403,7 +400,7 @@
         "dns"
       ],
       "runnable": false,
-      "description": "mRemoteNG plugin that resolves and connects to one of several addresses of a host.",
+      "description": "mRemoteNG plugin that stores a hostname and an IP address for one connection and picks which one to connect to, with an optional DNS check.",
       "category": "module",
       "kind": "plugin",
       "surfaces": []
@@ -477,6 +474,31 @@
       "description": "NUnit tests of the MultiAddress plugin.",
       "category": "support",
       "kind": "test",
+      "surfaces": []
+    },
+    {
+      "name": null,
+      "root": "mRemoteNGDocumentation",
+      "tool": "pip",
+      "manifest": "mRemoteNGDocumentation/requirements.txt",
+      "lockfile": null,
+      "languages": [
+        "restructuredtext",
+        "python",
+        "css"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "python",
+        "sphinx",
+        "sphinx-rtd-theme",
+        "restructuredtext",
+        "readthedocs"
+      ],
+      "runnable": false,
+      "description": "Sphinx site with the user documentation of mRemoteNG, built by Read the Docs; its requirements.txt is empty.",
+      "category": "support",
+      "kind": "docs",
       "surfaces": []
     }
   ],
@@ -603,28 +625,28 @@
     {
       "from": "mRemoteNG",
       "to": "mRemoteNG.Plugins.PortScan",
-      "kind": "build-dependency",
+      "kind": "embeds",
       "declared_in": "mRemoteNG/Plugins/PluginService.cs:152",
       "via": "runtime_plugin_load"
     },
     {
       "from": "mRemoteNG",
       "to": "mRemoteNG.Plugins.AWS",
-      "kind": "build-dependency",
+      "kind": "embeds",
       "declared_in": "mRemoteNG/Plugins/PluginService.cs:152",
       "via": "runtime_plugin_load"
     },
     {
       "from": "mRemoteNG",
       "to": "mRemoteNG.Plugins.SshTransfer",
-      "kind": "build-dependency",
+      "kind": "embeds",
       "declared_in": "mRemoteNG/Plugins/PluginService.cs:152",
       "via": "runtime_plugin_load"
     },
     {
       "from": "mRemoteNG",
       "to": "mRemoteNG.Plugins.MultiAddress",
-      "kind": "build-dependency",
+      "kind": "embeds",
       "declared_in": "mRemoteNG/Plugins/PluginService.cs:152",
       "via": "runtime_plugin_load"
     }
@@ -668,7 +690,7 @@
       "declared_in": [
         "mRemoteNG/mRemoteNG.csproj:138",
         "mRemoteNG/Config/UserProfiles/SqliteUserProfileStore.cs:18",
-        "mRemoteNG/Config/Settings/Store/SettingsStoreInitializer.cs:22"
+        "mRemoteNG/Config/Settings/OptionsRepositoryManager.cs:44"
       ],
       "used_by": [
         "mRemoteNG/Config/UserProfiles/SqliteUserProfileStore.cs::SqliteUserProfileStore.Authenticate",
@@ -687,7 +709,7 @@
       ],
       "used_by": [
         "mRemoteNG/Config/Serializers/MiscSerializers/ActiveDirectoryDeserializer.cs::ActiveDirectoryDeserializer.ImportComputers",
-        "mRemoteNG/Tools/ADhelper.cs::AdHelper"
+        "mRemoteNG/Tools/ADhelper.cs::AdHelper.GetChildEntries"
       ]
     },
     {
@@ -734,7 +756,7 @@
       "registry": "hashicorp_vault",
       "type": "servizio o API",
       "declared_in": [
-        "ExternalConnectors/ExternalConnectors.csproj:22",
+        "ExternalConnectors/ExternalConnectors.csproj:23",
         "ExternalConnectors/VO/VaultOpenbao.cs:29"
       ],
       "used_by": [
@@ -749,7 +771,7 @@
       "registry": "aws.ec2",
       "type": "servizio o API",
       "declared_in": [
-        "ExternalConnectors/ExternalConnectors.csproj:19",
+        "ExternalConnectors/ExternalConnectors.csproj:20",
         "ExternalConnectors/AWS/EC2FetchDataService.cs:40"
       ],
       "used_by": [
@@ -790,16 +812,28 @@
         "mRemoteNG/Connection/Protocol/RDP/RdpProtocol.cs:232",
         "mRemoteNG/Connection/Protocol/PuttyBase.cs:621",
         "mRemoteNG/Connection/Protocol/VNC/Connection.Protocol.VNC.cs:66",
-        "mRemoteNG/Connection/Protocol/Http/Connection.Protocol.HTTPBase.cs:129",
+        "mRemoteNG/Connection/Protocol/Http/Connection.Protocol.HTTPBase.cs:168",
         "mRemoteNG.Plugins.SshTransfer/SecureTransferService.cs:46",
-        "mRemoteNG.Plugins.PortScan/PortScanService.cs:32",
-        "mRemoteNG/Tools/WakeOnLan.cs:91"
+        "mRemoteNG.Plugins.PortScan/PortScanService.cs:217",
+        "mRemoteNG/Tools/WakeOnLan.cs:92",
+        "mRemoteNG/Connection/Protocol/Terminal/Connection.Protocol.Terminal.cs:77",
+        "mRemoteNG/Connection/Protocol/PowerShell/Connection.Protocol.PowerShell.cs:198",
+        "mRemoteNG/Connection/Protocol/AnyDesk/ProtocolAnyDesk.cs:299",
+        "mRemoteNG/UI/Window/ConfigWindow.cs:605"
       ],
       "used_by": [
         "mRemoteNG/Connection/ConnectionInitiator.cs::ConnectionInitiator.OpenConnection",
         "mRemoteNG.Plugins.SshTransfer/SecureTransferService.cs::SecureTransferService.Upload",
         "mRemoteNG.Plugins.PortScan/PortScanService.cs::PortScanService.ScanAsync",
-        "mRemoteNG/Tools/WakeOnLan.cs::WakeOnLan"
+        "mRemoteNG/Tools/WakeOnLan.cs::WakeOnLan.Send",
+        "mRemoteNG/UI/Window/ConfigWindow.cs::ConfigWindow.CheckHostAlive",
+        "mRemoteNG/Connection/Protocol/RDP/RdpProtocol.cs::RdpProtocol.Connect",
+        "mRemoteNG/Connection/Protocol/PuttyBase.cs::PuttyBase.Connect",
+        "mRemoteNG/Connection/Protocol/VNC/Connection.Protocol.VNC.cs::ProtocolVNC.Connect",
+        "mRemoteNG/Connection/Protocol/Http/Connection.Protocol.HTTPBase.cs::HTTPBase.Connect",
+        "mRemoteNG/Connection/Protocol/Terminal/Connection.Protocol.Terminal.cs::ProtocolTerminal.Connect",
+        "mRemoteNG/Connection/Protocol/PowerShell/Connection.Protocol.PowerShell.cs::ProtocolPowerShell.Connect",
+        "mRemoteNG/Connection/Protocol/AnyDesk/ProtocolAnyDesk.cs::ProtocolAnyDesk.StartAnydeskWithPassword"
       ]
     },
     {
@@ -807,11 +841,19 @@
       "type": "servizio o API",
       "declared_in": [
         ".github/workflows/Build_mR-NB.yml:396",
-        "mRemoteNG/UI/Forms/FrmAbout.cs:78"
+        "mRemoteNG/UI/Forms/FrmAbout.cs:78",
+        "Tools/github_functions.ps1:1",
+        ".github/workflows/add_PR_2_chlog.yml:128",
+        ".github/workflows/filter-links.yml:36"
       ],
       "used_by": [
         ".github/workflows/Build_mR-NB.yml",
-        "mRemoteNG/UI/Forms/FrmAbout.cs::frmAbout"
+        "mRemoteNG/UI/Forms/FrmAbout.cs::frmAbout",
+        ".github/workflows/add_PR_2_chlog.yml",
+        ".github/workflows/filter-links.yml",
+        "Tools/github_functions.ps1",
+        "Tools/create_upg_chk_files.ps1",
+        "Tools/update_and_upload_website_release_json_file.ps1"
       ]
     },
     {
@@ -867,6 +909,17 @@
         "mRemoteNG/App/Checks/InternetConnection.cs"
       ],
       "url": "https://www.microsoft.com"
+    },
+    {
+      "name": "Code signing timestamp server",
+      "type": "servizio o API",
+      "url": "http://timestamp.verisign.com/scripts/timstamp.dll",
+      "declared_in": [
+        "Tools/sign_binaries.ps1:30"
+      ],
+      "used_by": [
+        "Tools/sign_binaries.ps1"
+      ]
     }
   ],
   "entry_points": {
@@ -1010,6 +1063,12 @@
         "symbol": "mRemoteNG.Plugins.SshTransfer/SshTransferControl.cs::SshTransferControl",
         "at": "mRemoteNG.Plugins.SshTransfer/SshTransferPlugin.cs:44",
         "kind": "plugin_tool_window"
+      },
+      {
+        "module": "mRemoteNG",
+        "symbol": "mRemoteNG/UI/Forms/FrmAbout.cs::frmAbout",
+        "at": "mRemoteNG/UI/Forms/FrmAbout.cs:18",
+        "kind": "dock_window"
       }
     ],
     "plugin": [
@@ -1143,6 +1202,34 @@
         "in": "mRemoteNG.Plugins.SshTransfer/SshTransferControl.cs",
         "at": "mRemoteNG.Plugins.SshTransfer/SshTransferControl.cs:207",
         "does": "uploads a local file to a remote SSH server via SecureTransferService"
+      },
+      {
+        "module": "mRemoteNG",
+        "label": "Wake up (Wake-on-LAN)",
+        "in": "mRemoteNG/UI/Controls/ConnectionContextMenu.cs",
+        "at": "mRemoteNG/UI/Controls/ConnectionContextMenu.cs:932",
+        "does": "sends a Wake-on-LAN packet to the connection's MAC address"
+      },
+      {
+        "module": "mRemoteNG",
+        "label": "Import from PuTTY",
+        "in": "mRemoteNG/UI/Controls/ConnectionContextMenu.cs",
+        "at": "mRemoteNG/UI/Controls/ConnectionContextMenu.cs:1029",
+        "does": "imports the PuTTY sessions saved in the Windows Registry"
+      },
+      {
+        "module": "mRemoteNG",
+        "label": "Import from Remote Desktop Manager",
+        "in": "mRemoteNG/UI/Controls/ConnectionContextMenu.cs",
+        "at": "mRemoteNG/UI/Controls/ConnectionContextMenu.cs:1040",
+        "does": "imports a CSV file exported by Remote Desktop Manager"
+      },
+      {
+        "module": "mRemoteNG",
+        "label": "Launch PuTTY",
+        "in": "mRemoteNG/UI/Forms/OptionsPages/AdvancedPage.cs",
+        "at": "mRemoteNG/UI/Forms/OptionsPages/AdvancedPage.cs:164",
+        "does": "starts PuTTY to edit its saved sessions"
       }
     ],
     "scheduled": [
@@ -1163,6 +1250,12 @@
         "symbol": "mRemoteNG/App/Startup.cs::Startup.CheckForUpdate",
         "at": "mRemoteNG/App/Startup.cs:80",
         "interval": "CheckForUpdatesFrequencyDays startup check"
+      },
+      {
+        "module": "mRemoteNG",
+        "symbol": "mRemoteNG/Connection/Protocol/RDP/RdpProtocol.cs::RdpProtocol.tmrReconnect_Elapsed",
+        "at": "mRemoteNG/Connection/Protocol/RDP/RdpProtocol.cs:1186",
+        "interval": "5000ms timer while a disconnected RDP session waits to reconnect"
       }
     ],
     "event": [
@@ -1183,6 +1276,12 @@
         "symbol": "mRemoteNG/App/ProgramRoot.cs::ProgramRoot.OnAssemblyResolve",
         "at": "mRemoteNG/App/ProgramRoot.cs:166",
         "kind": "assembly_resolve_hook"
+      },
+      {
+        "module": "mRemoteNG",
+        "symbol": "mRemoteNG/Connection/Protocol/PuttyBase.cs::PuttyBase.ServePasswordAsync",
+        "at": "mRemoteNG/Connection/Protocol/PuttyBase.cs:377",
+        "kind": "named_pipe_server"
       }
     ],
     "custom_action": [
@@ -1234,7 +1333,7 @@
         "module": "mRemoteNGTests",
         "at": "mRemoteNGTests/App/ProgramRootTests.cs:8",
         "runner": "nunit",
-        "note": "representative of 188 test files under mRemoteNGTests/"
+        "note": "representative of 189 test files under mRemoteNGTests/"
       },
       {
         "module": "mRemoteNGSpecs",
@@ -1344,7 +1443,7 @@
       "caller": "ExternalConnectors/VO/VaultOpenbao.cs::VaultOpenbao.ReadPasswordRDP",
       "at": "ExternalConnectors/VO/VaultOpenbao.cs:85",
       "protocol": "HTTPS",
-      "what": "reads KV v2 or dynamic/static OpenLDAP credentials via VaultSharp",
+      "what": "reads the RDP password from a KV v2 secret",
       "to": "Vault / OpenBao"
     },
     {
@@ -1405,14 +1504,14 @@
     },
     {
       "caller": "mRemoteNG/Connection/Protocol/Http/Connection.Protocol.HTTPBase.cs::HTTPBase.Connect",
-      "at": "mRemoteNG/Connection/Protocol/Http/Connection.Protocol.HTTPBase.cs:129",
+      "at": "mRemoteNG/Connection/Protocol/Http/Connection.Protocol.HTTPBase.cs:168",
       "protocol": "HTTP/HTTPS",
-      "what": "navigates embedded WebView2 browser tab to remote web endpoint",
+      "what": "navigates the embedded WebView2 browser to the remote web endpoint (line 173 does it with the Internet Explorer control)",
       "to": "Remote Hosts"
     },
     {
-      "caller": "mRemoteNG/Tools/WakeOnLan.cs::WakeOnLan",
-      "at": "mRemoteNG/Tools/WakeOnLan.cs:91",
+      "caller": "mRemoteNG/Tools/WakeOnLan.cs::WakeOnLan.Send",
+      "at": "mRemoteNG/Tools/WakeOnLan.cs:92",
       "protocol": "UDP broadcast",
       "what": "broadcasts Wake-on-LAN magic packet",
       "to": "Remote Hosts"
@@ -1420,15 +1519,15 @@
     {
       "caller": "mRemoteNG.Plugins.SshTransfer/SecureTransferService.cs::SecureTransferService.Connect",
       "at": "mRemoteNG.Plugins.SshTransfer/SecureTransferService.cs:46",
-      "protocol": "SCP/SFTP",
-      "what": "connects SSH.NET client to upload local files",
+      "protocol": "SCP",
+      "what": "connects the SSH.NET SCP client to the SSH host",
       "to": "Remote Hosts"
     },
     {
-      "caller": "mRemoteNG.Plugins.PortScan/PortScanService.cs::PortScanService.ScanAsync",
-      "at": "mRemoteNG.Plugins.PortScan/PortScanService.cs:32",
+      "caller": "mRemoteNG.Plugins.PortScan/PortScanService.cs::PortScanService.IsPortOpenAsync",
+      "at": "mRemoteNG.Plugins.PortScan/PortScanService.cs:217",
       "protocol": "TCP",
-      "what": "probes target IP ranges for open remote-management ports",
+      "what": "opens a TCP connection to each address and port of the scan started by ScanAsync",
       "to": "Remote Hosts"
     },
     {
@@ -1444,6 +1543,260 @@
       "protocol": "HTTPS",
       "what": "publishes combined nightly ZIP release via softprops/action-gh-release",
       "to": "GitHub"
+    },
+    {
+      "caller": "mRemoteNG.Plugins.SshTransfer/SecureTransferService.cs::SecureTransferService.Connect",
+      "at": "mRemoteNG.Plugins.SshTransfer/SecureTransferService.cs:51",
+      "protocol": "SFTP",
+      "what": "connects the SSH.NET SFTP client to the SSH host",
+      "to": "Remote Hosts"
+    },
+    {
+      "caller": "mRemoteNG.Plugins.SshTransfer/SecureTransferService.cs::SecureTransferService.Upload",
+      "at": "mRemoteNG.Plugins.SshTransfer/SecureTransferService.cs:74",
+      "protocol": "SCP",
+      "what": "uploads the chosen local file to the destination path",
+      "to": "Remote Hosts"
+    },
+    {
+      "caller": "mRemoteNG.Plugins.SshTransfer/SecureTransferService.cs::SecureTransferService.Upload",
+      "at": "mRemoteNG.Plugins.SshTransfer/SecureTransferService.cs:83",
+      "protocol": "SFTP",
+      "what": "uploads the chosen local file to the destination path",
+      "to": "Remote Hosts"
+    },
+    {
+      "caller": "mRemoteNG.Plugins.PortScan/PortScanService.cs::PortScanService.PingAsync",
+      "at": "mRemoteNG.Plugins.PortScan/PortScanService.cs:188",
+      "protocol": "ICMP",
+      "what": "pings each address of the scan",
+      "to": "Remote Hosts"
+    },
+    {
+      "caller": "mRemoteNG.Plugins.PortScan/PortScanService.cs::PortScanService.ResolveHostNameAsync",
+      "at": "mRemoteNG.Plugins.PortScan/PortScanService.cs:201",
+      "protocol": "DNS",
+      "what": "resolves the host name of each address of the scan",
+      "to": "Remote Hosts"
+    },
+    {
+      "caller": "mRemoteNG/Connection/Protocol/Terminal/Connection.Protocol.Terminal.cs::ProtocolTerminal.Connect",
+      "at": "mRemoteNG/Connection/Protocol/Terminal/Connection.Protocol.Terminal.cs:77",
+      "protocol": "SSH",
+      "what": "starts the Windows OpenSSH client (ssh.exe) in an embedded console for SSH connections with the terminal backend; without a hostname it opens cmd.exe locally",
+      "to": "Remote Hosts"
+    },
+    {
+      "caller": "mRemoteNG/Connection/Protocol/PowerShell/Connection.Protocol.PowerShell.cs::ProtocolPowerShell.Connect",
+      "at": "mRemoteNG/Connection/Protocol/PowerShell/Connection.Protocol.PowerShell.cs:198",
+      "protocol": "PowerShell remoting",
+      "what": "starts pwsh.exe (PowerShell 7) in an embedded console and enters a remote session on the host",
+      "to": "Remote Hosts"
+    },
+    {
+      "caller": "mRemoteNG/Connection/Protocol/AnyDesk/ProtocolAnyDesk.cs::ProtocolAnyDesk.StartAnydeskWithPassword",
+      "at": "mRemoteNG/Connection/Protocol/AnyDesk/ProtocolAnyDesk.cs:299",
+      "protocol": "AnyDesk",
+      "what": "starts the installed AnyDesk.exe with the AnyDesk ID of the connection and gives it the password on standard input",
+      "to": "Remote Hosts"
+    },
+    {
+      "caller": "mRemoteNG/Connection/Protocol/AnyDesk/ProtocolAnyDesk.cs::ProtocolAnyDesk.StartAnydeskWithoutPassword",
+      "at": "mRemoteNG/Connection/Protocol/AnyDesk/ProtocolAnyDesk.cs:351",
+      "protocol": "AnyDesk",
+      "what": "starts the installed AnyDesk.exe with the AnyDesk ID of the connection",
+      "to": "Remote Hosts"
+    },
+    {
+      "caller": "mRemoteNG/Connection/Protocol/RDP/RdpProtocol.cs::RdpProtocol.tmrReconnect_Elapsed",
+      "at": "mRemoteNG/Connection/Protocol/RDP/RdpProtocol.cs:1190",
+      "protocol": "TCP",
+      "what": "probes the RDP port every 5 seconds after a disconnection, to reconnect when the host answers",
+      "to": "Remote Hosts"
+    },
+    {
+      "caller": "mRemoteNG/UI/Window/ConfigWindow.cs::ConfigWindow.CheckHostAlive",
+      "at": "mRemoteNG/UI/Window/ConfigWindow.cs:605",
+      "protocol": "ICMP",
+      "what": "pings the selected connection's host to show its status",
+      "to": "Remote Hosts"
+    },
+    {
+      "caller": "mRemoteNG/Tools/ADhelper.cs::AdHelper.GetChildEntries",
+      "at": "mRemoteNG/Tools/ADhelper.cs:30",
+      "protocol": "LDAP",
+      "what": "lists the child entries of a directory node for the tree of the Active Directory import window",
+      "to": "Active Directory"
+    },
+    {
+      "caller": "ExternalConnectors/DSS/SecretServerInterface.cs::SecretServerInterface.GetToken",
+      "at": "ExternalConnectors/DSS/SecretServerInterface.cs:277",
+      "protocol": "HTTPS",
+      "what": "renews the OAuth2 access token with the refresh token",
+      "to": "Delinea Secret Server"
+    },
+    {
+      "caller": "ExternalConnectors/VO/VaultOpenbao.cs::VaultOpenbao.GetClient",
+      "at": "ExternalConnectors/VO/VaultOpenbao.cs:30",
+      "protocol": "HTTPS",
+      "what": "reads the server init status to check the URL and token before use",
+      "to": "Vault / OpenBao"
+    },
+    {
+      "caller": "ExternalConnectors/VO/VaultOpenbao.cs::VaultOpenbao.ReadPasswordSSH",
+      "at": "ExternalConnectors/VO/VaultOpenbao.cs:73",
+      "protocol": "HTTPS",
+      "what": "reads the SSH password from a KV v2 secret",
+      "to": "Vault / OpenBao"
+    },
+    {
+      "caller": "ExternalConnectors/VO/VaultOpenbao.cs::VaultOpenbao.ReadPasswordRDP",
+      "at": "ExternalConnectors/VO/VaultOpenbao.cs:89",
+      "protocol": "HTTPS",
+      "what": "requests dynamic OpenLDAP credentials for RDP",
+      "to": "Vault / OpenBao"
+    },
+    {
+      "caller": "ExternalConnectors/VO/VaultOpenbao.cs::VaultOpenbao.ReadPasswordRDP",
+      "at": "ExternalConnectors/VO/VaultOpenbao.cs:94",
+      "protocol": "HTTPS",
+      "what": "reads static OpenLDAP credentials for RDP",
+      "to": "Vault / OpenBao"
+    },
+    {
+      "caller": "ExternalConnectors/CPS/PasswordstateInterface.cs::PasswordstateInterface.ConnectionTest",
+      "at": "ExternalConnectors/CPS/PasswordstateInterface.cs:125",
+      "protocol": "HTTPS",
+      "what": "tests the server URL with Windows authentication",
+      "to": "Passwordstate"
+    },
+    {
+      "caller": "ExternalConnectors/CPS/PasswordstateInterface.cs::PasswordstateInterface.ConnectionTest",
+      "at": "ExternalConnectors/CPS/PasswordstateInterface.cs:140",
+      "protocol": "HTTPS",
+      "what": "tests the server URL with the API key",
+      "to": "Passwordstate"
+    },
+    {
+      "caller": "mRemoteNG/App/Checks/AppUpdater.cs::AppUpdater.GetChangeLogAsync",
+      "at": "mRemoteNG/App/Checks/AppUpdater.cs:259",
+      "protocol": "HTTPS",
+      "what": "downloads the change log named by the update descriptor",
+      "to": "mRemoteNG Update Server"
+    },
+    {
+      "caller": "mRemoteNG/Config/Connections/SqlConnectionsSaver.cs::SqlConnectionsSaver.UpdateRootNodeTable",
+      "at": "mRemoteNG/Config/Connections/SqlConnectionsSaver.cs:158",
+      "protocol": "SQL",
+      "what": "writes the root node row of tblRoot",
+      "to": [
+        "Microsoft SQL Server",
+        "MySQL"
+      ]
+    },
+    {
+      "caller": "mRemoteNG/Config/Connections/SqlConnectionsSaver.cs::SqlConnectionsSaver.UpdateUpdatesTable",
+      "at": "mRemoteNG/Config/Connections/SqlConnectionsSaver.cs:194",
+      "protocol": "SQL",
+      "what": "writes the time of the last change to tblUpdate",
+      "to": [
+        "Microsoft SQL Server",
+        "MySQL"
+      ]
+    },
+    {
+      "caller": "mRemoteNG/Config/Serializers/ConnectionSerializers/Sql/SqlDatabaseMetaDataRetriever.cs::SqlDatabaseMetaDataRetriever.GetDatabaseMetaData",
+      "at": "mRemoteNG/Config/Serializers/ConnectionSerializers/Sql/SqlDatabaseMetaDataRetriever.cs:37",
+      "protocol": "SQL",
+      "what": "reads the root metadata and schema version from tblRoot",
+      "to": [
+        "Microsoft SQL Server",
+        "MySQL"
+      ]
+    },
+    {
+      "caller": ".github/workflows/post_2_Reddit.yml",
+      "at": ".github/workflows/post_2_Reddit.yml:31",
+      "protocol": "HTTPS",
+      "what": "requests an OAuth2 access token",
+      "to": "Reddit"
+    },
+    {
+      "caller": ".github/workflows/add_PR_2_chlog.yml",
+      "at": ".github/workflows/add_PR_2_chlog.yml:128",
+      "protocol": "git over HTTPS",
+      "what": "pushes the updated CHANGELOG.md",
+      "to": "GitHub"
+    },
+    {
+      "caller": ".github/workflows/filter-links.yml",
+      "at": ".github/workflows/filter-links.yml:36",
+      "protocol": "HTTPS",
+      "what": "rewrites an issue comment that links other repositories",
+      "to": "GitHub"
+    },
+    {
+      "caller": ".github/workflows/filter-links.yml",
+      "at": ".github/workflows/filter-links.yml:56",
+      "protocol": "HTTPS",
+      "what": "rewrites an issue body that links other repositories",
+      "to": "GitHub"
+    },
+    {
+      "caller": ".github/workflows/Build_mR-NB.yml",
+      "at": ".github/workflows/Build_mR-NB.yml:150",
+      "protocol": "HTTPS",
+      "what": "restores the NuGet packages",
+      "to": "NuGet"
+    },
+    {
+      "caller": "Tools/github_functions.ps1",
+      "at": "Tools/github_functions.ps1:80",
+      "protocol": "HTTPS",
+      "what": "creates a GitHub release (legacy AppVeyor release scripts)",
+      "to": "GitHub"
+    },
+    {
+      "caller": "Tools/github_functions.ps1",
+      "at": "Tools/github_functions.ps1:219",
+      "protocol": "HTTPS",
+      "what": "uploads an asset to a GitHub release (legacy AppVeyor release scripts)",
+      "to": "GitHub"
+    },
+    {
+      "caller": "Tools/create_upg_chk_files.ps1",
+      "at": "Tools/create_upg_chk_files.ps1:137",
+      "protocol": "HTTPS",
+      "what": "commits the MSI update descriptor to the website repository (legacy AppVeyor release scripts)",
+      "to": "GitHub"
+    },
+    {
+      "caller": "Tools/create_upg_chk_files.ps1",
+      "at": "Tools/create_upg_chk_files.ps1:157",
+      "protocol": "HTTPS",
+      "what": "commits the portable ZIP update descriptor to the website repository (legacy AppVeyor release scripts)",
+      "to": "GitHub"
+    },
+    {
+      "caller": "Tools/update_and_upload_website_release_json_file.ps1",
+      "at": "Tools/update_and_upload_website_release_json_file.ps1:167",
+      "protocol": "HTTPS",
+      "what": "commits releases.json to the website repository (legacy AppVeyor release scripts)",
+      "to": "GitHub"
+    },
+    {
+      "caller": "Tools/update_and_upload_assemblyinfocs.ps1",
+      "at": "Tools/update_and_upload_assemblyinfocs.ps1:41",
+      "protocol": "HTTPS",
+      "what": "commits the generated AssemblyInfo.cs to the repository (legacy AppVeyor release scripts)",
+      "to": "GitHub"
+    },
+    {
+      "caller": "Tools/sign_binaries.ps1",
+      "at": "Tools/sign_binaries.ps1:84",
+      "protocol": "HTTP",
+      "what": "asks for a signature timestamp while signing the binaries (legacy AppVeyor release scripts)",
+      "to": "Code signing timestamp server"
     }
   ],
   "stores": {
@@ -1469,7 +1822,7 @@
         "mRemoteNG/Config/Connections/SqlConnectionsSaver.cs:145"
       ],
       "writes": [
-        "mRemoteNG/Config/Connections/SqlConnectionsSaver.cs::SqlConnectionsSaver.Save",
+        "mRemoteNG/Config/Connections/SqlConnectionsSaver.cs::SqlConnectionsSaver.UpdateRootNodeTable",
         "mRemoteNG/Config/Serializers/ConnectionSerializers/Sql/SqlDatabaseMetaDataRetriever.cs::SqlDatabaseMetaDataRetriever.WriteDatabaseMetaData"
       ],
       "reads": [
@@ -1524,10 +1877,11 @@
     },
     "sqlite/mremoteng.settings.db": {
       "node_type": "database",
-      "kind": "Local SQLite settings database with keystore-wrapped DEK (mremoteng.keystore.json / mremoteng.dpapi.bin)",
+      "kind": "Local SQLite settings database of the options repository, opened only in DEBUG builds; its data key is read from mremoteng.keystore.json and mremoteng.dpapi.bin when they exist",
       "declared_in": [
-        "mRemoteNG/Config/Settings/Store/SettingsStoreInitializer.cs:22",
-        "mRemoteNG/Config/Settings/Store/SettingsStoreInitializer.cs:39"
+        "mRemoteNG/Config/Settings/OptionsRepositoryManager.cs:41",
+        "mRemoteNG/App/Startup.cs:55",
+        "mRemoteNG/Config/Settings/Store/SettingsStoreInitializer.cs:22"
       ],
       "writes": [
         "mRemoteNG/Config/Settings/Store/SqliteSettingsStore.cs::SqliteSettingsStore.Set",
@@ -1545,12 +1899,10 @@
         "mRemoteNG/App/Info/ConnectionsFileInfo.cs:10"
       ],
       "writes": [
-        "mRemoteNG/Config/Connections/XmlConnectionsSaver.cs::XmlConnectionsSaver.Save",
-        "mRemoteNG/App/Export.cs::Export.SaveExportFile"
+        "mRemoteNG/Config/Connections/XmlConnectionsSaver.cs::XmlConnectionsSaver.Save"
       ],
       "reads": [
-        "mRemoteNG/Config/Connections/XmlConnectionsLoader.cs::XmlConnectionsLoader.Load",
-        "mRemoteNG/App/Import.cs::Import.HeadlessFileImport"
+        "mRemoteNG/Config/Connections/XmlConnectionsLoader.cs::XmlConnectionsLoader.Load"
       ]
     },
     "filesystem/pnlLayout.xml": {
@@ -1638,14 +1990,18 @@
         "ExternalConnectors/AWS/EC2FetchDataService.cs:82",
         "ExternalConnectors/DSS/SecretServerInterface.cs:33",
         "ExternalConnectors/CPS/PasswordstateInterface.cs:42",
-        "ExternalConnectors/VO/VaultOpenbao.cs:14"
+        "ExternalConnectors/VO/VaultOpenbao.cs:14",
+        "mRemoteNG/App/Info/WindowsRegistryInfo.cs:12",
+        "mRemoteNGInstaller/Installer/Fragments/RegistryEntriesFragment.wxs:4"
       ],
       "writes": [
         "ExternalConnectors/AWS/EC2FetchDataService.cs::AWSConnectionData.Init",
         "ExternalConnectors/DSS/SecretServerInterface.cs::SSConnectionData.Init",
         "ExternalConnectors/CPS/PasswordstateInterface.cs::CPSConnectionData.Init",
         "ExternalConnectors/VO/VaultOpenbao.cs::VaultOpenbao.GetClient",
-        "mRemoteNG/Tools/IeBrowserEmulation.cs::IeBrowserEmulation.Register"
+        "mRemoteNG/Tools/IeBrowserEmulation.cs::IeBrowserEmulation.Register",
+        "mRemoteNG/Config/Putty/PuttySessionsRegistryProvider.cs::PuttySessionsRegistryProvider.StartWatcher",
+        "mRemoteNGInstaller/Installer/Fragments/RegistryEntriesFragment.wxs"
       ],
       "reads": [
         "mRemoteNG/Config/Settings/Registry/RegistryLoader.cs::RegistryLoader.LoadAllAsync",
@@ -1654,20 +2010,67 @@
         "ExternalConnectors/AWS/EC2FetchDataService.cs::AWSConnectionData.Init",
         "ExternalConnectors/DSS/SecretServerInterface.cs::SSConnectionData.Init",
         "ExternalConnectors/CPS/PasswordstateInterface.cs::CPSConnectionData.Init",
-        "ExternalConnectors/VO/VaultOpenbao.cs::VaultOpenbao.GetClient"
+        "ExternalConnectors/VO/VaultOpenbao.cs::VaultOpenbao.GetClient",
+        "mRemoteNG/Config/Import/RegistryImporter.cs::RegistryImporter.Import",
+        "mRemoteNG/App/Checks/VCppRuntimeCheck.cs::VCppRuntimeCheck.GetInstalledVcRedistVersions",
+        "mRemoteNG/App/CompatibilityChecker.cs::CompatibilityChecker.CheckCompatibility"
       ]
     },
-    "ipc/single-instance-mutex": {
-      "node_type": "coda",
-      "kind": "Named Windows Mutex mRemoteNG_SingleInstanceMutex preventing duplicate instances when SingleInstance is enabled",
+    "filesystem/user-settings": {
+      "node_type": "filesystem",
+      "kind": ".NET user settings: user.config of LocalFileSettingsProvider in installed builds, a .settings XML file beside the program in portable builds",
       "declared_in": [
-        "mRemoteNG/App/ProgramRoot.cs:285"
+        "mRemoteNG/Config/Settings/Providers/ChooseProvider.cs:10",
+        "mRemoteNG/Config/Settings/Providers/ChooseProvider.cs:8",
+        "mRemoteNG/Config/Settings/Providers/PortableSettingsProvider.cs:51"
       ],
       "writes": [
-        "mRemoteNG/App/ProgramRoot.cs::ProgramRoot.StartApplicationAsSingleInstance"
+        "mRemoteNG/Config/Settings/SettingsSaver.cs::SettingsSaver.SaveSettings"
       ],
       "reads": [
-        "mRemoteNG/App/ProgramRoot.cs::ProgramRoot.StartApplicationAsSingleInstance"
+        "mRemoteNG/Config/Settings/SettingsLoader.cs::SettingsLoader.LoadSettings"
+      ]
+    },
+    "filesystem/themes-directory": {
+      "node_type": "filesystem",
+      "kind": "Themes folder in SettingsPath with one .vstheme file per theme, filled from the installed themes",
+      "declared_in": [
+        "mRemoteNG/App/Info/SettingsFileInfo.cs:24",
+        "mRemoteNG/Themes/ThemeManager.cs:197"
+      ],
+      "writes": [
+        "mRemoteNG/Themes/ThemeSerializer.cs::ThemeSerializer.SaveToXmlFile",
+        "mRemoteNG/Themes/ThemeSerializer.cs::ThemeSerializer.UpdateThemeXMLValues",
+        "mRemoteNG/Themes/ThemeSerializer.cs::ThemeSerializer.DeleteFile"
+      ],
+      "reads": [
+        "mRemoteNG/Themes/ThemeManager.cs::ThemeManager.LoadThemes",
+        "mRemoteNG/Themes/ThemeSerializer.cs::ThemeSerializer.LoadFromXmlFile"
+      ]
+    },
+    "filesystem/confCons-backups": {
+      "node_type": "filesystem",
+      "kind": "Dated copies of the connections file made before each save and pruned to the configured number",
+      "declared_in": [
+        "mRemoteNG/Config/DataProviders/FileBackupCreator.cs:29"
+      ],
+      "writes": [
+        "mRemoteNG/Config/DataProviders/FileBackupCreator.cs::FileBackupCreator.CreateBackupFile"
+      ],
+      "reads": []
+    },
+    "filesystem/webview2-user-data": {
+      "node_type": "filesystem",
+      "kind": "Temporary WebView2 profile folder of one HTTP or HTTPS session, deleted when the session closes",
+      "declared_in": [
+        "mRemoteNG/Connection/Protocol/Http/Connection.Protocol.HTTPBase.cs:42",
+        "mRemoteNG/Connection/Protocol/Http/Connection.Protocol.HTTPBase.cs:345"
+      ],
+      "writes": [
+        "mRemoteNG/Connection/Protocol/Http/Connection.Protocol.HTTPBase.cs::HTTPBase"
+      ],
+      "reads": [
+        "mRemoteNG/Connection/Protocol/Http/Connection.Protocol.HTTPBase.cs::HTTPBase"
       ]
     }
   },
@@ -1712,7 +2115,7 @@
         "mRemoteNG/Properties/Settings.settings:1"
       ],
       "reads": [
-        "mRemoteNG/Config/Settings/SettingsLoader.cs:48",
+        "mRemoteNG/Config/Settings/SettingsLoader.cs:71",
         "mRemoteNG/Config/DatabaseConnectors/DatabaseConnectorFactory.cs:13"
       ]
     },
@@ -1752,6 +2155,352 @@
         "Tools/sign_binaries.ps1:41",
         "Tools/github_functions.ps1:11"
       ]
+    },
+    {
+      "key": "resetpos (rp) / resetpanels (rpnl) / resettoolbar (rtbr) / reset / noreconnect (norc) / cons (c)",
+      "kind": "command-line switches that reset the window layout, skip reconnecting and choose the connections file",
+      "declared_in": [
+        "mRemoteNG/Tools/Cmdline/StartupArgumentsInterpreter.cs:52",
+        "mRemoteNG/Tools/Cmdline/StartupArgumentsInterpreter.cs:66",
+        "mRemoteNG/Tools/Cmdline/StartupArgumentsInterpreter.cs:73",
+        "mRemoteNG/Tools/Cmdline/StartupArgumentsInterpreter.cs:80",
+        "mRemoteNG/Tools/Cmdline/StartupArgumentsInterpreter.cs:91"
+      ],
+      "reads": [
+        "mRemoteNG/Tools/Cmdline/StartupArgumentsInterpreter.cs:52",
+        "mRemoteNG/Tools/Cmdline/StartupArgumentsInterpreter.cs:66",
+        "mRemoteNG/Tools/Cmdline/StartupArgumentsInterpreter.cs:73",
+        "mRemoteNG/Tools/Cmdline/StartupArgumentsInterpreter.cs:80",
+        "mRemoteNG/Tools/Cmdline/StartupArgumentsInterpreter.cs:91"
+      ]
+    },
+    {
+      "key": "--skip-runtime-checks",
+      "kind": "command-line switch skipping the Visual C++ Redistributable check at startup",
+      "declared_in": [
+        "mRemoteNG/App/ProgramRoot.cs:146"
+      ],
+      "reads": [
+        "mRemoteNG/App/ProgramRoot.cs:146"
+      ]
+    },
+    {
+      "key": "HKLM\\SOFTWARE\\mRemoteNG",
+      "kind": "Windows Registry policy values that an administrator sets to override and lock options",
+      "declared_in": [
+        "mRemoteNG/App/Info/WindowsRegistryInfo.cs:11",
+        "mRemoteNG/App/Info/WindowsRegistryInfo.cs:12"
+      ],
+      "reads": [
+        "mRemoteNG/Config/Settings/Registry/RegistryLoader.cs:83"
+      ]
+    },
+    {
+      "key": "PATH",
+      "kind": "Windows environment variable searched for AnyDesk.exe and ssh.exe",
+      "declared_in": [
+        "mRemoteNG/Connection/Protocol/AnyDesk/ProtocolAnyDesk.cs:187",
+        "mRemoteNG/Connection/Protocol/Terminal/Connection.Protocol.Terminal.cs:214"
+      ],
+      "reads": [
+        "mRemoteNG/Connection/Protocol/AnyDesk/ProtocolAnyDesk.cs:187",
+        "mRemoteNG/Connection/Protocol/Terminal/Connection.Protocol.Terminal.cs:214"
+      ]
+    },
+    {
+      "key": "%NAME% in external tool arguments",
+      "kind": "any environment variable, substituted in the arguments of an external tool when no connection variable has that name",
+      "declared_in": [
+        "mRemoteNG/Tools/ExternalToolArgumentParser.cs:109"
+      ],
+      "reads": [
+        "mRemoteNG/Tools/ExternalToolArgumentParser.cs:109"
+      ]
+    },
+    {
+      "key": "log4net.config",
+      "kind": "log4net appender and level configuration",
+      "declared_in": [
+        "mRemoteNG/log4net.config:1"
+      ],
+      "reads": [
+        "mRemoteNG/App/Logger.cs:49"
+      ]
+    },
+    {
+      "key": "PLATFORM",
+      "declared_in": [
+        ".github/workflows/Build_mR-NB.yml:132"
+      ],
+      "reads": [
+        "mRemoteNG/Properties/AssemblyInfo.ttinclude:42"
+      ]
+    },
+    {
+      "key": "MSBUILD_EXE",
+      "declared_in": [
+        ".github/workflows/Build_mR-NB.yml:110"
+      ],
+      "reads": [
+        ".github/workflows/Build_mR-NB.yml:157",
+        ".github/workflows/Build_mR-NB.yml:163"
+      ]
+    },
+    {
+      "key": "APPVEYOR_BUILD_FOLDER",
+      "declared_in": [],
+      "reads": [
+        "mRemoteNGInstaller/Installer/Installer.wixproj:35",
+        "Tools/postbuild_installer.ps1:43",
+        "Tools/github_functions.ps1:5",
+        "Tools/sign_binaries.ps1:32",
+        "Tools/verify_binary_signatures.ps1:24",
+        "Tools/zip_files.ps1:18",
+        "Tools/update_and_upload_assemblyinfocs.ps1:7",
+        "Tools/update_and_upload_website_release_json_file.ps1:47",
+        "Tools/postbuild.ps1:44",
+        "Tools/postbuild_portable.ps1:63"
+      ]
+    },
+    {
+      "key": "cert_decrypt_pwd",
+      "declared_in": [],
+      "reads": [
+        "Tools/sign_binaries.ps1:41"
+      ]
+    },
+    {
+      "key": "ACCESS_TOKEN",
+      "declared_in": [],
+      "reads": [
+        "Tools/github_functions.ps1:11"
+      ]
+    },
+    {
+      "key": "CLIENT_ID",
+      "declared_in": [
+        ".github/workflows/post_2_Reddit.yml:13"
+      ],
+      "reads": [
+        ".github/workflows/post_2_Reddit.yml:21"
+      ]
+    },
+    {
+      "key": "CLIENT_SECRET",
+      "declared_in": [
+        ".github/workflows/post_2_Reddit.yml:14"
+      ],
+      "reads": [
+        ".github/workflows/post_2_Reddit.yml:21"
+      ]
+    },
+    {
+      "key": "USERNAME",
+      "declared_in": [
+        ".github/workflows/post_2_Reddit.yml:15"
+      ],
+      "reads": [
+        ".github/workflows/post_2_Reddit.yml:27"
+      ]
+    },
+    {
+      "key": "PASSWORD",
+      "declared_in": [
+        ".github/workflows/post_2_Reddit.yml:16"
+      ],
+      "reads": [
+        ".github/workflows/post_2_Reddit.yml:28"
+      ]
+    },
+    {
+      "key": "SUBREDDIT",
+      "declared_in": [
+        ".github/workflows/post_2_Reddit.yml:17"
+      ],
+      "reads": [
+        ".github/workflows/post_2_Reddit.yml:41"
+      ]
+    },
+    {
+      "key": "APPVEYOR_PROJECT_NAME",
+      "declared_in": [],
+      "reads": [
+        "Tools/postbuild_installer.ps1:45",
+        "Tools/create_upg_chk_files.ps1:104",
+        "Tools/rename_and_copy_installer.ps1:22",
+        "Tools/zip_files.ps1:28",
+        "Tools/update_and_upload_assemblyinfocs.ps1:14",
+        "Tools/update_and_upload_website_release_json_file.ps1:31",
+        "Tools/postbuild.ps1:45"
+      ]
+    },
+    {
+      "key": "APPVEYOR_BUILD_VERSION",
+      "declared_in": [],
+      "reads": [
+        "Tools/postbuild_installer.ps1:53",
+        "Tools/postbuild_installer.ps1:55",
+        "Tools/postbuild.ps1:65",
+        "Tools/postbuild_portable.ps1:84"
+      ]
+    },
+    {
+      "key": "APPVEYOR_REPO_NAME",
+      "declared_in": [],
+      "reads": [
+        "Tools/update_and_upload_assemblyinfocs.ps1:6",
+        "Tools/update_and_upload_website_release_json_file.ps1:28"
+      ]
+    },
+    {
+      "key": "WEBSITE_TARGET_OWNER",
+      "declared_in": [],
+      "reads": [
+        "Tools/postbuild_installer.ps1:53",
+        "Tools/postbuild_installer.ps1:55",
+        "Tools/postbuild.ps1:53",
+        "Tools/postbuild_portable.ps1:82"
+      ]
+    },
+    {
+      "key": "WEBSITE_TARGET_REPOSITORY",
+      "declared_in": [],
+      "reads": [
+        "Tools/postbuild_installer.ps1:53",
+        "Tools/postbuild_installer.ps1:55",
+        "Tools/postbuild.ps1:53",
+        "Tools/postbuild_portable.ps1:82"
+      ]
+    },
+    {
+      "key": "WEBSITE_UPDATE_ENABLED",
+      "declared_in": [],
+      "reads": [
+        "Tools/create_upg_chk_files.ps1:133",
+        "Tools/create_upg_chk_files.ps1:153",
+        "Tools/update_and_upload_website_release_json_file.ps1:163"
+      ]
+    },
+    {
+      "key": "NightlyBuildTagName",
+      "declared_in": [],
+      "reads": [
+        "Tools/postbuild_installer.ps1:53",
+        "Tools/postbuild_installer.ps1:55",
+        "Tools/postbuild.ps1:65",
+        "Tools/postbuild_portable.ps1:84"
+      ]
+    },
+    {
+      "key": "cert_path",
+      "declared_in": [],
+      "reads": [
+        "Tools/sign_binaries.ps1:41",
+        "Tools/sign_binaries.ps1:42"
+      ]
+    },
+    {
+      "key": "CertPath",
+      "declared_in": [],
+      "reads": [
+        "mRemoteNGInstaller/Installer/Installer.wixproj:36"
+      ]
+    },
+    {
+      "key": "CertPassword",
+      "declared_in": [],
+      "reads": [
+        "mRemoteNGInstaller/Installer/Installer.wixproj:36"
+      ]
+    },
+    {
+      "key": "postbuild_installer_executed",
+      "declared_in": [],
+      "reads": [
+        "Tools/postbuild_portable.ps1:73"
+      ]
+    },
+    {
+      "key": "PATHEXT",
+      "declared_in": [],
+      "reads": [
+        "Tools/find_vstool.ps1:40"
+      ]
+    },
+    {
+      "key": "APPDATA",
+      "declared_in": [],
+      "reads": [
+        "Tools/CreateBulkConnections_ConfCons2_6.ps1:229",
+        "Tools/CreateBulkConnections_ConfCons2_6.ps1:292"
+      ]
+    },
+    {
+      "key": "ProgramFiles(x86)",
+      "declared_in": [],
+      "reads": [
+        "README.md:88",
+        "README.plugins.md:10"
+      ]
+    },
+    {
+      "key": "INPUT_DRYRUN",
+      "declared_in": [
+        ".github/workflows/add_PR_2_chlog.yml:57"
+      ],
+      "reads": [
+        ".github/workflows/add_PR_2_chlog.yml:60"
+      ]
+    },
+    {
+      "key": "GITHUB_WORKSPACE",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/Build_mR-NB.yml:123",
+        ".github/workflows/Build_mR-NB.yml:124",
+        ".github/workflows/Build_mR-NB.yml:146",
+        ".github/workflows/Build_mR-NB.yml:157",
+        ".github/workflows/Build_mR-NB.yml:163",
+        ".github/workflows/Build_mR-NB.yml:169",
+        ".github/workflows/Build_mR-NB.yml:190",
+        ".github/workflows/Build_mR-NB.yml:271",
+        ".github/workflows/Build_mR-NB.yml:303",
+        ".github/workflows/Build_mR-NB.yml:305",
+        ".github/workflows/Build_mR-NB.yml:359",
+        ".github/workflows/add_PR_2_chlog.yml:93"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/Build_mR-NB.yml:71",
+        ".github/workflows/Build_mR-NB.yml:110",
+        ".github/workflows/Build_mR-NB.yml:111",
+        ".github/workflows/Build_mR-NB.yml:112",
+        ".github/workflows/Build_mR-NB.yml:113"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/Build_mR-NB.yml:260",
+        ".github/workflows/Build_mR-NB.yml:295",
+        ".github/workflows/Build_mR-NB.yml:350",
+        ".github/workflows/Build_mR-NB.yml:383",
+        ".github/workflows/add_PR_2_chlog.yml:37",
+        ".github/workflows/add_PR_2_chlog.yml:84",
+        ".github/workflows/add_PR_2_chlog.yml:42",
+        ".github/workflows/add_PR_2_chlog.yml:44"
+      ]
+    },
+    {
+      "key": "USERPROFILE",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/Build_mR-NB.yml:122"
+      ]
     }
   ],
   "gaps": [
@@ -1760,24 +2509,28 @@
       "class": "no_http_server"
     },
     {
-      "what": "15 OptionsPage controls under mRemoteNG/UI/Forms/OptionsPages/, secondary dialogs (FrmAbout, FrmInputBox, frmTaskDialog), and menu items across SessionsMenu/ViewMenu/HelpMenu/ConnectionContextMenu are not individually enumerated in entry_points.action.",
+      "what": "The 14 option pages under mRemoteNG/UI/Forms/OptionsPages/, secondary dialogs (FrmInputBox, frmTaskDialog), and menu items across SessionsMenu/ViewMenu/HelpMenu/ConnectionContextMenu are not individually enumerated in entry_points; the actions listed are those that open sessions, load, save, import or export connections, update the application or reach another system.",
       "class": "unenumerated_ui_dialogs"
     },
     {
-      "what": "188 test files in mRemoteNGTests/, 2 SpecFlow features in mRemoteNGSpecs/, and 4 test files in mRemoteNG.Plugins.PortScan.Tests/ are summarized by representative entries rather than enumerating every test fixture.",
+      "what": "189 files with NUnit tests in mRemoteNGTests/ (the vendored nUnitForms folder left out), 2 SpecFlow features in mRemoteNGSpecs/, 4 test files in mRemoteNG.Plugins.PortScan.Tests/ and 1 in mRemoteNG.Plugins.MultiAddress.Tests/ are summarized by representative entries rather than enumerating every test fixture.",
       "class": "unenumerated_tests"
     },
     {
-      "what": "Plugin assemblies (mRp.PortScan.dll, mRp.SshTransfer.dll, mRp.AWS.dll, mRp.MultiAddress.dll) are built in a separate solution (mRemoteNG.Plugins.sln) and loaded dynamically via AssemblyLoadContext reflection from Plugins/; there is no compile-time ProjectReference from mRemoteNG to any plugin project.",
-      "class": "runtime_plugin_loading"
-    },
-    {
-      "what": "UltraVNCWindow (mRemoteNG/UI/Window/UltraVNCWindow.cs) has its ActiveX VNC listener commented out and menu entry hidden, Runtime.UseCredentialManager is hardcoded to false, and OdbcDatabaseConnector is blocked with NotSupportedException in DatabaseConnectorFactory.",
+      "what": "UltraVNCWindow (mRemoteNG/UI/Window/UltraVNCWindow.cs) has its ActiveX VNC listener commented out and menu entry hidden, Runtime.UseCredentialManager is hardcoded to false, and OdbcDatabaseConnector is blocked with NotSupportedException in DatabaseConnectorFactory. The SSH.NET class SecureTransfer (mRemoteNG/Tools/SecureTransfer.cs), SettingsStoreInitializer and OptionsStore (mRemoteNG/Config/Settings/Store/) are compiled but no application code constructs them.",
       "class": "disabled_or_unwired_features"
     },
     {
-      "what": "ExternalConnectors.AWS writes AWS access key ID and secret key to HKCU\\SOFTWARE\\mRemoteAWSInterface in the Windows Registry at runtime (ExternalConnectors/AWS/EC2FetchDataService.cs:111-112).",
-      "class": "note"
+      "what": "PuttyBase starts PuTTYNG with the authentication plugin vault-ssh-helper-plugin.exe from the application folder (mRemoteNG/Connection/Protocol/PuttyBase.cs:567), but no project, script or binary of the repository provides that file, so where it comes from is not known.",
+      "class": "missing_component"
+    },
+    {
+      "what": "The release scripts in Tools/ run their publishing steps only when AppVeyor variables are set (Tools/postbuild_installer.ps1:43), and the repository has no appveyor.yml: whether that pipeline still exists cannot be read from the source. The GitHub workflow builds only mRemoteNG.csproj, so nothing in the repository's CI builds the installer, the plugins or the tests.",
+      "class": "release_pipeline_outside_repository"
+    },
+    {
+      "what": "Nothing in the build copies the plugin assemblies to the Plugins folder that PluginService scans: README.plugins.md describes it as a manual step, and neither the installer nor the CI packages contain a plugin.",
+      "class": "plugins_not_packaged"
     }
   ]
 }

@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "normcap",
   "commit": "acaccb7604d548a56d80a91209647026ec1a9165",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "unit": "normcap",
@@ -18,7 +18,19 @@
       "root": ".",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        ".github/actions/setup-python-uv/action.yaml:19",
+        "pyproject.toml:408"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": "README.md:158"
+          }
+        ]
+      }
     },
     {
       "unit": "normcap",
@@ -51,7 +63,19 @@
         }
       ],
       "from_docs": true,
-      "note": "The documented development setup requires Tesseract 5 and language data."
+      "note": "The documented development setup requires Tesseract 5 and language data.",
+      "needs": {
+        "tools": [
+          {
+            "name": "uv",
+            "at": "README.md:158"
+          },
+          {
+            "name": "tesseract",
+            "at": "normcap/system/info.py:185"
+          }
+        ]
+      }
     },
     {
       "unit": "normcap",
@@ -68,7 +92,11 @@
       "root": ".",
       "grade": "dichiarato",
       "in_daodan": "not measured",
-      "from_docs": true
+      "from_docs": true,
+      "also_in": [
+        "README.md:104",
+        "README.md:149"
+      ]
     },
     {
       "unit": "normcap",
@@ -78,7 +106,7 @@
       ],
       "declared_in": "README.md:152",
       "has": "normcap",
-      "what": "Starts the desktop app from the installed console script documented for Windows.",
+      "what": "Starts the desktop app from the installed console script; on Linux the desktop entry runs the same command.",
       "source": "project",
       "root": ".",
       "grade": "dichiarato",
@@ -97,7 +125,23 @@
           ],
           "declared_in": "README.md:149"
         }
-      ]
+      ],
+      "also_in": [
+        "README.md:94",
+        "README.md:107",
+        "docs/faqs.md:88",
+        "docs/faqs.md:89",
+        "bundle/flatpak/com.github.dynobo.normcap.desktop:8"
+      ],
+      "configured_in": "pyproject.toml:51",
+      "needs": {
+        "tools": [
+          {
+            "name": "tesseract",
+            "at": "normcap/system/info.py:185"
+          }
+        ]
+      }
     },
     {
       "unit": "normcap",
@@ -110,7 +154,7 @@
       ],
       "declared_in": ".github/workflows/cicd.yaml:111",
       "has": "uv run poe cicd-check",
-      "what": "Runs the CI formatting, checks, security tasks and pytest suite.",
+      "what": "Runs the whole CI task: format, ruff, mdformat and ty checks, uv audit and zizmor, then the complete pytest suite (unit, GUI and integration tests) with coverage reports.",
       "source": "ci",
       "root": ".",
       "grade": "dichiarato",
@@ -126,8 +170,43 @@
           "declared_in": ".github/actions/setup-python-uv/action.yaml:19"
         }
       ],
-      "note": "CI installs Tesseract and language data before executing the suite.",
-      "scope": "integration"
+      "note": "CI installs Tesseract and language data before executing the suite, on macOS, Windows and Ubuntu runners. The coverage goes to Coveralls in the next step.",
+      "scope": "integration",
+      "configured_in": "pyproject.toml:136",
+      "needs": {
+        "tools": [
+          {
+            "name": "tesseract",
+            "at": ".github/workflows/cicd.yaml:55"
+          },
+          {
+            "name": "xvfb",
+            "at": ".github/workflows/cicd.yaml:61"
+          },
+          {
+            "name": "xclip",
+            "at": ".github/workflows/cicd.yaml:59"
+          }
+        ],
+        "env": [
+          {
+            "name": "QT_DEBUG_PLUGINS",
+            "at": ".github/workflows/cicd.yaml:113"
+          },
+          {
+            "name": "QT_QPA_PLATFORM",
+            "at": ".github/workflows/cicd.yaml:78"
+          },
+          {
+            "name": "XDG_SESSION_TYPE",
+            "at": ".github/workflows/cicd.yaml:76"
+          },
+          {
+            "name": "TESSDATA_PREFIX",
+            "at": ".github/workflows/cicd.yaml:101"
+          }
+        ]
+      }
     },
     {
       "unit": "normcap",
@@ -138,7 +217,7 @@
         "poe",
         "bundle"
       ],
-      "what": "Compiles translations and builds a native package.",
+      "what": "Compiles translations and builds the native packages into bundle/: MSI and portable ZIP on Windows, DMG on macOS, AppImage on Linux.",
       "source": "ci",
       "root": ".",
       "grade": "dichiarato",
@@ -150,49 +229,67 @@
             "uv",
             "sync"
           ],
-          "declared_in": "README.md:170"
+          "declared_in": ".github/actions/setup-python-uv/action.yaml:19"
         }
       ],
       "declared_in": ".github/workflows/cicd.yaml:318",
       "has": "uv run poe bundle",
-      "note": "The tagged release job builds native bundles on macOS, Windows and Ubuntu."
+      "note": "The tagged release job builds native bundles on macOS, Windows and Ubuntu.",
+      "configured_in": "pyproject.toml:130",
+      "evidence": [
+        "bundle/build.py:22",
+        "bundle/build.py:23",
+        "bundle/build.py:26",
+        "bundle/build.py:29"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "7z",
+            "at": "bundle/platforms/utils.py:228"
+          },
+          {
+            "name": "brew",
+            "at": "bundle/platforms/macos_briefcase.py:92"
+          },
+          {
+            "name": "briefcase",
+            "at": "pyproject.toml:60"
+          },
+          {
+            "name": "docker",
+            "at": "pyproject.toml:328"
+          }
+        ]
+      }
     },
     {
       "unit": "normcap",
       "kind": "debug",
       "argv": [
-        "uv",
-        "run",
-        "python",
-        "-m",
         "normcap",
         "--verbosity",
         "debug"
       ],
-      "what": "Starts the capture UI with more detailed application logging.",
-      "source": "proposal",
+      "declared_in": "docs/faqs.md:258",
+      "has": "--verbosity debug",
+      "what": "Starts the installed app with debug logging on the console; on Windows the log also goes to normcap.log on the desktop.",
+      "source": "project",
       "root": ".",
-      "grade": "proposto",
-      "in_daodan": "not measured",
+      "from_docs": true,
       "surface": "desktop",
       "interface": "NormCap desktop app",
       "interactive": true,
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "uv",
-            "sync"
-          ],
-          "declared_in": "README.md:170"
-        }
+      "also_in": [
+        "docs/faqs.md:351"
       ],
-      "rests_on": [
-        "README.md:176",
+      "evidence": [
         "normcap/argparser.py:78",
-        "normcap/argparser.py:81"
+        "normcap/logger_config.py:53"
       ],
-      "why": "The documented source launcher uses the CLI parser, which defines the verbosity option."
+      "note": "The FAQ appends the flag to the start command of each kind of installation, so it also works after uv run python -m normcap.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     },
     {
       "unit": "normcap",
@@ -203,11 +300,25 @@
       ],
       "declared_in": ".github/workflows/cicd.yaml:141",
       "has": "uv build",
-      "what": "Builds the Python package distributions with the Hatchling backend.",
+      "what": "Builds the source distribution and the wheel with the Hatchling backend.",
       "source": "ci",
       "root": ".",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/cicd.yaml:364"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "declared_in": ".github/actions/setup-python-uv/action.yaml:19"
+        }
+      ],
+      "configured_in": "pyproject.toml:3"
     },
     {
       "unit": "normcap",
@@ -220,11 +331,46 @@
       ],
       "declared_in": ".github/workflows/cicd.yaml:210",
       "has": "uv run poe bundle-dev",
-      "what": "Compiles translations and builds the development Briefcase package.",
+      "what": "Compiles translations and builds the same native packages, named with the version 0.0.1.",
       "source": "ci",
       "root": ".",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "configured_in": "pyproject.toml:131",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "declared_in": ".github/actions/setup-python-uv/action.yaml:19"
+        }
+      ],
+      "evidence": [
+        "bundle/platforms/utils.py:88",
+        "bundle/platforms/utils.py:89"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "7z",
+            "at": "bundle/platforms/utils.py:228"
+          },
+          {
+            "name": "brew",
+            "at": "bundle/platforms/macos_briefcase.py:92"
+          },
+          {
+            "name": "briefcase",
+            "at": "pyproject.toml:60"
+          },
+          {
+            "name": "docker",
+            "at": "pyproject.toml:328"
+          }
+        ]
+      }
     },
     {
       "unit": "normcap",
@@ -253,7 +399,8 @@
         }
       ],
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "configured_in": "pyproject.toml:226"
     },
     {
       "kind": "deploys",
@@ -264,15 +411,55 @@
         "tool": "github-actions",
         "type": "run",
         "command": "gh release create",
-        "job": "runs",
-        "step": 1
+        "action": ".github/actions/draft-release/action.yaml",
+        "step": 1,
+        "conditional": true
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/actions/draft-release/action.yaml:54",
       "has": "gh release create",
-      "what": "Create the GitHub release as a draft.",
-      "in_daodan": "not measured"
+      "what": "Step of the composite action draft-release: creates the GitHub release of the tag as a draft, when it does not exist yet.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "gh",
+            "at": ".github/actions/draft-release/action.yaml:47"
+          }
+        ],
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/actions/draft-release/action.yaml:34"
+          },
+          {
+            "name": "GH_REPO",
+            "at": ".github/actions/draft-release/action.yaml:35"
+          },
+          {
+            "name": "TAG",
+            "at": ".github/actions/draft-release/action.yaml:36"
+          },
+          {
+            "name": "TITLE",
+            "at": ".github/actions/draft-release/action.yaml:37"
+          },
+          {
+            "name": "BODY",
+            "at": ".github/actions/draft-release/action.yaml:38"
+          },
+          {
+            "name": "PRERELEASE",
+            "at": ".github/actions/draft-release/action.yaml:39"
+          }
+        ]
+      },
+      "evidence": [
+        ".github/workflows/cicd.yaml:178",
+        ".github/workflows/cicd.yaml:219",
+        ".github/workflows/cicd.yaml:320"
+      ]
     },
     {
       "kind": "deploys",
@@ -283,15 +470,47 @@
         "tool": "github-actions",
         "type": "run",
         "command": "gh release upload",
-        "job": "runs",
-        "step": 1
+        "action": ".github/actions/draft-release/action.yaml",
+        "step": 1,
+        "conditional": true
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/actions/draft-release/action.yaml:66",
       "has": "gh release upload",
-      "what": "Upload assets to the GitHub release.",
-      "in_daodan": "not measured"
+      "what": "Step of the composite action draft-release: uploads the packages found by the glob patterns to the draft and replaces those with the same name.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "gh",
+            "at": ".github/actions/draft-release/action.yaml:47"
+          }
+        ],
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/actions/draft-release/action.yaml:34"
+          },
+          {
+            "name": "GH_REPO",
+            "at": ".github/actions/draft-release/action.yaml:35"
+          },
+          {
+            "name": "TAG",
+            "at": ".github/actions/draft-release/action.yaml:36"
+          },
+          {
+            "name": "ARTIFACTS",
+            "at": ".github/actions/draft-release/action.yaml:40"
+          }
+        ]
+      },
+      "evidence": [
+        ".github/workflows/cicd.yaml:178",
+        ".github/workflows/cicd.yaml:219",
+        ".github/workflows/cicd.yaml:320"
+      ]
     },
     {
       "kind": "deploys",
@@ -309,8 +528,38 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/cicd.yaml:331",
       "has": "SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287",
-      "what": "Transfer deployment files via FTP.",
-      "in_daodan": "not measured"
+      "what": "Uploads the folder bundle/ over FTPS to the project's web host, without the scripts and images: the Windows MSI and ZIP and the small Flatpak and uninstall files. Only on the Windows runner of a v* tag.",
+      "in_daodan": "not measured",
+      "configured_in": ".github/workflows/cicd.yaml:330",
+      "platform": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "run",
+            "poe",
+            "bundle"
+          ],
+          "declared_in": ".github/workflows/cicd.yaml:318"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "WEBGO_FTP_HOST",
+            "at": ".github/workflows/cicd.yaml:333"
+          },
+          {
+            "name": "WEBGO_FTP_USER",
+            "at": ".github/workflows/cicd.yaml:334"
+          },
+          {
+            "name": "WEBGO_FTP_PASS",
+            "at": ".github/workflows/cicd.yaml:335"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -327,8 +576,22 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/cicd.yaml:366",
       "has": "pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33",
-      "what": "Publish the Python distributions to a package index.",
-      "in_daodan": "not measured"
+      "what": "Publishes the wheel and the source distribution to PyPI with trusted publishing (OIDC), after the packages of a v* tag are built.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "build"
+          ],
+          "declared_in": ".github/workflows/cicd.yaml:364"
+        }
+      ],
+      "evidence": [
+        ".github/workflows/cicd.yaml:348",
+        ".github/workflows/cicd.yaml:355"
+      ]
     },
     {
       "kind": "deploys",
@@ -346,7 +609,1959 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/cicd.yaml:393",
       "has": "peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453",
-      "what": "Publish the site on GitHub Pages.",
+      "what": "Publishes the built documentation of ./site on GitHub Pages, on a push to main or a v* tag.",
+      "in_daodan": "not measured",
+      "configured_in": ".github/workflows/cicd.yaml:380",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "run",
+            "poe",
+            "docs-build"
+          ],
+          "declared_in": ".github/workflows/cicd.yaml:391"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/cicd.yaml:395"
+          }
+        ]
+      }
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "uv",
+        "run",
+        "prek",
+        "install"
+      ],
+      "declared_in": "README.md:173",
+      "has": "uv run prek install",
+      "what": "Registers the Git hooks of .pre-commit-config.yaml with prek.",
+      "source": "project",
+      "root": ".",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "declared_in": "README.md:170"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "prek",
+            "at": "pyproject.toml:68"
+          }
+        ]
+      },
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "builds",
+      "argv": [
+        "uv",
+        "run",
+        "poe",
+        "locales-compile"
+      ],
+      "declared_in": "pyproject.toml:89",
+      "has": "locales-compile = \"python bundle/l10n.py\"",
+      "what": "Compiles the .po translations into .mo files and rewrites the coverage table of the locales README.",
+      "source": "project",
+      "root": ".",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "declared_in": "README.md:170"
+        }
+      ],
+      "also_in": [
+        "normcap/resources/locales/README.md:151",
+        "bundle/platforms/utils.py:66"
+      ],
+      "evidence": [
+        "bundle/l10n.py:85",
+        "bundle/l10n.py:190"
+      ],
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "uv",
+        "run",
+        "poe",
+        "locales-update"
+      ],
+      "declared_in": "pyproject.toml:90",
+      "has": "locales-update = \"python bundle/l10n.py --update-all\"",
+      "what": "Extracts the strings into messages.pot, updates every .po file and compiles them.",
+      "source": "project",
+      "root": ".",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "declared_in": "README.md:170"
+        }
+      ],
+      "also_in": [
+        "normcap/resources/locales/README.md:166"
+      ],
+      "evidence": [
+        "bundle/l10n.py:99",
+        "bundle/l10n.py:117"
+      ],
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "uv",
+        "run",
+        "poe",
+        "locales-create",
+        "<LOCALE_NAME>"
+      ],
+      "declared_in": "normcap/resources/locales/README.md:139",
+      "has": "uv run poe locales-create <LOCALE_NAME>",
+      "what": "Creates the .po file of a new locale from messages.pot and compiles the translations.",
+      "source": "project",
+      "root": ".",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "declared_in": "README.md:170"
+        }
+      ],
+      "configured_in": "pyproject.toml:91",
+      "evidence": [
+        "bundle/l10n.py:131"
+      ],
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "builds",
+      "argv": [
+        "uv",
+        "run",
+        "poe",
+        "icons-compile"
+      ],
+      "declared_in": "pyproject.toml:93",
+      "has": "icons-compile = [",
+      "what": "Compiles the Qt resource file of the icons into normcap/gui/resources.py with pyside6-rcc.",
+      "source": "project",
+      "root": ".",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "declared_in": "README.md:170"
+        }
+      ],
+      "evidence": [
+        "pyproject.toml:94",
+        "pyproject.toml:95"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "sed",
+            "at": "pyproject.toml:95"
+          }
+        ]
+      },
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "builds",
+      "argv": [
+        "uv",
+        "run",
+        "poe",
+        "docs-build"
+      ],
+      "declared_in": ".github/workflows/cicd.yaml:245",
+      "has": "uv run poe docs-build",
+      "what": "Builds the documentation site into ./site with Zensical.",
+      "source": "ci",
+      "root": ".",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "declared_in": ".github/actions/setup-python-uv/action.yaml:19"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/cicd.yaml:391"
+      ],
+      "configured_in": "pyproject.toml:106",
+      "evidence": [
+        "mkdocs.yml:6"
+      ],
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "starts",
+      "argv": [
+        "uv",
+        "run",
+        "poe",
+        "docs-serve"
+      ],
+      "declared_in": "pyproject.toml:105",
+      "has": "docs-serve = \"zensical serve\"",
+      "what": "Serves the documentation locally with Zensical while it is written.",
+      "source": "project",
+      "root": ".",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "declared_in": "README.md:170"
+        }
+      ],
+      "surface": "web",
+      "port": null,
+      "configured_in": "mkdocs.yml:5",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "tests",
+      "argv": [
+        "uv",
+        "run",
+        "poe",
+        "test"
+      ],
+      "declared_in": "pyproject.toml:108",
+      "has": "test = [",
+      "what": "Runs the complete pytest suite, GUI and integration tests included, and writes the LCOV and XML coverage reports.",
+      "source": "project",
+      "root": ".",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "declared_in": "README.md:170"
+        }
+      ],
+      "runner": "pytest",
+      "scope": "integration",
+      "configured_in": "pyproject.toml:212",
+      "evidence": [
+        "pyproject.toml:109",
+        "pyproject.toml:110",
+        "pyproject.toml:111"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "tesseract",
+            "at": "tests/conftest.py:117"
+          }
+        ]
+      },
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "tests",
+      "argv": [
+        "uv",
+        "run",
+        "poe",
+        "pre-commit"
+      ],
+      "declared_in": ".pre-commit-config.yaml:26",
+      "has": "entry: uv run poe pre-commit",
+      "what": "Task of the Git hook before each commit: formats, checks, runs the tests without the GUI ones and redraws the dependency charts.",
+      "source": "project",
+      "root": ".",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "run",
+            "prek",
+            "install"
+          ],
+          "declared_in": "README.md:173"
+        }
+      ],
+      "runner": "pytest",
+      "scope": "unit",
+      "configured_in": "pyproject.toml:135",
+      "evidence": [
+        "pyproject.toml:113"
+      ],
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "debug",
+      "argv": [
+        "uv",
+        "run",
+        "poe",
+        "inspect-trace"
+      ],
+      "declared_in": "pyproject.toml:138",
+      "has": "inspect-trace = \"viztracer --open",
+      "what": "Runs the app from the checkout under VizTracer and opens the recorded trace of the function calls.",
+      "source": "project",
+      "root": ".",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "declared_in": "README.md:170"
+        }
+      ],
+      "surface": "desktop",
+      "interface": "NormCap desktop app",
+      "interactive": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "viztracer",
+            "at": "pyproject.toml:85"
+          }
+        ]
+      },
+      "note": "viztracer is in the dependency group analysis (pyproject.toml:85), which a plain uv sync does not install.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "debug",
+      "argv": [
+        "uv",
+        "run",
+        "poe",
+        "inspect-trace-view"
+      ],
+      "declared_in": "pyproject.toml:139",
+      "has": "inspect-trace-view = \"vizviewer",
+      "what": "Opens a recorded VizTracer trace, result.json unless another file is given.",
+      "source": "project",
+      "root": ".",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "declared_in": "README.md:170"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "vizviewer",
+            "at": "pyproject.toml:85"
+          }
+        ]
+      },
+      "note": "viztracer is in the dependency group analysis (pyproject.toml:85), which a plain uv sync does not install.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "starts",
+      "argv": [
+        "python",
+        "normcap/app.py"
+      ],
+      "declared_in": "normcap/resources/locales/README.md:155",
+      "has": "python normcap/app.py",
+      "what": "Starts the app from the checkout in the language under test.",
+      "source": "project",
+      "root": ".",
+      "from_docs": true,
+      "surface": "desktop",
+      "interface": "NormCap desktop app",
+      "interactive": true,
+      "env": {
+        "LANGUAGE": "<LOCALE_NAME>"
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "run",
+            "poe",
+            "locales-compile"
+          ],
+          "declared_in": "normcap/resources/locales/README.md:151"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "LANGUAGE",
+            "at": "normcap/resources/locales/README.md:155"
+          }
+        ]
+      },
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "flatpak",
+        "remote-add",
+        "--if-not-exists",
+        "flathub",
+        "https://flathub.org/repo/flathub.flatpakrepo"
+      ],
+      "declared_in": "README.md:44",
+      "has": "flatpak remote-add --if-not-exists flathub",
+      "what": "Adds the Flathub remote on the user's computer.",
+      "source": "project",
+      "root": ".",
+      "from_docs": true,
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "flatpak",
+            "at": "README.md:44"
+          }
+        ]
+      },
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "flatpak",
+        "install",
+        "flathub",
+        "com.github.dynobo.normcap"
+      ],
+      "declared_in": "README.md:45",
+      "has": "flatpak install flathub com.github.dynobo.normcap",
+      "what": "Installs the released app from Flathub, the recommended way on Linux.",
+      "source": "project",
+      "root": ".",
+      "from_docs": true,
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "flatpak",
+            "at": "README.md:45"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "flatpak",
+            "remote-add",
+            "--if-not-exists",
+            "flathub",
+            "https://flathub.org/repo/flathub.flatpakrepo"
+          ],
+          "declared_in": "README.md:44"
+        }
+      ],
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "starts",
+      "argv": [
+        "flatpak",
+        "run",
+        "--command=normcap",
+        "com.github.dynobo.normcap"
+      ],
+      "declared_in": "docs/faqs.md:87",
+      "has": "flatpak run --command=normcap com.github.dynobo.normcap",
+      "what": "Starts the app installed from Flathub.",
+      "source": "project",
+      "root": ".",
+      "from_docs": true,
+      "surface": "desktop",
+      "interface": "NormCap desktop app",
+      "interactive": true,
+      "platform": "linux",
+      "also_in": [
+        "normcap/resources/locales/README.md:74"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "flatpak",
+            "install",
+            "flathub",
+            "com.github.dynobo.normcap"
+          ],
+          "declared_in": "README.md:45"
+        }
+      ],
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "starts",
+      "argv": [
+        "./NormCap-{version}-x86_64.AppImage"
+      ],
+      "declared_in": "docs/faqs.md:86",
+      "has": "./NormCap-{version}-x86_64.AppImage",
+      "what": "Starts the released AppImage, which the README calls deprecated.",
+      "source": "project",
+      "root": ".",
+      "from_docs": true,
+      "surface": "desktop",
+      "interface": "NormCap desktop app",
+      "interactive": true,
+      "platform": "linux",
+      "also_in": [
+        "normcap/resources/locales/README.md:70"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "libfuse2",
+            "at": "docs/faqs.md:436"
+          }
+        ]
+      },
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "starts",
+      "argv": [
+        "%LOCALAPPDATA%\\Programs\\NormCap\\NormCap.exe"
+      ],
+      "declared_in": "docs/faqs.md:84",
+      "has": "%LOCALAPPDATA%\\Programs\\NormCap\\NormCap.exe",
+      "what": "Starts the app installed by the MSI.",
+      "source": "project",
+      "root": ".",
+      "from_docs": true,
+      "surface": "desktop",
+      "interface": "NormCap desktop app",
+      "interactive": true,
+      "platform": "windows",
+      "also_in": [
+        "normcap/resources/locales/README.md:90"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "LOCALAPPDATA",
+            "at": "docs/faqs.md:84"
+          }
+        ]
+      },
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "starts",
+      "argv": [
+        "/Applications/NormCap.app/Contents/MacOS/NormCap"
+      ],
+      "declared_in": "docs/faqs.md:85",
+      "has": "/Applications/NormCap.app/Contents/MacOS/NormCap",
+      "what": "Starts the app installed from the DMG.",
+      "source": "project",
+      "root": ".",
+      "from_docs": true,
+      "surface": "desktop",
+      "interface": "NormCap desktop app",
+      "interactive": true,
+      "platform": "macos",
+      "also_in": [
+        "normcap/resources/locales/README.md:79"
+      ],
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "starts",
+      "argv": [
+        "normcap",
+        "--background-mode"
+      ],
+      "declared_in": "docs/faqs.md:165",
+      "has": "--background-mode",
+      "what": "Starts the app hidden in the system tray, without a first capture; the FAQ gives it for the automatic start with the system.",
+      "source": "project",
+      "root": ".",
+      "from_docs": true,
+      "surface": "desktop",
+      "interface": "NormCap desktop app",
+      "interactive": true,
+      "also_in": [
+        "docs/faqs.md:153"
+      ],
+      "evidence": [
+        "normcap/argparser.py:101",
+        "normcap/argparser.py:154"
+      ],
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "starts",
+      "argv": [
+        "/app/bin/normcap",
+        "--dbus-activation"
+      ],
+      "declared_in": "bundle/flatpak/com.github.dynobo.normcap.service:3",
+      "has": "Exec=/app/bin/normcap --dbus-activation",
+      "what": "The session bus starts the Flatpak app to handle an activation, such as a click on a notification after the app has closed.",
+      "source": "project",
+      "root": ".",
+      "surface": "desktop",
+      "interface": "NormCap desktop app",
+      "platform": "linux",
+      "launcher": {
+        "tool": "dbus",
+        "type": "service activation",
+        "name": "com.github.dynobo.normcap"
+      },
+      "evidence": [
+        "normcap/gui/application.py:83",
+        "normcap/argparser.py:130"
+      ],
+      "note": "The path is the one inside the Flatpak.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "build-essential",
+        "tesseract-ocr",
+        "tesseract-ocr-eng",
+        "libtesseract-dev",
+        "libleptonica-dev",
+        "wl-clipboard"
+      ],
+      "declared_in": "README.md:77",
+      "has": "sudo apt install build-essential tesseract-ocr tesseract-ocr-eng libtesseract-dev libleptonica-dev wl-clipboard",
+      "what": "Installs Tesseract, its English data and the Wayland clipboard tools on Ubuntu or Debian.",
+      "source": "project",
+      "root": ".",
+      "from_docs": true,
+      "platform": "linux",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "sudo",
+        "pacman",
+        "-S",
+        "tesseract",
+        "tesseract-data-eng",
+        "wl-clipboard"
+      ],
+      "declared_in": "README.md:80",
+      "has": "sudo pacman -S tesseract tesseract-data-eng wl-clipboard",
+      "what": "Installs Tesseract, its English data and the Wayland clipboard tools on Arch.",
+      "source": "project",
+      "root": ".",
+      "from_docs": true,
+      "platform": "linux",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "sudo",
+        "dnf",
+        "install",
+        "tesseract",
+        "wl-clipboard"
+      ],
+      "declared_in": "README.md:83",
+      "has": "sudo dnf install tesseract wl-clipboard",
+      "what": "Installs Tesseract and the Wayland clipboard tools on Fedora.",
+      "source": "project",
+      "root": ".",
+      "from_docs": true,
+      "platform": "linux",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "sudo",
+        "zypper",
+        "install",
+        "python3-devel",
+        "tesseract-ocr",
+        "tesseract-ocr-devel",
+        "wl-clipboard"
+      ],
+      "declared_in": "README.md:86",
+      "has": "sudo zypper install python3-devel tesseract-ocr tesseract-ocr-devel wl-clipboard",
+      "what": "Installs Tesseract and the Wayland clipboard tools on openSUSE.",
+      "source": "project",
+      "root": ".",
+      "from_docs": true,
+      "platform": "linux",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "brew",
+        "install",
+        "tesseract",
+        "tesseract-lang"
+      ],
+      "declared_in": "README.md:101",
+      "has": "brew install tesseract tesseract-lang",
+      "what": "Installs Tesseract and its language data on macOS.",
+      "source": "project",
+      "root": ".",
+      "from_docs": true,
+      "platform": "macos",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "pacman",
+        "-S",
+        "qt6-wayland"
+      ],
+      "declared_in": "docs/faqs.md:399",
+      "has": "pacman -S qt6-wayland",
+      "what": "Installs the Qt platform plugin for Wayland on Arch, when Qt cannot load one.",
+      "source": "project",
+      "root": ".",
+      "from_docs": true,
+      "platform": "linux",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "pacman",
+        "-S",
+        "libxcb",
+        "xcb-util-cursor"
+      ],
+      "declared_in": "docs/faqs.md:400",
+      "has": "pacman -S libxcb xcb-util-cursor",
+      "what": "Installs the X11 libraries of the Qt platform plugin on Arch.",
+      "source": "project",
+      "root": ".",
+      "from_docs": true,
+      "platform": "linux",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "apt",
+        "install",
+        "qt6-wayland"
+      ],
+      "declared_in": "docs/faqs.md:401",
+      "has": "apt install qt6-wayland",
+      "what": "Installs the Qt platform plugin for Wayland on Debian or Ubuntu.",
+      "source": "project",
+      "root": ".",
+      "from_docs": true,
+      "platform": "linux",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "apt",
+        "install",
+        "libxcb1",
+        "libxcb-cursor0"
+      ],
+      "declared_in": "docs/faqs.md:402",
+      "has": "apt install libxcb1 libxcb-cursor0",
+      "what": "Installs the X11 libraries of the Qt platform plugin on Debian or Ubuntu.",
+      "source": "project",
+      "root": ".",
+      "from_docs": true,
+      "platform": "linux",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "dnf",
+        "install",
+        "qt6-qtwayland"
+      ],
+      "declared_in": "docs/faqs.md:403",
+      "has": "dnf install qt6-qtwayland",
+      "what": "Installs the Qt platform plugin for Wayland on Fedora.",
+      "source": "project",
+      "root": ".",
+      "from_docs": true,
+      "platform": "linux",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "dnf",
+        "install",
+        "libxcb",
+        "xcb-util-cursor"
+      ],
+      "declared_in": "docs/faqs.md:404",
+      "has": "dnf install libxcb xcb-util-cursor",
+      "what": "Installs the X11 libraries of the Qt platform plugin on Fedora.",
+      "source": "project",
+      "root": ".",
+      "from_docs": true,
+      "platform": "linux",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "libfuse2"
+      ],
+      "declared_in": "docs/faqs.md:436",
+      "has": "sudo apt install libfuse2",
+      "what": "Installs FUSE, which the AppImage needs, on Ubuntu 22.04.",
+      "source": "project",
+      "root": ".",
+      "from_docs": true,
+      "platform": "linux",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "flatpak",
+        "permission-set",
+        "screenshot",
+        "screenshot",
+        "com.github.dynobo.normcap",
+        "yes"
+      ],
+      "declared_in": "docs/faqs.md:318",
+      "has": "flatpak permission-set screenshot screenshot com.github.dynobo.normcap yes",
+      "what": "Grants the Flatpak app the permission to take screenshots through the desktop portal.",
+      "source": "project",
+      "root": ".",
+      "from_docs": true,
+      "platform": "linux",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "dbus-send",
+        "--print-reply=literal",
+        "--session",
+        "--dest=org.freedesktop.impl.portal.PermissionStore",
+        "/org/freedesktop/impl/portal/PermissionStore",
+        "org.freedesktop.impl.portal.PermissionStore.SetPermission",
+        "string:screenshot",
+        "boolean:true",
+        "string:screenshot",
+        "string:com.github.dynobo.normcap",
+        "array:string:['yes']"
+      ],
+      "declared_in": "docs/faqs.md:343",
+      "has": "org.freedesktop.impl.portal.PermissionStore.SetPermission",
+      "what": "Grants the AppImage the permission to take screenshots through the desktop portal.",
+      "source": "project",
+      "root": ".",
+      "from_docs": true,
+      "platform": "linux",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "debug",
+      "argv": [
+        "dbus-monitor",
+        "--session"
+      ],
+      "declared_in": "docs/faqs.md:352",
+      "has": "dbus-monitor --session",
+      "what": "Shows the messages of the session bus while the app starts, to find portal and permission errors.",
+      "source": "project",
+      "root": ".",
+      "from_docs": true,
+      "platform": "linux",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "python",
+        "deps.py"
+      ],
+      "declared_in": "bundle/deps.py:4",
+      "has": "python deps.py",
+      "what": "Installs what a released package needs on a fresh Ubuntu, Manjaro or Fedora with X11, then opens the page of the releases.",
+      "source": "project",
+      "root": "bundle",
+      "evidence": [
+        "bundle/deps.py:74",
+        "bundle/deps.py:75",
+        "bundle/deps.py:77",
+        "bundle/deps.py:79",
+        "bundle/deps.py:85"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "XDG_SESSION_TYPE",
+            "at": "bundle/deps.py:44"
+          },
+          {
+            "name": "WAYLAND_DISPLAY",
+            "at": "bundle/deps.py:45"
+          }
+        ]
+      },
+      "note": "On Wayland, Windows and macOS it installs nothing.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "update"
+      ],
+      "declared_in": ".github/workflows/cicd.yaml:52",
+      "has": "sudo apt-get update",
+      "what": "Updates the package lists of the Ubuntu runner.",
+      "source": "ci",
+      "root": ".",
+      "platform": "linux",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "python3-pil",
+        "tesseract-ocr",
+        "tesseract-ocr-eng",
+        "tesseract-ocr-jpn",
+        "tesseract-ocr-chi-sim",
+        "xclip"
+      ],
+      "declared_in": ".github/workflows/cicd.yaml:53",
+      "has": "sudo apt-get install",
+      "what": "Installs Tesseract with English, Japanese and Chinese data and xclip for the tests on Ubuntu.",
+      "source": "ci",
+      "root": ".",
+      "platform": "linux",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "xvfb",
+        "libxkbcommon-x11-0",
+        "libxcb-icccm4",
+        "libxcb-image0",
+        "libxcb-keysyms1",
+        "libxcb-randr0",
+        "libxcb-render-util0",
+        "libxcb-xinerama0",
+        "libxcb-xfixes0",
+        "libxcb-shape0",
+        "libxcb-cursor0",
+        "libegl1",
+        "libegl1-mesa-dev"
+      ],
+      "declared_in": ".github/workflows/cicd.yaml:60",
+      "has": "sudo apt-get install",
+      "what": "Installs the virtual X server and the libraries of the Qt xcb plugin for the tests on Ubuntu.",
+      "source": "ci",
+      "root": ".",
+      "platform": "linux",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "ca-certificates"
+      ],
+      "declared_in": ".github/workflows/cicd.yaml:74",
+      "has": "sudo apt-get install",
+      "what": "Installs the certificate authorities on the Ubuntu runner.",
+      "source": "ci",
+      "root": ".",
+      "platform": "linux",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "brew",
+        "trust",
+        "--formula",
+        "coverallsapp/coveralls/coveralls"
+      ],
+      "declared_in": ".github/workflows/cicd.yaml:83",
+      "has": "brew trust --formula",
+      "what": "Trusts the Homebrew formula of the Coveralls reporter on the macOS runner.",
+      "source": "ci",
+      "root": ".",
+      "platform": "macos",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "brew",
+        "install",
+        "tesseract",
+        "tesseract-lang",
+        "dylibbundler"
+      ],
+      "declared_in": ".github/workflows/cicd.yaml:84",
+      "has": "brew install tesseract tesseract-lang dylibbundler",
+      "what": "Installs Tesseract, its language data and dylibbundler on the macOS runner.",
+      "source": "ci",
+      "root": ".",
+      "platform": "macos",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "7z",
+        "x",
+        "tesseract_installer.exe",
+        "-OC:\\Program Files\\Tesseract-OCR"
+      ],
+      "declared_in": ".github/workflows/cicd.yaml:92",
+      "has": "7z x tesseract_installer.exe",
+      "what": "Unpacks the Tesseract installer of UB Mannheim on the Windows runner.",
+      "source": "ci",
+      "root": ".",
+      "platform": "windows",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "Invoke-WebRequest",
+            "-Uri",
+            "$url",
+            "-OutFile",
+            "tesseract_installer.exe"
+          ],
+          "declared_in": ".github/workflows/cicd.yaml:91"
+        }
+      ],
+      "evidence": [
+        ".github/workflows/cicd.yaml:90"
+      ],
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "Invoke-WebRequest",
+        "-Uri",
+        "$chi_sim_url",
+        "-OutFile",
+        "C:\\Program Files\\Tesseract-OCR\\tessdata\\chi_sim.traineddata"
+      ],
+      "declared_in": ".github/workflows/cicd.yaml:95",
+      "has": "Invoke-WebRequest -Uri $chi_sim_url",
+      "what": "Downloads the Chinese data of Tesseract on the Windows runner.",
+      "source": "ci",
+      "root": ".",
+      "platform": "windows",
+      "shell": true,
+      "evidence": [
+        ".github/workflows/cicd.yaml:94"
+      ],
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "Invoke-WebRequest",
+        "-Uri",
+        "$jpn_url",
+        "-OutFile",
+        "C:\\Program Files\\Tesseract-OCR\\tessdata\\jpn.traineddata"
+      ],
+      "declared_in": ".github/workflows/cicd.yaml:97",
+      "has": "Invoke-WebRequest -Uri $jpn_url",
+      "what": "Downloads the Japanese data of Tesseract on the Windows runner.",
+      "source": "ci",
+      "root": ".",
+      "platform": "windows",
+      "shell": true,
+      "evidence": [
+        ".github/workflows/cicd.yaml:96"
+      ],
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "-y",
+        "flatpak",
+        "flatpak-builder"
+      ],
+      "declared_in": ".github/workflows/cicd.yaml:160",
+      "has": "sudo apt install -y flatpak flatpak-builder",
+      "what": "Installs Flatpak and its builder on the Ubuntu runner.",
+      "source": "ci",
+      "root": ".",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt",
+            "update"
+          ],
+          "declared_in": ".github/workflows/cicd.yaml:160"
+        }
+      ],
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "flatpak",
+        "remote-add",
+        "--user",
+        "--if-not-exists",
+        "flathub",
+        "https://dl.flathub.org/repo/flathub.flatpakrepo"
+      ],
+      "declared_in": ".github/workflows/cicd.yaml:161",
+      "has": "flatpak remote-add --user --if-not-exists flathub",
+      "what": "Adds the Flathub remote, which holds the runtimes of the build.",
+      "source": "ci",
+      "root": ".",
+      "platform": "linux",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/flathub/com.github.dynobo.normcap.git"
+      ],
+      "declared_in": ".github/workflows/cicd.yaml:165",
+      "has": "git clone https://github.com/flathub/com.github.dynobo.normcap.git",
+      "what": "Clones the repository that holds the Flathub manifest of the app.",
+      "source": "ci",
+      "root": ".",
+      "platform": "linux",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "builds",
+      "argv": [
+        "python",
+        "update.py",
+        "--keep",
+        "--bundle",
+        "$SOURCE"
+      ],
+      "declared_in": ".github/workflows/cicd.yaml:175",
+      "has": "python update.py --keep --bundle \"$SOURCE\"",
+      "what": "Builds a Flatpak bundle of the commit or reference under test with the script of the Flathub repository.",
+      "source": "ci",
+      "root": ".",
+      "platform": "linux",
+      "shell": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "clone",
+            "https://github.com/flathub/com.github.dynobo.normcap.git"
+          ],
+          "declared_in": ".github/workflows/cicd.yaml:165"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "flatpak-builder",
+            "at": ".github/workflows/cicd.yaml:160"
+          }
+        ],
+        "env": [
+          {
+            "name": "SOURCE",
+            "at": ".github/workflows/cicd.yaml:169"
+          }
+        ]
+      },
+      "note": "It runs in the clone com.github.dynobo.normcap (cicd.yaml:174); update.py is not in this repository.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "briefcase",
+        "create",
+        "linux",
+        "appimage",
+        "--no-input"
+      ],
+      "declared_in": "bundle/platforms/linux_briefcase.py:74",
+      "has": "briefcase create linux appimage --no-input",
+      "what": "Creates the AppImage project and installs the requirements in it.",
+      "source": "project",
+      "root": ".",
+      "platform": "linux",
+      "inside": "bundle/platforms/linux_briefcase.py",
+      "note": "Briefcase runs it in the manylinux container that pyproject.toml:313 names. The script first patches the installed Briefcase to add tesseract, xclip, xsel and wl-copy (linux_briefcase.py:47).",
+      "configured_in": "pyproject.toml:310",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "pyproject.toml:313"
+          }
+        ]
+      },
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "builds",
+      "argv": [
+        "briefcase",
+        "build",
+        "linux",
+        "appimage"
+      ],
+      "declared_in": "bundle/platforms/linux_briefcase.py:76",
+      "has": "briefcase build linux appimage",
+      "what": "Builds the AppImage.",
+      "source": "project",
+      "root": ".",
+      "platform": "linux",
+      "inside": "bundle/platforms/linux_briefcase.py",
+      "configured_in": "pyproject.toml:310",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "builds",
+      "argv": [
+        "briefcase",
+        "package",
+        "linux",
+        "appimage"
+      ],
+      "declared_in": "bundle/platforms/linux_briefcase.py:78",
+      "has": "briefcase package linux appimage",
+      "what": "Packages the AppImage that is then moved to bundle/.",
+      "source": "project",
+      "root": ".",
+      "platform": "linux",
+      "inside": "bundle/platforms/linux_briefcase.py",
+      "configured_in": "pyproject.toml:310",
+      "evidence": [
+        "bundle/platforms/utils.py:60"
+      ],
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "brew",
+        "install",
+        "tesseract"
+      ],
+      "declared_in": "bundle/platforms/macos_briefcase.py:92",
+      "has": "brew install tesseract",
+      "what": "Installs the Tesseract that goes in the macOS app.",
+      "source": "project",
+      "root": ".",
+      "platform": "macos",
+      "inside": "bundle/platforms/macos_briefcase.py",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "brew",
+        "install",
+        "dylibbundler"
+      ],
+      "declared_in": "bundle/platforms/macos_briefcase.py:93",
+      "has": "brew install dylibbundler",
+      "what": "Installs the tool that copies the libraries of Tesseract in the macOS app.",
+      "source": "project",
+      "root": ".",
+      "platform": "macos",
+      "inside": "bundle/platforms/macos_briefcase.py",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "briefcase",
+        "create"
+      ],
+      "declared_in": "bundle/platforms/macos_briefcase.py:47",
+      "has": "cmd=\"briefcase create\"",
+      "what": "Creates the macOS app project and installs the requirements in it.",
+      "source": "project",
+      "root": ".",
+      "platform": "macos",
+      "inside": "bundle/platforms/macos_briefcase.py",
+      "configured_in": "pyproject.toml:299",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "builds",
+      "argv": [
+        "dylibbundler",
+        "--fix-file",
+        "{tesseract_source.resolve()}",
+        "--dest-dir",
+        "{bin_path.resolve()}",
+        "--install-path",
+        "@executable_path/",
+        "--bundle-deps",
+        "--overwrite-files"
+      ],
+      "declared_in": "bundle/platforms/macos_briefcase.py:79",
+      "has": "dylibbundler ",
+      "what": "Copies the libraries of Tesseract in the app and corrects their paths; the script then copies the binary.",
+      "source": "project",
+      "root": "bundle",
+      "platform": "macos",
+      "inside": "bundle/platforms/macos_briefcase.py",
+      "evidence": [
+        "bundle/platforms/macos_briefcase.py:88"
+      ],
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "builds",
+      "argv": [
+        "briefcase",
+        "build"
+      ],
+      "declared_in": "bundle/platforms/macos_briefcase.py:49",
+      "has": "cmd=\"briefcase build\"",
+      "what": "Builds the macOS app.",
+      "source": "project",
+      "root": ".",
+      "platform": "macos",
+      "inside": "bundle/platforms/macos_briefcase.py",
+      "configured_in": "pyproject.toml:299",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "builds",
+      "argv": [
+        "briefcase",
+        "package",
+        "macos",
+        "-p",
+        "dmg",
+        "--adhoc-sign"
+      ],
+      "declared_in": "bundle/platforms/macos_briefcase.py:55",
+      "has": "briefcase package macos -p",
+      "what": "Packages the DMG with an ad hoc signature, without an Apple certificate.",
+      "source": "project",
+      "root": ".",
+      "platform": "macos",
+      "inside": "bundle/platforms/macos_briefcase.py",
+      "evidence": [
+        "bundle/platforms/macos_briefcase.py:16"
+      ],
+      "configured_in": "pyproject.toml:299",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "7z",
+        "e",
+        "tesseract-setup.exe"
+      ],
+      "declared_in": "bundle/platforms/utils.py:228",
+      "has": "7z e tesseract-setup.exe",
+      "what": "Unpacks the Tesseract installer whose files go in the Windows package.",
+      "source": "project",
+      "root": "bundle",
+      "platform": "windows",
+      "inside": "bundle/platforms/utils.py",
+      "evidence": [
+        "bundle/platforms/utils.py:219",
+        "bundle/platforms/utils.py:222"
+      ],
+      "note": "It runs in the temporary folder bundle/tesseract.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "briefcase",
+        "create",
+        "windows",
+        "VisualStudio"
+      ],
+      "declared_in": "bundle/platforms/windows_briefcase.py:39",
+      "has": "briefcase create windows VisualStudio",
+      "what": "Creates the Visual Studio project of the app and installs the requirements in it.",
+      "source": "project",
+      "root": ".",
+      "platform": "windows",
+      "inside": "bundle/platforms/windows_briefcase.py",
+      "also_in": [
+        "bundle/platforms/windows_briefcase_zip.py:16"
+      ],
+      "configured_in": "pyproject.toml:304",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "builds",
+      "argv": [
+        "briefcase",
+        "build",
+        "windows",
+        "VisualStudio"
+      ],
+      "declared_in": "bundle/platforms/windows_briefcase.py:40",
+      "has": "briefcase build windows VisualStudio",
+      "what": "Builds the Windows app.",
+      "source": "project",
+      "root": ".",
+      "platform": "windows",
+      "inside": "bundle/platforms/windows_briefcase.py",
+      "also_in": [
+        "bundle/platforms/windows_briefcase_zip.py:17"
+      ],
+      "configured_in": "pyproject.toml:304",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "builds",
+      "argv": [
+        "briefcase",
+        "package",
+        "windows",
+        "VisualStudio"
+      ],
+      "declared_in": "bundle/platforms/windows_briefcase.py:41",
+      "has": "briefcase package windows VisualStudio",
+      "what": "Packages the MSI installer.",
+      "source": "project",
+      "root": ".",
+      "platform": "windows",
+      "inside": "bundle/platforms/windows_briefcase.py",
+      "configured_in": "pyproject.toml:304",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "builds",
+      "argv": [
+        "briefcase",
+        "package",
+        "windows",
+        "VisualStudio",
+        "-p",
+        "zip"
+      ],
+      "declared_in": "bundle/platforms/windows_briefcase_zip.py:30",
+      "has": "briefcase package windows VisualStudio -p zip",
+      "what": "Packages the portable ZIP, with the file that makes the app keep its data beside itself.",
+      "source": "project",
+      "root": ".",
+      "platform": "windows",
+      "inside": "bundle/platforms/windows_briefcase_zip.py",
+      "configured_in": "pyproject.toml:304",
+      "evidence": [
+        "bundle/platforms/windows_briefcase_zip.py:28"
+      ],
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "dnf",
+        "install",
+        "-y",
+        "./tesseract-5.3.0-5.1.x86_64.rpm"
+      ],
+      "declared_in": "pyproject.toml:337",
+      "has": "RUN dnf install -y ./tesseract-5.3.0-5.1.x86_64.rpm",
+      "what": "Installs in the AppImage container the Tesseract package downloaded before with wget, with its English and orientation data.",
+      "source": "project",
+      "root": ".",
+      "platform": "linux",
+      "evidence": [
+        "pyproject.toml:332",
+        "pyproject.toml:333",
+        "pyproject.toml:334",
+        "pyproject.toml:335",
+        "pyproject.toml:336"
+      ],
+      "note": "A RUN line of the container Briefcase builds for the AppImage (pyproject.toml:328).",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "prepares",
+      "argv": [
+        "dnf",
+        "install",
+        "-y",
+        "qt6-qtwayland",
+        "xclip",
+        "xcb-util-cursor",
+        "xcb-util-wm",
+        "xcb-util-keysyms",
+        "xsel"
+      ],
+      "declared_in": "pyproject.toml:340",
+      "has": "RUN dnf install -y",
+      "what": "Installs in the AppImage container the Qt, X11 and clipboard packages that go in the AppImage.",
+      "source": "project",
+      "root": ".",
+      "platform": "linux",
+      "note": "A RUN line of the container Briefcase builds for the AppImage (pyproject.toml:328).",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "builds",
+      "argv": [
+        "meson",
+        "setup",
+        "build"
+      ],
+      "declared_in": "pyproject.toml:351",
+      "has": "meson setup build",
+      "what": "Compiles and installs wl-clipboard v2.3.0 in the AppImage container.",
+      "source": "project",
+      "root": ".",
+      "platform": "linux",
+      "evidence": [
+        "pyproject.toml:348",
+        "pyproject.toml:350",
+        "pyproject.toml:353",
+        "pyproject.toml:354"
+      ],
+      "note": "A RUN line of the container Briefcase builds for the AppImage (pyproject.toml:328). ninja and meson install follow on the same line.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "deploys",
+      "argv": [],
+      "declared_in": ".github/workflows/cicd.yaml:320",
+      "has": "uses: $/.github/actions/draft-release",
+      "what": "Puts the packages of each operating system on the draft GitHub release of a v* tag; no workflow publishes the draft.",
+      "source": "ci",
+      "root": ".",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "$/.github/actions/draft-release",
+        "job": "deploy-briefcase",
+        "step": 4,
+        "conditional": true
+      },
+      "evidence": [
+        ".github/actions/draft-release/action.yaml:54",
+        ".github/actions/draft-release/action.yaml:66"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/cicd.yaml:323"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "run",
+            "poe",
+            "bundle"
+          ],
+          "declared_in": ".github/workflows/cicd.yaml:318"
+        }
+      ],
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "deploys",
+      "argv": [],
+      "declared_in": ".github/workflows/cicd.yaml:178",
+      "has": "uses: $/.github/actions/draft-release",
+      "what": "Puts the Flatpak bundle on the draft prerelease internal, on every run in the owner's repository; a failure is ignored.",
+      "source": "ci",
+      "root": ".",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "$/.github/actions/draft-release",
+        "job": "test-flatpak",
+        "step": 6,
+        "conditional": true
+      },
+      "evidence": [
+        ".github/actions/draft-release/action.yaml:54",
+        ".github/actions/draft-release/action.yaml:66"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/cicd.yaml:184"
+          }
+        ]
+      },
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "deploys",
+      "argv": [],
+      "declared_in": ".github/workflows/cicd.yaml:219",
+      "has": "uses: $/.github/actions/draft-release",
+      "what": "Puts the development packages of each operating system on the draft prerelease internal, on every run in the owner's repository; a failure is ignored.",
+      "source": "ci",
+      "root": ".",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "$/.github/actions/draft-release",
+        "job": "test-briefcase",
+        "step": 5,
+        "conditional": true
+      },
+      "evidence": [
+        ".github/actions/draft-release/action.yaml:54",
+        ".github/actions/draft-release/action.yaml:66"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/cicd.yaml:225"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "run",
+            "poe",
+            "bundle-dev"
+          ],
+          "declared_in": ".github/workflows/cicd.yaml:210"
+        }
+      ],
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "deploys",
+      "argv": [],
+      "declared_in": ".github/actions/draft-release/action.yaml:48",
+      "has": "gh release edit \"$TAG\" --notes \"$BODY\"",
+      "what": "Step of the composite action draft-release: writes the notes with a new time stamp when the release exists.",
+      "source": "ci",
+      "root": ".",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "gh release edit",
+        "action": ".github/actions/draft-release/action.yaml",
+        "step": 1,
+        "conditional": true
+      },
+      "needs": {
+        "tools": [
+          {
+            "name": "gh",
+            "at": ".github/actions/draft-release/action.yaml:47"
+          }
+        ],
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/actions/draft-release/action.yaml:34"
+          },
+          {
+            "name": "GH_REPO",
+            "at": ".github/actions/draft-release/action.yaml:35"
+          },
+          {
+            "name": "TAG",
+            "at": ".github/actions/draft-release/action.yaml:36"
+          },
+          {
+            "name": "BODY",
+            "at": ".github/actions/draft-release/action.yaml:38"
+          }
+        ]
+      },
+      "evidence": [
+        ".github/workflows/cicd.yaml:178",
+        ".github/workflows/cicd.yaml:219",
+        ".github/workflows/cicd.yaml:320"
+      ],
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "normcap",
+      "kind": "deploys",
+      "argv": [
+        "uv",
+        "run",
+        "poe",
+        "version",
+        "<new_version>"
+      ],
+      "declared_in": "pyproject.toml:103",
+      "has": "version = \"tbump\"",
+      "what": "Release task: tbump writes the version in the files, checks the changelog and the Flatpak metadata, commits and creates the tag v<version>; the pushed tag starts the publication jobs.",
+      "source": "project",
+      "root": ".",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "sync"
+          ],
+          "declared_in": "README.md:170"
+        }
+      ],
+      "configured_in": "pyproject.toml:378",
+      "interactive": true,
+      "evidence": [
+        "pyproject.toml:380",
+        "pyproject.toml:400",
+        "pyproject.toml:404",
+        "pyproject.toml:408",
+        ".github/workflows/cicd.yaml:10"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "tbump",
+            "at": "pyproject.toml:78"
+          }
+        ]
+      },
+      "note": "The version is an argument of tbump. The push is what tbump does by default: the project sets only the message and the tag.",
+      "grade": "dichiarato",
       "in_daodan": "not measured"
     }
   ],
@@ -359,14 +2574,15 @@
       "secret": false,
       "required": false,
       "read_in": [
-        "normcap/system/info.py:203"
+        "normcap/system/info.py:203",
+        "normcap/system/info.py:364"
       ],
       "default_in": null,
       "used_for": [
         "starts",
         "tests"
       ],
-      "what": "Overrides the local Tesseract language data directory if it is available.",
+      "what": "Tesseract's base folder: the app appends tessdata to it and uses that folder when it holds language files. Outside a package only; without it Tesseract uses its own folder. CI sets the tessdata folder itself, which serves Tesseract and not this lookup.",
       "set_in": [
         {
           "where": "docs",
@@ -397,7 +2613,7 @@
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Host of the web space that receives the Windows packages over FTPS."
     },
     {
       "name": "WEBGO_FTP_USER",
@@ -416,7 +2632,7 @@
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "User of the FTPS upload of the Windows packages."
     },
     {
       "name": "WEBGO_FTP_PASS",
@@ -435,16 +2651,48 @@
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Password of the FTPS upload of the Windows packages."
     },
     {
       "name": "GITHUB_TOKEN",
       "secret": true,
       "required": false,
       "units": [],
-      "read_in": ".github/workflows/cicd.yaml:395",
+      "read_in": [
+        ".github/workflows/cicd.yaml:119",
+        ".github/workflows/cicd.yaml:184",
+        ".github/workflows/cicd.yaml:225",
+        ".github/workflows/cicd.yaml:262",
+        ".github/workflows/cicd.yaml:323",
+        ".github/workflows/cicd.yaml:395"
+      ],
       "default_in": null,
       "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cicd.yaml:119",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cicd.yaml:184",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cicd.yaml:225",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cicd.yaml:262",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cicd.yaml:323",
+          "how": "secret"
+        },
         {
           "where": "ci",
           "at": ".github/workflows/cicd.yaml:395",
@@ -452,9 +2700,784 @@
         }
       ],
       "used_for": [
+        "tests",
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Token of the workflow run: sends the coverage to Coveralls, writes the draft releases and pushes the documentation to gh-pages."
+    },
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "NORMCAP_DEV",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "normcap/__init__.py:14"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts"
+      ],
+      "what": "When set, the app id gets the suffix _dev, so that a development copy and an installed one have separate desktop permissions.",
+      "set_in": []
+    },
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "XDG_SESSION_TYPE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "normcap/system/info.py:110",
+        "normcap/system/info.py:286",
+        "normcap/logger_config.py:29",
+        "bundle/deps.py:44"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "tests",
+        "prepares"
+      ],
+      "what": "Kind of the desktop session: wayland selects the Wayland handlers of capture, clipboard and window position.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/cicd.yaml:76"
+        }
+      ]
+    },
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "WAYLAND_DISPLAY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "normcap/system/info.py:111",
+        "normcap/system/info.py:287",
+        "normcap/logger_config.py:30",
+        "bundle/deps.py:45"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "tests",
+        "prepares"
+      ],
+      "what": "A value also marks the session as Wayland.",
+      "set_in": []
+    },
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "XDG_CURRENT_DESKTOP",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "normcap/system/info.py:119",
+        "normcap/system/info.py:219",
+        "normcap/system/info.py:251",
+        "normcap/system/info.py:265",
+        "normcap/system/info.py:316"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Name of the desktop, to recognise GNOME, Sway, Unity, Awesome and wlroots compositors.",
+      "set_in": []
+    },
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "DESKTOP_SESSION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "normcap/system/info.py:120",
+        "normcap/system/info.py:233",
+        "normcap/system/info.py:266"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Name of the session, to recognise KDE Plasma and Sway.",
+      "set_in": []
+    },
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "KDE_FULL_SESSION",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "normcap/system/info.py:118",
+        "normcap/system/info.py:234",
+        "normcap/system/info.py:264"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "A value marks the session as KDE.",
+      "set_in": []
+    },
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "GNOME_DESKTOP_SESSION_ID",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "normcap/system/info.py:121",
+        "normcap/system/info.py:220",
+        "normcap/system/info.py:267",
+        "normcap/system/info.py:315"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "A value other than this-is-deprecated marks the session as GNOME.",
+      "set_in": []
+    },
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "HYPRLAND_INSTANCE_SIGNATURE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "normcap/system/info.py:122"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "A value marks the session as Hyprland.",
+      "set_in": []
+    },
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "XDG_CONFIG_HOME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "normcap/system/info.py:40"
+      ],
+      "default_in": "normcap/system/info.py:43",
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Folder of the user's configuration on Linux and macOS, where the app keeps its language files; ~/.config without it.",
+      "set_in": []
+    },
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "XDG_RUNTIME_DIR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "normcap/gui/notification_utils.py:27"
+      ],
+      "default_in": "normcap/gui/notification_utils.py:30",
+      "used_for": [
+        "starts"
+      ],
+      "what": "In Flatpak, folder of the result files the notification opens; ~/.cache/normcap-temp without it.",
+      "set_in": []
+    },
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "LOCALAPPDATA",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "normcap/system/info.py:33",
+        "bundle/scripts/uninstall_tessdata.bat:1"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Folder of the app's data on Windows, which the uninstaller deletes. The installed app needs it or APPDATA; the portable one uses neither.",
+      "set_in": []
+    },
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "APPDATA",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "normcap/system/info.py:35"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Folder of the app's data on Windows when LOCALAPPDATA is missing.",
+      "set_in": []
+    },
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "APPIMAGE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "normcap/system/info.py:100"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts"
+      ],
+      "what": "Set by the AppImage runtime: the app then appends the folder of the bundled programs to PATH.",
+      "set_in": []
+    },
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "FLATPAK_ID",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "normcap/system/info.py:243"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Set by Flatpak: the app then takes the language files of the package and the folders of the sandbox.",
+      "set_in": []
+    },
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "PATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "normcap/environment.py:29"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Folders where the app finds tesseract, the clipboard and the screenshot programs; the AppImage appends its own folder.",
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "README.md:135"
+        }
+      ]
+    },
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "LD_PRELOAD",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "normcap/environment.py:44"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "In Flatpak the app empties it when it loads gtk-nocsd, which does not work there.",
+      "set_in": []
+    },
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "XCURSOR_SIZE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "normcap/environment.py:14"
+      ],
+      "default_in": "normcap/environment.py:16",
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Size of the cursor on Wayland; the app sets it when it is missing.",
+      "set_in": []
+    },
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "QT_QPA_PLATFORM",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "normcap/environment.py:19"
+      ],
+      "default_in": "normcap/environment.py:21",
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "what": "Platform plugin of Qt; on Wayland the app sets wayland when it is missing. CI and .env.test ask for xcb; the assignment in tests/conftest.py:17 never runs, because its condition compares the system name with linux in lower case.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/cicd.yaml:78"
+        },
+        {
+          "where": "env file",
+          "how": "literal",
+          "at": ".env.test:5"
+        }
+      ]
+    },
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "QT_DEBUG_PLUGINS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cicd.yaml:111"
+      ],
+      "default_in": null,
+      "used_for": [
+        "tests"
+      ],
+      "what": "Read by Qt during the tests of CI: prints how the plugins load.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/cicd.yaml:77"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/cicd.yaml:113"
+        }
+      ]
+    },
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "QT_LOGGING_RULES",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "tests/conftest.py:25"
+      ],
+      "default_in": "tests/conftest.py:22",
+      "used_for": [
+        "tests"
+      ],
+      "what": "Read by Qt: the tests set it before importing Qt, to silence its debug messages.",
+      "set_in": []
+    },
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "LANGUAGE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "normcap/gui/localization.py:6"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts"
+      ],
+      "what": "Read by Python's gettext when the interface loads: chooses the language of the texts.",
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "normcap/resources/locales/README.md:66"
+        },
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "normcap/resources/locales/README.md:155"
+        }
+      ]
+    },
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "LANG",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "normcap/gui/localization.py:6"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts"
+      ],
+      "what": "Read by Python's gettext after LANGUAGE; the documentation uses it on macOS and Windows.",
+      "set_in": [
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "normcap/resources/locales/README.md:79"
+        },
+        {
+          "where": "docs",
+          "how": "literal",
+          "at": "normcap/resources/locales/README.md:84"
+        }
+      ]
+    },
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "LD_LIBRARY_PATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "normcap/system/info.py:365"
+      ],
+      "default_in": null,
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "what": "Written in the debug log. The AppImage container extends it with the folder of shiboken6.",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "how": "reference",
+          "at": "pyproject.toml:356"
+        }
+      ]
+    },
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "APP_ID",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "normcap/system/info.py:366"
+      ],
+      "default_in": null,
+      "used_for": [
+        "debug"
+      ],
+      "what": "Only written in the debug log.",
+      "set_in": []
+    },
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "DESKTOP_STARTUP_ID",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "normcap/system/info.py:367"
+      ],
+      "default_in": null,
+      "used_for": [
+        "debug"
+      ],
+      "what": "Only written in the debug log.",
+      "set_in": []
+    },
+    {
+      "units": [
+        "normcap"
+      ],
+      "name": "GITHUB_ACTIONS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "tests/tests_gui/test_downloader.py:11",
+        "tests/tests_gui/test_update_check.py:13",
+        "tests/tests_gui/test_update_check.py:39",
+        "tests/tests_gui/test_update_check.py:72",
+        "tests/tests_screenshot/test_handlers/test_dbus_portal.py:13",
+        "tests/tests_screenshot/test_handlers/test_dbus_portal.py:40"
+      ],
+      "default_in": null,
+      "used_for": [
+        "tests"
+      ],
+      "what": "Set by the runner: skips the tests that need the network or the desktop portal.",
+      "set_in": []
+    },
+    {
+      "units": [],
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cicd.yaml:76",
+        ".github/workflows/cicd.yaml:101",
+        ".github/workflows/cicd.yaml:77",
+        ".github/workflows/cicd.yaml:78"
+      ],
+      "default_in": null,
+      "used_for": [
+        "tests"
+      ],
+      "what": "File of the runner where the preparation steps write the variables of the tests.",
+      "set_in": []
+    },
+    {
+      "units": [],
+      "name": "GITHUB_PATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cicd.yaml:100"
+      ],
+      "default_in": null,
+      "used_for": [
+        "tests"
+      ],
+      "what": "File of the runner where the Windows step adds the folder of Tesseract.",
+      "set_in": []
+    },
+    {
+      "units": [],
+      "name": "SOURCE",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/cicd.yaml:175"
+      ],
+      "default_in": null,
+      "used_for": [
+        "builds"
+      ],
+      "what": "Commit, branch or tag the Flatpak test builds: the input of a manual run, or the commit of the event.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/workflows/cicd.yaml:169"
+        }
+      ]
+    },
+    {
+      "units": [],
+      "name": "GH_TOKEN",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/actions/draft-release/action.yaml:47"
+      ],
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "what": "Read by gh in the composite action draft-release; it receives the token of the workflow run.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/actions/draft-release/action.yaml:34"
+        }
+      ]
+    },
+    {
+      "units": [],
+      "name": "GH_REPO",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/actions/draft-release/action.yaml:47"
+      ],
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "what": "Read by gh: the repository of the release.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/actions/draft-release/action.yaml:35"
+        }
+      ]
+    },
+    {
+      "units": [],
+      "name": "TAG",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/actions/draft-release/action.yaml:47",
+        ".github/actions/draft-release/action.yaml:48",
+        ".github/actions/draft-release/action.yaml:54",
+        ".github/actions/draft-release/action.yaml:66"
+      ],
+      "default_in": null,
+      "used_for": [
+        "release"
+      ],
+      "what": "Tag of the draft release: internal, or the pushed v* tag.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/actions/draft-release/action.yaml:36"
+        }
+      ]
+    },
+    {
+      "units": [],
+      "name": "TITLE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/actions/draft-release/action.yaml:55"
+      ],
+      "default_in": ".github/actions/draft-release/action.yaml:14",
+      "used_for": [
+        "release"
+      ],
+      "what": "Title of the release; the tag when it is empty.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/actions/draft-release/action.yaml:37"
+        }
+      ]
+    },
+    {
+      "units": [],
+      "name": "BODY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/actions/draft-release/action.yaml:43"
+      ],
+      "default_in": ".github/actions/draft-release/action.yaml:18",
+      "used_for": [
+        "release"
+      ],
+      "what": "Notes of the release, to which the action appends the time.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/actions/draft-release/action.yaml:38"
+        }
+      ]
+    },
+    {
+      "units": [],
+      "name": "PRERELEASE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/actions/draft-release/action.yaml:51"
+      ],
+      "default_in": ".github/actions/draft-release/action.yaml:22",
+      "used_for": [
+        "release"
+      ],
+      "what": "true marks the new draft as a prerelease.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/actions/draft-release/action.yaml:39"
+        }
+      ]
+    },
+    {
+      "units": [],
+      "name": "ARTIFACTS",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/actions/draft-release/action.yaml:64"
+      ],
+      "default_in": ".github/actions/draft-release/action.yaml:26",
+      "used_for": [
+        "release"
+      ],
+      "what": "Glob patterns of the packages to upload.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "reference",
+          "at": ".github/actions/draft-release/action.yaml:40"
+        }
+      ]
+    },
+    {
+      "units": [],
+      "name": "WORKFLOW_SECRET",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/action-updater.yaml:21",
+        ".github/workflows/action-updater.yaml:26"
+      ],
+      "default_in": null,
+      "used_for": [],
+      "what": "Personal access token of the weekly workflow that updates the pinned actions: checkout keeps it for the push and the action receives it as its token.",
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/action-updater.yaml:21"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/action-updater.yaml:26"
+        }
+      ]
     }
   ],
   "logins": [],
@@ -462,14 +3485,50 @@
     {
       "class": "outside_repository",
       "unit": "normcap",
-      "what": "Native desktop session and screen recording permissions",
-      "why": "Backend selection depends on the platform and permissions."
+      "what": "A desktop session, the permission to record the screen and an installed Tesseract",
+      "why": "The app chooses the capture and clipboard handlers from the running session (normcap/system/info.py:110). The system or the desktop portal grants the permission (normcap/screenshot/permissions.py:72), and the app stops with an error without a tesseract binary (normcap/system/info.py:191)."
     },
     {
       "class": "no_login",
       "unit": "normcap",
       "what": "Account setup",
-      "why": "Capture and recognition occur locally without an account workflow."
+      "why": "No file of normcap/ has a login form, a session, a password or a token of a service. The only network calls of the app are downloads without credentials (normcap/gui/downloader.py:47)."
+    },
+    {
+      "class": "no_debug",
+      "unit": "normcap",
+      "what": "A debugger configuration",
+      "why": "No launch.json, .run or .idea file is tracked (.gitignore:7 excludes .vscode/), and debugpy, breakpoint and remote debug ports occur nowhere. The declared ways to investigate are the debug log and VizTracer."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "normcap",
+      "what": "The port of uv run poe docs-serve",
+      "why": "pyproject.toml:105 calls zensical serve without an address and mkdocs.yml has no dev_addr, so the port is the default of the tool. The app itself listens on no TCP port: its server is a local socket (normcap/gui/socket_server.py:58)."
+    },
+    {
+      "class": "other_kind",
+      "unit": "normcap",
+      "what": "Declared tasks that are neither build, test, start, debug nor deployment",
+      "why": "pyproject.toml: security (98), check (114), format (120), chart (126), inspect-unused (140) and inspect_metrics (141). cicd.yaml: the check of the Tesseract version (106), the Coveralls uploads (117, 260) and CodeQL (282). The weekly update of the pinned actions (action-updater.yaml:24), the clean-up of the Windows uninstaller (bundle/scripts/uninstall_tessdata.bat:1), the ffmpeg conversion of the screencast (assets/screencast/README.md:6) and the FAQ commands that only list permissions (docs/faqs.md:310, 325)."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "normcap",
+      "what": "How the Flathub and AUR packages are built and published",
+      "why": "The CI only clones the Flathub repository and calls its update.py for a test bundle (cicd.yaml:165, 175). The manifest, that script and the AUR recipe are in other repositories; here there are the metadata, the desktop entry and the D-Bus service of bundle/flatpak/."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "normcap",
+      "what": "Who holds the publication rights",
+      "why": "The secrets WEBGO_FTP_* and WORKFLOW_SECRET, the trusted publisher of PyPI (cicd.yaml:355) and the decision to publish the draft release (draft-release/action.yaml:57) are settings and actions on the services, with no declaration in the files."
+    },
+    {
+      "class": "not_established",
+      "unit": "normcap",
+      "what": "Whether the wheel published on PyPI holds the compiled translations",
+      "why": "hatch_build.py:9 defines a hook that compiles them, but pyproject.toml has no table tool.hatch.build.hooks.custom that loads it, the .mo files are ignored by Git (.gitignore:93), and the job deploy-pypi runs only uv build (cicd.yaml:364). The content of the wheel is seen only by building it."
     }
   ]
 }

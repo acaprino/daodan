@@ -3,7 +3,7 @@
  "root": "supersonic",
  "scope": "sistema",
  "commit": "f28980f8d79d0c6b43d43b512c99d84a66632e47",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Supersonic",
@@ -1604,10 +1604,10 @@
     {
      "from": "DLNA media renderer",
      "to": "DLNA cast player",
-     "data": "request for the proxied stream",
+     "data": "Path of the stream request to resolve in the proxy cache.",
      "kind": "chiama",
-     "cite": "backend/player/dlna/dlnaplayer.go:588",
-     "has": "func (d *DLNAPlayer) handleRequest"
+     "cite": "backend/player/dlna/dlnaplayer.go:589",
+     "has": "strings.TrimPrefix(r.URL.Path"
     },
     {
      "from": "DLNA cast player",
@@ -2046,8 +2046,8 @@
      "to": "Library browsing pages",
      "data": "favorite toggle on an album",
      "kind": "attiva",
-     "cite": "ui/browsing/albumpage.go:383",
-     "has": "func (a *AlbumPageHeader) toggleFavorited"
+     "cite": "ui/browsing/albumpage.go:303",
+     "has": "go a.toggleFavorited()"
     },
     {
      "from": "Library browsing pages",

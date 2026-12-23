@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "echo",
   "commit": "59aacddc4a13904b8a80a76f1ec838c495b5feca",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -31,7 +31,7 @@
         ]
       },
       "what": "Runs the tests of the three packages with the race detector and writes a coverage profile, on ubuntu, macos and windows with Go 1.25, 1.26 and 1.27.",
-      "note": "The ubuntu job on Go 1.27 then uploads the profile to Codecov (.github/workflows/ci.yml:95). Several tests read files under _fixture/ and middleware/testdata/ relative to the package folder.",
+      "note": "The ubuntu job on Go 1.27 then uploads the profile to Codecov (.github/workflows/ci.yml:95) with an empty token (line 97), and a failed upload does not fail the job. Several tests read files under _fixture/ and middleware/testdata/ relative to the package folder.",
       "in_daodan": "not measured"
     },
     {
@@ -96,6 +96,9 @@
       "grade": "dichiarato",
       "declared_in": "Makefile:5",
       "has": "check: lint vet race",
+      "also_in": [
+        "CLAUDE.md:27"
+      ],
       "needs": {
         "tools": [
           {
@@ -139,6 +142,9 @@
       "grade": "dichiarato",
       "declared_in": "Makefile:18",
       "has": "test: ## Run tests",
+      "also_in": [
+        "CLAUDE.md:17"
+      ],
       "needs": {
         "tools": [
           {
@@ -152,7 +158,8 @@
         ]
       },
       "what": "Runs the tests of every package of the module in short mode.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "No test checks testing.Short, so the short mode leaves nothing out."
     },
     {
       "kind": "tests",
@@ -197,6 +204,9 @@
       "grade": "dichiarato",
       "declared_in": "Makefile:21",
       "has": "race: ## Run tests with data race detector",
+      "also_in": [
+        "CLAUDE.md:18"
+      ],
       "needs": {
         "tools": [
           {
@@ -255,6 +265,9 @@
       "grade": "dichiarato",
       "declared_in": "Makefile:24",
       "has": "benchmark: ## Run benchmarks",
+      "also_in": [
+        "CLAUDE.md:34"
+      ],
       "needs": {
         "tools": [
           {
@@ -282,6 +295,7 @@
         "-bench=\".*\"",
         "${PKG_LIST}"
       ],
+      "shell": true,
       "runner": "go test",
       "scope": "unit",
       "source": "project",
@@ -297,7 +311,7 @@
           }
         ]
       },
-      "what": "The line of make benchmark.",
+      "what": "The line of make benchmark: only the benchmarks of every package, with memory statistics.",
       "note": "${PKG_LIST} is a make variable (Makefile:2), not an environment variable.",
       "in_daodan": "not measured"
     },
@@ -436,6 +450,37 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "tests",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "./middleware",
+        "-run",
+        "TestRateLimiterMemoryStore_RaceDetection"
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "middleware/rate_limiter_test.go:583",
+      "has": "go test -race ./middleware -run TestRateLimiterMemoryStore_RaceDetection",
+      "configured_in": "go.mod:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "what": "Runs one test of the middleware package, which calls the in-memory store of the rate limiter from many goroutines, with the race detector.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "prepares",
       "unit": "github.com/labstack/echo/v5",
       "root": ".",
@@ -447,6 +492,9 @@
       "grade": "dichiarato",
       "declared_in": "Makefile:7",
       "has": "init:",
+      "also_in": [
+        "CLAUDE.md:24"
+      ],
       "needs": {
         "tools": [
           {
@@ -535,6 +583,144 @@
       },
       "what": "Installs benchstat before the benchmark comparison of a pull request.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "go",
+        "install",
+        "golang.org/x/lint/golint@latest"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/checks.yml:72",
+      "has": "go install golang.org/x/lint/golint@latest",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": ".github/workflows/checks.yml:41"
+          }
+        ]
+      },
+      "what": "Installs the latest golint in the Checks workflow, which runs it on every package on the next line.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "go",
+        "install",
+        "honnef.co/go/tools/cmd/staticcheck@latest"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/checks.yml:77",
+      "has": "go install honnef.co/go/tools/cmd/staticcheck@latest",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": ".github/workflows/checks.yml:41"
+          }
+        ]
+      },
+      "what": "Installs the latest staticcheck in the Checks workflow, which runs it on every package on the next line.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "go",
+        "install",
+        "golang.org/x/vuln/cmd/govulncheck@latest"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/checks.yml:83",
+      "has": "go install golang.org/x/vuln/cmd/govulncheck@latest",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": ".github/workflows/checks.yml:41"
+          }
+        ]
+      },
+      "what": "Installs the latest govulncheck in the Checks workflow, which then looks for known vulnerabilities in every package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/labstack/echo/v5",
+      "root": ".",
+      "argv": [
+        "go",
+        "get",
+        "github.com/labstack/echo/v5"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:109",
+      "has": "go get github.com/labstack/echo/v5",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "README.md:112"
+          }
+        ]
+      },
+      "what": "Adds the published library to the Go module of an application that uses it.",
+      "note": "It runs in the folder of the consumer's own module, not in this repository.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/labstack/echo/v5",
+      "root": "_fixture/certs",
+      "argv": [
+        "openssl",
+        "req",
+        "-x509",
+        "-newkey",
+        "rsa:4096",
+        "-sha256",
+        "-days",
+        "9999",
+        "-nodes",
+        "-keyout",
+        "key.pem",
+        "-out",
+        "cert.pem",
+        "-subj",
+        "/CN=localhost",
+        "-addext",
+        "subjectAltName=DNS:localhost,IP:127.0.0.1,IP:::1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "_fixture/certs/README.md:5",
+      "has": "openssl req -x509 -newkey rsa:4096 -sha256 -days 9999 -nodes",
+      "needs": {
+        "tools": [
+          {
+            "name": "openssl",
+            "at": "_fixture/certs/README.md:4"
+          }
+        ]
+      },
+      "what": "Creates again the self-signed certificate and the private key of the TLS server tests.",
+      "note": "Needed only to replace the pair, which is committed; server_test.go:289 and server_test.go:293 read it. The guide asks for OpenSSL 1.1.1 or later.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -580,6 +766,22 @@
       "default_in": "Makefile:30",
       "set_in": [],
       "what": "Tag of the golang Docker image that make test_version runs in; given on the make command line or in the environment."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:69",
+        ".github/workflows/checks.yml:58"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the step outputs, set by the GitHub Actions runner; the cache step writes there the folders of the Go build and module caches and the cache key."
     }
   ],
   "logins": [],
@@ -588,19 +790,19 @@
       "class": "not_started",
       "unit": null,
       "what": "no whole-system start",
-      "why": "the system is a library used by host applications outside the repository; there is nothing to start together"
+      "why": "The system is a library used by host applications outside the repository; there is nothing to start together. The go run . of README.md:148 starts the reader's own program, copied from the example at README.md:117 to 142, which listens on port 8080 (README.md:135)."
     },
     {
       "class": "no_debug",
       "unit": "github.com/labstack/echo/v5",
       "what": "no debug command or configuration",
-      "why": "no .vscode/launch.json, dlv or similar is in the repository, and the module is not started, so no debug start can rest on a starts entry"
+      "why": "No .vscode/launch.json, .idea or .run configuration, dlv command, debug port or debug script is in the tracked files, .gitignore:5 and .gitignore:8 leave .idea and .vscode out, and the module is not started, so no debug start can rest on a starts entry."
     },
     {
       "class": "other_kind",
       "unit": "github.com/labstack/echo/v5",
-      "what": "make lint (Makefile:11, staticcheck and golint), make vet (Makefile:15, go vet), make help (Makefile:27); in CI golint, staticcheck and govulncheck (.github/workflows/checks.yml:73, 78, 84), benchstat (.github/workflows/ci.yml:142) and the Codecov upload (.github/workflows/ci.yml:95)",
-      "why": "lint, vet, vulnerability scan, help text, benchmark comparison and coverage upload are none of the five kinds"
+      "what": "make lint (Makefile:11, staticcheck and golint), make vet (Makefile:15, go vet), make help (Makefile:27); in CI golint, staticcheck, go version and govulncheck (.github/workflows/checks.yml:73, 78, 82, 84), benchstat (.github/workflows/ci.yml:142) and the Codecov upload (.github/workflows/ci.yml:95); openssl x509, which prints the test certificate (_fixture/certs/README.md:12); the find and sed lines that rewrite the code of an application that upgrades (API_CHANGES_V5.md:1045, CHANGELOG.md:373 and 378, CHANGELOG.md:1011)",
+      "why": "Lint, vet, vulnerability scan, help text, benchmark comparison, coverage upload, the reading of a certificate and the migration of a consumer's code are none of the six kinds."
     },
     {
       "class": "no_login",
@@ -611,14 +813,20 @@
     {
       "class": "secret_in_source",
       "unit": "github.com/labstack/echo/v5",
-      "what": "a test certificate and private key are committed under _fixture/certs (read at server_test.go:289) and test credentials are written in middleware/basic_auth_test.go and middleware/key_auth_test.go",
-      "why": "test fixtures; the .pem files and the credential values were not opened or copied"
+      "what": "The private key of the TLS tests is committed at _fixture/certs/key.pem (read at server_test.go:293, 326, 338 and 650), and made-up credentials are written in the tests of the middleware (middleware/basic_auth_test.go:23, middleware/key_auth_test.go:20, middleware/extractor_test.go:131) and in the samples of the documentation (middleware/basic_auth.go:55, middleware/key_auth.go:78, llms.txt:152).",
+      "why": "They are fixtures and samples that no running service uses; secrets.json lists each place without its value."
     },
     {
       "class": "not_established",
       "unit": "github.com/labstack/echo/v5",
       "what": "no builds command is declared",
-      "why": "neither the workflows nor the Makefile run go build; go test and go vet compile the packages as part of the tests and checks"
+      "why": "The two workflows, the Makefile, CLAUDE.md, README.md and the other documents were searched: none runs go build, and the repository has no main package to build. go test and go vet compile the packages as part of the tests and checks."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "github.com/labstack/echo/v5",
+      "what": "How a version of Echo is tagged and released.",
+      "why": "SECURITY.md:16 says that fixes ship as tagged releases and version.go:8 holds the version number, but the two workflows start only on master, on pull requests and by hand (.github/workflows/ci.yml:3, .github/workflows/checks.yml:3), have read-only permissions on the repository (ci.yml:13) and publish nothing, and the Makefile has no release target. A Go module is published by its tag, which the maintainers create outside these files."
     }
   ]
 }

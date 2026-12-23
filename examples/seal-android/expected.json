@@ -745,6 +745,14 @@
       "resolved": null,
       "scope": "runtime",
       "declared_in": "color/build.gradle.kts"
+    },
+    {
+      "unit": ":buildSrc",
+      "name": "org.gradle.kotlin.kotlin-dsl",
+      "declared": null,
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "buildSrc/build.gradle.kts"
     }
   ],
   "frameworks": [

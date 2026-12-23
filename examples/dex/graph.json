@@ -31,6 +31,11 @@
           "tool": "go",
           "version": "1.27",
           "declared_in": ".github/workflows/ci.yaml:110"
+        },
+        {
+          "tool": "go",
+          "version": "go_1_27",
+          "declared_in": "devenv.nix:24"
         }
       ],
       "technologies": [
@@ -60,7 +65,15 @@
         "gotestsum",
         "golangci-lint",
         "docker",
-        "gomplate"
+        "gomplate",
+        "oauth2",
+        "fsnotify",
+        "docker-compose",
+        "make",
+        "kind",
+        "trivy",
+        "sigstore",
+        "nix"
       ],
       "start": {
         "command": "dex serve /etc/dex/config.docker.yaml",
@@ -139,7 +152,8 @@
         "go-oidc",
         "oauth2",
         "grpc",
-        "cobra"
+        "cobra",
+        "docker-compose"
       ],
       "build": {
         "command": "make examples",
@@ -166,6 +180,30 @@
       "kind": "dependency",
       "declared_in": "examples/go.mod:27",
       "via": "local-replace"
+    },
+    {
+      "from": "github.com/dexidp/dex/examples",
+      "to": "github.com/dexidp/dex",
+      "kind": "http",
+      "declared_in": "examples/example-app/server/server.go:82"
+    },
+    {
+      "from": "github.com/dexidp/dex/examples",
+      "to": "github.com/dexidp/dex",
+      "kind": "rpc",
+      "declared_in": "examples/grpc-client/client.go:60"
+    },
+    {
+      "from": "github.com/dexidp/dex/examples",
+      "to": "github.com/dexidp/dex",
+      "kind": "launches",
+      "declared_in": "examples/oidc-conformance/run.sh:115"
+    },
+    {
+      "from": "github.com/dexidp/dex",
+      "to": "github.com/dexidp/dex/api/v2",
+      "kind": "codegen",
+      "declared_in": "Makefile:68"
     }
   ],
   "externals": [
@@ -257,6 +295,7 @@
         ".github/workflows/ci.yaml:95"
       ],
       "used_by": [
+        "server/signer/vault.go::vaultSigner",
         "server/signer/vault_integration_test.go"
       ]
     },
@@ -294,11 +333,13 @@
       "registry": "google",
       "type": "servizio o API",
       "declared_in": [
+        "go.mod:6",
         "go.mod:45",
         "connector/google/google.go:19"
       ],
       "used_by": [
-        "connector/google/google.go::getGroups"
+        "connector/google/google.go::getGroups",
+        "connector/google/google.go::createServiceWithMetadataServer"
       ]
     },
     {
@@ -463,20 +504,27 @@
       "type": "servizio o API",
       "declared_in": [
         ".github/workflows/artifacts.yaml:72",
-        ".github/workflows/artifacts.yaml:114"
+        ".github/workflows/artifacts.yaml:114",
+        "Dockerfile:46",
+        ".github/workflows/trivydb-cache.yaml:27"
       ],
       "used_by": [
-        ".github/workflows/artifacts.yaml"
+        ".github/workflows/artifacts.yaml",
+        "Dockerfile",
+        ".github/workflows/trivydb-cache.yaml"
       ]
     },
     {
       "registry": "docker-hub",
       "type": "servizio o API",
       "declared_in": [
-        ".github/workflows/artifacts.yaml:80"
+        ".github/workflows/artifacts.yaml:80",
+        "Dockerfile:5",
+        "Dockerfile:40"
       ],
       "used_by": [
-        ".github/workflows/artifacts.yaml"
+        ".github/workflows/artifacts.yaml",
+        "Dockerfile"
       ]
     },
     {
@@ -488,6 +536,96 @@
       ],
       "used_by": [
         "storage/kubernetes/storage_test.go"
+      ]
+    },
+    {
+      "registry": "google-container-registry",
+      "type": "altro",
+      "declared_in": [
+        "Dockerfile:54"
+      ],
+      "used_by": [
+        "Dockerfile"
+      ]
+    },
+    {
+      "registry": "sigstore",
+      "type": "altro",
+      "declared_in": [
+        ".github/workflows/artifacts.yaml:68",
+        ".github/workflows/artifacts.yaml:147"
+      ],
+      "used_by": [
+        ".github/workflows/artifacts.yaml"
+      ]
+    },
+    {
+      "registry": "trivy",
+      "type": "altro",
+      "declared_in": [
+        ".github/workflows/artifacts.yaml:237",
+        ".github/workflows/trivydb-cache.yaml:27",
+        ".github/workflows/trivydb-cache.yaml:34"
+      ],
+      "used_by": [
+        ".github/workflows/artifacts.yaml",
+        ".github/workflows/trivydb-cache.yaml"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/artifacts.yaml:267",
+        ".github/workflows/analysis-scorecard.yaml:45",
+        "Makefile:86"
+      ],
+      "used_by": [
+        ".github/workflows/artifacts.yaml",
+        ".github/workflows/analysis-scorecard.yaml",
+        "Makefile"
+      ]
+    },
+    {
+      "name": "OpenSSF Scorecard",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/analysis-scorecard.yaml:31",
+        ".github/workflows/analysis-scorecard.yaml:35"
+      ],
+      "used_by": [
+        ".github/workflows/analysis-scorecard.yaml"
+      ]
+    },
+    {
+      "registry": "ngrok",
+      "type": "gateway",
+      "declared_in": [
+        "examples/oidc-conformance/run.sh:71"
+      ],
+      "used_by": [
+        "examples/oidc-conformance/run.sh"
+      ]
+    },
+    {
+      "registry": "cloudflare",
+      "type": "servizio o API",
+      "declared_in": [
+        "examples/oidc-conformance/run.sh:87"
+      ],
+      "used_by": [
+        "examples/oidc-conformance/run.sh"
+      ]
+    },
+    {
+      "name": "OpenID conformance suite",
+      "type": "servizio o API",
+      "declared_in": [
+        "examples/oidc-conformance/config.yaml.tmpl:29",
+        "examples/oidc-conformance/run.sh:133"
+      ],
+      "used_by": [
+        "examples/oidc-conformance/run.sh"
       ]
     }
   ],
@@ -1414,6 +1552,90 @@
         "rendered_by": "server/home/home.go::handle",
         "at": "server/home/home.go:67",
         "route": "/"
+      },
+      {
+        "module": "github.com/dexidp/dex",
+        "template": "web/templates/error.html",
+        "rendered_by": "server/templates/templates.go::RenderError",
+        "at": "server/templates/templates.go:457",
+        "route": "*"
+      },
+      {
+        "module": "github.com/dexidp/dex/examples",
+        "template": "examples/example-app/server/templates/index.html",
+        "rendered_by": "examples/example-app/server/authcode.go::handleIndex",
+        "at": "examples/example-app/server/authcode.go:57",
+        "route": "/"
+      },
+      {
+        "module": "github.com/dexidp/dex/examples",
+        "template": "examples/example-app/server/templates/token.html",
+        "rendered_by": "examples/example-app/server/token.go::handleTokens",
+        "at": "examples/example-app/server/token.go:53",
+        "route": "/tokens"
+      },
+      {
+        "module": "github.com/dexidp/dex/examples",
+        "template": "examples/example-app/server/templates/device.html",
+        "rendered_by": "examples/example-app/server/devicecode.go::handleDeviceStatus",
+        "at": "examples/example-app/server/devicecode.go:90",
+        "route": "/device"
+      },
+      {
+        "module": "github.com/dexidp/dex/examples",
+        "template": "examples/example-app/server/templates/form.html",
+        "rendered_by": "examples/example-app/server/forms.go::handleGrantForm",
+        "at": "examples/example-app/server/forms.go:144",
+        "route": "/grant/{grant}"
+      },
+      {
+        "module": "github.com/dexidp/dex/examples",
+        "template": "examples/example-app/server/templates/form.html",
+        "rendered_by": "examples/example-app/server/forms.go::handleToolForm",
+        "at": "examples/example-app/server/forms.go:227",
+        "route": "/tools/{tool}"
+      },
+      {
+        "module": "github.com/dexidp/dex/examples",
+        "template": "examples/example-app/server/templates/tools.html",
+        "rendered_by": "examples/example-app/server/tools.go::handleTools",
+        "at": "examples/example-app/server/tools.go:17",
+        "route": "/tools"
+      },
+      {
+        "module": "github.com/dexidp/dex/examples",
+        "template": "examples/example-app/server/templates/result.html",
+        "rendered_by": "examples/example-app/server/tools.go::renderResult",
+        "at": "examples/example-app/server/tools.go:163",
+        "route": "/tools/introspect"
+      },
+      {
+        "module": "github.com/dexidp/dex/examples",
+        "template": "examples/example-app/server/templates/admin.html",
+        "rendered_by": "examples/example-app/server/admin.go::handleAdmin",
+        "at": "examples/example-app/server/admin.go:302",
+        "route": "/admin"
+      },
+      {
+        "module": "github.com/dexidp/dex/examples",
+        "template": "examples/example-app/server/templates/detail.html",
+        "rendered_by": "examples/example-app/server/admindetail.go::handleAdminClientDetail",
+        "at": "examples/example-app/server/admindetail.go:57",
+        "route": "/admin/client/{id}"
+      },
+      {
+        "module": "github.com/dexidp/dex/examples",
+        "template": "examples/example-app/server/templates/detail.html",
+        "rendered_by": "examples/example-app/server/admindetail.go::handleAdminConnectorDetail",
+        "at": "examples/example-app/server/admindetail.go:102",
+        "route": "/admin/connector/{id}"
+      },
+      {
+        "module": "github.com/dexidp/dex/examples",
+        "template": "examples/example-app/server/templates/detail.html",
+        "rendered_by": "examples/example-app/server/admindetail.go::handleAdminUserDetail",
+        "at": "examples/example-app/server/admindetail.go:137",
+        "route": "/admin/user/{connector}/{user}"
       }
     ],
     "action": [
@@ -1482,6 +1704,162 @@
         "in": "web/templates/home.html",
         "at": "web/templates/home.html:72",
         "does": "GET /.well-known/openid-configuration"
+      },
+      {
+        "label": "run the authorization code flow",
+        "in": "examples/example-app/server/templates/index.html",
+        "at": "examples/example-app/server/templates/index.html:44",
+        "does": "POST /login of the example app"
+      },
+      {
+        "label": "run the device code flow",
+        "in": "examples/example-app/server/templates/index.html",
+        "at": "examples/example-app/server/templates/index.html:54",
+        "does": "POST /device/login of the example app, sent by app.js:168"
+      },
+      {
+        "label": "log out of the example app",
+        "in": "examples/example-app/server/templates/index.html",
+        "at": "examples/example-app/server/templates/index.html:18",
+        "does": "GET /logout of the example app"
+      },
+      {
+        "label": "call the userinfo endpoint",
+        "in": "examples/example-app/server/templates/token.html",
+        "at": "examples/example-app/server/templates/token.html:28",
+        "does": "POST /userinfo of the example app"
+      },
+      {
+        "label": "introspect the token",
+        "in": "examples/example-app/server/templates/token.html",
+        "at": "examples/example-app/server/templates/token.html:32",
+        "does": "POST /tools/introspect of the example app"
+      },
+      {
+        "label": "refresh the token",
+        "in": "examples/example-app/server/templates/token.html",
+        "at": "examples/example-app/server/templates/token.html:45",
+        "does": "POST /grant/refresh of the example app"
+      },
+      {
+        "label": "grant or tool form",
+        "in": "examples/example-app/server/templates/form.html",
+        "at": "examples/example-app/server/templates/form.html:7",
+        "does": "POST to the address the handler sets (forms.go:75, 84, 97, 131, 183, 204, 214): /grant/client-credentials, /grant/password, /grant/token-exchange, /grant/refresh, /tools/introspect, /tools/verify or /userinfo"
+      },
+      {
+        "label": "delete a client",
+        "in": "examples/example-app/server/templates/admin.html",
+        "at": "examples/example-app/server/templates/admin.html:59",
+        "does": "POST /admin/client/delete of the example app"
+      },
+      {
+        "label": "create a client",
+        "in": "examples/example-app/server/templates/admin.html",
+        "at": "examples/example-app/server/templates/admin.html:81",
+        "does": "POST /admin/client/create of the example app"
+      },
+      {
+        "label": "update a client",
+        "in": "examples/example-app/server/templates/admin.html",
+        "at": "examples/example-app/server/templates/admin.html:194",
+        "does": "POST /admin/client/update of the example app"
+      },
+      {
+        "label": "delete a password entry",
+        "in": "examples/example-app/server/templates/admin.html",
+        "at": "examples/example-app/server/templates/admin.html:314",
+        "does": "POST /admin/password/delete of the example app"
+      },
+      {
+        "label": "create a password entry",
+        "in": "examples/example-app/server/templates/admin.html",
+        "at": "examples/example-app/server/templates/admin.html:337",
+        "does": "POST /admin/password/create of the example app"
+      },
+      {
+        "label": "update a password entry",
+        "in": "examples/example-app/server/templates/admin.html",
+        "at": "examples/example-app/server/templates/admin.html:370",
+        "does": "POST /admin/password/update of the example app"
+      },
+      {
+        "label": "verify a password entry",
+        "in": "examples/example-app/server/templates/admin.html",
+        "at": "examples/example-app/server/templates/admin.html:400",
+        "does": "POST /admin/password/verify of the example app"
+      },
+      {
+        "label": "delete a connector",
+        "in": "examples/example-app/server/templates/admin.html",
+        "at": "examples/example-app/server/templates/admin.html:433",
+        "does": "POST /admin/connector/delete of the example app"
+      },
+      {
+        "label": "terminate a connector's sessions",
+        "in": "examples/example-app/server/templates/admin.html",
+        "at": "examples/example-app/server/templates/admin.html:456",
+        "does": "POST /admin/session/terminate-connector of the example app"
+      },
+      {
+        "label": "create a connector",
+        "in": "examples/example-app/server/templates/admin.html",
+        "at": "examples/example-app/server/templates/admin.html:475",
+        "does": "POST /admin/connector/create of the example app"
+      },
+      {
+        "label": "delete a session",
+        "in": "examples/example-app/server/templates/admin.html",
+        "at": "examples/example-app/server/templates/admin.html:609",
+        "does": "POST /admin/session/delete of the example app"
+      },
+      {
+        "label": "revoke a refresh token",
+        "in": "examples/example-app/server/templates/admin.html",
+        "at": "examples/example-app/server/templates/admin.html:638",
+        "does": "POST /admin/refresh/revoke of the example app"
+      },
+      {
+        "label": "terminate a user's sessions",
+        "in": "examples/example-app/server/templates/admin.html",
+        "at": "examples/example-app/server/templates/admin.html:660",
+        "does": "POST /admin/session/terminate of the example app"
+      },
+      {
+        "label": "update a connector",
+        "in": "examples/example-app/server/templates/detail.html",
+        "at": "examples/example-app/server/templates/detail.html:67",
+        "does": "POST /admin/connector/update of the example app"
+      },
+      {
+        "label": "revoke a consent",
+        "in": "examples/example-app/server/templates/detail.html",
+        "at": "examples/example-app/server/templates/detail.html:142",
+        "does": "POST /admin/consent/revoke of the example app"
+      },
+      {
+        "label": "delete a WebAuthn credential",
+        "in": "examples/example-app/server/templates/detail.html",
+        "at": "examples/example-app/server/templates/detail.html:185",
+        "does": "POST /admin/webauthn/delete of the example app"
+      },
+      {
+        "label": "delete an MFA secret",
+        "in": "examples/example-app/server/templates/detail.html",
+        "at": "examples/example-app/server/templates/detail.html:200",
+        "does": "POST /admin/mfa/secret/delete of the example app"
+      },
+      {
+        "label": "reset the MFA of a user",
+        "in": "examples/example-app/server/templates/detail.html",
+        "at": "examples/example-app/server/templates/detail.html:212",
+        "does": "POST /admin/mfa/reset of the example app"
+      },
+      {
+        "label": "list the sessions of a user",
+        "in": "examples/example-app/server/templates/admin.html",
+        "at": "examples/example-app/server/templates/admin.html:578",
+        "does": "GET /admin?section=sessions of the example app"
       }
     ],
     "main": [
@@ -1489,6 +1867,11 @@
         "module": "github.com/dexidp/dex",
         "symbol": "cmd/dex/main.go::main",
         "how": "the dex binary; cobra runs the serve and version subcommands"
+      },
+      {
+        "module": "github.com/dexidp/dex",
+        "symbol": "cmd/docker-entrypoint/main.go::main",
+        "how": "the docker-entrypoint binary of the image (Dockerfile:84); it renders the configuration of dex serve with gomplate and then replaces itself with the command"
       },
       {
         "module": "github.com/dexidp/dex/examples",
@@ -1548,6 +1931,14 @@
         "at": "cmd/dex/serve.go:499",
         "every": "15 seconds",
         "started_at": "cmd/dex/serve.go:496"
+      },
+      {
+        "module": "github.com/dexidp/dex",
+        "what": "registration of the custom resource definitions, retried until it succeeds when the first attempt at start fails and waitForResources is off",
+        "symbol": "storage/kubernetes/storage.go::open",
+        "at": "storage/kubernetes/storage.go:128",
+        "every": "30 seconds",
+        "started_at": "storage/kubernetes/storage.go:126"
       }
     ],
     "event": [
@@ -1562,7 +1953,7 @@
         "runs_in": "Github Actions"
       },
       {
-        "what": "Artifacts, a reusable workflow called by Release and by CI on a push",
+        "what": "Artifacts, a reusable workflow called by Release and by CI, which publishes only on a push",
         "at": ".github/workflows/artifacts.yaml:4",
         "runs_in": "Github Actions"
       },
@@ -1580,6 +1971,16 @@
         "what": "Update Trivy Cache, every day at midnight UTC",
         "at": ".github/workflows/trivydb-cache.yaml:5",
         "runs_in": "Github Actions"
+      },
+      {
+        "what": "TLS certificate reload of the HTTPS issuer and of the gRPC API, on SIGHUP or when a certificate, key or client CA file is created in its watched directory",
+        "at": "cmd/dex/serve.go:826",
+        "runs_in": "dex serve"
+      },
+      {
+        "what": "stop, on SIGINT or SIGTERM: the listeners shut down gracefully",
+        "at": "cmd/dex/serve.go:661",
+        "runs_in": "dex serve"
       }
     ],
     "test": [
@@ -1969,6 +2370,440 @@
       "method": "RPC",
       "path": "/api.Dex/DeleteClient",
       "handler": "server/apiserver/clients.go::DeleteClient"
+    },
+    {
+      "caller": "web/templates/home.html:60",
+      "module": "github.com/dexidp/dex",
+      "method": "GET",
+      "path": "/logout",
+      "handler": "server/logout/logout.go::handleLogout"
+    },
+    {
+      "caller": "web/templates/header.html:9",
+      "module": "github.com/dexidp/dex",
+      "method": "GET",
+      "path": "/theme/*",
+      "handler": "server/server.go"
+    },
+    {
+      "caller": "examples/example-app/server/server.go:82",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "GET",
+      "path": "/.well-known/openid-configuration",
+      "handler": "server/discovery/discovery.go::serveDocument"
+    },
+    {
+      "caller": "examples/example-app/server/authcode.go:102",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/token",
+      "handler": "server/grants/grants.go::handleToken"
+    },
+    {
+      "caller": "examples/example-app/server/devicecode.go:128",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/token",
+      "handler": "server/grants/grants.go::handleToken"
+    },
+    {
+      "caller": "examples/example-app/server/authcode.go:315",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "GET",
+      "path": "/logout",
+      "handler": "server/logout/logout.go::handleLogout"
+    },
+    {
+      "caller": "examples/example-app/server/token.go:137",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "GET",
+      "path": "/keys",
+      "handler": "server/discovery/discovery.go::Keys"
+    },
+    {
+      "caller": "examples/example-app/server/tools.go:52",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/token/introspect",
+      "handler": "server/introspection/introspection.go::handle"
+    },
+    {
+      "caller": "examples/example-app/server/tools.go:145",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "GET",
+      "path": "/userinfo",
+      "handler": "server/userinfo/userinfo.go::handle"
+    },
+    {
+      "caller": "examples/example-app/server/admindetail.go:33",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "RPC",
+      "path": "/api.Dex/GetClient",
+      "handler": "server/apiserver/clients.go::GetClient"
+    },
+    {
+      "caller": "examples/example-app/server/admindetail.go:78",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "RPC",
+      "path": "/api.Dex/ListConnectors",
+      "handler": "server/apiserver/connectors.go::ListConnectors"
+    },
+    {
+      "caller": "examples/example-app/server/admindetail.go:322",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "RPC",
+      "path": "/api.Dex/GetDiscovery",
+      "handler": "server/apiserver/api.go::GetDiscovery"
+    },
+    {
+      "caller": "examples/grpc-client/client.go:98",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "RPC",
+      "path": "/api.Dex/VerifyPassword",
+      "handler": "server/apiserver/passwords.go::VerifyPassword"
+    },
+    {
+      "caller": "examples/example-app/server/templates/index.html:44",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/login",
+      "handler": "examples/example-app/server/authcode.go::handleLogin"
+    },
+    {
+      "caller": "examples/example-app/server/templates/index.html:17",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "GET",
+      "path": "/tools",
+      "handler": "examples/example-app/server/tools.go::handleTools"
+    },
+    {
+      "caller": "examples/example-app/server/templates/index.html:18",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "GET",
+      "path": "/logout",
+      "handler": "examples/example-app/server/authcode.go::handleLogout"
+    },
+    {
+      "caller": "examples/example-app/server/templates/token.html:28",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/userinfo",
+      "handler": "examples/example-app/server/tools.go::handleUserInfo"
+    },
+    {
+      "caller": "examples/example-app/server/templates/token.html:32",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/tools/introspect",
+      "handler": "examples/example-app/server/tools.go::handleIntrospect"
+    },
+    {
+      "caller": "examples/example-app/server/templates/token.html:45",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/grant/refresh",
+      "handler": "examples/example-app/server/grants.go::handleRefreshGrant"
+    },
+    {
+      "caller": "examples/example-app/server/templates/layout.html:8",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "GET",
+      "path": "/static/*",
+      "handler": "examples/example-app/server/server.go"
+    },
+    {
+      "caller": "examples/example-app/server/templates/layout.html:14",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "GET",
+      "path": "/",
+      "handler": "examples/example-app/server/authcode.go::handleIndex"
+    },
+    {
+      "caller": "examples/example-app/server/templates/layout.html:15",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "GET",
+      "path": "/tools",
+      "handler": "examples/example-app/server/tools.go::handleTools"
+    },
+    {
+      "caller": "examples/example-app/server/templates/layout.html:16",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "GET",
+      "path": "/admin",
+      "handler": "examples/example-app/server/admin.go::handleAdmin"
+    },
+    {
+      "caller": "examples/example-app/server/templates/index.html:114",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "GET",
+      "path": "/grant/{grant}",
+      "handler": "examples/example-app/server/forms.go::handleGrantForm"
+    },
+    {
+      "caller": "examples/example-app/server/templates/index.html:123",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "GET",
+      "path": "/grant/{grant}",
+      "handler": "examples/example-app/server/forms.go::handleGrantForm"
+    },
+    {
+      "caller": "examples/example-app/server/templates/index.html:132",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "GET",
+      "path": "/grant/{grant}",
+      "handler": "examples/example-app/server/forms.go::handleGrantForm"
+    },
+    {
+      "caller": "examples/example-app/server/templates/index.html:141",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "GET",
+      "path": "/grant/{grant}",
+      "handler": "examples/example-app/server/forms.go::handleGrantForm"
+    },
+    {
+      "caller": "examples/example-app/server/templates/tools.html:16",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "GET",
+      "path": "/tools/{tool}",
+      "handler": "examples/example-app/server/forms.go::handleToolForm"
+    },
+    {
+      "caller": "examples/example-app/server/templates/tools.html:23",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "GET",
+      "path": "/tools/{tool}",
+      "handler": "examples/example-app/server/forms.go::handleToolForm"
+    },
+    {
+      "caller": "examples/example-app/server/templates/tools.html:30",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "GET",
+      "path": "/tools/{tool}",
+      "handler": "examples/example-app/server/forms.go::handleToolForm"
+    },
+    {
+      "caller": "examples/example-app/server/templates/result.html:7",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "GET",
+      "path": "/tokens",
+      "handler": "examples/example-app/server/token.go::handleTokens"
+    },
+    {
+      "caller": "examples/example-app/server/forms.go:75",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/grant/client-credentials",
+      "handler": "examples/example-app/server/grants.go::handleClientCredentialsGrant"
+    },
+    {
+      "caller": "examples/example-app/server/forms.go:84",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/grant/password",
+      "handler": "examples/example-app/server/grants.go::handlePasswordGrant"
+    },
+    {
+      "caller": "examples/example-app/server/forms.go:97",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/grant/token-exchange",
+      "handler": "examples/example-app/server/grants.go::handleTokenExchangeGrant"
+    },
+    {
+      "caller": "examples/example-app/server/forms.go:131",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/grant/refresh",
+      "handler": "examples/example-app/server/grants.go::handleRefreshGrant"
+    },
+    {
+      "caller": "examples/example-app/server/forms.go:183",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/tools/introspect",
+      "handler": "examples/example-app/server/tools.go::handleIntrospect"
+    },
+    {
+      "caller": "examples/example-app/server/forms.go:204",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/tools/verify",
+      "handler": "examples/example-app/server/tools.go::handleVerify"
+    },
+    {
+      "caller": "examples/example-app/server/forms.go:214",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/userinfo",
+      "handler": "examples/example-app/server/tools.go::handleUserInfo"
+    },
+    {
+      "caller": "examples/example-app/server/templates/admin.html:59",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/admin/client/delete",
+      "handler": "examples/example-app/server/admin.go::handleAdminDeleteClient"
+    },
+    {
+      "caller": "examples/example-app/server/templates/admin.html:81",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/admin/client/create",
+      "handler": "examples/example-app/server/admin.go::handleAdminCreateClient"
+    },
+    {
+      "caller": "examples/example-app/server/templates/admin.html:194",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/admin/client/update",
+      "handler": "examples/example-app/server/admin.go::handleAdminUpdateClient"
+    },
+    {
+      "caller": "examples/example-app/server/templates/admin.html:314",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/admin/password/delete",
+      "handler": "examples/example-app/server/admin.go::handleAdminDeletePassword"
+    },
+    {
+      "caller": "examples/example-app/server/templates/admin.html:337",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/admin/password/create",
+      "handler": "examples/example-app/server/admin.go::handleAdminCreatePassword"
+    },
+    {
+      "caller": "examples/example-app/server/templates/admin.html:370",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/admin/password/update",
+      "handler": "examples/example-app/server/admin.go::handleAdminUpdatePassword"
+    },
+    {
+      "caller": "examples/example-app/server/templates/admin.html:400",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/admin/password/verify",
+      "handler": "examples/example-app/server/admin.go::handleAdminVerifyPassword"
+    },
+    {
+      "caller": "examples/example-app/server/templates/admin.html:433",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/admin/connector/delete",
+      "handler": "examples/example-app/server/admin.go::handleAdminDeleteConnector"
+    },
+    {
+      "caller": "examples/example-app/server/templates/admin.html:456",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/admin/session/terminate-connector",
+      "handler": "examples/example-app/server/admin.go::handleAdminTerminateByConnector"
+    },
+    {
+      "caller": "examples/example-app/server/templates/admin.html:475",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/admin/connector/create",
+      "handler": "examples/example-app/server/admin.go::handleAdminCreateConnector"
+    },
+    {
+      "caller": "examples/example-app/server/templates/admin.html:609",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/admin/session/delete",
+      "handler": "examples/example-app/server/admin.go::handleAdminDeleteSession"
+    },
+    {
+      "caller": "examples/example-app/server/templates/admin.html:638",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/admin/refresh/revoke",
+      "handler": "examples/example-app/server/admin.go::handleAdminRevokeRefresh"
+    },
+    {
+      "caller": "examples/example-app/server/templates/admin.html:660",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/admin/session/terminate",
+      "handler": "examples/example-app/server/admin.go::handleAdminTerminateSessions"
+    },
+    {
+      "caller": "examples/example-app/server/templates/detail.html:67",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/admin/connector/update",
+      "handler": "examples/example-app/server/admindetail.go::handleAdminUpdateConnector"
+    },
+    {
+      "caller": "examples/example-app/server/templates/detail.html:142",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/admin/consent/revoke",
+      "handler": "examples/example-app/server/admindetail.go::handleAdminRevokeConsent"
+    },
+    {
+      "caller": "examples/example-app/server/templates/detail.html:185",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/admin/webauthn/delete",
+      "handler": "examples/example-app/server/admindetail.go::handleAdminDeleteWebAuthn"
+    },
+    {
+      "caller": "examples/example-app/server/templates/detail.html:200",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/admin/mfa/secret/delete",
+      "handler": "examples/example-app/server/admin.go::handleAdminDeleteMFASecret"
+    },
+    {
+      "caller": "examples/example-app/server/templates/detail.html:212",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/admin/mfa/reset",
+      "handler": "examples/example-app/server/admin.go::handleAdminResetMFA"
+    },
+    {
+      "caller": "examples/example-app/server/templates/admin.html:53",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "GET",
+      "path": "/admin/client/{id}",
+      "handler": "examples/example-app/server/admindetail.go::handleAdminClientDetail"
+    },
+    {
+      "caller": "examples/example-app/server/templates/admin.html:427",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "GET",
+      "path": "/admin/connector/{id}",
+      "handler": "examples/example-app/server/admindetail.go::handleAdminConnectorDetail"
+    },
+    {
+      "caller": "examples/example-app/server/templates/admin.html:529",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "GET",
+      "path": "/admin/user/{connector}/{user}",
+      "handler": "examples/example-app/server/admindetail.go::handleAdminUserDetail"
+    },
+    {
+      "caller": "examples/example-app/server/static/app.js:168",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/device/login",
+      "handler": "examples/example-app/server/devicecode.go::handleDeviceStart"
+    },
+    {
+      "caller": "examples/example-app/server/static/app.js:323",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "GET",
+      "path": "/events",
+      "handler": "examples/example-app/server/backchannel.go::handleEvents"
+    },
+    {
+      "caller": "examples/example-app/server/static/device.js:21",
+      "module": "github.com/dexidp/dex/examples",
+      "method": "POST",
+      "path": "/device/poll",
+      "handler": "examples/example-app/server/devicecode.go::handleDevicePoll"
     }
   ],
   "external_calls": [
@@ -2151,6 +2986,231 @@
       "caller": "storage/kubernetes/storage.go:105",
       "to": "kubernetes",
       "what": "API client created for the dex custom resources"
+    },
+    {
+      "caller": "connector/github/github.go:506",
+      "to": "github.oauth",
+      "what": "GET /user/orgs, the organizations of the user"
+    },
+    {
+      "caller": "connector/github/github.go:533",
+      "to": "github.oauth",
+      "what": "GET /user/teams, the teams of the user"
+    },
+    {
+      "caller": "connector/github/github.go:669",
+      "to": "github.oauth",
+      "what": "GET /user/emails, when the profile has no public email or a preferred domain is set"
+    },
+    {
+      "caller": "connector/github/github.go:759",
+      "to": "github.oauth",
+      "what": "GET /orgs/{org}/members/{user}, the check of the organization membership"
+    },
+    {
+      "caller": "connector/gitlab/gitlab.go:460",
+      "to": "gitlab.oauth",
+      "what": "GET /oauth/userinfo, the groups of the user"
+    },
+    {
+      "caller": "connector/gitlab/gitlab.go:489",
+      "to": "gitlab.oauth",
+      "what": "GET /api/v4/groups, when inherited groups or the group permissions are requested"
+    },
+    {
+      "caller": "connector/gitlab/gitlab.go:538",
+      "to": "gitlab.oauth",
+      "what": "GET /api/v4/groups/{group}/members/all/{user}, the access level of the user"
+    },
+    {
+      "caller": "connector/google/google.go:411",
+      "to": "google",
+      "what": "email of the service account, from the Google Cloud metadata server"
+    },
+    {
+      "caller": "connector/google/google.go:425",
+      "to": "google",
+      "what": "token source that impersonates the administrator of the Workspace domain"
+    },
+    {
+      "caller": "connector/microsoft/microsoft.go:644",
+      "to": "microsoft",
+      "what": "POST /v1.0/me/getMemberGroups and /v1.0/directoryObjects/getByIds of Microsoft Graph"
+    },
+    {
+      "caller": "connector/linkedin/linkedin.go:159",
+      "to": "linkedin",
+      "what": "GET /emailAddress, the email of the member"
+    },
+    {
+      "caller": "connector/bitbucketcloud/bitbucketcloud.go:331",
+      "to": "atlassian.bitbucket",
+      "what": "GET /user/emails, the confirmed email of the user"
+    },
+    {
+      "caller": "connector/bitbucketcloud/bitbucketcloud.go:394",
+      "to": "atlassian.bitbucket",
+      "what": "GET /user/workspaces, the workspaces of the user"
+    },
+    {
+      "caller": "connector/bitbucketcloud/bitbucketcloud.go:432",
+      "to": "atlassian.bitbucket",
+      "what": "GET /user/workspaces/{workspace}/permission, when the group permissions are requested"
+    },
+    {
+      "caller": "connector/gitea/gitea.go:342",
+      "to": "gitea",
+      "what": "GET /api/v1/user/teams, the organizations and teams of the user"
+    },
+    {
+      "caller": "connector/openshift/openshift.go:263",
+      "to": "red-hat-openshift",
+      "what": "GET /apis/user.openshift.io/v1/users/~, the user and the groups"
+    },
+    {
+      "caller": "connector/atlassiancrowd/atlassiancrowd.go:265",
+      "to": "atlassian",
+      "what": "POST /session, a session created without validating the password"
+    },
+    {
+      "caller": "connector/atlassiancrowd/atlassiancrowd.go:302",
+      "to": "atlassian",
+      "what": "GET /user, the profile of the user"
+    },
+    {
+      "caller": "connector/atlassiancrowd/atlassiancrowd.go:341",
+      "to": "atlassian",
+      "what": "GET /user/group/nested, the groups of the user"
+    },
+    {
+      "caller": "connector/keystone/keystone.go:260",
+      "to": "openstack",
+      "what": "GET /v3/users/{user}, the email of the user"
+    },
+    {
+      "caller": "connector/keystone/keystone.go:294",
+      "to": "openstack",
+      "what": "GET /v3/users/{user}/groups"
+    },
+    {
+      "caller": "connector/ldap/ldap.go:830",
+      "to": "LDAP directory",
+      "what": "search of the groups of the user"
+    },
+    {
+      "caller": "connector/oauth/oauth.go:160",
+      "to": "OAuth2 provider",
+      "what": "GET of the user info URL"
+    },
+    {
+      "caller": "connector/oidc/oidc.go:651",
+      "to": "OpenID Connect provider",
+      "what": "user info endpoint, when getUserInfo is on"
+    },
+    {
+      "caller": "storage/kubernetes/client.go:220",
+      "to": "kubernetes",
+      "what": "GET of a custom resource or of a list of them"
+    },
+    {
+      "caller": "storage/kubernetes/client.go:271",
+      "to": "kubernetes",
+      "what": "POST of a custom resource, and of a missing custom resource definition (storage.go:188)"
+    },
+    {
+      "caller": "storage/kubernetes/client.go:283",
+      "to": "kubernetes",
+      "what": "GET of the version of the API server"
+    },
+    {
+      "caller": "storage/kubernetes/client.go:322",
+      "to": "kubernetes",
+      "what": "DELETE of a custom resource"
+    },
+    {
+      "caller": "storage/kubernetes/client.go:368",
+      "to": "kubernetes",
+      "what": "PUT of a custom resource"
+    },
+    {
+      "caller": "Makefile:86",
+      "to": "github",
+      "what": "protoc downloaded from the releases of protobuf"
+    },
+    {
+      "caller": ".github/workflows/artifacts.yaml:128",
+      "to": "GitHub Container Registry",
+      "what": "image built for five platforms and pushed"
+    },
+    {
+      "caller": ".github/workflows/artifacts.yaml:80",
+      "to": "docker-hub",
+      "what": "name dexidp/dex added to the image pushed at line 128, only in the dexidp/dex repository"
+    },
+    {
+      "caller": ".github/workflows/artifacts.yaml:147",
+      "to": "sigstore",
+      "what": "keyless signature of the pushed image"
+    },
+    {
+      "caller": ".github/workflows/artifacts.yaml:237",
+      "to": "trivy",
+      "what": "scan of the root file system of the image"
+    },
+    {
+      "caller": ".github/workflows/artifacts.yaml:267",
+      "to": "github",
+      "what": "SARIF report of the scan sent to code scanning"
+    },
+    {
+      "caller": ".github/workflows/analysis-scorecard.yaml:31",
+      "to": "OpenSSF Scorecard",
+      "what": "analysis of the repository, with the results published"
+    },
+    {
+      "caller": ".github/workflows/analysis-scorecard.yaml:45",
+      "to": "github",
+      "what": "SARIF report of the Scorecard sent to code scanning"
+    },
+    {
+      "caller": ".github/workflows/trivydb-cache.yaml:27",
+      "to": "trivy",
+      "what": "vulnerability database pulled from ghcr.io"
+    },
+    {
+      "caller": ".github/workflows/trivydb-cache.yaml:34",
+      "to": "trivy",
+      "what": "Java database pulled from ghcr.io"
+    },
+    {
+      "caller": "Dockerfile:54",
+      "to": "google-container-registry",
+      "what": "distroless base image of the second variant pulled"
+    },
+    {
+      "caller": "examples/oidc-conformance/run.sh:71",
+      "to": "ngrok",
+      "what": "tunnel opened to the local dex"
+    },
+    {
+      "caller": "examples/oidc-conformance/run.sh:87",
+      "to": "cloudflare",
+      "what": "quick tunnel opened to the local dex"
+    },
+    {
+      "caller": "Dockerfile:5",
+      "to": "docker-hub",
+      "what": "Go image of the builder stage pulled; the alpine and xx images of the other stages come from the same registry"
+    },
+    {
+      "caller": "Dockerfile:46",
+      "to": "GitHub Container Registry",
+      "what": "gomplate image pulled"
+    },
+    {
+      "caller": ".github/workflows/artifacts.yaml:207",
+      "to": "GitHub Container Registry",
+      "what": "build provenance attestation pushed beside the image"
     }
   ],
   "stores": {
@@ -2176,7 +3236,14 @@
         "server/introspection/introspection.go:334",
         "server/backchannel/backchannel.go:109",
         "server/tokens/issuer.go:213",
-        "server/apiserver/clients.go:142"
+        "server/apiserver/clients.go:142",
+        "server/apiserver/clients.go:13",
+        "server/authflow/authorize.go:176",
+        "server/authflow/request.go:203",
+        "server/logout/logout.go:213",
+        "server/mfa/handler.go:107",
+        "server/session/session.go:331",
+        "server/tokens/crossclient.go:17"
       ]
     },
     "storage/auth_request": {
@@ -2195,13 +3262,20 @@
         "server/authflow/response.go:34",
         "server/mfa/handler.go:186",
         "server/mfa/webauthn.go:340",
-        "storage/sql/crud.go:92"
+        "storage/sql/crud.go:92",
+        "server/authflow/sessionlogin.go:93",
+        "storage/health.go:22",
+        "storage/health.go:26"
       ],
       "reads": [
         "server/authflow/callback.go:37",
         "server/authflow/dispatch.go:27",
         "server/consent/consent.go:70",
-        "server/mfa/handler.go:63"
+        "server/mfa/handler.go:63",
+        "server/authflow/finalize.go:131",
+        "server/authflow/password.go:27",
+        "server/authflow/sessionlogin.go:116",
+        "server/mfa/handler.go:200"
       ]
     },
     "storage/auth_code": {
@@ -2235,7 +3309,12 @@
       "writes": [
         "server/tokens/refresh_store.go:51",
         "server/tokens/refresh_store.go:210",
-        "server/apiserver/refresh.go:88"
+        "server/apiserver/refresh.go:88",
+        "server/tokens/refresh_store.go:58",
+        "server/tokens/refresh_store.go:90",
+        "server/tokens/refresh_store.go:242",
+        "server/tokens/refresh_store.go:268",
+        "server/tokens/refresh_store.go:379"
       ],
       "reads": [
         "server/tokens/refresh_lookup.go:30"
@@ -2251,12 +3330,16 @@
         "scripts/manifests/crds/passwords.yaml"
       ],
       "writes": [
-        "server/apiserver/passwords.go:49"
+        "server/apiserver/passwords.go:49",
+        "server/apiserver/identities.go:134",
+        "server/apiserver/passwords.go:97",
+        "server/apiserver/passwords.go:122"
       ],
       "reads": [
         "server/connectors/password.go:43",
         "server/connectors/password.go:70",
-        "server/apiserver/passwords.go:165"
+        "server/apiserver/passwords.go:165",
+        "server/apiserver/passwords.go:134"
       ]
     },
     "storage/offline_session": {
@@ -2273,12 +3356,18 @@
         "server/authflow/finalize.go:114",
         "server/tokens/refresh_store.go:83",
         "server/tokens/refresh_store.go:95",
-        "server/apiserver/refresh.go:72"
+        "server/apiserver/refresh.go:72",
+        "server/apiserver/identities.go:126",
+        "server/tokens/refresh_store.go:302",
+        "server/tokens/refresh_store.go:367"
       ],
       "reads": [
         "server/authflow/finalize.go:96",
         "server/grants/refresh.go:195",
-        "server/tokens/refresh_store.go:71"
+        "server/tokens/refresh_store.go:71",
+        "server/apiserver/refresh.go:18",
+        "server/grants/refresh.go:274",
+        "server/tokens/refresh_store.go:348"
       ]
     },
     "storage/connector": {
@@ -2296,7 +3385,12 @@
         "server/apiserver/connectors.go:148"
       ],
       "reads": [
-        "server/connectors/connectors.go:100"
+        "server/connectors/connectors.go:100",
+        "server/apiserver/connectors.go:165",
+        "server/authflow/authorize.go:55",
+        "server/authflow/request.go:232",
+        "server/home/home.go:133",
+        "server/server.go:175"
       ]
     },
     "storage/keys": {
@@ -2314,7 +3408,10 @@
       "reads": [
         "server/signer/rotation.go:121",
         "server/signer/local.go:106",
-        "server/signer/local.go:124"
+        "server/signer/local.go:124",
+        "server/server.go:404",
+        "server/signer/local.go:142",
+        "server/signer/local.go:150"
       ]
     },
     "storage/device_request": {
@@ -2372,11 +3469,23 @@
         "server/mfa/webauthn.go:276",
         "server/apiserver/mfa.go:80",
         "server/apiserver/sessions.go:214",
-        "server/apiserver/identities.go:141"
+        "server/apiserver/identities.go:141",
+        "server/apiserver/mfa.go:137",
+        "server/apiserver/mfa.go:177",
+        "server/useridentity/useridentity.go:48",
+        "server/useridentity/useridentity.go:63"
       ],
       "reads": [
         "server/grants/refresh.go:97",
-        "server/mfa/handler.go:82"
+        "server/mfa/handler.go:82",
+        "server/apiserver/identities.go:51",
+        "server/apiserver/identities.go:70",
+        "server/apiserver/identities.go:100",
+        "server/apiserver/mfa.go:108",
+        "server/authflow/sessionlogin.go:59",
+        "server/consent/consent.go:59",
+        "server/home/home.go:117",
+        "server/useridentity/useridentity.go:36"
       ]
     },
     "storage/auth_session": {
@@ -2395,10 +3504,22 @@
         "server/logout/logout.go:405",
         "server/logout/logout.go:517",
         "server/logout/logout.go:539",
-        "server/apiserver/sessions.go:119"
+        "server/apiserver/sessions.go:119",
+        "server/apiserver/sessions.go:149",
+        "server/authflow/sessionlogin.go:37",
+        "server/authflow/sessionlogin.go:105",
+        "server/session/session.go:181",
+        "server/session/session.go:252",
+        "storage/sql/crud.go:124"
       ],
       "reads": [
-        "server/logout/logout.go:319"
+        "server/logout/logout.go:319",
+        "server/apiserver/sessions.go:51",
+        "server/apiserver/sessions.go:70",
+        "server/apiserver/sessions.go:101",
+        "server/apiserver/sessions.go:132",
+        "server/session/session.go:129",
+        "server/session/session.go:158"
       ]
     }
   },
@@ -2431,9 +3552,17 @@
       ]
     },
     {
-      "key": "KUBERNETES_SERVICE_HOST, KUBERNETES_SERVICE_PORT",
+      "key": "KUBERNETES_SERVICE_HOST",
       "declared_in": [
-        "storage/kubernetes/client.go:41",
+        "storage/kubernetes/client.go:41"
+      ],
+      "reads": [
+        "storage/kubernetes/client.go:560"
+      ]
+    },
+    {
+      "key": "KUBERNETES_SERVICE_PORT",
+      "declared_in": [
         "storage/kubernetes/client.go:42"
       ],
       "reads": [
@@ -2522,13 +3651,519 @@
       ]
     },
     {
-      "key": "DEX_ISSUER, DEX_STORAGE_SQLITE3_CONFIG_FILE, DEX_WEB_HTTP, DEX_WEB_HTTPS, DEX_WEB_TLS_CERT, DEX_WEB_TLS_KEY, DEX_TELEMETRY_HTTP, DEX_EXPIRY_*, DEX_SIGNER_LOCAL_ALGORITHM, DEX_LOG_LEVEL, DEX_LOG_FORMAT, DEX_OAUTH2_*, DEX_ENABLE_PASSWORD_DB, DEX_CONNECTORS_ENABLE_MOCK",
+      "key": "DEX_ISSUER",
       "declared_in": [
-        "config.docker.yaml:3",
+        "config.docker.yaml:3"
+      ],
+      "reads": [
+        "config.docker.yaml:3"
+      ]
+    },
+    {
+      "key": "DEX_STORAGE_SQLITE3_CONFIG_FILE",
+      "declared_in": [
+        "config.docker.yaml:8"
+      ],
+      "reads": [
+        "config.docker.yaml:8"
+      ]
+    },
+    {
+      "key": "DEX_WEB_HTTPS",
+      "declared_in": [
+        "config.docker.yaml:11"
+      ],
+      "reads": [
+        "config.docker.yaml:11"
+      ]
+    },
+    {
+      "key": "DEX_WEB_TLS_KEY",
+      "declared_in": [
+        "config.docker.yaml:13"
+      ],
+      "reads": [
+        "config.docker.yaml:13"
+      ]
+    },
+    {
+      "key": "DEX_WEB_TLS_CERT",
+      "declared_in": [
+        "config.docker.yaml:14"
+      ],
+      "reads": [
+        "config.docker.yaml:14"
+      ]
+    },
+    {
+      "key": "DEX_WEB_HTTP",
+      "declared_in": [
+        "config.docker.yaml:16"
+      ],
+      "reads": [
+        "config.docker.yaml:16"
+      ]
+    },
+    {
+      "key": "DEX_TELEMETRY_HTTP",
+      "declared_in": [
+        "config.docker.yaml:18"
+      ],
+      "reads": [
+        "config.docker.yaml:18"
+      ]
+    },
+    {
+      "key": "DEX_EXPIRY_DEVICE_REQUESTS",
+      "declared_in": [
+        "config.docker.yaml:24"
+      ],
+      "reads": [
+        "config.docker.yaml:24"
+      ]
+    },
+    {
+      "key": "DEX_EXPIRY_ID_TOKENS",
+      "declared_in": [
+        "config.docker.yaml:25"
+      ],
+      "reads": [
+        "config.docker.yaml:25"
+      ]
+    },
+    {
+      "key": "DEX_EXPIRY_AUTH_REQUESTS",
+      "declared_in": [
+        "config.docker.yaml:26"
+      ],
+      "reads": [
+        "config.docker.yaml:26"
+      ]
+    },
+    {
+      "key": "DEX_EXPIRY_SIGNING_KEYS",
+      "declared_in": [
+        "config.docker.yaml:31"
+      ],
+      "reads": [
+        "config.docker.yaml:31"
+      ]
+    },
+    {
+      "key": "DEX_SIGNER_LOCAL_ALGORITHM",
+      "declared_in": [
+        "config.docker.yaml:32"
+      ],
+      "reads": [
+        "config.docker.yaml:32"
+      ]
+    },
+    {
+      "key": "DEX_LOG_LEVEL",
+      "declared_in": [
+        "config.docker.yaml:35"
+      ],
+      "reads": [
+        "config.docker.yaml:35"
+      ]
+    },
+    {
+      "key": "DEX_LOG_FORMAT",
+      "declared_in": [
+        "config.docker.yaml:36"
+      ],
+      "reads": [
+        "config.docker.yaml:36"
+      ]
+    },
+    {
+      "key": "DEX_OAUTH2_RESPONSE_TYPES",
+      "declared_in": [
+        "config.docker.yaml:39"
+      ],
+      "reads": [
+        "config.docker.yaml:39"
+      ]
+    },
+    {
+      "key": "DEX_OAUTH2_SKIP_APPROVAL_SCREEN",
+      "declared_in": [
+        "config.docker.yaml:40"
+      ],
+      "reads": [
+        "config.docker.yaml:40"
+      ]
+    },
+    {
+      "key": "DEX_OAUTH2_ALWAYS_SHOW_LOGIN_SCREEN",
+      "declared_in": [
+        "config.docker.yaml:41"
+      ],
+      "reads": [
+        "config.docker.yaml:41"
+      ]
+    },
+    {
+      "key": "DEX_OAUTH2_PASSWORD_CONNECTOR",
+      "declared_in": [
+        "config.docker.yaml:42"
+      ],
+      "reads": [
+        "config.docker.yaml:42"
+      ]
+    },
+    {
+      "key": "DEX_ENABLE_PASSWORD_DB",
+      "declared_in": [
+        "config.docker.yaml:46"
+      ],
+      "reads": [
+        "config.docker.yaml:46"
+      ]
+    },
+    {
+      "key": "DEX_CONNECTORS_ENABLE_MOCK",
+      "declared_in": [
         "config.docker.yaml:49"
       ],
       "reads": [
-        "cmd/docker-entrypoint/main.go:58"
+        "config.docker.yaml:49"
+      ]
+    },
+    {
+      "key": "HTTP_PROXY",
+      "declared_in": [
+        "pkg/httpclient/httpclient.go:52"
+      ],
+      "reads": [
+        "pkg/httpclient/httpclient.go:52"
+      ]
+    },
+    {
+      "key": "HTTPS_PROXY",
+      "declared_in": [
+        "pkg/httpclient/httpclient.go:52"
+      ],
+      "reads": [
+        "pkg/httpclient/httpclient.go:52"
+      ]
+    },
+    {
+      "key": "NO_PROXY",
+      "declared_in": [
+        "pkg/httpclient/httpclient.go:52"
+      ],
+      "reads": [
+        "pkg/httpclient/httpclient.go:52"
+      ]
+    },
+    {
+      "key": "GOOGLE_APPLICATION_CREDENTIALS",
+      "declared_in": [
+        "connector/google/google.go:391"
+      ],
+      "reads": [
+        "connector/google/google.go:391"
+      ]
+    },
+    {
+      "key": "GITHUB_CLIENT_ID",
+      "declared_in": [
+        "examples/k8s/dex.yaml:41"
+      ],
+      "reads": [
+        "examples/k8s/dex.yaml:89"
+      ]
+    },
+    {
+      "key": "GITHUB_CLIENT_SECRET",
+      "declared_in": [
+        "examples/k8s/dex.yaml:46"
+      ],
+      "reads": [
+        "examples/k8s/dex.yaml:90"
+      ]
+    },
+    {
+      "key": "DEX_LDAP_HOST",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:171"
+      ],
+      "reads": [
+        "connector/ldap/ldap_test.go:689"
+      ]
+    },
+    {
+      "key": "DEX_LDAP_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:172"
+      ],
+      "reads": [
+        "connector/ldap/ldap_test.go:701"
+      ]
+    },
+    {
+      "key": "DEX_LDAP_TLS_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:173"
+      ],
+      "reads": [
+        "connector/ldap/ldap_test.go:705"
+      ]
+    },
+    {
+      "key": "DEX_VAULT_ADDR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:180"
+      ],
+      "reads": [
+        "server/signer/vault_integration_test.go:45"
+      ]
+    },
+    {
+      "key": "DEX_VAULT_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:181"
+      ],
+      "reads": [
+        "server/signer/vault_integration_test.go:46"
+      ]
+    },
+    {
+      "key": "DEX_OPENBAO_ADDR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:182"
+      ],
+      "reads": [
+        "server/signer/vault_integration_test.go:56"
+      ]
+    },
+    {
+      "key": "DEX_OPENBAO_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:183"
+      ],
+      "reads": [
+        "server/signer/vault_integration_test.go:57"
+      ]
+    },
+    {
+      "key": "DEX_POSTGRES_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:161"
+      ],
+      "reads": [
+        "storage/sql/config_test.go:224"
+      ]
+    },
+    {
+      "key": "DEX_POSTGRES_DATABASE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:157"
+      ],
+      "reads": [
+        "storage/sql/config_test.go:235"
+      ]
+    },
+    {
+      "key": "DEX_POSTGRES_USER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:158"
+      ],
+      "reads": [
+        "storage/sql/config_test.go:236"
+      ]
+    },
+    {
+      "key": "DEX_POSTGRES_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:159"
+      ],
+      "reads": [
+        "storage/sql/config_test.go:237"
+      ]
+    },
+    {
+      "key": "DOCKER_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yaml:17",
+        ".github/workflows/ci.yaml:212"
+      ],
+      "reads": [
+        ".github/workflows/artifacts.yaml:122"
+      ]
+    },
+    {
+      "key": "DOCKER_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yaml:18",
+        ".github/workflows/ci.yaml:213"
+      ],
+      "reads": [
+        ".github/workflows/artifacts.yaml:123"
+      ]
+    },
+    {
+      "key": "DEX_MYSQL_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:137"
+      ],
+      "reads": [
+        "storage/sql/config_test.go:258"
+      ]
+    },
+    {
+      "key": "DEX_MYSQL_DATABASE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:133"
+      ],
+      "reads": [
+        "storage/sql/config_test.go:269"
+      ]
+    },
+    {
+      "key": "DEX_MYSQL_USER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:134"
+      ],
+      "reads": [
+        "storage/sql/config_test.go:270"
+      ]
+    },
+    {
+      "key": "DEX_MYSQL_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:135"
+      ],
+      "reads": [
+        "storage/sql/config_test.go:271"
+      ]
+    },
+    {
+      "key": "DEX_MYSQL8_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:149"
+      ],
+      "reads": [
+        "storage/sql/config_test.go:295"
+      ]
+    },
+    {
+      "key": "DEX_MYSQL8_DATABASE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:145"
+      ],
+      "reads": [
+        "storage/sql/config_test.go:306"
+      ]
+    },
+    {
+      "key": "DEX_MYSQL8_USER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:146"
+      ],
+      "reads": [
+        "storage/sql/config_test.go:307"
+      ]
+    },
+    {
+      "key": "DEX_MYSQL8_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yaml:147"
+      ],
+      "reads": [
+        "storage/sql/config_test.go:308"
+      ]
+    },
+    {
+      "key": "BASE_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/artifacts.yaml:134"
+      ],
+      "reads": [
+        "Dockerfile:56"
+      ]
+    },
+    {
+      "key": "SAN",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/grpc-client/cert-gen:3"
+      ],
+      "reads": [
+        "examples/grpc-client/cert-gen:3"
+      ]
+    },
+    {
+      "key": "GOTESTSUM_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "Makefile:191"
+      ],
+      "reads": [
+        "Makefile:191"
+      ]
+    },
+    {
+      "key": "CONFIG_FILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "connector/microsoft/TESTING.md:72",
+        "connector/microsoft/TESTING.md:238",
+        "connector/microsoft/TESTING.md:346"
+      ],
+      "reads": [
+        "connector/microsoft/TESTING.md:112"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/artifacts.yaml:72"
+      ],
+      "reads": [
+        ".github/workflows/artifacts.yaml:72",
+        ".github/workflows/artifacts.yaml:99",
+        ".github/workflows/artifacts.yaml:152",
+        ".github/workflows/artifacts.yaml:177",
+        ".github/workflows/artifacts.yaml:226",
+        ".github/workflows/trivydb-cache.yaml:22"
+      ]
+    },
+    {
+      "key": "GITHUB_WORKSPACE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/trivydb-cache.yaml:26"
+      ],
+      "reads": [
+        ".github/workflows/trivydb-cache.yaml:26",
+        ".github/workflows/trivydb-cache.yaml:28",
+        ".github/workflows/trivydb-cache.yaml:33",
+        ".github/workflows/trivydb-cache.yaml:35"
       ]
     }
   ],
@@ -2554,7 +4189,7 @@
       "class": "library_call"
     },
     {
-      "what": "the SAML connector makes no server call: the browser posts the SAMLRequest to the SSO URL (connector/saml/saml.go:467, server/authflow/login.go:222)",
+      "what": "the SAML connector makes no server call: the browser posts the SAMLRequest to the SSO URL (connector/saml/saml.go:467, server/authflow/login.go:222), and an upstream single logout is a redirect of the browser too (connector/saml/saml.go:926, server/logout/logout.go:490)",
       "class": "browser_call"
     },
     {
@@ -2568,6 +4203,18 @@
     {
       "what": "the in-memory backend (storage/memory/memory.go) and the static overlays of storage/static.go keep the same entities without a table or resource",
       "class": "other_store"
+    },
+    {
+      "what": "the test entry points are four representative files: the tree holds 104 *_test.go files (102 in the root module, 2 in examples), all run by go test ./...; api/v2 has none",
+      "class": "not_enumerated"
+    },
+    {
+      "what": "the links back, the Cancel links and the section links of the example app's admin pages (examples/example-app/server/templates/admin.html, detail.html) are not listed one by one as actions or routes: they are GET links to /admin with a query, a route that is listed",
+      "class": "not_enumerated"
+    },
+    {
+      "what": "the actions of the workflows other than the deliveries, and the tools make deps downloads besides protoc (Makefile:93, 98, 187, 191, 196), are not listed one by one as external calls",
+      "class": "not_enumerated"
     }
   ]
 }

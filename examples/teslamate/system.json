@@ -3,16 +3,24 @@
   "root": "teslamate",
   "scope": "sistema",
   "commit": "4f4cbfe291d7e85c03fceb02743daeb38d9f7757",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "TeslaMate",
       "type": "altro",
-      "members": ["."],
+      "members": [
+        "."
+      ],
       "what": "Self-hosted Tesla vehicle data logger composed of an Elixir/Phoenix web and telemetry application, PostgreSQL schema, Grafana analytics dashboards, documentation site, NixOS/Docker packaging, and an early Rust CLI port.",
       "proof": [
-        {"at": "README.md:1", "has": "TeslaMate"},
-        {"at": "VERSION:1", "has": "4.6.0-dev"}
+        {
+          "at": "README.md:1",
+          "has": "TeslaMate"
+        },
+        {
+          "at": "VERSION:1",
+          "has": "4.6.0-dev"
+        }
       ]
     },
     {
@@ -26,11 +34,20 @@
         "elixir/priv/static",
         "elixir/priv/gettext"
       ],
-      "on": ["Browser", "Server host"],
+      "on": [
+        "Browser",
+        "Server host"
+      ],
       "what": "Phoenix and Phoenix LiveView web interface, JSON logging-control API, GPX export, legal/health endpoints, esbuild-compiled frontend assets, and Gettext translations.",
       "proof": [
-        {"at": "elixir/lib/teslamate_web/endpoint.ex:1", "has": "defmodule TeslaMateWeb.Endpoint"},
-        {"at": "elixir/lib/teslamate_web/router.ex:1", "has": "defmodule TeslaMateWeb.Router"}
+        {
+          "at": "elixir/lib/teslamate_web/endpoint.ex:1",
+          "has": "defmodule TeslaMateWeb.Endpoint"
+        },
+        {
+          "at": "elixir/lib/teslamate_web/router.ex:1",
+          "has": "defmodule TeslaMateWeb.Router"
+        }
       ]
     },
     {
@@ -52,11 +69,19 @@
         "elixir/coveralls.json",
         "VERSION"
       ],
-      "on": ["Server host"],
+      "on": [
+        "Server host"
+      ],
       "what": "Elixir/OTP supervision tree polling and streaming Tesla vehicles, persisting telemetry to Postgres, geocoding addresses, resolving SRTM terrain elevations, publishing MQTT/Home Assistant topics, importing TeslaFi CSVs, and checking for updates.",
       "proof": [
-        {"at": "elixir/mix.exs:6", "has": "app: :teslamate"},
-        {"at": "elixir/lib/teslamate/application.ex:1", "has": "defmodule TeslaMate.Application"}
+        {
+          "at": "elixir/mix.exs:6",
+          "has": "app: :teslamate"
+        },
+        {
+          "at": "elixir/lib/teslamate/application.ex:1",
+          "has": "defmodule TeslaMate.Application"
+        }
       ]
     },
     {
@@ -79,47 +104,86 @@
         "elixir/lib/teslamate/import/file_checkpoint.ex",
         "elixir/lib/teslamate/import/rejection.ex"
       ],
-      "on": ["Postgres"],
+      "on": [
+        "Postgres"
+      ],
       "what": "Ecto repository, migrations, Cloak encryption vault, and PostgreSQL tables storing vehicles, drives, positions, charging sessions, states, updates, addresses, geo-fences, settings, encrypted API tokens, and import/elevation queues.",
       "proof": [
-        {"at": "elixir/lib/teslamate/repo.ex:1", "has": "defmodule TeslaMate.Repo"},
-        {"at": "elixir/config/config.exs:4", "has": "ecto_repos: [TeslaMate.Repo]"}
+        {
+          "at": "elixir/lib/teslamate/repo.ex:1",
+          "has": "defmodule TeslaMate.Repo"
+        },
+        {
+          "at": "elixir/config/config.exs:4",
+          "has": "ecto_repos: [TeslaMate.Repo]"
+        }
       ]
     },
     {
       "name": "Grafana dashboards",
       "type": "applicazione",
       "inside": "TeslaMate",
-      "members": ["grafana"],
-      "on": ["Browser", "Grafana"],
+      "members": [
+        "grafana"
+      ],
+      "on": [
+        "Browser",
+        "Grafana"
+      ],
       "what": "Provisioned Grafana container image, PostgreSQL datasource config, 24 analytics and reporting dashboards, and the backup/restore API script.",
       "proof": [
-        {"at": "grafana/Dockerfile:11", "has": "FROM grafana/grafana:13.3.2"},
-        {"at": "grafana/datasource.yml:4", "has": "name: TeslaMate"}
+        {
+          "at": "grafana/Dockerfile:11",
+          "has": "FROM grafana/grafana:13.3.2"
+        },
+        {
+          "at": "grafana/datasource.yml:4",
+          "has": "name: TeslaMate"
+        }
       ]
     },
     {
       "name": "Documentation site",
       "type": "applicazione",
       "inside": "TeslaMate",
-      "members": ["website"],
-      "on": ["Browser"],
+      "members": [
+        "website"
+      ],
+      "on": [
+        "Browser"
+      ],
       "what": "Docusaurus documentation site published at docs.teslamate.org covering installation, configuration, maintenance, integrations, and development.",
       "proof": [
-        {"at": "website/package.json:2", "has": "\"name\": \"teslamate\""},
-        {"at": "website/docusaurus.config.js:4", "has": "https://docs.teslamate.org"}
+        {
+          "at": "website/package.json:2",
+          "has": "\"name\": \"teslamate\""
+        },
+        {
+          "at": "website/docusaurus.config.js:4",
+          "has": "https://docs.teslamate.org"
+        }
       ]
     },
     {
       "name": "Rust CLI port",
       "type": "altro",
       "inside": "TeslaMate",
-      "members": ["rust"],
-      "on": ["Server host"],
+      "members": [
+        "rust"
+      ],
+      "on": [
+        "Server host"
+      ],
       "what": "Early Rust rewrite (teslamate-rust) providing CLI/env configuration parsing, VERSION embedding, and OpenTelemetry OTLP/gRPC tracing, logging, and metrics export.",
       "proof": [
-        {"at": "rust/Cargo.toml:2", "has": "name = \"teslamate-rust\""},
-        {"at": "rust/src/main.rs:15", "has": "async fn main()"}
+        {
+          "at": "rust/Cargo.toml:2",
+          "has": "name = \"teslamate-rust\""
+        },
+        {
+          "at": "rust/src/main.rs:15",
+          "has": "async fn main()"
+        }
       ]
     },
     {
@@ -141,8 +205,14 @@
       ],
       "what": "Multi-stage Docker image and entrypoint, Makefile image build targets, Nix flake packages, devenv shell, NixOS service module, and operational scripts.",
       "proof": [
-        {"at": "Dockerfile:5", "has": "FROM elixir:1.20.4-otp-29"},
-        {"at": "flake.nix:18", "has": "flake.nixosModules.default"}
+        {
+          "at": "Dockerfile:5",
+          "has": "FROM elixir:1.20.4-otp-29"
+        },
+        {
+          "at": "flake.nix:18",
+          "has": "flake.nixosModules.default"
+        }
       ]
     },
     {
@@ -158,11 +228,16 @@
       ],
       "what": "GitHub Actions workflows for Elixir, Rust, NixOS VM, linting, REUSE, zizmor, and OSV checks, multi-arch Docker image releases, and scheduled maintenance bots.",
       "proof": [
-        {"at": ".github/workflows/devops.yml:1", "has": "name: DevOps"},
-        {"at": "REUSE.toml:11", "has": "AGPL-3.0-or-later"}
+        {
+          "at": ".github/workflows/devops.yml:1",
+          "has": "name: DevOps"
+        },
+        {
+          "at": "REUSE.toml:11",
+          "has": "AGPL-3.0-or-later"
+        }
       ]
     },
-
     {
       "name": "Home",
       "type": "schermata",
@@ -172,25 +247,47 @@
         "elixir/lib/teslamate_web/live/car_live",
         "elixir/lib/teslamate_web/components/map_components.ex"
       ],
-      "on": ["Browser"],
-      "routes": ["GET /"],
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /"
+      ],
       "what": "Live vehicle dashboard displaying per-car state, Leaflet map, range/charging/climate metrics, manual suspend/resume logging buttons, and vehicle reload; redirects to Sign in or Import when required.",
       "proof": [
-        {"at": "elixir/lib/teslamate_web/router.ex:37", "has": "get \"/\", CarController, :index"},
-        {"at": "elixir/lib/teslamate_web/live/car_live/index.ex:1", "has": "defmodule TeslaMateWeb.CarLive.Index"}
+        {
+          "at": "elixir/lib/teslamate_web/router.ex:37",
+          "has": "get \"/\", CarController, :index"
+        },
+        {
+          "at": "elixir/lib/teslamate_web/live/car_live/index.ex:1",
+          "has": "defmodule TeslaMateWeb.CarLive.Index"
+        }
       ]
     },
     {
       "name": "Sign in",
       "type": "schermata",
       "inside": "Web app",
-      "members": ["elixir/lib/teslamate_web/live/signin_live"],
-      "on": ["Browser"],
-      "routes": ["GET /sign_in"],
+      "members": [
+        "elixir/lib/teslamate_web/live/signin_live"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /sign_in"
+      ],
       "what": "LiveView token sign-in page accepting Tesla access and refresh tokens to authenticate TeslaMate against the Tesla API.",
       "proof": [
-        {"at": "elixir/lib/teslamate_web/router.ex:43", "has": "live \"/sign_in\", SignInLive.Index"},
-        {"at": "elixir/lib/teslamate_web/live/signin_live/index.ex:15", "has": "gettext(\"Sign in\")"}
+        {
+          "at": "elixir/lib/teslamate_web/router.ex:43",
+          "has": "live \"/sign_in\", SignInLive.Index"
+        },
+        {
+          "at": "elixir/lib/teslamate_web/live/signin_live/index.ex:15",
+          "has": "gettext(\"Sign in\")"
+        }
       ]
     },
     {
@@ -202,20 +299,34 @@
         "elixir/lib/teslamate_web/live/car_title.ex",
         "elixir/lib/teslamate_web/live/vehicle_reload.ex"
       ],
-      "on": ["Browser"],
-      "routes": ["GET /settings"],
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /settings"
+      ],
       "what": "LiveView settings screen managing global units, URLs, UI and address language, theme, per-car sleep and streaming options, vehicle ordering, vehicle discovery, update notice, and sign-out.",
       "proof": [
-        {"at": "elixir/lib/teslamate_web/router.ex:44", "has": "live \"/settings\", SettingsLive.Index"},
-        {"at": "elixir/lib/teslamate_web/live/settings_live/index.ex:24", "has": "gettext(\"Settings\")"}
+        {
+          "at": "elixir/lib/teslamate_web/router.ex:44",
+          "has": "live \"/settings\", SettingsLive.Index"
+        },
+        {
+          "at": "elixir/lib/teslamate_web/live/settings_live/index.ex:24",
+          "has": "gettext(\"Settings\")"
+        }
       ]
     },
     {
       "name": "Geo-Fences",
       "type": "schermata",
       "inside": "Web app",
-      "members": ["elixir/lib/teslamate_web/live/geofence_live"],
-      "on": ["Browser"],
+      "members": [
+        "elixir/lib/teslamate_web/live/geofence_live"
+      ],
+      "on": [
+        "Browser"
+      ],
       "routes": [
         "GET /geo-fences",
         "GET /geo-fences/new",
@@ -223,34 +334,64 @@
       ],
       "what": "LiveView screens to list, delete, create, and edit circular geo-fences on an interactive Leaflet/Geoman map with address search and retroactive charging cost calculation.",
       "proof": [
-        {"at": "elixir/lib/teslamate_web/router.ex:45", "has": "live \"/geo-fences\", GeoFenceLive.Index"},
-        {"at": "elixir/lib/teslamate_web/router.ex:46", "has": "live \"/geo-fences/new\", GeoFenceLive.Form"}
+        {
+          "at": "elixir/lib/teslamate_web/router.ex:45",
+          "has": "live \"/geo-fences\", GeoFenceLive.Index"
+        },
+        {
+          "at": "elixir/lib/teslamate_web/router.ex:46",
+          "has": "live \"/geo-fences/new\", GeoFenceLive.Form"
+        }
       ]
     },
     {
       "name": "Charge Cost",
       "type": "schermata",
       "inside": "Web app",
-      "members": ["elixir/lib/teslamate_web/live/charge_live"],
-      "on": ["Browser"],
-      "routes": ["GET /charge-cost/:id"],
+      "members": [
+        "elixir/lib/teslamate_web/live/charge_live"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /charge-cost/:id"
+      ],
       "what": "LiveView form linked from Grafana dashboards to assign total, per-kWh, or per-minute costs to an individual charging process.",
       "proof": [
-        {"at": "elixir/lib/teslamate_web/router.ex:48", "has": "live \"/charge-cost/:id\", ChargeLive.Cost"},
-        {"at": "elixir/lib/teslamate_web/live/charge_live/cost.ex:21", "has": "gettext(\"Charge Cost\")"}
+        {
+          "at": "elixir/lib/teslamate_web/router.ex:48",
+          "has": "live \"/charge-cost/:id\", ChargeLive.Cost"
+        },
+        {
+          "at": "elixir/lib/teslamate_web/live/charge_live/cost.ex:21",
+          "has": "gettext(\"Charge Cost\")"
+        }
       ]
     },
     {
       "name": "TeslaFi Import",
       "type": "schermata",
       "inside": "Web app",
-      "members": ["elixir/lib/teslamate_web/live/import_live"],
-      "on": ["Browser"],
-      "routes": ["GET /import"],
+      "members": [
+        "elixir/lib/teslamate_web/live/import_live"
+      ],
+      "on": [
+        "Browser"
+      ],
+      "routes": [
+        "GET /import"
+      ],
       "what": "LiveView screen active in import mode to select timezone, start or resume TeslaFi CSV imports, review rejected rows, or discard an interrupted run.",
       "proof": [
-        {"at": "elixir/lib/teslamate_web/router.ex:49", "has": "live \"/import\", ImportLive.Index"},
-        {"at": "elixir/lib/teslamate_web/live/import_live/index.ex:38", "has": "gettext(\"Import\")"}
+        {
+          "at": "elixir/lib/teslamate_web/router.ex:49",
+          "has": "live \"/import\", ImportLive.Index"
+        },
+        {
+          "at": "elixir/lib/teslamate_web/live/import_live/index.ex:38",
+          "has": "gettext(\"Import\")"
+        }
       ]
     },
     {
@@ -269,8 +410,14 @@
       ],
       "what": "JSON HTTP endpoints allowing external automations to manually suspend or resume telemetry logging for a car.",
       "proof": [
-        {"at": "elixir/lib/teslamate_web/router.ex:56", "has": "put \"/car/:id/logging/resume\""},
-        {"at": "elixir/lib/teslamate_web/router.ex:57", "has": "put \"/car/:id/logging/suspend\""}
+        {
+          "at": "elixir/lib/teslamate_web/router.ex:56",
+          "has": "put \"/car/:id/logging/resume\""
+        },
+        {
+          "at": "elixir/lib/teslamate_web/router.ex:57",
+          "has": "put \"/car/:id/logging/suspend\""
+        }
       ]
     },
     {
@@ -283,11 +430,19 @@
         "elixir/lib/teslamate_web/templates/drive/gpx.xml.eex",
         "elixir/lib/teslamate_web/templates/layout/root.xml.eex"
       ],
-      "routes": ["GET /drive/:id/gpx"],
+      "routes": [
+        "GET /drive/:id/gpx"
+      ],
       "what": "HTTP endpoint exporting a recorded drive and its ordered GPS positions as a downloadable GPX XML file.",
       "proof": [
-        {"at": "elixir/lib/teslamate_web/router.ex:38", "has": "get \"/drive/:id/gpx\", DriveController, :gpx"},
-        {"at": "elixir/lib/teslamate_web/controllers/drive_controller.ex:10", "has": "def gpx(conn"}
+        {
+          "at": "elixir/lib/teslamate_web/router.ex:38",
+          "has": "get \"/drive/:id/gpx\", DriveController, :gpx"
+        },
+        {
+          "at": "elixir/lib/teslamate_web/controllers/drive_controller.ex:10",
+          "has": "def gpx(conn"
+        }
       ]
     },
     {
@@ -298,11 +453,21 @@
         "elixir/lib/teslamate_web/controllers/legal_controller.ex",
         "elixir/lib/teslamate_web/health_check.ex"
       ],
-      "routes": ["GET /notice", "GET /license", "GET /health_check"],
+      "routes": [
+        "GET /notice",
+        "GET /license",
+        "GET /health_check"
+      ],
       "what": "Plain-text endpoints serving the embedded NOTICE and LICENSE texts plus the /health_check readiness plug.",
       "proof": [
-        {"at": "elixir/lib/teslamate_web/router.ex:39", "has": "get \"/notice\", LegalController, :notice"},
-        {"at": "elixir/lib/teslamate_web/health_check.ex:6", "has": "request_path: \"/health_check\""}
+        {
+          "at": "elixir/lib/teslamate_web/router.ex:39",
+          "has": "get \"/notice\", LegalController, :notice"
+        },
+        {
+          "at": "elixir/lib/teslamate_web/health_check.ex:6",
+          "has": "request_path: \"/health_check\""
+        }
       ]
     },
     {
@@ -323,34 +488,58 @@
       ],
       "what": "Plug/Cowboy HTTP and LiveView WebSocket endpoint, browser/API router pipelines, locale negotiation plug, root layout with Grafana dashboard navigation, and error views.",
       "proof": [
-        {"at": "elixir/lib/teslamate_web/endpoint.ex:13", "has": "socket \"/live\", Phoenix.LiveView.Socket"},
-        {"at": "elixir/lib/teslamate_web/router.ex:6", "has": "pipeline :browser"}
+        {
+          "at": "elixir/lib/teslamate_web/endpoint.ex:13",
+          "has": "socket \"/live\", Phoenix.LiveView.Socket"
+        },
+        {
+          "at": "elixir/lib/teslamate_web/router.ex:6",
+          "has": "pipeline :browser"
+        }
       ]
     },
     {
       "name": "Frontend assets",
       "type": "filesystem",
       "inside": "Web app",
-      "members": ["elixir/assets", "elixir/priv/static"],
+      "members": [
+        "elixir/assets",
+        "elixir/priv/static"
+      ],
       "what": "JavaScript LiveView hooks (Leaflet maps, modals, theme selector), Bulma/Sass stylesheets compiled by esbuild, and static icons served by Plug.Static.",
       "proof": [
-        {"at": "elixir/assets/scripts/build.js:6", "has": "ENTRY_FILE = \"app.js\""},
-        {"at": "elixir/lib/teslamate_web/endpoint.ex:16", "has": "plug Plug.Static"}
+        {
+          "at": "elixir/assets/scripts/build.js:6",
+          "has": "ENTRY_FILE = \"app.js\""
+        },
+        {
+          "at": "elixir/lib/teslamate_web/endpoint.ex:16",
+          "has": "plug Plug.Static"
+        }
       ]
     },
     {
       "name": "Browser session",
       "type": "entità",
       "inside": "Web app",
-      "members": ["store:cookie/_teslamate_key"],
-      "on": ["Browser"],
+      "members": [
+        "store:cookie/_teslamate_key"
+      ],
+      "on": [
+        "Browser"
+      ],
       "what": "Signed Phoenix session cookie (_teslamate_key) storing the negotiated UI locale, cached global settings struct, and LiveView CSRF token.",
       "proof": [
-        {"at": "elixir/lib/teslamate_web/endpoint.ex:6", "has": "key: \"_teslamate_key\""},
-        {"at": "elixir/lib/teslamate_web/router.ex:71", "has": "put_session(conn, :settings, settings)"}
+        {
+          "at": "elixir/lib/teslamate_web/endpoint.ex:6",
+          "has": "key: \"_teslamate_key\""
+        },
+        {
+          "at": "elixir/lib/teslamate_web/router.ex:71",
+          "has": "put_session(conn, :settings, settings)"
+        }
       ]
     },
-
     {
       "name": "Tesla API gateway",
       "type": "autenticazione",
@@ -360,12 +549,19 @@
         "elixir/lib/teslamate/auth.ex",
         "elixir/lib/teslamate/http.ex",
         "elixir/lib/tesla_api",
-        "elixir/lib/tesla_api.ex"
+        "elixir/lib/tesla_api.ex",
+        "store:ets/TeslaMate.Api"
       ],
       "what": "GenServer and TeslaApi HTTP/WebSocket client managing OAuth2 token sign-in, encrypted storage, periodic refresh, circuit breaking via Fuse, Finch connection pools, REST polling, and WebSocket streaming.",
       "proof": [
-        {"at": "elixir/lib/teslamate/api.ex:1", "has": "defmodule TeslaMate.Api"},
-        {"at": "elixir/lib/tesla_api/vehicle.ex:1", "has": "defmodule TeslaApi.Vehicle"}
+        {
+          "at": "elixir/lib/teslamate/api.ex:1",
+          "has": "defmodule TeslaMate.Api"
+        },
+        {
+          "at": "elixir/lib/tesla_api/vehicle.ex:1",
+          "has": "defmodule TeslaApi.Vehicle"
+        }
       ]
     },
     {
@@ -382,8 +578,14 @@
       ],
       "what": "Vehicle supervisor and per-car GenStateMachine orchestrating online, driving, charging, asleep, offline, updating, and suspended states, recording telemetry via TeslaMate.Log, and broadcasting summaries over Phoenix.PubSub.",
       "proof": [
-        {"at": "elixir/lib/teslamate/vehicles.ex:1", "has": "defmodule TeslaMate.Vehicles"},
-        {"at": "elixir/lib/teslamate/vehicles/vehicle.ex:1", "has": "defmodule TeslaMate.Vehicles.Vehicle"}
+        {
+          "at": "elixir/lib/teslamate/vehicles.ex:1",
+          "has": "defmodule TeslaMate.Vehicles"
+        },
+        {
+          "at": "elixir/lib/teslamate/vehicles/vehicle.ex:1",
+          "has": "defmodule TeslaMate.Vehicles.Vehicle"
+        }
       ]
     },
     {
@@ -392,12 +594,20 @@
       "inside": "Telemetry backend",
       "members": [
         "elixir/lib/teslamate/mqtt.ex",
-        "elixir/lib/teslamate/mqtt"
+        "elixir/lib/teslamate/mqtt",
+        "store:mqtt/teslamate_cars",
+        "store:mqtt/homeassistant_discovery"
       ],
       "what": "Tortoise311 MQTT client, per-car summary subscribers publishing retained telemetry topics, and Home Assistant MQTT auto-discovery publisher.",
       "proof": [
-        {"at": "elixir/lib/teslamate/mqtt.ex:1", "has": "defmodule TeslaMate.Mqtt"},
-        {"at": "elixir/lib/teslamate/mqtt/pubsub/home_assistant.ex:1", "has": "defmodule TeslaMate.Mqtt.PubSub.HomeAssistant"}
+        {
+          "at": "elixir/lib/teslamate/mqtt.ex:1",
+          "has": "defmodule TeslaMate.Mqtt"
+        },
+        {
+          "at": "elixir/lib/teslamate/mqtt/pubsub/home_assistant.ex:1",
+          "has": "defmodule TeslaMate.Mqtt.PubSub.HomeAssistant"
+        }
       ]
     },
     {
@@ -411,30 +621,52 @@
       ],
       "what": "Rate-limited Nominatim reverse-geocoding and localization client, geo-fence CRUD and spatial matching, and retroactive charging cost calculation.",
       "proof": [
-        {"at": "elixir/lib/teslamate/locations.ex:1", "has": "defmodule TeslaMate.Locations"},
-        {"at": "elixir/lib/teslamate/locations/geocoder.ex:4", "has": "https://nominatim.openstreetmap.org"}
+        {
+          "at": "elixir/lib/teslamate/locations.ex:1",
+          "has": "defmodule TeslaMate.Locations"
+        },
+        {
+          "at": "elixir/lib/teslamate/locations/geocoder.ex:4",
+          "has": "https://nominatim.openstreetmap.org"
+        }
       ]
     },
     {
       "name": "Settings service",
       "type": "funzionalità",
       "inside": "Telemetry backend",
-      "members": ["elixir/lib/teslamate/settings.ex"],
+      "members": [
+        "elixir/lib/teslamate/settings.ex"
+      ],
       "what": "Context updating global and per-car settings, triggering efficiency recalculation and Nominatim address re-localization, and broadcasting car setting changes.",
       "proof": [
-        {"at": "elixir/lib/teslamate/settings.ex:1", "has": "defmodule TeslaMate.Settings"},
-        {"at": "elixir/lib/teslamate/settings.ex:51", "has": "def update_global_settings"}
+        {
+          "at": "elixir/lib/teslamate/settings.ex:1",
+          "has": "defmodule TeslaMate.Settings"
+        },
+        {
+          "at": "elixir/lib/teslamate/settings.ex:51",
+          "has": "def update_global_settings"
+        }
       ]
     },
     {
       "name": "Terrain elevation service",
       "type": "funzionalità",
       "inside": "Telemetry backend",
-      "members": ["elixir/lib/teslamate/terrain.ex"],
+      "members": [
+        "elixir/lib/teslamate/terrain.ex"
+      ],
       "what": "GenStateMachine resolving GPS coordinates to terrain elevation via the SRTM library and local disk tile cache.",
       "proof": [
-        {"at": "elixir/lib/teslamate/terrain.ex:1", "has": "defmodule TeslaMate.Terrain"},
-        {"at": "elixir/lib/teslamate/terrain.ex:160", "has": ":get_elevation"}
+        {
+          "at": "elixir/lib/teslamate/terrain.ex:1",
+          "has": "defmodule TeslaMate.Terrain"
+        },
+        {
+          "at": "elixir/lib/teslamate/terrain.ex:160",
+          "has": ":get_elevation"
+        }
       ]
     },
     {
@@ -443,34 +675,57 @@
       "inside": "Telemetry backend",
       "members": [
         "elixir/config/runtime.exs",
-        "elixir/lib/teslamate/terrain.ex"
+        "elixir/lib/teslamate/terrain.ex",
+        "store:files/srtm_cache"
       ],
       "what": "Runtime directory (SRTM_CACHE, default .srtm_cache) caching downloaded SRTM elevation tiles on disk.",
       "proof": [
-        {"at": "elixir/config/runtime.exs:210", "has": "SRTM_CACHE"},
-        {"at": "elixir/lib/teslamate/terrain.ex:160", "has": "disk_cache_path: cache_path()"}
+        {
+          "at": "elixir/config/runtime.exs:210",
+          "has": "SRTM_CACHE"
+        },
+        {
+          "at": "elixir/lib/teslamate/terrain.ex:160",
+          "has": "disk_cache_path: cache_path()"
+        }
       ]
     },
     {
       "name": "Terrain elevation repair job",
       "type": "lavoro a orario",
       "inside": "Telemetry backend",
-      "members": ["elixir/lib/teslamate/terrain/repair.ex"],
+      "members": [
+        "elixir/lib/teslamate/terrain/repair.ex"
+      ],
       "what": "Periodic GenServer running every 6 hours to backfill missing position elevations and drive ascent/descent totals from terrain_elevation_queue.",
       "proof": [
-        {"at": "elixir/lib/teslamate/terrain/repair.ex:30", "has": "@interval :timer.hours(6)"},
-        {"at": "elixir/lib/teslamate/terrain/repair.ex:57", "has": ":get_terrain_elevation_drives"}
+        {
+          "at": "elixir/lib/teslamate/terrain/repair.ex:30",
+          "has": "@interval :timer.hours(6)"
+        },
+        {
+          "at": "elixir/lib/teslamate/terrain/repair.ex:57",
+          "has": ":get_terrain_elevation_drives"
+        }
       ]
     },
     {
       "name": "Address repair job",
       "type": "lavoro a orario",
       "inside": "Telemetry backend",
-      "members": ["elixir/lib/teslamate/repair.ex"],
+      "members": [
+        "elixir/lib/teslamate/repair.ex"
+      ],
       "what": "Hourly GenServer backfilling missing addresses on completed drives and charging processes via Nominatim.",
       "proof": [
-        {"at": "elixir/lib/teslamate/repair.ex:29", "has": ":timer.hours(1)"},
-        {"at": "elixir/lib/teslamate/repair.ex:122", "has": "Locations.find_address(position)"}
+        {
+          "at": "elixir/lib/teslamate/repair.ex:29",
+          "has": ":timer.hours(1)"
+        },
+        {
+          "at": "elixir/lib/teslamate/repair.ex:122",
+          "has": "Locations.find_address(position)"
+        }
       ]
     },
     {
@@ -484,8 +739,14 @@
       ],
       "what": "Periodic GenServer polling GitHub Releases 5 minutes after startup and every 72 hours thereafter to detect newer TeslaMate releases.",
       "proof": [
-        {"at": "elixir/lib/teslamate/updater.ex:39", "has": ":timer.hours(72)"},
-        {"at": "elixir/lib/teslamate/updater.ex:93", "has": "/repos/teslamate-org/teslamate/releases/latest"}
+        {
+          "at": "elixir/lib/teslamate/updater.ex:39",
+          "has": ":timer.hours(72)"
+        },
+        {
+          "at": "elixir/lib/teslamate/updater.ex:93",
+          "has": "/repos/teslamate-org/teslamate/releases/latest"
+        }
       ]
     },
     {
@@ -498,8 +759,14 @@
       ],
       "what": "GenStateMachine parsing historical TeslaFi CSV files from IMPORT_DIR through a fake Tesla API into the vehicle logger with resumable checkpoints and rejection tracking.",
       "proof": [
-        {"at": "elixir/lib/teslamate/import.ex:1", "has": "defmodule TeslaMate.Import"},
-        {"at": "elixir/lib/teslamate/import.ex:516", "has": "Vehicle.start_link("}
+        {
+          "at": "elixir/lib/teslamate/import.ex:1",
+          "has": "defmodule TeslaMate.Import"
+        },
+        {
+          "at": "elixir/lib/teslamate/import.ex:516",
+          "has": "Vehicle.start_link("
+        }
       ]
     },
     {
@@ -509,12 +776,20 @@
       "members": [
         "elixir/config/runtime.exs",
         "elixir/lib/teslamate/import.ex",
-        "elixir/lib/teslamate/vault.ex"
+        "elixir/lib/teslamate/vault.ex",
+        "store:files/import_dir",
+        "store:files/tm_encryption.key"
       ],
       "what": "Runtime directory (IMPORT_DIR, default import) scanned at startup for TeslaFi CSV files and fallback encryption key recovery.",
       "proof": [
-        {"at": "elixir/config/runtime.exs:207", "has": "IMPORT_DIR"},
-        {"at": "elixir/lib/teslamate/import.ex:184", "has": "case File.ls(path)"}
+        {
+          "at": "elixir/config/runtime.exs:207",
+          "has": "IMPORT_DIR"
+        },
+        {
+          "at": "elixir/lib/teslamate/import.ex:184",
+          "has": "case File.ls(path)"
+        }
       ]
     },
     {
@@ -531,42 +806,71 @@
       ],
       "what": "Application entrypoint verifying PostgreSQL compatibility and supervising the live logging or CSV import process tree.",
       "proof": [
-        {"at": "elixir/lib/teslamate/application.ex:14", "has": "TeslaMate.DatabaseCheck.check_postgres_version()"},
-        {"at": "elixir/lib/teslamate/application.ex:16", "has": "Supervisor.start_link(children()"}
+        {
+          "at": "elixir/lib/teslamate/application.ex:14",
+          "has": "TeslaMate.DatabaseCheck.check_postgres_version()"
+        },
+        {
+          "at": "elixir/lib/teslamate/application.ex:16",
+          "has": "Supervisor.start_link(children()"
+        }
       ]
     },
-
     {
       "name": "Car",
       "type": "entità",
       "inside": "Database",
-      "members": ["elixir/lib/teslamate/log/car.ex", "store:postgres/cars"],
-      "on": ["Database"],
+      "members": [
+        "elixir/lib/teslamate/log/car.ex",
+        "store:postgres/cars"
+      ],
+      "on": [
+        "Database"
+      ],
       "what": "Registered Tesla vehicle record including VIN, model, trim, battery/efficiency metadata, and display priority.",
       "proof": [
-        {"at": "elixir/lib/teslamate/log/car.ex:10", "has": "schema \"cars\" do"}
+        {
+          "at": "elixir/lib/teslamate/log/car.ex:10",
+          "has": "schema \"cars\" do"
+        }
       ]
     },
     {
       "name": "Drive",
       "type": "entità",
       "inside": "Database",
-      "members": ["elixir/lib/teslamate/log/drive.ex", "store:postgres/drives"],
-      "on": ["Database"],
+      "members": [
+        "elixir/lib/teslamate/log/drive.ex",
+        "store:postgres/drives"
+      ],
+      "on": [
+        "Database"
+      ],
       "what": "Recorded driving trip linking start/end positions, addresses, geo-fences, distance, duration, speeds, and elevation deltas.",
       "proof": [
-        {"at": "elixir/lib/teslamate/log/drive.ex:8", "has": "schema \"drives\" do"}
+        {
+          "at": "elixir/lib/teslamate/log/drive.ex:8",
+          "has": "schema \"drives\" do"
+        }
       ]
     },
     {
       "name": "Position",
       "type": "entità",
       "inside": "Database",
-      "members": ["elixir/lib/teslamate/log/position.ex", "store:postgres/positions"],
-      "on": ["Database"],
+      "members": [
+        "elixir/lib/teslamate/log/position.ex",
+        "store:postgres/positions"
+      ],
+      "on": [
+        "Database"
+      ],
       "what": "Time-series GPS coordinate, battery, speed, power, temperature, odometer, and elevation telemetry sample.",
       "proof": [
-        {"at": "elixir/lib/teslamate/log/position.ex:7", "has": "schema \"positions\" do"}
+        {
+          "at": "elixir/lib/teslamate/log/position.ex:7",
+          "has": "schema \"positions\" do"
+        }
       ]
     },
     {
@@ -579,55 +883,95 @@
         "store:postgres/charging_processes",
         "store:postgres/charges"
       ],
-      "on": ["Database"],
+      "on": [
+        "Database"
+      ],
       "what": "Charging session summary (charging_processes) and its individual charge telemetry samples (charges), including energy, location, and cost.",
       "proof": [
-        {"at": "elixir/lib/teslamate/log/charging_process.ex:8", "has": "schema \"charging_processes\" do"},
-        {"at": "elixir/lib/teslamate/log/charge.ex:7", "has": "schema \"charges\" do"}
+        {
+          "at": "elixir/lib/teslamate/log/charging_process.ex:8",
+          "has": "schema \"charging_processes\" do"
+        },
+        {
+          "at": "elixir/lib/teslamate/log/charge.ex:7",
+          "has": "schema \"charges\" do"
+        }
       ]
     },
     {
       "name": "Vehicle state",
       "type": "entità",
       "inside": "Database",
-      "members": ["elixir/lib/teslamate/log/state.ex", "store:postgres/states"],
-      "on": ["Database"],
+      "members": [
+        "elixir/lib/teslamate/log/state.ex",
+        "store:postgres/states"
+      ],
+      "on": [
+        "Database"
+      ],
       "what": "Historical intervals recording whether a vehicle was online, offline, or asleep.",
       "proof": [
-        {"at": "elixir/lib/teslamate/log/state.ex:7", "has": "schema \"states\" do"}
+        {
+          "at": "elixir/lib/teslamate/log/state.ex:7",
+          "has": "schema \"states\" do"
+        }
       ]
     },
     {
       "name": "Software update",
       "type": "entità",
       "inside": "Database",
-      "members": ["elixir/lib/teslamate/log/update.ex", "store:postgres/updates"],
-      "on": ["Database"],
+      "members": [
+        "elixir/lib/teslamate/log/update.ex",
+        "store:postgres/updates"
+      ],
+      "on": [
+        "Database"
+      ],
       "what": "Vehicle firmware update records tracking start date, completion date, and installed software version.",
       "proof": [
-        {"at": "elixir/lib/teslamate/log/update.ex:7", "has": "schema \"updates\" do"}
+        {
+          "at": "elixir/lib/teslamate/log/update.ex:7",
+          "has": "schema \"updates\" do"
+        }
       ]
     },
     {
       "name": "Address",
       "type": "entità",
       "inside": "Database",
-      "members": ["elixir/lib/teslamate/locations/address.ex", "store:postgres/addresses"],
-      "on": ["Database"],
+      "members": [
+        "elixir/lib/teslamate/locations/address.ex",
+        "store:postgres/addresses"
+      ],
+      "on": [
+        "Database"
+      ],
       "what": "Cached OpenStreetMap Nominatim address record shared across drives and charging processes.",
       "proof": [
-        {"at": "elixir/lib/teslamate/locations/address.ex:5", "has": "schema \"addresses\" do"}
+        {
+          "at": "elixir/lib/teslamate/locations/address.ex:5",
+          "has": "schema \"addresses\" do"
+        }
       ]
     },
     {
       "name": "Geo-fence",
       "type": "entità",
       "inside": "Database",
-      "members": ["elixir/lib/teslamate/locations/geo_fence.ex", "store:postgres/geofences"],
-      "on": ["Database"],
+      "members": [
+        "elixir/lib/teslamate/locations/geo_fence.ex",
+        "store:postgres/geofences"
+      ],
+      "on": [
+        "Database"
+      ],
       "what": "User-defined circular location with name, radius, optional billing mode, session fee, and cost per unit.",
       "proof": [
-        {"at": "elixir/lib/teslamate/locations/geo_fence.ex:6", "has": "schema \"geofences\" do"}
+        {
+          "at": "elixir/lib/teslamate/locations/geo_fence.ex:6",
+          "has": "schema \"geofences\" do"
+        }
       ]
     },
     {
@@ -640,11 +984,19 @@
         "store:postgres/settings",
         "store:postgres/car_settings"
       ],
-      "on": ["Database"],
+      "on": [
+        "Database"
+      ],
       "what": "Global preferences (units, theme, language, base and Grafana URLs) and per-vehicle logging, sleep, and streaming settings.",
       "proof": [
-        {"at": "elixir/lib/teslamate/settings/global_settings.ex:5", "has": "schema \"settings\" do"},
-        {"at": "elixir/lib/teslamate/settings/car_settings.ex:7", "has": "schema \"car_settings\" do"}
+        {
+          "at": "elixir/lib/teslamate/settings/global_settings.ex:5",
+          "has": "schema \"settings\" do"
+        },
+        {
+          "at": "elixir/lib/teslamate/settings/car_settings.ex:7",
+          "has": "schema \"car_settings\" do"
+        }
       ]
     },
     {
@@ -656,11 +1008,19 @@
         "elixir/lib/teslamate/vault.ex",
         "store:postgres/tokens"
       ],
-      "on": ["Database"],
+      "on": [
+        "Database"
+      ],
       "what": "AES-256-GCM Cloak-encrypted Tesla OAuth2 access and refresh tokens persisted in the tokens table.",
       "proof": [
-        {"at": "elixir/lib/teslamate/auth/tokens.ex:10", "has": "schema \"tokens\" do"},
-        {"at": "elixir/lib/teslamate/vault.ex:38", "has": "Cloak.Ciphers.AES.GCM"}
+        {
+          "at": "elixir/lib/teslamate/auth/tokens.ex:10",
+          "has": "schema \"tokens\" do"
+        },
+        {
+          "at": "elixir/lib/teslamate/vault.ex:38",
+          "has": "Cloak.Ciphers.AES.GCM"
+        }
       ]
     },
     {
@@ -675,11 +1035,19 @@
         "store:postgres/import_file_checkpoints",
         "store:postgres/import_rejections"
       ],
-      "on": ["Database"],
+      "on": [
+        "Database"
+      ],
       "what": "Resumable CSV import state tracking runs, completed file fingerprints, and rejected CSV rows.",
       "proof": [
-        {"at": "elixir/lib/teslamate/import/run.ex:8", "has": "schema \"import_runs\" do"},
-        {"at": "elixir/lib/teslamate/import/file_checkpoint.ex:8", "has": "schema \"import_file_checkpoints\" do"}
+        {
+          "at": "elixir/lib/teslamate/import/run.ex:8",
+          "has": "schema \"import_runs\" do"
+        },
+        {
+          "at": "elixir/lib/teslamate/import/file_checkpoint.ex:8",
+          "has": "schema \"import_file_checkpoints\" do"
+        }
       ]
     },
     {
@@ -690,13 +1058,17 @@
         "elixir/priv/repo/migrations/20261102130000_create_terrain_elevation_queue.exs",
         "store:postgres/terrain_elevation_queue"
       ],
-      "on": ["Database"],
+      "on": [
+        "Database"
+      ],
       "what": "Queue table of completed drives awaiting background SRTM elevation backfill.",
       "proof": [
-        {"at": "elixir/priv/repo/migrations/20261102130000_create_terrain_elevation_queue.exs:12", "has": "create table(:terrain_elevation_queue"}
+        {
+          "at": "elixir/priv/repo/migrations/20261102130000_create_terrain_elevation_queue.exs:12",
+          "has": "create table(:terrain_elevation_queue"
+        }
       ]
     },
-
     {
       "name": "Analytics dashboards",
       "type": "schermata",
@@ -706,25 +1078,41 @@
         "grafana/dashboards.yml",
         "grafana/datasource.yml"
       ],
-      "on": ["Browser", "Grafana"],
+      "on": [
+        "Browser",
+        "Grafana"
+      ],
       "what": "24 pre-provisioned Grafana dashboards (overview, drives, charges, battery health, efficiency, trip, reports, and internal detail views) querying Postgres directly and linking back to TeslaMate.",
       "proof": [
-        {"at": "grafana/dashboards.yml:6", "has": "folder: TeslaMate"},
-        {"at": "grafana/dashboards/overview.json:135", "has": "FROM positions"}
+        {
+          "at": "grafana/dashboards.yml:6",
+          "has": "folder: TeslaMate"
+        },
+        {
+          "at": "grafana/dashboards/overview.json:135",
+          "has": "FROM positions"
+        }
       ]
     },
     {
       "name": "Dashboard sync script",
       "type": "altro",
       "inside": "Grafana dashboards",
-      "members": ["grafana/dashboards.sh"],
+      "members": [
+        "grafana/dashboards.sh"
+      ],
       "what": "Bash utility backing up and restoring Grafana dashboard JSON definitions via the Grafana HTTP API.",
       "proof": [
-        {"at": "grafana/dashboards.sh:56", "has": "backup) backup ;;"},
-        {"at": "grafana/dashboards.sh:57", "has": "restore) restore ;;"}
+        {
+          "at": "grafana/dashboards.sh:56",
+          "has": "backup) backup ;;"
+        },
+        {
+          "at": "grafana/dashboards.sh:57",
+          "has": "restore) restore ;;"
+        }
       ]
     },
-
     {
       "name": "CI workflows",
       "type": "altro",
@@ -746,11 +1134,19 @@
         ".github/actions/setup-elixir-and-cache-deps",
         ".github/actions/setup-nix"
       ],
-      "on": ["Github Actions"],
+      "on": [
+        "Github Actions"
+      ],
       "what": "DevOps CI pipeline executing Elixir ExUnit tests, Dialyzer, NixOS VM integration tests, Rust tests and Clippy, treefmt linting, REUSE, zizmor, typos, and OSV vulnerability scanning.",
       "proof": [
-        {"at": ".github/workflows/elixir_test.yml:52", "has": "mix test --warnings-as-errors"},
-        {"at": ".github/workflows/rust_test.yml:24", "has": "nix build .#teslamate-rust"}
+        {
+          "at": ".github/workflows/elixir_test.yml:52",
+          "has": "mix test --warnings-as-errors"
+        },
+        {
+          "at": ".github/workflows/rust_test.yml:24",
+          "has": "nix build .#teslamate-rust"
+        }
       ]
     },
     {
@@ -766,11 +1162,19 @@
         ".github/actions/grafana",
         ".github/actions/merge"
       ],
-      "on": ["Github Actions"],
+      "on": [
+        "Github Actions"
+      ],
       "what": "Multi-arch Docker Buildx workflows building, signing, and publishing teslamate and teslamate/grafana images to Docker Hub and GitHub Container Registry.",
       "proof": [
-        {"at": ".github/workflows/buildx.yml:71", "has": "uses: $/.github/actions/build"},
-        {"at": ".github/actions/grafana/action.yml:39", "has": "file: grafana/Dockerfile"}
+        {
+          "at": ".github/workflows/buildx.yml:71",
+          "has": "uses: $/.github/actions/build"
+        },
+        {
+          "at": ".github/actions/grafana/action.yml:39",
+          "has": "file: grafana/Dockerfile"
+        }
       ]
     },
     {
@@ -785,14 +1189,21 @@
         ".github/workflows/stale.yml",
         ".github/dependabot.yml"
       ],
-      "on": ["Github Actions"],
+      "on": [
+        "Github Actions"
+      ],
       "what": "Scheduled repository maintenance updating flake.lock and Nix hashes, pruning Actions caches, marking stale issues, and configuring Dependabot.",
       "proof": [
-        {"at": ".github/workflows/update-flake-lock.yml:2", "has": "name:"},
-        {"at": ".github/dependabot.yml:1", "has": "version: 2"}
+        {
+          "at": ".github/workflows/update-flake-lock.yml:2",
+          "has": "name:"
+        },
+        {
+          "at": ".github/dependabot.yml:1",
+          "has": "version: 2"
+        }
       ]
     },
-
     {
       "name": "Tesla owner",
       "type": "attore",
@@ -803,7 +1214,10 @@
       ],
       "what": "Self-hosted TeslaMate operator signing in with Tesla API tokens, viewing live vehicle dashboards and Grafana analytics, configuring settings/geo-fences/charge costs, and running CSV imports.",
       "proof": [
-        {"at": "elixir/lib/teslamate_web/live/signin_live/index.ex:15", "has": "gettext(\"Sign in\")"}
+        {
+          "at": "elixir/lib/teslamate_web/live/signin_live/index.ex:15",
+          "has": "gettext(\"Sign in\")"
+        }
       ]
     },
     {
@@ -816,7 +1230,10 @@
       ],
       "what": "Contributor or maintainer running tests, local dev servers, Nix builds, Docker builds, and pushing changes to GitHub.",
       "proof": [
-        {"at": "website/docs/development.mdx:113", "has": "iex -S mix phx.server"}
+        {
+          "at": "website/docs/development.mdx:113",
+          "has": "iex -S mix phx.server"
+        }
       ]
     },
     {
@@ -829,7 +1246,10 @@
       ],
       "what": "Web browser rendering the Phoenix LiveView UI, Leaflet maps, Grafana dashboards, and Docusaurus docs.",
       "proof": [
-        {"at": "elixir/assets/js/app.js:13", "has": "new LiveSocket(window.LIVE_PATH"}
+        {
+          "at": "elixir/assets/js/app.js:13",
+          "has": "new LiveSocket(window.LIVE_PATH"
+        }
       ]
     },
     {
@@ -842,7 +1262,10 @@
       ],
       "what": "Linux or NixOS host (or Docker runtime) hosting the TeslaMate BEAM release, PostgreSQL, Mosquitto, Grafana, and Rust CLI.",
       "proof": [
-        {"at": "Dockerfile:64", "has": "FROM debian:trixie-slim AS app"}
+        {
+          "at": "Dockerfile:64",
+          "has": "FROM debian:trixie-slim AS app"
+        }
       ]
     },
     {
@@ -860,8 +1283,14 @@
       ],
       "what": "PostgreSQL 16-19 server storing all TeslaMate telemetry, settings, tokens, and queried directly by Grafana.",
       "proof": [
-        {"at": "elixir/config/runtime.exs:117", "has": "config :teslamate, TeslaMate.Repo"},
-        {"at": "grafana/datasource.yml:5", "has": "type: postgres"}
+        {
+          "at": "elixir/config/runtime.exs:117",
+          "has": "config :teslamate, TeslaMate.Repo"
+        },
+        {
+          "at": "grafana/datasource.yml:5",
+          "has": "type: postgres"
+        }
       ]
     },
     {
@@ -879,7 +1308,10 @@
       ],
       "what": "Grafana server rendering the provisioned TeslaMate dashboards on port 3000.",
       "proof": [
-        {"at": "grafana/Dockerfile:11", "has": "FROM grafana/grafana:13.3.2"}
+        {
+          "at": "grafana/Dockerfile:11",
+          "has": "FROM grafana/grafana:13.3.2"
+        }
       ]
     },
     {
@@ -896,7 +1328,10 @@
       ],
       "what": "External MQTT broker (typically Eclipse Mosquitto) distributing TeslaMate vehicle telemetry and Home Assistant discovery messages.",
       "proof": [
-        {"at": "elixir/lib/teslamate/mqtt.ex:56", "has": "port: opts[:port] || 1883"}
+        {
+          "at": "elixir/lib/teslamate/mqtt.ex:56",
+          "has": "port: opts[:port] || 1883"
+        }
       ]
     },
     {
@@ -912,7 +1347,10 @@
       ],
       "what": "Home Assistant instance discovering TeslaMate vehicle entities and subscribing to MQTT telemetry topics.",
       "proof": [
-        {"at": "elixir/config/runtime.exs:199", "has": "MQTT_HOME_ASSISTANT_DISCOVERY"}
+        {
+          "at": "elixir/config/runtime.exs:199",
+          "has": "MQTT_HOME_ASSISTANT_DISCOVERY"
+        }
       ]
     },
     {
@@ -928,7 +1366,10 @@
       ],
       "what": "Tesla OAuth2 authentication server (auth.tesla.com, overridable via TESLA_AUTH_HOST) refreshing access and refresh tokens.",
       "proof": [
-        {"at": "elixir/lib/tesla_api/auth.ex:16", "has": "https://auth.tesla.com"}
+        {
+          "at": "elixir/lib/tesla_api/auth.ex:16",
+          "has": "https://auth.tesla.com"
+        }
       ]
     },
     {
@@ -944,8 +1385,14 @@
       ],
       "what": "Tesla Owner REST API (owner-api.teslamotors.com or owner-api.vn.cloud.tesla.cn) providing vehicle lists and vehicle_data snapshots.",
       "proof": [
-        {"at": "elixir/lib/tesla_api/vehicle.ex:34", "has": "/api/1/products"},
-        {"at": "elixir/lib/tesla_api/vehicle.ex:61", "has": "/api/1/vehicles/#{id}/vehicle_data"}
+        {
+          "at": "elixir/lib/tesla_api/vehicle.ex:34",
+          "has": "/api/1/products"
+        },
+        {
+          "at": "elixir/lib/tesla_api/vehicle.ex:61",
+          "has": "/api/1/vehicles/#{id}/vehicle_data"
+        }
       ]
     },
     {
@@ -961,7 +1408,10 @@
       ],
       "what": "Tesla streaming WebSocket server (streaming.vn.teslamotors.com or streaming.vn.cloud.tesla.cn) pushing high-frequency position and speed frames.",
       "proof": [
-        {"at": "elixir/lib/tesla_api/stream.ex:44", "has": "wss://streaming.vn.teslamotors.com"}
+        {
+          "at": "elixir/lib/tesla_api/stream.ex:44",
+          "has": "wss://streaming.vn.teslamotors.com"
+        }
       ]
     },
     {
@@ -977,7 +1427,10 @@
       ],
       "what": "Nominatim geocoding API (nominatim.openstreetmap.org, overridable via NOMINATIM_API_HOST) converting coordinates to localized addresses.",
       "proof": [
-        {"at": "elixir/lib/teslamate/locations/geocoder.ex:4", "has": "https://nominatim.openstreetmap.org"}
+        {
+          "at": "elixir/lib/teslamate/locations/geocoder.ex:4",
+          "has": "https://nominatim.openstreetmap.org"
+        }
       ]
     },
     {
@@ -993,7 +1446,10 @@
       ],
       "what": "OpenStreetMap tile server (tile.openstreetmap.org) supplying map tiles for vehicle location, charge cost, and geo-fence maps.",
       "proof": [
-        {"at": "elixir/lib/teslamate_web/components/map_components.ex:10", "has": "https://tile.openstreetmap.org/{z}/{x}/{y}.png"}
+        {
+          "at": "elixir/lib/teslamate_web/components/map_components.ex:10",
+          "has": "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        }
       ]
     },
     {
@@ -1010,7 +1466,10 @@
       ],
       "what": "Google Maps tile servers for the optional satellite hybrid layer on geo-fence editing maps, plus outbound coordinate links.",
       "proof": [
-        {"at": "elixir/assets/js/hooks.js:214", "has": "http://{s}.google.com/vt/lyrs=s,h"}
+        {
+          "at": "elixir/assets/js/hooks.js:214",
+          "has": "http://{s}.google.com/vt/lyrs=s,h"
+        }
       ]
     },
     {
@@ -1026,7 +1485,10 @@
       ],
       "what": "Remote SRTM HGT elevation tile source fetched on demand by the SRTM client for position elevation lookups.",
       "proof": [
-        {"at": "elixir/lib/teslamate/terrain.ex:160", "has": "call(srtm, :get_elevation"}
+        {
+          "at": "elixir/lib/teslamate/terrain.ex:160",
+          "has": "call(srtm, :get_elevation"
+        }
       ]
     },
     {
@@ -1035,15 +1497,64 @@
       "position": "external",
       "registry": "github",
       "family": "provider",
-      "role": "release update API and OCI container registry (ghcr.io)",
-      "mode": "HTTPS GET to api.github.com and Docker pushes to ghcr.io",
+      "role": "release update API and host of the repository, its pull requests and its build attestations",
+      "mode": "HTTPS GET to api.github.com from the app, repository changes and attestations from GitHub Actions",
       "evidence": [
         "elixir/lib/teslamate/updater.ex:11",
-        ".github/actions/build/action.yml:74"
+        ".github/actions/build/action.yml:115"
       ],
-      "what": "GitHub REST API queried by TeslaMate.Updater for release checks and GitHub Container Registry hosting multi-arch images.",
+      "what": "GitHub REST API queried by TeslaMate.Updater for release checks, and the repository that the maintenance and release workflows change.",
       "proof": [
-        {"at": "elixir/lib/teslamate/updater.ex:11", "has": "https://api.github.com"}
+        {
+          "at": "elixir/lib/teslamate/updater.ex:11",
+          "has": "https://api.github.com"
+        },
+        {
+          "at": ".github/actions/build/action.yml:115",
+          "has": "actions/attest-build-provenance"
+        }
+      ]
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "registry of the images of main and of pull requests, and of the build cache",
+      "mode": "image pushes and deletions from GitHub Actions",
+      "evidence": [
+        ".github/actions/build/action.yml:74",
+        ".github/workflows/ghcr_build.yml:32"
+      ],
+      "what": "ghcr.io registry with the teslamate and teslamate/grafana images built from main and from pull requests.",
+      "proof": [
+        {
+          "at": ".github/actions/build/action.yml:74",
+          "has": "registry: ghcr.io"
+        },
+        {
+          "at": ".github/workflows/ghcr_build.yml:32",
+          "has": "REGISTRY_IMAGE: ghcr.io/"
+        }
+      ]
+    },
+    {
+      "name": "Coveralls",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "coveralls",
+      "family": "provider",
+      "role": "test coverage reports",
+      "mode": "upload with mix coveralls.github, only on main",
+      "evidence": [
+        ".github/workflows/elixir_test.yml:56"
+      ],
+      "what": "Coveralls service that receives the coverage of the Elixir tests.",
+      "proof": [
+        {
+          "at": ".github/workflows/elixir_test.yml:56",
+          "has": "mix coveralls.github"
+        }
       ]
     },
     {
@@ -1060,7 +1571,10 @@
       ],
       "what": "Optional OpenTelemetry OTLP/gRPC collector receiving traces, metrics, and logs from teslamate-rust.",
       "proof": [
-        {"at": "rust/src/logging.rs:127", "has": "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"}
+        {
+          "at": "rust/src/logging.rs:127",
+          "has": "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"
+        }
       ]
     },
     {
@@ -1077,7 +1591,10 @@
       ],
       "what": "GitHub Actions runners executing tests, static analysis, NixOS VM tests, security scans, and image builds.",
       "proof": [
-        {"at": ".github/workflows/elixir_test.yml:18", "has": "runs-on: ubuntu-24.04"}
+        {
+          "at": ".github/workflows/elixir_test.yml:18",
+          "has": "runs-on: ubuntu-24.04"
+        }
       ]
     },
     {
@@ -1095,7 +1612,10 @@
       ],
       "what": "Docker Hub hosting the elixir, debian, grafana, postgres, and eclipse-mosquitto base images and published teslamate images.",
       "proof": [
-        {"at": "Dockerfile:5", "has": "FROM elixir:1.20.4-otp-29"}
+        {
+          "at": "Dockerfile:5",
+          "has": "FROM elixir:1.20.4-otp-29"
+        }
       ]
     },
     {
@@ -1106,10 +1626,35 @@
       "family": "provider",
       "role": "automated dependency update bot",
       "mode": "repository configuration file .github/dependabot.yml",
-      "evidence": [".github/dependabot.yml"],
+      "evidence": [
+        ".github/dependabot.yml"
+      ],
       "what": "GitHub Dependabot opening update PRs for Mix, npm, Cargo, Docker, and GitHub Actions dependencies.",
       "proof": [
-        {"at": ".github/dependabot.yml:2", "has": "updates:"}
+        {
+          "at": ".github/dependabot.yml:2",
+          "has": "updates:"
+        }
+      ]
+    },
+    {
+      "name": "NodeSource",
+      "type": "altro",
+      "position": "external",
+      "registry": "nodesource",
+      "family": "provider",
+      "role": "APT repository of the Node.js used to build the assets of the image",
+      "mode": "HTTPS download during the Docker image build",
+      "evidence": [
+        "Dockerfile:12",
+        "Dockerfile:15"
+      ],
+      "what": "deb.nodesource.com repository from which the builder stage of the Dockerfile installs Node.js 22.",
+      "proof": [
+        {
+          "at": "Dockerfile:15",
+          "has": "https://deb.nodesource.com/node_"
+        }
       ]
     }
   ],
@@ -1117,7 +1662,9 @@
     {
       "name": "Tesla account sign-in",
       "area": "accesso e identità",
-      "types": ["funzionale"],
+      "types": [
+        "funzionale"
+      ],
       "nodes": [
         "Tesla owner",
         "Sign in",
@@ -1128,47 +1675,166 @@
         "Home"
       ],
       "arrows": [
-        {"from": "Tesla owner", "to": "Sign in", "data": "access and refresh token submission", "kind": "attiva", "cite": "elixir/lib/teslamate_web/live/signin_live/index.html.heex:8", "has": "phx-submit=\"sign_in\""},
-        {"from": "Sign in", "to": "Tesla API gateway", "data": "submitted access and refresh tokens", "kind": "chiama", "cite": "elixir/lib/teslamate_web/live/signin_live/index.ex:47", "has": "call(api, :sign_in, [tokens])"},
-        {"from": "Tesla API gateway", "to": "Tesla Auth", "data": "OAuth2 refresh grant to verify and rotate tokens", "kind": "chiama", "cite": "elixir/lib/teslamate/api.ex:145", "has": "Auth.refresh("},
-        {"from": "Tesla API gateway", "to": "API tokens", "data": "Cloak-encrypted access and refresh tokens", "kind": "scrive", "cite": "elixir/lib/teslamate/api.ex:150", "has": "call(state.deps.auth, :save, [auth])"},
-        {"from": "Tesla API gateway", "to": "Vehicle logger", "data": "restart signal to discover and start vehicle processes", "kind": "chiama", "cite": "elixir/lib/teslamate/api.ex:151", "has": "call(state.deps.vehicles, :restart)"},
-        {"from": "Sign in", "to": "Home", "data": "post-sign-in redirect with flash notice", "kind": "chiama", "cite": "elixir/lib/teslamate_web/live/signin_live/index.ex:89", "has": "redirect(to: Routes.car_path(socket, :index))"}
+        {
+          "from": "Tesla owner",
+          "to": "Sign in",
+          "data": "access and refresh token submission",
+          "kind": "attiva",
+          "cite": "elixir/lib/teslamate_web/live/signin_live/index.html.heex:8",
+          "has": "phx-submit=\"sign_in\""
+        },
+        {
+          "from": "Sign in",
+          "to": "Tesla API gateway",
+          "data": "submitted access and refresh tokens",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate_web/live/signin_live/index.ex:47",
+          "has": "call(api, :sign_in, [tokens])"
+        },
+        {
+          "from": "Tesla API gateway",
+          "to": "Tesla Auth",
+          "data": "OAuth2 refresh grant to verify and rotate tokens",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/api.ex:145",
+          "has": "Auth.refresh("
+        },
+        {
+          "from": "Tesla API gateway",
+          "to": "API tokens",
+          "data": "Cloak-encrypted access and refresh tokens",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/api.ex:150",
+          "has": "call(state.deps.auth, :save, [auth])"
+        },
+        {
+          "from": "Tesla API gateway",
+          "to": "Vehicle logger",
+          "data": "restart signal to discover and start vehicle processes",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/api.ex:151",
+          "has": "call(state.deps.vehicles, :restart)"
+        },
+        {
+          "from": "Sign in",
+          "to": "Home",
+          "data": "post-sign-in redirect with flash notice",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate_web/live/signin_live/index.ex:89",
+          "has": "redirect(to: Routes.car_path(socket, :index))"
+        },
+        {
+          "from": "Home",
+          "to": "Sign in",
+          "data": "redirect of the home page when no Tesla account is signed in",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate_web/controllers/car_controller.ex:59",
+          "has": "redirect(to: sign_in(conn))"
+        }
       ],
       "entries": [
-        {"node": "Sign in", "kind": "controllo dell'interfaccia", "what": "Sign in form submit on GET /sign_in"}
+        {
+          "node": "Sign in",
+          "kind": "controllo dell'interfaccia",
+          "what": "Sign in form submit on GET /sign_in"
+        },
+        {
+          "node": "Home",
+          "kind": "rotta",
+          "what": "GET / without a signed-in Tesla account"
+        }
       ],
       "effects": [
-        {"node": "API tokens", "kind": "state change", "what": "encrypted Tesla OAuth2 tokens saved in tokens table"},
-        {"node": "Vehicle logger", "kind": "state change", "what": "vehicle processes restarted against the signed-in account"},
-        {"node": "Home", "kind": "shown value", "what": "browser redirected to / dashboard"}
+        {
+          "node": "API tokens",
+          "kind": "state change",
+          "what": "encrypted Tesla OAuth2 tokens saved in tokens table"
+        },
+        {
+          "node": "Vehicle logger",
+          "kind": "state change",
+          "what": "vehicle processes restarted against the signed-in account"
+        },
+        {
+          "node": "Home",
+          "kind": "shown value",
+          "what": "browser redirected to / dashboard"
+        }
       ]
     },
     {
       "name": "Tesla token refresh",
       "area": "accesso e identità",
-      "types": ["operativo", "tecnico"],
+      "types": [
+        "operativo",
+        "tecnico"
+      ],
       "nodes": [
         "Tesla API gateway",
         "API tokens",
-        "Tesla Auth"
+        "Tesla Auth",
+        "Tesla Owner API"
       ],
       "arrows": [
-        {"from": "API tokens", "to": "Tesla API gateway", "data": "stored encrypted access and refresh tokens on boot", "kind": "legge", "cite": "elixir/lib/teslamate/api.ex:111", "has": "call(deps.auth, :get_tokens)"},
-        {"from": "Tesla API gateway", "to": "Tesla Auth", "data": "scheduled OAuth2 refresh_token POST request", "kind": "chiama", "cite": "elixir/lib/teslamate/api.ex:190", "has": "case Auth.refresh(tokens)"},
-        {"from": "Tesla API gateway", "to": "API tokens", "data": "rotated encrypted access and refresh tokens", "kind": "scrive", "cite": "elixir/lib/teslamate/api.ex:193", "has": "call(state.deps.auth, :save, [refreshed_tokens])"}
+        {
+          "from": "API tokens",
+          "to": "Tesla API gateway",
+          "data": "stored encrypted access and refresh tokens on boot",
+          "kind": "legge",
+          "cite": "elixir/lib/teslamate/api.ex:111",
+          "has": "call(deps.auth, :get_tokens)"
+        },
+        {
+          "from": "Tesla Owner API",
+          "to": "Tesla API gateway",
+          "data": "401 answer that requests an early token refresh",
+          "kind": "trasferisce",
+          "cite": "elixir/lib/teslamate/api.ex:281",
+          "has": "send(name, :refresh_auth)"
+        },
+        {
+          "from": "Tesla API gateway",
+          "to": "Tesla Auth",
+          "data": "scheduled OAuth2 refresh_token POST request",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/api.ex:190",
+          "has": "case Auth.refresh(tokens)"
+        },
+        {
+          "from": "Tesla API gateway",
+          "to": "API tokens",
+          "data": "rotated encrypted access and refresh tokens",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/api.ex:193",
+          "has": "call(state.deps.auth, :save, [refreshed_tokens])"
+        }
       ],
       "entries": [
-        {"node": "Tesla API gateway", "kind": "orario", "what": "Process.send_after(:refresh_auth) scheduled from token expiry"}
+        {
+          "node": "Tesla API gateway",
+          "kind": "orario",
+          "what": "Process.send_after(:refresh_auth) scheduled from token expiry"
+        },
+        {
+          "node": "Tesla API gateway",
+          "kind": "messaggio",
+          "what": ":refresh_auth sent after the vehicle API answers 401, or 5 minutes after a failed refresh"
+        }
       ],
       "effects": [
-        {"node": "API tokens", "kind": "state change", "what": "refreshed tokens persisted and cached in ETS"}
+        {
+          "node": "API tokens",
+          "kind": "state change",
+          "what": "refreshed tokens persisted and cached in ETS"
+        }
       ]
     },
     {
       "name": "Tesla account sign-out",
       "area": "accesso e identità",
-      "types": ["funzionale"],
+      "types": [
+        "funzionale"
+      ],
       "nodes": [
         "Tesla owner",
         "Settings",
@@ -1178,77 +1844,875 @@
         "Home"
       ],
       "arrows": [
-        {"from": "Tesla owner", "to": "Settings", "data": "click on sign out", "kind": "attiva", "cite": "elixir/lib/teslamate_web/live/settings_live/index.html.heex:501", "has": "phx-click=\"sign_out\""},
-        {"from": "Settings", "to": "Tesla API gateway", "data": "sign-out call", "kind": "chiama", "cite": "elixir/lib/teslamate_web/live/settings_live/index.ex:112", "has": "Api.sign_out()"},
-        {"from": "Tesla API gateway", "to": "API tokens", "data": "deletion of stored tokens", "kind": "scrive", "cite": "elixir/lib/teslamate/api.ex:179", "has": "call(state.deps.auth, :delete_tokens)"},
-        {"from": "Tesla API gateway", "to": "Vehicle logger", "data": "restart signal clearing running vehicle loggers", "kind": "chiama", "cite": "elixir/lib/teslamate/api.ex:180", "has": "call(state.deps.vehicles, :restart)"},
-        {"from": "Settings", "to": "Home", "data": "redirect to / which forwards to /sign_in", "kind": "chiama", "cite": "elixir/lib/teslamate_web/live/settings_live/index.ex:113", "has": "redirect(socket, to: Routes.car_path(socket, :index))"}
+        {
+          "from": "Tesla owner",
+          "to": "Settings",
+          "data": "click on sign out",
+          "kind": "attiva",
+          "cite": "elixir/lib/teslamate_web/live/settings_live/index.html.heex:501",
+          "has": "phx-click=\"sign_out\""
+        },
+        {
+          "from": "Settings",
+          "to": "Tesla API gateway",
+          "data": "sign-out call",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate_web/live/settings_live/index.ex:112",
+          "has": "Api.sign_out()"
+        },
+        {
+          "from": "Tesla API gateway",
+          "to": "API tokens",
+          "data": "deletion of stored tokens",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/api.ex:179",
+          "has": "call(state.deps.auth, :delete_tokens)"
+        },
+        {
+          "from": "Tesla API gateway",
+          "to": "Vehicle logger",
+          "data": "restart signal clearing running vehicle loggers",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/api.ex:180",
+          "has": "call(state.deps.vehicles, :restart)"
+        },
+        {
+          "from": "Settings",
+          "to": "Home",
+          "data": "redirect to / which forwards to /sign_in",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate_web/live/settings_live/index.ex:113",
+          "has": "redirect(socket, to: Routes.car_path(socket, :index))"
+        }
       ],
       "entries": [
-        {"node": "Settings", "kind": "controllo dell'interfaccia", "what": "Sign out button on GET /settings"}
+        {
+          "node": "Settings",
+          "kind": "controllo dell'interfaccia",
+          "what": "Sign out button on GET /settings"
+        }
       ],
       "effects": [
-        {"node": "API tokens", "kind": "state change", "what": "tokens table cleared"},
-        {"node": "Vehicle logger", "kind": "state change", "what": "vehicle logging processes stopped"},
-        {"node": "Home", "kind": "shown value", "what": "browser redirected to / and then /sign_in"}
+        {
+          "node": "API tokens",
+          "kind": "state change",
+          "what": "tokens table cleared"
+        },
+        {
+          "node": "Vehicle logger",
+          "kind": "state change",
+          "what": "vehicle logging processes stopped"
+        },
+        {
+          "node": "Home",
+          "kind": "shown value",
+          "what": "browser redirected to / and then /sign_in"
+        }
+      ]
+    },
+    {
+      "name": "Vehicle discovery",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "OTP application supervisor",
+        "Vehicle logger",
+        "Tesla owner",
+        "Home",
+        "Settings",
+        "Tesla API gateway",
+        "Tesla Owner API",
+        "Car",
+        "Settings record",
+        "MQTT publisher"
+      ],
+      "arrows": [
+        {
+          "from": "OTP application supervisor",
+          "to": "Vehicle logger",
+          "data": "start of the vehicle loggers with the application",
+          "kind": "attiva",
+          "cite": "elixir/lib/teslamate/application.ex:36",
+          "has": "TeslaMate.Vehicles"
+        },
+        {
+          "from": "Tesla owner",
+          "to": "Home",
+          "data": "click on reload vehicles",
+          "kind": "attiva",
+          "cite": "elixir/lib/teslamate_web/live/car_live/index.html.heex:38",
+          "has": "phx-click=\"reload_vehicles\""
+        },
+        {
+          "from": "Home",
+          "to": "Vehicle logger",
+          "data": "Vehicles.discover() from the home page",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate_web/live/car_live/index.ex:36",
+          "has": "Vehicles.discover()"
+        },
+        {
+          "from": "Tesla owner",
+          "to": "Settings",
+          "data": "click on reload vehicles",
+          "kind": "attiva",
+          "cite": "elixir/lib/teslamate_web/live/settings_live/index.html.heex:254",
+          "has": "phx-click=\"reload_vehicles\""
+        },
+        {
+          "from": "Settings",
+          "to": "Vehicle logger",
+          "data": "Vehicles.discover() from the settings page",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate_web/live/settings_live/index.ex:125",
+          "has": "Vehicles.discover()"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Tesla API gateway",
+          "data": "request of the vehicles of the account",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/vehicles.ex:271",
+          "has": "TeslaMate.Api.list_vehicles()"
+        },
+        {
+          "from": "Tesla API gateway",
+          "to": "Tesla Owner API",
+          "data": "GET /api/1/products",
+          "kind": "chiama",
+          "cite": "elixir/lib/tesla_api/vehicle.ex:34",
+          "has": "/api/1/products"
+        },
+        {
+          "from": "Car",
+          "to": "Vehicle logger",
+          "data": "cars already stored, used when the account list is not available",
+          "kind": "legge",
+          "cite": "elixir/lib/teslamate/vehicles.ex:293",
+          "has": "Log.list_cars()"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Car",
+          "data": "car row created or matched by VIN, vid or eid",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/vehicles.ex:323",
+          "has": "Log.create_or_update_car()"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Settings record",
+          "data": "default car settings of a new car",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/vehicles.ex:315",
+          "has": "%Car{settings: default_settings(vehicle)}"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Home",
+          "data": "vehicles_changed broadcast over Phoenix.PubSub",
+          "kind": "trasferisce",
+          "cite": "elixir/lib/teslamate/vehicles.ex:211",
+          "has": ":vehicles_changed"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "MQTT publisher",
+          "data": "vehicles_changed message that starts the MQTT subscriber of a new car",
+          "kind": "trasferisce",
+          "cite": "elixir/lib/teslamate/mqtt/pubsub.ex:70",
+          "has": ":vehicles_changed"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "OTP application supervisor",
+          "data": "vehicle supervisor killed, then started again by the application, when a car is repeatedly not found",
+          "kind": "attiva",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:598",
+          "has": "call(data.deps.vehicles, :kill)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Vehicle logger",
+          "kind": "avvio di un processo",
+          "what": "vehicle list read when the TeslaMate.Vehicles supervisor starts"
+        },
+        {
+          "node": "Home",
+          "kind": "controllo dell'interfaccia",
+          "what": "reload vehicles button on GET /"
+        },
+        {
+          "node": "Settings",
+          "kind": "controllo dell'interfaccia",
+          "what": "reload vehicles button on GET /settings"
+        },
+        {
+          "node": "Vehicle logger",
+          "kind": "cambio di un dato",
+          "what": "Tesla repeatedly answers that the vehicle does not exist"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Car",
+          "kind": "state change",
+          "what": "discovered cars stored in Postgres"
+        },
+        {
+          "node": "Settings record",
+          "kind": "state change",
+          "what": "car settings created with a new car"
+        },
+        {
+          "node": "Home",
+          "kind": "shown value",
+          "what": "new vehicle cards without a page reload"
+        },
+        {
+          "node": "MQTT publisher",
+          "kind": "state change",
+          "what": "subscriber started for each new car"
+        }
       ]
     },
     {
       "name": "Vehicle telemetry polling and streaming",
       "area": "funzioni principali",
-      "types": ["operativo", "dati"],
+      "types": [
+        "operativo",
+        "dati"
+      ],
       "nodes": [
         "Vehicle logger",
         "Tesla API gateway",
         "Tesla Owner API",
         "Tesla Streaming API",
-        "Geocoding and geo-fences",
-        "Terrain elevation service",
-        "SRTM tile cache",
-        "SRTM elevation data",
-        "Car",
-        "Drive",
-        "Position",
-        "Charging process",
-        "Vehicle state",
-        "Software update",
         "Geo-fence",
-        "Terrain elevation queue"
+        "Geocoding and geo-fences",
+        "Car",
+        "Vehicle state",
+        "Position"
       ],
       "arrows": [
-        {"from": "Vehicle logger", "to": "Tesla API gateway", "data": "periodic vehicle state and data fetch", "kind": "chiama", "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:1909", "has": "call(deps.api, :get_vehicle_with_state, [id])"},
-        {"from": "Tesla API gateway", "to": "Tesla Owner API", "data": "GET /api/1/products and /api/1/vehicles/:id/vehicle_data", "kind": "chiama", "cite": "elixir/lib/tesla_api/vehicle.ex:61", "has": "/api/1/vehicles/#{id}/vehicle_data"},
-        {"from": "Vehicle logger", "to": "Tesla API gateway", "data": "WebSocket streaming subscription request", "kind": "chiama", "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:2406", "has": "call(data.deps.api, :stream"},
-        {"from": "Tesla API gateway", "to": "Tesla Streaming API", "data": "data:subscribe_oauth WebSocket frame", "kind": "chiama", "cite": "elixir/lib/tesla_api/stream.ex:93", "has": "msg_type: \"data:subscribe_oauth\""},
-        {"from": "Geo-fence", "to": "Geocoding and geo-fences", "data": "active geo-fences for coordinate matching", "kind": "legge", "cite": "elixir/lib/teslamate/locations.ex:236", "has": "|> Repo.one()"},
-        {"from": "Vehicle logger", "to": "Geocoding and geo-fences", "data": "vehicle latitude and longitude", "kind": "chiama", "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:1773", "has": "call(deps.locations, :find_geofence"},
-        {"from": "Vehicle logger", "to": "Terrain elevation service", "data": "position coordinates for elevation lookup", "kind": "chiama", "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:1962", "has": "@terrain.get_elevation("},
-        {"from": "Terrain elevation service", "to": "SRTM elevation data", "data": "on-demand SRTM tile download when missing from disk", "kind": "chiama", "cite": "elixir/lib/teslamate/terrain.ex:160", "has": "call(srtm, :get_elevation"},
-        {"from": "Terrain elevation service", "to": "SRTM tile cache", "data": "cached SRTM elevation tile files", "kind": "scrive", "cite": "elixir/lib/teslamate/terrain.ex:160", "has": "disk_cache_path: cache_path()"},
-        {"from": "Vehicle logger", "to": "Car", "data": "discovered vehicle metadata and efficiency", "kind": "scrive", "cite": "elixir/lib/teslamate/vehicles.ex:323", "has": "Log.create_or_update_car()"},
-        {"from": "Vehicle logger", "to": "Vehicle state", "data": "online, offline, and asleep state intervals", "kind": "scrive", "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:1153", "has": "call(data.deps.log, :start_state"},
-        {"from": "Vehicle logger", "to": "Drive", "data": "started and closed drive summaries", "kind": "scrive", "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:2234", "has": "call(deps.log, :start_drive, [car])"},
-        {"from": "Vehicle logger", "to": "Position", "data": "polled and streamed GPS/battery/speed positions", "kind": "scrive", "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:783", "has": "call(data.deps.log, :insert_position"},
-        {"from": "Vehicle logger", "to": "Charging process", "data": "charging session lifecycle and charge telemetry rows", "kind": "scrive", "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:1253", "has": "call(data.deps.log, :start_charging_process"},
-        {"from": "Vehicle logger", "to": "Software update", "data": "firmware update start and completion records", "kind": "scrive", "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:1219", "has": "call(data.deps.log, :start_update"},
-        {"from": "Vehicle logger", "to": "Terrain elevation queue", "data": "closed drive IDs with positions missing elevation", "kind": "scrive", "cite": "elixir/lib/teslamate/log.ex:479", "has": "Repo.insert_all(@terrain_elevation_queue"}
+        {
+          "from": "Vehicle logger",
+          "to": "Tesla API gateway",
+          "data": "periodic vehicle state and data fetch",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:1909",
+          "has": "call(deps.api, :get_vehicle_with_state, [id])"
+        },
+        {
+          "from": "Tesla API gateway",
+          "to": "Tesla Owner API",
+          "data": "GET /api/1/vehicles/:id/vehicle_data",
+          "kind": "chiama",
+          "cite": "elixir/lib/tesla_api/vehicle.ex:61",
+          "has": "/api/1/vehicles/#{id}/vehicle_data"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Tesla API gateway",
+          "data": "WebSocket streaming subscription request",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:2406",
+          "has": "call(data.deps.api, :stream"
+        },
+        {
+          "from": "Tesla API gateway",
+          "to": "Tesla Streaming API",
+          "data": "data:subscribe_oauth WebSocket frame",
+          "kind": "chiama",
+          "cite": "elixir/lib/tesla_api/stream.ex:93",
+          "has": "msg_type: \"data:subscribe_oauth\""
+        },
+        {
+          "from": "Tesla Streaming API",
+          "to": "Tesla API gateway",
+          "data": "data:update frames with position, speed, power and battery values",
+          "kind": "trasferisce",
+          "cite": "elixir/lib/tesla_api/stream.ex:150",
+          "has": "state.receiver.(data)"
+        },
+        {
+          "from": "Tesla API gateway",
+          "to": "Vehicle logger",
+          "data": "decoded stream data sent to the vehicle process",
+          "kind": "trasferisce",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:2408",
+          "has": "send(me, {:stream, stream_data})"
+        },
+        {
+          "from": "Geo-fence",
+          "to": "Geocoding and geo-fences",
+          "data": "active geo-fences for coordinate matching",
+          "kind": "legge",
+          "cite": "elixir/lib/teslamate/locations.ex:236",
+          "has": "|> Repo.one()"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Geocoding and geo-fences",
+          "data": "vehicle latitude and longitude",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:1773",
+          "has": "call(deps.locations, :find_geofence"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Car",
+          "data": "name, model, trim and options read from the vehicle",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:1148",
+          "has": "call(data.deps.log, :update_car"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Vehicle state",
+          "data": "online, offline, and asleep state intervals",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:1153",
+          "has": "call(data.deps.log, :start_state"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Position",
+          "data": "position when the car comes online and every 5 minutes while it stays online",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:1155",
+          "has": "call(data.deps.log, :insert_position, [car, position])"
+        }
       ],
       "entries": [
-        {"node": "Vehicle logger", "kind": "orario", "what": "state_timeout :fetch polling timer and WebSocket stream frames"}
+        {
+          "node": "Vehicle logger",
+          "kind": "orario",
+          "what": "state_timeout :fetch polling timer and WebSocket stream frames"
+        }
       ],
       "effects": [
-        {"node": "Drive", "kind": "state change", "what": "drives opened, updated, and closed in Postgres"},
-        {"node": "Position", "kind": "state change", "what": "telemetry positions inserted into Postgres"},
-        {"node": "Charging process", "kind": "state change", "what": "charging processes and charges recorded"},
-        {"node": "Vehicle state", "kind": "state change", "what": "vehicle availability state intervals persisted"},
-        {"node": "Software update", "kind": "state change", "what": "firmware update history recorded"},
-        {"node": "Terrain elevation queue", "kind": "state change", "what": "drives lacking elevation queued for backfill"}
+        {
+          "node": "Vehicle state",
+          "kind": "state change",
+          "what": "vehicle availability state intervals persisted"
+        },
+        {
+          "node": "Position",
+          "kind": "state change",
+          "what": "telemetry positions inserted into Postgres"
+        },
+        {
+          "node": "Car",
+          "kind": "state change",
+          "what": "car details updated in Postgres"
+        }
+      ]
+    },
+    {
+      "name": "Drive recording",
+      "area": "funzioni principali",
+      "types": [
+        "operativo",
+        "dati"
+      ],
+      "nodes": [
+        "Vehicle logger",
+        "Tesla API gateway",
+        "Tesla Owner API",
+        "Drive",
+        "Position",
+        "Terrain elevation service",
+        "SRTM elevation data",
+        "SRTM tile cache",
+        "Geocoding and geo-fences",
+        "Geo-fence",
+        "Terrain elevation queue",
+        "OpenStreetMap Nominatim",
+        "Address"
+      ],
+      "arrows": [
+        {
+          "from": "Vehicle logger",
+          "to": "Tesla API gateway",
+          "data": "periodic vehicle state and data fetch",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:1909",
+          "has": "call(deps.api, :get_vehicle_with_state, [id])"
+        },
+        {
+          "from": "Tesla API gateway",
+          "to": "Tesla Owner API",
+          "data": "GET /api/1/vehicles/:id/vehicle_data",
+          "kind": "chiama",
+          "cite": "elixir/lib/tesla_api/vehicle.ex:61",
+          "has": "/api/1/vehicles/#{id}/vehicle_data"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Drive",
+          "data": "started and closed drive summaries",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:2234",
+          "has": "call(deps.log, :start_drive, [car])"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Position",
+          "data": "polled and streamed GPS/battery/speed positions",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:783",
+          "has": "call(data.deps.log, :insert_position"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Terrain elevation service",
+          "data": "position coordinates for elevation lookup",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:1962",
+          "has": "@terrain.get_elevation("
+        },
+        {
+          "from": "Terrain elevation service",
+          "to": "SRTM elevation data",
+          "data": "on-demand SRTM tile download when missing from disk",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/terrain.ex:160",
+          "has": "call(srtm, :get_elevation"
+        },
+        {
+          "from": "Terrain elevation service",
+          "to": "SRTM tile cache",
+          "data": "cached SRTM elevation tile files",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/terrain.ex:160",
+          "has": "disk_cache_path: cache_path()"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Drive",
+          "data": "closed drive with distance, energy, temperatures and geo-fences",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:2246",
+          "has": "call(data.deps.log, :close_drive, [drive])"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Geocoding and geo-fences",
+          "data": "geo-fence lookup of the start and end positions",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/log.ex:642",
+          "has": "Locations.find_geofence(position)"
+        },
+        {
+          "from": "Geo-fence",
+          "to": "Geocoding and geo-fences",
+          "data": "active geo-fences for coordinate matching",
+          "kind": "legge",
+          "cite": "elixir/lib/teslamate/locations.ex:236",
+          "has": "|> Repo.one()"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Terrain elevation queue",
+          "data": "closed drive IDs with positions missing elevation",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/log.ex:479",
+          "has": "Repo.insert_all(@terrain_elevation_queue"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Geocoding and geo-fences",
+          "data": "address lookup of the start and end positions",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:2014",
+          "has": "call(data.deps.locations, :find_address, [position])"
+        },
+        {
+          "from": "Geocoding and geo-fences",
+          "to": "OpenStreetMap Nominatim",
+          "data": "reverse geocoding of the coordinates",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/locations.ex:38",
+          "has": "@geocoder.reverse_lookup(lat, lng, lang)"
+        },
+        {
+          "from": "Geocoding and geo-fences",
+          "to": "Address",
+          "data": "address row when it is not stored yet",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/locations.ex:42",
+          "has": "nil -> create_address(attrs)"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Drive",
+          "data": "start and end address of the drive",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:2270",
+          "has": "call(data.deps.log, :update_drive, [drive, attrs])"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Vehicle logger",
+          "kind": "cambio di un dato",
+          "what": "shift state D, N or R in the polled or streamed vehicle data"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Drive",
+          "kind": "state change",
+          "what": "drive opened, closed and linked to its addresses and geo-fences"
+        },
+        {
+          "node": "Position",
+          "kind": "state change",
+          "what": "drive positions inserted into Postgres"
+        },
+        {
+          "node": "Address",
+          "kind": "state change",
+          "what": "new addresses cached in Postgres"
+        },
+        {
+          "node": "Terrain elevation queue",
+          "kind": "state change",
+          "what": "drives lacking elevation queued for backfill"
+        }
+      ]
+    },
+    {
+      "name": "Charging session recording",
+      "area": "funzioni principali",
+      "types": [
+        "operativo",
+        "dati"
+      ],
+      "nodes": [
+        "Vehicle logger",
+        "Tesla API gateway",
+        "Tesla Owner API",
+        "Geocoding and geo-fences",
+        "OpenStreetMap Nominatim",
+        "Address",
+        "Geo-fence",
+        "Charging process",
+        "Settings service",
+        "Car"
+      ],
+      "arrows": [
+        {
+          "from": "Vehicle logger",
+          "to": "Tesla API gateway",
+          "data": "periodic vehicle state and data fetch",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:1909",
+          "has": "call(deps.api, :get_vehicle_with_state, [id])"
+        },
+        {
+          "from": "Tesla API gateway",
+          "to": "Tesla Owner API",
+          "data": "GET /api/1/vehicles/:id/vehicle_data",
+          "kind": "chiama",
+          "cite": "elixir/lib/tesla_api/vehicle.ex:61",
+          "has": "/api/1/vehicles/#{id}/vehicle_data"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Geocoding and geo-fences",
+          "data": "address lookup of the charging position",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:2014",
+          "has": "call(data.deps.locations, :find_address, [position])"
+        },
+        {
+          "from": "Geocoding and geo-fences",
+          "to": "OpenStreetMap Nominatim",
+          "data": "reverse geocoding of the coordinates",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/locations.ex:38",
+          "has": "@geocoder.reverse_lookup(lat, lng, lang)"
+        },
+        {
+          "from": "Geocoding and geo-fences",
+          "to": "Address",
+          "data": "address row when it is not stored yet",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/locations.ex:42",
+          "has": "nil -> create_address(attrs)"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Geocoding and geo-fences",
+          "data": "geo-fence lookup of the charging position",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/log.ex:676",
+          "has": "Locations.find_geofence(position)"
+        },
+        {
+          "from": "Geo-fence",
+          "to": "Geocoding and geo-fences",
+          "data": "active geo-fences for coordinate matching",
+          "kind": "legge",
+          "cite": "elixir/lib/teslamate/locations.ex:236",
+          "has": "|> Repo.one()"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Charging process",
+          "data": "charging process opened with its position, address and geo-fence",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:1253",
+          "has": "call(data.deps.log, :start_charging_process"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Charging process",
+          "data": "charge row of each poll with power, energy and range",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:2048",
+          "has": "call(data.deps.log, :insert_charge"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Settings service",
+          "data": "preferred range used to close the session",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/log.ex:696",
+          "has": "Settings.get_global_settings!()"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Charging process",
+          "data": "session closed with energy, duration and the cost from the geo-fence tariff",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:1343",
+          "has": "call(data.deps.log, :complete_charging_process, [cproc])"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Car",
+          "data": "efficiency derived from the charging sessions",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/log.ex:924",
+          "has": "Car.changeset(%{efficiency: factor})"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Vehicle logger",
+          "kind": "cambio di un dato",
+          "what": "charging state Starting or Charging in the polled vehicle data, or a charge found after an offline period"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Charging process",
+          "kind": "state change",
+          "what": "charging process and charge rows recorded, cost included"
+        },
+        {
+          "node": "Address",
+          "kind": "state change",
+          "what": "new addresses cached in Postgres"
+        },
+        {
+          "node": "Car",
+          "kind": "state change",
+          "what": "car efficiency updated"
+        }
+      ]
+    },
+    {
+      "name": "Vehicle software update recording",
+      "area": "funzioni principali",
+      "types": [
+        "operativo",
+        "dati"
+      ],
+      "nodes": [
+        "Vehicle logger",
+        "Tesla API gateway",
+        "Tesla Owner API",
+        "Software update"
+      ],
+      "arrows": [
+        {
+          "from": "Vehicle logger",
+          "to": "Tesla API gateway",
+          "data": "periodic vehicle state and data fetch",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:1909",
+          "has": "call(deps.api, :get_vehicle_with_state, [id])"
+        },
+        {
+          "from": "Tesla API gateway",
+          "to": "Tesla Owner API",
+          "data": "GET /api/1/vehicles/:id/vehicle_data",
+          "kind": "chiama",
+          "cite": "elixir/lib/tesla_api/vehicle.ex:61",
+          "has": "/api/1/vehicles/#{id}/vehicle_data"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Software update",
+          "data": "update opened when its installation starts",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:1219",
+          "has": "call(data.deps.log, :start_update"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Software update",
+          "data": "update removed when the installation is cancelled",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:1592",
+          "has": "call(data.deps.log, :cancel_update, [update])"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Software update",
+          "data": "end date and installed version",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:1615",
+          "has": "call(data.deps.log, :finish_update"
+        },
+        {
+          "from": "Software update",
+          "to": "Vehicle logger",
+          "data": "last recorded version of the car",
+          "kind": "legge",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:2349",
+          "has": "call(data.deps.log, :get_latest_update, [car])"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Software update",
+          "data": "update installed while TeslaMate was not watching",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:2359",
+          "has": "call(data.deps.log, :insert_missed_update"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Vehicle logger",
+          "kind": "cambio di un dato",
+          "what": "software_update status or car_version in the polled vehicle data"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Software update",
+          "kind": "state change",
+          "what": "software update history recorded"
+        }
+      ]
+    },
+    {
+      "name": "Idle vehicle suspension to let the car sleep",
+      "area": "funzioni principali",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Vehicle logger",
+        "Tesla API gateway",
+        "Settings record",
+        "Position",
+        "Tesla Owner API",
+        "Vehicle state"
+      ],
+      "arrows": [
+        {
+          "from": "Vehicle logger",
+          "to": "Tesla API gateway",
+          "data": "periodic vehicle state and data fetch",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:1909",
+          "has": "call(deps.api, :get_vehicle_with_state, [id])"
+        },
+        {
+          "from": "Settings record",
+          "to": "Vehicle logger",
+          "data": "idle minutes and suspension minutes of the car",
+          "kind": "legge",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:2070",
+          "has": "suspend_after_idle_min: i, suspend_min: s"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Position",
+          "data": "position stored before the suspension",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:2139",
+          "has": "call(data.deps.log, :insert_position, [car, create_position(vehicle, data)])"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Vehicle logger",
+          "data": "logger state changed from online to suspended",
+          "kind": "trasforma",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:2150",
+          "has": "{:next_state, {:suspended, current_state}"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Tesla API gateway",
+          "data": "vehicle state read without waking the car",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:1870",
+          "has": "call(deps.api, :get_vehicle, [car.eid])"
+        },
+        {
+          "from": "Tesla API gateway",
+          "to": "Tesla Owner API",
+          "data": "GET /api/1/vehicles/:id",
+          "kind": "chiama",
+          "cite": "elixir/lib/tesla_api/vehicle.ex:47",
+          "has": "/api/1/vehicles/#{id}"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Vehicle state",
+          "data": "asleep interval once the car sleeps",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/vehicles/vehicle.ex:1099",
+          "has": "call(data.deps.log, :start_state, [data.car, :asleep"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Vehicle logger",
+          "kind": "orario",
+          "what": "poll of an online car that has been idle for the configured minutes"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Vehicle logger",
+          "kind": "state change",
+          "what": "vehicle data polling paused"
+        },
+        {
+          "node": "Vehicle state",
+          "kind": "state change",
+          "what": "asleep interval persisted"
+        }
       ]
     },
     {
       "name": "Live vehicle summary and logging control",
       "area": "funzioni principali",
-      "types": ["funzionale"],
+      "types": [
+        "funzionale"
+      ],
       "nodes": [
         "Tesla owner",
         "Home",
@@ -1258,28 +2722,102 @@
         "OpenStreetMap Tile Server"
       ],
       "arrows": [
-        {"from": "Tesla owner", "to": "Home", "data": "page open and suspend/resume/reload actions", "kind": "attiva", "cite": "elixir/lib/teslamate_web/live/car_live/summary.html.heex:512", "has": "phx_click: \"suspend_logging\""},
-        {"from": "Tesla owner", "to": "Logging control API", "data": "PUT /api/car/:id/logging/suspend or /resume", "kind": "chiama", "cite": "elixir/lib/teslamate_web/router.ex:57", "has": "put \"/car/:id/logging/suspend\""},
-        {"from": "Car", "to": "Logging control API", "data": "car record lookup by ID", "kind": "legge", "cite": "elixir/lib/teslamate_web/controllers/car_controller.ex:25", "has": "Log.get_car!(id)"},
-        {"from": "Logging control API", "to": "Vehicle logger", "data": "suspend_logging or resume_logging call", "kind": "chiama", "cite": "elixir/lib/teslamate_web/controllers/car_controller.ex:27", "has": "Vehicles.suspend_logging(car.id)"},
-        {"from": "Home", "to": "Vehicle logger", "data": "LiveView subscription and suspend/resume/discover calls", "kind": "chiama", "cite": "elixir/lib/teslamate_web/live/car_live/summary.ex:67", "has": "Vehicles.suspend_logging(socket.assigns.car.id)"},
-        {"from": "Vehicle logger", "to": "Home", "data": "live Vehicle.Summary updates over Phoenix.PubSub", "kind": "trasferisce", "cite": "elixir/lib/teslamate_web/live/car_live/summary.ex:21", "has": "Vehicles.subscribe_to_summary(car.id)"},
-        {"from": "Home", "to": "OpenStreetMap Tile Server", "data": "Leaflet map tile requests for current car location", "kind": "usa", "cite": "elixir/lib/teslamate_web/components/map_components.ex:10", "has": "https://tile.openstreetmap.org/{z}/{x}/{y}.png"},
-        {"from": "Home", "to": "Tesla owner", "data": "live vehicle status card, map, and state timers", "kind": "trasferisce", "cite": "elixir/lib/teslamate_web/live/car_live/summary.ex:86", "has": "def handle_info(%Summary{since: since}"}
+        {
+          "from": "Tesla owner",
+          "to": "Home",
+          "data": "page open and suspend/resume actions",
+          "kind": "attiva",
+          "cite": "elixir/lib/teslamate_web/live/car_live/summary.html.heex:512",
+          "has": "phx_click: \"suspend_logging\""
+        },
+        {
+          "from": "Tesla owner",
+          "to": "Logging control API",
+          "data": "PUT /api/car/:id/logging/suspend or /resume",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate_web/router.ex:57",
+          "has": "put \"/car/:id/logging/suspend\""
+        },
+        {
+          "from": "Car",
+          "to": "Logging control API",
+          "data": "car record lookup by ID",
+          "kind": "legge",
+          "cite": "elixir/lib/teslamate_web/controllers/car_controller.ex:25",
+          "has": "Log.get_car!(id)"
+        },
+        {
+          "from": "Logging control API",
+          "to": "Vehicle logger",
+          "data": "suspend_logging or resume_logging call",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate_web/controllers/car_controller.ex:27",
+          "has": "Vehicles.suspend_logging(car.id)"
+        },
+        {
+          "from": "Home",
+          "to": "Vehicle logger",
+          "data": "LiveView subscription and suspend/resume calls",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate_web/live/car_live/summary.ex:67",
+          "has": "Vehicles.suspend_logging(socket.assigns.car.id)"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Home",
+          "data": "live Vehicle.Summary updates over Phoenix.PubSub",
+          "kind": "trasferisce",
+          "cite": "elixir/lib/teslamate_web/live/car_live/summary.ex:21",
+          "has": "Vehicles.subscribe_to_summary(car.id)"
+        },
+        {
+          "from": "Home",
+          "to": "OpenStreetMap Tile Server",
+          "data": "Leaflet map tile requests for current car location",
+          "kind": "usa",
+          "cite": "elixir/lib/teslamate_web/components/map_components.ex:10",
+          "has": "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        },
+        {
+          "from": "Home",
+          "to": "Tesla owner",
+          "data": "live vehicle status card, map, and state timers",
+          "kind": "trasferisce",
+          "cite": "elixir/lib/teslamate_web/live/car_live/summary.ex:86",
+          "has": "def handle_info(%Summary{since: since}"
+        }
       ],
       "entries": [
-        {"node": "Home", "kind": "rotta", "what": "GET / and LiveView phx-click controls"},
-        {"node": "Logging control API", "kind": "rotta", "what": "PUT /api/car/:id/logging/suspend and PUT /api/car/:id/logging/resume"}
+        {
+          "node": "Home",
+          "kind": "rotta",
+          "what": "GET / and LiveView phx-click controls"
+        },
+        {
+          "node": "Logging control API",
+          "kind": "rotta",
+          "what": "PUT /api/car/:id/logging/suspend and PUT /api/car/:id/logging/resume"
+        }
       ],
       "effects": [
-        {"node": "Vehicle logger", "kind": "state change", "what": "car polling suspended to allow sleep or resumed"},
-        {"node": "Home", "kind": "shown value", "what": "real-time vehicle telemetry card updated in the browser"}
+        {
+          "node": "Vehicle logger",
+          "kind": "state change",
+          "what": "car polling suspended to allow sleep or resumed"
+        },
+        {
+          "node": "Home",
+          "kind": "shown value",
+          "what": "real-time vehicle telemetry card updated in the browser"
+        }
       ]
     },
     {
       "name": "Geo-fence editing and retroactive cost calculation",
       "area": "funzioni principali",
-      "types": ["funzionale"],
+      "types": [
+        "funzionale"
+      ],
       "nodes": [
         "Tesla owner",
         "Geo-Fences",
@@ -1287,28 +2825,146 @@
         "Geo-fence",
         "Charging process",
         "OpenStreetMap Tile Server",
-        "Google Maps"
+        "Google Maps",
+        "Position",
+        "OpenStreetMap Nominatim",
+        "Drive",
+        "Vehicle logger"
       ],
       "arrows": [
-        {"from": "Tesla owner", "to": "Geo-Fences", "data": "create, edit, delete, and cost calculation modal actions", "kind": "attiva", "cite": "elixir/lib/teslamate_web/live/geofence_live/form.html.heex:21", "has": "phx-submit=\"save\""},
-        {"from": "Geo-Fences", "to": "OpenStreetMap Tile Server", "data": "base OSM map tiles in Leaflet editor", "kind": "usa", "cite": "elixir/lib/teslamate_web/live/geofence_live/form.html.heex:36", "has": "data-tile-layer={tile_layer()}"},
-        {"from": "Geo-Fences", "to": "Google Maps", "data": "optional hybrid satellite map tiles in Leaflet editor", "kind": "usa", "cite": "elixir/assets/js/hooks.js:214", "has": "http://{s}.google.com/vt/lyrs=s,h"},
-        {"from": "Geo-Fences", "to": "Geocoding and geo-fences", "data": "create/update/delete geo-fence and calculate_charge_costs calls", "kind": "chiama", "cite": "elixir/lib/teslamate_web/live/geofence_live/form.ex:159", "has": "Locations.create_geofence(params)"},
-        {"from": "Geocoding and geo-fences", "to": "Geo-fence", "data": "persisted circular geo-fence coordinates, radius, and tariff", "kind": "scrive", "cite": "elixir/lib/teslamate/locations.ex:256", "has": "GeoFence.changeset(attrs) |> Repo.insert()"},
-        {"from": "Geocoding and geo-fences", "to": "Charging process", "data": "retroactively computed charging costs inside the geo-fence", "kind": "scrive", "cite": "elixir/lib/teslamate/locations.ex:338", "has": "Repo.query(query, [id])"}
+        {
+          "from": "Tesla owner",
+          "to": "Geo-Fences",
+          "data": "create, edit, delete, and cost calculation modal actions",
+          "kind": "attiva",
+          "cite": "elixir/lib/teslamate_web/live/geofence_live/form.html.heex:21",
+          "has": "phx-submit=\"save\""
+        },
+        {
+          "from": "Geo-Fences",
+          "to": "OpenStreetMap Tile Server",
+          "data": "base OSM map tiles in Leaflet editor",
+          "kind": "usa",
+          "cite": "elixir/lib/teslamate_web/live/geofence_live/form.html.heex:36",
+          "has": "data-tile-layer={tile_layer()}"
+        },
+        {
+          "from": "Geo-Fences",
+          "to": "Google Maps",
+          "data": "optional hybrid satellite map tiles in Leaflet editor",
+          "kind": "usa",
+          "cite": "elixir/assets/js/hooks.js:214",
+          "has": "http://{s}.google.com/vt/lyrs=s,h"
+        },
+        {
+          "from": "Geo-Fences",
+          "to": "Geocoding and geo-fences",
+          "data": "create/update/delete geo-fence and calculate_charge_costs calls",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate_web/live/geofence_live/form.ex:159",
+          "has": "Locations.create_geofence(params)"
+        },
+        {
+          "from": "Geocoding and geo-fences",
+          "to": "Geo-fence",
+          "data": "persisted circular geo-fence coordinates, radius, and tariff",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/locations.ex:256",
+          "has": "GeoFence.changeset(attrs) |> Repo.insert()"
+        },
+        {
+          "from": "Geocoding and geo-fences",
+          "to": "Charging process",
+          "data": "retroactively computed charging costs inside the geo-fence",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/locations.ex:338",
+          "has": "Repo.query(query, [id])"
+        },
+        {
+          "from": "Tesla owner",
+          "to": "Geo-Fences",
+          "data": "delete button with its confirmation",
+          "kind": "attiva",
+          "cite": "elixir/lib/teslamate_web/live/geofence_live/index.html.heex:57",
+          "has": "phx_hook: \"ConfirmGeoFenceDeletion\""
+        },
+        {
+          "from": "Position",
+          "to": "Geo-Fences",
+          "data": "last recorded position used as the centre of a new geo-fence",
+          "kind": "legge",
+          "cite": "elixir/lib/teslamate_web/live/geofence_live/form.ex:38",
+          "has": "Log.get_last_inserted_position()"
+        },
+        {
+          "from": "Geo-Fences",
+          "to": "OpenStreetMap Nominatim",
+          "data": "address search of the map, answered by the default provider of leaflet-control-geocoder",
+          "kind": "usa",
+          "cite": "elixir/assets/js/hooks.js:448",
+          "has": "new Control.geocoder("
+        },
+        {
+          "from": "Geo-fence",
+          "to": "Geocoding and geo-fences",
+          "data": "geo-fences listed on the page",
+          "kind": "legge",
+          "cite": "elixir/lib/teslamate/locations.ex:221",
+          "has": "GeoFence"
+        },
+        {
+          "from": "Geocoding and geo-fences",
+          "to": "Drive",
+          "data": "start and end geo-fence of the recorded drives assigned again",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/locations.ex:211",
+          "has": "Drive |> q.(:start_geofence_id"
+        },
+        {
+          "from": "Geocoding and geo-fences",
+          "to": "Vehicle logger",
+          "data": "geofences_changed broadcast over Phoenix.PubSub, after which each vehicle looks up its geo-fence again",
+          "kind": "trasferisce",
+          "cite": "elixir/lib/teslamate/locations.ex:248",
+          "has": ":geofences_changed"
+        }
       ],
       "entries": [
-        {"node": "Geo-Fences", "kind": "controllo dell'interfaccia", "what": "Geo-fence form submit, delete button, and calc-costs modal confirmation"}
+        {
+          "node": "Geo-Fences",
+          "kind": "controllo dell'interfaccia",
+          "what": "Geo-fence form submit, delete button, and calc-costs modal confirmation"
+        }
       ],
       "effects": [
-        {"node": "Geo-fence", "kind": "state change", "what": "geo-fence created, updated, or deleted"},
-        {"node": "Charging process", "kind": "state change", "what": "historical charging process costs updated for matching sessions"}
+        {
+          "node": "Geo-fence",
+          "kind": "state change",
+          "what": "geo-fence created, updated, or deleted"
+        },
+        {
+          "node": "Charging process",
+          "kind": "state change",
+          "what": "historical charging process costs updated for matching sessions"
+        },
+        {
+          "node": "Drive",
+          "kind": "state change",
+          "what": "recorded drives linked to the changed geo-fences"
+        },
+        {
+          "node": "Vehicle logger",
+          "kind": "state change",
+          "what": "geo-fence shown for the current position looked up again"
+        }
       ]
     },
     {
       "name": "Charge cost editing",
       "area": "funzioni principali",
-      "types": ["funzionale"],
+      "types": [
+        "funzionale"
+      ],
       "nodes": [
         "Tesla owner",
         "Charge Cost",
@@ -1316,22 +2972,61 @@
         "Charging process"
       ],
       "arrows": [
-        {"from": "Tesla owner", "to": "Charge Cost", "data": "total, per-kWh, or per-minute cost form submission", "kind": "attiva", "cite": "elixir/lib/teslamate_web/live/charge_live/cost.html.heex:8", "has": "phx-submit=\"save\""},
-        {"from": "Charging process", "to": "Charge Cost", "data": "charging process energy, duration, and existing cost", "kind": "legge", "cite": "elixir/lib/teslamate_web/live/charge_live/cost.ex:17", "has": "Log.get_charging_process!(id)"},
-        {"from": "Charge Cost", "to": "Vehicle logger", "data": "updated cost attributes for Log.update_charging_process", "kind": "chiama", "cite": "elixir/lib/teslamate_web/live/charge_live/cost.ex:86", "has": "Log.update_charging_process("},
-        {"from": "Vehicle logger", "to": "Charging process", "data": "updated cost field persisted in charging_processes", "kind": "scrive", "cite": "elixir/lib/teslamate/log.ex:666", "has": "|> Repo.update()"}
+        {
+          "from": "Tesla owner",
+          "to": "Charge Cost",
+          "data": "total, per-kWh, or per-minute cost form submission",
+          "kind": "attiva",
+          "cite": "elixir/lib/teslamate_web/live/charge_live/cost.html.heex:8",
+          "has": "phx-submit=\"save\""
+        },
+        {
+          "from": "Charging process",
+          "to": "Charge Cost",
+          "data": "charging process energy, duration, and existing cost",
+          "kind": "legge",
+          "cite": "elixir/lib/teslamate_web/live/charge_live/cost.ex:17",
+          "has": "Log.get_charging_process!(id)"
+        },
+        {
+          "from": "Charge Cost",
+          "to": "Vehicle logger",
+          "data": "updated cost attributes for Log.update_charging_process",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate_web/live/charge_live/cost.ex:86",
+          "has": "Log.update_charging_process("
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Charging process",
+          "data": "updated cost field persisted in charging_processes",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/log.ex:666",
+          "has": "|> Repo.update()"
+        }
       ],
       "entries": [
-        {"node": "Charge Cost", "kind": "rotta", "what": "GET /charge-cost/:id and save form submission"}
+        {
+          "node": "Charge Cost",
+          "kind": "rotta",
+          "what": "GET /charge-cost/:id and save form submission"
+        }
       ],
       "effects": [
-        {"node": "Charging process", "kind": "state change", "what": "charging_processes.cost updated"}
+        {
+          "node": "Charging process",
+          "kind": "state change",
+          "what": "charging_processes.cost updated"
+        }
       ]
     },
     {
       "name": "Drive GPX export",
       "area": "funzioni principali",
-      "types": ["funzionale", "dati"],
+      "types": [
+        "funzionale",
+        "dati"
+      ],
       "nodes": [
         "Tesla owner",
         "Drive GPX export",
@@ -1339,22 +3034,61 @@
         "Position"
       ],
       "arrows": [
-        {"from": "Tesla owner", "to": "Drive GPX export", "data": "GET /drive/:id/gpx download request", "kind": "attiva", "cite": "elixir/lib/teslamate_web/router.ex:38", "has": "get \"/drive/:id/gpx\""},
-        {"from": "Drive", "to": "Drive GPX export", "data": "drive metadata record", "kind": "legge", "cite": "elixir/lib/teslamate_web/controllers/drive_controller.ex:13", "has": "|> Repo.get(id)"},
-        {"from": "Position", "to": "Drive GPX export", "data": "chronologically ordered GPS trackpoints for the drive", "kind": "legge", "cite": "elixir/lib/teslamate_web/controllers/drive_controller.ex:14", "has": "Repo.preload(positions:"},
-        {"from": "Drive GPX export", "to": "Tesla owner", "data": "GPX 1.1 XML file attachment", "kind": "trasferisce", "cite": "elixir/lib/teslamate_web/controllers/drive_controller.ex:28", "has": "render(\"gpx.xml\", drive: drive)"}
+        {
+          "from": "Tesla owner",
+          "to": "Drive GPX export",
+          "data": "GET /drive/:id/gpx download request",
+          "kind": "attiva",
+          "cite": "elixir/lib/teslamate_web/router.ex:38",
+          "has": "get \"/drive/:id/gpx\""
+        },
+        {
+          "from": "Drive",
+          "to": "Drive GPX export",
+          "data": "drive metadata record",
+          "kind": "legge",
+          "cite": "elixir/lib/teslamate_web/controllers/drive_controller.ex:13",
+          "has": "|> Repo.get(id)"
+        },
+        {
+          "from": "Position",
+          "to": "Drive GPX export",
+          "data": "chronologically ordered GPS trackpoints for the drive",
+          "kind": "legge",
+          "cite": "elixir/lib/teslamate_web/controllers/drive_controller.ex:14",
+          "has": "Repo.preload(positions:"
+        },
+        {
+          "from": "Drive GPX export",
+          "to": "Tesla owner",
+          "data": "GPX 1.1 XML file attachment",
+          "kind": "trasferisce",
+          "cite": "elixir/lib/teslamate_web/controllers/drive_controller.ex:28",
+          "has": "render(\"gpx.xml\", drive: drive)"
+        }
       ],
       "entries": [
-        {"node": "Drive GPX export", "kind": "rotta", "what": "GET /drive/:id/gpx"}
+        {
+          "node": "Drive GPX export",
+          "kind": "rotta",
+          "what": "GET /drive/:id/gpx"
+        }
       ],
       "effects": [
-        {"node": "Drive GPX export", "kind": "returned value", "what": "application/xml GPX attachment or 404 when drive is absent"}
+        {
+          "node": "Drive GPX export",
+          "kind": "returned value",
+          "what": "application/xml GPX attachment or 404 when drive is absent"
+        }
       ]
     },
     {
       "name": "Grafana analytics visualization",
       "area": "funzioni principali",
-      "types": ["funzionale", "dati"],
+      "types": [
+        "funzionale",
+        "dati"
+      ],
       "nodes": [
         "Tesla owner",
         "Phoenix web endpoint",
@@ -1362,29 +3096,120 @@
         "Postgres",
         "Charge Cost",
         "Geo-Fences",
-        "Drive GPX export"
+        "Drive GPX export",
+        "Grafana",
+        "Home",
+        "OpenStreetMap Tile Server"
       ],
       "arrows": [
-        {"from": "Tesla owner", "to": "Phoenix web endpoint", "data": "selection of a dashboard in the TeslaMate navbar menu", "kind": "attiva", "cite": "elixir/lib/teslamate_web/templates/layout/root.html.heex:102", "has": "\"#{grafana_url}/d/#{uid}\""},
-        {"from": "Phoenix web endpoint", "to": "Analytics dashboards", "data": "browser navigation to Grafana dashboard UID", "kind": "chiama", "cite": "elixir/lib/teslamate_web/templates/layout/root.html.heex:102", "has": "\"#{grafana_url}/d/#{uid}\""},
-        {"from": "Postgres", "to": "Analytics dashboards", "data": "SQL telemetry query results across cars, drives, positions, charges, states, and settings", "kind": "legge", "cite": "grafana/dashboards/overview.json:135", "has": "FROM positions"},
-        {"from": "Analytics dashboards", "to": "Charge Cost", "data": "deep link to /charge-cost/:id", "kind": "chiama", "cite": "grafana/dashboards/charges.json:681", "has": "${base_url:raw}/charge-cost/"},
-        {"from": "Analytics dashboards", "to": "Geo-Fences", "data": "deep link to /geo-fences/new or /geo-fences/:id/edit", "kind": "chiama", "cite": "grafana/dashboards/locations.json:1025", "has": "${base_url:raw}/geo-fences/"},
-        {"from": "Analytics dashboards", "to": "Drive GPX export", "data": "deep link to /drive/:id/gpx", "kind": "chiama", "cite": "grafana/dashboards/internal/drive-details.json:38", "has": "${base_url:raw}/drive/$drive_id/gpx"},
-        {"from": "Analytics dashboards", "to": "Tesla owner", "data": "rendered Grafana charts, maps, and statistics panels", "kind": "trasferisce", "cite": "grafana/dashboards.yml:6", "has": "folder: TeslaMate"}
+        {
+          "from": "Tesla owner",
+          "to": "Phoenix web endpoint",
+          "data": "selection of a dashboard in the TeslaMate navbar menu",
+          "kind": "attiva",
+          "cite": "elixir/lib/teslamate_web/templates/layout/root.html.heex:102",
+          "has": "\"#{grafana_url}/d/#{uid}\""
+        },
+        {
+          "from": "Phoenix web endpoint",
+          "to": "Analytics dashboards",
+          "data": "browser navigation to Grafana dashboard UID",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate_web/templates/layout/root.html.heex:102",
+          "has": "\"#{grafana_url}/d/#{uid}\""
+        },
+        {
+          "from": "Postgres",
+          "to": "Analytics dashboards",
+          "data": "SQL telemetry query results across cars, drives, positions, charges, states, and settings",
+          "kind": "legge",
+          "cite": "grafana/dashboards/overview.json:135",
+          "has": "FROM positions"
+        },
+        {
+          "from": "Analytics dashboards",
+          "to": "Charge Cost",
+          "data": "deep link to /charge-cost/:id",
+          "kind": "chiama",
+          "cite": "grafana/dashboards/charges.json:681",
+          "has": "${base_url:raw}/charge-cost/"
+        },
+        {
+          "from": "Analytics dashboards",
+          "to": "Geo-Fences",
+          "data": "deep link to /geo-fences/new or /geo-fences/:id/edit",
+          "kind": "chiama",
+          "cite": "grafana/dashboards/locations.json:1025",
+          "has": "${base_url:raw}/geo-fences/"
+        },
+        {
+          "from": "Analytics dashboards",
+          "to": "Drive GPX export",
+          "data": "deep link to /drive/:id/gpx",
+          "kind": "chiama",
+          "cite": "grafana/dashboards/internal/drive-details.json:38",
+          "has": "${base_url:raw}/drive/$drive_id/gpx"
+        },
+        {
+          "from": "Analytics dashboards",
+          "to": "Tesla owner",
+          "data": "rendered Grafana charts, maps, and statistics panels",
+          "kind": "trasferisce",
+          "cite": "grafana/dashboards.yml:6",
+          "has": "folder: TeslaMate"
+        },
+        {
+          "from": "Analytics dashboards",
+          "to": "Grafana",
+          "data": "dashboard files provisioned from /dashboards",
+          "kind": "legge",
+          "cite": "grafana/dashboards.yml:13",
+          "has": "path: /dashboards"
+        },
+        {
+          "from": "Analytics dashboards",
+          "to": "Home",
+          "data": "link back to the TeslaMate home page",
+          "kind": "chiama",
+          "cite": "grafana/dashboards/overview.json:36",
+          "has": "${base_url:raw}"
+        },
+        {
+          "from": "Analytics dashboards",
+          "to": "OpenStreetMap Tile Server",
+          "data": "base map tiles of the geomap panels",
+          "kind": "usa",
+          "cite": "grafana/dashboards/visited.json:642",
+          "has": "\"type\": \"osm-standard\""
+        }
       ],
       "entries": [
-        {"node": "Phoenix web endpoint", "kind": "controllo dell'interfaccia", "what": "Dashboards dropdown link in root navbar"},
-        {"node": "Analytics dashboards", "kind": "rotta", "what": "Direct open of Grafana on port 3000"}
+        {
+          "node": "Phoenix web endpoint",
+          "kind": "controllo dell'interfaccia",
+          "what": "Dashboards dropdown link in root navbar"
+        },
+        {
+          "node": "Analytics dashboards",
+          "kind": "rotta",
+          "what": "Direct open of Grafana on port 3000"
+        }
       ],
       "effects": [
-        {"node": "Analytics dashboards", "kind": "shown value", "what": "vehicle analytics charts and cross-links back into TeslaMate"}
+        {
+          "node": "Analytics dashboards",
+          "kind": "shown value",
+          "what": "vehicle analytics charts and cross-links back into TeslaMate"
+        }
       ]
     },
     {
       "name": "TeslaFi CSV import",
       "area": "dati dell'utente",
-      "types": ["funzionale", "dati"],
+      "types": [
+        "funzionale",
+        "dati"
+      ],
       "nodes": [
         "Tesla owner",
         "TeslaFi Import",
@@ -1392,29 +3217,154 @@
         "Import directory",
         "Import checkpoint",
         "Vehicle logger",
-        "Address repair job"
+        "Address repair job",
+        "Car",
+        "Home"
       ],
       "arrows": [
-        {"from": "Tesla owner", "to": "TeslaFi Import", "data": "timezone selection and import start or discard action", "kind": "attiva", "cite": "elixir/lib/teslamate_web/live/import_live/index.html.heex:126", "has": "phx-submit=\"import\""},
-        {"from": "TeslaFi Import", "to": "TeslaFi CSV importer", "data": "Import.run(timezone) or discard_interrupted_run call", "kind": "chiama", "cite": "elixir/lib/teslamate_web/live/import_live/index.ex:61", "has": "Import.run(tz)"},
-        {"from": "Import directory", "to": "TeslaFi CSV importer", "data": "TeslaFi CSV files on disk", "kind": "legge", "cite": "elixir/lib/teslamate/import.ex:184", "has": "case File.ls(path)"},
-        {"from": "TeslaFi CSV importer", "to": "Import checkpoint", "data": "run status, completed file fingerprints, and rejected rows", "kind": "scrive", "cite": "elixir/lib/teslamate/import.ex:270", "has": "Checkpoint.complete_file(run_id, file_id)"},
-        {"from": "TeslaFi CSV importer", "to": "Vehicle logger", "data": "parsed historical rows replayed via FakeApi into Vehicle", "kind": "chiama", "cite": "elixir/lib/teslamate/import.ex:516", "has": "Vehicle.start_link("},
-        {"from": "TeslaFi CSV importer", "to": "Address repair job", "data": "trigger to geocode newly imported drives and charges", "kind": "chiama", "cite": "elixir/lib/teslamate/import.ex:271", "has": "Repair.trigger_run()"}
+        {
+          "from": "Tesla owner",
+          "to": "TeslaFi Import",
+          "data": "timezone selection and import start or discard action",
+          "kind": "attiva",
+          "cite": "elixir/lib/teslamate_web/live/import_live/index.html.heex:126",
+          "has": "phx-submit=\"import\""
+        },
+        {
+          "from": "TeslaFi Import",
+          "to": "TeslaFi CSV importer",
+          "data": "Import.run(timezone) or discard_interrupted_run call",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate_web/live/import_live/index.ex:61",
+          "has": "Import.run(tz)"
+        },
+        {
+          "from": "Import directory",
+          "to": "TeslaFi CSV importer",
+          "data": "TeslaFi CSV files on disk",
+          "kind": "legge",
+          "cite": "elixir/lib/teslamate/import.ex:184",
+          "has": "case File.ls(path)"
+        },
+        {
+          "from": "TeslaFi CSV importer",
+          "to": "Import checkpoint",
+          "data": "run status, completed file fingerprints, and rejected rows",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/import.ex:270",
+          "has": "Checkpoint.complete_file(run_id, file_id)"
+        },
+        {
+          "from": "TeslaFi CSV importer",
+          "to": "Vehicle logger",
+          "data": "parsed historical rows replayed via FakeApi into Vehicle",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/import.ex:516",
+          "has": "Vehicle.start_link("
+        },
+        {
+          "from": "TeslaFi CSV importer",
+          "to": "Address repair job",
+          "data": "trigger to geocode newly imported drives and charges",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/import.ex:271",
+          "has": "Repair.trigger_run()"
+        },
+        {
+          "from": "Import checkpoint",
+          "to": "TeslaFi CSV importer",
+          "data": "interrupted run to resume, with its completed files",
+          "kind": "legge",
+          "cite": "elixir/lib/teslamate/import.ex:329",
+          "has": "Checkpoint.get_active_run("
+        },
+        {
+          "from": "TeslaFi CSV importer",
+          "to": "Car",
+          "data": "car of the imported rows, created when it is missing",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/import.ex:693",
+          "has": "Vehicles.create_or_update!(vehicle)"
+        },
+        {
+          "from": "Tesla owner",
+          "to": "TeslaFi Import",
+          "data": "discard of an interrupted import",
+          "kind": "attiva",
+          "cite": "elixir/lib/teslamate_web/live/import_live/index.html.heex:167",
+          "has": "phx-click=\"discard-interrupted-import\""
+        },
+        {
+          "from": "Home",
+          "to": "TeslaFi Import",
+          "data": "redirect of the home page while the import directory is set",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate_web/controllers/car_controller.ex:54",
+          "has": "redirect(to: import_page(conn))"
+        },
+        {
+          "from": "TeslaFi Import",
+          "to": "TeslaFi CSV importer",
+          "data": "import directory read again after a click on reload",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate_web/live/import_live/index.ex:86",
+          "has": "Import.reload_directory()"
+        },
+        {
+          "from": "TeslaFi CSV importer",
+          "to": "TeslaFi Import",
+          "data": "status of the import broadcast over Phoenix.PubSub",
+          "kind": "trasferisce",
+          "cite": "elixir/lib/teslamate/import.ex:174",
+          "has": "Phoenix.PubSub.broadcast(TeslaMate.PubSub, @topic, Status.into(state, data))"
+        }
       ],
       "entries": [
-        {"node": "TeslaFi Import", "kind": "controllo dell'interfaccia", "what": "Import submit button on GET /import"}
+        {
+          "node": "TeslaFi Import",
+          "kind": "controllo dell'interfaccia",
+          "what": "Import submit button on GET /import"
+        },
+        {
+          "node": "Home",
+          "kind": "rotta",
+          "what": "GET / while an import directory is configured"
+        }
       ],
       "effects": [
-        {"node": "Import checkpoint", "kind": "state change", "what": "import run marked complete with per-file checkpoints"},
-        {"node": "Vehicle logger", "kind": "state change", "what": "historical drives, positions, charges, and states logged"},
-        {"node": "Address repair job", "kind": "state change", "what": "address geocoding repair triggered"}
+        {
+          "node": "Import checkpoint",
+          "kind": "state change",
+          "what": "import run marked complete with per-file checkpoints"
+        },
+        {
+          "node": "Vehicle logger",
+          "kind": "state change",
+          "what": "historical drives, positions, charges, and states logged"
+        },
+        {
+          "node": "Address repair job",
+          "kind": "state change",
+          "what": "address geocoding repair triggered"
+        },
+        {
+          "node": "Car",
+          "kind": "state change",
+          "what": "imported car stored in Postgres"
+        },
+        {
+          "node": "TeslaFi Import",
+          "kind": "shown value",
+          "what": "progress, rejected rows and errors of the import"
+        }
       ]
     },
     {
       "name": "Global and vehicle settings update",
       "area": "amministrazione",
-      "types": ["funzionale"],
+      "types": [
+        "funzionale"
+      ],
       "nodes": [
         "Tesla owner",
         "Settings",
@@ -1425,82 +3375,769 @@
         "Address",
         "Car",
         "Vehicle logger",
-        "Browser session"
+        "Browser session",
+        "Home"
       ],
       "arrows": [
-        {"from": "Tesla owner", "to": "Settings", "data": "global setting, per-car setting, language, or car order change", "kind": "attiva", "cite": "elixir/lib/teslamate_web/live/settings_live/index.html.heex:268", "has": "id=\"global_settings\" phx-change=\"change\""},
-        {"from": "Settings", "to": "Settings service", "data": "update_global_settings or update_car_settings call", "kind": "chiama", "cite": "elixir/lib/teslamate_web/live/settings_live/index.ex:73", "has": "Settings.update_global_settings(settings, params)"},
-        {"from": "Settings service", "to": "Settings record", "data": "persisted global_settings or car_settings update", "kind": "scrive", "cite": "elixir/lib/teslamate/settings.ex:72", "has": "Repo.update(changeset)"},
-        {"from": "Settings service", "to": "Geocoding and geo-fences", "data": "address re-localization request on language change", "kind": "chiama", "cite": "elixir/lib/teslamate/settings.ex:63", "has": "Locations.fetch_localized_addresses(lang)"},
-        {"from": "Geocoding and geo-fences", "to": "OpenStreetMap Nominatim", "data": "GET /lookup and /reverse with new Accept-Language", "kind": "chiama", "cite": "elixir/lib/teslamate/locations.ex:102", "has": "@geocoder.details(addresses, lang)"},
-        {"from": "Geocoding and geo-fences", "to": "Address", "data": "updated localized address names", "kind": "scrive", "cite": "elixir/lib/teslamate/settings.ex:74", "has": "Locations.update_addresses(addresses)"},
-        {"from": "Settings service", "to": "Car", "data": "recalculated vehicle efficiencies when preferred range changes", "kind": "scrive", "cite": "elixir/lib/teslamate/settings.ex:113", "has": "Log.recalculate_efficiencies(new)"},
-        {"from": "Settings service", "to": "Vehicle logger", "data": "PubSub car setting broadcast or restart on enable toggle", "kind": "chiama", "cite": "elixir/lib/teslamate/settings.ex:125", "has": "Phoenix.PubSub.broadcast(TeslaMate.PubSub"},
-        {"from": "Settings", "to": "Browser session", "data": "persisted UI locale and updated settings in session cookie", "kind": "scrive", "cite": "elixir/lib/teslamate_web/plugs/locale.ex:154", "has": "put_session(conn, @session_key, locale)"}
+        {
+          "from": "Tesla owner",
+          "to": "Settings",
+          "data": "global setting, per-car setting, language, or car order change",
+          "kind": "attiva",
+          "cite": "elixir/lib/teslamate_web/live/settings_live/index.html.heex:268",
+          "has": "id=\"global_settings\" phx-change=\"change\""
+        },
+        {
+          "from": "Settings",
+          "to": "Settings service",
+          "data": "update_global_settings or update_car_settings call",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate_web/live/settings_live/index.ex:73",
+          "has": "Settings.update_global_settings(settings, params)"
+        },
+        {
+          "from": "Settings service",
+          "to": "Settings record",
+          "data": "persisted global_settings or car_settings update",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/settings.ex:72",
+          "has": "Repo.update(changeset)"
+        },
+        {
+          "from": "Settings service",
+          "to": "Geocoding and geo-fences",
+          "data": "address re-localization request on language change",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/settings.ex:63",
+          "has": "Locations.fetch_localized_addresses(lang)"
+        },
+        {
+          "from": "Geocoding and geo-fences",
+          "to": "OpenStreetMap Nominatim",
+          "data": "GET /lookup and /reverse with new Accept-Language",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/locations.ex:102",
+          "has": "@geocoder.details(addresses, lang)"
+        },
+        {
+          "from": "Geocoding and geo-fences",
+          "to": "Address",
+          "data": "updated localized address names",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/settings.ex:74",
+          "has": "Locations.update_addresses(addresses)"
+        },
+        {
+          "from": "Settings service",
+          "to": "Car",
+          "data": "recalculated vehicle efficiencies when preferred range changes",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/settings.ex:113",
+          "has": "Log.recalculate_efficiencies(new)"
+        },
+        {
+          "from": "Settings service",
+          "to": "Vehicle logger",
+          "data": "PubSub car setting broadcast or restart on enable toggle",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/settings.ex:125",
+          "has": "Phoenix.PubSub.broadcast(TeslaMate.PubSub"
+        },
+        {
+          "from": "Settings",
+          "to": "Browser session",
+          "data": "persisted UI locale and updated settings in session cookie",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate_web/plugs/locale.ex:154",
+          "has": "put_session(conn, @session_key, locale)"
+        },
+        {
+          "from": "Settings",
+          "to": "Car",
+          "data": "display order of the cars",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate_web/live/settings_live/index.ex:54",
+          "has": "Log.move_car("
+        },
+        {
+          "from": "Home",
+          "to": "Settings service",
+          "data": "address of the page saved as base URL when none is set",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate_web/live/car_live/index.ex:80",
+          "has": "Settings.update_global_settings(settings, %{base_url: base_url})"
+        }
       ],
       "entries": [
-        {"node": "Settings", "kind": "controllo dell'interfaccia", "what": "Settings forms, move_car buttons, and UI language selector on GET /settings"}
+        {
+          "node": "Settings",
+          "kind": "controllo dell'interfaccia",
+          "what": "Settings forms, move_car buttons, and UI language selector on GET /settings"
+        },
+        {
+          "node": "Home",
+          "kind": "rotta",
+          "what": "GET / while the base URL of the settings is empty"
+        }
       ],
       "effects": [
-        {"node": "Settings record", "kind": "state change", "what": "settings or car_settings table updated"},
-        {"node": "Address", "kind": "state change", "what": "cached addresses refreshed in chosen language"},
-        {"node": "Car", "kind": "state change", "what": "car efficiencies or display priorities updated"},
-        {"node": "Vehicle logger", "kind": "state change", "what": "running vehicle loggers receive updated sleep/streaming settings"}
+        {
+          "node": "Settings record",
+          "kind": "state change",
+          "what": "settings or car_settings table updated"
+        },
+        {
+          "node": "Address",
+          "kind": "state change",
+          "what": "cached addresses refreshed in chosen language"
+        },
+        {
+          "node": "Car",
+          "kind": "state change",
+          "what": "car efficiencies or display priorities updated"
+        },
+        {
+          "node": "Vehicle logger",
+          "kind": "state change",
+          "what": "running vehicle loggers receive updated sleep/streaming settings"
+        }
       ]
     },
     {
       "name": "MQTT telemetry and Home Assistant discovery",
       "area": "integrazioni esterne",
-      "types": ["operativo", "dati"],
+      "types": [
+        "operativo",
+        "dati"
+      ],
       "nodes": [
         "Vehicle logger",
         "MQTT publisher",
         "MQTT broker",
-        "Home Assistant"
+        "Home Assistant",
+        "Car"
       ],
       "arrows": [
-        {"from": "Vehicle logger", "to": "MQTT publisher", "data": "Vehicle.Summary updates over Phoenix.PubSub", "kind": "trasferisce", "cite": "elixir/lib/teslamate/mqtt/pubsub/vehicle_subscriber.ex:85", "has": "call(deps.vehicles, :subscribe_to_summary"},
-        {"from": "MQTT publisher", "to": "MQTT broker", "data": "retained teslamate/cars/:id/* topics and Home Assistant discovery JSON", "kind": "scrive", "cite": "elixir/lib/teslamate/mqtt/publisher.ex:94", "has": "Tortoise311.publish(id, topic, msg, opts)"},
-        {"from": "MQTT broker", "to": "Home Assistant", "data": "auto-discovered vehicle entity configs and state updates", "kind": "trasferisce", "cite": "elixir/lib/teslamate/mqtt/pubsub/home_assistant.ex:163", "has": "call(publisher, :publish"}
+        {
+          "from": "Vehicle logger",
+          "to": "MQTT publisher",
+          "data": "Vehicle.Summary updates over Phoenix.PubSub",
+          "kind": "trasferisce",
+          "cite": "elixir/lib/teslamate/mqtt/pubsub/vehicle_subscriber.ex:85",
+          "has": "call(deps.vehicles, :subscribe_to_summary"
+        },
+        {
+          "from": "MQTT publisher",
+          "to": "MQTT broker",
+          "data": "retained teslamate/cars/:id/* topics and Home Assistant discovery JSON",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/mqtt/publisher.ex:94",
+          "has": "Tortoise311.publish(id, topic, msg, opts)"
+        },
+        {
+          "from": "MQTT broker",
+          "to": "Home Assistant",
+          "data": "auto-discovered vehicle entity configs and state updates",
+          "kind": "trasferisce",
+          "cite": "elixir/lib/teslamate/mqtt/pubsub/home_assistant.ex:163",
+          "has": "call(publisher, :publish"
+        },
+        {
+          "from": "Car",
+          "to": "MQTT publisher",
+          "data": "stored cars, to clear the discovery topics of those without a logger",
+          "kind": "legge",
+          "cite": "elixir/lib/teslamate/mqtt/pubsub.ex:97",
+          "has": "Log.list_cars()"
+        }
       ],
       "entries": [
-        {"node": "Vehicle logger", "kind": "cambio di un dato", "what": "Vehicle.Summary broadcast on telemetry state change"}
+        {
+          "node": "Vehicle logger",
+          "kind": "cambio di un dato",
+          "what": "Vehicle.Summary broadcast on telemetry state change"
+        },
+        {
+          "node": "MQTT publisher",
+          "kind": "orario",
+          "what": "retry of a failed Home Assistant discovery message, with a growing delay"
+        },
+        {
+          "node": "MQTT publisher",
+          "kind": "avvio di un processo",
+          "what": "discovery topics of the cars no longer logged cleared at each start"
+        }
       ],
       "effects": [
-        {"node": "MQTT broker", "kind": "state change", "what": "vehicle telemetry topics published to MQTT broker"},
-        {"node": "Home Assistant", "kind": "state change", "what": "Home Assistant vehicle sensors discovered and updated"}
+        {
+          "node": "MQTT broker",
+          "kind": "state change",
+          "what": "vehicle telemetry topics published to MQTT broker"
+        },
+        {
+          "node": "Home Assistant",
+          "kind": "state change",
+          "what": "Home Assistant vehicle sensors discovered and updated"
+        }
       ]
     },
     {
       "name": "Startup migration and version check",
       "area": "esercizio",
-      "types": ["operativo", "tecnico"],
+      "types": [
+        "operativo",
+        "tecnico"
+      ],
       "nodes": [
         "Packaging and NixOS module",
         "Database",
         "Postgres",
         "OTP application supervisor",
-        "API tokens"
+        "Import directory",
+        "Vehicle logger"
       ],
       "arrows": [
-        {"from": "Packaging and NixOS module", "to": "Database", "data": "wait_for_database_and_migrate release eval call", "kind": "attiva", "cite": "entrypoint.sh:13", "has": "TeslaMate.Release.wait_for_database_and_migrate()"},
-        {"from": "Database", "to": "Postgres", "data": "Ecto schema migrations applied up to latest version", "kind": "scrive", "cite": "elixir/lib/teslamate/release.ex:64", "has": "Ecto.Migrator.run(repo, :up, all: true)"},
-        {"from": "Packaging and NixOS module", "to": "OTP application supervisor", "data": "bin/teslamate start execution", "kind": "attiva", "cite": "Dockerfile:96", "has": "CMD [\"bin/teslamate\", \"start\"]"},
-        {"from": "Postgres", "to": "OTP application supervisor", "data": "server_version_num check requiring Postgres 16.7+/17.3+/18+/19+", "kind": "legge", "cite": "elixir/lib/teslamate/application.ex:14", "has": "TeslaMate.DatabaseCheck.check_postgres_version()"},
-        {"from": "OTP application supervisor", "to": "API tokens", "data": "Cloak Vault initialization with ENCRYPTION_KEY", "kind": "chiama", "cite": "elixir/lib/teslamate/application.ex:26", "has": "TeslaMate.Vault"}
+        {
+          "from": "Packaging and NixOS module",
+          "to": "Database",
+          "data": "wait_for_database_and_migrate release eval call",
+          "kind": "attiva",
+          "cite": "entrypoint.sh:13",
+          "has": "TeslaMate.Release.wait_for_database_and_migrate()"
+        },
+        {
+          "from": "Database",
+          "to": "Postgres",
+          "data": "Ecto schema migrations applied up to latest version",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/release.ex:64",
+          "has": "Ecto.Migrator.run(repo, :up, all: true)"
+        },
+        {
+          "from": "Packaging and NixOS module",
+          "to": "OTP application supervisor",
+          "data": "bin/teslamate start execution",
+          "kind": "attiva",
+          "cite": "Dockerfile:96",
+          "has": "CMD [\"bin/teslamate\", \"start\"]"
+        },
+        {
+          "from": "Postgres",
+          "to": "OTP application supervisor",
+          "data": "server_version_num check requiring Postgres 16.7+/17.3+/18+/19+",
+          "kind": "legge",
+          "cite": "elixir/lib/teslamate/application.ex:14",
+          "has": "TeslaMate.DatabaseCheck.check_postgres_version()"
+        },
+        {
+          "from": "Import directory",
+          "to": "Database",
+          "data": "generated encryption key file, read when ENCRYPTION_KEY is not set",
+          "kind": "legge",
+          "cite": "elixir/lib/teslamate/vault.ex:116",
+          "has": "File.read(path)"
+        },
+        {
+          "from": "OTP application supervisor",
+          "to": "Vehicle logger",
+          "data": "start of the vehicle loggers",
+          "kind": "attiva",
+          "cite": "elixir/lib/teslamate/application.ex:36",
+          "has": "TeslaMate.Vehicles"
+        }
       ],
       "entries": [
-        {"node": "Packaging and NixOS module", "kind": "avvio di un processo", "what": "Container entrypoint.sh or systemd teslamate.service start"}
+        {
+          "node": "Packaging and NixOS module",
+          "kind": "avvio di un processo",
+          "what": "Container entrypoint.sh or systemd teslamate.service start"
+        }
       ],
       "effects": [
-        {"node": "Postgres", "kind": "state change", "what": "database schema migrated to latest revision"},
-        {"node": "OTP application supervisor", "kind": "state change", "what": "TeslaMate supervision tree running"}
+        {
+          "node": "Postgres",
+          "kind": "state change",
+          "what": "database schema migrated to latest revision"
+        },
+        {
+          "node": "OTP application supervisor",
+          "kind": "state change",
+          "what": "TeslaMate supervision tree running"
+        }
+      ]
+    },
+    {
+      "name": "Licence and notice reading",
+      "area": "amministrazione",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Tesla owner",
+        "Phoenix web endpoint",
+        "Legal and health endpoints"
+      ],
+      "arrows": [
+        {
+          "from": "Tesla owner",
+          "to": "Phoenix web endpoint",
+          "data": "NOTICE or LICENSE link in the page footer",
+          "kind": "attiva",
+          "cite": "elixir/lib/teslamate_web/templates/layout/root.html.heex:196",
+          "has": "Routes.legal_path(@conn, :notice)"
+        },
+        {
+          "from": "Phoenix web endpoint",
+          "to": "Legal and health endpoints",
+          "data": "GET /notice or GET /license",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate_web/router.ex:39",
+          "has": "get \"/notice\", LegalController, :notice"
+        },
+        {
+          "from": "Legal and health endpoints",
+          "to": "Tesla owner",
+          "data": "plain text of the file embedded at compile time",
+          "kind": "trasferisce",
+          "cite": "elixir/lib/teslamate_web/controllers/legal_controller.ex:13",
+          "has": "text(conn, @notice)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Legal and health endpoints",
+          "kind": "rotta",
+          "what": "GET /notice and GET /license"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Legal and health endpoints",
+          "kind": "returned value",
+          "what": "NOTICE or LICENSE as text/plain"
+        }
+      ]
+    },
+    {
+      "name": "Docker Compose installation",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Tesla owner",
+        "Server host",
+        "Docker Hub",
+        "Postgres",
+        "Grafana",
+        "MQTT broker",
+        "Packaging and NixOS module"
+      ],
+      "arrows": [
+        {
+          "from": "Tesla owner",
+          "to": "Server host",
+          "data": "docker compose up with the documented file",
+          "kind": "attiva",
+          "cite": "website/docs/installation/docker.md:90",
+          "has": "docker compose up -d"
+        },
+        {
+          "from": "Docker Hub",
+          "to": "Server host",
+          "data": "teslamate/teslamate image",
+          "kind": "trasferisce",
+          "cite": "website/docs/installation/docker.md:29",
+          "has": "image: teslamate/teslamate:latest"
+        },
+        {
+          "from": "Server host",
+          "to": "Postgres",
+          "data": "database container with its volume",
+          "kind": "attiva",
+          "cite": "website/docs/installation/docker.md:46",
+          "has": "image: postgres:19-trixie"
+        },
+        {
+          "from": "Server host",
+          "to": "Grafana",
+          "data": "teslamate/grafana container on port 3000",
+          "kind": "attiva",
+          "cite": "website/docs/installation/docker.md:56",
+          "has": "image: teslamate/grafana:latest"
+        },
+        {
+          "from": "Server host",
+          "to": "MQTT broker",
+          "data": "mosquitto container",
+          "kind": "attiva",
+          "cite": "website/docs/installation/docker.md:69",
+          "has": "image: eclipse-mosquitto:2"
+        },
+        {
+          "from": "Server host",
+          "to": "Packaging and NixOS module",
+          "data": "image entrypoint",
+          "kind": "attiva",
+          "cite": "Dockerfile:95",
+          "has": "ENTRYPOINT"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Server host",
+          "kind": "comando",
+          "what": "docker compose up -d"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Server host",
+          "kind": "state change",
+          "what": "teslamate, database, grafana and mosquitto containers running"
+        }
+      ]
+    },
+    {
+      "name": "NixOS deployment",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Tesla owner",
+        "Packaging and NixOS module",
+        "Postgres",
+        "Grafana",
+        "Analytics dashboards",
+        "Database",
+        "OTP application supervisor"
+      ],
+      "arrows": [
+        {
+          "from": "Tesla owner",
+          "to": "Packaging and NixOS module",
+          "data": "NixOS configuration that imports the TeslaMate module",
+          "kind": "attiva",
+          "cite": "website/docs/installation/nixos.md:50",
+          "has": "inputs.teslamate.nixosModules.default"
+        },
+        {
+          "from": "Packaging and NixOS module",
+          "to": "Postgres",
+          "data": "PostgreSQL service, database and role when enable_server is set",
+          "kind": "attiva",
+          "cite": "nix/module.nix:312",
+          "has": "ensureDatabases"
+        },
+        {
+          "from": "Packaging and NixOS module",
+          "to": "Grafana",
+          "data": "Grafana service when grafana.enable is set",
+          "kind": "attiva",
+          "cite": "nix/module.nix:379",
+          "has": "services.grafana"
+        },
+        {
+          "from": "Analytics dashboards",
+          "to": "Grafana",
+          "data": "dashboards provisioned from the repository",
+          "kind": "legge",
+          "cite": "nix/module.nix:454",
+          "has": "../grafana/dashboards"
+        },
+        {
+          "from": "Packaging and NixOS module",
+          "to": "Database",
+          "data": "schema migration before the service starts",
+          "kind": "attiva",
+          "cite": "nix/module.nix:232",
+          "has": "TeslaMate.Release.migrate"
+        },
+        {
+          "from": "Packaging and NixOS module",
+          "to": "OTP application supervisor",
+          "data": "systemd teslamate.service start",
+          "kind": "attiva",
+          "cite": "nix/module.nix:233",
+          "has": "${getExe teslamate} start"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Packaging and NixOS module",
+          "kind": "comando",
+          "what": "NixOS rebuild with services.teslamate enabled"
+        }
+      ],
+      "effects": [
+        {
+          "node": "OTP application supervisor",
+          "kind": "state change",
+          "what": "teslamate.service running"
+        },
+        {
+          "node": "Grafana",
+          "kind": "state change",
+          "what": "Grafana provisioned with the TeslaMate datasource and dashboards"
+        }
+      ]
+    },
+    {
+      "name": "Database backup and restore",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "dati"
+      ],
+      "nodes": [
+        "Tesla owner",
+        "Packaging and NixOS module",
+        "Postgres",
+        "OTP application supervisor"
+      ],
+      "arrows": [
+        {
+          "from": "Tesla owner",
+          "to": "Packaging and NixOS module",
+          "data": "teslamate-backup or teslamate-restore with a file name",
+          "kind": "attiva",
+          "cite": "website/docs/maintenance/backup.mdx:56",
+          "has": "teslamate-backup"
+        },
+        {
+          "from": "Postgres",
+          "to": "Packaging and NixOS module",
+          "data": "pg_dump of the TeslaMate database",
+          "kind": "legge",
+          "cite": "nix/backup_and_restore.nix:14",
+          "has": "pg_dump -U"
+        },
+        {
+          "from": "Packaging and NixOS module",
+          "to": "OTP application supervisor",
+          "data": "service stopped before the restore",
+          "kind": "attiva",
+          "cite": "nix/backup_and_restore.nix:21",
+          "has": "systemctl stop teslamate.service"
+        },
+        {
+          "from": "Packaging and NixOS module",
+          "to": "Postgres",
+          "data": "public and private schemas dropped and recreated",
+          "kind": "scrive",
+          "cite": "nix/backup_and_restore.nix:25",
+          "has": "DROP SCHEMA IF EXISTS public cascade"
+        },
+        {
+          "from": "Packaging and NixOS module",
+          "to": "Postgres",
+          "data": "content of the backup file",
+          "kind": "scrive",
+          "cite": "nix/backup_and_restore.nix:33",
+          "has": "< \"$1\""
+        },
+        {
+          "from": "Packaging and NixOS module",
+          "to": "OTP application supervisor",
+          "data": "service started again after the restore",
+          "kind": "attiva",
+          "cite": "nix/backup_and_restore.nix:36",
+          "has": "systemctl start teslamate.service"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Packaging and NixOS module",
+          "kind": "comando",
+          "what": "teslamate-backup and teslamate-restore on NixOS; with Docker the documentation gives the same steps with docker compose exec"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Packaging and NixOS module",
+          "kind": "returned value",
+          "what": "SQL dump file"
+        },
+        {
+          "node": "Postgres",
+          "kind": "state change",
+          "what": "database replaced by the backup"
+        }
+      ]
+    },
+    {
+      "name": "Manual closing or deletion of a drive or charge",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "dati"
+      ],
+      "nodes": [
+        "Tesla owner",
+        "Packaging and NixOS module",
+        "Vehicle logger",
+        "Drive",
+        "Charging process"
+      ],
+      "arrows": [
+        {
+          "from": "Tesla owner",
+          "to": "Packaging and NixOS module",
+          "data": "maintenance command with the id of the record",
+          "kind": "attiva",
+          "cite": "website/docs/maintenance/manually_fixing_data.mdx:71",
+          "has": "teslamate-close-drive 9999"
+        },
+        {
+          "from": "Packaging and NixOS module",
+          "to": "Vehicle logger",
+          "data": "close_drive over the release rpc",
+          "kind": "chiama",
+          "cite": "nix/maintenance.nix:49",
+          "has": "TeslaMate.Log.close_drive()"
+        },
+        {
+          "from": "Packaging and NixOS module",
+          "to": "Vehicle logger",
+          "data": "complete_charging_process over the release rpc",
+          "kind": "chiama",
+          "cite": "nix/maintenance.nix:66",
+          "has": "TeslaMate.Log.complete_charging_process()"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Drive",
+          "data": "totals and end date of the closed drive",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/log.ex:462",
+          "has": "drive |> Drive.changeset(attrs) |> Repo.update()"
+        },
+        {
+          "from": "Vehicle logger",
+          "to": "Charging process",
+          "data": "totals, cost and end date of the closed session",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/log.ex:754",
+          "has": "ChargingProcess.changeset(attrs) |> Repo.update()"
+        },
+        {
+          "from": "Packaging and NixOS module",
+          "to": "Drive",
+          "data": "DELETE of the drive with psql",
+          "kind": "scrive",
+          "cite": "nix/maintenance.nix:85",
+          "has": "DELETE FROM drives WHERE id"
+        },
+        {
+          "from": "Packaging and NixOS module",
+          "to": "Charging process",
+          "data": "DELETE of the charging process with psql",
+          "kind": "scrive",
+          "cite": "nix/maintenance.nix:105",
+          "has": "DELETE FROM charging_processes WHERE id"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Packaging and NixOS module",
+          "kind": "comando",
+          "what": "teslamate-close-drive, teslamate-close-charge, teslamate-delete-drive and teslamate-delete-charge"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Drive",
+          "kind": "state change",
+          "what": "incomplete drive closed or removed"
+        },
+        {
+          "node": "Charging process",
+          "kind": "state change",
+          "what": "incomplete charging process closed or removed"
+        }
+      ]
+    },
+    {
+      "name": "Grafana dashboard backup and restore",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Developer",
+        "Dashboard sync script",
+        "Grafana",
+        "Analytics dashboards"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Dashboard sync script",
+          "data": "backup or restore argument",
+          "kind": "attiva",
+          "cite": "grafana/dashboards.sh:56",
+          "has": "backup) backup ;;"
+        },
+        {
+          "from": "Grafana",
+          "to": "Dashboard sync script",
+          "data": "JSON of each dashboard in the TeslaMate folder",
+          "kind": "legge",
+          "cite": "grafana/dashboards.sh:292",
+          "has": "/dashboards/$dashboard_uid"
+        },
+        {
+          "from": "Dashboard sync script",
+          "to": "Analytics dashboards",
+          "data": "dashboard JSON files",
+          "kind": "scrive",
+          "cite": "grafana/dashboards.sh:136",
+          "has": ">\"$target_dir/$filename\""
+        },
+        {
+          "from": "Analytics dashboards",
+          "to": "Dashboard sync script",
+          "data": "dashboard JSON files to restore",
+          "kind": "legge",
+          "cite": "grafana/dashboards.sh:203",
+          "has": "cat \"$dashboard_path\""
+        },
+        {
+          "from": "Dashboard sync script",
+          "to": "Grafana",
+          "data": "dashboard created with POST or replaced with PUT",
+          "kind": "scrive",
+          "cite": "grafana/dashboards.sh:270",
+          "has": "-X \"$http_method\""
+        }
+      ],
+      "entries": [
+        {
+          "node": "Dashboard sync script",
+          "kind": "comando",
+          "what": "grafana/dashboards.sh backup or restore"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Analytics dashboards",
+          "kind": "state change",
+          "what": "dashboard files updated by the backup"
+        },
+        {
+          "node": "Grafana",
+          "kind": "state change",
+          "what": "dashboards restored in the TeslaMate folder"
+        }
       ]
     },
     {
       "name": "Scheduled address repair",
       "area": "esercizio",
-      "types": ["operativo"],
+      "types": [
+        "operativo"
+      ],
       "nodes": [
         "Address repair job",
         "Drive",
@@ -1510,27 +4147,94 @@
         "Address"
       ],
       "arrows": [
-        {"from": "Drive", "to": "Address repair job", "data": "drives missing start or end address", "kind": "legge", "cite": "elixir/lib/teslamate/repair.ex:41", "has": "from(d in Drive,"},
-        {"from": "Charging process", "to": "Address repair job", "data": "charging processes missing address", "kind": "legge", "cite": "elixir/lib/teslamate/repair.ex:69", "has": "|> Repo.all()"},
-        {"from": "Address repair job", "to": "Geocoding and geo-fences", "data": "position coordinates to geocode", "kind": "chiama", "cite": "elixir/lib/teslamate/repair.ex:122", "has": "Locations.find_address(position)"},
-        {"from": "Geocoding and geo-fences", "to": "OpenStreetMap Nominatim", "data": "rate-limited GET /reverse request", "kind": "chiama", "cite": "elixir/lib/teslamate/locations.ex:38", "has": "@geocoder.reverse_lookup(lat, lng, lang)"},
-        {"from": "Geocoding and geo-fences", "to": "Address", "data": "newly geocoded address row", "kind": "scrive", "cite": "elixir/lib/teslamate/locations.ex:42", "has": "nil -> create_address(attrs)"},
-        {"from": "Address repair job", "to": "Drive", "data": "backfilled start_address_id and end_address_id", "kind": "scrive", "cite": "elixir/lib/teslamate/repair.ex:100", "has": "|> Repo.update()"},
-        {"from": "Address repair job", "to": "Charging process", "data": "backfilled address_id", "kind": "scrive", "cite": "elixir/lib/teslamate/repair.ex:107", "has": "|> Repo.update()"}
+        {
+          "from": "Drive",
+          "to": "Address repair job",
+          "data": "drives missing start or end address",
+          "kind": "legge",
+          "cite": "elixir/lib/teslamate/repair.ex:41",
+          "has": "from(d in Drive,"
+        },
+        {
+          "from": "Charging process",
+          "to": "Address repair job",
+          "data": "charging processes missing address",
+          "kind": "legge",
+          "cite": "elixir/lib/teslamate/repair.ex:69",
+          "has": "|> Repo.all()"
+        },
+        {
+          "from": "Address repair job",
+          "to": "Geocoding and geo-fences",
+          "data": "position coordinates to geocode",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/repair.ex:122",
+          "has": "Locations.find_address(position)"
+        },
+        {
+          "from": "Geocoding and geo-fences",
+          "to": "OpenStreetMap Nominatim",
+          "data": "rate-limited GET /reverse request",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/locations.ex:38",
+          "has": "@geocoder.reverse_lookup(lat, lng, lang)"
+        },
+        {
+          "from": "Geocoding and geo-fences",
+          "to": "Address",
+          "data": "newly geocoded address row",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/locations.ex:42",
+          "has": "nil -> create_address(attrs)"
+        },
+        {
+          "from": "Address repair job",
+          "to": "Drive",
+          "data": "backfilled start_address_id and end_address_id",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/repair.ex:100",
+          "has": "|> Repo.update()"
+        },
+        {
+          "from": "Address repair job",
+          "to": "Charging process",
+          "data": "backfilled address_id",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/repair.ex:107",
+          "has": "|> Repo.update()"
+        }
       ],
       "entries": [
-        {"node": "Address repair job", "kind": "orario", "what": "Hourly :timer.send_interval(:repair) and startup trigger"}
+        {
+          "node": "Address repair job",
+          "kind": "orario",
+          "what": "Hourly :timer.send_interval(:repair) and startup trigger"
+        }
       ],
       "effects": [
-        {"node": "Address", "kind": "state change", "what": "resolved addresses cached in Postgres"},
-        {"node": "Drive", "kind": "state change", "what": "missing drive addresses linked"},
-        {"node": "Charging process", "kind": "state change", "what": "missing charging process addresses linked"}
+        {
+          "node": "Address",
+          "kind": "state change",
+          "what": "resolved addresses cached in Postgres"
+        },
+        {
+          "node": "Drive",
+          "kind": "state change",
+          "what": "missing drive addresses linked"
+        },
+        {
+          "node": "Charging process",
+          "kind": "state change",
+          "what": "missing charging process addresses linked"
+        }
       ]
     },
     {
       "name": "Scheduled terrain elevation backfill",
       "area": "esercizio",
-      "types": ["operativo"],
+      "types": [
+        "operativo"
+      ],
       "nodes": [
         "Terrain elevation repair job",
         "Terrain elevation queue",
@@ -1541,28 +4245,102 @@
         "Drive"
       ],
       "arrows": [
-        {"from": "Terrain elevation queue", "to": "Terrain elevation repair job", "data": "queued drive IDs awaiting elevation lookup", "kind": "legge", "cite": "elixir/lib/teslamate/terrain/repair.ex:57", "has": "call(deps.log, :get_terrain_elevation_drives"},
-        {"from": "Position", "to": "Terrain elevation repair job", "data": "positions lacking elevation values", "kind": "legge", "cite": "elixir/lib/teslamate/terrain/repair.ex:85", "has": "call(deps.log, :get_positions_without_elevation"},
-        {"from": "Terrain elevation repair job", "to": "Terrain elevation service", "data": "coordinates awaiting elevation resolution", "kind": "chiama", "cite": "elixir/lib/teslamate/terrain/repair.ex:119", "has": "call(deps.terrain, :await_elevation"},
-        {"from": "Terrain elevation service", "to": "SRTM elevation data", "data": "missing SRTM tile fetch", "kind": "chiama", "cite": "elixir/lib/teslamate/terrain.ex:160", "has": "call(srtm, :get_elevation"},
-        {"from": "Terrain elevation service", "to": "SRTM tile cache", "data": "cached SRTM tile written to disk", "kind": "scrive", "cite": "elixir/lib/teslamate/terrain.ex:160", "has": "disk_cache_path: cache_path()"},
-        {"from": "Terrain elevation repair job", "to": "Position", "data": "backfilled elevation meters per position", "kind": "scrive", "cite": "elixir/lib/teslamate/terrain/repair.ex:104", "has": "call(deps.log, :add_terrain_elevation"},
-        {"from": "Terrain elevation repair job", "to": "Drive", "data": "recomputed ascent and descent totals", "kind": "scrive", "cite": "elixir/lib/teslamate/log.ex:532", "has": "|> Repo.update_all([])"},
-        {"from": "Terrain elevation repair job", "to": "Terrain elevation queue", "data": "removal of completed drive from queue", "kind": "scrive", "cite": "elixir/lib/teslamate/log.ex:554", "has": "|> Repo.delete_all()"}
+        {
+          "from": "Terrain elevation queue",
+          "to": "Terrain elevation repair job",
+          "data": "queued drive IDs awaiting elevation lookup",
+          "kind": "legge",
+          "cite": "elixir/lib/teslamate/terrain/repair.ex:57",
+          "has": "call(deps.log, :get_terrain_elevation_drives"
+        },
+        {
+          "from": "Position",
+          "to": "Terrain elevation repair job",
+          "data": "positions lacking elevation values",
+          "kind": "legge",
+          "cite": "elixir/lib/teslamate/terrain/repair.ex:85",
+          "has": "call(deps.log, :get_positions_without_elevation"
+        },
+        {
+          "from": "Terrain elevation repair job",
+          "to": "Terrain elevation service",
+          "data": "coordinates awaiting elevation resolution",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/terrain/repair.ex:119",
+          "has": "call(deps.terrain, :await_elevation"
+        },
+        {
+          "from": "Terrain elevation service",
+          "to": "SRTM elevation data",
+          "data": "missing SRTM tile fetch",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/terrain.ex:160",
+          "has": "call(srtm, :get_elevation"
+        },
+        {
+          "from": "Terrain elevation service",
+          "to": "SRTM tile cache",
+          "data": "cached SRTM tile written to disk",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/terrain.ex:160",
+          "has": "disk_cache_path: cache_path()"
+        },
+        {
+          "from": "Terrain elevation repair job",
+          "to": "Position",
+          "data": "backfilled elevation meters per position",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/terrain/repair.ex:104",
+          "has": "call(deps.log, :add_terrain_elevation"
+        },
+        {
+          "from": "Terrain elevation repair job",
+          "to": "Drive",
+          "data": "recomputed ascent and descent totals",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/log.ex:532",
+          "has": "|> Repo.update_all([])"
+        },
+        {
+          "from": "Terrain elevation repair job",
+          "to": "Terrain elevation queue",
+          "data": "removal of completed drive from queue",
+          "kind": "scrive",
+          "cite": "elixir/lib/teslamate/log.ex:554",
+          "has": "|> Repo.delete_all()"
+        }
       ],
       "entries": [
-        {"node": "Terrain elevation repair job", "kind": "orario", "what": "6-hour :repair timer in TeslaMate.Terrain.Repair"}
+        {
+          "node": "Terrain elevation repair job",
+          "kind": "orario",
+          "what": "6-hour :repair timer in TeslaMate.Terrain.Repair"
+        }
       ],
       "effects": [
-        {"node": "Position", "kind": "state change", "what": "missing position elevations populated"},
-        {"node": "Drive", "kind": "state change", "what": "drive ascent and descent recalculated"},
-        {"node": "Terrain elevation queue", "kind": "state change", "what": "processed drives removed from queue"}
+        {
+          "node": "Position",
+          "kind": "state change",
+          "what": "missing position elevations populated"
+        },
+        {
+          "node": "Drive",
+          "kind": "state change",
+          "what": "drive ascent and descent recalculated"
+        },
+        {
+          "node": "Terrain elevation queue",
+          "kind": "state change",
+          "what": "processed drives removed from queue"
+        }
       ]
     },
     {
       "name": "Scheduled release update check",
       "area": "esercizio",
-      "types": ["operativo"],
+      "types": [
+        "operativo"
+      ],
       "nodes": [
         "Update checker",
         "GitHub",
@@ -1570,82 +4348,633 @@
         "Tesla owner"
       ],
       "arrows": [
-        {"from": "Update checker", "to": "GitHub", "data": "GET /repos/teslamate-org/teslamate/releases/latest", "kind": "chiama", "cite": "elixir/lib/teslamate/updater.ex:93", "has": "/repos/teslamate-org/teslamate/releases/latest"},
-        {"from": "Update checker", "to": "Settings", "data": "newer stable version string if available", "kind": "legge", "cite": "elixir/lib/teslamate_web/live/settings_live/index.ex:19", "has": "update: Updater.get_update()"},
-        {"from": "Settings", "to": "Tesla owner", "data": "update available notice and link to GitHub Releases", "kind": "trasferisce", "cite": "elixir/lib/teslamate_web/live/settings_live/index.html.heex:464", "has": "https://github.com/teslamate-org/teslamate/releases"}
+        {
+          "from": "Update checker",
+          "to": "GitHub",
+          "data": "GET /repos/teslamate-org/teslamate/releases/latest",
+          "kind": "chiama",
+          "cite": "elixir/lib/teslamate/updater.ex:93",
+          "has": "/repos/teslamate-org/teslamate/releases/latest"
+        },
+        {
+          "from": "Update checker",
+          "to": "Settings",
+          "data": "newer stable version string if available",
+          "kind": "legge",
+          "cite": "elixir/lib/teslamate_web/live/settings_live/index.ex:19",
+          "has": "update: Updater.get_update()"
+        },
+        {
+          "from": "Settings",
+          "to": "Tesla owner",
+          "data": "update available notice and link to GitHub Releases",
+          "kind": "trasferisce",
+          "cite": "elixir/lib/teslamate_web/live/settings_live/index.html.heex:464",
+          "has": "https://github.com/teslamate-org/teslamate/releases"
+        }
       ],
       "entries": [
-        {"node": "Update checker", "kind": "orario", "what": "72-hour :timer.send_interval(:check_for_updates)"}
+        {
+          "node": "Update checker",
+          "kind": "orario",
+          "what": "72-hour :timer.send_interval(:check_for_updates)"
+        }
       ],
       "effects": [
-        {"node": "Settings", "kind": "shown value", "what": "available update version shown on Settings page"}
+        {
+          "node": "Settings",
+          "kind": "shown value",
+          "what": "available update version shown on Settings page"
+        }
       ]
     },
     {
       "name": "Rust CLI execution and telemetry export",
       "area": "esercizio",
-      "types": ["tecnico"],
+      "types": [
+        "tecnico"
+      ],
       "nodes": [
         "Developer",
         "Rust CLI port",
         "OpenTelemetry Collector"
       ],
       "arrows": [
-        {"from": "Developer", "to": "Rust CLI port", "data": "CLI flags or ADD_OPERAND_A/B environment variables", "kind": "attiva", "cite": "rust/src/main.rs:16", "has": "cli::Args::parse().config"},
-        {"from": "Rust CLI port", "to": "OpenTelemetry Collector", "data": "OTLP/gRPC spans, metrics, and logs when OTEL_EXPORTER_OTLP_* is set", "kind": "trasferisce", "cite": "rust/src/logging.rs:86", "has": "SpanExporter::builder()"}
+        {
+          "from": "Developer",
+          "to": "Rust CLI port",
+          "data": "CLI flags or ADD_OPERAND_A/B environment variables",
+          "kind": "attiva",
+          "cite": "rust/src/main.rs:16",
+          "has": "cli::Args::parse().config"
+        },
+        {
+          "from": "Rust CLI port",
+          "to": "OpenTelemetry Collector",
+          "data": "OTLP/gRPC spans, metrics, and logs when OTEL_EXPORTER_OTLP_* is set",
+          "kind": "trasferisce",
+          "cite": "rust/src/logging.rs:86",
+          "has": "SpanExporter::builder()"
+        },
+        {
+          "from": "Rust CLI port",
+          "to": "Developer",
+          "data": "result of the sample addition on standard output",
+          "kind": "trasferisce",
+          "cite": "rust/src/main.rs:35",
+          "has": "println!(\"add("
+        }
       ],
       "entries": [
-        {"node": "Rust CLI port", "kind": "comando", "what": "teslamate-rust CLI binary invocation"}
+        {
+          "node": "Rust CLI port",
+          "kind": "comando",
+          "what": "teslamate-rust CLI binary invocation"
+        }
       ],
       "effects": [
-        {"node": "OpenTelemetry Collector", "kind": "state change", "what": "traces, metrics, and logs exported over OTLP/gRPC when configured"}
+        {
+          "node": "OpenTelemetry Collector",
+          "kind": "state change",
+          "what": "traces, metrics, and logs exported over OTLP/gRPC when configured"
+        },
+        {
+          "node": "Rust CLI port",
+          "kind": "returned value",
+          "what": "printed result and exit code"
+        }
       ]
     },
     {
-      "name": "CI verification and container image release",
+      "name": "Local development with live reload",
       "area": "esercizio",
-      "types": ["devops"],
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Developer",
+        "Phoenix web endpoint",
+        "Frontend assets",
+        "Browser"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Phoenix web endpoint",
+          "data": "iex -S mix phx.server",
+          "kind": "attiva",
+          "cite": "website/docs/development.mdx:113",
+          "has": "iex -S mix phx.server"
+        },
+        {
+          "from": "Phoenix web endpoint",
+          "to": "Frontend assets",
+          "data": "asset build started as a watcher of the endpoint",
+          "kind": "attiva",
+          "cite": "elixir/config/dev.exs:9",
+          "has": "\"scripts/build.js\""
+        },
+        {
+          "from": "Frontend assets",
+          "to": "Frontend assets",
+          "data": "JavaScript and Sass sources bundled by esbuild",
+          "kind": "trasforma",
+          "cite": "elixir/assets/scripts/build.js:54",
+          "has": "esbuild.context(build_opts)"
+        },
+        {
+          "from": "Frontend assets",
+          "to": "Phoenix web endpoint",
+          "data": "changes of the built files",
+          "kind": "legge",
+          "cite": "elixir/config/dev.exs:17",
+          "has": "priv/static/"
+        },
+        {
+          "from": "Phoenix web endpoint",
+          "to": "Browser",
+          "data": "reload signal over the live reload socket",
+          "kind": "trasferisce",
+          "cite": "elixir/lib/teslamate_web/endpoint.ex:25",
+          "has": "/phoenix/live_reload/socket"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Phoenix web endpoint",
+          "kind": "comando",
+          "what": "mix phx.server in the dev environment"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Browser",
+          "kind": "shown value",
+          "what": "page reloaded after a change of code, translations, assets or dashboards"
+        }
+      ]
+    },
+    {
+      "name": "CI verification",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
       "nodes": [
         "Developer",
         "CI workflows",
-        "Container release workflows",
         "Github Actions",
         "Docker Hub",
+        "Coveralls",
         "GitHub"
       ],
       "arrows": [
-        {"from": "Developer", "to": "CI workflows", "data": "push or pull request to main", "kind": "attiva", "cite": ".github/workflows/devops.yml:4", "has": "push:"},
-        {"from": "CI workflows", "to": "Github Actions", "data": "Elixir, NixOS VM, Rust, lint, REUSE, zizmor, and OSV jobs", "kind": "chiama", "cite": ".github/workflows/devops.yml:68", "has": "elixir_test:"},
-        {"from": "Developer", "to": "Container release workflows", "data": "push, tag, or manual release trigger", "kind": "attiva", "cite": ".github/workflows/buildx.yml:71", "has": "uses: $/.github/actions/build"},
-        {"from": "Container release workflows", "to": "Docker Hub", "data": "multi-arch teslamate and teslamate/grafana OCI images", "kind": "scrive", "cite": ".github/actions/build/action.yml:69", "has": "username: teslamate"},
-        {"from": "Container release workflows", "to": "GitHub", "data": "multi-arch OCI images and SLSA provenance pushed to ghcr.io", "kind": "scrive", "cite": ".github/actions/build/action.yml:74", "has": "registry: ghcr.io"}
+        {
+          "from": "Developer",
+          "to": "CI workflows",
+          "data": "push or pull request to main",
+          "kind": "attiva",
+          "cite": ".github/workflows/devops.yml:4",
+          "has": "push:"
+        },
+        {
+          "from": "CI workflows",
+          "to": "Github Actions",
+          "data": "runners of the Elixir, NixOS VM, Rust, lint, REUSE, zizmor and OSV jobs",
+          "kind": "usa",
+          "cite": ".github/workflows/elixir_test.yml:18",
+          "has": "runs-on: ubuntu-24.04"
+        },
+        {
+          "from": "Docker Hub",
+          "to": "CI workflows",
+          "data": "postgres image of the test database service",
+          "kind": "legge",
+          "cite": ".github/workflows/elixir_test.yml:28",
+          "has": "image: postgres:19-trixie"
+        },
+        {
+          "from": "CI workflows",
+          "to": "Coveralls",
+          "data": "test coverage report, only on main",
+          "kind": "invia",
+          "cite": ".github/workflows/elixir_test.yml:56",
+          "has": "mix coveralls.github"
+        },
+        {
+          "from": "CI workflows",
+          "to": "GitHub",
+          "data": "OSV scan results for code scanning",
+          "kind": "invia",
+          "cite": ".github/workflows/osv-scanner.yml:42",
+          "has": "security-events: write"
+        }
       ],
       "entries": [
-        {"node": "CI workflows", "kind": "evento del repository", "what": "push or pull_request triggering devops.yml"},
-        {"node": "Container release workflows", "kind": "evento del repository", "what": "release/tag/PR trigger in buildx.yml and ghcr_build.yml"}
+        {
+          "node": "CI workflows",
+          "kind": "evento del repository",
+          "what": "push or pull_request triggering devops.yml"
+        },
+        {
+          "node": "CI workflows",
+          "kind": "orario",
+          "what": "weekly OSV-Scanner run"
+        }
       ],
       "effects": [
-        {"node": "Github Actions", "kind": "state change", "what": "CI test and static-analysis checks reported on commit/PR"},
-        {"node": "Docker Hub", "kind": "state change", "what": "published multi-arch Docker images"},
-        {"node": "GitHub", "kind": "state change", "what": "published GHCR images and SLSA build attestations"}
+        {
+          "node": "Github Actions",
+          "kind": "state change",
+          "what": "CI test and static-analysis checks reported on commit/PR"
+        }
+      ]
+    },
+    {
+      "name": "Container image release",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Container release workflows",
+        "Github Actions",
+        "Packaging and NixOS module",
+        "Grafana dashboards",
+        "Docker Hub",
+        "GitHub Container Registry",
+        "GitHub",
+        "NodeSource"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Container release workflows",
+          "data": "version tag, push to main, pull request or manual run",
+          "kind": "attiva",
+          "cite": ".github/workflows/buildx.yml:8",
+          "has": "\"v*\""
+        },
+        {
+          "from": "Container release workflows",
+          "to": "Github Actions",
+          "data": "amd64 and arm64 runners",
+          "kind": "usa",
+          "cite": ".github/workflows/ghcr_build.yml:60",
+          "has": "runs_on: \"ubuntu-24.04-arm\""
+        },
+        {
+          "from": "Packaging and NixOS module",
+          "to": "Container release workflows",
+          "data": "Dockerfile and build context",
+          "kind": "legge",
+          "cite": ".github/actions/build/action.yml:81",
+          "has": "context: ."
+        },
+        {
+          "from": "Grafana dashboards",
+          "to": "Container release workflows",
+          "data": "Dockerfile of the Grafana image",
+          "kind": "legge",
+          "cite": ".github/actions/grafana/action.yml:39",
+          "has": "file: grafana/Dockerfile"
+        },
+        {
+          "from": "Docker Hub",
+          "to": "Container release workflows",
+          "data": "base images of the build",
+          "kind": "legge",
+          "cite": "Dockerfile:5",
+          "has": "FROM elixir:1.20.4-otp-29"
+        },
+        {
+          "from": "NodeSource",
+          "to": "Container release workflows",
+          "data": "Node.js package that the image build installs to bundle the assets",
+          "kind": "trasferisce",
+          "cite": "Dockerfile:15",
+          "has": "https://deb.nodesource.com/node_"
+        },
+        {
+          "from": "Container release workflows",
+          "to": "Docker Hub",
+          "data": "teslamate/teslamate and teslamate/grafana images",
+          "kind": "scrive",
+          "cite": ".github/actions/build/action.yml:69",
+          "has": "username: teslamate"
+        },
+        {
+          "from": "Container release workflows",
+          "to": "GitHub Container Registry",
+          "data": "images of main and of pull requests, and the build cache",
+          "kind": "scrive",
+          "cite": ".github/actions/build/action.yml:74",
+          "has": "registry: ghcr.io"
+        },
+        {
+          "from": "Container release workflows",
+          "to": "Docker Hub",
+          "data": "multi-arch manifest and its tags",
+          "kind": "scrive",
+          "cite": ".github/actions/merge/action.yml:43",
+          "has": "docker buildx imagetools create"
+        },
+        {
+          "from": "Container release workflows",
+          "to": "GitHub",
+          "data": "build provenance and SBOM attestations",
+          "kind": "invia",
+          "cite": ".github/actions/build/action.yml:115",
+          "has": "actions/attest-build-provenance"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Container release workflows",
+          "kind": "evento del repository",
+          "what": "v* tag (buildx.yml), push to main or pull request (ghcr_build.yml)"
+        },
+        {
+          "node": "Container release workflows",
+          "kind": "orario",
+          "what": "daily run of buildx.yml at 03:00 UTC"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Docker Hub",
+          "kind": "state change",
+          "what": "published multi-arch Docker images"
+        },
+        {
+          "node": "GitHub Container Registry",
+          "kind": "state change",
+          "what": "published images of main and of pull requests"
+        },
+        {
+          "node": "GitHub",
+          "kind": "state change",
+          "what": "signed attestations stored"
+        }
+      ]
+    },
+    {
+      "name": "Container registry cleanup",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Container release workflows",
+        "GitHub Container Registry"
+      ],
+      "arrows": [
+        {
+          "from": "Container release workflows",
+          "to": "GitHub Container Registry",
+          "data": "daily deletion of untagged images",
+          "kind": "scrive",
+          "cite": ".github/workflows/ghcr_cleanup.yml:28",
+          "has": "dataaxiom/ghcr-cleanup-action"
+        },
+        {
+          "from": "Container release workflows",
+          "to": "GitHub Container Registry",
+          "data": "deletion of the images of a closed pull request",
+          "kind": "scrive",
+          "cite": ".github/workflows/ghcr_purge.yml:56",
+          "has": "dataaxiom/ghcr-cleanup-action"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Container release workflows",
+          "kind": "orario",
+          "what": "daily run of ghcr_cleanup.yml at 04:30 UTC"
+        },
+        {
+          "node": "Container release workflows",
+          "kind": "evento del repository",
+          "what": "pull request closed (ghcr_purge.yml)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub Container Registry",
+          "kind": "state change",
+          "what": "untagged and pull request images removed"
+        }
+      ]
+    },
+    {
+      "name": "Scheduled repository maintenance",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Dependabot",
+        "GitHub",
+        "Scheduled maintenance workflows",
+        "Developer"
+      ],
+      "arrows": [
+        {
+          "from": "Dependabot",
+          "to": "GitHub",
+          "data": "dependency update pull requests for mix, npm, cargo, docker and GitHub Actions",
+          "kind": "scrive",
+          "cite": ".github/dependabot.yml:3",
+          "has": "package-ecosystem: \"mix\""
+        },
+        {
+          "from": "GitHub",
+          "to": "Scheduled maintenance workflows",
+          "data": "pull request that changes a lockfile, or a closed pull request",
+          "kind": "attiva",
+          "cite": ".github/workflows/update-nix-hashes.yml:4",
+          "has": "pull_request:"
+        },
+        {
+          "from": "Scheduled maintenance workflows",
+          "to": "GitHub",
+          "data": "pull request that updates flake.lock",
+          "kind": "scrive",
+          "cite": ".github/workflows/update-flake-lock.yml:43",
+          "has": "DeterminateSystems/update-flake-lock"
+        },
+        {
+          "from": "Scheduled maintenance workflows",
+          "to": "GitHub",
+          "data": "commit with the new Nix hashes on a Dependabot branch",
+          "kind": "scrive",
+          "cite": ".github/workflows/update-nix-hashes.yml:279",
+          "has": "push"
+        },
+        {
+          "from": "Scheduled maintenance workflows",
+          "to": "GitHub",
+          "data": "stale label, comment and closing of old issues and pull requests",
+          "kind": "scrive",
+          "cite": ".github/workflows/stale.yml:23",
+          "has": "actions/stale"
+        },
+        {
+          "from": "Scheduled maintenance workflows",
+          "to": "GitHub",
+          "data": "deletion of the Actions caches of a closed pull request",
+          "kind": "scrive",
+          "cite": ".github/workflows/cleanup_caches.yml:49",
+          "has": "gh cache delete"
+        },
+        {
+          "from": "Developer",
+          "to": "Scheduled maintenance workflows",
+          "data": "manual run of the workflow that deletes the largest caches",
+          "kind": "attiva",
+          "cite": ".github/workflows/cleanup_largest_caches.yml:4",
+          "has": "workflow_dispatch:"
+        },
+        {
+          "from": "Scheduled maintenance workflows",
+          "to": "GitHub",
+          "data": "deletion of the 100 largest Actions caches",
+          "kind": "scrive",
+          "cite": ".github/workflows/cleanup_largest_caches.yml:33",
+          "has": "gh cache delete"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Scheduled maintenance workflows",
+          "kind": "orario",
+          "what": "weekly flake.lock update and daily stale check"
+        },
+        {
+          "node": "Scheduled maintenance workflows",
+          "kind": "evento del repository",
+          "what": "pull request opened, updated or closed"
+        },
+        {
+          "node": "Dependabot",
+          "kind": "orario",
+          "what": "monthly dependency check"
+        },
+        {
+          "node": "Scheduled maintenance workflows",
+          "kind": "comando",
+          "what": "manual run of cleanup_largest_caches.yml"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "kind": "state change",
+          "what": "maintenance pull requests, labels and caches updated"
+        }
+      ]
+    },
+    {
+      "name": "Documentation site publication",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Documentation site",
+        "GitHub"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Documentation site",
+          "data": "npm run deploy",
+          "kind": "attiva",
+          "cite": "website/package.json:10",
+          "has": "\"deploy\": \"docusaurus deploy\""
+        },
+        {
+          "from": "Documentation site",
+          "to": "GitHub",
+          "data": "built site pushed to the gh-pages branch",
+          "kind": "scrive",
+          "cite": "website/README.md:33",
+          "has": "gh-pages"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Documentation site",
+          "kind": "comando",
+          "what": "npm run deploy in website/"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "kind": "state change",
+          "what": "gh-pages branch updated"
+        }
       ]
     }
   ],
   "areas": [
-    {"name": "accesso e identità", "present": true},
-    {"name": "funzioni principali", "present": true},
-    {"name": "pagamenti e abbonamenti", "present": false},
-    {"name": "dati dell'utente", "present": true},
-    {"name": "integrazioni esterne", "present": true},
-    {"name": "comunicazioni", "present": false},
-    {"name": "amministrazione", "present": true},
-    {"name": "esercizio", "present": true}
+    {
+      "name": "accesso e identità",
+      "present": true
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": true
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": true
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
   ],
   "packages": [
-    {"path": "elixir", "manifest": "elixir/mix.exs", "kind": "mix-project"},
-    {"path": "elixir/assets", "manifest": "elixir/assets/package.json", "kind": "npm-package"},
-    {"path": "rust", "manifest": "rust/Cargo.toml", "kind": "cargo-crate"},
-    {"path": "website", "manifest": "website/package.json", "kind": "npm-package"}
+    {
+      "path": "elixir",
+      "manifest": "elixir/mix.exs",
+      "kind": "mix-project"
+    },
+    {
+      "path": "elixir/assets",
+      "manifest": "elixir/assets/package.json",
+      "kind": "npm-package"
+    },
+    {
+      "path": "rust",
+      "manifest": "rust/Cargo.toml",
+      "kind": "cargo-crate"
+    },
+    {
+      "path": "website",
+      "manifest": "website/package.json",
+      "kind": "npm-package"
+    }
   ],
   "gaps": [
     {
@@ -1666,7 +4995,11 @@
     },
     {
       "what": "Documentation site deployment host (docs.teslamate.org)",
-      "why": "website/docusaurus.config.js:4 sets url to https://docs.teslamate.org and website/package.json:10 defines docusaurus deploy, but no GitHub Actions workflow in .github/workflows/ builds or publishes website/."
+      "why": "website/docusaurus.config.js:4 sets url to https://docs.teslamate.org, website/README.md:3 says that the site is deployed automatically and website/package.json:10 defines docusaurus deploy, but no GitHub Actions workflow in .github/workflows/ builds or publishes website/."
+    },
+    {
+      "what": "Callers of PUT /api/car/:id/logging/resume, PUT /api/car/:id/logging/suspend and GET /health_check",
+      "why": "The routes are at elixir/lib/teslamate_web/router.ex:56-57 and elixir/lib/teslamate_web/health_check.ex:6. The repository calls the first two only in its tests and the third nowhere, so who calls them on an installation is not known."
     }
   ]
 }

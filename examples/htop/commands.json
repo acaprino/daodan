@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "htop",
   "commit": "b9dc8aae875cfe2f6f21131bd86c56b8b4c8ef6d",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -19,6 +19,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:23",
       "has": "sudo apt-get install --no-install-recommends libncursesw5-dev",
+      "platform": "linux",
       "needs": {
         "tools": [
           {
@@ -55,6 +56,7 @@
       "also_in": [
         ".github/workflows/ci.yml:228"
       ],
+      "platform": "linux",
       "needs": {
         "tools": [
           {
@@ -84,6 +86,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/ci.yml:150",
       "has": "libpcp3-dev libncursesw5-dev libtinfo-dev libgpm-dev",
+      "platform": "linux",
       "needs": {
         "tools": [
           {
@@ -119,7 +122,14 @@
         ".github/workflows/ci.yml:281",
         ".github/workflows/codeql-analysis.yml:42",
         ".github/workflows/coverity.yml:27",
-        ".travis.yml:11"
+        ".travis.yml:11",
+        ".github/workflows/ci.yml:309",
+        ".github/workflows/ci.yml:331",
+        ".github/workflows/ci.yml:358",
+        ".github/workflows/ci.yml:394",
+        ".github/workflows/ci.yml:416",
+        "README.md:100",
+        "AGENTS.md:9"
       ],
       "needs": {
         "tools": [
@@ -210,6 +220,9 @@
       "from_docs": true,
       "declared_in": "README.md:100",
       "has": "./autogen.sh && ./configure && make",
+      "also_in": [
+        "AGENTS.md:9"
+      ],
       "configured_in": "configure.ac:17",
       "before": [
         {
@@ -384,6 +397,14 @@
           "declared_in": ".github/workflows/ci.yml:152"
         }
       ],
+      "needs": {
+        "env": [
+          {
+            "name": "CPPFLAGS",
+            "at": ".github/workflows/ci.yml:11"
+          }
+        ]
+      },
       "what": "Configures the Performance Co-Pilot (pcp-htop) build variant in CI.",
       "in_daodan": "not measured"
     },
@@ -441,6 +462,9 @@
       "grade": "dichiarato",
       "declared_in": ".travis.yml:12",
       "has": "./configure --enable-werror",
+      "also_in": [
+        ".github/workflows/ci.yml:257"
+      ],
       "before": [
         {
           "root": ".",
@@ -450,7 +474,1111 @@
           "declared_in": ".travis.yml:11"
         }
       ],
-      "what": "Configures htop with -Werror on FreeBSD in Travis CI.",
+      "what": "Configures htop with -Werror and the default features, on FreeBSD in Travis CI and on macOS in GitHub Actions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "libncursesw5-dev",
+        "autotools-dev",
+        "autoconf",
+        "automake",
+        "build-essential"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:74",
+      "has": "sudo apt install libncursesw5-dev",
+      "what": "Installs the C toolchain, the Autotools and ncurses on Debian and Ubuntu.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "dnf",
+        "install",
+        "ncurses-devel",
+        "automake",
+        "autoconf",
+        "gcc"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:79",
+      "has": "sudo dnf install ncurses-devel automake autoconf gcc",
+      "what": "Installs the build dependencies on Fedora and RHEL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "zypper",
+        "install",
+        "ncurses-devel",
+        "ncurses-devel-static",
+        "automake",
+        "autoconf",
+        "gcc",
+        "make",
+        "glibc-devel",
+        "glibc-devel-static"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:84",
+      "has": "sudo zypper install ncurses-devel",
+      "what": "Installs the build dependencies on openSUSE and SLES, static libraries included.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "pacman",
+        "-S",
+        "--needed",
+        "base-devel",
+        "ncurses"
+      ],
+      "platform": "linux",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:89",
+      "has": "sudo pacman -S --needed base-devel ncurses",
+      "what": "Installs the build dependencies on Arch Linux and Manjaro.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "ncurses",
+        "automake",
+        "autoconf",
+        "gcc"
+      ],
+      "platform": "macos",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:94",
+      "has": "brew install ncurses automake autoconf gcc",
+      "what": "Installs the build dependencies on macOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "wget",
+        "-qO",
+        "-",
+        "https://apt.llvm.org/llvm-snapshot.gpg.key",
+        "|",
+        "gpg",
+        "--dearmor",
+        "|",
+        "sudo",
+        "tee",
+        "/etc/apt/keyrings/llvm.gpg"
+      ],
+      "shell": true,
+      "platform": "linux",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:51",
+      "has": "https://apt.llvm.org/llvm-snapshot.gpg.key",
+      "also_in": [
+        ".github/workflows/ci.yml:102",
+        ".github/workflows/ci.yml:189",
+        ".github/workflows/ci.yml:221"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "wget",
+            "at": ".github/workflows/ci.yml:51"
+          }
+        ]
+      },
+      "what": "Trusts the signing key of the LLVM apt repository in the four Clang jobs.",
+      "note": "The next line of the step (ci.yml:52, 103, 190, 222) writes the LLVM 22 source to /etc/apt/sources.list.d/llvm.list.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "--no-install-recommends",
+        "clang-22",
+        "libncursesw5-dev"
+      ],
+      "platform": "linux",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:56",
+      "has": "clang-22 libncursesw5-dev",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "wget",
+            "-qO",
+            "-",
+            "https://apt.llvm.org/llvm-snapshot.gpg.key",
+            "|",
+            "gpg",
+            "--dearmor",
+            "|",
+            "sudo",
+            "tee",
+            "/etc/apt/keyrings/llvm.gpg"
+          ],
+          "declared_in": ".github/workflows/ci.yml:51"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "apt-get",
+            "at": ".github/workflows/ci.yml:55"
+          }
+        ]
+      },
+      "what": "Installs Clang 22 and ncurses for the minimal Clang job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "--no-install-recommends",
+        "clang-22",
+        "libncursesw5-dev",
+        "libhwloc-dev",
+        "libnl-3-dev",
+        "libnl-genl-3-dev",
+        "libsensors-dev",
+        "libcap-dev",
+        "libiberty-dev",
+        "libunwind-dev"
+      ],
+      "platform": "linux",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:107",
+      "has": "clang-22 libncursesw5-dev libhwloc-dev libnl-3-dev libnl-genl-3-dev libsensors-dev libcap-dev libiberty-dev libunwind-dev",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "wget",
+            "-qO",
+            "-",
+            "https://apt.llvm.org/llvm-snapshot.gpg.key",
+            "|",
+            "gpg",
+            "--dearmor",
+            "|",
+            "sudo",
+            "tee",
+            "/etc/apt/keyrings/llvm.gpg"
+          ],
+          "declared_in": ".github/workflows/ci.yml:102"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "apt-get",
+            "at": ".github/workflows/ci.yml:106"
+          }
+        ]
+      },
+      "what": "Installs Clang 22 and every optional Linux library for the full-featured Clang job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "--no-install-recommends",
+        "libncursesw5-dev",
+        "libtinfo-dev",
+        "libgpm-dev",
+        "libsensors-dev",
+        "libcap-dev"
+      ],
+      "platform": "linux",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:130",
+      "has": "libncursesw5-dev libtinfo-dev libgpm-dev libsensors-dev libcap-dev",
+      "needs": {
+        "tools": [
+          {
+            "name": "apt-get",
+            "at": ".github/workflows/ci.yml:129"
+          }
+        ]
+      },
+      "what": "Installs the libraries of the static build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "--no-install-recommends",
+        "libncursesw5-dev",
+        "libtinfo-dev",
+        "libgpm-dev"
+      ],
+      "platform": "linux",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:168",
+      "has": "libncursesw5-dev libtinfo-dev libgpm-dev",
+      "needs": {
+        "tools": [
+          {
+            "name": "apt-get",
+            "at": ".github/workflows/ci.yml:167"
+          }
+        ]
+      },
+      "what": "Installs the libraries of the build for an unsupported platform.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "--no-install-recommends",
+        "clang-22",
+        "clang-tools-22",
+        "libncursesw5-dev",
+        "libnl-3-dev",
+        "libnl-genl-3-dev",
+        "libsensors-dev",
+        "libcap-dev",
+        "libiberty-dev",
+        "libunwind-dev"
+      ],
+      "platform": "linux",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:194",
+      "has": "clang-22 clang-tools-22 libncursesw5-dev libnl-3-dev libnl-genl-3-dev libsensors-dev libcap-dev libiberty-dev libunwind-dev",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "wget",
+            "-qO",
+            "-",
+            "https://apt.llvm.org/llvm-snapshot.gpg.key",
+            "|",
+            "gpg",
+            "--dearmor",
+            "|",
+            "sudo",
+            "tee",
+            "/etc/apt/keyrings/llvm.gpg"
+          ],
+          "declared_in": ".github/workflows/ci.yml:189"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "apt-get",
+            "at": ".github/workflows/ci.yml:193"
+          }
+        ]
+      },
+      "what": "Installs Clang 22 with scan-build and the libraries of the static analysis job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "--no-install-recommends",
+        "clang-22",
+        "libclang-rt-22-dev",
+        "llvm-22"
+      ],
+      "platform": "linux",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:226",
+      "has": "clang-22 libclang-rt-22-dev llvm-22",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "wget",
+            "-qO",
+            "-",
+            "https://apt.llvm.org/llvm-snapshot.gpg.key",
+            "|",
+            "gpg",
+            "--dearmor",
+            "|",
+            "sudo",
+            "tee",
+            "/etc/apt/keyrings/llvm.gpg"
+          ],
+          "declared_in": ".github/workflows/ci.yml:221"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "apt-get",
+            "at": ".github/workflows/ci.yml:225"
+          }
+        ]
+      },
+      "what": "Installs Clang 22 with the sanitizer runtimes for the sanitizer job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "automake",
+        "pkg-config"
+      ],
+      "platform": "macos",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:253",
+      "has": "brew install automake pkg-config",
+      "also_in": [
+        ".github/workflows/ci.yml:276"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "brew",
+            "at": ".github/workflows/ci.yml:253"
+          }
+        ]
+      },
+      "what": "Installs Automake and pkg-config in the two macOS jobs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "installer",
+        "-verbose",
+        "-pkg",
+        "/Volumes/pcp-${pcp_version}/pcp-${pcp_version}.pkg",
+        "-target",
+        "/"
+      ],
+      "shell": true,
+      "platform": "macos",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:279",
+      "has": "sudo installer -verbose -pkg",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "curl",
+            "-f",
+            "-L",
+            "-O",
+            "https://github.com/performancecopilot/pcp/releases/download/$(echo ${pcp_version} | sed 's/-.*$//')/pcp-${pcp_version}.dmg"
+          ],
+          "declared_in": ".github/workflows/ci.yml:277"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "hdiutil",
+            "attach",
+            "pcp-${pcp_version}.dmg"
+          ],
+          "declared_in": ".github/workflows/ci.yml:278"
+        }
+      ],
+      "what": "Installs Performance Co-Pilot 7.0.3-1 on macOS for the pcp-htop build.",
+      "note": "pcp_version is a variable of the step, set on ci.yml:275.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "pkg",
+        "install",
+        "-y",
+        "gmake",
+        "autoconf",
+        "automake",
+        "ncurses",
+        "git",
+        "pcre2"
+      ],
+      "platform": "dragonflybsd",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:303",
+      "has": "pkg install -y gmake autoconf automake ncurses git pcre2",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pkg",
+            "update"
+          ],
+          "declared_in": ".github/workflows/ci.yml:301"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pkg",
+            "upgrade",
+            "-y"
+          ],
+          "declared_in": ".github/workflows/ci.yml:302"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "vmactions/dragonflybsd-vm@v1",
+            "at": ".github/workflows/ci.yml:296"
+          }
+        ]
+      },
+      "what": "Installs the build tools in the DragonFly BSD 6.4.2 virtual machine.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "pkg",
+        "install",
+        "-y",
+        "gmake",
+        "autoconf",
+        "automake",
+        "pkgconf",
+        "git",
+        "libunwind",
+        "gnulibiberty"
+      ],
+      "platform": "freebsd",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:327",
+      "has": "pkg install -y gmake autoconf automake pkgconf git libunwind gnulibiberty",
+      "needs": {
+        "tools": [
+          {
+            "name": "vmactions/freebsd-vm@v1",
+            "at": ".github/workflows/ci.yml:322"
+          }
+        ]
+      },
+      "what": "Installs the build tools and the backtrace libraries in the FreeBSD 15.0 virtual machine.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "pkgin",
+        "-y",
+        "install",
+        "autoconf",
+        "automake",
+        "libtool",
+        "ncurses",
+        "pkg-config",
+        "gmake",
+        "git"
+      ],
+      "platform": "netbsd",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:354",
+      "has": "pkgin -y install autoconf automake",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "/usr/sbin/pkg_add",
+            "pkgin"
+          ],
+          "declared_in": ".github/workflows/ci.yml:353"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "vmactions/netbsd-vm@v1",
+            "at": ".github/workflows/ci.yml:345"
+          }
+        ]
+      },
+      "what": "Installs the build tools in the NetBSD 10.1 virtual machine.",
+      "note": "The job is switched off by if: false (ci.yml:336).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "pkg_add",
+        "gmake",
+        "git"
+      ],
+      "platform": "openbsd",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:376",
+      "has": "pkg_add gmake git",
+      "needs": {
+        "tools": [
+          {
+            "name": "vmactions/openbsd-vm@v1",
+            "at": ".github/workflows/ci.yml:371"
+          }
+        ]
+      },
+      "what": "Installs GNU Make and Git in the OpenBSD 7.8 virtual machine.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "pkg_add",
+        "-v",
+        "autoconf-${autoconf_version_full}",
+        "automake-${automake_version_full}"
+      ],
+      "shell": true,
+      "platform": "openbsd",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:388",
+      "has": "pkg_add -v autoconf-${autoconf_version_full}",
+      "needs": {
+        "tools": [
+          {
+            "name": "vmactions/openbsd-vm@v1",
+            "at": ".github/workflows/ci.yml:371"
+          }
+        ]
+      },
+      "what": "Installs the newest Autoconf and Automake that OpenBSD packages.",
+      "note": "The two versions are the first of pkg_info -Q, read on ci.yml:380 and 384.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "pkg",
+        "install",
+        "gnu-make",
+        "autoconf",
+        "automake",
+        "ncurses",
+        "git",
+        "gcc"
+      ],
+      "platform": "solaris",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:412",
+      "has": "pkg install gnu-make autoconf automake ncurses git gcc",
+      "needs": {
+        "tools": [
+          {
+            "name": "vmactions/solaris-vm@v1",
+            "at": ".github/workflows/ci.yml:407"
+          }
+        ]
+      },
+      "what": "Installs the build tools in the Solaris 11.4 virtual machine.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "--no-install-recommends",
+        "libncursesw5-dev",
+        "libhwloc-dev",
+        "libnl-3-dev",
+        "libnl-genl-3-dev",
+        "libsensors-dev",
+        "libcap-dev"
+      ],
+      "platform": "linux",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql-analysis.yml:39",
+      "has": "libncursesw5-dev libhwloc-dev libnl-3-dev",
+      "needs": {
+        "tools": [
+          {
+            "name": "apt-get",
+            "at": ".github/workflows/codeql-analysis.yml:38"
+          }
+        ]
+      },
+      "what": "Installs the Linux libraries of the CodeQL build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "wget",
+        "-q",
+        "https://scan.coverity.com/download/linux64",
+        "--post-data",
+        "\"token=${TOKEN}&project=htop.dev\"",
+        "-O",
+        "coverity_tool.tgz"
+      ],
+      "shell": true,
+      "platform": "linux",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/coverity.yml:19",
+      "has": "wget -q https://scan.coverity.com/download/linux64",
+      "needs": {
+        "env": [
+          {
+            "name": "TOKEN",
+            "at": ".github/workflows/coverity.yml:24"
+          },
+          {
+            "name": "GITHUB_PATH",
+            "at": ".github/workflows/coverity.yml:22"
+          }
+        ]
+      },
+      "what": "Downloads the Coverity build tool beside the checkout; the next lines unpack it and add it to the path.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "'s/#define HAVE_FSTATAT 1/#undef HAVE_FSTATAT/g'",
+        "config.h"
+      ],
+      "shell": true,
+      "platform": "linux",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:30",
+      "has": "sed -i 's/#define HAVE_FSTATAT 1/#undef HAVE_FSTATAT/g' config.h",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./configure",
+            "--enable-werror",
+            "--enable-affinity",
+            "--disable-unicode",
+            "--disable-sensors"
+          ],
+          "declared_in": ".github/workflows/ci.yml:27"
+        }
+      ],
+      "what": "Switches off fstatat in the generated config.h, so that the minimal GCC job builds the fallback code.",
+      "note": "The same step does it for openat (line 31) and readlinkat (line 32).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "autoreconf",
+        "-i"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_release.yml:24",
+      "has": "autoreconf -i",
+      "needs": {
+        "tools": [
+          {
+            "name": "autoconf",
+            "at": "configure.ac:16"
+          },
+          {
+            "name": "automake",
+            "at": "configure.ac:25"
+          }
+        ]
+      },
+      "what": "Generates the configure script that the source archive of a release carries.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "./configure",
+        "--enable-pcp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "AGENTS.md:12",
+      "has": "./configure --enable-pcp",
+      "configured_in": "configure.ac:142",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./autogen.sh"
+          ],
+          "declared_in": "AGENTS.md:12"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "libpcp",
+            "at": "configure.ac:159"
+          }
+        ]
+      },
+      "what": "Configures the build of pcp-htop in place of htop.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "./configure",
+        "--prefix=/some/path"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:104",
+      "has": "./configure --prefix=/some/path",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./autogen.sh"
+          ],
+          "declared_in": "README.md:100"
+        }
+      ],
+      "what": "Configures an installation folder other than /usr/local; /some/path stands for the chosen folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "./configure",
+        "--disable-unicode"
+      ],
+      "platform": "netbsd",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "netbsd/README.md:19",
+      "has": "--disable-unicode",
+      "configured_in": "configure.ac:493",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./autogen.sh"
+          ],
+          "declared_in": "autogen.sh:2"
+        }
+      ],
+      "what": "Configures htop for the libcurses of NetBSD.",
+      "note": "--with-curses=curses (netbsd/README.md:20) also skips ncurses when both libraries are installed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "./configure",
+        "--host=$(uname -m)-none",
+        "--enable-werror",
+        "--enable-unicode"
+      ],
+      "shell": true,
+      "platform": "linux",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:172",
+      "has": "./configure --host=$(uname -m)-none --enable-werror --enable-unicode",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./autogen.sh"
+          ],
+          "declared_in": ".github/workflows/ci.yml:170"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CPPFLAGS",
+            "at": ".github/workflows/ci.yml:11"
+          }
+        ]
+      },
+      "what": "Configures the build as on a system htop does not support, which takes the unsupported/ backend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "./configure",
+        "--enable-unicode",
+        "--enable-werror"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:310",
+      "has": "./configure --enable-unicode --enable-werror",
+      "also_in": [
+        ".github/workflows/ci.yml:359",
+        ".github/workflows/ci.yml:395",
+        ".github/workflows/ci.yml:417"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./autogen.sh"
+          ],
+          "declared_in": ".github/workflows/ci.yml:309"
+        }
+      ],
+      "what": "Configures the DragonFly BSD, NetBSD, OpenBSD and Solaris builds in their virtual machines.",
+      "note": "Only the DragonFly BSD job sets CFLAGS and LDFLAGS first (ci.yml:307). The NetBSD job, line 359, is switched off (ci.yml:336).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "./configure",
+        "--enable-unicode",
+        "--enable-werror",
+        "--enable-backtrace",
+        "--enable-demangling"
+      ],
+      "platform": "freebsd",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:332",
+      "has": "./configure --enable-unicode --enable-werror --enable-backtrace --enable-demangling",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./autogen.sh"
+          ],
+          "declared_in": ".github/workflows/ci.yml:331"
+        }
+      ],
+      "what": "Configures the FreeBSD build with backtraces and symbol demangling.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "./configure",
+        "--enable-werror",
+        "--enable-unicode",
+        "--enable-hwloc",
+        "--enable-delayacct",
+        "--enable-sensors",
+        "--enable-capabilities"
+      ],
+      "platform": "linux",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/codeql-analysis.yml:45",
+      "has": "./configure --enable-werror --enable-unicode --enable-hwloc",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./autogen.sh"
+          ],
+          "declared_in": ".github/workflows/codeql-analysis.yml:42"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CPPFLAGS",
+            "at": ".github/workflows/codeql-analysis.yml:25"
+          }
+        ]
+      },
+      "what": "Configures the Linux build that CodeQL analyses.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "make",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:104",
+      "has": "make install",
+      "configured_in": "Makefile.am:2",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./autogen.sh"
+          ],
+          "declared_in": "autogen.sh:2"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./configure"
+          ],
+          "declared_in": "README.md:100"
+        }
+      ],
+      "what": "Builds what is missing and installs the program, the manual page, the desktop entry and the icons, by default under /usr/local.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "make",
+        "install"
+      ],
+      "platform": "freebsd",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".travis.yml:15",
+      "has": "sudo make install",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "-k"
+          ],
+          "declared_in": ".travis.yml:13"
+        }
+      ],
+      "what": "Installs htop on the FreeBSD machine of Travis CI, for the installcheck that follows.",
       "in_daodan": "not measured"
     },
     {
@@ -556,6 +1684,10 @@
       "from_docs": true,
       "declared_in": "README.md:100",
       "has": "./autogen.sh && ./configure && make",
+      "also_in": [
+        "AGENTS.md:9",
+        "AGENTS.md:15"
+      ],
       "configured_in": "Makefile.am:2",
       "before": [
         {
@@ -573,7 +1705,7 @@
           "declared_in": "README.md:100"
         }
       ],
-      "what": "Builds the configured htop or pcp-htop binary locally.",
+      "what": "Builds the configured htop or pcp-htop binary locally; after a code change make alone is enough (AGENTS.md:15).",
       "in_daodan": "not measured"
     },
     {
@@ -594,7 +1726,34 @@
         ".github/workflows/ci.yml:396",
         ".github/workflows/ci.yml:418"
       ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./autogen.sh"
+          ],
+          "declared_in": ".github/workflows/ci.yml:309"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./configure",
+            "--enable-unicode",
+            "--enable-werror"
+          ],
+          "declared_in": ".github/workflows/ci.yml:310"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "gmake",
+            "at": ".github/workflows/ci.yml:303"
+          }
+        ]
+      },
       "what": "Builds htop using GNU Make on DragonFlyBSD, FreeBSD, NetBSD, OpenBSD, and Solaris CI VMs.",
+      "note": "The NetBSD job, line 360, is switched off by if: false (ci.yml:336).",
       "in_daodan": "not measured"
     },
     {
@@ -660,6 +1819,34 @@
       "also_in": [
         ".github/workflows/ci.yml:64"
       ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./autogen.sh"
+          ],
+          "declared_in": ".github/workflows/ci.yml:25"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./configure",
+            "--enable-werror",
+            "--enable-affinity",
+            "--disable-unicode",
+            "--disable-sensors"
+          ],
+          "declared_in": ".github/workflows/ci.yml:27"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "-k"
+          ],
+          "declared_in": ".github/workflows/ci.yml:34"
+        }
+      ],
       "needs": {
         "env": [
           {
@@ -688,6 +1875,38 @@
       "also_in": [
         ".github/workflows/ci.yml:115"
       ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./autogen.sh"
+          ],
+          "declared_in": ".github/workflows/ci.yml:81"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./configure",
+            "--enable-werror",
+            "--enable-unicode",
+            "--enable-hwloc",
+            "--enable-delayacct",
+            "--enable-sensors",
+            "--enable-capabilities",
+            "--enable-backtrace",
+            "--enable-demangling"
+          ],
+          "declared_in": ".github/workflows/ci.yml:83"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "-k"
+          ],
+          "declared_in": ".github/workflows/ci.yml:85"
+        }
+      ],
       "needs": {
         "env": [
           {
@@ -711,7 +1930,24 @@
       "grade": "dichiarato",
       "declared_in": "Makefile.am:523",
       "has": "debug:",
-      "what": "Builds htop with -ggdb3 -Og debug symbols and disabled optimization flags.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./autogen.sh"
+          ],
+          "declared_in": "autogen.sh:2"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./configure"
+          ],
+          "declared_in": "README.md:100"
+        }
+      ],
+      "what": "Builds htop with -ggdb3 -Og after removing the -O level of CFLAGS.",
+      "note": "configure --enable-debug (README.md:137) is the other switch: it keeps the asserts, which are compiled out otherwise (configure.ac:1756).",
       "in_daodan": "not measured"
     },
     {
@@ -726,6 +1962,22 @@
       "grade": "dichiarato",
       "declared_in": "Makefile.am:520",
       "has": "profile:",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./autogen.sh"
+          ],
+          "declared_in": "autogen.sh:2"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./configure"
+          ],
+          "declared_in": "README.md:100"
+        }
+      ],
       "what": "Builds htop with gprof profiling instrumentation (-pg -O2 -DNDEBUG).",
       "in_daodan": "not measured"
     },
@@ -744,7 +1996,239 @@
       "also_in": [
         "test_spec.lua:28"
       ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./autogen.sh"
+          ],
+          "declared_in": "autogen.sh:2"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./configure"
+          ],
+          "declared_in": "README.md:100"
+        }
+      ],
       "what": "Builds htop with gcov coverage instrumentation (-fprofile-arcs -ftest-coverage -lgcov).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "make",
+        "distcheck",
+        "DISTCHECK_CONFIGURE_FLAGS='--enable-static --enable-werror --enable-unicode --disable-hwloc --disable-delayacct --enable-sensors --enable-capabilities'"
+      ],
+      "shell": true,
+      "platform": "linux",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:138",
+      "has": "make distcheck DISTCHECK_CONFIGURE_FLAGS='--enable-static",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./autogen.sh"
+          ],
+          "declared_in": ".github/workflows/ci.yml:132"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./configure",
+            "--enable-static",
+            "--enable-werror",
+            "--enable-unicode",
+            "--disable-hwloc",
+            "--disable-delayacct",
+            "--enable-sensors",
+            "--enable-capabilities"
+          ],
+          "declared_in": ".github/workflows/ci.yml:134"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "-k"
+          ],
+          "declared_in": ".github/workflows/ci.yml:136"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DISTCHECK_CONFIGURE_FLAGS",
+            "at": ".github/workflows/ci.yml:138"
+          }
+        ]
+      },
+      "what": "Packs the source archive, then builds, installs and removes a static htop from it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "make",
+        "distcheck",
+        "DISTCHECK_CONFIGURE_FLAGS=\"--enable-werror\""
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:261",
+      "has": "make distcheck DISTCHECK_CONFIGURE_FLAGS=\"--enable-werror\"",
+      "also_in": [
+        ".travis.yml:14"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./autogen.sh"
+          ],
+          "declared_in": ".github/workflows/ci.yml:255"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./configure",
+            "--enable-werror"
+          ],
+          "declared_in": ".github/workflows/ci.yml:257"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "-k"
+          ],
+          "declared_in": ".github/workflows/ci.yml:259"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DISTCHECK_CONFIGURE_FLAGS",
+            "at": ".github/workflows/ci.yml:261"
+          }
+        ]
+      },
+      "what": "Packs the source archive, then builds, installs and removes htop from it, on macOS and on FreeBSD in Travis CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "make"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "AGENTS.md:12",
+      "has": "./autogen.sh && ./configure --enable-pcp && make",
+      "configured_in": "Makefile.am:5",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./autogen.sh"
+          ],
+          "declared_in": "AGENTS.md:12"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./configure",
+            "--enable-pcp"
+          ],
+          "declared_in": "AGENTS.md:12"
+        }
+      ],
+      "what": "Builds the pcp-htop binary, over the Performance Co-Pilot library.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "cov-build",
+        "--dir",
+        "cov-int",
+        "make"
+      ],
+      "platform": "linux",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/coverity.yml:33",
+      "has": "cov-build --dir cov-int make",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./autogen.sh"
+          ],
+          "declared_in": ".github/workflows/coverity.yml:27"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./configure"
+          ],
+          "declared_in": ".github/workflows/coverity.yml:30"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cov-build",
+            "at": ".github/workflows/coverity.yml:19"
+          }
+        ]
+      },
+      "what": "Builds htop under the Coverity capture tool, which records the compilation in cov-int for the scan.",
+      "note": "The next step packs cov-int and sends it to Coverity Scan (coverity.yml:37-43); it publishes nothing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "htop",
+      "root": ".",
+      "argv": [
+        "tar",
+        "cJf",
+        "$TARBALL",
+        "$PKGNAME"
+      ],
+      "shell": true,
+      "platform": "linux",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_release.yml:29",
+      "has": "tar cJf $TARBALL $PKGNAME",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "autoreconf",
+            "-i"
+          ],
+          "declared_in": ".github/workflows/build_release.yml:24"
+        }
+      ],
+      "what": "Packs the checkout with the generated configure script as htop-<tag>.tar.xz, the source archive of the release.",
+      "note": "The next line writes its SHA-256 beside it (build_release.yml:30). The names come from the tag of the release event (lines 21-28).",
       "in_daodan": "not measured"
     },
     {
@@ -954,6 +2438,12 @@
             "name": "UBSAN_OPTIONS",
             "at": ".github/workflows/ci.yml:209"
           }
+        ],
+        "files": [
+          {
+            "name": ".github/workflows/htoprc",
+            "at": ".github/workflows/ci.yml:211"
+          }
         ]
       },
       "what": "Runs the sanitized htop TUI in tree view for 5 iterations.",
@@ -1028,6 +2518,12 @@
             "name": "UBSAN_OPTIONS",
             "at": ".github/workflows/ci.yml:209"
           }
+        ],
+        "files": [
+          {
+            "name": ".github/workflows/htoprc",
+            "at": ".github/workflows/ci.yml:211"
+          }
         ]
       },
       "what": "Stress-tests 50 rapid refresh cycles (0.1s delay) under ASan and UBSan.",
@@ -1047,6 +2543,26 @@
       "grade": "dichiarato",
       "declared_in": ".travis.yml:16",
       "has": "make installcheck",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "-k"
+          ],
+          "declared_in": ".travis.yml:13"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "make",
+            "install"
+          ],
+          "declared_in": ".travis.yml:15"
+        }
+      ],
+      "configured_in": "configure.ac:25",
       "what": "Runs Automake std-options installcheck (--help and --version verification) on installed binaries.",
       "in_daodan": "not measured"
     },
@@ -1066,9 +2582,26 @@
       "grade": "dichiarato",
       "declared_in": "test_spec.lua:193",
       "has": "describe(\"htop test suite\"",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./autogen.sh"
+          ],
+          "declared_in": "autogen.sh:2"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./configure"
+          ],
+          "declared_in": "README.md:100"
+        }
+      ],
       "evidence": [
         "test_spec.lua:193",
-        "test_spec.lua:36"
+        "test_spec.lua:36",
+        "test_spec.lua:220"
       ],
       "needs": {
         "tools": [
@@ -1087,6 +2620,12 @@
           {
             "name": "rote",
             "at": "test_spec.lua:13"
+          }
+        ],
+        "files": [
+          {
+            "name": "default.htoprc",
+            "at": "test_spec.lua:35"
           }
         ]
       },
@@ -1123,8 +2662,15 @@
       ],
       "interactive": true,
       "port": null,
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Makefile.am:2",
+      "has": "bin_PROGRAMS = htop",
+      "evidence": [
+        ".github/workflows/ci.yml:238",
+        "test_spec.lua:36",
+        "scripts/run_valgrind.sh:6"
+      ],
       "before": [
         {
           "root": ".",
@@ -1148,13 +2694,8 @@
           "declared_in": "README.md:100"
         }
       ],
-      "rests_on": [
-        "htop.c:16",
-        "Makefile.am:2",
-        "README.md:100"
-      ],
-      "why": "No task file declares a local uninstalled run; after Autotools build, ./htop launches the interactive TUI from the project root.",
-      "what": "Starts the locally built htop TUI binary.",
+      "what": "Starts the htop TUI just built, from the project folder, without installing it.",
+      "note": "Automake leaves the program of bin_PROGRAMS in the folder where make ran; CI, the busted suite and the Valgrind script start it there.",
       "in_daodan": "not measured"
     },
     {
@@ -1171,15 +2712,21 @@
       },
       "interactive": true,
       "port": null,
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "pcp/PCPDynamicColumn.c:222",
+      "has": "PCP_HTOP_DIR=./pcp ./pcp-htop",
+      "also_in": [
+        "pcp/PCPDynamicMeter.c:267",
+        "pcp/PCPDynamicScreen.c:309"
+      ],
       "before": [
         {
           "root": ".",
           "argv": [
             "./autogen.sh"
           ],
-          "declared_in": "autogen.sh:2"
+          "declared_in": "AGENTS.md:12"
         },
         {
           "root": ".",
@@ -1187,14 +2734,14 @@
             "./configure",
             "--enable-pcp"
           ],
-          "declared_in": "configure.ac:142"
+          "declared_in": "AGENTS.md:12"
         },
         {
           "root": ".",
           "argv": [
             "make"
           ],
-          "declared_in": "README.md:100"
+          "declared_in": "AGENTS.md:12"
         }
       ],
       "needs": {
@@ -1211,30 +2758,24 @@
           }
         ]
       },
-      "rests_on": [
-        "pcp-htop.c:19",
-        "Makefile.am:5",
-        "configure.ac:142",
-        "pcp/PCPDynamicColumn.c:222"
-      ],
-      "why": "pcp-htop is built when --enable-pcp is passed to configure, and source comments show running it locally with PCP_HTOP_DIR=./pcp.",
-      "what": "Starts the Performance Co-Pilot pcp-htop TUI with bundled dynamic columns, meters, and screens.",
+      "what": "Starts the pcp-htop TUI just built with the columns, meters and screens of the source tree.",
+      "note": "The command is written in a comment as the developer path. With no --host and no pmcd that answers, it falls back to a local PCP context (pcp/Platform.c:376).",
       "in_daodan": "not measured"
     },
     {
-      "kind": "starts",
-      "unit": null,
-      "whole_system": true,
+      "kind": "debug",
+      "unit": "htop",
       "interface": "htop TUI",
       "surface": "tui",
       "root": ".",
       "argv": [
-        "./htop"
+        "./scripts/run_valgrind.sh"
       ],
       "interactive": true,
-      "port": null,
-      "source": "proposal",
-      "grade": "proposto",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/run_valgrind.sh:1",
+      "has": "#!/bin/sh",
       "before": [
         {
           "root": ".",
@@ -1258,29 +2799,6 @@
           "declared_in": "README.md:100"
         }
       ],
-      "rests_on": [
-        "htop.c:16",
-        "Makefile.am:2",
-        "README.md:100"
-      ],
-      "why": "htop is a standalone terminal binary requiring no companion backend services to run.",
-      "what": "Starts the complete htop TUI application after building from source.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "debug",
-      "unit": "htop",
-      "interface": "htop TUI",
-      "surface": "tui",
-      "root": ".",
-      "argv": [
-        "./scripts/run_valgrind.sh"
-      ],
-      "interactive": true,
-      "source": "project",
-      "grade": "dichiarato",
-      "declared_in": "scripts/run_valgrind.sh:1",
-      "has": "#!/bin/sh",
       "needs": {
         "tools": [
           {
@@ -1322,6 +2840,29 @@
       "declared_in": "scripts/run_valgrind.sh:6",
       "has": "valgrind --leak-check=full",
       "inside": "scripts/run_valgrind.sh",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./autogen.sh"
+          ],
+          "declared_in": "autogen.sh:2"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./configure"
+          ],
+          "declared_in": "README.md:100"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make"
+          ],
+          "declared_in": "README.md:100"
+        }
+      ],
       "needs": {
         "tools": [
           {
@@ -1346,13 +2887,44 @@
       "argv": [],
       "launcher": {
         "tool": "github-actions",
-        "type": "actions/upload-release-asset@v1"
+        "type": "actions/upload-release-asset@v1",
+        "job": "build",
+        "step": 3
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build_release.yml:34",
       "has": "actions/upload-release-asset@v1",
-      "what": "Publish the release assets on GitHub.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "autoreconf",
+            "-i"
+          ],
+          "declared_in": ".github/workflows/build_release.yml:24"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "tar",
+            "cJf",
+            "$TARBALL",
+            "$PKGNAME"
+          ],
+          "declared_in": ".github/workflows/build_release.yml:29"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/build_release.yml:36"
+          }
+        ]
+      },
+      "what": "Publishes the source archive htop-<tag>.tar.xz as an asset of the GitHub release that started the workflow.",
+      "note": "The workflow runs when a release is created on GitHub (build_release.yml:7); no file of the project creates the release itself.",
       "in_daodan": "not measured"
     },
     {
@@ -1370,7 +2942,43 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/build_release.yml:44",
       "has": "actions/upload-release-asset@v1",
-      "what": "Upload a GitHub release asset.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "autoreconf",
+            "-i"
+          ],
+          "declared_in": ".github/workflows/build_release.yml:24"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "tar",
+            "cJf",
+            "$TARBALL",
+            "$PKGNAME"
+          ],
+          "declared_in": ".github/workflows/build_release.yml:29"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sha256sum",
+            "$TARBALL"
+          ],
+          "declared_in": ".github/workflows/build_release.yml:30"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/build_release.yml:46"
+          }
+        ]
+      },
+      "what": "Publishes the SHA-256 file of the source archive as an asset of the same GitHub release.",
       "in_daodan": "not measured"
     }
   ],
@@ -1572,6 +3180,75 @@
       "what": "Developer override directory scanned first by pcp-htop for columns/, meters/, and screens/ INI files."
     },
     {
+      "name": "PCP_SHARE_DIR",
+      "secret": false,
+      "units": [
+        "htop"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "pcp/PCPDynamicColumn.c:207",
+        "pcp/PCPDynamicMeter.c:252",
+        "pcp/PCPDynamicScreen.c:300"
+      ],
+      "required": false,
+      "feature": "PCP dynamic extensions",
+      "default_in": null,
+      "set_in": [],
+      "what": "Shared data folder of Performance Co-Pilot, asked to pmGetConfig of libpcp, which takes the environment first and then pcp.conf; pcp-htop reads its columns, meters and screens below it."
+    },
+    {
+      "name": "PCP_SYSCONF_DIR",
+      "secret": false,
+      "units": [
+        "htop"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "pcp/PCPDynamicColumn.c:208",
+        "pcp/PCPDynamicMeter.c:253",
+        "pcp/PCPDynamicScreen.c:301"
+      ],
+      "required": false,
+      "feature": "PCP dynamic extensions",
+      "default_in": null,
+      "set_in": [],
+      "what": "Configuration folder of Performance Co-Pilot, asked to pmGetConfig of libpcp, which takes the environment first and then pcp.conf; pcp-htop reads its columns, meters and screens below it."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "units": [
+        "htop"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": [
+        "OpenFilesScreen.c:134",
+        "TraceScreen.c:96",
+        "TraceScreen.c:102",
+        "linux/OpenRCMeter.c:76",
+        "linux/SystemdMeter.c:242"
+      ],
+      "required": false,
+      "feature": "open files, trace and service meters",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:350",
+          "how": "literal"
+        }
+      ],
+      "what": "Folders where htop looks for lsof, truss or strace, rc-status and systemctl when a screen or a meter runs them. The NetBSD job of CI, now switched off, adds the pkgsrc folders before it installs the build tools."
+    },
+    {
       "name": "VISUALDELAY",
       "secret": false,
       "units": [
@@ -1648,6 +3325,76 @@
       "what": "Search directory baked into LIBNL3_LIBDIR for runtime dlopen of libnl-3."
     },
     {
+      "name": "LIBUNWIND_CFLAGS",
+      "secret": false,
+      "units": [
+        "htop"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "configure.ac:1074",
+        "configure.ac:1116"
+      ],
+      "required": false,
+      "feature": "backtraces",
+      "default_in": null,
+      "set_in": [],
+      "what": "Compiler flags for libunwind, in place of those pkg-config gives."
+    },
+    {
+      "name": "LIBUNWIND_LIBS",
+      "secret": false,
+      "units": [
+        "htop"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "configure.ac:1053",
+        "configure.ac:1105"
+      ],
+      "required": false,
+      "feature": "backtraces",
+      "default_in": null,
+      "set_in": [],
+      "what": "Linker flags for libunwind, in place of those pkg-config gives."
+    },
+    {
+      "name": "HWLOC_CFLAGS",
+      "secret": false,
+      "units": [
+        "htop"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "configure.ac:1458",
+      "required": false,
+      "feature": "hwloc affinity (--enable-hwloc)",
+      "default_in": null,
+      "set_in": [],
+      "what": "Compiler flags for hwloc, in place of those pkg-config gives."
+    },
+    {
+      "name": "HWLOC_LIBS",
+      "secret": false,
+      "units": [
+        "htop"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "configure.ac:1459",
+      "required": false,
+      "feature": "hwloc affinity (--enable-hwloc)",
+      "default_in": null,
+      "set_in": [],
+      "what": "Linker flags for hwloc, in place of those pkg-config gives."
+    },
+    {
       "name": "PKG_CONFIG",
       "secret": false,
       "units": [
@@ -1683,13 +3430,38 @@
         },
         {
           "where": "ci",
+          "at": ".github/workflows/ci.yml:92",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:179",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:205",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
           "at": ".github/workflows/ci.yml:247",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:266",
           "how": "literal"
         },
         {
           "where": "script",
           "at": "iwyu/run_iwyu.sh:13",
           "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "iwyu/run_iwyu.sh:15",
+          "how": "variable"
         }
       ],
       "what": "C99 compiler executable used by configure and make."
@@ -1754,6 +3526,16 @@
           "where": "ci",
           "at": ".github/workflows/ci.yml:267",
           "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:308",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "iwyu/run_iwyu.sh:15",
+          "how": "literal"
         }
       ],
       "what": "C compiler flags (used in CI for LTO and ASan/UBSan builds)."
@@ -1791,9 +3573,33 @@
           "where": "ci",
           "at": ".github/workflows/ci.yml:268",
           "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:307",
+          "how": "literal"
         }
       ],
       "what": "Linker flags passed to configure and make."
+    },
+    {
+      "name": "LIBS",
+      "secret": false,
+      "units": [
+        "htop"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        "configure.ac:549",
+        "configure.ac:551"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Extra libraries for the linker, kept beside those configure finds."
     },
     {
       "name": "FORCE_MAKE_DIST",
@@ -1802,13 +3608,13 @@
         "htop"
       ],
       "used_for": [
-        "release"
+        "builds"
       ],
       "read_in": "Makefile.am:533",
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Bypasses the dist-hook error when configure was generated without pkg.m4."
+      "what": "When set, make dist and make distcheck go on even if configure was generated without pkg.m4."
     },
     {
       "name": "DISTCHECK_CONFIGURE_FLAGS",
@@ -1833,7 +3639,27 @@
         },
         {
           "where": "ci",
+          "at": ".github/workflows/ci.yml:64",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
           "at": ".github/workflows/ci.yml:87",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:115",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:138",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:261",
           "how": "literal"
         },
         {
@@ -1842,7 +3668,7 @@
           "how": "literal"
         }
       ],
-      "what": "Configure flags forwarded into Automake make distcheck."
+      "what": "Configure flags that make distcheck gives to its own build; a make variable set on the command line."
     },
     {
       "name": "ASAN_OPTIONS",
@@ -1853,7 +3679,12 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/ci.yml:208",
+      "read_in": [
+        ".github/workflows/ci.yml:236",
+        ".github/workflows/ci.yml:238",
+        ".github/workflows/ci.yml:240",
+        ".github/workflows/ci.yml:242"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1863,7 +3694,7 @@
           "how": "literal"
         }
       ],
-      "what": "AddressSanitizer runtime check options during CI smoke tests."
+      "what": "Options of the AddressSanitizer runtime linked into the CI binary, which reads them when ./htop starts."
     },
     {
       "name": "UBSAN_OPTIONS",
@@ -1874,7 +3705,12 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/ci.yml:209",
+      "read_in": [
+        ".github/workflows/ci.yml:236",
+        ".github/workflows/ci.yml:238",
+        ".github/workflows/ci.yml:240",
+        ".github/workflows/ci.yml:242"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1884,7 +3720,7 @@
           "how": "literal"
         }
       ],
-      "what": "UndefinedBehaviorSanitizer runtime check options during CI smoke tests."
+      "what": "Options of the UndefinedBehaviorSanitizer runtime linked into the CI binary, which reads them when ./htop starts."
     },
     {
       "name": "IWYU",
@@ -1908,7 +3744,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".github/workflows/ci.yml:389",
+      "read_in": ".github/workflows/ci.yml:394",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1918,7 +3754,7 @@
           "how": "variable"
         }
       ],
-      "what": "Selects the autoconf meta-wrapper version on OpenBSD CI."
+      "what": "Autoconf version that the OpenBSD wrapper of autoreconf reads when ./autogen.sh runs in CI."
     },
     {
       "name": "AUTOMAKE_VERSION",
@@ -1927,7 +3763,7 @@
       "used_for": [
         "prepares"
       ],
-      "read_in": ".github/workflows/ci.yml:392",
+      "read_in": ".github/workflows/ci.yml:394",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1937,7 +3773,26 @@
           "how": "variable"
         }
       ],
-      "what": "Selects the automake meta-wrapper version on OpenBSD CI."
+      "what": "Automake version that the OpenBSD wrapper of automake reads when ./autogen.sh runs in CI."
+    },
+    {
+      "name": "PKG_PATH",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".github/workflows/ci.yml:353",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:351",
+          "how": "literal"
+        }
+      ],
+      "what": "Address of the NetBSD packages that pkg_add reads, in the NetBSD job, now switched off (ci.yml:336)."
     },
     {
       "name": "COVERITY_TOKEN",
@@ -1964,7 +3819,60 @@
           "how": "secret"
         }
       ],
-      "what": "GitHub Actions secret authenticating Coverity Scan tool download and tarball upload."
+      "what": "Repository secret of the Coverity Scan project; the workflow hands it to its steps as TOKEN."
+    },
+    {
+      "name": "TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/coverity.yml:19",
+        ".github/workflows/coverity.yml:39"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/coverity.yml:24",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/coverity.yml:45",
+          "how": "secret"
+        }
+      ],
+      "what": "The Coverity Scan token as the download and the upload read it, set from the secret COVERITY_TOKEN."
+    },
+    {
+      "name": "GITHUB_SHA",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/coverity.yml:42",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Commit of the run, given by GitHub Actions, sent to Coverity Scan as the version."
+    },
+    {
+      "name": "GITHUB_PATH",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".github/workflows/coverity.yml:22",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the GitHub runner that puts the Coverity tool on the path of the next steps."
     },
     {
       "name": "GITHUB_TOKEN",
@@ -2000,7 +3908,7 @@
       "class": "no_unit_tests",
       "unit": "htop",
       "what": "no C unit test suite is declared in Makefile.am or CI",
-      "why": "Makefile.am defines no check_PROGRAMS or TESTS targets; automated verification consists of CI sanitizer smoke runs (./htop -h/-n) and the Lua busted PTY suite test_spec.lua."
+      "why": "Makefile.am has no check_PROGRAMS and no TESTS, so make check and the check inside make distcheck run no test; what is automated is the sanitizer run of ./htop in CI, make installcheck and the busted suite test_spec.lua. TESTPLAN is a list of steps to do by hand."
     },
     {
       "class": "no_ui_tests",
@@ -2012,25 +3920,31 @@
       "class": "no_debug",
       "unit": "htop",
       "what": "no debug launcher is declared for pcp-htop",
-      "why": "scripts/run_valgrind.sh targets only ../htop, and no gdb/lldb configuration is committed for pcp-htop."
+      "why": "scripts/run_valgrind.sh starts only ../htop and no debugger configuration is in the repository (.gitignore:59-60 leaves .idea and .vscode out). make debug and configure --enable-debug also apply to a build with --enable-pcp, but nothing starts it under a debugger."
     },
     {
       "class": "other_kind",
       "unit": "htop",
-      "what": "make install (README.md:104, .travis.yml:15), make cppcheck (Makefile.am:529), make lcov (Makefile.am:545), make target (Makefile.am:517), ./check-pcp-style.sh (.github/workflows/ci.yml:436), ./iwyu/run_iwyu.sh (iwyu/run_iwyu.sh:15), git diff-tree --check (.github/workflows/ci.yml:427), cov-build (.github/workflows/coverity.yml:33), and release tarball packaging (.github/workflows/build_release.yml:24)",
-      "why": "Installation, static linting, coverage report generation, Coverity submission, and release archiving are outside the five command kinds."
+      "what": "make cppcheck (Makefile.am:529), make lcov (Makefile.am:545), make target (Makefile.am:517), ./check-pcp-style.sh (.github/workflows/ci.yml:436), ./iwyu/run_iwyu.sh (iwyu/run_iwyu.sh:15), git diff-tree --check (.github/workflows/ci.yml:427), the CodeQL analysis (.github/workflows/codeql-analysis.yml:51) and the submission to Coverity Scan (.github/workflows/coverity.yml:38)",
+      "why": "Static analysis, style checks, a coverage report, a listing of the sources and an upload to an analysis service neither prepare, build, start, test, debug nor publish htop."
     },
     {
       "class": "not_established",
       "unit": "htop",
-      "what": "default.htoprc required by test_spec.lua:35 and libpcp-internal PCP_* environment variables",
-      "why": "test_spec.lua copies ./default.htoprc which does not exist in the repository checkout, and pcp-htop.c:31 delegates PMAPI environment variable parsing to external libpcp (pmGetOptions)."
+      "what": "whether busted test_spec.lua still runs: it copies ./default.htoprc (test_spec.lua:35), which is not a file of the repository",
+      "why": "git ls-files and a search for default.htoprc find only that line, no CI job runs the suite and no document says where the file comes from; without it htop starts with its defaults, and only a run can tell whether the checks still pass."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "htop",
+      "what": "the environment variables that libraries read by themselves: the options of libpcp in pcp-htop, the time zone, and the terminal database of ncurses",
+      "why": "pcp-htop.c:30-31 lets pmGetOptions of libpcp take its options from the environment, localtime_r (DateTimeMeter.c:36) and ncurses read their own; no source of the project writes those names."
     },
     {
       "class": "no_login",
       "unit": "htop",
       "what": "htop and pcp-htop have no application login",
-      "why": "Both binaries are local POSIX terminal programs relying on operating-system user permissions (and optional Linux capability dropping via --drop-capabilities); no authentication screen exists."
+      "why": "Both programs are local terminal programs that act with the rights of the user who starts them (optionally fewer, with --drop-capabilities); no code asks for credentials. pcp-htop --host gives the address to pmNewContext of libpcp (pcp/Platform.c:374), and any authentication of the remote pmcd belongs to that library."
     }
   ]
 }

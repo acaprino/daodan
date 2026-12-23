@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "whisper-webui",
   "commit": "c3bb3b18e959826b28b1192486a8d5b361b6a4e0",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -57,12 +57,6 @@
         }
       ],
       "needs": {
-        "env": [
-          {
-            "name": "DEEPL_API_KEY",
-            "at": ".github/workflows/ci.yml:23"
-          }
-        ],
         "tools": [
           {
             "name": "python",
@@ -143,10 +137,6 @@
           {
             "name": "TEST_ENV",
             "at": ".github/workflows/ci.yml:52"
-          },
-          {
-            "name": "DEEPL_API_KEY",
-            "at": ".github/workflows/ci.yml:51"
           }
         ],
         "tools": [
@@ -165,7 +155,7 @@
         ]
       },
       "what": "Runs the FastAPI backend pytest suite against TestClient for transcription, VAD, BGM separation, and task polling endpoints.",
-      "note": "TEST_ENV=true causes load_server_config to rewrite backend/configs/config.yaml to tiny/float32; BGM separation test skips without CUDA.",
+      "note": "TEST_ENV=true causes load_server_config to rewrite backend/configs/config.yaml to tiny/float32; BGM separation test skips without CUDA. The job also sets DEEPL_API_KEY, which no test of backend/tests reads.",
       "in_daodan": "not measured"
     },
     {
@@ -273,7 +263,42 @@
         ]
       },
       "what": "Creates a local venv and installs requirements.txt on Unix systems.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:97"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/ci.yml:90"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "install",
+            "-y",
+            "git",
+            "ffmpeg"
+          ],
+          "declared_in": ".github/workflows/ci.yml:90"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "chmod",
+            "+x",
+            "./Install.sh"
+          ],
+          "declared_in": ".github/workflows/ci.yml:94"
+        }
+      ]
     },
     {
       "kind": "prepares",
@@ -304,11 +329,82 @@
           {
             "name": "python",
             "at": "Install.sh:5"
+          },
+          {
+            "name": "git",
+            "at": "requirements.txt:15"
           }
         ]
       },
       "what": "Installs Python packages from requirements.txt inside the virtual environment.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "venv",
+            "venv"
+          ],
+          "declared_in": "Install.sh:5"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "source",
+            "venv/bin/activate"
+          ],
+          "declared_in": "Install.sh:8"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "-U",
+            "pip"
+          ],
+          "declared_in": "Install.sh:10"
+        }
+      ],
+      "note": "Create the environment only if absent, then activate it in the same shell before upgrading pip and installing VCS dependencies (Install.sh:8, Install.bat:9)."
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "Install.bat"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:97",
+      "has": "install.bat",
+      "needs": {
+        "files": [
+          {
+            "name": "requirements.txt",
+            "at": "Install.bat:12"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": "Install.bat:5"
+          },
+          {
+            "name": "git",
+            "at": "requirements.txt:15"
+          }
+        ]
+      },
+      "what": "Creates a local venv, upgrades pip and installs requirements.txt on Windows.",
+      "in_daodan": "not measured",
+      "note": "Create the environment only if absent, then activate it in the same shell before upgrading pip and installing VCS dependencies (Install.sh:8, Install.bat:9)."
     },
     {
       "kind": "prepares",
@@ -345,7 +441,28 @@
         ]
       },
       "what": "Installs upgraded Web UI Python dependencies inside the builder container venv.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python3",
+            "-m",
+            "venv",
+            "venv"
+          ],
+          "declared_in": "Dockerfile:12"
+        },
+        {
+          "root": ".",
+          "argv": [
+            ".",
+            "venv/bin/activate"
+          ],
+          "declared_in": "Dockerfile:13"
+        }
+      ],
+      "note": "In the image it runs in /Whisper-WebUI (Dockerfile:8)."
     },
     {
       "kind": "prepares",
@@ -386,7 +503,20 @@
         ]
       },
       "what": "Installs upgraded backend and shared Python dependencies inside the backend builder container venv.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python3",
+            "-m",
+            "venv",
+            "venv"
+          ],
+          "declared_in": "backend/Dockerfile:13"
+        }
+      ],
+      "note": "In the image it runs in /Whisper-WebUI (backend/Dockerfile:8)."
     },
     {
       "kind": "prepares",
@@ -412,6 +542,163 @@
         ]
       },
       "what": "Installs FastAPI backend and shared Web UI dependencies locally from the repository root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "git+https://github.com/jhj0517/jhj0517-whisper.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "notebook/whisper-webui.ipynb:54",
+      "has": "pip install git+https://github.com/jhj0517/jhj0517-whisper.git",
+      "what": "Installs git+https://github.com/jhj0517/jhj0517-whisper.git in the Colab runtime.",
+      "note": "A line of the notebook's install cell, which first clones the repository and enters its folder (lines 52 and 53); the notebook does not read requirements.txt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "faster-whisper==1.1.1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "notebook/whisper-webui.ipynb:55",
+      "has": "pip install faster-whisper==1.1.1",
+      "what": "Installs faster-whisper==1.1.1 in the Colab runtime.",
+      "note": "A line of the notebook's install cell, which first clones the repository and enters its folder (lines 52 and 53); the notebook does not read requirements.txt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "gradio==5.29.0"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "notebook/whisper-webui.ipynb:56",
+      "has": "pip install gradio==5.29.0",
+      "what": "Installs gradio==5.29.0 in the Colab runtime.",
+      "note": "A line of the notebook's install cell, which first clones the repository and enters its folder (lines 52 and 53); the notebook does not read requirements.txt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "gradio-i18n==0.3.1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "notebook/whisper-webui.ipynb:57",
+      "has": "pip install gradio-i18n==0.3.1",
+      "what": "Installs gradio-i18n==0.3.1 in the Colab runtime.",
+      "note": "A line of the notebook's install cell, which first clones the repository and enters its folder (lines 52 and 53); the notebook does not read requirements.txt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "git+https://github.com/JuanBindez/pytubefix.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "notebook/whisper-webui.ipynb:59",
+      "has": "pip install git+https://github.com/JuanBindez/pytubefix.git",
+      "what": "Installs git+https://github.com/JuanBindez/pytubefix.git in the Colab runtime.",
+      "note": "A line of the notebook's install cell, which first clones the repository and enters its folder (lines 52 and 53); the notebook does not read requirements.txt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "pyannote.audio==3.3.1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "notebook/whisper-webui.ipynb:60",
+      "has": "pip install pyannote.audio==3.3.1",
+      "what": "Installs pyannote.audio==3.3.1 in the Colab runtime.",
+      "note": "A line of the notebook's install cell, which first clones the repository and enters its folder (lines 52 and 53); the notebook does not read requirements.txt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "git+https://github.com/jhj0517/ultimatevocalremover_api.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "notebook/whisper-webui.ipynb:61",
+      "has": "pip install git+https://github.com/jhj0517/ultimatevocalremover_api.git",
+      "what": "Installs git+https://github.com/jhj0517/ultimatevocalremover_api.git in the Colab runtime.",
+      "note": "A line of the notebook's install cell, which first clones the repository and enters its folder (lines 52 and 53); the notebook does not read requirements.txt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "git+https://github.com/jhj0517/gradio-i18n.git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "notebook/whisper-webui.ipynb:62",
+      "has": "pip install git+https://github.com/jhj0517/gradio-i18n.git",
+      "what": "Installs git+https://github.com/jhj0517/gradio-i18n.git in the Colab runtime.",
+      "note": "A line of the notebook's install cell, which first clones the repository and enters its folder (lines 52 and 53); the notebook does not read requirements.txt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "torch==2.8.0",
+        "torchvision==0.23.0",
+        "torchaudio==2.8.0",
+        "--index-url",
+        "https://download.pytorch.org/whl/cu126"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "notebook/whisper-webui.ipynb:65",
+      "has": "pip install torch==2.8.0 torchvision==0.23.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cu126",
+      "what": "Installs torch==2.8.0, torchvision==0.23.0, torchaudio==2.8.0 in the Colab runtime from the PyTorch CUDA 12.6 index.",
+      "note": "A line of the notebook's install cell, which first clones the repository and enters its folder (lines 52 and 53); the notebook does not read requirements.txt.",
       "in_daodan": "not measured"
     },
     {
@@ -565,7 +852,8 @@
         ]
       },
       "what": "Starts the Gradio Web UI bound to 0.0.0.0:7860 as configured in docker-compose.yaml.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "In the image it runs in /Whisper-WebUI (Dockerfile:23)."
     },
     {
       "kind": "starts",
@@ -628,7 +916,11 @@
         ]
       },
       "what": "Starts the Gradio Web UI with default host and port settings.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:98"
+      ],
+      "note": "In the image it runs in /Whisper-WebUI (Dockerfile:23)."
     },
     {
       "kind": "starts",
@@ -653,7 +945,22 @@
         ]
       },
       "what": "Activates venv and launches the Gradio Web UI on Unix systems.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:98"
+      ],
+      "note": "The CI runs it under timeout 60s and ignores its exit code.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "chmod",
+            "+x",
+            "./start-webui.sh"
+          ],
+          "declared_in": ".github/workflows/ci.yml:99"
+        }
+      ]
     },
     {
       "kind": "starts",
@@ -683,6 +990,39 @@
       },
       "what": "The line of start-webui.sh that starts app.py forwarding CLI arguments.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Web UI",
+      "root": ".",
+      "argv": [
+        "start-webui.bat"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:98",
+      "has": "start-webui.bat",
+      "port": null,
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "Install.bat",
+            "at": "README.md:97"
+          }
+        ],
+        "tools": [
+          {
+            "name": "ffmpeg",
+            "at": "README.md:89"
+          }
+        ]
+      },
+      "what": "Activates the venv and launches the Gradio Web UI on Windows.",
+      "in_daodan": "not measured",
+      "note": "The launcher activates the existing environment before invoking Python (start-webui.bat:3–4). Audio processing requires FFmpeg on PATH."
     },
     {
       "kind": "starts",
@@ -765,11 +1105,24 @@
       "port": null,
       "surface": "web",
       "what": "Starts the Gradio Web UI inside Google Colab with public share link, Colab folder options, and output allowlist.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "notebook/whisper-webui.ipynb:153"
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "pip install torch==2.8.0 torchvision==0.23.0 torchaudio==2.8.0",
+            "at": "notebook/whisper-webui.ipynb:65"
+          }
+        ]
+      },
+      "note": "Line 153 is the same command followed by the flags --username, --password, --theme and --whisper_type built from the values of the previous cell. --allowed_path is an abbreviation argparse accepts for --allowed_paths (app.py:347)."
     },
     {
       "kind": "starts",
       "unit": "backend",
+      "interface": "REST API",
       "root": ".",
       "argv": [
         "uvicorn",
@@ -797,12 +1150,6 @@
             "at": "backend/Dockerfile:15"
           }
         ],
-        "env": [
-          {
-            "name": "DB_URL",
-            "at": "backend/main.py:38"
-          }
-        ],
         "tools": [
           {
             "name": "ffmpeg",
@@ -811,11 +1158,13 @@
         ]
       },
       "what": "Starts the FastAPI REST API backend (and Swagger UI at /docs) on port 8000 from the repository root.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "In the image it runs in /Whisper-WebUI (backend/Dockerfile:24). DB_URL is optional. Database initialization falls back to local SQLite (backend/db/db_instance.py:16)."
     },
     {
       "kind": "starts",
       "unit": "backend",
+      "interface": "REST API",
       "root": ".",
       "argv": [
         "docker",
@@ -841,11 +1190,13 @@
         ]
       },
       "what": "Runs the containerized FastAPI REST API backend publishing port 8000.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "Compose resolves the relative volumes from backend/, so ./backend becomes backend/backend and is mounted over the code of the image; backend/README.md:69 asks to edit the volumes first. NVIDIA GPU devices are reserved by default."
     },
     {
       "kind": "starts",
       "unit": "backend",
+      "interface": "Nginx proxy",
       "root": "backend/nginx",
       "argv": [
         "nginx",
@@ -905,19 +1256,11 @@
           "declared_in": "Install.sh:11"
         }
       ],
-      "needs": {
-        "tools": [
-          {
-            "name": "debugpy",
-            "at": "app.py:371"
-          }
-        ]
-      },
       "rests_on": [
         "app.py:371",
         "Dockerfile:34"
       ],
-      "why": "No debug configuration exists in the repository; debugpy is the standard Python remote debugger attached in front of app.py.",
+      "why": "No debug configuration, debugger import or inspector flag exists in the repository; debugpy is the standard Python remote debugger attached in front of app.py.",
       "what": "Starts the Gradio Web UI under debugpy listening on port 5678.",
       "note": "debugpy is not listed in requirements.txt and must be installed separately.",
       "in_daodan": "not measured"
@@ -958,19 +1301,11 @@
           "declared_in": "backend/Dockerfile:15"
         }
       ],
-      "needs": {
-        "tools": [
-          {
-            "name": "debugpy",
-            "at": "backend/main.py:58"
-          }
-        ]
-      },
       "rests_on": [
         "backend/main.py:58",
         "backend/Dockerfile:36"
       ],
-      "why": "No debug configuration exists in the repository; debugpy attaches cleanly to uvicorn without a reloader process.",
+      "why": "No debug configuration, debugger import or inspector flag exists in the repository; debugpy attaches cleanly to uvicorn without a reloader process.",
       "what": "Starts the FastAPI REST API backend under debugpy listening on port 5678.",
       "note": "debugpy is not listed in backend/requirements-backend.txt and must be installed separately.",
       "in_daodan": "not measured"
@@ -989,7 +1324,79 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish-docker.yml:75",
       "has": "docker/build-push-action@v5",
-      "what": "Publish each versioned image to Docker Hub.",
+      "targets": [
+        ".",
+        "backend"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_USERNAME",
+            "at": ".github/workflows/publish-docker.yml:71"
+          },
+          {
+            "name": "DOCKER_PASSWORD",
+            "at": ".github/workflows/publish-docker.yml:72"
+          }
+        ]
+      },
+      "what": "Builds the whisper-webui and whisper-webui-backend images and pushes each to Docker Hub with its version tag.",
+      "note": "Runs on a push to master, on a created release and by hand, once per image (the matrix picks Dockerfile or backend/Dockerfile).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        ".",
+        "backend"
+      ],
+      "root": ".",
+      "argv": [
+        "docker",
+        "push",
+        "${{ secrets.DOCKER_USERNAME }}/${{ matrix.name }}:latest"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-docker.yml:89",
+      "has": "docker push",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "pull",
+            "${{ secrets.DOCKER_USERNAME }}/${{ matrix.name }}:${{ env.GIT_TAG }}"
+          ],
+          "declared_in": ".github/workflows/publish-docker.yml:86"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "tag",
+            "${{ secrets.DOCKER_USERNAME }}/${{ matrix.name }}:${{ env.GIT_TAG }}",
+            "${{ secrets.DOCKER_USERNAME }}/${{ matrix.name }}:latest"
+          ],
+          "declared_in": ".github/workflows/publish-docker.yml:87"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_USERNAME",
+            "at": ".github/workflows/publish-docker.yml:71"
+          },
+          {
+            "name": "DOCKER_PASSWORD",
+            "at": ".github/workflows/publish-docker.yml:72"
+          }
+        ]
+      },
+      "what": "Publishes the released image of each program to Docker Hub with the tag latest.",
+      "note": "Only for a created release (IS_RELEASE is true).",
       "in_daodan": "not measured"
     },
     {
@@ -1006,7 +1413,71 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish-ghcr.yml:77",
       "has": "docker/build-push-action@v5",
-      "what": "Publish each versioned image to GitHub Container Registry.",
+      "targets": [
+        ".",
+        "backend"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/publish-ghcr.yml:74"
+          }
+        ]
+      },
+      "what": "Builds the whisper-webui and whisper-webui-backend images and pushes each to GitHub Container Registry with its version tag.",
+      "note": "Runs on a push to master, on a created release and by hand, once per image (the matrix picks Dockerfile or backend/Dockerfile).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        ".",
+        "backend"
+      ],
+      "root": ".",
+      "argv": [
+        "docker",
+        "push",
+        "ghcr.io/${{ env.REPO_OWNER_LC }}/${{ matrix.name }}:latest"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/publish-ghcr.yml:91",
+      "has": "docker push",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "pull",
+            "ghcr.io/${{ env.REPO_OWNER_LC }}/${{ matrix.name }}:${{ env.GIT_TAG }}"
+          ],
+          "declared_in": ".github/workflows/publish-ghcr.yml:88"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "tag",
+            "ghcr.io/${{ env.REPO_OWNER_LC }}/${{ matrix.name }}:${{ env.GIT_TAG }}",
+            "ghcr.io/${{ env.REPO_OWNER_LC }}/${{ matrix.name }}:latest"
+          ],
+          "declared_in": ".github/workflows/publish-ghcr.yml:89"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/publish-ghcr.yml:74"
+          }
+        ]
+      },
+      "what": "Publishes the released image of each program to GitHub Container Registry with the tag latest.",
+      "note": "Only for a created release (IS_RELEASE is true).",
       "in_daodan": "not measured"
     }
   ],
@@ -1038,7 +1509,7 @@
           "how": "literal"
         }
       ],
-      "what": "Hugging Face read token used as fallback when downloading pyannote/speaker-diarization-3.1 without a UI token."
+      "what": "Hugging Face read token used as fallback when downloading pyannote/speaker-diarization-3.1 without a UI token. The REST API loads it from backend/configs/.env (backend/common/config_loader.py:22); the Web UI reads only its own process environment."
     },
     {
       "name": "DB_URL",
@@ -1216,6 +1687,530 @@
         }
       ],
       "what": "GitHub Actions token used by publish-ghcr.yml to push images to ghcr.io."
+    },
+    {
+      "name": "SERVER_NAME",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "user-start-webui.bat:19",
+      "required": false,
+      "feature": "the Windows launcher user-start-webui.bat",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "user-start-webui.bat:5",
+          "how": "empty"
+        }
+      ],
+      "what": "Batch variable the person edits in user-start-webui.bat: host the Web UI listens on (--server_name). The file empties it first, so a value from the outside is not used."
+    },
+    {
+      "name": "SERVER_PORT",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "user-start-webui.bat:22",
+      "required": false,
+      "feature": "the Windows launcher user-start-webui.bat",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "user-start-webui.bat:6",
+          "how": "empty"
+        }
+      ],
+      "what": "Batch variable the person edits in user-start-webui.bat: port the Web UI listens on (--server_port). The file empties it first, so a value from the outside is not used."
+    },
+    {
+      "name": "USERNAME",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "user-start-webui.bat:25",
+      "required": false,
+      "feature": "the Windows launcher user-start-webui.bat",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "user-start-webui.bat:7",
+          "how": "empty"
+        }
+      ],
+      "what": "Batch variable the person edits in user-start-webui.bat: user name of the optional Gradio login (--username). The file empties it first, so a value from the outside is not used."
+    },
+    {
+      "name": "PASSWORD",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "user-start-webui.bat:28",
+      "required": false,
+      "feature": "the Windows launcher user-start-webui.bat",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "user-start-webui.bat:8",
+          "how": "empty"
+        }
+      ],
+      "what": "Batch variable the person edits in user-start-webui.bat: password of the optional Gradio login (--password). The file empties it first, so a value from the outside is not used."
+    },
+    {
+      "name": "SHARE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "user-start-webui.bat:31",
+      "required": false,
+      "feature": "the Windows launcher user-start-webui.bat",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "user-start-webui.bat:9",
+          "how": "empty"
+        }
+      ],
+      "what": "Batch variable the person edits in user-start-webui.bat: true opens the public Gradio share link (--share). The file empties it first, so a value from the outside is not used."
+    },
+    {
+      "name": "THEME",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "user-start-webui.bat:34",
+      "required": false,
+      "feature": "the Windows launcher user-start-webui.bat",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "user-start-webui.bat:10",
+          "how": "empty"
+        }
+      ],
+      "what": "Batch variable the person edits in user-start-webui.bat: Gradio theme (--theme). The file empties it first, so a value from the outside is not used."
+    },
+    {
+      "name": "API_OPEN",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "user-start-webui.bat:40",
+      "required": false,
+      "feature": "the Windows launcher user-start-webui.bat",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "user-start-webui.bat:11",
+          "how": "empty"
+        }
+      ],
+      "what": "Batch variable the person edits in user-start-webui.bat: true opens the Gradio API (--api_open). The file empties it first, so a value from the outside is not used. Any other value that is not empty reaches app.py as it is (lines 41 and 60), as an argument the parser does not know."
+    },
+    {
+      "name": "WHISPER_TYPE",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "user-start-webui.bat:43",
+      "required": false,
+      "feature": "the Windows launcher user-start-webui.bat",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "user-start-webui.bat:12",
+          "how": "empty"
+        }
+      ],
+      "what": "Batch variable the person edits in user-start-webui.bat: Whisper implementation (--whisper_type). The file empties it first, so a value from the outside is not used."
+    },
+    {
+      "name": "WHISPER_MODEL_DIR",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "user-start-webui.bat:46",
+      "required": false,
+      "feature": "the Windows launcher user-start-webui.bat",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "user-start-webui.bat:13",
+          "how": "empty"
+        }
+      ],
+      "what": "Batch variable the person edits in user-start-webui.bat: folder of the openai/whisper models (--whisper_model_dir). The file empties it first, so a value from the outside is not used."
+    },
+    {
+      "name": "FASTER_WHISPER_MODEL_DIR",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "user-start-webui.bat:49",
+      "required": false,
+      "feature": "the Windows launcher user-start-webui.bat",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "user-start-webui.bat:14",
+          "how": "empty"
+        }
+      ],
+      "what": "Batch variable the person edits in user-start-webui.bat: folder of the faster-whisper models (--faster_whisper_model_dir). The file empties it first, so a value from the outside is not used."
+    },
+    {
+      "name": "INSANELY_FAST_WHISPER_MODEL_DIR",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "user-start-webui.bat:52",
+      "required": false,
+      "feature": "the Windows launcher user-start-webui.bat",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "user-start-webui.bat:15",
+          "how": "empty"
+        }
+      ],
+      "what": "Batch variable the person edits in user-start-webui.bat: folder of the insanely-fast-whisper models (--insanely_fast_whisper_model_dir). The file empties it first, so a value from the outside is not used."
+    },
+    {
+      "name": "DIARIZATION_MODEL_DIR",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "user-start-webui.bat:55",
+      "required": false,
+      "feature": "the Windows launcher user-start-webui.bat",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "user-start-webui.bat:16",
+          "how": "empty"
+        }
+      ],
+      "what": "Batch variable the person edits in user-start-webui.bat: folder of the diarization models (--diarization_model_dir, which app.py declares and never reads). The file empties it first, so a value from the outside is not used."
+    },
+    {
+      "name": "DISABLE_FASTER_WHISPER",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "user-start-webui.bat:37",
+      "required": false,
+      "feature": "the Windows launcher user-start-webui.bat",
+      "default_in": null,
+      "set_in": [],
+      "what": "Read by user-start-webui.bat to build --disable_faster_whisper, but line 60 never passes the flag and app.py has none: no effect."
+    },
+    {
+      "name": "KMP_DUPLICATE_LIB_OK",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "modules/whisper/whisper_factory.py:58",
+      "required": false,
+      "default_in": "modules/whisper/whisper_factory.py:58",
+      "set_in": [],
+      "what": "Set to True by WhisperFactory in its own process, for the OpenMP runtime of the inference libraries; no project code reads it."
+    },
+    {
+      "name": "GIT_TAG",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/publish-docker.yml:81",
+        ".github/workflows/publish-docker.yml:86",
+        ".github/workflows/publish-docker.yml:87",
+        ".github/workflows/publish-ghcr.yml:83",
+        ".github/workflows/publish-ghcr.yml:88",
+        ".github/workflows/publish-ghcr.yml:89"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-docker.yml:44",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-docker.yml:52",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-ghcr.yml:43",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-ghcr.yml:51",
+          "how": "variable"
+        }
+      ],
+      "what": "Version tag of the images, computed by the step Extract metadata: the tag of the release, or the last vX.Y.Z tag and the short commit."
+    },
+    {
+      "name": "IS_RELEASE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/publish-docker.yml:84",
+        ".github/workflows/publish-ghcr.yml:86"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-docker.yml:45",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-docker.yml:53",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-ghcr.yml:44",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-ghcr.yml:52",
+          "how": "literal"
+        }
+      ],
+      "what": "Says whether the run comes from a release; only then the image is also pushed as latest."
+    },
+    {
+      "name": "DOCKERFILE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/publish-docker.yml:78",
+        ".github/workflows/publish-ghcr.yml:80"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-docker.yml:60",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-docker.yml:62",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-ghcr.yml:61",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-ghcr.yml:63",
+          "how": "literal"
+        }
+      ],
+      "what": "Dockerfile of the image of the matrix: ./Dockerfile or ./backend/Dockerfile."
+    },
+    {
+      "name": "REPO_OWNER_LC",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/publish-ghcr.yml:83",
+        ".github/workflows/publish-ghcr.yml:88",
+        ".github/workflows/publish-ghcr.yml:89",
+        ".github/workflows/publish-ghcr.yml:90",
+        ".github/workflows/publish-ghcr.yml:91"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish-ghcr.yml:55",
+          "how": "variable"
+        }
+      ],
+      "what": "Owner of the repository in lower case, the namespace of the images on ghcr.io."
+    },
+    {
+      "name": "GITHUB_EVENT_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/publish-docker.yml:42",
+        ".github/workflows/publish-ghcr.yml:41"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Name of the event that started the workflow, given by GitHub Actions; release selects the release tag."
+    },
+    {
+      "name": "GITHUB_REPOSITORY_OWNER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish-ghcr.yml:55",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Owner of the repository, given by GitHub Actions."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/publish-docker.yml:39",
+        ".github/workflows/publish-ghcr.yml:38",
+        ".github/workflows/publish-docker.yml:44",
+        ".github/workflows/publish-docker.yml:45",
+        ".github/workflows/publish-docker.yml:52",
+        ".github/workflows/publish-docker.yml:53",
+        ".github/workflows/publish-docker.yml:60",
+        ".github/workflows/publish-docker.yml:62",
+        ".github/workflows/publish-ghcr.yml:43",
+        ".github/workflows/publish-ghcr.yml:44",
+        ".github/workflows/publish-ghcr.yml:51",
+        ".github/workflows/publish-ghcr.yml:52",
+        ".github/workflows/publish-ghcr.yml:55",
+        ".github/workflows/publish-ghcr.yml:61",
+        ".github/workflows/publish-ghcr.yml:63"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "File with which a step passes variables to the next ones, set by the runner."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "units": [
+        ".",
+        "backend"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "Dockerfile:31",
+        "backend/Dockerfile:33"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:31",
+          "how": "reference"
+        },
+        {
+          "where": "dockerfile",
+          "at": "backend/Dockerfile:33",
+          "how": "reference"
+        }
+      ],
+      "what": "Search path of the images, with the bin folder of the virtual environment first, so that python and uvicorn are the ones of the venv."
     }
   ],
   "logins": [
@@ -1228,13 +2223,16 @@
       "checked_at": "app.py:314",
       "account": {
         "from": "none",
-        "env": [],
+        "env": [
+          "USERNAME",
+          "PASSWORD"
+        ],
         "at": "app.py:341"
       },
       "needed_for": [
         "Web UI authentication"
       ],
-      "what": "Optional Gradio username/password login form enabled only when both --username and --password CLI flags are supplied at startup; disabled by default."
+      "what": "Optional Gradio username/password login form enabled only when both --username and --password CLI flags are supplied at startup; disabled by default. On Windows user-start-webui.bat fills the two flags from its USERNAME and PASSWORD variables. On Colab the notebook does it from the values of a cell (notebook/whisper-webui.ipynb:116-125)."
     }
   ],
   "gaps": [
@@ -1253,8 +2251,8 @@
     {
       "class": "other_kind",
       "unit": null,
-      "what": "nginx -s stop in backend/README.md:52.",
-      "why": "Proxy shutdown."
+      "what": "nginx -s stop (backend/README.md:52), docker logout (publish-docker.yml:92), git clone (README.md:56,95, backend/README.md:67, notebook/whisper-webui.ipynb:52), nvidia-smi (notebook/whisper-webui.ipynb:31), rm -r and ls on the outputs link (notebook/whisper-webui.ipynb:96,99) and rm -rf /opt/hostedtoolcache (.github/workflows/ci.yml:27,56,81, .github/workflows/publish-docker.yml:24)",
+      "why": "They stop the proxy, close the registry session, fetch the source, show the GPU, prepare the Drive link and free disk space on the runner: none tests, starts, builds, prepares, debugs or deploys. No lint or format command is declared."
     },
     {
       "class": "external_account_required",
@@ -1281,16 +2279,28 @@
       "why": "README.md:43 and user-start-webui.bat:3 point to external Pinokio recipes and the GitHub wiki"
     },
     {
-      "class": "not_established",
+      "class": "environment_file",
       "unit": "backend",
-      "what": "runtime values in backend/configs/.env and authentication for REST API",
-      "why": "backend/configs/.env is gitignored (only .env.example is committed) and the FastAPI app declares no authentication middleware"
+      "what": "the values of backend/configs/.env",
+      "why": "The file is ignored by .gitignore:5 and absent; only backend/configs/.env.example is tracked, with HF_TOKEN and DB_URL."
+    },
+    {
+      "class": "no_login",
+      "unit": "backend",
+      "what": "the REST API has no login",
+      "why": "backend/main.py:58-83 adds only the CORS middleware and four routers, none with a security dependency; backend/routers/task/router.py:95 leaves two routes commented out because they would need permissions."
     },
     {
       "class": "not_established",
       "unit": ".",
       "what": "execution of CUDA-gated and YouTube-dependent pytest cases without GPU or bot-free YouTube access",
       "why": "tests/test_bgm_separation.py, tests/test_diarization.py, and backend/tests/test_backend_bgm_separation.py skip without CUDA, and tests/test_config.py skips YouTube tests on bot detection"
+    },
+    {
+      "class": "no_debug",
+      "unit": null,
+      "what": "no debug configuration is declared",
+      "why": "No .vscode, .idea or .run folder, and no debugpy, pdb, breakpoint or remote debug port in any tracked file; the two debug commands are proposals."
     }
   ]
 }

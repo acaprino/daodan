@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "documenso",
   "commit": "209d454491eb30f1b91e01ae6a48316a81716257",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -20,7 +20,10 @@
       "also_in": [
         ".github/workflows/e2e-tests.yml:21",
         ".github/workflows/e2e-tests.yml:64",
-        ".github/workflows/codeql-analysis.yml:30"
+        ".github/workflows/codeql-analysis.yml:30",
+        ".gitpod.yml:5",
+        "apps/docs/content/docs/self-hosting/getting-started/quick-start.mdx:55",
+        "apps/docs/content/docs/self-hosting/deployment/manual.mdx:42"
       ],
       "what": "Makes the environment file from the template.",
       "in_daodan": "not measured"
@@ -159,7 +162,10 @@
         ]
       },
       "what": "Starts database, mail catcher, Redis and Gotenberg.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        ".gitpod.yml:4"
+      ]
     },
     {
       "kind": "prepares",
@@ -216,7 +222,10 @@
         ]
       },
       "what": "Applies the migrations.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "apps/docs/content/docs/developers/local-development/manual.mdx:70"
+      ]
     },
     {
       "kind": "prepares",
@@ -276,7 +285,8 @@
       "declared_in": ".github/workflows/ci.yml:31",
       "has": "npm run build",
       "also_in": [
-        ".github/workflows/codeql-analysis.yml:35"
+        ".github/workflows/codeql-analysis.yml:35",
+        "apps/docs/content/docs/self-hosting/deployment/manual.mdx:71"
       ],
       "before": [
         {
@@ -503,8 +513,8 @@
           }
         ]
       },
-      "what": "Starts the built server and runs one shard of the Playwright tests of the API, the licence and the interface.",
-      "note": "Seven shards; the args of each are in the matrix (--project=api --project=license, or --project=ui --shard=n/6).",
+      "what": "Starts the built server and runs one of the six shards of the interface tests.",
+      "note": "The matrix (lines 46 to 59) has seven rows: six give --project=ui --shard=n/6 to this step, one the API and licence tests, which have an entry of their own.",
       "in_daodan": "not measured",
       "targets": [
         "@documenso/remix",
@@ -826,7 +836,10 @@
       },
       "what": "Starts the three built apps together.",
       "note": "The documentation takes the default port of next start, which is the port of the web app: no file gives it another.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "apps/docs/content/docs/self-hosting/deployment/manual.mdx:81"
+      ]
     },
     {
       "kind": "starts",
@@ -954,7 +967,11 @@
         ]
       },
       "what": "Starts the development services.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "apps/docs/content/docs/self-hosting/getting-started/quick-start.mdx:66",
+        "apps/docs/content/docs/self-hosting/getting-started/quick-start.mdx:162"
+      ]
     },
     {
       "kind": "tests",
@@ -1076,7 +1093,11 @@
         ]
       },
       "what": "Applies the recorded migrations.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "apps/docs/content/docs/self-hosting/deployment/manual.mdx:72",
+        "apps/docs/content/docs/self-hosting/configuration/database.mdx:193"
+      ]
     },
     {
       "kind": "prepares",
@@ -1991,8 +2012,8 @@
       "port_in": "packages/app-tests/package.json:10",
       "source": "ci",
       "grade": "dichiarato",
-      "declared_in": ".github/workflows/e2e-tests.yml:85",
-      "has": "npm run test:e2e -w @documenso/app-tests",
+      "declared_in": ".github/workflows/e2e-tests.yml:47",
+      "has": "--project=api --project=license",
       "needs": {
         "commands": [
           {
@@ -2013,13 +2034,16 @@
           }
         ]
       },
-      "what": "The same step on the shard of the API and licence tests.",
+      "what": "Runs the API and licence tests: the first row of the matrix, given to the step of line 85.",
       "in_daodan": "not measured",
       "targets": [
         "@documenso/remix",
         "@documenso/api",
         "@documenso/trpc",
         "@documenso/auth"
+      ],
+      "also_in": [
+        ".github/workflows/e2e-tests.yml:85"
       ]
     },
     {
@@ -2769,9 +2793,26 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish.yml:70",
-      "has": "docker push --all-tags",
-      "what": "Publish platform tags to Docker Hub.",
-      "in_daodan": "not measured"
+      "has": "docker push --all-tags \"documenso/documenso-$BUILD_PLATFORM\"",
+      "what": "Publishes on Docker Hub the image of one platform (amd64 or arm64) with the tags latest, commit and version.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "needs": {
+        "env": [
+          {
+            "name": "BUILD_PLATFORM",
+            "at": ".github/workflows/publish.yml:46"
+          },
+          {
+            "name": "DOCKERHUB_USERNAME",
+            "at": ".github/workflows/publish.yml:34"
+          },
+          {
+            "name": "DOCKERHUB_TOKEN",
+            "at": ".github/workflows/publish.yml:35"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -2786,28 +2827,47 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish.yml:75",
-      "has": "docker push --all-tags",
-      "what": "Publish platform tags to GHCR.",
-      "in_daodan": "not measured"
+      "has": "docker push --all-tags \"ghcr.io/documenso/documenso-$BUILD_PLATFORM\"",
+      "what": "Publishes on the GitHub Container Registry the image of one platform (amd64 or arm64) with the tags latest, commit and version.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "needs": {
+        "env": [
+          {
+            "name": "BUILD_PLATFORM",
+            "at": ".github/workflows/publish.yml:46"
+          },
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/publish.yml:42"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": [],
+      "argv": [
+        "docker",
+        "manifest",
+        "push",
+        "documenso/documenso:latest"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
         "command": "docker manifest push",
         "job": "create_and_publish_manifest",
-        "step": 4
+        "step": 4,
+        "conditional": true
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish.yml:120",
-      "has": "docker manifest push",
-      "what": "Push the multi-platform manifest.",
+      "has": "docker manifest push documenso/documenso:latest",
+      "what": "Publishes on Docker Hub the manifest latest that joins the amd64 and arm64 images, only when the tag is a stable version (vX.Y.Z).",
       "in_daodan": "not measured"
     },
     {
@@ -2815,27 +2875,39 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": [],
+      "argv": [
+        "docker",
+        "manifest",
+        "push",
+        "documenso/documenso:rc"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
         "command": "docker manifest push",
         "job": "create_and_publish_manifest",
-        "step": 4
+        "step": 4,
+        "conditional": true
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish.yml:129",
-      "has": "docker manifest push",
-      "what": "Push the multi-platform manifest.",
-      "in_daodan": "not measured"
+      "has": "docker manifest push documenso/documenso:rc",
+      "what": "Publishes on Docker Hub the manifest rc that joins the amd64 and arm64 images, only when the tag is a release candidate (vX.Y.Z-rc.N).",
+      "in_daodan": "not measured",
+      "note": "The manifest joins the tags amd64:rc and arm64:rc, and the build of publish.yml:56 to 67 only makes latest, the commit and the version: no line of the repository pushes an rc tag."
     },
     {
       "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": [],
+      "argv": [
+        "docker",
+        "manifest",
+        "push",
+        "documenso/documenso:$GIT_SHA"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
@@ -2846,16 +2918,22 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish.yml:142",
-      "has": "docker manifest push",
-      "what": "Push the multi-platform manifest.",
-      "in_daodan": "not measured"
+      "has": "docker manifest push documenso/documenso:$GIT_SHA",
+      "what": "Publishes on Docker Hub the manifest of the commit that joins the amd64 and arm64 images.",
+      "in_daodan": "not measured",
+      "shell": true
     },
     {
       "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": [],
+      "argv": [
+        "docker",
+        "manifest",
+        "push",
+        "documenso/documenso:$APP_VERSION"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
@@ -2866,28 +2944,35 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish.yml:143",
-      "has": "docker manifest push",
-      "what": "Push the multi-platform manifest.",
-      "in_daodan": "not measured"
+      "has": "docker manifest push documenso/documenso:$APP_VERSION",
+      "what": "Publishes on Docker Hub the manifest of the version that joins the amd64 and arm64 images.",
+      "in_daodan": "not measured",
+      "shell": true
     },
     {
       "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": [],
+      "argv": [
+        "docker",
+        "manifest",
+        "push",
+        "ghcr.io/documenso/documenso:latest"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
         "command": "docker manifest push",
         "job": "create_and_publish_manifest",
-        "step": 5
+        "step": 5,
+        "conditional": true
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish.yml:161",
-      "has": "docker manifest push",
-      "what": "Push the multi-platform manifest.",
+      "has": "docker manifest push ghcr.io/documenso/documenso:latest",
+      "what": "Publishes on the GitHub Container Registry the manifest latest that joins the amd64 and arm64 images, only when the tag is a stable version (vX.Y.Z).",
       "in_daodan": "not measured"
     },
     {
@@ -2895,27 +2980,39 @@
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": [],
+      "argv": [
+        "docker",
+        "manifest",
+        "push",
+        "ghcr.io/documenso/documenso:rc"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
         "command": "docker manifest push",
         "job": "create_and_publish_manifest",
-        "step": 5
+        "step": 5,
+        "conditional": true
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish.yml:170",
-      "has": "docker manifest push",
-      "what": "Push the multi-platform manifest.",
-      "in_daodan": "not measured"
+      "has": "docker manifest push ghcr.io/documenso/documenso:rc",
+      "what": "Publishes on the GitHub Container Registry the manifest rc that joins the amd64 and arm64 images, only when the tag is a release candidate (vX.Y.Z-rc.N).",
+      "in_daodan": "not measured",
+      "note": "The manifest joins the tags amd64:rc and arm64:rc, and the build of publish.yml:56 to 67 only makes latest, the commit and the version: no line of the repository pushes an rc tag."
     },
     {
       "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": [],
+      "argv": [
+        "docker",
+        "manifest",
+        "push",
+        "ghcr.io/documenso/documenso:$GIT_SHA"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
@@ -2926,16 +3023,22 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish.yml:183",
-      "has": "docker manifest push",
-      "what": "Push the multi-platform manifest.",
-      "in_daodan": "not measured"
+      "has": "docker manifest push ghcr.io/documenso/documenso:$GIT_SHA",
+      "what": "Publishes on the GitHub Container Registry the manifest of the commit that joins the amd64 and arm64 images.",
+      "in_daodan": "not measured",
+      "shell": true
     },
     {
       "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": [],
+      "argv": [
+        "docker",
+        "manifest",
+        "push",
+        "ghcr.io/documenso/documenso:$APP_VERSION"
+      ],
       "launcher": {
         "tool": "github-actions",
         "type": "run",
@@ -2946,16 +3049,43 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/publish.yml:184",
-      "has": "docker manifest push",
-      "what": "Push the multi-platform manifest.",
-      "in_daodan": "not measured"
+      "has": "docker manifest push ghcr.io/documenso/documenso:$APP_VERSION",
+      "what": "Publishes on the GitHub Container Registry the manifest of the version that joins the amd64 and arm64 images.",
+      "in_daodan": "not measured",
+      "shell": true
     },
     {
       "kind": "deploys",
       "unit": null,
       "whole_system": true,
       "root": ".",
-      "argv": [],
+      "argv": [
+        "docker",
+        "buildx",
+        "build",
+        "-f",
+        "\"$SCRIPT_DIR/Dockerfile\"",
+        "--platform=$PLATFORM",
+        "--progress=plain",
+        "--build-arg",
+        "NEXT_PRIVATE_TELEMETRY_KEY=\"${NEXT_PRIVATE_TELEMETRY_KEY:-}\"",
+        "--build-arg",
+        "NEXT_PRIVATE_TELEMETRY_HOST=\"${NEXT_PRIVATE_TELEMETRY_HOST:-}\"",
+        "-t",
+        "\"documenso/documenso:latest\"",
+        "-t",
+        "\"documenso/documenso:$GIT_SHA\"",
+        "-t",
+        "\"documenso/documenso:$APP_VERSION\"",
+        "-t",
+        "\"ghcr.io/documenso/documenso:latest\"",
+        "-t",
+        "\"ghcr.io/documenso/documenso:$GIT_SHA\"",
+        "-t",
+        "\"ghcr.io/documenso/documenso:$APP_VERSION\"",
+        "--push",
+        "\"$MONOREPO_ROOT\""
+      ],
       "launcher": {
         "tool": "shell",
         "type": "script",
@@ -2966,8 +3096,848 @@
       "grade": "dichiarato",
       "declared_in": "docker/buildx-and-push.sh:24",
       "has": "docker buildx build",
-      "what": "Build and push the container image with Buildx from the script.",
+      "what": "Builds the image for the platforms of PLATFORM and pushes it to Docker Hub and to the GitHub Container Registry, with the tags latest, commit and version. A person runs the script; no workflow calls it.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "needs": {
+        "env": [
+          {
+            "name": "PLATFORM",
+            "at": "docker/buildx-and-push.sh:13"
+          },
+          {
+            "name": "NEXT_PRIVATE_TELEMETRY_KEY",
+            "at": "docker/buildx-and-push.sh:28"
+          },
+          {
+            "name": "NEXT_PRIVATE_TELEMETRY_HOST",
+            "at": "docker/buildx-and-push.sh:29"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "@documenso/root",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v5",
+        "job": "build_docker",
+        "step": 3
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:47",
+      "has": "docker/build-push-action@v5",
+      "configured_in": [
+        "docker/Dockerfile:1"
+      ],
+      "what": "Builds the image of docker/Dockerfile on every pull request and push to main, only as a check: push is false and nothing is published.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "git",
+        "push",
+        "origin",
+        "release"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "command": "git push",
+        "job": "deploy",
+        "step": 2
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy.yml:25",
+      "has": "git push origin release",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "merge",
+            "--ff-only",
+            "main"
+          ],
+          "declared_in": ".github/workflows/deploy.yml:24"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/deploy.yml:19"
+          }
+        ]
+      },
+      "what": "On every tag moves the branch release forward to main; the push starts the workflow that publishes the images (publish.yml:5).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "surface": "web",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "render",
+        "type": "blueprint"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "render.yaml:2",
+      "has": "type: web",
+      "port": 10000,
+      "port_in": "render.yaml:16",
+      "note": "A person starts it with the button of README.md:198.",
+      "what": "Blueprint that creates the web service and its PostgreSQL database on Render, with the build and start commands of lines 6 and 7.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "surface": "web",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "railway",
+        "type": "dockerfile"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "railway.toml:4",
+      "has": "dockerfilePath = \"/docker/Dockerfile\"",
+      "note": "A person starts it with the button of README.md:193. The template behind the button, with its database, is kept at Railway.",
+      "what": "Has Railway build docker/Dockerfile and run the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "surface": "web",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "koyeb",
+        "type": "deploy button"
+      },
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:203",
+      "has": "app.koyeb.com/deploy?type=git",
+      "what": "Button that has Koyeb build docker/Dockerfile from the branch main and run it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "surface": "web",
+      "root": "docker/production",
+      "argv": [
+        "docker",
+        "compose",
+        "--env-file",
+        ".env",
+        "up",
+        "-d"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/deployment/docker-compose.mdx:235",
+      "has": "docker compose --env-file .env up -d",
+      "also_in": [
+        "apps/docs/content/docs/self-hosting/deployment/docker-compose.mdx:352",
+        "apps/docs/content/docs/self-hosting/maintenance/upgrades.mdx:256",
+        "apps/docs/content/docs/self-hosting/maintenance/upgrades.mdx:529"
+      ],
+      "port": 3000,
+      "port_in": "docker/production/compose.yml:24",
+      "configured_in": [
+        "docker/production/compose.yml:19"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker compose",
+            "at": "apps/docs/content/docs/self-hosting/deployment/docker-compose.mdx:24"
+          }
+        ],
+        "services": [
+          {
+            "name": "postgres:15",
+            "at": "docker/production/compose.yml:5"
+          }
+        ],
+        "env": [
+          {
+            "name": "POSTGRES_USER",
+            "at": "docker/production/compose.yml:7"
+          },
+          {
+            "name": "POSTGRES_PASSWORD",
+            "at": "docker/production/compose.yml:8"
+          },
+          {
+            "name": "POSTGRES_DB",
+            "at": "docker/production/compose.yml:9"
+          },
+          {
+            "name": "NEXTAUTH_SECRET",
+            "at": "docker/production/compose.yml:25"
+          },
+          {
+            "name": "NEXT_PRIVATE_ENCRYPTION_KEY",
+            "at": "docker/production/compose.yml:26"
+          },
+          {
+            "name": "NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY",
+            "at": "docker/production/compose.yml:27"
+          },
+          {
+            "name": "NEXT_PUBLIC_WEBAPP_URL",
+            "at": "docker/production/compose.yml:30"
+          },
+          {
+            "name": "NEXT_PRIVATE_DATABASE_URL",
+            "at": "docker/production/compose.yml:32"
+          }
+        ]
+      },
+      "what": "Starts the published image with its PostgreSQL database for a self-hosted instance.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@documenso/remix",
+      "interface": "Web app",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "--name",
+        "documenso",
+        "-p",
+        "3000:3000",
+        "-v",
+        "/path/to/cert.p12:/opt/documenso/cert.p12:ro",
+        "-e",
+        "<variables of lines 133 to 149>",
+        "documenso/documenso:latest"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/deployment/docker.mdx:129",
+      "has": "docker run -d",
+      "also_in": [
+        "apps/docs/content/docs/self-hosting/deployment/docker.mdx:202",
+        "apps/docs/content/docs/self-hosting/deployment/docker.mdx:238",
+        "apps/docs/content/docs/self-hosting/deployment/docker.mdx:285",
+        "apps/docs/content/docs/self-hosting/maintenance/upgrades.mdx:187",
+        "apps/docs/content/docs/self-hosting/maintenance/upgrades.mdx:515"
+      ],
+      "port": 3000,
+      "port_in": "apps/docs/content/docs/self-hosting/deployment/docker.mdx:131",
+      "needs": {
+        "env": [
+          {
+            "name": "NEXTAUTH_SECRET",
+            "at": "apps/docs/content/docs/self-hosting/deployment/docker.mdx:133"
+          },
+          {
+            "name": "NEXT_PRIVATE_ENCRYPTION_KEY",
+            "at": "apps/docs/content/docs/self-hosting/deployment/docker.mdx:134"
+          },
+          {
+            "name": "NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY",
+            "at": "apps/docs/content/docs/self-hosting/deployment/docker.mdx:135"
+          },
+          {
+            "name": "NEXT_PUBLIC_WEBAPP_URL",
+            "at": "apps/docs/content/docs/self-hosting/deployment/docker.mdx:136"
+          },
+          {
+            "name": "NEXT_PRIVATE_DATABASE_URL",
+            "at": "apps/docs/content/docs/self-hosting/deployment/docker.mdx:138"
+          },
+          {
+            "name": "NEXT_PRIVATE_SIGNING_PASSPHRASE",
+            "at": "apps/docs/content/docs/self-hosting/deployment/docker.mdx:140"
+          }
+        ]
+      },
+      "note": "The values given with -e are placeholders and are left out here. The other lines are the same start with a file of variables, a volume or a new version.",
+      "what": "Starts one container of the published image; the database and the SMTP server are outside it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "namespace.yaml"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/deployment/kubernetes.mdx:59",
+      "has": "kubectl apply -f namespace.yaml",
+      "note": "The repository holds no manifest: a person writes the file from the page.",
+      "needs": {
+        "tools": [
+          {
+            "name": "kubectl and a cluster",
+            "at": "apps/docs/content/docs/self-hosting/deployment/kubernetes.mdx:23"
+          }
+        ]
+      },
+      "what": "Creates the namespace documenso in a Kubernetes cluster.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "secret.yaml"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/deployment/kubernetes.mdx:110",
+      "has": "kubectl apply -f secret.yaml",
+      "note": "The repository holds no manifest: a person writes the file from the page.",
+      "what": "Creates the Secret with the keys, the database address and the mail password.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "configmap.yaml"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/deployment/kubernetes.mdx:141",
+      "has": "kubectl apply -f configmap.yaml",
+      "note": "The repository holds no manifest: a person writes the file from the page.",
+      "what": "Creates the ConfigMap with the other settings.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "deployment.yaml"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/deployment/kubernetes.mdx:255",
+      "has": "kubectl apply -f deployment.yaml",
+      "port": 3000,
+      "port_in": "apps/docs/content/docs/self-hosting/deployment/kubernetes.mdx:185",
+      "also_in": [
+        "apps/docs/content/docs/self-hosting/maintenance/upgrades.mdx:304"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "kubectl",
+            "apply",
+            "-f",
+            "namespace.yaml"
+          ],
+          "declared_in": "apps/docs/content/docs/self-hosting/deployment/kubernetes.mdx:59"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "kubectl",
+            "apply",
+            "-f",
+            "secret.yaml"
+          ],
+          "declared_in": "apps/docs/content/docs/self-hosting/deployment/kubernetes.mdx:110"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "kubectl",
+            "apply",
+            "-f",
+            "configmap.yaml"
+          ],
+          "declared_in": "apps/docs/content/docs/self-hosting/deployment/kubernetes.mdx:141"
+        }
+      ],
+      "note": "The repository holds no manifest: a person writes the file from the page.",
+      "what": "Runs the published image in a Kubernetes cluster.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "service.yaml"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/deployment/kubernetes.mdx:287",
+      "has": "kubectl apply -f service.yaml",
+      "note": "The repository holds no manifest: a person writes the file from the page.",
+      "what": "Gives the pods one address inside the cluster, on port 80.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "ingress-nginx.yaml"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/deployment/kubernetes.mdx:364",
+      "has": "kubectl apply -f ingress-nginx.yaml",
+      "note": "The repository holds no manifest: a person writes the file from the page.",
+      "what": "Publishes the app outside the cluster through the nginx ingress; the Traefik one is the alternative.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "ingress-traefik.yaml"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/deployment/kubernetes.mdx:366",
+      "has": "kubectl apply -f ingress-traefik.yaml",
+      "note": "The repository holds no manifest: a person writes the file from the page.",
+      "what": "Publishes the app outside the cluster through Traefik, in place of the nginx ingress.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "hpa.yaml"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/deployment/kubernetes.mdx:556",
+      "has": "kubectl apply -f hpa.yaml",
+      "note": "The repository holds no manifest: a person writes the file from the page.",
+      "what": "Adds the autoscaler of the pods.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "pdb.yaml"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/deployment/kubernetes.mdx:583",
+      "has": "kubectl apply -f pdb.yaml",
+      "note": "The repository holds no manifest: a person writes the file from the page.",
+      "what": "Keeps a minimum of pods up while the nodes are drained.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "set",
+        "image",
+        "deployment/documenso",
+        "documenso=documenso/documenso:<version>",
+        "-n",
+        "documenso"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/upgrades.mdx:285",
+      "has": "kubectl set image deployment/documenso",
+      "what": "Moves the Kubernetes deployment to another version of the image.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@documenso/remix",
+      "interface": "Web app",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "/usr/bin/node",
+        "apps/remix/build/server/main.js"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/deployment/manual.mdx:110",
+      "has": "ExecStart=/usr/bin/node apps/remix/build/server/main.js",
+      "port": 3000,
+      "port_in": "apps/remix/server/main.js:47",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "declared_in": "apps/docs/content/docs/self-hosting/deployment/manual.mdx:71"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "run",
+            "prisma:migrate-deploy"
+          ],
+          "declared_in": "apps/docs/content/docs/self-hosting/deployment/manual.mdx:72"
+        }
+      ],
+      "note": "The working folder of the service is the checkout, not apps/remix as in the image.",
+      "what": "Runs the built server as a systemd service the page describes; systemctl enable and start (lines 123 and 124) turn it on.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@documenso/prisma",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-e",
+        "NEXT_PRIVATE_DATABASE_URL",
+        "-e",
+        "NEXT_PRIVATE_DIRECT_DATABASE_URL",
+        "documenso/documenso:<version>",
+        "npx",
+        "prisma",
+        "migrate",
+        "deploy",
+        "--schema",
+        "../../packages/prisma/schema.prisma"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/maintenance/upgrades.mdx:427",
+      "has": "docker run --rm",
+      "needs": {
+        "env": [
+          {
+            "name": "NEXT_PRIVATE_DATABASE_URL",
+            "at": "apps/docs/content/docs/self-hosting/maintenance/upgrades.mdx:428"
+          },
+          {
+            "name": "NEXT_PRIVATE_DIRECT_DATABASE_URL",
+            "at": "apps/docs/content/docs/self-hosting/maintenance/upgrades.mdx:429"
+          }
+        ]
+      },
+      "note": "The page writes sample addresses after the two variables; they are left out here.",
+      "what": "Applies the migrations of a new version with its image, before the upgrade.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "-t",
+        "registry.example.com/documenso/gotenberg:8",
+        "-f",
+        "Dockerfile.gotenberg",
+        "."
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/configuration/advanced/document-conversion.mdx:83",
+      "has": "docker build -t registry.example.com/documenso/gotenberg:8",
+      "what": "Builds the Gotenberg image with more fonts for a self-hosted instance, from a Dockerfile the page gives.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "push",
+        "registry.example.com/documenso/gotenberg:8"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/configuration/advanced/document-conversion.mdx:85",
+      "has": "docker push registry.example.com/documenso/gotenberg:8",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "build",
+            "-t",
+            "registry.example.com/documenso/gotenberg:8",
+            "-f",
+            "Dockerfile.gotenberg",
+            "."
+          ],
+          "declared_in": "apps/docs/content/docs/self-hosting/configuration/advanced/document-conversion.mdx:83"
+        }
+      ],
+      "what": "Publishes that Gotenberg image on a registry of the person who hosts the app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@documenso/prisma",
+      "root": ".",
+      "argv": [
+        "docker",
+        "compose",
+        "-f",
+        "docker/development/compose.yml",
+        "exec",
+        "database",
+        "psql",
+        "-U",
+        "documenso",
+        "-d",
+        "documenso",
+        "-c",
+        "<UPDATE that adds the role ADMIN to an e-mail address>"
+      ],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "apps/docs/content/docs/self-hosting/getting-started/quick-start.mdx:119",
+      "has": "docker compose -f docker/development/compose.yml exec database",
+      "what": "Makes a registered account an administrator, straight in the database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@documenso/root",
+      "root": ".",
+      "argv": [
+        "npm",
+        "i"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".gitpod.yml:3",
+      "has": "npm i",
+      "what": "Installs the dependencies in Gitpod.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@documenso/remix",
+      "inside": ".husky/pre-commit",
+      "root": ".",
+      "argv": [
+        "node",
+        "\"$MONOREPO_ROOT/scripts/copy-wellknown.cjs\""
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".husky/pre-commit:5",
+      "has": "scripts/copy-wellknown.cjs",
+      "what": "Copies .well-known into the public files of the web app before each commit.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "@documenso/prisma",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "prisma:studio"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:34",
+      "has": "\"prisma:studio\"",
+      "what": "Open Prisma Studio for the workspace database through the root environment wrapper.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "package.json:34"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "@documenso/prisma",
+      "root": "packages/prisma",
+      "argv": [
+        "npm",
+        "run",
+        "prisma:studio"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/prisma/package.json:18",
+      "has": "\"prisma:studio\"",
+      "what": "Open Prisma Studio for the workspace database from the Prisma package.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "packages/prisma/package.json:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@documenso/root",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "precommit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:37",
+      "has": "\"precommit\"",
+      "what": "Install dependencies and stage package.json and package-lock.json before a commit.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "package.json:37"
+          },
+          {
+            "name": "git",
+            "at": "package.json:37"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "@documenso/root",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "make:version"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:39",
+      "has": "\"make:version\"",
+      "what": "Invoke npm version for Remix and the workspace root with Git tagging disabled. Supply the intended version as an argument.",
+      "in_daodan": "not measured",
+      "targets": [
+        "@documenso/remix"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "package.json:39"
+          }
+        ]
+      }
     }
   ],
   "environment": [
@@ -3045,6 +4015,11 @@
           "where": "deployment",
           "at": "render.yaml:33",
           "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "docker/start.sh:28",
+          "how": "variable"
         }
       ],
       "what": "Address of the database without a pooler, for migrations."
@@ -3167,6 +4142,11 @@
           "where": "compose",
           "at": "docker/testing/compose.yml:7",
           "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker/production/compose.yml:7",
+          "how": "variable"
         }
       ],
       "what": "User of the database container."
@@ -3193,6 +4173,11 @@
           "where": "compose",
           "at": "docker/testing/compose.yml:8",
           "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker/production/compose.yml:8",
+          "how": "variable"
         }
       ],
       "what": "Password of the database container."
@@ -3219,6 +4204,11 @@
           "where": "compose",
           "at": "docker/testing/compose.yml:9",
           "how": "literal"
+        },
+        {
+          "where": "compose",
+          "at": "docker/production/compose.yml:9",
+          "how": "variable"
         }
       ],
       "what": "Name of the database of the container."
@@ -6499,6 +7489,21 @@
           "where": "ci",
           "at": ".github/workflows/publish.yml:47",
           "how": "secret"
+        },
+        {
+          "where": "script",
+          "at": "docker/build.sh:22",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "docker/buildx.sh:29",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "docker/buildx-and-push.sh:28",
+          "how": "variable"
         }
       ],
       "what": "Key of the telemetry project."
@@ -6528,6 +7533,21 @@
           "where": "ci",
           "at": ".github/workflows/publish.yml:48",
           "how": "secret"
+        },
+        {
+          "where": "script",
+          "at": "docker/build.sh:23",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "docker/buildx.sh:30",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "docker/buildx-and-push.sh:29",
+          "how": "variable"
         }
       ],
       "what": "Address of the telemetry project."
@@ -6954,7 +7974,18 @@
       "required": false,
       "feature": null,
       "default_in": "docker/buildx.sh:13",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "script",
+          "at": "docker/buildx.sh:13",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "docker/buildx-and-push.sh:14",
+          "how": "literal"
+        }
+      ],
       "what": "Platform of the image."
     },
     {
@@ -6983,7 +8014,13 @@
       "required": false,
       "feature": null,
       "default_in": "docker/Dockerfile.chromium:1",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "docker/Dockerfile.chromium:1",
+          "how": "literal"
+        }
+      ],
       "what": "Tag of the base image of the Chromium variant."
     },
     {
@@ -7022,6 +8059,21 @@
           "where": "ci",
           "at": ".github/workflows/publish.yml:49",
           "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "docker/build.sh:12",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "docker/buildx.sh:17",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "docker/buildx-and-push.sh:17",
+          "how": "reference"
         }
       ],
       "what": "Version tag of the image."
@@ -7041,6 +8093,16 @@
         {
           "where": "ci",
           "at": ".github/workflows/translations-pull.yml:53",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/translations-force-pull.yml:49",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/translations-upload.yml:95",
           "how": "secret"
         }
       ],
@@ -7062,6 +8124,16 @@
           "where": "ci",
           "at": ".github/workflows/translations-pull.yml:56",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/translations-force-pull.yml:52",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/translations-upload.yml:98",
+          "how": "secret"
         }
       ],
       "what": "Token of Crowdin."
@@ -7082,9 +8154,264 @@
           "where": "ci",
           "at": ".github/workflows/translations-pull.yml:50",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/translations-force-pull.yml:46",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/translations-upload.yml:33",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/semantic-pull-requests.yml:23",
+          "how": "secret"
         }
       ],
-      "what": "Token the workflows push with."
+      "what": "Token the workflows push and comment with; the two translation pulls fill it from the secret GH_PAT, the others from the token of the run."
+    },
+    {
+      "name": "DOCKERHUB_USERNAME",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish.yml:34",
+      "required": true,
+      "feature": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:34",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:94",
+          "how": "secret"
+        }
+      ],
+      "what": "Account the release logs in to Docker Hub with."
+    },
+    {
+      "name": "DOCKERHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish.yml:35",
+      "required": true,
+      "feature": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:35",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:95",
+          "how": "secret"
+        }
+      ],
+      "what": "Token of that Docker Hub account."
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/publish.yml:42",
+      "required": true,
+      "feature": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:42",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/publish.yml:102",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/deploy.yml:19",
+          "how": "secret"
+        }
+      ],
+      "what": "GitHub token that logs in to the GitHub Container Registry and moves the branch release."
+    },
+    {
+      "name": "GH_PAT",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/translations-pull.yml:50",
+      "required": true,
+      "feature": null,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/translations-pull.yml:50",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/translations-force-pull.yml:46",
+          "how": "secret"
+        }
+      ],
+      "what": "Personal GitHub token the translation pulls open their pull request with."
+    },
+    {
+      "name": "INNGEST_SIGNING_KEY",
+      "secret": true,
+      "units": [
+        "@documenso/lib"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "apps/docs/content/docs/self-hosting/configuration/background-jobs.mdx:45",
+      "required": false,
+      "feature": "jobs on Inngest",
+      "default_in": null,
+      "set_in": [],
+      "what": "Key that checks the calls of Inngest. No line of the repository reads it: the documentation asks for it, for the Inngest library."
+    },
+    {
+      "name": "NEXT_PUBLIC_AI_FEATURES_ENABLED",
+      "secret": false,
+      "units": [
+        "@documenso/lib"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "packages/lib/constants/app.ts:91"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by app.ts for runtime configuration."
+    },
+    {
+      "name": "NEXT_PUBLIC_DOCUMENT_CONVERSION_ENABLED",
+      "secret": false,
+      "units": [
+        "@documenso/lib"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "packages/lib/constants/document-conversion.ts:20"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by document-conversion.ts for runtime configuration."
+    },
+    {
+      "name": "NEXT_PUBLIC_GOOGLE_SSO_ENABLED",
+      "secret": false,
+      "units": [
+        "@documenso/lib"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "packages/lib/constants/embed-auth.ts:65"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by embed-auth.ts for runtime configuration."
+    },
+    {
+      "name": "NEXT_PUBLIC_MICROSOFT_SSO_ENABLED",
+      "secret": false,
+      "units": [
+        "@documenso/lib"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "packages/lib/constants/embed-auth.ts:66"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by embed-auth.ts for runtime configuration."
+    },
+    {
+      "name": "NEXT_PUBLIC_OIDC_PROVIDER_LABEL",
+      "secret": false,
+      "units": [
+        "@documenso/lib"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "packages/lib/constants/embed-auth.ts:68"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by embed-auth.ts for runtime configuration."
+    },
+    {
+      "name": "NEXT_PUBLIC_OIDC_SSO_ENABLED",
+      "secret": false,
+      "units": [
+        "@documenso/lib"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "packages/lib/constants/embed-auth.ts:67"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by embed-auth.ts for runtime configuration."
+    },
+    {
+      "name": "NEXT_PUBLIC_SIGNING_TRANSPORT_IS_CSC",
+      "secret": false,
+      "units": [
+        "@documenso/lib"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "packages/lib/constants/app.ts:119"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by app.ts for runtime configuration."
     }
   ],
   "logins": [
@@ -7106,10 +8433,9 @@
         "Envelope editing",
         "Document sending",
         "Document list",
-        "Team analytics view",
-        "tests of @documenso/app-tests"
+        "Team analytics view"
       ],
-      "what": "Sign-in with e-mail and password as the seeded example user."
+      "what": "Sign-in with e-mail and password as the seeded example user. With the second factor on, the same form also asks for a TOTP or backup code (packages/auth/server/routes/email-password.ts:142)."
     },
     {
       "interface": "Web app",
@@ -7164,9 +8490,7 @@
         "env": [],
         "at": "packages/prisma/seed/users.ts:25"
       },
-      "needed_for": [
-        "tests of @documenso/app-tests"
-      ],
+      "needed_for": [],
       "what": "The tests create a user with the seed helper and sign in through the API."
     },
     {
@@ -7362,6 +8686,25 @@
         "Remote qualified signing"
       ],
       "what": "A recipient proves the identity at the trust service provider before signing."
+    },
+    {
+      "interface": "Web app",
+      "unit": "@documenso/auth",
+      "method": "token",
+      "at": "apps/remix/app/routes/embed+/auth+/popup.tsx:155",
+      "has": "authClient.embed.start",
+      "checked_at": "packages/auth/server/routes/embed.ts:222",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "packages/prisma/seed/initial-seed.ts:62",
+        "user": "example@documenso.com"
+      },
+      "needed_for": [
+        "Embed sign-in hand-off",
+        "Embedded signing"
+      ],
+      "what": "A page embedded in another site opens a popup, the person signs in there in one of the ways above, and the iframe redeems the hand-off with its nonce to get a session cookie."
     }
   ],
   "gaps": [
@@ -7422,7 +8765,7 @@
     {
       "class": "other_kind",
       "unit": "@documenso/root",
-      "what": "lint, lint:fix, lint:staged, format, commitlint, clean, dx:down, prisma:studio, with:env, precommit, make:version.",
+      "what": "lint, lint:fix, lint:staged, format, commitlint, clean, dx:down, with:env, precommit, make:version.",
       "why": "Lint, format, cleaning, an editor of the data, a helper that loads the environment and release steps."
     },
     {
@@ -7446,8 +8789,8 @@
     {
       "class": "other_kind",
       "unit": "@documenso/prisma",
-      "what": "format, clean, prisma:studio.",
-      "why": "Format, cleaning and an editor of the data."
+      "what": "format, clean.",
+      "why": "Formatting and cleanup are outside the lifecycle commands."
     },
     {
       "class": "other_kind",
@@ -7506,8 +8849,8 @@
     {
       "class": "other_kind",
       "unit": "@documenso/root",
-      "what": "docker/buildx-and-push.sh, manifest assembly in publish.yml, the branch push of deploy.yml and translation pull requests.",
-      "why": "Additional orchestration, repository updates and pull requests."
+      "what": "Commit, push and pull request of the extracted texts (translations-upload.yml:34 to 78), and the upload to and download from Crowdin of the three translation workflows (crowdin/github-action).",
+      "why": "They move texts between the repository and the translation service: none tests, starts, builds, prepares or deploys the app."
     },
     {
       "class": "port_not_declared",
@@ -7543,7 +8886,7 @@
       "class": "secret_in_source",
       "unit": null,
       "what": "Development values of the template: .env.example:5, .env.example:10, .env.example:12, .env.example:46, .env.example:48, .env.example:117, .env.example:231, .env.example:254.",
-      "why": "The template gives working values for a local run; they were not read."
+      "why": "The template gives working values for a local run. The register of secrets.json names each place and key; no value is written."
     },
     {
       "class": "secret_in_source",
@@ -7602,26 +8945,44 @@
     {
       "class": "not_established",
       "unit": null,
-      "what": "How the image is built in ci.yml.",
-      "why": "docker/build-push-action holds no command words; it builds docker/Dockerfile."
-    },
-    {
-      "class": "not_established",
-      "unit": null,
-      "what": "Variables that turbo.json or the types name and no code reads: NEXT_PUBLIC_PROJECT, NEXT_PRIVATE_GITHUB_TOKEN, NEXT_PRIVATE_SIGNING_LOCAL_FILE_ENCODING, NEXT_IGNORE_INCORRECT_LOCKFILE, E2E_TEST_AUTHENTICATE_USERNAME, E2E_TEST_AUTHENTICATE_USER_EMAIL, E2E_TEST_AUTHENTICATE_USER_PASSWORD.",
-      "why": "Only a list of variables of the build cache, the types or the template name them."
-    },
-    {
-      "class": "not_established",
-      "unit": null,
-      "what": "Names of the secrets the release workflows log in to the registries with.",
-      "why": "The lines of publish.yml that hold them were masked and not read."
+      "what": "Variables that turbo.json or the types name and no code reads: NEXT_PUBLIC_PROJECT, NEXT_PRIVATE_GITHUB_TOKEN, NEXT_PRIVATE_SIGNING_LOCAL_FILE_ENCODING, NEXT_IGNORE_INCORRECT_LOCKFILE, E2E_TEST_AUTHENTICATE_USERNAME, E2E_TEST_AUTHENTICATE_USER_EMAIL, E2E_TEST_AUTHENTICATE_USER_PASSWORD, NEXT_PUBLIC_STRIPE_ENTERPRISE_PLAN_MONTHLY_PRICE_ID and HOSTNAME.",
+      "why": "Only a list of variables of the build cache, the types, the template, a test that is commented out (template-signers-step.spec.ts:9) or docker/start.sh:34 name them."
     },
     {
       "class": "outside_repository",
       "unit": null,
-      "what": "The runners warp-ubuntu-*, the Translations environment of the workflows and the values of their secrets.",
-      "why": "They live in the settings of the repository and at the runner provider."
+      "what": "The runners warp-ubuntu-*, the Translations environment of the workflows and the values of their secrets, the Railway template and the Elestio service of the README buttons (README.md:193 and 210).",
+      "why": "They live in the settings of the repository, at the runner provider and at the two hosting services."
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "Backups, restores and rollbacks of the self-hosting pages: pg_dump, pg_restore and psql (maintenance/backups.mdx:59 to 584, maintenance/upgrades.mdx:110 to 126 and 562 to 569), docker compose stop, down, logs and ps, kubectl rollout undo (upgrades.mdx:540).",
+      "why": "They keep, read or bring back the data of a running instance; no kind of this list holds them."
+    },
+    {
+      "class": "not_established",
+      "unit": "@documenso/docs",
+      "what": "What npm run dev --filter=@documenso/docs starts, the command of apps/docs/README.md:9.",
+      "why": "There is no -- before the option, so npm may take --filter for itself and run the root script, which starts the web app and not the documentation. Only a run with the npm of package.json:44 tells; npm run dev:docs (package.json:14) is the script that names the documentation."
+    },
+    {
+      "class": "not_established",
+      "unit": "@documenso/root",
+      "what": "The container documenso that the quick start lists among the development services (getting-started/quick-start.mdx:129).",
+      "why": "docker/development/compose.yml declares database, inbucket, redis and gotenberg only: the app is started by npm run dev or by the production compose file."
+    },
+    {
+      "class": "other_kind",
+      "unit": "@documenso/root",
+      "what": "scripts/generate-content-alignment-test-pdf.mjs and scripts/generate-overflow-test-pdf.mjs.",
+      "why": "They write sample files of the tests, and no manifest, workflow, document or other script calls them (searched by file name in the tracked files)."
+    },
+    {
+      "class": "not_established",
+      "unit": "@documenso/lib",
+      "what": "Who runs the unit tests (packages/lib/package.json:13) before a merge.",
+      "why": "No workflow calls vitest, npm test or turbo run test: the CI runs only the Playwright tests of e2e-tests.yml."
     }
   ]
 }

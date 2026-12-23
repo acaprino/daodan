@@ -239,7 +239,6 @@
     {"name": "Playwright", "unit": "ionic-angular-conference-app", "evidence": "playwright.config.ts#L1"},
     {"name": "Capacitor", "unit": ":app", "evidence": "android/app/src/main/java/io/ionic/conference/angular/MainActivity.java#L3"},
     {"name": "JUnit", "unit": ":app", "evidence": "android/app/src/test/java/com/getcapacitor/myapp/ExampleUnitTest.java#L5"},
-    {"name": "Espresso", "unit": ":app", "evidence": "android/app/build.gradle#L41"},
     {"name": "Capacitor", "unit": "App", "evidence": "ios/App/App/SceneDelegate.swift#L2"}
   ],
   "services": [
@@ -262,6 +261,7 @@
     "login, signup, support submission, and schedule social share buttons are client-side demo flows with no backend: UserService writes any non-empty username to Capacitor Preferences without checking or storing the password",
     "android/app/src/androidTest/java/com/getcapacitor/myapp/ExampleInstrumentedTest.java still asserts the default Capacitor template package name com.getcapacitor.app instead of io.ionic.conference.angular",
     "src/main.ts registers the Angular service worker ngsw-worker.js twice via both ServiceWorkerModule.register and provideServiceWorker",
+    "ionicons is imported by eight files of src/ and copied by angular.json but is not declared in package.json: it comes from @ionic/angular",
     "src/assets/img/about/Archive.zip is a committed binary archive inside the web assets directory"
   ],
   "connections": [

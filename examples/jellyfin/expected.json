@@ -208,11 +208,6 @@
    "evidence": "Jellyfin.Server/Migrations/Routines/20250420170000_UpdateDefaultPluginRepository.cs#L14"
   },
   {
-   "name": "Graylog",
-   "kind": "monitoring",
-   "evidence": "Jellyfin.Server/Jellyfin.Server.csproj#L58"
-  },
-  {
    "name": "Prometheus",
    "kind": "monitoring",
    "evidence": "Jellyfin.Server/Jellyfin.Server.csproj#L50"
@@ -232,7 +227,7 @@
   "versions are in Directory.Packages.props and the analyzers come from Directory.Build.props, which every project inherits: StyleCop and the other analyzers are not frameworks",
   "SQLite is the only database: Jellyfin.Database.Providers.Sqlite is the provider project; Microsoft.Data.Sqlite in Emby.Server.Implementations is its low-level driver",
   "the metadata services (TMDb, MusicBrainz, ListenBrainz, TheAudioDB, OMDb, Schedules Direct) are built-in provider plugins under MediaBrowser.Providers and src/Jellyfin.LiveTv, named by base URLs in code or by a client package",
-  "there is no compose file in the repository; Prometheus scrapes the /metrics endpoint mapped in Startup.cs, and Graylog is a Serilog sink",
+  "there is no compose file in the repository; Prometheus scrapes the /metrics endpoint mapped in Startup.cs. Graylog is not a service: only the package Serilog.Sinks.Graylog is referenced, and neither the code nor the shipped logging.json uses the sink",
   "Swashbuckle, Serilog, SkiaSharp, AutoFixture and Moq are libraries, not listed; FsCheck and SharpFuzz are property-based and fuzz testing frameworks; the studio artwork downloaded from raw.githubusercontent.com is not listed as a service",
   "only frameworks and services are measured; the other facets are in unknown"
  ],
@@ -251,7 +246,11 @@
    "source_roots": [
     "Emby.Naming"
    ],
-   "depends_on": []
+   "depends_on": [
+    "MediaBrowser.Common",
+    "MediaBrowser.Model",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Emby.Photos",
@@ -261,7 +260,11 @@
    "source_roots": [
     "Emby.Photos"
    ],
-   "depends_on": []
+   "depends_on": [
+    "MediaBrowser.Controller",
+    "MediaBrowser.Model",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Emby.Server.Implementations",
@@ -271,7 +274,22 @@
    "source_roots": [
     "Emby.Server.Implementations"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Emby.Naming",
+    "Jellyfin.Api",
+    "Jellyfin.Server.Implementations",
+    "MediaBrowser.Model",
+    "MediaBrowser.Common",
+    "MediaBrowser.Controller",
+    "MediaBrowser.Providers",
+    "MediaBrowser.XbmcMetadata",
+    "MediaBrowser.LocalMetadata",
+    "Emby.Photos",
+    "Jellyfin.Drawing",
+    "MediaBrowser.MediaEncoding",
+    "Jellyfin.Database.Implementations",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.Api",
@@ -281,7 +299,13 @@
    "source_roots": [
     "Jellyfin.Api"
    ],
-   "depends_on": []
+   "depends_on": [
+    "MediaBrowser.Controller",
+    "MediaBrowser.MediaEncoding",
+    "Jellyfin.MediaEncoding.Hls",
+    "Jellyfin.Networking",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.Data",
@@ -291,7 +315,10 @@
    "source_roots": [
     "Jellyfin.Data"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Jellyfin.Database.Implementations",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.Server",
@@ -301,7 +328,16 @@
    "source_roots": [
     "Jellyfin.Server"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Jellyfin.Drawing",
+    "Emby.Server.Implementations",
+    "Jellyfin.Drawing.Skia",
+    "Jellyfin.LiveTv",
+    "Jellyfin.Server.Implementations",
+    "Jellyfin.MediaEncoding.Hls",
+    "Jellyfin.Database.Implementations",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.Server.Implementations",
@@ -311,7 +347,14 @@
    "source_roots": [
     "Jellyfin.Server.Implementations"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Jellyfin.Data",
+    "MediaBrowser.Controller",
+    "MediaBrowser.Model",
+    "Jellyfin.Database.Implementations",
+    "Jellyfin.Database.Providers.Sqlite",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "MediaBrowser.Common",
@@ -321,7 +364,10 @@
    "source_roots": [
     "MediaBrowser.Common"
    ],
-   "depends_on": []
+   "depends_on": [
+    "MediaBrowser.Model",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "MediaBrowser.Controller",
@@ -331,7 +377,13 @@
    "source_roots": [
     "MediaBrowser.Controller"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Emby.Naming",
+    "MediaBrowser.Model",
+    "MediaBrowser.Common",
+    "Jellyfin.MediaEncoding.Keyframes",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "MediaBrowser.LocalMetadata",
@@ -341,7 +393,11 @@
    "source_roots": [
     "MediaBrowser.LocalMetadata"
    ],
-   "depends_on": []
+   "depends_on": [
+    "MediaBrowser.Controller",
+    "MediaBrowser.Model",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "MediaBrowser.MediaEncoding",
@@ -351,7 +407,12 @@
    "source_roots": [
     "MediaBrowser.MediaEncoding"
    ],
-   "depends_on": []
+   "depends_on": [
+    "MediaBrowser.Common",
+    "MediaBrowser.Controller",
+    "MediaBrowser.Model",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "MediaBrowser.Model",
@@ -361,7 +422,11 @@
    "source_roots": [
     "MediaBrowser.Model"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Jellyfin.Data",
+    "Jellyfin.Extensions",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "MediaBrowser.Providers",
@@ -371,7 +436,11 @@
    "source_roots": [
     "MediaBrowser.Providers"
    ],
-   "depends_on": []
+   "depends_on": [
+    "MediaBrowser.Controller",
+    "MediaBrowser.Model",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "MediaBrowser.XbmcMetadata",
@@ -381,7 +450,11 @@
    "source_roots": [
     "MediaBrowser.XbmcMetadata"
    ],
-   "depends_on": []
+   "depends_on": [
+    "MediaBrowser.Model",
+    "MediaBrowser.Controller",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.CodeAnalysis",
@@ -401,7 +474,9 @@
    "source_roots": [
     "src/Jellyfin.Database/Jellyfin.Database.Implementations"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.Database.Providers.Sqlite",
@@ -411,7 +486,11 @@
    "source_roots": [
     "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite"
    ],
-   "depends_on": []
+   "depends_on": [
+    "MediaBrowser.Common",
+    "Jellyfin.Database.Implementations",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.Drawing",
@@ -421,7 +500,12 @@
    "source_roots": [
     "src/Jellyfin.Drawing"
    ],
-   "depends_on": []
+   "depends_on": [
+    "MediaBrowser.Model",
+    "MediaBrowser.Controller",
+    "MediaBrowser.Common",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.Drawing.Skia",
@@ -431,7 +515,12 @@
    "source_roots": [
     "src/Jellyfin.Drawing.Skia"
    ],
-   "depends_on": []
+   "depends_on": [
+    "MediaBrowser.Model",
+    "MediaBrowser.Controller",
+    "MediaBrowser.Common",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.Extensions",
@@ -441,7 +530,9 @@
    "source_roots": [
     "src/Jellyfin.Extensions"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.LiveTv",
@@ -451,7 +542,12 @@
    "source_roots": [
     "src/Jellyfin.LiveTv"
    ],
-   "depends_on": []
+   "depends_on": [
+    "MediaBrowser.Model",
+    "MediaBrowser.Controller",
+    "MediaBrowser.Common",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.MediaEncoding.Hls",
@@ -461,7 +557,13 @@
    "source_roots": [
     "src/Jellyfin.MediaEncoding.Hls"
    ],
-   "depends_on": []
+   "depends_on": [
+    "MediaBrowser.Common",
+    "MediaBrowser.Model",
+    "MediaBrowser.Controller",
+    "Jellyfin.MediaEncoding.Keyframes",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.MediaEncoding.Keyframes",
@@ -471,7 +573,9 @@
    "source_roots": [
     "src/Jellyfin.MediaEncoding.Keyframes"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.Networking",
@@ -481,7 +585,11 @@
    "source_roots": [
     "src/Jellyfin.Networking"
    ],
-   "depends_on": []
+   "depends_on": [
+    "MediaBrowser.Common",
+    "MediaBrowser.Controller",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Emby.Server.Implementations.Fuzz",
@@ -491,7 +599,11 @@
    "source_roots": [
     "fuzz/Emby.Server.Implementations.Fuzz"
    ],
-   "depends_on": []
+   "depends_on": [
+    "MediaBrowser.Controller",
+    "Emby.Server.Implementations",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.Api.Fuzz",
@@ -501,7 +613,11 @@
    "source_roots": [
     "fuzz/Jellyfin.Api.Fuzz"
    ],
-   "depends_on": []
+   "depends_on": [
+    "MediaBrowser.Common",
+    "Jellyfin.Api",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.Api.Tests",
@@ -511,7 +627,11 @@
    "source_roots": [
     "tests/Jellyfin.Api.Tests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Jellyfin.Api",
+    "Jellyfin.Server.Implementations",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.Common.Tests",
@@ -521,7 +641,11 @@
    "source_roots": [
     "tests/Jellyfin.Common.Tests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "MediaBrowser.Common",
+    "MediaBrowser.Providers",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.Controller.Tests",
@@ -531,7 +655,10 @@
    "source_roots": [
     "tests/Jellyfin.Controller.Tests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "MediaBrowser.Controller",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.Drawing.Skia.Tests",
@@ -541,7 +668,10 @@
    "source_roots": [
     "tests/Jellyfin.Drawing.Skia.Tests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Jellyfin.Drawing.Skia",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.Extensions.Tests",
@@ -551,7 +681,11 @@
    "source_roots": [
     "tests/Jellyfin.Extensions.Tests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "MediaBrowser.Model",
+    "Jellyfin.Extensions",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.LiveTv.Tests",
@@ -561,7 +695,10 @@
    "source_roots": [
     "tests/Jellyfin.LiveTv.Tests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Jellyfin.LiveTv",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.MediaEncoding.Hls.Tests",
@@ -571,7 +708,11 @@
    "source_roots": [
     "tests/Jellyfin.MediaEncoding.Hls.Tests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Jellyfin.MediaEncoding.Hls",
+    "Jellyfin.MediaEncoding.Keyframes",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.MediaEncoding.Keyframes.Tests",
@@ -581,7 +722,10 @@
    "source_roots": [
     "tests/Jellyfin.MediaEncoding.Keyframes.Tests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Jellyfin.MediaEncoding.Keyframes",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.MediaEncoding.Tests",
@@ -591,7 +735,10 @@
    "source_roots": [
     "tests/Jellyfin.MediaEncoding.Tests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "MediaBrowser.MediaEncoding",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.Model.Tests",
@@ -601,7 +748,10 @@
    "source_roots": [
     "tests/Jellyfin.Model.Tests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "MediaBrowser.Model",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.Naming.Tests",
@@ -611,7 +761,10 @@
    "source_roots": [
     "tests/Jellyfin.Naming.Tests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Emby.Naming",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.Networking.Tests",
@@ -621,7 +774,10 @@
    "source_roots": [
     "tests/Jellyfin.Networking.Tests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Jellyfin.Networking",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.Providers.Tests",
@@ -631,7 +787,10 @@
    "source_roots": [
     "tests/Jellyfin.Providers.Tests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "MediaBrowser.Providers",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.Server.Implementations.Tests",
@@ -641,7 +800,13 @@
    "source_roots": [
     "tests/Jellyfin.Server.Implementations.Tests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Emby.Server.Implementations",
+    "Jellyfin.Server.Implementations",
+    "Jellyfin.Server.Integration.Tests",
+    "Jellyfin.Database.Implementations",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.Server.Integration.Tests",
@@ -651,7 +816,10 @@
    "source_roots": [
     "tests/Jellyfin.Server.Integration.Tests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Jellyfin.Server",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.Server.Tests",
@@ -661,7 +829,10 @@
    "source_roots": [
     "tests/Jellyfin.Server.Tests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "Jellyfin.Server",
+    "Jellyfin.CodeAnalysis"
+   ]
   },
   {
    "name": "Jellyfin.XbmcMetadata.Tests",
@@ -671,7 +842,11 @@
    "source_roots": [
     "tests/Jellyfin.XbmcMetadata.Tests"
    ],
-   "depends_on": []
+   "depends_on": [
+    "MediaBrowser.XbmcMetadata",
+    "MediaBrowser.Providers",
+    "Jellyfin.CodeAnalysis"
+   ]
   }
  ]
 }

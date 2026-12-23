@@ -122,7 +122,7 @@
         "vhost",
         "pbkdf2-password",
         "github.actions",
-        "codeql",
+        "github.codeql",
         "openssf-scorecard",
         "coveralls",
         "dependabot",
@@ -212,8 +212,7 @@
       "type": "servizio o API",
       "declared_in": [
         ".github/workflows/npm-publish.yml:31",
-        "package.json:34",
-        ".npmrc:1"
+        ".npmrc:2"
       ],
       "used_by": [
         ".github/workflows/ci.yml:39",
@@ -230,12 +229,15 @@
       "declared_in": [
         "examples/search/index.js:18",
         "examples/online/index.js:17",
-        "examples/session/redis.js:13"
+        "examples/session/redis.js:24"
       ],
       "used_by": [
-        "examples/search/index.js",
-        "examples/online/index.js",
-        "examples/session/redis.js"
+        "examples/search/index.js:33",
+        "examples/search/index.js:37",
+        "examples/search/index.js:54",
+        "examples/online/index.js:32",
+        "examples/online/index.js:51",
+        "examples/session/redis.js:24"
       ]
     },
     {
@@ -1016,7 +1018,7 @@
         "module": "express",
         "symbol": "examples/search/index.js",
         "at": "examples/search/index.js:80",
-        "how": "node examples/search: listens on port 3000 when run directly (not when required by a test)"
+        "how": "node examples/search: listens on port 3000 when run directly, after Redis is connected and seeded"
       },
       {
         "module": "express",
@@ -1028,7 +1030,7 @@
         "module": "express",
         "symbol": "examples/static-files/index.js",
         "at": "examples/static-files/index.js:38",
-        "how": "node examples/static-files: listens on port 3000 when run directly (not when required by a test)"
+        "how": "node examples/static-files: always listens on port 3000, with no module.parent guard"
       },
       {
         "module": "express",
@@ -1367,6 +1369,12 @@
         "symbol": "lib/response.js::download",
         "at": "lib/response.js:437",
         "what": "res.download"
+      },
+      {
+        "module": "express",
+        "symbol": "lib/response.js::contentType",
+        "at": "lib/response.js:507",
+        "what": "res.contentType, the same function as res.type"
       },
       {
         "module": "express",
@@ -2010,22 +2018,22 @@
       {
         "module": "express",
         "at": ".github/workflows/legacy.yml:1",
-        "what": "the same tests on Node.js 16 and 17"
+        "what": "the same tests on Node.js 16 and 17, with the coverage merge and upload; same events, pull requests that change only markdown left out"
       },
       {
         "module": "express",
         "at": ".github/workflows/npm-publish.yml:1",
-        "what": "npm stage publish when a GitHub release is published"
+        "what": "npm stage publish, with a dist-tag computed from package.json, when a GitHub release is published"
       },
       {
         "module": "express",
         "at": ".github/workflows/codeql.yml:12",
-        "what": "CodeQL analysis of javascript and actions"
+        "what": "CodeQL analysis of javascript and actions; on push and pull request to master, weekly and by hand"
       },
       {
         "module": "express",
         "at": ".github/workflows/scorecard.yml:5",
-        "what": "OpenSSF Scorecard with SARIF upload"
+        "what": "OpenSSF Scorecard with published results and SARIF upload; on push to master, weekly and on a branch protection change"
       }
     ],
     "scheduled": [
@@ -2059,6 +2067,16 @@
         "module": "express",
         "at": ".github/workflows/npm-publish.yml:6",
         "what": "GitHub release published starts the npm release"
+      },
+      {
+        "module": "express",
+        "at": ".github/workflows/scorecard.yml:9",
+        "what": "a branch protection rule changed starts the Scorecard analysis"
+      },
+      {
+        "module": "express",
+        "at": "lib/application.js:109",
+        "what": "mount event of an application, emitted by app.use at lib/application.js:240: inherits the parent's trust proxy, prototypes, engines and settings"
       }
     ],
     "startup": [
@@ -2073,6 +2091,12 @@
         "symbol": "examples/mvc/lib/boot.js",
         "at": "examples/mvc/index.js:76",
         "what": "reads examples/mvc/controllers and mounts one sub-app of generated routes per folder"
+      },
+      {
+        "module": "express",
+        "symbol": "examples/auth/index.js::hash",
+        "at": "examples/auth/index.js:50",
+        "what": "computes the salt and hash of the seeded account and stores them in memory"
       }
     ]
   },
@@ -2276,6 +2300,110 @@
       "path": "/login",
       "handler": "examples/auth/index.js:100",
       "kind": "redirect"
+    },
+    {
+      "caller": "examples/auth/views/login.ejs:6",
+      "module": "express",
+      "method": "GET",
+      "path": "/restricted",
+      "handler": "examples/auth/index.js:88",
+      "kind": "link"
+    },
+    {
+      "caller": "examples/auth/index.js:80",
+      "module": "express",
+      "method": "GET",
+      "path": "/login",
+      "handler": "examples/auth/index.js:100",
+      "kind": "redirect of restrict without a session user"
+    },
+    {
+      "caller": "examples/auth/index.js:125",
+      "module": "express",
+      "method": "GET",
+      "path": "/login",
+      "handler": "examples/auth/index.js:100",
+      "kind": "redirect after a failed login"
+    },
+    {
+      "caller": "examples/auth/index.js:96",
+      "module": "express",
+      "method": "GET",
+      "path": "/",
+      "handler": "examples/auth/index.js:84",
+      "kind": "redirect after logout"
+    },
+    {
+      "caller": "examples/auth/index.js:117",
+      "module": "express",
+      "method": "GET",
+      "path": "/logout",
+      "handler": "examples/auth/index.js:92",
+      "kind": "link in the session message"
+    },
+    {
+      "caller": "examples/downloads/index.js:18",
+      "module": "express",
+      "method": "GET",
+      "path": "/files/*file",
+      "handler": "examples/downloads/index.js:26",
+      "kind": "link"
+    },
+    {
+      "caller": "examples/downloads/index.js:19",
+      "module": "express",
+      "method": "GET",
+      "path": "/files/*file",
+      "handler": "examples/downloads/index.js:26",
+      "kind": "link"
+    },
+    {
+      "caller": "examples/downloads/index.js:20",
+      "module": "express",
+      "method": "GET",
+      "path": "/files/*file",
+      "handler": "examples/downloads/index.js:26",
+      "kind": "link"
+    },
+    {
+      "caller": "examples/route-middleware/index.js:71",
+      "module": "express",
+      "method": "GET",
+      "path": "/user/:id",
+      "handler": "examples/route-middleware/index.js:74",
+      "kind": "redirect"
+    },
+    {
+      "caller": "examples/mvc/controllers/pet/index.js:30",
+      "module": "express",
+      "method": "GET",
+      "path": "/pet/:pet_id",
+      "handler": "examples/mvc/controllers/pet/index.js:18",
+      "kind": "redirect"
+    },
+    {
+      "caller": "examples/mvc/controllers/user/index.js:40",
+      "module": "express",
+      "method": "GET",
+      "path": "/user/:user_id",
+      "handler": "examples/mvc/controllers/user/index.js:32",
+      "kind": "redirect"
+    },
+    {
+      "caller": "examples/mvc/controllers/user-pet/index.js:21",
+      "module": "express",
+      "method": "GET",
+      "path": "/user/:user_id",
+      "handler": "examples/mvc/controllers/user/index.js:32",
+      "kind": "redirect"
+    },
+    {
+      "caller": "examples/vhost/index.js:39",
+      "module": "express",
+      "method": "GET",
+      "path": "/:sub",
+      "handler": "examples/vhost/index.js:29",
+      "kind": "redirect to example.com:3000 with the subdomain as path"
     }
   ],
   "external_calls": [
@@ -2292,7 +2420,12 @@
     {
       "caller": "examples/search/index.js:37",
       "to": "redis",
-      "what": "SADD of the ferret and cat sets"
+      "what": "SADD of the ferret set (lines 37 to 39)"
+    },
+    {
+      "caller": "examples/search/index.js:40",
+      "to": "redis",
+      "what": "SADD of the cat set (lines 40 and 41)"
     },
     {
       "caller": "examples/search/index.js:54",
@@ -2307,7 +2440,7 @@
     {
       "caller": "examples/online/index.js:51",
       "to": "redis",
-      "what": "reads the last five visitors through the online package"
+      "what": "reads the ids online.last(5) returns through the online package"
     },
     {
       "caller": "examples/session/redis.js:24",
@@ -2345,9 +2478,19 @@
       "what": "uploads results.sarif to code scanning"
     },
     {
+      "caller": ".github/workflows/ci.yml:39",
+      "to": "npm",
+      "what": "npm install of the lint job"
+    },
+    {
       "caller": ".github/workflows/ci.yml:71",
       "to": "npm",
       "what": "npm install of the dependencies"
+    },
+    {
+      "caller": ".github/workflows/legacy.yml:55",
+      "to": "npm",
+      "what": "npm install of the legacy matrix"
     },
     {
       "caller": ".github/workflows/npm-publish.yml:35",
@@ -2362,7 +2505,7 @@
     {
       "caller": ".github/workflows/npm-publish.yml:78",
       "to": "npm",
-      "what": "npm stage publish with the computed dist-tag"
+      "what": "npm stage publish of the package with the computed dist-tag"
     }
   ],
   "stores": {
@@ -2390,7 +2533,8 @@
         "examples/mvc/controllers/user-pet/index.js:18"
       ],
       "reads": [
-        "examples/mvc/controllers/pet/index.js:12"
+        "examples/mvc/controllers/pet/index.js:12",
+        "examples/mvc/db.js:14"
       ]
     },
     "memory/mvc/users": {
@@ -2431,7 +2575,8 @@
         "examples/route-separation/user.js:5"
       ],
       "writes": [
-        "examples/route-separation/user.js:44"
+        "examples/route-separation/user.js:44",
+        "examples/route-separation/user.js:45"
       ],
       "reads": [
         "examples/route-separation/user.js:11",
@@ -2445,7 +2590,8 @@
         "examples/auth/index.js:43"
       ],
       "writes": [
-        "examples/auth/index.js:53"
+        "examples/auth/index.js:53",
+        "examples/auth/index.js:54"
       ],
       "reads": [
         "examples/auth/index.js:62"
@@ -2541,7 +2687,11 @@
         "examples/search/index.js:18"
       ],
       "writes": [
-        "examples/search/index.js:37"
+        "examples/search/index.js:37",
+        "examples/search/index.js:38",
+        "examples/search/index.js:39",
+        "examples/search/index.js:40",
+        "examples/search/index.js:41"
       ],
       "reads": [
         "examples/search/index.js:54"
@@ -2567,6 +2717,7 @@
         "examples/session/redis.js:24"
       ],
       "writes": [
+        "examples/session/redis.js:30",
         "examples/session/redis.js:32"
       ],
       "reads": [
@@ -2617,12 +2768,104 @@
         "lib/view.js:201",
         "examples/markdown/index.js:18"
       ]
+    },
+    "session/auth/messages": {
+      "node_type": "entità",
+      "kind": "express-session default memory store: the error and success messages shown once on the next page",
+      "declared_in": [
+        "examples/auth/index.js:22"
+      ],
+      "writes": [
+        "examples/auth/index.js:79",
+        "examples/auth/index.js:116",
+        "examples/auth/index.js:122",
+        "examples/auth/index.js:33",
+        "examples/auth/index.js:34"
+      ],
+      "reads": [
+        "examples/auth/index.js:31",
+        "examples/auth/index.js:32"
+      ]
+    },
+    "memory/params/users": {
+      "node_type": "entità",
+      "kind": "read-only in-memory array of users",
+      "declared_in": [
+        "examples/params/index.js:13"
+      ],
+      "writes": [],
+      "reads": [
+        "examples/params/index.js:35",
+        "examples/params/index.js:66"
+      ]
+    },
+    "memory/route-middleware/users": {
+      "node_type": "entità",
+      "kind": "read-only in-memory array of users with a role",
+      "declared_in": [
+        "examples/route-middleware/index.js:19"
+      ],
+      "writes": [],
+      "reads": [
+        "examples/route-middleware/index.js:27",
+        "examples/route-middleware/index.js:66"
+      ]
+    },
+    "memory/route-separation/posts": {
+      "node_type": "entità",
+      "kind": "read-only in-memory array of posts",
+      "declared_in": [
+        "examples/route-separation/post.js:5"
+      ],
+      "writes": [],
+      "reads": [
+        "examples/route-separation/post.js:12"
+      ]
+    },
+    "memory/content-negotiation/users": {
+      "node_type": "entità",
+      "kind": "read-only in-memory array of users",
+      "declared_in": [
+        "examples/content-negotiation/db.js:3"
+      ],
+      "writes": [],
+      "reads": [
+        "examples/content-negotiation/index.js:12",
+        "examples/content-negotiation/index.js:18",
+        "examples/content-negotiation/index.js:24",
+        "examples/content-negotiation/users.js:6",
+        "examples/content-negotiation/users.js:12",
+        "examples/content-negotiation/users.js:18"
+      ]
+    },
+    "memory/ejs/users": {
+      "node_type": "entità",
+      "kind": "read-only in-memory array of users",
+      "declared_in": [
+        "examples/ejs/index.js:39"
+      ],
+      "writes": [],
+      "reads": [
+        "examples/ejs/index.js:47"
+      ]
+    },
+    "memory/view-locals/users": {
+      "node_type": "entità",
+      "kind": "read-only in-memory array of users filled when the module loads",
+      "declared_in": [
+        "examples/view-locals/user.js:30"
+      ],
+      "writes": [],
+      "reads": [
+        "examples/view-locals/user.js:18",
+        "examples/view-locals/user.js:24"
+      ]
     }
   },
   "config": [
     {
       "key": "NODE_ENV",
-      "kind": "environment variable: the env setting (default development); production turns the view cache on; the tests set test",
+      "kind": "environment variable: the env setting (default development); production turns the view cache on and the detailed errors of the error pages example off; the tests set test",
       "declared_in": [
         "lib/application.js:91",
         "test/support/env.js:2"
@@ -2632,7 +2875,12 @@
         "lib/application.js:138",
         "examples/route-map/index.js:10",
         "examples/error-pages/index.js:11",
-        "examples/cookies/index.js:13"
+        "examples/cookies/index.js:13",
+        "examples/error/index.js:10",
+        "examples/error-pages/index.js:24",
+        "test/app.js:76",
+        "test/app.js:92",
+        "test/app.js:108"
       ]
     },
     {
@@ -2646,16 +2894,57 @@
       ]
     },
     {
-      "key": "app settings",
-      "kind": "defaults of the app settings: x-powered-by, etag, env, query parser, subdomain offset, trust proxy, view, views, jsonp callback name",
+      "key": "DEBUG",
+      "kind": "environment variable read by the debug dependency: the namespaces to print, express:application and express:view; no file of the project sets it",
       "declared_in": [
-        "lib/application.js:94",
-        "lib/application.js:99",
-        "lib/application.js:136"
+        "lib/application.js:17",
+        "lib/view.js:16"
       ],
       "reads": [
+        "lib/application.js:17",
+        "lib/view.js:16"
+      ]
+    },
+    {
+      "key": "app settings",
+      "kind": "defaults of the app settings: x-powered-by, etag, env, query parser, subdomain offset, trust proxy, view, views, jsonp callback name, and view cache in production; read without a default: view engine, case sensitive routing, strict routing, json escape, json replacer, json spaces",
+      "declared_in": [
+        "lib/application.js:94",
+        "lib/application.js:95",
+        "lib/application.js:96",
+        "lib/application.js:97",
+        "lib/application.js:98",
+        "lib/application.js:99",
+        "lib/application.js:134",
+        "lib/application.js:135",
+        "lib/application.js:136",
+        "lib/application.js:139"
+      ],
+      "reads": [
+        "lib/application.js:75",
+        "lib/application.js:76",
+        "lib/application.js:155",
         "lib/application.js:160",
-        "lib/request.js:231"
+        "lib/application.js:540",
+        "lib/application.js:550",
+        "lib/application.js:553",
+        "lib/application.js:554",
+        "lib/application.js:617",
+        "lib/request.js:231",
+        "lib/request.js:301",
+        "lib/request.js:341",
+        "lib/request.js:358",
+        "lib/request.js:388",
+        "lib/request.js:419",
+        "lib/response.js:162",
+        "lib/response.js:239",
+        "lib/response.js:240",
+        "lib/response.js:241",
+        "lib/response.js:267",
+        "lib/response.js:268",
+        "lib/response.js:269",
+        "lib/response.js:271",
+        "lib/response.js:404"
       ]
     },
     {
@@ -2680,12 +2969,22 @@
       "reads": [
         ".github/workflows/npm-publish.yml:78"
       ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/npm-publish.yml:72"
+      ],
+      "reads": [
+        ".github/workflows/npm-publish.yml:72"
+      ]
     }
   ],
   "gaps": [
     {
       "class": "callers_not_enumerated",
-      "what": "the 119 request(app) calls of the 18 files of test/acceptance are not joined to the example routes one by one; each file requires one example (test/acceptance/auth.js:1)"
+      "what": "the 119 request(app) calls of the 18 files of test/acceptance are not joined to the example routes one by one; each file requires one example (test/acceptance/auth.js:1); the redirects to the Referrer header (examples/auth/index.js:119, examples/cookies/index.js:36, examples/cookies/index.js:46, examples/route-separation/user.js:46) have no route either, since the request decides it"
     },
     {
       "class": "generated_routes",
@@ -2693,11 +2992,11 @@
     },
     {
       "class": "undeclared_dependency",
-      "what": "examples/online and examples/search require redis and online, which package.json does not declare (examples/online/index.js:7, examples/search/index.js:7)"
+      "what": "examples/online requires redis and online and examples/search requires redis, which package.json does not declare (examples/online/index.js:7, examples/search/index.js:7), so no version is known and what online.last(5) counts cannot be read here (examples/online/index.js:51)"
     },
     {
       "class": "dependency_api_mismatch",
-      "what": "examples/session/redis.js:13 calls require('connect-redis')(session) while package.json:66 asks for connect-redis ^8.0.1; whether that major still exports the factory was not established"
+      "what": "examples/session/redis.js:13 calls require('connect-redis')(session) and passes the store no client (examples/session/redis.js:24) while package.json:66 asks for connect-redis ^8.0.1; there is no lockfile, no copy of the package and no test that loads the file, so only a run tells whether that major still exports the factory"
     },
     {
       "class": "missing_file",
@@ -2705,7 +3004,15 @@
     },
     {
       "class": "dynamic_require",
-      "what": "view engines are loaded by lib/view.js:81 with require(extension name), so ejs and hbs have no import in the examples that use them"
+      "what": "view engines are loaded by lib/view.js:81 with require(extension name), so hbs has no import anywhere in the examples and ejs has one only in examples/ejs/index.js:23, which registers it for .html files"
+    },
+    {
+      "class": "catch_all_not_listed",
+      "what": "handlers mounted with app.use and no path of their own are not in the routes: the 404 and error handlers (examples/error-pages/index.js:63, examples/error-pages/index.js:91, examples/error/index.js:47, examples/mvc/index.js:78, examples/mvc/index.js:87, examples/web-service/index.js:98, examples/web-service/index.js:108), the redirecting app (examples/vhost/index.js:37) and the six express.static mounts at / (listed under the store files/public)"
+    },
+    {
+      "class": "release_step_outside",
+      "what": "npm-publish.yml ends with npm stage publish (.github/workflows/npm-publish.yml:78); no workflow, script or document of the repository says how the staged version is approved and becomes public"
     }
   ]
 }

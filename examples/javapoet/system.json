@@ -3,16 +3,17 @@
  "root": "javapoet-b9017a95-git",
  "scope": "sistema",
  "commit": "b9017a9503b76e11b4ad4c1a9f050e2d29112cb0",
- "made": "2026-12-01",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "JavaPoet",
    "type": "altro",
    "members": ["."],
-   "what": "Java API library for programmatically modeling and generating formatted .java source files, with its JUnit test suite, Maven/Checkstyle build, and CI automation.",
+   "what": "Java API library for programmatically modeling and generating formatted .java source files, with its JUnit test suite, Maven/Checkstyle build, and CI automation. The README declares the project deprecated since 2020-10-10.",
    "proof": [
     {"at": "pom.xml:16", "has": "<name>JavaPoet</name>"},
-    {"at": "README.md:4", "has": "`JavaPoet` is a Java API for generating `.java` source files."}
+    {"at": "README.md:4", "has": "`JavaPoet` is a Java API for generating `.java` source files."},
+    {"at": "README.md:14", "has": "JavaPoet project is deprecated"}
    ]
   },
 
@@ -204,7 +205,12 @@
    "family": "provider",
    "role": "source repository, pull requests, release tags, and issue tracker",
    "mode": "Git SCM push, pull requests, and repository events",
-   "evidence": ["pom.xml:18", "pom.xml:30", "pom.xml:37", ".github/workflows/build.yml:19"],
+   "evidence": [
+    "pom.xml:31",
+    "pom.xml:32",
+    ".github/workflows/build.yml:9",
+    ".github/workflows/build.yml:19"
+   ],
    "what": "Hosts square/javapoet source code, SCM tags created during releases, issues, and events triggering CI and Renovate.",
    "proof": [
     {"at": "pom.xml:31", "has": "scm:git:git://github.com/square/javapoet.git"},
@@ -229,10 +235,16 @@
    "name": "Maven Central",
    "type": "servizio o API",
    "position": "external",
+   "registry": "maven-central",
    "family": "provider",
    "role": "public Maven artifact, parent POM, and plugin repository",
    "mode": "Maven dependency resolution at build time and release distribution",
-   "evidence": ["pom.xml:7", "pom.xml:54", "pom.xml:95", "README.md:968"],
+   "evidence": [
+    "pom.xml:7",
+    "pom.xml:54",
+    "pom.xml:95",
+    "README.md:968"
+   ],
    "what": "Supplies org.sonatype.oss:oss-parent:7, test dependencies, and Maven build plugins, and distributes released com.squareup:javapoet JARs.",
    "proof": [
     {"at": "pom.xml:8", "has": "<artifactId>oss-parent</artifactId>"},
@@ -247,7 +259,12 @@
    "family": "provider",
    "role": "Maven snapshot and release staging repository",
    "mode": "Maven deploy and release plugin uploads with Nexus credentials",
-   "evidence": ["pom.xml:7", ".github/workflows/build.yml:18", ".github/workflows/settings.xml:4", "RELEASING.md:12"],
+   "evidence": [
+    ".github/workflows/build.yml:18",
+    ".github/workflows/settings.xml:4",
+    "RELEASING.md:12",
+    "README.md:969"
+   ],
    "what": "Receives CI snapshot deployments (sonatype-nexus-snapshots) and manual signed releases (sonatype-nexus-staging) promoted to Maven Central.",
    "proof": [
     {"at": ".github/workflows/settings.xml:4", "has": "<id>sonatype-nexus-snapshots</id>"},
@@ -390,6 +407,14 @@
     },
     {
      "from": "Code formatter and import resolver",
+     "to": "Code formatter and import resolver",
+     "data": "on a clash of simple names the first type seen gets the import, the others stay fully qualified",
+     "kind": "trasforma",
+     "cite": "src/main/java/com/squareup/javapoet/CodeWriter.java:427",
+     "has": "On collision, prefer the first inserted"
+    },
+    {
+     "from": "Code formatter and import resolver",
      "to": "Java file writer",
      "data": "suggested imports collected during pass 1",
      "kind": "legge",
@@ -427,6 +452,11 @@
      "node": "Java file writer",
      "kind": "returned value",
      "what": "written Path or File returned by writeToPath / writeToFile"
+    },
+    {
+     "node": "Java file writer",
+     "kind": "returned value",
+     "what": "IllegalArgumentException when the target path exists and is not a directory (JavaFile.java:131)"
     }
    ]
   },
@@ -454,18 +484,18 @@
     {
      "from": "Caller application",
      "to": "Declaration specs",
-     "data": "ExecutableElement, VariableElement, AnnotationMirror, and originating elements",
+     "data": "superinterface TypeMirror and the originating elements the Filer has to record",
      "kind": "chiama",
-     "cite": "src/main/java/com/squareup/javapoet/MethodSpec.java:257",
-     "has": "public static Builder overriding("
+     "cite": "src/main/java/com/squareup/javapoet/TypeSpec.java:655",
+     "has": "addOriginatingElement(Element originatingElement)"
     },
     {
      "from": "Declaration specs",
      "to": "Type name model",
-     "data": "resolved method return, parameter, exception, and annotation types from compiler mirrors",
+     "data": "compiler TypeMirror converted into the TypeName of the superinterface",
      "kind": "chiama",
-     "cite": "src/main/java/com/squareup/javapoet/MethodSpec.java:265",
-     "has": "TypeName.get(resolvedReturnType)"
+     "cite": "src/main/java/com/squareup/javapoet/TypeSpec.java:573",
+     "has": "TypeName.get(superinterface)"
     },
     {
      "from": "Caller application",
@@ -480,8 +510,8 @@
      "to": "Code formatter and import resolver",
      "data": "two-pass import resolution and formatted emission into the Filer writer",
      "kind": "chiama",
-     "cite": "src/main/java/com/squareup/javapoet/JavaFile.java:172",
-     "has": "writeTo(writer)"
+     "cite": "src/main/java/com/squareup/javapoet/JavaFile.java:99",
+     "has": "CodeWriter codeWriter"
     },
     {
      "from": "Java file writer",
@@ -522,6 +552,14 @@
      "kind": "scrive",
      "cite": "src/main/java/com/squareup/javapoet/JavaFile.java:169",
      "has": "filer.createSourceFile(fileName"
+    },
+    {
+     "from": "Java file writer",
+     "to": "Caller application",
+     "data": "on any error while writing, the partial file is deleted through the Filer's JavaFileObject and the exception is thrown again",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/JavaFile.java:175",
+     "has": "filerSourceFile.delete()"
     }
    ],
    "entries": [
@@ -585,6 +623,22 @@
     },
     {
      "from": "Code formatter and import resolver",
+     "to": "Code formatter and import resolver",
+     "data": "a string given for $S is quoted and escaped, and split after each line feed",
+     "kind": "trasforma",
+     "cite": "src/main/java/com/squareup/javapoet/CodeWriter.java:251",
+     "has": "stringLiteralWithDoubleQuotes(string, indent)"
+    },
+    {
+     "from": "Code formatter and import resolver",
+     "to": "Code formatter and import resolver",
+     "data": "a line that passes 100 columns is broken at the last $W or $Z mark and indented",
+     "kind": "trasforma",
+     "cite": "src/main/java/com/squareup/javapoet/LineWrapper.java:117",
+     "has": "out.append('\\n')"
+    },
+    {
+     "from": "Code formatter and import resolver",
      "to": "Java file writer",
      "data": "suggested imports collected during pass 1",
      "kind": "legge",
@@ -612,6 +666,477 @@
      "node": "Caller application",
      "kind": "returned value",
      "what": "emitted Java source written to caller Appendable or exposed as in-memory JavaFileObject"
+    }
+   ]
+  },
+  {
+   "name": "Conversion of a format string into a code block",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": [
+    "Caller application",
+    "Code blocks and naming",
+    "Type name model",
+    "Code formatter and import resolver"
+   ],
+   "arrows": [
+    {
+     "from": "Caller application",
+     "to": "Code blocks and naming",
+     "data": "format string with $L, $N, $S and $T placeholders and its relative, indexed or named arguments",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/CodeBlock.java:238",
+     "has": "public Builder add(String format, Object... args)"
+    },
+    {
+     "from": "Code blocks and naming",
+     "to": "Code blocks and naming",
+     "data": "format split into parts and each argument turned into a name, literal, string or type by its placeholder",
+     "kind": "trasforma",
+     "cite": "src/main/java/com/squareup/javapoet/CodeBlock.java:292",
+     "has": "addArgument(format, c, args[index])"
+    },
+    {
+     "from": "Code blocks and naming",
+     "to": "Type name model",
+     "data": "Class, TypeMirror or Element given for a $T placeholder",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/CodeBlock.java:357",
+     "has": "TypeName.get((TypeMirror) o)"
+    },
+    {
+     "from": "Code blocks and naming",
+     "to": "Code formatter and import resolver",
+     "data": "checks of argument index, unused arguments and mixed indexed and relative placeholders",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/CodeBlock.java:290",
+     "has": "cannot mix indexed and positional parameters"
+    },
+    {
+     "from": "Code blocks and naming",
+     "to": "Caller application",
+     "data": "immutable CodeBlock",
+     "kind": "trasferisce",
+     "cite": "src/main/java/com/squareup/javapoet/CodeBlock.java:434",
+     "has": "return new CodeBlock(this)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Code blocks and naming",
+     "kind": "comando",
+     "what": "CodeBlock.of, CodeBlock.Builder.add, addNamed or addStatement"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Caller application",
+     "kind": "returned value",
+     "what": "CodeBlock ready to be used in a method, field, annotation or Javadoc, or IllegalArgumentException that names the wrong placeholder"
+    }
+   ]
+  },
+  {
+   "name": "Allocation of a collision-free Java name",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": [
+    "Caller application",
+    "Code blocks and naming"
+   ],
+   "arrows": [
+    {
+     "from": "Caller application",
+     "to": "Code blocks and naming",
+     "data": "suggested name and the tag to find it again",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/NameAllocator.java:108",
+     "has": "public String newName(String suggestion, Object tag)"
+    },
+    {
+     "from": "Code blocks and naming",
+     "to": "Code blocks and naming",
+     "data": "invalid characters replaced, then an underscore added while the name is a keyword or already taken",
+     "kind": "trasforma",
+     "cite": "src/main/java/com/squareup/javapoet/NameAllocator.java:115",
+     "has": "suggestion = suggestion + \"_\""
+    },
+    {
+     "from": "Code blocks and naming",
+     "to": "Caller application",
+     "data": "allocated name, also given later for its tag",
+     "kind": "trasferisce",
+     "cite": "src/main/java/com/squareup/javapoet/NameAllocator.java:146",
+     "has": "public String get(Object tag)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Code blocks and naming",
+     "kind": "comando",
+     "what": "NameAllocator.newName(suggestion[, tag])"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Code blocks and naming",
+     "kind": "state change",
+     "what": "name and tag kept in the allocator; clone() copies them for an inner scope"
+    },
+    {
+     "node": "Caller application",
+     "kind": "returned value",
+     "what": "valid unique Java identifier, or IllegalArgumentException for a tag used twice or unknown"
+    }
+   ]
+  },
+  {
+   "name": "Creation of an overriding method from a compiler element",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": [
+    "Caller application",
+    "Declaration specs",
+    "Type name model"
+   ],
+   "arrows": [
+    {
+     "from": "Caller application",
+     "to": "Declaration specs",
+     "data": "ExecutableElement to override, enclosing DeclaredType and Types utility",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/MethodSpec.java:257",
+     "has": "public static Builder overriding("
+    },
+    {
+     "from": "Declaration specs",
+     "to": "Declaration specs",
+     "data": "@Override added, abstract and default removed, signature copied; a final class or a private, final or static method is refused",
+     "kind": "trasforma",
+     "cite": "src/main/java/com/squareup/javapoet/MethodSpec.java:222",
+     "has": "methodBuilder.addAnnotation(Override.class)"
+    },
+    {
+     "from": "Declaration specs",
+     "to": "Type name model",
+     "data": "return, parameter and thrown types resolved for the enclosing type",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/MethodSpec.java:265",
+     "has": "TypeName.get(resolvedReturnType)"
+    },
+    {
+     "from": "Declaration specs",
+     "to": "Caller application",
+     "data": "method builder with the resolved signature and no body",
+     "kind": "trasferisce",
+     "cite": "src/main/java/com/squareup/javapoet/MethodSpec.java:276",
+     "has": "return builder"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Declaration specs",
+     "kind": "comando",
+     "what": "MethodSpec.overriding(ExecutableElement[, DeclaredType, Types])"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Caller application",
+     "kind": "returned value",
+     "what": "MethodSpec.Builder to complete with the code, or IllegalArgumentException when the method cannot be overridden"
+    }
+   ]
+  },
+  {
+   "name": "Conversion of an existing annotation into a spec",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": [
+    "Caller application",
+    "Declaration specs",
+    "Type name model",
+    "Code blocks and naming"
+   ],
+   "arrows": [
+    {
+     "from": "Caller application",
+     "to": "Declaration specs",
+     "data": "annotation instance read by reflection, or AnnotationMirror of the compiler",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/AnnotationSpec.java:114",
+     "has": "public static AnnotationSpec get(Annotation annotation, boolean includeDefaultValues)"
+    },
+    {
+     "from": "Declaration specs",
+     "to": "Declaration specs",
+     "data": "each member read by reflection, default values left out unless asked for",
+     "kind": "trasforma",
+     "cite": "src/main/java/com/squareup/javapoet/AnnotationSpec.java:120",
+     "has": "method.invoke(annotation)"
+    },
+    {
+     "from": "Declaration specs",
+     "to": "Type name model",
+     "data": "annotation type element",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/AnnotationSpec.java:146",
+     "has": "ClassName.get(element)"
+    },
+    {
+     "from": "Declaration specs",
+     "to": "Code blocks and naming",
+     "data": "member value with the placeholder of its Java type",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/AnnotationSpec.java:205",
+     "has": "CodeBlock.of(format, args)"
+    },
+    {
+     "from": "Declaration specs",
+     "to": "Caller application",
+     "data": "AnnotationSpec with the same members",
+     "kind": "trasferisce",
+     "cite": "src/main/java/com/squareup/javapoet/AnnotationSpec.java:141",
+     "has": "return builder.build()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Declaration specs",
+     "kind": "comando",
+     "what": "AnnotationSpec.get(Annotation[, includeDefaultValues]) or AnnotationSpec.get(AnnotationMirror)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Caller application",
+     "kind": "returned value",
+     "what": "AnnotationSpec to add to a declaration, or RuntimeException when reflection fails"
+    }
+   ]
+  },
+  {
+   "name": "Rejection of an invalid type declaration",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": [
+    "Caller application",
+    "Declaration specs",
+    "Code formatter and import resolver"
+   ],
+   "arrows": [
+    {
+     "from": "Caller application",
+     "to": "Declaration specs",
+     "data": "request to build the type from its modifiers, fields, methods and nested types",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/TypeSpec.java:756",
+     "has": "public TypeSpec build()"
+    },
+    {
+     "from": "Declaration specs",
+     "to": "Code formatter and import resolver",
+     "data": "modifiers of fields, methods and nested types, enum constants, abstract methods and supertypes checked against what the kind of the type allows",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/TypeSpec.java:791",
+     "has": "checkState(fieldSpec.modifiers.containsAll(check)"
+    },
+    {
+     "from": "Code formatter and import resolver",
+     "to": "Caller application",
+     "data": "exception that names the kind, the type and the member at fault",
+     "kind": "trasferisce",
+     "cite": "src/main/java/com/squareup/javapoet/Util.java:62",
+     "has": "throw new IllegalStateException("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Declaration specs",
+     "kind": "comando",
+     "what": "TypeSpec.Builder.build()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Caller application",
+     "kind": "returned value",
+     "what": "IllegalArgumentException or IllegalStateException, and no TypeSpec is created"
+    }
+   ]
+  },
+  {
+   "name": "Avoidance of clashes with nested type names",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": [
+    "Caller application",
+    "Declaration specs",
+    "Java file writer",
+    "Code formatter and import resolver"
+   ],
+   "arrows": [
+    {
+     "from": "Caller application",
+     "to": "Declaration specs",
+     "data": "superclass or interface whose nested types may hide an import",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/TypeSpec.java:741",
+     "has": "avoidClashesWithNestedClasses(Class<?> clazz)"
+    },
+    {
+     "from": "Declaration specs",
+     "to": "Declaration specs",
+     "data": "simple names of its nested types, and of its supertypes', added to the names always written in full",
+     "kind": "trasforma",
+     "cite": "src/main/java/com/squareup/javapoet/TypeSpec.java:744",
+     "has": "alwaysQualify(nestedType.getSimpleName())"
+    },
+    {
+     "from": "Declaration specs",
+     "to": "Java file writer",
+     "data": "always-qualified names of the type and of its nested types",
+     "kind": "legge",
+     "cite": "src/main/java/com/squareup/javapoet/JavaFile.java:81",
+     "has": "spec.alwaysQualifiedNames"
+    },
+    {
+     "from": "Java file writer",
+     "to": "Code formatter and import resolver",
+     "data": "names to qualify given to both passes",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/JavaFile.java:100",
+     "has": "staticImports, alwaysQualify)"
+    },
+    {
+     "from": "Code formatter and import resolver",
+     "to": "Code formatter and import resolver",
+     "data": "a type with one of these names is never suggested as an import",
+     "kind": "trasforma",
+     "cite": "src/main/java/com/squareup/javapoet/CodeWriter.java:419",
+     "has": "alwaysQualify.contains(className.simpleName)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Declaration specs",
+     "kind": "comando",
+     "what": "alwaysQualify, avoidClashesWithNestedClasses, or superclass and addSuperinterface with their Type or TypeMirror"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Code formatter and import resolver",
+     "kind": "returned value",
+     "what": "generated source that names the clashing types with their package"
+    }
+   ]
+  },
+  {
+   "name": "Import of static members in the generated source",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": [
+    "Caller application",
+    "Java file writer",
+    "Code blocks and naming",
+    "Code formatter and import resolver"
+   ],
+   "arrows": [
+    {
+     "from": "Caller application",
+     "to": "Java file writer",
+     "data": "class and the names of its members, or * for all of them",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/JavaFile.java:303",
+     "has": "public Builder addStaticImport(ClassName className, String... names)"
+    },
+    {
+     "from": "Java file writer",
+     "to": "Code formatter and import resolver",
+     "data": "one import static line per member, written before the other imports",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/JavaFile.java:196",
+     "has": "import static $L;"
+    },
+    {
+     "from": "Code blocks and naming",
+     "to": "Code formatter and import resolver",
+     "data": "class given for a $T placeholder and the text that follows it",
+     "kind": "legge",
+     "cite": "src/main/java/com/squareup/javapoet/CodeWriter.java:259",
+     "has": "codeBlock.formatParts.get(partIterator.nextIndex())"
+    },
+    {
+     "from": "Code formatter and import resolver",
+     "to": "Code formatter and import resolver",
+     "data": "the class name is left out before a member that is imported by name or by *, and kept before any other",
+     "kind": "trasforma",
+     "cite": "src/main/java/com/squareup/javapoet/CodeWriter.java:349",
+     "has": "staticImports.contains(explicit) || staticImports.contains(wildcard)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Java file writer",
+     "kind": "comando",
+     "what": "JavaFile.Builder.addStaticImport(Enum), or (Class|ClassName, names)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Code formatter and import resolver",
+     "kind": "returned value",
+     "what": "generated source with the import static lines and the members written without their class"
+    }
+   ]
+  },
+  {
+   "name": "Conversion of a Java type into a type name",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": [
+    "Caller application",
+    "Type name model"
+   ],
+   "arrows": [
+    {
+     "from": "Caller application",
+     "to": "Type name model",
+     "data": "reflection Type, compiler TypeMirror or element, or a qualified class name as text",
+     "kind": "chiama",
+     "cite": "src/main/java/com/squareup/javapoet/TypeName.java:331",
+     "has": "public static TypeName get(Type type)"
+    },
+    {
+     "from": "Type name model",
+     "to": "Type name model",
+     "data": "arrays, type arguments, wildcards and type variables converted one inside the other",
+     "kind": "trasforma",
+     "cite": "src/main/java/com/squareup/javapoet/TypeName.java:351",
+     "has": "ParameterizedTypeName.get((ParameterizedType) type, map)"
+    },
+    {
+     "from": "Type name model",
+     "to": "Caller application",
+     "data": "immutable type name to use in a declaration or for a $T placeholder",
+     "kind": "trasferisce",
+     "cite": "src/main/java/com/squareup/javapoet/TypeName.java:348",
+     "has": "return ClassName.get(classType)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Type name model",
+     "kind": "comando",
+     "what": "TypeName.get(Type|TypeMirror), ClassName.get(Class|TypeElement) or ClassName.bestGuess(String)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Caller application",
+     "kind": "returned value",
+     "what": "TypeName, or IllegalArgumentException for a type it does not know or a text it cannot split into package and class"
     }
    ]
   },
@@ -657,8 +1182,8 @@
      "to": "Test suite",
      "data": "JUnit 4 test run via Maven Surefire",
      "kind": "attiva",
-     "cite": "pom.xml:68",
-     "has": "<artifactId>junit</artifactId>"
+     "cite": ".github/CONTRIBUTING.md:9",
+     "has": "mvn clean verify"
     },
     {
      "from": "Test suite",
@@ -673,8 +1198,8 @@
      "to": "Maven build",
      "data": "Java source files checked against checkstyle.xml during the verify phase",
      "kind": "legge",
-     "cite": "pom.xml:131",
-     "has": "<configLocation>checkstyle.xml</configLocation>"
+     "cite": "pom.xml:138",
+     "has": "<goal>checkstyle</goal>"
     }
    ],
    "entries": [
@@ -692,9 +1217,8 @@
     }
    ]
   },
-
   {
-   "name": "Continuous integration verification and snapshot deployment",
+   "name": "Continuous integration verification",
    "area": "esercizio",
    "types": ["devops"],
    "nodes": [
@@ -705,8 +1229,7 @@
     "Maven build",
     "Maven Central",
     "Code generation library",
-    "Test suite",
-    "Sonatype Nexus"
+    "Test suite"
    ],
    "arrows": [
     {
@@ -730,8 +1253,16 @@
      "to": "CI build and snapshot deploy workflow",
      "data": "build job on ubuntu-latest with Azul Zulu JDK 8",
      "kind": "attiva",
-     "cite": ".github/workflows/build.yml:13",
-     "has": "distribution: 'zulu'"
+     "cite": ".github/workflows/build.yml:7",
+     "has": "runs-on: ubuntu-latest"
+    },
+    {
+     "from": "GitHub",
+     "to": "CI build and snapshot deploy workflow",
+     "data": "checkout of the commit under test",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/build.yml:9",
+     "has": "actions/checkout@v4"
     },
     {
      "from": "CI build and snapshot deploy workflow",
@@ -762,8 +1293,8 @@
      "to": "Test suite",
      "data": "JUnit 4 test execution during verify",
      "kind": "attiva",
-     "cite": "pom.xml:68",
-     "has": "<artifactId>junit</artifactId>"
+     "cite": ".github/workflows/build.yml:16",
+     "has": "verify source:jar javadoc:jar"
     },
     {
      "from": "Test suite",
@@ -772,14 +1303,6 @@
      "kind": "chiama",
      "cite": "src/test/java/com/squareup/javapoet/JavaFileTest.java:64",
      "has": "JavaFile.builder(\"com.example.helloworld\", hello)"
-    },
-    {
-     "from": "CI build and snapshot deploy workflow",
-     "to": "Sonatype Nexus",
-     "data": "snapshot artifact upload on pushes to master using .github/workflows/settings.xml",
-     "kind": "trasferisce",
-     "cite": ".github/workflows/build.yml:18",
-     "has": "mvn --no-transfer-progress deploy"
     }
    ],
    "entries": [
@@ -794,11 +1317,83 @@
      "node": "CI build and snapshot deploy workflow",
      "kind": "returned value",
      "what": "pass or fail status of verify, source:jar, and javadoc:jar"
+    }
+   ]
+  },
+  {
+   "name": "Publication of a snapshot from master",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": [
+    "GitHub",
+    "Github Actions",
+    "CI build and snapshot deploy workflow",
+    "Maven build",
+    "Code generation library",
+    "Sonatype Nexus"
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "data": "push to master of square/javapoet",
+     "kind": "attiva",
+     "cite": ".github/workflows/build.yml:19",
+     "has": "github.ref == 'refs/heads/master'"
     },
+    {
+     "from": "Github Actions",
+     "to": "CI build and snapshot deploy workflow",
+     "data": "last step of the build job, reached only when the verification step passed",
+     "kind": "attiva",
+     "cite": ".github/workflows/build.yml:18",
+     "has": "run: mvn --no-transfer-progress deploy"
+    },
+    {
+     "from": "CI build and snapshot deploy workflow",
+     "to": "Maven build",
+     "data": "deploy with the settings file of the repository, tests skipped",
+     "kind": "attiva",
+     "cite": ".github/workflows/build.yml:18",
+     "has": "-Dmaven.test.skip=true"
+    },
+    {
+     "from": "CI build and snapshot deploy workflow",
+     "to": "Maven build",
+     "data": "server id sonatype-nexus-snapshots with user name and password taken from environment variables",
+     "kind": "legge",
+     "cite": ".github/workflows/settings.xml:4",
+     "has": "<id>sonatype-nexus-snapshots</id>"
+    },
+    {
+     "from": "Maven build",
+     "to": "Code generation library",
+     "data": "library packaged again as 1.14.0-SNAPSHOT",
+     "kind": "attiva",
+     "cite": "pom.xml:14",
+     "has": "<version>1.14.0-SNAPSHOT</version>"
+    },
+    {
+     "from": "Maven build",
+     "to": "Sonatype Nexus",
+     "data": "snapshot artifacts uploaded to the snapshot repository",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/build.yml:18",
+     "has": "mvn --no-transfer-progress deploy"
+    }
+   ],
+   "entries": [
+    {
+     "node": "CI build and snapshot deploy workflow",
+     "kind": "evento del repository",
+     "what": "push to master of square/javapoet; pull requests, other branches and forks skip the step"
+    }
+   ],
+   "effects": [
     {
      "node": "Sonatype Nexus",
      "kind": "state change",
-     "what": "new SNAPSHOT artifact published to sonatype-nexus-snapshots on pushes to square/javapoet master"
+     "what": "new SNAPSHOT of com.squareup:javapoet, when the credentials reach Maven: no line of build.yml passes them (see the gap)"
     }
    ]
   },
@@ -835,18 +1430,18 @@
     {
      "from": "Maven build",
      "to": "GitHub",
-     "data": "release version commits and SCM tag javapoet-X.Y.Z",
+     "data": "release and next-development version commits and the tag javapoet-X.Y.Z, pushed to the developerConnection of pom.xml:32",
      "kind": "scrive",
-     "cite": "pom.xml:31",
-     "has": "scm:git:git://github.com/square/javapoet.git"
+     "cite": "RELEASING.md:42",
+     "has": "mvn release:prepare release:perform"
     },
     {
      "from": "Maven build",
      "to": "Sonatype Nexus",
-     "data": "signed release artifacts uploaded to sonatype-nexus-staging",
+     "data": "signed release artifacts uploaded to the server sonatype-nexus-staging (RELEASING.md:31)",
      "kind": "trasferisce",
-     "cite": "RELEASING.md:31",
-     "has": "sonatype-nexus-staging"
+     "cite": "RELEASING.md:42",
+     "has": "release:perform"
     },
     {
      "from": "Developer",
@@ -863,6 +1458,22 @@
      "kind": "trasferisce",
      "cite": "README.md:968",
      "has": "search.maven.org"
+    },
+    {
+     "from": "Developer",
+     "to": "Sonatype Nexus",
+     "data": "when preparation, upload or promotion fails, the staged repository is dropped",
+     "kind": "attiva",
+     "cite": "RELEASING.md:16",
+     "has": "Drop the Sonatype repo"
+    },
+    {
+     "from": "Developer",
+     "to": "Maven build",
+     "data": "after a failure the version change in pom.xml is reverted by hand before a new attempt",
+     "kind": "scrive",
+     "cite": "RELEASING.md:18",
+     "has": "revert the version change in `pom.xml`"
     }
    ],
    "entries": [
@@ -926,7 +1537,7 @@
     {
      "node": "Renovate",
      "kind": "orario",
-     "what": "periodic Renovate scan configured by renovate.json"
+     "what": "scan of the repository by the Renovate bot; renovate.json sets no schedule (see the gap)"
     }
    ],
    "effects": [
@@ -965,8 +1576,8 @@
    "why": ".github/workflows/build.yml:18 runs mvn deploy with .github/workflows/settings.xml, which reads SONATYPE_DEPLOY_USERNAME and SONATYPE_DEPLOY_PASSWORD (settings.xml:5-6), but build.yml declares no env: block mapping GitHub Actions secrets to those variables."
   },
   {
-   "what": "Runtime host context and external integration absence",
-   "why": "JavaPoet is a passive in-process Java library with zero compile-scope dependencies, no UI, no server, and no runtime network calls; callers supply all inputs and output targets (Path, File, Filer, Appendable) at runtime."
+   "what": "Whether Renovate is active on the repository, and when it runs",
+   "why": "renovate.json only extends config:base and sets no schedule; the bot is installed on GitHub, outside the checkout, and the single commit available shows none of its pull requests."
   }
  ]
 }

@@ -3,7 +3,7 @@
   "root": "pot-desktop",
   "scope": "sistema",
   "commit": "594d32ede96acd106b0256deaa8bb440ffcdff40",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Pot desktop",
@@ -17,7 +17,10 @@
       ],
       "members": [
         "src",
-        "src-tauri/src"
+        "src-tauri/src",
+        "updater",
+        ".scripts",
+        ".github"
       ]
     },
     {
@@ -53,7 +56,7 @@
     {
       "name": "Native commands",
       "type": "funzionalità",
-      "what": "Tauri command handlers for screenshot and operating system integrations.",
+      "what": "Tauri command handlers for screenshots, system OCR, backups, plugins, language detection and proxy.",
       "proof": [
         {
           "at": "src-tauri/src/main.rs:130",
@@ -65,13 +68,14 @@
         "src-tauri/src/cmd.rs",
         "src-tauri/src/screenshot.rs",
         "src-tauri/src/system_ocr.rs",
-        "src-tauri/src/backup.rs"
+        "src-tauri/src/backup.rs",
+        "src-tauri/src/lang_detect.rs"
       ]
     },
     {
       "name": "Desktop user",
       "type": "attore",
-      "what": "Starts the utility, selects content or invokes a shortcut.",
+      "what": "Starts the program, selects or types text, captures the screen and changes the settings.",
       "proof": [
         {
           "at": "README_EN.md:450",
@@ -83,7 +87,7 @@
     {
       "name": "Local integration client",
       "type": "attore",
-      "what": "Calls the documented interface from the same machine.",
+      "what": "Any program or script of the same machine that calls the documented address.",
       "proof": [
         {
           "at": "README_EN.md:317",
@@ -110,7 +114,7 @@
     {
       "name": "Lingva translation",
       "type": "servizio o API",
-      "what": "Optional remote translation backend selected in the UI.",
+      "what": "Translates text and returns speech audio. Its address is configurable.",
       "proof": [
         {
           "at": "src/services/translate/lingva/index.jsx:6",
@@ -119,13 +123,13 @@
       ],
       "position": "external",
       "family": "provider",
-      "role": "translation",
+      "role": "translation and speech",
       "mode": "HTTPS"
     },
     {
       "name": "System OCR engine",
       "type": "servizio o API",
-      "what": "Native or OS-provided OCR through platform adapters.",
+      "what": "Windows.Media.Ocr on Windows, a bundled program on macOS and the installed tesseract command on Linux.",
       "proof": [
         {
           "at": "src-tauri/src/system_ocr.rs:46",
@@ -144,7 +148,7 @@
       "members": [
         "src/utils/lang_detect.js"
       ],
-      "what": "Selects a local or remote detector and maps the returned code to a language.",
+      "what": "Asks the chosen detector, remote or local, and maps the returned code to a language.",
       "proof": [
         {
           "at": "src/utils/lang_detect.js:314",
@@ -157,9 +161,9 @@
       "type": "servizio o API",
       "position": "external",
       "family": "provider",
-      "role": "language identification",
+      "role": "translation and language identification",
       "mode": "HTTP request",
-      "what": "Detects the language of submitted text when selected.",
+      "what": "Translates text, reads the text of images and detects the language of a text.",
       "proof": [
         {
           "at": "src/utils/lang_detect.js:32",
@@ -187,9 +191,9 @@
       "type": "servizio o API",
       "position": "external",
       "family": "provider",
-      "role": "language identification",
+      "role": "translation and language identification",
       "mode": "HTTP request",
-      "what": "Detects the language of submitted text when selected.",
+      "what": "Translates text and detects its language.",
       "proof": [
         {
           "at": "src/utils/lang_detect.js:117",
@@ -202,9 +206,9 @@
       "type": "servizio o API",
       "position": "external",
       "family": "provider",
-      "role": "language identification",
+      "role": "translation and language identification",
       "mode": "HTTP request",
-      "what": "Detects the language of submitted text when selected.",
+      "what": "Translates text and detects its language.",
       "proof": [
         {
           "at": "src/utils/lang_detect.js:173",
@@ -217,9 +221,9 @@
       "type": "servizio o API",
       "position": "external",
       "family": "provider",
-      "role": "language identification",
+      "role": "translation and language identification",
       "mode": "HTTP request",
-      "what": "Detects the language of submitted text when selected.",
+      "what": "Translates text and detects its language.",
       "proof": [
         {
           "at": "src/utils/lang_detect.js:215",
@@ -230,11 +234,11 @@
     {
       "name": "Backup settings",
       "type": "funzionalità",
-      "inside": "Pot desktop",
+      "inside": "Settings window",
       "members": [
         "src/window/Config/pages/Backup"
       ],
-      "what": "Creates and lists backups in the configured drive.",
+      "what": "Creates, lists, restores and deletes backups on Aliyun Drive, on a WebDAV server or in a local file.",
       "proof": [
         {
           "at": "src/window/Config/pages/Backup/index.jsx:70",
@@ -292,9 +296,9 @@
       "type": "servizio o API",
       "position": "external",
       "family": "provider",
-      "role": "dictionary lookup",
+      "role": "dictionary lookup and Aliyun token exchange",
       "mode": "HTTP request",
-      "what": "Request the ECDICT entry for a term.",
+      "what": "Answers the ECDICT lookups and exchanges the Aliyun sign-in code for an access token.",
       "proof": [
         {
           "at": "src/services/translate/ecdict/index.jsx:4",
@@ -316,31 +320,823 @@
           "has": "api.frdic.com"
         }
       ]
+    },
+    {
+      "name": "Recognition window",
+      "type": "schermata",
+      "what": "Shows the captured image, runs the chosen OCR service and lets the person copy or translate the text.",
+      "proof": [
+        {
+          "at": "src/window/Recognize/TextArea/index.jsx:93",
+          "has": ".recognize("
+        }
+      ],
+      "inside": "Pot desktop",
+      "members": [
+        "src/window/Recognize"
+      ]
+    },
+    {
+      "name": "Settings window",
+      "type": "schermata",
+      "what": "General, translation, recognition, shortcut, service, history, backup and about pages.",
+      "proof": [
+        {
+          "at": "src/window/Config/routes/index.jsx:14",
+          "has": "path: '/general'"
+        }
+      ],
+      "inside": "Pot desktop",
+      "members": [
+        "src/window/Config"
+      ]
+    },
+    {
+      "name": "Service settings",
+      "type": "funzionalità",
+      "what": "Adds, tests and orders the translation, OCR, speech and vocabulary services, and installs plugins.",
+      "proof": [
+        {
+          "at": "src/window/Config/pages/Service/SelectPluginModal/index.jsx:113",
+          "has": "invoke('install_plugin'"
+        }
+      ],
+      "inside": "Settings window",
+      "members": [
+        "src/window/Config/pages/Service"
+      ]
+    },
+    {
+      "name": "History page",
+      "type": "schermata",
+      "what": "Lists the saved translations, and lets the person correct or clear them.",
+      "proof": [
+        {
+          "at": "src/window/Config/pages/History/index.jsx:56",
+          "has": "SELECT * FROM history"
+        }
+      ],
+      "inside": "Settings window",
+      "members": [
+        "src/window/Config/pages/History"
+      ]
+    },
+    {
+      "name": "Update window",
+      "type": "schermata",
+      "what": "Shows the notes of a new version, downloads it and restarts the program.",
+      "proof": [
+        {
+          "at": "src/window/Updater/index.jsx:29",
+          "has": "checkUpdate()"
+        }
+      ],
+      "inside": "Pot desktop",
+      "members": [
+        "src/window/Updater"
+      ]
+    },
+    {
+      "name": "Native windows",
+      "type": "funzionalità",
+      "what": "Creates and positions the windows and sends them the text or the image to work on.",
+      "proof": [
+        {
+          "at": "src-tauri/src/window.rs:83",
+          "has": "WindowBuilder::new"
+        }
+      ],
+      "inside": "Pot desktop",
+      "members": [
+        "src-tauri/src/window.rs"
+      ]
+    },
+    {
+      "name": "Global shortcuts",
+      "type": "funzionalità",
+      "what": "Registers the four system-wide shortcuts and starts their function.",
+      "proof": [
+        {
+          "at": "src-tauri/src/hotkey.rs:28",
+          "has": ".register(hotkey"
+        }
+      ],
+      "inside": "Pot desktop",
+      "members": [
+        "src-tauri/src/hotkey.rs"
+      ]
+    },
+    {
+      "name": "Tray menu",
+      "type": "funzionalità",
+      "what": "System tray menu with the functions, the copy mode, the clipboard monitor and the exit.",
+      "proof": [
+        {
+          "at": "src-tauri/src/tray.rs:99",
+          "has": "tray_event_handler"
+        }
+      ],
+      "inside": "Pot desktop",
+      "members": [
+        "src-tauri/src/tray.rs"
+      ]
+    },
+    {
+      "name": "Clipboard monitor",
+      "type": "lavoro a orario",
+      "what": "While it is on, reads the clipboard every 500 ms and translates each new text.",
+      "proof": [
+        {
+          "at": "src-tauri/src/clipboard.rs:30",
+          "has": "from_millis(500)"
+        }
+      ],
+      "inside": "Pot desktop",
+      "members": [
+        "src-tauri/src/clipboard.rs"
+      ]
+    },
+    {
+      "name": "Update check",
+      "type": "funzionalità",
+      "what": "Looks for a new version when the program starts.",
+      "proof": [
+        {
+          "at": "src-tauri/src/updater.rs:15",
+          "has": "updater::builder"
+        }
+      ],
+      "inside": "Pot desktop",
+      "members": [
+        "src-tauri/src/updater.rs"
+      ]
+    },
+    {
+      "name": "Translation services",
+      "type": "funzionalità",
+      "what": "Adapters of the machine translation, language model and dictionary services.",
+      "proof": [
+        {
+          "at": "src/window/Translate/components/TargetArea/index.jsx:254",
+          "has": "builtinServices[translateServiceName]"
+        }
+      ],
+      "inside": "Pot desktop",
+      "members": [
+        "src/services/translate"
+      ]
+    },
+    {
+      "name": "Recognition services",
+      "type": "funzionalità",
+      "what": "Adapters of the OCR services: system, Tesseract.js, QR code and online ones.",
+      "proof": [
+        {
+          "at": "src/window/Recognize/TextArea/index.jsx:92",
+          "has": "builtinServices["
+        }
+      ],
+      "inside": "Pot desktop",
+      "members": [
+        "src/services/recognize"
+      ]
+    },
+    {
+      "name": "Speech services",
+      "type": "funzionalità",
+      "what": "Adapter that gets the audio of a text.",
+      "proof": [
+        {
+          "at": "src/services/tts/lingva/index.jsx:3",
+          "has": "export async function tts"
+        }
+      ],
+      "inside": "Pot desktop",
+      "members": [
+        "src/services/tts"
+      ]
+    },
+    {
+      "name": "Vocabulary services",
+      "type": "funzionalità",
+      "what": "Adapters that save a word in Anki or in Eudic.",
+      "proof": [
+        {
+          "at": "src/services/collection/anki/index.jsx:4",
+          "has": "export async function collection"
+        }
+      ],
+      "inside": "Pot desktop",
+      "members": [
+        "src/services/collection"
+      ]
+    },
+    {
+      "name": "Plugin runner",
+      "type": "funzionalità",
+      "what": "Loads the main.js of an installed plugin, evaluates it and gives it HTTP, files, SQLite and local programs.",
+      "proof": [
+        {
+          "at": "src/utils/invoke_plugin.js:35",
+          "has": "eval("
+        }
+      ],
+      "inside": "Pot desktop",
+      "members": [
+        "src/utils/invoke_plugin.js"
+      ]
+    },
+    {
+      "name": "Settings file",
+      "type": "filesystem",
+      "what": "config.json, with preferences, service credentials and backup accounts.",
+      "proof": [
+        {
+          "at": "src-tauri/src/config.rs:14",
+          "has": "config.json"
+        }
+      ],
+      "inside": "Pot desktop",
+      "members": [
+        "store:Pot config",
+        "src-tauri/src/config.rs",
+        "src/hooks/useConfig.jsx",
+        "src/utils/store.js"
+      ]
+    },
+    {
+      "name": "Translation history",
+      "type": "database",
+      "what": "SQLite table with the source text, the languages, the service and the result of each translation.",
+      "proof": [
+        {
+          "at": "src/window/Translate/components/TargetArea/index.jsx:141",
+          "has": "CREATE TABLE history"
+        }
+      ],
+      "inside": "Pot desktop",
+      "members": [
+        "store:history.db"
+      ]
+    },
+    {
+      "name": "Screenshot cache",
+      "type": "filesystem",
+      "what": "The full screenshot and the cropped image that OCR reads.",
+      "proof": [
+        {
+          "at": "src-tauri/src/screenshot.rs:22",
+          "has": "pot_screenshot.png"
+        }
+      ],
+      "inside": "Pot desktop",
+      "members": [
+        "store:Screenshot cache"
+      ]
+    },
+    {
+      "name": "Plugin folder",
+      "type": "filesystem",
+      "what": "Installed plugins, one folder for each type and name.",
+      "proof": [
+        {
+          "at": "src-tauri/src/cmd.rs:167",
+          "has": "\"plugins\""
+        }
+      ],
+      "inside": "Pot desktop",
+      "members": [
+        "store:Plugin folder"
+      ]
+    },
+    {
+      "name": "Backup archive",
+      "type": "filesystem",
+      "what": "Zip file with the settings, the history and the plugins.",
+      "proof": [
+        {
+          "at": "src-tauri/src/backup.rs:56",
+          "has": "archive.zip"
+        }
+      ],
+      "inside": "Pot desktop",
+      "members": [
+        "store:Backup archive"
+      ]
+    },
+    {
+      "name": "Selection extensions",
+      "type": "funzionalità",
+      "what": "PopClip and SnipDo extensions that send the selected text to the program.",
+      "proof": [
+        {
+          "at": ".scripts/popclip/Pot.sh:8",
+          "has": "127.0.0.1:60828/translate"
+        }
+      ],
+      "inside": "Pot desktop",
+      "members": [
+        ".scripts/popclip",
+        ".scripts/snipdo"
+      ]
+    },
+    {
+      "name": "Release workflow",
+      "type": "funzionalità",
+      "what": "GitHub Actions workflow that builds and publishes the packages for macOS, Windows and Linux.",
+      "proof": [
+        {
+          "at": ".github/workflows/package.yml:1",
+          "has": "name: Package"
+        }
+      ],
+      "inside": "Pot desktop",
+      "members": [
+        ".github/workflows/package.yml",
+        ".github/actions"
+      ]
+    },
+    {
+      "name": "Update manifest scripts",
+      "type": "funzionalità",
+      "what": "Write update.json and update-fix-runtime.json from the latest release.",
+      "proof": [
+        {
+          "at": "updater/updater.mjs:42",
+          "has": "update.json"
+        }
+      ],
+      "inside": "Pot desktop",
+      "members": [
+        "updater"
+      ]
+    },
+    {
+      "name": "Release maintainer",
+      "type": "attore",
+      "what": "Pushes the version tag that publishes a release.",
+      "proof": [
+        {
+          "at": ".github/workflows/package.yml:74",
+          "has": "startsWith(github.ref, 'refs/tags')"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "OpenAI",
+      "type": "servizio o API",
+      "what": "Translates with a chat model. The address can point to a compatible service or to Azure.",
+      "proof": [
+        {
+          "at": "src/services/translate/openai/Config.jsx:33",
+          "has": "api.openai.com"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "language model",
+      "mode": "HTTPS API with the key of the person",
+      "registry": "openai"
+    },
+    {
+      "name": "Gemini AI",
+      "type": "servizio o API",
+      "what": "Translates with a Gemini model.",
+      "proof": [
+        {
+          "at": "src/services/translate/geminipro/index.jsx:9",
+          "has": "generativelanguage.googleapis.com"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "language model",
+      "mode": "HTTPS API with the key of the person",
+      "registry": "geminiai"
+    },
+    {
+      "name": "Ollama",
+      "type": "servizio o API",
+      "what": "Runs a local model that translates.",
+      "proof": [
+        {
+          "at": "src/services/translate/ollama/Config.jsx:24",
+          "has": "localhost:11434"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "local language model",
+      "mode": "HTTP API on port 11434",
+      "registry": "ollama"
+    },
+    {
+      "name": "DeepL",
+      "type": "servizio o API",
+      "what": "Translates text through the web endpoint or the API.",
+      "proof": [
+        {
+          "at": "src/services/translate/deepl/index.jsx:19",
+          "has": "www2.deepl.com"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "translation",
+      "mode": "HTTPS request",
+      "registry": "deepl"
+    },
+    {
+      "name": "DeepLX server",
+      "type": "servizio o API",
+      "what": "Translates text at the address the person configures.",
+      "proof": [
+        {
+          "at": "src/services/translate/deepl/index.jsx:66",
+          "has": "fetch(url"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "translation",
+      "mode": "HTTP request"
+    },
+    {
+      "name": "Microsoft Translator",
+      "type": "servizio o API",
+      "what": "Translates text and detects its language.",
+      "proof": [
+        {
+          "at": "src/services/translate/bing/index.jsx:16",
+          "has": "api-edge.cognitive.microsofttranslator.com"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "translation and language identification",
+      "mode": "HTTPS request with a token of the Edge service"
+    },
+    {
+      "name": "Cambridge Dictionary",
+      "type": "servizio o API",
+      "what": "Gives the definitions and the pronunciation of a word.",
+      "proof": [
+        {
+          "at": "src/services/translate/cambridge_dict/index.jsx:43",
+          "has": "dictionary.cambridge.org"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "dictionary lookup",
+      "mode": "HTTPS page read"
+    },
+    {
+      "name": "Youdao",
+      "type": "servizio o API",
+      "what": "Translates text.",
+      "proof": [
+        {
+          "at": "src/services/translate/youdao/index.jsx:11",
+          "has": "openapi.youdao.com"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "translation",
+      "mode": "signed HTTPS request"
+    },
+    {
+      "name": "Alibaba Cloud Machine Translation",
+      "type": "servizio o API",
+      "what": "Translates text.",
+      "proof": [
+        {
+          "at": "src/services/translate/alibaba/index.jsx:20",
+          "has": "aliyuncs.com"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "translation",
+      "mode": "signed HTTP request",
+      "registry": "alibabacloud"
+    },
+    {
+      "name": "Tencent Cloud",
+      "type": "servizio o API",
+      "what": "Translates text and reads the text of images.",
+      "proof": [
+        {
+          "at": "src/services/translate/tencent/index.jsx:27",
+          "has": "tmt.tencentcloudapi.com"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "translation and OCR",
+      "mode": "signed HTTPS requests",
+      "registry": "tencentcloud"
+    },
+    {
+      "name": "Tencent TranSmart",
+      "type": "servizio o API",
+      "what": "Translates text.",
+      "proof": [
+        {
+          "at": "src/services/translate/transmart/index.jsx:14",
+          "has": "transmart.qq.com"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "translation",
+      "mode": "HTTPS request"
+    },
+    {
+      "name": "Volcengine",
+      "type": "servizio o API",
+      "what": "Translates text and reads the text of images.",
+      "proof": [
+        {
+          "at": "src/services/translate/volcengine/index.jsx:11",
+          "has": "open.volcengineapi.com"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "translation and OCR",
+      "mode": "signed HTTPS requests"
+    },
+    {
+      "name": "Caiyun",
+      "type": "servizio o API",
+      "what": "Translates text.",
+      "proof": [
+        {
+          "at": "src/services/translate/caiyun/index.jsx:8",
+          "has": "caiyunai.com"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "translation",
+      "mode": "HTTPS request"
+    },
+    {
+      "name": "Baidu AI Cloud OCR",
+      "type": "servizio o API",
+      "what": "Reads the text of images.",
+      "proof": [
+        {
+          "at": "src/services/recognize/baidu/index.jsx:8",
+          "has": "aip.baidubce.com"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "OCR",
+      "mode": "HTTPS request with an access token"
+    },
+    {
+      "name": "iFlytek",
+      "type": "servizio o API",
+      "what": "Reads text, documents and formulas in images.",
+      "proof": [
+        {
+          "at": "src/services/recognize/iflytek/index.jsx:17",
+          "has": "api.xf-yun.com"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "OCR",
+      "mode": "signed HTTPS requests"
+    },
+    {
+      "name": "SimpleTex",
+      "type": "servizio o API",
+      "what": "Reads formulas in images as LaTeX.",
+      "proof": [
+        {
+          "at": "src/services/recognize/simple_latex/index.jsx:9",
+          "has": "server.simpletex.cn"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "OCR",
+      "mode": "HTTPS request"
+    },
+    {
+      "name": "AnkiConnect",
+      "type": "servizio o API",
+      "what": "Saves cards in the Anki program of the same machine.",
+      "proof": [
+        {
+          "at": "src/services/collection/anki/index.jsx:14",
+          "has": "127.0.0.1:${port}"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "vocabulary collection",
+      "mode": "HTTP request on the loopback address"
+    },
+    {
+      "name": "WebDAV server",
+      "type": "servizio o API",
+      "what": "Keeps the backup archives in the pot-app folder of a server the person chooses.",
+      "proof": [
+        {
+          "at": "src-tauri/src/backup.rs:20",
+          "has": ".set_host(url"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "remote backup storage",
+      "mode": "WebDAV"
+    },
+    {
+      "name": "Pot download mirror",
+      "type": "servizio o API",
+      "what": "Serves the update manifest and the packages of the releases.",
+      "proof": [
+        {
+          "at": "src-tauri/tauri.conf.json:127",
+          "has": "dl.pot-app.com"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "update source",
+      "mode": "HTTPS download by the Tauri updater"
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "what": "Hosts the releases, the update manifests and the documentation repository.",
+      "proof": [
+        {
+          "at": "src-tauri/tauri.conf.json:128",
+          "has": "https://github.com/pot-app"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "release host",
+      "mode": "HTTPS API and downloads",
+      "registry": "github"
+    },
+    {
+      "name": "Homebrew tap",
+      "type": "servizio o API",
+      "what": "Receives the pull request of the new cask version.",
+      "proof": [
+        {
+          "at": ".github/workflows/package.yml:456",
+          "has": "pot-app/homebrew-tap"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "package manager",
+      "mode": "brew command"
+    },
+    {
+      "name": "WinGet repository",
+      "type": "servizio o API",
+      "what": "Receives the installers of the new version.",
+      "proof": [
+        {
+          "at": ".github/workflows/package.yml:480",
+          "has": "winget-releaser"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "package manager",
+      "mode": "GitHub Action"
+    },
+    {
+      "name": "Node.js downloads",
+      "type": "servizio o API",
+      "what": "Serves the Node.js archive of the Linux build container.",
+      "proof": [
+        {
+          "at": ".github/actions/build-for-linux/entrypoint.sh:3",
+          "has": "nodejs.org"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "toolchain download",
+      "mode": "HTTPS download"
+    },
+    {
+      "name": "System clipboard",
+      "type": "servizio o API",
+      "what": "Clipboard of the operating system.",
+      "proof": [
+        {
+          "at": "src-tauri/src/clipboard.rs:15",
+          "has": "clipboard_manager()"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "text and image exchange",
+      "mode": "native API"
+    },
+    {
+      "name": "Cloudflare R2 bucket of Tesseract language data",
+      "type": "database",
+      "what": "Public bucket with the language data of Tesseract.js.",
+      "proof": [
+        {
+          "at": "src/services/recognize/tesseract/index.jsx:10",
+          "has": "r2.dev"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "OCR language data",
+      "mode": "HTTPS download",
+      "registry": "cloudflare.r2"
+    },
+    {
+      "name": "Docker Hub",
+      "type": "altro",
+      "what": "Serves the Rust image of the Linux build container.",
+      "proof": [
+        {
+          "at": ".github/actions/build-for-linux/Dockerfile:1",
+          "has": "FROM rust:bullseye"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "container image registry",
+      "mode": "image pull",
+      "registry": "docker-hub"
+    },
+    {
+      "name": "Apple notary service",
+      "type": "servizio o API",
+      "what": "Notarizes the macOS bundles of a release.",
+      "proof": [
+        {
+          "at": ".github/workflows/package.yml:128",
+          "has": "export APPLE_ID="
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "notarization of the macOS bundles",
+      "mode": "submission by the Tauri bundler with an Apple account",
+      "registry": "apple"
     }
   ],
   "flows": [
     {
-      "name": "Start development desktop",
+      "name": "Start the desktop program",
       "area": "esercizio",
       "types": [
-        "funzionale"
+        "operativo"
       ],
       "nodes": [
         "Desktop user",
         "Pot desktop",
-        "Local integration endpoint"
+        "Settings file",
+        "Native windows",
+        "Tray menu",
+        "Local integration endpoint",
+        "Global shortcuts",
+        "Native commands",
+        "Update check",
+        "Clipboard monitor"
       ],
       "entries": [
         {
           "node": "Desktop user",
           "kind": "avvio di un processo",
-          "what": "Runs the documented Tauri dev command."
+          "what": "Opens the installed program, or runs the documented Tauri dev command."
         }
       ],
       "effects": [
         {
           "node": "Local integration endpoint",
-          "what": "Starts the configurable loopback integration listener."
+          "what": "Listens on the loopback port, 60828 by default."
+        },
+        {
+          "node": "Global shortcuts",
+          "what": "The saved shortcuts are active in the whole system."
+        },
+        {
+          "node": "Native windows",
+          "what": "At the first run the settings window opens."
         }
       ],
       "arrows": [
@@ -348,9 +1144,33 @@
           "from": "Desktop user",
           "to": "Pot desktop",
           "kind": "attiva",
-          "data": "Launch the native program with Vite assets",
+          "data": "Launch the native program",
           "cite": "README_EN.md:450",
           "has": "pnpm tauri dev"
+        },
+        {
+          "from": "Settings file",
+          "to": "Pot desktop",
+          "kind": "legge",
+          "data": "Saved settings",
+          "cite": "src-tauri/src/config.rs:18",
+          "has": "store.load()"
+        },
+        {
+          "from": "Pot desktop",
+          "to": "Native windows",
+          "kind": "chiama",
+          "data": "Open the settings window at the first run",
+          "cite": "src-tauri/src/main.rs:85",
+          "has": "config_window()"
+        },
+        {
+          "from": "Pot desktop",
+          "to": "Tray menu",
+          "kind": "attiva",
+          "data": "Build the tray menu",
+          "cite": "src-tauri/src/main.rs:89",
+          "has": "update_tray("
         },
         {
           "from": "Pot desktop",
@@ -359,92 +1179,607 @@
           "data": "Start the local HTTP server",
           "cite": "src-tauri/src/main.rs:91",
           "has": "start_server()"
+        },
+        {
+          "from": "Pot desktop",
+          "to": "Global shortcuts",
+          "kind": "attiva",
+          "data": "Register the saved shortcuts",
+          "cite": "src-tauri/src/main.rs:93",
+          "has": "register_shortcut(\"all\")"
+        },
+        {
+          "from": "Pot desktop",
+          "to": "Native commands",
+          "kind": "chiama",
+          "data": "Put the saved proxy in the environment of the process, when it is on",
+          "cite": "src-tauri/src/main.rs:105",
+          "has": "set_proxy()"
+        },
+        {
+          "from": "Pot desktop",
+          "to": "Update check",
+          "kind": "attiva",
+          "data": "Look for a new version",
+          "cite": "src-tauri/src/main.rs:111",
+          "has": "check_update("
+        },
+        {
+          "from": "Pot desktop",
+          "to": "Clipboard monitor",
+          "kind": "attiva",
+          "data": "Start the monitor, which ends at once when the setting is off",
+          "cite": "src-tauri/src/main.rs:127",
+          "has": "start_clipboard_monitor("
         }
       ]
     },
     {
-      "name": "Crop a screen selection",
+      "name": "Drop the missing services from the saved lists at start",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "dati"
+      ],
+      "nodes": [
+        "Plugin folder",
+        "Pot desktop",
+        "Settings file"
+      ],
+      "entries": [
+        {
+          "node": "Pot desktop",
+          "kind": "avvio di un processo",
+          "what": "Loads the settings."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Settings file",
+          "what": "The service lists hold only the built-in services of this version and the installed plugins."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Plugin folder",
+          "to": "Pot desktop",
+          "kind": "legge",
+          "data": "Names of the installed plugins of each type",
+          "cite": "src-tauri/src/config.rs:150",
+          "has": "std::fs::read_dir(plugin_dir)"
+        },
+        {
+          "from": "Pot desktop",
+          "to": "Plugin folder",
+          "kind": "scrive",
+          "data": "Folders of plugins with an old name, deleted",
+          "cite": "src-tauri/src/config.rs:160",
+          "has": "remove_dir_all("
+        },
+        {
+          "from": "Settings file",
+          "to": "Pot desktop",
+          "kind": "legge",
+          "data": "Saved lists of the services",
+          "cite": "src-tauri/src/config.rs:110",
+          "has": "get(\"translate_service_list\")"
+        },
+        {
+          "from": "Pot desktop",
+          "to": "Settings file",
+          "kind": "scrive",
+          "data": "Shorter list, when a service is no longer available",
+          "cite": "src-tauri/src/config.rs:49",
+          "has": "set(key, new_list)"
+        }
+      ]
+    },
+    {
+      "name": "Refuse a second start",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Pot desktop"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "avvio di un processo",
+          "what": "Opens the program while it is already running."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Desktop user",
+          "what": "Sees a notification, and no second program stays open."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Pot desktop",
+          "kind": "attiva",
+          "data": "Second start, caught by the single-instance plugin",
+          "cite": "src-tauri/src/main.rs:46",
+          "has": "tauri_plugin_single_instance::init("
+        },
+        {
+          "from": "Pot desktop",
+          "to": "Desktop user",
+          "kind": "invia",
+          "data": "Notification that the program is already running",
+          "cite": "src-tauri/src/main.rs:48",
+          "has": "The program is already running"
+        }
+      ]
+    },
+    {
+      "name": "Close or restart the program from the tray",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Tray menu",
+        "Global shortcuts",
+        "Pot desktop"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Chooses quit or restart in the tray menu. Closing the windows leaves the program running (src-tauri/src/main.rs:158)."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Pot desktop",
+          "what": "Ends, or starts again."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Tray menu",
+          "kind": "attiva",
+          "data": "Menu entry quit",
+          "cite": "src-tauri/src/tray.rs:116",
+          "has": "\"quit\""
+        },
+        {
+          "from": "Tray menu",
+          "to": "Global shortcuts",
+          "kind": "chiama",
+          "data": "Release of every shortcut",
+          "cite": "src-tauri/src/tray.rs:201",
+          "has": "unregister_all()"
+        },
+        {
+          "from": "Tray menu",
+          "to": "Pot desktop",
+          "kind": "attiva",
+          "data": "Exit of the process",
+          "cite": "src-tauri/src/tray.rs:203",
+          "has": "app.exit(0)"
+        },
+        {
+          "from": "Desktop user",
+          "to": "Tray menu",
+          "kind": "attiva",
+          "data": "Menu entry restart",
+          "cite": "src-tauri/src/tray.rs:115",
+          "has": "\"restart\""
+        },
+        {
+          "from": "Tray menu",
+          "to": "Pot desktop",
+          "kind": "attiva",
+          "data": "New start of the process",
+          "cite": "src-tauri/src/tray.rs:198",
+          "has": "app.restart()"
+        }
+      ]
+    },
+    {
+      "name": "Translate the selected text with a shortcut",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Global shortcuts",
+        "Native windows",
+        "Translation window",
+        "Source language detection",
+        "Translation services",
+        "Translation history",
+        "System clipboard"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Presses the shortcut of selection translation."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Translation window",
+          "what": "Shows one result for each enabled service."
+        },
+        {
+          "node": "Translation history",
+          "what": "Keeps the text and the result, unless the history is off."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Global shortcuts",
+          "kind": "attiva",
+          "data": "Key combination",
+          "cite": "src-tauri/src/hotkey.rs:61",
+          "has": "selection_translate"
+        },
+        {
+          "from": "Global shortcuts",
+          "to": "Native windows",
+          "kind": "chiama",
+          "data": "Read the selection and open the translation window",
+          "cite": "src-tauri/src/hotkey.rs:61",
+          "has": "selection_translate"
+        },
+        {
+          "from": "Native windows",
+          "to": "Translation window",
+          "kind": "invia",
+          "data": "Selected text, in the new_text event",
+          "cite": "src-tauri/src/window.rs:238",
+          "has": "window.emit(\"new_text\""
+        },
+        {
+          "from": "Translation window",
+          "to": "Source language detection",
+          "kind": "chiama",
+          "data": "Detect the language of the text",
+          "cite": "src/window/Translate/components/SourceArea/index.jsx:258",
+          "has": "detect(text)"
+        },
+        {
+          "from": "Source language detection",
+          "to": "Translation window",
+          "kind": "trasferisce",
+          "data": "Detected language",
+          "cite": "src/window/Translate/components/SourceArea/index.jsx:258",
+          "has": "setDetectLanguage("
+        },
+        {
+          "from": "Translation window",
+          "to": "Translation services",
+          "kind": "chiama",
+          "data": "Text, languages and settings of each enabled service",
+          "cite": "src/window/Translate/components/TargetArea/index.jsx:255",
+          "has": ".translate(sourceText.trim()"
+        },
+        {
+          "from": "Translation services",
+          "to": "Translation window",
+          "kind": "trasferisce",
+          "data": "Translated text",
+          "cite": "src/window/Translate/components/TargetArea/index.jsx:268",
+          "has": "setResult("
+        },
+        {
+          "from": "Translation window",
+          "to": "Translation history",
+          "kind": "scrive",
+          "data": "Text, languages, service, result and time",
+          "cite": "src/window/Translate/components/TargetArea/index.jsx:132",
+          "has": "INSERT into history"
+        },
+        {
+          "from": "Translation window",
+          "to": "Translation history",
+          "kind": "scrive",
+          "data": "Table created when the first insert fails, then the insert is tried again",
+          "cite": "src/window/Translate/components/TargetArea/index.jsx:141",
+          "has": "CREATE TABLE history"
+        },
+        {
+          "from": "Translation window",
+          "to": "System clipboard",
+          "kind": "scrive",
+          "data": "Result of the first service, when automatic copy is on",
+          "cite": "src/window/Translate/components/TargetArea/index.jsx:285",
+          "has": "writeText(v)"
+        }
+      ]
+    },
+    {
+      "name": "Translate typed text",
       "area": "funzioni principali",
       "types": [
         "funzionale"
       ],
       "nodes": [
         "Desktop user",
-        "Screenshot overlay",
-        "Native commands"
+        "Tray menu",
+        "Native windows",
+        "Translation window",
+        "Translation services"
       ],
       "entries": [
         {
           "node": "Desktop user",
           "kind": "controllo dell'interfaccia",
-          "what": "Finishes choosing the capture region."
+          "what": "Chooses input translation in the tray menu, then types a text."
         }
       ],
       "effects": [
         {
-          "node": "Native commands",
-          "what": "Native handler receives crop coordinates."
+          "node": "Translation window",
+          "what": "Shows the translation of the typed text."
         }
       ],
       "arrows": [
         {
           "from": "Desktop user",
-          "to": "Screenshot overlay",
+          "to": "Tray menu",
           "kind": "attiva",
-          "data": "Selection delivers crop dimensions",
-          "cite": "src/window/Screenshot/index.jsx:92",
-          "has": "{ left, top, width, height }"
+          "data": "Menu entry of input translation",
+          "cite": "src-tauri/src/tray.rs:104",
+          "has": "\"input_translate\""
         },
         {
-          "from": "Screenshot overlay",
-          "to": "Native commands",
+          "from": "Tray menu",
+          "to": "Native windows",
           "kind": "chiama",
-          "data": "Request the Tauri crop operation",
-          "cite": "src/window/Screenshot/index.jsx:92",
-          "has": "invoke('cut_image'"
+          "data": "Open an empty translation window",
+          "cite": "src-tauri/src/tray.rs:142",
+          "has": "input_translate()"
+        },
+        {
+          "from": "Native windows",
+          "to": "Translation window",
+          "kind": "invia",
+          "data": "Request for an empty source area",
+          "cite": "src-tauri/src/window.rs:259",
+          "has": "[INPUT_TRANSLATE]"
+        },
+        {
+          "from": "Desktop user",
+          "to": "Translation window",
+          "kind": "attiva",
+          "data": "Typed text, confirmed with Enter",
+          "cite": "src/window/Translate/components/SourceArea/index.jsx:169",
+          "has": "event.key === 'Enter'"
+        },
+        {
+          "from": "Translation window",
+          "to": "Translation services",
+          "kind": "chiama",
+          "data": "Text, languages and settings of each enabled service",
+          "cite": "src/window/Translate/components/TargetArea/index.jsx:255",
+          "has": ".translate(sourceText.trim()"
+        },
+        {
+          "from": "Translation services",
+          "to": "Translation window",
+          "kind": "trasferisce",
+          "data": "Translated text",
+          "cite": "src/window/Translate/components/TargetArea/index.jsx:268",
+          "has": "setResult("
         }
       ]
     },
     {
-      "name": "Recognize text with system OCR",
+      "name": "Translate a result back",
       "area": "funzioni principali",
       "types": [
         "funzionale"
       ],
       "nodes": [
+        "Desktop user",
         "Translation window",
-        "Native commands",
-        "System OCR engine"
+        "Translation services"
       ],
       "entries": [
         {
-          "node": "Translation window",
+          "node": "Desktop user",
           "kind": "controllo dell'interfaccia",
-          "what": "Runs the selected system recognition provider."
+          "what": "Presses the translate back button under a result."
         }
       ],
       "effects": [
         {
-          "node": "System OCR engine",
-          "what": "Runs the selected platform's local OCR implementation."
+          "node": "Translation window",
+          "what": "Shows the result translated into the source language, in place of the first one."
         }
       ],
       "arrows": [
         {
-          "from": "Translation window",
-          "to": "Native commands",
-          "kind": "chiama",
-          "data": "Forward to native system OCR with a platform language tag",
-          "cite": "src/services/recognize/system/index.jsx:98",
-          "has": "invoke('system_ocr'"
+          "from": "Desktop user",
+          "to": "Translation window",
+          "kind": "attiva",
+          "data": "Press of the button",
+          "cite": "src/window/Translate/components/TargetArea/index.jsx:672",
+          "has": "onPress={async () => {"
         },
         {
-          "from": "Native commands",
-          "to": "System OCR engine",
+          "from": "Translation window",
+          "to": "Translation services",
           "kind": "chiama",
-          "data": "On Windows, recognize the cached cropped bitmap",
-          "cite": "src-tauri/src/system_ocr.rs:46",
-          "has": "RecognizeAsync(&bitmap)"
+          "data": "Result, with the source and target languages exchanged",
+          "cite": "src/window/Translate/components/TargetArea/index.jsx:748",
+          "has": ".translate("
+        },
+        {
+          "from": "Translation services",
+          "to": "Translation window",
+          "kind": "trasferisce",
+          "data": "Text translated back",
+          "cite": "src/window/Translate/components/TargetArea/index.jsx:766",
+          "has": "setResult(v.trim())"
+        }
+      ]
+    },
+    {
+      "name": "Translate each text copied to the clipboard",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Tray menu",
+        "Settings file",
+        "Clipboard monitor",
+        "System clipboard",
+        "Native windows",
+        "Translation window",
+        "Translation services"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Turns on the clipboard monitor in the tray menu."
+        },
+        {
+          "node": "Clipboard monitor",
+          "kind": "orario",
+          "what": "Wakes every 500 ms while the monitor is on."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Translation window",
+          "what": "Shows the translation of the copied text."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Tray menu",
+          "kind": "attiva",
+          "data": "Switch the monitor on or off",
+          "cite": "src-tauri/src/tray.rs:106",
+          "has": "\"clipboard_monitor\""
+        },
+        {
+          "from": "Tray menu",
+          "to": "Settings file",
+          "kind": "scrive",
+          "data": "New state of the monitor",
+          "cite": "src-tauri/src/tray.rs:154",
+          "has": "set(\"clipboard_monitor\""
+        },
+        {
+          "from": "Tray menu",
+          "to": "Clipboard monitor",
+          "kind": "attiva",
+          "data": "Start the loop",
+          "cite": "src-tauri/src/tray.rs:163",
+          "has": "start_clipboard_monitor("
+        },
+        {
+          "from": "System clipboard",
+          "to": "Clipboard monitor",
+          "kind": "legge",
+          "data": "Copied text",
+          "cite": "src-tauri/src/clipboard.rs:15",
+          "has": "read_text()"
+        },
+        {
+          "from": "Clipboard monitor",
+          "to": "Native windows",
+          "kind": "chiama",
+          "data": "Text that differs from the last one",
+          "cite": "src-tauri/src/clipboard.rs:19",
+          "has": "text_translate("
+        },
+        {
+          "from": "Native windows",
+          "to": "Translation window",
+          "kind": "invia",
+          "data": "Copied text, in the new_text event",
+          "cite": "src-tauri/src/window.rs:268",
+          "has": "window.emit(\"new_text\""
+        },
+        {
+          "from": "Translation window",
+          "to": "Translation services",
+          "kind": "chiama",
+          "data": "Text, languages and settings of each enabled service",
+          "cite": "src/window/Translate/components/TargetArea/index.jsx:255",
+          "has": ".translate(sourceText.trim()"
+        },
+        {
+          "from": "Translation services",
+          "to": "Translation window",
+          "kind": "trasferisce",
+          "data": "Translated text",
+          "cite": "src/window/Translate/components/TargetArea/index.jsx:268",
+          "has": "setResult("
+        }
+      ]
+    },
+    {
+      "name": "Change the automatic copy from the tray",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Tray menu",
+        "Settings file",
+        "Translation window"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Chooses what to copy in the tray menu."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Translation window",
+          "what": "Copies the chosen text at the next translation."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Tray menu",
+          "kind": "attiva",
+          "data": "Copy source, target, both or none",
+          "cite": "src-tauri/src/tray.rs:107",
+          "has": "\"copy_target\""
+        },
+        {
+          "from": "Tray menu",
+          "to": "Settings file",
+          "kind": "scrive",
+          "data": "Chosen copy mode",
+          "cite": "src-tauri/src/tray.rs:173",
+          "has": "set(\"translate_auto_copy\""
+        },
+        {
+          "from": "Tray menu",
+          "to": "Translation window",
+          "kind": "invia",
+          "data": "Change of the copy mode",
+          "cite": "src-tauri/src/tray.rs:174",
+          "has": "translate_auto_copy_changed"
         }
       ]
     },
@@ -457,19 +1792,20 @@
       "nodes": [
         "Local integration client",
         "Local integration endpoint",
+        "Native windows",
         "Translation window"
       ],
       "entries": [
         {
           "node": "Local integration client",
           "kind": "rotta",
-          "what": "A local program requests translation of the selected text."
+          "what": "A local program requests translation of the selected text or an empty translation window."
         }
       ],
       "effects": [
         {
           "node": "Translation window",
-          "what": "Opens the translation window with the selected input."
+          "what": "Opens with the selected text, or empty."
         }
       ],
       "arrows": [
@@ -483,40 +1819,872 @@
         },
         {
           "from": "Local integration endpoint",
-          "to": "Translation window",
-          "kind": "attiva",
+          "to": "Native windows",
+          "kind": "chiama",
           "data": "Open selection translation",
           "cite": "src-tauri/src/server.rs:65",
           "has": "selection_translate()"
+        },
+        {
+          "from": "Local integration client",
+          "to": "Local integration endpoint",
+          "kind": "chiama",
+          "data": "Dispatch the route of typed translation",
+          "cite": "src-tauri/src/server.rs:41",
+          "has": "/input_translate"
+        },
+        {
+          "from": "Local integration endpoint",
+          "to": "Native windows",
+          "kind": "chiama",
+          "data": "Open an empty translation window",
+          "cite": "src-tauri/src/server.rs:70",
+          "has": "input_translate()"
+        },
+        {
+          "from": "Native windows",
+          "to": "Translation window",
+          "kind": "invia",
+          "data": "Selected text, in the new_text event",
+          "cite": "src-tauri/src/window.rs:238",
+          "has": "window.emit(\"new_text\""
+        },
+        {
+          "from": "Native windows",
+          "to": "Translation window",
+          "kind": "invia",
+          "data": "Request for an empty source area",
+          "cite": "src-tauri/src/window.rs:259",
+          "has": "[INPUT_TRANSLATE]"
         }
       ]
     },
     {
-      "name": "Translate with the Lingva adapter",
-      "area": "funzioni principali",
+      "name": "Start OCR from a local integration",
+      "area": "integrazioni esterne",
       "types": [
         "funzionale"
       ],
       "nodes": [
-        "Translation window",
-        "Lingva translation"
+        "Local integration client",
+        "Local integration endpoint",
+        "Native windows",
+        "Screenshot overlay",
+        "Screenshot cache",
+        "Recognition window",
+        "Translation window"
       ],
       "entries": [
         {
-          "node": "Translation window",
+          "node": "Local integration client",
+          "kind": "rotta",
+          "what": "Requests /ocr_recognize or /ocr_translate, with or without the screenshot of Pot."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Screenshot overlay",
+          "what": "Waits for a selection of the screen, when Pot takes the screenshot."
+        },
+        {
+          "node": "Recognition window",
+          "what": "Opens on the image that the client saved, with screenshot=false."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Local integration client",
+          "to": "Local integration endpoint",
+          "kind": "chiama",
+          "data": "Route of text recognition",
+          "cite": "src-tauri/src/server.rs:42",
+          "has": "/ocr_recognize"
+        },
+        {
+          "from": "Local integration client",
+          "to": "Local integration endpoint",
+          "kind": "chiama",
+          "data": "Route of screenshot translation",
+          "cite": "src-tauri/src/server.rs:43",
+          "has": "/ocr_translate"
+        },
+        {
+          "from": "Local integration endpoint",
+          "to": "Native windows",
+          "kind": "chiama",
+          "data": "Start of the capture for recognition",
+          "cite": "src-tauri/src/server.rs:78",
+          "has": "ocr_recognize()"
+        },
+        {
+          "from": "Local integration endpoint",
+          "to": "Native windows",
+          "kind": "chiama",
+          "data": "Start of the capture for translation",
+          "cite": "src-tauri/src/server.rs:87",
+          "has": "ocr_translate()"
+        },
+        {
+          "from": "Native windows",
+          "to": "Screenshot overlay",
+          "kind": "attiva",
+          "data": "Full-screen window. macOS uses its own screencapture program instead (src-tauri/src/window.rs:349).",
+          "cite": "src-tauri/src/window.rs:317",
+          "has": "build_window(\"screenshot\""
+        },
+        {
+          "from": "Local integration client",
+          "to": "Screenshot cache",
+          "kind": "scrive",
+          "data": "Cropped image made by another tool, before a request with screenshot=false",
+          "cite": "README_EN.md:327",
+          "has": "pot_screenshot_cut.png"
+        },
+        {
+          "from": "Local integration endpoint",
+          "to": "Native windows",
+          "kind": "chiama",
+          "data": "Recognition of the saved image, with no capture",
+          "cite": "src-tauri/src/server.rs:76",
+          "has": "recognize_window()"
+        },
+        {
+          "from": "Native windows",
+          "to": "Recognition window",
+          "kind": "invia",
+          "data": "new_image event",
+          "cite": "src-tauri/src/window.rs:312",
+          "has": "window.emit(\"new_image\""
+        },
+        {
+          "from": "Local integration endpoint",
+          "to": "Native windows",
+          "kind": "chiama",
+          "data": "Translation of the saved image, with no capture",
+          "cite": "src-tauri/src/server.rs:85",
+          "has": "image_translate()"
+        },
+        {
+          "from": "Native windows",
+          "to": "Translation window",
+          "kind": "invia",
+          "data": "Request to translate the saved image",
+          "cite": "src-tauri/src/window.rs:280",
+          "has": "[IMAGE_TRANSLATE]"
+        }
+      ]
+    },
+    {
+      "name": "Translate text sent by PopClip or SnipDo",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Selection extensions",
+        "Local integration endpoint",
+        "Pot desktop",
+        "Native windows",
+        "Translation window"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
           "kind": "controllo dell'interfaccia",
-          "what": "Invokes the selected Lingva translation provider."
+          "what": "Selects a text and presses the button of the extension."
         }
       ],
       "effects": [
         {
           "node": "Translation window",
-          "what": "Receives the text returned by the Lingva adapter."
+          "what": "Opens with the selected text."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Selection extensions",
+          "kind": "attiva",
+          "data": "Selected text",
+          "cite": ".scripts/popclip/Config.plist:13",
+          "has": "Pot Translate"
+        },
+        {
+          "from": "Selection extensions",
+          "to": "Local integration endpoint",
+          "kind": "chiama",
+          "data": "Text in the body of a POST request, from PopClip",
+          "cite": ".scripts/popclip/Pot.sh:1",
+          "has": "127.0.0.1:60828"
+        },
+        {
+          "from": "Selection extensions",
+          "to": "Pot desktop",
+          "kind": "attiva",
+          "data": "Start the program when the PopClip call fails, then send the text again",
+          "cite": ".scripts/popclip/Pot.sh:6",
+          "has": "open -g -a pot"
+        },
+        {
+          "from": "Selection extensions",
+          "to": "Local integration endpoint",
+          "kind": "chiama",
+          "data": "Text in the body of a POST request, from SnipDo",
+          "cite": ".scripts/snipdo/pot.ps1:7",
+          "has": "127.0.0.1:60828/translate"
+        },
+        {
+          "from": "Local integration endpoint",
+          "to": "Native windows",
+          "kind": "chiama",
+          "data": "Text of the request",
+          "cite": "src-tauri/src/server.rs:60",
+          "has": "text_translate(content)"
+        },
+        {
+          "from": "Native windows",
+          "to": "Translation window",
+          "kind": "invia",
+          "data": "Received text, in the new_text event",
+          "cite": "src-tauri/src/window.rs:268",
+          "has": "window.emit(\"new_text\""
+        }
+      ]
+    },
+    {
+      "name": "Crop a screen selection",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Global shortcuts",
+        "Native windows",
+        "Screenshot overlay",
+        "Native commands",
+        "Screenshot cache"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Presses a screenshot shortcut, then draws a rectangle."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Screenshot cache",
+          "what": "Holds the cropped image that OCR reads."
+        },
+        {
+          "node": "Native windows",
+          "what": "Knows that the image is ready."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Global shortcuts",
+          "kind": "attiva",
+          "data": "Key combination",
+          "cite": "src-tauri/src/hotkey.rs:65",
+          "has": "ocr_recognize"
+        },
+        {
+          "from": "Global shortcuts",
+          "to": "Native windows",
+          "kind": "chiama",
+          "data": "Start a capture",
+          "cite": "src-tauri/src/hotkey.rs:65",
+          "has": "ocr_recognize"
+        },
+        {
+          "from": "Native windows",
+          "to": "Screenshot overlay",
+          "kind": "attiva",
+          "data": "Open the overlay on the full screen. On macOS the system tool screencapture takes its place.",
+          "cite": "src-tauri/src/window.rs:317",
+          "has": "build_window(\"screenshot\""
+        },
+        {
+          "from": "Screenshot overlay",
+          "to": "Native commands",
+          "kind": "chiama",
+          "data": "Position of the monitor to capture",
+          "cite": "src/window/Screenshot/index.jsx:24",
+          "has": "invoke('screenshot'"
+        },
+        {
+          "from": "Native commands",
+          "to": "Screenshot cache",
+          "kind": "scrive",
+          "data": "Full screenshot",
+          "cite": "src-tauri/src/screenshot.rs:26",
+          "has": "fs::write("
+        },
+        {
+          "from": "Screenshot cache",
+          "to": "Screenshot overlay",
+          "kind": "legge",
+          "data": "Full screenshot, shown under the pointer",
+          "cite": "src/window/Screenshot/index.jsx:27",
+          "has": "convertFileSrc(filePath)"
+        },
+        {
+          "from": "Desktop user",
+          "to": "Screenshot overlay",
+          "kind": "attiva",
+          "data": "Rectangle drawn with the mouse",
+          "cite": "src/window/Screenshot/index.jsx:76",
+          "has": "onMouseUp"
+        },
+        {
+          "from": "Screenshot overlay",
+          "to": "Native commands",
+          "kind": "chiama",
+          "data": "Request the Tauri crop operation",
+          "cite": "src/window/Screenshot/index.jsx:92",
+          "has": "invoke('cut_image'"
+        },
+        {
+          "from": "Screenshot cache",
+          "to": "Native commands",
+          "kind": "legge",
+          "data": "Full screenshot",
+          "cite": "src-tauri/src/cmd.rs:34",
+          "has": "image::open("
+        },
+        {
+          "from": "Native commands",
+          "to": "Screenshot cache",
+          "kind": "scrive",
+          "data": "Cropped image",
+          "cite": "src-tauri/src/cmd.rs:44",
+          "has": ".save("
+        },
+        {
+          "from": "Screenshot overlay",
+          "to": "Native windows",
+          "kind": "invia",
+          "data": "success event",
+          "cite": "src/window/Screenshot/index.jsx:93",
+          "has": "emit('success')"
+        }
+      ]
+    },
+    {
+      "name": "Recognize text with system OCR",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Native windows",
+        "Recognition window",
+        "Native commands",
+        "Screenshot cache",
+        "Recognition services",
+        "System OCR engine",
+        "System clipboard"
+      ],
+      "entries": [
+        {
+          "node": "Native windows",
+          "kind": "messaggio",
+          "what": "Receives the success event of the screenshot overlay."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Recognition window",
+          "what": "Shows the recognized text, which the person can edit."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Native windows",
+          "to": "Recognition window",
+          "kind": "invia",
+          "data": "new_image event when the window opens or already exists",
+          "cite": "src-tauri/src/window.rs:312",
+          "has": "window.emit(\"new_image\""
+        },
+        {
+          "from": "Recognition window",
+          "to": "Native commands",
+          "kind": "chiama",
+          "data": "Request the cropped image",
+          "cite": "src/window/Recognize/ImageArea/index.jsx:21",
+          "has": "invoke('get_base64')"
+        },
+        {
+          "from": "Screenshot cache",
+          "to": "Native commands",
+          "kind": "legge",
+          "data": "Cropped image",
+          "cite": "src-tauri/src/cmd.rs:64",
+          "has": "File::open("
+        },
+        {
+          "from": "Recognition window",
+          "to": "Recognition services",
+          "kind": "chiama",
+          "data": "Image and language",
+          "cite": "src/window/Recognize/TextArea/index.jsx:93",
+          "has": ".recognize("
+        },
+        {
+          "from": "Recognition services",
+          "to": "Native commands",
+          "kind": "chiama",
+          "data": "Forward to native system OCR with a platform language tag",
+          "cite": "src/services/recognize/system/index.jsx:98",
+          "has": "invoke('system_ocr'"
+        },
+        {
+          "from": "Native commands",
+          "to": "System OCR engine",
+          "kind": "chiama",
+          "data": "On Windows, recognize the cached cropped bitmap",
+          "cite": "src-tauri/src/system_ocr.rs:46",
+          "has": "RecognizeAsync(&bitmap)"
+        },
+        {
+          "from": "Native commands",
+          "to": "System OCR engine",
+          "kind": "chiama",
+          "data": "On macOS, run the bundled program on the cropped image",
+          "cite": "src-tauri/src/system_ocr.rs:88",
+          "has": "Command::new(bin_path)"
+        },
+        {
+          "from": "Native commands",
+          "to": "System OCR engine",
+          "kind": "chiama",
+          "data": "On Linux, run the installed tesseract on the cropped image",
+          "cite": "src-tauri/src/system_ocr.rs:117",
+          "has": "Command::new(\"tesseract\")"
+        },
+        {
+          "from": "Recognition services",
+          "to": "Recognition window",
+          "kind": "trasferisce",
+          "data": "Recognized text",
+          "cite": "src/window/Recognize/TextArea/index.jsx:107",
+          "has": "setText(v)"
+        },
+        {
+          "from": "Recognition window",
+          "to": "System clipboard",
+          "kind": "scrive",
+          "data": "Recognized text, when automatic copy is on",
+          "cite": "src/window/Recognize/TextArea/index.jsx:110",
+          "has": "writeText(v)"
+        }
+      ]
+    },
+    {
+      "name": "Recognize text with an online OCR service",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Recognition window",
+        "Recognition services",
+        "Baidu AI Cloud OCR",
+        "Baidu Translate",
+        "Tencent Cloud",
+        "Volcengine",
+        "iFlytek",
+        "SimpleTex"
+      ],
+      "entries": [
+        {
+          "node": "Recognition window",
+          "kind": "controllo dell'interfaccia",
+          "what": "Chooses an online service, or presses Recognize again."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Recognition window",
+          "what": "Shows the recognized text."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Recognition window",
+          "to": "Recognition services",
+          "kind": "chiama",
+          "data": "Image and language",
+          "cite": "src/window/Recognize/TextArea/index.jsx:93",
+          "has": ".recognize("
+        },
+        {
+          "from": "Recognition services",
+          "to": "Baidu AI Cloud OCR",
+          "kind": "chiama",
+          "data": "Image, after an access token request",
+          "cite": "src/services/recognize/baidu/index.jsx:27",
+          "has": "fetch(url"
+        },
+        {
+          "from": "Recognition services",
+          "to": "Baidu Translate",
+          "kind": "chiama",
+          "data": "Image for picture translation",
+          "cite": "src/services/recognize/baidu_img/index.jsx:22",
+          "has": "fetch(url"
+        },
+        {
+          "from": "Recognition services",
+          "to": "Tencent Cloud",
+          "kind": "chiama",
+          "data": "Signed request with the image",
+          "cite": "src/services/recognize/tencent/index.jsx:93",
+          "has": "fetch("
+        },
+        {
+          "from": "Recognition services",
+          "to": "Volcengine",
+          "kind": "chiama",
+          "data": "Signed request with the image",
+          "cite": "src/services/recognize/volcengine/index.jsx:134",
+          "has": "fetch(url"
+        },
+        {
+          "from": "Recognition services",
+          "to": "iFlytek",
+          "kind": "chiama",
+          "data": "Signed request with the image",
+          "cite": "src/services/recognize/iflytek/index.jsx:47",
+          "has": "fetch(request_url"
+        },
+        {
+          "from": "Recognition services",
+          "to": "SimpleTex",
+          "kind": "chiama",
+          "data": "Image of a formula",
+          "cite": "src/services/recognize/simple_latex/index.jsx:13",
+          "has": "fetch(url"
+        },
+        {
+          "from": "Recognition services",
+          "to": "Recognition window",
+          "kind": "trasferisce",
+          "data": "Recognized text or LaTeX",
+          "cite": "src/window/Recognize/TextArea/index.jsx:107",
+          "has": "setText(v)"
+        }
+      ]
+    },
+    {
+      "name": "Recognize text with Tesseract inside the window",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Recognition window",
+        "Recognition services",
+        "Cloudflare R2 bucket of Tesseract language data"
+      ],
+      "entries": [
+        {
+          "node": "Recognition window",
+          "kind": "controllo dell'interfaccia",
+          "what": "Chooses Tesseract as the service."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Recognition window",
+          "what": "Shows the text without sending the image to a service."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Recognition window",
+          "to": "Recognition services",
+          "kind": "chiama",
+          "data": "Image and language",
+          "cite": "src/window/Recognize/TextArea/index.jsx:93",
+          "has": ".recognize("
+        },
+        {
+          "from": "Cloudflare R2 bucket of Tesseract language data",
+          "to": "Recognition services",
+          "kind": "legge",
+          "data": "Data of the chosen language",
+          "cite": "src/services/recognize/tesseract/index.jsx:10",
+          "has": "langPath"
+        },
+        {
+          "from": "Recognition services",
+          "to": "Recognition services",
+          "kind": "trasforma",
+          "data": "Image into text, in a web worker",
+          "cite": "src/services/recognize/tesseract/index.jsx:7",
+          "has": "Tesseract.recognize("
+        },
+        {
+          "from": "Recognition services",
+          "to": "Recognition window",
+          "kind": "trasferisce",
+          "data": "Recognized text",
+          "cite": "src/window/Recognize/TextArea/index.jsx:107",
+          "has": "setText(v)"
+        }
+      ]
+    },
+    {
+      "name": "Read a QR code in the captured image",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Recognition window",
+        "Recognition services"
+      ],
+      "entries": [
+        {
+          "node": "Recognition window",
+          "kind": "controllo dell'interfaccia",
+          "what": "Chooses the QR code service."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Recognition window",
+          "what": "Shows the text of the code, or an error when none is found."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Recognition window",
+          "to": "Recognition services",
+          "kind": "chiama",
+          "data": "Image",
+          "cite": "src/window/Recognize/TextArea/index.jsx:93",
+          "has": ".recognize("
+        },
+        {
+          "from": "Recognition services",
+          "to": "Recognition services",
+          "kind": "trasforma",
+          "data": "Pixels of the image into the text of the code, with jsQR in the window",
+          "cite": "src/services/recognize/qrcode/index.jsx:24",
+          "has": "jsQR("
+        },
+        {
+          "from": "Recognition services",
+          "to": "Recognition window",
+          "kind": "trasferisce",
+          "data": "Text of the code",
+          "cite": "src/window/Recognize/TextArea/index.jsx:107",
+          "has": "setText(v)"
+        }
+      ]
+    },
+    {
+      "name": "Translate the recognized text",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Recognition window",
+        "Local integration endpoint",
+        "Native windows",
+        "Translation window"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Presses Translate in the recognition window."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Translation window",
+          "what": "Opens with the recognized text."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Recognition window",
+          "kind": "attiva",
+          "data": "Press of the button",
+          "cite": "src/window/Recognize/ControlArea/index.jsx:166",
+          "has": "onPress"
+        },
+        {
+          "from": "Recognition window",
+          "to": "Local integration endpoint",
+          "kind": "chiama",
+          "data": "Recognized or edited text",
+          "cite": "src/window/Recognize/ControlArea/index.jsx:168",
+          "has": "/translate`"
+        },
+        {
+          "from": "Local integration endpoint",
+          "to": "Native windows",
+          "kind": "chiama",
+          "data": "Text of the request",
+          "cite": "src-tauri/src/server.rs:60",
+          "has": "text_translate(content)"
+        },
+        {
+          "from": "Native windows",
+          "to": "Translation window",
+          "kind": "invia",
+          "data": "Text, in the new_text event",
+          "cite": "src-tauri/src/window.rs:268",
+          "has": "window.emit(\"new_text\""
+        }
+      ]
+    },
+    {
+      "name": "Translate a screenshot",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Native windows",
+        "Translation window",
+        "Native commands",
+        "Screenshot cache",
+        "Recognition services",
+        "Translation services"
+      ],
+      "entries": [
+        {
+          "node": "Native windows",
+          "kind": "messaggio",
+          "what": "Receives the success event of the screenshot overlay."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Translation window",
+          "what": "Shows the recognized text and its translation."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Native windows",
+          "to": "Translation window",
+          "kind": "invia",
+          "data": "Request to translate the captured image",
+          "cite": "src-tauri/src/window.rs:280",
+          "has": "[IMAGE_TRANSLATE]"
+        },
+        {
+          "from": "Translation window",
+          "to": "Native commands",
+          "kind": "chiama",
+          "data": "Request the cropped image",
+          "cite": "src/window/Translate/components/SourceArea/index.jsx:69",
+          "has": "invoke('get_base64')"
+        },
+        {
+          "from": "Screenshot cache",
+          "to": "Native commands",
+          "kind": "legge",
+          "data": "Cropped image",
+          "cite": "src-tauri/src/cmd.rs:64",
+          "has": "File::open("
+        },
+        {
+          "from": "Translation window",
+          "to": "Recognition services",
+          "kind": "chiama",
+          "data": "Image for the first OCR service of the list",
+          "cite": "src/window/Translate/components/SourceArea/index.jsx:113",
+          "has": ".recognize("
+        },
+        {
+          "from": "Recognition services",
+          "to": "Translation window",
+          "kind": "trasferisce",
+          "data": "Recognized text",
+          "cite": "src/window/Translate/components/SourceArea/index.jsx:133",
+          "has": "setSourceText(newText)"
+        },
+        {
+          "from": "Translation window",
+          "to": "Translation services",
+          "kind": "chiama",
+          "data": "Text, languages and settings of each enabled service",
+          "cite": "src/window/Translate/components/TargetArea/index.jsx:255",
+          "has": ".translate(sourceText.trim()"
+        },
+        {
+          "from": "Translation services",
+          "to": "Translation window",
+          "kind": "trasferisce",
+          "data": "Translated text",
+          "cite": "src/window/Translate/components/TargetArea/index.jsx:268",
+          "has": "setResult("
+        }
+      ]
+    },
+    {
+      "name": "Translate text with a machine translation service",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Translation window",
+        "Translation services",
+        "Lingva translation",
+        "DeepL",
+        "DeepLX server",
+        "Microsoft Translator",
+        "Google Translate",
+        "Yandex Translate",
+        "Baidu Translate",
+        "Youdao",
+        "Tencent Cloud",
+        "Tencent TranSmart",
+        "Volcengine",
+        "Alibaba Cloud Machine Translation",
+        "Caiyun",
+        "NiuTrans"
+      ],
+      "entries": [
+        {
+          "node": "Translation window",
+          "kind": "controllo dell'interfaccia",
+          "what": "Receives or types a text with these services enabled."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Translation window",
+          "what": "Shows the answer of each enabled service, or its error."
         }
       ],
       "arrows": [
         {
           "from": "Translation window",
+          "to": "Translation services",
+          "kind": "chiama",
+          "data": "Text, languages and settings of each enabled service",
+          "cite": "src/window/Translate/components/TargetArea/index.jsx:255",
+          "has": ".translate(sourceText.trim()"
+        },
+        {
+          "from": "Translation services",
           "to": "Lingva translation",
           "kind": "chiama",
           "data": "Request translation using the encoded text",
@@ -524,17 +2692,276 @@
           "has": "await fetch("
         },
         {
-          "from": "Lingva translation",
+          "from": "Translation services",
+          "to": "DeepL",
+          "kind": "chiama",
+          "data": "Text for the web endpoint or the API",
+          "cite": "src/services/translate/deepl/index.jsx:107",
+          "has": "fetch(url"
+        },
+        {
+          "from": "Translation services",
+          "to": "DeepLX server",
+          "kind": "chiama",
+          "data": "Text, when the person chooses DeepLX",
+          "cite": "src/services/translate/deepl/index.jsx:66",
+          "has": "fetch(url"
+        },
+        {
+          "from": "Translation services",
+          "to": "Microsoft Translator",
+          "kind": "chiama",
+          "data": "Text, with a token of the Edge service",
+          "cite": "src/services/translate/bing/index.jsx:18",
+          "has": "fetch(url"
+        },
+        {
+          "from": "Translation services",
+          "to": "Google Translate",
+          "kind": "chiama",
+          "data": "Text and languages",
+          "cite": "src/services/translate/google/index.jsx:15",
+          "has": "fetch("
+        },
+        {
+          "from": "Translation services",
+          "to": "Yandex Translate",
+          "kind": "chiama",
+          "data": "Text and languages",
+          "cite": "src/services/translate/yandex/index.jsx:6",
+          "has": "fetch(url"
+        },
+        {
+          "from": "Translation services",
+          "to": "Baidu Translate",
+          "kind": "chiama",
+          "data": "Signed request with the text",
+          "cite": "src/services/translate/baidu/index.jsx:20",
+          "has": "fetch(url"
+        },
+        {
+          "from": "Translation services",
+          "to": "Youdao",
+          "kind": "chiama",
+          "data": "Signed request with the text",
+          "cite": "src/services/translate/youdao/index.jsx:17",
+          "has": "fetch(url"
+        },
+        {
+          "from": "Translation services",
+          "to": "Tencent Cloud",
+          "kind": "chiama",
+          "data": "Signed request with the text",
+          "cite": "src/services/translate/tencent/index.jsx:95",
+          "has": "fetch("
+        },
+        {
+          "from": "Translation services",
+          "to": "Tencent TranSmart",
+          "kind": "chiama",
+          "data": "Text and languages",
+          "cite": "src/services/translate/transmart/index.jsx:16",
+          "has": "fetch(url"
+        },
+        {
+          "from": "Translation services",
+          "to": "Volcengine",
+          "kind": "chiama",
+          "data": "Signed request with the text",
+          "cite": "src/services/translate/volcengine/index.jsx:109",
+          "has": "fetch(url"
+        },
+        {
+          "from": "Translation services",
+          "to": "Alibaba Cloud Machine Translation",
+          "kind": "chiama",
+          "data": "Signed request with the text",
+          "cite": "src/services/translate/alibaba/index.jsx:43",
+          "has": "fetch("
+        },
+        {
+          "from": "Translation services",
+          "to": "Caiyun",
+          "kind": "chiama",
+          "data": "Text and languages",
+          "cite": "src/services/translate/caiyun/index.jsx:26",
+          "has": "fetch(url"
+        },
+        {
+          "from": "Translation services",
+          "to": "NiuTrans",
+          "kind": "chiama",
+          "data": "Text and languages",
+          "cite": "src/services/translate/niutrans/index.jsx:10",
+          "has": "fetch(url"
+        },
+        {
+          "from": "Translation services",
           "to": "Translation window",
           "kind": "trasferisce",
-          "data": "Return translated text after restoring slashes",
-          "cite": "src/services/translate/lingva/index.jsx:14",
-          "has": "translation.replaceAll"
+          "data": "Translated text",
+          "cite": "src/window/Translate/components/TargetArea/index.jsx:268",
+          "has": "setResult("
         }
       ]
     },
     {
-      "name": "Detect the source language with a selected remote engine",
+      "name": "Send the translation prompt to the selected model",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Translation window",
+        "Translation services",
+        "ChatGLM",
+        "OpenAI",
+        "Gemini AI",
+        "Ollama"
+      ],
+      "entries": [
+        {
+          "node": "Translation window",
+          "kind": "controllo dell'interfaccia",
+          "what": "Receives or types a text with a language model service enabled."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Translation window",
+          "what": "Shows the answer while it arrives."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Translation window",
+          "to": "Translation services",
+          "kind": "chiama",
+          "data": "Text, languages and settings of each enabled service",
+          "cite": "src/window/Translate/components/TargetArea/index.jsx:255",
+          "has": ".translate(sourceText.trim()"
+        },
+        {
+          "from": "Translation services",
+          "to": "ChatGLM",
+          "kind": "chiama",
+          "data": "Send the translation prompt to the selected model",
+          "cite": "src/services/translate/chatglm/index.jsx:52",
+          "has": "open.bigmodel.cn"
+        },
+        {
+          "from": "Translation services",
+          "to": "OpenAI",
+          "kind": "chiama",
+          "data": "Prompt with the text, to the configured address",
+          "cite": "src/services/translate/openai/index.jsx:64",
+          "has": "fetch(apiUrl.href"
+        },
+        {
+          "from": "Translation services",
+          "to": "Gemini AI",
+          "kind": "chiama",
+          "data": "Prompt with the text",
+          "cite": "src/services/translate/geminipro/index.jsx:62",
+          "has": "fetch(requestPath"
+        },
+        {
+          "from": "Translation services",
+          "to": "Ollama",
+          "kind": "chiama",
+          "data": "Prompt with the text, to the local model",
+          "cite": "src/services/translate/ollama/index.jsx:28",
+          "has": "ollama.chat("
+        },
+        {
+          "from": "Translation services",
+          "to": "Translation window",
+          "kind": "trasferisce",
+          "data": "Stream translated text",
+          "cite": "src/window/Translate/components/TargetArea/index.jsx:260",
+          "has": "setResult(v)"
+        }
+      ]
+    },
+    {
+      "name": "Look up a term in an online dictionary",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Translation window",
+        "Translation services",
+        "Bing Dictionary",
+        "Pot API",
+        "Cambridge Dictionary"
+      ],
+      "entries": [
+        {
+          "node": "Translation window",
+          "kind": "controllo dell'interfaccia",
+          "what": "Receives or types a word with a dictionary service enabled."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Translation window",
+          "what": "Shows meanings and pronunciations."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Translation window",
+          "to": "Translation services",
+          "kind": "chiama",
+          "data": "Text, languages and settings of each enabled service",
+          "cite": "src/window/Translate/components/TargetArea/index.jsx:255",
+          "has": ".translate(sourceText.trim()"
+        },
+        {
+          "from": "Translation services",
+          "to": "Bing Dictionary",
+          "kind": "chiama",
+          "data": "Look up a term in the bilingual dictionary",
+          "cite": "src/services/translate/bing_dict/index.jsx:21",
+          "has": "www.bing.com"
+        },
+        {
+          "from": "Translation services",
+          "to": "Pot API",
+          "kind": "chiama",
+          "data": "Request the ECDICT entry for a term",
+          "cite": "src/services/translate/ecdict/index.jsx:4",
+          "has": "pot-app.com"
+        },
+        {
+          "from": "Translation services",
+          "to": "Cambridge Dictionary",
+          "kind": "chiama",
+          "data": "Search page of the word",
+          "cite": "src/services/translate/cambridge_dict/index.jsx:44",
+          "has": "fetch(url"
+        },
+        {
+          "from": "Translation services",
+          "to": "Cambridge Dictionary",
+          "kind": "chiama",
+          "data": "Pronunciation audio",
+          "cite": "src/services/translate/cambridge_dict/index.jsx:91",
+          "has": "fetch(i.voice"
+        },
+        {
+          "from": "Translation services",
+          "to": "Translation window",
+          "kind": "trasferisce",
+          "data": "Dictionary entry",
+          "cite": "src/window/Translate/components/TargetArea/index.jsx:268",
+          "has": "setResult("
+        }
+      ]
+    },
+    {
+      "name": "Detect the source language of a text",
       "area": "integrazioni esterne",
       "types": [
         "funzionale"
@@ -546,13 +2973,15 @@
         "Tencent Translate",
         "Google Translate",
         "NiuTrans",
-        "Yandex Translate"
+        "Yandex Translate",
+        "Microsoft Translator",
+        "Native commands"
       ],
       "entries": [
         {
           "node": "Translation window",
           "kind": "controllo dell'interfaccia",
-          "what": "Enter or replace source text with a remote detection engine selected."
+          "what": "Receives or confirms a source text. The engine is Baidu unless the person chooses another."
         }
       ],
       "effects": [
@@ -652,11 +3081,877 @@
         },
         {
           "from": "Source language detection",
+          "to": "Microsoft Translator",
+          "kind": "chiama",
+          "data": "Submit the text when Bing is selected",
+          "cite": "src/utils/lang_detect.js:273",
+          "has": "fetch(url"
+        },
+        {
+          "from": "Microsoft Translator",
+          "to": "Source language detection",
+          "kind": "trasferisce",
+          "data": "Provider language code mapped to the application code",
+          "cite": "src/utils/lang_detect.js:302",
+          "has": "lang_map[result[0].language]"
+        },
+        {
+          "from": "Source language detection",
+          "to": "Native commands",
+          "kind": "chiama",
+          "data": "Submit the text to the local lingua detector when the local engine is selected",
+          "cite": "src/utils/lang_detect.js:310",
+          "has": "invoke('lang_detect'"
+        },
+        {
+          "from": "Source language detection",
           "to": "Translation window",
           "kind": "trasferisce",
           "data": "Set the detected language in the source area",
           "cite": "src/window/Translate/components/SourceArea/index.jsx:258",
           "has": "setDetectLanguage"
+        }
+      ]
+    },
+    {
+      "name": "Listen to a text",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Translation window",
+        "Speech services",
+        "Lingva translation"
+      ],
+      "entries": [
+        {
+          "node": "Translation window",
+          "kind": "controllo dell'interfaccia",
+          "what": "Presses the speaker button beside the source or the result."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Translation window",
+          "what": "Plays the audio."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Translation window",
+          "to": "Speech services",
+          "kind": "chiama",
+          "data": "Source text and language",
+          "cite": "src/window/Translate/components/SourceArea/index.jsx:203",
+          "has": ".tts("
+        },
+        {
+          "from": "Translation window",
+          "to": "Speech services",
+          "kind": "chiama",
+          "data": "Translated text and language",
+          "cite": "src/window/Translate/components/TargetArea/index.jsx:359",
+          "has": ".tts("
+        },
+        {
+          "from": "Speech services",
+          "to": "Lingva translation",
+          "kind": "chiama",
+          "data": "Text in the address of the request",
+          "cite": "src/services/tts/lingva/index.jsx:15",
+          "has": "/api/v1/audio/"
+        },
+        {
+          "from": "Speech services",
+          "to": "Translation window",
+          "kind": "trasferisce",
+          "data": "Audio data",
+          "cite": "src/window/Translate/components/TargetArea/index.jsx:366",
+          "has": "speak(data)"
+        }
+      ]
+    },
+    {
+      "name": "Save a word to an Eudic collection",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Translation window",
+        "History page",
+        "Vocabulary services",
+        "Eudic"
+      ],
+      "entries": [
+        {
+          "node": "Translation window",
+          "kind": "controllo dell'interfaccia",
+          "what": "Save the source word with the Eudic adapter."
+        },
+        {
+          "node": "History page",
+          "kind": "controllo dell'interfaccia",
+          "what": "Saves a past translation with the Eudic adapter."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Eudic",
+          "what": "Receives the word and the target group identifier."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Translation window",
+          "to": "Vocabulary services",
+          "kind": "chiama",
+          "data": "Source word and result",
+          "cite": "src/window/Translate/components/TargetArea/index.jsx:842",
+          "has": ".collection(sourceText"
+        },
+        {
+          "from": "History page",
+          "to": "Vocabulary services",
+          "kind": "chiama",
+          "data": "Saved source text and result",
+          "cite": "src/window/Config/pages/History/index.jsx:327",
+          "has": ".collection("
+        },
+        {
+          "from": "Vocabulary services",
+          "to": "Eudic",
+          "kind": "chiama",
+          "data": "Find the configured group",
+          "cite": "src/services/collection/eudic/index.jsx:13",
+          "has": "api.frdic.com"
+        },
+        {
+          "from": "Vocabulary services",
+          "to": "Eudic",
+          "kind": "scrive",
+          "data": "Create the group if the lookup finds no match",
+          "cite": "src/services/collection/eudic/index.jsx:32",
+          "has": "fetch("
+        },
+        {
+          "from": "Vocabulary services",
+          "to": "Eudic",
+          "kind": "scrive",
+          "data": "Add the source word to that group",
+          "cite": "src/services/collection/eudic/index.jsx:55",
+          "has": "fetch("
+        }
+      ]
+    },
+    {
+      "name": "Save a translation as an Anki card",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Translation window",
+        "History page",
+        "Vocabulary services",
+        "AnkiConnect"
+      ],
+      "entries": [
+        {
+          "node": "Translation window",
+          "kind": "controllo dell'interfaccia",
+          "what": "Presses the Anki button under a result."
+        },
+        {
+          "node": "History page",
+          "kind": "controllo dell'interfaccia",
+          "what": "Presses the Anki button of a past translation."
+        }
+      ],
+      "effects": [
+        {
+          "node": "AnkiConnect",
+          "what": "Adds a note to the Pot deck."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Translation window",
+          "to": "Vocabulary services",
+          "kind": "chiama",
+          "data": "Source text and result",
+          "cite": "src/window/Translate/components/TargetArea/index.jsx:842",
+          "has": ".collection(sourceText"
+        },
+        {
+          "from": "History page",
+          "to": "Vocabulary services",
+          "kind": "chiama",
+          "data": "Saved source text and result",
+          "cite": "src/window/Config/pages/History/index.jsx:327",
+          "has": ".collection("
+        },
+        {
+          "from": "Vocabulary services",
+          "to": "AnkiConnect",
+          "kind": "scrive",
+          "data": "Create the Pot deck",
+          "cite": "src/services/collection/anki/index.jsx:76",
+          "has": "'createDeck'"
+        },
+        {
+          "from": "Vocabulary services",
+          "to": "AnkiConnect",
+          "kind": "scrive",
+          "data": "Create the card model",
+          "cite": "src/services/collection/anki/index.jsx:78",
+          "has": "'createModel'"
+        },
+        {
+          "from": "Vocabulary services",
+          "to": "AnkiConnect",
+          "kind": "scrive",
+          "data": "Add the note, with the pronunciation when there is one",
+          "cite": "src/services/collection/anki/index.jsx:92",
+          "has": "'addNote'"
+        }
+      ]
+    },
+    {
+      "name": "Run a plugin in place of a built-in service",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Translation window",
+        "Plugin runner",
+        "Plugin folder",
+        "Native commands"
+      ],
+      "entries": [
+        {
+          "node": "Translation window",
+          "kind": "controllo dell'interfaccia",
+          "what": "Translates with a plugin in the list of services."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Translation window",
+          "what": "Shows the result of the plugin."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Translation window",
+          "to": "Plugin runner",
+          "kind": "chiama",
+          "data": "Type and name of the plugin",
+          "cite": "src/window/Translate/components/TargetArea/index.jsx:181",
+          "has": "invoke_plugin('translate'"
+        },
+        {
+          "from": "Plugin folder",
+          "to": "Plugin runner",
+          "kind": "legge",
+          "data": "Source of main.js",
+          "cite": "src/utils/invoke_plugin.js:14",
+          "has": "readTextFile(entryFile)"
+        },
+        {
+          "from": "Plugin runner",
+          "to": "Native commands",
+          "kind": "chiama",
+          "data": "Local program the plugin asks to run",
+          "cite": "src/utils/invoke_plugin.js:16",
+          "has": "invoke(\"run_binary\""
+        },
+        {
+          "from": "Plugin runner",
+          "to": "Translation window",
+          "kind": "trasferisce",
+          "data": "Translated text",
+          "cite": "src/window/Translate/components/TargetArea/index.jsx:195",
+          "has": "setResult("
+        }
+      ]
+    },
+    {
+      "name": "Install a plugin",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Service settings",
+        "Native commands",
+        "Plugin folder",
+        "Translation window"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Chooses one or more .potext files."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Plugin folder",
+          "what": "Holds the extracted plugin."
+        },
+        {
+          "node": "Translation window",
+          "what": "Can use the plugin at once."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Service settings",
+          "kind": "attiva",
+          "data": "Chosen files",
+          "cite": "src/window/Config/pages/Service/SelectPluginModal/index.jsx:102",
+          "has": "await open("
+        },
+        {
+          "from": "Service settings",
+          "to": "Native commands",
+          "kind": "chiama",
+          "data": "Paths of the files",
+          "cite": "src/window/Config/pages/Service/SelectPluginModal/index.jsx:113",
+          "has": "invoke('install_plugin'"
+        },
+        {
+          "from": "Native commands",
+          "to": "Plugin folder",
+          "kind": "scrive",
+          "data": "Files of the plugin, after a check of info.json and main.js",
+          "cite": "src-tauri/src/cmd.rs:171",
+          "has": "zip.extract("
+        },
+        {
+          "from": "Service settings",
+          "to": "Translation window",
+          "kind": "invia",
+          "data": "Request to load the plugins again",
+          "cite": "src/window/Config/pages/Service/SelectPluginModal/index.jsx:121",
+          "has": "emit('reload_plugin_list')"
+        },
+        {
+          "from": "Plugin folder",
+          "to": "Translation window",
+          "kind": "legge",
+          "data": "Description of each plugin",
+          "cite": "src/window/Translate/index.jsx:173",
+          "has": "readTextFile("
+        }
+      ]
+    },
+    {
+      "name": "Remove a plugin",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Service settings",
+        "Plugin folder",
+        "Translation window"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Presses the delete button of a plugin."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Plugin folder",
+          "what": "No longer holds the plugin."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Service settings",
+          "kind": "attiva",
+          "data": "Press of the button",
+          "cite": "src/window/Config/pages/Service/SelectPluginModal/index.jsx:71",
+          "has": "onPress"
+        },
+        {
+          "from": "Service settings",
+          "to": "Plugin folder",
+          "kind": "scrive",
+          "data": "Delete the folder of the plugin",
+          "cite": "src/window/Config/pages/Service/SelectPluginModal/index.jsx:72",
+          "has": "removeDir("
+        },
+        {
+          "from": "Service settings",
+          "to": "Translation window",
+          "kind": "invia",
+          "data": "Request to load the plugins again",
+          "cite": "src/window/Config/pages/Service/SelectPluginModal/index.jsx:81",
+          "has": "emit('reload_plugin_list')"
+        }
+      ]
+    },
+    {
+      "name": "Add a translation service after a test call",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Service settings",
+        "Translation services",
+        "OpenAI",
+        "Settings file"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Fills the form of a service, for example OpenAI, and saves it."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Settings file",
+          "what": "Holds the settings of the service, only when the test succeeds."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Service settings",
+          "kind": "attiva",
+          "data": "Address, key and model",
+          "cite": "src/services/translate/openai/Config.jsx:79",
+          "has": "onSubmit"
+        },
+        {
+          "from": "Service settings",
+          "to": "Translation services",
+          "kind": "chiama",
+          "data": "Translate the word hello with the new settings",
+          "cite": "src/services/translate/openai/Config.jsx:82",
+          "has": "translate('hello'"
+        },
+        {
+          "from": "Translation services",
+          "to": "OpenAI",
+          "kind": "chiama",
+          "data": "Test request",
+          "cite": "src/services/translate/openai/index.jsx:121",
+          "has": "fetch(apiUrl.href"
+        },
+        {
+          "from": "Service settings",
+          "to": "Settings file",
+          "kind": "scrive",
+          "data": "Settings of the service",
+          "cite": "src/services/translate/openai/Config.jsx:85",
+          "has": "setOpenaiConfig("
+        }
+      ]
+    },
+    {
+      "name": "Save a setting and apply it in every window",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Settings window",
+        "Settings file",
+        "Translation window",
+        "Native commands"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Changes a value in the settings window."
+        },
+        {
+          "node": "Settings file",
+          "kind": "cambio di un dato",
+          "what": "The file changes on disk."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Translation window",
+          "what": "Uses the new value without a restart."
+        },
+        {
+          "node": "Native commands",
+          "what": "Holds the new values in the native store."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Settings window",
+          "kind": "attiva",
+          "data": "New value",
+          "cite": "src/window/Config/pages/General/index.jsx:89",
+          "has": "onValueChange"
+        },
+        {
+          "from": "Settings window",
+          "to": "Settings file",
+          "kind": "scrive",
+          "data": "Name and value of the setting",
+          "cite": "src/hooks/useConfig.jsx:15",
+          "has": "store.save()"
+        },
+        {
+          "from": "Settings window",
+          "to": "Translation window",
+          "kind": "invia",
+          "data": "Change of the setting",
+          "cite": "src/hooks/useConfig.jsx:17",
+          "has": "_changed`"
+        },
+        {
+          "from": "Settings file",
+          "to": "Translation window",
+          "kind": "legge",
+          "data": "Whole file, after the file watcher sees the change",
+          "cite": "src/utils/store.js:13",
+          "has": "store.load()"
+        },
+        {
+          "from": "Translation window",
+          "to": "Native commands",
+          "kind": "chiama",
+          "data": "Request to load the native store again",
+          "cite": "src/utils/store.js:14",
+          "has": "invoke('reload_store')"
+        },
+        {
+          "from": "Settings file",
+          "to": "Native commands",
+          "kind": "legge",
+          "data": "Whole file",
+          "cite": "src-tauri/src/cmd.rs:20",
+          "has": "store.load()"
+        }
+      ]
+    },
+    {
+      "name": "Open the settings window",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Tray menu",
+        "Native windows",
+        "Local integration client",
+        "Local integration endpoint",
+        "Settings window"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Chooses the settings in the tray menu."
+        },
+        {
+          "node": "Local integration client",
+          "kind": "rotta",
+          "what": "Requests /config."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Settings window",
+          "what": "Opens on the general page."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Tray menu",
+          "kind": "attiva",
+          "data": "Menu entry of the settings",
+          "cite": "src-tauri/src/tray.rs:112",
+          "has": "\"config\""
+        },
+        {
+          "from": "Tray menu",
+          "to": "Native windows",
+          "kind": "chiama",
+          "data": "Open the settings window",
+          "cite": "src-tauri/src/tray.rs:185",
+          "has": "config_window()"
+        },
+        {
+          "from": "Local integration client",
+          "to": "Local integration endpoint",
+          "kind": "chiama",
+          "data": "Dispatch the documented local route",
+          "cite": "src-tauri/src/server.rs:38",
+          "has": "/config"
+        },
+        {
+          "from": "Local integration endpoint",
+          "to": "Native windows",
+          "kind": "chiama",
+          "data": "Open the settings window",
+          "cite": "src-tauri/src/server.rs:53",
+          "has": "config_window()"
+        },
+        {
+          "from": "Native windows",
+          "to": "Settings window",
+          "kind": "attiva",
+          "data": "Window config",
+          "cite": "src-tauri/src/window.rs:117",
+          "has": "build_window(\"config\""
+        }
+      ]
+    },
+    {
+      "name": "Send the requests of the native process through a proxy",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Settings window",
+        "Settings file",
+        "Pot desktop",
+        "Native commands"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Turns on the proxy in the general page."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Native commands",
+          "what": "The process has the proxy variables from its next start. Turning the proxy off also needs a restart, because nothing calls unset_proxy."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Settings window",
+          "kind": "attiva",
+          "data": "Proxy switch, with host and port",
+          "cite": "src/window/Config/pages/General/index.jsx:502",
+          "has": "onValueChange={async (v)"
+        },
+        {
+          "from": "Settings window",
+          "to": "Settings file",
+          "kind": "scrive",
+          "data": "Host, port, excluded hosts and state of the proxy",
+          "cite": "src/hooks/useConfig.jsx:15",
+          "has": "store.save()"
+        },
+        {
+          "from": "Pot desktop",
+          "to": "Native commands",
+          "kind": "chiama",
+          "data": "Set the proxy at the next start, when it is on",
+          "cite": "src-tauri/src/main.rs:105",
+          "has": "set_proxy()"
+        },
+        {
+          "from": "Settings file",
+          "to": "Native commands",
+          "kind": "legge",
+          "data": "Host, port and excluded hosts",
+          "cite": "src-tauri/src/cmd.rs:100",
+          "has": "get(\"proxy_host\")"
+        },
+        {
+          "from": "Native commands",
+          "to": "Native commands",
+          "kind": "trasforma",
+          "data": "Settings into the variables http_proxy, https_proxy, all_proxy and no_proxy",
+          "cite": "src-tauri/src/cmd.rs:114",
+          "has": "set_var(\"http_proxy\""
+        }
+      ]
+    },
+    {
+      "name": "Assign a global shortcut",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Settings window",
+        "Settings file",
+        "Global shortcuts"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Presses a key combination in the shortcut page and confirms it."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Global shortcuts",
+          "what": "Starts the function in the whole system."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Settings window",
+          "kind": "attiva",
+          "data": "Key combination",
+          "cite": "src/window/Config/pages/Hotkey/index.jsx:129",
+          "has": "onKeyDown"
+        },
+        {
+          "from": "Settings window",
+          "to": "Settings file",
+          "kind": "scrive",
+          "data": "Combination for the next start",
+          "cite": "src/hooks/useConfig.jsx:15",
+          "has": "store.save()"
+        },
+        {
+          "from": "Settings window",
+          "to": "Global shortcuts",
+          "kind": "chiama",
+          "data": "Name of the function and combination, if no program holds it",
+          "cite": "src/window/Config/pages/Hotkey/index.jsx:101",
+          "has": "invoke('register_shortcut_by_frontend'"
+        }
+      ]
+    },
+    {
+      "name": "Browse and correct the translation history",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop user",
+        "History page",
+        "Translation history"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Opens a saved translation in the history page."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Translation history",
+          "what": "Holds the corrected text and result."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "History page",
+          "kind": "attiva",
+          "data": "Chosen row",
+          "cite": "src/window/Config/pages/History/index.jsx:138",
+          "has": "onRowAction"
+        },
+        {
+          "from": "Translation history",
+          "to": "History page",
+          "kind": "legge",
+          "data": "Twenty translations for each page",
+          "cite": "src/window/Config/pages/History/index.jsx:56",
+          "has": "SELECT * FROM history"
+        },
+        {
+          "from": "Translation history",
+          "to": "History page",
+          "kind": "legge",
+          "data": "Chosen translation",
+          "cite": "src/window/Config/pages/History/index.jsx:62",
+          "has": "WHERE id=$1"
+        },
+        {
+          "from": "History page",
+          "to": "Translation history",
+          "kind": "scrive",
+          "data": "Corrected text and result",
+          "cite": "src/window/Config/pages/History/index.jsx:75",
+          "has": "UPDATE history SET"
+        }
+      ]
+    },
+    {
+      "name": "Clear the translation history",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop user",
+        "History page",
+        "Translation history"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Presses the clear button of the history page."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Translation history",
+          "what": "Loses the whole table, which the next translation creates again."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "History page",
+          "kind": "attiva",
+          "data": "Press of the button",
+          "cite": "src/window/Config/pages/History/index.jsx:225",
+          "has": "onPress={clearData}"
+        },
+        {
+          "from": "History page",
+          "to": "Translation history",
+          "kind": "scrive",
+          "data": "Drop the table and compact the file",
+          "cite": "src/window/Config/pages/History/index.jsx:67",
+          "has": "DROP TABLE history"
         }
       ]
     },
@@ -670,6 +3965,10 @@
       "nodes": [
         "Backup settings",
         "Native commands",
+        "Settings file",
+        "Translation history",
+        "Plugin folder",
+        "Backup archive",
         "Aliyun Drive"
       ],
       "entries": [
@@ -695,6 +3994,38 @@
           "has": "invoke("
         },
         {
+          "from": "Settings file",
+          "to": "Native commands",
+          "kind": "legge",
+          "data": "Settings for the archive",
+          "cite": "src-tauri/src/backup.rs:135",
+          "has": "config_path"
+        },
+        {
+          "from": "Translation history",
+          "to": "Native commands",
+          "kind": "legge",
+          "data": "History database for the archive",
+          "cite": "src-tauri/src/backup.rs:138",
+          "has": "database_path"
+        },
+        {
+          "from": "Plugin folder",
+          "to": "Native commands",
+          "kind": "legge",
+          "data": "Plugins for the archive",
+          "cite": "src-tauri/src/backup.rs:151",
+          "has": "entry.path()"
+        },
+        {
+          "from": "Native commands",
+          "to": "Backup archive",
+          "kind": "scrive",
+          "data": "Zip archive",
+          "cite": "src-tauri/src/backup.rs:130",
+          "has": "File::create("
+        },
+        {
           "from": "Backup settings",
           "to": "Aliyun Drive",
           "kind": "chiama",
@@ -703,12 +4034,20 @@
           "has": "createFile("
         },
         {
+          "from": "Backup archive",
+          "to": "Native commands",
+          "kind": "legge",
+          "data": "Archive to upload",
+          "cite": "src-tauri/src/backup.rs:184",
+          "has": "std::fs::read(&path)"
+        },
+        {
           "from": "Native commands",
           "to": "Aliyun Drive",
-          "kind": "trasferisce",
+          "kind": "invia",
           "data": "Upload the archive to the supplied URL",
-          "cite": "src/window/Config/pages/Backup/utils/aliyun.jsx:15",
-          "has": "upload_url"
+          "cite": "src-tauri/src/backup.rs:183",
+          "has": ".put(&url)"
         },
         {
           "from": "Backup settings",
@@ -763,179 +4102,1035 @@
       ]
     },
     {
-      "name": "Look up a term in the bilingual dictionary",
-      "area": "integrazioni esterne",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "Translation window",
-        "Bing Dictionary"
-      ],
-      "entries": [
-        {
-          "node": "Translation window",
-          "kind": "controllo dell'interfaccia",
-          "what": "Select Bing Dictionary as the provider."
-        }
-      ],
-      "effects": [
-        {
-          "node": "Translation window",
-          "what": "Receives the result from the selected provider."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Translation window",
-          "to": "Bing Dictionary",
-          "kind": "chiama",
-          "data": "Look up a term in the bilingual dictionary",
-          "cite": "src/services/translate/bing_dict/index.jsx:21",
-          "has": "www.bing.com"
-        },
-        {
-          "from": "Bing Dictionary",
-          "to": "Translation window",
-          "kind": "trasferisce",
-          "data": "Dictionary response",
-          "cite": "src/services/translate/bing_dict/index.jsx:25",
-          "has": "meaningGroups"
-        }
-      ]
-    },
-    {
-      "name": "Send the translation prompt to the selected model",
-      "area": "integrazioni esterne",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "Translation window",
-        "ChatGLM"
-      ],
-      "entries": [
-        {
-          "node": "Translation window",
-          "kind": "controllo dell'interfaccia",
-          "what": "Select ChatGLM as the provider."
-        }
-      ],
-      "effects": [
-        {
-          "node": "Translation window",
-          "what": "Receives the result from the selected provider."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Translation window",
-          "to": "ChatGLM",
-          "kind": "chiama",
-          "data": "Send the translation prompt to the selected model",
-          "cite": "src/services/translate/chatglm/index.jsx:52",
-          "has": "open.bigmodel.cn"
-        },
-        {
-          "from": "ChatGLM",
-          "to": "Translation window",
-          "kind": "trasferisce",
-          "data": "Stream translated text",
-          "cite": "src/services/translate/chatglm/index.jsx:86",
-          "has": "setResult(result"
-        }
-      ]
-    },
-    {
-      "name": "Request the ECDICT entry for a term",
-      "area": "integrazioni esterne",
-      "types": [
-        "funzionale"
-      ],
-      "nodes": [
-        "Translation window",
-        "Pot API"
-      ],
-      "entries": [
-        {
-          "node": "Translation window",
-          "kind": "controllo dell'interfaccia",
-          "what": "Select ECDICT as the provider."
-        }
-      ],
-      "effects": [
-        {
-          "node": "Translation window",
-          "what": "Receives the result from the selected provider."
-        }
-      ],
-      "arrows": [
-        {
-          "from": "Translation window",
-          "to": "Pot API",
-          "kind": "chiama",
-          "data": "Request the ECDICT entry for a term",
-          "cite": "src/services/translate/ecdict/index.jsx:4",
-          "has": "pot-app.com"
-        },
-        {
-          "from": "Pot API",
-          "to": "Translation window",
-          "kind": "trasferisce",
-          "data": "Dictionary response",
-          "cite": "src/services/translate/ecdict/index.jsx:10",
-          "has": "res.data"
-        }
-      ]
-    },
-    {
-      "name": "Save a word to an Eudic collection",
+      "name": "Restore a backup from Aliyun Drive",
       "area": "integrazioni esterne",
       "types": [
         "funzionale",
         "dati"
       ],
       "nodes": [
-        "Translation window",
-        "Eudic"
+        "Desktop user",
+        "Backup settings",
+        "Aliyun Drive",
+        "Native commands",
+        "Backup archive",
+        "Settings file",
+        "Translation history",
+        "Plugin folder"
       ],
       "entries": [
         {
-          "node": "Translation window",
+          "node": "Desktop user",
           "kind": "controllo dell'interfaccia",
-          "what": "Save the source word with the Eudic adapter."
+          "what": "Chooses a backup in the Aliyun list."
         }
       ],
       "effects": [
         {
-          "node": "Eudic",
-          "what": "Receives the word and the target group identifier."
+          "node": "Settings file",
+          "what": "Holds the settings of the archive."
+        },
+        {
+          "node": "Translation history",
+          "what": "Holds the history of the archive."
         }
       ],
       "arrows": [
         {
-          "from": "Translation window",
-          "to": "Eudic",
+          "from": "Desktop user",
+          "to": "Backup settings",
+          "kind": "attiva",
+          "data": "Name of the backup",
+          "cite": "src/window/Config/pages/Backup/AliyunModal/index.jsx:105",
+          "has": "getBackup(file"
+        },
+        {
+          "from": "Backup settings",
+          "to": "Aliyun Drive",
           "kind": "chiama",
-          "data": "Find the configured group",
-          "cite": "src/services/collection/eudic/index.jsx:13",
-          "has": "api.frdic.com"
+          "data": "Request the download address",
+          "cite": "src/window/Config/pages/Backup/utils/aliyun.jsx:306",
+          "has": "openapi.alipan.com"
         },
         {
-          "from": "Translation window",
-          "to": "Eudic",
-          "kind": "scrive",
-          "data": "Create the group if the lookup finds no match",
-          "cite": "src/services/collection/eudic/index.jsx:32",
-          "has": "fetch("
+          "from": "Backup settings",
+          "to": "Native commands",
+          "kind": "chiama",
+          "data": "Download address",
+          "cite": "src/window/Config/pages/Backup/utils/aliyun.jsx:67",
+          "has": "invoke('aliyun'"
         },
         {
-          "from": "Translation window",
-          "to": "Eudic",
+          "from": "Aliyun Drive",
+          "to": "Native commands",
+          "kind": "legge",
+          "data": "Archive",
+          "cite": "src-tauri/src/backup.rs:190",
+          "has": ".get(&url)"
+        },
+        {
+          "from": "Native commands",
+          "to": "Backup archive",
           "kind": "scrive",
-          "data": "Add the source word to that group",
-          "cite": "src/services/collection/eudic/index.jsx:55",
-          "has": "fetch("
+          "data": "Downloaded archive",
+          "cite": "src-tauri/src/backup.rs:197",
+          "has": "write_all("
+        },
+        {
+          "from": "Native commands",
+          "to": "Settings file",
+          "kind": "scrive",
+          "data": "Restored settings",
+          "cite": "src-tauri/src/backup.rs:200",
+          "has": "zip.extract("
+        },
+        {
+          "from": "Native commands",
+          "to": "Translation history",
+          "kind": "scrive",
+          "data": "Restored history",
+          "cite": "src-tauri/src/backup.rs:200",
+          "has": "zip.extract("
+        },
+        {
+          "from": "Native commands",
+          "to": "Plugin folder",
+          "kind": "scrive",
+          "data": "Restored plugins",
+          "cite": "src-tauri/src/backup.rs:200",
+          "has": "zip.extract("
+        }
+      ]
+    },
+    {
+      "name": "Back up the application to a WebDAV server",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Backup settings",
+        "Native commands",
+        "Settings file",
+        "Translation history",
+        "Plugin folder",
+        "Backup archive",
+        "WebDAV server"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Presses the backup button with WebDAV chosen."
+        }
+      ],
+      "effects": [
+        {
+          "node": "WebDAV server",
+          "what": "Holds the archive in the pot-app folder."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Backup settings",
+          "kind": "attiva",
+          "data": "Press of the backup button",
+          "cite": "src/window/Config/pages/Backup/index.jsx:289",
+          "has": "onPress={onBackup}"
+        },
+        {
+          "from": "Backup settings",
+          "to": "Native commands",
+          "kind": "chiama",
+          "data": "Address, account and archive name",
+          "cite": "src/window/Config/pages/Backup/utils/webdav.jsx:4",
+          "has": "invoke('webdav'"
+        },
+        {
+          "from": "Settings file",
+          "to": "Native commands",
+          "kind": "legge",
+          "data": "Settings for the archive",
+          "cite": "src-tauri/src/backup.rs:66",
+          "has": "config_path"
+        },
+        {
+          "from": "Translation history",
+          "to": "Native commands",
+          "kind": "legge",
+          "data": "History database for the archive",
+          "cite": "src-tauri/src/backup.rs:69",
+          "has": "database_path"
+        },
+        {
+          "from": "Plugin folder",
+          "to": "Native commands",
+          "kind": "legge",
+          "data": "Plugins for the archive",
+          "cite": "src-tauri/src/backup.rs:82",
+          "has": "entry.path()"
+        },
+        {
+          "from": "Native commands",
+          "to": "Backup archive",
+          "kind": "scrive",
+          "data": "Zip archive",
+          "cite": "src-tauri/src/backup.rs:61",
+          "has": "File::create("
+        },
+        {
+          "from": "Native commands",
+          "to": "WebDAV server",
+          "kind": "invia",
+          "data": "Archive",
+          "cite": "src-tauri/src/backup.rs:91",
+          "has": ".put("
+        }
+      ]
+    },
+    {
+      "name": "Restore a backup from a WebDAV server",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Backup settings",
+        "Native commands",
+        "WebDAV server",
+        "Backup archive",
+        "Settings file",
+        "Translation history",
+        "Plugin folder"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Opens the WebDAV list and chooses a backup."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Settings file",
+          "what": "Holds the settings of the archive."
+        },
+        {
+          "node": "Translation history",
+          "what": "Holds the history of the archive."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Backup settings",
+          "kind": "attiva",
+          "data": "Press of the restore button",
+          "cite": "src/window/Config/pages/Backup/index.jsx:296",
+          "has": "onPress={onBackupListOpen}"
+        },
+        {
+          "from": "Backup settings",
+          "to": "Native commands",
+          "kind": "chiama",
+          "data": "Request the list of the archives",
+          "cite": "src/window/Config/pages/Backup/utils/webdav.jsx:14",
+          "has": "invoke('webdav'"
+        },
+        {
+          "from": "WebDAV server",
+          "to": "Native commands",
+          "kind": "legge",
+          "data": "Names of the archives",
+          "cite": "src-tauri/src/backup.rs:30",
+          "has": "client.list("
+        },
+        {
+          "from": "Backup settings",
+          "to": "Native commands",
+          "kind": "chiama",
+          "data": "Name of the chosen archive",
+          "cite": "src/window/Config/pages/Backup/utils/webdav.jsx:30",
+          "has": "invoke('webdav'"
+        },
+        {
+          "from": "WebDAV server",
+          "to": "Native commands",
+          "kind": "legge",
+          "data": "Archive",
+          "cite": "src-tauri/src/backup.rs:35",
+          "has": "client.get("
+        },
+        {
+          "from": "Native commands",
+          "to": "Backup archive",
+          "kind": "scrive",
+          "data": "Downloaded archive",
+          "cite": "src-tauri/src/backup.rs:42",
+          "has": "write_all("
+        },
+        {
+          "from": "Native commands",
+          "to": "Settings file",
+          "kind": "scrive",
+          "data": "Restored settings",
+          "cite": "src-tauri/src/backup.rs:45",
+          "has": "zip.extract("
+        },
+        {
+          "from": "Native commands",
+          "to": "Translation history",
+          "kind": "scrive",
+          "data": "Restored history",
+          "cite": "src-tauri/src/backup.rs:45",
+          "has": "zip.extract("
+        },
+        {
+          "from": "Native commands",
+          "to": "Plugin folder",
+          "kind": "scrive",
+          "data": "Restored plugins",
+          "cite": "src-tauri/src/backup.rs:45",
+          "has": "zip.extract("
+        }
+      ]
+    },
+    {
+      "name": "Delete a remote backup",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Backup settings",
+        "Aliyun Drive",
+        "Native commands",
+        "WebDAV server"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Presses the delete button of a backup in the WebDAV or Aliyun list."
+        }
+      ],
+      "effects": [
+        {
+          "node": "WebDAV server",
+          "what": "No longer holds the archive."
+        },
+        {
+          "node": "Aliyun Drive",
+          "what": "No longer holds the archive."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Backup settings",
+          "kind": "attiva",
+          "data": "Name of the backup",
+          "cite": "src/window/Config/pages/Backup/AliyunModal/index.jsx:115",
+          "has": "aliyun.remove("
+        },
+        {
+          "from": "Backup settings",
+          "to": "Aliyun Drive",
+          "kind": "chiama",
+          "data": "Delete the file",
+          "cite": "src/window/Config/pages/Backup/utils/aliyun.jsx:73",
+          "has": "openFile/delete"
+        },
+        {
+          "from": "Backup settings",
+          "to": "Native commands",
+          "kind": "chiama",
+          "data": "Name of the WebDAV archive",
+          "cite": "src/window/Config/pages/Backup/utils/webdav.jsx:40",
+          "has": "invoke('webdav'"
+        },
+        {
+          "from": "Native commands",
+          "to": "WebDAV server",
+          "kind": "chiama",
+          "data": "Delete the file",
+          "cite": "src-tauri/src/backup.rs:101",
+          "has": "client.delete("
+        }
+      ]
+    },
+    {
+      "name": "Back up the application to a local file",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Backup settings",
+        "Native commands",
+        "Settings file",
+        "Translation history",
+        "Plugin folder",
+        "Backup archive"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Presses the backup button with the local type chosen, then picks a file."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Backup archive",
+          "what": "Holds the settings, the history and the plugins."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Backup settings",
+          "kind": "attiva",
+          "data": "Press of the backup button",
+          "cite": "src/window/Config/pages/Backup/index.jsx:289",
+          "has": "onPress={onBackup}"
+        },
+        {
+          "from": "Backup settings",
+          "to": "Native commands",
+          "kind": "chiama",
+          "data": "Path of the zip file",
+          "cite": "src/window/Config/pages/Backup/utils/local.jsx:14",
+          "has": "invoke('local'"
+        },
+        {
+          "from": "Settings file",
+          "to": "Native commands",
+          "kind": "legge",
+          "data": "Settings for the archive",
+          "cite": "src-tauri/src/backup.rs:135",
+          "has": "config_path"
+        },
+        {
+          "from": "Translation history",
+          "to": "Native commands",
+          "kind": "legge",
+          "data": "History database for the archive",
+          "cite": "src-tauri/src/backup.rs:138",
+          "has": "database_path"
+        },
+        {
+          "from": "Plugin folder",
+          "to": "Native commands",
+          "kind": "legge",
+          "data": "Plugins for the archive",
+          "cite": "src-tauri/src/backup.rs:151",
+          "has": "entry.path()"
+        },
+        {
+          "from": "Native commands",
+          "to": "Backup archive",
+          "kind": "scrive",
+          "data": "Zip archive",
+          "cite": "src-tauri/src/backup.rs:130",
+          "has": "File::create("
+        }
+      ]
+    },
+    {
+      "name": "Restore a backup from a local file",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Backup settings",
+        "Native commands",
+        "Backup archive",
+        "Settings file",
+        "Translation history",
+        "Plugin folder"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Presses the restore button and picks a zip file."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Settings file",
+          "what": "Holds the settings of the archive."
+        },
+        {
+          "node": "Translation history",
+          "what": "Holds the history of the archive."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Backup settings",
+          "kind": "attiva",
+          "data": "Press of the restore button",
+          "cite": "src/window/Config/pages/Backup/index.jsx:296",
+          "has": "onPress={onBackupListOpen}"
+        },
+        {
+          "from": "Backup settings",
+          "to": "Native commands",
+          "kind": "chiama",
+          "data": "Path of the zip file",
+          "cite": "src/window/Config/pages/Backup/utils/local.jsx:36",
+          "has": "invoke('local'"
+        },
+        {
+          "from": "Backup archive",
+          "to": "Native commands",
+          "kind": "legge",
+          "data": "Archive",
+          "cite": "src-tauri/src/backup.rs:165",
+          "has": "File::open("
+        },
+        {
+          "from": "Native commands",
+          "to": "Settings file",
+          "kind": "scrive",
+          "data": "Restored settings",
+          "cite": "src-tauri/src/backup.rs:167",
+          "has": "zip.extract("
+        },
+        {
+          "from": "Native commands",
+          "to": "Translation history",
+          "kind": "scrive",
+          "data": "Restored history",
+          "cite": "src-tauri/src/backup.rs:167",
+          "has": "zip.extract("
+        },
+        {
+          "from": "Native commands",
+          "to": "Plugin folder",
+          "kind": "scrive",
+          "data": "Restored plugins",
+          "cite": "src-tauri/src/backup.rs:167",
+          "has": "zip.extract("
+        }
+      ]
+    },
+    {
+      "name": "Sign in to Aliyun Drive with a QR code",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Backup settings",
+        "Aliyun Drive",
+        "Pot API",
+        "Settings file"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Chooses Aliyun Drive in the backup page and scans the code."
+        },
+        {
+          "node": "Backup settings",
+          "kind": "orario",
+          "what": "Asks for the state of the code every two seconds."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Settings file",
+          "what": "Keeps the access token."
+        },
+        {
+          "node": "Backup settings",
+          "what": "Shows the name and the picture of the account."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Backup settings",
+          "kind": "attiva",
+          "data": "Choice of the backup type",
+          "cite": "src/window/Config/pages/Backup/index.jsx:171",
+          "has": "refreshQrCode()"
+        },
+        {
+          "from": "Backup settings",
+          "to": "Aliyun Drive",
+          "kind": "chiama",
+          "data": "Request a sign-in code",
+          "cite": "src/window/Config/pages/Backup/utils/aliyun.jsx:96",
+          "has": "openapi.alipan.com"
+        },
+        {
+          "from": "Backup settings",
+          "to": "Aliyun Drive",
+          "kind": "chiama",
+          "data": "State of the code",
+          "cite": "src/window/Config/pages/Backup/utils/aliyun.jsx:121",
+          "has": "/status`"
+        },
+        {
+          "from": "Aliyun Drive",
+          "to": "Backup settings",
+          "kind": "trasferisce",
+          "data": "Authorization code after the scan. An expired code is requested again.",
+          "cite": "src/window/Config/pages/Backup/utils/aliyun.jsx:126",
+          "has": "code: result['authCode']"
+        },
+        {
+          "from": "Backup settings",
+          "to": "Pot API",
+          "kind": "chiama",
+          "data": "Exchange the code for an access token",
+          "cite": "src/window/Config/pages/Backup/utils/aliyun.jsx:164",
+          "has": "pot-app.com/api/ali_access_token"
+        },
+        {
+          "from": "Backup settings",
+          "to": "Settings file",
+          "kind": "scrive",
+          "data": "Access token",
+          "cite": "src/window/Config/pages/Backup/index.jsx:130",
+          "has": "setAliyunAccessToken(token)"
+        },
+        {
+          "from": "Backup settings",
+          "to": "Aliyun Drive",
+          "kind": "chiama",
+          "data": "Name and picture of the account",
+          "cite": "src/window/Config/pages/Backup/utils/aliyun.jsx:141",
+          "has": "oauth/users/info"
+        }
+      ]
+    },
+    {
+      "name": "Check for a new version at start",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Pot desktop",
+        "Update check",
+        "Pot download mirror",
+        "GitHub",
+        "Update window"
+      ],
+      "entries": [
+        {
+          "node": "Pot desktop",
+          "kind": "avvio di un processo",
+          "what": "Starts with the update check on."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Update window",
+          "what": "Opens when a newer version exists. A failed check is only logged."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Pot desktop",
+          "to": "Update check",
+          "kind": "attiva",
+          "data": "Start the check",
+          "cite": "src-tauri/src/main.rs:111",
+          "has": "check_update("
+        },
+        {
+          "from": "Update check",
+          "to": "Pot download mirror",
+          "kind": "chiama",
+          "data": "Request the update manifest at dl.pot-app.com, the first endpoint of src-tauri/tauri.conf.json:127",
+          "cite": "src-tauri/src/updater.rs:15",
+          "has": "updater::builder(app_handle).check()"
+        },
+        {
+          "from": "Update check",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Request the update manifest at the second endpoint (src-tauri/tauri.conf.json:128), when the mirror does not answer",
+          "cite": "src-tauri/src/updater.rs:15",
+          "has": "updater::builder(app_handle).check()"
+        },
+        {
+          "from": "Update check",
+          "to": "Update window",
+          "kind": "attiva",
+          "data": "Open the window",
+          "cite": "src-tauri/src/updater.rs:19",
+          "has": "updater_window()"
+        }
+      ]
+    },
+    {
+      "name": "Install a new version",
+      "area": "esercizio",
+      "types": [
+        "operativo",
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Tray menu",
+        "Settings window",
+        "Native windows",
+        "Update window",
+        "Pot download mirror",
+        "Pot desktop"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Asks for the update window in the tray menu or in the about page, then presses the update button."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Pot desktop",
+          "what": "Restarts with the new version."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Tray menu",
+          "kind": "attiva",
+          "data": "Menu entry of the update check",
+          "cite": "src-tauri/src/tray.rs:113",
+          "has": "\"check_update\""
+        },
+        {
+          "from": "Tray menu",
+          "to": "Native windows",
+          "kind": "chiama",
+          "data": "Open the update window",
+          "cite": "src-tauri/src/tray.rs:189",
+          "has": "updater_window()"
+        },
+        {
+          "from": "Desktop user",
+          "to": "Settings window",
+          "kind": "attiva",
+          "data": "Button of the about page",
+          "cite": "src/window/Config/pages/About/index.jsx:166",
+          "has": "onPress"
+        },
+        {
+          "from": "Settings window",
+          "to": "Native windows",
+          "kind": "chiama",
+          "data": "Open the update window",
+          "cite": "src/window/Config/pages/About/index.jsx:167",
+          "has": "invoke('updater_window')"
+        },
+        {
+          "from": "Native windows",
+          "to": "Update window",
+          "kind": "attiva",
+          "data": "Window updater",
+          "cite": "src-tauri/src/window.rs:405",
+          "has": "build_window(\"updater\""
+        },
+        {
+          "from": "Update window",
+          "to": "Pot download mirror",
+          "kind": "chiama",
+          "data": "Request the version notes",
+          "cite": "src/window/Updater/index.jsx:29",
+          "has": "checkUpdate()"
+        },
+        {
+          "from": "Desktop user",
+          "to": "Update window",
+          "kind": "attiva",
+          "data": "Press of the button",
+          "cite": "src/window/Updater/index.jsx:158",
+          "has": "onPress"
+        },
+        {
+          "from": "Update window",
+          "to": "Pot download mirror",
+          "kind": "chiama",
+          "data": "Download the signed package and install it",
+          "cite": "src/window/Updater/index.jsx:159",
+          "has": "installUpdate()"
+        },
+        {
+          "from": "Update window",
+          "to": "Pot desktop",
+          "kind": "attiva",
+          "data": "Restart the program",
+          "cite": "src/window/Updater/index.jsx:162",
+          "has": "relaunch()"
+        }
+      ]
+    },
+    {
+      "name": "Publish the packages of a tagged version",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Release maintainer",
+        "Release workflow",
+        "Docker Hub",
+        "Node.js downloads",
+        "GitHub",
+        "Apple notary service"
+      ],
+      "entries": [
+        {
+          "node": "Release maintainer",
+          "kind": "evento del repository",
+          "what": "Pushes a version tag."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "The release holds the packages of every platform and the two extensions."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Release maintainer",
+          "to": "Release workflow",
+          "kind": "attiva",
+          "data": "Version tag. A push to master builds the same packages without a release.",
+          "cite": ".github/workflows/package.yml:3",
+          "has": "push:"
+        },
+        {
+          "from": "Release workflow",
+          "to": "Release workflow",
+          "kind": "trasforma",
+          "data": "Version of the tag written in package.json, tauri.conf.json and Cargo.toml",
+          "cite": ".github/workflows/package.yml:28",
+          "has": "git describe --tags"
+        },
+        {
+          "from": "Docker Hub",
+          "to": "Release workflow",
+          "kind": "legge",
+          "data": "Base image of the Linux build",
+          "cite": ".github/actions/build-for-linux/Dockerfile:1",
+          "has": "FROM rust:bullseye"
+        },
+        {
+          "from": "Node.js downloads",
+          "to": "Release workflow",
+          "kind": "legge",
+          "data": "Node.js for the Linux build",
+          "cite": ".github/actions/build-for-linux/entrypoint.sh:3",
+          "has": "nodejs.org"
+        },
+        {
+          "from": "GitHub",
+          "to": "Release workflow",
+          "kind": "legge",
+          "data": "Fixed WebView2 runtime for the special Windows packages",
+          "cite": ".github/workflows/package.yml:274",
+          "has": "WebView2RuntimeArchive"
+        },
+        {
+          "from": "Release workflow",
+          "to": "Release workflow",
+          "kind": "trasforma",
+          "data": "Source into macOS packages. Windows and Linux have a job of their own.",
+          "cite": ".github/workflows/package.yml:130",
+          "has": "pnpm tauri build"
+        },
+        {
+          "from": "Release workflow",
+          "to": "Apple notary service",
+          "kind": "chiama",
+          "data": "macOS bundle to notarize, with the Apple account given to the Tauri build",
+          "cite": ".github/workflows/package.yml:128",
+          "has": "export APPLE_ID="
+        },
+        {
+          "from": "Release workflow",
+          "to": "GitHub",
+          "kind": "invia",
+          "data": "PopClip and SnipDo extensions",
+          "cite": ".github/workflows/package.yml:79",
+          "has": "Pot.popclipextz"
+        },
+        {
+          "from": "Release workflow",
+          "to": "GitHub",
+          "kind": "invia",
+          "data": "macOS packages",
+          "cite": ".github/workflows/package.yml:161",
+          "has": "*.dmg"
+        },
+        {
+          "from": "Release workflow",
+          "to": "GitHub",
+          "kind": "invia",
+          "data": "Windows installers",
+          "cite": ".github/workflows/package.yml:227",
+          "has": "*setup*"
+        },
+        {
+          "from": "Release workflow",
+          "to": "GitHub",
+          "kind": "invia",
+          "data": "Linux packages",
+          "cite": ".github/workflows/package.yml:371",
+          "has": "*.deb"
+        }
+      ]
+    },
+    {
+      "name": "Publish the update manifests",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Release workflow",
+        "Update manifest scripts",
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Release workflow",
+          "kind": "evento del repository",
+          "what": "The builds of a version tag have finished."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "The updater release holds the manifests the program reads."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Release workflow",
+          "to": "Update manifest scripts",
+          "kind": "attiva",
+          "data": "Run the two scripts",
+          "cite": ".github/workflows/package.yml:417",
+          "has": "pnpm run updater"
+        },
+        {
+          "from": "Update manifest scripts",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Request the latest release",
+          "cite": "updater/updater.mjs:48",
+          "has": "api.github.com"
+        },
+        {
+          "from": "Update manifest scripts",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Request the signature of each package",
+          "cite": "updater/updater.mjs:82",
+          "has": "fetch(url"
+        },
+        {
+          "from": "Update manifest scripts",
+          "to": "Release workflow",
+          "kind": "trasferisce",
+          "data": "Manifest files",
+          "cite": "updater/updater.mjs:42",
+          "has": "update.json"
+        },
+        {
+          "from": "Release workflow",
+          "to": "GitHub",
+          "kind": "invia",
+          "data": "Manifests, in the release named updater",
+          "cite": ".github/workflows/package.yml:428",
+          "has": "update.json"
+        }
+      ]
+    },
+    {
+      "name": "Announce a release to package managers and documentation",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Release workflow",
+        "Homebrew tap",
+        "WinGet repository",
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Release workflow",
+          "kind": "evento del repository",
+          "what": "The builds of a version tag have finished."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Homebrew tap",
+          "what": "Receives a pull request with the new version."
+        },
+        {
+          "node": "WinGet repository",
+          "what": "Receives the new installers."
+        },
+        {
+          "node": "GitHub",
+          "what": "The documentation repository gets an event."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Release workflow",
+          "to": "Homebrew tap",
+          "kind": "invia",
+          "data": "New version of the cask",
+          "cite": ".github/workflows/package.yml:458",
+          "has": "brew bump-cask-pr"
+        },
+        {
+          "from": "Release workflow",
+          "to": "WinGet repository",
+          "kind": "invia",
+          "data": "Installers of the new version",
+          "cite": ".github/workflows/package.yml:480",
+          "has": "winget-releaser"
+        },
+        {
+          "from": "Release workflow",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Event for the pot-docs repository",
+          "cite": ".github/workflows/package.yml:387",
+          "has": "api.github.com"
         }
       ]
     }
@@ -943,7 +5138,7 @@
   "areas": [
     {
       "name": "accesso e identità",
-      "present": false
+      "present": true
     },
     {
       "name": "funzioni principali",
@@ -955,7 +5150,7 @@
     },
     {
       "name": "dati dell'utente",
-      "present": false
+      "present": true
     },
     {
       "name": "integrazioni esterne",
@@ -988,8 +5183,16 @@
   ],
   "gaps": [
     {
-      "what": "Native desktop prerequisites",
-      "why": "The Vite frontend is loaded by a Tauri webview. OCR availability, selection capture and system shortcut behavior depend on the platform."
+      "what": "What the macOS OCR program does with the image.",
+      "why": "src-tauri/src/system_ocr.rs:88 runs a compiled program of src-tauri/resources. The repository holds no source for it."
+    },
+    {
+      "what": "Services that third-party plugins contact.",
+      "why": "src/utils/invoke_plugin.js:35 evaluates code the person installs. No plugin is in the repository."
+    },
+    {
+      "what": "Settings that act on the operating system alone.",
+      "why": "Start at login (src/window/Config/pages/General/index.jsx:92), the list of the system fonts (line 75) and the log folder of the tray menu (src-tauri/src/tray.rs:194) are not drawn as flows, because each is one call with no other part of the program involved."
     }
   ]
 }

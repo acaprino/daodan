@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "spring-petclinic",
   "commit": "500158f732419217507c7656904b8e6aa1bcc0d6",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -495,50 +495,6 @@
         ]
       },
       "what": "Starts the application on the PostgreSQL that Spring Boot starts from docker-compose.yml.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "starts",
-      "unit": null,
-      "whole_system": true,
-      "root": ".",
-      "argv": [
-        "kubectl",
-        "apply",
-        "-f",
-        "k8s/"
-      ],
-      "ports": [
-        {
-          "service": "petclinic",
-          "port": 80,
-          "port_in": "k8s/petclinic.yml:9"
-        },
-        {
-          "service": "demo-db",
-          "port": 5432,
-          "port_in": "k8s/db.yml:23"
-        }
-      ],
-      "source": "ci",
-      "grade": "dichiarato",
-      "declared_in": ".github/workflows/deploy-and-test-cluster.yml:25",
-      "has": "kubectl apply -f k8s/",
-      "before": [],
-      "needs": {
-        "tools": [
-          {
-            "name": "kind",
-            "at": ".github/workflows/deploy-and-test-cluster.yml:21"
-          },
-          {
-            "name": "kubectl",
-            "at": ".github/workflows/deploy-and-test-cluster.yml:25"
-          }
-        ]
-      },
-      "what": "Starts the application (profile postgres) and its PostgreSQL in a Kubernetes cluster.",
-      "note": "It runs the published image dsyer/petclinic, not the checkout. The Service petclinic is a NodePort: the port on the node is the cluster's choice; the container listens on 8080.",
       "in_daodan": "not measured"
     },
     {
@@ -1206,6 +1162,66 @@
         "step": 3,
         "command": "kubectl apply -f k8s/"
       }
+    },
+    {
+      "kind": "tests",
+      "unit": "spring-petclinic",
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "wait",
+        "--for=condition=ready",
+        "pod",
+        "-l",
+        "app=demo-db",
+        "--timeout=180s"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-and-test-cluster.yml:29",
+      "has": "kubectl wait --for=condition=ready pod -l app=demo-db --timeout=180s",
+      "what": "Verify that the demo-db pod reaches the Ready condition within 180 seconds in the Kind cluster.",
+      "in_daodan": "not measured",
+      "runner": "kubectl",
+      "scope": "integration",
+      "needs": {
+        "tools": [
+          {
+            "name": "kubectl",
+            "at": ".github/workflows/deploy-and-test-cluster.yml:29"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "spring-petclinic",
+      "root": ".",
+      "argv": [
+        "kubectl",
+        "wait",
+        "--for=condition=ready",
+        "pod",
+        "-l",
+        "app=petclinic",
+        "--timeout=180s"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/deploy-and-test-cluster.yml:30",
+      "has": "kubectl wait --for=condition=ready pod -l app=petclinic --timeout=180s",
+      "what": "Verify that the petclinic pod reaches the Ready condition within 180 seconds in the Kind cluster.",
+      "in_daodan": "not measured",
+      "runner": "kubectl",
+      "scope": "integration",
+      "needs": {
+        "tools": [
+          {
+            "name": "kubectl",
+            "at": ".github/workflows/deploy-and-test-cluster.yml:30"
+          }
+        ]
+      }
     }
   ],
   "environment": [
@@ -1805,8 +1821,8 @@
     {
       "class": "other_kind",
       "unit": "spring-petclinic",
-      "what": "kubectl wait --for=condition=ready pod -l app=demo-db --timeout=180s and the same for app=petclinic (deploy-and-test-cluster.yml:29 and :30, readiness checks); ./mvnw versions:set -DnewVersion=... (a comment at pom.xml:22, release); docker images | grep petclinic (README.md:54, a listing); mysql -u root -h localhost --protocol tcp (petclinic_db_setup_mysql.txt:23, a database client)",
-      "why": "none of them tests, starts, builds, prepares or debugs the module"
+      "what": "./mvnw versions:set -DnewVersion=... (a comment at pom.xml:22, release); docker images | grep petclinic (README.md:54, a listing); mysql -u root -h localhost --protocol tcp (petclinic_db_setup_mysql.txt:23, a database client)",
+      "why": "The remaining steps adjust versions or inspect images and interactive database clients outside application lifecycle commands."
     },
     {
       "class": "not_established",
@@ -1885,6 +1901,12 @@
       "unit": null,
       "what": "passwords of the database containers at README.md:73 and README.md:79",
       "why": "written in the documented docker run commands"
+    },
+    {
+      "what": "No declared debugger invocation for this checkout.",
+      "why": "Checked tracked editor profiles, task definitions, workflows and setup instructions. Debug builds or logging alone do not declare how to attach a debugger.",
+      "class": "no_debug",
+      "unit": "spring-petclinic"
     }
   ]
 }

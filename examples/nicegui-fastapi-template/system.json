@@ -3,7 +3,7 @@
   "root": "nicegui-fastapi-template",
   "scope": "sistema",
   "commit": "2fad9e80bd714dd44acbde2641f32e0ad6eb4612",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "NiceGUI and FastAPI application",
@@ -114,6 +114,22 @@
         }
       ],
       "position": "external"
+    },
+    {
+      "name": "NiceGUI user storage",
+      "type": "entità",
+      "position": "internal",
+      "what": "Keeps the authentication state and superuser flag for the browser session.",
+      "inside": "NiceGUI and FastAPI application",
+      "members": [
+        "src/frontend/state.py"
+      ],
+      "proof": [
+        {
+          "at": "src/frontend/state.py:26",
+          "has": "app.storage.user"
+        }
+      ]
     }
   ],
   "flows": [
@@ -302,7 +318,8 @@
         "Browser or API user",
         "NiceGUI pages",
         "Shared repositories",
-        "Postgres database"
+        "Postgres database",
+        "NiceGUI user storage"
       ],
       "entries": [
         {
@@ -349,6 +366,22 @@
           "data": "Use the authenticated account to establish session state",
           "cite": "src/frontend/pages/login.py:61",
           "has": "state.set_auth(auth_data)"
+        },
+        {
+          "from": "NiceGUI pages",
+          "to": "NiceGUI user storage",
+          "kind": "scrive",
+          "data": "Store authentication state on success.",
+          "cite": "src/frontend/state.py:26",
+          "has": "app.storage.user"
+        },
+        {
+          "from": "NiceGUI pages",
+          "to": "NiceGUI user storage",
+          "kind": "scrive",
+          "data": "Store the superuser flag.",
+          "cite": "src/frontend/pages/login.py:62",
+          "has": "is_superuser"
         }
       ]
     },
@@ -669,6 +702,57 @@
           "data": "Return an access token for the account ID",
           "cite": "src/backend/endpoints/login.py:21",
           "has": "security.create_access_token(user.id)"
+        }
+      ]
+    },
+    {
+      "name": "Sign out and clear the browser session",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Browser or API user",
+        "NiceGUI pages",
+        "NiceGUI user storage"
+      ],
+      "entries": [
+        {
+          "node": "Browser or API user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Choose Logout in the menu."
+        }
+      ],
+      "effects": [
+        {
+          "node": "NiceGUI pages",
+          "what": "Return to the sign-in page with the user state cleared."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Browser or API user",
+          "to": "NiceGUI pages",
+          "kind": "attiva",
+          "data": "Select Logout.",
+          "cite": "src/frontend/layouts/default.py:60",
+          "has": "on_click=handle_logout"
+        },
+        {
+          "from": "NiceGUI pages",
+          "to": "NiceGUI user storage",
+          "kind": "scrive",
+          "data": "Clear the user storage.",
+          "cite": "src/frontend/layouts/default.py:22",
+          "has": "app.storage.user.clear()"
+        },
+        {
+          "from": "NiceGUI pages",
+          "to": "Browser or API user",
+          "kind": "trasferisce",
+          "data": "Navigate to the sign-in page.",
+          "cite": "src/frontend/layouts/default.py:23",
+          "has": "ui.navigate.to(\"/login\")"
         }
       ]
     }

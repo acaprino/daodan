@@ -27,6 +27,34 @@
     {
       "path": "README.md",
       "language": "Markdown"
+    },
+    {
+      "path": "scripts/create-archive.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "scripts/create-deb.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "scripts/version-bump.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "scripts/update-help.awk",
+      "language": "Awk"
+    },
+    {
+      "path": "Makefile",
+      "language": "Makefile"
+    },
+    {
+      "path": "contrib/completion/_fd",
+      "language": "Zsh"
+    },
+    {
+      "path": "contrib/completion/fdfind.fish",
+      "language": "Fish"
     }
   ],
   "excluded": [
@@ -284,7 +312,33 @@
       "evidence": "Cargo.toml#L51"
     }
   ],
-  "services": [],
+  "services": [
+    {
+      "name": "Github Actions",
+      "kind": "ci",
+      "evidence": ".github/workflows/CICD.yml#L1"
+    },
+    {
+      "name": "GitHub",
+      "kind": "scm",
+      "evidence": ".github/workflows/CICD.yml#L280"
+    },
+    {
+      "name": "crates.io",
+      "kind": "registry",
+      "evidence": "Cargo.lock#L8"
+    },
+    {
+      "name": "Dependabot",
+      "kind": "automation",
+      "evidence": ".github/dependabot.yml#L1"
+    },
+    {
+      "name": "WinGet",
+      "kind": "distribution",
+      "evidence": ".github/workflows/CICD.yml#L295"
+    }
+  ],
   "needs": {
     "container": false,
     "reason": "Local file search has no server dependencies; CI uses cross selectively."
@@ -293,6 +347,11 @@
     "Cargo package fd-find exports a differently named local binary, fd.",
     "jemalloc is conditional on both a feature and target-specific manifest predicates.",
     "The release pipeline uses Cargo or cross for a mixed native and cross-compiled target matrix.",
-    "The custom debugging profile carries full debug information, unlike the default development profile."
+    "The custom debugging profile carries full debug information, unlike the default development profile.",
+    "cargo test runs an integration suite that starts the compiled fd binary; the ARM CI targets run the unit tests of the binary only.",
+    "The CI passes needs.crate_metadata.version without outputs, an empty value, so create-deb.sh reads the version from cargo metadata.",
+    "make completions needs target/release/fd, so each CI matrix job also builds a binary for the host.",
+    "scripts/version-bump.sh does not renew the minimum Rust version in the README: its sed expressions (lines 17 and 19) match neither the line of Cargo.toml nor the sentence of README.md:743.",
+    "The winget job accepts any tag that starts with v, while the GitHub release needs v and a digit."
   ]
 }

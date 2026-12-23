@@ -26,7 +26,7 @@
     {
      "tool": "bundler",
      "version": "4.0.3",
-     "declared_in": "Gemfile.lock"
+     "declared_in": "Gemfile.lock:670"
     }
    ],
    "technologies": [
@@ -34,19 +34,24 @@
     "sidekiq",
     "puma",
     "devise",
+    "devise-two-factor",
     "cancancan",
     "hexapdf",
     "ruby-vips",
     "onnxruntime",
+    "faraday",
+    "wordcraft",
     "turbo-rails",
     "shakapacker",
     "rspec",
     "capybara",
     "cuprite",
+    "webmock",
     "rubocop",
     "erb_lint",
     "brakeman",
-    "docker"
+    "docker",
+    "foreman"
    ],
    "start": {
     "command": "bundle exec puma -C /app/config/puma.rb --dir /app",
@@ -80,7 +85,7 @@
     {
      "tool": "yarn",
      "version": "1.22.22",
-     "declared_in": "package.json"
+     "declared_in": "package.json:70"
     },
     {
      "tool": "node",
@@ -101,6 +106,9 @@
     "tiptap",
     "codemirror",
     "chart.js",
+    "signature_pad",
+    "rollbar",
+    "eideasy",
     "eslint",
     "postcss"
    ],
@@ -142,9 +150,16 @@
   {
    "from": "docuseal",
    "to": ".@bundler",
-   "kind": "dependency",
+   "kind": "build-dependency",
    "at": "tailwind.application.config.js:7",
    "via": "Tailwind scans the ERB views for class names"
+  },
+  {
+   "from": ".@bundler",
+   "to": "docuseal",
+   "kind": "tests",
+   "at": "spec/system/signing_form_spec.rb:136",
+   "via": "the system specs fill and submit the Vue signing form (app/javascript/submission_form/form.vue:606) in a headless Chromium"
   }
  ],
  "externals": [
@@ -200,7 +215,9 @@
    "declared_in": [
     "docker-compose.yml:30"
    ],
-   "used_by": []
+   "used_by": [
+    "docker-compose.yml:31"
+   ]
   },
   {
    "registry": "aws.s3",
@@ -336,10 +353,13 @@
    "registry": "github.actions",
    "type": "servizio o API",
    "declared_in": [
-    ".github/workflows/ci.yml",
-    ".github/workflows/docker.yml"
+    ".github/workflows/ci.yml:3",
+    ".github/workflows/docker.yml:6"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/ci.yml:8",
+    ".github/workflows/docker.yml:10"
+   ]
   },
   {
    "registry": "docker-hub",
@@ -348,7 +368,9 @@
     ".github/workflows/docker.yml:38",
     "docker-compose.yml:6"
    ],
-   "used_by": []
+   "used_by": [
+    ".github/workflows/docker.yml:47"
+   ]
   },
   {
    "registry": "github",
@@ -358,7 +380,11 @@
     "Dockerfile:12",
     ".github/workflows/ci.yml:155"
    ],
-   "used_by": []
+   "used_by": [
+    "Dockerfile:11",
+    "Dockerfile:12",
+    ".github/workflows/ci.yml:155"
+   ]
   }
  ],
  "entry_points": {
@@ -2877,10 +2903,16 @@
     "does": "POST /templates_upload"
    },
    {
-    "label": "Drop on a template",
+    "label": "Drop of a template on a folder",
     "in": "app/javascript/elements/dashboard_dropzone.js",
     "at": "app/javascript/elements/dashboard_dropzone.js:140",
     "does": "PUT /templates/:template_id/folder"
+   },
+   {
+    "label": "Drop of files on a template",
+    "in": "app/javascript/elements/dashboard_dropzone.js",
+    "at": "app/javascript/elements/dashboard_dropzone.js:168",
+    "does": "POST /templates/:template_id/clone_and_replace"
    },
    {
     "label": "Template editor",
@@ -2973,6 +3005,24 @@
     "does": "POST /submitters/:submitter_id/send_email"
    },
    {
+    "label": "Re-send the e-mails to all",
+    "in": "app/views/submissions/show.html.erb",
+    "at": "app/views/submissions/show.html.erb:50",
+    "does": "POST /submissions/:submission_id/resend_email"
+   },
+   {
+    "label": "Resubmit as the signed-in recipient",
+    "in": "app/views/submissions/show.html.erb",
+    "at": "app/views/submissions/show.html.erb:317",
+    "does": "PUT /submitters_resubmit/:id"
+   },
+   {
+    "label": "Event log",
+    "in": "app/views/submissions/show.html.erb",
+    "at": "app/views/submissions/show.html.erb:39",
+    "does": "GET /submissions/:submission_id/events"
+   },
+   {
     "label": "Archive a submission",
     "in": "app/views/templates/_submission.html.erb",
     "at": "app/views/templates/_submission.html.erb:107",
@@ -3013,6 +3063,12 @@
     "in": "app/views/submit_form/_delegate_form.html.erb",
     "at": "app/views/submit_form/_delegate_form.html.erb:1",
     "does": "POST /s/:submit_form_slug/delegate"
+   },
+   {
+    "label": "Download during the signing",
+    "in": "app/views/submit_form/show.html.erb",
+    "at": "app/views/submit_form/show.html.erb:51",
+    "does": "GET /s/:submit_form_slug/download"
    },
    {
     "label": "Send verification code",
@@ -3470,6 +3526,24 @@
    "handler": "app/controllers/user_configs_controller.rb::UserConfigsController.create"
   },
   {
+   "caller": "app/javascript/elements/dashboard_dropzone.js:113",
+   "from": "docuseal",
+   "module": ".",
+   "method": "POST",
+   "path": "/templates_upload",
+   "handler": "app/controllers/templates_uploads_controller.rb::TemplatesUploadsController.create",
+   "address": "the hidden form the page submits with the dropped files"
+  },
+  {
+   "caller": "app/javascript/elements/dashboard_dropzone.js:134",
+   "from": "docuseal",
+   "module": ".",
+   "method": "POST",
+   "path": "/templates_upload",
+   "handler": "app/controllers/templates_uploads_controller.rb::TemplatesUploadsController.create",
+   "address": "the same form, with the name of the folder"
+  },
+  {
    "caller": "app/javascript/elements/dashboard_dropzone.js:140",
    "from": "docuseal",
    "module": ".",
@@ -3682,6 +3756,24 @@
    "path": "/templates/:id",
    "handler": "app/controllers/templates_controller.rb::TemplatesController.show",
    "address": "Turbo visit"
+  },
+  {
+   "caller": "app/javascript/template_builder/builder.vue:246",
+   "from": "docuseal",
+   "module": ".",
+   "method": "PUT",
+   "path": "/templates/:id",
+   "handler": "app/controllers/templates_controller.rb::TemplatesController.update",
+   "address": "the action of a form (rename in the mobile app)"
+  },
+  {
+   "caller": "app/javascript/template_builder/builder.vue:292",
+   "from": "docuseal",
+   "module": ".",
+   "method": "PUT",
+   "path": "/start_form_self/:id",
+   "handler": "app/controllers/start_form_self_controller.rb::StartFormSelfController.update",
+   "address": "the action of a form"
   },
   {
    "caller": "app/javascript/template_builder/builder.vue:3904",
@@ -4574,6 +4666,662 @@
    "path": "/testing_account",
    "handler": "app/controllers/testing_accounts_controller.rb::TestingAccountsController.create",
    "address": "DELETE when the test mode is on"
+  },
+  {
+   "caller": "app/views/accounts/show.html.erb:69",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/account_configs",
+   "handler": "app/controllers/account_configs_controller.rb::AccountConfigsController.create"
+  },
+  {
+   "caller": "app/views/accounts/show.html.erb:86",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/account_configs",
+   "handler": "app/controllers/account_configs_controller.rb::AccountConfigsController.create"
+  },
+  {
+   "caller": "app/views/accounts/show.html.erb:103",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/account_configs",
+   "handler": "app/controllers/account_configs_controller.rb::AccountConfigsController.create"
+  },
+  {
+   "caller": "app/views/accounts/show.html.erb:120",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/account_configs",
+   "handler": "app/controllers/account_configs_controller.rb::AccountConfigsController.create"
+  },
+  {
+   "caller": "app/views/accounts/show.html.erb:137",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/account_configs",
+   "handler": "app/controllers/account_configs_controller.rb::AccountConfigsController.create"
+  },
+  {
+   "caller": "app/views/accounts/show.html.erb:160",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/account_configs",
+   "handler": "app/controllers/account_configs_controller.rb::AccountConfigsController.create"
+  },
+  {
+   "caller": "app/views/accounts/show.html.erb:183",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/account_configs",
+   "handler": "app/controllers/account_configs_controller.rb::AccountConfigsController.create"
+  },
+  {
+   "caller": "app/views/accounts/show.html.erb:200",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/account_configs",
+   "handler": "app/controllers/account_configs_controller.rb::AccountConfigsController.create"
+  },
+  {
+   "caller": "app/views/accounts/show.html.erb:217",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/account_configs",
+   "handler": "app/controllers/account_configs_controller.rb::AccountConfigsController.create"
+  },
+  {
+   "caller": "app/views/accounts/show.html.erb:234",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/account_configs",
+   "handler": "app/controllers/account_configs_controller.rb::AccountConfigsController.create"
+  },
+  {
+   "caller": "app/views/accounts/show.html.erb:252",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/account_configs",
+   "handler": "app/controllers/account_configs_controller.rb::AccountConfigsController.create"
+  },
+  {
+   "caller": "app/views/accounts/show.html.erb:271",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/account_configs",
+   "handler": "app/controllers/account_configs_controller.rb::AccountConfigsController.create"
+  },
+  {
+   "caller": "app/views/esign_settings/show.html.erb:147",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/account_configs",
+   "handler": "app/controllers/account_configs_controller.rb::AccountConfigsController.create"
+  },
+  {
+   "caller": "app/views/esign_settings/show.html.erb:161",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/account_configs",
+   "handler": "app/controllers/account_configs_controller.rb::AccountConfigsController.create"
+  },
+  {
+   "caller": "app/views/esign_settings/show.html.erb:175",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/account_configs",
+   "handler": "app/controllers/account_configs_controller.rb::AccountConfigsController.create"
+  },
+  {
+   "caller": "app/views/mcp_settings/index.html.erb:96",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/account_configs",
+   "handler": "app/controllers/account_configs_controller.rb::AccountConfigsController.create"
+  },
+  {
+   "caller": "app/views/personalization_settings/_form_toggle_options.html.erb:4",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/account_configs",
+   "handler": "app/controllers/account_configs_controller.rb::AccountConfigsController.create"
+  },
+  {
+   "caller": "app/views/accounts/show.html.erb:302",
+   "from": ".",
+   "module": ".",
+   "method": "DELETE",
+   "path": "/settings/account",
+   "handler": "app/controllers/accounts_controller.rb::AccountsController.destroy"
+  },
+  {
+   "caller": "app/views/esign_settings/_default_signature_row.html.erb:21",
+   "from": ".",
+   "module": ".",
+   "method": "PUT",
+   "path": "/settings/esign",
+   "handler": "app/controllers/esign_settings_controller.rb::EsignSettingsController.update"
+  },
+  {
+   "caller": "app/views/notifications_settings/_reminder_form.html.erb:1",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/settings/notifications",
+   "handler": "app/controllers/notifications_settings_controller.rb::NotificationsSettingsController.create"
+  },
+  {
+   "caller": "app/views/personalization_settings/_documents_copy_email_form.html.erb:9",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/settings/personalization",
+   "handler": "app/controllers/personalization_settings_controller.rb::PersonalizationSettingsController.create"
+  },
+  {
+   "caller": "app/views/personalization_settings/_form_completed_button_form.html.erb:9",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/settings/personalization",
+   "handler": "app/controllers/personalization_settings_controller.rb::PersonalizationSettingsController.create"
+  },
+  {
+   "caller": "app/views/personalization_settings/_form_completed_message_form.html.erb:9",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/settings/personalization",
+   "handler": "app/controllers/personalization_settings_controller.rb::PersonalizationSettingsController.create"
+  },
+  {
+   "caller": "app/views/personalization_settings/_form_policy_links_form.html.erb:10",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/settings/personalization",
+   "handler": "app/controllers/personalization_settings_controller.rb::PersonalizationSettingsController.create"
+  },
+  {
+   "caller": "app/views/personalization_settings/_submitter_completed_email_form.html.erb:9",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/settings/personalization",
+   "handler": "app/controllers/personalization_settings_controller.rb::PersonalizationSettingsController.create"
+  },
+  {
+   "caller": "app/views/shared/_native_navbar.html.erb:13",
+   "from": ".",
+   "module": ".",
+   "method": "DELETE",
+   "path": "/testing_account",
+   "handler": "app/controllers/testing_accounts_controller.rb::TestingAccountsController.destroy"
+  },
+  {
+   "caller": "app/views/shared/_navbar.html.erb:69",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/testing_account",
+   "handler": "app/controllers/testing_accounts_controller.rb::TestingAccountsController.create"
+  },
+  {
+   "caller": "app/views/shared/_navbar.html.erb:69",
+   "from": ".",
+   "module": ".",
+   "method": "DELETE",
+   "path": "/testing_account",
+   "handler": "app/controllers/testing_accounts_controller.rb::TestingAccountsController.destroy"
+  },
+  {
+   "caller": "app/views/shared/_settings_nav.html.erb:122",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/testing_account",
+   "handler": "app/controllers/testing_accounts_controller.rb::TestingAccountsController.create"
+  },
+  {
+   "caller": "app/views/shared/_settings_nav.html.erb:122",
+   "from": ".",
+   "module": ".",
+   "method": "DELETE",
+   "path": "/testing_account",
+   "handler": "app/controllers/testing_accounts_controller.rb::TestingAccountsController.destroy"
+  },
+  {
+   "caller": "app/views/shared/_test_alert.html.erb:10",
+   "from": ".",
+   "module": ".",
+   "method": "DELETE",
+   "path": "/testing_account",
+   "handler": "app/controllers/testing_accounts_controller.rb::TestingAccountsController.destroy"
+  },
+  {
+   "caller": "app/views/shared/_native_navbar.html.erb:19",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/templates_upload",
+   "handler": "app/controllers/templates_uploads_controller.rb::TemplatesUploadsController.create"
+  },
+  {
+   "caller": "app/views/templates_uploads/show.html.erb:13",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/templates_upload",
+   "handler": "app/controllers/templates_uploads_controller.rb::TemplatesUploadsController.create"
+  },
+  {
+   "caller": "app/views/start_form/completed.html.erb:31",
+   "from": ".",
+   "module": ".",
+   "method": "PUT",
+   "path": "/d/:slug",
+   "handler": "app/controllers/start_form_controller.rb::StartFormController.update"
+  },
+  {
+   "caller": "app/views/submissions/show.html.erb:50",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/submissions/:submission_id/resend_email",
+   "handler": "app/controllers/submissions_resend_email_controller.rb::SubmissionsResendEmailController.create"
+  },
+  {
+   "caller": "app/views/submissions/show.html.erb:108",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/submissions/:submission_id/unarchive",
+   "handler": "app/controllers/submissions_unarchive_controller.rb::SubmissionsUnarchiveController.create"
+  },
+  {
+   "caller": "app/views/submit_form_draw_signature/show.html.erb:18",
+   "from": ".",
+   "module": ".",
+   "method": "PUT",
+   "path": "/s/:slug",
+   "handler": "app/controllers/submit_form_controller.rb::SubmitFormController.update"
+  },
+  {
+   "caller": "app/views/template_folders/edit.html.erb:2",
+   "from": ".",
+   "module": ".",
+   "method": "PATCH",
+   "path": "/folders/:id",
+   "handler": "app/controllers/template_folders_controller.rb::TemplateFoldersController.update"
+  },
+  {
+   "caller": "app/views/template_folders/show.html.erb:8",
+   "from": ".",
+   "module": ".",
+   "method": "PATCH",
+   "path": "/folders/:id",
+   "handler": "app/controllers/template_folders_controller.rb::TemplateFoldersController.update"
+  },
+  {
+   "caller": "app/views/templates/_file_form.html.erb:1",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/templates",
+   "handler": "app/controllers/templates_controller.rb::TemplatesController.create"
+  },
+  {
+   "caller": "app/views/templates/_submission.html.erb:112",
+   "from": ".",
+   "module": ".",
+   "method": "DELETE",
+   "path": "/submissions/:id",
+   "handler": "app/controllers/submissions_controller.rb::SubmissionsController.destroy"
+  },
+  {
+   "caller": "app/views/templates/_submission.html.erb:226",
+   "from": ".",
+   "module": ".",
+   "method": "DELETE",
+   "path": "/submissions/:id",
+   "handler": "app/controllers/submissions_controller.rb::SubmissionsController.destroy"
+  },
+  {
+   "caller": "app/views/templates/_submission.html.erb:231",
+   "from": ".",
+   "module": ".",
+   "method": "DELETE",
+   "path": "/submissions/:id",
+   "handler": "app/controllers/submissions_controller.rb::SubmissionsController.destroy"
+  },
+  {
+   "caller": "app/views/templates/_template.html.erb:43",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/templates/:template_id/restore",
+   "handler": "app/controllers/templates_restore_controller.rb::TemplatesRestoreController.create"
+  },
+  {
+   "caller": "app/views/templates/_title.html.erb:126",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/templates/:template_id/restore",
+   "handler": "app/controllers/templates_restore_controller.rb::TemplatesRestoreController.create"
+  },
+  {
+   "caller": "app/views/templates/_template.html.erb:64",
+   "from": ".",
+   "module": ".",
+   "method": "DELETE",
+   "path": "/templates/:id",
+   "handler": "app/controllers/templates_controller.rb::TemplatesController.destroy"
+  },
+  {
+   "caller": "app/views/templates/_template.html.erb:127",
+   "from": ".",
+   "module": ".",
+   "method": "DELETE",
+   "path": "/templates/:id",
+   "handler": "app/controllers/templates_controller.rb::TemplatesController.destroy"
+  },
+  {
+   "caller": "app/views/templates/_title.html.erb:129",
+   "from": ".",
+   "module": ".",
+   "method": "DELETE",
+   "path": "/templates/:id",
+   "handler": "app/controllers/templates_controller.rb::TemplatesController.destroy"
+  },
+  {
+   "caller": "app/views/templates/_title.html.erb:143",
+   "from": ".",
+   "module": ".",
+   "method": "DELETE",
+   "path": "/templates/:id",
+   "handler": "app/controllers/templates_controller.rb::TemplatesController.destroy"
+  },
+  {
+   "caller": "app/views/templates/edit.html.erb:7",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/user_configs",
+   "handler": "app/controllers/user_configs_controller.rb::UserConfigsController.create"
+  },
+  {
+   "caller": "app/views/templates_dashboard/index.html.erb:89",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/user_configs",
+   "handler": "app/controllers/user_configs_controller.rb::UserConfigsController.create"
+  },
+  {
+   "caller": "app/views/templates_dashboard/index.html.erb:92",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/user_configs",
+   "handler": "app/controllers/user_configs_controller.rb::UserConfigsController.create"
+  },
+  {
+   "caller": "app/views/templates_code_modal/show.html.erb:22",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/template_sharings_testing",
+   "handler": "app/controllers/template_sharings_testing_controller.rb::TemplateSharingsTestingController.create"
+  },
+  {
+   "caller": "app/views/templates_preferences/_recipients.html.erb:110",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/templates/:template_id/preferences",
+   "handler": "app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.create"
+  },
+  {
+   "caller": "app/views/templates_preferences/_recipients.html.erb:124",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/templates/:template_id/preferences",
+   "handler": "app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.create"
+  },
+  {
+   "caller": "app/views/templates_preferences/_submitter_completed_email_form.html.erb:8",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/templates/:template_id/preferences",
+   "handler": "app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.create"
+  },
+  {
+   "caller": "app/views/templates_preferences/_submitter_completed_email_form.html.erb:33",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/templates/:template_id/preferences",
+   "handler": "app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.create"
+  },
+  {
+   "caller": "app/views/templates_preferences/_submitter_documents_copy_email_form.html.erb:8",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/templates/:template_id/preferences",
+   "handler": "app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.create"
+  },
+  {
+   "caller": "app/views/templates_preferences/_submitter_documents_copy_email_form.html.erb:39",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/templates/:template_id/preferences",
+   "handler": "app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.create"
+  },
+  {
+   "caller": "app/views/templates_preferences/_submitter_invitation_email_form.html.erb:12",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/templates/:template_id/preferences",
+   "handler": "app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.create"
+  },
+  {
+   "caller": "app/views/templates_preferences/_submitter_invitation_email_form.html.erb:84",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/templates/:template_id/preferences",
+   "handler": "app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.create"
+  },
+  {
+   "caller": "app/views/templates_preferences/_submitter_view_invitation_email_form.html.erb:8",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/templates/:template_id/preferences",
+   "handler": "app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.create"
+  },
+  {
+   "caller": "app/views/templates_preferences/show.html.erb:44",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/templates/:template_id/preferences",
+   "handler": "app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.create"
+  },
+  {
+   "caller": "app/views/templates_preferences/show.html.erb:69",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/templates/:template_id/preferences",
+   "handler": "app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.create"
+  },
+  {
+   "caller": "app/views/templates_share_link/show.html.erb:89",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/templates/:template_id/preferences",
+   "handler": "app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.create"
+  },
+  {
+   "caller": "app/views/templates_preferences/_submitter_documents_copy_email_form.html.erb:6",
+   "from": ".",
+   "module": ".",
+   "method": "DELETE",
+   "path": "/templates/:template_id/preferences",
+   "handler": "app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.destroy"
+  },
+  {
+   "caller": "app/views/templates_preferences/_submitter_invitation_email_form.html.erb:10",
+   "from": ".",
+   "module": ".",
+   "method": "DELETE",
+   "path": "/templates/:template_id/preferences",
+   "handler": "app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.destroy"
+  },
+  {
+   "caller": "app/views/templates_preferences/_submitter_view_invitation_email_form.html.erb:6",
+   "from": ".",
+   "module": ".",
+   "method": "DELETE",
+   "path": "/templates/:template_id/preferences",
+   "handler": "app/controllers/templates_preferences_controller.rb::TemplatesPreferencesController.destroy"
+  },
+  {
+   "caller": "app/views/templates_preferences/show.html.erb:171",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/templates/:template_id/share_link",
+   "handler": "app/controllers/templates_share_link_controller.rb::TemplatesShareLinkController.create"
+  },
+  {
+   "caller": "app/views/templates_share_link_qr/disabled.html.erb:7",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/templates/:template_id/share_link",
+   "handler": "app/controllers/templates_share_link_controller.rb::TemplatesShareLinkController.create"
+  },
+  {
+   "caller": "app/views/templates_prefillable_fields/_list.html.erb:4",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/templates/:template_id/prefillable_fields",
+   "handler": "app/controllers/templates_prefillable_fields_controller.rb::TemplatesPrefillableFieldsController.create"
+  },
+  {
+   "caller": "app/views/testing_api_settings/index.html.erb:12",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/settings/webhooks",
+   "handler": "app/controllers/webhook_settings_controller.rb::WebhookSettingsController.create"
+  },
+  {
+   "caller": "app/views/testing_api_settings/index.html.erb:20",
+   "from": ".",
+   "module": ".",
+   "method": "PUT",
+   "path": "/settings/webhooks/:id",
+   "handler": "app/controllers/webhook_settings_controller.rb::WebhookSettingsController.update"
+  },
+  {
+   "caller": "app/views/user_initials/edit.html.erb:28",
+   "from": ".",
+   "module": ".",
+   "method": "PUT",
+   "path": "/user_initials",
+   "handler": "app/controllers/user_initials_controller.rb::UserInitialsController.update"
+  },
+  {
+   "caller": "app/views/user_signatures/edit.html.erb:28",
+   "from": ".",
+   "module": ".",
+   "method": "PUT",
+   "path": "/user_signature",
+   "handler": "app/controllers/user_signatures_controller.rb::UserSignaturesController.update"
+  },
+  {
+   "caller": "app/views/users/_form.html.erb:1",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/users",
+   "handler": "app/controllers/users_controller.rb::UsersController.create"
+  },
+  {
+   "caller": "app/views/users/_form.html.erb:1",
+   "from": ".",
+   "module": ".",
+   "method": "PATCH",
+   "path": "/users/:id",
+   "handler": "app/controllers/users_controller.rb::UsersController.update"
+  },
+  {
+   "caller": "app/views/users/index.html.erb:86",
+   "from": ".",
+   "module": ".",
+   "method": "DELETE",
+   "path": "/users/:id",
+   "handler": "app/controllers/users_controller.rb::UsersController.destroy"
+  },
+  {
+   "caller": "app/views/users/index.html.erb:97",
+   "from": ".",
+   "module": ".",
+   "method": "PUT",
+   "path": "/users/:id",
+   "handler": "app/controllers/users_controller.rb::UsersController.update"
+  },
+  {
+   "caller": "app/views/webhook_events/_drawer_events.html.erb:57",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/settings/webhooks/:webhook_id/events/:id/resend",
+   "handler": "app/controllers/webhook_events_controller.rb::WebhookEventsController.resend"
+  },
+  {
+   "caller": "app/views/webhook_settings/show.html.erb:37",
+   "from": ".",
+   "module": ".",
+   "method": "POST",
+   "path": "/settings/webhooks",
+   "handler": "app/controllers/webhook_settings_controller.rb::WebhookSettingsController.create"
+  },
+  {
+   "caller": "app/views/webhook_settings/show.html.erb:37",
+   "from": ".",
+   "module": ".",
+   "method": "PATCH",
+   "path": "/settings/webhooks/:id",
+   "handler": "app/controllers/webhook_settings_controller.rb::WebhookSettingsController.update"
   }
  ],
  "external_calls": [
@@ -4688,7 +5436,9 @@
     "app/controllers/users_controller.rb::UsersController.update",
     "app/controllers/profile_controller.rb::ProfileController.update_contact",
     "app/controllers/mfa_setup_controller.rb::MfaSetupController.create",
-    "app/controllers/invitations_controller.rb::InvitationsController.update"
+    "app/controllers/invitations_controller.rb::InvitationsController.update",
+    "lib/accounts.rb::Accounts.find_or_create_testing_user",
+    "app/controllers/application_controller.rb::ApplicationController.sign_in_for_demo"
    ],
    "reads": [
     "app/controllers/sessions_controller.rb::SessionsController.create",
@@ -4742,7 +5492,9 @@
    ],
    "reads": [
     "lib/submitters/form_configs.rb::Submitters::FormConfigs.call",
-    "app/jobs/process_submitter_completion_job.rb::ProcessSubmitterCompletionJob.perform"
+    "app/jobs/process_submitter_completion_job.rb::ProcessSubmitterCompletionJob.perform",
+    "app/views/templates/edit.html.erb:10",
+    "app/controllers/submit_form_download_controller.rb::SubmitFormDownloadController.index"
    ]
   },
   "database/encrypted_configs": {
@@ -4758,7 +5510,9 @@
     "app/controllers/storage_settings_controller.rb::StorageSettingsController.create",
     "app/controllers/esign_settings_controller.rb::EsignSettingsController.save_new_cert!",
     "app/controllers/timestamp_server_controller.rb::TimestampServerController.create",
-    "app/controllers/accounts_controller.rb::AccountsController.update"
+    "app/controllers/accounts_controller.rb::AccountsController.update",
+    "app/controllers/esign_settings_controller.rb::EsignSettingsController.update",
+    "app/controllers/esign_settings_controller.rb::EsignSettingsController.destroy"
    ],
    "reads": [
     "lib/docuseal.rb::Docuseal.default_url_options",
@@ -4840,7 +5594,8 @@
     "app/controllers/templates_share_link_controller.rb::TemplatesShareLinkController.create",
     "app/controllers/api/templates_controller.rb::Api::TemplatesController.update",
     "app/controllers/api/templates_clone_controller.rb::Api::TemplatesCloneController.create",
-    "app/controllers/mcp/create_template_controller.rb::Mcp::CreateTemplateController.call"
+    "app/controllers/mcp/create_template_controller.rb::Mcp::CreateTemplateController.call",
+    "app/controllers/templates_clone_and_replace_controller.rb::TemplatesCloneAndReplaceController.create"
    ],
    "reads": [
     "app/controllers/start_form_controller.rb::StartFormController.load_template",
@@ -4992,7 +5747,8 @@
     "app/controllers/submit_form_view_controller.rb::SubmitFormViewController.create",
     "app/controllers/submitters_controller.rb::SubmittersController.update",
     "app/controllers/api/submitters_controller.rb::Api::SubmittersController.update",
-    "app/jobs/send_submitter_invitation_email_job.rb::SendSubmitterInvitationEmailJob.perform"
+    "app/jobs/send_submitter_invitation_email_job.rb::SendSubmitterInvitationEmailJob.perform",
+    "app/controllers/submitters_resubmit_controller.rb::SubmittersResubmitController.update"
    ],
    "reads": [
     "app/controllers/submit_form_controller.rb::SubmitFormController.load_submitter",
@@ -5013,7 +5769,9 @@
     "app/controllers/submitters_controller.rb::SubmittersController.assign_submitter_attrs"
    ],
    "reads": [
-    "app/controllers/submit_form_controller.rb::SubmitFormController.maybe_redirect_delegated"
+    "app/controllers/submit_form_controller.rb::SubmitFormController.maybe_redirect_delegated",
+    "lib/submissions/generate_audit_trail.rb:467",
+    "app/views/submission_events/index.html.erb:23"
    ]
   },
   "database/submission_events": {
@@ -5030,7 +5788,9 @@
    ],
    "reads": [
     "app/controllers/submit_form_email_2fas_controller.rb::SubmitFormEmail2fasController.update",
-    "app/jobs/process_submitter_completion_job.rb::ProcessSubmitterCompletionJob.create_completed_submitter!"
+    "app/jobs/process_submitter_completion_job.rb::ProcessSubmitterCompletionJob.create_completed_submitter!",
+    "lib/submissions/generate_audit_trail.rb::Submissions::GenerateAuditTrail.build_audit_trail",
+    "app/views/submission_events/index.html.erb:24"
    ]
   },
   "database/completed_submitters": {
@@ -5262,7 +6022,9 @@
     "lib/submitters/start_form.rb::Submitters::StartForm.verify_2fa_and_save_submitter"
    ],
    "reads": [
-    "lib/submitters/start_form.rb::Submitters::StartForm.can_reopen?"
+    "lib/submitters/start_form.rb::Submitters::StartForm.can_reopen?",
+    "lib/submitters/authorized_for_form.rb:34",
+    "lib/submitters/authorized_for_form.rb:49"
    ]
   },
   "cookies/signature_uuids": {
@@ -5291,6 +6053,46 @@
     "app/controllers/dashboard_controller.rb::DashboardController.index"
    ]
   },
+  "cookies/dashboard_templates_order": {
+   "node_type": "entità",
+   "kind": "browser cookie",
+   "declared_in": [
+    "app/views/shared/_templates_order_select.html.erb:9"
+   ],
+   "writes": [
+    "app/javascript/elements/toggle_cookies.js:10"
+   ],
+   "reads": [
+    "app/controllers/templates_dashboard_controller.rb::TemplatesDashboardController.selected_order",
+    "app/controllers/template_folders_controller.rb::TemplateFoldersController.selected_order"
+   ]
+  },
+  "cookies/add_recipients_tab": {
+   "node_type": "entità",
+   "kind": "browser cookie",
+   "declared_in": [
+    "app/views/submissions/new.html.erb:19"
+   ],
+   "writes": [
+    "app/javascript/elements/toggle_cookies.js:10"
+   ],
+   "reads": [
+    "app/views/submissions/new.html.erb:5"
+   ]
+  },
+  "cookies/mobile_app_alert": {
+   "node_type": "entità",
+   "kind": "browser cookie",
+   "declared_in": [
+    "app/views/shared/_mobile_app_alert.html.erb:6"
+   ],
+   "writes": [
+    "app/javascript/elements/toggle_cookies.js:10"
+   ],
+   "reads": [
+    "app/views/shared/_navbar.html.erb:2"
+   ]
+  },
   "localStorage/docuseal_clipboard": {
    "node_type": "entità",
    "kind": "browser local storage",
@@ -5299,11 +6101,13 @@
    ],
    "writes": [
     "app/javascript/template_builder/builder.vue:2864",
-    "app/javascript/template_builder/builder.vue:2902"
+    "app/javascript/template_builder/builder.vue:2902",
+    "app/javascript/template_builder/builder.vue:2915"
    ],
    "reads": [
     "app/javascript/template_builder/builder.vue:2908",
-    "app/javascript/template_builder/page_context_menu.vue:88"
+    "app/javascript/template_builder/page_context_menu.vue:88",
+    "app/javascript/template_builder/builder.vue:3082"
    ]
   },
   "localStorage/docuseal_builder_tab": {
@@ -5343,6 +6147,19 @@
    ],
    "reads": [
     "lib/rate_limit.rb::RateLimit.call"
+   ]
+  },
+  "memory/downloaded file checksums": {
+   "node_type": "entità",
+   "kind": "in-process memory store",
+   "declared_in": [
+    "lib/submitters/normalize_values.rb:5"
+   ],
+   "writes": [
+    "lib/submitters/normalize_values.rb:297"
+   ],
+   "reads": [
+    "lib/submitters/normalize_values.rb:287"
    ]
   },
   "files/docuseal.env": {
@@ -5402,6 +6219,7 @@
    "node_type": "entità",
    "kind": "table",
    "declared_in": [
+    "db/schema.rb:163",
     "app/models/document_generation_event.rb:22"
    ],
    "writes": [],
@@ -5411,10 +6229,17 @@
    "node_type": "entità",
    "kind": "table",
    "declared_in": [
-    "db/schema.rb:81"
+    "db/schema.rb:69"
    ],
-   "writes": [],
-   "reads": []
+   "writes": [
+    "lib/templates/create_attachments.rb::Templates::CreateAttachments.create_document",
+    "lib/templates/process_document.rb:61",
+    "lib/submissions/generate_audit_trail.rb:62",
+    "lib/submissions/generate_combined_attachment.rb:38"
+   ],
+   "reads": [
+    "lib/submitters/find_remembered_signature.rb::Submitters::FindRememberedSignature.find_signature_from_uuid"
+   ]
   }
  },
  "config": [
@@ -5465,7 +6290,8 @@
    ],
    "reads": [
     "config/environments/production.rb:60",
-    "lib/docuseal.rb:46"
+    "lib/docuseal.rb:46",
+    "config/environments/production.rb:63"
    ]
   },
   {
@@ -5550,6 +6376,83 @@
    ]
   },
   {
+   "key": "HOST",
+   "declared_in": [
+    "docker-compose.yml:39"
+   ],
+   "reads": [
+    "lib/docuseal.rb:17"
+   ]
+  },
+  {
+   "key": "PORT",
+   "reads": [
+    "config/puma.rb:22"
+   ]
+  },
+  {
+   "key": "EMAIL_HOST",
+   "reads": [
+    "app/mailers/application_mailer.rb:21",
+    "lib/replace_email_variables.rb:32",
+    "lib/submissions/generate_audit_trail.rb:76"
+   ]
+  },
+  {
+   "key": "RUN_MIGRATIONS",
+   "reads": [
+    "config/initializers/migrate.rb:4"
+   ]
+  },
+  {
+   "key": "LOCAL_REDIS_URL",
+   "declared_in": [
+    "config/dotenv.rb:109"
+   ],
+   "reads": [
+    "lib/puma/plugin/redis_server.rb:8"
+   ]
+  },
+  {
+   "key": "SIDEKIQ_THREADS",
+   "reads": [
+    "lib/puma/plugin/sidekiq_embed.rb:45",
+    "config/database.yml:4"
+   ]
+  },
+  {
+   "key": "SIDEKIQ_BASIC_AUTH_PASSWORD",
+   "reads": [
+    "config/initializers/sidekiq.rb:5"
+   ]
+  },
+  {
+   "key": "ACTIVE_STORAGE_PUBLIC",
+   "reads": [
+    "config/environments/production.rb:51",
+    "config/storage.yml:4",
+    "lib/docuseal.rb:73"
+   ]
+  },
+  {
+   "key": "FILE_URLS_EXPIRE_MINUTES",
+   "reads": [
+    "lib/accounts.rb:4"
+   ]
+  },
+  {
+   "key": "CERTS",
+   "reads": [
+    "lib/docuseal.rb:39"
+   ]
+  },
+  {
+   "key": "TRUSTED_CERTS",
+   "reads": [
+    "lib/docuseal.rb:103"
+   ]
+  },
+  {
    "key": "EncryptedConfig active_storage, action_mailer_smtp, esign_certs, timestamp_server_url, app_url",
    "kind": "settings kept in the database, not environment keys",
    "declared_in": [
@@ -5559,6 +6462,360 @@
     "lib/action_mailer_configs_interceptor.rb:31",
     "lib/load_active_storage_configs.rb:24",
     "lib/docuseal.rb:112"
+   ]
+  },
+  {
+   "key": "RAILS_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    "Dockerfile:49",
+    "Dockerfile:22",
+    ".github/workflows/ci.yml:161",
+    "spec/rails_helper.rb:4",
+    "bin/shakapacker:3"
+   ],
+   "reads": [
+    "config/puma.rb:26"
+   ]
+  },
+  {
+   "key": "DATABASE_HOST",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/dotenv.rb:94"
+   ],
+   "reads": [
+    "config/database.yml:15"
+   ]
+  },
+  {
+   "key": "DATABASE_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/dotenv.rb:95"
+   ],
+   "reads": [
+    "config/database.yml:18"
+   ]
+  },
+  {
+   "key": "DATABASE_USER",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/dotenv.rb:96"
+   ],
+   "reads": [
+    "config/database.yml:19"
+   ]
+  },
+  {
+   "key": "DATABASE_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/dotenv.rb:97"
+   ],
+   "reads": [
+    "config/database.yml:20"
+   ]
+  },
+  {
+   "key": "DATABASE_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/dotenv.rb:98"
+   ],
+   "reads": [
+    "config/database.yml:21"
+   ]
+  },
+  {
+   "key": "DATABASE_SEARCH_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/database.yml:22"
+   ],
+   "reads": [
+    "config/database.yml:22"
+   ]
+  },
+  {
+   "key": "ENCRYPTION_SECRET",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/environments/production.rb:131"
+   ],
+   "reads": [
+    "config/environments/production.rb:131"
+   ]
+  },
+  {
+   "key": "RUBY_YJIT_ENABLE",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/dotenv.rb:31"
+   ],
+   "reads": [
+    "config/dotenv.rb:31"
+   ]
+  },
+  {
+   "key": "WEB_CONCURRENCY_AUTO",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/puma.rb:37"
+   ],
+   "reads": [
+    "config/puma.rb:37"
+   ]
+  },
+  {
+   "key": "PDF_FORMAT",
+   "kind": "environment variable",
+   "declared_in": [
+    "lib/docuseal.rb:98"
+   ],
+   "reads": [
+    "lib/docuseal.rb:98"
+   ]
+  },
+  {
+   "key": "AWS_ACCESS_KEY_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/storage.yml:8"
+   ],
+   "reads": [
+    "config/storage.yml:8"
+   ]
+  },
+  {
+   "key": "AWS_SECRET_ACCESS_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/storage.yml:9"
+   ],
+   "reads": [
+    "config/storage.yml:9"
+   ]
+  },
+  {
+   "key": "AWS_REGION",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/storage.yml:10"
+   ],
+   "reads": [
+    "config/storage.yml:10"
+   ]
+  },
+  {
+   "key": "S3_ENDPOINT",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/storage.yml:12"
+   ],
+   "reads": [
+    "config/storage.yml:12"
+   ]
+  },
+  {
+   "key": "GCS_CREDENTIALS",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/storage.yml:22"
+   ],
+   "reads": [
+    "config/storage.yml:22"
+   ]
+  },
+  {
+   "key": "GCS_PROJECT",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/storage.yml:23"
+   ],
+   "reads": [
+    "config/storage.yml:23"
+   ]
+  },
+  {
+   "key": "AZURE_STORAGE_ACCOUNT_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/storage.yml:30"
+   ],
+   "reads": [
+    "config/storage.yml:30"
+   ]
+  },
+  {
+   "key": "AZURE_STORAGE_ACCESS_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/storage.yml:31"
+   ],
+   "reads": [
+    "config/storage.yml:31"
+   ]
+  },
+  {
+   "key": "SMTP_SSL_VERIFY",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/environments/production.rb:88"
+   ],
+   "reads": [
+    "config/environments/production.rb:88"
+   ]
+  },
+  {
+   "key": "SMTP_ENABLE_STARTTLS",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/environments/production.rb:90"
+   ],
+   "reads": [
+    "config/environments/production.rb:90"
+   ]
+  },
+  {
+   "key": "SMTP_ENABLE_SSL",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/environments/production.rb:91"
+   ],
+   "reads": [
+    "config/environments/production.rb:91"
+   ]
+  },
+  {
+   "key": "SMTP_ENABLE_TLS",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/environments/production.rb:92"
+   ],
+   "reads": [
+    "config/environments/production.rb:92"
+   ]
+  },
+  {
+   "key": "LOG_FORMATTER",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/environments/production.rb:121"
+   ],
+   "reads": [
+    "config/environments/production.rb:121"
+   ]
+  },
+  {
+   "key": "BUNDLE_GEMFILE",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/boot.rb:3"
+   ],
+   "reads": [
+    "config/boot.rb:3"
+   ]
+  },
+  {
+   "key": "BUNDLER_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "bin/bundle:21"
+   ],
+   "reads": [
+    "bin/bundle:21"
+   ]
+  },
+  {
+   "key": "PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    "bin/yarn:5"
+   ],
+   "reads": [
+    "bin/yarn:5"
+   ]
+  },
+  {
+   "key": "BUNDLE_ANALYZE",
+   "kind": "environment variable",
+   "declared_in": [
+    "config/webpack/webpack.config.js:37"
+   ],
+   "reads": [
+    "config/webpack/webpack.config.js:37"
+   ]
+  },
+  {
+   "key": "ANNOTATERB_SKIP_ON_DB_TASKS",
+   "kind": "environment variable",
+   "declared_in": [
+    "lib/tasks/annotate_rb.rake:6"
+   ],
+   "reads": [
+    "lib/tasks/annotate_rb.rake:6"
+   ]
+  },
+  {
+   "key": "TZ",
+   "kind": "environment variable",
+   "declared_in": [
+    "spec/rails_helper.rb:5"
+   ],
+   "reads": [
+    "spec/rails_helper.rb:5"
+   ]
+  },
+  {
+   "key": "COVERAGE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci.yml:163"
+   ],
+   "reads": [
+    "spec/rails_helper.rb:18"
+   ]
+  },
+  {
+   "key": "HEADLESS",
+   "kind": "environment variable",
+   "declared_in": [
+    "spec/rails_helper.rb:61"
+   ],
+   "reads": [
+    "spec/rails_helper.rb:61"
+   ]
+  },
+  {
+   "key": "REF_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker.yml:34"
+   ],
+   "reads": [
+    ".github/workflows/docker.yml:35"
+   ]
+  },
+  {
+   "key": "DOCKERHUB_USERNAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker.yml:40"
+   ],
+   "reads": [
+    ".github/workflows/docker.yml:40"
+   ]
+  },
+  {
+   "key": "DOCKERHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/docker.yml:41"
+   ],
+   "reads": [
+    ".github/workflows/docker.yml:41"
    ]
   }
  ],
@@ -5576,7 +6833,7 @@
    "class": "dead_route"
   },
   {
-   "what": "14 addresses the front end fetches and no route of the repository serves: /api/attachments, /api/send_phone_verification_code, /s/:slug/click_sms, /s/:slug/send_phone_verification_code, /s/:slug/kba, /s/:slug/identity_verification, /s/:slug/stripe_payments and /s/:slug/paypal_payments, /upload_spreadsheet, /stripe_connect, /paypal_connect, /templates/:id/dynamic_documents, /templates/:id/google_drive_documents, /template_google_drive",
+   "what": "17 addresses the front end fetches or opens and no route of the repository serves: /api/attachments, /api/send_phone_verification_code, /s/:slug/click_sms, /s/:slug/send_phone_verification_code, /s/:slug/kba, /s/:slug/identity_verification, /s/:slug/stripe_payments and /s/:slug/paypal_payments, /upload_spreadsheet, /stripe_connect, /paypal_connect, /auth/stripe_connect, /auth/paypal_connect, /auth/google_oauth2, /templates/:id/dynamic_documents, /templates/:id/google_drive_documents, /template_google_drive",
    "class": "caller_without_route"
   },
   {
@@ -5584,11 +6841,11 @@
    "class": "undefined_constant"
   },
   {
-   "what": "callers not enumerated: the 159 links of the views (link_to and href with a path helper), which are GET navigations; 17 more account_configs forms, the 7 other personalization and reminder forms, 17 more template_preferences forms, the other upload forms and test mode switches and the native menu actions, which post to routes listed with one caller each",
+   "what": "callers not enumerated: about 160 links of the views (link_to and href with a path helper), which are GET navigations to the pages of the list; and 5 forms whose address is not in their line: app/views/template_folders/show.html.erb:29 and app/views/templates_dashboard/index.html.erb:5 (url is empty, app/javascript/elements/dashboard_dropzone.js sets it), app/views/submissions_filters/_filter_modal.html.erb:4 (the page it was opened from), app/views/devise/shared/_links.html.erb:13 and app/views/users/_bottom_links.html.erb:3 (url_for of the current page), all but the first two with method GET",
    "class": "callers_not_enumerated"
   },
   {
-   "what": "controls not enumerated: the 170 form and button helpers of the views (form_for, form_tag, button_to; 92 callers of routes are in the views, most of them these) and about 570 lines of app/javascript that bind a handler (@click, @submit, addEventListener); the action list holds the forms and buttons that start a flow of the system map",
+   "what": "controls not enumerated: the 169 form and button helpers of the views (form_for, form_tag, button_to; 174 callers of routes are in the views, most of them these) and about 570 lines of app/javascript that bind a handler (@click, @submit, addEventListener); the action list holds the forms and buttons that start a flow of the system map",
    "class": "actions_not_enumerated"
   },
   {
@@ -5604,7 +6861,7 @@
    "class": "implicit_reads"
   },
   {
-   "what": "document_generation_events: the model and the table exist, no writer and no reader was found; the store is not listed",
+   "what": "document_generation_events: the model (app/models/document_generation_event.rb:22) and the table exist; a search of the class name, of the table and of an association in app, lib and config finds only the association that deletes the rows with their submitter (app/models/submitter.rb:66), so the store is listed without a writer and a reader",
    "class": "unused_table"
   },
   {
@@ -5614,6 +6871,10 @@
   {
    "what": "the mailer previews of spec/mailers/previews (5 files) are development helpers, not tests",
    "class": "not_tests"
+  },
+  {
+   "what": "configuration keys: the list holds the keys that choose a store, an external service, an address or a mode; the other variables the code reads (sizes, limits, keys of the storage services, development switches) are in the environment list of commands.json",
+   "class": "config_not_enumerated"
   }
  ]
 }

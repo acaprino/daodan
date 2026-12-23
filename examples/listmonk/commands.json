@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "listmonk",
   "commit": "14035ecb4d7381cfe8c02338d284e1c8f86fcde2",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -1406,6 +1406,219 @@
       "has": "gh release create",
       "what": "Create the GitHub release (prerelease).",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-icons"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:88",
+      "has": "build-icons:",
+      "what": "Build the SVG icon sprite.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:88"
+          },
+          {
+            "name": "python3",
+            "at": "Makefile:88"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-email-builder"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:107",
+      "has": "build-email-builder:",
+      "what": "Build the visual editor bundle.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:107"
+          },
+          {
+            "name": "bun",
+            "at": "Makefile:107"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [
+        "make",
+        "test"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:117",
+      "has": "test:",
+      "what": "Run the Go test suite.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:117"
+          },
+          {
+            "name": "go",
+            "at": "Makefile:117"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [
+        "make",
+        "pack-bin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:129",
+      "has": "pack-bin:",
+      "what": "Embed the static assets into the existing executable.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:129"
+          },
+          {
+            "name": "stuffbin",
+            "at": "Makefile:129"
+          },
+          {
+            "name": "bun",
+            "at": "Makefile:129"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [
+        "make",
+        "release-dry"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:134",
+      "has": "release-dry:",
+      "what": "Build a GoReleaser snapshot with publication skipped.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:134"
+          },
+          {
+            "name": "goreleaser",
+            "at": "Makefile:134"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [
+        "make",
+        "build-dev-docker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:144",
+      "has": "build-dev-docker:",
+      "what": "Build the local development services.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:144"
+          },
+          {
+            "name": "docker",
+            "at": "Makefile:144"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [
+        "make",
+        "run-dev-docker"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:149",
+      "has": "run-dev-docker:",
+      "what": "Bring up the development services, wait for readiness and open a shell in dev.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:149"
+          },
+          {
+            "name": "docker",
+            "at": "Makefile:149"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "goreleaser/goreleaser-action@v6"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:100",
+      "has": "goreleaser/goreleaser-action@v6",
+      "what": "Build the nightly snapshot with .goreleaser-nightly.yml. Separate later steps push container images and create the release.",
+      "in_daodan": "not measured",
+      "configured_in": [
+        ".github/workflows/nightly.yml:103"
+      ]
     }
   ],
   "environment": [
@@ -1915,7 +2128,7 @@
         "dev/docker-compose.yml:17"
       ],
       "required": true,
-      "default_in": "docker-compose.yml:5",
+      "default_in": null,
       "set_in": [
         {
           "where": "compose",
@@ -1942,7 +2155,7 @@
         "dev/docker-compose.yml:16"
       ],
       "required": true,
-      "default_in": "docker-compose.yml:6",
+      "default_in": null,
       "set_in": [
         {
           "where": "compose",
@@ -1969,7 +2182,7 @@
         "dev/docker-compose.yml:18"
       ],
       "required": true,
-      "default_in": "docker-compose.yml:7",
+      "default_in": null,
       "set_in": [
         {
           "where": "compose",
@@ -1993,7 +2206,7 @@
       ],
       "read_in": "docker-compose.yml:38",
       "required": false,
-      "default_in": "docker-compose.yml:38",
+      "default_in": null,
       "set_in": [
         {
           "where": "compose",
@@ -2267,7 +2480,7 @@
       ],
       "read_in": ".github/workflows/hodor-review.yml:30",
       "required": false,
-      "default_in": ".github/workflows/hodor-review.yml:30",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -2305,6 +2518,84 @@
         "release"
       ],
       "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/nightly.yml:33",
+        ".github/workflows/nightly.yml:36",
+        ".github/workflows/nightly.yml:92"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "release"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "NODE_ENV",
+      "secret": false,
+      "required": false,
+      "read_in": "static/admin/assets/js/email-builder/vite.config.ts:8",
+      "default_in": null,
+      "what": "Build or development mode selected by the frontend toolchain.",
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "units": [
+        "@listmonk/email-builder"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "TMPDIR",
+      "secret": false,
+      "required": false,
+      "read_in": "internal/subimporter/importer_test.go:257",
+      "default_in": null,
+      "what": "Environment setting for the test process.",
+      "used_for": [
+        "tests"
+      ],
+      "units": [],
+      "set_in": [
+        {
+          "at": "internal/subimporter/importer_test.go:257",
+          "where": "script",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "CI",
+      "secret": false,
+      "required": false,
+      "read_in": "tests/playwright.config.js:11",
+      "default_in": null,
+      "units": [
+        "listmonk-tests"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Selects the list reporter instead of list plus an HTML report."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "required": false,
+      "read_in": "listmonk@.service:13",
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Home directory of the systemd user, expanded by ExecStartPre to create the uploads directory."
     }
   ],
   "logins": [
@@ -2464,8 +2755,8 @@
     {
       "class": "other_kind",
       "unit": "github.com/knadh/listmonk",
-      "what": "Makefile targets clean (110), release-dry (134), stop-dev-docker (155), rm-dev-docker (160) and the nightly release script (.github/workflows/nightly.yml:129-156).",
-      "why": "Cleanup, dry runs and the separate nightly workflow with generated release notes."
+      "what": "Makefile targets clean (110), stop-dev-docker (155), rm-dev-docker (160) and the nightly release script (.github/workflows/nightly.yml:129-156).",
+      "why": "Cleanup, teardown and release-note generation are maintenance steps."
     },
     {
       "class": "other_kind",

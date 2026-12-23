@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "betterdiscord-installer",
   "commit": "ee51577234459dff98cd206cbaf78dae70b9b9d6",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -84,7 +84,13 @@
         ]
       },
       "what": "Runs all Go unit tests directly.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:185",
+        "CONTRIBUTING.md:74",
+        "AGENTS.md:43",
+        ".github/pull_request_template.md:25"
+      ]
     },
     {
       "kind": "tests",
@@ -159,7 +165,12 @@
       },
       "what": "Runs Vitest unit tests under jsdom.",
       "note": "Runs interactively in watch mode outside CI; pass `vitest run` or set CI=true for a single non-interactive pass.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:184",
+        "AGENTS.md:39",
+        ".github/pull_request_template.md:24"
+      ]
     },
     {
       "kind": "tests",
@@ -276,7 +287,9 @@
       "declared_in": "wails.json:5",
       "has": "\"frontend:install\": \"bun install\"",
       "also_in": [
-        "Taskfile.yml:84"
+        "Taskfile.yml:84",
+        "AGENTS.md:26",
+        "README.md:184"
       ],
       "needs": {
         "tools": [
@@ -394,7 +407,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "builds",
       "unit": "betterdiscord-installer",
       "targets": [
         "betterdiscord-installer",
@@ -552,7 +565,10 @@
         ]
       },
       "what": "Installs locked frontend dependencies and builds frontend/build via Taskfile.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "targets": [
+        "betterdiscord-installer"
+      ]
     },
     {
       "kind": "builds",
@@ -588,7 +604,12 @@
         ]
       },
       "what": "Builds the full Wails desktop installer binary for the current OS (adding -tags webkit2_41 on Linux).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:175",
+        "AGENTS.md:30"
+      ],
+      "note": " Linux builds need GTK 3 and WebKitGTK 4.1 development files (README.md:155)."
     },
     {
       "kind": "builds",
@@ -620,7 +641,13 @@
         ]
       },
       "what": "Compiles the Wails Go binary after running wails.json frontend hooks (pass -tags webkit2_41 on Linux).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:175",
+        "CONTRIBUTING.md:71",
+        "AGENTS.md:30"
+      ],
+      "note": " Linux builds need GTK 3 and WebKitGTK 4.1 development files (README.md:155)."
     },
     {
       "kind": "builds",
@@ -675,6 +702,12 @@
           {
             "name": "bun",
             "at": ".github/workflows/ci.yml:102"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub Releases, for the pinned appimagetool",
+            "at": "scripts/build-appimage.sh:41"
           }
         ]
       },
@@ -742,9 +775,15 @@
             "name": "bun",
             "at": ".github/workflows/snapshot.yml:48"
           }
+        ],
+        "services": [
+          {
+            "name": "GitHub Releases, for the pinned appimagetool (Linux leg)",
+            "at": "scripts/build-appimage.sh:41"
+          }
         ]
       },
-      "what": "Builds cross-OS (linux, windows, or darwin) GoReleaser release snapshots via manual workflow_dispatch without publishing.",
+      "what": "Builds cross-OS (linux, windows, or darwin) GoReleaser release snapshots via manual workflow_dispatch and uploads them only as workflow artifacts kept for seven days, without publishing.",
       "note": "Linux apt-get prerequisite step runs only on ubuntu-latest (snapshot.yml:39).",
       "in_daodan": "not measured"
     },
@@ -771,10 +810,20 @@
             "name": "goreleaser",
             "at": "Taskfile.yml:72"
           }
+        ],
+        "services": [
+          {
+            "name": "GitHub Releases for the Linux appimagetool download",
+            "at": "scripts/build-appimage.sh:41"
+          }
         ]
       },
       "what": "Builds a local GoReleaser snapshot for the host platform into dist/.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:193"
+      ],
+      "note": " Linux builds need GTK 3 and WebKitGTK 4.1 development files (README.md:155)."
     },
     {
       "kind": "builds",
@@ -807,10 +856,17 @@
             "name": "bun",
             "at": "scripts/build-frontend.sh:6"
           }
+        ],
+        "services": [
+          {
+            "name": "GitHub Releases for the Linux appimagetool download",
+            "at": "scripts/build-appimage.sh:41"
+          }
         ]
       },
       "what": "Runs GoReleaser locally in snapshot mode.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": " Linux builds need GTK 3 and WebKitGTK 4.1 development files (README.md:155)."
     },
     {
       "kind": "builds",
@@ -830,6 +886,22 @@
           {
             "name": "build/appicon.png",
             "at": "scripts/build-appimage.sh:17"
+          }
+        ],
+        "tools": [
+          {
+            "name": "curl",
+            "at": "scripts/build-appimage.sh:41"
+          },
+          {
+            "name": "zip",
+            "at": "scripts/build-appimage.sh:54"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub Releases, for the pinned appimagetool",
+            "at": "scripts/build-appimage.sh:41"
           }
         ]
       },
@@ -897,7 +969,12 @@
         ]
       },
       "what": "Starts the Wails desktop webview installer in development mode with live-reloading frontend (adding -tags webkit2_41 on Linux).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:172",
+        "AGENTS.md:28"
+      ],
+      "note": " Linux builds need GTK 3 and WebKitGTK 4.1 development files (README.md:155)."
     },
     {
       "kind": "starts",
@@ -932,8 +1009,13 @@
         ]
       },
       "what": "Launches the Go Wails desktop host and webview window while supervising frontend:dev:watcher (bun run dev).",
-      "note": "Pass -tags webkit2_41 on Linux (Taskfile.yml:15). wails.json:8 sets frontend:dev:serverUrl to auto.",
-      "in_daodan": "not measured"
+      "note": "Pass -tags webkit2_41 on Linux (Taskfile.yml:15). wails.json:8 sets frontend:dev:serverUrl to auto. Linux builds need GTK 3 and WebKitGTK 4.1 development files (README.md:155).",
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.md:172",
+        "CONTRIBUTING.md:70",
+        "AGENTS.md:28"
+      ]
     },
     {
       "kind": "starts",
@@ -1029,7 +1111,8 @@
       "argv": [
         "dlv",
         "debug",
-        "."
+        ".",
+        "--build-flags=-tags=desktop,production"
       ],
       "source": "proposal",
       "grade": "proposto",
@@ -1058,51 +1141,21 @@
           {
             "name": "dlv",
             "at": "go.mod:1"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
           }
         ]
       },
       "rests_on": [
         "main.go:23",
         "go.mod:1",
-        "scripts/build-frontend.sh:7"
+        "scripts/build-frontend.sh:7",
+        ".goreleaser.yaml:47"
       ],
-      "why": "No debug configuration is declared; Delve (dlv debug .) is Go's standard debugger for launching the Wails desktop binary with embedded frontend assets (add --build-flags='-tags webkit2_41' on Linux).",
+      "why": "No debug configuration is declared. Delve is the debugger of Go; Wails needs its build tags, and desktop and production are those with which GoReleaser builds the binary that serves the embedded frontend/build (add webkit2_41 on Linux, .goreleaser.yaml:28).",
       "what": "Starts the Go Wails desktop application under the Delve debugger.",
-      "in_daodan": "not measured"
-    },
-    {
-      "kind": "debug",
-      "unit": "betterdiscord-installer",
-      "interface": "Installer UI",
-      "surface": "web",
-      "root": "frontend",
-      "argv": [
-        "bun",
-        "--inspect",
-        "run",
-        "--bun",
-        "vite",
-        "dev"
-      ],
-      "source": "proposal",
-      "grade": "proposto",
-      "before": [
-        {
-          "root": "frontend",
-          "argv": [
-            "bun",
-            "install",
-            "--frozen-lockfile"
-          ],
-          "declared_in": "Taskfile.yml:29"
-        }
-      ],
-      "rests_on": [
-        "frontend/package.json:10",
-        "frontend/vite.config.ts:13"
-      ],
-      "why": "No debug configuration is declared; Bun's --inspect flag attaches a debugger to the Vite frontend dev server.",
-      "what": "Starts the SvelteKit Vite dev server with Bun's inspector enabled.",
       "in_daodan": "not measured"
     },
     {
@@ -1115,13 +1168,351 @@
         "tool": "github-actions",
         "type": "goreleaser/goreleaser-action@v7",
         "job": "release",
-        "step": 5
+        "step": 5,
+        "args": "release --clean --skip=${{ matrix.skip_flags }}${{ inputs.ref && ',validate' || '' }}"
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:109",
       "has": "goreleaser/goreleaser-action@v7",
-      "what": "Publish the GoReleaser distribution.",
+      "what": "On a v* tag, or by hand for chosen legs, builds the installer for each operating system with GoReleaser, publishes the archives, the AppImage and the checksums in the GitHub Release of the tag, updates the Homebrew cask and opens the winget pull request.",
+      "in_daodan": "not measured",
+      "targets": [
+        "installer",
+        "betterdiscord-installer"
+      ],
+      "configured_in": ".goreleaser.yaml:142",
+      "also_in": [
+        ".github/workflows/release.yml:115",
+        ".goreleaser.yaml:174",
+        ".goreleaser.yaml:199"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "-yq",
+            "update"
+          ],
+          "declared_in": ".github/workflows/release.yml:96"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "-yq",
+            "install",
+            "libgtk-3-dev",
+            "libwebkit2gtk-4.1-dev"
+          ],
+          "declared_in": ".github/workflows/release.yml:96"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:117"
+          },
+          {
+            "name": "GORELEASER_CURRENT_TAG",
+            "at": ".github/workflows/release.yml:119"
+          },
+          {
+            "name": "GH_PAT",
+            "at": ".github/workflows/release.yml:124"
+          },
+          {
+            "name": "RELEASE_OS",
+            "at": ".github/workflows/release.yml:125"
+          }
+        ],
+        "tools": [
+          {
+            "name": "GoReleaser ~> v2",
+            "at": ".github/workflows/release.yml:112"
+          },
+          {
+            "name": "go",
+            "at": ".github/workflows/release.yml:101"
+          },
+          {
+            "name": "bun 1.3.14",
+            "at": ".github/workflows/release.yml:106"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub Releases",
+            "at": ".goreleaser.yaml:142"
+          },
+          {
+            "name": "Homebrew tap BetterDiscord/homebrew-tap",
+            "at": ".goreleaser.yaml:192"
+          },
+          {
+            "name": "winget-pkgs",
+            "at": ".goreleaser.yaml:229"
+          }
+        ]
+      },
+      "note": "Three legs, one at a time: Linux, Windows, macOS (release.yml:81). The apt-get step runs only on Linux (release.yml:95). The cask is published only by the macOS leg and the winget manifest only by the Windows leg; both are skipped for prereleases (.goreleaser.yaml:186, :215)."
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "task",
+        "check"
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Taskfile.yml:50",
+      "has": "check:",
+      "targets": [
+        "installer",
+        "betterdiscord-installer"
+      ],
+      "also_in": [
+        "README.md:181"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "task",
+            "at": "Taskfile.yml:1"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "bun",
+            "at": "Taskfile.yml:36"
+          }
+        ]
+      },
+      "what": "Runs the frontend type check and lint, go vet and then the Go tests; the Vitest suite is not part of it (AGENTS.md:46).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "installer",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "./types",
+        "-run",
+        "TestDiscordChannel_Name"
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:50",
+      "has": "go test ./types -run TestDiscordChannel_Name",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          }
+        ]
+      },
+      "what": "Documented way to run one Go test by name.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "betterdiscord-installer",
+      "root": "frontend",
+      "argv": [
+        "bunx",
+        "vitest",
+        "run",
+        "src/lib/utils/handlers.test.ts"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:52",
+      "has": "bunx vitest run src/lib/utils/handlers.test.ts",
+      "from_docs": true,
+      "configured_in": "frontend/vite.config.ts:20",
+      "needs": {
+        "tools": [
+          {
+            "name": "bun",
+            "at": "AGENTS.md:52"
+          }
+        ]
+      },
+      "what": "Documented way to run one Vitest file once, without watch mode.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "installer",
+      "root": ".",
+      "argv": [
+        "wails",
+        "build",
+        "-ldflags=-X main.version=vX.Y.Z"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "CONTRIBUTING.md:197",
+      "has": "wails build -ldflags=",
+      "from_docs": true,
+      "targets": [
+        "installer",
+        "betterdiscord-installer"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "wails",
+            "at": "CONTRIBUTING.md:57"
+          },
+          {
+            "name": "go",
+            "at": "go.mod:3"
+          },
+          {
+            "name": "bun",
+            "at": "wails.json:6"
+          }
+        ]
+      },
+      "what": "Documented local release build with the version in the binary; vX.Y.Z is the tag to write.",
+      "in_daodan": "not measured",
+      "note": " Linux builds need GTK 3 and WebKitGTK 4.1 development files (README.md:155)."
+    },
+    {
+      "kind": "builds",
+      "unit": "installer",
+      "root": ".",
+      "argv": [
+        "wails",
+        "build",
+        "--target",
+        "windows/amd64",
+        "--nsis"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build/windows/installer/project.nsi:11",
+      "has": "wails build --target windows/amd64 --nsis",
+      "from_docs": true,
+      "note": "Comment of the script that Wails generates, not a step of the project's release.",
+      "targets": [
+        "installer",
+        "betterdiscord-installer"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "wails",
+            "at": "build/windows/installer/project.nsi:10"
+          },
+          {
+            "name": "makensis",
+            "at": "build/windows/installer/project.nsi:12"
+          }
+        ]
+      },
+      "what": "Builds the Windows binary and its NSIS installer; the release does not use it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "installer",
+      "root": "build/windows/installer",
+      "argv": [
+        "makensis",
+        "-DARG_WAILS_AMD64_BINARY=..\\..\\bin\\app.exe",
+        "project.nsi"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "build/windows/installer/project.nsi:14",
+      "has": "makensis -DARG_WAILS_AMD64_BINARY=",
+      "from_docs": true,
+      "note": "The comment leaves out the script name and uses app.exe, while wails.json:4 names the binary BetterDiscord-Installer. Lines 16 and 18 give the same command for ARM64 and for both architectures.",
+      "needs": {
+        "tools": [
+          {
+            "name": "makensis",
+            "at": "build/windows/installer/project.nsi:12"
+          }
+        ]
+      },
+      "what": "Packs a Windows binary built before into the NSIS installer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "winget",
+        "install",
+        "BetterDiscord.Installer"
+      ],
+      "platform": "windows",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:66",
+      "has": "winget install BetterDiscord.Installer",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "winget",
+            "at": "README.md:66"
+          }
+        ]
+      },
+      "what": "Installs the published installer from winget on Windows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "--cask",
+        "betterdiscord/tap/betterdiscord-installer"
+      ],
+      "platform": "macos",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:69",
+      "has": "brew install --cask betterdiscord/tap/betterdiscord-installer",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "brew",
+            "at": "README.md:69"
+          }
+        ]
+      },
+      "what": "Installs the published installer from the Homebrew tap on macOS.",
       "in_daodan": "not measured"
     }
   ],
@@ -1201,17 +1592,26 @@
         "installer"
       ],
       "used_for": [
-        "starts"
+        "starts",
+        "tests"
       ],
       "read_in": [
         "discord/paths_linux.go:89",
-        "discord/assets/app_index.js:18"
+        "discord/assets/app_index.js:18",
+        "betterdiscord/install.go:106",
+        "discord/install.go:178",
+        "discord/paths_darwin.go:11",
+        "discord/paths_linux.go:13",
+        "discord/paths_linux.go:14",
+        "discord/paths_linux.go:87",
+        "discord/process.go:72",
+        "discord/install_test.go:64"
       ],
       "required": false,
-      "feature": "fallback Linux browse folder and injected Discord loader config resolution",
+      "feature": "config and home folders on Linux and macOS, and the loader injected into Discord",
       "default_in": "discord/assets/app_index.js:18",
       "set_in": [],
-      "what": "Unix home directory used as Linux browse fallback and by the injected Electron loader when XDG_CONFIG_HOME is unset."
+      "what": "Unix home directory. Go reads it through os.UserHomeDir and os.UserConfigDir to find Discord, the BetterDiscord folder and the working directory of the restarted Discord; it is also the fallback of the browse dialog and of the injected loader."
     },
     {
       "name": "XDG_CONFIG_HOME",
@@ -1222,12 +1622,17 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "discord/assets/app_index.js:19",
+      "read_in": [
+        "discord/assets/app_index.js:19",
+        "betterdiscord/install.go:106",
+        "discord/paths_linux.go:13",
+        "discord/paths_linux.go:87"
+      ],
       "required": false,
       "feature": "custom BetterDiscord config directory on Linux",
       "default_in": "discord/assets/app_index.js:19",
       "set_in": [],
-      "what": "XDG base config directory read at Discord launch by the injected BetterDiscord loader script on Linux."
+      "what": "XDG base config directory on Linux. The installer reads it through os.UserConfigDir to find Discord and the BetterDiscord folder; the injected loader reads it when Discord starts."
     },
     {
       "name": "WSL_DISTRO_NAME",
@@ -1261,7 +1666,7 @@
       "feature": "WSL interop metadata",
       "default_in": null,
       "set_in": [],
-      "what": "WSL interop socket path recorded in WSLInfo."
+      "what": "Interop socket path recorded in WSLInfo.InteropPath. Its readers are in wsl/wsl_test.go:30 and :47."
     },
     {
       "name": "RELEASE_OS",
@@ -1349,8 +1754,7 @@
         ".goreleaser.yaml:197",
         ".goreleaser.yaml:224"
       ],
-      "required": false,
-      "feature": "cross-repo publishing to BetterDiscord/homebrew-tap and betterdiscord/winget-pkgs",
+      "required": true,
       "default_in": null,
       "set_in": [
         {
@@ -1359,7 +1763,7 @@
           "how": "secret"
         }
       ],
-      "what": "Personal access token used by GoReleaser for Homebrew tap commits and winget-pkgs pull requests (falls back to GITHUB_TOKEN in release.yml)."
+      "what": "Personal access token GoReleaser uses for the Homebrew tap commit and the winget-pkgs pull request. The variable must be defined or the templates fail; without the repository secret the workflow gives GITHUB_TOKEN, which cannot write to other repositories (release.yml:120)."
     },
     {
       "name": "PKG_CONFIG_PATH",
@@ -1380,9 +1784,200 @@
           "where": "docs",
           "at": "README.md:160",
           "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "CONTRIBUTING.md:65",
+          "how": "literal"
         }
       ],
       "what": "Documented pkg-config search path needed on Fedora Linux for Wails GTK/WebKitGTK compilation."
+    },
+    {
+      "name": "APPDATA",
+      "secret": false,
+      "units": [
+        "installer"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "betterdiscord/install.go:106",
+        "discord/paths_windows.go:39"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Windows roaming data folder, read by Go's os.UserConfigDir: the BetterDiscord folder is made in it, and the browse dialog opens there when LOCALAPPDATA is empty."
+    },
+    {
+      "name": "USERPROFILE",
+      "secret": false,
+      "units": [
+        "installer"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "wsl/wsl.go:119",
+        "discord/process.go:72"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Windows home folder. Under WSL cmd.exe expands it and wslpath converts it, to find the Windows Discord and BetterDiscord folders; on Windows Go's os.UserHomeDir reads it for the working directory of the restarted Discord."
+    },
+    {
+      "name": "LEGS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:55",
+        ".github/workflows/release.yml:63"
+      ],
+      "required": false,
+      "default_in": ".github/workflows/release.yml:46",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:46",
+          "how": "variable"
+        }
+      ],
+      "what": "Comma-separated release legs of a manual run; all three on a tag."
+    },
+    {
+      "name": "CGO_ENABLED",
+      "secret": false,
+      "units": [
+        "installer"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".goreleaser.yaml:20",
+        ".goreleaser.yaml:42",
+        ".goreleaser.yaml:64"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": ".goreleaser.yaml:20",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": ".goreleaser.yaml:42",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": ".goreleaser.yaml:64",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns cgo on for the Linux and macOS builds of GoReleaser and off for Windows."
+    },
+    {
+      "name": "CGO_CFLAGS",
+      "secret": false,
+      "units": [
+        "installer"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": ".goreleaser.yaml:70",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": ".goreleaser.yaml:70",
+          "how": "literal"
+        }
+      ],
+      "what": "C compiler flags of the macOS build: minimum system version 12.0."
+    },
+    {
+      "name": "CGO_LDFLAGS",
+      "secret": false,
+      "units": [
+        "installer"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": ".goreleaser.yaml:71",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "deployment",
+          "at": ".goreleaser.yaml:71",
+          "how": "literal"
+        }
+      ],
+      "what": "Linker flags of the macOS build: the UniformTypeIdentifiers framework and minimum system version 12.0."
+    },
+    {
+      "name": "ARCH",
+      "secret": false,
+      "units": [
+        "installer"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "scripts/build-appimage.sh:48",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/build-appimage.sh:48",
+          "how": "literal"
+        }
+      ],
+      "what": "Architecture appimagetool writes into the AppImage, x86_64."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:66",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the GitHub runner where the plan job writes the matrix of legs."
+    },
+    {
+      "name": "GITHUB_STEP_SUMMARY",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:67",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the GitHub runner where the plan job writes the summary of the legs."
     }
   ],
   "logins": [],
@@ -1409,19 +2004,25 @@
       "class": "other_kind",
       "unit": "betterdiscord-installer",
       "what": "check (svelte-kit sync && svelte-check), check:watch, and lint (eslint .) in frontend/package.json:14-16 (also run in ci.yml:36,40 and Taskfile.yml:36-37)",
-      "why": "Static typechecking and linting commands are outside the five command kinds."
+      "why": "Static typechecking and linting commands are outside the command kinds."
     },
     {
       "class": "other_kind",
       "unit": "installer",
-      "what": "vet (go vet ./..., Taskfile.yml:48), check (Taskfile.yml:50), validate (goreleaser check, Taskfile.yml:61 and ci.yml:63), clean (Taskfile.yml:87), default (task --list-all, Taskfile.yml:8), and tag-triggered release publishing (release.yml:115)",
-      "why": "Static checks, cleanup, task listing, and release publishing are outside the five command kinds."
+      "what": "vet (go vet ./..., Taskfile.yml:48), validate (goreleaser check, Taskfile.yml:61 and ci.yml:63), clean (Taskfile.yml:87), default (task --list-all, Taskfile.yml:8), gofmt -w . (CONTRIBUTING.md:75), and the user steps of the README on quarantine and Flatpak folders (README.md:83, :107, :113)",
+      "why": "Static checks, cleanup, formatting, task listing and adjustments of the user's own system are outside the command kinds."
     },
     {
       "class": "not_established",
       "unit": "installer",
       "what": "Runtime verification of wails dev and the native desktop webview window",
       "why": "Launching the Wails desktop app requires a graphical display and OS WebView runtime (WebView2, WKWebView, or GTK3 + WebKitGTK 4.1) and was not executed."
+    },
+    {
+      "class": "no_debug",
+      "unit": "betterdiscord-installer",
+      "what": "No debug configuration for the frontend",
+      "why": "There is no .vscode, .idea or .run folder in the tracked files, no inspector flag in frontend/package.json and no debugging page in the documentation; the pages run in the webview (ssr is off, frontend/src/routes/+layout.ts:6), so an inspector on the Vite server would not reach them. The development build only exposes goto and listen on window (frontend/src/routes/+layout.ts:8), which starts no debugger."
     }
   ]
 }

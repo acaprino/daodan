@@ -244,6 +244,27 @@
       "surfaces": [
         "windows"
       ]
+    },
+    {
+      "name": "GifRecorder.sln",
+      "root": ".",
+      "tool": "dotnet",
+      "manifest": "GifRecorder.sln",
+      "lockfile": null,
+      "languages": [
+        "xml",
+        "yaml"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "dotnet",
+        "nuget"
+      ],
+      "runnable": false,
+      "description": "Solution that groups the seven projects, with the shared version properties, the central package versions and the release workflow of the root folder.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": []
     }
   ],
   "module_edges": [
@@ -309,6 +330,69 @@
       "kind": "project-reference",
       "declared_in": "ScreenToGif.Test/ScreenToGif.Test.csproj:28",
       "via": "project_reference"
+    },
+    {
+      "from": "GifRecorder.sln",
+      "to": "ScreenToGif",
+      "kind": "workspace-member",
+      "declared_in": "GifRecorder.sln:16",
+      "via": "solution_project"
+    },
+    {
+      "from": "GifRecorder.sln",
+      "to": "Translator",
+      "kind": "workspace-member",
+      "declared_in": "GifRecorder.sln:20",
+      "via": "solution_project"
+    },
+    {
+      "from": "GifRecorder.sln",
+      "to": "ScreenToGif.Domain",
+      "kind": "workspace-member",
+      "declared_in": "GifRecorder.sln:22",
+      "via": "solution_project"
+    },
+    {
+      "from": "GifRecorder.sln",
+      "to": "ScreenToGif.Native",
+      "kind": "workspace-member",
+      "declared_in": "GifRecorder.sln:24",
+      "via": "solution_project"
+    },
+    {
+      "from": "GifRecorder.sln",
+      "to": "ScreenToGif.Test",
+      "kind": "workspace-member",
+      "declared_in": "GifRecorder.sln:26",
+      "via": "solution_project"
+    },
+    {
+      "from": "GifRecorder.sln",
+      "to": "ScreenToGif.Util",
+      "kind": "workspace-member",
+      "declared_in": "GifRecorder.sln:28",
+      "via": "solution_project"
+    },
+    {
+      "from": "GifRecorder.sln",
+      "to": "ScreenToGif.ViewModel",
+      "kind": "workspace-member",
+      "declared_in": "GifRecorder.sln:30",
+      "via": "solution_project"
+    },
+    {
+      "from": "Translator",
+      "to": "ScreenToGif",
+      "kind": "assets",
+      "declared_in": "Other/Translator/TranslatorWindow.xaml.cs:336",
+      "via": "downloads the files of ScreenToGif/Resources/Localization through the GitHub contents API, not from the local checkout"
+    },
+    {
+      "from": "ScreenToGif.Test",
+      "to": "ScreenToGif",
+      "kind": "assets",
+      "declared_in": "ScreenToGif.Test/A11Y/ThemeContrastTests.cs:14",
+      "via": "reads the colour theme files of ScreenToGif/Themes by path"
     }
   ],
   "externals": [
@@ -321,7 +405,8 @@
         "ScreenToGif.Util/GitHubHelper.cs:17",
         "ScreenToGif.Util/LocalizationHelper.cs:242",
         "ScreenToGif.Util/LocalizationHelper.cs:283",
-        "Other/Translator/TranslatorWindow.xaml.cs:336"
+        "Other/Translator/TranslatorWindow.xaml.cs:336",
+        "Other/Translator/TranslatorWindow.xaml.cs:385"
       ],
       "used_by": [
         "ScreenToGif/ViewModel/ApplicationViewModel.cs::ApplicationViewModel.CheckOnGithub",
@@ -329,7 +414,9 @@
         "ScreenToGif.Util/LocalizationHelper.cs::LocalizationHelper.GetWhenResourceWasUpdatedAsync",
         "ScreenToGif.Util/LocalizationHelper.cs::LocalizationHelper.DownloadLatestAsync",
         "Other/Translator/TranslatorWindow.xaml.cs::TranslatorWindow.DownloadSingleResourceAsync",
-        "Other/Translator/TranslatorWindow.xaml.cs::TranslatorWindow.DownloadResourcesAsync"
+        "Other/Translator/TranslatorWindow.xaml.cs::TranslatorWindow.DownloadResourcesAsync",
+        "Other/Translator/TranslatorWindow.xaml.cs::TranslatorWindow.DownloadFileAsync",
+        "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs:219"
       ]
     },
     {
@@ -386,7 +473,9 @@
       "used_by": [
         "ScreenToGif/Cloud/YandexDisk.cs::YandexDisk.UploadFileAsync",
         "ScreenToGif/Cloud/YandexDisk.cs::YandexDisk.GetAuthorizationAdress",
-        "ScreenToGif.Test/Facts/YandexUpload.cs::YandexUpload.CanUploadFile"
+        "ScreenToGif.Test/Facts/YandexUpload.cs::YandexUpload.CanUploadFile",
+        "ScreenToGif.Test/Facts/YandexUpload.cs::YandexUpload.ThrowExceptionWhenUploadFileWithInvalidToken",
+        "ScreenToGif.Test/Util/HttpHelper.cs:12"
       ]
     },
     {
@@ -414,33 +503,22 @@
       ]
     },
     {
-      "name": "DataHub",
-      "type": "servizio o API",
-      "url": "https://datahub.io/core/language-codes/datapackage.json",
-      "declared_in": [
-        "ScreenToGif/Windows/Other/Localization.xaml.cs:435",
-        "Other/Translator/TranslatorWindow.xaml.cs:728"
-      ],
-      "used_by": [
-        "ScreenToGif/Windows/Other/Localization.xaml.cs::Localization.GetLanguageCodesPathAsync",
-        "Other/Translator/TranslatorWindow.xaml.cs::TranslatorWindow.GetLanguageCodesPathAsync"
-      ]
-    },
-    {
       "registry": "ffmpeg",
       "type": "altro",
       "declared_in": [
         "ScreenToGif/Util/EncodingManager.cs:1779",
         "ScreenToGif.ViewModel/VideoSourceViewModel.cs:348",
+        "ScreenToGif.ViewModel/VideoSourceViewModel.cs:603",
+        "ScreenToGif.ViewModel/VideoSourceViewModel.cs:706",
         "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs:374",
         "ScreenToGif.Util/PathHelper.cs:126"
       ],
       "used_by": [
         "ScreenToGif/Util/EncodingManager.cs::EncodingManager.EncodeWithFfmpeg",
         "ScreenToGif/Util/EncodingManager.cs::EncodingManager.SecondPassFfmpeg",
-        "ScreenToGif.ViewModel/VideoSourceViewModel.cs::VideoSourceViewModel.LoadPreview",
+        "ScreenToGif.ViewModel/VideoSourceViewModel.cs::VideoSourceViewModel.GetVideoDetails",
         "ScreenToGif.ViewModel/VideoSourceViewModel.cs::VideoSourceViewModel.GetScreencap",
-        "ScreenToGif.ViewModel/VideoSourceViewModel.cs::VideoSourceViewModel.Import",
+        "ScreenToGif.ViewModel/VideoSourceViewModel.cs::VideoSourceViewModel.GetMultipleScreencaps",
         "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs::PluginSettingsViewModel.VerifyFFmpeg",
         "ScreenToGif.Util/PathHelper.cs::PathHelper.CheckFfmpegVersion"
       ]
@@ -490,6 +568,26 @@
         "ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj",
         "ScreenToGif.Test/ScreenToGif.Test.csproj",
         "Other/Translator/Translator.csproj"
+      ]
+    },
+    {
+      "name": "Chocolatey",
+      "type": "altro",
+      "declared_in": [
+        "ScreenToGif/ViewModel/ApplicationViewModel.cs:914"
+      ],
+      "used_by": [
+        "ScreenToGif/ViewModel/ApplicationViewModel.cs::ApplicationViewModel.IsChocolateyPackage"
+      ]
+    },
+    {
+      "name": "Windows Installer",
+      "type": "altro",
+      "declared_in": [
+        "ScreenToGif/ViewModel/ApplicationViewModel.cs:1318"
+      ],
+      "used_by": [
+        "ScreenToGif/ViewModel/ApplicationViewModel.cs::ApplicationViewModel.InstallUpdate"
       ]
     }
   ],
@@ -864,7 +962,7 @@
     "command": [
       {
         "module": "ScreenToGif.Util",
-        "what": "-lang <code> | -download <mode> <path> | -softmode | -hardmode | -settings | -new | -open <window> | -region <rect> | -framerate <rate> | -limit <timespan> | -capture | <files...>",
+        "what": "-lang <code> | -download (-d) <mode> <path> | -softmode (-sm) | -hardmode (-hm) | -settings | -new (-n) | -open (-o) <window> | -region (-r) <rect> | -framerate (-f) <rate> | -limit (-l) <timespan> | -capture (-c) | <files...>; every option also with a slash except -settings",
         "symbol": "ScreenToGif.Util/Arguments.cs::Arguments.Prepare",
         "at": "ScreenToGif.Util/Arguments.cs:85"
       }
@@ -919,6 +1017,18 @@
         "symbol": "Other/Translator/App.xaml.cs::App.App_OnDispatcherUnhandledException",
         "at": "Other/Translator/App.xaml.cs:17",
         "runs": "on unhandled Translator UI exception"
+      },
+      {
+        "module": "ScreenToGif.Util",
+        "symbol": "ScreenToGif.Util/Native/InputHook.cs::InputHook.MouseHookProc",
+        "at": "ScreenToGif.Util/Native/InputHook.cs:219",
+        "runs": "on every system mouse event while a recorder or the webcam window is open, through a low-level Win32 hook"
+      },
+      {
+        "module": "ScreenToGif.Util",
+        "symbol": "ScreenToGif.Util/Native/InputHook.cs::InputHook.KeyboardHookProc",
+        "at": "ScreenToGif.Util/Native/InputHook.cs:242",
+        "runs": "on every system key event while a recorder or the webcam window is open, through a low-level Win32 hook"
       }
     ],
     "job": [
@@ -945,11 +1055,17 @@
         "what": "Long-running background encoding and post-export upload/clipboard/command task",
         "symbol": "ScreenToGif/Util/EncodingManager.cs::EncodingManager.StartEncoding",
         "at": "ScreenToGif/Util/EncodingManager.cs:77"
+      },
+      {
+        "module": "ScreenToGif.Util",
+        "what": "Background check and download of a newer translation when a language is applied, at start or from the options",
+        "symbol": "ScreenToGif.Util/LocalizationHelper.cs::LocalizationHelper.CheckForUpdates",
+        "at": "ScreenToGif.Util/LocalizationHelper.cs:144"
       }
     ],
     "workflow": [
       {
-        "module": null,
+        "module": "GifRecorder.sln",
         "what": "Discord Releases workflow on GitHub release published or workflow_dispatch",
         "at": ".github/workflows/discord-releases.yml:2"
       }
@@ -990,7 +1106,8 @@
       "path": "/repos/NickeManarin/ScreenToGif/releases/latest",
       "what": "Checks for latest ScreenToGif release and installer/portable assets",
       "used_by": [
-        "ScreenToGif/App.xaml.cs:204"
+        "ScreenToGif/App.xaml.cs:204",
+        "ScreenToGif/Views/Settings/AboutSettings.xaml.cs:41"
       ]
     },
     {
@@ -1067,7 +1184,7 @@
       "to": "github",
       "method": "GET",
       "path": "/repos/NickeManarin/ScreenToGif/contents/ScreenToGif/Resources/Localization",
-      "what": "Lists and downloads a single localization XAML resource in Translator app",
+      "what": "Lists the localization XAML resources to find a single one in Translator app",
       "used_by": [
         "Other/Translator/TranslatorWindow.xaml.cs:58"
       ]
@@ -1077,7 +1194,7 @@
       "to": "github",
       "method": "GET",
       "path": "/repos/NickeManarin/ScreenToGif/contents/ScreenToGif/Resources/Localization",
-      "what": "Lists and downloads base and target localization XAML resources in Translator app",
+      "what": "Lists the localization XAML resources to find the base and target ones in Translator app",
       "used_by": [
         "Other/Translator/TranslatorWindow.xaml.cs:121"
       ]
@@ -1150,7 +1267,8 @@
       "what": "Requests signed upload URL for app:/<filename> with OAuth header",
       "used_by": [
         "ScreenToGif/Util/EncodingManager.cs:1166",
-        "ScreenToGif.Test/Facts/YandexUpload.cs:25"
+        "ScreenToGif.Test/Facts/YandexUpload.cs:25",
+        "ScreenToGif.Test/Facts/YandexUpload.cs:48"
       ]
     },
     {
@@ -1191,26 +1309,6 @@
       ]
     },
     {
-      "caller": "ScreenToGif/Windows/Other/Localization.xaml.cs:435",
-      "to": "DataHub",
-      "method": "GET",
-      "path": "/core/language-codes/datapackage.json",
-      "what": "Fetches IETF language tags metadata to validate imported localizations",
-      "used_by": [
-        "ScreenToGif/Windows/Other/Localization.xaml.cs:402"
-      ]
-    },
-    {
-      "caller": "Other/Translator/TranslatorWindow.xaml.cs:728",
-      "to": "DataHub",
-      "method": "GET",
-      "path": "/core/language-codes/datapackage.json",
-      "what": "Fetches IETF language tags metadata for Translator language picker",
-      "used_by": [
-        "Other/Translator/TranslatorWindow.xaml.cs:696"
-      ]
-    },
-    {
       "caller": "ScreenToGif/Util/EncodingManager.cs:1789",
       "to": "ffmpeg",
       "what": "Spawns ffmpeg.exe child process for first-pass video/GIF/WebP/APNG/AVIF encoding",
@@ -1247,7 +1345,7 @@
       ]
     },
     {
-      "caller": "ScreenToGif.ViewModel/VideoSourceViewModel.cs:706",
+      "caller": "ScreenToGif.ViewModel/VideoSourceViewModel.cs:756",
       "to": "ffmpeg",
       "what": "Spawns ffmpeg.exe child process to extract all video frames during import",
       "used_by": [
@@ -1288,6 +1386,42 @@
       "to": "discord",
       "method": "POST",
       "what": "Posts styled release notes to Discord webhook via nhevia/discord-styled-releases@main"
+    },
+    {
+      "caller": "Other/Translator/TranslatorWindow.xaml.cs:481",
+      "to": "github",
+      "method": "GET",
+      "what": "Downloads a localization XAML file from the download_url listed by the contents API",
+      "used_by": [
+        "Other/Translator/TranslatorWindow.xaml.cs:360",
+        "Other/Translator/TranslatorWindow.xaml.cs:410"
+      ]
+    },
+    {
+      "caller": "ScreenToGif.Test/Util/HttpHelper.cs:12",
+      "to": "Yandex.Disk",
+      "method": "GET",
+      "what": "Downloads the file just uploaded from its public link in the live upload test",
+      "used_by": [
+        "ScreenToGif.Test/Facts/YandexUpload.cs:33"
+      ]
+    },
+    {
+      "caller": "ScreenToGif/ViewModel/ApplicationViewModel.cs:914",
+      "to": "Chocolatey",
+      "what": "Runs choco list through PowerShell to skip the update of an installation managed by Chocolatey; only for the single file builds",
+      "used_by": [
+        "ScreenToGif/ViewModel/ApplicationViewModel.cs:897"
+      ]
+    },
+    {
+      "caller": "ScreenToGif/ViewModel/ApplicationViewModel.cs:1328",
+      "to": "Windows Installer",
+      "what": "Starts msiexec on the downloaded MSI to update the installed or the portable copy",
+      "used_by": [
+        "ScreenToGif/ViewModel/ApplicationViewModel.cs:510",
+        "ScreenToGif/ViewModel/ApplicationViewModel.cs:588"
+      ]
     }
   ],
   "stores": {
@@ -1432,6 +1566,23 @@
         "ScreenToGif.Util/GifskiInterop.cs::GifskiInterop"
       ]
     },
+    "filesystem/plugin-downloads": {
+      "node_type": "filesystem",
+      "kind": "%temp%/ScreenToGif/Downloads/ (FFmpeg .7z and Gifski .tar.xz archives, the archive deleted after unpacking)",
+      "declared_in": [
+        "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs:209",
+        "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs:261"
+      ],
+      "writes": [
+        "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs::PluginSettingsViewModel.DownloadFFmpeg",
+        "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs::PluginSettingsViewModel.DownloadGifski",
+        "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs::PluginSettingsViewModel.UnpackGifski"
+      ],
+      "reads": [
+        "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs::PluginSettingsViewModel.UnpackFFmpeg",
+        "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs::PluginSettingsViewModel.UnpackGifski"
+      ]
+    },
     "filesystem/localization-cache": {
       "node_type": "filesystem",
       "kind": "%temp%/ScreenToGif/Localization/ cached StringResources.*.xaml updates",
@@ -1447,17 +1598,22 @@
     },
     "filesystem/translator-xaml-and-logs": {
       "node_type": "filesystem",
-      "kind": "Local StringResources.*.xaml files and Translator error logs",
+      "kind": "StringResources.*.xaml files in ScreenToGif/Resources beside the Translator executable or exported where the person chooses, and Translator error logs",
       "declared_in": [
+        "Other/Translator/TranslatorWindow.xaml.cs:326",
         "Other/Translator/TranslatorWindow.xaml.cs:619",
         "Other/Translator/Util/LogWriter.cs:25"
       ],
       "writes": [
+        "Other/Translator/TranslatorWindow.xaml.cs::TranslatorWindow.DownloadFileAsync",
+        "Other/Translator/TranslatorWindow.xaml.cs::TranslatorWindow.LoadFilesAsync",
+        "Other/Translator/TranslatorWindow.xaml.cs::TranslatorWindow.Load_Executed",
         "Other/Translator/TranslatorWindow.xaml.cs::TranslatorWindow.ExportTranslation",
         "Other/Translator/Util/LogWriter.cs::LogWriter.Log"
       ],
       "reads": [
-        "Other/Translator/TranslatorWindow.xaml.cs::TranslatorWindow.Load_Executed"
+        "Other/Translator/TranslatorWindow.xaml.cs::TranslatorWindow.Load_Executed",
+        "Other/Translator/TranslatorWindow.xaml.cs::TranslatorWindow.LoadFilesAsync"
       ]
     },
     "registry/hkcu-run-and-theme": {
@@ -1480,14 +1636,17 @@
     },
     "os/windows-clipboard": {
       "node_type": "altro",
-      "kind": "Windows system clipboard (file drop list, path, or upload link)",
+      "kind": "Windows system clipboard (file drop list, path, upload link, donation address, or line break entity in Translator)",
       "declared_in": [
         "ScreenToGif/Util/EncodingManager.cs:1225",
         "ScreenToGif/Controls/EncoderListViewItem.cs:772"
       ],
       "writes": [
         "ScreenToGif/Util/EncodingManager.cs::EncodingManager.Encode",
-        "ScreenToGif/Controls/EncoderListViewItem.cs::EncoderListViewItem.SetClipboard"
+        "ScreenToGif/Controls/EncoderListViewItem.cs::EncoderListViewItem.SetClipboard",
+        "ScreenToGif/Views/Settings/DonateSettings.xaml.cs:127",
+        "ScreenToGif/Views/Settings/DonateSettings.xaml.cs:132",
+        "Other/Translator/TranslatorWindow.xaml.cs::TranslatorWindow.NewLineHyperlink_Click"
       ],
       "reads": []
     },
@@ -1601,23 +1760,43 @@
       ],
       "reads": [
         "ScreenToGif/Cloud/Imgur.cs:47",
+        "ScreenToGif/Cloud/Imgur.cs:61",
+        "ScreenToGif/Cloud/Imgur.cs:72",
         "ScreenToGif/Cloud/Imgur.cs:73",
+        "ScreenToGif/Cloud/Imgur.cs:86",
+        "ScreenToGif/Cloud/Imgur.cs:87",
         "ScreenToGif/Cloud/YandexDisk.cs:113",
         "ScreenToGif/Util/FeedbackHelper.cs:26",
-        "ScreenToGif/Util/FeedbackHelper.cs:87"
+        "ScreenToGif/Util/FeedbackHelper.cs:44",
+        "ScreenToGif/Util/FeedbackHelper.cs:45",
+        "ScreenToGif/Util/FeedbackHelper.cs:48",
+        "ScreenToGif/Util/FeedbackHelper.cs:87",
+        "ScreenToGif/Util/FeedbackHelper.cs:92"
       ]
     },
     {
       "key": "FULL_MULTI_MSIX_STORE",
-      "kind": "MSBuild DefineConstants symbol enabled in Debug (Store) configuration; disables self-updater and custom commands",
+      "kind": "MSBuild DefineConstants symbol enabled in the Debug (Store) configurations of ScreenToGif and ScreenToGif.ViewModel; disables self-updater, plugin downloads and custom commands",
       "declared_in": [
         "ScreenToGif/ScreenToGif.csproj:48",
-        "ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj:29"
+        "ScreenToGif/ScreenToGif.csproj:66",
+        "ScreenToGif/ScreenToGif.csproj:84",
+        "ScreenToGif/ScreenToGif.csproj:102",
+        "ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj:29",
+        "ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj:45",
+        "ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj:61",
+        "ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj:77"
       ],
       "reads": [
         "ScreenToGif/ViewModel/ApplicationViewModel.cs:887",
         "ScreenToGif/Util/EncodingManager.cs:1254",
-        "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs:196"
+        "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs:196",
+        "ScreenToGif.ViewModel/Settings/PluginSettingsViewModel.cs:248",
+        "ScreenToGif/UserControls/ExportPanel.xaml.cs:177",
+        "ScreenToGif/Views/Settings/ApplicationSettings.xaml.cs:25",
+        "ScreenToGif/Views/Settings/AboutSettings.xaml.cs:15",
+        "ScreenToGif.Util/IdentityHelper.cs:20",
+        "ScreenToGif.Util/IdentityHelper.cs:39"
       ]
     },
     {
@@ -1650,7 +1829,7 @@
       "class": "outside_repository"
     },
     {
-      "what": "ScreenToGif/ScreenToGif.csproj:136-137 excludes tracked files ScreenToGif/Util/Commands.cs (Compile Remove) and ScreenToGif/Themes/Old.xaml (Page Remove) from compilation, and line 141 copies build output to ../ScreenToGif.UWP/win32/ outside this repository.",
+      "what": "ScreenToGif/ScreenToGif.csproj:136-137 excludes tracked files ScreenToGif/Util/Commands.cs (Compile Remove) and ScreenToGif/Themes/Old.xaml (Page Remove) from compilation, and the AfterBuild target of lines 139-147 is written to copy the build output to ../ScreenToGif.UWP/win32/, a folder that .gitignore:15 leaves out. In an SDK-style project the common targets come after the body of the file and define an empty AfterBuild, which can replace this one: only a build log shows whether the copy runs.",
       "class": "build_exclusions_and_external_target"
     },
     {
@@ -1664,6 +1843,10 @@
     {
       "what": "Inter-process named pipes carry the literal prefix ScreenToGit.* (ScreenToGif.Util/InterProcessChannel/InstanceSwitcherChannel.cs:17 and SettingsPersistenceChannel.cs:25) suffixed with the target process ID at runtime.",
       "class": "dynamic_ipc_name"
+    },
+    {
+      "what": "No project file, publish profile or workflow of the repository defines DEPENDANT_SINGLE, FULL_SINGLE or FULL_MULTI_MSIX (tested at ScreenToGif.Util/IdentityHelper.cs:11,14,17, ScreenToGif/Views/Settings/ApplicationSettings.xaml.cs:28 and ScreenToGif.ViewModel/UpdateAvailable.cs:31), and ScreenToGif.Util.csproj does not define FULL_MULTI_MSIX_STORE. Built from this repository alone, IdentityHelper.ApplicationType is Unidentified and the Chocolatey check returns at once; how the official builds pass the symbols is not in the repository.",
+      "class": "outside_repository"
     }
   ]
 }

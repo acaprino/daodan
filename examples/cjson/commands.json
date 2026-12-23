@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "cjson",
   "commit": "6d9f2443ab071f86e5d9b43025a40929ec41c46c",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -25,6 +25,7 @@
           }
         ]
       },
+      "platform": "linux",
       "what": "Refreshes the package index on the Ubuntu runner of the Linux CI job.",
       "in_daodan": "not measured"
     },
@@ -62,6 +63,7 @@
           }
         ]
       },
+      "platform": "linux",
       "what": "Installs clang-14 and valgrind on the Ubuntu runner.",
       "note": "The macOS job installs nothing; its ENABLE_VALGRIND entry still configures with -DENABLE_VALGRIND=ON.",
       "in_daodan": "not measured"
@@ -69,6 +71,11 @@
     {
       "kind": "prepares",
       "unit": "cJSON",
+      "targets": [
+        "cJSON",
+        "tests",
+        "fuzzing"
+      ],
       "root": "build",
       "argv": [
         "cmake",
@@ -126,6 +133,11 @@
     {
       "kind": "builds",
       "unit": "cJSON",
+      "targets": [
+        "cJSON",
+        "tests",
+        "fuzzing"
+      ],
       "root": "build",
       "argv": [
         "cmake",
@@ -173,6 +185,11 @@
     {
       "kind": "builds",
       "unit": "cJSON",
+      "targets": [
+        "cJSON",
+        "tests",
+        "fuzzing"
+      ],
       "root": "build",
       "argv": [
         "make"
@@ -209,6 +226,10 @@
     {
       "kind": "tests",
       "unit": "cJSON",
+      "targets": [
+        "cJSON",
+        "tests"
+      ],
       "root": "build",
       "argv": [
         "make",
@@ -270,12 +291,101 @@
           }
         ]
       },
-      "what": "Runs CTest on cJSON_test, the 18 core and 3 utils Unity tests, under valgrind or sanitizers in the matching matrix entries.",
+      "what": "Runs CTest on cJSON_test, the 18 core and the 3 utils Unity tests; the Unity tests run under valgrind in the matching matrix entries, and the sanitizer entries run instrumented programs.",
+      "note": "cJSON_test never runs under valgrind (CMakeLists.txt:248). Where valgrind is not found, as the macOS job installs none, CMake only warns and the tests run without it (tests/CMakeLists.txt:65-68).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "fuzzing",
+      "targets": [
+        "cJSON"
+      ],
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-fuzz.yml:8",
+      "has": "google/oss-fuzz/infra/cifuzz/actions/build_fuzzers@master",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "google/oss-fuzz/infra/cifuzz/actions/build_fuzzers@master",
+        "job": "Fuzzing",
+        "step": 1
+      },
+      "evidence": [
+        ".github/workflows/ci-fuzz.yml:2",
+        ".github/workflows/ci-fuzz.yml:10"
+      ],
+      "what": "Builds the fuzzers of the OSS-Fuzz project cjson with the sources of the pull request.",
+      "note": "The result stays on the runner; nothing is published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "fuzzing",
+      "targets": [
+        "cJSON"
+      ],
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci-fuzz.yml:13",
+      "has": "google/oss-fuzz/infra/cifuzz/actions/run_fuzzers@master",
+      "runner": "CIFuzz",
+      "scope": "integration",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "google/oss-fuzz/infra/cifuzz/actions/run_fuzzers@master",
+        "job": "Fuzzing",
+        "step": 2
+      },
+      "evidence": [
+        ".github/workflows/ci-fuzz.yml:16",
+        ".github/workflows/ci-fuzz.yml:19"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [],
+          "declared_in": ".github/workflows/ci-fuzz.yml:8"
+        }
+      ],
+      "what": "Runs the cjson fuzzers for 600 seconds on every pull request; a crash is kept as a CI artifact.",
       "in_daodan": "not measured"
     },
     {
       "kind": "prepares",
       "unit": "cJSON",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".travis.yml:12",
+      "has": "addons:",
+      "platform": "linux",
+      "launcher": {
+        "tool": "travis-ci",
+        "type": "addons.apt"
+      },
+      "evidence": [
+        ".travis.yml:15",
+        ".travis.yml:16",
+        ".travis.yml:17",
+        ".travis.yml:22"
+      ],
+      "what": "Travis installs the APT packages valgrind, libasan0, lib32asan0 and llvm before the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cJSON",
+      "targets": [
+        "cJSON",
+        "tests",
+        "fuzzing"
+      ],
       "root": "build",
       "argv": [
         "cmake",
@@ -324,6 +434,11 @@
     {
       "kind": "builds",
       "unit": "cJSON",
+      "targets": [
+        "cJSON",
+        "tests",
+        "fuzzing"
+      ],
       "root": "build",
       "argv": [
         "make"
@@ -368,6 +483,10 @@
     {
       "kind": "tests",
       "unit": "cJSON",
+      "targets": [
+        "cJSON",
+        "tests"
+      ],
       "root": "build",
       "argv": [
         "make",
@@ -406,10 +525,18 @@
           {
             "name": "valgrind",
             "at": ".travis.yml:15"
+          },
+          {
+            "name": "cmake",
+            "at": ".travis.yml:26"
+          },
+          {
+            "name": "make",
+            "at": ".travis.yml:27"
           }
         ]
       },
-      "what": "Runs the CTest suite on Travis, printing the output of failing tests.",
+      "what": "Runs the CTest suite on Travis, printing the output of failing tests. Travis installs Valgrind and the matrix variable VALGRIND controls the ENABLE_VALGRIND option.",
       "in_daodan": "not measured"
     },
     {
@@ -437,8 +564,7 @@
             "-eq",
             "\"x64\")",
             "{",
-            "$env:CMAKE_GEN_SUFFIX=\"",
-            "Win64\"",
+            "$env:CMAKE_GEN_SUFFIX=\" Win64\"",
             "}"
           ],
           "declared_in": "appveyor.yml:79"
@@ -474,6 +600,7 @@
           }
         ]
       },
+      "platform": "windows",
       "what": "Generates a Visual Studio solution in build for the generator, platform and library type of the AppVeyor matrix entry.",
       "note": "ENABLE_CJSON_UTILS is set in the matrix but never passed to cmake.",
       "in_daodan": "not measured"
@@ -502,8 +629,7 @@
             "-eq",
             "\"x64\")",
             "{",
-            "$env:CMAKE_GEN_SUFFIX=\"",
-            "Win64\"",
+            "$env:CMAKE_GEN_SUFFIX=\" Win64\"",
             "}"
           ],
           "declared_in": "appveyor.yml:79"
@@ -535,6 +661,7 @@
           }
         ]
       },
+      "platform": "windows",
       "what": "Builds the Release libraries with MSBuild on AppVeyor; no test runs there.",
       "in_daodan": "not measured"
     },
@@ -559,17 +686,32 @@
           {
             "name": "LDFLAGS",
             "at": "Makefile:101"
+          },
+          {
+            "name": "AR",
+            "at": "Makefile:93"
           }
         ],
         "tools": [
           {
             "name": "gcc",
             "at": "Makefile:27"
+          },
+          {
+            "name": "make",
+            "at": "README.md:139"
+          },
+          {
+            "name": "ar",
+            "at": "Makefile:93"
           }
         ]
       },
+      "also_in": [
+        "README.md:144"
+      ],
       "what": "Builds the static and shared core and utils libraries and the cJSON_test demo program in the source folder with the deprecated Makefile.",
-      "note": "README.md:144 documents the same command; the Makefile is the default target too, so plain make does the same.",
+      "note": "all is the first target of the Makefile, so plain make does the same. README.md:137 calls this build deprecated.",
       "in_daodan": "not measured"
     },
     {
@@ -585,10 +727,24 @@
       "declared_in": "Makefile:73",
       "has": "shared: $(CJSON_SHARED) $(UTILS_SHARED)",
       "needs": {
+        "env": [
+          {
+            "name": "CFLAGS",
+            "at": "Makefile:40"
+          },
+          {
+            "name": "LDFLAGS",
+            "at": "Makefile:101"
+          }
+        ],
         "tools": [
           {
             "name": "gcc",
             "at": "Makefile:27"
+          },
+          {
+            "name": "make",
+            "at": "README.md:139"
           }
         ]
       },
@@ -608,10 +764,28 @@
       "declared_in": "Makefile:75",
       "has": "static: $(CJSON_STATIC) $(UTILS_STATIC)",
       "needs": {
+        "env": [
+          {
+            "name": "CFLAGS",
+            "at": "Makefile:40"
+          },
+          {
+            "name": "AR",
+            "at": "Makefile:93"
+          }
+        ],
         "tools": [
           {
             "name": "gcc",
             "at": "Makefile:27"
+          },
+          {
+            "name": "make",
+            "at": "README.md:139"
+          },
+          {
+            "name": "ar",
+            "at": "Makefile:93"
           }
         ]
       },
@@ -631,10 +805,20 @@
       "declared_in": "Makefile:77",
       "has": "tests: $(CJSON_TEST)",
       "needs": {
+        "env": [
+          {
+            "name": "CFLAGS",
+            "at": "Makefile:40"
+          }
+        ],
         "tools": [
           {
             "name": "gcc",
             "at": "Makefile:27"
+          },
+          {
+            "name": "make",
+            "at": "README.md:139"
           }
         ]
       },
@@ -656,10 +840,20 @@
       "declared_in": "Makefile:79",
       "has": "test: tests",
       "needs": {
+        "env": [
+          {
+            "name": "CFLAGS",
+            "at": "Makefile:40"
+          }
+        ],
         "tools": [
           {
             "name": "gcc",
             "at": "Makefile:27"
+          },
+          {
+            "name": "make",
+            "at": "README.md:139"
           }
         ]
       },
@@ -667,8 +861,240 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "prepares",
+      "unit": "cJSON",
+      "root": ".",
+      "argv": [
+        "make",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:136",
+      "has": "install: install-cjson install-utils",
+      "also_in": [
+        "README.md:147"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "shared"
+          ],
+          "declared_in": "Makefile:73"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DESTDIR",
+            "at": "Makefile:22"
+          },
+          {
+            "name": "PREFIX",
+            "at": "Makefile:18"
+          },
+          {
+            "name": "INCLUDE_PATH",
+            "at": "Makefile:19"
+          },
+          {
+            "name": "LIBRARY_PATH",
+            "at": "Makefile:20"
+          },
+          {
+            "name": "INSTALL",
+            "at": "Makefile:25"
+          }
+        ],
+        "tools": [
+          {
+            "name": "make",
+            "at": "README.md:139"
+          }
+        ]
+      },
+      "what": "Copies cJSON.h, cJSON_Utils.h and the two shared libraries with their version links under /usr/local.",
+      "note": "The target has no prerequisite that builds the shared libraries: without make all or make shared first the copy fails (Makefile:127-130). The static libraries are not installed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cJSON",
+      "root": ".",
+      "argv": [
+        "make",
+        "install-cjson"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:127",
+      "has": "install-cjson:",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "shared"
+          ],
+          "declared_in": "Makefile:73"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DESTDIR",
+            "at": "Makefile:22"
+          },
+          {
+            "name": "PREFIX",
+            "at": "Makefile:18"
+          },
+          {
+            "name": "INCLUDE_PATH",
+            "at": "Makefile:19"
+          },
+          {
+            "name": "LIBRARY_PATH",
+            "at": "Makefile:20"
+          },
+          {
+            "name": "INSTALL",
+            "at": "Makefile:25"
+          }
+        ],
+        "tools": [
+          {
+            "name": "make",
+            "at": "README.md:139"
+          }
+        ]
+      },
+      "what": "Installs only the core: cJSON.h and libcjson.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cJSON",
+      "root": ".",
+      "argv": [
+        "make",
+        "install-utils"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:132",
+      "has": "install-utils: install-cjson",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "shared"
+          ],
+          "declared_in": "Makefile:73"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DESTDIR",
+            "at": "Makefile:22"
+          },
+          {
+            "name": "PREFIX",
+            "at": "Makefile:18"
+          },
+          {
+            "name": "INCLUDE_PATH",
+            "at": "Makefile:19"
+          },
+          {
+            "name": "LIBRARY_PATH",
+            "at": "Makefile:20"
+          },
+          {
+            "name": "INSTALL",
+            "at": "Makefile:25"
+          }
+        ],
+        "tools": [
+          {
+            "name": "make",
+            "at": "README.md:139"
+          }
+        ]
+      },
+      "what": "Installs the core and then cJSON_Utils.h and libcjson_utils.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cJSON",
+      "root": ".",
+      "argv": [
+        "make",
+        "PREFIX=/usr",
+        "DESTDIR=temp",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:147",
+      "has": "make PREFIX=/usr DESTDIR=temp install",
+      "from_docs": true,
+      "configured_in": "Makefile:22",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "shared"
+          ],
+          "declared_in": "Makefile:73"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DESTDIR",
+            "at": "Makefile:22"
+          },
+          {
+            "name": "PREFIX",
+            "at": "Makefile:18"
+          },
+          {
+            "name": "INCLUDE_PATH",
+            "at": "Makefile:19"
+          },
+          {
+            "name": "LIBRARY_PATH",
+            "at": "Makefile:20"
+          },
+          {
+            "name": "INSTALL",
+            "at": "Makefile:25"
+          }
+        ],
+        "tools": [
+          {
+            "name": "make",
+            "at": "README.md:139"
+          }
+        ]
+      },
+      "what": "The documented form with another prefix and a staging folder: the files go under temp/usr.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "tests",
       "unit": "cJSON",
+      "targets": [
+        "cJSON",
+        "tests"
+      ],
       "root": "build",
       "argv": [
         "make",
@@ -713,6 +1139,11 @@
     {
       "kind": "prepares",
       "unit": "cJSON",
+      "targets": [
+        "cJSON",
+        "tests",
+        "fuzzing"
+      ],
       "root": "build",
       "argv": [
         "cmake",
@@ -748,6 +1179,11 @@
     {
       "kind": "builds",
       "unit": "cJSON",
+      "targets": [
+        "cJSON",
+        "tests",
+        "fuzzing"
+      ],
       "root": "build",
       "argv": [
         "make"
@@ -777,6 +1213,55 @@
         ]
       },
       "what": "Builds the CMake-generated Makefile: libraries, demo program, Unity tests and fuzz_main.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cJSON",
+      "root": "build",
+      "argv": [
+        "make",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:106",
+      "has": "And install it with `make install`",
+      "from_docs": true,
+      "configured_in": "CMakeLists.txt:145",
+      "evidence": [
+        "CMakeLists.txt:146",
+        "CMakeLists.txt:147",
+        "CMakeLists.txt:163",
+        "CMakeLists.txt:235"
+      ],
+      "before": [
+        {
+          "root": "build",
+          "argv": [
+            "cmake",
+            ".."
+          ],
+          "declared_in": "README.md:97"
+        },
+        {
+          "root": "build",
+          "argv": [
+            "make"
+          ],
+          "declared_in": "README.md:103"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "README.md:103"
+          }
+        ]
+      },
+      "what": "Installs the headers, the libraries, the pkg-config files and the CMake package files, by default under /usr/local.",
+      "note": "cJSON_Utils is installed only when it was configured with -DENABLE_CJSON_UTILS=On (CMakeLists.txt:175, 196).",
       "in_daodan": "not measured"
     },
     {
@@ -818,8 +1303,158 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "tests",
+      "kind": "builds",
       "unit": "cJSON",
+      "root": "build",
+      "argv": [
+        "make"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:129",
+      "has": "make",
+      "from_docs": true,
+      "configured_in": "CMakeLists.txt:182",
+      "before": [
+        {
+          "root": "build",
+          "argv": [
+            "cmake",
+            "..",
+            "-DENABLE_CJSON_UTILS=On",
+            "-DENABLE_CJSON_TEST=Off",
+            "-DCMAKE_INSTALL_PREFIX=/usr"
+          ],
+          "declared_in": "README.md:128"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "README.md:129"
+          }
+        ]
+      },
+      "what": "Builds the core and utils libraries for a distribution package, without tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cJSON",
+      "root": "build",
+      "argv": [
+        "make",
+        "DESTDIR=$pkgdir",
+        "install"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:130",
+      "has": "make DESTDIR=$pkgdir install",
+      "from_docs": true,
+      "configured_in": "CMakeLists.txt:145",
+      "before": [
+        {
+          "root": "build",
+          "argv": [
+            "cmake",
+            "..",
+            "-DENABLE_CJSON_UTILS=On",
+            "-DENABLE_CJSON_TEST=Off",
+            "-DCMAKE_INSTALL_PREFIX=/usr"
+          ],
+          "declared_in": "README.md:128"
+        },
+        {
+          "root": "build",
+          "argv": [
+            "make"
+          ],
+          "declared_in": "README.md:129"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DESTDIR",
+            "at": "README.md:130"
+          },
+          {
+            "name": "pkgdir",
+            "at": "README.md:130"
+          }
+        ],
+        "tools": [
+          {
+            "name": "make",
+            "at": "README.md:129"
+          }
+        ]
+      },
+      "what": "Installs both libraries under /usr inside the packager's staging folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "cJSON",
+      "root": "vcpkg",
+      "argv": [
+        "vcpkg",
+        "install",
+        "cjson"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:174",
+      "has": "vcpkg install cjson",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "clone",
+            "https://github.com/Microsoft/vcpkg.git"
+          ],
+          "declared_in": "README.md:170"
+        },
+        {
+          "root": "vcpkg",
+          "argv": [
+            "./bootstrap-vcpkg.sh"
+          ],
+          "declared_in": "README.md:172"
+        },
+        {
+          "root": "vcpkg",
+          "argv": [
+            "./vcpkg",
+            "integrate",
+            "install"
+          ],
+          "declared_in": "README.md:173"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": "README.md:170"
+          }
+        ]
+      },
+      "what": "Installs the published cJSON package from the vcpkg port, for a project that uses the library.",
+      "note": "The folder vcpkg is the clone of Microsoft/vcpkg, not a folder of this repository. The port takes a released version, never this checkout.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "fuzzing",
+      "targets": [
+        "cJSON"
+      ],
       "root": "fuzzing",
       "argv": [
         "./afl.sh"
@@ -838,16 +1473,34 @@
           {
             "name": "afl-fuzz",
             "at": "fuzzing/CMakeLists.txt:3"
+          },
+          {
+            "name": "cmake",
+            "at": "fuzzing/afl.sh:8"
+          },
+          {
+            "name": "make",
+            "at": "fuzzing/afl.sh:9"
           }
         ]
       },
+      "evidence": [
+        "fuzzing/afl.sh:3",
+        "fuzzing/afl.sh:8",
+        "fuzzing/afl.sh:9"
+      ],
       "what": "Builds cJSON with afl-clang-fast and sanitizers in fuzzing/afl-build and starts afl-fuzz on afl-main.",
       "note": "It empties afl-build first (rm -r -- * at fuzzing/afl.sh:6) and runs until stopped; findings go to afl-build/fuzzing/findings.",
       "in_daodan": "not measured"
     },
     {
       "kind": "prepares",
-      "unit": "cJSON",
+      "unit": "fuzzing",
+      "targets": [
+        "cJSON",
+        "tests",
+        "fuzzing"
+      ],
       "root": "fuzzing/afl-build",
       "argv": [
         "cmake",
@@ -892,7 +1545,10 @@
     },
     {
       "kind": "tests",
-      "unit": "cJSON",
+      "unit": "fuzzing",
+      "targets": [
+        "cJSON"
+      ],
       "root": "fuzzing/afl-build",
       "argv": [
         "make",
@@ -908,6 +1564,7 @@
         {
           "root": "fuzzing/afl-build",
           "argv": [
+            "CC=afl-clang-fast",
             "cmake",
             "../..",
             "-DENABLE_FUZZING=On",
@@ -922,6 +1579,18 @@
           {
             "name": "afl-fuzz",
             "at": "fuzzing/CMakeLists.txt:3"
+          },
+          {
+            "name": "make",
+            "at": "fuzzing/afl.sh:9"
+          },
+          {
+            "name": "cmake",
+            "at": "fuzzing/afl.sh:8"
+          },
+          {
+            "name": "afl-clang-fast",
+            "at": "fuzzing/afl.sh:8"
           }
         ]
       },
@@ -930,7 +1599,7 @@
     },
     {
       "kind": "prepares",
-      "unit": "cJSON",
+      "unit": "fuzzing",
       "root": "fuzzing",
       "argv": [
         "./afl-prepare-linux.sh"
@@ -947,13 +1616,18 @@
           }
         ]
       },
+      "platform": "linux",
+      "evidence": [
+        "fuzzing/afl-prepare-linux.sh:4",
+        "fuzzing/afl-prepare-linux.sh:5"
+      ],
       "what": "Sets the Linux core pattern and the CPU governor that afl-fuzz expects.",
       "note": "Changes kernel settings of the machine it runs on.",
       "in_daodan": "not measured"
     },
     {
       "kind": "prepares",
-      "unit": "cJSON",
+      "unit": "fuzzing",
       "root": "fuzzing",
       "argv": [
         "echo",
@@ -977,12 +1651,13 @@
           }
         ]
       },
+      "platform": "linux",
       "what": "Makes the kernel write plain core files, which afl-fuzz requires.",
       "in_daodan": "not measured"
     },
     {
       "kind": "prepares",
-      "unit": "cJSON",
+      "unit": "fuzzing",
       "root": "fuzzing",
       "argv": [
         "echo",
@@ -1006,7 +1681,72 @@
           }
         ]
       },
+      "platform": "linux",
       "what": "Sets every CPU to the performance governor for fuzzing.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "fuzzing",
+      "targets": [
+        "cJSON"
+      ],
+      "root": ".",
+      "argv": [
+        "fuzzing/ossfuzz.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "fuzzing/ossfuzz.sh:1",
+      "has": "#!/bin/bash -eu",
+      "evidence": [
+        "fuzzing/ossfuzz.sh:4",
+        "fuzzing/ossfuzz.sh:8",
+        "fuzzing/ossfuzz.sh:9",
+        "fuzzing/ossfuzz.sh:11",
+        "fuzzing/ossfuzz.sh:15",
+        "fuzzing/ossfuzz.sh:18"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "CXX",
+            "at": "fuzzing/ossfuzz.sh:11"
+          },
+          {
+            "name": "CXXFLAGS",
+            "at": "fuzzing/ossfuzz.sh:11"
+          },
+          {
+            "name": "SRC",
+            "at": "fuzzing/ossfuzz.sh:11"
+          },
+          {
+            "name": "OUT",
+            "at": "fuzzing/ossfuzz.sh:12"
+          },
+          {
+            "name": "LIB_FUZZING_ENGINE",
+            "at": "fuzzing/ossfuzz.sh:13"
+          }
+        ],
+        "tools": [
+          {
+            "name": "cmake",
+            "at": "fuzzing/ossfuzz.sh:8"
+          },
+          {
+            "name": "make",
+            "at": "fuzzing/ossfuzz.sh:9"
+          },
+          {
+            "name": "zip",
+            "at": "fuzzing/ossfuzz.sh:16"
+          }
+        ]
+      },
+      "what": "Builds the static library and the libFuzzer target cjson_read_fuzzer, then puts the fuzzer, its zipped seed corpus and its dictionary in the OSS-Fuzz output folder.",
+      "note": "Meant for the OSS-Fuzz builder, where the checkout is $SRC/cjson and the script starts from its root (it makes build there and links $SRC/cjson/build/libcjson.a). Started by the Dockerfile of the OSS-Fuzz project (fuzzing/ossfuzz.sh:4), outside this repository.",
       "in_daodan": "not measured"
     },
     {
@@ -1085,7 +1825,10 @@
     },
     {
       "kind": "builds",
-      "unit": "cJSON",
+      "unit": "fuzzing",
+      "targets": [
+        "cJSON"
+      ],
       "root": "build",
       "argv": [
         "$CXX",
@@ -1104,6 +1847,24 @@
       "has": "$CXX $CXXFLAGS $SRC/cjson/fuzzing/cjson_read_fuzzer.c",
       "inside": "fuzzing/ossfuzz.sh",
       "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "build"
+          ],
+          "declared_in": "fuzzing/ossfuzz.sh:6"
+        },
+        {
+          "root": "build",
+          "argv": [
+            "cmake",
+            "-DBUILD_SHARED_LIBS=OFF",
+            "-DENABLE_CJSON_TEST=OFF",
+            ".."
+          ],
+          "declared_in": "fuzzing/ossfuzz.sh:8"
+        },
         {
           "root": "build",
           "argv": [
@@ -1135,6 +1896,24 @@
             "name": "LIB_FUZZING_ENGINE",
             "at": "fuzzing/ossfuzz.sh:13"
           }
+        ],
+        "tools": [
+          {
+            "name": "mkdir",
+            "at": "fuzzing/ossfuzz.sh:6"
+          },
+          {
+            "name": "cmake",
+            "at": "fuzzing/ossfuzz.sh:8"
+          },
+          {
+            "name": "make",
+            "at": "fuzzing/ossfuzz.sh:9"
+          },
+          {
+            "name": "nproc",
+            "at": "fuzzing/ossfuzz.sh:9"
+          }
         ]
       },
       "what": "Links the libFuzzer target cjson_read_fuzzer against libcjson.a into the OSS-Fuzz output folder.",
@@ -1147,11 +1926,12 @@
       "name": "CC",
       "secret": false,
       "units": [
-        "cJSON"
+        "cJSON",
+        "tests",
+        "fuzzing"
       ],
       "used_for": [
-        "prepares",
-        "builds"
+        "prepares"
       ],
       "read_in": "CMakeLists.txt:4",
       "required": false,
@@ -1194,12 +1974,17 @@
       "name": "EVENT_CMAKE_OPTIONS",
       "secret": false,
       "units": [
-        "cJSON"
+        "cJSON",
+        "tests",
+        "fuzzing"
       ],
       "used_for": [
         "prepares"
       ],
-      "read_in": ".github/workflows/CI.yml:57",
+      "read_in": [
+        ".github/workflows/CI.yml:57",
+        ".github/workflows/CI.yml:99"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1234,18 +2019,22 @@
           "how": "literal"
         }
       ],
-      "what": "CMake options of the CI matrix entry: utils on, and valgrind with safe stack, sanitizers or neither."
+      "what": "Shell variable of the CI step, not exported: the CMake options of the matrix entry (utils on, and valgrind with safe stack, sanitizers or neither)."
     },
     {
       "name": "CTEST_PARALLEL_LEVEL",
       "secret": false,
       "units": [
-        "cJSON"
+        "cJSON",
+        "tests"
       ],
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/CI.yml:60",
+      "read_in": [
+        ".github/workflows/CI.yml:60",
+        ".github/workflows/CI.yml:102"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -1266,13 +2055,15 @@
       "name": "CTEST_OUTPUT_ON_FAILURE",
       "secret": false,
       "units": [
-        "cJSON"
+        "cJSON",
+        "tests"
       ],
       "used_for": [
         "tests"
       ],
       "read_in": [
         ".github/workflows/CI.yml:60",
+        ".github/workflows/CI.yml:102",
         ".travis.yml:28"
       ],
       "required": false,
@@ -1300,7 +2091,8 @@
       "name": "VALGRIND",
       "secret": false,
       "units": [
-        "cJSON"
+        "cJSON",
+        "tests"
       ],
       "used_for": [
         "prepares"
@@ -1331,7 +2123,9 @@
       "name": "SANITIZERS",
       "secret": false,
       "units": [
-        "cJSON"
+        "cJSON",
+        "tests",
+        "fuzzing"
       ],
       "used_for": [
         "prepares"
@@ -1374,6 +2168,51 @@
         {
           "where": "ci",
           "at": "appveyor.yml:15",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:20",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:25",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:30",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:35",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:40",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:45",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:50",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:55",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:60",
           "how": "literal"
         }
       ],
@@ -1438,6 +2277,51 @@
           "where": "ci",
           "at": "appveyor.yml:16",
           "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:21",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:26",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:31",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:36",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:41",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:46",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:51",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:56",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:61",
+          "how": "literal"
         }
       ],
       "what": "ON or OFF for a shared or static cjson in the AppVeyor matrix."
@@ -1446,7 +2330,9 @@
       "name": "ENABLE_CJSON_TEST",
       "secret": false,
       "units": [
-        "cJSON"
+        "cJSON",
+        "tests",
+        "fuzzing"
       ],
       "used_for": [
         "prepares"
@@ -1458,6 +2344,51 @@
         {
           "where": "ci",
           "at": "appveyor.yml:17",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:22",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:27",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:32",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:37",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:42",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:47",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:52",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:57",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:62",
           "how": "literal"
         }
       ],
@@ -1488,7 +2419,7 @@
       "name": "CXX",
       "secret": false,
       "units": [
-        "cJSON"
+        "fuzzing"
       ],
       "used_for": [
         "builds"
@@ -1503,28 +2434,29 @@
       "name": "CXXFLAGS",
       "secret": false,
       "units": [
-        "cJSON"
+        "fuzzing"
       ],
       "used_for": [
         "builds"
       ],
       "read_in": "fuzzing/ossfuzz.sh:11",
-      "required": false,
+      "required": true,
       "default_in": null,
       "set_in": [],
-      "what": "Sanitizer and coverage flags the OSS-Fuzz builder provides."
+      "what": "OSS-Fuzz compiler flags. Bash runs with -u, so CXXFLAGS must be defined even when empty."
     },
     {
       "name": "SRC",
       "secret": false,
       "units": [
-        "cJSON"
+        "fuzzing"
       ],
       "used_for": [
         "builds"
       ],
       "read_in": [
         "fuzzing/ossfuzz.sh:11",
+        "fuzzing/ossfuzz.sh:13",
         "fuzzing/ossfuzz.sh:15",
         "fuzzing/ossfuzz.sh:18"
       ],
@@ -1537,7 +2469,7 @@
       "name": "OUT",
       "secret": false,
       "units": [
-        "cJSON"
+        "fuzzing"
       ],
       "used_for": [
         "builds"
@@ -1556,7 +2488,7 @@
       "name": "LIB_FUZZING_ENGINE",
       "secret": false,
       "units": [
-        "cJSON"
+        "fuzzing"
       ],
       "used_for": [
         "builds"
@@ -1568,22 +2500,7 @@
       "what": "Fuzzing engine library (libFuzzer or another) the OSS-Fuzz builder links in."
     },
     {
-      "name": "CFLAGS",
-      "secret": false,
-      "units": [
-        "cJSON"
-      ],
-      "used_for": [
-        "builds"
-      ],
-      "read_in": "Makefile:40",
-      "required": false,
-      "default_in": null,
-      "set_in": [],
-      "what": "Extra C compiler flags appended by the Makefile to its own."
-    },
-    {
-      "name": "LDFLAGS",
+      "name": "AR",
       "secret": false,
       "units": [
         "cJSON"
@@ -1592,13 +2509,171 @@
         "builds"
       ],
       "read_in": [
-        "Makefile:101",
-        "Makefile:104"
+        "Makefile:93",
+        "Makefile:96"
       ],
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Extra linker flags for the Makefile's shared libraries."
+      "what": "Archiver of the Makefile's static libraries. The Makefile never assigns it, so make uses the one of the environment, or its own default ar."
+    },
+    {
+      "name": "CFLAGS",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        "Makefile:40",
+        "CMakeLists.txt:4"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Extra C compiler flags, appended by the Makefile to its own and taken by CMake as the start of CMAKE_C_FLAGS when it configures the project."
+    },
+    {
+      "name": "LDFLAGS",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        "Makefile:101",
+        "Makefile:104",
+        "CMakeLists.txt:4"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Extra linker flags for the Makefile's shared libraries, and the start of CMake's linker flags when it configures the project."
+    },
+    {
+      "name": "PREFIX",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "Makefile:22",
+        "Makefile:23"
+      ],
+      "required": false,
+      "default_in": "Makefile:18",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:147",
+          "how": "literal"
+        }
+      ],
+      "what": "Install prefix of the Makefile, /usr/local when not given. CMake uses -DCMAKE_INSTALL_PREFIX instead."
+    },
+    {
+      "name": "DESTDIR",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "Makefile:22",
+        "Makefile:23",
+        "README.md:130"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.md:130",
+          "how": "variable"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:147",
+          "how": "literal"
+        }
+      ],
+      "what": "Staging folder put before every install path, for packagers; read by the Makefile and by the CMake install."
+    },
+    {
+      "name": "INCLUDE_PATH",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "Makefile:22",
+      "required": false,
+      "default_in": "Makefile:19",
+      "set_in": [],
+      "what": "Header folder under the prefix for the Makefile install, include/cjson when not given."
+    },
+    {
+      "name": "LIBRARY_PATH",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "Makefile:23",
+      "required": false,
+      "default_in": "Makefile:20",
+      "set_in": [],
+      "what": "Library folder under the prefix for the Makefile install, lib when not given."
+    },
+    {
+      "name": "INSTALL",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "Makefile:129",
+        "Makefile:130",
+        "Makefile:133",
+        "Makefile:134"
+      ],
+      "required": false,
+      "default_in": "Makefile:25",
+      "set_in": [],
+      "what": "Copy command the Makefile install uses, cp -a when not given."
+    },
+    {
+      "name": "pkgdir",
+      "secret": false,
+      "units": [
+        "cJSON"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "README.md:130",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Shell variable of the packager's build script with the folder that holds the files of the package."
     }
   ],
   "logins": [],
@@ -1613,7 +2688,7 @@
       "class": "no_debug",
       "unit": "cJSON",
       "what": "No debug command or configuration.",
-      "why": "Nothing is started and the repository has no debugger configuration; the valgrind and sanitizer options (tests/CMakeLists.txt:63, CMakeLists.txt:64) only instrument the test runs."
+      "why": "The library starts no process and the tracked files hold no launch profile, no debugger command and no debug script (.gitignore:16-18 leaves .vscode, .idea and cmake-build-debug out). The valgrind and sanitizer options (tests/CMakeLists.txt:63, CMakeLists.txt:64) only instrument the test runs."
     },
     {
       "class": "no_login",
@@ -1624,18 +2699,30 @@
     {
       "class": "other_kind",
       "unit": "cJSON",
-      "what": "make install, install-cjson, install-utils, uninstall, uninstall-cjson, uninstall-utils, remove-dir and clean (Makefile:127-163); the CMake install and uninstall targets (CMakeLists.txt:145, CMakeLists.txt:268); make DESTDIR=$pkgdir install (README.md:130); vcpkg install cjson (README.md:174).",
-      "why": "Installation, removal and cleanup are none of the five kinds."
+      "what": "In the Makefile uninstall, uninstall-cjson, uninstall-utils, remove-dir and clean (Makefile:140-163), with the documented make PREFIX=/usr DESTDIR=temp uninstall (README.md:147), and the CMake uninstall target (CMakeLists.txt:268).",
+      "why": "Removing an installation and deleting build files are none of the six command kinds."
     },
     {
       "class": "outside_repository",
-      "unit": "cJSON",
-      "what": "The CIFuzz steps build_fuzzers and run_fuzzers (.github/workflows/ci-fuzz.yml:8, .github/workflows/ci-fuzz.yml:13) and the call of fuzzing/ossfuzz.sh with its variables CXX, CXXFLAGS, SRC, OUT and LIB_FUZZING_ENGINE.",
-      "why": "They are defined by google/oss-fuzz (the cifuzz actions and projects/cjson/Dockerfile named at fuzzing/ossfuzz.sh:4), not in this repository."
+      "unit": "fuzzing",
+      "what": "What the CIFuzz actions of .github/workflows/ci-fuzz.yml:8 and 13 execute, and the image that starts fuzzing/ossfuzz.sh with CXX, CXXFLAGS, SRC, OUT and LIB_FUZZING_ENGINE.",
+      "why": "The actions, the Dockerfile of projects/cjson (fuzzing/ossfuzz.sh:4) and the builder that sets those variables are in google/oss-fuzz, not in this repository."
+    },
+    {
+      "class": "other_kind",
+      "unit": "tests",
+      "what": "The commands of the vendored Unity 2.4.3 are not listed: its CI (tests/unity/.travis.yml:13-29), the targets of tests/unity/test/Makefile (29-66), tests/unity/extras/fixture/test/Makefile (21-58) and the makefiles of examples 1 and 2, the rake tasks of tests/unity/test/rakefile, tests/unity/extras/fixture/rakefile.rb and tests/unity/examples/example_3/rakefile.rb, the rubocop lint (tests/unity/test/rakefile:78) and the Ruby and Python helper scripts of tests/unity/auto, with their variables TRAVIS_OS_NAME, OS and DEBUG.",
+      "why": "They build and test Unity itself. No workflow, CMake file or document of cJSON runs them: the project only compiles tests/unity/src/unity.c (tests/CMakeLists.txt:2), its test programs have their own main function, and Travis reads the configuration of the repository root alone. tests/json-patch-tests/package.json has no scripts."
     },
     {
       "class": "not_established",
       "unit": "cJSON",
+      "what": "How a version of cJSON is released, and how it reaches the vcpkg port.",
+      "why": "The four CI configurations only build and test: no step or script creates a tag, a GitHub Release or a package. .github/CONTRIBUTING.md:12 only says that master holds the latest release, and README.md:177 that Microsoft and contributors keep the port in the vcpkg repository."
+    },
+    {
+      "class": "not_established",
+      "unit": "fuzzing",
       "what": "How fuzz_main is meant to be run.",
       "why": "CMake builds it with the tests (fuzzing/CMakeLists.txt:31) and it takes one input file (fuzzing/fuzz_main.c:21), but no test, script, workflow or document runs it."
     }

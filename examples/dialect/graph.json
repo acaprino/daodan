@@ -76,6 +76,21 @@
           "tool": "blueprint-compiler",
           "version": "v0.16.0",
           "declared_in": "subprojects/blueprint-compiler.wrap:4"
+        },
+        {
+          "tool": "blueprint-compiler",
+          "version": "0.18.0",
+          "declared_in": "build-aux/flatpak/app.drey.Dialect.json:25"
+        },
+        {
+          "tool": "blueprint-compiler",
+          "version": "main",
+          "declared_in": "build-aux/flatpak/app.drey.Dialect.Devel.json:26"
+        },
+        {
+          "tool": "python",
+          "version": ">=3.10",
+          "declared_in": "README.md:58"
         }
       ],
       "build_tools": [
@@ -245,21 +260,50 @@
       "declared_in": [
         "subprojects/blueprint-compiler.wrap:3",
         "build-aux/flatpak/app.drey.Dialect.json:24",
-        "build-aux/flatpak/app.drey.Dialect.json:36"
+        "build-aux/flatpak/app.drey.Dialect.json:36",
+        "build-aux/flatpak/app.drey.Dialect.Devel.json:25",
+        "build-aux/flatpak/app.drey.Dialect.Devel.json:36"
       ],
       "used_by": [
         "subprojects/blueprint-compiler.wrap",
-        "build-aux/flatpak/app.drey.Dialect.json"
+        "build-aux/flatpak/app.drey.Dialect.json",
+        "build-aux/flatpak/app.drey.Dialect.Devel.json"
       ]
     },
     {
+      "registry": "pypi",
       "name": "PyPI",
       "type": "servizio o API",
       "declared_in": [
-        "build-aux/flatpak/pypi-dependencies.json:15"
+        "build-aux/flatpak/pypi-dependencies.json:15",
+        "uv.lock:8"
       ],
       "used_by": [
-        "build-aux/flatpak/pypi-dependencies.json"
+        "build-aux/flatpak/pypi-dependencies.json",
+        "uv.lock"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        ".gitmodules:3",
+        "README.md:80",
+        ".github/workflows/CI.yml:19"
+      ],
+      "used_by": [
+        ".gitmodules",
+        ".github/workflows/CI.yml"
+      ]
+    },
+    {
+      "registry": "docker-hub",
+      "type": "altro",
+      "declared_in": [
+        ".github/workflows/CI.yml:16"
+      ],
+      "used_by": [
+        ".github/workflows/CI.yml"
       ]
     }
   ],
@@ -504,6 +548,188 @@
         "in": "dialect/main.py",
         "at": "dialect/main.py:147",
         "handler": "dialect/main.py::Dialect._on_quit"
+      },
+      {
+        "module": "dialect",
+        "label": "win.from",
+        "in": "dialect/window.py",
+        "at": "dialect/window.py:149",
+        "handler": "dialect/window.py::DialectWindow._on_from_action"
+      },
+      {
+        "module": "dialect",
+        "label": "win.to",
+        "in": "dialect/window.py",
+        "at": "dialect/window.py:153",
+        "handler": "dialect/window.py::DialectWindow._on_to_action"
+      },
+      {
+        "module": "dialect",
+        "label": "win.font-size-inc",
+        "in": "dialect/window.py",
+        "at": "dialect/window.py:162",
+        "handler": "dialect/window.py::DialectWindow._on_font_size_inc_action"
+      },
+      {
+        "module": "dialect",
+        "label": "win.font-size-dec",
+        "in": "dialect/window.py",
+        "at": "dialect/window.py:166",
+        "handler": "dialect/window.py::DialectWindow._on_font_size_dec_action"
+      },
+      {
+        "module": "dialect",
+        "label": "Keyboard Shortcuts",
+        "in": "dialect/window.blp",
+        "at": "dialect/window.blp:30",
+        "handler": "dialect/shortcuts.py::DialectShortcutsWindow"
+      },
+      {
+        "module": "dialect",
+        "label": "Source language chosen",
+        "in": "dialect/window.blp",
+        "at": "dialect/window.blp:268",
+        "handler": "dialect/window.py::DialectWindow._on_src_lang_changed"
+      },
+      {
+        "module": "dialect",
+        "label": "Target language chosen",
+        "in": "dialect/window.blp",
+        "at": "dialect/window.blp:280",
+        "handler": "dialect/window.py::DialectWindow._on_dest_lang_changed"
+      },
+      {
+        "module": "dialect",
+        "label": "Source language chosen by the user, translate",
+        "in": "dialect/window.blp",
+        "at": "dialect/window.blp:269",
+        "handler": "dialect/window.py::DialectWindow._on_translation"
+      },
+      {
+        "module": "dialect",
+        "label": "Target language chosen by the user, translate",
+        "in": "dialect/window.blp",
+        "at": "dialect/window.blp:281",
+        "handler": "dialect/window.py::DialectWindow._on_translation"
+      },
+      {
+        "module": "dialect",
+        "label": "Translate shortcut in the source text",
+        "in": "dialect/window.blp",
+        "at": "dialect/window.blp:315",
+        "handler": "dialect/window.py::DialectWindow._on_src_activated"
+      },
+      {
+        "module": "dialect",
+        "label": "Did you mean correction",
+        "in": "dialect/window.blp",
+        "at": "dialect/window.blp:367",
+        "handler": "dialect/window.py::DialectWindow._on_mistakes_clicked"
+      },
+      {
+        "module": "dialect",
+        "label": "Key typed in the window",
+        "in": "dialect/window.blp",
+        "at": "dialect/window.blp:556",
+        "handler": "dialect/window.py::DialectWindow._on_key_event"
+      },
+      {
+        "module": "dialect",
+        "label": "Window becomes active",
+        "in": "dialect/window.blp",
+        "at": "dialect/window.blp:47",
+        "handler": "dialect/window.py::DialectWindow._on_is_active_changed"
+      },
+      {
+        "module": "dialect",
+        "label": "Reset instance URL",
+        "in": "dialect/widgets/provider_preferences.blp",
+        "at": "dialect/widgets/provider_preferences.blp:36",
+        "handler": "dialect/widgets/provider_preferences.py::ProviderPreferences._on_reset_instance"
+      },
+      {
+        "module": "dialect",
+        "label": "Translator settings",
+        "in": "dialect/preferences.py",
+        "at": "dialect/preferences.py:78",
+        "handler": "dialect/preferences.py::DialectPreferencesDialog._open_provider"
+      },
+      {
+        "module": "dialect",
+        "label": "Text-to-speech settings",
+        "in": "dialect/preferences.py",
+        "at": "dialect/preferences.py:79",
+        "handler": "dialect/preferences.py::DialectPreferencesDialog._open_provider"
+      },
+      {
+        "module": "dialect",
+        "label": "Theme switcher: follow system",
+        "in": "dialect/widgets/theme_switcher.blp",
+        "at": "dialect/widgets/theme_switcher.blp:22",
+        "handler": "dialect/widgets/theme_switcher.py::ThemeSwitcher._on_color_scheme_changed"
+      },
+      {
+        "module": "dialect",
+        "label": "Theme switcher: light",
+        "in": "dialect/widgets/theme_switcher.blp",
+        "at": "dialect/widgets/theme_switcher.blp:37",
+        "handler": "dialect/widgets/theme_switcher.py::ThemeSwitcher._on_color_scheme_changed"
+      },
+      {
+        "module": "dialect",
+        "label": "Theme switcher: dark",
+        "in": "dialect/widgets/theme_switcher.blp",
+        "at": "dialect/widgets/theme_switcher.blp:52",
+        "handler": "dialect/widgets/theme_switcher.py::ThemeSwitcher._on_color_scheme_changed"
+      },
+      {
+        "module": "dialect",
+        "label": "Language search",
+        "in": "dialect/widgets/lang_selector.blp",
+        "at": "dialect/widgets/lang_selector.blp:49",
+        "handler": "dialect/widgets/lang_selector.py::LangSelector._on_search"
+      },
+      {
+        "module": "dialect",
+        "label": "Language search, first result",
+        "in": "dialect/widgets/lang_selector.blp",
+        "at": "dialect/widgets/lang_selector.blp:50",
+        "handler": "dialect/widgets/lang_selector.py::LangSelector._on_search_activate"
+      },
+      {
+        "module": "dialect",
+        "label": "Recent language row",
+        "in": "dialect/widgets/lang_selector.blp",
+        "at": "dialect/widgets/lang_selector.blp:72",
+        "handler": "dialect/widgets/lang_selector.py::LangSelector._activated"
+      },
+      {
+        "module": "dialect",
+        "label": "Language row",
+        "in": "dialect/widgets/lang_selector.blp",
+        "at": "dialect/widgets/lang_selector.blp:83",
+        "handler": "dialect/widgets/lang_selector.py::LangSelector._activated"
+      },
+      {
+        "module": "dialect",
+        "label": "Custom default font size switch",
+        "in": "dialect/preferences.py",
+        "at": "dialect/preferences.py:89",
+        "handler": "dialect/preferences.py::DialectPreferencesDialog._custom_default_font_size_switch"
+      },
+      {
+        "module": "dialect",
+        "label": "Default font size",
+        "in": "dialect/preferences.py",
+        "at": "dialect/preferences.py:90",
+        "handler": "dialect/preferences.py::DialectPreferencesDialog._change_default_font_size"
+      },
+      {
+        "module": "dialect",
+        "label": "Font size with Ctrl and the mouse wheel",
+        "in": "dialect/widgets/textview.py",
+        "at": "dialect/widgets/textview.py:30",
+        "handler": "dialect/widgets/textview.py::TextView._on_scroll"
       }
     ],
     "ipc": [
@@ -550,6 +776,104 @@
         "at": "dialect/search_provider/app.drey.Dialect.SearchProvider.service.in:3"
       }
     ],
+    "event": [
+      {
+        "module": "dialect",
+        "what": "provider-changed of Settings (emitted at dialect/settings.py:70 and :143): the window saves its settings and loads the new translator or text-to-speech service",
+        "handler": "dialect/window.py::DialectWindow._on_active_provider_changed",
+        "at": "dialect/window.py:233"
+      },
+      {
+        "module": "dialect",
+        "what": "provider-changed::translator of Settings: the search provider loads the translator again at the next search",
+        "handler": "dialect/search_provider/search_provider.in::TranslateServiceApplication._on_translator_changed",
+        "at": "dialect/search_provider/search_provider.in:97"
+      },
+      {
+        "module": "dialect",
+        "what": "changed::instance-url of the active translator",
+        "handler": "dialect/window.py::DialectWindow._on_provider_changed",
+        "at": "dialect/window.py:321"
+      },
+      {
+        "module": "dialect",
+        "what": "changed::api-key of the active translator (emitted by hand at dialect/providers/settings.py:91)",
+        "handler": "dialect/window.py::DialectWindow._on_provider_changed",
+        "at": "dialect/window.py:324"
+      },
+      {
+        "module": "dialect",
+        "what": "changed::instance-url of the active text-to-speech service",
+        "handler": "dialect/window.py::DialectWindow._on_provider_changed",
+        "at": "dialect/window.py:476"
+      },
+      {
+        "module": "dialect",
+        "what": "changed::api-key of the active text-to-speech service",
+        "handler": "dialect/window.py::DialectWindow._on_provider_changed",
+        "at": "dialect/window.py:479"
+      },
+      {
+        "module": "dialect",
+        "what": "changed of the provider settings in the search provider",
+        "handler": "dialect/search_provider/search_provider.in::TranslateServiceApplication._on_translator_settings_changed",
+        "at": "dialect/search_provider/search_provider.in:286"
+      },
+      {
+        "module": "dialect",
+        "what": "changed::translate-accel: the source view takes the new translate shortcut",
+        "handler": "dialect/window.py::DialectWindow.setup",
+        "at": "dialect/window.py:246"
+      },
+      {
+        "module": "dialect",
+        "what": "notify::translator-loading: the command-line options are processed when the translator is ready",
+        "handler": "dialect/main.py::Dialect.process_command_line",
+        "at": "dialect/main.py:87"
+      },
+      {
+        "module": "dialect",
+        "what": "notify::translator-loading: the provider rows of the preferences are disabled meanwhile",
+        "handler": "dialect/preferences.py::DialectPreferencesDialog._on_translator_loading",
+        "at": "dialect/preferences.py:82"
+      },
+      {
+        "module": "dialect",
+        "what": "notify::translator-loading: the provider page shows the reloaded provider",
+        "handler": "dialect/widgets/provider_preferences.py::ProviderPreferences._on_translator_loading",
+        "at": "dialect/widgets/provider_preferences.py:66"
+      },
+      {
+        "module": "dialect",
+        "what": "message of the GStreamer bus: the end or an error of the speech resets the listen buttons",
+        "handler": "dialect/window.py::DialectWindow._on_gst_message",
+        "at": "dialect/window.py:128"
+      },
+      {
+        "module": "dialect",
+        "what": "changed of the source text: counter, character limit and enabled actions",
+        "handler": "dialect/window.py::DialectWindow._on_src_text_changed",
+        "at": "dialect/window.py:286"
+      },
+      {
+        "module": "dialect",
+        "what": "end-user-action of the source text: live translation",
+        "handler": "dialect/window.py::DialectWindow._on_user_action_ended",
+        "at": "dialect/window.py:287"
+      },
+      {
+        "module": "dialect",
+        "what": "changed of the translated text: enabled actions",
+        "handler": "dialect/window.py::DialectWindow._on_dest_text_changed",
+        "at": "dialect/window.py:292"
+      },
+      {
+        "module": "dialect",
+        "what": "unrealize of the window: the window size and the recent languages are saved",
+        "handler": "dialect/window.py::DialectWindow.save_settings",
+        "at": "dialect/window.py:220"
+      }
+    ],
     "test": [
       {
         "module": "dialect",
@@ -591,7 +915,12 @@
     {
       "caller": "dialect/providers/modules/deepl.py:69",
       "to": "deepl",
-      "what": "gets source and target languages from /v2/languages"
+      "what": "gets source languages from /v2/languages"
+    },
+    {
+      "caller": "dialect/providers/modules/deepl.py:70",
+      "to": "deepl",
+      "what": "gets target languages from /v2/languages; the answer is only checked, since the target list is filled from the source languages (line 75)"
     },
     {
       "caller": "dialect/providers/modules/deepl.py:84",
@@ -631,7 +960,7 @@
     {
       "caller": "dialect/providers/modules/kagi.py:56",
       "to": "Kagi Translate",
-      "what": "validates the API key"
+      "what": "validates the session token kept as the API key"
     },
     {
       "caller": "dialect/providers/modules/kagi.py:65",
@@ -656,7 +985,12 @@
     {
       "caller": "dialect/providers/modules/libretrans.py:85",
       "to": "LibreTranslate",
-      "what": "gets /frontend/settings and /languages"
+      "what": "gets /languages"
+    },
+    {
+      "caller": "dialect/providers/modules/libretrans.py:86",
+      "to": "LibreTranslate",
+      "what": "gets /frontend/settings"
     },
     {
       "caller": "dialect/providers/modules/libretrans.py:117",
@@ -721,7 +1055,12 @@
         "dialect/settings.py:106",
         "dialect/settings.py:115",
         "dialect/preferences.py:46",
-        "dialect/widgets/theme_switcher.py:55"
+        "dialect/widgets/theme_switcher.py:55",
+        "dialect/preferences.py:49",
+        "dialect/preferences.py:50",
+        "dialect/preferences.py:51",
+        "dialect/preferences.py:52",
+        "dialect/preferences.py:55"
       ],
       "reads": [
         "dialect/settings.py:74",
@@ -732,7 +1071,15 @@
         "dialect/settings.py:155",
         "dialect/settings.py:163",
         "dialect/settings.py:171",
-        "dialect/settings.py:183"
+        "dialect/settings.py:183",
+        "dialect/settings.py:175",
+        "dialect/preferences.py:46",
+        "dialect/preferences.py:49",
+        "dialect/preferences.py:50",
+        "dialect/preferences.py:51",
+        "dialect/preferences.py:52",
+        "dialect/preferences.py:55",
+        "dialect/widgets/theme_switcher.py:55"
       ]
     },
     "gsettings/app.drey.Dialect.translators": {
@@ -899,6 +1246,15 @@
       ]
     },
     {
+      "key": "translators.list",
+      "declared_in": [
+        "data/app.drey.Dialect.gschema.xml.in:45"
+      ],
+      "reads": [
+        "dialect/settings.py:51"
+      ]
+    },
+    {
       "key": "translators.active",
       "declared_in": [
         "data/app.drey.Dialect.gschema.xml.in:48",
@@ -909,6 +1265,13 @@
       ]
     },
     {
+      "key": "tts.list",
+      "declared_in": [
+        "data/app.drey.Dialect.gschema.xml.in:45"
+      ],
+      "reads": []
+    },
+    {
       "key": "tts.active",
       "declared_in": [
         "data/app.drey.Dialect.gschema.xml.in:48",
@@ -917,6 +1280,13 @@
       "reads": [
         "dialect/settings.py:131"
       ]
+    },
+    {
+      "key": "translator.init",
+      "declared_in": [
+        "data/app.drey.Dialect.gschema.xml.in:60"
+      ],
+      "reads": []
     },
     {
       "key": "translator.src-langs",
@@ -998,6 +1368,16 @@
       "reads": [
         "dialect/preferences.py:85"
       ]
+    },
+    {
+      "key": "FLATPAK_DEST",
+      "declared_in": [
+        "build-aux/flatpak/pypi-dependencies.json:10"
+      ],
+      "reads": [
+        "build-aux/flatpak/pypi-dependencies.json:10",
+        "build-aux/flatpak/pypi-dependencies.json:34"
+      ]
     }
   ],
   "gaps": [
@@ -1006,16 +1386,16 @@
       "class": "outside_repository"
     },
     {
-      "what": "Translation and TTS providers are discovered at run time by pkgutil.iter_modules over dialect/providers/modules; the provider list is the folder content",
-      "class": "dynamic_dispatch"
-    },
-    {
       "what": "window.ui, shortcuts.ui and widgets/*.ui are generated by blueprint-compiler from .blp files; the GResource bundle and the configured dialect, define.py and search_provider scripts exist only after the Meson build",
       "class": "generated_code"
     },
     {
       "what": "The callers of the D-Bus SearchProvider2 interface and of the app's D-Bus activation (GNOME Shell, desktop launchers) are outside the repository",
       "class": "no_caller_in_repository"
+    },
+    {
+      "what": "The search provider reads self.translator in its constructor (dialect/search_provider/search_provider.in:93) before _load_translator assigns it (line 277), and no class of the file defines it: the process should stop with AttributeError. Only a run in a GNOME session can confirm it. A second fault waits behind it: the script installs only gettext among the Python builtins (line 43), while dialect/languages.py:15, called from line 235, needs pgettext",
+      "class": "not_established"
     }
   ]
 }

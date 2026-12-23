@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "tqdm",
   "commit": "9cf5a12b1f955468a17f0ba3c59092b23e4258ac",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "unit": "tqdm",
@@ -34,11 +34,14 @@
       ],
       "declared_in": "Makefile:148",
       "has": "python -m pip install -e .",
-      "what": "Installs the checkout in editable mode.",
+      "what": "Installs the checkout in editable mode (make install_dev).",
       "source": "project",
       "root": ".",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "Makefile:147"
+      ]
     },
     {
       "unit": "tqdm",
@@ -55,7 +58,11 @@
       "source": "ci",
       "root": ".",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "Makefile:150",
+        "Makefile:149"
+      ]
     },
     {
       "unit": "tqdm",
@@ -74,7 +81,10 @@
       "source": "project",
       "root": ".",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "Makefile:151"
+      ]
     },
     {
       "unit": "tqdm",
@@ -106,7 +116,8 @@
           "declared_in": "Makefile:148"
         }
       ],
-      "note": "The CLI takes input from stdin and exits at EOF."
+      "note": "The CLI takes input from stdin and exits at EOF.",
+      "interface": "tqdm stream filter"
     },
     {
       "unit": "tqdm",
@@ -134,7 +145,24 @@
           "declared_in": ".github/workflows/test.yml:30"
         }
       ],
-      "scope": "unit"
+      "scope": "unit",
+      "needs": {
+        "env": [
+          {
+            "name": "COVERALLS_REPO_TOKEN",
+            "at": ".github/workflows/test.yml:43"
+          },
+          {
+            "name": "CODACY_PROJECT_TOKEN",
+            "at": ".github/workflows/test.yml:45"
+          },
+          {
+            "name": "CODECOV_TOKEN",
+            "at": ".github/workflows/test.yml:46"
+          }
+        ]
+      },
+      "note": "tox-gh picks the environment of the running Python version. The coverage uploads need the tokens, the tests do not."
     },
     {
       "unit": "tqdm",
@@ -164,7 +192,12 @@
           "declared_in": "Makefile:152"
         }
       ],
-      "scope": "unit"
+      "scope": "unit",
+      "also_in": [
+        "Makefile:76",
+        "Makefile:54",
+        "Makefile:75"
+      ]
     },
     {
       "unit": "tqdm",
@@ -196,7 +229,10 @@
           "declared_in": "Makefile:152"
         }
       ],
-      "scope": "unit"
+      "scope": "unit",
+      "also_in": [
+        "Makefile:71"
+      ]
     },
     {
       "unit": "tqdm",
@@ -226,6 +262,11 @@
           ],
           "declared_in": ".github/workflows/test.yml:81"
         }
+      ],
+      "also_in": [
+        "Makefile:105",
+        "Makefile:108",
+        "Makefile:102"
       ]
     },
     {
@@ -254,6 +295,9 @@
           ],
           "declared_in": ".github/workflows/test.yml:81"
         }
+      ],
+      "also_in": [
+        "pyproject.toml:202"
       ]
     },
     {
@@ -318,13 +362,27 @@
       "grade": "dichiarato",
       "declared_in": "Makefile:50",
       "has": "test:",
-      "what": "Runs the available tox environments in parallel and the performance environment separately.",
+      "what": "Runs with tox every environment whose Python interpreter is installed, in parallel, then the performance environment.",
       "in_daodan": "not measured",
-      "runner": "tox",
+      "runner": "pytest",
       "also_in": [
         "Makefile:51",
-        "Makefile:52"
-      ]
+        "Makefile:52",
+        "CONTRIBUTING.md:90"
+      ],
+      "scope": "unit",
+      "needs": {
+        "tools": [
+          {
+            "name": "GNU Make",
+            "at": "Makefile:50"
+          },
+          {
+            "name": "tox",
+            "at": "CONTRIBUTING.md:85"
+          }
+        ]
+      }
     },
     {
       "kind": "starts",
@@ -342,7 +400,8 @@
       "in_daodan": "not measured",
       "also_in": [
         "Makefile:181"
-      ]
+      ],
+      "interface": "tqdm stream filter"
     },
     {
       "kind": "deploys",
@@ -353,14 +412,28 @@
         "tool": "github-actions",
         "type": "casperdcl/deploy-pypi@v3",
         "job": "deploy",
-        "step": 4
+        "step": 4,
+        "conditional": true
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/test.yml:85",
       "has": "casperdcl/deploy-pypi@v3",
-      "what": "Publish the Python distributions to PyPI.",
-      "in_daodan": "not measured"
+      "what": "Publish the signed Python distributions to PyPI when a tag is pushed. On any other event nothing is uploaded. No PyPI password or token is given: the job has the right to an identity token and the environment pypi.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GPG_KEY",
+            "at": ".github/workflows/test.yml:87"
+          }
+        ]
+      },
+      "also_in": [
+        ".github/workflows/test.yml:70",
+        ".github/workflows/test.yml:71",
+        ".github/workflows/test.yml:88"
+      ]
     },
     {
       "kind": "deploys",
@@ -379,8 +452,16 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/test.yml:107",
       "has": "gh release create",
-      "what": "Create the GitHub release as a draft.",
-      "in_daodan": "not measured"
+      "what": "Create the GitHub release of a pushed tag as a draft, with the wheel, its signature and the commit list.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/test.yml:109"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -398,8 +479,16 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/test.yml:113",
       "has": "snapcore/action-publish@v1",
-      "what": "Publish the Snap package.",
-      "in_daodan": "not measured"
+      "what": "Publish the snap, only on a push: stable, candidate and edge for a version tag, candidate and edge for master, edge for devel.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "SNAPCRAFT_STORE_CREDENTIALS",
+            "at": ".github/workflows/test.yml:118"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -410,14 +499,27 @@
         "tool": "github-actions",
         "type": "elgohr/Publish-Docker-Github-Action@v5",
         "job": "deploy",
-        "step": 9
+        "step": 9,
+        "conditional": true
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/test.yml:120",
       "has": "elgohr/Publish-Docker-Github-Action@v5",
-      "what": "Publish the Docker image.",
-      "in_daodan": "not measured"
+      "what": "Build the image from the generated Dockerfile and push it to Docker Hub: latest and the version for a version tag, master and devel for those branches. On other refs it builds without pushing.",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_PWD",
+            "at": ".github/workflows/test.yml:124"
+          },
+          {
+            "name": "DOCKER_USR",
+            "at": ".github/workflows/test.yml:125"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -428,14 +530,18 @@
         "tool": "github-actions",
         "type": "elgohr/Publish-Docker-Github-Action@v5",
         "job": "deploy",
-        "step": 10
+        "step": 10,
+        "conditional": true
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/test.yml:128",
       "has": "elgohr/Publish-Docker-Github-Action@v5",
-      "what": "Publish the Docker image.",
-      "in_daodan": "not measured"
+      "what": "Build the same image and push it with the same tags to the GitHub registry docker.pkg.github.com, with the token of the job.",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/test.yml:134"
+      ]
     },
     {
       "kind": "deploys",
@@ -449,8 +555,36 @@
       "grade": "dichiarato",
       "declared_in": "Makefile:164",
       "has": "buildupload:",
-      "what": "Chain the build and PyPI upload targets.",
-      "in_daodan": "not measured"
+      "what": "Build the distributions, then upload them to PyPI with twine.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "Makefile:165",
+        "Makefile:166"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            ".meta/requirements-build.txt"
+          ],
+          "declared_in": ".github/workflows/test.yml:81"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "GNU Make",
+            "at": "Makefile:164"
+          },
+          {
+            "name": "twine",
+            "at": ".meta/requirements-build.txt:2"
+          }
+        ]
+      }
     },
     {
       "kind": "deploys",
@@ -467,7 +601,1573 @@
       "has": "docker push tqdm/tqdm:latest",
       "what": "Publish the latest container tag.",
       "in_daodan": "not measured",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "-B",
+            "docker"
+          ],
+          "declared_in": "CONTRIBUTING.md:265"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "login"
+          ],
+          "declared_in": "CONTRIBUTING.md:266"
+        }
+      ],
+      "also_in": [
+        "CONTRIBUTING.md:351"
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "prepares",
+      "argv": [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "."
+      ],
+      "declared_in": "Makefile:146",
+      "has": "python -m pip install .",
+      "what": "Installs the checkout (make install).",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        "Makefile:145"
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "prepares",
+      "argv": [
+        "pip",
+        "install",
+        "git+https://github.com/tqdm/tqdm.git@devel#egg=tqdm"
+      ],
+      "declared_in": "README.rst:101",
+      "has": "git+https://github.com/tqdm/tqdm.git@devel#egg=tqdm",
+      "what": "Installs the pre-release devel branch.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
       "from_docs": true
+    },
+    {
+      "unit": "tqdm",
+      "kind": "prepares",
+      "argv": [
+        "conda",
+        "install",
+        "-c",
+        "conda-forge",
+        "tqdm"
+      ],
+      "declared_in": "README.rst:110",
+      "has": "conda install -c conda-forge tqdm",
+      "what": "Installs the package of conda-forge.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "unit": "tqdm",
+      "kind": "prepares",
+      "argv": [
+        "snap",
+        "install",
+        "tqdm"
+      ],
+      "declared_in": "README.rst:121",
+      "has": "snap install tqdm",
+      "what": "Installs the stable snap of the command. --candidate follows master and --edge follows devel.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        "README.rst:122",
+        "README.rst:123"
+      ],
+      "from_docs": true
+    },
+    {
+      "unit": "tqdm",
+      "kind": "prepares",
+      "argv": [
+        "docker",
+        "pull",
+        "tqdm/tqdm"
+      ],
+      "declared_in": "README.rst:135",
+      "has": "docker pull tqdm/tqdm",
+      "what": "Downloads the published image.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "unit": "tqdm",
+      "kind": "prepares",
+      "argv": [
+        "conda",
+        "env",
+        "create"
+      ],
+      "declared_in": "CONTRIBUTING.md:125",
+      "has": "conda env create",
+      "what": "Creates the development environment of environment.yml: tests, extras, asv, twine and the tools of the docs.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        "environment.yml:2"
+      ],
+      "from_docs": true
+    },
+    {
+      "unit": "tqdm",
+      "kind": "prepares",
+      "argv": [
+        "pip",
+        "install",
+        "tox>=4",
+        "tox-gh"
+      ],
+      "declared_in": ".github/workflows/test.yml:30",
+      "has": "pip install 'tox>=4' tox-gh",
+      "what": "Installs tox for the test job.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "tqdm",
+      "kind": "prepares",
+      "argv": [
+        "pip",
+        "install",
+        "tox>=4",
+        "build"
+      ],
+      "declared_in": ".github/workflows/check.yml:19",
+      "has": "pip install 'tox>=4' build",
+      "what": "Installs tox and build for the check job.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "tqdm",
+      "kind": "prepares",
+      "argv": [
+        "pip",
+        "install",
+        "-U",
+        "virtualenv",
+        "asv"
+      ],
+      "declared_in": ".github/workflows/check.yml:44",
+      "has": "pip install -U virtualenv asv",
+      "what": "Installs asv for the benchmark jobs.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/check.yml:78"
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "prepares",
+      "argv": [
+        "asv",
+        "machine",
+        "--machine",
+        "github-actions",
+        "--yes"
+      ],
+      "declared_in": ".github/workflows/check.yml:46",
+      "has": "asv machine --machine github-actions --yes",
+      "what": "Registers the machine name asv stores the results under.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/check.yml:80"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-U",
+            "virtualenv",
+            "asv"
+          ],
+          "declared_in": ".github/workflows/check.yml:44"
+        }
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "prepares",
+      "argv": [
+        "pre-commit",
+        "install"
+      ],
+      "declared_in": "Makefile:153",
+      "has": "pre-commit install",
+      "what": "Installs the git hooks.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        "CONTRIBUTING.md:132"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "-r",
+            ".meta/requirements-test.txt"
+          ],
+          "declared_in": "Makefile:152"
+        }
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "prepares",
+      "argv": [
+        "make",
+        "submodules"
+      ],
+      "declared_in": "Makefile:139",
+      "has": "submodules:",
+      "what": "Clones the wiki, the documentation site and the conda feedstock beside the sources.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        "Makefile:140",
+        "Makefile:141",
+        "Makefile:142",
+        "CONTRIBUTING.md:371"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "git",
+            "at": "Makefile:140"
+          }
+        ]
+      }
+    },
+    {
+      "unit": "tqdm",
+      "kind": "prepares",
+      "argv": [
+        "pip",
+        "install",
+        "-U",
+        "-r",
+        "./docs/requirements.txt"
+      ],
+      "declared_in": ".github/workflows/post-release.yml:27",
+      "has": "pip install -U -r ./docs/requirements.txt",
+      "what": "Installs the tools of the documentation site, from its own checkout.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "tqdm",
+      "kind": "prepares",
+      "argv": [
+        "curl",
+        "-sfL",
+        "https://coverage.codacy.com/get.sh"
+      ],
+      "declared_in": ".github/workflows/test.yml:32",
+      "has": "curl -sfL https://coverage.codacy.com/get.sh",
+      "what": "Downloads the Codacy coverage reporter and puts it on the path as codacy.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/test.yml:63"
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "prepares",
+      "argv": [
+        "pip",
+        "install",
+        "-U",
+        "coveralls"
+      ],
+      "declared_in": ".github/workflows/test.yml:57",
+      "has": "pip install -U coveralls",
+      "what": "Installs the Coveralls client for the job that closes the coverage reports.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "unit": "tqdm",
+      "kind": "prepares",
+      "argv": [
+        "pip",
+        "install",
+        "-U",
+        "wheel",
+        "packaging"
+      ],
+      "declared_in": ".github/workflows/check.yml:43",
+      "has": "pip install -U wheel packaging",
+      "what": "Installs wheel and packaging for the benchmark jobs. The documentation job installs wheel alone.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/check.yml:77",
+        ".github/workflows/post-release.yml:26"
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "prepares",
+      "argv": [
+        "snap",
+        "install",
+        "snapcraft",
+        "--classic",
+        "--beta"
+      ],
+      "declared_in": "CONTRIBUTING.md:272",
+      "has": "snap install snapcraft --classic --beta",
+      "what": "Installs the tool that builds and uploads the snap.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true
+    },
+    {
+      "unit": "tqdm",
+      "kind": "starts",
+      "argv": [
+        "tqdm",
+        "--bytes"
+      ],
+      "declared_in": "README.rst:36",
+      "has": "tqdm --bytes",
+      "what": "Runs the installed command as a filter in a pipeline and counts bytes.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "Input comes from stdin and the command ends at EOF.",
+      "also_in": [
+        "pyproject.toml:90"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "tqdm"
+          ],
+          "declared_in": "README.rst:90"
+        }
+      ],
+      "from_docs": true,
+      "interface": "tqdm stream filter"
+    },
+    {
+      "unit": "tqdm",
+      "kind": "starts",
+      "argv": [
+        "docker",
+        "run",
+        "-i",
+        "--rm",
+        "tqdm/tqdm",
+        "--help"
+      ],
+      "declared_in": "README.rst:136",
+      "has": "docker run -i --rm tqdm/tqdm --help",
+      "what": "Runs the command in the published image.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "pull",
+            "tqdm/tqdm"
+          ],
+          "declared_in": "README.rst:135"
+        }
+      ],
+      "from_docs": true,
+      "also_in": [
+        "Makefile:109"
+      ],
+      "interface": "tqdm stream filter"
+    },
+    {
+      "unit": "tqdm",
+      "kind": "starts",
+      "argv": [
+        "python",
+        "examples/tqdm_requests.py"
+      ],
+      "declared_in": "examples/tqdm_requests.py:5",
+      "has": "tqdm_requests.py [options]",
+      "what": "Downloads the sample file with requests and shows the bytes received.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "requests",
+            "at": "examples/tqdm_requests.py:19"
+          },
+          {
+            "name": "docopt",
+            "at": "examples/tqdm_requests.py:20"
+          }
+        ]
+      },
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "-e",
+            "."
+          ],
+          "declared_in": "Makefile:148"
+        }
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "starts",
+      "argv": [
+        "python",
+        "examples/tqdm_wget.py"
+      ],
+      "declared_in": "examples/tqdm_wget.py:11",
+      "has": "tqdm_wget.py [options]",
+      "what": "Downloads the sample file with urllib and shows the bytes received.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "docopt",
+            "at": "examples/tqdm_wget.py:26"
+          }
+        ]
+      },
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "-e",
+            "."
+          ],
+          "declared_in": "Makefile:148"
+        }
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "starts",
+      "argv": [
+        "python",
+        "examples/7zx.py",
+        "<zipfiles>..."
+      ],
+      "declared_in": "examples/7zx.py:2",
+      "has": "7zx.py [--help | options] <zipfiles>...",
+      "what": "Meant to extract archives with 7-Zip and show one bar for each and one for the total.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "7z",
+            "at": "examples/7zx.py:50"
+          },
+          {
+            "name": "argopt",
+            "at": "examples/7zx.py:26"
+          }
+        ]
+      },
+      "platform": "unix",
+      "note": "It imports pty, which exists only on Unix. On Python 3 it stops at line 51: the output of 7z is bytes and the pattern RE_SCN is text.",
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "-e",
+            "."
+          ],
+          "declared_in": "Makefile:148"
+        }
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "starts",
+      "argv": [
+        "asv",
+        "preview"
+      ],
+      "declared_in": "Makefile:91",
+      "has": "asv preview",
+      "what": "Serves the published benchmark pages on a local web server (make viewasv).",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "asv",
+            "publish"
+          ],
+          "declared_in": "Makefile:90"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "asv",
+            "at": "Makefile:91"
+          }
+        ]
+      },
+      "also_in": [
+        "Makefile:89"
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "tests",
+      "argv": [
+        "make",
+        "testcoverage"
+      ],
+      "declared_in": "Makefile:66",
+      "has": "testcoverage:",
+      "what": "Runs the notebook and then every test except the performance ones, and fails under 80 % of coverage.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "pytest",
+      "scope": "unit",
+      "also_in": [
+        "Makefile:68",
+        "Makefile:69"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "-r",
+            ".meta/requirements-test.txt"
+          ],
+          "declared_in": "Makefile:152"
+        }
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "tests",
+      "argv": [
+        "make",
+        "alltests"
+      ],
+      "declared_in": "Makefile:36",
+      "has": "alltests:",
+      "what": "Runs the coverage and performance tests, the lint hooks and the regeneration of the documents.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "pytest",
+      "scope": "unit",
+      "also_in": [
+        "CONTRIBUTING.md:114"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "-r",
+            ".meta/requirements-test.txt"
+          ],
+          "declared_in": "Makefile:152"
+        }
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "tests",
+      "argv": [
+        "tox",
+        "--skip-missing-interpreters"
+      ],
+      "declared_in": "CONTRIBUTING.md:92",
+      "has": "tox --skip-missing-interpreters",
+      "what": "Runs every tox environment whose interpreter is installed, one after the other.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "pytest",
+      "scope": "unit",
+      "needs": {
+        "tools": [
+          {
+            "name": "tox",
+            "at": "CONTRIBUTING.md:85"
+          }
+        ]
+      },
+      "from_docs": true
+    },
+    {
+      "unit": "tqdm",
+      "kind": "tests",
+      "argv": [
+        "tox",
+        "-e",
+        "perf"
+      ],
+      "declared_in": "Makefile:52",
+      "has": "tox -e perf",
+      "what": "Runs the performance tests in their tox environment.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "pytest",
+      "scope": "unit",
+      "also_in": [
+        "pyproject.toml:194"
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "tests",
+      "argv": [
+        "python",
+        "-m",
+        "pytest",
+        "--cov=tqdm",
+        "--cov-report=",
+        "-k",
+        "not perf"
+      ],
+      "declared_in": "pyproject.toml:180",
+      "has": "-m pytest --cov=tqdm --cov-report= -k \"not perf\"",
+      "what": "Tests of each tox environment, without the performance ones.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "pytest",
+      "scope": "unit",
+      "note": "tox runs it with the interpreter and the dependencies of the environment."
+    },
+    {
+      "unit": "tqdm",
+      "kind": "tests",
+      "argv": [
+        "python",
+        "-m",
+        "pytest",
+        "--cov=tqdm",
+        "--cov-report=xml",
+        "--cov-report=term",
+        "--cov-append",
+        "-W=ignore",
+        "tests_notebook.ipynb",
+        "--nbval",
+        "--nbval-current-env",
+        "--nbval-sanitize-with=.meta/nbval.ini"
+      ],
+      "declared_in": "pyproject.toml:181",
+      "has": "tests_notebook.ipynb --nbval",
+      "what": "Executes the notebook in each tox environment and compares its outputs.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "pytest with nbval",
+      "scope": "integration"
+    },
+    {
+      "unit": "tqdm",
+      "kind": "tests",
+      "argv": [
+        "tox"
+      ],
+      "declared_in": ".github/workflows/check.yml:20",
+      "has": "run: tox",
+      "what": "Runs the tox environments check and perf, one for each job of the matrix. check builds the distributions, checks them with twine and parses the Makefile.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "pytest",
+      "scope": "unit",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "tox>=4",
+            "build"
+          ],
+          "declared_in": ".github/workflows/check.yml:19"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "TOXENV",
+            "at": ".github/workflows/check.yml:22"
+          }
+        ]
+      }
+    },
+    {
+      "unit": "tqdm",
+      "kind": "tests",
+      "argv": [
+        "pytest",
+        "-qq",
+        "-k=not slow",
+        "--cov=tqdm",
+        "--cov-fail-under=70"
+      ],
+      "declared_in": ".pre-commit-config.yaml:48",
+      "has": "-k=not slow",
+      "what": "Quick tests of the pre-commit hook, which fail under 70 % of coverage.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "pytest",
+      "scope": "unit",
+      "also_in": [
+        ".pre-commit-config.yaml:47"
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "tests",
+      "argv": [
+        "asv",
+        "continuous",
+        "--interleave-processes",
+        "--only-changed",
+        "-f",
+        "1.8",
+        "master",
+        "HEAD"
+      ],
+      "declared_in": ".github/workflows/check.yml:90",
+      "has": "asv continuous --interleave-processes --only-changed -f 1.8 master HEAD",
+      "what": "Benchmarks master and the change. The job fails when a result differs by more than 1.8 times.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "asv",
+      "scope": "integration",
+      "also_in": [
+        ".github/workflows/check.yml:91",
+        ".github/workflows/check.yml:93"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-U",
+            "virtualenv",
+            "asv"
+          ],
+          "declared_in": ".github/workflows/check.yml:78"
+        }
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "tests",
+      "argv": [
+        "asv",
+        "run",
+        "-j",
+        "8",
+        "--interleave-processes",
+        "--skip-existing",
+        "v3.2.0..HEAD"
+      ],
+      "declared_in": ".github/workflows/check.yml:56",
+      "has": "asv run -j 8 --interleave-processes --skip-existing v3.2.0..HEAD",
+      "what": "Benchmarks the commits since v3.2.0 that have no stored result, on tags and every week.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "asv",
+      "scope": "integration",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-U",
+            "virtualenv",
+            "asv"
+          ],
+          "declared_in": ".github/workflows/check.yml:44"
+        }
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "tests",
+      "argv": [
+        "make",
+        "testasv"
+      ],
+      "declared_in": "Makefile:79",
+      "has": "testasv:",
+      "what": "Benchmarks the last three commits and opens the results.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "asv",
+      "scope": "integration",
+      "also_in": [
+        "Makefile:81"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "asv",
+            "at": "Makefile:81"
+          }
+        ]
+      }
+    },
+    {
+      "unit": "tqdm",
+      "kind": "tests",
+      "argv": [
+        "make",
+        "testasvfull"
+      ],
+      "declared_in": "Makefile:84",
+      "has": "testasvfull:",
+      "what": "Benchmark commits since v1.0.0 without a stored result, then run make testasv.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "runner": "asv",
+      "scope": "integration",
+      "also_in": [
+        "Makefile:86",
+        "CONTRIBUTING.md:364"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "asv",
+            "at": "Makefile:86"
+          }
+        ]
+      }
+    },
+    {
+      "unit": "tqdm",
+      "kind": "builds",
+      "argv": [
+        "make",
+        "build"
+      ],
+      "declared_in": "Makefile:155",
+      "has": "build:",
+      "what": "Regenerates the README, the man page and the completion, builds the distributions and checks them with twine.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        "Makefile:156",
+        "Makefile:157",
+        "Makefile:158",
+        "Makefile:159",
+        "CONTRIBUTING.md:238"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            ".meta/requirements-build.txt"
+          ],
+          "declared_in": ".github/workflows/test.yml:81"
+        }
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "builds",
+      "argv": [
+        "python",
+        "-m",
+        "build",
+        "-w"
+      ],
+      "declared_in": ".github/workflows/check.yml:26",
+      "has": "python -m build -w",
+      "what": "Builds the wheel and fails when it reaches 100 kB. The wheel is not published.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/check.yml:29"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "tox>=4",
+            "build"
+          ],
+          "declared_in": ".github/workflows/check.yml:19"
+        }
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "builds",
+      "argv": [
+        "make",
+        "testsetup"
+      ],
+      "declared_in": "Makefile:57",
+      "has": "testsetup:",
+      "what": "Regenerates the README, the man page and the completion.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        "CONTRIBUTING.md:148"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "GNU Make",
+            "at": "Makefile:57"
+          },
+          {
+            "name": "pandoc",
+            "at": ".meta/mkdocs.py:96"
+          }
+        ]
+      }
+    },
+    {
+      "unit": "tqdm",
+      "kind": "builds",
+      "argv": [
+        "python",
+        ".meta/mkdocs.py"
+      ],
+      "declared_in": "Makefile:94",
+      "has": "python .meta/mkdocs.py",
+      "what": "Writes README.rst and the man page tqdm/tqdm.1. Without pandoc the man page is skipped.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        "Makefile:100",
+        ".pre-commit-config.yaml:34",
+        "Makefile:99"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "pandoc",
+            "at": ".meta/mkdocs.py:96"
+          }
+        ]
+      }
+    },
+    {
+      "unit": "tqdm",
+      "kind": "builds",
+      "argv": [
+        "python",
+        ".meta/mkcompletion.py"
+      ],
+      "declared_in": "Makefile:97",
+      "has": "python .meta/mkcompletion.py",
+      "what": "Writes the bash completion tqdm/completion.sh.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".pre-commit-config.yaml:41"
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "builds",
+      "argv": [
+        "python",
+        ".meta/mksnap.py"
+      ],
+      "declared_in": "Makefile:103",
+      "has": "python .meta/mksnap.py",
+      "what": "Writes snapcraft.yaml.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        "Makefile:102"
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "builds",
+      "argv": [
+        "make",
+        "-B",
+        "docker"
+      ],
+      "declared_in": "CONTRIBUTING.md:265",
+      "has": "make -B docker",
+      "what": "Builds the distributions, writes the Dockerfile and builds the image, tagged latest and with the version.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        "Makefile:171",
+        "Makefile:175",
+        "Makefile:176"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            ".meta/requirements-build.txt"
+          ],
+          "declared_in": ".github/workflows/test.yml:81"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "GNU Make",
+            "at": "Makefile:171"
+          },
+          {
+            "name": "docker",
+            "at": "Makefile:175"
+          }
+        ]
+      }
+    },
+    {
+      "unit": "tqdm",
+      "kind": "builds",
+      "argv": [
+        "make",
+        "snap"
+      ],
+      "declared_in": "Makefile:168",
+      "has": "snap:",
+      "what": "Writes snapcraft.yaml and builds the snap.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        "Makefile:170",
+        "CONTRIBUTING.md:275"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "GNU Make",
+            "at": "Makefile:168"
+          },
+          {
+            "name": "snapcraft",
+            "at": "Makefile:170"
+          }
+        ]
+      }
+    },
+    {
+      "unit": "tqdm",
+      "kind": "builds",
+      "argv": [],
+      "declared_in": ".github/workflows/test.yml:110",
+      "has": "snapcore/action-build@v1",
+      "what": "Builds the snap from the generated snapcraft.yaml.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "snapcore/action-build@v1",
+        "job": "deploy",
+        "step": 7
+      }
+    },
+    {
+      "unit": "tqdm",
+      "kind": "builds",
+      "argv": [
+        "asv",
+        "publish"
+      ],
+      "declared_in": "Makefile:90",
+      "has": "asv publish",
+      "what": "Writes the HTML pages of the stored benchmark results.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "asv",
+            "at": "Makefile:90"
+          }
+        ]
+      },
+      "also_in": [
+        "Makefile:89"
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "builds",
+      "argv": [
+        "asv",
+        "gh-pages",
+        "--no-push"
+      ],
+      "declared_in": ".github/workflows/check.yml:61",
+      "has": "asv gh-pages --no-push",
+      "what": "Writes the benchmark pages in the local gh-pages branch.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        "CONTRIBUTING.md:365"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-U",
+            "virtualenv",
+            "asv"
+          ],
+          "declared_in": ".github/workflows/check.yml:44"
+        }
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "builds",
+      "argv": [
+        "make",
+        "-C",
+        "docs",
+        "build"
+      ],
+      "declared_in": ".github/workflows/post-release.yml:40",
+      "has": "make -C docs build",
+      "what": "Builds the documentation site in the checkout of the tqdm.github.io repository.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-U",
+            "-r",
+            "./docs/requirements.txt"
+          ],
+          "declared_in": ".github/workflows/post-release.yml:27"
+        }
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "deploys",
+      "argv": [
+        "make",
+        "pypi"
+      ],
+      "declared_in": "Makefile:161",
+      "has": "pypi:",
+      "what": "Uploads the distributions of dist/ to PyPI with twine.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        "Makefile:162",
+        "CONTRIBUTING.md:248"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "build"
+          ],
+          "declared_in": "CONTRIBUTING.md:238"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "GNU Make",
+            "at": "Makefile:161"
+          },
+          {
+            "name": "twine",
+            "at": ".meta/requirements-build.txt:2"
+          }
+        ]
+      }
+    },
+    {
+      "unit": "tqdm",
+      "kind": "deploys",
+      "argv": [
+        "twine",
+        "upload",
+        "-s",
+        "-i",
+        "$(git config user.signingkey)",
+        "dist/tqdm-*"
+      ],
+      "declared_in": "CONTRIBUTING.md:348",
+      "has": "twine upload -s -i $(git config user.signingkey) dist/tqdm-*",
+      "what": "Uploads the distributions to PyPI, signed with the key of the maintainer.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "twine",
+            "at": ".meta/requirements-build.txt:2"
+          }
+        ]
+      },
+      "from_docs": true,
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "build"
+          ],
+          "declared_in": "CONTRIBUTING.md:345"
+        }
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "deploys",
+      "argv": [
+        "docker",
+        "push",
+        "tqdm/tqdm:$(docker run -i --rm tqdm/tqdm -v)"
+      ],
+      "declared_in": "CONTRIBUTING.md:268",
+      "has": "docker push tqdm/tqdm:$(docker run -i --rm tqdm/tqdm -v)",
+      "what": "Publishes the tag of the version, which the image itself prints.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        "CONTRIBUTING.md:352"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "-B",
+            "docker"
+          ],
+          "declared_in": "CONTRIBUTING.md:265"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "login"
+          ],
+          "declared_in": "CONTRIBUTING.md:266"
+        }
+      ],
+      "from_docs": true
+    },
+    {
+      "unit": "tqdm",
+      "kind": "deploys",
+      "argv": [
+        "snapcraft",
+        "push",
+        "tqdm*.snap",
+        "--release",
+        "stable"
+      ],
+      "declared_in": "CONTRIBUTING.md:277",
+      "has": "snapcraft push tqdm*.snap --release stable",
+      "what": "Publishes the snap in the stable channel.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        "CONTRIBUTING.md:355"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "snap"
+          ],
+          "declared_in": "CONTRIBUTING.md:275"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "snapcraft",
+            "login"
+          ],
+          "declared_in": "CONTRIBUTING.md:276"
+        }
+      ],
+      "from_docs": true
+    },
+    {
+      "unit": "tqdm",
+      "kind": "deploys",
+      "argv": [
+        "git",
+        "push",
+        "-f",
+        "origin",
+        "gh-pages:gh-pages"
+      ],
+      "declared_in": ".github/workflows/check.yml:62",
+      "has": "git push -f origin gh-pages:gh-pages",
+      "what": "Publishes the benchmark pages on tags and every week.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "asv",
+            "gh-pages",
+            "--no-push"
+          ],
+          "declared_in": ".github/workflows/check.yml:61"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/check.yml:38"
+          }
+        ]
+      }
+    },
+    {
+      "unit": "tqdm",
+      "kind": "deploys",
+      "argv": [
+        "git",
+        "push"
+      ],
+      "declared_in": ".github/workflows/post-release.yml:38",
+      "has": "git push",
+      "what": "Pushes the new release notes to the wiki repository, after its own make has written them.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        ".github/workflows/post-release.yml:35",
+        ".github/workflows/post-release.yml:36",
+        ".github/workflows/post-release.yml:37"
+      ],
+      "note": "It runs in the folder wiki, a checkout of the wiki repository made by the job."
+    },
+    {
+      "unit": "tqdm",
+      "kind": "deploys",
+      "argv": [],
+      "declared_in": ".github/workflows/post-release.yml:41",
+      "has": "casperdcl/push-dir@v1",
+      "what": "Publishes the built documentation site in the branch gh-pages.",
+      "source": "ci",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "casperdcl/push-dir@v1",
+        "job": "docs",
+        "step": 8
+      },
+      "also_in": [
+        ".github/workflows/post-release.yml:44",
+        ".github/workflows/post-release.yml:45"
+      ]
+    },
+    {
+      "unit": "tqdm",
+      "kind": "builds",
+      "argv": [
+        "make",
+        "all"
+      ],
+      "declared_in": "Makefile:42",
+      "has": "all:",
+      "what": "Runs make alltests, then make build.",
+      "source": "project",
+      "root": ".",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "also_in": [
+        "Makefile:43",
+        "Makefile:44"
+      ]
     }
   ],
   "environment": [
@@ -483,10 +2183,17 @@
       ],
       "read_in": [
         "tqdm/std.py:958",
-        "README.rst:351"
+        "tqdm/utils.py:50"
       ],
       "default_in": "tqdm/std.py:961",
-      "what": "Override the minimum time between progress refreshes in seconds."
+      "what": "Minimum time between two refreshes, in seconds. The README sets it to avoid long logs in CI.",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.rst:351",
+          "how": "literal"
+        }
+      ]
     },
     {
       "name": "TOX_SKIP_ENV",
@@ -507,7 +2214,7 @@
           "how": "literal"
         }
       ],
-      "what": "Excludes perf from the initial parallel tox invocation."
+      "what": "Leaves the perf environment out of the parallel run of make test."
     },
     {
       "name": "GPG_KEY",
@@ -526,14 +2233,21 @@
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Private key that signs the distributions."
     },
     {
       "name": "GH_TOKEN",
       "secret": true,
       "required": false,
       "units": [],
-      "read_in": ".github/workflows/test.yml:109",
+      "read_in": [
+        ".github/workflows/test.yml:107",
+        ".github/workflows/test.yml:76",
+        ".github/workflows/check.yml:38",
+        ".github/workflows/post-release.yml:21",
+        ".github/workflows/comment-bot.yml:14",
+        ".github/workflows/comment-bot.yml:17"
+      ],
       "default_in": null,
       "set_in": [
         {
@@ -545,7 +2259,7 @@
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "GitHub token that creates the release, checks out the sources and the site repository, pushes the benchmark pages and creates the tags asked in a comment. The checkouts of this repository and the comment bot fall back on the job token."
     },
     {
       "name": "SNAP_TOKEN",
@@ -564,7 +2278,7 @@
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Secret with the login of the Snap Store, given to the action as SNAPCRAFT_STORE_CREDENTIALS."
     },
     {
       "name": "DOCKER_PWD",
@@ -583,7 +2297,7 @@
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Password or token of the Docker Hub account."
     },
     {
       "name": "DOCKER_USR",
@@ -602,21 +2316,1038 @@
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "User name of the Docker Hub account."
+    },
+    {
+      "name": "TQDM_DESC",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/std.py:958",
+        "tqdm/utils.py:50"
+      ],
+      "default_in": "tqdm/std.py:960",
+      "what": "Text before the bar."
+    },
+    {
+      "name": "TQDM_TOTAL",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/std.py:958",
+        "tqdm/utils.py:50"
+      ],
+      "default_in": "tqdm/std.py:960",
+      "what": "Expected number of iterations."
+    },
+    {
+      "name": "TQDM_LEAVE",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/std.py:958",
+        "tqdm/utils.py:50"
+      ],
+      "default_in": "tqdm/std.py:960",
+      "what": "Keep the bar on screen after the end. Any text, even 0 or False, counts as true, because the value goes through bool()."
+    },
+    {
+      "name": "TQDM_NCOLS",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/std.py:958",
+        "tqdm/utils.py:50"
+      ],
+      "default_in": "tqdm/std.py:961",
+      "what": "Width of the bar, in columns."
+    },
+    {
+      "name": "TQDM_MAXINTERVAL",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/std.py:958",
+        "tqdm/utils.py:50"
+      ],
+      "default_in": "tqdm/std.py:961",
+      "what": "Longest time between two refreshes, in seconds, enforced by the monitor thread."
+    },
+    {
+      "name": "TQDM_MINITERS",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/std.py:958",
+        "tqdm/utils.py:50"
+      ],
+      "default_in": "tqdm/std.py:961",
+      "what": "Minimum number of iterations between two refreshes."
+    },
+    {
+      "name": "TQDM_ASCII",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/std.py:958",
+        "tqdm/utils.py:50"
+      ],
+      "default_in": "tqdm/std.py:962",
+      "what": "Characters of the bar, used in place of the Unicode blocks."
+    },
+    {
+      "name": "TQDM_DISABLE",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/std.py:958",
+        "tqdm/utils.py:50"
+      ],
+      "default_in": "tqdm/std.py:963",
+      "what": "Hide the bar. Any text, even 0 or False, counts as true, because the value goes through bool()."
+    },
+    {
+      "name": "TQDM_UNIT",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/std.py:958",
+        "tqdm/utils.py:50"
+      ],
+      "default_in": "tqdm/std.py:963",
+      "what": "Name of one iteration."
+    },
+    {
+      "name": "TQDM_UNIT_SCALE",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/std.py:958",
+        "tqdm/utils.py:50"
+      ],
+      "default_in": "tqdm/std.py:963",
+      "what": "Print the counts with metric prefixes. Any text, even 0 or False, counts as true, because the value goes through bool()."
+    },
+    {
+      "name": "TQDM_DYNAMIC_NCOLS",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/std.py:958",
+        "tqdm/utils.py:50"
+      ],
+      "default_in": "tqdm/std.py:963",
+      "what": "Follow the width of the terminal while it changes. Any text, even 0 or False, counts as true, because the value goes through bool()."
+    },
+    {
+      "name": "TQDM_SMOOTHING",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/std.py:958",
+        "tqdm/utils.py:50"
+      ],
+      "default_in": "tqdm/std.py:963",
+      "what": "Smoothing factor of the speed estimate, from 0 to 1."
+    },
+    {
+      "name": "TQDM_BAR_FORMAT",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/std.py:958",
+        "tqdm/utils.py:50"
+      ],
+      "default_in": "tqdm/std.py:964",
+      "what": "Template of the whole line."
+    },
+    {
+      "name": "TQDM_INITIAL",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/std.py:958",
+        "tqdm/utils.py:50"
+      ],
+      "default_in": "tqdm/std.py:964",
+      "what": "Starting count."
+    },
+    {
+      "name": "TQDM_POSITION",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/std.py:958",
+        "tqdm/utils.py:50"
+      ],
+      "default_in": "tqdm/std.py:964",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "README.rst:309",
+          "how": "literal"
+        }
+      ],
+      "what": "Line of the bar. The README suggests -1 for consoles without carriage return."
+    },
+    {
+      "name": "TQDM_UNIT_DIVISOR",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/std.py:958",
+        "tqdm/utils.py:50"
+      ],
+      "default_in": "tqdm/std.py:964",
+      "what": "Divisor of the metric prefixes, 1000 or 1024."
+    },
+    {
+      "name": "TQDM_WRITE_BYTES",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/std.py:958",
+        "tqdm/utils.py:50"
+      ],
+      "default_in": "tqdm/std.py:965",
+      "what": "Write bytes instead of text to the output file. Any text, even 0 or False, counts as true, because the value goes through bool()."
+    },
+    {
+      "name": "TQDM_NROWS",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/std.py:958",
+        "tqdm/utils.py:50"
+      ],
+      "default_in": "tqdm/std.py:965",
+      "what": "Number of screen rows for nested bars."
+    },
+    {
+      "name": "TQDM_COLOUR",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/std.py:958",
+        "tqdm/utils.py:50"
+      ],
+      "default_in": "tqdm/std.py:965",
+      "what": "Colour of the bar."
+    },
+    {
+      "name": "TQDM_DELAY",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/std.py:958",
+        "tqdm/utils.py:50"
+      ],
+      "default_in": "tqdm/std.py:965",
+      "what": "Seconds to wait before the bar appears."
+    },
+    {
+      "name": "TQDM_SLACK_TOKEN",
+      "units": [
+        "tqdm"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/contrib/slack.py:71",
+        "tqdm/contrib/bells.py:17",
+        "tqdm/utils.py:50"
+      ],
+      "default_in": null,
+      "what": "Token of the Slack bot. TQDM_TOKEN is read too, for every chat reporter."
+    },
+    {
+      "name": "TQDM_SLACK_CHANNEL",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/contrib/slack.py:71",
+        "tqdm/contrib/bells.py:17",
+        "tqdm/utils.py:50"
+      ],
+      "default_in": null,
+      "what": "Slack channel that receives the message. TQDM_CHANNEL is read too."
+    },
+    {
+      "name": "TQDM_TELEGRAM_TOKEN",
+      "units": [
+        "tqdm"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/contrib/telegram.py:107",
+        "tqdm/contrib/bells.py:19",
+        "tqdm/utils.py:50"
+      ],
+      "default_in": null,
+      "what": "Token of the Telegram bot. TQDM_TOKEN is read too, for every chat reporter."
+    },
+    {
+      "name": "TQDM_TELEGRAM_CHAT_ID",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/contrib/telegram.py:107",
+        "tqdm/contrib/bells.py:19",
+        "tqdm/utils.py:50"
+      ],
+      "default_in": null,
+      "what": "Telegram chat that receives the message. TQDM_CHAT_ID is read too."
+    },
+    {
+      "name": "TQDM_DISCORD_TOKEN",
+      "units": [
+        "tqdm"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/contrib/discord.py:110",
+        "tqdm/contrib/bells.py:21",
+        "tqdm/utils.py:50"
+      ],
+      "default_in": null,
+      "what": "Token of the Discord bot. TQDM_TOKEN is read too, for every chat reporter."
+    },
+    {
+      "name": "TQDM_DISCORD_CHANNEL_ID",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/contrib/discord.py:110",
+        "tqdm/contrib/bells.py:21",
+        "tqdm/utils.py:50"
+      ],
+      "default_in": null,
+      "what": "Discord channel that receives the message. TQDM_CHANNEL_ID is read too."
+    },
+    {
+      "name": "QT_API",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "tqdm/autonotebook.py:15"
+      ],
+      "default_in": null,
+      "what": "When it is set, with any value, tqdm.autonotebook uses the console bar. Every variable that starts with SPYDER has the same effect."
+    },
+    {
+      "name": "TOXENV",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "pyproject.toml:164",
+        "pyproject.toml:168"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/check.yml:22",
+          "how": "variable"
+        }
+      ],
+      "what": "tox environment of the check job, check or perf. The Codecov client also sends it with the coverage."
+    },
+    {
+      "name": "COVERALLS_FLAG_NAME",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "pyproject.toml:168"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:39",
+          "how": "variable"
+        }
+      ],
+      "what": "Name of the coverage report of one job of the matrix."
+    },
+    {
+      "name": "COVERALLS_PARALLEL",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "pyproject.toml:168"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:40",
+          "how": "literal"
+        }
+      ],
+      "what": "Tells Coveralls to wait for the reports of all the jobs."
+    },
+    {
+      "name": "COVERALLS_SERVICE_NAME",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "pyproject.toml:168"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:41",
+          "how": "literal"
+        }
+      ],
+      "what": "CI service that sends the report."
+    },
+    {
+      "name": "COVERALLS_REPO_TOKEN",
+      "units": [
+        "tqdm"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "pyproject.toml:168"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:43",
+          "how": "secret"
+        }
+      ],
+      "what": "Token of the Coveralls upload, taken from the job's GitHub token."
+    },
+    {
+      "name": "CODACY_PROJECT_TOKEN",
+      "units": [
+        "tqdm"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "pyproject.toml:168"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:45",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:66",
+          "how": "secret"
+        }
+      ],
+      "what": "Token of the Codacy coverage upload."
+    },
+    {
+      "name": "CODECOV_TOKEN",
+      "units": [
+        "tqdm"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "pyproject.toml:168"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:46",
+          "how": "secret"
+        }
+      ],
+      "what": "Token of the Codecov upload."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "units": [
+        "tqdm"
+      ],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "pyproject.toml:168",
+        ".github/workflows/test.yml:58"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:44",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:60",
+          "how": "secret"
+        }
+      ],
+      "what": "Token of the job, read by the Coveralls client to close the parallel report."
+    },
+    {
+      "name": "SNAPCRAFT_STORE_CREDENTIALS",
+      "units": [],
+      "secret": true,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/test.yml:113"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test.yml:118",
+          "how": "secret"
+        }
+      ],
+      "what": "Login of the Snap Store, taken from the secret SNAP_TOKEN."
+    },
+    {
+      "name": "GIT_AUTHOR_NAME",
+      "units": [],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/check.yml:60",
+        ".github/workflows/post-release.yml:29"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/check.yml:64",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/post-release.yml:31",
+          "how": "variable"
+        }
+      ],
+      "what": "Name git signs the commits of the benchmark pages and of the wiki with."
+    },
+    {
+      "name": "GIT_AUTHOR_EMAIL",
+      "units": [],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/check.yml:59",
+        ".github/workflows/post-release.yml:28"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/check.yml:65",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/post-release.yml:32",
+          "how": "variable"
+        }
+      ],
+      "what": "Address git signs the commits of the benchmark pages and of the wiki with."
+    },
+    {
+      "name": "SNAPCRAFT_PART_BUILD",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".meta/mksnap.py:57"
+      ],
+      "default_in": null,
+      "what": "Build folder of the snap part. snapcraft sets it."
+    },
+    {
+      "name": "SNAPCRAFT_PART_INSTALL",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".meta/mksnap.py:57"
+      ],
+      "default_in": null,
+      "what": "Install folder of the snap part, where the completion is copied. snapcraft sets it."
+    },
+    {
+      "name": "GITHUB_REF",
+      "units": [],
+      "secret": false,
+      "required": true,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/test.yml:92",
+        ".github/workflows/test.yml:93",
+        ".github/workflows/test.yml:95",
+        ".github/workflows/test.yml:98",
+        ".github/workflows/test.yml:106",
+        ".github/workflows/post-release.yml:37"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Pushed branch or tag, set by GitHub Actions. It chooses the image tags, the snap channels, the release name and the text of the wiki commit."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "units": [],
+      "secret": false,
+      "required": true,
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/test.yml:93",
+        ".github/workflows/test.yml:94",
+        ".github/workflows/test.yml:96",
+        ".github/workflows/test.yml:97",
+        ".github/workflows/test.yml:99",
+        ".github/workflows/test.yml:100"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the step outputs, set by GitHub Actions. The release job writes the image tags and the snap channels in it."
+    },
+    {
+      "name": "GITHUB_PATH",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": true,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/test.yml:34"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the folders added to the path, set by GitHub Actions. The test job adds the folder of the Codacy reporter."
+    },
+    {
+      "name": "GITHUB_STEP_SUMMARY",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": true,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/check.yml:92"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the job summary, set by GitHub Actions. The branch benchmark writes the changed results in it."
+    },
+    {
+      "name": "HOME",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": true,
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/test.yml:31",
+        ".github/workflows/test.yml:32",
+        ".github/workflows/test.yml:33",
+        ".github/workflows/test.yml:34",
+        "pyproject.toml:168"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "what": "Home folder of the runner. The test job keeps the Codacy reporter in its bin folder, and tox passes the variable to the tests."
+    },
+    {
+      "name": "CI",
+      "units": [
+        "tqdm"
+      ],
+      "secret": false,
+      "required": false,
+      "read_in": "pyproject.toml:168",
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "tests"
+      ],
+      "what": "Tox passes CI through to the test environment when it is available."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": null,
+      "unit": null,
+      "external": "Slack",
+      "method": "token",
+      "at": "tqdm/contrib/slack.py:77",
+      "has": "TQDM_SLACK_TOKEN",
+      "checked_at": "tqdm/contrib/slack.py:31",
+      "account": {
+        "from": "external",
+        "env": [
+          "TQDM_SLACK_TOKEN"
+        ],
+        "at": "tqdm/contrib/slack.py:77"
+      },
+      "needed_for": [
+        "Report progress to Slack"
+      ],
+      "what": "Token of a Slack bot that the user creates. The argument token replaces the variable."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "Telegram",
+      "method": "token",
+      "at": "tqdm/contrib/telegram.py:113",
+      "has": "TQDM_TELEGRAM_TOKEN",
+      "checked_at": "tqdm/contrib/telegram.py:42",
+      "account": {
+        "from": "external",
+        "env": [
+          "TQDM_TELEGRAM_TOKEN"
+        ],
+        "at": "tqdm/contrib/telegram.py:113"
+      },
+      "needed_for": [
+        "Report progress to Telegram"
+      ],
+      "what": "Token of a Telegram bot that the user creates. The argument token replaces the variable."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "Discord",
+      "method": "token",
+      "at": "tqdm/contrib/discord.py:116",
+      "has": "TQDM_DISCORD_TOKEN",
+      "checked_at": "tqdm/contrib/discord.py:47",
+      "account": {
+        "from": "external",
+        "env": [
+          "TQDM_DISCORD_TOKEN"
+        ],
+        "at": "tqdm/contrib/discord.py:116"
+      },
+      "needed_for": [
+        "Report progress to Discord"
+      ],
+      "what": "Token of a Discord bot that the user creates. The argument token replaces the variable."
+    }
+  ],
   "gaps": [
     {
       "class": "no_login",
-      "what": "Account for core CLI or Python API",
-      "why": "The stream filter and progress meter run locally. Optional notification integrations are independent."
+      "what": "Account for the command and for the Python library",
+      "why": "tqdm runs locally and asks for no account. Only the Slack, Telegram and Discord reporters need a token, listed among the logins."
     },
     {
       "class": "no_debug",
       "unit": "tqdm",
-      "what": "Repository debug launcher",
-      "why": "The Makefile declares a command help target and test harnesses."
+      "what": "Debug configuration in the repository",
+      "why": "There is no .vscode, .idea, .run or launch file, and no Makefile target, tox environment or guide that starts a debugger. The command only has --log DEBUG (tqdm/cli.py:166), which prints its own log."
+    },
+    {
+      "class": "other_kind",
+      "what": "Lint, format and hygiene commands",
+      "why": "make flake8 (Makefile:46), the hooks of .pre-commit-config.yaml, twine check (Makefile:159) and make help or pymake -h (Makefile:34, pyproject.toml:204) check files. The clean targets (Makefile:111-136) delete build files. None starts, builds, tests or publishes the package."
+    },
+    {
+      "class": "other_kind",
+      "what": "Tag of a version, pushed by hand or created from a comment",
+      "why": "git push --tags (CONTRIBUTING.md:343) and the comment bot (.github/workflows/comment-bot.yml:15), which answers /tag, only put a git tag on GitHub. They publish nothing by themselves. The tag starts the release job of test.yml, whose publications are listed."
+    },
+    {
+      "class": "other_kind",
+      "what": "End of the parallel coverage reports",
+      "why": "coveralls --finish and codacy final (.github/workflows/test.yml:58 and 64) close the reports of the matrix on the external services."
+    },
+    {
+      "class": "no_unit_tests",
+      "unit": "tqdm",
+      "what": "Tests of the Slack, Telegram and Discord reporters, of bells and of the background sender",
+      "why": "No file in tests/ names them, and pyproject.toml:125-130 leaves them out of the coverage."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "tqdm",
+      "what": "Tests that open the Matplotlib and Tk windows",
+      "why": "tests/tests_gui.py and tests/tests_tk.py only import the module. The notebook widget is tested by executing the notebook with nbval."
+    },
+    {
+      "class": "not_established",
+      "what": "make pypimeta",
+      "why": "CONTRIBUTING.md:155 and 287 name this target to upload only the metadata. The Makefile does not define it, so the command fails."
+    },
+    {
+      "class": "not_established",
+      "what": "Use of PYVER and PLATFORM",
+      "why": "The test workflow sets them (.github/workflows/test.yml:37-38). No file of the repository reads them and pyproject.toml:168 does not pass them to the tox environments."
+    },
+    {
+      "class": "not_established",
+      "what": "Repository that casperdcl/push-dir pushes to",
+      "why": "post-release.yml:41-48 gives the folder and the branch, not the repository. The action's code is outside the repository."
+    },
+    {
+      "class": "outside_repository",
+      "what": "Makefiles of the wiki, the site and the conda feedstock",
+      "why": "post-release.yml runs make in the wiki checkout (line 36) and make -C docs build (line 40). Both Makefiles, and make deploy of CONTRIBUTING.md:361, are in other repositories, cloned by make submodules."
+    },
+    {
+      "class": "external_account_required",
+      "what": "Bots of Slack, Telegram and Discord",
+      "why": "Each reporter needs a bot created on the service and its destination. The repository holds no test account."
+    },
+    {
+      "class": "external_account_required",
+      "what": "Publication accounts",
+      "why": "Docker Hub, the Snap Store, the signature and the GitHub release use credentials of the maintainers, kept as repository secrets. PyPI gets none: test.yml:70-71 gives the job the environment pypi and id-token: write, and the matching trust is set on PyPI, outside the repository."
+    },
+    {
+      "class": "port_not_declared",
+      "what": "Port of asv preview",
+      "why": "Makefile:91 starts the server without a port, and asv.conf.json declares none. The port is the choice of asv."
+    },
+    {
+      "class": "not_established",
+      "what": "Commands of the other eight examples and of DEMO.ipynb",
+      "why": "async_coroutines, coroutine_pipe, include_no_requirements, pandas_progress_apply, parallel_bars, redirect_print, simple_examples and wrapping_generators of examples/ hold no usage line, and no Makefile target, workflow or guide runs them. The README only links DEMO.ipynb on Binder and Colab (lines 734 and 1513)."
+    },
+    {
+      "class": "not_established",
+      "what": "Variables of the TQDM_ and SPYDER prefixes without an entry",
+      "why": "tqdm/utils.py:50 accepts any TQDM_ variable named as a parameter of the bar. TQDM_ITERABLE, TQDM_FILE, TQDM_POSTFIX, TQDM_LOCK_ARGS and TQDM_GUI are therefore read too, but a text has no use for these parameters and no document names them. tqdm/autonotebook.py:15 looks for any name that starts with SPYDER and names none."
     }
   ]
 }

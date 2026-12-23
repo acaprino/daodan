@@ -3,12 +3,12 @@
   "root": "k9s",
   "scope": "sistema",
   "commit": "a54dd89573168e82e0746048ffbce06221941f49",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "K9s",
       "type": "applicazione",
-      "what": "Go terminal application for viewing Kubernetes clusters.",
+      "what": "Go terminal application to navigate, observe and manage the resources of Kubernetes clusters.",
       "proof": [
         {
           "at": "cmd/root.go:32",
@@ -22,11 +22,11 @@
     {
       "name": "Terminal operator",
       "type": "attore",
-      "what": "Terminal user opens a K9s session against an authorized Kubernetes context.",
+      "what": "Person who runs k9s in a terminal against a Kubernetes context and works with the keyboard.",
       "proof": [
         {
-          "at": "cmd/root.go:269",
-          "has": "\"readonly\""
+          "at": "cmd/root.go:32",
+          "has": "K9s is a CLI to view and manage your Kubernetes clusters."
         }
       ],
       "position": "external"
@@ -34,7 +34,7 @@
     {
       "name": "Cobra startup",
       "type": "funzionalità",
-      "what": "Root command reads options, initializes the app paths and connection, and starts the terminal session.",
+      "what": "Root command and the version and info subcommands. It reads the flags, prepares the K9s folders and the log file, loads the settings, opens the connection and starts the terminal session.",
       "proof": [
         {
           "at": "cmd/root.go:46",
@@ -62,7 +62,7 @@
     {
       "name": "Settings loader",
       "type": "funzionalità",
-      "what": "Loads global and per-context view settings and validates the main config YAML against the embedded schema.",
+      "what": "Loads the global and per-context settings, applies the command line flags and validates the YAML against embedded JSON schemas.",
       "proof": [
         {
           "at": "internal/config/config.go:282",
@@ -77,7 +77,7 @@
     {
       "name": "Local K9s configuration",
       "type": "filesystem",
-      "what": "Persistent K9s global and per-context YAML settings, independent from Kubernetes credentials.",
+      "what": "YAML files of K9s in its configuration and data folders: global settings, one file per cluster and context, aliases, views, jumps, hotkeys, plugins and skins. They hold no Kubernetes credentials.",
       "proof": [
         {
           "at": "internal/config/config.go:324",
@@ -92,7 +92,7 @@
     {
       "name": "User-provided Kubernetes configuration",
       "type": "filesystem",
-      "what": "User-provided Kubernetes connection and identity configuration selected using client-go loader flags.",
+      "what": "The kubeconfig the person already has: clusters, contexts, namespaces and identities, chosen with the client-go loader and flags. K9s changes it when a context is renamed or deleted, not when it is switched.",
       "proof": [
         {
           "at": "internal/client/config.go:100",
@@ -104,7 +104,7 @@
     {
       "name": "Context selection",
       "type": "funzionalità",
-      "what": "Switches to an existing context, restores its namespace and view settings, and initializes resource watching for the active context.",
+      "what": "Lists, switches, renames and deletes the kubeconfig contexts and switches the active namespace. It restores the settings and the view of the chosen context.",
       "proof": [
         {
           "at": "internal/view/app.go:469",
@@ -120,7 +120,7 @@
     {
       "name": "Kubernetes client",
       "type": "funzionalità",
-      "what": "Constructs typed and dynamic clients and a cached discovery client using the active Kubernetes configuration.",
+      "what": "Builds the typed, dynamic, metrics and cached discovery clients from the active kubeconfig, checks the connection and asks the server which actions the person may perform.",
       "proof": [
         {
           "at": "internal/client/client.go:530",
@@ -135,7 +135,7 @@
     {
       "name": "Kubernetes API server",
       "type": "servizio o API",
-      "what": "External Kubernetes API supplies discovery metadata and current resource objects.",
+      "what": "API of the cluster selected in the kubeconfig. It provides discovery, resource objects, logs, access reviews and, when metrics-server is installed, CPU and memory measurements.",
       "proof": [
         {
           "at": "internal/client/client.go:630",
@@ -143,14 +143,15 @@
         }
       ],
       "position": "external",
-      "family": "piattaforma di integrazione",
-      "role": "Discover, list and watch resources for the active authorized context",
-      "mode": "Kubernetes API through client-go"
+      "family": "provider",
+      "role": "Holds the cluster that K9s shows and changes, and authorizes every request with the identity of the kubeconfig",
+      "mode": "Kubernetes API through client-go, streaming for logs and port-forwards",
+      "registry": "kubernetes"
     },
     {
       "name": "Resource informer cache",
       "type": "funzionalità",
-      "what": "Namespace-scoped client-go dynamic shared informers populate the local resource cache.",
+      "what": "Dynamic shared informers of client-go, one factory per namespace, that keep a local copy of the resources in memory. It also keeps the list of the open port-forwards.",
       "proof": [
         {
           "at": "internal/watch/factory.go:299",
@@ -165,7 +166,7 @@
     {
       "name": "Resource table",
       "type": "schermata",
-      "what": "Displays namespace-filtered resource tables refreshed by the model. Read-only mode still provides resource descriptions.",
+      "what": "Table of a resource type in a namespace. The model refreshes it on a timer. Its keys open, describe, edit, delete, filter, copy and save. Read-only mode removes the keys marked as dangerous.",
       "proof": [
         {
           "at": "internal/view/browser.go:99",
@@ -198,7 +199,7 @@
     {
       "name": "Build and release recipes",
       "type": "funzionalità",
-      "what": "Makefile builds the local binary. Dockerfile builds the container image, and GoReleaser configures release archives.",
+      "what": "Make targets for tests, lint, local binary and images, and the GoReleaser configuration of archives, Linux packages, bill of materials and Homebrew formula.",
       "proof": [
         {
           "at": "Makefile:38",
@@ -207,7 +208,6 @@
       ],
       "members": [
         "Makefile",
-        "Dockerfile",
         ".goreleaser.yml"
       ],
       "inside": "K9s"
@@ -215,7 +215,7 @@
     {
       "name": "Go test suite",
       "type": "funzionalità",
-      "what": "Go tests use fake clients, an in-process HTTP server and a generated temporary kubeconfig to cover client and context behavior.",
+      "what": "221 Go test files run by one command. The node lists the three that exercise the command line, the context switch against a server started in the test and the cold informer cache.",
       "proof": [
         {
           "at": "internal/client/switch_context_test.go:100",
@@ -232,7 +232,7 @@
     {
       "name": "Github Actions",
       "type": "servizio o API",
-      "what": "Runs the pinned Go toolchain and Make test target on the Ubuntu GitHub-hosted runner.",
+      "what": "Runs the test, lint, image tagging and stale issue workflows on hosted Ubuntu runners.",
       "proof": [
         {
           "at": ".github/workflows/test.yml:31",
@@ -242,8 +242,740 @@
       "position": "external",
       "registry": "github.actions",
       "family": "provider",
-      "role": "CI testing and linting",
-      "mode": "GitHub Actions workflow"
+      "role": "Runs the tests, the linter and the repository maintenance jobs",
+      "mode": "Workflows under .github/workflows"
+    },
+    {
+      "name": "Command interpreter",
+      "type": "funzionalità",
+      "what": "Prompt opened with the colon key. It resolves aliases, contexts, namespaces, filters and special commands and opens the matching view.",
+      "proof": [
+        {
+          "at": "internal/view/command.go:241",
+          "has": "c.exec(p, gvr, co, clearStack, pushCmd)"
+        }
+      ],
+      "members": [
+        "internal/view/command.go",
+        "internal/view/cmd",
+        "internal/config/alias.go",
+        "internal/dao/alias.go",
+        "internal/model/fish_buff.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Cluster status monitor",
+      "type": "funzionalità",
+      "what": "Periodic check of the connection and header with cluster, user, versions, CPU and memory. It also looks for a newer K9s release.",
+      "proof": [
+        {
+          "at": "internal/model/cluster_info.go:142",
+          "has": "c.cluster.Metrics(ctx, &mx)"
+        }
+      ],
+      "members": [
+        "internal/model/cluster_info.go",
+        "internal/model/cluster.go",
+        "internal/view/cluster_info.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Resource accessors",
+      "type": "funzionalità",
+      "what": "One accessor per resource type with the operations it supports: list, get, describe, delete, scale, restart, logs. Types without their own accessor use the generic dynamic one.",
+      "proof": [
+        {
+          "at": "internal/dao/generic.go:60",
+          "has": "List(ctx"
+        }
+      ],
+      "members": [
+        "internal/dao"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Resource text view",
+      "type": "schermata",
+      "what": "Scrollable text of a resource, as YAML or as a kubectl style description, with search, copy, save and optional refresh.",
+      "proof": [
+        {
+          "at": "internal/view/live_view.go:239",
+          "has": "v.model.Watch(ctx)"
+        }
+      ],
+      "members": [
+        "internal/view/live_view.go",
+        "internal/view/details.go",
+        "internal/view/yaml.go",
+        "internal/model/yaml.go",
+        "internal/model/describe.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Log view",
+      "type": "schermata",
+      "what": "Live logs of one or more containers, with previous logs, time range, filter, marks, copy and save.",
+      "proof": [
+        {
+          "at": "internal/view/log.go:227",
+          "has": "l.model.Start(l.getContext())"
+        }
+      ],
+      "members": [
+        "internal/view/log.go",
+        "internal/view/logs_extender.go",
+        "internal/model/log.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "kubectl and shell launcher",
+      "type": "funzionalità",
+      "what": "Suspends the terminal interface and runs kubectl, an editor or a plugin command as a child process. It also creates the pod used for a node shell.",
+      "proof": [
+        {
+          "at": "internal/view/exec.go:211",
+          "has": "exec.CommandContext(ctx, opts.binary, opts.args...)"
+        }
+      ],
+      "members": [
+        "internal/view/exec.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Pod actions",
+      "type": "funzionalità",
+      "what": "Pod and container keys: kill, shell, attach, file transfer, sanitize and jump to the node.",
+      "proof": [
+        {
+          "at": "internal/view/pod.go:211",
+          "has": "nuker.Delete(context.Background(), path, nil, dao.NowGrace)"
+        }
+      ],
+      "members": [
+        "internal/view/pod.go",
+        "internal/view/container.go",
+        "internal/view/picker.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Node actions",
+      "type": "funzionalità",
+      "what": "Node keys: cordon, uncordon, drain, shell and YAML.",
+      "proof": [
+        {
+          "at": "internal/view/node.go:168",
+          "has": "m.ToggleCordon(s, cordon)"
+        }
+      ],
+      "members": [
+        "internal/view/node.go",
+        "internal/view/drain_dialog.go",
+        "internal/dao/node.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Workload actions",
+      "type": "funzionalità",
+      "what": "Keys that change workloads: scale, restart, set image, roll back a ReplicaSet, trigger and suspend a CronJob.",
+      "proof": [
+        {
+          "at": "internal/view/scale_extender.go:183",
+          "has": "s.scale(ctx, fqn, int32(count))"
+        }
+      ],
+      "members": [
+        "internal/view/scale_extender.go",
+        "internal/view/restart_extender.go",
+        "internal/view/image_extender.go",
+        "internal/view/rs.go",
+        "internal/view/cronjob.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Port-forward manager",
+      "type": "funzionalità",
+      "what": "Opens, lists and closes tunnels from local ports to pod ports, also from annotations on the pod.",
+      "proof": [
+        {
+          "at": "internal/dao/port_forwarder.go:210",
+          "has": "portforward.NewOnAddresses("
+        }
+      ],
+      "members": [
+        "internal/dao/port_forwarder.go",
+        "internal/dao/port_forward.go",
+        "internal/view/pf.go",
+        "internal/view/pf_extender.go",
+        "internal/view/pf_dialog.go",
+        "internal/port"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Benchmark runner",
+      "type": "funzionalità",
+      "what": "HTTP load test, based on the hey library, against a port-forward or an exposed service.",
+      "proof": [
+        {
+          "at": "internal/perf/benchmark.go:117",
+          "has": "b.worker.Run()"
+        }
+      ],
+      "members": [
+        "internal/perf",
+        "internal/view/svc.go",
+        "internal/view/benchmark.go",
+        "internal/render/benchmark.go",
+        "internal/config/benchmark.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Benchmark reports",
+      "type": "filesystem",
+      "what": "Text reports of the load tests, in a folder per cluster and context.",
+      "proof": [
+        {
+          "at": "internal/perf/benchmark.go:140",
+          "has": "os.Create(bf)"
+        }
+      ],
+      "members": [
+        "internal/dao/benchmark.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Helm releases view",
+      "type": "schermata",
+      "what": "Lists the Helm releases of the namespace and their history, shows values and manifests, rolls back and uninstalls.",
+      "proof": [
+        {
+          "at": "internal/dao/helm_chart.go:44",
+          "has": "list.Run()"
+        }
+      ],
+      "members": [
+        "internal/view/helm_chart.go",
+        "internal/view/helm_history.go",
+        "internal/dao/helm_chart.go",
+        "internal/dao/helm_history.go",
+        "internal/model/rev_values.go",
+        "internal/model/values.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Image vulnerability scan",
+      "type": "funzionalità",
+      "what": "Optional scan of the container images shown in the workload tables. It uses Syft and Grype as libraries, inside the K9s process.",
+      "proof": [
+        {
+          "at": "internal/vul/scanner.go:204",
+          "has": "v.FindMatches(packages, pkgContext)"
+        }
+      ],
+      "members": [
+        "internal/vul",
+        "internal/view/img_scan.go",
+        "internal/view/vul_extender.go",
+        "internal/dao/img_scan.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Pulses dashboard",
+      "type": "schermata",
+      "what": "Charts with the health counts of the main resource types and, when metrics are available, the CPU and memory of the cluster over time.",
+      "proof": [
+        {
+          "at": "internal/view/pulse.go:313",
+          "has": "p.model.Watch(ctx)"
+        }
+      ],
+      "members": [
+        "internal/view/pulse.go",
+        "internal/model/pulse.go",
+        "internal/model/pulse_health.go",
+        "internal/dao/pulse.go",
+        "internal/dao/recorder.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Xray tree",
+      "type": "schermata",
+      "what": "Tree of a resource type with the objects it depends on, for example deployment, pods, containers, secrets and volumes.",
+      "proof": [
+        {
+          "at": "internal/view/xray.go:666",
+          "has": "x.model.Watch(ctx)"
+        }
+      ],
+      "members": [
+        "internal/view/xray.go",
+        "internal/model/tree.go",
+        "internal/xray"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "RBAC policy view",
+      "type": "schermata",
+      "what": "Rules granted to a user, a group, a service account or a role, gathered from the bindings of the cluster.",
+      "proof": [
+        {
+          "at": "internal/view/policy.go:31",
+          "has": "NewBrowser(client.PolGVR)"
+        }
+      ],
+      "members": [
+        "internal/view/policy.go",
+        "internal/view/rbac.go",
+        "internal/view/user.go",
+        "internal/view/group.go",
+        "internal/dao/rbac_policy.go",
+        "internal/dao/rbac.go",
+        "internal/dao/rbac_subject.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Reference finder",
+      "type": "funzionalità",
+      "what": "Finds which objects use a config map, a secret, a volume claim, a priority class or a service account, and jumps to the owner of an object.",
+      "proof": [
+        {
+          "at": "internal/dao/cluster.go:79",
+          "has": "s.Scan(ctx, rgvr, fqn, wait)"
+        }
+      ],
+      "members": [
+        "internal/view/cm.go",
+        "internal/view/reference.go",
+        "internal/view/owner_extender.go",
+        "internal/dao/cluster.go",
+        "internal/dao/reference.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Workloads view",
+      "type": "schermata",
+      "what": "One table with pods, services and the four workload controllers, with their readiness.",
+      "proof": [
+        {
+          "at": "internal/dao/workload.go:98",
+          "has": "range resList"
+        }
+      ],
+      "members": [
+        "internal/view/workload.go",
+        "internal/dao/workload.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Manifest directory view",
+      "type": "schermata",
+      "what": "Browses a local folder of manifests and applies, deletes or edits the selected file or folder.",
+      "proof": [
+        {
+          "at": "internal/view/dir.go:222",
+          "has": "runKu(context.Background(), d.App()"
+        }
+      ],
+      "members": [
+        "internal/view/dir.go",
+        "internal/dao/dir.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Plugins, hotkeys and custom jumps",
+      "type": "funzionalità",
+      "what": "Extensions written by the person in YAML: commands bound to a key, shortcuts to a view and jumps from one resource to another.",
+      "proof": [
+        {
+          "at": "internal/view/actions.go:168",
+          "has": "pluginAction(r, &plugin)"
+        }
+      ],
+      "members": [
+        "internal/view/actions.go",
+        "internal/view/custom_jump.go",
+        "internal/view/env.go",
+        "internal/config/plugin.go",
+        "internal/config/hotkey.go",
+        "internal/config/jumps.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Appearance and views watcher",
+      "type": "funzionalità",
+      "what": "Loads the skin, the custom views and the custom jumps. With the reactive setting on, off by default, it also watches these files and the settings and applies a change without a restart.",
+      "proof": [
+        {
+          "at": "internal/ui/config.go:234",
+          "has": "w.Add(config.AppConfigFile)"
+        }
+      ],
+      "members": [
+        "internal/ui/config.go",
+        "internal/config/styles.go",
+        "internal/config/views.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Clipboard writer",
+      "type": "funzionalità",
+      "what": "Copies text with the clipboard of the system or, in a remote session, with an OSC 52 terminal sequence.",
+      "proof": [
+        {
+          "at": "internal/view/clipboard.go:32",
+          "has": "func clipboardWrite(text string) error"
+        }
+      ],
+      "members": [
+        "internal/view/clipboard.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Secret decoder",
+      "type": "funzionalità",
+      "what": "Shows the values of a Kubernetes secret decoded from base64, on request.",
+      "proof": [
+        {
+          "at": "internal/view/secret.go:53",
+          "has": "dao.ExtractSecrets(o)"
+        }
+      ],
+      "members": [
+        "internal/view/secret.go",
+        "internal/dao/secret.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Screen dumps",
+      "type": "filesystem",
+      "what": "Files saved with Ctrl-S from tables, logs and text views, in a folder per cluster and context.",
+      "proof": [
+        {
+          "at": "internal/view/table_helper.go:58",
+          "has": "os.OpenFile(fPath, mod, 0600)"
+        }
+      ],
+      "members": [
+        "internal/view/table_helper.go",
+        "internal/view/screen_dump.go",
+        "internal/dao/screen_dump.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "K9s log file",
+      "type": "filesystem",
+      "what": "Log of the program itself, opened in append mode at every start.",
+      "proof": [
+        {
+          "at": "cmd/root.go:87",
+          "has": "os.OpenFile("
+        }
+      ],
+      "members": [
+        "internal/config/logger.go",
+        "internal/config/files.go"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Kubernetes discovery cache",
+      "type": "filesystem",
+      "what": "Folder with the discovery answers of each cluster, by default the one kubectl uses under .kube/cache.",
+      "proof": [
+        {
+          "at": "internal/client/client.go:511",
+          "has": "disk.NewCachedDiscoveryClientForConfig("
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Container image recipe",
+      "type": "funzionalità",
+      "what": "Dockerfile that compiles K9s and puts it in an Alpine image together with kubectl.",
+      "proof": [
+        {
+          "at": "Dockerfile:35",
+          "has": "ENTRYPOINT [ \"/bin/k9s\" ]"
+        }
+      ],
+      "members": [
+        "Dockerfile"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Repository workflows",
+      "type": "funzionalità",
+      "what": "Workflows and update rules of the repository: image tag promotion, stale issues and pull requests, dependency updates.",
+      "proof": [
+        {
+          "at": ".github/workflows/retag.yml:59",
+          "has": "docker buildx imagetools create"
+        }
+      ],
+      "members": [
+        ".github"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "Snap package recipe",
+      "type": "funzionalità",
+      "what": "Snapcraft recipe that tests and builds K9s from its GitHub repository.",
+      "proof": [
+        {
+          "at": "snap/snapcraft.yaml:24",
+          "has": "https://github.com/derailed/k9s"
+        }
+      ],
+      "members": [
+        "snap"
+      ],
+      "inside": "K9s"
+    },
+    {
+      "name": "kubectl",
+      "type": "servizio o API",
+      "what": "Command line client installed on the computer. K9s runs it for shell, attach, copy, edit, apply and delete of manifests.",
+      "proof": [
+        {
+          "at": "internal/view/exec.go:59",
+          "has": "exec.LookPath(\"kubectl\")"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Runs the interactive and file operations that K9s does not make with client-go",
+      "mode": "Child process with the context and kubeconfig of the session"
+    },
+    {
+      "name": "Text editor",
+      "type": "altro",
+      "what": "Editor named by the environment of the person, opened on a local file.",
+      "proof": [
+        {
+          "at": "internal/view/exec.go:131",
+          "has": "os.Getenv(e)"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Edits manifests and saved files",
+      "mode": "Child process on a local path"
+    },
+    {
+      "name": "Web browser",
+      "type": "altro",
+      "what": "Browser of the computer, opened on the page of a vulnerability with open on macOS and sensible-browser on Linux.",
+      "proof": [
+        {
+          "at": "internal/view/img_scan.go:20",
+          "has": "sensible-browser"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Shows the public page of a vulnerability",
+      "mode": "Child process that opens an address"
+    },
+    {
+      "name": "System clipboard",
+      "type": "dispositivo",
+      "what": "Clipboard of the computer where the terminal runs.",
+      "proof": [
+        {
+          "at": "internal/view/clipboard.go:39",
+          "has": "clipboard.WriteAll(text)"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "GitHub",
+      "type": "servizio o API",
+      "what": "Hosts the repository, its releases, issues and pull requests.",
+      "proof": [
+        {
+          "at": "internal/model/cluster_info.go:24",
+          "has": "https://api.github.com/repos/derailed/k9s/releases/latest"
+        }
+      ],
+      "position": "external",
+      "registry": "github",
+      "family": "provider",
+      "role": "Tells K9s the latest release and holds the repository that the workflows maintain",
+      "mode": "Public REST API without credentials from the program, workflow token in the automation"
+    },
+    {
+      "name": "Grype vulnerability database",
+      "type": "servizio o API",
+      "what": "Vulnerability database that the Grype library downloads and keeps up to date.",
+      "proof": [
+        {
+          "at": "internal/vul/scanner.go:94",
+          "has": "grype.LoadVulnerabilityDB("
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Known vulnerabilities to match with the packages of an image",
+      "mode": "Download managed by the Grype library"
+    },
+    {
+      "name": "Container image registries",
+      "type": "servizio o API",
+      "what": "Registry that holds each scanned image, or the local image store when the library finds the image there.",
+      "proof": [
+        {
+          "at": "internal/vul/scanner.go:181",
+          "has": "pkg.Provide(img, getProviderConfig(s.opts))"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Provides the image layers from which the packages are read",
+      "mode": "Image access managed by the Syft library"
+    },
+    {
+      "name": "Benchmarked service",
+      "type": "servizio o API",
+      "what": "HTTP endpoint chosen by the person, behind a port-forward or exposed by a Kubernetes service.",
+      "proof": [
+        {
+          "at": "internal/perf/benchmark.go:54",
+          "has": "http.NewRequestWithContext("
+        }
+      ],
+      "position": "external",
+      "family": "piattaforma di integrazione",
+      "role": "Receives the load test",
+      "mode": "HTTP requests with the settings of the benchmark file"
+    },
+    {
+      "name": "Docker Hub",
+      "type": "servizio o API",
+      "what": "Public registry with the derailed/k9s image.",
+      "proof": [
+        {
+          "at": ".github/workflows/retag.yml:28",
+          "has": "IMG: derailed/k9s"
+        }
+      ],
+      "position": "external",
+      "registry": "docker-hub",
+      "family": "provider",
+      "role": "Distributes the container image",
+      "mode": "Image push with Docker Buildx, tag copy from a workflow"
+    },
+    {
+      "name": "Homebrew tap repository",
+      "type": "servizio o API",
+      "what": "Repository of the Homebrew tap that receives the formula written by GoReleaser.",
+      "proof": [
+        {
+          "at": ".goreleaser.yml:105",
+          "has": "name: homebrew-k9s"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Distributes K9s to Homebrew users",
+      "mode": "Commit made by GoReleaser"
+    },
+    {
+      "name": "Kubernetes release downloads",
+      "type": "servizio o API",
+      "what": "Public download site of the Kubernetes project.",
+      "proof": [
+        {
+          "at": "Dockerfile:31",
+          "has": "https://dl.k8s.io/release/"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Provides the kubectl binary of the image and the number of the stable version",
+      "mode": "HTTPS download with curl"
+    },
+    {
+      "name": "Go module proxy",
+      "type": "servizio o API",
+      "what": "Source of the Go modules listed in go.mod, chosen by the Go tool.",
+      "proof": [
+        {
+          "at": "Dockerfile:12",
+          "has": "go mod download"
+        }
+      ],
+      "position": "external",
+      "family": "provider",
+      "role": "Provides the dependencies of the build",
+      "mode": "Go modules"
+    },
+    {
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "what": "Opens weekly update pull requests for Go modules, GitHub Actions and Docker images.",
+      "proof": [
+        {
+          "at": ".github/dependabot.yml:4",
+          "has": "package-ecosystem: \"gomod\""
+        }
+      ],
+      "position": "external",
+      "registry": "dependabot",
+      "family": "provider",
+      "role": "Proposes the dependency updates",
+      "mode": "Configuration in .github/dependabot.yml"
+    },
+    {
+      "name": "Local manifest directory",
+      "type": "filesystem",
+      "what": "Folder of Kubernetes manifests that the person opens with the dir command.",
+      "proof": [
+        {
+          "at": "internal/view/dir.go:103",
+          "has": "os.ReadFile(sel)"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Project maintainer",
+      "type": "attore",
+      "what": "Person who builds, releases and maintains the project.",
+      "proof": [
+        {
+          "at": ".github/workflows/retag.yml:24",
+          "has": "github.actor"
+        }
+      ],
+      "position": "external"
     }
   ],
   "flows": [
@@ -257,9 +989,12 @@
       "nodes": [
         "Terminal operator",
         "Cobra startup",
+        "K9s log file",
+        "Kubernetes client",
+        "User-provided Kubernetes configuration",
+        "Kubernetes API server",
         "Settings loader",
         "Local K9s configuration",
-        "Kubernetes client",
         "Terminal display"
       ],
       "arrows": [
@@ -273,19 +1008,11 @@
         },
         {
           "from": "Cobra startup",
-          "to": "Settings loader",
-          "kind": "chiama",
-          "data": "Load K9s settings",
-          "cite": "cmd/root.go:153",
-          "has": "k9sCfg.Load(config.AppConfigFile, false)"
-        },
-        {
-          "from": "Local K9s configuration",
-          "to": "Settings loader",
-          "kind": "legge",
-          "data": "Read the configured YAML file",
-          "cite": "internal/config/config.go:277",
-          "has": "os.ReadFile(path)"
+          "to": "K9s log file",
+          "kind": "scrive",
+          "data": "Open the log file in append mode",
+          "cite": "cmd/root.go:87",
+          "has": "os.OpenFile("
         },
         {
           "from": "Cobra startup",
@@ -296,12 +1023,84 @@
           "has": "client.InitConnection(k8sCfg, slog.Default())"
         },
         {
+          "from": "User-provided Kubernetes configuration",
+          "to": "Kubernetes client",
+          "kind": "legge",
+          "data": "Resolve the current context, server address and identity",
+          "cite": "internal/client/config.go:72",
+          "has": "c.clientConfig().ClientConfig()"
+        },
+        {
+          "from": "Kubernetes client",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Read the API groups to know whether metrics are available",
+          "cite": "internal/client/client.go:630",
+          "has": "dial.Discovery().ServerGroups()"
+        },
+        {
+          "from": "Cobra startup",
+          "to": "Settings loader",
+          "kind": "chiama",
+          "data": "Load K9s settings",
+          "cite": "cmd/root.go:153",
+          "has": "k9sCfg.Load(config.AppConfigFile, false)"
+        },
+        {
+          "from": "Local K9s configuration",
+          "to": "Settings loader",
+          "kind": "legge",
+          "data": "Read the global YAML file",
+          "cite": "internal/config/config.go:277",
+          "has": "os.ReadFile(path)"
+        },
+        {
+          "from": "Settings loader",
+          "to": "Settings loader",
+          "kind": "trasforma",
+          "data": "Validate the YAML against the embedded schema",
+          "cite": "internal/config/config.go:282",
+          "has": "data.JSONValidator.Validate(json.K9sSchema, bb)"
+        },
+        {
+          "from": "Cobra startup",
+          "to": "Settings loader",
+          "kind": "chiama",
+          "data": "Apply context, cluster and namespace flags over the settings",
+          "cite": "cmd/root.go:157",
+          "has": "k9sCfg.Refine(k8sFlags, k9sFlags, k8sCfg)"
+        },
+        {
+          "from": "Cobra startup",
+          "to": "Kubernetes client",
+          "kind": "chiama",
+          "data": "Check that the server answers",
+          "cite": "cmd/root.go:170",
+          "has": "conn.CheckConnectivity()"
+        },
+        {
+          "from": "Settings loader",
+          "to": "Local K9s configuration",
+          "kind": "scrive",
+          "data": "Write the settings of the context when its file is missing",
+          "cite": "internal/config/data/dir.go:78",
+          "has": "SaveYAML(path, c)"
+        },
+        {
+          "from": "Settings loader",
+          "to": "Local K9s configuration",
+          "kind": "scrive",
+          "data": "Write the global settings when the file is missing",
+          "cite": "internal/config/config.go:324",
+          "has": "data.SaveYAML(path, c)"
+        },
+        {
           "from": "Cobra startup",
           "to": "Terminal display",
           "kind": "attiva",
           "data": "Enter the app event loop",
-          "cite": "internal/view/app.go:569",
-          "has": "a.Application.Run()"
+          "cite": "cmd/root.go:130",
+          "has": "app.Run()"
         }
       ],
       "entries": [
@@ -314,7 +1113,71 @@
       "effects": [
         {
           "node": "Terminal display",
-          "what": "Shows the selected resource view or the context view when no valid connection is present."
+          "what": "Shows the default or last resource view, or the context view when no connection is available."
+        },
+        {
+          "node": "Local K9s configuration",
+          "what": "The global file and the file of the context exist. A file that is already there is not rewritten at the start."
+        }
+      ]
+    },
+    {
+      "name": "Print version or configuration paths",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Cobra startup",
+        "Terminal display",
+        "Local K9s configuration"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Cobra startup",
+          "kind": "attiva",
+          "data": "Run k9s version or k9s info",
+          "cite": "cmd/root.go:71",
+          "has": "rootCmd.AddCommand(versionCmd(), infoCmd())"
+        },
+        {
+          "from": "Cobra startup",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Version, commit and build date",
+          "cite": "cmd/version.go:40",
+          "has": "printTuple(fmat, \"Version\", version, outputColor)"
+        },
+        {
+          "from": "Local K9s configuration",
+          "to": "Cobra startup",
+          "kind": "legge",
+          "data": "Read the settings to find the folder of the saved files",
+          "cite": "cmd/info.go:63",
+          "has": "os.ReadFile(config.AppConfigFile)"
+        },
+        {
+          "from": "Cobra startup",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Paths of settings, views, plugins, skins, logs and dumps",
+          "cite": "cmd/info.go:35",
+          "has": "printTuple(fmat, \"Config\", config.AppConfigFile, color.Cyan)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "comando",
+          "what": "k9s version, or k9s info."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "Prints the requested values and exits without opening the interface."
         }
       ]
     },
@@ -327,53 +1190,106 @@
       ],
       "nodes": [
         "Terminal operator",
+        "Command interpreter",
         "Context selection",
-        "Settings loader",
         "Kubernetes client",
         "User-provided Kubernetes configuration",
+        "Kubernetes API server",
+        "Kubernetes discovery cache",
+        "Settings loader",
+        "Local K9s configuration",
         "Resource informer cache",
-        "Local K9s configuration"
+        "Cluster status monitor",
+        "Terminal display"
       ],
       "arrows": [
         {
           "from": "Terminal operator",
-          "to": "Context selection",
+          "to": "Command interpreter",
           "kind": "attiva",
-          "data": "Select an existing Kubernetes context",
-          "cite": "internal/view/context.go:146",
-          "has": "func useContext(app *App, name string)"
+          "data": "Type the context command with a name",
+          "cite": "internal/view/command.go:109",
+          "has": "useContext(c.app, ct)"
         },
         {
-          "from": "Context selection",
-          "to": "Settings loader",
+          "from": "Command interpreter",
+          "to": "Context selection",
           "kind": "chiama",
-          "data": "Activate selected context",
-          "cite": "internal/view/app.go:469",
-          "has": "a.Config.ActivateContext(contextName)"
+          "data": "Switch to the named context",
+          "cite": "internal/view/command.go:204",
+          "has": "switcher.Switch(context)"
+        },
+        {
+          "from": "Terminal operator",
+          "to": "Context selection",
+          "kind": "attiva",
+          "data": "Press Enter on a row of the context table",
+          "cite": "internal/view/context.go:137",
+          "has": "useContext(app, path)"
         },
         {
           "from": "Context selection",
           "to": "Kubernetes client",
-          "kind": "attiva",
-          "data": "Refresh connection state for the selected context",
-          "cite": "internal/client/client.go:572",
-          "has": "a.config.SwitchContext(name)"
+          "kind": "chiama",
+          "data": "Switch the client to the selected context",
+          "cite": "internal/view/context.go:167",
+          "has": "switcher.Switch(name)"
+        },
+        {
+          "from": "Kubernetes client",
+          "to": "Kubernetes client",
+          "kind": "trasforma",
+          "data": "Point the connection of the session at the chosen context, without writing the kubeconfig",
+          "cite": "internal/client/config.go:113",
+          "has": "flags.Context, flags.ClusterName = &name, &ct.Cluster"
         },
         {
           "from": "User-provided Kubernetes configuration",
           "to": "Kubernetes client",
           "kind": "legge",
-          "data": "Resolve Kubernetes REST configuration and identity via the kubeconfig loader",
+          "data": "Resolve the REST configuration and identity through the kubeconfig loader",
           "cite": "internal/client/config.go:100",
           "has": "c.flags.ToRawKubeConfigLoader()"
         },
         {
+          "from": "Kubernetes client",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Check that the new server answers",
+          "cite": "internal/client/client.go:331",
+          "has": "client.ServerVersion()"
+        },
+        {
+          "from": "Kubernetes client",
+          "to": "Kubernetes discovery cache",
+          "kind": "scrive",
+          "data": "Invalidate the cached discovery answers",
+          "cite": "internal/client/client.go:585",
+          "has": "a.invalidateCache()"
+        },
+        {
           "from": "Context selection",
-          "to": "Resource informer cache",
-          "kind": "attiva",
-          "data": "Initialize the resource factory for the active namespace",
-          "cite": "internal/view/app.go:503",
-          "has": "a.initFactory(ns)"
+          "to": "Settings loader",
+          "kind": "chiama",
+          "data": "Activate the settings of the context",
+          "cite": "internal/view/app.go:469",
+          "has": "a.Config.ActivateContext(contextName)"
+        },
+        {
+          "from": "Local K9s configuration",
+          "to": "Settings loader",
+          "kind": "legge",
+          "data": "Read the settings file of the cluster and context",
+          "cite": "internal/config/data/dir.go:85",
+          "has": "os.ReadFile(path)"
+        },
+        {
+          "from": "Settings loader",
+          "to": "Kubernetes client",
+          "kind": "chiama",
+          "data": "Use the proxy of the context when its settings name one",
+          "cite": "internal/config/k9s.go:282",
+          "has": "k.conn.Config().SetProxy("
         },
         {
           "from": "Context selection",
@@ -382,45 +1298,468 @@
           "data": "Save K9s context settings locally",
           "cite": "internal/view/app.go:491",
           "has": "a.Config.Save(true)"
+        },
+        {
+          "from": "Context selection",
+          "to": "Resource informer cache",
+          "kind": "attiva",
+          "data": "Start a new resource factory for the active namespace",
+          "cite": "internal/view/app.go:503",
+          "has": "a.initFactory(ns)"
+        },
+        {
+          "from": "Context selection",
+          "to": "Cluster status monitor",
+          "kind": "attiva",
+          "data": "Reset and refresh the cluster header",
+          "cite": "internal/view/app.go:519",
+          "has": "a.clusterModel.Reset(a.factory)"
+        },
+        {
+          "from": "Context selection",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Open the last view of the context",
+          "cite": "internal/view/app.go:517",
+          "has": "a.gotoResource(a.Config.ActiveView(), \"\", true, true)"
         }
       ],
       "entries": [
         {
           "node": "Terminal operator",
           "kind": "controllo dell'interfaccia",
-          "what": "Choose an existing active context in the terminal."
+          "what": "Choose a context in the table or type its name in the prompt."
         }
       ],
       "effects": [
         {
+          "node": "Kubernetes client",
+          "what": "The session talks to the chosen cluster. The current context written in the kubeconfig does not change."
+        },
+        {
           "node": "Resource informer cache",
-          "what": "Subsequent resource requests use the active context and namespace."
+          "what": "Later requests use the chosen context and namespace."
         }
       ]
     },
     {
-      "name": "List and refresh visible resources",
+      "name": "Rename or delete a kubeconfig context",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Context selection",
+        "Kubernetes client",
+        "User-provided Kubernetes configuration"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Context selection",
+          "kind": "attiva",
+          "data": "Press R to rename the context",
+          "cite": "internal/view/context.go:50",
+          "has": "ui.NewKeyAction(\"Rename\", c.renameCmd, true)"
+        },
+        {
+          "from": "Context selection",
+          "to": "Kubernetes client",
+          "kind": "chiama",
+          "data": "Rename the context",
+          "cite": "internal/view/context.go:86",
+          "has": "Config().RenameContext(contextName, input.GetText())"
+        },
+        {
+          "from": "Context selection",
+          "to": "Kubernetes client",
+          "kind": "chiama",
+          "data": "Delete the context",
+          "cite": "internal/view/context.go:73",
+          "has": "Config().DelContext(contextName)"
+        },
+        {
+          "from": "Kubernetes client",
+          "to": "User-provided Kubernetes configuration",
+          "kind": "scrive",
+          "data": "Write the kubeconfig with the new name",
+          "cite": "internal/client/config.go:265",
+          "has": "clientcmd.ModifyConfig(acc, cfg, true)"
+        },
+        {
+          "from": "Kubernetes client",
+          "to": "User-provided Kubernetes configuration",
+          "kind": "scrive",
+          "data": "Write the kubeconfig without the deleted context",
+          "cite": "internal/client/config.go:246",
+          "has": "clientcmd.ModifyConfig(acc, cfg, true)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press R or Ctrl-D on a row of the context table."
+        }
+      ],
+      "effects": [
+        {
+          "node": "User-provided Kubernetes configuration",
+          "what": "The context is renamed or removed."
+        }
+      ]
+    },
+    {
+      "name": "Check the connection and refresh the cluster header",
       "area": "integrazioni esterne",
       "types": [
         "funzionale",
         "tecnico"
       ],
       "nodes": [
+        "Cluster status monitor",
         "Kubernetes client",
         "Kubernetes API server",
+        "Port-forward manager",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Cluster status monitor",
+          "to": "Kubernetes client",
+          "kind": "chiama",
+          "data": "Test the connection at each tick",
+          "cite": "internal/view/app.go:401",
+          "has": "a.Conn().CheckConnectivity()"
+        },
+        {
+          "from": "Kubernetes client",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Ask for the server version",
+          "cite": "internal/client/client.go:331",
+          "has": "client.ServerVersion()"
+        },
+        {
+          "from": "Cluster status monitor",
+          "to": "Port-forward manager",
+          "kind": "chiama",
+          "data": "Close the tunnels whose pod no longer exists",
+          "cite": "internal/view/app.go:411",
+          "has": "a.factory.ValidatePortForwards()"
+        },
+        {
+          "from": "Cluster status monitor",
+          "to": "Kubernetes client",
+          "kind": "chiama",
+          "data": "Read the CPU and memory of the nodes",
+          "cite": "internal/model/cluster_info.go:142",
+          "has": "c.cluster.Metrics(ctx, &mx)"
+        },
+        {
+          "from": "Kubernetes client",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "List node metrics",
+          "cite": "internal/client/metrics.go:177",
+          "has": "client.MetricsV1beta1().NodeMetricses().List(ctx, opts)"
+        },
+        {
+          "from": "Cluster status monitor",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Update context, cluster, user, versions, CPU and memory",
+          "cite": "internal/view/cluster_info.go:114",
+          "has": "c.app.QueueUpdateDraw(func() {"
+        },
+        {
+          "from": "Cluster status monitor",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Show that the connection was lost",
+          "cite": "internal/view/app.go:427",
+          "has": "Dial K8s Toast"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Cluster status monitor",
+          "kind": "orario",
+          "what": "Timer started with the session, slower while the connection fails."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "The header shows current values. While the server does not answer, the active view stops and a warning appears. After too many attempts K9s exits."
+        }
+      ]
+    },
+    {
+      "name": "Look for a newer K9s release",
+      "area": "integrazioni esterne",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Cluster status monitor",
+        "GitHub",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Cluster status monitor",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Request the latest release, unless the check is disabled",
+          "cite": "internal/model/cluster_info.go:213",
+          "has": "http.DefaultClient.Do(req)"
+        },
+        {
+          "from": "GitHub",
+          "to": "Cluster status monitor",
+          "kind": "trasferisce",
+          "data": "Tag name of the latest release, kept for one hour",
+          "cite": "internal/model/cluster_info.go:112",
+          "has": "c.cache.Add(k9sLatestRevKey, latestRev, cacheExpiry)"
+        },
+        {
+          "from": "Cluster status monitor",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Show the newer version beside the current one",
+          "cite": "internal/view/cluster_info.go:126",
+          "has": "K9sLatest"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Cluster status monitor",
+          "kind": "orario",
+          "what": "Refresh of the cluster header."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "The header names the newer version."
+        }
+      ]
+    },
+    {
+      "name": "Open a view from the command prompt",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Command interpreter",
+        "Context selection",
+        "Resource table",
+        "Settings loader"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Command interpreter",
+          "kind": "attiva",
+          "data": "Type a resource name or an alias",
+          "cite": "internal/view/app.go:665",
+          "has": "a.gotoResource(a.GetCmd(), \"\", true, true)"
+        },
+        {
+          "from": "Command interpreter",
+          "to": "Command interpreter",
+          "kind": "trasforma",
+          "data": "Resolve the alias, namespace, filter and labels",
+          "cite": "internal/view/command.go:319",
+          "has": "c.alias.Resolve(p)"
+        },
+        {
+          "from": "Command interpreter",
+          "to": "Context selection",
+          "kind": "chiama",
+          "data": "Switch namespace when the command names one",
+          "cite": "internal/view/command.go:218",
+          "has": "c.app.switchNS(ns)"
+        },
+        {
+          "from": "Command interpreter",
+          "to": "Resource table",
+          "kind": "attiva",
+          "data": "Open the view of the resource type",
+          "cite": "internal/view/command.go:378",
+          "has": "c.app.inject(comp, clearStack)"
+        },
+        {
+          "from": "Command interpreter",
+          "to": "Settings loader",
+          "kind": "chiama",
+          "data": "Remember the active view of the context",
+          "cite": "internal/view/command.go:376",
+          "has": "c.app.Config.SetActiveView(v)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "comando",
+          "what": "Type a colon and a command, for example pods or deploy in a namespace."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Resource table",
+          "what": "The table of the requested resource type opens and enters the history."
+        }
+      ]
+    },
+    {
+      "name": "Load resource types and aliases",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Command interpreter",
+        "Resource accessors",
+        "Kubernetes client",
+        "Kubernetes discovery cache",
+        "Kubernetes API server",
+        "Resource informer cache",
+        "Local K9s configuration",
+        "Cluster status monitor"
+      ],
+      "arrows": [
+        {
+          "from": "Command interpreter",
+          "to": "Resource accessors",
+          "kind": "chiama",
+          "data": "Load the metadata of every resource type of the server",
+          "cite": "internal/dao/alias.go:71",
+          "has": "MetaAccess.LoadResources(a.Factory)"
+        },
+        {
+          "from": "Cluster status monitor",
+          "to": "Command interpreter",
+          "kind": "attiva",
+          "data": "Load the aliases again after a successful check",
+          "cite": "internal/view/app.go:433",
+          "has": "a.command.Reset(a.Config.ContextAliasesPath(), false)"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Kubernetes client",
+          "kind": "chiama",
+          "data": "Read the preferred resources",
+          "cite": "internal/dao/registry.go:333",
+          "has": "dial.ServerPreferredResources()"
+        },
+        {
+          "from": "Kubernetes client",
+          "to": "Kubernetes discovery cache",
+          "kind": "scrive",
+          "data": "Keep the discovery answers on disk",
+          "cite": "internal/client/client.go:511",
+          "has": "disk.NewCachedDiscoveryClientForConfig("
+        },
+        {
+          "from": "Kubernetes client",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Read the API groups",
+          "cite": "internal/client/client.go:630",
+          "has": "dial.Discovery().ServerGroups()"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Resource informer cache",
+          "kind": "chiama",
+          "data": "List the custom resource definitions",
+          "cite": "internal/dao/registry.go:384",
+          "has": "f.List(client.CrdGVR, client.ClusterScope, true, labels.Everything())"
+        },
+        {
+          "from": "Local K9s configuration",
+          "to": "Command interpreter",
+          "kind": "legge",
+          "data": "Read the global and context alias files",
+          "cite": "internal/config/alias.go:153",
+          "has": "os.ReadFile(path)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Command interpreter",
+          "kind": "avvio di un processo",
+          "what": "Start of the session, or a context change."
+        },
+        {
+          "node": "Cluster status monitor",
+          "kind": "orario",
+          "what": "Every connection check that succeeds."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Command interpreter",
+          "what": "The prompt suggests and resolves the names, short names and aliases of the resources, custom ones included."
+        }
+      ]
+    },
+    {
+      "name": "List and refresh visible resources",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Terminal operator",
         "Resource table",
         "Resource informer cache",
+        "Kubernetes client",
+        "Kubernetes API server",
         "Resource renderers",
         "Terminal display"
       ],
       "arrows": [
         {
+          "from": "Terminal operator",
+          "to": "Resource table",
+          "kind": "attiva",
+          "data": "Open the view of a resource type",
+          "cite": "internal/view/browser.go:180",
+          "has": "b.GetModel().Watch(b.prepareContext())"
+        },
+        {
+          "from": "Resource table",
+          "to": "Resource informer cache",
+          "kind": "chiama",
+          "data": "Check that the person may list the type",
+          "cite": "internal/view/browser.go:92",
+          "has": "b.app.factory.CanForResource(ns, b.GVR(), client.ListAccess)"
+        },
+        {
+          "from": "Resource informer cache",
+          "to": "Kubernetes client",
+          "kind": "chiama",
+          "data": "Ask for the permission before the informer is used",
+          "cite": "internal/watch/factory.go:221",
+          "has": "f.Client().CanI(ns, gvr, resName, verbs)"
+        },
+        {
           "from": "Kubernetes client",
           "to": "Kubernetes API server",
           "kind": "chiama",
-          "data": "Read available Kubernetes API groups",
-          "cite": "internal/client/client.go:630",
-          "has": "dial.Discovery().ServerGroups()"
+          "data": "Create a SelfSubjectAccessReview for each verb",
+          "cite": "internal/client/client.go:189",
+          "has": "client.Create(ctx, sar, metav1.CreateOptions{})"
         },
         {
           "from": "Resource table",
@@ -433,8 +1772,8 @@
         {
           "from": "Resource informer cache",
           "to": "Kubernetes API server",
-          "kind": "usa",
-          "data": "Start the resource informer against the Kubernetes API",
+          "kind": "chiama",
+          "data": "List and watch the type with the dynamic informer",
           "cite": "internal/watch/factory.go:299",
           "has": "di.NewFilteredDynamicSharedInformerFactory("
         },
@@ -442,7 +1781,7 @@
           "from": "Kubernetes API server",
           "to": "Resource informer cache",
           "kind": "trasferisce",
-          "data": "Resource snapshots and changes fill the informer cache",
+          "data": "Snapshots and changes fill the informer cache",
           "cite": "internal/watch/factory.go:280",
           "has": "fact.Start(f.stopChan)"
         },
@@ -458,7 +1797,7 @@
           "from": "Resource table",
           "to": "Resource renderers",
           "kind": "chiama",
-          "data": "Generate table data from updated objects",
+          "data": "Turn the objects into rows",
           "cite": "internal/model/table.go:290",
           "has": "t.data.Render(ctx, meta.Renderer, oo)"
         },
@@ -469,13 +1808,26 @@
           "data": "Queue and display the updated table",
           "cite": "internal/view/browser.go:241",
           "has": "b.app.QueueUpdateDraw("
+        },
+        {
+          "from": "Resource table",
+          "to": "Resource table",
+          "kind": "attiva",
+          "data": "Refresh again after the configured interval",
+          "cite": "internal/model/table.go:211",
+          "has": "time.After(rate)"
         }
       ],
       "entries": [
         {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Open a resource view."
+        },
+        {
           "node": "Resource table",
-          "kind": "cambio di un dato",
-          "what": "Refresh the active resource table."
+          "kind": "orario",
+          "what": "Refresh interval of the active table."
         }
       ],
       "effects": [
@@ -486,45 +1838,4145 @@
       ]
     },
     {
-      "name": "Compile or prepare release artifacts",
-      "area": "esercizio",
+      "name": "Show pod CPU and memory in the table",
+      "area": "integrazioni esterne",
       "types": [
-        "devops"
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Resource table",
+        "Resource accessors",
+        "Resource informer cache",
+        "Kubernetes client",
+        "Kubernetes API server",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Resource table",
+          "to": "Resource accessors",
+          "kind": "chiama",
+          "data": "List pods with their metrics",
+          "cite": "internal/model/table.go:265",
+          "has": "a.List(ctx, ns)"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Resource informer cache",
+          "kind": "chiama",
+          "data": "List the pods from the cache",
+          "cite": "internal/dao/pod.go:111",
+          "has": "p.Resource.List(ctx, ns)"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Kubernetes client",
+          "kind": "chiama",
+          "data": "Read the metrics of the pods",
+          "cite": "internal/dao/pod.go:118",
+          "has": "client.DialMetrics(p.Client()).FetchPodsMetricsMap(ctx, ns)"
+        },
+        {
+          "from": "Kubernetes client",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "List pod metrics from metrics.k8s.io",
+          "cite": "internal/client/metrics.go:259",
+          "has": "client.MetricsV1beta1().PodMetricses(ns).List(ctx, opts)"
+        },
+        {
+          "from": "Resource table",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Show the usage columns",
+          "cite": "internal/view/browser.go:356",
+          "has": "b.Update(mdata, b.app.Conn().HasMetrics())"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Resource table",
+          "kind": "orario",
+          "what": "Refresh interval of the pod table."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "Usage columns are filled when metrics-server is installed in the cluster."
+        }
+      ]
+    },
+    {
+      "name": "Filter a table by text or labels",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
       ],
       "nodes": [
         "Terminal operator",
-        "Build and release recipes",
-        "K9s"
+        "Resource table",
+        "Terminal display"
       ],
       "arrows": [
         {
           "from": "Terminal operator",
-          "to": "Build and release recipes",
+          "to": "Resource table",
           "kind": "attiva",
-          "data": "Invoke the local binary build",
-          "cite": "Makefile:35",
-          "has": "build:"
+          "data": "Press the slash key and type the filter",
+          "cite": "internal/view/table.go:232",
+          "has": "ui.NewSharedKeyAction(\"Filter Mode\", t.activateCmd, false)"
         },
         {
-          "from": "Build and release recipes",
-          "to": "K9s",
+          "from": "Resource table",
+          "to": "Resource table",
+          "kind": "trasforma",
+          "data": "Turn a filter on labels into a selector",
+          "cite": "internal/view/browser.go:221",
+          "has": "b.GetModel().SetLabelSelector(sel)"
+        },
+        {
+          "from": "Resource table",
+          "to": "Resource table",
+          "kind": "chiama",
+          "data": "Refresh the model with the selector",
+          "cite": "internal/view/browser.go:233",
+          "has": "b.GetModel().Refresh(b.GetContext())"
+        },
+        {
+          "from": "Resource table",
+          "to": "Terminal display",
           "kind": "scrive",
-          "data": "Emit the compiled command and embed build metadata",
-          "cite": "Makefile:38",
-          "has": "-o ${OUTPUT_BIN} main.go"
+          "data": "Draw the matching rows",
+          "cite": "internal/view/browser.go:247",
+          "has": "b.UpdateUI(cdata, mdata)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Type a filter in the table."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "Only the matching rows remain."
+        }
+      ]
+    },
+    {
+      "name": "Switch the active namespace",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Resource table",
+        "Kubernetes client",
+        "Kubernetes API server",
+        "Settings loader",
+        "Context selection"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Resource table",
+          "kind": "attiva",
+          "data": "Press 0 for all namespaces, or the number of a favourite one",
+          "cite": "internal/view/browser.go:724",
+          "has": "ui.NewKeyAction(client.NamespaceAll, b.switchNamespaceCmd, true)"
+        },
+        {
+          "from": "Resource table",
+          "to": "Kubernetes client",
+          "kind": "chiama",
+          "data": "Check that the type can be listed in the namespace",
+          "cite": "internal/view/browser.go:594",
+          "has": "CanI(ns, b.GVR(), \"\", client.ListAccess)"
+        },
+        {
+          "from": "Kubernetes client",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Create the access review",
+          "cite": "internal/client/client.go:189",
+          "has": "client.Create(ctx, sar, metav1.CreateOptions{})"
+        },
+        {
+          "from": "Resource table",
+          "to": "Context selection",
+          "kind": "chiama",
+          "data": "Make the namespace the active one",
+          "cite": "internal/view/browser.go:603",
+          "has": "b.app.switchNS(ns)"
+        },
+        {
+          "from": "Resource table",
+          "to": "Settings loader",
+          "kind": "chiama",
+          "data": "Remember the active and favorite namespaces",
+          "cite": "internal/view/browser.go:617",
+          "has": "SetActiveNamespace("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press a number key, or zero for all namespaces."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Settings loader",
+          "what": "The namespace becomes the active one of the context."
+        }
+      ]
+    },
+    {
+      "name": "Read a resource as YAML",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Resource table",
+        "Resource text view",
+        "Resource accessors",
+        "Kubernetes API server",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Resource table",
+          "kind": "attiva",
+          "data": "Press Y on a row",
+          "cite": "internal/view/browser.go:686",
+          "has": "ui.NewKeyAction(yamlAction, b.viewCmd, true)"
+        },
+        {
+          "from": "Resource table",
+          "to": "Resource text view",
+          "kind": "attiva",
+          "data": "Open the text view with the YAML model",
+          "cite": "internal/view/browser.go:411",
+          "has": "NewLiveView(b.app, yamlAction, model.NewYAML(b.GVR(), path))"
+        },
+        {
+          "from": "Resource text view",
+          "to": "Resource accessors",
+          "kind": "chiama",
+          "data": "Ask for the YAML of the object",
+          "cite": "internal/model/yaml.go:213",
+          "has": "desc.ToYAML(path, showManaged)"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Get the object when no accessor uses the cache",
+          "cite": "internal/dao/generic.go:87",
+          "has": "Get("
+        },
+        {
+          "from": "Resource text view",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Draw the text and its search matches",
+          "cite": "internal/view/live_view.go:113",
+          "has": "QueueUpdateDraw("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press Y on a resource."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "Shows the YAML. Auto refresh and managed fields can be turned on."
+        }
+      ]
+    },
+    {
+      "name": "Describe a resource",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Resource table",
+        "Resource text view",
+        "Resource accessors",
+        "Kubernetes API server",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Resource table",
+          "kind": "attiva",
+          "data": "Press D on a row",
+          "cite": "internal/view/browser.go:687",
+          "has": "ui.NewKeyAction(\"Describe\", b.describeCmd, true)"
+        },
+        {
+          "from": "Resource table",
+          "to": "Resource text view",
+          "kind": "attiva",
+          "data": "Open the description",
+          "cite": "internal/view/helpers.go:127",
+          "has": "NewLiveView(app, \"Describe\", model.NewDescribe(gvr, path))"
+        },
+        {
+          "from": "Resource text view",
+          "to": "Resource accessors",
+          "kind": "chiama",
+          "data": "Ask for the description",
+          "cite": "internal/model/describe.go:188",
+          "has": "desc.Describe(path)"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Resource accessors",
+          "kind": "trasforma",
+          "data": "Choose the kubectl describer of the type",
+          "cite": "internal/dao/describe.go:48",
+          "has": "describe.Describer(c.Config().Flags(), mapping)"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Read the object and its events",
+          "cite": "internal/dao/describe.go:57",
+          "has": "d.Describe(ns, n"
+        },
+        {
+          "from": "Resource text view",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Draw the text",
+          "cite": "internal/view/live_view.go:113",
+          "has": "QueueUpdateDraw("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press D on a resource."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "Shows the same description as kubectl describe."
+        }
+      ]
+    },
+    {
+      "name": "Edit a resource with kubectl",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Resource table",
+        "Kubernetes client",
+        "kubectl and shell launcher",
+        "Terminal display",
+        "kubectl",
+        "Kubernetes API server"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Resource table",
+          "kind": "attiva",
+          "data": "Press E on a row, a key removed in read-only mode",
+          "cite": "internal/view/browser.go:668",
+          "has": "ui.NewKeyActionWithOpts(\"Edit\", b.editCmd"
+        },
+        {
+          "from": "Resource table",
+          "to": "Kubernetes client",
+          "kind": "chiama",
+          "data": "Check the patch permission",
+          "cite": "internal/view/browser.go:570",
+          "has": "app.Conn().CanI(ns, gvr, n, client.PatchAccess)"
+        },
+        {
+          "from": "Resource table",
+          "to": "kubectl and shell launcher",
+          "kind": "chiama",
+          "data": "Launch kubectl edit for the object",
+          "cite": "internal/view/browser.go:579",
+          "has": "runK(app, &shellOpts{clear: true, args: args})"
+        },
+        {
+          "from": "kubectl and shell launcher",
+          "to": "Terminal display",
+          "kind": "chiama",
+          "data": "Suspend the interface while the child process uses the terminal",
+          "cite": "internal/view/exec.go:116",
+          "has": "a.Suspend(func() {"
+        },
+        {
+          "from": "kubectl and shell launcher",
+          "to": "kubectl",
+          "kind": "attiva",
+          "data": "Run kubectl edit",
+          "cite": "internal/view/exec.go:59",
+          "has": "exec.LookPath(\"kubectl\")"
+        },
+        {
+          "from": "kubectl",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Read the object and send the change saved in the editor",
+          "cite": "internal/view/browser.go:575",
+          "has": "append(args, \"edit\", gvr.FQN(n))"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press E on a resource."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Kubernetes API server",
+          "what": "The object is changed when the edited text is valid."
+        }
+      ]
+    },
+    {
+      "name": "Delete selected resources",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Resource table",
+        "Resource accessors",
+        "Kubernetes client",
+        "Kubernetes API server",
+        "Port-forward manager"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Resource table",
+          "kind": "attiva",
+          "data": "Press Ctrl-D on the selected rows",
+          "cite": "internal/view/browser.go:675",
+          "has": "ui.NewKeyActionWithOpts(\"Delete\", b.deleteCmd"
+        },
+        {
+          "from": "Resource table",
+          "to": "Terminal operator",
+          "kind": "chiama",
+          "data": "Ask for confirmation, propagation and force",
+          "cite": "internal/view/browser.go:797",
+          "has": "dialog.ShowDelete("
+        },
+        {
+          "from": "Resource table",
+          "to": "Resource accessors",
+          "kind": "chiama",
+          "data": "Delete each object",
+          "cite": "internal/view/browser.go:787",
+          "has": "b.GetModel().Delete(b.defaultContext(), sel, propagation, grace)"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Kubernetes client",
+          "kind": "chiama",
+          "data": "Check the delete permission",
+          "cite": "internal/dao/generic.go:112",
+          "has": "CanI(ns, g.gvr, n, []string{client.DeleteVerb})"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Send the delete request",
+          "cite": "internal/dao/generic.go:139",
+          "has": "Delete("
+        },
+        {
+          "from": "Resource table",
+          "to": "Port-forward manager",
+          "kind": "chiama",
+          "data": "Close the port-forwards of a deleted pod",
+          "cite": "internal/view/browser.go:790",
+          "has": "b.app.factory.DeleteForwarder(sel)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press Ctrl-D and confirm."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Kubernetes API server",
+          "what": "The objects are deleted with the chosen propagation."
+        }
+      ]
+    },
+    {
+      "name": "Follow container logs",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Log view",
+        "Resource accessors",
+        "Kubernetes client",
+        "Kubernetes API server",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Log view",
+          "kind": "attiva",
+          "data": "Press L, or P for the previous container",
+          "cite": "internal/view/logs_extender.go:36",
+          "has": "ui.NewKeyAction(\"Logs\", l.logsCmd(false), true)"
+        },
+        {
+          "from": "Log view",
+          "to": "Log view",
+          "kind": "attiva",
+          "data": "Start the log model",
+          "cite": "internal/view/log.go:227",
+          "has": "l.model.Start(l.getContext())"
+        },
+        {
+          "from": "Log view",
+          "to": "Resource accessors",
+          "kind": "chiama",
+          "data": "Tail the logs of the containers",
+          "cite": "internal/model/log.go:232",
+          "has": "loggable.TailLogs(ctx, l.logOptions)"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Kubernetes client",
+          "kind": "chiama",
+          "data": "Check the permission on pod logs",
+          "cite": "internal/dao/pod.go:154",
+          "has": "p.Client().CanI(ns, client.NewGVR(client.PodGVR.String()+\":log\")"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Open the log stream",
+          "cite": "internal/dao/pod.go:403",
+          "has": "req.Stream(ctx)"
+        },
+        {
+          "from": "Kubernetes API server",
+          "to": "Resource accessors",
+          "kind": "trasferisce",
+          "data": "Log lines as they are written",
+          "cite": "internal/dao/pod.go:428",
+          "has": "readLogs(ctx, stream, out, opts)"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Log view",
+          "kind": "invia",
+          "data": "Pass each line on a channel",
+          "cite": "internal/dao/pod.go:496",
+          "has": "case out <- item:"
+        },
+        {
+          "from": "Log view",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Flush the buffered lines to the view",
+          "cite": "internal/model/log.go:270",
+          "has": "l.fireLogBuffChanged(l.lastSent)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press L or P on a pod, a container or a workload."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "New log lines appear while the view is open."
+        }
+      ]
+    },
+    {
+      "name": "Retry an interrupted log stream",
+      "area": "funzioni principali",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Resource accessors",
+        "Kubernetes API server",
+        "Log view"
+      ],
+      "arrows": [
+        {
+          "from": "Resource accessors",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Open the log stream again",
+          "cite": "internal/dao/pod.go:403",
+          "has": "req.Stream(ctx)"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Resource accessors",
+          "kind": "chiama",
+          "data": "Stop retrying when the pod is gone or finished",
+          "cite": "internal/dao/pod.go:386",
+          "has": "pod.shouldStopRetrying(opts.Path)"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Resource accessors",
+          "kind": "attiva",
+          "data": "Wait before the next attempt",
+          "cite": "internal/dao/pod.go:395",
+          "has": "time.After(delay)"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Log view",
+          "kind": "invia",
+          "data": "Report the failure as a log line",
+          "cite": "internal/dao/pod.go:465",
+          "has": "out <- opts.ToErrLogItem("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Resource accessors",
+          "kind": "messaggio",
+          "what": "The log request or the open stream fails while the view is open. A stream that ends by itself is not opened again."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Log view",
+          "what": "The view resumes, or shows why the stream stopped."
+        }
+      ]
+    },
+    {
+      "name": "Save a table, text or log to a file",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Resource table",
+        "Screen dumps",
+        "Resource text view",
+        "Log view"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Resource table",
+          "kind": "attiva",
+          "data": "Press Ctrl-S in a table",
+          "cite": "internal/view/table.go:231",
+          "has": "ui.NewSharedKeyAction(\"Save\", t.saveCmd, false)"
+        },
+        {
+          "from": "Resource table",
+          "to": "Screen dumps",
+          "kind": "scrive",
+          "data": "Visible rows as CSV",
+          "cite": "internal/view/table_helper.go:58",
+          "has": "os.OpenFile(fPath, mod, 0600)"
+        },
+        {
+          "from": "Terminal operator",
+          "to": "Resource text view",
+          "kind": "attiva",
+          "data": "Press Ctrl-S in a text view",
+          "cite": "internal/view/live_view.go:150",
+          "has": "ui.NewKeyAction(\"Save\", v.saveCmd, false)"
+        },
+        {
+          "from": "Resource text view",
+          "to": "Screen dumps",
+          "kind": "scrive",
+          "data": "Text of the resource",
+          "cite": "internal/view/yaml.go:80",
+          "has": "os.OpenFile(fpath, mod, 0600)"
+        },
+        {
+          "from": "Terminal operator",
+          "to": "Log view",
+          "kind": "attiva",
+          "data": "Press Ctrl-S in the logs",
+          "cite": "internal/view/log.go:267",
+          "has": "ui.NewKeyAction(\"Save\", l.SaveCmd, true)"
+        },
+        {
+          "from": "Log view",
+          "to": "Screen dumps",
+          "kind": "scrive",
+          "data": "Lines in the log view",
+          "cite": "internal/view/log.go:445",
+          "has": "os.OpenFile(path, mod, 0600)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press Ctrl-S."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Screen dumps",
+          "what": "A file readable only by the person is saved in the folder of the context."
+        }
+      ]
+    },
+    {
+      "name": "Open or delete a saved screen dump",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Command interpreter",
+        "Resource accessors",
+        "Screen dumps",
+        "kubectl and shell launcher",
+        "Text editor",
+        "Resource table"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Command interpreter",
+          "kind": "attiva",
+          "data": "Type screendump or sd",
+          "cite": "internal/view/app.go:665",
+          "has": "a.gotoResource(a.GetCmd(), \"\", true, true)"
+        },
+        {
+          "from": "Command interpreter",
+          "to": "Resource table",
+          "kind": "attiva",
+          "data": "Open the table of the saved files",
+          "cite": "internal/view/command.go:378",
+          "has": "c.app.inject(comp, clearStack)"
+        },
+        {
+          "from": "Resource table",
+          "to": "Resource accessors",
+          "kind": "chiama",
+          "data": "List the saved files",
+          "cite": "internal/model/table.go:265",
+          "has": "a.List(ctx, ns)"
+        },
+        {
+          "from": "Screen dumps",
+          "to": "Resource accessors",
+          "kind": "legge",
+          "data": "Names and dates of the files",
+          "cite": "internal/dao/screen_dump.go:39",
+          "has": "os.ReadDir(dir)"
+        },
+        {
+          "from": "Terminal operator",
+          "to": "Resource table",
+          "kind": "attiva",
+          "data": "Press Ctrl-D on a file and confirm",
+          "cite": "internal/view/browser.go:675",
+          "has": "ui.NewKeyActionWithOpts(\"Delete\", b.deleteCmd"
+        },
+        {
+          "from": "Resource table",
+          "to": "Resource accessors",
+          "kind": "chiama",
+          "data": "Delete the selected file",
+          "cite": "internal/view/browser.go:763",
+          "has": "nuker.Delete(context.Background(), sel, nil, dao.DefaultGrace)"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Screen dumps",
+          "kind": "scrive",
+          "data": "Remove the selected file",
+          "cite": "internal/dao/screen_dump.go:29",
+          "has": "os.Remove(path)"
+        },
+        {
+          "from": "Terminal operator",
+          "to": "kubectl and shell launcher",
+          "kind": "attiva",
+          "data": "Press Enter to open the file",
+          "cite": "internal/view/screen_dump.go:53",
+          "has": "edit(app, &shellOpts{clear: true, args: []string{path}})"
+        },
+        {
+          "from": "kubectl and shell launcher",
+          "to": "Text editor",
+          "kind": "attiva",
+          "data": "Open the file in the editor of the person",
+          "cite": "internal/view/exec.go:131",
+          "has": "os.Getenv(e)"
         }
       ],
       "entries": [
         {
           "node": "Terminal operator",
           "kind": "comando",
-          "what": "Invoke the Make build target or configure a release build."
+          "what": "Type screendump in the prompt."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Text editor",
+          "what": "Shows the saved file."
+        },
+        {
+          "node": "Screen dumps",
+          "what": "The deleted file is gone."
+        }
+      ]
+    },
+    {
+      "name": "Copy text to the clipboard",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Resource text view",
+        "Clipboard writer",
+        "Resource table",
+        "System clipboard",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Resource text view",
+          "kind": "attiva",
+          "data": "Press C in a text view",
+          "cite": "internal/view/live_view.go:151",
+          "has": "cpCmd(v.app.Flash(), v.text)"
+        },
+        {
+          "from": "Resource text view",
+          "to": "Clipboard writer",
+          "kind": "chiama",
+          "data": "Copy the text of the view",
+          "cite": "internal/view/helpers.go:56",
+          "has": "clipboardWrite(sanitizeEsc(v.GetText(true)))"
+        },
+        {
+          "from": "Terminal operator",
+          "to": "Resource table",
+          "kind": "attiva",
+          "data": "Press C on a row",
+          "cite": "internal/view/browser.go:659",
+          "has": "ui.NewKeyAction(\"Copy\", b.cpCmd, false)"
+        },
+        {
+          "from": "Resource table",
+          "to": "Clipboard writer",
+          "kind": "chiama",
+          "data": "Copy the selected name or column",
+          "cite": "internal/view/table.go:270",
+          "has": "clipboardWrite(text)"
+        },
+        {
+          "from": "Clipboard writer",
+          "to": "System clipboard",
+          "kind": "scrive",
+          "data": "Write with the clipboard tool of the system",
+          "cite": "internal/view/clipboard.go:39",
+          "has": "clipboard.WriteAll(text)"
+        },
+        {
+          "from": "Clipboard writer",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Write an OSC 52 sequence that the terminal copies",
+          "cite": "internal/view/clipboard.go:102",
+          "has": "os.Stdout.WriteString(seq)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press C."
+        }
+      ],
+      "effects": [
+        {
+          "node": "System clipboard",
+          "what": "Holds the copied text."
+        }
+      ]
+    },
+    {
+      "name": "Open a shell in a container",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Pod actions",
+        "Resource informer cache",
+        "kubectl and shell launcher",
+        "Terminal display",
+        "kubectl",
+        "Kubernetes API server"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Pod actions",
+          "kind": "attiva",
+          "data": "Press S on a pod or a container",
+          "cite": "internal/view/pod.go:95",
+          "has": "ui.KeyS: ui.NewKeyActionWithOpts("
+        },
+        {
+          "from": "Pod actions",
+          "to": "Resource informer cache",
+          "kind": "chiama",
+          "data": "Read the operating system of the pod to choose the shell",
+          "cite": "internal/view/pod.go:405",
+          "has": "getPodOS(a.factory, fqn)"
+        },
+        {
+          "from": "Pod actions",
+          "to": "kubectl and shell launcher",
+          "kind": "chiama",
+          "data": "Launch kubectl exec",
+          "cite": "internal/view/pod.go:413",
+          "has": "runK(a, &shellOpts{"
+        },
+        {
+          "from": "kubectl and shell launcher",
+          "to": "Terminal display",
+          "kind": "chiama",
+          "data": "Suspend the interface",
+          "cite": "internal/view/exec.go:116",
+          "has": "a.Suspend(func() {"
+        },
+        {
+          "from": "kubectl and shell launcher",
+          "to": "kubectl",
+          "kind": "attiva",
+          "data": "Run the child process attached to the terminal",
+          "cite": "internal/view/exec.go:211",
+          "has": "exec.CommandContext(ctx, opts.binary, opts.args...)"
+        },
+        {
+          "from": "kubectl",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Open the exec session in the container",
+          "cite": "internal/view/pod.go:463",
+          "has": "buildShellArgs(\"exec\""
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press S on a pod or container."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "The terminal belongs to the shell until it exits, then K9s returns."
+        }
+      ]
+    },
+    {
+      "name": "Attach to a running container",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Pod actions",
+        "kubectl and shell launcher",
+        "kubectl"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Pod actions",
+          "kind": "attiva",
+          "data": "Press A on a pod or a container",
+          "cite": "internal/view/pod.go:102",
+          "has": "ui.KeyA: ui.NewKeyActionWithOpts("
+        },
+        {
+          "from": "Pod actions",
+          "to": "Pod actions",
+          "kind": "trasforma",
+          "data": "Prepare the attach arguments",
+          "cite": "internal/view/pod.go:455",
+          "has": "buildShellArgs(\"attach\""
+        },
+        {
+          "from": "Pod actions",
+          "to": "kubectl and shell launcher",
+          "kind": "chiama",
+          "data": "Launch kubectl attach",
+          "cite": "internal/view/pod.go:457",
+          "has": "runK(a, &shellOpts{clear: true, banner"
+        },
+        {
+          "from": "kubectl and shell launcher",
+          "to": "kubectl",
+          "kind": "attiva",
+          "data": "Run the child process attached to the terminal",
+          "cite": "internal/view/exec.go:211",
+          "has": "exec.CommandContext(ctx, opts.binary, opts.args...)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press A on a pod or container."
+        }
+      ],
+      "effects": [
+        {
+          "node": "kubectl",
+          "what": "Connects the terminal to the main process of the container."
+        }
+      ]
+    },
+    {
+      "name": "Transfer files with a pod",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Pod actions",
+        "kubectl and shell launcher",
+        "kubectl",
+        "Kubernetes API server"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Pod actions",
+          "kind": "attiva",
+          "data": "Press T and fill in the paths",
+          "cite": "internal/view/pod.go:109",
+          "has": "ui.KeyT: ui.NewKeyActionWithOpts("
+        },
+        {
+          "from": "Pod actions",
+          "to": "Pod actions",
+          "kind": "chiama",
+          "data": "Check that the local file to upload exists",
+          "cite": "internal/view/pod.go:299",
+          "has": "os.Stat(local)"
+        },
+        {
+          "from": "Pod actions",
+          "to": "kubectl and shell launcher",
+          "kind": "chiama",
+          "data": "Launch kubectl cp in the background",
+          "cite": "internal/view/pod.go:327",
+          "has": "runK(p.App(), &cliOpts)"
+        },
+        {
+          "from": "kubectl and shell launcher",
+          "to": "kubectl",
+          "kind": "attiva",
+          "data": "Run kubectl cp",
+          "cite": "internal/view/exec.go:211",
+          "has": "exec.CommandContext(ctx, opts.binary, opts.args...)"
+        },
+        {
+          "from": "kubectl",
+          "to": "Kubernetes API server",
+          "kind": "trasferisce",
+          "data": "File content to or from the container",
+          "cite": "internal/view/pod.go:306",
+          "has": "\"cp\","
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press T on a pod."
+        }
+      ],
+      "effects": [
+        {
+          "node": "kubectl",
+          "what": "Copies the file in the chosen direction. K9s reports the result."
+        }
+      ]
+    },
+    {
+      "name": "Kill selected pods",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Pod actions",
+        "Resource accessors",
+        "Kubernetes API server"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Pod actions",
+          "kind": "attiva",
+          "data": "Press Ctrl-K on the selected pods",
+          "cite": "internal/view/pod.go:88",
+          "has": "tcell.KeyCtrlK: ui.NewKeyActionWithOpts("
+        },
+        {
+          "from": "Pod actions",
+          "to": "Resource accessors",
+          "kind": "chiama",
+          "data": "Delete each pod with a grace period of one second",
+          "cite": "internal/view/pod.go:211",
+          "has": "nuker.Delete(context.Background(), path, nil, dao.NowGrace)"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Send the delete request",
+          "cite": "internal/dao/generic.go:139",
+          "has": "Delete("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press Ctrl-K, without a confirmation dialog."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Kubernetes API server",
+          "what": "The pods are deleted with a grace period of one second."
+        }
+      ]
+    },
+    {
+      "name": "Sanitize pods in an ended or stuck state",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Pod actions",
+        "Resource accessors",
+        "Resource informer cache",
+        "Kubernetes API server"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Pod actions",
+          "kind": "attiva",
+          "data": "Press Z and confirm",
+          "cite": "internal/view/pod.go:272",
+          "has": "dialog.ShowConfirmAck("
+        },
+        {
+          "from": "Pod actions",
+          "to": "Resource accessors",
+          "kind": "chiama",
+          "data": "Clean the pods of the namespace",
+          "cite": "internal/view/pod.go:275",
+          "has": "s.Sanitize(ctx, p.GetTable().GetModel().GetNamespace())"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Resource informer cache",
+          "kind": "chiama",
+          "data": "List the pods",
+          "cite": "internal/dao/pod.go:616",
+          "has": "p.Resource.List(ctx, ns)"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Resource accessors",
+          "kind": "trasforma",
+          "data": "Keep completed, pending, crashing, failed, evicted and out of memory pods, and those with an image that cannot be pulled or a container of unknown status",
+          "cite": "internal/dao/pod.go:633",
+          "has": "toastPhases.Has(render.PodStatus(&pod))"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Delete each of them",
+          "cite": "internal/dao/generic.go:139",
+          "has": "Delete("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press Z on the pod table."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Kubernetes API server",
+          "what": "Those pods are deleted, pending ones included."
+        }
+      ]
+    },
+    {
+      "name": "Forward a local port to a pod",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Port-forward manager",
+        "Kubernetes client",
+        "Kubernetes API server",
+        "Resource informer cache"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Port-forward manager",
+          "kind": "attiva",
+          "data": "Press Shift-F and choose the ports",
+          "cite": "internal/view/pf_extender.go:43",
+          "has": "ui.NewKeyAction(\"Port-Forward\", p.portFwdCmd, true)"
+        },
+        {
+          "from": "Port-forward manager",
+          "to": "Port-forward manager",
+          "kind": "chiama",
+          "data": "Check that the local ports are free",
+          "cite": "internal/view/pf_extender.go:149",
+          "has": "pts.CheckAvailable(context.Background())"
+        },
+        {
+          "from": "Port-forward manager",
+          "to": "Kubernetes client",
+          "kind": "chiama",
+          "data": "Check the port-forward permission",
+          "cite": "internal/dao/port_forwarder.go:154",
+          "has": "p.Client().CanI(ns, client.PodGVR.WithSubResource(\"portforward\")"
+        },
+        {
+          "from": "Port-forward manager",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Open the tunnel over WebSocket, or SPDY as a fallback",
+          "cite": "internal/dao/port_forwarder.go:205",
+          "has": "portforward.NewFallbackDialer("
+        },
+        {
+          "from": "Port-forward manager",
+          "to": "Port-forward manager",
+          "kind": "ascolta",
+          "data": "Listen on the local address and port",
+          "cite": "internal/dao/port_forwarder.go:210",
+          "has": "portforward.NewOnAddresses("
+        },
+        {
+          "from": "Port-forward manager",
+          "to": "Resource informer cache",
+          "kind": "scrive",
+          "data": "Register the open tunnel",
+          "cite": "internal/view/pf_extender.go:132",
+          "has": "v.App().factory.AddForwarder(pf)"
+        },
+        {
+          "from": "Port-forward manager",
+          "to": "Kubernetes API server",
+          "kind": "trasferisce",
+          "data": "Bytes of the local connections",
+          "cite": "internal/view/pf_extender.go:139",
+          "has": "f.ForwardPorts()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press Shift-F on a pod, a container or a service."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Port-forward manager",
+          "what": "The pod port answers on the local address until the tunnel is closed."
+        }
+      ]
+    },
+    {
+      "name": "Open port-forwards from pod annotations",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Port-forward manager",
+        "Resource informer cache",
+        "Kubernetes API server"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Port-forward manager",
+          "kind": "attiva",
+          "data": "Press Shift-F on a pod that declares its ports",
+          "cite": "internal/view/pf_extender.go:62",
+          "has": "showFwdDialog(p, podName, startFwdCB)"
+        },
+        {
+          "from": "Resource informer cache",
+          "to": "Port-forward manager",
+          "kind": "legge",
+          "data": "Annotations of the pod",
+          "cite": "internal/view/pf_extender.go:193",
+          "has": "anns[port.K9sAutoPortForwardsKey]"
+        },
+        {
+          "from": "Port-forward manager",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Open the tunnels without a dialog",
+          "cite": "internal/view/pf_extender.go:159",
+          "has": "pf.Start(path, pt)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press Shift-F on an annotated pod."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Port-forward manager",
+          "what": "The declared tunnels are open. Without the annotation the port dialog appears."
+        }
+      ]
+    },
+    {
+      "name": "Close a port-forward",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Port-forward manager",
+        "Resource informer cache"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Port-forward manager",
+          "kind": "attiva",
+          "data": "Press Ctrl-D in the port-forward view",
+          "cite": "internal/view/pf.go:58",
+          "has": "ui.NewKeyAction(\"Delete\", p.deleteCmd, true)"
+        },
+        {
+          "from": "Port-forward manager",
+          "to": "Resource informer cache",
+          "kind": "chiama",
+          "data": "Remove the tunnel from the list",
+          "cite": "internal/dao/port_forward.go:34",
+          "has": "p.getFactory().DeleteForwarder(path)"
+        },
+        {
+          "from": "Resource informer cache",
+          "to": "Port-forward manager",
+          "kind": "chiama",
+          "data": "Stop the tunnel",
+          "cite": "internal/watch/factory.go:319",
+          "has": "f.forwarders.Kill(path)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press Ctrl-D on a port-forward."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Port-forward manager",
+          "what": "The local port is free again."
+        }
+      ]
+    },
+    {
+      "name": "Benchmark a port-forward or service",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Benchmark runner",
+        "Local K9s configuration",
+        "Benchmarked service",
+        "Benchmark reports",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Benchmark runner",
+          "kind": "attiva",
+          "data": "Press B on a port-forward",
+          "cite": "internal/view/pf.go:57",
+          "has": "ui.NewKeyAction(\"Benchmark Run/Stop\", p.toggleBenchCmd, true)"
+        },
+        {
+          "from": "Terminal operator",
+          "to": "Benchmark runner",
+          "kind": "attiva",
+          "data": "Press B on an exposed service",
+          "cite": "internal/view/svc.go:54",
+          "has": "ui.NewKeyAction(\"Bench Run/Stop\", s.toggleBenchCmd, true)"
+        },
+        {
+          "from": "Local K9s configuration",
+          "to": "Benchmark runner",
+          "kind": "legge",
+          "data": "Requests, concurrency and headers from the benchmark file",
+          "cite": "internal/config/benchmark.go:114",
+          "has": "os.ReadFile(path)"
+        },
+        {
+          "from": "Benchmark runner",
+          "to": "Benchmarked service",
+          "kind": "chiama",
+          "data": "Send the configured number of HTTP requests",
+          "cite": "internal/perf/benchmark.go:117",
+          "has": "b.worker.Run()"
+        },
+        {
+          "from": "Benchmark runner",
+          "to": "Benchmark reports",
+          "kind": "scrive",
+          "data": "Save the report",
+          "cite": "internal/perf/benchmark.go:140",
+          "has": "os.Create(bf)"
+        },
+        {
+          "from": "Benchmark runner",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Report the end of the test",
+          "cite": "internal/view/pf.go:132",
+          "has": "p.bench.Run(ct.ClusterName, name"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press B. A second press cancels the test."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Benchmark reports",
+          "what": "A report file holds latency and status codes."
+        }
+      ]
+    },
+    {
+      "name": "Read or delete benchmark reports",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Benchmark runner",
+        "Benchmark reports",
+        "Resource accessors",
+        "Resource text view"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Benchmark runner",
+          "kind": "attiva",
+          "data": "Open the benchmark view",
+          "cite": "internal/view/pf.go:65",
+          "has": "NewBenchmark(client.BeGVR)"
+        },
+        {
+          "from": "Benchmark reports",
+          "to": "Resource accessors",
+          "kind": "legge",
+          "data": "List the report files",
+          "cite": "internal/dao/benchmark.go:54",
+          "has": "os.ReadDir(dir)"
+        },
+        {
+          "from": "Benchmark reports",
+          "to": "Benchmark runner",
+          "kind": "legge",
+          "data": "Read each report to fill its row",
+          "cite": "internal/render/benchmark.go:108",
+          "has": "os.ReadFile(file)"
+        },
+        {
+          "from": "Benchmark reports",
+          "to": "Benchmark runner",
+          "kind": "legge",
+          "data": "Read the selected report",
+          "cite": "internal/view/benchmark.go:88",
+          "has": "os.ReadFile(filepath.Join(benchDir(cfg), n))"
+        },
+        {
+          "from": "Benchmark runner",
+          "to": "Resource text view",
+          "kind": "attiva",
+          "data": "Show the text of the report",
+          "cite": "internal/view/benchmark.go:53",
+          "has": "NewDetails("
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Benchmark reports",
+          "kind": "scrive",
+          "data": "Remove a report",
+          "cite": "internal/dao/benchmark.go:34",
+          "has": "os.Remove(path)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press Enter on a port-forward, or type benchmarks."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Resource text view",
+          "what": "Shows the report."
+        },
+        {
+          "node": "Benchmark reports",
+          "what": "A deleted report is removed from the folder."
+        }
+      ]
+    },
+    {
+      "name": "Browse Helm releases and values",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Helm releases view",
+        "Kubernetes API server",
+        "Resource text view"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Helm releases view",
+          "kind": "attiva",
+          "data": "Open the Helm view and its release history",
+          "cite": "internal/view/helm_chart.go:43",
+          "has": "ui.NewKeyAction(\"Releases\", c.historyCmd, true)"
+        },
+        {
+          "from": "Helm releases view",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "List the releases stored in the namespace",
+          "cite": "internal/dao/helm_chart.go:44",
+          "has": "list.Run()"
+        },
+        {
+          "from": "Helm releases view",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Read the revisions of a release",
+          "cite": "internal/dao/helm_history.go:46",
+          "has": "action.NewHistory(cfg).Run(n)"
+        },
+        {
+          "from": "Terminal operator",
+          "to": "Helm releases view",
+          "kind": "attiva",
+          "data": "Press V on a release",
+          "cite": "internal/view/value_extender.go:35",
+          "has": "ui.NewKeyAction(\"Values\", v.valuesCmd, true)"
+        },
+        {
+          "from": "Helm releases view",
+          "to": "Resource text view",
+          "kind": "attiva",
+          "data": "Show the values of the release",
+          "cite": "internal/view/value_extender.go:73",
+          "has": "NewLiveView(app, \"Values\", vm)"
+        },
+        {
+          "from": "Helm releases view",
+          "to": "Resource text view",
+          "kind": "attiva",
+          "data": "Show the values of a revision",
+          "cite": "internal/view/helm_history.go:76",
+          "has": "NewLiveView(h.App(), \"Values\", h.Values)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "comando",
+          "what": "Type helm in the prompt."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Resource text view",
+          "what": "Shows the values or the manifest of the release."
+        }
+      ]
+    },
+    {
+      "name": "Roll back a Helm release",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Helm releases view",
+        "Kubernetes API server"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Helm releases view",
+          "kind": "attiva",
+          "data": "Press R on a revision",
+          "cite": "internal/view/helm_history.go:83",
+          "has": "ui.NewKeyActionWithOpts(\"RollBackTo...\", h.rollbackCmd"
+        },
+        {
+          "from": "Helm releases view",
+          "to": "Terminal operator",
+          "kind": "chiama",
+          "data": "Ask for a typed confirmation",
+          "cite": "internal/view/helm_history.go:107",
+          "has": "dialog.ShowConfirmAck("
+        },
+        {
+          "from": "Helm releases view",
+          "to": "Helm releases view",
+          "kind": "chiama",
+          "data": "Roll back to the revision",
+          "cite": "internal/view/helm_history.go:123",
+          "has": "hm.Rollback(ctx, path, rev)"
+        },
+        {
+          "from": "Helm releases view",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Apply the old manifest and store a new revision",
+          "cite": "internal/dao/helm_history.go:152",
+          "has": "clt.Run(n)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press R on a revision and confirm."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Kubernetes API server",
+          "what": "The release is deployed as in the chosen revision."
+        }
+      ]
+    },
+    {
+      "name": "Uninstall a Helm release",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Helm releases view",
+        "Kubernetes API server"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Helm releases view",
+          "kind": "attiva",
+          "data": "Delete the selected release and confirm",
+          "cite": "internal/view/browser.go:750",
+          "has": "dialog.ShowConfirm("
+        },
+        {
+          "from": "Helm releases view",
+          "to": "Helm releases view",
+          "kind": "chiama",
+          "data": "Uninstall without keeping the history",
+          "cite": "internal/dao/helm_chart.go:121",
+          "has": "h.Uninstall(path, false)"
+        },
+        {
+          "from": "Helm releases view",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Remove the objects of the release",
+          "cite": "internal/dao/helm_chart.go:135",
+          "has": "u.Run(n)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press Ctrl-D on a release."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Kubernetes API server",
+          "what": "The objects and the records of the release are removed."
+        }
+      ]
+    },
+    {
+      "name": "Prepare the image scanner",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Context selection",
+        "Image vulnerability scan",
+        "Grype vulnerability database"
+      ],
+      "arrows": [
+        {
+          "from": "Context selection",
+          "to": "Image vulnerability scan",
+          "kind": "attiva",
+          "data": "Initialize the scanner in the background when scans are enabled",
+          "cite": "internal/view/app.go:163",
+          "has": "vul.ImgScanner.Init(\"k9s\", version)"
+        },
+        {
+          "from": "Image vulnerability scan",
+          "to": "Grype vulnerability database",
+          "kind": "chiama",
+          "data": "Load the database and update it when it is old",
+          "cite": "internal/vul/scanner.go:94",
+          "has": "grype.LoadVulnerabilityDB("
+        },
+        {
+          "from": "Grype vulnerability database",
+          "to": "Image vulnerability scan",
+          "kind": "trasferisce",
+          "data": "Known vulnerabilities",
+          "cite": "internal/vul/scanner.go:97",
+          "has": "opts.DB.AutoUpdate"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Context selection",
+          "kind": "avvio di un processo",
+          "what": "Start of the session with image scans enabled in the settings."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Image vulnerability scan",
+          "what": "Ready to score the images."
+        }
+      ]
+    },
+    {
+      "name": "Scan container images for vulnerabilities",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Resource renderers",
+        "Image vulnerability scan",
+        "Container image registries"
+      ],
+      "arrows": [
+        {
+          "from": "Resource renderers",
+          "to": "Image vulnerability scan",
+          "kind": "chiama",
+          "data": "Queue the images of the visible workloads",
+          "cite": "internal/render/helpers.go:43",
+          "has": "vul.ImgScanner.Enqueue(context.Background(), ii...)"
+        },
+        {
+          "from": "Image vulnerability scan",
+          "to": "Image vulnerability scan",
+          "kind": "attiva",
+          "data": "Scan each image in its own routine",
+          "cite": "internal/vul/scanner.go:155",
+          "has": "go s.scanWorker(ctx, img)"
+        },
+        {
+          "from": "Container image registries",
+          "to": "Image vulnerability scan",
+          "kind": "trasferisce",
+          "data": "Image content from which the packages are read",
+          "cite": "internal/vul/scanner.go:181",
+          "has": "pkg.Provide(img, getProviderConfig(s.opts))"
+        },
+        {
+          "from": "Image vulnerability scan",
+          "to": "Image vulnerability scan",
+          "kind": "trasforma",
+          "data": "Match the packages with the known vulnerabilities",
+          "cite": "internal/vul/scanner.go:204",
+          "has": "v.FindMatches(packages, pkgContext)"
+        },
+        {
+          "from": "Image vulnerability scan",
+          "to": "Resource renderers",
+          "kind": "trasferisce",
+          "data": "Score of the image",
+          "cite": "internal/render/helpers.go:44",
+          "has": "Score("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Resource renderers",
+          "kind": "cambio di un dato",
+          "what": "A table of pods or workloads is drawn with scans enabled."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Resource renderers",
+          "what": "The vulnerability column shows the counts by severity."
+        }
+      ]
+    },
+    {
+      "name": "Read the vulnerabilities of a workload",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Image vulnerability scan",
+        "Terminal display",
+        "kubectl and shell launcher",
+        "Web browser"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Image vulnerability scan",
+          "kind": "attiva",
+          "data": "Press V on a workload",
+          "cite": "internal/view/vul_extender.go:31",
+          "has": "ui.NewKeyAction(\"Show Vulnerabilities\", v.showVulCmd, true)"
+        },
+        {
+          "from": "Image vulnerability scan",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "List the vulnerabilities found in each image",
+          "cite": "internal/dao/img_scan.go:55",
+          "has": "vul.ImgScanner.GetScan(img)"
+        },
+        {
+          "from": "Image vulnerability scan",
+          "to": "kubectl and shell launcher",
+          "kind": "chiama",
+          "data": "Open the page of the selected vulnerability",
+          "cite": "internal/view/img_scan.go:71",
+          "has": "run(app, &shellOpts{"
+        },
+        {
+          "from": "kubectl and shell launcher",
+          "to": "Web browser",
+          "kind": "attiva",
+          "data": "Start the browser with the address of the advisory",
+          "cite": "internal/view/exec.go:211",
+          "has": "exec.CommandContext(ctx, opts.binary, opts.args...)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press V, then Enter on a vulnerability."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Web browser",
+          "what": "Shows the NVD or GitHub advisory page."
+        }
+      ]
+    },
+    {
+      "name": "Scale a workload",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Workload actions",
+        "Resource accessors",
+        "Kubernetes API server"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Workload actions",
+          "kind": "attiva",
+          "data": "Press S and enter the replicas",
+          "cite": "internal/view/scale_extender.go:48",
+          "has": "ui.NewKeyActionWithOpts(\"Scale\", s.scaleCmd"
+        },
+        {
+          "from": "Workload actions",
+          "to": "Resource accessors",
+          "kind": "chiama",
+          "data": "Scale each selected workload",
+          "cite": "internal/view/scale_extender.go:183",
+          "has": "s.scale(ctx, fqn, int32(count))"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Read the scale subresource",
+          "cite": "internal/dao/scalable.go:53",
+          "has": "scaleClient.Scales(ns).Get("
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Update the replicas",
+          "cite": "internal/dao/scalable.go:59",
+          "has": "scaleClient.Scales(ns).Update("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press S on a workload that can be scaled."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Kubernetes API server",
+          "what": "The controller has the new number of replicas."
+        }
+      ]
+    },
+    {
+      "name": "Restart a workload",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Workload actions",
+        "Resource accessors",
+        "Kubernetes client",
+        "Kubernetes API server"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Workload actions",
+          "kind": "attiva",
+          "data": "Press R and confirm",
+          "cite": "internal/view/restart_extender.go:37",
+          "has": "ui.NewKeyActionWithOpts(\"Restart\", r.restartCmd"
+        },
+        {
+          "from": "Workload actions",
+          "to": "Terminal operator",
+          "kind": "chiama",
+          "data": "Ask for confirmation and field manager",
+          "cite": "internal/view/restart_extender.go:77",
+          "has": "dialog.ShowRestart("
+        },
+        {
+          "from": "Workload actions",
+          "to": "Resource accessors",
+          "kind": "chiama",
+          "data": "Restart each selected workload",
+          "cite": "internal/view/restart_extender.go:92",
+          "has": "s.Restart(ctx, path, opts)"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Kubernetes client",
+          "kind": "chiama",
+          "data": "Check the patch permission",
+          "cite": "internal/dao/dp.go:410",
+          "has": "CanI("
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Resource accessors",
+          "kind": "trasforma",
+          "data": "Add the restart annotation to the pod template",
+          "cite": "internal/dao/dp.go:427",
+          "has": "polymorphichelpers.ObjectRestarterFn(*r)"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Patch the workload",
+          "cite": "internal/dao/dp.go:438",
+          "has": "Patch("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press R on a deployment, stateful set or daemon set."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Kubernetes API server",
+          "what": "A new rollout starts."
+        }
+      ]
+    },
+    {
+      "name": "Change the image of a workload",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Workload actions",
+        "Resource accessors",
+        "Kubernetes client",
+        "Kubernetes API server"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Workload actions",
+          "kind": "attiva",
+          "data": "Press I and edit the images",
+          "cite": "internal/view/image_extender.go:64",
+          "has": "ui.NewKeyAction(\"Set Image\", s.setImageCmd, false)"
+        },
+        {
+          "from": "Workload actions",
+          "to": "Resource accessors",
+          "kind": "chiama",
+          "data": "Read the pod specification",
+          "cite": "internal/view/image_extender.go:99",
+          "has": "s.getPodSpec(fqn)"
+        },
+        {
+          "from": "Workload actions",
+          "to": "Resource accessors",
+          "kind": "chiama",
+          "data": "Set the changed images",
+          "cite": "internal/view/image_extender.go:132",
+          "has": "s.setImages(ctx, fqn, imageSpecsModified)"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Kubernetes client",
+          "kind": "chiama",
+          "data": "Check the patch permission",
+          "cite": "internal/dao/dp.go:203",
+          "has": "CanI("
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Patch the pod template",
+          "cite": "internal/dao/dp.go:218",
+          "has": "Deployments(ns).Patch("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press I on a workload."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Kubernetes API server",
+          "what": "The workload uses the new images."
+        }
+      ]
+    },
+    {
+      "name": "Roll back a ReplicaSet",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Workload actions",
+        "Resource accessors",
+        "Kubernetes API server"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Workload actions",
+          "kind": "attiva",
+          "data": "Press Ctrl-L on a ReplicaSet",
+          "cite": "internal/view/rs.go:38",
+          "has": "\"Rollback\""
+        },
+        {
+          "from": "Workload actions",
+          "to": "Terminal operator",
+          "kind": "chiama",
+          "data": "Ask for confirmation",
+          "cite": "internal/view/rs.go:62",
+          "has": "ShowConfirm("
+        },
+        {
+          "from": "Workload actions",
+          "to": "Resource accessors",
+          "kind": "chiama",
+          "data": "Roll back the owner",
+          "cite": "internal/view/rs.go:66",
+          "has": "drs.Rollback(path)"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Resource accessors",
+          "kind": "chiama",
+          "data": "Read the deployment that owns the ReplicaSet",
+          "cite": "internal/dao/rs.go:119",
+          "has": "ddp.GetInstance("
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Roll the deployment back to the revision",
+          "cite": "internal/dao/rs.go:124",
+          "has": "rb.Rollback(dp, map[string]string{}, version, cmdutil.DryRunNone)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press Ctrl-L and confirm. The key stays available in read-only mode."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Kubernetes API server",
+          "what": "The deployment returns to the revision of the ReplicaSet."
+        }
+      ]
+    },
+    {
+      "name": "Trigger a CronJob by hand",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Workload actions",
+        "Resource accessors",
+        "Kubernetes client",
+        "Kubernetes API server"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Workload actions",
+          "kind": "attiva",
+          "data": "Press T on a CronJob",
+          "cite": "internal/view/cronjob.go:86",
+          "has": "\"Trigger\""
+        },
+        {
+          "from": "Workload actions",
+          "to": "Terminal operator",
+          "kind": "chiama",
+          "data": "Ask for confirmation",
+          "cite": "internal/view/cronjob.go:101",
+          "has": "ShowConfirm("
+        },
+        {
+          "from": "Workload actions",
+          "to": "Resource accessors",
+          "kind": "chiama",
+          "data": "Run the job now",
+          "cite": "internal/view/cronjob.go:114",
+          "has": "runner.Run(fqn)"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Kubernetes client",
+          "kind": "chiama",
+          "data": "Check the permissions",
+          "cite": "internal/dao/cronjob.go:49",
+          "has": "CanI("
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Create a Job from the CronJob template",
+          "cite": "internal/dao/cronjob.go:96",
+          "has": "dial.BatchV1().Jobs(ns).Create("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press T and confirm."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Kubernetes API server",
+          "what": "A new Job runs outside the schedule."
+        }
+      ]
+    },
+    {
+      "name": "Suspend or resume a CronJob",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Workload actions",
+        "Resource accessors",
+        "Kubernetes API server"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Workload actions",
+          "kind": "attiva",
+          "data": "Press S on a CronJob",
+          "cite": "internal/view/cronjob.go:87",
+          "has": "\"Suspend/Resume\""
+        },
+        {
+          "from": "Workload actions",
+          "to": "Resource accessors",
+          "kind": "chiama",
+          "data": "Change the suspended state",
+          "cite": "internal/view/cronjob.go:172",
+          "has": "cronJob.ToggleSuspend(ctx, sel)"
+        },
+        {
+          "from": "Resource accessors",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Update the CronJob",
+          "cite": "internal/dao/cronjob.go:169",
+          "has": "CronJobs(ns).Update("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press S on a CronJob and confirm."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Kubernetes API server",
+          "what": "The schedule is suspended or active again."
+        }
+      ]
+    },
+    {
+      "name": "Cordon or uncordon a node",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Node actions",
+        "Kubernetes API server"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Node actions",
+          "kind": "attiva",
+          "data": "Press C to cordon, U to uncordon",
+          "cite": "internal/view/node.go:45",
+          "has": "ui.KeyC: ui.NewKeyActionWithOpts("
+        },
+        {
+          "from": "Node actions",
+          "to": "Terminal operator",
+          "kind": "chiama",
+          "data": "Ask for confirmation",
+          "cite": "internal/view/node.go:156",
+          "has": "ShowConfirm("
+        },
+        {
+          "from": "Node actions",
+          "to": "Node actions",
+          "kind": "chiama",
+          "data": "Change the scheduling state",
+          "cite": "internal/view/node.go:168",
+          "has": "m.ToggleCordon(s, cordon)"
+        },
+        {
+          "from": "Node actions",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Patch the node",
+          "cite": "internal/dao/node.go:72",
+          "has": "h.PatchOrReplace(dial, false)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press C or U on a node."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Kubernetes API server",
+          "what": "The scheduler avoids the node, or uses it again."
+        }
+      ]
+    },
+    {
+      "name": "Drain a node",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Node actions",
+        "Kubernetes API server",
+        "Resource text view"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Node actions",
+          "kind": "attiva",
+          "data": "Press R on a node",
+          "cite": "internal/view/node.go:61",
+          "has": "ui.KeyR: ui.NewKeyActionWithOpts("
+        },
+        {
+          "from": "Node actions",
+          "to": "Terminal operator",
+          "kind": "chiama",
+          "data": "Ask for the drain options",
+          "cite": "internal/view/node.go:104",
+          "has": "ShowDrain(n, sels, opts, drainNode)"
+        },
+        {
+          "from": "Node actions",
+          "to": "Node actions",
+          "kind": "chiama",
+          "data": "Cordon the node first",
+          "cite": "internal/dao/node.go:99",
+          "has": "n.ensureCordoned(path)"
+        },
+        {
+          "from": "Node actions",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "List the pods to remove",
+          "cite": "internal/dao/node.go:115",
+          "has": "h.GetPodsForDeletion(path)"
+        },
+        {
+          "from": "Node actions",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Evict or delete the pods",
+          "cite": "internal/dao/node.go:125",
+          "has": "h.DeleteOrEvictPods(dd.Pods())"
+        },
+        {
+          "from": "Node actions",
+          "to": "Resource text view",
+          "kind": "scrive",
+          "data": "Progress of the drain",
+          "cite": "internal/view/node.go:129",
+          "has": "m.Drain(sel, opts, d.GetWriter())"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press R and confirm the options."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Kubernetes API server",
+          "what": "The node is cordoned and its pods are evicted."
+        }
+      ]
+    },
+    {
+      "name": "Open a shell on a node",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Node actions",
+        "kubectl and shell launcher",
+        "Kubernetes API server",
+        "Resource informer cache",
+        "kubectl"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Node actions",
+          "kind": "attiva",
+          "data": "Press S on a node when the node shell is enabled",
+          "cite": "internal/view/node.go:76",
+          "has": "ui.NewKeyAction(\"Shell\", n.sshCmd, true)"
+        },
+        {
+          "from": "Node actions",
+          "to": "kubectl and shell launcher",
+          "kind": "chiama",
+          "data": "Launch the node shell",
+          "cite": "internal/view/node.go:188",
+          "has": "launchNodeShell(n, n.App(), node)"
+        },
+        {
+          "from": "kubectl and shell launcher",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Delete a leftover shell pod",
+          "cite": "internal/view/exec.go:413",
+          "has": "dial.CoreV1().Pods(ns).Delete(ctx, k9sShellPodName()"
+        },
+        {
+          "from": "kubectl and shell launcher",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Create a privileged pod on the node with the host folder mounted",
+          "cite": "internal/view/exec.go:433",
+          "has": "conn.Create(ctx, spec, metav1.CreateOptions{})"
+        },
+        {
+          "from": "kubectl and shell launcher",
+          "to": "Resource informer cache",
+          "kind": "chiama",
+          "data": "Wait until the pod runs",
+          "cite": "internal/view/exec.go:438",
+          "has": "a.factory.Get(client.PodGVR"
+        },
+        {
+          "from": "kubectl and shell launcher",
+          "to": "kubectl",
+          "kind": "attiva",
+          "data": "Open the shell in the pod",
+          "cite": "internal/view/exec.go:357",
+          "has": "sshIn(a, client.FQN(ns, k9sShellPodName()), k9sShell)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press S on a node. The feature gate is off by default."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Kubernetes API server",
+          "what": "The privileged pod exists until the shell or the session ends."
+        }
+      ]
+    },
+    {
+      "name": "Watch cluster health in Pulses",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Pulses dashboard",
+        "Resource informer cache",
+        "Kubernetes client",
+        "Kubernetes API server",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Pulses dashboard",
+          "kind": "attiva",
+          "data": "Open the pulses view",
+          "cite": "internal/view/pulse.go:313",
+          "has": "p.model.Watch(ctx)"
+        },
+        {
+          "from": "Pulses dashboard",
+          "to": "Resource informer cache",
+          "kind": "chiama",
+          "data": "List each resource type and count its states",
+          "cite": "internal/model/pulse_health.go:125",
+          "has": "meta.DAO.List(ctx, ns)"
+        },
+        {
+          "from": "Pulses dashboard",
+          "to": "Kubernetes client",
+          "kind": "chiama",
+          "data": "Read node or pod metrics for the time series",
+          "cite": "internal/dao/recorder.go:175",
+          "has": "dial.FetchNodesMetrics(ctx)"
+        },
+        {
+          "from": "Kubernetes client",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "List node metrics",
+          "cite": "internal/client/metrics.go:177",
+          "has": "client.MetricsV1beta1().NodeMetricses().List(ctx, opts)"
+        },
+        {
+          "from": "Pulses dashboard",
+          "to": "Pulses dashboard",
+          "kind": "attiva",
+          "data": "Repeat the check at a fixed rate",
+          "cite": "internal/model/pulse_health.go:89",
+          "has": "time.After(pulseRate)"
+        },
+        {
+          "from": "Pulses dashboard",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Update the charts",
+          "cite": "internal/view/pulse.go:327",
+          "has": "p.PulseChanged(check)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "comando",
+          "what": "Type pulses in the prompt."
+        },
+        {
+          "node": "Pulses dashboard",
+          "kind": "orario",
+          "what": "Fixed rate while the view is open."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "Shows healthy and failing counts, and the metrics over time."
+        }
+      ]
+    },
+    {
+      "name": "Explore dependencies in the Xray tree",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Command interpreter",
+        "Xray tree",
+        "Resource informer cache",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Command interpreter",
+          "kind": "attiva",
+          "data": "Type xray with a resource type",
+          "cite": "internal/view/command.go:172",
+          "has": "c.exec(p, client.XGVR, NewXray(gvr), true, pushCmd)"
+        },
+        {
+          "from": "Command interpreter",
+          "to": "Xray tree",
+          "kind": "attiva",
+          "data": "Open the tree and watch its model",
+          "cite": "internal/view/xray.go:666",
+          "has": "x.model.Watch(ctx)"
+        },
+        {
+          "from": "Xray tree",
+          "to": "Resource informer cache",
+          "kind": "chiama",
+          "data": "List the root objects",
+          "cite": "internal/model/tree.go:202",
+          "has": "a.List(ctx, client.CleanseNamespace(t.namespace))"
+        },
+        {
+          "from": "Xray tree",
+          "to": "Xray tree",
+          "kind": "trasforma",
+          "data": "Hydrate each root with the objects it refers to",
+          "cite": "internal/model/tree.go:223",
+          "has": "treeHydrate(ctx, ns, oo, meta.TreeRenderer)"
+        },
+        {
+          "from": "Xray tree",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Draw the tree",
+          "cite": "internal/view/xray.go:584",
+          "has": "x.app.QueueUpdateDraw(func() {"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "comando",
+          "what": "Type xray deploy, for example."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "Shows the tree with the missing references marked. Its keys open logs, shell, YAML and edit."
+        }
+      ]
+    },
+    {
+      "name": "Inspect the permissions of a subject",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Command interpreter",
+        "RBAC policy view",
+        "Resource informer cache",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Command interpreter",
+          "kind": "attiva",
+          "data": "Type can with a user, a group or a service account",
+          "cite": "internal/view/command.go:293",
+          "has": "c.app.inject(NewPolicy(c.app, cat, sub), true)"
+        },
+        {
+          "from": "Command interpreter",
+          "to": "RBAC policy view",
+          "kind": "attiva",
+          "data": "Open the policy view",
+          "cite": "internal/view/policy.go:31",
+          "has": "NewBrowser(client.PolGVR)"
+        },
+        {
+          "from": "RBAC policy view",
+          "to": "Resource informer cache",
+          "kind": "chiama",
+          "data": "Read the cluster role bindings",
+          "cite": "internal/dao/rbac_policy.go:63",
+          "has": "fetchClusterRoleBindings(p.Factory)"
+        },
+        {
+          "from": "RBAC policy view",
+          "to": "Resource informer cache",
+          "kind": "chiama",
+          "data": "Read the roles they refer to",
+          "cite": "internal/dao/rbac_policy.go:113",
+          "has": "p.fetchRoles()"
+        },
+        {
+          "from": "RBAC policy view",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "One row per resource with the allowed verbs",
+          "cite": "internal/view/browser.go:241",
+          "has": "b.app.QueueUpdateDraw("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "comando",
+          "what": "Type can u:name, for example."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "Shows which verbs the subject may use on which resources."
+        }
+      ]
+    },
+    {
+      "name": "Find what uses a resource",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Reference finder",
+        "Resource accessors",
+        "Terminal display",
+        "Resource table"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Reference finder",
+          "kind": "attiva",
+          "data": "Press U on a config map, a secret or a volume claim",
+          "cite": "internal/view/cm.go:34",
+          "has": "ui.NewKeyAction(\"UsedBy\", s.refCmd, true)"
+        },
+        {
+          "from": "Reference finder",
+          "to": "Reference finder",
+          "kind": "chiama",
+          "data": "Scan every accessor that can hold a reference",
+          "cite": "internal/view/cm.go:48",
+          "has": "dao.ScanForRefs(refContext(gvr, path, true)(ctx), a.factory)"
+        },
+        {
+          "from": "Reference finder",
+          "to": "Resource accessors",
+          "kind": "chiama",
+          "data": "Scan the objects of a type",
+          "cite": "internal/dao/cluster.go:79",
+          "has": "s.Scan(ctx, rgvr, fqn, wait)"
+        },
+        {
+          "from": "Reference finder",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "List the objects found",
+          "cite": "internal/view/cm.go:58",
+          "has": "NewReference(client.RefGVR)"
+        },
+        {
+          "from": "Reference finder",
+          "to": "Resource table",
+          "kind": "attiva",
+          "data": "Open the selected object",
+          "cite": "internal/view/reference.go:59",
+          "has": "r.App().gotoResource("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press U on a resource."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "Lists the objects that refer to it."
+        }
+      ]
+    },
+    {
+      "name": "Jump to the owner of a resource",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Reference finder",
+        "Resource table"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Reference finder",
+          "kind": "attiva",
+          "data": "Press Shift-J",
+          "cite": "internal/view/owner_extender.go:40",
+          "has": "ui.NewKeyAction(\"Jump Owner\", v.ownerCmd, true)"
+        },
+        {
+          "from": "Reference finder",
+          "to": "Reference finder",
+          "kind": "chiama",
+          "data": "Read the owner references of the object",
+          "cite": "internal/view/owner_extender.go:49",
+          "has": "v.findOwnerFor(path)"
+        },
+        {
+          "from": "Reference finder",
+          "to": "Resource table",
+          "kind": "attiva",
+          "data": "Open the owner",
+          "cite": "internal/view/owner_extender.go:115",
+          "has": "v.App().gotoResource(gvr.String(), ownerFQN, false, true)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press Shift-J on a resource with an owner."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Resource table",
+          "what": "Shows the owner. With several owners a dialog asks which one."
+        }
+      ]
+    },
+    {
+      "name": "List all workloads together",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Workloads view",
+        "Kubernetes API server",
+        "Terminal display",
+        "Command interpreter"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Command interpreter",
+          "kind": "attiva",
+          "data": "Type workloads, workload or wk",
+          "cite": "internal/view/app.go:665",
+          "has": "a.gotoResource(a.GetCmd(), \"\", true, true)"
+        },
+        {
+          "from": "Command interpreter",
+          "to": "Workloads view",
+          "kind": "attiva",
+          "data": "Open the view registered for the name",
+          "cite": "internal/view/registrar.go:64",
+          "has": "viewerFn: NewWorkload"
+        },
+        {
+          "from": "Workloads view",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Read each type as a server side table",
+          "cite": "internal/dao/workload.go:80",
+          "has": "a.Table.List(ctx, ns)"
+        },
+        {
+          "from": "Workloads view",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "One row per object with kind and readiness",
+          "cite": "internal/view/browser.go:241",
+          "has": "b.app.QueueUpdateDraw("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "comando",
+          "what": "Type workloads in the prompt."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "Shows pods, services, deployments, stateful sets, daemon sets and ReplicaSets in one table."
+        }
+      ]
+    },
+    {
+      "name": "Decode a Kubernetes secret",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Secret decoder",
+        "Resource informer cache",
+        "Resource text view",
+        "Resource accessors"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Secret decoder",
+          "kind": "attiva",
+          "data": "Press X on a secret",
+          "cite": "internal/view/secret.go:32",
+          "has": "ui.NewKeyAction(\"Decode\", s.decodeCmd, true)"
+        },
+        {
+          "from": "Resource informer cache",
+          "to": "Secret decoder",
+          "kind": "legge",
+          "data": "Read the secret",
+          "cite": "internal/view/secret.go:47",
+          "has": "s.App().factory.Get(s.GVR(), path, true, labels.Everything())"
+        },
+        {
+          "from": "Secret decoder",
+          "to": "Secret decoder",
+          "kind": "trasforma",
+          "data": "Decode the values",
+          "cite": "internal/view/secret.go:53",
+          "has": "dao.ExtractSecrets(o)"
+        },
+        {
+          "from": "Secret decoder",
+          "to": "Resource text view",
+          "kind": "attiva",
+          "data": "Show the decoded values",
+          "cite": "internal/view/secret.go:65",
+          "has": "NewDetails(s.App(), \"Secret Decoder\""
+        },
+        {
+          "from": "Terminal operator",
+          "to": "Resource text view",
+          "kind": "attiva",
+          "data": "Press X in the YAML or description of a secret",
+          "cite": "internal/view/live_view.go:167",
+          "has": "ui.NewKeyAction(\"Toggle Decode\", v.toggleEncodedDecodedCmd, true)"
+        },
+        {
+          "from": "Resource text view",
+          "to": "Resource accessors",
+          "kind": "chiama",
+          "data": "Ask for the YAML with the values decoded",
+          "cite": "internal/model/yaml.go:210",
+          "has": "desc.SetDecodeData(y.decode)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press X on a secret, or in the text view of a secret."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Resource text view",
+          "what": "Shows the values in clear text. The secret does not change."
+        }
+      ]
+    },
+    {
+      "name": "Apply, edit or delete local manifests",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Command interpreter",
+        "Manifest directory view",
+        "Local manifest directory",
+        "kubectl and shell launcher",
+        "kubectl",
+        "Kubernetes API server",
+        "Text editor",
+        "Resource text view"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Command interpreter",
+          "kind": "attiva",
+          "data": "Type dir with a path",
+          "cite": "internal/view/command.go:305",
+          "has": "c.app.dirCmd(a, pushCmd)"
+        },
+        {
+          "from": "Command interpreter",
+          "to": "Manifest directory view",
+          "kind": "attiva",
+          "data": "Open the folder",
+          "cite": "internal/view/app.go:694",
+          "has": "a.inject(NewDir(path), true)"
+        },
+        {
+          "from": "Local manifest directory",
+          "to": "Manifest directory view",
+          "kind": "legge",
+          "data": "List the folders and the YAML and JSON files",
+          "cite": "internal/dao/dir.go:43",
+          "has": "os.ReadDir(dir)"
+        },
+        {
+          "from": "Terminal operator",
+          "to": "Manifest directory view",
+          "kind": "attiva",
+          "data": "Press A to apply, D to delete or E to edit, keys removed in read-only mode",
+          "cite": "internal/view/dir.go:65",
+          "has": "ui.NewKeyActionWithOpts(\"Apply\", d.applyCmd"
+        },
+        {
+          "from": "Local manifest directory",
+          "to": "Manifest directory view",
+          "kind": "legge",
+          "data": "Read the selected manifest to show it with Y",
+          "cite": "internal/view/dir.go:103",
+          "has": "os.ReadFile(sel)"
+        },
+        {
+          "from": "Manifest directory view",
+          "to": "kubectl and shell launcher",
+          "kind": "chiama",
+          "data": "Launch kubectl apply with the file, folder or kustomization",
+          "cite": "internal/view/dir.go:222",
+          "has": "runKu(context.Background(), d.App()"
+        },
+        {
+          "from": "Manifest directory view",
+          "to": "kubectl and shell launcher",
+          "kind": "chiama",
+          "data": "Launch kubectl delete after a confirmation",
+          "cite": "internal/view/dir.go:263",
+          "has": "runKu(context.Background(), d.App()"
+        },
+        {
+          "from": "kubectl and shell launcher",
+          "to": "kubectl",
+          "kind": "attiva",
+          "data": "Run kubectl and collect its output",
+          "cite": "internal/view/exec.go:256",
+          "has": "exec.LookPath(\"kubectl\")"
+        },
+        {
+          "from": "kubectl",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Apply or delete the objects of the manifest",
+          "cite": "internal/view/dir.go:219",
+          "has": "\"apply\""
+        },
+        {
+          "from": "Manifest directory view",
+          "to": "kubectl and shell launcher",
+          "kind": "chiama",
+          "data": "Open the manifest in the editor",
+          "cite": "internal/view/dir.go:135",
+          "has": "edit(d.App(), &shellOpts{clear: true, args: []string{sel}})"
+        },
+        {
+          "from": "kubectl and shell launcher",
+          "to": "Text editor",
+          "kind": "attiva",
+          "data": "Start the editor on the file",
+          "cite": "internal/view/exec.go:131",
+          "has": "os.Getenv(e)"
+        },
+        {
+          "from": "Manifest directory view",
+          "to": "Resource text view",
+          "kind": "scrive",
+          "data": "Show the result",
+          "cite": "internal/view/dir.go:229",
+          "has": "NewDetails("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "comando",
+          "what": "Type dir with a path, then press A, E or D."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Kubernetes API server",
+          "what": "The objects of the manifest are applied or deleted."
+        },
+        {
+          "node": "Resource text view",
+          "what": "Shows the output of kubectl."
+        }
+      ]
+    },
+    {
+      "name": "Run a plugin command",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Local K9s configuration",
+        "Plugins, hotkeys and custom jumps",
+        "Resource table",
+        "Terminal operator",
+        "kubectl and shell launcher",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Local K9s configuration",
+          "to": "Plugins, hotkeys and custom jumps",
+          "kind": "legge",
+          "data": "Read the plugin files and validate them",
+          "cite": "internal/config/plugin.go:154",
+          "has": "os.ReadFile(path)"
+        },
+        {
+          "from": "Plugins, hotkeys and custom jumps",
+          "to": "Resource table",
+          "kind": "scrive",
+          "data": "Bind the keys allowed by scope and read-only mode",
+          "cite": "internal/view/actions.go:168",
+          "has": "pluginAction(r, &plugin)"
+        },
+        {
+          "from": "Terminal operator",
+          "to": "Plugins, hotkeys and custom jumps",
+          "kind": "attiva",
+          "data": "Press the key and fill in the inputs",
+          "cite": "internal/view/actions.go:193",
+          "has": "dialog.ShowPluginInputs("
+        },
+        {
+          "from": "Plugins, hotkeys and custom jumps",
+          "to": "Plugins, hotkeys and custom jumps",
+          "kind": "trasforma",
+          "data": "Replace the variables of the selected row in the arguments",
+          "cite": "internal/view/actions.go:219",
+          "has": "env.Substitute(a)"
+        },
+        {
+          "from": "Plugins, hotkeys and custom jumps",
+          "to": "kubectl and shell launcher",
+          "kind": "chiama",
+          "data": "Run the command of the plugin",
+          "cite": "internal/view/actions.go:234",
+          "has": "run(r.App(), &opts)"
+        },
+        {
+          "from": "kubectl and shell launcher",
+          "to": "Terminal display",
+          "kind": "chiama",
+          "data": "Suspend the interface for a foreground command",
+          "cite": "internal/view/exec.go:116",
+          "has": "a.Suspend(func() {"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press the key of a plugin."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "Shows the output of the command, or its result as a message."
+        }
+      ]
+    },
+    {
+      "name": "Jump with a hotkey",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Local K9s configuration",
+        "Plugins, hotkeys and custom jumps",
+        "Resource table",
+        "Terminal operator",
+        "Command interpreter"
+      ],
+      "arrows": [
+        {
+          "from": "Local K9s configuration",
+          "to": "Plugins, hotkeys and custom jumps",
+          "kind": "legge",
+          "data": "Read the hotkeys files",
+          "cite": "internal/config/hotkey.go:56",
+          "has": "os.ReadFile(path)"
+        },
+        {
+          "from": "Plugins, hotkeys and custom jumps",
+          "to": "Resource table",
+          "kind": "scrive",
+          "data": "Bind the keys to their commands",
+          "cite": "internal/view/actions.go:69",
+          "has": "hh.Load(r.App().Config.ContextHotkeysPath())"
+        },
+        {
+          "from": "Terminal operator",
+          "to": "Plugins, hotkeys and custom jumps",
+          "kind": "attiva",
+          "data": "Press the key",
+          "cite": "internal/view/actions.go:97",
+          "has": "gotoCmd(r, command, \"\", !hk.KeepHistory)"
+        },
+        {
+          "from": "Plugins, hotkeys and custom jumps",
+          "to": "Command interpreter",
+          "kind": "chiama",
+          "data": "Run the command of the hotkey",
+          "cite": "internal/view/actions.go:110",
+          "has": "gotoResource("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press a hotkey defined by the person."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Command interpreter",
+          "what": "Opens the view of the command."
+        }
+      ]
+    },
+    {
+      "name": "Follow a custom jump rule",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Local K9s configuration",
+        "Plugins, hotkeys and custom jumps",
+        "Terminal operator",
+        "Resource table",
+        "Resource informer cache"
+      ],
+      "arrows": [
+        {
+          "from": "Local K9s configuration",
+          "to": "Plugins, hotkeys and custom jumps",
+          "kind": "legge",
+          "data": "Read the jump rules",
+          "cite": "internal/config/jumps.go:63",
+          "has": "os.ReadFile(path)"
+        },
+        {
+          "from": "Terminal operator",
+          "to": "Resource table",
+          "kind": "attiva",
+          "data": "Press Enter on a row with a rule",
+          "cite": "internal/view/browser.go:469",
+          "has": "b.App().CustomJumps().GetRule(b.GVR())"
+        },
+        {
+          "from": "Resource table",
+          "to": "Plugins, hotkeys and custom jumps",
+          "kind": "chiama",
+          "data": "Apply the rule of the resource type",
+          "cite": "internal/view/browser.go:470",
+          "has": "customJump(b.app, b.GVR(), path, rule)"
+        },
+        {
+          "from": "Plugins, hotkeys and custom jumps",
+          "to": "Resource informer cache",
+          "kind": "chiama",
+          "data": "Read the source object",
+          "cite": "internal/view/custom_jump.go:39",
+          "has": "fetchResourceObject(app, sourceGVR, sourcePath)"
+        },
+        {
+          "from": "Plugins, hotkeys and custom jumps",
+          "to": "Resource table",
+          "kind": "attiva",
+          "data": "Open the target type with the computed selectors",
+          "cite": "internal/view/custom_jump.go:107",
+          "has": "app.inject(v, false)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press Enter on a resource with a jump rule."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Resource table",
+          "what": "Shows the related resources instead of the default detail."
+        }
+      ]
+    },
+    {
+      "name": "Reload settings when a file changes",
+      "area": "esercizio",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Appearance and views watcher",
+        "Local K9s configuration",
+        "Settings loader",
+        "Terminal display",
+        "Context selection"
+      ],
+      "arrows": [
+        {
+          "from": "Context selection",
+          "to": "Appearance and views watcher",
+          "kind": "attiva",
+          "data": "Start the file watchers when the reactive setting is on",
+          "cite": "internal/view/app.go:346",
+          "has": "a.Config.K9s.UI.Reactive"
+        },
+        {
+          "from": "Appearance and views watcher",
+          "to": "Local K9s configuration",
+          "kind": "ascolta",
+          "data": "Watch the global and context settings files",
+          "cite": "internal/ui/config.go:234",
+          "has": "w.Add(config.AppConfigFile)"
+        },
+        {
+          "from": "Appearance and views watcher",
+          "to": "Settings loader",
+          "kind": "chiama",
+          "data": "Load the global file again",
+          "cite": "internal/ui/config.go:204",
+          "has": "c.Config.Load(evt.Name, false)"
+        },
+        {
+          "from": "Appearance and views watcher",
+          "to": "Settings loader",
+          "kind": "chiama",
+          "data": "Load the context file again",
+          "cite": "internal/ui/config.go:210",
+          "has": "c.Config.K9s.Reload()"
+        },
+        {
+          "from": "Appearance and views watcher",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Redraw with the new settings",
+          "cite": "internal/ui/config.go:216",
+          "has": "s.QueueUpdateDraw(func() {"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Local K9s configuration",
+          "kind": "cambio di un dato",
+          "what": "A settings file is written while the reactive setting is on. It is off by default."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "Uses the new settings without a restart, or warns that the file is not valid."
+        }
+      ]
+    },
+    {
+      "name": "Reload skins, views and jumps",
+      "area": "esercizio",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Appearance and views watcher",
+        "Local K9s configuration",
+        "Plugins, hotkeys and custom jumps",
+        "Terminal display",
+        "Context selection"
+      ],
+      "arrows": [
+        {
+          "from": "Context selection",
+          "to": "Appearance and views watcher",
+          "kind": "attiva",
+          "data": "Start the file watchers when the reactive setting is on",
+          "cite": "internal/view/app.go:346",
+          "has": "a.Config.K9s.UI.Reactive"
+        },
+        {
+          "from": "Appearance and views watcher",
+          "to": "Local K9s configuration",
+          "kind": "ascolta",
+          "data": "Watch the skins folder",
+          "cite": "internal/ui/config.go:187",
+          "has": "w.Add(config.AppSkinsDir)"
+        },
+        {
+          "from": "Appearance and views watcher",
+          "to": "Local K9s configuration",
+          "kind": "ascolta",
+          "data": "Watch the custom views file",
+          "cite": "internal/ui/config.go:93",
+          "has": "w.Add(config.AppViewsFile)"
+        },
+        {
+          "from": "Appearance and views watcher",
+          "to": "Local K9s configuration",
+          "kind": "ascolta",
+          "data": "Watch the custom jumps file",
+          "cite": "internal/ui/config.go:139",
+          "has": "w.Add(config.AppJumpsFile)"
+        },
+        {
+          "from": "Local K9s configuration",
+          "to": "Appearance and views watcher",
+          "kind": "legge",
+          "data": "Read the changed skin",
+          "cite": "internal/config/styles.go:786",
+          "has": "os.ReadFile(path)"
+        },
+        {
+          "from": "Local K9s configuration",
+          "to": "Appearance and views watcher",
+          "kind": "legge",
+          "data": "Read the custom columns",
+          "cite": "internal/config/views.go:102",
+          "has": "os.ReadFile(path)"
+        },
+        {
+          "from": "Appearance and views watcher",
+          "to": "Plugins, hotkeys and custom jumps",
+          "kind": "chiama",
+          "data": "Load the custom jumps again",
+          "cite": "internal/ui/config.go:151",
+          "has": "c.CustomJumps().Load(config.AppJumpsFile)"
+        },
+        {
+          "from": "Appearance and views watcher",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Redraw with the new colors and columns",
+          "cite": "internal/ui/config.go:169",
+          "has": "s.QueueUpdateDraw(func() {"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Local K9s configuration",
+          "kind": "cambio di un dato",
+          "what": "A skin, views or jumps file is written while the reactive setting is on. It is off by default."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "Shows the new appearance."
+        }
+      ]
+    },
+    {
+      "name": "Load custom columns and jumps for a new table",
+      "area": "esercizio",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Command interpreter",
+        "Resource table",
+        "Appearance and views watcher",
+        "Local K9s configuration",
+        "Plugins, hotkeys and custom jumps"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Command interpreter",
+          "kind": "attiva",
+          "data": "Type a resource name or an alias",
+          "cite": "internal/view/app.go:665",
+          "has": "a.gotoResource(a.GetCmd(), \"\", true, true)"
+        },
+        {
+          "from": "Command interpreter",
+          "to": "Resource table",
+          "kind": "attiva",
+          "data": "Open the table",
+          "cite": "internal/view/command.go:378",
+          "has": "c.app.inject(comp, clearStack)"
+        },
+        {
+          "from": "Resource table",
+          "to": "Appearance and views watcher",
+          "kind": "chiama",
+          "data": "Load the custom views while the reactive setting is off",
+          "cite": "internal/view/table.go:56",
+          "has": "t.app.RefreshCustomViews()"
+        },
+        {
+          "from": "Local K9s configuration",
+          "to": "Appearance and views watcher",
+          "kind": "legge",
+          "data": "Read the custom columns",
+          "cite": "internal/config/views.go:102",
+          "has": "os.ReadFile(path)"
+        },
+        {
+          "from": "Resource table",
+          "to": "Appearance and views watcher",
+          "kind": "chiama",
+          "data": "Load the custom jumps while the reactive setting is off",
+          "cite": "internal/view/table.go:60",
+          "has": "t.app.RefreshCustomJumps()"
+        },
+        {
+          "from": "Appearance and views watcher",
+          "to": "Plugins, hotkeys and custom jumps",
+          "kind": "chiama",
+          "data": "Replace the jump rules with those of the file",
+          "cite": "internal/ui/config.go:151",
+          "has": "c.CustomJumps().Load(config.AppJumpsFile)"
+        },
+        {
+          "from": "Local K9s configuration",
+          "to": "Plugins, hotkeys and custom jumps",
+          "kind": "legge",
+          "data": "Read the jump rules",
+          "cite": "internal/config/jumps.go:63",
+          "has": "os.ReadFile(path)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "comando",
+          "what": "Open a table."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Resource table",
+          "what": "A change of the two files is used by the next table that opens, without a restart."
+        }
+      ]
+    },
+    {
+      "name": "Save the settings of the active context",
+      "area": "esercizio",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Settings loader",
+        "Local K9s configuration",
+        "Terminal display"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Settings loader",
+          "kind": "attiva",
+          "data": "Press Ctrl-P",
+          "cite": "internal/ui/app.go:148",
+          "has": "NewKeyAction(\"Persist\", a.saveCmd, false)"
+        },
+        {
+          "from": "Settings loader",
+          "to": "Local K9s configuration",
+          "kind": "scrive",
+          "data": "Write the file of the cluster and context",
+          "cite": "internal/config/data/dir.go:78",
+          "has": "SaveYAML(path, c)"
+        },
+        {
+          "from": "Settings loader",
+          "to": "Terminal display",
+          "kind": "scrive",
+          "data": "Confirm that the settings are saved",
+          "cite": "internal/ui/app.go:181",
+          "has": "a.Flash().Info(\"current context config saved\")"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Press Ctrl-P."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Local K9s configuration",
+          "what": "The file keeps the active view, the active namespace and the favourite ones of the context."
+        }
+      ]
+    },
+    {
+      "name": "End the session",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Terminal operator",
+        "Command interpreter",
+        "kubectl and shell launcher",
+        "Kubernetes API server",
+        "Image vulnerability scan",
+        "Resource informer cache",
+        "Terminal display",
+        "Settings loader",
+        "Local K9s configuration"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal operator",
+          "to": "Command interpreter",
+          "kind": "attiva",
+          "data": "Type quit or press Ctrl-C",
+          "cite": "internal/view/command.go:279",
+          "has": "c.app.BailOut(0)"
+        },
+        {
+          "from": "Command interpreter",
+          "to": "kubectl and shell launcher",
+          "kind": "chiama",
+          "data": "Remove the node shell pod",
+          "cite": "internal/view/app.go:539",
+          "has": "nukeK9sShell(a)"
+        },
+        {
+          "from": "kubectl and shell launcher",
+          "to": "Kubernetes API server",
+          "kind": "chiama",
+          "data": "Delete the pod if it exists",
+          "cite": "internal/view/exec.go:413",
+          "has": "dial.CoreV1().Pods(ns).Delete(ctx, k9sShellPodName()"
+        },
+        {
+          "from": "Command interpreter",
+          "to": "Image vulnerability scan",
+          "kind": "chiama",
+          "data": "Stop the image scanner",
+          "cite": "internal/view/app.go:543",
+          "has": "a.stopImgScanner()"
+        },
+        {
+          "from": "Command interpreter",
+          "to": "Resource informer cache",
+          "kind": "chiama",
+          "data": "Stop the informers and close the port-forwards",
+          "cite": "internal/view/app.go:544",
+          "has": "a.factory.Terminate()"
+        },
+        {
+          "from": "Command interpreter",
+          "to": "Settings loader",
+          "kind": "chiama",
+          "data": "Save the settings of the context",
+          "cite": "internal/ui/app.go:156",
+          "has": "a.Config.Save(true)"
+        },
+        {
+          "from": "Settings loader",
+          "to": "Local K9s configuration",
+          "kind": "scrive",
+          "data": "Write the file of the cluster and context",
+          "cite": "internal/config/data/dir.go:78",
+          "has": "SaveYAML(path, c)"
+        },
+        {
+          "from": "Command interpreter",
+          "to": "Terminal display",
+          "kind": "chiama",
+          "data": "Close the interface",
+          "cite": "internal/view/app.go:545",
+          "has": "a.App.BailOut(exitCode)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal operator",
+          "kind": "comando",
+          "what": "Type q or quit."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal display",
+          "what": "Returns to the shell with the exit code."
+        },
+        {
+          "node": "Local K9s configuration",
+          "what": "The file of the context keeps the last view and namespace."
+        }
+      ]
+    },
+    {
+      "name": "Compile the local binary",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Project maintainer",
+        "Build and release recipes",
+        "Go module proxy",
+        "K9s"
+      ],
+      "arrows": [
+        {
+          "from": "Project maintainer",
+          "to": "Build and release recipes",
+          "kind": "attiva",
+          "data": "Run make build",
+          "cite": "Makefile:35",
+          "has": "build:"
+        },
+        {
+          "from": "Go module proxy",
+          "to": "Build and release recipes",
+          "kind": "trasferisce",
+          "data": "Go modules of go.mod that are not on the computer yet",
+          "cite": "Makefile:36",
+          "has": "go build"
+        },
+        {
+          "from": "Build and release recipes",
+          "to": "K9s",
+          "kind": "scrive",
+          "data": "Write execs/k9s with version, commit and date",
+          "cite": "Makefile:38",
+          "has": "-o ${OUTPUT_BIN} main.go"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Project maintainer",
+          "kind": "comando",
+          "what": "make build."
         }
       ],
       "effects": [
         {
           "node": "K9s",
-          "what": "Produces the local executable or the separately configured release artifacts."
+          "what": "A static binary is ready in execs."
+        }
+      ]
+    },
+    {
+      "name": "Build the container image",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Project maintainer",
+        "Build and release recipes",
+        "Container image recipe",
+        "Go module proxy",
+        "Kubernetes release downloads",
+        "Docker Hub"
+      ],
+      "arrows": [
+        {
+          "from": "Project maintainer",
+          "to": "Build and release recipes",
+          "kind": "attiva",
+          "data": "Run make imgx or make pushx",
+          "cite": "Makefile:44",
+          "has": "docker buildx build"
+        },
+        {
+          "from": "Build and release recipes",
+          "to": "Container image recipe",
+          "kind": "attiva",
+          "data": "Build for amd64 and arm64",
+          "cite": "Makefile:47",
+          "has": "docker buildx build"
+        },
+        {
+          "from": "Go module proxy",
+          "to": "Container image recipe",
+          "kind": "trasferisce",
+          "data": "Go modules",
+          "cite": "Dockerfile:12",
+          "has": "go mod download"
+        },
+        {
+          "from": "Container image recipe",
+          "to": "Build and release recipes",
+          "kind": "chiama",
+          "data": "Compile K9s in the builder stage",
+          "cite": "Dockerfile:17",
+          "has": "make build"
+        },
+        {
+          "from": "Container image recipe",
+          "to": "Kubernetes release downloads",
+          "kind": "chiama",
+          "data": "Download kubectl for the target architecture",
+          "cite": "Dockerfile:31",
+          "has": "https://dl.k8s.io/release/"
+        },
+        {
+          "from": "Build and release recipes",
+          "to": "Docker Hub",
+          "kind": "trasferisce",
+          "data": "Push the version and latest tags with pushx",
+          "cite": "Makefile:47",
+          "has": "--push"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Project maintainer",
+          "kind": "comando",
+          "what": "make imgx, or make pushx."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Docker Hub",
+          "what": "With pushx the registry holds the new image. With imgx it stays on the computer."
+        }
+      ]
+    },
+    {
+      "name": "Promote an image tag",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Project maintainer",
+        "Github Actions",
+        "Repository workflows",
+        "Docker Hub"
+      ],
+      "arrows": [
+        {
+          "from": "Project maintainer",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Start the workflow with a source and a version",
+          "cite": ".github/workflows/retag.yml:4",
+          "has": "workflow_dispatch:"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Repository workflows",
+          "kind": "attiva",
+          "data": "Run only for one allowed account on the main branch",
+          "cite": ".github/workflows/retag.yml:24",
+          "has": "github.actor"
+        },
+        {
+          "from": "Docker Hub",
+          "to": "Repository workflows",
+          "kind": "legge",
+          "data": "Inspect the source image and run it without network",
+          "cite": ".github/workflows/retag.yml:42",
+          "has": "docker buildx imagetools inspect \"$IMG:$SOURCE\""
+        },
+        {
+          "from": "Repository workflows",
+          "to": "Docker Hub",
+          "kind": "scrive",
+          "data": "Create the version tag, never over an existing one",
+          "cite": ".github/workflows/retag.yml:59",
+          "has": "docker buildx imagetools create -t \"$IMG:$VERSION\" \"$IMG:$SOURCE\""
+        }
+      ],
+      "entries": [
+        {
+          "node": "Project maintainer",
+          "kind": "evento del repository",
+          "what": "Manual run of the workflow."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Docker Hub",
+          "what": "The version tag points to the tested image."
+        }
+      ]
+    },
+    {
+      "name": "Publish a release with GoReleaser",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Project maintainer",
+        "Build and release recipes",
+        "GitHub",
+        "Homebrew tap repository"
+      ],
+      "arrows": [
+        {
+          "from": "Project maintainer",
+          "to": "Build and release recipes",
+          "kind": "attiva",
+          "data": "Run GoReleaser outside the workflows of the repository",
+          "cite": ".goreleaser.yml:3",
+          "has": "project_name: k9s"
+        },
+        {
+          "from": "Build and release recipes",
+          "to": "Build and release recipes",
+          "kind": "chiama",
+          "data": "Download the modules and run go generate, although no Go file declares a generator",
+          "cite": ".goreleaser.yml:8",
+          "has": "go generate ./..."
+        },
+        {
+          "from": "Build and release recipes",
+          "to": "GitHub",
+          "kind": "trasferisce",
+          "data": "Archives, Linux packages, checksums and bill of materials",
+          "cite": ".goreleaser.yml:10",
+          "has": "release:"
+        },
+        {
+          "from": "Build and release recipes",
+          "to": "Homebrew tap repository",
+          "kind": "scrive",
+          "data": "Update the formula",
+          "cite": ".goreleaser.yml:105",
+          "has": "name: homebrew-k9s"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Project maintainer",
+          "kind": "comando",
+          "what": "GoReleaser with the configuration of the repository."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "The release holds the files for each platform."
+        },
+        {
+          "node": "Homebrew tap repository",
+          "what": "Homebrew installs the new version."
+        }
+      ]
+    },
+    {
+      "name": "Build the Snap package",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Project maintainer",
+        "Snap package recipe",
+        "GitHub",
+        "Build and release recipes"
+      ],
+      "arrows": [
+        {
+          "from": "Project maintainer",
+          "to": "Snap package recipe",
+          "kind": "attiva",
+          "data": "Build with Snapcraft",
+          "cite": "snap/snapcraft.yaml:23",
+          "has": "plugin: go"
+        },
+        {
+          "from": "GitHub",
+          "to": "Snap package recipe",
+          "kind": "trasferisce",
+          "data": "Sources of the tag with the version of the recipe",
+          "cite": "snap/snapcraft.yaml:24",
+          "has": "https://github.com/derailed/k9s"
+        },
+        {
+          "from": "Snap package recipe",
+          "to": "Build and release recipes",
+          "kind": "chiama",
+          "data": "Test and build with Make",
+          "cite": "snap/snapcraft.yaml:29",
+          "has": "make build"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Project maintainer",
+          "kind": "comando",
+          "what": "Snapcraft with the recipe of the repository."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Snap package recipe",
+          "what": "A classic snap holds the binary. The repository does not show its publication."
         }
       ]
     },
@@ -535,17 +5987,35 @@
         "devops"
       ],
       "nodes": [
+        "GitHub",
         "Github Actions",
+        "Build and release recipes",
         "Go test suite",
         "Kubernetes client",
         "Resource informer cache"
       ],
       "arrows": [
         {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Push to master, release tag or pull request",
+          "cite": ".github/workflows/test.yml:5",
+          "has": "push:"
+        },
+        {
           "from": "Github Actions",
+          "to": "Build and release recipes",
+          "kind": "attiva",
+          "data": "Run make test",
+          "cite": ".github/workflows/test.yml:31",
+          "has": "run: make test"
+        },
+        {
+          "from": "Build and release recipes",
           "to": "Go test suite",
           "kind": "attiva",
-          "data": "Invoke the Go test suite through Make",
+          "data": "Clear the test cache and run all packages",
           "cite": "Makefile:25",
           "has": "go test ./..."
         },
@@ -553,7 +6023,7 @@
           "from": "Go test suite",
           "to": "Kubernetes client",
           "kind": "usa",
-          "data": "Exercise client context switching against the synthetic configuration",
+          "data": "Exercise the context switch against a server started in the test",
           "cite": "internal/client/switch_context_test.go:116",
           "has": "func TestSwitchContextSuccess("
         },
@@ -561,22 +6031,203 @@
           "from": "Go test suite",
           "to": "Resource informer cache",
           "kind": "usa",
-          "data": "Check resource lookup with an intentionally cold informer cache",
+          "data": "Check a lookup with an intentionally cold informer cache",
           "cite": "internal/watch/factory_test.go:29",
           "has": "func TestFactoryGetColdCache("
         }
       ],
       "entries": [
         {
-          "node": "Github Actions",
+          "node": "GitHub",
           "kind": "evento del repository",
-          "what": "A configured push, pull request or manual workflow run starts tests."
+          "what": "Push, release tag, pull request or manual run."
         }
       ],
       "effects": [
         {
           "node": "Go test suite",
-          "what": "Go reports test results for client and resource behavior using synthetic fixtures."
+          "what": "Reports the test results, without a real cluster."
+        }
+      ]
+    },
+    {
+      "name": "Lint a pull request",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "GitHub",
+        "Github Actions",
+        "Repository workflows"
+      ],
+      "arrows": [
+        {
+          "from": "GitHub",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Pull request to master",
+          "cite": ".github/workflows/lint.yml:4",
+          "has": "pull_request:"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Repository workflows",
+          "kind": "attiva",
+          "data": "Run golangci-lint",
+          "cite": ".github/workflows/lint.yml:21",
+          "has": "golangci/golangci-lint-action"
+        }
+      ],
+      "entries": [
+        {
+          "node": "GitHub",
+          "kind": "evento del repository",
+          "what": "A pull request is opened or updated."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Repository workflows",
+          "what": "Reports the problems on the pull request."
+        }
+      ]
+    },
+    {
+      "name": "Close stale issues and pull requests",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "operativo"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Repository workflows",
+        "GitHub"
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Repository workflows",
+          "kind": "attiva",
+          "data": "Every night at two",
+          "cite": ".github/workflows/stales-issues.yml:4",
+          "has": "cron"
+        },
+        {
+          "from": "Repository workflows",
+          "to": "GitHub",
+          "kind": "scrive",
+          "data": "Mark and close inactive issues",
+          "cite": ".github/workflows/stales-issues.yml:13",
+          "has": "actions/stale"
+        },
+        {
+          "from": "Repository workflows",
+          "to": "GitHub",
+          "kind": "scrive",
+          "data": "Mark and close inactive pull requests",
+          "cite": ".github/workflows/stales-prs.yml:13",
+          "has": "actions/stale"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "orario",
+          "what": "Every day at 02:00 UTC."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "Inactive items are labelled, then closed."
+        }
+      ]
+    },
+    {
+      "name": "Propose dependency updates",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Repository workflows",
+        "Dependabot",
+        "GitHub"
+      ],
+      "arrows": [
+        {
+          "from": "Repository workflows",
+          "to": "Dependabot",
+          "kind": "attiva",
+          "data": "Weekly rules for Go modules, workflows and images",
+          "cite": ".github/dependabot.yml:4",
+          "has": "package-ecosystem: \"gomod\""
+        },
+        {
+          "from": "Dependabot",
+          "to": "GitHub",
+          "kind": "scrive",
+          "data": "Open the update pull requests",
+          "cite": ".github/dependabot.yml:7",
+          "has": "interval: \"weekly\""
+        }
+      ],
+      "entries": [
+        {
+          "node": "Dependabot",
+          "kind": "orario",
+          "what": "Every week."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "Holds one pull request per update or group."
+        }
+      ]
+    },
+    {
+      "name": "Read the stable kubectl version",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Project maintainer",
+        "Build and release recipes",
+        "Kubernetes release downloads"
+      ],
+      "arrows": [
+        {
+          "from": "Project maintainer",
+          "to": "Build and release recipes",
+          "kind": "attiva",
+          "data": "Run make kubectl-stable-version",
+          "cite": "Makefile:40",
+          "has": "kubectl-stable-version:"
+        },
+        {
+          "from": "Build and release recipes",
+          "to": "Kubernetes release downloads",
+          "kind": "chiama",
+          "data": "Request the number of the stable version",
+          "cite": "Makefile:41",
+          "has": "https://storage.googleapis.com/kubernetes-release/release/stable.txt"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Project maintainer",
+          "kind": "comando",
+          "what": "make kubectl-stable-version."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Build and release recipes",
+          "what": "Prints the version to write in the Dockerfile."
         }
       ]
     }
@@ -625,7 +6276,19 @@
   "gaps": [
     {
       "what": "Live Kubernetes cluster provisioning and account enrollment",
-      "why": "K9s uses a preconfigured context. Repository tests cover selected cluster behavior with synthetic fixtures."
+      "why": "K9s uses a context that already exists in the kubeconfig. The repository creates no cluster and no identity, and its tests use a server started in the test."
+    },
+    {
+      "what": "Identity provider behind the kubeconfig",
+      "why": "main.go:11 links the client-go authentication plugins and a kubeconfig can name an external command. Which provider answers depends on the kubeconfig of the person, not on the repository."
+    },
+    {
+      "what": "Commands run by plugins",
+      "why": "The command and arguments come from YAML files of the person (internal/view/actions.go:219). The files under plugins are samples to copy and the program does not load them from there."
+    },
+    {
+      "what": "Who runs GoReleaser and publishes the snap",
+      "why": "No workflow calls goreleaser, snapcraft or make pushx. The configuration files show what is produced, not where the command runs."
     }
   ]
 }

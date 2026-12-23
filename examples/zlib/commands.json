@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "zlib",
   "commit": "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -29,6 +29,8 @@
         ]
       },
       "what": "Installs Ninja on Windows GitHub Actions runners before the CMake matrix build.",
+      "platform": "windows",
+      "note": "The matrix of cmake.yml defines no packages key, so the last argument is always empty.",
       "in_daodan": "not measured"
     },
     {
@@ -178,8 +180,30 @@
       "argv": [
         "sudo",
         "apt-get",
-        "update",
-        "&&",
+        "update"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/configure.yml:103",
+      "has": "sudo apt-get update",
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "apt-get",
+            "at": ".github/workflows/configure.yml:103"
+          }
+        ]
+      },
+      "what": "Refreshes the APT package lists on the Ubuntu runner before the cross toolchains are installed.",
+      "note": "Runs only for the matrix rows that name packages (configure.yml:101).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
         "sudo",
         "apt-get",
         "install",
@@ -189,17 +213,30 @@
       "shell": true,
       "source": "ci",
       "grade": "dichiarato",
-      "declared_in": ".github/workflows/configure.yml:103",
-      "has": "sudo apt-get update",
+      "declared_in": ".github/workflows/configure.yml:104",
+      "has": "sudo apt-get install -y ${{ matrix.packages }}",
       "needs": {
         "tools": [
           {
             "name": "apt-get",
-            "at": ".github/workflows/configure.yml:103"
+            "at": ".github/workflows/configure.yml:104"
           }
         ]
       },
       "what": "Installs cross-compilers and QEMU user-mode emulators on Ubuntu CI runners for cross-architecture matrix jobs.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "update"
+          ],
+          "declared_in": ".github/workflows/configure.yml:103"
+        }
+      ],
+      "platform": "linux",
+      "note": "Runs only for the seven cross-compiling matrix rows, the ones that name packages (configure.yml:101).",
       "in_daodan": "not measured"
     },
     {
@@ -236,6 +273,7 @@
         ]
       },
       "what": "Runs the POSIX configure script in CI to generate Makefile, zconf.h, and zlib.pc.",
+      "note": "The step first creates and enters ${{ matrix.build-dir || '.' }} (configure.yml:108-109): ../build for the out-of-source row, the repository root for the others.",
       "in_daodan": "not measured"
     },
     {
@@ -268,7 +306,8 @@
           }
         ]
       },
-      "what": "Compiles static, shared, and 64-bit zlib libraries and test binaries in CI.",
+      "what": "Compiles the static and shared libraries and the test programs, with the 64-bit file offset ones where configure finds off64_t; the rows configured with --static build no shared library.",
+      "note": "Runs in ${{ matrix.build-dir }} (configure.yml:119).",
       "in_daodan": "not measured"
     },
     {
@@ -318,6 +357,7 @@
         ]
       },
       "what": "Runs static, shared, and 64-bit example and minigzip tests in CI (under QEMU for cross-compiled targets).",
+      "note": "Runs in ${{ matrix.build-dir }} (configure.yml:125).",
       "in_daodan": "not measured"
     },
     {
@@ -371,6 +411,57 @@
         ]
       },
       "what": "Builds and executes ./infcover and invokes gcov on inf*.c in CI.",
+      "note": "Runs in ${{ matrix.build-dir }} (configure.yml:125). No matrix row passes --cover, so the objects carry no gcov instrumentation; what gcov then prints and returns only a run can tell.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/fuzz.yml:8",
+      "has": "google/oss-fuzz/infra/cifuzz/actions/build_fuzzers@master",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "google/oss-fuzz/infra/cifuzz/actions/build_fuzzers@master",
+        "job": "Fuzzing",
+        "step": 1
+      },
+      "what": "Builds the OSS-Fuzz fuzzers of zlib with the sources of the pull request.",
+      "note": "The fuzz targets and their build script are in google/oss-fuzz. The result stays on the runner.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [],
+      "runner": "CIFuzz",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/fuzz.yml:14",
+      "has": "google/oss-fuzz/infra/cifuzz/actions/run_fuzzers@master",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "google/oss-fuzz/infra/cifuzz/actions/run_fuzzers@master",
+        "job": "Fuzzing",
+        "step": 2
+      },
+      "evidence": [
+        ".github/workflows/fuzz.yml:17",
+        ".github/workflows/fuzz.yml:20"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [],
+          "declared_in": ".github/workflows/fuzz.yml:8"
+        }
+      ],
+      "what": "Runs the zlib fuzzers for 300 seconds on every pull request; a crash is kept as a CI artifact.",
       "in_daodan": "not measured"
     },
     {
@@ -386,7 +477,8 @@
       "has": "./configure; make test",
       "also_in": [
         "Makefile:2",
-        "README:17"
+        "README:17",
+        "FAQ:89"
       ],
       "needs": {
         "files": [
@@ -405,7 +497,7 @@
         ]
       },
       "what": "Probes compiler and platform headers and generates Makefile, zconf.h, and zlib.pc.",
-      "note": "Accepts flags including --static, --solo, --cover, --zprefix, --const, --warn, --debug, --sanitize, and --memory.",
+      "note": "Accepts --static, --shared, --solo, --cover, --zprefix, --const, --warn, --debug, --sanitize or --address, --memory, --64, --archs, --prefix, --eprefix, --libdir, --sharedlibdir, --includedir and --uname (configure:122-146).",
       "in_daodan": "not measured"
     },
     {
@@ -446,6 +538,51 @@
       "unit": "zlib",
       "root": ".",
       "argv": [
+        "./configure",
+        "--debug"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "configure:143",
+      "has": "-d* | --debug) debug=1",
+      "what": "Configures a build with -DZLIB_DEBUG, which turns on the assertions and the trace messages of the library; it adds no debug symbols.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "./configure",
+        "--sanitize"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "configure:144",
+      "has": "--sanitize) address=1",
+      "what": "Configures a build with debug symbols and AddressSanitizer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "./configure",
+        "--memory"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "configure:146",
+      "has": "--memory) memory=1",
+      "what": "Configures a build with debug symbols and MemorySanitizer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
         "cmake",
         "-S",
         ".",
@@ -479,6 +616,9 @@
       "grade": "dichiarato",
       "declared_in": "Makefile.in:72",
       "has": "all: static shared",
+      "also_in": [
+        "FAQ:90"
+      ],
       "before": [
         {
           "root": ".",
@@ -497,6 +637,54 @@
         ]
       },
       "what": "Compiles static and shared zlib libraries (libz.a, libz.so.1.3.1) and example/minigzip binaries.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "static"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile.in:74",
+      "has": "static: example$(EXE) minigzip$(EXE)",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./configure"
+          ],
+          "declared_in": "Makefile.in:6"
+        }
+      ],
+      "what": "Builds libz.a and the example and minigzip programs linked to it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "shared"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile.in:76",
+      "has": "shared: examplesh$(EXE) minigzipsh$(EXE)",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./configure"
+          ],
+          "declared_in": "Makefile.in:6"
+        }
+      ],
+      "what": "Builds the shared library and the examplesh and minigzipsh programs linked to it.",
       "in_daodan": "not measured"
     },
     {
@@ -585,6 +773,136 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "prepares",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile.in:332",
+      "has": "install: install-libs",
+      "also_in": [
+        "Makefile.in:11",
+        "Makefile.in:13",
+        "README:18",
+        "FAQ:96"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./configure"
+          ],
+          "declared_in": "Makefile.in:6"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make"
+          ],
+          "declared_in": "Makefile.in:72"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DESTDIR",
+            "at": "Makefile.in:333"
+          }
+        ]
+      },
+      "what": "Builds the libraries if needed and copies them with zlib.h, zconf.h, the man page and zlib.pc under /usr/local or the folders given to configure.",
+      "note": "Makefile.in:13 shows make install prefix=$HOME to install in the home folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "install-libs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile.in:302",
+      "has": "install-libs: $(LIBS)",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./configure"
+          ],
+          "declared_in": "Makefile.in:6"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "DESTDIR",
+            "at": "Makefile.in:303"
+          }
+        ]
+      },
+      "what": "Installs the libraries, the man page and zlib.pc without the headers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "cmake",
+        "--install",
+        "build"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "CMakeLists.txt:182",
+      "has": "install(TARGETS zlib zlibstatic",
+      "evidence": [
+        "CMakeLists.txt:188",
+        "CMakeLists.txt:191",
+        "CMakeLists.txt:194"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "-S",
+            ".",
+            "-B",
+            "build"
+          ],
+          "declared_in": "CMakeLists.txt:4"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cmake",
+            "--build",
+            "build"
+          ],
+          "declared_in": "CMakeLists.txt:152"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "cmake",
+            "at": "CMakeLists.txt:1"
+          }
+        ]
+      },
+      "what": "Installs the libraries, headers, man page and zlib.pc from the CMake build folder.",
+      "note": "No line of the repository writes the command: the install() rules make it apply, unless SKIP_INSTALL_ALL or a narrower SKIP_INSTALL option is set.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "tests",
       "unit": "zlib",
       "root": ".",
@@ -612,6 +930,7 @@
         }
       ],
       "what": "Builds and runs static, shared, and (when off64_t is detected) 64-bit minigzip and example self-tests.",
+      "note": "make check (Makefile.in:80) is the same target under another name.",
       "in_daodan": "not measured"
     },
     {
@@ -768,7 +1087,7 @@
       ],
       "runner": "ctest",
       "scope": "unit",
-      "source": "project",
+      "source": "convention",
       "grade": "dichiarato",
       "declared_in": "CMakeLists.txt:203",
       "has": "add_test(example example)",
@@ -806,6 +1125,45 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "starts",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "./minigzip",
+        "[-c]",
+        "[-d]",
+        "[-f]",
+        "[-h]",
+        "[-r]",
+        "[-1 to -9]",
+        "[files...]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "test/minigzip.c:478",
+      "has": "Usage:  minigzip [-c] [-d]",
+      "interface": "Minigzip utility",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./configure"
+          ],
+          "declared_in": "Makefile.in:6"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make"
+          ],
+          "declared_in": "Makefile.in:72"
+        }
+      ],
+      "what": "Compresses the named files, or decompresses them with -d; without files it works from standard input to standard output.",
+      "note": "One-shot command-line program, not a service.",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "builds",
       "unit": "zlib",
       "root": ".",
@@ -830,6 +1188,7 @@
         ]
       },
       "what": "Builds libz.a, zlib1.dll, libz.dll.a, and static/DLL test executables with MinGW/Cygwin GCC.",
+      "platform": "windows",
       "in_daodan": "not measured"
     },
     {
@@ -859,6 +1218,95 @@
         }
       ],
       "what": "Runs static and DLL example and minigzip tests built by win32/Makefile.gcc.",
+      "platform": "windows",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "install",
+        "-fwin32/Makefile.gcc"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "win32/Makefile.gcc:16",
+      "has": "make install -fwin32/Makefile.gcc",
+      "platform": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "-fwin32/Makefile.gcc"
+          ],
+          "declared_in": "win32/Makefile.gcc:12"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "INCLUDE_PATH",
+            "at": "win32/Makefile.gcc:123"
+          },
+          {
+            "name": "LIBRARY_PATH",
+            "at": "win32/Makefile.gcc:123"
+          },
+          {
+            "name": "BINARY_PATH",
+            "at": "win32/Makefile.gcc:123"
+          }
+        ]
+      },
+      "what": "Installs libz.a, zlib.h, zconf.h and zlib.pc in the folders of INCLUDE_PATH and LIBRARY_PATH.",
+      "note": "The target stops when one of the three folders is not given (win32/Makefile.gcc:123-126).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "install",
+        "-fwin32/Makefile.gcc",
+        "SHARED_MODE=1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "win32/Makefile.gcc:22",
+      "has": "make install -fwin32/Makefile.gcc SHARED_MODE=1",
+      "platform": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "-fwin32/Makefile.gcc"
+          ],
+          "declared_in": "win32/Makefile.gcc:12"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "INCLUDE_PATH",
+            "at": "win32/Makefile.gcc:123"
+          },
+          {
+            "name": "LIBRARY_PATH",
+            "at": "win32/Makefile.gcc:123"
+          },
+          {
+            "name": "BINARY_PATH",
+            "at": "win32/Makefile.gcc:123"
+          }
+        ]
+      },
+      "what": "Installs zlib1.dll and its import library too, with the static library and the headers.",
       "in_daodan": "not measured"
     },
     {
@@ -883,6 +1331,8 @@
         ]
       },
       "what": "Builds zlib.lib, zlib1.dll, zdll.lib, and static/DLL test binaries with MSVC nmake.",
+      "note": "win32/Makefile.msc:6 shows the same command with LOC=-DFOO for a build with extra compiler flags.",
+      "platform": "windows",
       "in_daodan": "not measured"
     },
     {
@@ -902,6 +1352,9 @@
       "grade": "dichiarato",
       "declared_in": "win32/Makefile.msc:139",
       "has": "test: example.exe minigzip.exe",
+      "also_in": [
+        "win32/Makefile.msc:143"
+      ],
       "before": [
         {
           "root": ".",
@@ -914,6 +1367,7 @@
         }
       ],
       "what": "Runs static and DLL example and minigzip tests built with MSVC.",
+      "platform": "windows",
       "in_daodan": "not measured"
     },
     {
@@ -935,9 +1389,16 @@
             "name": "bcc32",
             "at": "win32/Makefile.bor:14"
           }
+        ],
+        "env": [
+          {
+            "name": "LOCAL_ZLIB",
+            "at": "win32/Makefile.bor:12"
+          }
         ]
       },
       "what": "Builds zlib.lib, example.exe, and minigzip.exe with Borland C++ for Win32.",
+      "platform": "windows",
       "in_daodan": "not measured"
     },
     {
@@ -968,7 +1429,122 @@
         }
       ],
       "what": "Runs example and minigzip tests built by win32/Makefile.bor.",
+      "platform": "windows",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "-f",
+        "contrib/delphi/zlibd32.mak"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "contrib/delphi/zlibd32.mak:28",
+      "has": "all: $(ZLIB_LIB) example.exe minigzip.exe",
+      "platform": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": "bcc32",
+            "at": "contrib/delphi/zlibd32.mak:10"
+          }
+        ]
+      },
+      "what": "Builds zlib.lib with Borland C++ and the fastcall convention that the Delphi unit expects, with example.exe and minigzip.exe.",
+      "note": "No line writes the command: the makefile's target makes it apply. Its rules name the C sources of the root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "-f",
+        "contrib/delphi/zlibd32.mak",
+        "test"
+      ],
+      "runner": "make",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "contrib/delphi/zlibd32.mak:80",
+      "has": "test: example.exe minigzip.exe",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "-f",
+            "contrib/delphi/zlibd32.mak"
+          ],
+          "declared_in": "contrib/delphi/zlibd32.mak:28"
+        }
+      ],
+      "what": "Runs example and passes a line through minigzip and minigzip -d.",
+      "in_daodan": "not measured",
+      "platform": "windows"
+    },
+    {
+      "kind": "builds",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "-f",
+        "contrib/pascal/zlibd32.mak"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "contrib/pascal/zlibd32.mak:28",
+      "has": "all: $(ZLIB_LIB) example.exe minigzip.exe",
+      "platform": "windows",
+      "needs": {
+        "tools": [
+          {
+            "name": "bcc32",
+            "at": "contrib/pascal/zlibd32.mak:10"
+          }
+        ]
+      },
+      "what": "Builds zlib.lib with Borland C++ and the fastcall convention that the Pascal unit expects, with example.exe and minigzip.exe.",
+      "note": "No line writes the command: the makefile's target makes it apply. Its rules name the C sources of the root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "-f",
+        "contrib/pascal/zlibd32.mak",
+        "test"
+      ],
+      "runner": "make",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "contrib/pascal/zlibd32.mak:80",
+      "has": "test: example.exe minigzip.exe",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "-f",
+            "contrib/pascal/zlibd32.mak"
+          ],
+          "declared_in": "contrib/pascal/zlibd32.mak:28"
+        }
+      ],
+      "what": "Runs example and passes a line through minigzip and minigzip -d.",
+      "in_daodan": "not measured",
+      "platform": "windows"
     },
     {
       "kind": "builds",
@@ -983,7 +1559,7 @@
       "declared_in": "msdos/Makefile.dj2:7",
       "has": "make -fmakefile.dj2",
       "what": "Builds libz.a, example.exe, and minigzip.exe for MS-DOS with DJGPP.",
-      "note": "msdos/ also contains Makefile.bor, Makefile.emx, Makefile.msc, and Makefile.tc; amiga/ has Makefile.pup and Makefile.sas.",
+      "note": "The usage line names the makefile with no folder: it lies in msdos/ and its rules name the sources of the root. example.exe and minigzip.exe come from a pattern rule on example.c and minigzip.c of the working folder, but this commit keeps them in test/, so as written only the library can be built from the root.",
       "in_daodan": "not measured"
     },
     {
@@ -1002,6 +1578,501 @@
       "declared_in": "msdos/Makefile.dj2:7",
       "has": "make test -fmakefile.dj2",
       "what": "Runs example and minigzip tests for DJGPP MS-DOS builds.",
+      "note": "example.exe and minigzip.exe come from a pattern rule on example.c and minigzip.c of the working folder, but this commit keeps them in test/, so as written only the library can be built from the root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "install",
+        "-fmakefile.dj2"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "msdos/Makefile.dj2:11",
+      "has": "make install -fmakefile.dj2",
+      "needs": {
+        "env": [
+          {
+            "name": "INCLUDE_PATH",
+            "at": "msdos/Makefile.dj2:83"
+          },
+          {
+            "name": "LIBRARY_PATH",
+            "at": "msdos/Makefile.dj2:84"
+          }
+        ]
+      },
+      "what": "Builds libz.a and copies it with zlib.h and zconf.h into the DJGPP folders.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "-fmakefile.bor"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "msdos/Makefile.bor:5",
+      "has": "make -fmakefile.bor",
+      "needs": {
+        "env": [
+          {
+            "name": "LOCAL_ZLIB",
+            "at": "msdos/Makefile.bor:21"
+          }
+        ],
+        "tools": [
+          {
+            "name": "bcc",
+            "at": "msdos/Makefile.bor:30"
+          }
+        ]
+      },
+      "what": "Builds zlib_<model>.lib, example.exe and minigzip.exe for MS-DOS with Borland C++.",
+      "note": "The usage line names the makefile with no folder: it lies in msdos/ and its rules name the sources of the root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "-fmakefile.bor",
+        "test"
+      ],
+      "runner": "make",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "msdos/Makefile.bor:106",
+      "has": "test: example.exe minigzip.exe",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "-fmakefile.bor"
+          ],
+          "declared_in": "msdos/Makefile.bor:5"
+        }
+      ],
+      "what": "Runs example and passes a line through minigzip and minigzip -d.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "-fmakefile.emx"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "msdos/Makefile.emx:7",
+      "has": "make -fmakefile.emx",
+      "needs": {
+        "tools": [
+          {
+            "name": "gcc",
+            "at": "msdos/Makefile.emx:10"
+          }
+        ]
+      },
+      "what": "Builds zlib.a, example.exe and minigzip.exe for MS-DOS with emx 0.9c.",
+      "note": "The usage line names the makefile with no folder: it lies in msdos/ and its rules name the sources of the root. example.exe and minigzip.exe come from a pattern rule on example.c and minigzip.c of the working folder, but this commit keeps them in test/, so as written only the library can be built from the root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "test",
+        "-fmakefile.emx"
+      ],
+      "runner": "make",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "msdos/Makefile.emx:7",
+      "has": "make test -fmakefile.emx",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "-fmakefile.emx"
+          ],
+          "declared_in": "msdos/Makefile.emx:7"
+        }
+      ],
+      "what": "Runs example and passes a line through minigzip and minigzip -d.",
+      "note": "example.exe and minigzip.exe come from a pattern rule on example.c and minigzip.c of the working folder, but this commit keeps them in test/, so as written only the library can be built from the root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "makefile.msc"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "msdos/Makefile.msc:5",
+      "has": "make makefile.msc",
+      "needs": {
+        "env": [
+          {
+            "name": "LOCAL_ZLIB",
+            "at": "msdos/Makefile.msc:18"
+          }
+        ],
+        "tools": [
+          {
+            "name": "cl",
+            "at": "msdos/Makefile.msc:26"
+          }
+        ]
+      },
+      "what": "Builds zlib_<model>.lib, example.exe and minigzip.exe for MS-DOS with Microsoft C 5.1 or later.",
+      "note": "The usage line names the makefile with no folder: it lies in msdos/ and its rules name the sources of the root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "makefile.msc",
+        "test"
+      ],
+      "runner": "make",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "msdos/Makefile.msc:102",
+      "has": "test: example.exe minigzip.exe",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "makefile.msc"
+          ],
+          "declared_in": "msdos/Makefile.msc:5"
+        }
+      ],
+      "what": "Runs example and passes a line through minigzip and minigzip -d.",
+      "note": "The build line of the file (msdos/Makefile.msc:5) passes the makefile as an argument; the test target is given the same way.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "-fmakefile.tc"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "msdos/Makefile.tc:5",
+      "has": "make -fmakefile.tc",
+      "needs": {
+        "tools": [
+          {
+            "name": "tcc",
+            "at": "msdos/Makefile.tc:18"
+          }
+        ]
+      },
+      "what": "Builds zlib_<model>.lib, example.exe and minigzip.exe for MS-DOS with Turbo C.",
+      "note": "The usage line names the makefile with no folder: it lies in msdos/ and its rules name the sources of the root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "-fmakefile.tc",
+        "test"
+      ],
+      "runner": "make",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "msdos/Makefile.tc:91",
+      "has": "test: example.exe minigzip.exe",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "-fmakefile.tc"
+          ],
+          "declared_in": "msdos/Makefile.tc:5"
+        }
+      ],
+      "what": "Runs example and passes a line through minigzip and minigzip -d.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "-f",
+        "Makefile.pup"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "amiga/Makefile.pup:22",
+      "has": "all: example minigzip",
+      "needs": {
+        "tools": [
+          {
+            "name": "scppc",
+            "at": "amiga/Makefile.pup:7"
+          }
+        ]
+      },
+      "what": "Builds libzip.a, example and minigzip for Amiga PowerUP with the SAS/C PPC compiler.",
+      "note": "No line writes the command: the makefile's target makes it apply. It lies in amiga/ and its rules name the sources of the root. example and minigzip come from the built-in rule on example.c and minigzip.c of the working folder, but this commit keeps them in test/, so as written only the library can be built from the root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "-f",
+        "Makefile.pup",
+        "test"
+      ],
+      "runner": "make",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "amiga/Makefile.pup:25",
+      "has": "test: all",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "-f",
+            "Makefile.pup"
+          ],
+          "declared_in": "amiga/Makefile.pup:22"
+        }
+      ],
+      "what": "Runs example and passes a line through minigzip and minigzip -d.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "-f",
+        "Makefile.pup",
+        "zip"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "amiga/Makefile.pup:43",
+      "has": "zip:",
+      "needs": {
+        "tools": [
+          {
+            "name": "zip",
+            "at": "amiga/Makefile.pup:44"
+          }
+        ]
+      },
+      "what": "Packs the sources and makefiles into a zip archive.",
+      "note": "It names descrip.mms, which at this commit is only in old/. The archive is not published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "-f",
+        "Makefile.pup",
+        "tgz"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "amiga/Makefile.pup:47",
+      "has": "tgz:",
+      "needs": {
+        "tools": [
+          {
+            "name": "tar",
+            "at": "amiga/Makefile.pup:48"
+          }
+        ]
+      },
+      "what": "Packs the sources and makefiles into zlib.tgz.",
+      "note": "It names zlib/descrip.mms, which at this commit is only in old/. The archive is not published.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "smake",
+        "-f",
+        "Makefile.sas"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "amiga/Makefile.sas:21",
+      "has": "all: SCOPTIONS example minigzip",
+      "needs": {
+        "tools": [
+          {
+            "name": "smake",
+            "at": "amiga/Makefile.sas:4"
+          },
+          {
+            "name": "sc",
+            "at": "amiga/Makefile.sas:6"
+          }
+        ]
+      },
+      "what": "Builds z.lib, example and minigzip for the Amiga with SAS/C and Smake.",
+      "note": "No line writes the command: the makefile's target makes it apply. It lies in amiga/ and its rules name the sources of the root. example and minigzip come from the built-in rule on example.c and minigzip.c of the working folder, but this commit keeps them in test/, so as written only the library can be built from the root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "smake",
+        "-f",
+        "Makefile.sas",
+        "test"
+      ],
+      "runner": "smake",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "amiga/Makefile.sas:24",
+      "has": "test: all",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "smake",
+            "-f",
+            "Makefile.sas"
+          ],
+          "declared_in": "amiga/Makefile.sas:21"
+        }
+      ],
+      "what": "Runs example and passes a line through minigzip and minigzip -d.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "smake",
+        "-f",
+        "Makefile.sas",
+        "install"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "amiga/Makefile.sas:28",
+      "has": "install: z.lib",
+      "needs": {
+        "tools": [
+          {
+            "name": "smake",
+            "at": "amiga/Makefile.sas:4"
+          }
+        ]
+      },
+      "what": "Builds z.lib and copies it with the headers into the compiler's LIB: and INCLUDE: folders.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "-fmakefile.emx"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "old/Makefile.emx:7",
+      "has": "make -fmakefile.emx",
+      "needs": {
+        "tools": [
+          {
+            "name": "gcc",
+            "at": "old/Makefile.emx:10"
+          }
+        ]
+      },
+      "what": "Builds zlib.a, example.exe and minigzip.exe for Win32 with emx/rsxnt.",
+      "note": "The usage line names the makefile with no folder: it lies in old/. example.exe and minigzip.exe come from a pattern rule on example.c and minigzip.c of the working folder, but this commit keeps them in test/, so as written only the library can be built from the root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "make",
+        "test",
+        "-fmakefile.emx"
+      ],
+      "runner": "make",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "old/Makefile.emx:7",
+      "has": "make test -fmakefile.emx",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "-fmakefile.emx"
+          ],
+          "declared_in": "old/Makefile.emx:7"
+        }
+      ],
+      "what": "Runs example and passes a line through minigzip and minigzip -d.",
+      "note": "example.exe and minigzip.exe come from a pattern rule on example.c and minigzip.c of the working folder, but this commit keeps them in test/, so as written only the library can be built from the root.",
       "in_daodan": "not measured"
     },
     {
@@ -1018,7 +2089,8 @@
       "declared_in": "watcom/watcom_f.mak:5",
       "has": "wmake -f watcom_f.mak",
       "what": "Builds zlib_f.lib (flat model), example.exe, and minigzip.exe with OpenWatcom.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The usage line names the makefile with no folder: it lies in watcom/ and its rules name the sources of the root. example.exe and minigzip.exe come from a pattern rule on example.c and minigzip.c of the working folder, but this commit keeps them in test/, so as written only the library can be built from the root."
     },
     {
       "kind": "builds",
@@ -1034,7 +2106,8 @@
       "declared_in": "watcom/watcom_l.mak:5",
       "has": "wmake -f watcom_l.mak",
       "what": "Builds zlib_l.lib (large model), example.exe, and minigzip.exe with OpenWatcom.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The usage line names the makefile with no folder: it lies in watcom/ and its rules name the sources of the root. example.exe and minigzip.exe come from a pattern rule on example.c and minigzip.c of the working folder, but this commit keeps them in test/, so as written only the library can be built from the root."
     },
     {
       "kind": "builds",
@@ -1087,7 +2160,27 @@
           }
         ]
       },
-      "what": "Compiles zlib modules and builds the OS/400 ZLIB service program and binding directories under Qshell.",
+      "what": "Compiles the zlib modules, builds the OS/400 ZLIB service program and binding directories under Qshell and copies the headers and documents into the ZLIB library.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "zlib",
+      "root": ".",
+      "argv": [
+        "@make_vms.com"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README:20",
+      "has": "make_vms.com",
+      "from_docs": true,
+      "configured_in": "make_vms.com:175",
+      "also_in": [
+        "INDEX:9"
+      ],
+      "what": "Builds libz.olb, example.exe, minigzip.exe and the shareable image libzshr.exe on OpenVMS.",
+      "note": "A DCL command procedure, started with @. Its parameters choose the builder (MMK, MMS or the built-in one), DEBUG, CC=, CCOPT=, LOPTS= and LINK (make_vms.com:23-24 and 304-364). It runs no test.",
       "in_daodan": "not measured"
     },
     {
@@ -1125,6 +2218,122 @@
         ]
       },
       "what": "Generates the Autotools configure script and Makefile.in for libminizip.la.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "minizip",
+      "root": "contrib/minizip",
+      "argv": [
+        "./configure",
+        "--enable-demos"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "contrib/minizip/configure.ac:10",
+      "has": "AC_ARG_ENABLE([demos]",
+      "before": [
+        {
+          "root": "contrib/minizip",
+          "argv": [
+            "autoreconf",
+            "-i"
+          ],
+          "declared_in": "contrib/minizip/configure.ac:4"
+        }
+      ],
+      "what": "Configures the Autotools build of libminizip and of the miniunzip and minizip programs, which are left out without the option.",
+      "note": "It writes a new contrib/minizip/Makefile over the hand-written one of the repository (configure.ac:31).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "minizip",
+      "root": "contrib/minizip",
+      "argv": [
+        "make"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "contrib/minizip/Makefile.am:1",
+      "has": "lib_LTLIBRARIES = libminizip.la",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./configure"
+          ],
+          "declared_in": "Makefile.in:6"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "make"
+          ],
+          "declared_in": "Makefile.in:72"
+        },
+        {
+          "root": "contrib/minizip",
+          "argv": [
+            "autoreconf",
+            "-i"
+          ],
+          "declared_in": "contrib/minizip/configure.ac:4"
+        },
+        {
+          "root": "contrib/minizip",
+          "argv": [
+            "./configure",
+            "--enable-demos"
+          ],
+          "declared_in": "contrib/minizip/configure.ac:10"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "libtool",
+            "at": "contrib/minizip/configure.ac:7"
+          }
+        ]
+      },
+      "what": "Builds libminizip as a libtool library linked to libz, and the two programs when --enable-demos was given.",
+      "note": "This is the make of the Autotools build, not that of contrib/minizip/Makefile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "minizip",
+      "root": "contrib/minizip",
+      "argv": [
+        "make",
+        "install"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "contrib/minizip/Makefile.am:27",
+      "has": "minizip_includedir = $(includedir)/minizip",
+      "evidence": [
+        "contrib/minizip/Makefile.am:36"
+      ],
+      "before": [
+        {
+          "root": "contrib/minizip",
+          "argv": [
+            "./configure",
+            "--enable-demos"
+          ],
+          "declared_in": "contrib/minizip/configure.ac:10"
+        },
+        {
+          "root": "contrib/minizip",
+          "argv": [
+            "make"
+          ],
+          "declared_in": "contrib/minizip/Makefile.am:1"
+        }
+      ],
+      "what": "Installs libminizip, its headers under include/minizip and minizip.pc.",
       "in_daodan": "not measured"
     },
     {
@@ -1200,6 +2409,127 @@
     },
     {
       "kind": "builds",
+      "unit": "minizip",
+      "root": "contrib/minizip",
+      "argv": [
+        "@make_vms.com"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "contrib/minizip/make_vms.com:18",
+      "has": "link miniunz,unzip,ioapi,[--]libz.olb/lib",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "@make_vms.com"
+          ],
+          "declared_in": "README:20"
+        }
+      ],
+      "what": "Compiles minizip and miniunz on OpenVMS and links them to the libz.olb of the root, then tries them.",
+      "note": "No document names this DCL command procedure; @ is the way DCL starts one.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "minizip",
+      "root": "contrib/minizip",
+      "argv": [
+        "mcr",
+        "[]minizip",
+        "test",
+        "minizip_info.txt"
+      ],
+      "runner": "DCL",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/minizip/make_vms.com:20",
+      "has": "mcr []minizip test minizip_info.txt",
+      "evidence": [
+        "contrib/minizip/make_vms.com:21",
+        "contrib/minizip/make_vms.com:23"
+      ],
+      "inside": "contrib/minizip/make_vms.com",
+      "what": "Packs a text file, lists the archive and extracts it again on OpenVMS; nothing compares the result.",
+      "note": "minizip_info.txt is not in the repository: the file is now contrib/minizip/MiniZip64_info.txt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "minizip",
+      "root": "contrib/minizip",
+      "argv": [
+        "./minizip",
+        "[-o]",
+        "[-a]",
+        "[-0 to -9]",
+        "[-p password]",
+        "[-j]",
+        "file.zip",
+        "[files_to_add]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/minizip/minizip.c:168",
+      "has": "Usage : minizip [-o] [-a]",
+      "evidence": [
+        "contrib/minizip/minizip.1:16"
+      ],
+      "interface": "MiniZip",
+      "before": [
+        {
+          "root": "contrib/minizip",
+          "argv": [
+            "make"
+          ],
+          "declared_in": "contrib/minizip/Makefile:10"
+        }
+      ],
+      "what": "Creates a ZIP archive or appends files to it.",
+      "note": "One-shot command-line program, not a service.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "minizip",
+      "root": "contrib/minizip",
+      "argv": [
+        "./miniunz",
+        "[-e]",
+        "[-x]",
+        "[-v]",
+        "[-l]",
+        "[-o]",
+        "[-p password]",
+        "file.zip",
+        "[file_to_extr.]",
+        "[-d extractdir]"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/minizip/miniunz.c:194",
+      "has": "Usage : miniunz [-e] [-x]",
+      "evidence": [
+        "contrib/minizip/miniunzip.1:17"
+      ],
+      "interface": "MiniZip",
+      "before": [
+        {
+          "root": "contrib/minizip",
+          "argv": [
+            "make"
+          ],
+          "declared_in": "contrib/minizip/Makefile:10"
+        }
+      ],
+      "what": "Lists or extracts a ZIP archive.",
+      "note": "One-shot command-line program, not a service. The Autotools build names it miniunzip.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
       "unit": "blast",
       "root": "contrib/blast",
       "argv": [
@@ -1238,6 +2568,36 @@
         }
       ],
       "what": "Decompresses test.pk through blast and compares the output against test.txt.",
+      "note": "The recipe calls the program without ./, so the current folder must be on PATH.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "blast",
+      "root": "contrib/blast",
+      "argv": [
+        "./blast"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/blast/blast.c:445",
+      "has": "Decompress a PKWare Compression Library stream from stdin to stdout",
+      "evidence": [
+        "contrib/blast/Makefile:5"
+      ],
+      "interface": "Standalone decompressors (blast, puff, infback9)",
+      "before": [
+        {
+          "root": "contrib/blast",
+          "argv": [
+            "make",
+            "blast"
+          ],
+          "declared_in": "contrib/blast/Makefile:1"
+        }
+      ],
+      "what": "Decompresses a PKWare DCL stream from standard input to standard output.",
+      "note": "One-shot command-line program, not a service.",
       "in_daodan": "not measured"
     },
     {
@@ -1295,6 +2655,7 @@
         }
       ],
       "what": "Runs puff on zeros.raw to verify basic deflate decompression.",
+      "note": "The recipe calls the program without ./, so the current folder must be on PATH.",
       "in_daodan": "not measured"
     },
     {
@@ -1334,6 +2695,37 @@
         ]
       },
       "what": "Runs 21 deflate error/success test invocations through puft and checks gcov coverage of puff.c.",
+      "note": "The recipes call the program without ./, so the current folder must be on PATH.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "puff",
+      "root": "contrib/puff",
+      "argv": [
+        "./puff",
+        "[-w]",
+        "[-f]",
+        "[-nnn]",
+        "file"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/puff/pufftest.c:10",
+      "has": "Usage: puff [-w] [-f] [-nnn] file",
+      "interface": "Standalone decompressors (blast, puff, infback9)",
+      "before": [
+        {
+          "root": "contrib/puff",
+          "argv": [
+            "make",
+            "puff"
+          ],
+          "declared_in": "contrib/puff/Makefile:3"
+        }
+      ],
+      "what": "Inflates a raw deflate file, after skipping nnn bytes; -w writes the data to standard output.",
+      "note": "One-shot command-line program, not a service.",
       "in_daodan": "not measured"
     },
     {
@@ -1348,6 +2740,14 @@
       "declared_in": "contrib/untgz/Makefile:4",
       "has": "untgz: untgz.o ../../libz.a",
       "what": "Compiles untgz linked against ../../libz.a (invoking root ./configure and make if libz.a is missing).",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "contrib/untgz/Makefile:11"
+          }
+        ]
+      },
       "in_daodan": "not measured"
     },
     {
@@ -1372,6 +2772,36 @@
         ]
       },
       "what": "Compiles untgz.exe with MSVC linked against ..\\..\\zlib.lib.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "untgz",
+      "root": "contrib/untgz",
+      "argv": [
+        "./untgz",
+        "file.tgz"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/untgz/untgz.c:585",
+      "has": "Usage: untgz file.tgz",
+      "evidence": [
+        "contrib/untgz/untgz.c:586",
+        "contrib/untgz/untgz.c:587"
+      ],
+      "interface": "Tar-gzip extractor (untgz)",
+      "before": [
+        {
+          "root": "contrib/untgz",
+          "argv": [
+            "make"
+          ],
+          "declared_in": "contrib/untgz/Makefile:4"
+        }
+      ],
+      "what": "Extracts all files of a gzip-compressed tar archive.",
+      "note": "One-shot command-line program, not a service. With file names it extracts only those, with -l it lists the archive.",
       "in_daodan": "not measured"
     },
     {
@@ -1422,6 +2852,32 @@
         ]
       },
       "what": "Builds a release DotZLib.dll without NUnit unit tests using NAnt.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "DotZLib",
+      "root": "contrib/dotzlib",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/dotzlib/readme.txt:28",
+      "has": "Open DotZLib.sln in VS.Net and build from there",
+      "launcher": {
+        "tool": "visual-studio",
+        "solution": "DotZLib.sln",
+        "project": "DotZLib",
+        "configurations": [
+          "Debug",
+          "Release"
+        ],
+        "action": "build"
+      },
+      "from_docs": true,
+      "configured_in": "contrib/dotzlib/DotZLib.sln:2",
+      "platform": "windows",
+      "what": "Builds DotZLib.dll from the Visual Studio .NET 2003 solution, in debug or release form.",
+      "note": "The unit tests are left out unless nunit is defined (contrib/dotzlib/DotZLib/UnitTests.cs:13).",
       "in_daodan": "not measured"
     },
     {
@@ -1483,6 +2939,7 @@
         ]
       },
       "what": "Packages prebuilt native zlib libraries (zlibwapi.dll, libz.so, or libz.dylib) into the madler.zlib.redist NuGet package.",
+      "note": "The files to pack must already be there: contrib/vstudio/vc17/<arch>/ZlibDll<configuration>/zlibwapi.dll and .pdb on Windows (nuget.csproj:24-32), contrib/nuget/linux-<arch>/libz.so or osx-<arch>/libz.dylib elsewhere (nuget.csproj:34-40). No command of the repository copies the last two there.",
       "in_daodan": "not measured"
     },
     {
@@ -1491,12 +2948,13 @@
       "root": "contrib/ada",
       "argv": [
         "gnatmake",
-        "-Pzlib.gpr"
+        "-Pzlib.gpr",
+        "-L<directory where libz.a is>"
       ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "contrib/ada/readme.txt:41",
-      "has": "gnatmake -Pzlib.gpr",
+      "has": "gnatmake -Pzlib.gpr -L<directory where libz.a is>",
       "from_docs": true,
       "configured_in": "contrib/ada/zlib.gpr:1",
       "needs": {
@@ -1508,7 +2966,59 @@
         ]
       },
       "what": "Builds the Ada binding and its four demo/test executables (test, mtest, read, buffer_demo) linked against -lz.",
-      "note": "readme.txt:41 passes -L<directory where libz.a is> to locate a prebuilt libz.a.",
+      "note": "The folder of the prebuilt libz.a is a placeholder of the document.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Zlib",
+      "root": "contrib/ada",
+      "argv": [
+        "gnatmake",
+        "test",
+        "-largs",
+        "-L<directory where libz.a is>",
+        "-lz"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/ada/readme.txt:37",
+      "has": "gnatmake test -largs -L<directory where libz.a is> -lz",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "gnatmake",
+            "at": "contrib/ada/readme.txt:37"
+          }
+        ]
+      },
+      "what": "Builds the test demo program and the Ada units it uses, without the project file.",
+      "note": "The folder of the prebuilt libz.a is a placeholder of the document.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Zlib",
+      "root": "contrib/ada",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/ada/readme.txt:51",
+      "has": "Build the executable using test.adb as a main procedure",
+      "launcher": {
+        "tool": "Aonix ObjectAda",
+        "type": "project",
+        "action": "build"
+      },
+      "from_docs": true,
+      "evidence": [
+        "contrib/ada/readme.txt:46",
+        "contrib/ada/readme.txt:49"
+      ],
+      "platform": "windows",
+      "what": "Builds the test demo program on Windows in Aonix ObjectAda 7.2.2.",
+      "note": "The document asks for a new project with every .ads and .adb file and with libz.a renamed z.lib.",
       "in_daodan": "not measured"
     },
     {
@@ -1527,7 +3037,8 @@
           "root": "contrib/ada",
           "argv": [
             "gnatmake",
-            "-Pzlib.gpr"
+            "-Pzlib.gpr",
+            "-L<directory where libz.a is>"
           ],
           "declared_in": "contrib/ada/readme.txt:41"
         }
@@ -1566,6 +3077,87 @@
         ]
       },
       "what": "Rebuilds the Visual Studio 2008 solution producing zlibwapi.dll, zlibstat, minizip, miniunz, testzlib, and testzlibdll.",
+      "platform": "windows",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "contrib/vstudio",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/vstudio/readme.txt:26",
+      "has": "Open contrib\\vstudio\\vc10\\zlibvc.sln",
+      "launcher": {
+        "tool": "visual-studio",
+        "solution": "contrib/vstudio/vc10/zlibvc.sln",
+        "action": "build"
+      },
+      "from_docs": true,
+      "configured_in": "contrib/vstudio/vc10/zlibvc.sln:2",
+      "platform": "windows",
+      "what": "Builds zlibwapi.dll, zlibstat, minizip, miniunz, testzlib and testzlibdll in Visual Studio 2010.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "contrib/vstudio",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/vstudio/readme.txt:31",
+      "has": "Open contrib\\vstudio\\vc11\\zlibvc.sln",
+      "launcher": {
+        "tool": "visual-studio",
+        "solution": "contrib/vstudio/vc11/zlibvc.sln",
+        "action": "build"
+      },
+      "from_docs": true,
+      "configured_in": "contrib/vstudio/vc11/zlibvc.sln:2",
+      "platform": "windows",
+      "what": "Builds zlibwapi.dll, zlibstat, minizip, miniunz, testzlib and testzlibdll in Visual Studio 2012.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "contrib/vstudio",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/vstudio/readme.txt:36",
+      "has": "Open contrib\\vstudio\\vc12\\zlibvc.sln",
+      "launcher": {
+        "tool": "visual-studio",
+        "solution": "contrib/vstudio/vc12/zlibvc.sln",
+        "action": "build"
+      },
+      "from_docs": true,
+      "configured_in": "contrib/vstudio/vc12/zlibvc.sln:2",
+      "platform": "windows",
+      "what": "Builds zlibwapi.dll, zlibstat, minizip, miniunz, testzlib and testzlibdll in Visual Studio 2013.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "contrib/vstudio",
+      "root": ".",
+      "argv": [],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/vstudio/readme.txt:41",
+      "has": "Open contrib\\vstudio\\vc14\\zlibvc.sln",
+      "launcher": {
+        "tool": "visual-studio",
+        "solution": "contrib/vstudio/vc14/zlibvc.sln",
+        "action": "build"
+      },
+      "from_docs": true,
+      "configured_in": "contrib/vstudio/vc14/zlibvc.sln:2",
+      "platform": "windows",
+      "what": "Builds zlibwapi.dll, zlibstat, minizip, miniunz, testzlib and testzlibdll in Visual Studio 2015.",
       "in_daodan": "not measured"
     },
     {
@@ -1589,7 +3181,40 @@
         ]
       },
       "what": "Builds the Visual Studio 2022 (vc17) solution for zlibwapi.dll, zlibstat, minizip, miniunz, testzlib, and testzlibdll.",
-      "note": "Parallel solutions also exist under vc10, vc11, vc12, and vc14.",
+      "note": "contrib/vstudio/readme.txt:46 names this solution under vc143, a folder that does not exist; the files are in vc17. The solutions vc10, vc11, vc12 and vc14 have entries of their own.",
+      "platform": "windows",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "contrib/vstudio",
+      "root": ".",
+      "argv": [
+        "TestZlib",
+        "<File>",
+        "[BlockSizeCompress]",
+        "[BlockSizeUncompress]",
+        "[compres. level]"
+      ],
+      "runner": "testzlib",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/testzlib/testzlib.c:163",
+      "has": "run TestZlib <File> [BlockSizeCompress]",
+      "platform": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "msbuild",
+            "contrib/vstudio/vc17/zlibvc.sln"
+          ],
+          "declared_in": "contrib/vstudio/vc17/zlibvc.sln:2"
+        }
+      ],
+      "what": "Benchmark: compresses and uncompresses one file in memory, prints the times and compares the result with the input.",
+      "note": "The solution builds it twice, as testzlib with the static library and as testzlibdll with zlibwapi.dll.",
       "in_daodan": "not measured"
     }
   ],
@@ -1599,19 +3224,19 @@
       "secret": false,
       "units": [
         "zlib",
-        "minizip",
-        "untgz"
+        "minizip"
       ],
       "used_for": [
         "prepares",
-        "builds"
+        "builds",
+        "tests"
       ],
       "read_in": [
         "configure:94",
         "configure:175",
         "Makefile.in:15",
         "contrib/minizip/Makefile:1",
-        "contrib/untgz/Makefile:1"
+        "Makefile.in:363"
       ],
       "required": false,
       "default_in": "configure:178",
@@ -1634,21 +3259,19 @@
       "secret": false,
       "units": [
         "zlib",
-        "minizip",
-        "puff",
-        "untgz"
+        "minizip"
       ],
       "used_for": [
         "prepares",
-        "builds"
+        "builds",
+        "tests"
       ],
       "read_in": [
         "configure:95",
         "configure:199",
         "Makefile.in:17",
         "contrib/minizip/Makefile:2",
-        "contrib/puff/Makefile:1",
-        "contrib/untgz/Makefile:2"
+        "Makefile.in:363"
       ],
       "required": false,
       "default_in": "configure:199",
@@ -1678,10 +3301,11 @@
       ],
       "read_in": [
         "configure:203",
+        "configure:875",
         "Makefile.in:24"
       ],
       "required": false,
-      "default_in": "Makefile.in:24",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -1689,7 +3313,7 @@
           "how": "variable"
         }
       ],
-      "what": "Linker flags for building shared libraries and test binaries."
+      "what": "Linker flags for the shared library and the test programs; configure copies them into the Makefile."
     },
     {
       "name": "CHOST",
@@ -1857,8 +3481,7 @@
         "zlib"
       ],
       "used_for": [
-        "prepares",
-        "release"
+        "prepares"
       ],
       "read_in": [
         "configure:73",
@@ -1892,8 +3515,7 @@
         "zlib"
       ],
       "used_for": [
-        "prepares",
-        "release"
+        "prepares"
       ],
       "read_in": [
         "configure:76",
@@ -1912,8 +3534,7 @@
         "zlib"
       ],
       "used_for": [
-        "prepares",
-        "release"
+        "prepares"
       ],
       "read_in": [
         "configure:77",
@@ -1932,8 +3553,7 @@
         "zlib"
       ],
       "used_for": [
-        "prepares",
-        "release"
+        "prepares"
       ],
       "read_in": [
         "configure:78",
@@ -1951,8 +3571,7 @@
         "zlib"
       ],
       "used_for": [
-        "prepares",
-        "release"
+        "prepares"
       ],
       "read_in": [
         "configure:79",
@@ -1970,8 +3589,7 @@
         "zlib"
       ],
       "used_for": [
-        "prepares",
-        "release"
+        "prepares"
       ],
       "read_in": [
         "configure:80",
@@ -1989,8 +3607,7 @@
         "zlib"
       ],
       "used_for": [
-        "prepares",
-        "release"
+        "prepares"
       ],
       "read_in": [
         "configure:81",
@@ -2008,7 +3625,7 @@
         "zlib"
       ],
       "used_for": [
-        "release"
+        "prepares"
       ],
       "read_in": [
         "Makefile.in:303",
@@ -2026,7 +3643,7 @@
         "zlib"
       ],
       "used_for": [
-        "release"
+        "prepares"
       ],
       "read_in": [
         "win32/Makefile.gcc:123",
@@ -2045,7 +3662,7 @@
         "zlib"
       ],
       "used_for": [
-        "release"
+        "prepares"
       ],
       "read_in": [
         "win32/Makefile.gcc:123",
@@ -2064,7 +3681,7 @@
         "zlib"
       ],
       "used_for": [
-        "release"
+        "prepares"
       ],
       "read_in": "win32/Makefile.gcc:123",
       "required": false,
@@ -2080,14 +3697,14 @@
         "zlib"
       ],
       "used_for": [
-        "release"
+        "prepares"
       ],
       "read_in": "win32/Makefile.gcc:129",
       "required": false,
       "feature": "installing zlib1.dll and libz.dll.a under MinGW",
       "default_in": "win32/Makefile.gcc:35",
       "set_in": [],
-      "what": "Set to 1 to install the MinGW shared DLL alongside libz.a."
+      "what": "Make variable of the MinGW makefile, given on the command line: 1 installs the DLL and its import library with libz.a."
     },
     {
       "name": "LOCAL_ZLIB",
@@ -2143,6 +3760,240 @@
       "default_in": null,
       "set_in": [],
       "what": "Path to libnds headers referenced by nintendods/Makefile."
+    },
+    {
+      "name": "CPP",
+      "secret": false,
+      "units": [
+        "zlib"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": [
+        "configure:877",
+        "Makefile.in:27"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "C preprocessor command that configure writes in the Makefile; only the match.S rules use it."
+    },
+    {
+      "name": "uname",
+      "secret": false,
+      "units": [
+        "zlib"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "configure:226",
+        "configure:284"
+      ],
+      "required": false,
+      "default_in": "configure:227",
+      "set_in": [],
+      "what": "System name that chooses the shared library flags; configure asks the system when neither it, --uname nor CHOST gives one."
+    },
+    {
+      "name": "SHAREDLIB",
+      "secret": false,
+      "units": [
+        "zlib"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "configure:375"
+      ],
+      "required": false,
+      "default_in": "configure:375",
+      "set_in": [],
+      "what": "File name of the unversioned shared library link."
+    },
+    {
+      "name": "SHAREDLIBV",
+      "secret": false,
+      "units": [
+        "zlib"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "configure:376"
+      ],
+      "required": false,
+      "default_in": "configure:376",
+      "set_in": [],
+      "what": "File name of the shared library with the full version."
+    },
+    {
+      "name": "SHAREDLIBM",
+      "secret": false,
+      "units": [
+        "zlib"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "configure:377"
+      ],
+      "required": false,
+      "default_in": "configure:377",
+      "set_in": [],
+      "what": "File name of the shared library link with the major version."
+    },
+    {
+      "name": "LD_LIBRARY_PATH",
+      "secret": false,
+      "units": [
+        "zlib"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "Makefile.in:94"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Shared library search path; make testshared puts the build folder before the value it finds."
+    },
+    {
+      "name": "LD_LIBRARYN32_PATH",
+      "secret": false,
+      "units": [
+        "zlib"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "Makefile.in:95"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Shared library search path of IRIX N32 programs, extended by make testshared."
+    },
+    {
+      "name": "DYLD_LIBRARY_PATH",
+      "secret": false,
+      "units": [
+        "zlib"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "Makefile.in:96"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Shared library search path of macOS, extended by make testshared."
+    },
+    {
+      "name": "SHLIB_PATH",
+      "secret": false,
+      "units": [
+        "zlib"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "Makefile.in:97"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Shared library search path of HP-UX, extended by make testshared."
+    },
+    {
+      "name": "BUTT",
+      "secret": false,
+      "units": [
+        "zlib"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "msdos/Makefile.dj2:33",
+        "msdos/Makefile.emx:15",
+        "old/Makefile.emx:15"
+      ],
+      "required": false,
+      "feature": "DJGPP and emx builds",
+      "default_in": null,
+      "set_in": [],
+      "what": "Optional processor tuning flag of the DJGPP and emx makefiles, which their comment sets in djgpp.env."
+    },
+    {
+      "name": "LOC",
+      "secret": false,
+      "units": [
+        "zlib"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "win32/Makefile.msc:25",
+        "win32/Makefile.gcc:41"
+      ],
+      "required": false,
+      "feature": "nonstandard MSVC or MinGW build",
+      "default_in": "win32/Makefile.msc:13",
+      "set_in": [],
+      "what": "Make variable with extra compiler flags for a nonstandard build, given on the nmake or make command line; the MinGW makefile also takes it from the environment, because its own assignment is a comment."
+    },
+    {
+      "name": "PREFIX",
+      "secret": false,
+      "units": [
+        "zlib"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "win32/Makefile.gcc:40",
+        "win32/Makefile.gcc:49",
+        "win32/Makefile.gcc:52",
+        "win32/Makefile.gcc:55"
+      ],
+      "required": false,
+      "feature": "cross compilation with MinGW",
+      "default_in": "win32/Makefile.gcc:39",
+      "set_in": [],
+      "what": "Make variable of the MinGW makefile, given on the command line: prefix of gcc, ar, windres and strip."
+    },
+    {
+      "name": "EXE",
+      "secret": false,
+      "units": [
+        "zlib"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "configure:846",
+        "configure:887"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Suffix of the program names that configure writes in the Makefile; configure sets it to .exe only for Cygwin and MinGW and otherwise keeps the value it finds."
     }
   ],
   "logins": [],
@@ -2151,85 +4002,103 @@
       "class": "no_login",
       "unit": null,
       "what": "zlib has no login or authentication mechanism",
-      "why": "The repository is a C compression library and local CLI utilities with no user accounts, network services, or sessions."
+      "why": "The repository is a C compression library with local command-line programs: no account, network service or session. The -p password of minizip and miniunz protects one ZIP archive and logs nobody in."
     },
     {
       "class": "not_started",
       "unit": null,
       "what": "no whole-system start command exists",
-      "why": "zlib is a static/shared library with standalone CLI test and contrib executables rather than a running multi-service system."
+      "why": "zlib is a library. The programs minigzip, minizip, miniunz, untgz, puff and blast each have a start of their own, run once and end."
     },
     {
       "class": "no_debug",
       "unit": "zlib",
       "what": "no interactive debug launcher is declared for zlib",
-      "why": "zlib is not a started service and no IDE debug configuration exists; ./configure --debug (configure:143) and CMAKE_BUILD_TYPE=Debug (.github/workflows/cmake.yml:34) only enable debug symbols and -DZLIB_DEBUG assertions at build time."
+      "why": "No launch profile (.vscode, .idea, .run, launchSettings.json) and no debugger command is in the tree. ./configure --debug (configure:143) only defines ZLIB_DEBUG, ./configure --sanitize and --memory add symbols and a sanitizer, the Debug row of the CMake workflow (.github/workflows/cmake.yml:34) only changes the build type, and win32/README-WIN32.txt:56 names WinDbg without a command."
     },
     {
       "class": "no_debug",
       "unit": "minizip",
       "what": "no debug command is declared for minizip",
-      "why": "minizip is a library and one-shot CLI with no debug launcher."
+      "why": "The tree has no launch profile and no debugger command; contrib/minizip has two makefiles, configure.ac and a DCL procedure, and none has a debug target."
     },
     {
       "class": "no_debug",
       "unit": "blast",
       "what": "no debug command is declared for blast",
-      "why": "blast is a C library routine and one-shot CLI with no debug launcher."
+      "why": "The tree has no launch profile and no debugger command; contrib/blast/Makefile has only the targets blast, test and clean."
     },
     {
       "class": "no_debug",
       "unit": "puff",
       "what": "no debug command is declared for puff",
-      "why": "puff is a C library routine and one-shot CLI with no debug launcher."
+      "why": "The tree has no launch profile and no debugger command; contrib/puff/Makefile has only the targets puff, test, puft, cov and clean."
+    },
+    {
+      "class": "no_tests",
+      "unit": "untgz",
+      "what": "no test is declared for untgz",
+      "why": "contrib/untgz/Makefile has only the targets untgz and clean, and contrib/untgz/Makefile.msc only untgz.exe and clean; CMakeLists.txt, Makefile.in and the workflows do not name it, and old/os2/Makefile.os2:56 only lists its files for an archive."
+    },
+    {
+      "class": "no_debug",
+      "unit": "untgz",
+      "what": "no debug command is declared for untgz",
+      "why": "The tree has no launch profile and no debugger command; the -g of contrib/untgz/Makefile:2 only adds symbols."
     },
     {
       "class": "no_debug",
       "unit": "DotZLib",
       "what": "no debug command is declared for DotZLib",
-      "why": "DotZLib is a .NET class library with no started executable or debug launcher."
+      "why": "The tree has no launch profile and no debugger command; the debug=true of DotZLib.build:8 only chooses the build form, and the solution is of a class library with no program to start."
     },
     {
       "class": "no_debug",
       "unit": "Zlib",
       "what": "no debug command is declared for Zlib (contrib/ada)",
-      "why": "ZLib.Ada is a library and one-shot demo programs with no debug launcher."
+      "why": "The tree has no launch profile and no debugger command; contrib/ada/zlib.gpr and readme.txt only build the demo programs."
     },
     {
       "class": "other_kind",
       "unit": "zlib",
-      "what": "make install, make install-libs, make uninstall, make docs (zlib.3.pdf via groff/ps2pdf), make zconf, make zconf.h.cmakein, make clean, make mostlyclean, make distclean, make maintainer-clean, make tags (Makefile.in:302-390), plus install/uninstall/clean targets in win32/Makefile.gcc, win32/Makefile.msc, win32/Makefile.bor, msdos/*, amiga/*, watcom/*, and QNX packaging (qnx/package.qpg)",
-      "why": "Installation, documentation generation, cleanup, editor tags, and OS packaging targets are outside the five command kinds."
+      "what": "In Makefile.in: uninstall (338), docs, which makes zlib.3.pdf with groff and ps2pdf (347), zconf.h.cmakein (352), zconf (359), minizip-clean (365), mostlyclean, clean, maintainer-clean and distclean (368-381) and tags (389); distclean of Makefile (4); uninstall of win32/Makefile.gcc (146) and msdos/Makefile.dj2 (89); and the clean targets of win32/, msdos/, amiga/, watcom/, nintendods/, old/ and of contrib/delphi and contrib/pascal.",
+      "why": "Removal, documentation, regeneration of a tracked header and editor tags are none of the command kinds."
     },
     {
       "class": "other_kind",
       "unit": "minizip",
-      "what": "make clean (contrib/minizip/Makefile:28) and OpenVMS DCL build/test script contrib/minizip/make_vms.com",
-      "why": "Cleanup target and VMS DCL helper are outside the five standard command kinds."
+      "what": "make clean (contrib/minizip/Makefile:28)",
+      "why": "A cleanup target is none of the command kinds."
     },
     {
       "class": "other_kind",
       "unit": "blast",
       "what": "make clean (contrib/blast/Makefile:7)",
-      "why": "Cleanup target is outside the five command kinds."
+      "why": "A cleanup target is none of the command kinds."
     },
     {
       "class": "other_kind",
       "unit": "puff",
       "what": "make clean (contrib/puff/Makefile:41)",
-      "why": "Cleanup target is outside the five command kinds."
+      "why": "A cleanup target is none of the command kinds."
+    },
+    {
+      "class": "other_kind",
+      "unit": "untgz",
+      "what": "make clean (contrib/untgz/Makefile:13) and nmake clean (contrib/untgz/Makefile.msc:15)",
+      "why": "A cleanup target is none of the command kinds."
     },
     {
       "class": "other_kind",
       "unit": "DotZLib",
       "what": "nant clean (contrib/dotzlib/DotZLib.build:14, contrib/dotzlib/readme.txt:50)",
-      "why": "Cleanup target is outside the five command kinds."
+      "why": "A cleanup target is none of the command kinds."
     },
     {
       "class": "outside_repository",
       "unit": "zlib",
-      "what": "OSS-Fuzz fuzzer build and run in .github/workflows/fuzz.yml:8,14",
-      "why": "The workflow delegates to google/oss-fuzz/infra/cifuzz/actions for oss-fuzz-project-name 'zlib'; the fuzz target sources and build script live in the external google/oss-fuzz repository."
+      "what": "What the OSS-Fuzz build and run of .github/workflows/fuzz.yml:8 and 14 execute",
+      "why": "The two steps call actions of google/oss-fuzz for the project zlib: the fuzz targets, the build script and the container are in that repository."
     },
     {
       "class": "outside_repository",
@@ -2240,8 +4109,38 @@
     {
       "class": "not_established",
       "unit": "zlib",
-      "what": "build and test commands for examples/, contrib/iostream*, contrib/infback9, contrib/gcc_gvmat64, contrib/delphi/ZLib.pas, and contrib/pascal/example.pas",
-      "why": "None of these directories declares a build manifest compiling those files; old/Makefile.riscos, old/os2/Makefile.os2, and old/descrip.mms also cannot build this commit because they still reference removed c.gzio/gzio.o/gzio.obj and infblock/infcodes/infutil sources."
+      "what": "Build and test commands for the nine programs of examples/, contrib/iostream, iostream2 and iostream3, contrib/infback9, contrib/gcc_gvmat64, contrib/delphi/ZLib.pas and contrib/pascal/example.pas and zlibpas.pas",
+      "why": "Every makefile, CMakeLists.txt, project file and readme was searched for their file names. Makefile.in only cleans contrib/infback9/*.o (375-378) and the two zlibd32.mak compile the C library alone. Their usage texts (such as examples/gun.c:656) say how to call a built program, not how to build it."
+    },
+    {
+      "class": "not_established",
+      "unit": "zlib",
+      "what": "The builds and tests of old/Makefile.riscos (24, 49), old/os2/Makefile.os2 (58, 60, 91, 98) and old/descrip.mms (17)",
+      "why": "They cannot work on this commit: they compile gzio, infblock, infcodes and infutil, which are no longer in the tree, and old/README:1 says that the folder was not updated for zlib 1.2.x."
+    },
+    {
+      "class": "not_established",
+      "unit": "zlib",
+      "what": "The commands that regenerate crc32.h (MAKECRCH, crc32.c:19) and inffixed.h (MAKEFIXED, inflate.c:293)",
+      "why": "The comments describe a program built with the macro and its output, but no makefile, script or document writes a compile line."
+    },
+    {
+      "class": "not_established",
+      "unit": "zlib",
+      "what": "How qnx/package.qpg becomes a QNX package",
+      "why": "The file is the input of the QNX packager; no script, makefile or document of the tree names the program or its arguments."
+    },
+    {
+      "class": "not_established",
+      "unit": "nuget",
+      "what": "How the madler.zlib.redist packages are published, and how a zlib release is made",
+      "why": "No workflow, script or document pushes a package, uploads a release or creates a tag: the three workflows only build and test, and their uploads are logs or crashes kept after a failure (.github/workflows/cmake.yml:82, configure.yml:130, fuzz.yml:21). README:24 and contrib/vstudio/readme.txt:9 only name the sites where the files are."
+    },
+    {
+      "class": "not_established",
+      "unit": "contrib/vstudio",
+      "what": "The Visual Studio 2005 build of contrib/testzlib/testzlib.txt",
+      "why": "It asks to copy contrib/masmx86, contrib/masmx64 and contrib/vstudio/vc7 and to open testzlib8.sln (testzlib.txt:6-10): none of them is in the tree."
     }
   ]
 }

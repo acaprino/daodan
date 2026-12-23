@@ -3,11 +3,11 @@
   "root": "ink-lib",
   "scope": "sistema",
   "commit": "011b1d1eea07ef16cfd0c2c8e1e8ef45ef03f098",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Ink package",
-      "type": "applicazione",
+      "type": "altro",
       "what": "npm package exports a React renderer, components and hooks for terminal programs.",
       "proof": [
         {
@@ -76,7 +76,8 @@
       ],
       "members": [
         "src/ink.tsx",
-        "src/stream.ts"
+        "src/stream.ts",
+        "store:memory/instances waiting for process exit"
       ],
       "inside": "Ink package"
     },
@@ -91,7 +92,8 @@
         }
       ],
       "members": [
-        "src/instances.ts"
+        "src/instances.ts",
+        "store:Mounted instances by stdout"
       ],
       "inside": "Ink package"
     },
@@ -107,7 +109,8 @@
       ],
       "members": [
         "src/reconciler.ts",
-        "src/dom.ts"
+        "src/dom.ts",
+        "store:file/package.json"
       ],
       "inside": "Ink package"
     },
@@ -143,7 +146,15 @@
         "src/output.ts",
         "src/render-node-to-output.ts",
         "src/log-update.ts",
-        "src/line-update.ts"
+        "src/line-update.ts",
+        "src/render-border.ts",
+        "src/render-background.ts",
+        "src/colorize.ts",
+        "src/wrap-text.ts",
+        "src/squash-text-nodes.ts",
+        "src/sanitize-ansi.ts",
+        "src/ansi-tokenizer.ts",
+        "store:memory/text caches"
       ],
       "inside": "Ink package"
     },
@@ -205,7 +216,8 @@
       ],
       "members": [
         "src/devtools.ts",
-        "src/is-devtools-reachable.ts"
+        "src/is-devtools-reachable.ts",
+        "src/devtools-window-polyfill.ts"
       ],
       "inside": "Ink package"
     },
@@ -227,7 +239,7 @@
     {
       "name": "Package build",
       "type": "funzionalità",
-      "what": "TypeScript compiles src into build, the npm distribution directory. The prepare hook compiles on installation.",
+      "what": "TypeScript compiles src into build, the npm distribution directory. The prepare hook compiles on installation of the repository.",
       "proof": [
         {
           "at": "package.json:20",
@@ -236,7 +248,8 @@
       ],
       "members": [
         "package.json",
-        "tsconfig.json"
+        "tsconfig.json",
+        "store:file/build"
       ],
       "inside": "Ink package"
     },
@@ -270,6 +283,217 @@
       "family": "provider",
       "role": "Automated platform compatibility tests",
       "mode": "GitHub Actions workflow"
+    },
+    {
+      "name": "Permanent output",
+      "type": "funzionalità",
+      "what": "Static renders each item once and leaves it above the live frame. Later commits render only new items.",
+      "proof": [
+        {
+          "at": "src/components/Static.tsx:65",
+          "has": "internal_static"
+        }
+      ],
+      "members": [
+        "src/components/Static.tsx"
+      ],
+      "inside": "Ink package"
+    },
+    {
+      "name": "Focus management",
+      "type": "funzionalità",
+      "what": "Keeps the ordered list of focusable components and the active one, moved by Tab, Shift+Tab, Escape or code.",
+      "proof": [
+        {
+          "at": "src/hooks/use-focus.ts:51",
+          "has": "add(id, {autoFocus})"
+        }
+      ],
+      "members": [
+        "src/components/FocusContext.ts",
+        "src/hooks/use-focus.ts",
+        "src/hooks/use-focus-manager.ts"
+      ],
+      "inside": "Ink package"
+    },
+    {
+      "name": "Animation timing",
+      "type": "funzionalità",
+      "what": "One shared timer calls the components that use useAnimation and gives them frame, elapsed time and delta.",
+      "proof": [
+        {
+          "at": "src/components/App.tsx:165",
+          "has": "setTimeout("
+        }
+      ],
+      "members": [
+        "src/components/AnimationContext.ts",
+        "src/hooks/use-animation.ts"
+      ],
+      "inside": "Ink package"
+    },
+    {
+      "name": "Output beside the frame",
+      "type": "funzionalità",
+      "what": "useStdout and useStderr give the streams and a write function that keeps the live frame below the written text.",
+      "proof": [
+        {
+          "at": "src/hooks/use-stdout.ts:8",
+          "has": "use(StdoutContext)"
+        }
+      ],
+      "members": [
+        "src/components/StdoutContext.ts",
+        "src/components/StderrContext.ts",
+        "src/hooks/use-stdout.ts",
+        "src/hooks/use-stderr.ts"
+      ],
+      "inside": "Ink package"
+    },
+    {
+      "name": "Error screen",
+      "type": "funzionalità",
+      "what": "Error boundary around the tree. Shows the message, the source excerpt and the stack, then ends the app with the error.",
+      "proof": [
+        {
+          "at": "src/components/ErrorBoundary.tsx:36",
+          "has": "<ErrorOverview"
+        }
+      ],
+      "members": [
+        "src/components/ErrorBoundary.tsx",
+        "src/components/ErrorOverview.tsx"
+      ],
+      "inside": "Ink package"
+    },
+    {
+      "name": "Application source files",
+      "type": "filesystem",
+      "what": "Source file of the consumer named by the first line of an error stack.",
+      "proof": [
+        {
+          "at": "src/components/ErrorOverview.tsx:52",
+          "has": "fs.readFileSync(filePath"
+        }
+      ],
+      "position": "external"
+    },
+    {
+      "name": "Kitty keyboard negotiation",
+      "type": "funzionalità",
+      "what": "Asks the terminal for the kitty keyboard protocol or turns it on, only while raw mode is on.",
+      "proof": [
+        {
+          "at": "src/ink.tsx:1142",
+          "has": "this.options.stdout.write"
+        }
+      ],
+      "members": [
+        "src/kitty-keyboard.ts",
+        "src/ink.tsx::confirmKittySupport",
+        "src/ink.tsx::enableKittyProtocol",
+        "src/ink.tsx::disableKittyProtocol"
+      ],
+      "inside": "Ink package"
+    },
+    {
+      "name": "Screen reader output",
+      "type": "funzionalità",
+      "what": "Linear text with roles, states and labels in place of the drawn layout, chosen by option or by INK_SCREEN_READER.",
+      "proof": [
+        {
+          "at": "src/render-node-to-output.ts:36",
+          "has": "renderNodeToScreenReaderOutput"
+        }
+      ],
+      "members": [
+        "src/render-node-to-output.ts::renderNodeToScreenReaderOutput",
+        "src/components/AccessibilityContext.ts",
+        "src/hooks/use-is-screen-reader-enabled.ts"
+      ],
+      "inside": "Ink package"
+    },
+    {
+      "name": "Cursor placement",
+      "type": "funzionalità",
+      "what": "Shows the terminal cursor at a position chosen by a component, for example for an input method editor.",
+      "proof": [
+        {
+          "at": "src/hooks/use-cursor.ts:28",
+          "has": "context.setCursorPosition(positionRef.current)"
+        }
+      ],
+      "members": [
+        "src/hooks/use-cursor.ts",
+        "src/cursor-helpers.ts",
+        "src/components/CursorContext.ts"
+      ],
+      "inside": "Ink package"
+    },
+    {
+      "name": "Layout measurement",
+      "type": "funzionalità",
+      "what": "Gives components the size and position of a box and the size of the terminal.",
+      "proof": [
+        {
+          "at": "src/measure-element.ts:55",
+          "has": "const measureElement"
+        }
+      ],
+      "members": [
+        "src/measure-element.ts",
+        "src/hooks/use-box-metrics.ts",
+        "src/hooks/use-window-size.ts",
+        "src/utils.ts",
+        "store:memory/fallback terminal sizes"
+      ],
+      "inside": "Ink package"
+    },
+    {
+      "name": "Suspend terminal example",
+      "type": "funzionalità",
+      "what": "Demo that hands the terminal to an editor or a shell prompt and takes it back.",
+      "proof": [
+        {
+          "at": "examples/suspend-terminal/suspend-terminal.tsx:48",
+          "has": "suspendTerminal(async"
+        }
+      ],
+      "members": [
+        "examples/suspend-terminal"
+      ],
+      "inside": "Ink package"
+    },
+    {
+      "name": "Performance benchmarks",
+      "type": "funzionalità",
+      "what": "Four scripts that time rendering and print the results. No CI job runs them.",
+      "proof": [
+        {
+          "at": "package.json:26",
+          "has": "\"benchmark\""
+        }
+      ],
+      "members": [
+        "benchmark"
+      ],
+      "inside": "Ink package"
+    },
+    {
+      "name": "npm registry",
+      "type": "servizio o API",
+      "what": "Public registry the dependencies are downloaded from.",
+      "proof": [
+        {
+          "at": ".github/workflows/test.yml:18",
+          "has": "run: npm install"
+        }
+      ],
+      "position": "external",
+      "registry": "npm",
+      "family": "provider",
+      "role": "Source of the dependencies of the package",
+      "mode": "npm install"
     }
   ],
   "flows": [
@@ -327,9 +551,17 @@
           "from": "Mounted renderer",
           "to": "React reconciler",
           "kind": "chiama",
-          "data": "Update the host container",
+          "data": "Update the host container synchronously, the default",
           "cite": "src/ink.tsx:1306",
           "has": "reconciler.updateContainerSync(tree"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "React reconciler",
+          "kind": "chiama",
+          "data": "Update the host container with concurrent scheduling when the option is set",
+          "cite": "src/ink.tsx:1302",
+          "has": "reconciler.updateContainer(tree"
         },
         {
           "from": "React reconciler",
@@ -348,12 +580,28 @@
           "has": "node.yogaNode.getComputedWidth()"
         },
         {
+          "from": "React reconciler",
+          "to": "Mounted renderer",
+          "kind": "attiva",
+          "data": "Ask for a paint after the commit",
+          "cite": "src/reconciler.ts:317",
+          "has": "rootNode.onRender()"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Terminal frame rendering",
+          "kind": "chiama",
+          "data": "Turn the laid out tree into a frame",
+          "cite": "src/ink.tsx:543",
+          "has": "render("
+        },
+        {
           "from": "Terminal frame rendering",
           "to": "Terminal streams",
           "kind": "scrive",
-          "data": "Draw the frame on the output stream",
-          "cite": "src/ink.tsx:1065",
-          "has": "this.log(outputToRender)"
+          "data": "Erase the old frame and write the new one",
+          "cite": "src/log-update.ts:111",
+          "has": "stream.write("
         }
       ],
       "entries": [
@@ -410,11 +658,19 @@
         },
         {
           "from": "Interactive keyboard example",
-          "to": "Mounted renderer",
+          "to": "Keyboard and paste handling",
           "kind": "attiva",
           "data": "Request exit on q",
           "cite": "examples/use-input/use-input.tsx:11",
           "has": "exit()"
+        },
+        {
+          "from": "Keyboard and paste handling",
+          "to": "Mounted renderer",
+          "kind": "chiama",
+          "data": "Exit request, after raw mode is turned off",
+          "cite": "src/components/App.tsx:270",
+          "has": "onExit(errorOrResult)"
         }
       ],
       "entries": [
@@ -427,7 +683,11 @@
       "effects": [
         {
           "node": "Interactive keyboard example",
-          "what": "Arrow keys update coordinates, and q requests unmount. Paste can be delivered separately to a paste hook."
+          "what": "Arrow keys update coordinates."
+        },
+        {
+          "node": "Mounted renderer",
+          "what": "q unmounts the example and ends the process."
         }
       ]
     },
@@ -442,7 +702,9 @@
         "Terminal streams",
         "Mounted renderer",
         "Yoga layout",
-        "Terminal frame rendering"
+        "Terminal frame rendering",
+        "Layout measurement",
+        "Consumer React application"
       ],
       "arrows": [
         {
@@ -457,9 +719,9 @@
           "from": "Mounted renderer",
           "to": "Yoga layout",
           "kind": "chiama",
-          "data": "Use current terminal columns as layout width",
-          "cite": "src/ink.tsx:450",
-          "has": "getWindowSize(this.options.stdout).columns"
+          "data": "Lay out again with the current terminal columns as width",
+          "cite": "src/ink.tsx:454",
+          "has": "yogaNode.calculateLayout("
         },
         {
           "from": "Yoga layout",
@@ -470,12 +732,36 @@
           "has": "node.yogaNode.getComputedHeight()"
         },
         {
+          "from": "Mounted renderer",
+          "to": "Terminal frame rendering",
+          "kind": "chiama",
+          "data": "Turn the laid out tree into a frame",
+          "cite": "src/ink.tsx:543",
+          "has": "render("
+        },
+        {
           "from": "Terminal frame rendering",
           "to": "Terminal streams",
           "kind": "scrive",
-          "data": "Update the terminal frame",
-          "cite": "src/ink.tsx:1065",
-          "has": "this.log(outputToRender)"
+          "data": "Erase the old frame and write the new one",
+          "cite": "src/log-update.ts:111",
+          "has": "stream.write("
+        },
+        {
+          "from": "Terminal streams",
+          "to": "Layout measurement",
+          "kind": "attiva",
+          "data": "Output stream resize event for useWindowSize",
+          "cite": "src/hooks/use-window-size.ts:32",
+          "has": "stdout.on('resize', onResize)"
+        },
+        {
+          "from": "Layout measurement",
+          "to": "Consumer React application",
+          "kind": "trasferisce",
+          "data": "New columns and rows as component state",
+          "cite": "src/hooks/use-window-size.ts:29",
+          "has": "setSize(getWindowSize(stdout))"
         }
       ],
       "entries": [
@@ -489,6 +775,10 @@
         {
           "node": "Terminal streams",
           "what": "The renderer redraws at the new size."
+        },
+        {
+          "node": "Consumer React application",
+          "what": "Components that use useWindowSize render again with the new size."
         }
       ]
     },
@@ -501,7 +791,6 @@
       ],
       "nodes": [
         "Consumer React application",
-        "Library API",
         "Headless string rendering",
         "React reconciler",
         "Yoga layout",
@@ -510,19 +799,11 @@
       "arrows": [
         {
           "from": "Consumer React application",
-          "to": "Library API",
+          "to": "Headless string rendering",
           "kind": "chiama",
           "data": "Request text from a React element",
           "cite": "test/render-to-string.tsx:20",
           "has": "renderToString(<Text>Hello World</Text>)"
-        },
-        {
-          "from": "Library API",
-          "to": "Headless string rendering",
-          "kind": "trasferisce",
-          "data": "Export the synchronous string renderer",
-          "cite": "src/index.ts:4",
-          "has": "export {default as renderToString}"
         },
         {
           "from": "Headless string rendering",
@@ -550,6 +831,22 @@
         },
         {
           "from": "Headless string rendering",
+          "to": "Terminal frame rendering",
+          "kind": "chiama",
+          "data": "Turn the laid out tree into text",
+          "cite": "src/render-to-string.ts:152",
+          "has": "renderer(rootNode, false)"
+        },
+        {
+          "from": "Terminal frame rendering",
+          "to": "Headless string rendering",
+          "kind": "trasferisce",
+          "data": "Text, height and static output",
+          "cite": "src/renderer.ts:109",
+          "has": "output: generatedOutput"
+        },
+        {
+          "from": "Headless string rendering",
           "to": "Consumer React application",
           "kind": "trasferisce",
           "data": "Return consolidated static and dynamic text",
@@ -560,7 +857,7 @@
       "entries": [
         {
           "node": "Consumer React application",
-          "kind": "controllo dell'interfaccia",
+          "kind": "avvio di un processo",
           "what": "Call the renderToString library function."
         }
       ],
@@ -580,9 +877,35 @@
       "nodes": [
         "Mounted renderer",
         "Inspector bridge",
-        "React DevTools"
+        "React DevTools",
+        "React reconciler",
+        "Terminal streams"
       ],
       "arrows": [
+        {
+          "from": "React reconciler",
+          "to": "Inspector bridge",
+          "kind": "attiva",
+          "data": "Load the bridge when the library starts with DEV=true and the peer is installed",
+          "cite": "src/reconciler.ts:50",
+          "has": "import('./devtools.js')"
+        },
+        {
+          "from": "Inspector bridge",
+          "to": "React DevTools",
+          "kind": "chiama",
+          "data": "Probe the listener for at most two seconds",
+          "cite": "src/is-devtools-reachable.ts:6",
+          "has": "new WebSocket(url)"
+        },
+        {
+          "from": "Inspector bridge",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "Warning with the command that starts the inspector, when nobody listens",
+          "cite": "src/devtools.ts:17",
+          "has": "console.warn("
+        },
         {
           "from": "Mounted renderer",
           "to": "Inspector bridge",
@@ -606,19 +929,52 @@
           "data": "Send React inspector protocol messages",
           "cite": "src/devtools.ts:66",
           "has": "socket.send(JSON.stringify({event, payload}))"
+        },
+        {
+          "from": "React DevTools",
+          "to": "Inspector bridge",
+          "kind": "trasferisce",
+          "data": "Inspector messages for the renderer",
+          "cite": "src/devtools.ts:42",
+          "has": "addEventListener('message'"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Inspector bridge",
+          "kind": "chiama",
+          "data": "Release the connection at unmount",
+          "cite": "src/ink.tsx:1500",
+          "has": "this.disconnectFromDevTools()"
+        },
+        {
+          "from": "Inspector bridge",
+          "to": "React DevTools",
+          "kind": "chiama",
+          "data": "Close the socket when no instance is mounted any more",
+          "cite": "src/devtools.ts:91",
+          "has": "websocket?.close()"
         }
       ],
       "entries": [
         {
-          "node": "Mounted renderer",
+          "node": "React reconciler",
           "kind": "avvio di un processo",
           "what": "Start a consumer with DEV=true and the optional inspector peer installed."
+        },
+        {
+          "node": "Mounted renderer",
+          "kind": "avvio di un processo",
+          "what": "The consumer mounts its tree in development mode."
         }
       ],
       "effects": [
         {
           "node": "React DevTools",
           "what": "Local React DevTools exchanges component inspection messages. The last unmount releases the connection."
+        },
+        {
+          "node": "Terminal streams",
+          "what": "Without a listener the app runs normally and a warning is printed."
         }
       ]
     },
@@ -631,7 +987,8 @@
       "nodes": [
         "Github Actions",
         "Package build",
-        "Node test suite"
+        "Node test suite",
+        "npm registry"
       ],
       "arrows": [
         {
@@ -644,32 +1001,1418 @@
         },
         {
           "from": "Github Actions",
+          "to": "npm registry",
+          "kind": "chiama",
+          "data": "Request the dependencies in the declared ranges",
+          "cite": ".github/workflows/test.yml:18",
+          "has": "run: npm install"
+        },
+        {
+          "from": "npm registry",
+          "to": "Package build",
+          "kind": "trasferisce",
+          "data": "Packages needed by the compiler run of prepare",
+          "cite": ".github/workflows/test.yml:18",
+          "has": "run: npm install"
+        },
+        {
+          "from": "Github Actions",
           "to": "Node test suite",
           "kind": "attiva",
           "data": "Run the declared test script",
+          "cite": ".github/workflows/test.yml:19",
+          "has": "run: npm test"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Node test suite",
+          "kind": "attiva",
+          "data": "Run the same script on Windows",
           "cite": ".github/workflows/windows.yml:16",
           "has": "run: npm test"
+        },
+        {
+          "from": "Node test suite",
+          "to": "Package build",
+          "kind": "chiama",
+          "data": "Remove build and compile the package again before checking its exports",
+          "cite": "test/build-output.ts:19",
+          "has": "execSync('npm run build'"
         },
         {
           "from": "Package build",
           "to": "Node test suite",
           "kind": "trasferisce",
-          "data": "Compiled exports consumed by package test assertions",
-          "cite": "test/build-output.ts:30",
-          "has": "package.json export paths resolve to existing files"
+          "data": "Compiled files the export checks look for",
+          "cite": "test/build-output.ts:47",
+          "has": "index.js"
         }
       ],
       "entries": [
         {
           "node": "Github Actions",
           "kind": "evento del repository",
-          "what": "Push and pull request run the Ubuntu matrix. Windows runs weekly or on workflow dispatch."
+          "what": "Push and pull request run the Ubuntu matrix with Node 24 and 22."
+        },
+        {
+          "node": "Github Actions",
+          "kind": "orario",
+          "what": "Windows runs with Node 24 every Monday at 06:00 UTC."
+        },
+        {
+          "node": "Github Actions",
+          "kind": "comando",
+          "what": "Windows runs by hand through workflow_dispatch."
         }
       ],
       "effects": [
         {
           "node": "Node test suite",
-          "what": "Unit, build-output, and terminal subprocess assertions report to CI."
+          "what": "Type check, lint, unit, build output and pseudoterminal results decide the state of the CI job."
+        }
+      ]
+    },
+    {
+      "name": "Keep finished items above the live frame",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Consumer React application",
+        "Permanent output",
+        "React reconciler",
+        "Mounted renderer",
+        "Terminal frame rendering",
+        "Terminal streams"
+      ],
+      "arrows": [
+        {
+          "from": "Consumer React application",
+          "to": "Permanent output",
+          "kind": "chiama",
+          "data": "Items and a function that renders one of them",
+          "cite": "examples/static/static.tsx:41",
+          "has": "<Static items={tests}>"
+        },
+        {
+          "from": "Permanent output",
+          "to": "React reconciler",
+          "kind": "chiama",
+          "data": "Host element marked as static, with only the new items",
+          "cite": "src/components/Static.tsx:65",
+          "has": "internal_static"
+        },
+        {
+          "from": "React reconciler",
+          "to": "Mounted renderer",
+          "kind": "attiva",
+          "data": "Render the static items before they are dropped from the tree",
+          "cite": "src/reconciler.ts:310",
+          "has": "rootNode.onImmediateRender()"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Terminal frame rendering",
+          "kind": "chiama",
+          "data": "Collect the text of the static items",
+          "cite": "src/ink.tsx:741",
+          "has": "renderStaticOutput("
+        },
+        {
+          "from": "Terminal frame rendering",
+          "to": "Mounted renderer",
+          "kind": "trasferisce",
+          "data": "Static text ended by a newline",
+          "cite": "src/renderer.ts:69",
+          "has": "staticOutput.get().output"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "Static text, once, above the redrawn frame",
+          "cite": "src/ink.tsx:1064",
+          "has": "this.options.stdout.write(staticOutput)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Consumer React application",
+          "kind": "avvio di un processo",
+          "what": "A component adds an item to the list given to Static."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal streams",
+          "what": "The item stays in the terminal history and is not drawn again."
+        }
+      ]
+    },
+    {
+      "name": "Receive pasted text as one value",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "hardware"
+      ],
+      "nodes": [
+        "Consumer React application",
+        "Keyboard and paste handling",
+        "Terminal streams"
+      ],
+      "arrows": [
+        {
+          "from": "Consumer React application",
+          "to": "Keyboard and paste handling",
+          "kind": "attiva",
+          "data": "Register a paste handler",
+          "cite": "test/fixtures/use-paste.tsx:8",
+          "has": "usePaste(text"
+        },
+        {
+          "from": "Keyboard and paste handling",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "Turn on bracketed paste mode",
+          "cite": "src/components/App.tsx:471",
+          "has": "stdout.write("
+        },
+        {
+          "from": "Terminal streams",
+          "to": "Keyboard and paste handling",
+          "kind": "legge",
+          "data": "Read terminal bytes",
+          "cite": "src/components/App.tsx:362",
+          "has": "stdin.read()"
+        },
+        {
+          "from": "Keyboard and paste handling",
+          "to": "Consumer React application",
+          "kind": "chiama",
+          "data": "The whole pasted text",
+          "cite": "src/hooks/use-paste.ts:66",
+          "has": "handler(text)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal streams",
+          "kind": "evento del sistema operativo",
+          "what": "The person pastes text while a paste handler is active."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Consumer React application",
+          "what": "The handler gets one string with its newlines. Without a paste handler the text goes to the key handlers."
+        }
+      ]
+    },
+    {
+      "name": "Move focus between components with the keyboard",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Consumer React application",
+        "Focus management",
+        "Keyboard and paste handling",
+        "Terminal streams"
+      ],
+      "arrows": [
+        {
+          "from": "Consumer React application",
+          "to": "Focus management",
+          "kind": "attiva",
+          "data": "Register a focusable component",
+          "cite": "examples/use-focus/use-focus.tsx:21",
+          "has": "useFocus()"
+        },
+        {
+          "from": "Focus management",
+          "to": "Keyboard and paste handling",
+          "kind": "chiama",
+          "data": "Turn on raw input",
+          "cite": "src/hooks/use-focus.ts:72",
+          "has": "setRawMode(true)"
+        },
+        {
+          "from": "Terminal streams",
+          "to": "Keyboard and paste handling",
+          "kind": "legge",
+          "data": "Read terminal bytes",
+          "cite": "src/components/App.tsx:362",
+          "has": "stdin.read()"
+        },
+        {
+          "from": "Keyboard and paste handling",
+          "to": "Focus management",
+          "kind": "attiva",
+          "data": "Tab or Shift+Tab",
+          "cite": "src/components/App.tsx:644",
+          "has": "focusNext()"
+        },
+        {
+          "from": "Keyboard and paste handling",
+          "to": "Focus management",
+          "kind": "attiva",
+          "data": "Escape, which clears the active component",
+          "cite": "src/components/App.tsx:301",
+          "has": "setActiveFocusId(undefined)"
+        },
+        {
+          "from": "Focus management",
+          "to": "Consumer React application",
+          "kind": "trasferisce",
+          "data": "Whether the component is focused",
+          "cite": "src/hooks/use-focus.ts:80",
+          "has": "isFocused: activeId === id"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal streams",
+          "kind": "evento del sistema operativo",
+          "what": "The person presses Tab, Shift+Tab or Escape."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Consumer React application",
+          "what": "The next or previous active component renders as focused. Escape clears the focus."
+        }
+      ]
+    },
+    {
+      "name": "Exit and restore the terminal",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Terminal streams",
+        "Keyboard and paste handling",
+        "Mounted renderer",
+        "React reconciler",
+        "Terminal frame rendering",
+        "Mounted instances by stdout",
+        "Consumer React application"
+      ],
+      "arrows": [
+        {
+          "from": "Terminal streams",
+          "to": "Keyboard and paste handling",
+          "kind": "legge",
+          "data": "Read terminal bytes",
+          "cite": "src/components/App.tsx:362",
+          "has": "stdin.read()"
+        },
+        {
+          "from": "Consumer React application",
+          "to": "Keyboard and paste handling",
+          "kind": "chiama",
+          "data": "exit() of useApp with a result or an error",
+          "cite": "test/fixtures/exit-on-exit-with-result.tsx:9",
+          "has": "exit('hello from ink')"
+        },
+        {
+          "from": "Keyboard and paste handling",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "Turn raw mode off",
+          "cite": "src/components/App.tsx:255",
+          "has": "rawModeStdin.setRawMode(false)"
+        },
+        {
+          "from": "Keyboard and paste handling",
+          "to": "Mounted renderer",
+          "kind": "chiama",
+          "data": "Exit request from Ctrl+C or from exit(), with its result or error",
+          "cite": "src/components/App.tsx:270",
+          "has": "onExit(errorOrResult)"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Terminal frame rendering",
+          "kind": "chiama",
+          "data": "Final frame, which unmount asks for before the tree is removed",
+          "cite": "src/ink.tsx:543",
+          "has": "render("
+        },
+        {
+          "from": "Terminal frame rendering",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "Erase the old frame and write the new one",
+          "cite": "src/log-update.ts:111",
+          "has": "stream.write("
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "React reconciler",
+          "kind": "chiama",
+          "data": "Unmount the tree and run the effect cleanups",
+          "cite": "src/ink.tsx:1545",
+          "has": "reconciler.updateContainerSync(null"
+        },
+        {
+          "from": "React reconciler",
+          "to": "Keyboard and paste handling",
+          "kind": "attiva",
+          "data": "Effect cleanup, which releases input when it is still raw",
+          "cite": "src/components/App.tsx:727",
+          "has": "disableRawMode()"
+        },
+        {
+          "from": "Keyboard and paste handling",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "Bracketed paste off, when a paste handler had turned it on",
+          "cite": "src/components/App.tsx:735",
+          "has": "stdout.write("
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Terminal frame rendering",
+          "kind": "chiama",
+          "data": "End of the frame, once React has removed the tree",
+          "cite": "src/ink.tsx:1465",
+          "has": "this.log.done()"
+        },
+        {
+          "from": "Terminal frame rendering",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "Show the cursor again",
+          "cite": "src/log-update.ts:155",
+          "has": "cliCursor.show(stream)"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Mounted instances by stdout",
+          "kind": "scrive",
+          "data": "Drop the renderer of this stdout",
+          "cite": "src/ink.tsx:1499",
+          "has": "instances.delete(this.options.stdout)"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Consumer React application",
+          "kind": "trasferisce",
+          "data": "Exit result for waitUntilExit",
+          "cite": "src/ink.tsx:1519",
+          "has": "this.resolveExitPromise(exitResult)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Terminal streams",
+          "kind": "evento del sistema operativo",
+          "what": "The person presses Ctrl+C while raw input is on and exitOnCtrlC is not disabled."
+        },
+        {
+          "node": "Consumer React application",
+          "kind": "avvio di un processo",
+          "what": "A component calls exit() from useApp."
+        },
+        {
+          "node": "Mounted renderer",
+          "kind": "evento del sistema operativo",
+          "what": "The process receives a termination signal or ends: signal-exit unmounts the app."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal streams",
+          "what": "Raw mode, bracketed paste and the hidden cursor are undone."
+        },
+        {
+          "node": "Consumer React application",
+          "what": "waitUntilExit resolves with the value given to exit."
+        },
+        {
+          "node": "Mounted instances by stdout",
+          "what": "A later render() on the same stdout creates a new renderer."
+        }
+      ]
+    },
+    {
+      "name": "Show a rendering error and end the app",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Consumer React application",
+        "Error screen",
+        "Application source files",
+        "React reconciler",
+        "Mounted renderer",
+        "Terminal frame rendering",
+        "Terminal streams",
+        "Keyboard and paste handling"
+      ],
+      "arrows": [
+        {
+          "from": "Consumer React application",
+          "to": "Error screen",
+          "kind": "attiva",
+          "data": "Error thrown while a component renders",
+          "cite": "test/fixtures/exit-with-thrown-error.tsx:5",
+          "has": "throw new Error('errored')"
+        },
+        {
+          "from": "Application source files",
+          "to": "Error screen",
+          "kind": "legge",
+          "data": "Lines around the failing one, skipped when the file cannot be read",
+          "cite": "src/components/ErrorOverview.tsx:52",
+          "has": "fs.readFileSync(filePath"
+        },
+        {
+          "from": "Error screen",
+          "to": "React reconciler",
+          "kind": "chiama",
+          "data": "Error view in place of the tree",
+          "cite": "src/components/ErrorBoundary.tsx:36",
+          "has": "<ErrorOverview"
+        },
+        {
+          "from": "Error screen",
+          "to": "Keyboard and paste handling",
+          "kind": "chiama",
+          "data": "Request exit with the error",
+          "cite": "src/components/ErrorBoundary.tsx:31",
+          "has": "this.props.onError(this.state.error!)"
+        },
+        {
+          "from": "Keyboard and paste handling",
+          "to": "Mounted renderer",
+          "kind": "chiama",
+          "data": "The error, after raw mode is turned off",
+          "cite": "src/components/App.tsx:270",
+          "has": "onExit(errorOrResult)"
+        },
+        {
+          "from": "React reconciler",
+          "to": "Mounted renderer",
+          "kind": "attiva",
+          "data": "Ask for a paint after the commit",
+          "cite": "src/reconciler.ts:317",
+          "has": "rootNode.onRender()"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Terminal frame rendering",
+          "kind": "chiama",
+          "data": "Turn the laid out tree into a frame",
+          "cite": "src/ink.tsx:543",
+          "has": "render("
+        },
+        {
+          "from": "Terminal frame rendering",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "Erase the old frame and write the new one",
+          "cite": "src/log-update.ts:111",
+          "has": "stream.write("
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Consumer React application",
+          "kind": "trasferisce",
+          "data": "The error, as rejection of waitUntilExit",
+          "cite": "src/ink.tsx:1517",
+          "has": "this.rejectExitPromise(error)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Consumer React application",
+          "kind": "avvio di un processo",
+          "what": "A component of the tree throws while rendering."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal streams",
+          "what": "Message, position, source excerpt and stack are printed."
+        },
+        {
+          "node": "Consumer React application",
+          "what": "waitUntilExit rejects with the error."
+        }
+      ]
+    },
+    {
+      "name": "Lend the terminal to a child process",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Suspend terminal example",
+        "Mounted renderer",
+        "Terminal streams",
+        "Keyboard and paste handling",
+        "Terminal frame rendering"
+      ],
+      "arrows": [
+        {
+          "from": "Suspend terminal example",
+          "to": "Mounted renderer",
+          "kind": "chiama",
+          "data": "Ask for the terminal with a callback",
+          "cite": "examples/suspend-terminal/suspend-terminal.tsx:48",
+          "has": "suspendTerminal(async"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Terminal frame rendering",
+          "kind": "chiama",
+          "data": "Erase the current frame, then show the cursor",
+          "cite": "src/ink.tsx:1194",
+          "has": "this.log.clear()"
+        },
+        {
+          "from": "Terminal frame rendering",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "Erase sequence for the rows of the frame",
+          "cite": "src/log-update.ts:124",
+          "has": "stream.write("
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Keyboard and paste handling",
+          "kind": "chiama",
+          "data": "Turn raw input and bracketed paste off",
+          "cite": "src/ink.tsx:1211",
+          "has": "this.pauseInput?.()"
+        },
+        {
+          "from": "Keyboard and paste handling",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "Raw mode off",
+          "cite": "src/components/App.tsx:512",
+          "has": "setRawMode(false)"
+        },
+        {
+          "from": "Suspend terminal example",
+          "to": "Terminal streams",
+          "kind": "usa",
+          "data": "Child process that inherits the terminal",
+          "cite": "examples/suspend-terminal/suspend-terminal.tsx:10",
+          "has": "stdio: 'inherit'"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Keyboard and paste handling",
+          "kind": "chiama",
+          "data": "Turn input back on after the child ends",
+          "cite": "src/ink.tsx:1250",
+          "has": "this.resumeInput?.()"
+        },
+        {
+          "from": "Keyboard and paste handling",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "Raw mode on again",
+          "cite": "src/components/App.tsx:524",
+          "has": "setRawMode(true)"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Terminal frame rendering",
+          "kind": "chiama",
+          "data": "Full redraw, since the child wrote over the frame",
+          "cite": "src/ink.tsx:543",
+          "has": "render("
+        },
+        {
+          "from": "Terminal frame rendering",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "Erase the old frame and write the new one",
+          "cite": "src/log-update.ts:111",
+          "has": "stream.write("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Suspend terminal example",
+          "kind": "controllo dell'interfaccia",
+          "what": "The person presses e for the editor or r for a shell prompt."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal streams",
+          "what": "The child owns the terminal until it ends, then the app is drawn again with its state."
+        }
+      ]
+    },
+    {
+      "name": "Turn on the kitty keyboard protocol",
+      "area": "funzioni principali",
+      "types": [
+        "tecnico",
+        "hardware"
+      ],
+      "nodes": [
+        "Keyboard and paste handling",
+        "Kitty keyboard negotiation",
+        "Terminal streams"
+      ],
+      "arrows": [
+        {
+          "from": "Keyboard and paste handling",
+          "to": "Kitty keyboard negotiation",
+          "kind": "attiva",
+          "data": "Raw input is ready",
+          "cite": "src/components/App.tsx:387",
+          "has": "onInputReady()"
+        },
+        {
+          "from": "Kitty keyboard negotiation",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "Query for support in auto mode, dropped after 200 ms without a reply",
+          "cite": "src/ink.tsx:1142",
+          "has": "this.options.stdout.write"
+        },
+        {
+          "from": "Terminal streams",
+          "to": "Keyboard and paste handling",
+          "kind": "legge",
+          "data": "Read terminal bytes",
+          "cite": "src/components/App.tsx:362",
+          "has": "stdin.read()"
+        },
+        {
+          "from": "Keyboard and paste handling",
+          "to": "Kitty keyboard negotiation",
+          "kind": "chiama",
+          "data": "Support confirmed by the reply of the terminal",
+          "cite": "src/components/App.tsx:334",
+          "has": "onKittyQueryResponse()"
+        },
+        {
+          "from": "Kitty keyboard negotiation",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "Push the requested protocol flags",
+          "cite": "src/ink.tsx:1158",
+          "has": "resolveFlags(this.kittyFlags)"
+        },
+        {
+          "from": "Keyboard and paste handling",
+          "to": "Kitty keyboard negotiation",
+          "kind": "attiva",
+          "data": "Raw mode is about to go off",
+          "cite": "src/components/App.tsx:254",
+          "has": "onRawModeDisable()"
+        },
+        {
+          "from": "Kitty keyboard negotiation",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "Remove the protocol flags",
+          "cite": "src/ink.tsx:407",
+          "has": "this.writeBestEffort("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Keyboard and paste handling",
+          "kind": "avvio di un processo",
+          "what": "An input hook turns on raw mode in an app rendered with the kittyKeyboard option."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal streams",
+          "what": "The terminal reports keys with modifiers and event types. The flags are removed before raw mode goes off."
+        }
+      ]
+    },
+    {
+      "name": "Animate a component",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Consumer React application",
+        "Animation timing",
+        "React reconciler",
+        "Mounted renderer",
+        "Terminal frame rendering",
+        "Terminal streams"
+      ],
+      "arrows": [
+        {
+          "from": "Consumer React application",
+          "to": "Animation timing",
+          "kind": "chiama",
+          "data": "Interval and active state",
+          "cite": "examples/use-animation/use-animation.tsx:23",
+          "has": "useAnimation({interval: 80"
+        },
+        {
+          "from": "Animation timing",
+          "to": "Animation timing",
+          "kind": "trasforma",
+          "data": "Wake at the earliest deadline and call the due subscribers",
+          "cite": "src/components/App.tsx:174",
+          "has": "subscriber.callback(currentTime)"
+        },
+        {
+          "from": "Animation timing",
+          "to": "Consumer React application",
+          "kind": "trasferisce",
+          "data": "Frame, elapsed time and delta",
+          "cite": "src/hooks/use-animation.ts:133",
+          "has": "{...animState, reset}"
+        },
+        {
+          "from": "Animation timing",
+          "to": "React reconciler",
+          "kind": "attiva",
+          "data": "State update that renders the component again",
+          "cite": "src/hooks/use-animation.ts:112",
+          "has": "setAnimState({"
+        },
+        {
+          "from": "React reconciler",
+          "to": "Mounted renderer",
+          "kind": "attiva",
+          "data": "Ask for a paint after the commit",
+          "cite": "src/reconciler.ts:317",
+          "has": "rootNode.onRender()"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Terminal frame rendering",
+          "kind": "chiama",
+          "data": "Turn the laid out tree into a frame",
+          "cite": "src/ink.tsx:543",
+          "has": "render("
+        },
+        {
+          "from": "Terminal frame rendering",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "Erase the old frame and write the new one",
+          "cite": "src/log-update.ts:111",
+          "has": "stream.write("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Consumer React application",
+          "kind": "avvio di un processo",
+          "what": "A component that uses useAnimation is mounted."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal streams",
+          "what": "The component is drawn at each tick, within the maximum frame rate."
+        },
+        {
+          "node": "Consumer React application",
+          "what": "The timer stops when no component uses it."
+        }
+      ]
+    },
+    {
+      "name": "Write other output above the live frame",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Consumer React application",
+        "Output beside the frame",
+        "Mounted renderer",
+        "Terminal streams",
+        "Terminal frame rendering"
+      ],
+      "arrows": [
+        {
+          "from": "Consumer React application",
+          "to": "Output beside the frame",
+          "kind": "chiama",
+          "data": "Text for stdout or stderr",
+          "cite": "examples/use-stdout/use-stdout.tsx:10",
+          "has": "write('Hello from Ink to stdout"
+        },
+        {
+          "from": "Output beside the frame",
+          "to": "Mounted renderer",
+          "kind": "chiama",
+          "data": "Write function of the context",
+          "cite": "src/components/App.tsx:776",
+          "has": "write: writeToStdout"
+        },
+        {
+          "from": "Consumer React application",
+          "to": "Mounted renderer",
+          "kind": "attiva",
+          "data": "console output of the program, intercepted by patch-console",
+          "cite": "src/ink.tsx:1632",
+          "has": "patchConsole((stream, data)"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "The text for stdout, after the frame is erased",
+          "cite": "src/ink.tsx:1344",
+          "has": "this.options.stdout.write(data)"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "The text for stderr, after the frame is erased",
+          "cite": "src/ink.tsx:1380",
+          "has": "this.options.stderr.write(data)"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Terminal frame rendering",
+          "kind": "chiama",
+          "data": "Draw the last frame again below the text",
+          "cite": "src/ink.tsx:435",
+          "has": "this.log("
+        },
+        {
+          "from": "Terminal frame rendering",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "Erase the old frame and write the new one",
+          "cite": "src/log-update.ts:111",
+          "has": "stream.write("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Consumer React application",
+          "kind": "avvio di un processo",
+          "what": "A component calls write from useStdout or useStderr, or the program uses console while the app is mounted."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal streams",
+          "what": "The text stays above and the frame is drawn again below it."
+        }
+      ]
+    },
+    {
+      "name": "Render for a screen reader",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Consumer React application",
+        "Library API",
+        "Mounted renderer",
+        "Screen reader output",
+        "Terminal frame rendering",
+        "Terminal streams"
+      ],
+      "arrows": [
+        {
+          "from": "Consumer React application",
+          "to": "Library API",
+          "kind": "chiama",
+          "data": "React tree and options",
+          "cite": "examples/select-input/select-input.tsx:60",
+          "has": "render(<SelectInput />)"
+        },
+        {
+          "from": "Library API",
+          "to": "Mounted renderer",
+          "kind": "chiama",
+          "data": "Create the renderer with the chosen options",
+          "cite": "src/render.ts:231",
+          "has": "new Ink(inkOptions)"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Screen reader output",
+          "kind": "attiva",
+          "data": "Mode from the option or from INK_SCREEN_READER",
+          "cite": "src/ink.tsx:578",
+          "has": "INK_SCREEN_READER"
+        },
+        {
+          "from": "Screen reader output",
+          "to": "Consumer React application",
+          "kind": "trasferisce",
+          "data": "Whether the mode is on, for components that change their text",
+          "cite": "examples/select-input/select-input.tsx:14",
+          "has": "useIsScreenReaderEnabled()"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Terminal frame rendering",
+          "kind": "chiama",
+          "data": "Turn the laid out tree into a frame",
+          "cite": "src/ink.tsx:543",
+          "has": "render("
+        },
+        {
+          "from": "Terminal frame rendering",
+          "to": "Screen reader output",
+          "kind": "chiama",
+          "data": "Read the tree as linear text",
+          "cite": "src/renderer.ts:79",
+          "has": "renderNodeToScreenReaderOutput(node"
+        },
+        {
+          "from": "Screen reader output",
+          "to": "Mounted renderer",
+          "kind": "trasferisce",
+          "data": "Text with roles and states, wrapped to the terminal width",
+          "cite": "src/ink.tsx:817",
+          "has": "wrapAnsi(output, terminalWidth"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "The new text when it changed",
+          "cite": "src/ink.tsx:867",
+          "has": "this.options.stdout.write(outputToRender)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Consumer React application",
+          "kind": "avvio di un processo",
+          "what": "The app is rendered with isScreenReaderEnabled or started with INK_SCREEN_READER=true."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal streams",
+          "what": "Text in reading order with labels, roles and states, without borders and colours."
+        },
+        {
+          "node": "Consumer React application",
+          "what": "Components can offer other text or shortcuts."
+        }
+      ]
+    },
+    {
+      "name": "Place the cursor for text input",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "ui_ux"
+      ],
+      "nodes": [
+        "Consumer React application",
+        "Cursor placement",
+        "Mounted renderer",
+        "Terminal frame rendering",
+        "Terminal streams"
+      ],
+      "arrows": [
+        {
+          "from": "Consumer React application",
+          "to": "Cursor placement",
+          "kind": "chiama",
+          "data": "Column and row inside the output",
+          "cite": "examples/cursor-ime/cursor-ime.tsx:119",
+          "has": "setCursorPosition({x: position.x"
+        },
+        {
+          "from": "Cursor placement",
+          "to": "Mounted renderer",
+          "kind": "chiama",
+          "data": "Position of the committed render",
+          "cite": "src/hooks/use-cursor.ts:28",
+          "has": "context.setCursorPosition(positionRef.current)"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Terminal frame rendering",
+          "kind": "trasferisce",
+          "data": "Position for the next frame",
+          "cite": "src/ink.tsx:1004",
+          "has": "this.log.setCursorPosition(this.cursorPosition)"
+        },
+        {
+          "from": "Terminal frame rendering",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "Erase the old frame and write the new one",
+          "cite": "src/log-update.ts:111",
+          "has": "stream.write("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Consumer React application",
+          "kind": "avvio di un processo",
+          "what": "A text field that uses useCursor renders."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal streams",
+          "what": "The real cursor is shown at the position, where an input method editor draws its text."
+        }
+      ]
+    },
+    {
+      "name": "Measure a box after layout",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Consumer React application",
+        "Layout measurement",
+        "React reconciler",
+        "Yoga layout"
+      ],
+      "arrows": [
+        {
+          "from": "Consumer React application",
+          "to": "Layout measurement",
+          "kind": "chiama",
+          "data": "Reference to the box",
+          "cite": "examples/scroll/scroll.tsx:20",
+          "has": "useBoxMetrics(ref)"
+        },
+        {
+          "from": "React reconciler",
+          "to": "Yoga layout",
+          "kind": "attiva",
+          "data": "Compute layout on commit",
+          "cite": "src/reconciler.ts:287",
+          "has": "rootNode.onComputeLayout()"
+        },
+        {
+          "from": "React reconciler",
+          "to": "Layout measurement",
+          "kind": "attiva",
+          "data": "Layout done, at every commit",
+          "cite": "src/reconciler.ts:292",
+          "has": "emitLayoutListeners(rootNode)"
+        },
+        {
+          "from": "Yoga layout",
+          "to": "Layout measurement",
+          "kind": "legge",
+          "data": "Computed size and position",
+          "cite": "src/hooks/use-box-metrics.ts:105",
+          "has": "getComputedLayout()"
+        },
+        {
+          "from": "Layout measurement",
+          "to": "Consumer React application",
+          "kind": "trasferisce",
+          "data": "New metrics as component state",
+          "cite": "src/hooks/use-box-metrics.ts:123",
+          "has": "setMetrics("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Consumer React application",
+          "kind": "avvio di un processo",
+          "what": "A component passes a reference to useBoxMetrics."
+        },
+        {
+          "node": "React reconciler",
+          "kind": "cambio di un dato",
+          "what": "Any commit changes the layout of the tree."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Consumer React application",
+          "what": "The component renders again with the size and position, for example to limit a scroll."
+        }
+      ]
+    },
+    {
+      "name": "Show a full-screen program on the alternate screen",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Consumer React application",
+        "Library API",
+        "Mounted renderer",
+        "Terminal streams",
+        "Terminal frame rendering"
+      ],
+      "arrows": [
+        {
+          "from": "Consumer React application",
+          "to": "Library API",
+          "kind": "chiama",
+          "data": "React tree and options",
+          "cite": "examples/alternate-screen/alternate-screen.tsx:278",
+          "has": "alternateScreen: true"
+        },
+        {
+          "from": "Library API",
+          "to": "Mounted renderer",
+          "kind": "chiama",
+          "data": "Create the renderer with the chosen options",
+          "cite": "src/render.ts:231",
+          "has": "new Ink(inkOptions)"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "Switch to the alternate screen and hide the cursor",
+          "cite": "src/ink.tsx:909",
+          "has": "enterAlternativeScreenAtHome"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Terminal frame rendering",
+          "kind": "chiama",
+          "data": "Turn the laid out tree into a frame",
+          "cite": "src/ink.tsx:543",
+          "has": "render("
+        },
+        {
+          "from": "Terminal frame rendering",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "Erase the old frame and write the new one",
+          "cite": "src/log-update.ts:111",
+          "has": "stream.write("
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "Return to the primary screen at unmount",
+          "cite": "src/ink.tsx:1478",
+          "has": "ansiEscapes.exitAlternativeScreen"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Consumer React application",
+          "kind": "avvio di un processo",
+          "what": "The app is rendered with alternateScreen in an interactive terminal."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal streams",
+          "what": "The program uses its own screen and the earlier terminal content returns at exit."
+        }
+      ]
+    },
+    {
+      "name": "Print only the last frame without an interactive terminal",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "Consumer React application",
+        "Library API",
+        "Mounted renderer",
+        "Terminal frame rendering",
+        "Terminal streams"
+      ],
+      "arrows": [
+        {
+          "from": "Consumer React application",
+          "to": "Library API",
+          "kind": "chiama",
+          "data": "React tree and options",
+          "cite": "test/fixtures/ci.tsx:38",
+          "has": "render("
+        },
+        {
+          "from": "Library API",
+          "to": "Mounted renderer",
+          "kind": "chiama",
+          "data": "Create the renderer with the chosen options",
+          "cite": "src/render.ts:231",
+          "has": "new Ink(inkOptions)"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Terminal frame rendering",
+          "kind": "chiama",
+          "data": "Turn the laid out tree into a frame",
+          "cite": "src/ink.tsx:543",
+          "has": "render("
+        },
+        {
+          "from": "Terminal frame rendering",
+          "to": "Mounted renderer",
+          "kind": "trasferisce",
+          "data": "Frame kept in memory, not written",
+          "cite": "src/ink.tsx:802",
+          "has": "this.lastOutput = output"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "The last frame, at unmount",
+          "cite": "src/ink.tsx:1491",
+          "has": "this.options.stdout.write("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Consumer React application",
+          "kind": "avvio di un processo",
+          "what": "The app starts in CI, with a redirected stdout or with interactive set to false."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal streams",
+          "what": "Static items are written as they arrive and one final frame is written at exit, without erase or cursor sequences."
+        }
+      ]
+    },
+    {
+      "name": "Measure rendering performance",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "tecnico"
+      ],
+      "nodes": [
+        "Performance benchmarks",
+        "Headless string rendering",
+        "Terminal frame rendering",
+        "Library API",
+        "Mounted renderer",
+        "Terminal streams"
+      ],
+      "arrows": [
+        {
+          "from": "Performance benchmarks",
+          "to": "Headless string rendering",
+          "kind": "chiama",
+          "data": "Render many frames to text",
+          "cite": "benchmark/layout/layout.tsx:89",
+          "has": "renderToString(scenario.render(frame))"
+        },
+        {
+          "from": "Headless string rendering",
+          "to": "Terminal frame rendering",
+          "kind": "chiama",
+          "data": "Turn each tree into text",
+          "cite": "src/render-to-string.ts:152",
+          "has": "renderer(rootNode, false)"
+        },
+        {
+          "from": "Terminal frame rendering",
+          "to": "Headless string rendering",
+          "kind": "trasferisce",
+          "data": "Text, height and static output",
+          "cite": "src/renderer.ts:109",
+          "has": "output: generatedOutput"
+        },
+        {
+          "from": "Headless string rendering",
+          "to": "Performance benchmarks",
+          "kind": "trasferisce",
+          "data": "Text of the frame, whose time is taken",
+          "cite": "src/render-to-string.ts:175",
+          "has": "return staticOutput + output;"
+        },
+        {
+          "from": "Performance benchmarks",
+          "to": "Terminal frame rendering",
+          "kind": "chiama",
+          "data": "Write rows to an Output directly",
+          "cite": "benchmark/output/output.ts:15",
+          "has": "new Output({width: 80"
+        },
+        {
+          "from": "Performance benchmarks",
+          "to": "Library API",
+          "kind": "chiama",
+          "data": "Render the same tree 100000 times on a terminal",
+          "cite": "benchmark/simple/simple.tsx:43",
+          "has": "rerender(<App />)"
+        },
+        {
+          "from": "Library API",
+          "to": "Mounted renderer",
+          "kind": "chiama",
+          "data": "Rerender on the live instance",
+          "cite": "src/render.ts:236",
+          "has": "rerender: instance.render"
+        },
+        {
+          "from": "Mounted renderer",
+          "to": "Terminal frame rendering",
+          "kind": "chiama",
+          "data": "Turn the laid out tree into a frame",
+          "cite": "src/ink.tsx:543",
+          "has": "render("
+        },
+        {
+          "from": "Terminal frame rendering",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "Erase the old frame and write the new one",
+          "cite": "src/log-update.ts:111",
+          "has": "stream.write("
+        },
+        {
+          "from": "Performance benchmarks",
+          "to": "Terminal streams",
+          "kind": "scrive",
+          "data": "Times and retained memory",
+          "cite": "benchmark/layout/layout.tsx:105",
+          "has": "console.log("
+        }
+      ],
+      "entries": [
+        {
+          "node": "Performance benchmarks",
+          "kind": "comando",
+          "what": "A developer runs npm run benchmark with the path of a script."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Terminal streams",
+          "what": "Median and 95th percentile times and heap size, to compare two versions by hand."
         }
       ]
     }
@@ -719,6 +2462,14 @@
     {
       "what": "No standalone application environment or persistent business data",
       "why": "Consumers choose their own terminal components, streams and state; the repository contains runnable examples and test fixtures."
+    },
+    {
+      "what": "The publication of the package to npm is not a flow.",
+      "why": "package.json declares exports, files and a prepare hook, but no workflow, script or document of the repository runs npm publish or creates a release, so who publishes and how is unknown."
+    },
+    {
+      "what": "The other example programs are not flows of their own.",
+      "why": "The 29 folders of examples are listed in graph.json under entry_points. They show the functions of the library already covered here. subprocess-output only prints the output of npm run example examples/jest, and router keeps its two screens in memory."
     }
   ]
 }

@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "gin-vue-admin",
   "commit": "0592a692884bc0ed78f5172ab2f597abb5aa7cb6",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -1688,6 +1688,58 @@
         "conditional": true,
         "command": "scp"
       }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "make",
+        "plugin"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:71",
+      "has": "plugin:",
+      "what": "Package the selected server and web plugin directories in a ZIP file. The target recreates the .plugin staging directory.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "Makefile:71"
+          },
+          {
+            "name": "zip",
+            "at": "Makefile:71"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "gin-vue-admin",
+      "root": "web",
+      "argv": [
+        "npm",
+        "run",
+        "fix-memory-limit"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:12",
+      "has": "\"fix-memory-limit\"",
+      "what": "Set the memory limit for the increase-memory-limit helper.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "npm",
+            "at": "web/package.json:12"
+          }
+        ]
+      }
     }
   ],
   "environment": [
@@ -1864,7 +1916,7 @@
       ],
       "read_in": "server/Dockerfile:19",
       "required": false,
-      "default_in": "server/Dockerfile:17",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -1883,7 +1935,7 @@
       ],
       "read_in": "deploy/docker/Dockerfile:3",
       "required": false,
-      "default_in": "deploy/docker/Dockerfile:3",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -2075,7 +2127,7 @@
       ],
       "read_in": "web/Dockerfile:7",
       "required": false,
-      "default_in": "web/Dockerfile:6",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -2129,7 +2181,7 @@
       ],
       "read_in": "deploy/docker-compose/docker-compose.yaml:61",
       "required": false,
-      "default_in": "deploy/docker-compose/docker-compose.yaml:61",
+      "default_in": null,
       "set_in": [
         {
           "where": "compose",
@@ -2148,7 +2200,7 @@
       ],
       "read_in": "deploy/docker-compose/docker-compose.yaml:62",
       "required": false,
-      "default_in": "deploy/docker-compose/docker-compose.yaml:62",
+      "default_in": null,
       "set_in": [
         {
           "where": "compose",
@@ -2167,7 +2219,7 @@
       ],
       "read_in": "deploy/docker-compose/docker-compose.yaml:63",
       "required": true,
-      "default_in": "deploy/docker-compose/docker-compose.yaml:63",
+      "default_in": null,
       "set_in": [
         {
           "where": "compose",
@@ -2443,6 +2495,59 @@
         }
       ],
       "what": "The password of the image registry."
+    },
+    {
+      "name": "DEV",
+      "secret": false,
+      "required": false,
+      "read_in": "web/src/utils/env.js:1",
+      "default_in": null,
+      "what": "Build or development mode selected by the frontend toolchain.",
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "units": [
+        "gin-vue-admin"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "MODE",
+      "secret": false,
+      "required": false,
+      "read_in": "web/src/core/global.js:51",
+      "default_in": null,
+      "what": "Build or development mode selected by the frontend toolchain.",
+      "used_for": [
+        "builds",
+        "starts"
+      ],
+      "units": [
+        "gin-vue-admin"
+      ],
+      "set_in": []
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "required": false,
+      "read_in": "web/Dockerfile:7",
+      "default_in": null,
+      "units": [
+        "gin-vue-admin"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Docker prepends the package manager directory to the inherited search path.",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "web/Dockerfile:7",
+          "how": "variable"
+        }
+      ]
     }
   ],
   "logins": [
@@ -2569,15 +2674,9 @@
     },
     {
       "class": "other_kind",
-      "unit": "gin-vue-admin",
-      "what": "the script fix-memory-limit",
-      "why": "it edits the installed tools to raise Node's memory limit and is called by limit-build"
-    },
-    {
-      "class": "other_kind",
       "unit": null,
-      "what": "make plugin (Makefile:71), changes to the sources, the Git push, the release pull request and Docker login.",
-      "why": "Plugin packaging, release preparation and registry authentication."
+      "what": "Changes to the sources, Git push, release pull request and Docker login.",
+      "why": "Source control and registry authentication steps."
     },
     {
       "class": "outside_repository",

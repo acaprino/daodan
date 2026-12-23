@@ -48,7 +48,7 @@
         "surface": "tui"
       },
       "test": null,
-      "note": "One flat Poetry package (`packages = [{include = \"frogmouth\"}]`) with the console script `frogmouth = frogmouth.app.app:run`; no tests and no CI.",
+      "note": "One flat Poetry package (`packages = [{include = \"frogmouth\"}]`) with the console script `frogmouth = frogmouth.app.app:run`; no tests and no CI. The code also imports markdown_it, mdit_py_plugins and rich, which pyproject.toml does not declare: they come with textual, and poetry.lock resolves them (poetry.lock:534, 571, 963).",
       "runnable": true,
       "description": "Textual terminal Markdown browser that opens local files, URLs and forge README files, with history and bookmarks.",
       "category": "module",
@@ -65,12 +65,14 @@
       "type": "servizio o API",
       "url": "https://raw.githubusercontent.com",
       "declared_in": [
-        "frogmouth/utility/forge.py:83"
+        "frogmouth/utility/forge.py:83",
+        ".pre-commit-config.yaml:2"
       ],
       "used_by": [
         "frogmouth/utility/forge.py::build_raw_github_url",
         "frogmouth/widgets/omnibox.py::Omnibox.command_changelog",
-        "frogmouth/widgets/viewer.py::Viewer._remote_load"
+        "frogmouth/widgets/viewer.py::Viewer._remote_load",
+        ".pre-commit-config.yaml"
       ]
     },
     {
@@ -110,6 +112,21 @@
       ]
     },
     {
+      "registry": "pypi",
+      "type": "servizio o API",
+      "declared_in": [
+        "Makefile:26",
+        "README.md:73",
+        "README.md:79"
+      ],
+      "used_by": [
+        "Makefile:26",
+        "README.md:73",
+        "README.md:79"
+      ],
+      "note": "Default index of Poetry, pip and pipx: pyproject.toml declares no other source. No command of the repository publishes to it."
+    },
+    {
       "name": "Remote web servers",
       "type": "servizio o API",
       "declared_in": [
@@ -121,13 +138,14 @@
     },
     {
       "name": "Web browser",
-      "type": "altro",
+      "type": "applicazione",
       "declared_in": [
-        "frogmouth/screens/main.py:8",
-        "frogmouth/widgets/viewer.py:8",
-        "frogmouth/dialogs/help_dialog.py:3",
-        "frogmouth/app/app.py:4",
-        "frogmouth/widgets/omnibox.py:8"
+        "frogmouth/screens/main.py:131",
+        "frogmouth/screens/main.py:145",
+        "frogmouth/widgets/viewer.py:255",
+        "frogmouth/dialogs/help_dialog.py:150",
+        "frogmouth/app/app.py:43",
+        "frogmouth/widgets/omnibox.py:349"
       ],
       "used_by": [
         "frogmouth/screens/main.py::Main.visit",
@@ -139,9 +157,10 @@
     },
     {
       "name": "Textual devtools console",
-      "type": "altro",
+      "type": "applicazione",
       "declared_in": [
         "Makefile:60",
+        "Makefile:20",
         "pyproject.toml:38"
       ],
       "used_by": [
@@ -365,6 +384,86 @@
         "in": "frogmouth/widgets/navigation_panes/history.py",
         "at": "frogmouth/widgets/navigation_panes/history.py:79",
         "handler": "frogmouth/widgets/navigation_panes/history.py::History.action_clear"
+      },
+      {
+        "module": "frogmouth",
+        "label": "w or k (scroll up)",
+        "in": "frogmouth/widgets/viewer.py",
+        "at": "frogmouth/widgets/viewer.py:113",
+        "handler": null,
+        "note": "Built-in scroll action of the Textual container."
+      },
+      {
+        "module": "frogmouth",
+        "label": "s or j (scroll down)",
+        "in": "frogmouth/widgets/viewer.py",
+        "at": "frogmouth/widgets/viewer.py:114",
+        "handler": null,
+        "note": "Built-in scroll action of the Textual container."
+      },
+      {
+        "module": "frogmouth",
+        "label": "space (page down)",
+        "in": "frogmouth/widgets/viewer.py",
+        "at": "frogmouth/widgets/viewer.py:115",
+        "handler": null,
+        "note": "Built-in scroll action of the Textual container."
+      },
+      {
+        "module": "frogmouth",
+        "label": "b (page up)",
+        "in": "frogmouth/widgets/viewer.py",
+        "at": "frogmouth/widgets/viewer.py:116",
+        "handler": null,
+        "note": "Built-in scroll action of the Textual container."
+      },
+      {
+        "module": "frogmouth",
+        "label": "escape or F1 (close help)",
+        "in": "frogmouth/dialogs/help_dialog.py",
+        "at": "frogmouth/dialogs/help_dialog.py:121",
+        "handler": null,
+        "note": "Built-in dismiss action of the Textual screen."
+      },
+      {
+        "module": "frogmouth",
+        "label": "escape (close message)",
+        "in": "frogmouth/dialogs/text_dialog.py",
+        "at": "frogmouth/dialogs/text_dialog.py:47",
+        "handler": null,
+        "note": "Built-in dismiss action of the Textual screen; the error and About dialogs inherit it."
+      },
+      {
+        "module": "frogmouth",
+        "label": "escape (cancel prompt)",
+        "in": "frogmouth/dialogs/input_dialog.py",
+        "at": "frogmouth/dialogs/input_dialog.py:55",
+        "handler": null,
+        "note": "Textual's built-in app.pop_screen action."
+      },
+      {
+        "module": "frogmouth",
+        "label": "left or up (previous button)",
+        "in": "frogmouth/dialogs/yes_no_dialog.py",
+        "at": "frogmouth/dialogs/yes_no_dialog.py:59",
+        "handler": null,
+        "note": "Built-in focus action of the Textual screen."
+      },
+      {
+        "module": "frogmouth",
+        "label": "right or down (next button)",
+        "in": "frogmouth/dialogs/yes_no_dialog.py",
+        "at": "frogmouth/dialogs/yes_no_dialog.py:60",
+        "handler": null,
+        "note": "Built-in focus action of the Textual screen."
+      },
+      {
+        "module": "frogmouth",
+        "label": "escape (cancel question)",
+        "in": "frogmouth/dialogs/yes_no_dialog.py",
+        "at": "frogmouth/dialogs/yes_no_dialog.py:61",
+        "handler": null,
+        "note": "Textual's built-in app.pop_screen action."
       }
     ],
     "command": [
@@ -501,6 +600,353 @@
         "kind": "textual_worker",
         "at": "frogmouth/widgets/viewer.py:210",
         "handler": "frogmouth/widgets/viewer.py::Viewer._remote_load"
+      },
+      {
+        "module": "frogmouth",
+        "name": "HelpDialog.on_mount",
+        "kind": "textual_lifecycle",
+        "at": "frogmouth/dialogs/help_dialog.py:133",
+        "handler": "frogmouth/dialogs/help_dialog.py::HelpDialog.on_mount"
+      },
+      {
+        "module": "frogmouth",
+        "name": "TextDialog.on_mount",
+        "kind": "textual_lifecycle",
+        "at": "frogmouth/dialogs/text_dialog.py:76",
+        "handler": "frogmouth/dialogs/text_dialog.py::TextDialog.on_mount"
+      },
+      {
+        "module": "frogmouth",
+        "name": "InputDialog.on_mount",
+        "kind": "textual_lifecycle",
+        "at": "frogmouth/dialogs/input_dialog.py:82",
+        "handler": "frogmouth/dialogs/input_dialog.py::InputDialog.on_mount"
+      },
+      {
+        "module": "frogmouth",
+        "name": "YesNoDialog.on_mount",
+        "kind": "textual_lifecycle",
+        "at": "frogmouth/dialogs/yes_no_dialog.py:115",
+        "handler": "frogmouth/dialogs/yes_no_dialog.py::YesNoDialog.on_mount"
+      },
+      {
+        "module": "frogmouth",
+        "name": "Navigation.Hidden",
+        "kind": "textual_message",
+        "at": "frogmouth/screens/main.py:175",
+        "handler": "frogmouth/screens/main.py::Main.on_navigation_hidden",
+        "emitted_at": [
+          "frogmouth/widgets/navigation.py:86"
+        ]
+      },
+      {
+        "module": "frogmouth",
+        "name": "Omnibox.LocalViewCommand",
+        "kind": "textual_message",
+        "at": "frogmouth/screens/main.py:179",
+        "handler": "frogmouth/screens/main.py::Main.on_omnibox_local_view_command",
+        "emitted_at": [
+          "frogmouth/widgets/omnibox.py:161",
+          "frogmouth/widgets/omnibox.py:182"
+        ]
+      },
+      {
+        "module": "frogmouth",
+        "name": "Omnibox.RemoteViewCommand",
+        "kind": "textual_message",
+        "at": "frogmouth/screens/main.py:187",
+        "handler": "frogmouth/screens/main.py::Main.on_omnibox_remote_view_command",
+        "emitted_at": [
+          "frogmouth/widgets/omnibox.py:156"
+        ]
+      },
+      {
+        "module": "frogmouth",
+        "name": "Omnibox.ContentsCommand",
+        "kind": "textual_message",
+        "at": "frogmouth/screens/main.py:195",
+        "handler": "frogmouth/screens/main.py::Main.on_omnibox_contents_command",
+        "emitted_at": [
+          "frogmouth/widgets/omnibox.py:196"
+        ]
+      },
+      {
+        "module": "frogmouth",
+        "name": "Omnibox.LocalFilesCommand",
+        "kind": "textual_message",
+        "at": "frogmouth/screens/main.py:199",
+        "handler": "frogmouth/screens/main.py::Main.on_omnibox_local_files_command",
+        "emitted_at": [
+          "frogmouth/widgets/omnibox.py:203"
+        ]
+      },
+      {
+        "module": "frogmouth",
+        "name": "Omnibox.BookmarksCommand",
+        "kind": "textual_message",
+        "at": "frogmouth/screens/main.py:203",
+        "handler": "frogmouth/screens/main.py::Main.on_omnibox_bookmarks_command",
+        "emitted_at": [
+          "frogmouth/widgets/omnibox.py:210"
+        ]
+      },
+      {
+        "module": "frogmouth",
+        "name": "Omnibox.LocalChdirCommand",
+        "kind": "textual_message",
+        "at": "frogmouth/screens/main.py:207",
+        "handler": "frogmouth/screens/main.py::Main.on_omnibox_local_chdir_command",
+        "emitted_at": [
+          "frogmouth/widgets/omnibox.py:167",
+          "frogmouth/widgets/omnibox.py:246"
+        ]
+      },
+      {
+        "module": "frogmouth",
+        "name": "Omnibox.HistoryCommand",
+        "kind": "textual_message",
+        "at": "frogmouth/screens/main.py:224",
+        "handler": "frogmouth/screens/main.py::Main.on_omnibox_history_command",
+        "emitted_at": [
+          "frogmouth/widgets/omnibox.py:224"
+        ]
+      },
+      {
+        "module": "frogmouth",
+        "name": "Omnibox.GitHubCommand",
+        "kind": "textual_message",
+        "at": "frogmouth/screens/main.py:254",
+        "handler": "frogmouth/screens/main.py::Main.on_omnibox_git_hub_command",
+        "emitted_at": [
+          "frogmouth/widgets/omnibox.py:290",
+          "frogmouth/widgets/omnibox.py:294"
+        ]
+      },
+      {
+        "module": "frogmouth",
+        "name": "Omnibox.GitLabCommand",
+        "kind": "textual_message",
+        "at": "frogmouth/screens/main.py:262",
+        "handler": "frogmouth/screens/main.py::Main.on_omnibox_git_lab_command",
+        "emitted_at": [
+          "frogmouth/widgets/omnibox.py:290",
+          "frogmouth/widgets/omnibox.py:294"
+        ]
+      },
+      {
+        "module": "frogmouth",
+        "name": "Omnibox.BitBucketCommand",
+        "kind": "textual_message",
+        "at": "frogmouth/screens/main.py:270",
+        "handler": "frogmouth/screens/main.py::Main.on_omnibox_bit_bucket_command",
+        "emitted_at": [
+          "frogmouth/widgets/omnibox.py:290",
+          "frogmouth/widgets/omnibox.py:294"
+        ]
+      },
+      {
+        "module": "frogmouth",
+        "name": "Omnibox.CodebergCommand",
+        "kind": "textual_message",
+        "at": "frogmouth/screens/main.py:280",
+        "handler": "frogmouth/screens/main.py::Main.on_omnibox_codeberg_command",
+        "emitted_at": [
+          "frogmouth/widgets/omnibox.py:290",
+          "frogmouth/widgets/omnibox.py:294"
+        ]
+      },
+      {
+        "module": "frogmouth",
+        "name": "Omnibox.AboutCommand",
+        "kind": "textual_message",
+        "at": "frogmouth/screens/main.py:288",
+        "handler": "frogmouth/screens/main.py::Main.on_omnibox_about_command",
+        "emitted_at": [
+          "frogmouth/widgets/omnibox.py:231"
+        ]
+      },
+      {
+        "module": "frogmouth",
+        "name": "Omnibox.HelpCommand",
+        "kind": "textual_message",
+        "at": "frogmouth/screens/main.py:292",
+        "handler": "frogmouth/screens/main.py::Main.on_omnibox_help_command",
+        "emitted_at": [
+          "frogmouth/widgets/omnibox.py:238"
+        ]
+      },
+      {
+        "module": "frogmouth",
+        "name": "Omnibox.QuitCommand",
+        "kind": "textual_message",
+        "at": "frogmouth/screens/main.py:296",
+        "handler": "frogmouth/screens/main.py::Main.on_omnibox_quit_command",
+        "emitted_at": [
+          "frogmouth/widgets/omnibox.py:217"
+        ]
+      },
+      {
+        "module": "frogmouth",
+        "name": "LocalFiles.Goto",
+        "kind": "textual_message",
+        "at": "frogmouth/screens/main.py:300",
+        "handler": "frogmouth/screens/main.py::Main.on_local_files_goto",
+        "emitted_at": [
+          "frogmouth/widgets/navigation_panes/local_files.py:106"
+        ]
+      },
+      {
+        "module": "frogmouth",
+        "name": "History.Goto",
+        "kind": "textual_message",
+        "at": "frogmouth/screens/main.py:308",
+        "handler": "frogmouth/screens/main.py::Main.on_history_goto",
+        "emitted_at": [
+          "frogmouth/widgets/navigation_panes/history.py:129"
+        ]
+      },
+      {
+        "module": "frogmouth",
+        "name": "History.Delete",
+        "kind": "textual_message",
+        "at": "frogmouth/screens/main.py:318",
+        "handler": "frogmouth/screens/main.py::Main.on_history_delete",
+        "emitted_at": [
+          "frogmouth/widgets/navigation_panes/history.py:152"
+        ]
+      },
+      {
+        "module": "frogmouth",
+        "name": "History.Clear",
+        "kind": "textual_message",
+        "at": "frogmouth/screens/main.py:326",
+        "handler": "frogmouth/screens/main.py::Main.on_history_clear",
+        "emitted_at": [
+          "frogmouth/widgets/navigation_panes/history.py:177"
+        ]
+      },
+      {
+        "module": "frogmouth",
+        "name": "Bookmarks.Goto",
+        "kind": "textual_message",
+        "at": "frogmouth/screens/main.py:330",
+        "handler": "frogmouth/screens/main.py::Main.on_bookmarks_goto",
+        "emitted_at": [
+          "frogmouth/widgets/navigation_panes/bookmarks.py:131"
+        ]
+      },
+      {
+        "module": "frogmouth",
+        "name": "Viewer.LocationChanged",
+        "kind": "textual_message",
+        "at": "frogmouth/screens/main.py:338",
+        "handler": "frogmouth/screens/main.py::Main.on_viewer_location_changed",
+        "emitted_at": [
+          "frogmouth/widgets/viewer.py:188"
+        ]
+      },
+      {
+        "module": "frogmouth",
+        "name": "Viewer.HistoryUpdated",
+        "kind": "textual_message",
+        "at": "frogmouth/screens/main.py:352",
+        "handler": "frogmouth/screens/main.py::Main.on_viewer_history_updated",
+        "emitted_at": [
+          "frogmouth/widgets/viewer.py:186",
+          "frogmouth/widgets/viewer.py:312",
+          "frogmouth/widgets/viewer.py:325"
+        ]
+      },
+      {
+        "module": "frogmouth",
+        "name": "Markdown.TableOfContentsUpdated (Textual)",
+        "kind": "textual_message",
+        "at": "frogmouth/screens/main.py:361",
+        "handler": "frogmouth/screens/main.py::Main.on_markdown_table_of_contents_updated"
+      },
+      {
+        "module": "frogmouth",
+        "name": "Markdown.TableOfContentsSelected (Textual)",
+        "kind": "textual_message",
+        "at": "frogmouth/screens/main.py:373",
+        "handler": "frogmouth/screens/main.py::Main.on_markdown_table_of_contents_selected"
+      },
+      {
+        "module": "frogmouth",
+        "name": "Markdown.LinkClicked (Textual)",
+        "kind": "textual_message",
+        "at": "frogmouth/screens/main.py:383",
+        "handler": "frogmouth/screens/main.py::Main.on_markdown_link_clicked"
+      },
+      {
+        "module": "frogmouth",
+        "name": "Input.Submitted (Textual), address bar",
+        "kind": "textual_message",
+        "at": "frogmouth/widgets/omnibox.py:138",
+        "handler": "frogmouth/widgets/omnibox.py::Omnibox.on_input_submitted"
+      },
+      {
+        "module": "frogmouth",
+        "name": "DirectoryTree.FileSelected (Textual)",
+        "kind": "textual_message",
+        "at": "frogmouth/widgets/navigation_panes/local_files.py:97",
+        "handler": "frogmouth/widgets/navigation_panes/local_files.py::LocalFiles.on_directory_tree_file_selected"
+      },
+      {
+        "module": "frogmouth",
+        "name": "OptionList.OptionSelected (Textual), bookmarks",
+        "kind": "textual_message",
+        "at": "frogmouth/widgets/navigation_panes/bookmarks.py:123",
+        "handler": "frogmouth/widgets/navigation_panes/bookmarks.py::Bookmarks.on_option_list_option_selected"
+      },
+      {
+        "module": "frogmouth",
+        "name": "OptionList.OptionSelected (Textual), history",
+        "kind": "textual_message",
+        "at": "frogmouth/widgets/navigation_panes/history.py:121",
+        "handler": "frogmouth/widgets/navigation_panes/history.py::History.on_option_list_option_selected"
+      },
+      {
+        "module": "frogmouth",
+        "name": "Button.Pressed (Textual), help",
+        "kind": "textual_message",
+        "at": "frogmouth/dialogs/help_dialog.py:140",
+        "handler": "frogmouth/dialogs/help_dialog.py::HelpDialog.on_button_pressed"
+      },
+      {
+        "module": "frogmouth",
+        "name": "Markdown.LinkClicked (Textual), help",
+        "kind": "textual_message",
+        "at": "frogmouth/dialogs/help_dialog.py:144",
+        "handler": "frogmouth/dialogs/help_dialog.py::HelpDialog.on_markdown_link_clicked"
+      },
+      {
+        "module": "frogmouth",
+        "name": "Button.Pressed (Textual), message dialogs",
+        "kind": "textual_message",
+        "at": "frogmouth/dialogs/text_dialog.py:80",
+        "handler": "frogmouth/dialogs/text_dialog.py::TextDialog.on_button_pressed"
+      },
+      {
+        "module": "frogmouth",
+        "name": "Button.Pressed (Textual), yes/no dialog",
+        "kind": "textual_message",
+        "at": "frogmouth/dialogs/yes_no_dialog.py:119",
+        "handler": "frogmouth/dialogs/yes_no_dialog.py::YesNoDialog.on_button_pressed"
+      },
+      {
+        "module": "frogmouth",
+        "name": "Button.Pressed #cancel (Textual), input dialog",
+        "kind": "textual_message",
+        "at": "frogmouth/dialogs/input_dialog.py:87",
+        "handler": "frogmouth/dialogs/input_dialog.py::InputDialog.cancel_input"
+      },
+      {
+        "module": "frogmouth",
+        "name": "Input.Submitted or Button.Pressed #ok (Textual), input dialog",
+        "kind": "textual_message",
+        "at": "frogmouth/dialogs/input_dialog.py:93",
+        "handler": "frogmouth/dialogs/input_dialog.py::InputDialog.accept_input"
       }
     ]
   },
@@ -509,22 +955,22 @@
     {
       "caller": "frogmouth/utility/forge.py:43",
       "to": "github",
-      "what": "HEAD probe of raw.githubusercontent.com/{owner}/{repository}/{branch}/{file} on main then master"
+      "what": "HEAD probe of raw.githubusercontent.com/{owner}/{repository}/{branch}/{file} on the given branch, or on main then master"
     },
     {
       "caller": "frogmouth/utility/forge.py:43",
       "to": "gitlab",
-      "what": "HEAD probe of gitlab.com/{owner}/{repository}/-/raw/{branch}/{file} on main then master"
+      "what": "HEAD probe of gitlab.com/{owner}/{repository}/-/raw/{branch}/{file} on the given branch, or on main then master"
     },
     {
       "caller": "frogmouth/utility/forge.py:43",
       "to": "atlassian.bitbucket",
-      "what": "HEAD probe of bitbucket.org/{owner}/{repository}/raw/{branch}/{file} on main then master"
+      "what": "HEAD probe of bitbucket.org/{owner}/{repository}/raw/{branch}/{file} on the given branch, or on main then master"
     },
     {
       "caller": "frogmouth/utility/forge.py:43",
       "to": "Codeberg",
-      "what": "HEAD probe of codeberg.org/{owner}/{repository}/raw//branch/{branch}/{file} on main then master"
+      "what": "HEAD probe of codeberg.org/{owner}/{repository}/raw//branch/{branch}/{file} on the given branch, or on main then master"
     },
     {
       "caller": "frogmouth/widgets/viewer.py:221",
@@ -583,7 +1029,9 @@
         "reads": [
           "frogmouth/app/app.py::MarkdownViewer.__init__",
           "frogmouth/widgets/navigation.py::Navigation.on_mount",
-          "frogmouth/utility/type_tests.py::maybe_markdown"
+          "frogmouth/utility/type_tests.py::maybe_markdown",
+          "frogmouth/screens/main.py::Main.action_toggle_theme",
+          "frogmouth/widgets/navigation.py::Navigation.action_toggle_dock"
         ]
       },
       "note": "load_config writes a default file when none exists (config.py:82) and is cached with lru_cache."
@@ -638,7 +1086,9 @@
         "frogmouth/data/config.py:19"
       ],
       "reads": [
-        "frogmouth/app/app.py:31"
+        "frogmouth/app/app.py:31",
+        "frogmouth/screens/main.py:547",
+        "frogmouth/screens/main.py:550"
       ],
       "note": "Theme; toggled with F10 (main.py:547)."
     },
@@ -658,7 +1108,9 @@
         "frogmouth/data/config.py:25"
       ],
       "reads": [
-        "frogmouth/widgets/navigation.py:77"
+        "frogmouth/widgets/navigation.py:77",
+        "frogmouth/widgets/navigation.py:187",
+        "frogmouth/widgets/navigation.py:189"
       ],
       "note": "Side of the navigation sidebar; toggled with backslash (navigation.py:187)."
     },
@@ -696,22 +1148,12 @@
   "gaps": [
     {
       "what": "Frogmouth is a terminal application with no HTTP server or routes (`routes` is empty); it enters through the command line, key bindings, address bar commands and Textual messages",
+      "why": "searched the sources for servers, sockets and route decorators: none; the network is used only through the httpx client (frogmouth/utility/forge.py:34, frogmouth/widgets/viewer.py:220)",
       "class": "no_http_routes"
     },
     {
-      "what": "Widgets post Textual messages (Omnibox.*Command, LocalFiles.Goto, Bookmarks.Goto, History.Goto/Delete/Clear, Viewer.LocationChanged/HistoryUpdated) that Main handles through on_<widget>_<message> methods joined by naming convention",
-      "class": "framework_callback"
-    },
-    {
-      "what": "Address bar commands are dispatched with getattr(self, f\"command_{...}\") over an alias table (omnibox.py:44-61)",
-      "class": "dynamic_dispatch"
-    },
-    {
-      "what": "markdown_it, mdit_py_plugins and rich are imported directly but come only as transitive dependencies of textual",
-      "class": "transitive_import"
-    },
-    {
       "what": "The repository has no test files and no CI workflow",
+      "why": "no test folder, test_*.py, conftest.py or runner configuration, and no .github, .gitlab-ci.yml or other CI file among the 41 tracked files",
       "class": "no_tests"
     }
   ]

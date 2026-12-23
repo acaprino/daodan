@@ -50,7 +50,7 @@
   {
    "name": "Amazon S3",
    "kind": "storage",
-   "evidence": "config/runtime.exs#L66"
+   "evidence": "mix.exs#L48"
   },
   {
    "name": "Amazon SQS",
@@ -75,7 +75,7 @@
   {
    "name": "OpenID Connect",
    "kind": "authentication",
-   "evidence": "config/runtime.exs#L113"
+   "evidence": "mix.exs#L132"
   },
   {
    "name": "SendGrid",
@@ -116,12 +116,81 @@
    "name": "Prometheus",
    "kind": "monitoring",
    "evidence": "mix.exs#L148"
+  },
+  {
+   "name": "Kubernetes",
+   "kind": "platform",
+   "evidence": "config/prod.exs#L43"
+  },
+  {
+   "name": "Google Container Registry",
+   "kind": "registry",
+   "evidence": ".github/workflows/main.yml#L282"
+  },
+  {
+   "name": "GitHub Actions",
+   "kind": "ci",
+   "evidence": ".github/workflows/main.yml#L1"
+  },
+  {
+   "name": "Docker Hub",
+   "kind": "registry",
+   "evidence": "Dockerfile#L5"
+  },
+  {
+   "name": "Dependabot",
+   "kind": "automation",
+   "evidence": ".github/dependabot.yml#L1"
+  },
+  {
+   "name": "Have I Been Pwned",
+   "kind": "api",
+   "evidence": "lib/hexpm/pwned/hexpm.ex#L7"
+  },
+  {
+   "name": "OSV",
+   "kind": "api",
+   "evidence": "lib/hexpm/security/updater.ex#L17"
+  },
+  {
+   "name": "DB-IP",
+   "kind": "api",
+   "evidence": "lib/mix/tasks/download_geoip.ex#L23"
+  },
+  {
+   "name": "Stripe",
+   "kind": "payments",
+   "evidence": "lib/hexpm_web/router.ex#L40"
+  },
+  {
+   "name": "Plausible",
+   "kind": "analytics",
+   "evidence": "lib/hexpm_web/templates/layout/root.html.heex#L68"
+  },
+  {
+   "name": "Gravatar",
+   "kind": "api",
+   "evidence": "lib/hexpm_web/views/view_helpers.ex#L273"
+  },
+  {
+   "name": "Google Fonts",
+   "kind": "cdn",
+   "evidence": "lib/hexpm_web/templates/layout/root.html.heex#L53"
+  },
+  {
+   "name": "asciinema",
+   "kind": "api",
+   "evidence": "lib/hexpm_web/templates/blog/008-hex-v020-released.html.md#L19"
+  },
+  {
+   "name": "DNS",
+   "kind": "network",
+   "evidence": "lib/hexpm/accounts/organization_domains.ex#L283"
   }
  ],
  "unknown": [
   "languages",
   "excluded",
-  "units",
   "workspace",
   "toolchains",
   "dependencies",
@@ -129,11 +198,11 @@
  ],
  "traps": [
   "docker-compose.yaml starts only PostgreSQL; every other service is a production environment variable read in config/runtime.exs",
-  "package files go to several S3 buckets through ex_aws_s3, documentation jobs come from SQS through broadway_sqs, and private docs live in Google Cloud Storage (the \"gcs,\" prefix)",
-  "there is no package.json: Tailwind CSS and esbuild are Mix packages that download their binaries in dev",
-  "GitHub is the OAuth login (ueberauth_github), and OpenID Connect (oidcc) verifies workload identity tokens for publishing",
+  "the storage service of each bucket comes from the prefix of its variable's value, \"s3,\" or \"gcs,\" (lib/hexpm/store/store.ex:15): ex_aws_s3 and the Cloud Storage client are both real, and only the bucket of the private docs has its prefix written here, \"gcs,\" (config/runtime.exs:235); documentation and preview jobs come from SQS through broadway_sqs",
+  "there is no package.json: Tailwind CSS and esbuild are Mix packages that download their binaries, in dev and in the Docker build (Dockerfile:45)",
+  "GitHub is the OAuth login (ueberauth_github), and OpenID Connect (oidcc) serves the single sign-on of organizations (config/config.exs:59) and also verifies the workload identity tokens for publishing (Oidcc.Token.validate_jwt, lib/hexpm/workload_identities/oidc.ex:47)",
   "Varsel is the external service that receives package security reports; Hex billing is a separate service reached through HEXPM_BILLING_URL",
-  "ExUnit ships with Elixir and has no dependency line; GeoIP reads a local MaxMind file and is not a service",
+  "ExUnit ships with Elixir and has no dependency line; GeoIP reads a local MMDB file at run time, which mix download_geoip takes from DB-IP while the image is built",
   "only frameworks and services are measured; the other facets are in unknown"
  ],
  "cases": [

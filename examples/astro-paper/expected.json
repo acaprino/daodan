@@ -3,7 +3,7 @@
   {
    "name": "Astro",
    "unit": "astro-paper-v6",
-   "evidence": "package.json#L13"
+   "evidence": "package.json#L24"
   },
   {
    "name": "Tailwind CSS",
@@ -21,16 +21,336 @@
    "name": "Google Search Console",
    "kind": "analytics",
    "evidence": "astro.config.ts#L82"
+  },
+  {
+   "name": "Github Actions",
+   "kind": "ci",
+   "evidence": ".github/workflows/ci.yml#L18"
+  },
+  {
+   "name": "Dependabot",
+   "kind": "dependency updates",
+   "evidence": ".github/dependabot.yml#L3"
+  },
+  {
+   "name": "Docker Hub",
+   "kind": "registry",
+   "evidence": "Dockerfile#L2"
+  },
+  {
+   "name": "GitHub Container Registry",
+   "kind": "registry",
+   "evidence": "compose.yaml#L3"
   }
  ],
- "unknown": [
-  "languages",
-  "excluded",
-  "units",
-  "workspace",
-  "toolchains",
-  "dependencies",
-  "needs"
+ "languages": [
+  {
+   "path": "src/layouts/Layout.astro",
+   "language": "Astro"
+  },
+  {
+   "path": "astro.config.ts",
+   "language": "TypeScript"
+  },
+  {
+   "path": "src/pages/rss.xml.ts",
+   "language": "TypeScript"
+  },
+  {
+   "path": "copy-pagefind.mjs",
+   "language": "JavaScript"
+  },
+  {
+   "path": "src/utils/rehypeInlineToc.js",
+   "language": "JavaScript"
+  },
+  {
+   "path": "src/styles/global.css",
+   "language": "CSS"
+  },
+  {
+   "path": "src/content/posts/adding-new-post.mdx",
+   "language": "MDX"
+  },
+  {
+   "path": "src/content/pages/about.md",
+   "language": "Markdown"
+  },
+  {
+   "path": "package.json",
+   "language": "JSON"
+  },
+  {
+   "path": ".github/workflows/ci.yml",
+   "language": "YAML"
+  },
+  {
+   "path": "Dockerfile",
+   "language": "Dockerfile"
+  }
+ ],
+ "toolchains": [
+  {
+   "tool": "node",
+   "version": ">=22.23.4",
+   "declared_in": "package.json#engines.node"
+  },
+  {
+   "tool": "node",
+   "version": "24",
+   "declared_in": ".github/workflows/ci.yml"
+  },
+  {
+   "tool": "pnpm",
+   "version": "11.3.0",
+   "declared_in": ".github/workflows/ci.yml"
+  },
+  {
+   "tool": "node",
+   "version": "lts",
+   "declared_in": "Dockerfile"
+  },
+  {
+   "tool": "pnpm",
+   "version": "latest",
+   "declared_in": "Dockerfile"
+  },
+  {
+   "tool": "node",
+   "version": "24",
+   "declared_in": "compose.yaml"
+  },
+  {
+   "tool": "pnpm",
+   "version": "11.3.0",
+   "declared_in": "compose.yaml"
+  }
+ ],
+ "dependencies": [
+  {
+   "unit": "astro-paper-v6",
+   "name": "@astrojs/markdown-remark",
+   "declared": "^7.3.6",
+   "resolved": "7.3.6",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "@astrojs/mdx",
+   "declared": "^8.1.3",
+   "resolved": "8.1.3",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "@astrojs/rss",
+   "declared": "^4.0.19",
+   "resolved": "4.0.19",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "@astrojs/sitemap",
+   "declared": "^3.7.4",
+   "resolved": "3.7.4",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "@tailwindcss/vite",
+   "declared": "^4.3.5",
+   "resolved": "4.3.5",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "astro",
+   "declared": "^7.4.8",
+   "resolved": "7.4.8",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "dayjs",
+   "declared": "^1.11.23",
+   "resolved": "1.11.23",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "lodash.kebabcase",
+   "declared": "^4.1.1",
+   "resolved": "4.1.1",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "rehype-callouts",
+   "declared": "^2.2.0",
+   "resolved": "2.2.0",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "remark-collapse",
+   "declared": "^0.1.2",
+   "resolved": "0.1.2",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "remark-toc",
+   "declared": "^9.0.0",
+   "resolved": "9.0.0",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "satori",
+   "declared": "^0.63.2",
+   "resolved": "0.63.2",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "sharp",
+   "declared": "^0.35.5",
+   "resolved": "0.35.5",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "slugify",
+   "declared": "^1.6.9",
+   "resolved": "1.6.9",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "tailwindcss",
+   "declared": "^4.3.5",
+   "resolved": "4.3.5",
+   "scope": "runtime",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "@astrojs/check",
+   "declared": "^0.9.12",
+   "resolved": "0.9.12",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "@pagefind/default-ui",
+   "declared": "^1.6.0",
+   "resolved": "1.6.0",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "@shikijs/transformers",
+   "declared": "^4.6.0",
+   "resolved": "4.6.0",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "@tailwindcss/typography",
+   "declared": "^0.5.20",
+   "resolved": "0.5.20",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "@types/lodash.kebabcase",
+   "declared": "^4.1.9",
+   "resolved": "4.1.9",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "@typescript-eslint/parser",
+   "declared": "^8.72.2",
+   "resolved": "8.72.2",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "eslint",
+   "declared": "^10.14.0",
+   "resolved": "10.14.0",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "eslint-plugin-astro",
+   "declared": "^3.2.1",
+   "resolved": "3.2.1",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "pagefind",
+   "declared": "^1.6.0",
+   "resolved": "1.6.0",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "prettier",
+   "declared": "3.9.10",
+   "resolved": "3.9.10",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "prettier-plugin-astro",
+   "declared": "0.14.1",
+   "resolved": "0.14.1",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "prettier-plugin-tailwindcss",
+   "declared": "^0.8.1",
+   "resolved": "0.8.1",
+   "scope": "dev",
+   "declared_in": "package.json"
+  },
+  {
+   "unit": "astro-paper-v6",
+   "name": "typescript",
+   "declared": "^6.0.3",
+   "resolved": "6.0.3",
+   "scope": "dev",
+   "declared_in": "package.json"
+  }
  ],
  "traps": [
   "Vite is configured under the vite key of astro.config.ts but is not a dependency: it is Astro's internal bundler",
@@ -38,7 +358,8 @@
   "Giscus, GitHub Pages and other services appear only in the blog posts under src/content/posts, which are content, not configuration",
   "the Dockerfile serves the static build with nginx: it is the app's own container, not a service",
   "Pagefind builds a static search index at build time: it is a tool, not a search service",
-  "only frameworks and services are measured; the other facets are in unknown"
+  "remark-toc and remark-collapse are declared in package.json but nothing imports them: they stay only for customised configurations, until v8",
+  "pnpm-workspace.yaml lists only the root (packages [\".\"]), for the versions of pnpm that refuse a file without packages: it is not a workspace with members"
  ],
  "cases": [
   "saas-service"
@@ -54,5 +375,113 @@
    ],
    "depends_on": []
   }
- ]
+ ],
+ "excluded": [
+  {
+   "path": ".github/CODE_OF_CONDUCT.md",
+   "why": "documentation"
+  },
+  {
+   "path": ".github/CONTRIBUTING.md",
+   "why": "documentation"
+  },
+  {
+   "path": ".github/ISSUE_TEMPLATE/✨-feature-request.md",
+   "why": "documentation"
+  },
+  {
+   "path": ".github/ISSUE_TEMPLATE/🐞-bug-report.md",
+   "why": "documentation"
+  },
+  {
+   "path": ".github/ISSUE_TEMPLATE/📝-documentation-improvement.md",
+   "why": "documentation"
+  },
+  {
+   "path": ".github/PULL_REQUEST_TEMPLATE.md",
+   "why": "documentation"
+  },
+  {
+   "path": "AstroPaper-lighthouse-score.svg",
+   "why": "documentation"
+  },
+  {
+   "path": "CHANGELOG.md",
+   "why": "documentation"
+  },
+  {
+   "path": "LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "public/default-og.jpg",
+   "why": "binary"
+  },
+  {
+   "path": "src/assets/images/AstroPaper-v3.png",
+   "why": "binary"
+  },
+  {
+   "path": "src/assets/images/AstroPaper-v4.png",
+   "why": "binary"
+  },
+  {
+   "path": "src/assets/images/AstroPaper-v5.png",
+   "why": "binary"
+  },
+  {
+   "path": "src/assets/images/astropaper-og.jpg",
+   "why": "binary"
+  },
+  {
+   "path": "src/assets/images/forrest-gump-quote.png",
+   "why": "binary"
+  },
+  {
+   "path": "src/content/posts/_color-schemes/assets/ember.png",
+   "why": "binary"
+  },
+  {
+   "path": "src/content/posts/_color-schemes/assets/espresso.png",
+   "why": "binary"
+  },
+  {
+   "path": "src/content/posts/_color-schemes/assets/jadeite.png",
+   "why": "binary"
+  },
+  {
+   "path": "src/content/posts/_color-schemes/assets/kha-yan.png",
+   "why": "binary"
+  },
+  {
+   "path": "src/content/posts/_color-schemes/assets/nila.png",
+   "why": "binary"
+  },
+  {
+   "path": "src/content/posts/_color-schemes/assets/paper-light.png",
+   "why": "binary"
+  },
+  {
+   "path": "src/content/posts/_color-schemes/assets/pyit-tine-htaung.png",
+   "why": "binary"
+  },
+  {
+   "path": "src/content/posts/_releases/assets/AstroPaper-v6.png",
+   "why": "binary"
+  }
+ ],
+ "workspace": {
+  "tool": "pnpm",
+  "root": ".",
+  "manifest": "pnpm-workspace.yaml",
+  "members": []
+ },
+ "needs": {
+  "container": true,
+  "reason": "the types of the modules astro:content and astro:env/client, which src/config.ts:9 and src/content.config.ts:1 import, are written in the git-ignored .astro folder (tsconfig.json:3, .gitignore:5) only by the commands of Astro (astro sync, package.json:12), which run astro.config.ts, code of the project"
+ }
 }

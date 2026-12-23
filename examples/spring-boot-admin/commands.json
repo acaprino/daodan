@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "spring-boot-admin",
   "commit": "af1e29efb90ca3fbbcfefc773add48f714d2cbab",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -1922,7 +1922,7 @@
       ],
       "read_in": ".github/workflows/issue-metrics.yml:50",
       "required": false,
-      "default_in": ".github/workflows/issue-metrics.yml:50",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -1941,7 +1941,7 @@
       ],
       "read_in": ".github/workflows/vulnerability-scan.yml:25",
       "required": false,
-      "default_in": ".github/workflows/vulnerability-scan.yml:25",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -2061,7 +2061,7 @@
       ],
       "read_in": ".github/workflows/release-to-maven-central.yml:74",
       "required": false,
-      "default_in": ".github/workflows/release-to-maven-central.yml:74",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -2445,6 +2445,21 @@
         "release"
       ],
       "what": "The GitHub Actions publication step reads this name from the secrets context."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/issue-metrics.yml:44"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path of the runner file for environment updates in later steps."
     }
   ],
   "logins": [
@@ -2482,7 +2497,6 @@
         "user": "user"
       },
       "needed_for": [
-        "tests of spring-boot-admin-e2e",
         "Form sign-in and session creation"
       ],
       "what": "Form login credentials used by Playwright E2E auth.setup.ts and security.spec.ts against the secure /admin scenario."
@@ -2535,7 +2549,7 @@
     {
       "class": "other_kind",
       "unit": "de.codecentric:spring-boot-admin",
-      "what": "Maven Checkstyle, spring-javaformat:apply, versions:set, and Semgrep vulnerability scan commands",
+      "what": "Maven Checkstyle, spring-javaformat:apply, versions:set, and Semgrep vulnerability scan commands Workflow validation by Plumber in .github/workflows/plumber.yml:31.",
       "why": "Formatting, version bumping, and security scanning commands declared in pom.xml, CONTRIBUTING.md:12, and .github/workflows/vulnerability-scan.yml."
     },
     {

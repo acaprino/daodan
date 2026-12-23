@@ -3,7 +3,7 @@
   "root": "clash-verge-rev",
   "scope": "sistema",
   "commit": "186ec116fa93ed3fb55f97ffab1e63bb6ff43cd4",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Clash Verge Rev",
@@ -81,7 +81,9 @@
       "type": "funzionalità",
       "members": [
         "src-tauri/src/config",
-        "crates/clash-verge-draft"
+        "crates/clash-verge-draft",
+        "src-tauri/src/feat/profile.rs",
+        "src-tauri/src/feat/config.rs"
       ],
       "what": "Keeps draft versions of settings and profiles and persists their YAML state.",
       "proof": [
@@ -146,7 +148,7 @@
         "src-tauri/src/feat/backup.rs",
         "src-tauri/src/core/backup.rs"
       ],
-      "what": "Creates ZIP backups from user data and can upload the result to the configured WebDAV server.",
+      "what": "Creates ZIP backups from user data, uploads them to the configured WebDAV server and restores an archive over the application data.",
       "proof": [
         {
           "at": "src-tauri/src/core/backup.rs:271",
@@ -161,7 +163,7 @@
       "members": [
         "src-tauri/src/core/updater.rs"
       ],
-      "what": "Checks for releases when enabled, downloads eligible updates for the user and caches the result.",
+      "what": "Checks for releases when enabled, downloads eligible updates, caches them and installs them.",
       "proof": [
         {
           "at": "src-tauri/src/core/updater.rs:441",
@@ -219,7 +221,7 @@
       "name": "Local configuration files",
       "type": "filesystem",
       "position": "external",
-      "what": "YAML settings and profile files in the platform-specific application data directory.",
+      "what": "YAML settings, profile files and the generated core configuration in the platform-specific application data directory. On macOS also the DNS servers saved for each network service.",
       "proof": [
         {
           "at": "src-tauri/src/utils/dirs.rs:23",
@@ -258,7 +260,7 @@
       "name": "GitHub Releases",
       "type": "servizio o API",
       "position": "external",
-      "what": "Hosts update metadata for the packaged app.",
+      "what": "Hosts the update manifest and the packages of the application, and the Mihomo core files.",
       "proof": [
         {
           "at": "src-tauri/tauri.conf.json:36",
@@ -289,7 +291,7 @@
       "name": "Github Actions",
       "type": "servizio o API",
       "position": "external",
-      "what": "Runs the pinned development and verification workflows.",
+      "what": "Runs the build, release and verification workflows.",
       "proof": [
         {
           "at": ".github/workflows/frontend-check.yml:33",
@@ -298,7 +300,7 @@
       ],
       "registry": "github.actions",
       "family": "provider",
-      "role": "Continuous integration",
+      "role": "Continuous integration and delivery",
       "mode": "CI workflows"
     },
     {
@@ -308,7 +310,7 @@
       "members": [
         "crates/clash-verge-media-unlock/src"
       ],
-      "what": "Checks service availability and region through the configured proxy.",
+      "what": "Checks the availability and the region of thirteen services through the configured proxy.",
       "proof": [
         {
           "at": "crates/clash-verge-media-unlock/src/lib.rs:115",
@@ -438,6 +440,524 @@
         }
       ],
       "registry": "youtube"
+    },
+    {
+      "name": "Runtime configuration builder",
+      "type": "funzionalità",
+      "members": [
+        "src-tauri/src/enhance",
+        "src-tauri/src/core/validate.rs"
+      ],
+      "what": "Merges the active profile with the settings, the merge files and the scripts, and checks the result with the core before it is used.",
+      "proof": [
+        {
+          "at": "src-tauri/src/enhance/mod.rs:847",
+          "has": "pub async fn enhance"
+        }
+      ],
+      "inside": "Tauri desktop application"
+    },
+    {
+      "name": "System proxy control",
+      "type": "funzionalità",
+      "members": [
+        "src-tauri/src/core/proxy_control.rs",
+        "src-tauri/src/core/sysopt.rs",
+        "src-tauri/src/feat/proxy.rs",
+        "src-tauri/src/core/network_watch.rs"
+      ],
+      "what": "Writes the proxy settings of the operating system, directly or through the service, and guards them against changes.",
+      "proof": [
+        {
+          "at": "src-tauri/src/core/proxy_control.rs:507",
+          "has": "pub async fn apply"
+        }
+      ],
+      "inside": "Tauri desktop application"
+    },
+    {
+      "name": "Embedded local server",
+      "type": "servizio o API",
+      "members": [
+        "src-tauri/src/utils/server.rs"
+      ],
+      "what": "HTTP server on 127.0.0.1 that receives the requests of a second instance and serves the PAC script.",
+      "proof": [
+        {
+          "at": "src-tauri/src/utils/server.rs:165",
+          "has": "start_embedded_server"
+        }
+      ],
+      "inside": "Tauri desktop application"
+    },
+    {
+      "name": "Deep link import",
+      "type": "funzionalità",
+      "members": [
+        "src-tauri/src/utils/resolve/scheme.rs"
+      ],
+      "what": "Reads a clash or clash-verge link and imports the subscription it names.",
+      "proof": [
+        {
+          "at": "src-tauri/src/utils/resolve/scheme.rs:14",
+          "has": "resolve_scheme"
+        }
+      ],
+      "inside": "Tauri desktop application"
+    },
+    {
+      "name": "Core upgrade",
+      "type": "funzionalità",
+      "members": [
+        "src-tauri/src/feat/core_upgrade.rs"
+      ],
+      "what": "Downloads a newer Mihomo core, replaces the managed one and puts the old one back when the new one fails.",
+      "proof": [
+        {
+          "at": "src-tauri/src/feat/core_upgrade.rs:43",
+          "has": "pub async fn upgrade_core"
+        }
+      ],
+      "inside": "Tauri desktop application"
+    },
+    {
+      "name": "Window and lightweight mode",
+      "type": "funzionalità",
+      "members": [
+        "src-tauri/src/core/lightweight.rs",
+        "src-tauri/src/utils/window_manager.rs",
+        "src-tauri/src/feat/window.rs"
+      ],
+      "what": "Creates and destroys the main window, counts down to lightweight mode and closes the application.",
+      "proof": [
+        {
+          "at": "src-tauri/src/core/lightweight.rs:164",
+          "has": "entry_lightweight_mode"
+        }
+      ],
+      "inside": "Tauri desktop application"
+    },
+    {
+      "name": "Service management",
+      "type": "funzionalità",
+      "members": [
+        "src-tauri/src/core/service.rs",
+        "src-tauri/src/cmd/service.rs"
+      ],
+      "what": "Installs, repairs and removes the privileged service and talks to it to run the core.",
+      "proof": [
+        {
+          "at": "src-tauri/src/core/service.rs:703",
+          "has": "start_clash"
+        }
+      ],
+      "inside": "Tauri desktop application"
+    },
+    {
+      "name": "Site latency test",
+      "type": "funzionalità",
+      "members": [
+        "src-tauri/src/feat/clash.rs"
+      ],
+      "what": "Times the connection to a web site, through the core when the proxy is on.",
+      "proof": [
+        {
+          "at": "src-tauri/src/feat/clash.rs:98",
+          "has": "pub async fn test_delay"
+        }
+      ],
+      "inside": "Tauri desktop application"
+    },
+    {
+      "name": "Icon cache",
+      "type": "funzionalità",
+      "members": [
+        "src-tauri/src/feat/icon.rs"
+      ],
+      "what": "Downloads the icons of proxy groups and keeps them in the application data.",
+      "proof": [
+        {
+          "at": "src-tauri/src/feat/icon.rs:73",
+          "has": "download_icon_cache"
+        }
+      ],
+      "inside": "Tauri desktop application"
+    },
+    {
+      "name": "Release scripts",
+      "type": "funzionalità",
+      "members": [
+        "scripts-workflow",
+        "scripts/updater.mjs",
+        "scripts/telegram.mjs",
+        "scripts/release-version.mjs",
+        "scripts/updater-fixed-webview2.mjs",
+        "scripts/sync-mihomo-version.mjs",
+        "scripts/extract_update_logs.sh"
+      ],
+      "what": "Scripts that prepare the version pull request, the draft release, the update manifests and the announcement.",
+      "proof": [
+        {
+          "at": "scripts-workflow/release.mjs:654",
+          "has": "function prepareDraft"
+        }
+      ],
+      "inside": "Clash Verge Rev"
+    },
+    {
+      "name": "Subscription server",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Server chosen by the user that returns a Clash profile for a subscription address.",
+      "proof": [
+        {
+          "at": "src-tauri/src/config/prfitem.rs:271",
+          "has": "NetworkManager::new()"
+        }
+      ],
+      "family": "provider",
+      "role": "Profile source",
+      "mode": "HTTP request"
+    },
+    {
+      "name": "Clash Verge service",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Privileged system service from a separate repository. It runs the core and sets the system proxy with administrator rights.",
+      "proof": [
+        {
+          "at": "src-tauri/Cargo.toml:95",
+          "has": "clash_verge_service_ipc"
+        }
+      ],
+      "family": "provider",
+      "role": "Privileged core host",
+      "mode": "local IPC"
+    },
+    {
+      "name": "Update download mirrors",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Two public proxies of GitHub used first to download an update.",
+      "proof": [
+        {
+          "at": "src-tauri/src/core/updater.rs:178",
+          "has": "https://update.hwdns.net/"
+        }
+      ],
+      "family": "provider",
+      "role": "Update download",
+      "mode": "HTTPS"
+    },
+    {
+      "name": "IP geolocation services",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Six public services tried in random order to learn the public address and its country.",
+      "proof": [
+        {
+          "at": "src/services/api.ts:70",
+          "has": "api.ip.sb"
+        }
+      ],
+      "family": "provider",
+      "role": "Public address lookup",
+      "mode": "HTTPS through the local proxy"
+    },
+    {
+      "name": "Latency test sites",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Web sites whose response time is measured. Apple, GitHub, Google and YouTube are the first ones and the user can add others.",
+      "proof": [
+        {
+          "at": "src/components/home/test-card.tsx:47",
+          "has": "www.apple.com"
+        }
+      ],
+      "family": "provider",
+      "role": "Latency target",
+      "mode": "TLS handshake or HTTP HEAD"
+    },
+    {
+      "name": "Icon hosts",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Hosts of the icon addresses written in the profiles of the user.",
+      "proof": [
+        {
+          "at": "src-tauri/src/feat/icon.rs:89",
+          "has": "reqwest::get"
+        }
+      ],
+      "family": "provider",
+      "role": "Icon source",
+      "mode": "HTTP request"
+    },
+    {
+      "name": "Operating system proxy settings",
+      "type": "dispositivo",
+      "position": "external",
+      "what": "Manual and automatic proxy settings of Windows, macOS or the Linux desktop.",
+      "proof": [
+        {
+          "at": "src-tauri/src/core/sysopt.rs:464",
+          "has": "sys.set_system_proxy()"
+        }
+      ]
+    },
+    {
+      "name": "Cached update package",
+      "type": "filesystem",
+      "position": "external",
+      "what": "Downloaded update and its version, in the update_cache folder of the application data.",
+      "proof": [
+        {
+          "at": "src-tauri/src/core/updater.rs:47",
+          "has": "update_cache"
+        }
+      ]
+    },
+    {
+      "name": "OpenAI (ChatGPT)",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Endpoint used to check availability or region through the proxy.",
+      "proof": [
+        {
+          "at": "crates/clash-verge-media-unlock/src/chatgpt.rs:10",
+          "has": "chat.openai.com"
+        }
+      ],
+      "registry": "openai",
+      "family": "provider",
+      "role": "regional availability probe",
+      "mode": "HTTP request"
+    },
+    {
+      "name": "Anthropic (Claude)",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Endpoint used to check availability or region through the proxy.",
+      "proof": [
+        {
+          "at": "crates/clash-verge-media-unlock/src/claude.rs:12",
+          "has": "claude.ai"
+        }
+      ],
+      "registry": "anthropic",
+      "family": "provider",
+      "role": "regional availability probe",
+      "mode": "HTTP request"
+    },
+    {
+      "name": "TikTok",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Endpoint used to check availability or region through the proxy.",
+      "proof": [
+        {
+          "at": "crates/clash-verge-media-unlock/src/tiktok.rs:10",
+          "has": "www.tiktok.com"
+        }
+      ],
+      "family": "provider",
+      "role": "regional availability probe",
+      "mode": "HTTP request"
+    },
+    {
+      "name": "Bilibili",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Endpoint used to check availability or region through the proxy.",
+      "proof": [
+        {
+          "at": "crates/clash-verge-media-unlock/src/bilibili.rs:7",
+          "has": "api.bilibili.com"
+        }
+      ],
+      "family": "provider",
+      "role": "regional availability probe",
+      "mode": "HTTP request"
+    },
+    {
+      "name": "Muse AI",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Endpoint used to check availability or region through the proxy.",
+      "proof": [
+        {
+          "at": "crates/clash-verge-media-unlock/src/muse.rs:9",
+          "has": "muse.ai"
+        }
+      ],
+      "family": "provider",
+      "role": "regional availability probe",
+      "mode": "HTTP request"
+    },
+    {
+      "name": "Telegram",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Receives the announcement of a release or of an automatic build.",
+      "proof": [
+        {
+          "at": "scripts/telegram.mjs:114",
+          "has": "api.telegram.org"
+        }
+      ],
+      "registry": "telegram",
+      "family": "provider",
+      "role": "Release announcement",
+      "mode": "Bot API"
+    },
+    {
+      "name": "WinGet",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Windows package manager to which a stable version is submitted.",
+      "proof": [
+        {
+          "at": ".github/workflows/release.yml:628",
+          "has": "winget-releaser"
+        }
+      ],
+      "family": "provider",
+      "role": "Package distribution",
+      "mode": "GitHub Action"
+    },
+    {
+      "name": "SignPath",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Signs a Windows installer with a test certificate.",
+      "proof": [
+        {
+          "at": ".github/workflows/signpath-test.yml:63",
+          "has": "signpath/github-action-submit-signing-request"
+        }
+      ],
+      "family": "provider",
+      "role": "Code signing",
+      "mode": "GitHub Action"
+    },
+    {
+      "name": "GitHub Copilot",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Runs the AI agents that review pull requests and repair dependency updates.",
+      "proof": [
+        {
+          "at": ".github/workflows/pr-ai-slop-review.lock.yml:1090",
+          "has": "run_awf_with_startup_retries"
+        }
+      ],
+      "family": "provider",
+      "role": "AI review of pull requests",
+      "mode": "agent in a CI job"
+    },
+    {
+      "name": "Renovate",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Opens pull requests that update the dependencies of the repository.",
+      "proof": [
+        {
+          "at": "renovate.json:2",
+          "has": "renovatebot.com"
+        }
+      ],
+      "registry": "renovate",
+      "family": "provider",
+      "role": "Dependency updates",
+      "mode": "repository app"
+    },
+    {
+      "name": "SourceForge (NSIS)",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Hosts the service plugin of the Windows installer.",
+      "proof": [
+        {
+          "at": "scripts/prebuild.mjs:468",
+          "has": "nsis.sourceforge.io"
+        }
+      ],
+      "family": "provider",
+      "role": "Build resource",
+      "mode": "HTTPS"
+    },
+    {
+      "name": "Repository contributor",
+      "type": "attore",
+      "position": "external",
+      "what": "Opens pull requests. A maintainer also pushes tags, starts workflows and approves the pull requests of a release.",
+      "proof": [
+        {
+          "at": ".github/workflows/release.yml:7",
+          "has": "push:"
+        }
+      ]
+    },
+    {
+      "name": "Tray menu and global shortcuts",
+      "type": "funzionalità",
+      "members": [
+        "src-tauri/src/core/tray",
+        "src-tauri/src/core/hotkey.rs"
+      ],
+      "what": "Tray icon with its menu, and the shortcuts that act while the window is closed or hidden.",
+      "proof": [
+        {
+          "at": "src-tauri/src/core/tray/mod.rs:912",
+          "has": "fn on_menu_event"
+        }
+      ],
+      "inside": "Tauri desktop application"
+    },
+    {
+      "name": "System DNS control",
+      "type": "funzionalità",
+      "members": [
+        "src-tauri/src/utils/resolve/dns.rs",
+        "scripts/set_dns.sh",
+        "scripts/unset_dns.sh"
+      ],
+      "what": "On macOS writes placeholder DNS servers while TUN with fake-ip is on, and puts the saved ones back.",
+      "proof": [
+        {
+          "at": "src-tauri/src/utils/resolve/dns.rs:49",
+          "has": "pub async fn sync_public_dns"
+        }
+      ],
+      "inside": "Tauri desktop application"
+    },
+    {
+      "name": "macOS DNS settings",
+      "type": "dispositivo",
+      "position": "external",
+      "what": "DNS servers of the primary network service of macOS.",
+      "proof": [
+        {
+          "at": "scripts/set_dns.sh:107",
+          "has": "networksetup -setdnsservers"
+        }
+      ]
+    },
+    {
+      "name": "Web dashboards of the core",
+      "type": "servizio o API",
+      "position": "external",
+      "what": "Dashboards that control the core from the browser. metacubexd, Yacd and zashboard are the first ones and the user can add others.",
+      "proof": [
+        {
+          "at": "src/components/setting/mods/web-ui-viewer.tsx:18",
+          "has": "metacubex.github.io"
+        }
+      ],
+      "family": "provider",
+      "role": "Core control panel",
+      "mode": "link opened in the browser"
     }
   ],
   "flows": [
@@ -454,7 +974,11 @@
         "Tauri command bridge",
         "React webview",
         "Core lifecycle",
-        "Mihomo sidecar"
+        "Mihomo sidecar",
+        "Local configuration files",
+        "Settings and profiles",
+        "Service management",
+        "Clash Verge service"
       ],
       "entries": [
         {
@@ -467,6 +991,10 @@
         {
           "node": "React webview",
           "what": "The routed React UI mounts in the native window."
+        },
+        {
+          "node": "Mihomo sidecar",
+          "what": "The core runs with the generated configuration."
         }
       ],
       "arrows": [
@@ -503,10 +1031,50 @@
           "has": "init_core_manager().await"
         },
         {
+          "from": "Local configuration files",
+          "to": "Settings and profiles",
+          "kind": "legge",
+          "data": "Saved settings",
+          "cite": "src-tauri/src/config/verge.rs:302",
+          "has": "help::read_yaml::<Self>"
+        },
+        {
+          "from": "Settings and profiles",
+          "to": "Tauri desktop application",
+          "kind": "trasferisce",
+          "data": "Settings that decide whether the window opens",
+          "cite": "src-tauri/src/utils/resolve/mod.rs:220",
+          "has": "Config::verge().await"
+        },
+        {
           "from": "Core lifecycle",
           "to": "Mihomo sidecar",
+          "kind": "attiva",
+          "data": "Core started as a child process with its configuration and local socket",
+          "cite": "src-tauri/src/core/manager/state.rs:246",
+          "has": "command.spawn()"
+        },
+        {
+          "from": "Core lifecycle",
+          "to": "Service management",
           "kind": "chiama",
-          "data": "Conditional sidecar fallback",
+          "data": "Core start through the service when it is installed",
+          "cite": "src-tauri/src/core/manager/lifecycle.rs:670",
+          "has": "self.start_core_by_service()"
+        },
+        {
+          "from": "Service management",
+          "to": "Clash Verge service",
+          "kind": "chiama",
+          "data": "Start of the core",
+          "cite": "src-tauri/src/core/service.rs:703",
+          "has": "start_clash"
+        },
+        {
+          "from": "Core lifecycle",
+          "to": "Mihomo sidecar",
+          "kind": "attiva",
+          "data": "On Windows, core started as a child process when the service fails",
           "cite": "src-tauri/src/core/manager/lifecycle.rs:661",
           "has": "self.start_sidecar_after_service_failure"
         }
@@ -601,7 +1169,10 @@
         "Profile refresh scheduler",
         "Settings and profiles",
         "Local configuration files",
-        "React webview"
+        "React webview",
+        "Subscription server",
+        "Core lifecycle",
+        "Mihomo sidecar"
       ],
       "entries": [
         {
@@ -612,8 +1183,16 @@
       ],
       "effects": [
         {
+          "node": "Local configuration files",
+          "what": "The refreshed profile file and the profile list are saved."
+        },
+        {
+          "node": "Mihomo sidecar",
+          "what": "The core runs the new configuration when the profile is the active one."
+        },
+        {
           "node": "React webview",
-          "what": "Refresh status can be reflected in the profile UI."
+          "what": "The profile card leaves its loading state and the list is read again."
         }
       ],
       "arrows": [
@@ -627,11 +1206,51 @@
         },
         {
           "from": "Settings and profiles",
+          "to": "Subscription server",
+          "kind": "chiama",
+          "data": "Request with the user agent and the proxy options, tried again through the core and the system proxy",
+          "cite": "src-tauri/src/config/prfitem.rs:271",
+          "has": "NetworkManager::new()"
+        },
+        {
+          "from": "Subscription server",
+          "to": "Settings and profiles",
+          "kind": "trasferisce",
+          "data": "Profile text and its traffic data",
+          "cite": "src-tauri/src/config/prfitem.rs:366",
+          "has": "serde_yaml_ng::from_str::<Mapping>(data)"
+        },
+        {
+          "from": "Settings and profiles",
+          "to": "Local configuration files",
+          "kind": "scrive",
+          "data": "Profile file",
+          "cite": "src-tauri/src/config/profiles.rs:298",
+          "has": "fs::write(&path"
+        },
+        {
+          "from": "Settings and profiles",
           "to": "Local configuration files",
           "kind": "scrive",
           "data": "Profiles metadata persisted as YAML",
           "cite": "src-tauri/src/config/profiles.rs:142",
           "has": "help::save_yaml"
+        },
+        {
+          "from": "Settings and profiles",
+          "to": "Core lifecycle",
+          "kind": "chiama",
+          "data": "Apply the refreshed profile when it is the active one",
+          "cite": "src-tauri/src/feat/profile.rs:351",
+          "has": "update_config_with_force"
+        },
+        {
+          "from": "Core lifecycle",
+          "to": "Mihomo sidecar",
+          "kind": "chiama",
+          "data": "Reload the checked configuration",
+          "cite": "src-tauri/src/core/manager/config.rs:467",
+          "has": "reload_config(true, path)"
         },
         {
           "from": "Profile refresh scheduler",
@@ -660,13 +1279,13 @@
         {
           "node": "Automatic backup scheduler",
           "kind": "orario",
-          "what": "An enabled automatic backup interval becomes due."
+          "what": "An enabled automatic backup interval becomes due, or the global merge file or script has changed."
         }
       ],
       "effects": [
         {
           "node": "Local backup archives",
-          "what": "A new backup archive is retained locally."
+          "what": "A new backup archive is kept with at most 20 automatic ones."
         }
       ],
       "arrows": [
@@ -693,6 +1312,14 @@
           "data": "Local ZIP archive",
           "cite": "src-tauri/src/feat/backup.rs:203",
           "has": "move_file(temp_file_path.clone(), target_path.clone())"
+        },
+        {
+          "from": "Automatic backup scheduler",
+          "to": "Local backup archives",
+          "kind": "scrive",
+          "data": "Automatic archives beyond the last 20 are deleted",
+          "cite": "src-tauri/src/core/auto_backup.rs:273",
+          "has": "fs::remove_file(&path)"
         }
       ]
     },
@@ -766,7 +1393,9 @@
       ],
       "nodes": [
         "Background release updater",
-        "GitHub Releases"
+        "GitHub Releases",
+        "Update download mirrors",
+        "Cached update package"
       ],
       "entries": [
         {
@@ -777,8 +1406,8 @@
       ],
       "effects": [
         {
-          "node": "Background release updater",
-          "what": "Receives metadata and may stage an update."
+          "node": "Cached update package",
+          "what": "The package of the new version waits in the cache for the user to install it."
         }
       ],
       "arrows": [
@@ -797,6 +1426,30 @@
           "data": "Available release response",
           "cite": "src-tauri/src/core/updater.rs:379",
           "has": "Ok(Some(update)) => update"
+        },
+        {
+          "from": "Background release updater",
+          "to": "Update download mirrors",
+          "kind": "chiama",
+          "data": "Update package request, first through the mirrors and then from GitHub",
+          "cite": "src-tauri/src/core/updater.rs:240",
+          "has": "source.download("
+        },
+        {
+          "from": "Update download mirrors",
+          "to": "Background release updater",
+          "kind": "trasferisce",
+          "data": "Update package",
+          "cite": "src-tauri/src/core/updater.rs:411",
+          "has": "let bytes = bytes?"
+        },
+        {
+          "from": "Background release updater",
+          "to": "Cached update package",
+          "kind": "scrive",
+          "data": "Verified package and its version",
+          "cite": "src-tauri/src/core/updater.rs:413",
+          "has": "Self::write_cache(bytes, version)"
         }
       ]
     },
@@ -812,13 +1465,15 @@
         "Development and CI tasks",
         "Sidecar and resource preparation",
         "Tauri desktop application",
-        "React webview"
+        "React webview",
+        "GitHub Releases",
+        "SourceForge (NSIS)"
       ],
       "entries": [
         {
           "node": "Github Actions",
           "kind": "evento del repository",
-          "what": "A build workflow starts for a selected target."
+          "what": "A version tag or an approved publication starts the release workflow for each target."
         }
       ],
       "effects": [
@@ -843,6 +1498,22 @@
           "data": "Target-specific prebuild script",
           "cite": "package.json:16",
           "has": "node scripts/prebuild.mjs"
+        },
+        {
+          "from": "Sidecar and resource preparation",
+          "to": "GitHub Releases",
+          "kind": "chiama",
+          "data": "Core packages, released service bundle, rule databases and loopback tool",
+          "cite": "scripts/prebuild.mjs:309",
+          "has": "await fetch(url"
+        },
+        {
+          "from": "Sidecar and resource preparation",
+          "to": "SourceForge (NSIS)",
+          "kind": "chiama",
+          "data": "Service plugin of the Windows installer",
+          "cite": "scripts/prebuild.mjs:482",
+          "has": "downloadFile(url, tempZip)"
         },
         {
           "from": "Sidecar and resource preparation",
@@ -887,7 +1558,12 @@
         "Fast.com",
         "Prime Video",
         "Spotify",
-        "YouTube"
+        "YouTube",
+        "OpenAI (ChatGPT)",
+        "Anthropic (Claude)",
+        "TikTok",
+        "Bilibili",
+        "Muse AI"
       ],
       "entries": [
         {
@@ -985,6 +1661,46 @@
         },
         {
           "from": "Service availability checks",
+          "to": "OpenAI (ChatGPT)",
+          "kind": "chiama",
+          "data": "Check ChatGPT availability or region when the probe reaches this endpoint",
+          "cite": "crates/clash-verge-media-unlock/src/chatgpt.rs:10",
+          "has": "chat.openai.com"
+        },
+        {
+          "from": "Service availability checks",
+          "to": "Anthropic (Claude)",
+          "kind": "chiama",
+          "data": "Check Claude availability or region when the probe reaches this endpoint",
+          "cite": "crates/clash-verge-media-unlock/src/claude.rs:12",
+          "has": "claude.ai"
+        },
+        {
+          "from": "Service availability checks",
+          "to": "TikTok",
+          "kind": "chiama",
+          "data": "Check TikTok availability or region when the probe reaches this endpoint",
+          "cite": "crates/clash-verge-media-unlock/src/tiktok.rs:10",
+          "has": "www.tiktok.com"
+        },
+        {
+          "from": "Service availability checks",
+          "to": "Bilibili",
+          "kind": "chiama",
+          "data": "Check Bilibili availability or region when the probe reaches this endpoint",
+          "cite": "crates/clash-verge-media-unlock/src/bilibili.rs:18",
+          "has": "client.get(url)"
+        },
+        {
+          "from": "Service availability checks",
+          "to": "Muse AI",
+          "kind": "chiama",
+          "data": "Check Muse AI availability or region when the probe reaches this endpoint",
+          "cite": "crates/clash-verge-media-unlock/src/muse.rs:19",
+          "has": "client.get(MUSE_URL)"
+        },
+        {
+          "from": "Service availability checks",
           "to": "Tauri command bridge",
           "kind": "trasferisce",
           "data": "Report each completed check",
@@ -998,6 +1714,3266 @@
           "data": "Update the list as results arrive",
           "cite": "src/pages/unlock.tsx:149",
           "has": "setUnlockItems(updatedItems)"
+        }
+      ]
+    },
+    {
+      "name": "Import a subscription",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop user",
+        "React webview",
+        "Tauri command bridge",
+        "Settings and profiles",
+        "Subscription server",
+        "Local configuration files",
+        "Profile refresh scheduler"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Enters a subscription address on the profiles page."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Local configuration files",
+          "what": "The profile file and the profile list hold the new subscription."
+        },
+        {
+          "node": "React webview",
+          "what": "The new profile appears in the list."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "React webview",
+          "kind": "attiva",
+          "data": "Subscription address",
+          "cite": "src/pages/profiles.tsx:222",
+          "has": "importProfile(url)"
+        },
+        {
+          "from": "React webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "import_profile",
+          "cite": "src/services/bindings.ts:147",
+          "has": "'import_profile'"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Settings and profiles",
+          "kind": "chiama",
+          "data": "Create a profile from the address",
+          "cite": "src-tauri/src/cmd/profile.rs:74",
+          "has": "PrfItem::from_url"
+        },
+        {
+          "from": "Settings and profiles",
+          "to": "Subscription server",
+          "kind": "chiama",
+          "data": "Profile request",
+          "cite": "src-tauri/src/config/prfitem.rs:271",
+          "has": "NetworkManager::new()"
+        },
+        {
+          "from": "Subscription server",
+          "to": "Settings and profiles",
+          "kind": "trasferisce",
+          "data": "Profile text",
+          "cite": "src-tauri/src/config/prfitem.rs:366",
+          "has": "serde_yaml_ng::from_str::<Mapping>(data)"
+        },
+        {
+          "from": "Settings and profiles",
+          "to": "Settings and profiles",
+          "kind": "trasforma",
+          "data": "Refuse a text without proxies or proxy providers",
+          "cite": "src-tauri/src/config/prfitem.rs:368",
+          "has": "contains_key(\"proxies\")"
+        },
+        {
+          "from": "Settings and profiles",
+          "to": "Local configuration files",
+          "kind": "scrive",
+          "data": "Profile file",
+          "cite": "src-tauri/src/config/profiles.rs:194",
+          "has": "fs::write(&path"
+        },
+        {
+          "from": "Settings and profiles",
+          "to": "Local configuration files",
+          "kind": "scrive",
+          "data": "Profile list",
+          "cite": "src-tauri/src/config/profiles.rs:142",
+          "has": "help::save_yaml"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Profile refresh scheduler",
+          "kind": "chiama",
+          "data": "Plan the refresh of the new profile",
+          "cite": "src-tauri/src/cmd/profile.rs:91",
+          "has": "Timer::global().refresh()"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "React webview",
+          "kind": "invia",
+          "data": "Profile changed event",
+          "cite": "src-tauri/src/cmd/profile.rs:95",
+          "has": "notify_profile_changed"
+        }
+      ]
+    },
+    {
+      "name": "Activate a profile",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop user",
+        "React webview",
+        "Tauri command bridge",
+        "Core lifecycle",
+        "Runtime configuration builder",
+        "Local configuration files",
+        "Mihomo sidecar"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Chooses a profile on the profiles page."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Mihomo sidecar",
+          "what": "The core runs the configuration of the chosen profile."
+        },
+        {
+          "node": "Local configuration files",
+          "what": "The choice is saved."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "React webview",
+          "kind": "attiva",
+          "data": "Chosen profile",
+          "cite": "src/pages/profiles.tsx:353",
+          "has": "patchProfiles({ current: profile })"
+        },
+        {
+          "from": "React webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "patch_profiles_config",
+          "cite": "src/services/bindings.ts:139",
+          "has": "'patch_profiles_config'"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Core lifecycle",
+          "kind": "chiama",
+          "data": "Apply the configuration of the chosen profile",
+          "cite": "src-tauri/src/cmd/profile.rs:313",
+          "has": "CoreManager::global().update_config_forced()"
+        },
+        {
+          "from": "Core lifecycle",
+          "to": "Runtime configuration builder",
+          "kind": "chiama",
+          "data": "Check the generated configuration",
+          "cite": "src-tauri/src/core/manager/config.rs:350",
+          "has": "CoreConfigValidator::global()"
+        },
+        {
+          "from": "Runtime configuration builder",
+          "to": "Runtime configuration builder",
+          "kind": "trasforma",
+          "data": "Merge the profile, its rules, proxies and groups, the merge files and the scripts",
+          "cite": "src-tauri/src/enhance/mod.rs:887",
+          "has": "process_seq_items"
+        },
+        {
+          "from": "Runtime configuration builder",
+          "to": "Local configuration files",
+          "kind": "scrive",
+          "data": "Check file for the core",
+          "cite": "src-tauri/src/core/validate.rs:432",
+          "has": "save_yaml_str(&check_path"
+        },
+        {
+          "from": "Runtime configuration builder",
+          "to": "Mihomo sidecar",
+          "kind": "attiva",
+          "data": "Core run with -t that only checks the file",
+          "cite": "src-tauri/src/core/validate.rs:366",
+          "has": "command.output()"
+        },
+        {
+          "from": "Core lifecycle",
+          "to": "Local configuration files",
+          "kind": "scrive",
+          "data": "Runtime configuration",
+          "cite": "src-tauri/src/core/manager/config.rs:357",
+          "has": "Config::write_runtime_file"
+        },
+        {
+          "from": "Core lifecycle",
+          "to": "Mihomo sidecar",
+          "kind": "chiama",
+          "data": "Reload the configuration, or restart the core when it refuses",
+          "cite": "src-tauri/src/core/manager/config.rs:467",
+          "has": "reload_config(true, path)"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Local configuration files",
+          "kind": "scrive",
+          "data": "Profile list with the new current profile",
+          "cite": "src-tauri/src/cmd/profile.rs:255",
+          "has": "profiles_save_file_safe()"
+        }
+      ]
+    },
+    {
+      "name": "Select a proxy node",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "React webview",
+        "Tauri command bridge",
+        "Settings and profiles",
+        "Mihomo sidecar",
+        "Local configuration files"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Clicks a node of a proxy group."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Mihomo sidecar",
+          "what": "The group sends its traffic through the chosen node."
+        },
+        {
+          "node": "Local configuration files",
+          "what": "The choice is saved in the profile and restored at the next start."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "React webview",
+          "kind": "attiva",
+          "data": "Group and node",
+          "cite": "src/hooks/use-proxy-selection.ts:23",
+          "has": "switchProxyNode(groupName, proxyName"
+        },
+        {
+          "from": "React webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "switch_proxy_node",
+          "cite": "src/services/bindings.ts:85",
+          "has": "'switch_proxy_node'"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Settings and profiles",
+          "kind": "chiama",
+          "data": "Switch the node and record it",
+          "cite": "src-tauri/src/cmd/proxy.rs:25",
+          "has": "crate::feat::switch_proxy_node"
+        },
+        {
+          "from": "Settings and profiles",
+          "to": "Mihomo sidecar",
+          "kind": "chiama",
+          "data": "Node of the group",
+          "cite": "src-tauri/src/feat/profile.rs:131",
+          "has": "select_node_for_group"
+        },
+        {
+          "from": "Settings and profiles",
+          "to": "Local configuration files",
+          "kind": "scrive",
+          "data": "Selected node of the current profile",
+          "cite": "src-tauri/src/feat/profile.rs:137",
+          "has": "record_selected_node"
+        }
+      ]
+    },
+    {
+      "name": "Measure node delay",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "React webview",
+        "Mihomo sidecar"
+      ],
+      "entries": [
+        {
+          "node": "React webview",
+          "kind": "controllo dell'interfaccia",
+          "what": "The user starts a delay test of one node or of a group."
+        }
+      ],
+      "effects": [
+        {
+          "node": "React webview",
+          "what": "Each node shows its delay or a timeout."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "React webview",
+          "to": "Mihomo sidecar",
+          "kind": "chiama",
+          "data": "Node name, test address (http://cp.cloudflare.com/generate_204 when none is set) and time limit",
+          "cite": "src/services/delay.ts:273",
+          "has": "delayProxyByName(name, url, timeout)"
+        },
+        {
+          "from": "Mihomo sidecar",
+          "to": "React webview",
+          "kind": "trasferisce",
+          "data": "Measured delay, asked once more after a timeout",
+          "cite": "src/services/delay.ts:324",
+          "has": "result = await attempt()"
+        }
+      ]
+    },
+    {
+      "name": "Test the latency of web sites",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "React webview",
+        "Tauri command bridge",
+        "Site latency test",
+        "Mihomo sidecar",
+        "Latency test sites"
+      ],
+      "entries": [
+        {
+          "node": "React webview",
+          "kind": "controllo dell'interfaccia",
+          "what": "The user starts the site tests of the home page."
+        }
+      ],
+      "effects": [
+        {
+          "node": "React webview",
+          "what": "Each site shows its response time."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "React webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "test_delay",
+          "cite": "src/services/bindings.ts:124",
+          "has": "'test_delay'"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Site latency test",
+          "kind": "chiama",
+          "data": "Site address",
+          "cite": "src-tauri/src/cmd/clash.rs:117",
+          "has": "feat::test_delay(url)"
+        },
+        {
+          "from": "Site latency test",
+          "to": "Mihomo sidecar",
+          "kind": "chiama",
+          "data": "CONNECT request to the mixed port when the proxy is on",
+          "cite": "src-tauri/src/feat/clash.rs:128",
+          "has": "TcpStream::connect"
+        },
+        {
+          "from": "Site latency test",
+          "to": "Latency test sites",
+          "kind": "chiama",
+          "data": "TLS handshake when the proxy is off",
+          "cite": "src-tauri/src/feat/clash.rs:137",
+          "has": "TcpStream::connect"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "React webview",
+          "kind": "trasferisce",
+          "data": "Milliseconds, or 10000 after an error",
+          "cite": "src-tauri/src/cmd/clash.rs:124",
+          "has": "Ok(result)"
+        }
+      ]
+    },
+    {
+      "name": "Watch live traffic, connections and logs",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop user",
+        "React webview",
+        "Mihomo sidecar",
+        "Tauri command bridge"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Opens the home, connections or logs page."
+        }
+      ],
+      "effects": [
+        {
+          "node": "React webview",
+          "what": "Rates, memory, connections and logs change as the core works. A closed stream is opened again."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "React webview",
+          "kind": "attiva",
+          "data": "Page that needs a stream",
+          "cite": "src/pages/_routers.tsx:6",
+          "has": "createBrowserRouter"
+        },
+        {
+          "from": "React webview",
+          "to": "Mihomo sidecar",
+          "kind": "ascolta",
+          "data": "Traffic stream",
+          "cite": "src/hooks/use-traffic-data.ts:37",
+          "has": "connect_traffic()"
+        },
+        {
+          "from": "React webview",
+          "to": "Mihomo sidecar",
+          "kind": "ascolta",
+          "data": "Memory stream",
+          "cite": "src/hooks/use-memory-data.ts:38",
+          "has": "connect_memory()"
+        },
+        {
+          "from": "React webview",
+          "to": "Mihomo sidecar",
+          "kind": "ascolta",
+          "data": "Connection stream",
+          "cite": "src/hooks/use-connection-data.ts:400",
+          "has": "connect_connections()"
+        },
+        {
+          "from": "React webview",
+          "to": "Mihomo sidecar",
+          "kind": "ascolta",
+          "data": "Log stream at the chosen level",
+          "cite": "src/hooks/use-log-data.ts:62",
+          "has": "connect_logs(logLevel)"
+        },
+        {
+          "from": "Mihomo sidecar",
+          "to": "React webview",
+          "kind": "invia",
+          "data": "Text messages of the stream",
+          "cite": "src/hooks/use-mihomo-ws-subscription.ts:100",
+          "has": "ws.addListener"
+        },
+        {
+          "from": "React webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "Earlier core logs kept by the application",
+          "cite": "src/hooks/use-log-data.ts:118",
+          "has": "getClashLogs()"
+        },
+        {
+          "from": "React webview",
+          "to": "Mihomo sidecar",
+          "kind": "chiama",
+          "data": "Close of all the connections",
+          "cite": "src/pages/connections.tsx:179",
+          "has": "closeAllConnections()"
+        },
+        {
+          "from": "React webview",
+          "to": "Mihomo sidecar",
+          "kind": "chiama",
+          "data": "Close of one connection",
+          "cite": "src/components/connection/connection-row-item.tsx:76",
+          "has": "closeConnection(row.id)"
+        }
+      ]
+    },
+    {
+      "name": "Turn the system proxy on or off",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Desktop user",
+        "React webview",
+        "Tauri command bridge",
+        "Settings and profiles",
+        "System proxy control",
+        "Operating system proxy settings",
+        "Clash Verge service",
+        "Local configuration files"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Uses the system proxy switch."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Operating system proxy settings",
+          "what": "The operating system sends its traffic to the core, or stops doing it."
+        },
+        {
+          "node": "Local configuration files",
+          "what": "The setting is saved."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "React webview",
+          "kind": "attiva",
+          "data": "Wanted state",
+          "cite": "src/hooks/use-system-proxy-state.ts:71",
+          "has": "patchVergeConfig({ enable_system_proxy: target })"
+        },
+        {
+          "from": "React webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "patch_verge_config",
+          "cite": "src/services/bindings.ts:123",
+          "has": "'patch_verge_config'"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Settings and profiles",
+          "kind": "chiama",
+          "data": "Settings patch",
+          "cite": "src-tauri/src/cmd/verge.rs:24",
+          "has": "feat::patch_verge(&payload, false)"
+        },
+        {
+          "from": "Settings and profiles",
+          "to": "System proxy control",
+          "kind": "chiama",
+          "data": "Apply the proxy setting and its guard",
+          "cite": "src-tauri/src/feat/executor.rs:71",
+          "has": "proxy_control::apply()"
+        },
+        {
+          "from": "System proxy control",
+          "to": "Operating system proxy settings",
+          "kind": "scrive",
+          "data": "Manual proxy address, port and bypass list",
+          "cite": "src-tauri/src/core/sysopt.rs:464",
+          "has": "sys.set_system_proxy()"
+        },
+        {
+          "from": "System proxy control",
+          "to": "Operating system proxy settings",
+          "kind": "scrive",
+          "data": "Address of the PAC script when the automatic mode is on",
+          "cite": "src-tauri/src/core/sysopt.rs:463",
+          "has": "auto.set_auto_proxy()"
+        },
+        {
+          "from": "System proxy control",
+          "to": "Clash Verge service",
+          "kind": "chiama",
+          "data": "Proxy settings on macOS when the service runs the core",
+          "cite": "src-tauri/src/core/proxy_control.rs:524",
+          "has": "set_system_proxy_by_service"
+        },
+        {
+          "from": "Settings and profiles",
+          "to": "Local configuration files",
+          "kind": "scrive",
+          "data": "Settings file",
+          "cite": "src-tauri/src/feat/executor.rs:143",
+          "has": "save_file()"
+        }
+      ]
+    },
+    {
+      "name": "Guard the system proxy",
+      "area": "funzioni principali",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "System proxy control",
+        "Operating system proxy settings"
+      ],
+      "entries": [
+        {
+          "node": "System proxy control",
+          "kind": "orario",
+          "what": "The guard interval passes, 30 seconds unless set otherwise."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Operating system proxy settings",
+          "what": "The proxy settings of the application are in place again."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "System proxy control",
+          "to": "System proxy control",
+          "kind": "trasforma",
+          "data": "Guard interval from the settings",
+          "cite": "src-tauri/src/core/sysopt.rs:333",
+          "has": "guard.set_interval"
+        },
+        {
+          "from": "System proxy control",
+          "to": "Operating system proxy settings",
+          "kind": "scrive",
+          "data": "Proxy settings changed by another program are written again",
+          "cite": "src-tauri/src/core/sysopt.rs:335",
+          "has": "guard.start()"
+        }
+      ]
+    },
+    {
+      "name": "Serve the PAC script",
+      "area": "funzioni principali",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Operating system proxy settings",
+        "Embedded local server",
+        "Settings and profiles"
+      ],
+      "entries": [
+        {
+          "node": "Operating system proxy settings",
+          "kind": "evento del sistema operativo",
+          "what": "A program reads the automatic proxy address."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Operating system proxy settings",
+          "what": "Receives the script that sends the traffic to the core."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Operating system proxy settings",
+          "to": "Embedded local server",
+          "kind": "chiama",
+          "data": "GET /commands/pac",
+          "cite": "src-tauri/src/utils/server.rs:194",
+          "has": "\"pac\""
+        },
+        {
+          "from": "Settings and profiles",
+          "to": "Embedded local server",
+          "kind": "trasferisce",
+          "data": "Script of the user or the default one",
+          "cite": "src-tauri/src/utils/server.rs:205",
+          "has": "pac_file_content"
+        },
+        {
+          "from": "Embedded local server",
+          "to": "Embedded local server",
+          "kind": "trasforma",
+          "data": "Port of the core put in the script",
+          "cite": "src-tauri/src/utils/server.rs:208",
+          "has": "pac_content.replace"
+        },
+        {
+          "from": "Embedded local server",
+          "to": "Operating system proxy settings",
+          "kind": "trasferisce",
+          "data": "PAC script",
+          "cite": "src-tauri/src/utils/server.rs:211",
+          "has": "application/x-ns-proxy-autoconfig"
+        }
+      ]
+    },
+    {
+      "name": "Install the privileged service",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Desktop user",
+        "React webview",
+        "Tauri command bridge",
+        "Service management",
+        "Clash Verge service",
+        "Mihomo sidecar"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Chooses to install the service."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Clash Verge service",
+          "what": "The service is installed and runs the core with administrator rights."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "React webview",
+          "kind": "attiva",
+          "data": "Installation request",
+          "cite": "src/hooks/use-service-installer.ts:29",
+          "has": "installService()"
+        },
+        {
+          "from": "React webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "install_service",
+          "cite": "src/services/bindings.ts:48",
+          "has": "'install_service'"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Service management",
+          "kind": "chiama",
+          "data": "Installation operation",
+          "cite": "src-tauri/src/cmd/service.rs:86",
+          "has": "ServiceStatus::InstallRequired"
+        },
+        {
+          "from": "Service management",
+          "to": "Clash Verge service",
+          "kind": "chiama",
+          "data": "Installer run with administrator rights",
+          "cite": "src-tauri/src/core/service.rs:548",
+          "has": "management::install"
+        },
+        {
+          "from": "Service management",
+          "to": "Clash Verge service",
+          "kind": "chiama",
+          "data": "Runtime configuration for the service",
+          "cite": "src-tauri/src/core/service.rs:636",
+          "has": "stage_runtime"
+        },
+        {
+          "from": "Service management",
+          "to": "Clash Verge service",
+          "kind": "chiama",
+          "data": "Start of the core",
+          "cite": "src-tauri/src/core/service.rs:703",
+          "has": "start_clash"
+        },
+        {
+          "from": "Clash Verge service",
+          "to": "Mihomo sidecar",
+          "kind": "attiva",
+          "data": "Core run by the service",
+          "cite": "src-tauri/src/core/service.rs:703",
+          "has": "start_clash"
+        }
+      ]
+    },
+    {
+      "name": "Upgrade the Mihomo core",
+      "area": "esercizio",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Desktop user",
+        "React webview",
+        "Tauri command bridge",
+        "Core upgrade",
+        "GitHub Releases",
+        "Core lifecycle",
+        "Mihomo sidecar"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Asks for a core upgrade in the settings."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Mihomo sidecar",
+          "what": "The new core runs. The previous one comes back when the new one does not start."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "React webview",
+          "kind": "attiva",
+          "data": "Upgrade request",
+          "cite": "src/components/setting/mods/clash-core-viewer.tsx:112",
+          "has": "upgradeClashCore()"
+        },
+        {
+          "from": "React webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "upgrade_clash_core",
+          "cite": "src/services/bindings.ts:38",
+          "has": "'upgrade_clash_core'"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Core upgrade",
+          "kind": "chiama",
+          "data": "Upgrade of the core in use",
+          "cite": "src-tauri/src/cmd/clash.rs:106",
+          "has": "feat::upgrade_core(force)"
+        },
+        {
+          "from": "Core upgrade",
+          "to": "GitHub Releases",
+          "kind": "chiama",
+          "data": "Latest version, through the core, the system proxy or directly",
+          "cite": "src-tauri/src/feat/core_upgrade.rs:231",
+          "has": ".get(&url, proxy"
+        },
+        {
+          "from": "GitHub Releases",
+          "to": "Core upgrade",
+          "kind": "trasferisce",
+          "data": "Core package",
+          "cite": "src-tauri/src/feat/core_upgrade.rs:66",
+          "has": "download_package"
+        },
+        {
+          "from": "Core upgrade",
+          "to": "Core upgrade",
+          "kind": "trasforma",
+          "data": "Unpack the core and publish it with a rename",
+          "cite": "src-tauri/src/feat/core_upgrade.rs:80",
+          "has": "staged.publish(&target)"
+        },
+        {
+          "from": "Core upgrade",
+          "to": "Core lifecycle",
+          "kind": "chiama",
+          "data": "Core restart",
+          "cite": "src-tauri/src/feat/core_upgrade.rs:98",
+          "has": ".restart_core()"
+        },
+        {
+          "from": "Core lifecycle",
+          "to": "Mihomo sidecar",
+          "kind": "attiva",
+          "data": "New core process",
+          "cite": "src-tauri/src/core/manager/state.rs:246",
+          "has": "command.spawn()"
+        }
+      ]
+    },
+    {
+      "name": "Install an application update",
+      "area": "esercizio",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Desktop user",
+        "React webview",
+        "Tauri command bridge",
+        "Background release updater",
+        "GitHub Releases",
+        "Cached update package",
+        "Update download mirrors",
+        "Tauri desktop application"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Accepts the offered version in the update dialog."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Tauri desktop application",
+          "what": "The new version is installed."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "React webview",
+          "kind": "attiva",
+          "data": "Accepted version",
+          "cite": "src/components/setting/mods/update-viewer.tsx:335",
+          "has": "installUpdate(updateInfo.version"
+        },
+        {
+          "from": "React webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "install_update",
+          "cite": "src/services/bindings.ts:30",
+          "has": "'install_update'"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Background release updater",
+          "kind": "chiama",
+          "data": "Version to install",
+          "cite": "src-tauri/src/cmd/app.rs:69",
+          "has": ".install_update(&app_handle"
+        },
+        {
+          "from": "Background release updater",
+          "to": "GitHub Releases",
+          "kind": "chiama",
+          "data": "Signed update manifest",
+          "cite": "src-tauri/src/core/updater.rs:275",
+          "has": ".check().await"
+        },
+        {
+          "from": "Cached update package",
+          "to": "Background release updater",
+          "kind": "legge",
+          "data": "Package already downloaded for this version",
+          "cite": "src-tauri/src/core/updater.rs:340",
+          "has": "verified_cache"
+        },
+        {
+          "from": "Background release updater",
+          "to": "Update download mirrors",
+          "kind": "chiama",
+          "data": "Package request when the cache does not hold it",
+          "cite": "src-tauri/src/core/updater.rs:342",
+          "has": "download(&update, on_event)"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "React webview",
+          "kind": "invia",
+          "data": "Download progress",
+          "cite": "src-tauri/src/cmd/app.rs:70",
+          "has": "on_event.send(event)"
+        },
+        {
+          "from": "Background release updater",
+          "to": "Tauri desktop application",
+          "kind": "scrive",
+          "data": "Installed version",
+          "cite": "src-tauri/src/core/updater.rs:283",
+          "has": "update.install(&bytes)"
+        }
+      ]
+    },
+    {
+      "name": "Import a subscription from a link",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Tauri desktop application",
+        "Deep link import",
+        "Settings and profiles",
+        "Subscription server",
+        "Local configuration files",
+        "React webview"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "evento del sistema operativo",
+          "what": "Opens a clash:// or clash-verge:// link."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Local configuration files",
+          "what": "The subscription is saved as a profile."
+        },
+        {
+          "node": "React webview",
+          "what": "The profile list is read again and a message appears."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Tauri desktop application",
+          "kind": "attiva",
+          "data": "Link given to the application by the operating system",
+          "cite": "src-tauri/src/lib.rs:88",
+          "has": "on_open_url"
+        },
+        {
+          "from": "Tauri desktop application",
+          "to": "Deep link import",
+          "kind": "chiama",
+          "data": "Link address",
+          "cite": "src-tauri/src/lib.rs:92",
+          "has": "resolve::resolve_scheme"
+        },
+        {
+          "from": "Deep link import",
+          "to": "Deep link import",
+          "kind": "trasforma",
+          "data": "Subscription address and name read from the link",
+          "cite": "src-tauri/src/utils/resolve/scheme.rs:29",
+          "has": "extract_subscription_info"
+        },
+        {
+          "from": "Deep link import",
+          "to": "Settings and profiles",
+          "kind": "chiama",
+          "data": "Create a profile from the address",
+          "cite": "src-tauri/src/utils/resolve/scheme.rs:116",
+          "has": "PrfItem::from_url"
+        },
+        {
+          "from": "Settings and profiles",
+          "to": "Subscription server",
+          "kind": "chiama",
+          "data": "Profile request",
+          "cite": "src-tauri/src/config/prfitem.rs:271",
+          "has": "NetworkManager::new()"
+        },
+        {
+          "from": "Subscription server",
+          "to": "Settings and profiles",
+          "kind": "trasferisce",
+          "data": "Profile text",
+          "cite": "src-tauri/src/config/prfitem.rs:366",
+          "has": "serde_yaml_ng::from_str::<Mapping>(data)"
+        },
+        {
+          "from": "Deep link import",
+          "to": "Local configuration files",
+          "kind": "scrive",
+          "data": "Profile list",
+          "cite": "src-tauri/src/utils/resolve/scheme.rs:101",
+          "has": "profiles_save_file_safe"
+        },
+        {
+          "from": "Deep link import",
+          "to": "React webview",
+          "kind": "invia",
+          "data": "Import result message",
+          "cite": "src-tauri/src/utils/resolve/scheme.rs:107",
+          "has": "Handle::notice"
+        }
+      ]
+    },
+    {
+      "name": "Hand over to the running instance",
+      "area": "funzioni principali",
+      "types": [
+        "tecnico",
+        "operativo"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Tauri desktop application",
+        "Embedded local server",
+        "Deep link import"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "avvio di un processo",
+          "what": "Starts the application while it already runs."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Embedded local server",
+          "what": "The running instance shows its window or imports the link, and the second one ends."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Tauri desktop application",
+          "kind": "attiva",
+          "data": "Second process",
+          "cite": "src-tauri/src/lib.rs:172",
+          "has": "handle_singleton_startup"
+        },
+        {
+          "from": "Tauri desktop application",
+          "to": "Embedded local server",
+          "kind": "chiama",
+          "data": "Show the window, with the token of the instance record",
+          "cite": "src-tauri/src/utils/server.rs:138",
+          "has": "/commands/visible"
+        },
+        {
+          "from": "Tauri desktop application",
+          "to": "Embedded local server",
+          "kind": "chiama",
+          "data": "Link of the command line",
+          "cite": "src-tauri/src/utils/server.rs:132",
+          "has": "/commands/scheme"
+        },
+        {
+          "from": "Embedded local server",
+          "to": "Deep link import",
+          "kind": "chiama",
+          "data": "Received link",
+          "cite": "src-tauri/src/utils/server.rs:227",
+          "has": "resolve::resolve_scheme"
+        }
+      ]
+    },
+    {
+      "name": "Look up the public address",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "React webview",
+        "Mihomo sidecar",
+        "IP geolocation services"
+      ],
+      "entries": [
+        {
+          "node": "React webview",
+          "kind": "controllo dell'interfaccia",
+          "what": "The home page shows the address card or the user refreshes it."
+        }
+      ],
+      "effects": [
+        {
+          "node": "React webview",
+          "what": "The card shows the address, the country and the provider."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "React webview",
+          "to": "Mihomo sidecar",
+          "kind": "chiama",
+          "data": "Port and account of the local proxy",
+          "cite": "src/services/api.ts:269",
+          "has": "resolveIpProxy()"
+        },
+        {
+          "from": "React webview",
+          "to": "IP geolocation services",
+          "kind": "chiama",
+          "data": "Request through the local proxy, with the next service after a failure",
+          "cite": "src/services/api.ts:285",
+          "has": "fetch(service.url"
+        },
+        {
+          "from": "IP geolocation services",
+          "to": "React webview",
+          "kind": "trasferisce",
+          "data": "Address and location",
+          "cite": "src/services/api.ts:305",
+          "has": "response.json()"
+        }
+      ]
+    },
+    {
+      "name": "Restore a backup",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop user",
+        "React webview",
+        "Tauri command bridge",
+        "Backup operations",
+        "Local backup archives",
+        "WebDAV server",
+        "Local configuration files"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Chooses an archive in the backup history."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Local configuration files",
+          "what": "Settings and profiles come from the archive. The WebDAV account stays the current one."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "React webview",
+          "kind": "attiva",
+          "data": "Chosen archive",
+          "cite": "src/components/setting/mods/backup-history-viewer.tsx:251",
+          "has": "restoreLocalBackup(filename)"
+        },
+        {
+          "from": "React webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "restore_local_backup",
+          "cite": "src/services/bindings.ts:166",
+          "has": "'restore_local_backup'"
+        },
+        {
+          "from": "React webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "restore_webdav_backup",
+          "cite": "src/services/bindings.ts:178",
+          "has": "'restore_webdav_backup'"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Backup operations",
+          "kind": "chiama",
+          "data": "Local archive name",
+          "cite": "src-tauri/src/cmd/backup.rs:29",
+          "has": "feat::restore_local_backup"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Backup operations",
+          "kind": "chiama",
+          "data": "Remote archive name",
+          "cite": "src-tauri/src/cmd/webdav.rs:60",
+          "has": "feat::restore_webdav_backup"
+        },
+        {
+          "from": "Local backup archives",
+          "to": "Backup operations",
+          "kind": "legge",
+          "data": "Local archive",
+          "cite": "src-tauri/src/feat/backup.rs:346",
+          "has": "restore_backup_archive(target_path)"
+        },
+        {
+          "from": "WebDAV server",
+          "to": "Backup operations",
+          "kind": "trasferisce",
+          "data": "Remote archive",
+          "cite": "src-tauri/src/core/backup.rs:214",
+          "has": "client.get(path.as_str())"
+        },
+        {
+          "from": "Backup operations",
+          "to": "Local configuration files",
+          "kind": "scrive",
+          "data": "Files of the archive",
+          "cite": "src-tauri/src/feat/backup.rs:151",
+          "has": "zip.extract(&home_dir)"
+        }
+      ]
+    },
+    {
+      "name": "Save the WebDAV account",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop user",
+        "React webview",
+        "Tauri command bridge",
+        "Settings and profiles",
+        "Local configuration files"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Fills in the address and the account of the WebDAV server."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Local configuration files",
+          "what": "The three values are saved encrypted."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "React webview",
+          "kind": "attiva",
+          "data": "Address and account",
+          "cite": "src/components/setting/mods/backup-config-viewer.tsx:111",
+          "has": "saveWebdavConfig("
+        },
+        {
+          "from": "React webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "save_webdav_config",
+          "cite": "src/services/bindings.ts:173",
+          "has": "'save_webdav_config'"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Settings and profiles",
+          "kind": "chiama",
+          "data": "Settings patch",
+          "cite": "src-tauri/src/cmd/webdav.rs:25",
+          "has": "patch_config(&patch)"
+        },
+        {
+          "from": "Settings and profiles",
+          "to": "Settings and profiles",
+          "kind": "trasforma",
+          "data": "Encrypt the three values with the key of the installation",
+          "cite": "src-tauri/src/config/verge.rs:164",
+          "has": "serialize_encrypted"
+        },
+        {
+          "from": "Settings and profiles",
+          "to": "Local configuration files",
+          "kind": "scrive",
+          "data": "Settings file",
+          "cite": "src-tauri/src/config/verge.rs:398",
+          "has": "help::save_yaml"
+        }
+      ]
+    },
+    {
+      "name": "Change the DNS configuration",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "React webview",
+        "Tauri command bridge",
+        "Local configuration files",
+        "Core lifecycle",
+        "Mihomo sidecar"
+      ],
+      "entries": [
+        {
+          "node": "React webview",
+          "kind": "controllo dell'interfaccia",
+          "what": "The user saves the DNS dialog of the settings."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Mihomo sidecar",
+          "what": "The core resolves names with the saved servers."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "React webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "save_dns_config",
+          "cite": "src/services/bindings.ts:87",
+          "has": "'save_dns_config'"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Local configuration files",
+          "kind": "scrive",
+          "data": "DNS configuration file",
+          "cite": "src-tauri/src/cmd/clash.rs:136",
+          "has": "fs::write(&dns_path"
+        },
+        {
+          "from": "React webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "apply_dns_config",
+          "cite": "src/services/bindings.ts:89",
+          "has": "'apply_dns_config'"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Core lifecycle",
+          "kind": "chiama",
+          "data": "Apply the runtime configuration",
+          "cite": "src-tauri/src/cmd/clash.rs:191",
+          "has": "update_config_checked()"
+        },
+        {
+          "from": "Core lifecycle",
+          "to": "Mihomo sidecar",
+          "kind": "chiama",
+          "data": "Reload the checked configuration",
+          "cite": "src-tauri/src/core/manager/config.rs:467",
+          "has": "reload_config(true, path)"
+        }
+      ]
+    },
+    {
+      "name": "Cache the icon of a proxy group",
+      "area": "funzioni principali",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "React webview",
+        "Tauri command bridge",
+        "Icon cache",
+        "Icon hosts",
+        "Local configuration files"
+      ],
+      "entries": [
+        {
+          "node": "React webview",
+          "kind": "controllo dell'interfaccia",
+          "what": "The proxies page shows a group with an icon address."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Icon cache",
+          "what": "The icon stays in the application data and is not downloaded again."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "React webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "download_icon_cache",
+          "cite": "src/services/bindings.ts:129",
+          "has": "'download_icon_cache'"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Icon cache",
+          "kind": "chiama",
+          "data": "Icon address and name",
+          "cite": "src-tauri/src/cmd/app.rs:97",
+          "has": "feat::download_icon_cache(url, name)"
+        },
+        {
+          "from": "Icon cache",
+          "to": "Icon hosts",
+          "kind": "chiama",
+          "data": "Icon request",
+          "cite": "src-tauri/src/feat/icon.rs:89",
+          "has": "reqwest::get"
+        },
+        {
+          "from": "Icon hosts",
+          "to": "Icon cache",
+          "kind": "trasferisce",
+          "data": "Icon content, refused when it is not an image",
+          "cite": "src-tauri/src/feat/icon.rs:91",
+          "has": "response.bytes()"
+        },
+        {
+          "from": "Icon cache",
+          "to": "Local configuration files",
+          "kind": "scrive",
+          "data": "Icon file",
+          "cite": "src-tauri/src/feat/icon.rs:108",
+          "has": "write_all"
+        }
+      ]
+    },
+    {
+      "name": "Enter lightweight mode",
+      "area": "funzioni principali",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Window and lightweight mode",
+        "React webview"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "evento del sistema operativo",
+          "what": "Closes the window with the automatic lightweight mode on."
+        }
+      ],
+      "effects": [
+        {
+          "node": "React webview",
+          "what": "The webview is destroyed to free memory while the core keeps running."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Window and lightweight mode",
+          "kind": "attiva",
+          "data": "Close request that starts the countdown",
+          "cite": "src-tauri/src/core/lightweight.rs:226",
+          "has": "COUNTDOWN.arm"
+        },
+        {
+          "from": "Window and lightweight mode",
+          "to": "Window and lightweight mode",
+          "kind": "trasforma",
+          "data": "Countdown ends",
+          "cite": "src-tauri/src/core/lightweight.rs:255",
+          "has": "enter_lightweight_on_timeout"
+        },
+        {
+          "from": "Window and lightweight mode",
+          "to": "React webview",
+          "kind": "attiva",
+          "data": "Main window destroyed",
+          "cite": "src-tauri/src/core/lightweight.rs:179",
+          "has": "destroy_main_window"
+        }
+      ]
+    },
+    {
+      "name": "Quit the application",
+      "area": "funzioni principali",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Desktop user",
+        "React webview",
+        "Tauri command bridge",
+        "Window and lightweight mode",
+        "Core lifecycle",
+        "Mihomo sidecar",
+        "System proxy control",
+        "Operating system proxy settings",
+        "Embedded local server"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Chooses to quit."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Mihomo sidecar",
+          "what": "The core stops."
+        },
+        {
+          "node": "Operating system proxy settings",
+          "what": "The proxy settings of the application are removed."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "React webview",
+          "kind": "attiva",
+          "data": "Quit request",
+          "cite": "src/components/setting/setting-verge-advanced.tsx:166",
+          "has": "exitApp()"
+        },
+        {
+          "from": "React webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "exit_app",
+          "cite": "src/services/bindings.ts:131",
+          "has": "'exit_app'"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Window and lightweight mode",
+          "kind": "chiama",
+          "data": "Quit with cleanup",
+          "cite": "src-tauri/src/cmd/app.rs:51",
+          "has": "feat::quit()"
+        },
+        {
+          "from": "Window and lightweight mode",
+          "to": "Core lifecycle",
+          "kind": "chiama",
+          "data": "Stop the core",
+          "cite": "src-tauri/src/feat/window.rs:185",
+          "has": "stop_core()"
+        },
+        {
+          "from": "Core lifecycle",
+          "to": "Mihomo sidecar",
+          "kind": "attiva",
+          "data": "Core stopped",
+          "cite": "src-tauri/src/core/manager/state.rs:360",
+          "has": "process.child.kill()"
+        },
+        {
+          "from": "Core lifecycle",
+          "to": "System proxy control",
+          "kind": "chiama",
+          "data": "Remove the system proxy",
+          "cite": "src-tauri/src/core/manager/lifecycle.rs:751",
+          "has": "proxy_control::clear"
+        },
+        {
+          "from": "System proxy control",
+          "to": "Operating system proxy settings",
+          "kind": "scrive",
+          "data": "Proxy off",
+          "cite": "src-tauri/src/core/sysopt.rs:534",
+          "has": "disable_all_proxies"
+        },
+        {
+          "from": "Window and lightweight mode",
+          "to": "Embedded local server",
+          "kind": "chiama",
+          "data": "Shut down the local server",
+          "cite": "src-tauri/src/feat/window.rs:175",
+          "has": "shutdown_embedded_server"
+        }
+      ]
+    },
+    {
+      "name": "Publish a release",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Repository contributor",
+        "Github Actions",
+        "Release scripts",
+        "GitHub Releases",
+        "WinGet",
+        "Telegram"
+      ],
+      "entries": [
+        {
+          "node": "Repository contributor",
+          "kind": "evento del repository",
+          "what": "Pushes a version tag, or ticks the publish box of the approved publication pull request."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub Releases",
+          "what": "The release is public with its packages, and the update manifest names it."
+        },
+        {
+          "node": "Telegram",
+          "what": "The channel gets the announcement of a stable release."
+        },
+        {
+          "node": "WinGet",
+          "what": "The stable version is submitted."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Repository contributor",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Version tag",
+          "cite": ".github/workflows/release.yml:7",
+          "has": "push:"
+        },
+        {
+          "from": "Repository contributor",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Publish box ticked in the approved publication pull request",
+          "cite": ".github/workflows/release.yml:5",
+          "has": "types: [edited]"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Release scripts",
+          "kind": "chiama",
+          "data": "Check of the approval, tag and advance of main",
+          "cite": ".github/workflows/release.yml:54",
+          "has": "release.mjs \"$RELEASE_COMMAND\""
+        },
+        {
+          "from": "Github Actions",
+          "to": "Release scripts",
+          "kind": "chiama",
+          "data": "Validate the source and prepare the draft",
+          "cite": ".github/workflows/release.yml:61",
+          "has": "release.mjs prepare-draft"
+        },
+        {
+          "from": "Release scripts",
+          "to": "GitHub Releases",
+          "kind": "scrive",
+          "data": "Draft release",
+          "cite": "scripts-workflow/release.mjs:669",
+          "has": "api('releases'"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub Releases",
+          "kind": "scrive",
+          "data": "Signed Windows, macOS and Linux packages",
+          "cite": ".github/workflows/release.yml:243",
+          "has": "tauri-apps/tauri-action"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub Releases",
+          "kind": "scrive",
+          "data": "Linux ARM packages",
+          "cite": ".github/workflows/release.yml:412",
+          "has": "gh release upload"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub Releases",
+          "kind": "scrive",
+          "data": "Installers with a fixed WebView2",
+          "cite": ".github/workflows/release.yml:520",
+          "has": "gh release upload"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub Releases",
+          "kind": "scrive",
+          "data": "Draft made public with its notes",
+          "cite": ".github/workflows/release.yml:169",
+          "has": "gh api --method PATCH"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Release scripts",
+          "kind": "chiama",
+          "data": "Update manifest of a stable version",
+          "cite": ".github/workflows/release.yml:579",
+          "has": "pnpm updater"
+        },
+        {
+          "from": "Release scripts",
+          "to": "GitHub Releases",
+          "kind": "scrive",
+          "data": "update.json and its mirror copy",
+          "cite": "scripts/updater.mjs:328",
+          "has": "uploadReleaseAsset"
+        },
+        {
+          "from": "Github Actions",
+          "to": "WinGet",
+          "kind": "invia",
+          "data": "Version and installers",
+          "cite": ".github/workflows/release.yml:628",
+          "has": "winget-releaser"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Release scripts",
+          "kind": "chiama",
+          "data": "Announcement",
+          "cite": ".github/workflows/release.yml:723",
+          "has": "scripts/telegram.mjs"
+        },
+        {
+          "from": "Release scripts",
+          "to": "Telegram",
+          "kind": "invia",
+          "data": "Release message",
+          "cite": "scripts/telegram.mjs:114",
+          "has": "api.telegram.org"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Release scripts",
+          "kind": "chiama",
+          "data": "Update manifest of the variant with a fixed WebView2",
+          "cite": ".github/workflows/release.yml:607",
+          "has": "pnpm updater-fixed-webview2"
+        },
+        {
+          "from": "Release scripts",
+          "to": "GitHub Releases",
+          "kind": "scrive",
+          "data": "update-fixed-webview2.json and its mirror copy",
+          "cite": "scripts/updater-fixed-webview2.mjs:106",
+          "has": "uploadReleaseAsset"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Release scripts",
+          "kind": "chiama",
+          "data": "Pull request of the next development version, after a stable release",
+          "cite": ".github/workflows/release.yml:552",
+          "has": "release.mjs next-dev"
+        }
+      ]
+    },
+    {
+      "name": "Publish the automatic build",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "GitHub Releases",
+        "Sidecar and resource preparation",
+        "Release scripts",
+        "Telegram"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "orario",
+          "what": "At 10:00 and 22:00 UTC, or by hand. A scheduled run builds only when the app or its version has changed."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub Releases",
+          "what": "The autobuild pre-release holds the packages of the last commit."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "GitHub Releases",
+          "to": "Github Actions",
+          "kind": "legge",
+          "data": "Files of the last automatic build, to decide whether to build",
+          "cite": ".github/workflows/check-commit-needs-build.yml:118",
+          "has": "gh release view"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub Releases",
+          "kind": "scrive",
+          "data": "Pre-release and its notes",
+          "cite": ".github/workflows/autobuild.yml:111",
+          "has": "action-gh-release"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Sidecar and resource preparation",
+          "kind": "chiama",
+          "data": "Resources of the target",
+          "cite": ".github/workflows/autobuild.yml:191",
+          "has": "pnpm run prebuild"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub Releases",
+          "kind": "scrive",
+          "data": "Windows, macOS and Linux packages",
+          "cite": ".github/workflows/autobuild.yml:197",
+          "has": "tauri-apps/tauri-action"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub Releases",
+          "kind": "scrive",
+          "data": "Linux ARM packages",
+          "cite": ".github/workflows/autobuild.yml:344",
+          "has": "action-gh-release"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub Releases",
+          "kind": "scrive",
+          "data": "Installers with a fixed WebView2",
+          "cite": ".github/workflows/autobuild.yml:449",
+          "has": "softprops/action-gh-release"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub Releases",
+          "kind": "scrive",
+          "data": "Packages of the earlier versions deleted",
+          "cite": ".github/workflows/clean-old-assets.yml:185",
+          "has": "gh release delete-asset"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Release scripts",
+          "kind": "chiama",
+          "data": "Announcement",
+          "cite": ".github/workflows/autobuild.yml:544",
+          "has": "scripts/telegram.mjs"
+        },
+        {
+          "from": "Release scripts",
+          "to": "Telegram",
+          "kind": "invia",
+          "data": "Build message",
+          "cite": "scripts/telegram.mjs:114",
+          "has": "api.telegram.org"
+        }
+      ]
+    },
+    {
+      "name": "Prepare a release pull request",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Repository contributor",
+        "Github Actions",
+        "Release scripts"
+      ],
+      "entries": [
+        {
+          "node": "Repository contributor",
+          "kind": "evento del repository",
+          "what": "Starts the workflow with a channel, or edits the release pull request."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Github Actions",
+          "what": "A pull request with the version and the changelog waits for approval."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Repository contributor",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Channel and optional tag",
+          "cite": ".github/workflows/prepare-release.yml:7",
+          "has": "workflow_dispatch"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Release scripts",
+          "kind": "chiama",
+          "data": "Prepare, publish or next version command",
+          "cite": ".github/workflows/prepare-release.yml:79",
+          "has": "release.mjs \"$RELEASE_COMMAND\""
+        },
+        {
+          "from": "Release scripts",
+          "to": "Github Actions",
+          "kind": "scrive",
+          "data": "Branch of the version pull request",
+          "cite": "scripts-workflow/release.mjs:373",
+          "has": "api('git/refs'"
+        },
+        {
+          "from": "Release scripts",
+          "to": "Repository contributor",
+          "kind": "invia",
+          "data": "Version pull request to review",
+          "cite": "scripts-workflow/release.mjs:436",
+          "has": "api('pulls'"
+        },
+        {
+          "from": "Release scripts",
+          "to": "Repository contributor",
+          "kind": "invia",
+          "data": "Publication pull request to main, after the merge of the version",
+          "cite": "scripts-workflow/release.mjs:518",
+          "has": "api('pulls'"
+        }
+      ]
+    },
+    {
+      "name": "Check a pull request",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Repository contributor",
+        "Github Actions",
+        "Development and CI tasks"
+      ],
+      "entries": [
+        {
+          "node": "Repository contributor",
+          "kind": "evento del repository",
+          "what": "Opens or updates a pull request."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Development and CI tasks",
+          "what": "The checks pass or fail on the pull request."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Repository contributor",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Pull request",
+          "cite": ".github/workflows/frontend-check.yml:4",
+          "has": "pull_request"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Development and CI tasks",
+          "kind": "chiama",
+          "data": "Frontend tests",
+          "cite": ".github/workflows/frontend-check.yml:62",
+          "has": "pnpm test"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Development and CI tasks",
+          "kind": "chiama",
+          "data": "Clippy",
+          "cite": ".github/workflows/lint-clippy.yml:65",
+          "has": "cargo clippy-all"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Development and CI tasks",
+          "kind": "chiama",
+          "data": "Native tests on Windows",
+          "cite": ".github/workflows/lint-clippy.yml:70",
+          "has": "cargo test"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Development and CI tasks",
+          "kind": "chiama",
+          "data": "Generated bindings compared with the ones in the repository",
+          "cite": ".github/workflows/contract-parity.yml:80",
+          "has": "gen:contract --check"
+        }
+      ]
+    },
+    {
+      "name": "Review a pull request with AI",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Repository contributor",
+        "Github Actions",
+        "GitHub Copilot"
+      ],
+      "entries": [
+        {
+          "node": "Repository contributor",
+          "kind": "evento del repository",
+          "what": "An outside contributor opens or updates a pull request."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Github Actions",
+          "what": "The pull request gets a comment and risk labels."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Repository contributor",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Pull request",
+          "cite": ".github/workflows/pr-ownership-trigger.yml:5",
+          "has": "pull_request_target"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Dispatch of the review workflow",
+          "cite": ".github/workflows/pr-ownership-trigger.yml:24",
+          "has": "createWorkflowDispatch"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub Copilot",
+          "kind": "chiama",
+          "data": "Pull request context for the agent",
+          "cite": ".github/workflows/pr-ai-slop-review.lock.yml:1090",
+          "has": "run_awf_with_startup_retries"
+        }
+      ]
+    },
+    {
+      "name": "Repair a dependency update with AI",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Renovate",
+        "Github Actions",
+        "GitHub Copilot"
+      ],
+      "entries": [
+        {
+          "node": "Renovate",
+          "kind": "evento del repository",
+          "what": "Opens a pull request that updates a dependency."
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub Copilot",
+          "what": "One repair task is assigned for the pull request."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Renovate",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Pull request of the update",
+          "cite": ".github/workflows/renovate-assist.yml:23",
+          "has": "renovate[bot]"
+        },
+        {
+          "from": "Github Actions",
+          "to": "GitHub Copilot",
+          "kind": "invia",
+          "data": "Repair task with the failed checks",
+          "cite": ".github/workflows/renovate-assist.yml:54",
+          "has": "assignCopilot"
+        }
+      ]
+    },
+    {
+      "name": "Test the signature of an installer",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Repository contributor",
+        "Github Actions",
+        "SignPath"
+      ],
+      "entries": [
+        {
+          "node": "Repository contributor",
+          "kind": "evento del repository",
+          "what": "Starts the SignPath workflow by hand."
+        }
+      ],
+      "effects": [
+        {
+          "node": "SignPath",
+          "what": "Returns the installer signed with a test certificate."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Repository contributor",
+          "to": "Github Actions",
+          "kind": "attiva",
+          "data": "Manual start",
+          "cite": ".github/workflows/signpath-test.yml:4",
+          "has": "workflow_dispatch"
+        },
+        {
+          "from": "Github Actions",
+          "to": "SignPath",
+          "kind": "invia",
+          "data": "Unsigned installer",
+          "cite": ".github/workflows/signpath-test.yml:63",
+          "has": "signpath/github-action-submit-signing-request"
+        }
+      ]
+    },
+    {
+      "name": "Change the core mode",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "React webview",
+        "Tauri command bridge",
+        "Settings and profiles",
+        "Mihomo sidecar",
+        "Local configuration files"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Chooses rule, global or direct on the proxies or home page."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Mihomo sidecar",
+          "what": "The core routes the traffic with the chosen mode."
+        },
+        {
+          "node": "Local configuration files",
+          "what": "The mode is saved."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "React webview",
+          "kind": "attiva",
+          "data": "Chosen mode",
+          "cite": "src/pages/proxies.tsx:61",
+          "has": "patchClashMode(mode)"
+        },
+        {
+          "from": "React webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "patch_clash_mode",
+          "cite": "src/services/bindings.ts:59",
+          "has": "'patch_clash_mode'"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Settings and profiles",
+          "kind": "chiama",
+          "data": "Mode to apply",
+          "cite": "src-tauri/src/cmd/clash.rs:42",
+          "has": "feat::change_clash_mode(payload)"
+        },
+        {
+          "from": "Settings and profiles",
+          "to": "Mihomo sidecar",
+          "kind": "chiama",
+          "data": "Mode sent to the running core",
+          "cite": "src-tauri/src/feat/clash.rs:64",
+          "has": "patch_base_config"
+        },
+        {
+          "from": "Settings and profiles",
+          "to": "Local configuration files",
+          "kind": "scrive",
+          "data": "Mode in the core settings",
+          "cite": "src-tauri/src/feat/clash.rs:80",
+          "has": "save_config()"
+        },
+        {
+          "from": "Settings and profiles",
+          "to": "Mihomo sidecar",
+          "kind": "chiama",
+          "data": "Close of the open connections, when the setting asks for it",
+          "cite": "src-tauri/src/feat/clash.rs:47",
+          "has": "close_all_connections()"
+        }
+      ]
+    },
+    {
+      "name": "Switch the core in use",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Desktop user",
+        "React webview",
+        "Tauri command bridge",
+        "Core lifecycle",
+        "Local configuration files",
+        "Runtime configuration builder",
+        "Mihomo sidecar"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Chooses the stable or the alpha core in the settings."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Mihomo sidecar",
+          "what": "The chosen core runs."
+        },
+        {
+          "node": "Local configuration files",
+          "what": "The choice is saved."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "React webview",
+          "kind": "attiva",
+          "data": "Chosen core",
+          "cite": "src/components/setting/mods/clash-core-viewer.tsx:70",
+          "has": "changeClashCore(core)"
+        },
+        {
+          "from": "React webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "change_clash_core",
+          "cite": "src/services/bindings.ts:63",
+          "has": "'change_clash_core'"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Core lifecycle",
+          "kind": "chiama",
+          "data": "Name of the core",
+          "cite": "src-tauri/src/cmd/clash.rs:60",
+          "has": "change_core(&clash_core)"
+        },
+        {
+          "from": "Core lifecycle",
+          "to": "Local configuration files",
+          "kind": "scrive",
+          "data": "Settings with the core name",
+          "cite": "src-tauri/src/core/manager/lifecycle.rs:822",
+          "has": "save_file()"
+        },
+        {
+          "from": "Core lifecycle",
+          "to": "Runtime configuration builder",
+          "kind": "chiama",
+          "data": "Configuration checked with the new core",
+          "cite": "src-tauri/src/core/manager/lifecycle.rs:823",
+          "has": "update_config_checked()"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Core lifecycle",
+          "kind": "chiama",
+          "data": "Core restart",
+          "cite": "src-tauri/src/cmd/clash.rs:64",
+          "has": "restart_core()"
+        },
+        {
+          "from": "Core lifecycle",
+          "to": "Mihomo sidecar",
+          "kind": "attiva",
+          "data": "New core process, when the service does not run it",
+          "cite": "src-tauri/src/core/manager/state.rs:246",
+          "has": "command.spawn()"
+        }
+      ]
+    },
+    {
+      "name": "Edit a profile file",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop user",
+        "React webview",
+        "Tauri command bridge",
+        "Local configuration files",
+        "Runtime configuration builder",
+        "Core lifecycle",
+        "Mihomo sidecar",
+        "Automatic backup scheduler"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Saves the text of a profile, a merge file, a script, a rule, a proxy or a group."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Local configuration files",
+          "what": "The new text is kept only when it passes the check."
+        },
+        {
+          "node": "Mihomo sidecar",
+          "what": "The core runs the new configuration when the file belongs to the active profile."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "React webview",
+          "kind": "attiva",
+          "data": "Edited text",
+          "cite": "src/components/profile/profile-item.tsx:602",
+          "has": "saveProfileFile(uid!, currentValue)"
+        },
+        {
+          "from": "React webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "save_profile_file",
+          "cite": "src/services/bindings.ts:158",
+          "has": "'save_profile_file'"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Local configuration files",
+          "kind": "scrive",
+          "data": "New text of the file",
+          "cite": "src-tauri/src/cmd/save_profile.rs:73",
+          "has": "fs::write(&file_path, &file_data)"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Runtime configuration builder",
+          "kind": "chiama",
+          "data": "Check of the saved file",
+          "cite": "src-tauri/src/cmd/save_profile.rs:145",
+          "has": "validate_config_file_outcome"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Local configuration files",
+          "kind": "scrive",
+          "data": "Earlier text put back after a failed check",
+          "cite": "src-tauri/src/cmd/save_profile.rs:149",
+          "has": "restore_original"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Core lifecycle",
+          "kind": "chiama",
+          "data": "Apply the file when it changes the running configuration",
+          "cite": "src-tauri/src/cmd/save_profile.rs:169",
+          "has": "update_config_forced()"
+        },
+        {
+          "from": "Core lifecycle",
+          "to": "Mihomo sidecar",
+          "kind": "chiama",
+          "data": "Reload the checked configuration",
+          "cite": "src-tauri/src/core/manager/config.rs:467",
+          "has": "reload_config(true, path)"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Automatic backup scheduler",
+          "kind": "chiama",
+          "data": "Backup request after a change of the global merge file or script",
+          "cite": "src-tauri/src/cmd/save_profile.rs:89",
+          "has": "auto_backup::trigger_backup(trigger)"
+        }
+      ]
+    },
+    {
+      "name": "Act from the tray menu or a global shortcut",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Desktop user",
+        "Tray menu and global shortcuts",
+        "Settings and profiles",
+        "Mihomo sidecar",
+        "Core lifecycle",
+        "Window and lightweight mode",
+        "React webview"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "evento del sistema operativo",
+          "what": "Chooses an item of the tray menu or presses a registered shortcut."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Mihomo sidecar",
+          "what": "The mode, the node, the connections or the process of the core change."
+        },
+        {
+          "node": "React webview",
+          "what": "The window opens, closes or shows the new state."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "Tray menu and global shortcuts",
+          "kind": "attiva",
+          "data": "Item of the tray menu",
+          "cite": "src-tauri/src/core/tray/mod.rs:430",
+          "has": "tray.on_menu_event(on_menu_event)"
+        },
+        {
+          "from": "Desktop user",
+          "to": "Tray menu and global shortcuts",
+          "kind": "attiva",
+          "data": "Registered shortcut",
+          "cite": "src-tauri/src/core/hotkey.rs:251",
+          "has": "manager.on_shortcut"
+        },
+        {
+          "from": "Tray menu and global shortcuts",
+          "to": "Settings and profiles",
+          "kind": "chiama",
+          "data": "Mode of the core",
+          "cite": "src-tauri/src/core/tray/mod.rs:924",
+          "has": "feat::change_clash_mode"
+        },
+        {
+          "from": "Tray menu and global shortcuts",
+          "to": "Settings and profiles",
+          "kind": "chiama",
+          "data": "System proxy switch",
+          "cite": "src-tauri/src/core/tray/mod.rs:934",
+          "has": "feat::toggle_system_proxy()"
+        },
+        {
+          "from": "Tray menu and global shortcuts",
+          "to": "Settings and profiles",
+          "kind": "chiama",
+          "data": "TUN switch",
+          "cite": "src-tauri/src/core/tray/mod.rs:937",
+          "has": "feat::toggle_tun_mode"
+        },
+        {
+          "from": "Tray menu and global shortcuts",
+          "to": "Settings and profiles",
+          "kind": "chiama",
+          "data": "Node of a proxy group",
+          "cite": "src-tauri/src/core/tray/mod.rs:996",
+          "has": "feat::switch_proxy_node"
+        },
+        {
+          "from": "Tray menu and global shortcuts",
+          "to": "Mihomo sidecar",
+          "kind": "chiama",
+          "data": "Close of all the connections",
+          "cite": "src-tauri/src/core/tray/mod.rs:940",
+          "has": "close_all_connections()"
+        },
+        {
+          "from": "Tray menu and global shortcuts",
+          "to": "Core lifecycle",
+          "kind": "chiama",
+          "data": "Core restart",
+          "cite": "src-tauri/src/core/tray/mod.rs:968",
+          "has": "feat::restart_clash_core()"
+        },
+        {
+          "from": "Tray menu and global shortcuts",
+          "to": "Core lifecycle",
+          "kind": "chiama",
+          "data": "Active profile applied again, by shortcut",
+          "cite": "src-tauri/src/core/hotkey.rs:168",
+          "has": "feat::enhance_profiles()"
+        },
+        {
+          "from": "Tray menu and global shortcuts",
+          "to": "Window and lightweight mode",
+          "kind": "chiama",
+          "data": "Main window shown again",
+          "cite": "src-tauri/src/core/tray/mod.rs:930",
+          "has": "WindowManager::show_main_window()"
+        },
+        {
+          "from": "Tray menu and global shortcuts",
+          "to": "Window and lightweight mode",
+          "kind": "chiama",
+          "data": "Quit",
+          "cite": "src-tauri/src/core/tray/mod.rs:978",
+          "has": "feat::quit()"
+        },
+        {
+          "from": "Settings and profiles",
+          "to": "Mihomo sidecar",
+          "kind": "chiama",
+          "data": "Mode sent to the running core",
+          "cite": "src-tauri/src/feat/clash.rs:64",
+          "has": "patch_base_config"
+        },
+        {
+          "from": "Window and lightweight mode",
+          "to": "React webview",
+          "kind": "attiva",
+          "data": "Main window destroyed on the way to lightweight mode",
+          "cite": "src-tauri/src/core/lightweight.rs:179",
+          "has": "destroy_main_window"
+        }
+      ]
+    },
+    {
+      "name": "Keep the DNS of macOS inside TUN",
+      "area": "funzioni principali",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Core lifecycle",
+        "System DNS control",
+        "Local configuration files",
+        "macOS DNS settings",
+        "Window and lightweight mode"
+      ],
+      "entries": [
+        {
+          "node": "Core lifecycle",
+          "kind": "cambio di un dato",
+          "what": "The core becomes ready, stops or gets a new configuration on macOS."
+        }
+      ],
+      "effects": [
+        {
+          "node": "macOS DNS settings",
+          "what": "The system asks placeholder servers that TUN answers, and gets its own servers back when the core stops or the application quits."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Core lifecycle",
+          "to": "System DNS control",
+          "kind": "chiama",
+          "data": "State of the core and of TUN",
+          "cite": "src-tauri/src/core/manager/lifecycle.rs:553",
+          "has": "sync_public_dns()"
+        },
+        {
+          "from": "System DNS control",
+          "to": "Local configuration files",
+          "kind": "scrive",
+          "data": "DNS servers in use, saved for the network service",
+          "cite": "scripts/set_dns.sh:88",
+          "has": ">\".original_dns/.$service_id\""
+        },
+        {
+          "from": "System DNS control",
+          "to": "macOS DNS settings",
+          "kind": "scrive",
+          "data": "Placeholder DNS servers",
+          "cite": "scripts/set_dns.sh:107",
+          "has": "networksetup -setdnsservers"
+        },
+        {
+          "from": "Window and lightweight mode",
+          "to": "System DNS control",
+          "kind": "chiama",
+          "data": "Restore at quit",
+          "cite": "src-tauri/src/feat/window.rs:105",
+          "has": "restore_public_dns()"
+        },
+        {
+          "from": "Local configuration files",
+          "to": "System DNS control",
+          "kind": "legge",
+          "data": "Saved DNS servers",
+          "cite": "scripts/unset_dns.sh:58",
+          "has": "cat \"$backup\""
+        },
+        {
+          "from": "System DNS control",
+          "to": "macOS DNS settings",
+          "kind": "scrive",
+          "data": "Original DNS servers",
+          "cite": "scripts/unset_dns.sh:66",
+          "has": "networksetup -setdnsservers"
+        }
+      ]
+    },
+    {
+      "name": "Follow a network change on macOS",
+      "area": "funzioni principali",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "System proxy control",
+        "Core lifecycle",
+        "Operating system proxy settings",
+        "Clash Verge service",
+        "System DNS control",
+        "macOS DNS settings"
+      ],
+      "entries": [
+        {
+          "node": "System proxy control",
+          "kind": "evento del sistema operativo",
+          "what": "The primary network service of macOS appears or changes."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Operating system proxy settings",
+          "what": "The proxy settings of the application are on the new network service."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "System proxy control",
+          "to": "Core lifecycle",
+          "kind": "chiama",
+          "data": "Proxy to write again while the setting is on",
+          "cite": "src-tauri/src/core/network_watch.rs:75",
+          "has": "apply_proxy_after_start()"
+        },
+        {
+          "from": "Core lifecycle",
+          "to": "System proxy control",
+          "kind": "chiama",
+          "data": "Proxy applied once the core is ready",
+          "cite": "src-tauri/src/core/manager/lifecycle.rs:578",
+          "has": "proxy_control::apply()"
+        },
+        {
+          "from": "System proxy control",
+          "to": "Operating system proxy settings",
+          "kind": "scrive",
+          "data": "Manual proxy of the new network service",
+          "cite": "src-tauri/src/core/sysopt.rs:464",
+          "has": "sys.set_system_proxy()"
+        },
+        {
+          "from": "System proxy control",
+          "to": "Clash Verge service",
+          "kind": "chiama",
+          "data": "Proxy written through the service when it runs the core",
+          "cite": "src-tauri/src/core/proxy_control.rs:524",
+          "has": "set_system_proxy_by_service"
+        },
+        {
+          "from": "System proxy control",
+          "to": "System DNS control",
+          "kind": "chiama",
+          "data": "Only the DNS while the system proxy is off",
+          "cite": "src-tauri/src/core/network_watch.rs:64",
+          "has": "sync_public_dns()"
+        },
+        {
+          "from": "System DNS control",
+          "to": "macOS DNS settings",
+          "kind": "scrive",
+          "data": "Placeholder DNS servers of the new network service",
+          "cite": "scripts/set_dns.sh:107",
+          "has": "networksetup -setdnsservers"
+        }
+      ]
+    },
+    {
+      "name": "Recover from the loss of the service",
+      "area": "funzioni principali",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Service management",
+        "Clash Verge service",
+        "Mihomo sidecar",
+        "System proxy control",
+        "Operating system proxy settings",
+        "Core lifecycle",
+        "React webview"
+      ],
+      "entries": [
+        {
+          "node": "Service management",
+          "kind": "orario",
+          "what": "Every 5 seconds while the service runs the core."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Operating system proxy settings",
+          "what": "The proxy of the application is removed when the service no longer holds the core."
+        },
+        {
+          "node": "React webview",
+          "what": "A message says that the core stopped."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Service management",
+          "to": "Clash Verge service",
+          "kind": "chiama",
+          "data": "Status of the owner session",
+          "cite": "src-tauri/src/core/service.rs:1576",
+          "has": "get_status(&credentials)"
+        },
+        {
+          "from": "Service management",
+          "to": "Mihomo sidecar",
+          "kind": "chiama",
+          "data": "Version request that tells a silent service from a stopped core",
+          "cite": "src-tauri/src/core/service.rs:1541",
+          "has": "get_version()"
+        },
+        {
+          "from": "Service management",
+          "to": "System proxy control",
+          "kind": "chiama",
+          "data": "Guard stopped",
+          "cite": "src-tauri/src/core/service.rs:1686",
+          "has": "proxy_control::stop_guard()"
+        },
+        {
+          "from": "Service management",
+          "to": "System proxy control",
+          "kind": "chiama",
+          "data": "System proxy removed, with three attempts",
+          "cite": "src-tauri/src/core/service.rs:1710",
+          "has": "proxy_control::clear()"
+        },
+        {
+          "from": "System proxy control",
+          "to": "Operating system proxy settings",
+          "kind": "scrive",
+          "data": "Proxy off",
+          "cite": "src-tauri/src/core/sysopt.rs:534",
+          "has": "disable_all_proxies"
+        },
+        {
+          "from": "Service management",
+          "to": "Core lifecycle",
+          "kind": "chiama",
+          "data": "Core marked as stopped",
+          "cite": "src-tauri/src/core/service.rs:1693",
+          "has": "core_stopped()"
+        },
+        {
+          "from": "Service management",
+          "to": "React webview",
+          "kind": "invia",
+          "data": "Core stopped notice",
+          "cite": "src-tauri/src/core/service.rs:1570",
+          "has": "NoticeStatus::CoreStartError"
+        }
+      ]
+    },
+    {
+      "name": "Remove the privileged service",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "Desktop user",
+        "React webview",
+        "Tauri command bridge",
+        "Core lifecycle",
+        "Service management",
+        "Clash Verge service",
+        "Mihomo sidecar"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Chooses to uninstall the service."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Clash Verge service",
+          "what": "The service is removed."
+        },
+        {
+          "node": "Mihomo sidecar",
+          "what": "The core runs again as a child process of the application."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "React webview",
+          "kind": "attiva",
+          "data": "Removal request",
+          "cite": "src/hooks/use-service-uninstaller.ts:16",
+          "has": "uninstallService()"
+        },
+        {
+          "from": "React webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "uninstall_service",
+          "cite": "src/services/bindings.ts:49",
+          "has": "'uninstall_service'"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Core lifecycle",
+          "kind": "chiama",
+          "data": "Removal, then start as a child process",
+          "cite": "src-tauri/src/cmd/service.rs:93",
+          "has": "uninstall_service_and_start_sidecar()"
+        },
+        {
+          "from": "Core lifecycle",
+          "to": "Service management",
+          "kind": "chiama",
+          "data": "Uninstall operation, after the core is stopped",
+          "cite": "src-tauri/src/core/manager/lifecycle.rs:470",
+          "has": "ServiceStatus::UninstallRequired"
+        },
+        {
+          "from": "Service management",
+          "to": "Clash Verge service",
+          "kind": "chiama",
+          "data": "Uninstaller run with administrator rights",
+          "cite": "src-tauri/src/core/service.rs:518",
+          "has": "osascript"
+        },
+        {
+          "from": "Core lifecycle",
+          "to": "Mihomo sidecar",
+          "kind": "attiva",
+          "data": "Core started as a child process",
+          "cite": "src-tauri/src/core/manager/state.rs:246",
+          "has": "command.spawn()"
+        }
+      ]
+    },
+    {
+      "name": "Update a proxy or rule provider",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "React webview",
+        "Mihomo sidecar",
+        "Tauri command bridge",
+        "Service management"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Updates one provider or all of them on the proxies or rules page."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Mihomo sidecar",
+          "what": "The core holds the new nodes or rules of the provider."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "React webview",
+          "kind": "attiva",
+          "data": "Provider to update",
+          "cite": "src/components/proxy/provider-button.tsx:57",
+          "has": "updateProvider"
+        },
+        {
+          "from": "React webview",
+          "to": "Mihomo sidecar",
+          "kind": "chiama",
+          "data": "Proxy provider",
+          "cite": "src/components/proxy/provider-button.tsx:61",
+          "has": "updateProxyProvider(name)"
+        },
+        {
+          "from": "React webview",
+          "to": "Mihomo sidecar",
+          "kind": "chiama",
+          "data": "Rule provider",
+          "cite": "src/components/rule/provider-button.tsx:59",
+          "has": "updateRuleProvider(name)"
+        },
+        {
+          "from": "React webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "sync_runtime_providers",
+          "cite": "src/services/bindings.ts:54",
+          "has": "'sync_runtime_providers'"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Service management",
+          "kind": "chiama",
+          "data": "Provider files of the core that the service runs",
+          "cite": "src-tauri/src/cmd/service.rs:153",
+          "has": "request_runtime_provider_sync"
+        }
+      ]
+    },
+    {
+      "name": "Open a web dashboard of the core",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Desktop user",
+        "React webview",
+        "Web dashboards of the core"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Opens an address of the web dashboard list."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Web dashboards of the core",
+          "what": "The browser opens the dashboard with the address, the port and the secret of the core controller."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "React webview",
+          "kind": "attiva",
+          "data": "Chosen dashboard",
+          "cite": "src/components/setting/mods/web-ui-item.tsx:137",
+          "has": "onOpenUrl?.(value)"
+        },
+        {
+          "from": "React webview",
+          "to": "React webview",
+          "kind": "trasforma",
+          "data": "Address completed with the host, the port and the secret",
+          "cite": "src/components/setting/mods/web-ui-viewer.tsx:98",
+          "has": "%secret"
+        },
+        {
+          "from": "React webview",
+          "to": "Web dashboards of the core",
+          "kind": "invia",
+          "data": "Completed address, opened in the browser",
+          "cite": "src/components/setting/mods/web-ui-viewer.tsx:103",
+          "has": "openExternalUrl(url)"
+        }
+      ]
+    },
+    {
+      "name": "Create a local backup",
+      "area": "dati dell'utente",
+      "types": [
+        "funzionale",
+        "dati"
+      ],
+      "nodes": [
+        "Desktop user",
+        "React webview",
+        "Tauri command bridge",
+        "Backup operations",
+        "Local configuration files",
+        "Local backup archives"
+      ],
+      "entries": [
+        {
+          "node": "Desktop user",
+          "kind": "controllo dell'interfaccia",
+          "what": "Asks for a local backup in the settings."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Local backup archives",
+          "what": "A new backup archive is in the local folder."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Desktop user",
+          "to": "React webview",
+          "kind": "attiva",
+          "data": "Backup request",
+          "cite": "src/components/setting/mods/backup-viewer.tsx:87",
+          "has": "createLocalBackup()"
+        },
+        {
+          "from": "React webview",
+          "to": "Tauri command bridge",
+          "kind": "chiama",
+          "data": "create_local_backup",
+          "cite": "src/services/bindings.ts:161",
+          "has": "'create_local_backup'"
+        },
+        {
+          "from": "Tauri command bridge",
+          "to": "Backup operations",
+          "kind": "chiama",
+          "data": "Create the archive",
+          "cite": "src-tauri/src/cmd/backup.rs:9",
+          "has": "feat::create_local_backup()"
+        },
+        {
+          "from": "Local configuration files",
+          "to": "Backup operations",
+          "kind": "legge",
+          "data": "Settings and profile files to archive",
+          "cite": "src-tauri/src/core/backup.rs:282",
+          "has": "fs::read_dir(dirs::app_profiles_dir()?"
+        },
+        {
+          "from": "Backup operations",
+          "to": "Local backup archives",
+          "kind": "scrive",
+          "data": "Local ZIP archive",
+          "cite": "src-tauri/src/feat/backup.rs:203",
+          "has": "move_file(temp_file_path.clone(), target_path.clone())"
+        }
+      ]
+    },
+    {
+      "name": "Propose the new Mihomo version in the changelog",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Release scripts",
+        "GitHub Releases",
+        "Repository contributor"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "orario",
+          "what": "Every Monday at 03:30 UTC, or by hand."
+        }
+      ],
+      "effects": [
+        {
+          "node": "Repository contributor",
+          "what": "A pull request that changes only the Mihomo line of the changelog enters the merge queue."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Release scripts",
+          "kind": "chiama",
+          "data": "Changelog update",
+          "cite": ".github/workflows/sync-mihomo-changelog.yml:43",
+          "has": "scripts/sync-mihomo-version.mjs"
+        },
+        {
+          "from": "GitHub Releases",
+          "to": "Release scripts",
+          "kind": "legge",
+          "data": "Latest stable version of the core",
+          "cite": "scripts/sync-mihomo-version.mjs:18",
+          "has": "version.txt"
+        },
+        {
+          "from": "Release scripts",
+          "to": "Release scripts",
+          "kind": "trasforma",
+          "data": "Version line of the changelog",
+          "cite": "scripts/sync-mihomo-version.mjs:82",
+          "has": "writeFileSync(values.file"
+        },
+        {
+          "from": "Github Actions",
+          "to": "Repository contributor",
+          "kind": "invia",
+          "data": "Labelled pull request",
+          "cite": ".github/workflows/sync-mihomo-changelog.yml:83",
+          "has": "github.rest.pulls.create"
+        }
+      ]
+    },
+    {
+      "name": "Run a configured startup script",
+      "area": "funzioni principali",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Tauri desktop application",
+        "Settings and profiles"
+      ],
+      "entries": [
+        {
+          "node": "Tauri desktop application",
+          "kind": "avvio di un processo",
+          "what": "Initialize the optional startup script after application startup."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Tauri desktop application",
+          "to": "Tauri desktop application",
+          "kind": "trasforma",
+          "data": "Invoke startup script initialization.",
+          "cite": "src-tauri/src/utils/resolve/mod.rs:136",
+          "has": "init::startup_script().await"
+        },
+        {
+          "from": "Settings and profiles",
+          "to": "Tauri desktop application",
+          "kind": "legge",
+          "data": "Read the configured script path, returning early if it is empty.",
+          "cite": "src-tauri/src/utils/init.rs:601",
+          "has": "verge.startup_script.clone()"
+        },
+        {
+          "from": "Tauri desktop application",
+          "to": "Tauri desktop application",
+          "kind": "trasforma",
+          "data": "After validating the extension and existence, wait for the command output in the script directory.",
+          "cite": "src-tauri/src/utils/init.rs:629",
+          "has": ".output()"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Tauri desktop application",
+          "what": "The configured command finishes or the initialization helper logs the failure. Unsupported and missing scripts are rejected before execution."
         }
       ]
     }
@@ -1051,8 +5027,12 @@
       "why": "Only source contracts and declared commands are checked; platform execution is not measured."
     },
     {
-      "what": "Other availability probes and live results",
-      "why": "The service checks are representative. The region, network responses and availability depend on the selected proxy at runtime."
+      "what": "Live results of the service checks",
+      "why": "All thirteen checks are represented. The region, the answers and the availability depend on the selected proxy at runtime."
+    },
+    {
+      "what": "Settings without a flow of their own",
+      "why": "TUN mode, start with the system, theme, custom icons and proxy chains use the same path as the system proxy switch: patch_verge_config or a runtime patch, then the effect list in src-tauri/src/feat/executor.rs:51-91. The creation, order and removal of single profiles only change the profile list, as in the flow that imports a subscription."
     }
   ]
 }

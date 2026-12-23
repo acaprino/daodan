@@ -3,7 +3,7 @@
   "root": "stack-ctfd-485d59e7",
   "scope": "sistema",
   "commit": "485d59e7bff790424f093be80ea9f6031b631f2d",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "CTFd",
@@ -68,6 +68,22 @@
       ]
     },
     {
+      "name": "Operator",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "README.md:53",
+        "CTFd/cli/__init__.py:40"
+      ],
+      "what": "The person who hosts the server: starts the containers and runs the commands and scripts beside it.",
+      "proof": [
+        {
+          "at": "README.md:53",
+          "has": "docker compose up"
+        }
+      ]
+    },
+    {
       "name": "Browser",
       "type": "dispositivo",
       "position": "external",
@@ -80,6 +96,25 @@
         {
           "at": "CTFd/themes/core/templates/base.html:6",
           "has": "name=\"viewport\""
+        }
+      ]
+    },
+    {
+      "name": "API client",
+      "type": "applicazione",
+      "position": "external",
+      "evidence": [
+        "CTFd/utils/initialization/__init__.py:366",
+        "CTFd/utils/git/provider.py:35"
+      ],
+      "family": "piattaforma di integrazione",
+      "role": "client of the REST API on behalf of a user",
+      "mode": "HTTP requests with an access token in the Authorization header",
+      "what": "A program outside the project, such as ctfcli or a script, that calls the REST API with an access token.",
+      "proof": [
+        {
+          "at": "CTFd/utils/initialization/__init__.py:384",
+          "has": "Invalid authorization header"
         }
       ]
     },
@@ -341,6 +376,82 @@
         {
           "at": "CTFd/utils/updates/__init__.py:59",
           "has": "https://versioning.ctfd.io/check"
+        }
+      ]
+    },
+    {
+      "name": "CTFd newsletter",
+      "type": "servizio o API",
+      "position": "external",
+      "evidence": [
+        "CTFd/themes/core/assets/js/setup.js:280",
+        "CTFd/themes/core/templates/setup.html:231"
+      ],
+      "family": "provider",
+      "role": "subscription of the setup administrator to the vendor's newsletter",
+      "mode": "script request from the browser when the setup form is submitted with the box checked",
+      "what": "The mailing list service of ctfd.io, called by the setup page and never by the server.",
+      "proof": [
+        {
+          "at": "CTFd/themes/core/assets/js/setup.js:280",
+          "has": "newsletters.ctfd.io"
+        }
+      ]
+    },
+    {
+      "name": "X",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "twitter",
+      "evidence": [
+        "CTFd/themes/core/templates/challenge.html:222"
+      ],
+      "family": "piattaforma di integrazione",
+      "role": "social network where a player shares a solve",
+      "mode": "link opened in a new browser window with the address to share",
+      "what": "Opened by its share button in the challenge window; the server never calls it.",
+      "proof": [
+        {
+          "at": "CTFd/themes/core/templates/challenge.html:222",
+          "has": "twitter.com/intent/tweet"
+        }
+      ]
+    },
+    {
+      "name": "Facebook",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "facebook",
+      "evidence": [
+        "CTFd/themes/core/templates/challenge.html:225"
+      ],
+      "family": "piattaforma di integrazione",
+      "role": "social network where a player shares a solve",
+      "mode": "link opened in a new browser window with the address to share",
+      "what": "Opened by its share button in the challenge window; the server never calls it.",
+      "proof": [
+        {
+          "at": "CTFd/themes/core/templates/challenge.html:225",
+          "has": "facebook.com/sharer"
+        }
+      ]
+    },
+    {
+      "name": "Linkedin",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "linkedin",
+      "evidence": [
+        "CTFd/themes/core/templates/challenge.html:228"
+      ],
+      "family": "piattaforma di integrazione",
+      "role": "social network where a player shares a solve",
+      "mode": "link opened in a new browser window with the address to share",
+      "what": "Opened by its share button in the challenge window; the server never calls it.",
+      "proof": [
+        {
+          "at": "CTFd/themes/core/templates/challenge.html:228",
+          "has": "linkedin.com/shareArticle"
         }
       ]
     },
@@ -1112,7 +1223,7 @@
         "CTFd/errors.py",
         "CTFd/themes/core/templates/errors"
       ],
-      "what": "The pages for the 401, 403, 404, 429, 500 and 502 answers.",
+      "what": "The pages for the 401, 403, 404, 500 and 502 answers; a 429 template exists, but no handler of the server is registered for it.",
       "proof": [
         {
           "at": "CTFd/errors.py:15",
@@ -3271,6 +3382,58 @@
       ]
     },
     {
+      "name": "Sign-out",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Participant",
+        "Login",
+        "Sessions and access control",
+        "Cache"
+      ],
+      "entries": [
+        {
+          "node": "Login",
+          "kind": "controllo dell'interfaccia",
+          "what": "the logout icon of the navigation bar opens GET /logout"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Sessions and access control",
+          "what": "the session is gone from the cache and from the browser"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Participant",
+          "to": "Login",
+          "data": "click on the logout icon",
+          "kind": "attiva",
+          "cite": "CTFd/themes/core/templates/components/navbar.html:135",
+          "has": "auth.logout"
+        },
+        {
+          "from": "Login",
+          "to": "Sessions and access control",
+          "data": "end of the session",
+          "kind": "chiama",
+          "cite": "CTFd/auth.py:679",
+          "has": "logout_user()"
+        },
+        {
+          "from": "Sessions and access control",
+          "to": "Cache",
+          "data": "removal of the stored session",
+          "kind": "scrive",
+          "cite": "CTFd/utils/sessions/__init__.py:97",
+          "has": "cache.delete("
+        }
+      ]
+    },
+    {
       "name": "Email address confirmation",
       "area": "accesso e identità",
       "types": [
@@ -3570,7 +3733,7 @@
         {
           "node": "Sessions and access control",
           "kind": "rotta",
-          "what": "any request of a user an administrator marked to change the password"
+          "what": "any request of a user an administrator marked to change the password except for views.themes, views.themes_beta, auth.logout and auth.reset_password."
         }
       ],
       "effects": [
@@ -3619,6 +3782,258 @@
           "kind": "scrive",
           "cite": "CTFd/auth.py:172",
           "has": "user.change_password = False"
+        }
+      ]
+    },
+    {
+      "name": "Checks before each request",
+      "area": "accesso e identità",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Configuration",
+        "Sessions and access control",
+        "Setup",
+        "Cache",
+        "User",
+        "Team",
+        "Error pages"
+      ],
+      "entries": [
+        {
+          "node": "Sessions and access control",
+          "kind": "rotta",
+          "what": "any request, before its route runs"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Sessions and access control",
+          "what": "the request goes on only when the competition is set up, its user is not banned and its CSRF nonce is right"
+        },
+        {
+          "node": "Error pages",
+          "what": "a refused page shows the 403 answer"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Configuration",
+          "to": "Sessions and access control",
+          "data": "setup mark of the competition",
+          "kind": "legge",
+          "cite": "CTFd/utils/initialization/__init__.py:233",
+          "has": "is_setup() is False"
+        },
+        {
+          "from": "Sessions and access control",
+          "to": "Setup",
+          "data": "redirect while the competition is not set up",
+          "kind": "attiva",
+          "cite": "CTFd/utils/initialization/__init__.py:250",
+          "has": "url_for(\"views.setup\")"
+        },
+        {
+          "from": "Cache",
+          "to": "Sessions and access control",
+          "data": "session with its CSRF nonce",
+          "kind": "legge",
+          "cite": "CTFd/utils/sessions/__init__.py:82",
+          "has": "cache.get(self.key_prefix + sid)"
+        },
+        {
+          "from": "User",
+          "to": "Sessions and access control",
+          "data": "ban mark of the user",
+          "kind": "legge",
+          "cite": "CTFd/utils/initialization/__init__.py:316",
+          "has": "user.banned"
+        },
+        {
+          "from": "Team",
+          "to": "Sessions and access control",
+          "data": "ban mark of the team",
+          "kind": "legge",
+          "cite": "CTFd/utils/initialization/__init__.py:324",
+          "has": "team.banned"
+        },
+        {
+          "from": "Sessions and access control",
+          "to": "Error pages",
+          "data": "refusal of a banned account",
+          "kind": "chiama",
+          "cite": "CTFd/utils/initialization/__init__.py:319",
+          "has": "errors/403.html"
+        },
+        {
+          "from": "Sessions and access control",
+          "to": "Error pages",
+          "data": "refusal of a changing request without the right nonce",
+          "kind": "chiama",
+          "cite": "CTFd/utils/initialization/__init__.py:428",
+          "has": "abort(403)"
+        }
+      ]
+    },
+    {
+      "name": "Page access by role, visibility and competition time",
+      "area": "accesso e identità",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Configuration",
+        "Sessions and access control",
+        "Login",
+        "Email confirmation",
+        "Teams",
+        "Error pages"
+      ],
+      "entries": [
+        {
+          "node": "Sessions and access control",
+          "kind": "rotta",
+          "what": "a request to a route that asks for a session, an administrator, a team, a confirmed address, a visible section or an open competition"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Login",
+          "what": "whoever has no session, or is not an administrator on an admin page, is sent to sign in and back"
+        },
+        {
+          "node": "Error pages",
+          "what": "outside the competition time, or on hidden scores, the 403 page is shown"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Configuration",
+          "to": "Sessions and access control",
+          "data": "visibility of the scores, the challenges, the accounts and the registration",
+          "kind": "legge",
+          "cite": "CTFd/utils/decorators/visibility.py:19",
+          "has": "get_config(ConfigTypes.SCORE_VISIBILITY)"
+        },
+        {
+          "from": "Configuration",
+          "to": "Sessions and access control",
+          "data": "start, end and access after the end",
+          "kind": "legge",
+          "cite": "CTFd/utils/decorators/__init__.py:23",
+          "has": "ctftime()"
+        },
+        {
+          "from": "Sessions and access control",
+          "to": "Login",
+          "data": "redirect of a visitor without a session",
+          "kind": "attiva",
+          "cite": "CTFd/utils/decorators/__init__.py:100",
+          "has": "url_for(\"auth.login\""
+        },
+        {
+          "from": "Sessions and access control",
+          "to": "Login",
+          "data": "redirect of whoever is not an administrator on an admin route",
+          "kind": "attiva",
+          "cite": "CTFd/utils/decorators/__init__.py:140",
+          "has": "url_for(\"auth.login\""
+        },
+        {
+          "from": "Sessions and access control",
+          "to": "Email confirmation",
+          "data": "redirect of a player whose address is not confirmed, when it is required",
+          "kind": "attiva",
+          "cite": "CTFd/utils/decorators/__init__.py:79",
+          "has": "url_for(\"auth.confirm\")"
+        },
+        {
+          "from": "Sessions and access control",
+          "to": "Teams",
+          "data": "redirect of a player without a team, in teams mode",
+          "kind": "attiva",
+          "cite": "CTFd/utils/decorators/__init__.py:154",
+          "has": "url_for(\"teams.private\""
+        },
+        {
+          "from": "Sessions and access control",
+          "to": "Error pages",
+          "data": "refusal before the start or after the end",
+          "kind": "chiama",
+          "cite": "CTFd/utils/decorators/__init__.py:41",
+          "has": "abort(403, description=error)"
+        },
+        {
+          "from": "Sessions and access control",
+          "to": "Error pages",
+          "data": "refusal of hidden scores",
+          "kind": "chiama",
+          "cite": "CTFd/utils/decorators/visibility.py:41",
+          "has": "errors/403.html"
+        }
+      ]
+    },
+    {
+      "name": "Request rate limit",
+      "area": "accesso e identità",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Login",
+        "Sessions and access control",
+        "Cache"
+      ],
+      "entries": [
+        {
+          "node": "Login",
+          "kind": "rotta",
+          "what": "POST /login; the same limit guards the registration, confirmation, reset, OAuth return, team join, admin mail, export and event routes"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Cache",
+          "what": "the count of the address on the route is kept for the interval"
+        },
+        {
+          "node": "Login",
+          "what": "over the limit the answer is 429"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Login",
+          "to": "Sessions and access control",
+          "data": "method and limit of the route",
+          "kind": "chiama",
+          "cite": "CTFd/auth.py:441",
+          "has": "@ratelimit_from_config("
+        },
+        {
+          "from": "Cache",
+          "to": "Sessions and access control",
+          "data": "requests of the address on the route",
+          "kind": "legge",
+          "cite": "CTFd/utils/decorators/__init__.py:171",
+          "has": "cache.get(key)"
+        },
+        {
+          "from": "Sessions and access control",
+          "to": "Cache",
+          "data": "the count, one higher",
+          "kind": "scrive",
+          "cite": "CTFd/utils/decorators/__init__.py:190",
+          "has": "cache.set(key, int(current) + 1"
+        },
+        {
+          "from": "Sessions and access control",
+          "to": "Login",
+          "data": "429 answer when the limit is passed",
+          "kind": "trasferisce",
+          "cite": "CTFd/utils/decorators/__init__.py:184",
+          "has": "resp.status_code = 429"
         }
       ]
     },
@@ -3773,7 +4188,9 @@
         "Settings",
         "Tokens API",
         "Sessions and access control",
-        "Token"
+        "Token",
+        "API client",
+        "Configuration"
       ],
       "entries": [
         {
@@ -3827,12 +4244,80 @@
           "has": "token = UserTokens("
         },
         {
+          "from": "API client",
+          "to": "Sessions and access control",
+          "data": "Authorization header with the token",
+          "kind": "chiama",
+          "cite": "CTFd/utils/initialization/__init__.py:378",
+          "has": "lookup_user_token(token)"
+        },
+        {
           "from": "Token",
           "to": "Sessions and access control",
           "data": "token of an Authorization header",
           "kind": "legge",
           "cite": "CTFd/utils/security/auth.py:93",
           "has": "UserTokens.query.filter_by(value=token)"
+        },
+        {
+          "from": "Configuration",
+          "to": "Sessions and access control",
+          "data": "preset token of the server configuration, which signs in the preset administrator",
+          "kind": "legge",
+          "cite": "CTFd/utils/security/auth.py:88",
+          "has": "get_app_config(\"PRESET_ADMIN_TOKEN\")"
+        }
+      ]
+    },
+    {
+      "name": "Access token revocation",
+      "area": "accesso e identità",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Participant",
+        "Settings",
+        "Tokens API",
+        "Token"
+      ],
+      "entries": [
+        {
+          "node": "Settings",
+          "kind": "controllo dell'interfaccia",
+          "what": "the deletion of a token of the list is confirmed (DELETE /api/v1/tokens/<id>)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Token",
+          "what": "a request with that token is refused"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Participant",
+          "to": "Settings",
+          "data": "confirmation to delete a token",
+          "kind": "attiva",
+          "cite": "CTFd/themes/core/templates/settings.html:213",
+          "has": "deleteSelectedToken()"
+        },
+        {
+          "from": "Settings",
+          "to": "Tokens API",
+          "data": "token to delete",
+          "kind": "chiama",
+          "cite": "CTFd/themes/core/assets/js/settings.js:91",
+          "has": "CTFd.pages.settings.deleteToken("
+        },
+        {
+          "from": "Tokens API",
+          "to": "Token",
+          "data": "deletion of the token, by its owner or an administrator",
+          "kind": "scrive",
+          "cite": "CTFd/api/v1/tokens.py:151",
+          "has": "db.session.delete(token)"
         }
       ]
     },
@@ -4067,6 +4552,38 @@
           "kind": "scrive",
           "cite": "CTFd/api/v1/challenges.py:930",
           "has": "clear_standings()"
+        },
+        {
+          "from": "Challenges API",
+          "to": "Cache",
+          "data": "lock that keeps one submission at a time for the account and the challenge",
+          "kind": "scrive",
+          "cite": "CTFd/api/v1/challenges.py:777",
+          "has": "cache.add("
+        },
+        {
+          "from": "Challenges API",
+          "to": "Challenge types",
+          "data": "attempt refused because it exceeds the rate or the allowed tries",
+          "kind": "chiama",
+          "cite": "CTFd/api/v1/challenges.py:855",
+          "has": "chal_class.ratelimited("
+        },
+        {
+          "from": "Challenge types",
+          "to": "Submission",
+          "data": "rate-limited attempt",
+          "kind": "scrive",
+          "cite": "CTFd/plugins/challenges/__init__.py:262",
+          "has": "Ratelimiteds("
+        },
+        {
+          "from": "Challenge types",
+          "to": "Submission",
+          "data": "partial answer",
+          "kind": "scrive",
+          "cite": "CTFd/plugins/challenges/__init__.py:248",
+          "has": "Partials("
         }
       ]
     },
@@ -4236,7 +4753,10 @@
         "Visitor",
         "Submission",
         "Upload storage",
-        "Temporary folder"
+        "Temporary folder",
+        "X",
+        "Facebook",
+        "Linkedin"
       ],
       "entries": [
         {
@@ -4316,6 +4836,30 @@
           "kind": "scrive",
           "cite": "CTFd/utils/social/__init__.py:205",
           "has": "img.save(target)"
+        },
+        {
+          "from": "Challenges",
+          "to": "X",
+          "data": "address of the share page",
+          "kind": "trasferisce",
+          "cite": "CTFd/themes/core/templates/challenge.html:222",
+          "has": "twitter.com/intent/tweet"
+        },
+        {
+          "from": "Challenges",
+          "to": "Facebook",
+          "data": "address of the share page",
+          "kind": "trasferisce",
+          "cite": "CTFd/themes/core/templates/challenge.html:225",
+          "has": "facebook.com/sharer"
+        },
+        {
+          "from": "Challenges",
+          "to": "Linkedin",
+          "data": "address of the share page",
+          "kind": "trasferisce",
+          "cite": "CTFd/themes/core/templates/challenge.html:228",
+          "has": "linkedin.com/shareArticle"
         }
       ]
     },
@@ -4331,7 +4875,9 @@
         "Unlocks API",
         "Unlock",
         "Award",
-        "Cache"
+        "Cache",
+        "Hints API",
+        "Hint"
       ],
       "entries": [
         {
@@ -4348,6 +4894,10 @@
         {
           "node": "Award",
           "what": "the cost is taken from the score"
+        },
+        {
+          "node": "Challenges",
+          "what": "the text of the hint is shown"
         }
       ],
       "arrows": [
@@ -4390,6 +4940,46 @@
           "kind": "scrive",
           "cite": "CTFd/api/v1/unlocks.py:253",
           "has": "clear_standings()"
+        },
+        {
+          "from": "Challenges",
+          "to": "Hints API",
+          "data": "request of the opened hint, before and after its unlock",
+          "kind": "chiama",
+          "cite": "CTFd/themes/core/assets/js/challenges.js:33",
+          "has": "CTFd.pages.challenge.loadHint(this.id)"
+        },
+        {
+          "from": "Hint",
+          "to": "Hints API",
+          "data": "the hint, its cost and its prerequisites",
+          "kind": "legge",
+          "cite": "CTFd/api/v1/hints.py:123",
+          "has": "Hints.query.filter_by(id=hint_id)"
+        },
+        {
+          "from": "Unlock",
+          "to": "Hints API",
+          "data": "unlock of the account, which decides the locked or whole view",
+          "kind": "legge",
+          "cite": "CTFd/api/v1/hints.py:189",
+          "has": "HintUnlocks.query.filter_by("
+        },
+        {
+          "from": "Hint",
+          "to": "Unlocks API",
+          "data": "cost, compared with the score of the account",
+          "kind": "legge",
+          "cite": "CTFd/api/v1/unlocks.py:203",
+          "has": "target.cost > user.account.get_score"
+        },
+        {
+          "from": "Unlocks API",
+          "to": "Cache",
+          "data": "lock that keeps one unlock at a time for the account",
+          "kind": "scrive",
+          "cite": "CTFd/api/v1/unlocks.py:170",
+          "has": "cache.add(lock_key"
         }
       ]
     },
@@ -4424,6 +5014,14 @@
         }
       ],
       "arrows": [
+        {
+          "from": "Participant",
+          "to": "Scoreboard",
+          "data": "opening of the page",
+          "kind": "attiva",
+          "cite": "CTFd/themes/core/templates/components/navbar.html:51",
+          "has": "scoreboard.listing"
+        },
         {
           "from": "Scoreboard",
           "to": "Scoring",
@@ -4503,14 +5101,6 @@
           "kind": "legge",
           "cite": "CTFd/api/v1/brackets.py:37",
           "has": "Brackets.query"
-        },
-        {
-          "from": "Participant",
-          "to": "Scoreboard",
-          "data": "opening of the page",
-          "kind": "attiva",
-          "cite": "CTFd/themes/core/templates/components/navbar.html:51",
-          "has": "scoreboard.listing"
         }
       ]
     },
@@ -4607,6 +5197,22 @@
           "kind": "legge",
           "cite": "CTFd/api/v1/teams.py:424",
           "has": "team.get_invite_code()"
+        },
+        {
+          "from": "Team",
+          "to": "Team enrollment",
+          "data": "team named by the signed invite code",
+          "kind": "legge",
+          "cite": "CTFd/teams.py:72",
+          "has": "Teams.load_invite_code(code)"
+        },
+        {
+          "from": "Team enrollment",
+          "to": "User",
+          "data": "team of the user who accepts the invite",
+          "kind": "scrive",
+          "cite": "CTFd/teams.py:115",
+          "has": "user.team_id = team.id"
         }
       ]
     },
@@ -4679,8 +5285,8 @@
           "to": "Team",
           "data": "changed values of the team",
           "kind": "scrive",
-          "cite": "CTFd/api/v1/teams.py:327",
-          "has": "TeamSchema(view=\"self\", instance=team"
+          "cite": "CTFd/api/v1/teams.py:332",
+          "has": "db.session.commit()"
         },
         {
           "from": "Teams API",
@@ -4753,6 +5359,14 @@
           "has": "Users.query.filter_by(id=user_id, banned=False, hidden=False)"
         },
         {
+          "from": "Users",
+          "to": "Users API",
+          "data": "request of solves, fails and awards for the graphs",
+          "kind": "chiama",
+          "cite": "CTFd/themes/core/assets/js/users/public.js:59",
+          "has": "CTFd.pages.users.userSolves(window.USER.id)"
+        },
+        {
           "from": "Submission",
           "to": "Users API",
           "data": "solves of the user",
@@ -4767,14 +5381,76 @@
           "kind": "legge",
           "cite": "CTFd/api/v1/users.py:497",
           "has": "user.get_awards("
+        }
+      ]
+    },
+    {
+      "name": "Public team page and score graph",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Visitor",
+        "Teams",
+        "Team",
+        "Teams API",
+        "Submission",
+        "Award"
+      ],
+      "entries": [
+        {
+          "node": "Teams",
+          "kind": "rotta",
+          "what": "GET /teams/<id>, in teams mode, when accounts and scores are visible"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Teams",
+          "what": "the members, the solves, the awards, the place and the graphs of the team are shown"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Visitor",
+          "to": "Teams",
+          "data": "choice of a team of the list",
+          "kind": "attiva",
+          "cite": "CTFd/themes/core/templates/teams/teams.html:61",
+          "has": "teams.public"
         },
         {
-          "from": "Users",
-          "to": "Users API",
+          "from": "Team",
+          "to": "Teams",
+          "data": "the team, unless hidden or banned",
+          "kind": "legge",
+          "cite": "CTFd/teams.py:380",
+          "has": "Teams.query.filter_by(id=team_id, banned=False, hidden=False)"
+        },
+        {
+          "from": "Teams",
+          "to": "Teams API",
           "data": "request of solves, fails and awards for the graphs",
           "kind": "chiama",
-          "cite": "CTFd/themes/core/assets/js/users/public.js:59",
-          "has": "CTFd.pages.users.userSolves(window.USER.id)"
+          "cite": "CTFd/themes/core/assets/js/teams/public.js:56",
+          "has": "CTFd.pages.teams.teamSolves(window.TEAM.id)"
+        },
+        {
+          "from": "Submission",
+          "to": "Teams API",
+          "data": "solves of the team",
+          "kind": "legge",
+          "cite": "CTFd/api/v1/teams.py:603",
+          "has": "team.get_solves("
+        },
+        {
+          "from": "Award",
+          "to": "Teams API",
+          "data": "awards of the team",
+          "kind": "legge",
+          "cite": "CTFd/api/v1/teams.py:662",
+          "has": "team.get_awards("
         }
       ]
     },
@@ -4872,7 +5548,7 @@
         {
           "from": "Upload storage",
           "to": "AWS S3",
-          "data": "request of a presigned link, to which the browser is redirected",
+          "data": "presigned link signed with the bucket keys, to which the browser is redirected",
           "kind": "chiama",
           "cite": "CTFd/utils/uploads/uploaders.py:206",
           "has": "generate_presigned_url("
@@ -4907,6 +5583,21 @@
           "node": "Event stream",
           "kind": "messaggio",
           "what": "a message of the Redis channel ctf reaches a worker"
+        },
+        {
+          "node": "Admin Panel",
+          "kind": "controllo dell'interfaccia",
+          "what": "a page of the panel is open and subscribes to the events"
+        },
+        {
+          "node": "Competition site",
+          "kind": "controllo dell'interfaccia",
+          "what": "a page of the site is open and subscribes to the events"
+        },
+        {
+          "node": "Notifications",
+          "kind": "controllo dell'interfaccia",
+          "what": "the notifications page is open"
         }
       ],
       "effects": [
@@ -4963,7 +5654,7 @@
         {
           "from": "Redis",
           "to": "Event stream",
-          "data": "event, in every worker",
+          "data": "event, in every worker; a lost subscription is tried again after one to thirty seconds",
           "kind": "trasferisce",
           "cite": "CTFd/utils/events/__init__.py:86",
           "has": "pubsub.subscribe(channel)"
@@ -5001,6 +5692,14 @@
           "has": "eventAlert = data"
         },
         {
+          "from": "Notifications",
+          "to": "Notifications API",
+          "data": "request of the notifications after the last one read",
+          "kind": "chiama",
+          "cite": "CTFd/themes/core/assets/js/notifications.js:9",
+          "has": "/api/v1/notifications?since_id="
+        },
+        {
           "from": "Notification",
           "to": "Notifications API",
           "data": "notifications after the last one read",
@@ -5009,12 +5708,12 @@
           "has": "Notifications.id > since_id"
         },
         {
-          "from": "Notifications",
-          "to": "Notifications API",
-          "data": "request of the notifications after the last one read",
-          "kind": "chiama",
-          "cite": "CTFd/themes/core/assets/js/notifications.js:9",
-          "has": "/api/v1/notifications?since_id="
+          "from": "Event stream",
+          "to": "Event stream",
+          "data": "event put in the queue of every open connection of the process; without Redis this is the only path",
+          "kind": "trasforma",
+          "cite": "CTFd/utils/events/__init__.py:47",
+          "has": "client[channel].put(message)"
         }
       ]
     },
@@ -5139,7 +5838,9 @@
         "User",
         "Page",
         "Sessions and access control",
-        "Upload storage"
+        "Upload storage",
+        "CTFd newsletter",
+        "Cache"
       ],
       "entries": [
         {
@@ -5210,6 +5911,22 @@
           "kind": "chiama",
           "cite": "CTFd/views.py:269",
           "has": "login_user(admin)"
+        },
+        {
+          "from": "Setup",
+          "to": "CTFd newsletter",
+          "data": "e-mail of the administrator, when the newsletter box is checked",
+          "kind": "chiama",
+          "cite": "CTFd/themes/core/assets/js/setup.js:280",
+          "has": "newsletters.ctfd.io"
+        },
+        {
+          "from": "Setup",
+          "to": "Cache",
+          "data": "removal of every cached value",
+          "kind": "scrive",
+          "cite": "CTFd/views.py:290",
+          "has": "cache.clear()"
         }
       ]
     },
@@ -5355,6 +6072,216 @@
       ]
     },
     {
+      "name": "Challenge editing and deletion",
+      "area": "amministrazione",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Administrator",
+        "Admin Challenges",
+        "Challenges API",
+        "Challenge types",
+        "Challenge",
+        "Submission",
+        "Upload storage",
+        "Hints API",
+        "Hint",
+        "Tags API",
+        "Tag",
+        "Topics API",
+        "Topic",
+        "Solutions API",
+        "Solution",
+        "Cache"
+      ],
+      "entries": [
+        {
+          "node": "Admin Challenges",
+          "kind": "controllo dell'interfaccia",
+          "what": "the update form of a challenge's page is submitted (PATCH /api/v1/challenges/<id>)"
+        },
+        {
+          "node": "Admin Challenges",
+          "kind": "controllo dell'interfaccia",
+          "what": "hints, tags, topics or a solution are saved in their tabs"
+        },
+        {
+          "node": "Admin Challenges",
+          "kind": "controllo dell'interfaccia",
+          "what": "the deletion of the challenge is confirmed (DELETE /api/v1/challenges/<id>)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Challenge",
+          "what": "the challenge is changed, or deleted with everything that depends on it"
+        },
+        {
+          "node": "Hint",
+          "what": "its hints are stored"
+        },
+        {
+          "node": "Solution",
+          "what": "its solution is stored"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Administrator",
+          "to": "Admin Challenges",
+          "data": "changed values of the challenge",
+          "kind": "attiva",
+          "cite": "CTFd/themes/admin/templates/challenges/challenge.html:196",
+          "has": "challenge-update-container"
+        },
+        {
+          "from": "Administrator",
+          "to": "Admin Challenges",
+          "data": "click to delete the challenge",
+          "kind": "attiva",
+          "cite": "CTFd/themes/admin/templates/challenges/challenge.html:97",
+          "has": "delete-challenge"
+        },
+        {
+          "from": "Admin Challenges",
+          "to": "Challenges API",
+          "data": "changed values of the challenge",
+          "kind": "chiama",
+          "cite": "CTFd/themes/admin/assets/js/pages/challenge.js:274",
+          "has": "\"PATCH\""
+        },
+        {
+          "from": "Admin Challenges",
+          "to": "Challenges API",
+          "data": "deletion of the challenge",
+          "kind": "chiama",
+          "cite": "CTFd/themes/admin/assets/js/pages/challenge.js:227",
+          "has": "\"DELETE\""
+        },
+        {
+          "from": "Challenges API",
+          "to": "Challenge types",
+          "data": "changed values, applied by the class of the type",
+          "kind": "chiama",
+          "cite": "CTFd/api/v1/challenges.py:633",
+          "has": "challenge_class.update(challenge, request)"
+        },
+        {
+          "from": "Challenges API",
+          "to": "Challenge types",
+          "data": "challenge to delete",
+          "kind": "chiama",
+          "cite": "CTFd/api/v1/challenges.py:652",
+          "has": "chal_class.delete(challenge)"
+        },
+        {
+          "from": "Challenge types",
+          "to": "Challenge",
+          "data": "changed values",
+          "kind": "scrive",
+          "cite": "CTFd/plugins/challenges/__init__.py:168",
+          "has": "setattr(challenge, attr, value)"
+        },
+        {
+          "from": "Challenge types",
+          "to": "Challenge",
+          "data": "deletion of the challenge",
+          "kind": "scrive",
+          "cite": "CTFd/plugins/challenges/__init__.py:215",
+          "has": "Challenges.query.filter_by(id=challenge.id).delete()"
+        },
+        {
+          "from": "Challenge types",
+          "to": "Submission",
+          "data": "deletion of the solves and fails of the challenge",
+          "kind": "scrive",
+          "cite": "CTFd/plugins/challenges/__init__.py:198",
+          "has": "Solves.query.filter_by(challenge_id=challenge.id).delete()"
+        },
+        {
+          "from": "Challenge types",
+          "to": "Upload storage",
+          "data": "files of the deleted challenge",
+          "kind": "chiama",
+          "cite": "CTFd/plugins/challenges/__init__.py:202",
+          "has": "delete_file(f.id)"
+        },
+        {
+          "from": "Admin Challenges",
+          "to": "Hints API",
+          "data": "new hint",
+          "kind": "chiama",
+          "cite": "CTFd/themes/admin/assets/js/components/hints/HintCreationForm.vue:152",
+          "has": "\"/api/v1/hints\""
+        },
+        {
+          "from": "Hints API",
+          "to": "Hint",
+          "data": "the hint",
+          "kind": "scrive",
+          "cite": "CTFd/api/v1/hints.py:100",
+          "has": "db.session.add(response.data)"
+        },
+        {
+          "from": "Admin Challenges",
+          "to": "Tags API",
+          "data": "new tag",
+          "kind": "chiama",
+          "cite": "CTFd/themes/admin/assets/js/components/tags/TagsList.vue:70",
+          "has": "post_tag_list("
+        },
+        {
+          "from": "Tags API",
+          "to": "Tag",
+          "data": "the tag",
+          "kind": "scrive",
+          "cite": "CTFd/api/v1/tags.py:96",
+          "has": "db.session.add(response.data)"
+        },
+        {
+          "from": "Admin Challenges",
+          "to": "Topics API",
+          "data": "new topic",
+          "kind": "chiama",
+          "cite": "CTFd/themes/admin/assets/js/components/topics/TopicsList.vue:121",
+          "has": "\"/api/v1/topics\""
+        },
+        {
+          "from": "Topics API",
+          "to": "Topic",
+          "data": "the topic and its link to the challenge",
+          "kind": "scrive",
+          "cite": "CTFd/api/v1/topics.py:114",
+          "has": "db.session.add(response.data)"
+        },
+        {
+          "from": "Admin Challenges",
+          "to": "Solutions API",
+          "data": "text and state of the solution",
+          "kind": "chiama",
+          "cite": "CTFd/themes/admin/assets/js/components/solution/SolutionEditor.vue:156",
+          "has": "\"/api/v1/solutions\""
+        },
+        {
+          "from": "Solutions API",
+          "to": "Solution",
+          "data": "the solution",
+          "kind": "scrive",
+          "cite": "CTFd/api/v1/solutions.py:129",
+          "has": "db.session.add(solution)"
+        },
+        {
+          "from": "Challenges API",
+          "to": "Cache",
+          "data": "removal of the cached standings and challenges",
+          "kind": "scrive",
+          "cite": "CTFd/api/v1/challenges.py:639",
+          "has": "clear_standings()"
+        }
+      ]
+    },
+    {
       "name": "Competition configuration",
       "area": "amministrazione",
       "types": [
@@ -5429,6 +6356,93 @@
       ]
     },
     {
+      "name": "Registration fields and brackets",
+      "area": "amministrazione",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Administrator",
+        "Admin Config",
+        "Configs API",
+        "Custom field",
+        "Brackets API",
+        "Bracket"
+      ],
+      "entries": [
+        {
+          "node": "Admin Config",
+          "kind": "controllo dell'interfaccia",
+          "what": "a custom field is saved in the Custom Fields section (POST or PATCH /api/v1/configs/fields)"
+        },
+        {
+          "node": "Admin Config",
+          "kind": "controllo dell'interfaccia",
+          "what": "a bracket is saved in the Brackets section (POST or PATCH /api/v1/brackets)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Custom field",
+          "what": "the registration and the team creation forms ask for the field"
+        },
+        {
+          "node": "Bracket",
+          "what": "accounts can choose the bracket"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Administrator",
+          "to": "Admin Config",
+          "data": "name, type and options of a field",
+          "kind": "attiva",
+          "cite": "CTFd/themes/admin/templates/configs/fields.html:28",
+          "has": "id=\"user-field-list\""
+        },
+        {
+          "from": "Administrator",
+          "to": "Admin Config",
+          "data": "name, description and type of a bracket",
+          "kind": "attiva",
+          "cite": "CTFd/themes/admin/templates/configs/brackets.html:3",
+          "has": "id=\"brackets-list\""
+        },
+        {
+          "from": "Admin Config",
+          "to": "Configs API",
+          "data": "new field",
+          "kind": "chiama",
+          "cite": "CTFd/themes/admin/assets/js/components/configs/fields/Field.vue:148",
+          "has": "/api/v1/configs/fields"
+        },
+        {
+          "from": "Configs API",
+          "to": "Custom field",
+          "data": "the field",
+          "kind": "scrive",
+          "cite": "CTFd/api/v1/config.py:238",
+          "has": "db.session.add(response.data)"
+        },
+        {
+          "from": "Admin Config",
+          "to": "Brackets API",
+          "data": "new or changed bracket",
+          "kind": "chiama",
+          "cite": "CTFd/themes/admin/assets/js/components/configs/brackets/Bracket.vue:101",
+          "has": "CTFd.fetch(url"
+        },
+        {
+          "from": "Brackets API",
+          "to": "Bracket",
+          "data": "the bracket",
+          "kind": "scrive",
+          "cite": "CTFd/api/v1/brackets.py:53",
+          "has": "db.session.add(response.data)"
+        }
+      ]
+    },
+    {
       "name": "Page publishing",
       "area": "amministrazione",
       "types": [
@@ -5453,6 +6467,11 @@
           "node": "Content pages",
           "kind": "rotta",
           "what": "GET /<route> of a published page"
+        },
+        {
+          "node": "Visitor",
+          "kind": "controllo dell'interfaccia",
+          "what": "the link of the page in the navigation bar is clicked"
         }
       ],
       "effects": [
@@ -5527,13 +6546,19 @@
         "Admin Submissions",
         "Submissions API",
         "Submission",
-        "Cache"
+        "Cache",
+        "Admin Users"
       ],
       "entries": [
         {
           "node": "Admin Submissions",
           "kind": "controllo dell'interfaccia",
           "what": "Delete, mark correct or mark incorrect on the selected rows"
+        },
+        {
+          "node": "Admin Users",
+          "kind": "controllo dell'interfaccia",
+          "what": "missing challenges are marked correct on a user's page (POST /api/v1/submissions)"
         }
       ],
       "effects": [
@@ -5594,6 +6619,22 @@
           "kind": "scrive",
           "cite": "CTFd/api/v1/submissions.py:273",
           "has": "clear_standings()"
+        },
+        {
+          "from": "Admin Users",
+          "to": "Submissions API",
+          "data": "solve recorded by hand for a missing challenge",
+          "kind": "chiama",
+          "cite": "CTFd/themes/admin/assets/js/pages/user.js:352",
+          "has": "/api/v1/submissions"
+        },
+        {
+          "from": "Submissions API",
+          "to": "Submission",
+          "data": "submission recorded by hand",
+          "kind": "scrive",
+          "cite": "CTFd/api/v1/submissions.py:137",
+          "has": "db.session.add(response.data)"
         }
       ]
     },
@@ -5667,6 +6708,293 @@
           "data": "removal of the cached standings and challenges",
           "kind": "scrive",
           "cite": "CTFd/api/v1/users.py:183",
+          "has": "clear_standings()"
+        }
+      ]
+    },
+    {
+      "name": "Account change, ban and deletion by an administrator",
+      "area": "amministrazione",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Administrator",
+        "Admin Users",
+        "Users API",
+        "User",
+        "Submission",
+        "Award",
+        "Unlock",
+        "Tracking record",
+        "Cache"
+      ],
+      "entries": [
+        {
+          "node": "Admin Users",
+          "kind": "controllo dell'interfaccia",
+          "what": "the edit form of a user's page is submitted (PATCH /api/v1/users/<id>)"
+        },
+        {
+          "node": "Admin Users",
+          "kind": "controllo dell'interfaccia",
+          "what": "the deletion of the user is confirmed (DELETE /api/v1/users/<id>)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "User",
+          "what": "the account is changed, verified, hidden, banned or deleted"
+        },
+        {
+          "node": "Submission",
+          "what": "with a deletion, the submissions of the user are gone"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Administrator",
+          "to": "Admin Users",
+          "data": "changed values of the account",
+          "kind": "attiva",
+          "cite": "CTFd/themes/admin/templates/modals/users/edit.html:3",
+          "has": "id=\"user-info-edit-form\""
+        },
+        {
+          "from": "Administrator",
+          "to": "Admin Users",
+          "data": "click to delete the user",
+          "kind": "attiva",
+          "cite": "CTFd/themes/admin/templates/users/user.html:175",
+          "has": "delete-user"
+        },
+        {
+          "from": "Admin Users",
+          "to": "Users API",
+          "data": "changed values of the account",
+          "kind": "chiama",
+          "cite": "CTFd/themes/admin/assets/js/pages/user.js:88",
+          "has": "/api/v1/users/"
+        },
+        {
+          "from": "Admin Users",
+          "to": "Users API",
+          "data": "deletion of the account",
+          "kind": "chiama",
+          "cite": "CTFd/themes/admin/assets/js/pages/user.js:132",
+          "has": "\"DELETE\""
+        },
+        {
+          "from": "Users API",
+          "to": "User",
+          "data": "changed values of the account",
+          "kind": "scrive",
+          "cite": "CTFd/api/v1/users.py:257",
+          "has": "db.session.commit()"
+        },
+        {
+          "from": "Users API",
+          "to": "User",
+          "data": "deletion of the account",
+          "kind": "scrive",
+          "cite": "CTFd/api/v1/users.py:285",
+          "has": "Users.query.filter_by(id=user_id).delete()"
+        },
+        {
+          "from": "Users API",
+          "to": "Submission",
+          "data": "deletion of the submissions of the user",
+          "kind": "scrive",
+          "cite": "CTFd/api/v1/users.py:282",
+          "has": "Submissions.query.filter_by(user_id=user_id).delete()"
+        },
+        {
+          "from": "Users API",
+          "to": "Award",
+          "data": "deletion of the awards of the user",
+          "kind": "scrive",
+          "cite": "CTFd/api/v1/users.py:280",
+          "has": "Awards.query.filter_by(user_id=user_id).delete()"
+        },
+        {
+          "from": "Users API",
+          "to": "Unlock",
+          "data": "deletion of the unlocks of the user",
+          "kind": "scrive",
+          "cite": "CTFd/api/v1/users.py:281",
+          "has": "Unlocks.query.filter_by(user_id=user_id).delete()"
+        },
+        {
+          "from": "Users API",
+          "to": "Tracking record",
+          "data": "deletion of the addresses of the user",
+          "kind": "scrive",
+          "cite": "CTFd/api/v1/users.py:284",
+          "has": "Tracking.query.filter_by(user_id=user_id).delete()"
+        },
+        {
+          "from": "Users API",
+          "to": "Cache",
+          "data": "removal of the cached attributes of the user and of the standings",
+          "kind": "scrive",
+          "cite": "CTFd/api/v1/users.py:260",
+          "has": "clear_user_session(user_id=user_id)"
+        }
+      ]
+    },
+    {
+      "name": "Team management by an administrator",
+      "area": "amministrazione",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Administrator",
+        "Admin Teams",
+        "Teams API",
+        "Team",
+        "User",
+        "Submission",
+        "Cache"
+      ],
+      "entries": [
+        {
+          "node": "Admin Teams",
+          "kind": "controllo dell'interfaccia",
+          "what": "the creation or the edit form of a team is submitted (POST /api/v1/teams, PATCH /api/v1/teams/<id>)"
+        },
+        {
+          "node": "Admin Teams",
+          "kind": "controllo dell'interfaccia",
+          "what": "users are added to or removed from a team's page (POST or DELETE /api/v1/teams/<id>/members)"
+        },
+        {
+          "node": "Admin Teams",
+          "kind": "controllo dell'interfaccia",
+          "what": "the deletion of the team is confirmed (DELETE /api/v1/teams/<id>)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Team",
+          "what": "the team is created, changed or deleted"
+        },
+        {
+          "node": "User",
+          "what": "the member belongs to the team, or no longer"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Administrator",
+          "to": "Admin Teams",
+          "data": "values of a new team",
+          "kind": "attiva",
+          "cite": "CTFd/themes/admin/templates/modals/teams/create.html:3",
+          "has": "id=\"team-info-create-form\""
+        },
+        {
+          "from": "Administrator",
+          "to": "Admin Teams",
+          "data": "changed values of a team",
+          "kind": "attiva",
+          "cite": "CTFd/themes/admin/templates/modals/teams/edit.html:3",
+          "has": "id=\"team-info-edit-form\""
+        },
+        {
+          "from": "Admin Teams",
+          "to": "Teams API",
+          "data": "new team",
+          "kind": "chiama",
+          "cite": "CTFd/themes/admin/assets/js/pages/team.js:31",
+          "has": "\"/api/v1/teams\""
+        },
+        {
+          "from": "Admin Teams",
+          "to": "Teams API",
+          "data": "changed values of the team",
+          "kind": "chiama",
+          "cite": "CTFd/themes/admin/assets/js/pages/team.js:84",
+          "has": "/api/v1/teams/"
+        },
+        {
+          "from": "Admin Teams",
+          "to": "Teams API",
+          "data": "users to add to the team",
+          "kind": "chiama",
+          "cite": "CTFd/themes/admin/assets/js/components/teams/UserAddForm.vue:158",
+          "has": "/members"
+        },
+        {
+          "from": "Admin Teams",
+          "to": "Teams API",
+          "data": "member to remove",
+          "kind": "chiama",
+          "cite": "CTFd/themes/admin/assets/js/pages/team.js:517",
+          "has": "/members"
+        },
+        {
+          "from": "Admin Teams",
+          "to": "Teams API",
+          "data": "deletion of the team",
+          "kind": "chiama",
+          "cite": "CTFd/themes/admin/assets/js/pages/team.js:540",
+          "has": "/api/v1/teams/"
+        },
+        {
+          "from": "Teams API",
+          "to": "Team",
+          "data": "the new team",
+          "kind": "scrive",
+          "cite": "CTFd/api/v1/teams.py:168",
+          "has": "db.session.add(response.data)"
+        },
+        {
+          "from": "Teams API",
+          "to": "Team",
+          "data": "changed values of the team",
+          "kind": "scrive",
+          "cite": "CTFd/api/v1/teams.py:236",
+          "has": "db.session.commit()"
+        },
+        {
+          "from": "Teams API",
+          "to": "User",
+          "data": "the user as a member",
+          "kind": "scrive",
+          "cite": "CTFd/api/v1/teams.py:463",
+          "has": "team.members.append(user)"
+        },
+        {
+          "from": "Teams API",
+          "to": "User",
+          "data": "the user without the team",
+          "kind": "scrive",
+          "cite": "CTFd/api/v1/teams.py:494",
+          "has": "team.members.remove(user)"
+        },
+        {
+          "from": "Teams API",
+          "to": "Submission",
+          "data": "deletion of the submissions of a removed member",
+          "kind": "scrive",
+          "cite": "CTFd/api/v1/teams.py:497",
+          "has": "Submissions.query.filter_by(user_id=user.id).delete()"
+        },
+        {
+          "from": "Teams API",
+          "to": "Team",
+          "data": "deletion of the team",
+          "kind": "scrive",
+          "cite": "CTFd/api/v1/teams.py:259",
+          "has": "db.session.delete(team)"
+        },
+        {
+          "from": "Teams API",
+          "to": "Cache",
+          "data": "removal of the cached standings and challenges",
+          "kind": "scrive",
+          "cite": "CTFd/api/v1/teams.py:174",
           "has": "clear_standings()"
         }
       ]
@@ -5912,16 +7240,16 @@
           "to": "User",
           "data": "hidden mark",
           "kind": "scrive",
-          "cite": "CTFd/api/v1/users.py:247",
-          "has": "UserSchema(view=\"admin\", instance=user"
+          "cite": "CTFd/api/v1/users.py:257",
+          "has": "db.session.commit()"
         },
         {
           "from": "Teams API",
           "to": "Team",
           "data": "hidden mark",
           "kind": "scrive",
-          "cite": "CTFd/api/v1/teams.py:229",
-          "has": "TeamSchema(view=\"admin\", instance=team"
+          "cite": "CTFd/api/v1/teams.py:236",
+          "has": "db.session.commit()"
         },
         {
           "from": "Users API",
@@ -6438,14 +7766,6 @@
       ],
       "arrows": [
         {
-          "from": "Export and import",
-          "to": "Temporary folder",
-          "data": "the zip while it is built",
-          "kind": "scrive",
-          "cite": "CTFd/utils/exports/__init__.py:52",
-          "has": "tempfile.NamedTemporaryFile()"
-        },
-        {
           "from": "Administrator",
           "to": "Admin Import and Export",
           "data": "click on Export",
@@ -6476,6 +7796,14 @@
           "kind": "chiama",
           "cite": "CTFd/cli/__init__.py:57",
           "has": "export_ctf_util()"
+        },
+        {
+          "from": "Export and import",
+          "to": "Temporary folder",
+          "data": "the zip while it is built",
+          "kind": "scrive",
+          "cite": "CTFd/utils/exports/__init__.py:52",
+          "has": "tempfile.NamedTemporaryFile()"
         },
         {
           "from": "Database",
@@ -6518,7 +7846,9 @@
         "Cache",
         "Database",
         "Upload storage",
-        "Temporary folder"
+        "Temporary folder",
+        "Application server",
+        "Sessions and access control"
       ],
       "entries": [
         {
@@ -6556,20 +7886,20 @@
           "has": "id=\"import-button\""
         },
         {
-          "from": "Export and import",
-          "to": "Temporary folder",
-          "data": "uploaded archive, deleted when the import ends",
-          "kind": "scrive",
-          "cite": "CTFd/utils/exports/__init__.py:518",
-          "has": "backup.save(f.name)"
-        },
-        {
           "from": "Admin Import and Export",
           "to": "Export and import",
           "data": "uploaded archive",
           "kind": "chiama",
           "cite": "CTFd/admin/__init__.py:127",
           "has": "background_import_ctf(backup)"
+        },
+        {
+          "from": "Export and import",
+          "to": "Temporary folder",
+          "data": "uploaded archive, deleted when the import ends",
+          "kind": "scrive",
+          "cite": "CTFd/utils/exports/__init__.py:518",
+          "has": "backup.save(f.name)"
         },
         {
           "from": "Export and import",
@@ -6618,6 +7948,22 @@
           "kind": "legge",
           "cite": "CTFd/admin/__init__.py:116",
           "has": "cache.get(\"import_status\")"
+        },
+        {
+          "from": "Cache",
+          "to": "Application server",
+          "data": "status of the import: a starting process waits until it ends",
+          "kind": "legge",
+          "cite": "CTFd/__init__.py:199",
+          "has": "while import_in_progress()"
+        },
+        {
+          "from": "Cache",
+          "to": "Sessions and access control",
+          "data": "status of the import: every other request gets a 403",
+          "kind": "legge",
+          "cite": "CTFd/utils/initialization/__init__.py:228",
+          "has": "import_in_progress()"
         }
       ]
     },
@@ -6722,7 +8068,8 @@
       "nodes": [
         "Sessions and access control",
         "Tracking record",
-        "Cache"
+        "Cache",
+        "Admin Users"
       ],
       "entries": [
         {
@@ -6735,6 +8082,10 @@
         {
           "node": "Tracking record",
           "what": "the address and the user agent are recorded with the time"
+        },
+        {
+          "node": "Admin Users",
+          "what": "the addresses of a user are listed on their page"
         }
       ],
       "arrows": [
@@ -6761,6 +8112,14 @@
           "kind": "legge",
           "cite": "CTFd/utils/user/__init__.py:309",
           "has": "Tracking.query.with_entities(Tracking.ip, Tracking.user_agent)"
+        },
+        {
+          "from": "Tracking record",
+          "to": "Admin Users",
+          "data": "addresses of the user, shown with the city and the country of the bundled GeoIP database",
+          "kind": "legge",
+          "cite": "CTFd/admin/users.py:81",
+          "has": "Tracking.query.filter_by(user_id=user_id)"
         }
       ]
     },
@@ -6955,6 +8314,177 @@
           "kind": "scrive",
           "cite": "CTFd/git.py:55",
           "has": "set_config(\"git_provider\", provider.id)"
+        },
+        {
+          "from": "Git connector",
+          "to": "GitHub",
+          "data": "a new repository, when the administrator creates one",
+          "kind": "scrive",
+          "cite": "CTFd/utils/git/github.py:146",
+          "has": "/user/repos"
+        },
+        {
+          "from": "Git connector",
+          "to": "GitLab",
+          "data": "a new project, when the administrator creates one",
+          "kind": "scrive",
+          "cite": "CTFd/utils/git/gitlab.py:137",
+          "has": "/projects"
+        },
+        {
+          "from": "Git connector",
+          "to": "Token",
+          "data": "removal of the previous sync token, once the new one is in place",
+          "kind": "scrive",
+          "cite": "CTFd/git.py:52",
+          "has": "db.session.delete(old_token)"
+        },
+        {
+          "from": "Git connector",
+          "to": "Token",
+          "data": "removal of the new sync token when the provider refuses the credentials or the file",
+          "kind": "scrive",
+          "cite": "CTFd/git.py:45",
+          "has": "db.session.delete(token)"
+        }
+      ]
+    },
+    {
+      "name": "Challenge repository disconnection",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Administrator",
+        "Admin Config",
+        "Git connector",
+        "Token",
+        "Configuration value"
+      ],
+      "entries": [
+        {
+          "node": "Admin Config",
+          "kind": "controllo dell'interfaccia",
+          "what": "Disconnect in the Challenge Repository section (DELETE /setup/git)"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Token",
+          "what": "the sync token is revoked"
+        },
+        {
+          "node": "Configuration value",
+          "what": "no repository is linked; the files and the CI values stay in the repository"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Administrator",
+          "to": "Admin Config",
+          "data": "click on Disconnect",
+          "kind": "attiva",
+          "cite": "CTFd/themes/admin/templates/configs/repository.html:16",
+          "has": "id=\"repo-disconnect-btn\""
+        },
+        {
+          "from": "Admin Config",
+          "to": "Git connector",
+          "data": "request to disconnect",
+          "kind": "chiama",
+          "cite": "CTFd/themes/admin/templates/configs/repository.html:181",
+          "has": "api(\"DELETE\", base)"
+        },
+        {
+          "from": "Git connector",
+          "to": "Token",
+          "data": "removal of the sync token",
+          "kind": "scrive",
+          "cite": "CTFd/git.py:101",
+          "has": "db.session.delete(token)"
+        },
+        {
+          "from": "Git connector",
+          "to": "Configuration value",
+          "data": "provider and repository set to nothing",
+          "kind": "scrive",
+          "cite": "CTFd/git.py:103",
+          "has": "set_config(\"git_provider\", None)"
+        }
+      ]
+    },
+    {
+      "name": "Challenge sync from the linked repository",
+      "area": "integrazioni esterne",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "GitHub",
+        "REST API",
+        "GitLab",
+        "Sessions and access control",
+        "Token"
+      ],
+      "entries": [
+        {
+          "node": "GitHub",
+          "kind": "evento del repository",
+          "what": "a push to the default branch of the linked repository, or a manual start"
+        },
+        {
+          "node": "GitLab",
+          "kind": "evento del repository",
+          "what": "a commit on the default branch of the linked project"
+        }
+      ],
+      "effects": [
+        {
+          "node": "REST API",
+          "what": "ctfcli installs the challenges of the repository through the API"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "GitHub",
+          "to": "REST API",
+          "data": "challenges, sent by ctfcli with the sync token",
+          "kind": "chiama",
+          "cite": "CTFd/utils/git/provider.py:35",
+          "has": "ctf challenge install --force"
+        },
+        {
+          "from": "GitLab",
+          "to": "REST API",
+          "data": "challenges, sent by ctfcli with the sync token",
+          "kind": "chiama",
+          "cite": "CTFd/utils/git/provider.py:49",
+          "has": "ctf challenge install --force"
+        },
+        {
+          "from": "REST API",
+          "to": "Sessions and access control",
+          "data": "Authorization header of each request",
+          "kind": "chiama",
+          "cite": "CTFd/utils/initialization/__init__.py:378",
+          "has": "lookup_user_token(token)"
+        },
+        {
+          "from": "Token",
+          "to": "Sessions and access control",
+          "data": "the sync token",
+          "kind": "legge",
+          "cite": "CTFd/utils/security/auth.py:93",
+          "has": "UserTokens.query.filter_by(value=token)"
+        },
+        {
+          "from": "Sessions and access control",
+          "to": "REST API",
+          "data": "user of the Authorization header, signed in for the request",
+          "kind": "trasferisce",
+          "cite": "CTFd/utils/initialization/__init__.py:390",
+          "has": "login_user(user)"
         }
       ]
     },
@@ -7051,7 +8581,7 @@
         {
           "node": "Sessions and access control",
           "kind": "rotta",
-          "what": "every request opens its session and saves it with the response"
+          "what": "Every request opens its session. The response saves changes when the session was modified."
         }
       ],
       "effects": [
@@ -7086,8 +8616,8 @@
           "has": "cache.set("
         },
         {
-          "from": "Cache",
-          "to": "Configuration",
+          "from": "Configuration",
+          "to": "Cache",
           "data": "kind and address of the cache",
           "kind": "legge",
           "cite": "CTFd/__init__.py:195",
@@ -7159,6 +8689,70 @@
           "kind": "scrive",
           "cite": "CTFd/utils/__init__.py:98",
           "has": "cache.delete_memoized(_get_config, key)"
+        }
+      ]
+    },
+    {
+      "name": "Settings from the command line",
+      "area": "esercizio",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Operator",
+        "Management commands",
+        "Configuration",
+        "Configuration value"
+      ],
+      "entries": [
+        {
+          "node": "Management commands",
+          "kind": "comando",
+          "what": "flask get_config <key> or flask set_config <key> <value>"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Management commands",
+          "what": "the value of the key is printed"
+        },
+        {
+          "node": "Configuration value",
+          "what": "the value given to set_config is stored"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Management commands",
+          "data": "key, and value to store",
+          "kind": "attiva",
+          "cite": "CTFd/cli/__init__.py:40",
+          "has": "\"set_config\""
+        },
+        {
+          "from": "Management commands",
+          "to": "Configuration",
+          "data": "key and value",
+          "kind": "chiama",
+          "cite": "CTFd/cli/__init__.py:44",
+          "has": "set_config_util(key, value)"
+        },
+        {
+          "from": "Configuration",
+          "to": "Management commands",
+          "data": "value of the key",
+          "kind": "legge",
+          "cite": "CTFd/cli/__init__.py:37",
+          "has": "get_config_util(key)"
+        },
+        {
+          "from": "Configuration",
+          "to": "Configuration value",
+          "data": "the value",
+          "kind": "scrive",
+          "cite": "CTFd/utils/__init__.py:90",
+          "has": "Configs(key=key, value=value)"
         }
       ]
     },
@@ -7256,6 +8850,100 @@
       ]
     },
     {
+      "name": "Theme asset delivery",
+      "area": "esercizio",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Browser",
+        "Theme assets",
+        "Configuration"
+      ],
+      "entries": [
+        {
+          "node": "Theme assets",
+          "kind": "rotta",
+          "what": "GET /themes/<theme>/static/<path>, asked by every page"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Browser",
+          "what": "the page has its scripts, styles and images"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Browser",
+          "to": "Theme assets",
+          "data": "scripts and styles of the page",
+          "kind": "chiama",
+          "cite": "CTFd/themes/core/templates/base.html:65",
+          "has": "Assets.js("
+        },
+        {
+          "from": "Configuration",
+          "to": "Theme assets",
+          "data": "chosen theme, tried when the asked one lacks the file",
+          "kind": "legge",
+          "cite": "CTFd/views.py:537",
+          "has": "config.ctf_theme_candidates()"
+        },
+        {
+          "from": "Theme assets",
+          "to": "Browser",
+          "data": "the file, cached for one hour",
+          "kind": "trasferisce",
+          "cite": "CTFd/views.py:543",
+          "has": "send_file(cand_path"
+        }
+      ]
+    },
+    {
+      "name": "Error page display",
+      "area": "esercizio",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Application server",
+        "Error pages",
+        "Browser"
+      ],
+      "entries": [
+        {
+          "node": "Application server",
+          "kind": "rotta",
+          "what": "a request that ends with 401, 403, 404, 500 or 502"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Browser",
+          "what": "the page of the error is shown with its description"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Application server",
+          "to": "Error pages",
+          "data": "the error, for each registered code",
+          "kind": "chiama",
+          "cite": "CTFd/__init__.py:349",
+          "has": "register_error_handler(code, render_error)"
+        },
+        {
+          "from": "Error pages",
+          "to": "Browser",
+          "data": "the page of the code, or the plain answer when the theme has none",
+          "kind": "trasferisce",
+          "cite": "CTFd/errors.py:15",
+          "has": "errors/{}.html"
+        }
+      ]
+    },
+    {
       "name": "Server start in the containers",
       "area": "esercizio",
       "types": [
@@ -7268,7 +8956,10 @@
         "MariaDB",
         "Redis",
         "Application server",
-        "Nginx"
+        "Nginx",
+        "Operator",
+        "Upload folder",
+        "Log files"
       ],
       "entries": [
         {
@@ -7347,6 +9038,30 @@
           "kind": "chiama",
           "cite": "conf/nginx/http.conf:45",
           "has": "proxy_pass http://app_servers"
+        },
+        {
+          "from": "Operator",
+          "to": "Docker deployment",
+          "data": "start of the compose services",
+          "kind": "attiva",
+          "cite": "README.md:53",
+          "has": "docker compose up"
+        },
+        {
+          "from": "Docker deployment",
+          "to": "Upload folder",
+          "data": "ownership of the mounted folder, given to the user of the image",
+          "kind": "scrive",
+          "cite": "docker-compose.yml:38",
+          "has": "/var/uploads"
+        },
+        {
+          "from": "Docker deployment",
+          "to": "Log files",
+          "data": "ownership of the mounted folder, given to the user of the image",
+          "kind": "scrive",
+          "cite": "docker-compose.yml:38",
+          "has": "/var/log/CTFd"
         }
       ]
     },
@@ -7626,6 +9341,58 @@
       ]
     },
     {
+      "name": "Generation of the script constants of the core theme",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Operator",
+        "Management commands",
+        "Application server",
+        "Competition site"
+      ],
+      "entries": [
+        {
+          "node": "Management commands",
+          "kind": "comando",
+          "what": "flask build jsenums"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Competition site",
+          "what": "assets/js/constants.js is written among the sources of the core theme, where no script imports it today"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Operator",
+          "to": "Management commands",
+          "data": "name of the build command",
+          "kind": "attiva",
+          "cite": "CTFd/cli/__init__.py:47",
+          "has": "\"build\""
+        },
+        {
+          "from": "Application server",
+          "to": "Management commands",
+          "data": "constants marked for the scripts",
+          "kind": "legge",
+          "cite": "CTFd/cli/__init__.py:27",
+          "has": "JS_ENUMS.items()"
+        },
+        {
+          "from": "Management commands",
+          "to": "Competition site",
+          "data": "the constants as JavaScript",
+          "kind": "scrive",
+          "cite": "CTFd/cli/__init__.py:26",
+          "has": "open(path, \"w+\")"
+        }
+      ]
+    },
+    {
       "name": "Docker image release",
       "area": "esercizio",
       "types": [
@@ -7739,6 +9506,67 @@
           "kind": "trasferisce",
           "cite": ".github/workflows/mirror-core-theme.yml:30",
           "has": "CTFd/core-theme.git"
+        }
+      ]
+    },
+    {
+      "name": "Core theme build in its own repository",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "GitHub Actions",
+        "Core theme mirror workflow",
+        "Competition site",
+        "Theme assets",
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Core theme mirror workflow",
+          "kind": "evento del repository",
+          "what": "a push to main of the mirrored repository"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "what": "the built files are committed to the repository of the core theme"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "GitHub Actions",
+          "to": "Core theme mirror workflow",
+          "data": "push to main of the mirrored repository",
+          "kind": "attiva",
+          "cite": "CTFd/themes/core/.github/workflows/build.yml:5",
+          "has": "branches: main"
+        },
+        {
+          "from": "Core theme mirror workflow",
+          "to": "Competition site",
+          "data": "build of the core theme",
+          "kind": "chiama",
+          "cite": "CTFd/themes/core/.github/workflows/build.yml:25",
+          "has": "yarn build"
+        },
+        {
+          "from": "Competition site",
+          "to": "Theme assets",
+          "data": "compiled scripts, styles and manifest",
+          "kind": "scrive",
+          "cite": "CTFd/themes/core/vite.config.js:16",
+          "has": "outDir: \"static\""
+        },
+        {
+          "from": "Core theme mirror workflow",
+          "to": "GitHub",
+          "data": "commit of the built files",
+          "kind": "scrive",
+          "cite": "CTFd/themes/core/.github/workflows/build.yml:27",
+          "has": "EndBug/add-and-commit"
         }
       ]
     },
@@ -7867,7 +9695,8 @@
         "Challenge",
         "Team",
         "User",
-        "Submission"
+        "Submission",
+        "Operator"
       ],
       "entries": [
         {
@@ -7883,6 +9712,14 @@
         }
       ],
       "arrows": [
+        {
+          "from": "Operator",
+          "to": "Demo data script",
+          "data": "amounts to generate",
+          "kind": "attiva",
+          "cite": "populate.py:33",
+          "has": "--users"
+        },
         {
           "from": "Demo data script",
           "to": "Application server",
@@ -7922,6 +9759,83 @@
           "kind": "scrive",
           "cite": "populate.py:353",
           "has": "solve = Solves("
+        }
+      ]
+    },
+    {
+      "name": "Freeze of public standings",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Administrator",
+        "Admin Config",
+        "Configs API",
+        "Configuration",
+        "Scoring"
+      ],
+      "entries": [
+        {
+          "node": "Administrator",
+          "kind": "controllo dell'interfaccia",
+          "what": "Save the freeze setting in the timing form."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Administrator",
+          "to": "Admin Config",
+          "data": "Set the public freeze time",
+          "kind": "attiva",
+          "cite": "CTFd/themes/admin/templates/configs/time.html:93",
+          "has": "render_time_config(\"freeze\""
+        },
+        {
+          "from": "Admin Config",
+          "to": "Configs API",
+          "data": "changed keys and values",
+          "kind": "chiama",
+          "cite": "CTFd/themes/admin/assets/js/pages/configs.js:83",
+          "has": "CTFd.api.patch_config_list("
+        },
+        {
+          "from": "Configs API",
+          "to": "Configuration",
+          "data": "each key and value",
+          "kind": "chiama",
+          "cite": "CTFd/api/v1/config.py:119",
+          "has": "set_config(key=key, value=value)"
+        },
+        {
+          "from": "Configuration",
+          "to": "Scoring",
+          "kind": "legge",
+          "data": "Read the configured cutoff for a standings query.",
+          "cite": "CTFd/utils/scores/__init__.py:50",
+          "has": "get_config(\"freeze\")"
+        },
+        {
+          "from": "Scoring",
+          "to": "Scoring",
+          "kind": "trasforma",
+          "data": "If a freeze exists, exclude later and simultaneous solves from non-admin standings.",
+          "cite": "CTFd/utils/scores/__init__.py:52",
+          "has": "Solves.date <"
+        },
+        {
+          "from": "Scoring",
+          "to": "Scoring",
+          "kind": "trasforma",
+          "data": "Apply the same strict cutoff to awards.",
+          "cite": "CTFd/utils/scores/__init__.py:53",
+          "has": "Awards.date <"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Scoring",
+          "what": "Public standings only include solves and awards before the freeze. Administrative queries bypass this cutoff."
         }
       ]
     }
@@ -8003,8 +9917,8 @@
       "why": "GITHUB_URL, GITLAB_URL and AWS_S3_ENDPOINT_URL are empty keys of config.ini"
     },
     {
-      "what": "the calls a linked repository's pipeline makes back to the API with its token",
-      "why": "the workflow text is a constant pushed to the repository (CTFd/utils/git/provider.py) and runs ctfcli, which is outside this project"
+      "what": "which API routes the pipeline of a linked repository calls with its token",
+      "why": "the workflow text is a constant pushed to the repository (CTFd/utils/git/provider.py) and only runs ctfcli against the address of the instance: the routes are in ctfcli, which is outside this project"
     },
     {
       "what": "how Crowdin and the repository exchange the catalogues",

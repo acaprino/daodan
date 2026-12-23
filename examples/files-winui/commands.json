@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "files-winui",
   "commit": "0876258a61b1fbb96bf29543b4327e50195352e6",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -33,6 +33,20 @@
           {
             "name": ".NET SDK 10.0.403",
             "at": "global.json:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "SOLUTION_PATH",
+            "at": ".github/workflows/ci.yml:32"
+          },
+          {
+            "name": "ARCHITECTURE",
+            "at": ".github/workflows/ci.yml:93"
+          },
+          {
+            "name": "CONFIGURATION",
+            "at": ".github/workflows/ci.yml:92"
           }
         ]
       },
@@ -72,6 +86,13 @@
       },
       "whole_system": true,
       "targets": [
+        "Files.App",
+        "Files.App.Server",
+        "Files.App.Launcher",
+        "Files.Shared",
+        "Files.SourceGenerators",
+        "Files.App.UITests",
+        "Files.InteractionTests",
         "Files.Storage",
         "Files.App.BackgroundTasks",
         "Files.App.Controls",
@@ -79,7 +100,8 @@
         "Files.App.OpenDialog.Win32",
         "Files.App.SaveDialog",
         "Files.App.SaveDialog.Win32"
-      ]
+      ],
+      "from_docs": true
     },
     {
       "kind": "builds",
@@ -111,7 +133,8 @@
             "at": "global.json:3"
           }
         ]
-      }
+      },
+      "from_docs": true
     },
     {
       "kind": "builds",
@@ -143,7 +166,8 @@
             "at": "global.json:3"
           }
         ]
-      }
+      },
+      "from_docs": true
     },
     {
       "kind": "builds",
@@ -175,7 +199,21 @@
             "at": "global.json:3"
           }
         ]
-      }
+      },
+      "from_docs": true,
+      "also_in": [
+        "AGENTS.md:77"
+      ],
+      "note": "The project references five libraries (Files.App.csproj:172-176) and its BuildFilesAppServer target builds the COM server first (:185). AGENTS.md:74-78 runs the same command from pwsh after Enter-VsDevShell when msbuild is not on PATH.",
+      "targets": [
+        "Files.App.Server",
+        "Files.App.BackgroundTasks",
+        "Files.App.Controls",
+        "Files.Storage",
+        "Files.Shared",
+        "Files.SourceGenerators"
+      ],
+      "configured_in": "src/Files.App/Files.App.csproj:186"
     },
     {
       "kind": "builds",
@@ -226,8 +264,31 @@
             "name": ".NET SDK 10.0.403",
             "at": "global.json:3"
           }
+        ],
+        "env": [
+          {
+            "name": "APP_PROJECT_PATH",
+            "at": ".github/workflows/ci.yml:33"
+          },
+          {
+            "name": "CONFIGURATION",
+            "at": ".github/workflows/ci.yml:92"
+          },
+          {
+            "name": "ARCHITECTURE",
+            "at": ".github/workflows/ci.yml:93"
+          }
         ]
-      }
+      },
+      "targets": [
+        "Files.App.Server",
+        "Files.App.BackgroundTasks",
+        "Files.App.Controls",
+        "Files.Storage",
+        "Files.Shared",
+        "Files.SourceGenerators"
+      ],
+      "configured_in": "src/Files.App/Files.App.csproj:186"
     },
     {
       "kind": "builds",
@@ -282,19 +343,64 @@
             "name": ".NET SDK 10.0.403",
             "at": "global.json:3"
           }
+        ],
+        "env": [
+          {
+            "name": "APP_PROJECT_PATH",
+            "at": ".github/workflows/ci.yml:33"
+          },
+          {
+            "name": "CONFIGURATION",
+            "at": ".github/workflows/ci.yml:92"
+          },
+          {
+            "name": "ARCHITECTURE",
+            "at": ".github/workflows/ci.yml:93"
+          },
+          {
+            "name": "APPX_PACKAGE_DIR",
+            "at": ".github/workflows/ci.yml:40"
+          }
         ]
-      }
+      },
+      "targets": [
+        "Files.App.Server",
+        "Files.App.BackgroundTasks",
+        "Files.App.Controls",
+        "Files.Storage",
+        "Files.Shared",
+        "Files.SourceGenerators"
+      ],
+      "configured_in": "src/Files.App/Files.App.csproj:186"
     },
     {
       "kind": "builds",
       "unit": "Files.App",
       "root": ".",
-      "argv": [],
-      "declared_in": ".github/workflows/ci.yml:137",
-      "has": "Build & package Files",
+      "argv": [
+        "msbuild",
+        "-warnaserror",
+        "-warnnotaserror:CS0612,CS0618,CS0672,IL2104",
+        "$env:APP_PROJECT_PATH",
+        "-t:Build",
+        "-p:Configuration=$env:CONFIGURATION",
+        "-p:Platform=$env:ARCHITECTURE",
+        "-p:AppxBundlePlatforms=$env:AUTOMATED_TESTS_ARCHITECTURE",
+        "-p:AppxBundle=Always",
+        "-p:GenerateAppxPackageOnBuild=true",
+        "-p:UapAppxPackageBuildMode=SideloadOnly",
+        "-p:AppxPackageDir=$env:APPX_PACKAGE_DIR",
+        "-p:AppxPackageSigningEnabled=true",
+        "-p:PackageCertificateKeyFile=$env:APPX_SELFSIGNED_CERT_PATH",
+        "-p:PackageCertificatePassword=",
+        "-p:PackageCertificateThumbprint=",
+        "-v:quiet"
+      ],
+      "declared_in": ".github/workflows/ci.yml:139",
+      "has": "msbuild",
       "source": "ci",
       "grade": "dichiarato",
-      "what": "Build the signed Release x64 package for interaction tests.",
+      "what": "Build the Release x64 app as a sideload bundle signed with a self-signed certificate, for the interaction tests. The bundle is only kept as a CI artifact.",
       "in_daodan": "not measured",
       "launcher": {
         "tool": "github-actions",
@@ -318,6 +424,16 @@
           ],
           "declared_in": ".github/workflows/ci.yml:111",
           "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./.github/scripts/Generate-SelfCertPfx.ps1",
+            "-Destination",
+            "$env:APPX_SELFSIGNED_CERT_PATH"
+          ],
+          "declared_in": ".github/workflows/ci.yml:134",
+          "shell": true
         }
       ],
       "needs": {
@@ -330,9 +446,45 @@
             "name": ".NET SDK 10.0.403",
             "at": "global.json:3"
           }
+        ],
+        "env": [
+          {
+            "name": "APP_PROJECT_PATH",
+            "at": ".github/workflows/ci.yml:33"
+          },
+          {
+            "name": "CONFIGURATION",
+            "at": ".github/workflows/ci.yml:92"
+          },
+          {
+            "name": "ARCHITECTURE",
+            "at": ".github/workflows/ci.yml:93"
+          },
+          {
+            "name": "APPX_PACKAGE_DIR",
+            "at": ".github/workflows/ci.yml:40"
+          },
+          {
+            "name": "AUTOMATED_TESTS_ARCHITECTURE",
+            "at": ".github/workflows/ci.yml:34"
+          },
+          {
+            "name": "APPX_SELFSIGNED_CERT_PATH",
+            "at": ".github/workflows/ci.yml:41"
+          }
         ]
       },
-      "note": "CI generates a self-signed certificate in the previous step."
+      "note": "The previous step makes the certificate, whose file has no password. The step runs only for Release x64 (ci.yml:136).",
+      "targets": [
+        "Files.App.Server",
+        "Files.App.BackgroundTasks",
+        "Files.App.Controls",
+        "Files.Storage",
+        "Files.Shared",
+        "Files.SourceGenerators"
+      ],
+      "configured_in": "src/Files.App/Files.App.csproj:186",
+      "shell": true
     },
     {
       "kind": "builds",
@@ -379,6 +531,20 @@
             "name": ".NET SDK 10.0.403",
             "at": "global.json:3"
           }
+        ],
+        "env": [
+          {
+            "name": "AUTOMATED_TESTS_PROJECT_PATH",
+            "at": ".github/workflows/ci.yml:37"
+          },
+          {
+            "name": "CONFIGURATION",
+            "at": ".github/workflows/ci.yml:92"
+          },
+          {
+            "name": "AUTOMATED_TESTS_ARCHITECTURE",
+            "at": ".github/workflows/ci.yml:34"
+          }
         ]
       }
     },
@@ -396,7 +562,8 @@
       "source": "project",
       "grade": "dichiarato",
       "what": "Install WinAppDriver.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "from_docs": true
     },
     {
       "kind": "prepares",
@@ -412,7 +579,8 @@
       "source": "project",
       "grade": "dichiarato",
       "what": "Install Node.js for Appium.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "from_docs": true
     },
     {
       "kind": "prepares",
@@ -429,7 +597,8 @@
       "source": "project",
       "grade": "dichiarato",
       "what": "Install Appium on PATH.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "from_docs": true
     },
     {
       "kind": "prepares",
@@ -447,7 +616,8 @@
       "source": "project",
       "grade": "dichiarato",
       "what": "Install the Appium Windows driver.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "from_docs": true
     },
     {
       "kind": "tests",
@@ -479,12 +649,96 @@
       "needs": {
         "tools": [
           {
-            "name": "WinAppDriver and installed test MSIX",
+            "name": "WinAppDriver, installed on the runner image",
+            "at": ".github/workflows/ci.yml:332"
+          },
+          {
+            "name": "Installed test MSIX",
             "at": ".github/workflows/ci.yml:324"
+          },
+          {
+            "name": "Appium with its Windows driver",
+            "at": ".github/workflows/ci.yml:336"
+          }
+        ],
+        "env": [
+          {
+            "name": "AUTOMATED_TESTS_ASSEMBLY_DIR",
+            "at": ".github/workflows/ci.yml:38"
+          }
+        ],
+        "services": [
+          {
+            "name": "Appium server on 127.0.0.1:4723",
+            "at": "tests/Files.InteractionTests/SessionManager.cs:18"
           }
         ]
       },
       "before": [
+        {
+          "root": ".",
+          "argv": [
+            "Import-PfxCertificate",
+            "-FilePath",
+            "(Join-Path $env:ARTIFACTS_STAGING_DIR \"FilesApp_SelfSigned.pfx\")",
+            "-CertStoreLocation",
+            "Cert:\\LocalMachine\\Root",
+            "-Password",
+            "(New-Object System.Security.SecureString)"
+          ],
+          "declared_in": ".github/workflows/ci.yml:303",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "Invoke-WebRequest",
+            "-Uri",
+            "https://aka.ms/windowsappsdk/$majorMinor/$sdkVer/windowsappruntimeinstall-x64.exe",
+            "-OutFile",
+            "$installer"
+          ],
+          "declared_in": ".github/workflows/ci.yml:315",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "Start-Process",
+            "$installer",
+            "-ArgumentList",
+            "\"--quiet\",\"--force\"",
+            "-Wait",
+            "-NoNewWindow"
+          ],
+          "declared_in": ".github/workflows/ci.yml:316",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "Add-AppxPackage",
+            "-Path",
+            "$pkg.FullName",
+            "-DependencyPath",
+            "$deps"
+          ],
+          "declared_in": ".github/workflows/ci.yml:324",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "Set-DisplayResolution",
+            "-Width",
+            "1920",
+            "-Height",
+            "1080",
+            "-Force"
+          ],
+          "declared_in": ".github/workflows/ci.yml:330",
+          "shell": true
+        },
         {
           "root": ".",
           "argv": [
@@ -509,17 +763,27 @@
         {
           "root": ".",
           "argv": [
-            "pwsh",
-            "-Command",
-            "Start-Process -FilePath \"appium.cmd\" -ArgumentList \"--log\",\"$env:AUTOMATED_TESTS_ASSEMBLY_DIR\\appium.log\""
+            "Start-Process",
+            "-FilePath",
+            "appium.cmd",
+            "-ArgumentList",
+            "\"--log\",\"$env:AUTOMATED_TESTS_ASSEMBLY_DIR\\appium.log\""
           ],
-          "declared_in": ".github/workflows/ci.yml:341"
+          "declared_in": ".github/workflows/ci.yml:341",
+          "shell": true
         }
       ],
-      "note": "CI supplies staged test assemblies and installs the Windows App Runtime and signed package before launching Appium (lines 315–341).",
+      "note": "The job downloads the test assemblies and the signed package that the build job kept as artifacts (ci.yml:294). global.json:7 selects Microsoft.Testing.Platform.",
       "targets": [
         "Files.App"
-      ]
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "nick-fields/retry@v4",
+        "job": "test",
+        "timeout_minutes": 20,
+        "max_attempts": 3
+      }
     },
     {
       "kind": "tests",
@@ -555,7 +819,8 @@
       },
       "targets": [
         "Files.App"
-      ]
+      ],
+      "from_docs": true
     },
     {
       "kind": "starts",
@@ -568,15 +833,9 @@
         "project": "Files.App",
         "action": "start"
       },
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        ".github/CONTRIBUTING.md:58",
-        "Files.slnx:51",
-        "src/Files.App/Package.appxmanifest:94"
-      ],
-      "why": "The older guide names Files.Package; the pinned solution puts the manifest in Files.App.",
-      "what": "Deploy and launch the debug Files application from the current Visual Studio solution.",
+      "source": "project",
+      "grade": "dichiarato",
+      "what": "Deploy and launch the debug Files application from the current Visual Studio solution, which also registers its debug package.",
       "surface": "windows",
       "interface": "Files desktop app",
       "needs": {
@@ -591,7 +850,12 @@
           }
         ]
       },
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "declared_in": ".github/CONTRIBUTING.md:58",
+      "has": "run the Files.Package at least once",
+      "configured_in": "src/Files.App/Properties/launchSettings.json:3",
+      "note": "The document still says Files.Package; no such project exists and the package manifest is in Files.App, whose profile Run starts the MSIX package. Once registered, the app also answers to the alias files-dev.exe (Package.appxmanifest:137) and to the protocol files-dev (:131)."
     },
     {
       "root": "src/Files.App",
@@ -622,7 +886,7 @@
       },
       "declared_in": "src/Files.App/Properties/launchSettings.json:3",
       "has": "\"Run\"",
-      "what": "IDE launch profile Run for Files.App."
+      "what": "Visual Studio profile that deploys the MSIX package of Files.App and starts it under the debugger."
     },
     {
       "kind": "debug",
@@ -743,14 +1007,62 @@
         "tool": "github-actions",
         "type": "ryand56/r2-upload-action@latest",
         "job": "build",
-        "step": 19
+        "step": 19,
+        "workflow": ".github/workflows/cd-sideload-preview.yml",
+        "environment": "Deployments"
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/cd-sideload-preview.yml:199",
       "has": "ryand56/r2-upload-action@latest",
-      "what": "Upload the sideload distribution to R2.",
-      "in_daodan": "not measured"
+      "what": "Upload the signed msixbundle, its dependencies and Files.Package.appinstaller to files/preview of the Cloudflare R2 bucket. The appinstaller file gives cdn.files.community/files/preview/ as the address of the channel.",
+      "in_daodan": "not measured",
+      "targets": [
+        "Files.App"
+      ],
+      "configured_in": ".github/workflows/cd-sideload-preview.yml:206",
+      "needs": {
+        "env": [
+          {
+            "name": "R2_ACCOUNT_ID",
+            "at": ".github/workflows/cd-sideload-preview.yml:201"
+          },
+          {
+            "name": "R2_ACCESS_KEY_ID",
+            "at": ".github/workflows/cd-sideload-preview.yml:202"
+          },
+          {
+            "name": "R2_SECRET_ACCESS_KEY",
+            "at": ".github/workflows/cd-sideload-preview.yml:203"
+          },
+          {
+            "name": "R2_BUCKET",
+            "at": ".github/workflows/cd-sideload-preview.yml:204"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            ".",
+            "./.github/scripts/Create-MsixBundle.ps1",
+            "-AppxPackageDir",
+            "$env:APPX_PACKAGE_DIR",
+            "-BundleName",
+            "Files.Package",
+            "-PackageManifestPath",
+            "$env:PACKAGE_MANIFEST_PATH",
+            "-AppInstallerUri",
+            "$env:APP_INSTALLER_SIDELOAD_URL",
+            "-BuildMode",
+            "Sideload"
+          ],
+          "declared_in": ".github/workflows/cd-sideload-preview.yml:161",
+          "shell": true
+        }
+      ],
+      "note": "Started by hand (workflow_dispatch, line 17). Azure/artifact-signing-action signs the bundle at line 177, before the upload."
     },
     {
       "kind": "deploys",
@@ -762,14 +1074,1317 @@
         "tool": "github-actions",
         "type": "ryand56/r2-upload-action@latest",
         "job": "build",
-        "step": 19
+        "step": 19,
+        "workflow": ".github/workflows/cd-sideload-stable.yml",
+        "environment": "Deployments"
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/cd-sideload-stable.yml:199",
       "has": "ryand56/r2-upload-action@latest",
-      "what": "Upload the sideload distribution to R2.",
-      "in_daodan": "not measured"
+      "what": "Upload the signed msixbundle, its dependencies and Files.Package.appinstaller to files/stable of the Cloudflare R2 bucket. The appinstaller file gives cdn.files.community/files/stable/ as the address of the channel.",
+      "in_daodan": "not measured",
+      "targets": [
+        "Files.App"
+      ],
+      "configured_in": ".github/workflows/cd-sideload-stable.yml:206",
+      "needs": {
+        "env": [
+          {
+            "name": "R2_ACCOUNT_ID",
+            "at": ".github/workflows/cd-sideload-stable.yml:201"
+          },
+          {
+            "name": "R2_ACCESS_KEY_ID",
+            "at": ".github/workflows/cd-sideload-stable.yml:202"
+          },
+          {
+            "name": "R2_SECRET_ACCESS_KEY",
+            "at": ".github/workflows/cd-sideload-stable.yml:203"
+          },
+          {
+            "name": "R2_BUCKET",
+            "at": ".github/workflows/cd-sideload-stable.yml:204"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            ".",
+            "./.github/scripts/Create-MsixBundle.ps1",
+            "-AppxPackageDir",
+            "$env:APPX_PACKAGE_DIR",
+            "-BundleName",
+            "Files.Package",
+            "-PackageManifestPath",
+            "$env:PACKAGE_MANIFEST_PATH",
+            "-AppInstallerUri",
+            "$env:APP_INSTALLER_SIDELOAD_URL",
+            "-BuildMode",
+            "Sideload"
+          ],
+          "declared_in": ".github/workflows/cd-sideload-stable.yml:161",
+          "shell": true
+        }
+      ],
+      "note": "Started by hand (workflow_dispatch, line 17). Azure/artifact-signing-action signs the bundle at line 177, before the upload."
+    },
+    {
+      "kind": "prepares",
+      "unit": "Files.App",
+      "root": ".",
+      "argv": [
+        "./.github/scripts/Generate-SelfCertPfx.ps1",
+        "-Destination",
+        "$env:APPX_SELFSIGNED_CERT_PATH"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:134",
+      "has": "Generate-SelfCertPfx.ps1 -Destination",
+      "what": "Creates the self-signed certificate that signs the test package, as a pfx file.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "platform": "windows",
+      "configured_in": ".github/scripts/Generate-SelfCertPfx.ps1:16",
+      "needs": {
+        "env": [
+          {
+            "name": "APPX_SELFSIGNED_CERT_PATH",
+            "at": ".github/workflows/ci.yml:41"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "Files.InteractionTests",
+      "root": ".",
+      "argv": [
+        "Import-PfxCertificate",
+        "-FilePath",
+        "(Join-Path $env:ARTIFACTS_STAGING_DIR \"FilesApp_SelfSigned.pfx\")",
+        "-CertStoreLocation",
+        "Cert:\\LocalMachine\\Root",
+        "-Password",
+        "(New-Object System.Security.SecureString)"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:303",
+      "has": "Import-PfxCertificate",
+      "what": "Trusts the self-signed certificate on the test machine.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "platform": "windows",
+      "needs": {
+        "env": [
+          {
+            "name": "ARTIFACTS_STAGING_DIR",
+            "at": ".github/workflows/ci.yml:39"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "Files.InteractionTests",
+      "root": ".",
+      "argv": [
+        "Invoke-WebRequest",
+        "-Uri",
+        "https://aka.ms/windowsappsdk/$majorMinor/$sdkVer/windowsappruntimeinstall-x64.exe",
+        "-OutFile",
+        "$installer"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:315",
+      "has": "windowsappruntimeinstall-x64.exe",
+      "what": "Downloads the installer of the Windows App Runtime, in the version of the Microsoft.WindowsAppSDK package.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "platform": "windows",
+      "configured_in": "Directory.Packages.props:36",
+      "needs": {
+        "env": [
+          {
+            "name": "WORKING_DIR",
+            "at": ".github/workflows/ci.yml:31"
+          },
+          {
+            "name": "TEMP",
+            "at": ".github/workflows/ci.yml:314"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "Files.InteractionTests",
+      "root": ".",
+      "argv": [
+        "Start-Process",
+        "$installer",
+        "-ArgumentList",
+        "\"--quiet\",\"--force\"",
+        "-Wait",
+        "-NoNewWindow"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:316",
+      "has": "Start-Process $installer",
+      "what": "Installs the Windows App Runtime silently.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "platform": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "Invoke-WebRequest",
+            "-Uri",
+            "https://aka.ms/windowsappsdk/$majorMinor/$sdkVer/windowsappruntimeinstall-x64.exe",
+            "-OutFile",
+            "$installer"
+          ],
+          "declared_in": ".github/workflows/ci.yml:315",
+          "shell": true
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "Files.InteractionTests",
+      "root": ".",
+      "argv": [
+        "Add-AppxPackage",
+        "-Path",
+        "$pkg.FullName",
+        "-DependencyPath",
+        "$deps"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:324",
+      "has": "Add-AppxPackage -Path $pkg.FullName -DependencyPath $deps",
+      "what": "Installs the signed Files package that the tests drive, with its dependency packages.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "platform": "windows",
+      "also_in": [
+        ".github/workflows/ci.yml:326"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "Import-PfxCertificate",
+            "-FilePath",
+            "(Join-Path $env:ARTIFACTS_STAGING_DIR \"FilesApp_SelfSigned.pfx\")",
+            "-CertStoreLocation",
+            "Cert:\\LocalMachine\\Root",
+            "-Password",
+            "(New-Object System.Security.SecureString)"
+          ],
+          "declared_in": ".github/workflows/ci.yml:303",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "Start-Process",
+            "$installer",
+            "-ArgumentList",
+            "\"--quiet\",\"--force\"",
+            "-Wait",
+            "-NoNewWindow"
+          ],
+          "declared_in": ".github/workflows/ci.yml:316",
+          "shell": true
+        }
+      ],
+      "targets": [
+        "Files.App"
+      ],
+      "note": "Line 326 runs the same without -DependencyPath when the artifact holds no dependency.",
+      "needs": {
+        "env": [
+          {
+            "name": "APPX_PACKAGE_DIR",
+            "at": ".github/workflows/ci.yml:40"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "Files.InteractionTests",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "--global",
+        "appium@3"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:336",
+      "has": "npm install --global appium@3",
+      "what": "Installs Appium 3 in CI.",
+      "in_daodan": "not measured",
+      "platform": "windows"
+    },
+    {
+      "kind": "prepares",
+      "unit": "Files.InteractionTests",
+      "root": ".",
+      "argv": [
+        "appium",
+        "driver",
+        "install",
+        "--source=npm",
+        "appium-windows-driver@6"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:337",
+      "has": "appium driver install --source=npm appium-windows-driver@6",
+      "what": "Installs version 6 of the Appium Windows driver in CI.",
+      "in_daodan": "not measured",
+      "platform": "windows",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "--global",
+            "appium@3"
+          ],
+          "declared_in": ".github/workflows/ci.yml:336",
+          "shell": true
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "Files.InteractionTests",
+      "root": ".",
+      "argv": [
+        "Start-Process",
+        "-FilePath",
+        "appium.cmd",
+        "-ArgumentList",
+        "\"--log\",\"$env:AUTOMATED_TESTS_ASSEMBLY_DIR\\appium.log\""
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:341",
+      "has": "Start-Process -FilePath \"appium.cmd\"",
+      "what": "Starts the Appium server in the background, for the tests that follow.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "platform": "windows",
+      "port": 4723,
+      "port_in": "tests/Files.InteractionTests/SessionManager.cs:18",
+      "also_in": [
+        "tests/Files.InteractionTests/SessionManager.cs:97"
+      ],
+      "note": "The command names no port: 4723 is the one the tests connect to. When no server answers, the test session starts appium.cmd itself (SessionManager.cs:95).",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "--global",
+            "appium@3"
+          ],
+          "declared_in": ".github/workflows/ci.yml:336",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "appium",
+            "driver",
+            "install",
+            "--source=npm",
+            "appium-windows-driver@6"
+          ],
+          "declared_in": ".github/workflows/ci.yml:337",
+          "shell": true
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "Files.App",
+      "root": ".",
+      "argv": [
+        ".",
+        "./.github/scripts/Configure-AppxManifest.ps1",
+        "-Branch",
+        "SideloadPreview",
+        "-PackageManifestPath",
+        "$env:PACKAGE_MANIFEST_PATH",
+        "-Publisher",
+        "$env:SIDELOAD_PUBLISHER_SECRET",
+        "-WorkingDir",
+        "$env:WORKING_DIR",
+        "-SecretBingMapsKey",
+        "$env:SECRET_BINGMAPS_KEY",
+        "-SecretSentry",
+        "$env:SECRET_SENTRY",
+        "-SecretGitHubOAuthClientId",
+        "$env:SECRET_GITHUB_OAUTH_CLIENT_ID",
+        "-SecretLanguageModelLafToken",
+        "$env:SECRET_LANGUAGE_MODEL_LAF_TOKEN"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd-sideload-preview.yml:57",
+      "has": "Configure-AppxManifest.ps1",
+      "what": "Writes the SideloadPreview identity, protocol, alias and logos in the package manifest and the sources, and puts the release keys in the place of the placeholders of Constants.cs.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "platform": "windows",
+      "configured_in": ".github/scripts/Configure-AppxManifest.ps1:31",
+      "targets": [
+        "Files.App.Server",
+        "Files.Shared",
+        "Files.App.Launcher",
+        "Files.App.OpenDialog",
+        "Files.App.OpenDialog.Win32",
+        "Files.App.SaveDialog",
+        "Files.App.SaveDialog.Win32"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "SIDELOAD_PUBLISHER_SECRET",
+            "at": ".github/workflows/cd-sideload-preview.yml:67"
+          },
+          {
+            "name": "SECRET_BINGMAPS_KEY",
+            "at": ".github/workflows/cd-sideload-preview.yml:68"
+          },
+          {
+            "name": "SECRET_SENTRY",
+            "at": ".github/workflows/cd-sideload-preview.yml:69"
+          },
+          {
+            "name": "SECRET_GITHUB_OAUTH_CLIENT_ID",
+            "at": ".github/workflows/cd-sideload-preview.yml:70"
+          },
+          {
+            "name": "SECRET_LANGUAGE_MODEL_LAF_TOKEN",
+            "at": ".github/workflows/cd-sideload-preview.yml:71"
+          }
+        ]
+      },
+      "note": "It rewrites tracked files in place (.cs, .cpp, .csproj, .xaml and the manifest) and deletes the unused tile assets: meant for a CI checkout."
+    },
+    {
+      "kind": "prepares",
+      "unit": "Files.App",
+      "root": ".",
+      "argv": [
+        ".",
+        "./.github/scripts/Configure-AppxManifest.ps1",
+        "-Branch",
+        "SideloadStable",
+        "-PackageManifestPath",
+        "$env:PACKAGE_MANIFEST_PATH",
+        "-Publisher",
+        "$env:SIDELOAD_PUBLISHER_SECRET",
+        "-WorkingDir",
+        "$env:WORKING_DIR",
+        "-SecretBingMapsKey",
+        "$env:SECRET_BINGMAPS_KEY",
+        "-SecretSentry",
+        "$env:SECRET_SENTRY",
+        "-SecretGitHubOAuthClientId",
+        "$env:SECRET_GITHUB_OAUTH_CLIENT_ID",
+        "-SecretLanguageModelLafToken",
+        "$env:SECRET_LANGUAGE_MODEL_LAF_TOKEN"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd-sideload-stable.yml:57",
+      "has": "Configure-AppxManifest.ps1",
+      "what": "Writes the SideloadStable identity, protocol, alias and logos in the package manifest and the sources, and puts the release keys in the place of the placeholders of Constants.cs.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "platform": "windows",
+      "configured_in": ".github/scripts/Configure-AppxManifest.ps1:93",
+      "targets": [
+        "Files.App.Server",
+        "Files.Shared",
+        "Files.App.Launcher",
+        "Files.App.OpenDialog",
+        "Files.App.OpenDialog.Win32",
+        "Files.App.SaveDialog",
+        "Files.App.SaveDialog.Win32"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "SIDELOAD_PUBLISHER_SECRET",
+            "at": ".github/workflows/cd-sideload-stable.yml:67"
+          },
+          {
+            "name": "SECRET_BINGMAPS_KEY",
+            "at": ".github/workflows/cd-sideload-stable.yml:68"
+          },
+          {
+            "name": "SECRET_SENTRY",
+            "at": ".github/workflows/cd-sideload-stable.yml:69"
+          },
+          {
+            "name": "SECRET_GITHUB_OAUTH_CLIENT_ID",
+            "at": ".github/workflows/cd-sideload-stable.yml:70"
+          },
+          {
+            "name": "SECRET_LANGUAGE_MODEL_LAF_TOKEN",
+            "at": ".github/workflows/cd-sideload-stable.yml:71"
+          }
+        ]
+      },
+      "note": "It rewrites tracked files in place (.cs, .cpp, .csproj, .xaml and the manifest) and deletes the unused tile assets: meant for a CI checkout."
+    },
+    {
+      "kind": "prepares",
+      "unit": "Files.App",
+      "root": ".",
+      "argv": [
+        ".",
+        "./.github/scripts/Configure-AppxManifest.ps1",
+        "-Branch",
+        "StorePreview",
+        "-PackageManifestPath",
+        "$env:PACKAGE_MANIFEST_PATH",
+        "-Publisher",
+        "$env:STORE_PUBLISHER_SECRET",
+        "-WorkingDir",
+        "$env:WORKING_DIR",
+        "-SecretBingMapsKey",
+        "$env:SECRET_BINGMAPS_KEY",
+        "-SecretSentry",
+        "$env:SECRET_SENTRY",
+        "-SecretGitHubOAuthClientId",
+        "$env:SECRET_GITHUB_OAUTH_CLIENT_ID",
+        "-SecretLanguageModelLafToken",
+        "$env:SECRET_LANGUAGE_MODEL_LAF_TOKEN"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd-store-preview.yml:54",
+      "has": "Configure-AppxManifest.ps1",
+      "what": "Writes the StorePreview identity, protocol, alias and logos in the package manifest and the sources, and puts the release keys in the place of the placeholders of Constants.cs.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "platform": "windows",
+      "configured_in": ".github/scripts/Configure-AppxManifest.ps1:59",
+      "targets": [
+        "Files.App.Server",
+        "Files.Shared",
+        "Files.App.Launcher",
+        "Files.App.OpenDialog",
+        "Files.App.OpenDialog.Win32",
+        "Files.App.SaveDialog",
+        "Files.App.SaveDialog.Win32"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "STORE_PUBLISHER_SECRET",
+            "at": ".github/workflows/cd-store-preview.yml:64"
+          },
+          {
+            "name": "SECRET_BINGMAPS_KEY",
+            "at": ".github/workflows/cd-store-preview.yml:65"
+          },
+          {
+            "name": "SECRET_SENTRY",
+            "at": ".github/workflows/cd-store-preview.yml:66"
+          },
+          {
+            "name": "SECRET_GITHUB_OAUTH_CLIENT_ID",
+            "at": ".github/workflows/cd-store-preview.yml:67"
+          },
+          {
+            "name": "SECRET_LANGUAGE_MODEL_LAF_TOKEN",
+            "at": ".github/workflows/cd-store-preview.yml:68"
+          }
+        ]
+      },
+      "note": "It rewrites tracked files in place (.cs, .cpp, .csproj, .xaml and the manifest) and deletes the unused tile assets: meant for a CI checkout."
+    },
+    {
+      "kind": "prepares",
+      "unit": "Files.App",
+      "root": ".",
+      "argv": [
+        ".",
+        "./.github/scripts/Configure-AppxManifest.ps1",
+        "-Branch",
+        "StoreStable",
+        "-PackageManifestPath",
+        "$env:PACKAGE_MANIFEST_PATH",
+        "-Publisher",
+        "$env:STORE_PUBLISHER_SECRET",
+        "-WorkingDir",
+        "$env:WORKING_DIR",
+        "-SecretBingMapsKey",
+        "$env:SECRET_BINGMAPS_KEY",
+        "-SecretSentry",
+        "$env:SECRET_SENTRY",
+        "-SecretGitHubOAuthClientId",
+        "$env:SECRET_GITHUB_OAUTH_CLIENT_ID",
+        "-SecretLanguageModelLafToken",
+        "$env:SECRET_LANGUAGE_MODEL_LAF_TOKEN"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd-store-stable.yml:54",
+      "has": "Configure-AppxManifest.ps1",
+      "what": "Writes the StoreStable identity, protocol, alias and logos in the package manifest and the sources, and puts the release keys in the place of the placeholders of Constants.cs.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "platform": "windows",
+      "configured_in": ".github/scripts/Configure-AppxManifest.ps1:121",
+      "targets": [
+        "Files.App.Server",
+        "Files.Shared",
+        "Files.App.Launcher",
+        "Files.App.OpenDialog",
+        "Files.App.OpenDialog.Win32",
+        "Files.App.SaveDialog",
+        "Files.App.SaveDialog.Win32"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "STORE_PUBLISHER_SECRET",
+            "at": ".github/workflows/cd-store-stable.yml:64"
+          },
+          {
+            "name": "SECRET_BINGMAPS_KEY",
+            "at": ".github/workflows/cd-store-stable.yml:65"
+          },
+          {
+            "name": "SECRET_SENTRY",
+            "at": ".github/workflows/cd-store-stable.yml:66"
+          },
+          {
+            "name": "SECRET_GITHUB_OAUTH_CLIENT_ID",
+            "at": ".github/workflows/cd-store-stable.yml:67"
+          },
+          {
+            "name": "SECRET_LANGUAGE_MODEL_LAF_TOKEN",
+            "at": ".github/workflows/cd-store-stable.yml:68"
+          }
+        ]
+      },
+      "note": "It rewrites tracked files in place (.cs, .cpp, .csproj, .xaml and the manifest) and deletes the unused tile assets: meant for a CI checkout."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "msbuild",
+        "$env:SOLUTION_NAME",
+        "-t:Restore",
+        "-p:Platform=$env:PLATFORM",
+        "-p:Configuration=$env:CONFIGURATION",
+        "-p:PublishReadyToRun=true",
+        "-v:quiet"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd-sideload-preview.yml:76",
+      "has": "msbuild $env:SOLUTION_NAME",
+      "what": "Restores the NuGet packages of the solution in the four release workflows.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "shell": true,
+      "also_in": [
+        ".github/workflows/cd-sideload-stable.yml:76",
+        ".github/workflows/cd-store-preview.yml:73",
+        ".github/workflows/cd-store-stable.yml:73"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio MSBuild and Windows desktop/C++ tools",
+            "at": "AGENTS.md:71"
+          },
+          {
+            "name": ".NET SDK 10.0.403",
+            "at": "global.json:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "SOLUTION_NAME",
+            "at": ".github/workflows/cd-sideload-preview.yml:29"
+          },
+          {
+            "name": "PLATFORM",
+            "at": ".github/workflows/cd-sideload-preview.yml:31"
+          },
+          {
+            "name": "CONFIGURATION",
+            "at": ".github/workflows/cd-sideload-preview.yml:30"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "Files.App.Launcher",
+      "root": ".",
+      "argv": [
+        "nuget",
+        "restore",
+        "$env:LAUNCHER_PROJECT_PATH",
+        "-SolutionDirectory",
+        "$env:WORKING_DIR",
+        "-Verbosity",
+        "detailed"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd-sideload-preview.yml:86",
+      "has": "nuget restore \"$env:LAUNCHER_PROJECT_PATH\"",
+      "what": "Restores the NuGet packages of the C++ launcher project.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "also_in": [
+        ".github/workflows/cd-sideload-stable.yml:86",
+        ".github/workflows/cd-store-preview.yml:83",
+        ".github/workflows/cd-store-stable.yml:83"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "NuGet CLI",
+            "at": ".github/workflows/cd-sideload-preview.yml:48"
+          }
+        ],
+        "env": [
+          {
+            "name": "LAUNCHER_PROJECT_PATH",
+            "at": ".github/workflows/cd-sideload-preview.yml:38"
+          },
+          {
+            "name": "WORKING_DIR",
+            "at": ".github/workflows/cd-sideload-preview.yml:33"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Files.App.Launcher",
+      "root": ".",
+      "argv": [
+        "msbuild",
+        "$env:LAUNCHER_PROJECT_PATH",
+        "-t:Build",
+        "-p:Platform=$env:PLATFORM",
+        "-p:Configuration=$env:CONFIGURATION",
+        "-v:quiet"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd-sideload-preview.yml:93",
+      "has": "msbuild \"$env:LAUNCHER_PROJECT_PATH\"",
+      "what": "Builds the Release x64 launcher that the app package carries.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "also_in": [
+        ".github/workflows/cd-sideload-stable.yml:93",
+        ".github/workflows/cd-store-preview.yml:90",
+        ".github/workflows/cd-store-stable.yml:90"
+      ],
+      "configured_in": "src/Files.App.Launcher/Files.App.Launcher.vcxproj:70",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "nuget",
+            "restore",
+            "$env:LAUNCHER_PROJECT_PATH",
+            "-SolutionDirectory",
+            "$env:WORKING_DIR",
+            "-Verbosity",
+            "detailed"
+          ],
+          "declared_in": ".github/workflows/cd-sideload-preview.yml:86",
+          "shell": true
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio MSBuild and Windows desktop/C++ tools",
+            "at": "AGENTS.md:71"
+          }
+        ],
+        "env": [
+          {
+            "name": "LAUNCHER_PROJECT_PATH",
+            "at": ".github/workflows/cd-sideload-preview.yml:38"
+          },
+          {
+            "name": "PLATFORM",
+            "at": ".github/workflows/cd-sideload-preview.yml:31"
+          },
+          {
+            "name": "CONFIGURATION",
+            "at": ".github/workflows/cd-sideload-preview.yml:30"
+          }
+        ]
+      },
+      "note": "The post-build event copies the exe to src/Files.App/Assets/FilesOpenDialog, where the next step signs it (cd-sideload-preview.yml:104)."
+    },
+    {
+      "kind": "builds",
+      "unit": "Files.App",
+      "root": ".",
+      "argv": [
+        "msbuild",
+        "$env:APP_PROJECT_PATH",
+        "-t:Build",
+        "-p:Platform=$plat",
+        "-p:Configuration=$env:CONFIGURATION",
+        "-p:AppxPackageDir=$env:APPX_PACKAGE_DIR",
+        "-p:AppxBundle=Never",
+        "-p:GenerateAppxPackageOnBuild=true",
+        "-p:UapAppxPackageBuildMode=Sideload",
+        "-v:quiet"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd-sideload-preview.yml:136",
+      "has": "msbuild \"$env:APP_PROJECT_PATH\"",
+      "what": "Builds one Release MSIX package per architecture for the sideload channels.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "also_in": [
+        ".github/workflows/cd-sideload-stable.yml:136"
+      ],
+      "targets": [
+        "Files.App.Server",
+        "Files.App.BackgroundTasks",
+        "Files.App.Controls",
+        "Files.Storage",
+        "Files.Shared",
+        "Files.SourceGenerators"
+      ],
+      "configured_in": "src/Files.App/Files.App.csproj:194",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            ".",
+            "./.github/scripts/Configure-AppxManifest.ps1",
+            "-Branch",
+            "SideloadPreview",
+            "-PackageManifestPath",
+            "$env:PACKAGE_MANIFEST_PATH",
+            "-Publisher",
+            "$env:SIDELOAD_PUBLISHER_SECRET",
+            "-WorkingDir",
+            "$env:WORKING_DIR",
+            "-SecretBingMapsKey",
+            "$env:SECRET_BINGMAPS_KEY",
+            "-SecretSentry",
+            "$env:SECRET_SENTRY",
+            "-SecretGitHubOAuthClientId",
+            "$env:SECRET_GITHUB_OAUTH_CLIENT_ID",
+            "-SecretLanguageModelLafToken",
+            "$env:SECRET_LANGUAGE_MODEL_LAF_TOKEN"
+          ],
+          "declared_in": ".github/workflows/cd-sideload-preview.yml:57",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "nuget",
+            "restore",
+            "$env:LAUNCHER_PROJECT_PATH",
+            "-SolutionDirectory",
+            "$env:WORKING_DIR",
+            "-Verbosity",
+            "detailed"
+          ],
+          "declared_in": ".github/workflows/cd-sideload-preview.yml:86",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "msbuild",
+            "$env:LAUNCHER_PROJECT_PATH",
+            "-t:Build",
+            "-p:Platform=$env:PLATFORM",
+            "-p:Configuration=$env:CONFIGURATION",
+            "-v:quiet"
+          ],
+          "declared_in": ".github/workflows/cd-sideload-preview.yml:93",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "msbuild",
+            "$env:SOLUTION_NAME",
+            "-t:Restore",
+            "-p:Platform=$plat",
+            "-p:Configuration=$env:CONFIGURATION",
+            "-p:PublishReadyToRun=true",
+            "-v:quiet"
+          ],
+          "declared_in": ".github/workflows/cd-sideload-preview.yml:130",
+          "shell": true
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio MSBuild and Windows desktop/C++ tools",
+            "at": "AGENTS.md:71"
+          },
+          {
+            "name": ".NET SDK 10.0.403",
+            "at": "global.json:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "APP_PROJECT_PATH",
+            "at": ".github/workflows/cd-sideload-preview.yml:36"
+          },
+          {
+            "name": "APPX_BUNDLE_PLATFORMS",
+            "at": ".github/workflows/cd-sideload-preview.yml:32"
+          },
+          {
+            "name": "CONFIGURATION",
+            "at": ".github/workflows/cd-sideload-preview.yml:30"
+          },
+          {
+            "name": "APPX_PACKAGE_DIR",
+            "at": ".github/workflows/cd-sideload-preview.yml:35"
+          },
+          {
+            "name": "SENTRY_AUTH_TOKEN",
+            "at": ".github/workflows/cd-sideload-preview.yml:147"
+          }
+        ]
+      },
+      "note": "Runs once for x64 and once for arm64 ($plat), each time after a restore of the solution. The PublishFilesAppServerForMsix target publishes the COM server into the package. With SENTRY_AUTH_TOKEN set the build uploads its symbols to Sentry too (Files.App.csproj:54-58)."
+    },
+    {
+      "kind": "builds",
+      "unit": "Files.App",
+      "root": ".",
+      "argv": [
+        "msbuild",
+        "$env:APP_PROJECT_PATH",
+        "-t:Build",
+        "-p:Platform=$plat",
+        "-p:Configuration=$env:CONFIGURATION",
+        "-p:AppxPackageDir=$env:APPX_PACKAGE_DIR",
+        "-p:AppxBundle=Never",
+        "-p:GenerateAppxPackageOnBuild=true",
+        "-p:UapAppxPackageBuildMode=StoreUpload",
+        "-v:quiet"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd-store-preview.yml:133",
+      "has": "msbuild \"$env:APP_PROJECT_PATH\"",
+      "what": "Builds one Release MSIX package per architecture for the Microsoft Store.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "also_in": [
+        ".github/workflows/cd-store-stable.yml:133"
+      ],
+      "targets": [
+        "Files.App.Server",
+        "Files.App.BackgroundTasks",
+        "Files.App.Controls",
+        "Files.Storage",
+        "Files.Shared",
+        "Files.SourceGenerators"
+      ],
+      "configured_in": "src/Files.App/Files.App.csproj:194",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            ".",
+            "./.github/scripts/Configure-AppxManifest.ps1",
+            "-Branch",
+            "StorePreview",
+            "-PackageManifestPath",
+            "$env:PACKAGE_MANIFEST_PATH",
+            "-Publisher",
+            "$env:STORE_PUBLISHER_SECRET",
+            "-WorkingDir",
+            "$env:WORKING_DIR",
+            "-SecretBingMapsKey",
+            "$env:SECRET_BINGMAPS_KEY",
+            "-SecretSentry",
+            "$env:SECRET_SENTRY",
+            "-SecretGitHubOAuthClientId",
+            "$env:SECRET_GITHUB_OAUTH_CLIENT_ID",
+            "-SecretLanguageModelLafToken",
+            "$env:SECRET_LANGUAGE_MODEL_LAF_TOKEN"
+          ],
+          "declared_in": ".github/workflows/cd-store-preview.yml:54",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "nuget",
+            "restore",
+            "$env:LAUNCHER_PROJECT_PATH",
+            "-SolutionDirectory",
+            "$env:WORKING_DIR",
+            "-Verbosity",
+            "detailed"
+          ],
+          "declared_in": ".github/workflows/cd-store-preview.yml:83",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "msbuild",
+            "$env:LAUNCHER_PROJECT_PATH",
+            "-t:Build",
+            "-p:Platform=$env:PLATFORM",
+            "-p:Configuration=$env:CONFIGURATION",
+            "-v:quiet"
+          ],
+          "declared_in": ".github/workflows/cd-store-preview.yml:90",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "msbuild",
+            "$env:SOLUTION_NAME",
+            "-t:Restore",
+            "-p:Platform=$plat",
+            "-p:Configuration=$env:CONFIGURATION",
+            "-p:PublishReadyToRun=true",
+            "-v:quiet"
+          ],
+          "declared_in": ".github/workflows/cd-store-preview.yml:127",
+          "shell": true
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio MSBuild and Windows desktop/C++ tools",
+            "at": "AGENTS.md:71"
+          },
+          {
+            "name": ".NET SDK 10.0.403",
+            "at": "global.json:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "APP_PROJECT_PATH",
+            "at": ".github/workflows/cd-store-preview.yml:35"
+          },
+          {
+            "name": "APPX_BUNDLE_PLATFORMS",
+            "at": ".github/workflows/cd-store-preview.yml:31"
+          },
+          {
+            "name": "CONFIGURATION",
+            "at": ".github/workflows/cd-store-preview.yml:29"
+          },
+          {
+            "name": "APPX_PACKAGE_DIR",
+            "at": ".github/workflows/cd-store-preview.yml:34"
+          },
+          {
+            "name": "SENTRY_AUTH_TOKEN",
+            "at": ".github/workflows/cd-store-preview.yml:144"
+          }
+        ]
+      },
+      "note": "Runs once for x64 and once for arm64 ($plat), each time after a restore of the solution. The PublishFilesAppServerForMsix target publishes the COM server into the package. With SENTRY_AUTH_TOKEN set the build uploads its symbols to Sentry too (Files.App.csproj:54-58)."
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "--global",
+        "@sentry/cli"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd-sideload-preview.yml:153",
+      "has": "npm install --global @sentry/cli",
+      "what": "Installs the Sentry command line tool, without a pinned version.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "shell": true,
+      "also_in": [
+        ".github/workflows/cd-sideload-stable.yml:153",
+        ".github/workflows/cd-store-preview.yml:150",
+        ".github/workflows/cd-store-stable.yml:150"
+      ]
+    },
+    {
+      "kind": "deploys",
+      "unit": "Files.App",
+      "root": ".",
+      "argv": [
+        "sentry-cli",
+        "debug-files",
+        "upload",
+        "--org",
+        "files-org",
+        "--project",
+        "files-app",
+        "src\\Files.App\\bin",
+        "src\\Files.App\\obj"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd-sideload-preview.yml:154",
+      "has": "sentry-cli debug-files upload",
+      "what": "Publishes the debug symbols of the release build to the project files-app of Sentry. It does not publish the application.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "also_in": [
+        ".github/workflows/cd-sideload-stable.yml:154",
+        ".github/workflows/cd-store-preview.yml:151",
+        ".github/workflows/cd-store-stable.yml:151"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "declared_in": ".github/workflows/cd-sideload-preview.yml:130",
+          "argv": [
+            "msbuild",
+            "$env:SOLUTION_NAME",
+            "-t:Restore",
+            "-p:Platform=$plat",
+            "-p:Configuration=$env:CONFIGURATION",
+            "-p:PublishReadyToRun=true",
+            "-v:quiet"
+          ],
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "msbuild",
+            "$env:APP_PROJECT_PATH",
+            "-t:Build",
+            "-p:Platform=$plat",
+            "-p:Configuration=$env:CONFIGURATION",
+            "-p:AppxPackageDir=$env:APPX_PACKAGE_DIR",
+            "-p:AppxBundle=Never",
+            "-p:GenerateAppxPackageOnBuild=true",
+            "-p:UapAppxPackageBuildMode=Sideload",
+            "-v:quiet"
+          ],
+          "declared_in": ".github/workflows/cd-sideload-preview.yml:136",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npm",
+            "install",
+            "--global",
+            "@sentry/cli"
+          ],
+          "declared_in": ".github/workflows/cd-sideload-preview.yml:153",
+          "shell": true
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "SENTRY_AUTH_TOKEN",
+            "at": ".github/workflows/cd-sideload-preview.yml:156"
+          }
+        ],
+        "tools": [
+          {
+            "name": "msbuild",
+            "at": ".github/workflows/cd-sideload-preview.yml:130"
+          },
+          {
+            "name": "npm",
+            "at": ".github/workflows/cd-sideload-preview.yml:153"
+          },
+          {
+            "name": "sentry-cli",
+            "at": ".github/workflows/cd-sideload-preview.yml:154"
+          }
+        ]
+      },
+      "note": "Skipped when SENTRY_AUTH_TOKEN is empty (line 152). For each platform the workflow restores the solution and builds the app before the symbol upload step installs the Sentry CLI."
+    },
+    {
+      "kind": "builds",
+      "unit": "Files.App",
+      "root": ".",
+      "argv": [
+        ".",
+        "./.github/scripts/Create-MsixBundle.ps1",
+        "-AppxPackageDir",
+        "$env:APPX_PACKAGE_DIR",
+        "-BundleName",
+        "Files.Package",
+        "-PackageManifestPath",
+        "$env:PACKAGE_MANIFEST_PATH",
+        "-AppInstallerUri",
+        "$env:APP_INSTALLER_SIDELOAD_URL",
+        "-BuildMode",
+        "Sideload"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd-sideload-preview.yml:161",
+      "has": "Create-MsixBundle.ps1",
+      "what": "Joins the MSIX packages in one msixbundle, gathers the dependency packages and writes Files.Package.appinstaller.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "platform": "windows",
+      "also_in": [
+        ".github/workflows/cd-sideload-stable.yml:161"
+      ],
+      "configured_in": ".github/scripts/Create-MsixBundle.ps1:82",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "msbuild",
+            "$env:APP_PROJECT_PATH",
+            "-t:Build",
+            "-p:Platform=$plat",
+            "-p:Configuration=$env:CONFIGURATION",
+            "-p:AppxPackageDir=$env:APPX_PACKAGE_DIR",
+            "-p:AppxBundle=Never",
+            "-p:GenerateAppxPackageOnBuild=true",
+            "-p:UapAppxPackageBuildMode=Sideload",
+            "-v:quiet"
+          ],
+          "declared_in": ".github/workflows/cd-sideload-preview.yml:136",
+          "shell": true
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "makeappx.exe of the Windows SDK",
+            "at": ".github/scripts/Create-MsixBundle.ps1:37"
+          }
+        ],
+        "env": [
+          {
+            "name": "APPX_PACKAGE_DIR",
+            "at": ".github/workflows/cd-sideload-preview.yml:35"
+          },
+          {
+            "name": "PACKAGE_MANIFEST_PATH",
+            "at": ".github/workflows/cd-sideload-preview.yml:37"
+          },
+          {
+            "name": "APP_INSTALLER_SIDELOAD_URL",
+            "at": ".github/workflows/cd-sideload-preview.yml:40"
+          }
+        ]
+      },
+      "note": "The script downloads the VCLibs packages from aka.ms when the SDK folder does not hold them (line 155)."
+    },
+    {
+      "kind": "builds",
+      "unit": "Files.App",
+      "root": ".",
+      "argv": [
+        ".",
+        "./.github/scripts/Create-MsixBundle.ps1",
+        "-AppxPackageDir",
+        "$env:APPX_PACKAGE_DIR",
+        "-BundleName",
+        "Files.Package",
+        "-BuildMode",
+        "StoreUpload"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/cd-store-preview.yml:158",
+      "has": "Create-MsixBundle.ps1",
+      "what": "Joins the MSIX packages in one msixbundle and wraps it in the msixupload that the Store takes. The workflow only keeps it as a CI artifact and submits nothing.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "platform": "windows",
+      "also_in": [
+        ".github/workflows/cd-store-stable.yml:158"
+      ],
+      "configured_in": ".github/scripts/Create-MsixBundle.ps1:187",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "msbuild",
+            "$env:APP_PROJECT_PATH",
+            "-t:Build",
+            "-p:Platform=$plat",
+            "-p:Configuration=$env:CONFIGURATION",
+            "-p:AppxPackageDir=$env:APPX_PACKAGE_DIR",
+            "-p:AppxBundle=Never",
+            "-p:GenerateAppxPackageOnBuild=true",
+            "-p:UapAppxPackageBuildMode=StoreUpload",
+            "-v:quiet"
+          ],
+          "declared_in": ".github/workflows/cd-store-preview.yml:133",
+          "shell": true
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "makeappx.exe of the Windows SDK",
+            "at": ".github/scripts/Create-MsixBundle.ps1:37"
+          }
+        ],
+        "env": [
+          {
+            "name": "APPX_PACKAGE_DIR",
+            "at": ".github/workflows/cd-store-preview.yml:34"
+          }
+        ]
+      },
+      "note": "upload-artifact keeps the msixupload at line 168. No step signs the bundle."
     }
   ],
   "environment": [
@@ -780,17 +2395,12 @@
       "read_in": [
         ".github/workflows/ci.yml:111"
       ],
-      "default_in": ".github/workflows/ci.yml:32",
-      "units": [
-        "Files.App",
-        "Files.InteractionTests"
-      ],
+      "default_in": null,
+      "units": [],
       "used_for": [
-        "prepares",
-        "builds",
-        "tests"
+        "prepares"
       ],
-      "what": "Windows solution path used by CI restore.",
+      "what": "Path of Files.slnx for the restore of CI.",
       "set_in": [
         {
           "where": "ci",
@@ -804,23 +2414,47 @@
       "secret": false,
       "required": true,
       "read_in": [
-        ".github/workflows/ci.yml:124"
+        ".github/workflows/ci.yml:124",
+        ".github/workflows/ci.yml:142",
+        ".github/workflows/ci.yml:163",
+        ".github/workflows/cd-sideload-preview.yml:136",
+        ".github/workflows/cd-sideload-stable.yml:136",
+        ".github/workflows/cd-store-preview.yml:133",
+        ".github/workflows/cd-store-stable.yml:133"
       ],
-      "default_in": ".github/workflows/ci.yml:33",
+      "default_in": null,
       "units": [
-        "Files.App",
-        "Files.InteractionTests"
+        "Files.App"
       ],
       "used_for": [
-        "prepares",
         "builds",
-        "tests"
+        "release"
       ],
-      "what": "App project path used by CI builds.",
+      "what": "Path of Files.App.csproj, the project CI and the release workflows build.",
       "set_in": [
         {
           "where": "ci",
           "at": ".github/workflows/ci.yml:33",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:36",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:36",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-preview.yml:35",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-stable.yml:35",
           "how": "variable"
         }
       ]
@@ -830,19 +2464,22 @@
       "secret": false,
       "required": true,
       "read_in": [
-        ".github/workflows/ci.yml:113"
+        ".github/workflows/ci.yml:113",
+        ".github/workflows/ci.yml:127",
+        ".github/workflows/ci.yml:145",
+        ".github/workflows/ci.yml:166",
+        ".github/workflows/ci.yml:167",
+        ".github/workflows/ci.yml:191"
       ],
-      "default_in": ".github/workflows/ci.yml:93",
+      "default_in": null,
       "units": [
-        "Files.App",
-        "Files.InteractionTests"
+        "Files.App"
       ],
       "used_for": [
         "prepares",
-        "builds",
-        "tests"
+        "builds"
       ],
-      "what": "Target architecture from the CI matrix.",
+      "what": "Architecture of the matrix leg, x64 or arm64. The build job sets it and the conditions of its steps compare it.",
       "set_in": [
         {
           "where": "ci",
@@ -856,23 +2493,69 @@
       "secret": false,
       "required": true,
       "read_in": [
-        ".github/workflows/ci.yml:114"
+        ".github/workflows/ci.yml:114",
+        ".github/workflows/ci.yml:126",
+        ".github/workflows/ci.yml:144",
+        ".github/workflows/ci.yml:165",
+        ".github/workflows/ci.yml:205",
+        ".github/workflows/cd-sideload-preview.yml:79",
+        ".github/workflows/cd-sideload-preview.yml:96",
+        ".github/workflows/cd-sideload-preview.yml:133",
+        ".github/workflows/cd-sideload-preview.yml:139",
+        ".github/workflows/cd-sideload-stable.yml:79",
+        ".github/workflows/cd-sideload-stable.yml:96",
+        ".github/workflows/cd-sideload-stable.yml:133",
+        ".github/workflows/cd-sideload-stable.yml:139",
+        ".github/workflows/cd-store-preview.yml:76",
+        ".github/workflows/cd-store-preview.yml:93",
+        ".github/workflows/cd-store-preview.yml:130",
+        ".github/workflows/cd-store-preview.yml:136",
+        ".github/workflows/cd-store-stable.yml:76",
+        ".github/workflows/cd-store-stable.yml:93",
+        ".github/workflows/cd-store-stable.yml:130",
+        ".github/workflows/cd-store-stable.yml:136"
       ],
-      "default_in": ".github/workflows/ci.yml:92",
+      "default_in": null,
       "units": [
         "Files.App",
+        "Files.App.Launcher",
         "Files.InteractionTests"
       ],
       "used_for": [
         "prepares",
         "builds",
-        "tests"
+        "release"
       ],
-      "what": "Build configuration from the CI matrix.",
+      "what": "Build configuration: Debug and Release in the matrix of CI, Release in the release workflows.",
       "set_in": [
         {
           "where": "ci",
           "at": ".github/workflows/ci.yml:92",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:275",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:30",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:30",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-preview.yml:29",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-stable.yml:29",
           "how": "variable"
         }
       ]
@@ -882,9 +2565,24 @@
       "secret": false,
       "required": true,
       "read_in": [
-        ".github/workflows/ci.yml:171"
+        ".github/workflows/ci.yml:150",
+        ".github/workflows/ci.yml:171",
+        ".github/workflows/ci.yml:179",
+        ".github/workflows/ci.yml:319",
+        ".github/workflows/cd-sideload-preview.yml:140",
+        ".github/workflows/cd-sideload-preview.yml:162",
+        ".github/workflows/cd-sideload-preview.yml:205",
+        ".github/workflows/cd-sideload-stable.yml:140",
+        ".github/workflows/cd-sideload-stable.yml:162",
+        ".github/workflows/cd-sideload-stable.yml:205",
+        ".github/workflows/cd-store-preview.yml:137",
+        ".github/workflows/cd-store-preview.yml:159",
+        ".github/workflows/cd-store-preview.yml:171",
+        ".github/workflows/cd-store-stable.yml:137",
+        ".github/workflows/cd-store-stable.yml:159",
+        ".github/workflows/cd-store-stable.yml:171"
       ],
-      "default_in": ".github/workflows/ci.yml:40",
+      "default_in": null,
       "units": [
         "Files.App",
         "Files.InteractionTests"
@@ -892,13 +2590,33 @@
       "used_for": [
         "prepares",
         "builds",
-        "tests"
+        "release"
       ],
-      "what": "Destination for staged MSIX packages.",
+      "what": "Folder that receives the MSIX packages. The release workflows bundle it, and upload it to R2 or keep its msixupload.",
       "set_in": [
         {
           "where": "ci",
           "at": ".github/workflows/ci.yml:40",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:35",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:35",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-preview.yml:34",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-stable.yml:34",
           "how": "variable"
         }
       ]
@@ -910,17 +2628,14 @@
       "read_in": [
         ".github/workflows/ci.yml:203"
       ],
-      "default_in": ".github/workflows/ci.yml:37",
+      "default_in": null,
       "units": [
-        "Files.App",
         "Files.InteractionTests"
       ],
       "used_for": [
-        "prepares",
-        "builds",
-        "tests"
+        "builds"
       ],
-      "what": "Interaction test project input for CI.",
+      "what": "Path of the interaction test project. The sideload workflows define the same path as TEST_PROJECT_PATH (line 39) and no step reads it.",
       "set_in": [
         {
           "where": "ci",
@@ -934,24 +2649,27 @@
       "secret": false,
       "required": true,
       "read_in": [
-        ".github/workflows/ci.yml:206"
+        ".github/workflows/ci.yml:132",
+        ".github/workflows/ci.yml:146",
+        ".github/workflows/ci.yml:200",
+        ".github/workflows/ci.yml:206",
+        ".github/workflows/ci.yml:296"
       ],
-      "default_in": ".github/workflows/ci.yml:34",
+      "default_in": null,
       "units": [
         "Files.App",
         "Files.InteractionTests"
       ],
       "used_for": [
-        "prepares",
         "builds",
         "tests"
       ],
-      "what": "Architecture of the CI interaction suite.",
+      "what": "Architecture the interaction tests run on. It selects the matrix leg that signs the package and builds the tests.",
       "set_in": [
         {
           "where": "ci",
           "at": ".github/workflows/ci.yml:34",
-          "how": "variable"
+          "how": "literal"
         }
       ]
     },
@@ -960,19 +2678,21 @@
       "secret": false,
       "required": true,
       "read_in": [
-        ".github/workflows/ci.yml:353"
+        ".github/workflows/ci.yml:215",
+        ".github/workflows/ci.yml:341",
+        ".github/workflows/ci.yml:353",
+        ".github/workflows/ci.yml:354",
+        ".github/workflows/ci.yml:371"
       ],
-      "default_in": ".github/workflows/ci.yml:38",
+      "default_in": null,
       "units": [
-        "Files.App",
         "Files.InteractionTests"
       ],
       "used_for": [
         "prepares",
-        "builds",
         "tests"
       ],
-      "what": "Staged test assembly and output directory.",
+      "what": "Folder of the staged test assemblies. The test report and the Appium log go there too.",
       "set_in": [
         {
           "where": "ci",
@@ -984,9 +2704,12 @@
     {
       "name": "R2_ACCOUNT_ID",
       "secret": true,
-      "required": false,
+      "required": true,
       "units": [],
-      "read_in": ".github/workflows/cd-sideload-preview.yml:201",
+      "read_in": [
+        ".github/workflows/cd-sideload-preview.yml:201",
+        ".github/workflows/cd-sideload-stable.yml:201"
+      ],
       "default_in": null,
       "set_in": [
         {
@@ -1003,14 +2726,17 @@
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Cloudflare account that holds the R2 bucket. The sideload upload reads it from the GitHub secrets."
     },
     {
       "name": "R2_ACCESS_KEY_ID",
       "secret": true,
-      "required": false,
+      "required": true,
       "units": [],
-      "read_in": ".github/workflows/cd-sideload-preview.yml:202",
+      "read_in": [
+        ".github/workflows/cd-sideload-preview.yml:202",
+        ".github/workflows/cd-sideload-stable.yml:202"
+      ],
       "default_in": null,
       "set_in": [
         {
@@ -1027,14 +2753,17 @@
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Id of the access key for the R2 bucket. The sideload upload reads it from the GitHub secrets."
     },
     {
       "name": "R2_SECRET_ACCESS_KEY",
       "secret": true,
-      "required": false,
+      "required": true,
       "units": [],
-      "read_in": ".github/workflows/cd-sideload-preview.yml:203",
+      "read_in": [
+        ".github/workflows/cd-sideload-preview.yml:203",
+        ".github/workflows/cd-sideload-stable.yml:203"
+      ],
       "default_in": null,
       "set_in": [
         {
@@ -1051,14 +2780,17 @@
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Secret of the access key for the R2 bucket. The sideload upload reads it from the GitHub secrets."
     },
     {
       "name": "R2_BUCKET",
       "secret": true,
-      "required": false,
+      "required": true,
       "units": [],
-      "read_in": ".github/workflows/cd-sideload-preview.yml:204",
+      "read_in": [
+        ".github/workflows/cd-sideload-preview.yml:204",
+        ".github/workflows/cd-sideload-stable.yml:204"
+      ],
       "default_in": null,
       "set_in": [
         {
@@ -1075,34 +2807,1369 @@
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Name of the R2 bucket that serves the sideload channels. The sideload upload reads it from the GitHub secrets."
+    },
+    {
+      "name": "AUTOMATED_TESTS_CONFIGURATION",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/ci.yml:118",
+        ".github/workflows/ci.yml:132",
+        ".github/workflows/ci.yml:136",
+        ".github/workflows/ci.yml:157",
+        ".github/workflows/ci.yml:200"
+      ],
+      "default_in": null,
+      "units": [
+        "Files.App",
+        "Files.InteractionTests"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Configuration the interaction tests run on. The other configuration is built without a package.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:35",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "AUTOMATED_TESTS_PROJECT_DIR",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/ci.yml:214"
+      ],
+      "default_in": null,
+      "units": [
+        "Files.InteractionTests"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "what": "Folder whose bin is copied to the artifacts for the test job.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:36",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "ARTIFACTS_STAGING_DIR",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/ci.yml:190",
+        ".github/workflows/ci.yml:191",
+        ".github/workflows/ci.yml:217",
+        ".github/workflows/ci.yml:224",
+        ".github/workflows/ci.yml:297",
+        ".github/workflows/ci.yml:304",
+        ".github/workflows/cd-sideload-preview.yml:170",
+        ".github/workflows/cd-sideload-preview.yml:212",
+        ".github/workflows/cd-sideload-stable.yml:170",
+        ".github/workflows/cd-sideload-stable.yml:212",
+        ".github/workflows/cd-store-preview.yml:165",
+        ".github/workflows/cd-store-stable.yml:165"
+      ],
+      "default_in": null,
+      "units": [
+        "Files.App",
+        "Files.InteractionTests"
+      ],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "what": "Folder of what a job keeps as artifacts: packages, test assemblies and, in CI, the test certificate.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:39",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:34",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:34",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-preview.yml:33",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-stable.yml:33",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "APPX_SELFSIGNED_CERT_PATH",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/ci.yml:134",
+        ".github/workflows/ci.yml:152",
+        ".github/workflows/ci.yml:217"
+      ],
+      "default_in": null,
+      "units": [
+        "Files.App"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "what": "Path of the self-signed certificate of the test package.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:41",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "WORKING_DIR",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/ci.yml:247",
+        ".github/workflows/ci.yml:311",
+        ".github/workflows/cd-sideload-preview.yml:61",
+        ".github/workflows/cd-sideload-preview.yml:87",
+        ".github/workflows/cd-sideload-stable.yml:61",
+        ".github/workflows/cd-sideload-stable.yml:87",
+        ".github/workflows/cd-store-preview.yml:58",
+        ".github/workflows/cd-store-preview.yml:84",
+        ".github/workflows/cd-store-stable.yml:58",
+        ".github/workflows/cd-store-stable.yml:84"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "release"
+      ],
+      "what": "Root of the checkout.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:31",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:33",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:33",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-preview.yml:32",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-stable.yml:32",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "SOLUTION_NAME",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/cd-sideload-preview.yml:76",
+        ".github/workflows/cd-sideload-preview.yml:130",
+        ".github/workflows/cd-sideload-stable.yml:76",
+        ".github/workflows/cd-sideload-stable.yml:130",
+        ".github/workflows/cd-store-preview.yml:73",
+        ".github/workflows/cd-store-preview.yml:127",
+        ".github/workflows/cd-store-stable.yml:73",
+        ".github/workflows/cd-store-stable.yml:127"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "what": "Solution that the release workflows restore.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:29",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:29",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-preview.yml:28",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-stable.yml:28",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "PLATFORM",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/cd-sideload-preview.yml:78",
+        ".github/workflows/cd-sideload-preview.yml:95",
+        ".github/workflows/cd-sideload-stable.yml:78",
+        ".github/workflows/cd-sideload-stable.yml:95",
+        ".github/workflows/cd-store-preview.yml:75",
+        ".github/workflows/cd-store-preview.yml:92",
+        ".github/workflows/cd-store-stable.yml:75",
+        ".github/workflows/cd-store-stable.yml:92"
+      ],
+      "default_in": null,
+      "units": [
+        "Files.App.Launcher"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "what": "Platform of the first restore and of the launcher in the release workflows: x64.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:31",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:31",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-preview.yml:30",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-stable.yml:30",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "APPX_BUNDLE_PLATFORMS",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/cd-sideload-preview.yml:127",
+        ".github/workflows/cd-sideload-stable.yml:127",
+        ".github/workflows/cd-store-preview.yml:124",
+        ".github/workflows/cd-store-stable.yml:124"
+      ],
+      "default_in": null,
+      "units": [
+        "Files.App"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Architectures the release packages are built for, separated by a bar.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:32",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:32",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-preview.yml:31",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-stable.yml:31",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "PACKAGE_MANIFEST_PATH",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/cd-sideload-preview.yml:59",
+        ".github/workflows/cd-sideload-preview.yml:164",
+        ".github/workflows/cd-sideload-stable.yml:59",
+        ".github/workflows/cd-sideload-stable.yml:164",
+        ".github/workflows/cd-store-preview.yml:56",
+        ".github/workflows/cd-store-stable.yml:56"
+      ],
+      "default_in": null,
+      "units": [
+        "Files.App"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "what": "Path of the package manifest that the release scripts rewrite and read the version from.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:37",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:37",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-preview.yml:36",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-stable.yml:36",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "LAUNCHER_PROJECT_PATH",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/cd-sideload-preview.yml:86",
+        ".github/workflows/cd-sideload-preview.yml:93",
+        ".github/workflows/cd-sideload-stable.yml:86",
+        ".github/workflows/cd-sideload-stable.yml:93",
+        ".github/workflows/cd-store-preview.yml:83",
+        ".github/workflows/cd-store-preview.yml:90",
+        ".github/workflows/cd-store-stable.yml:83",
+        ".github/workflows/cd-store-stable.yml:90"
+      ],
+      "default_in": null,
+      "units": [
+        "Files.App.Launcher"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "what": "Path of the C++ launcher project.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:38",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:38",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-preview.yml:37",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-stable.yml:37",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "APP_INSTALLER_SIDELOAD_URL",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/cd-sideload-preview.yml:165",
+        ".github/workflows/cd-sideload-stable.yml:165"
+      ],
+      "default_in": null,
+      "units": [
+        "Files.App"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Public address of the sideload channel, written in the appinstaller file: files/preview or files/stable of cdn.files.community.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:40",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:40",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "SIDELOAD_PUBLISHER_SECRET",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/cd-sideload-preview.yml:60",
+        ".github/workflows/cd-sideload-stable.yml:60"
+      ],
+      "default_in": null,
+      "units": [
+        "Files.App"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Publisher name written in the manifest of the sideload packages.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:67",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:67",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "STORE_PUBLISHER_SECRET",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/cd-store-preview.yml:57",
+        ".github/workflows/cd-store-stable.yml:57"
+      ],
+      "default_in": null,
+      "units": [
+        "Files.App"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Publisher name written in the manifest of the Store packages.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-preview.yml:64",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-stable.yml:64",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "SECRET_BINGMAPS_KEY",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cd-sideload-preview.yml:62",
+        ".github/workflows/cd-sideload-stable.yml:62",
+        ".github/workflows/cd-store-preview.yml:59",
+        ".github/workflows/cd-store-stable.yml:59"
+      ],
+      "default_in": null,
+      "units": [
+        "Files.App"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Bing Maps key that Configure-AppxManifest.ps1 writes in Constants.cs. The app uses it to turn coordinates of a photo into an address. The GitHub secret is BING_MAPS_SECRET.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:68",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:68",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-preview.yml:65",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-stable.yml:65",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "SECRET_SENTRY",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cd-sideload-preview.yml:63",
+        ".github/workflows/cd-sideload-stable.yml:63",
+        ".github/workflows/cd-store-preview.yml:60",
+        ".github/workflows/cd-store-stable.yml:60"
+      ],
+      "default_in": null,
+      "units": [
+        "Files.App"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Address of the Sentry project for error reports, written in Constants.cs. The GitHub secret is SENTRY_SECRET.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:69",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:69",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-preview.yml:66",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-stable.yml:66",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "SECRET_GITHUB_OAUTH_CLIENT_ID",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cd-sideload-preview.yml:64",
+        ".github/workflows/cd-sideload-stable.yml:64",
+        ".github/workflows/cd-store-preview.yml:61",
+        ".github/workflows/cd-store-stable.yml:61"
+      ],
+      "default_in": null,
+      "units": [
+        "Files.App"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Client id of the GitHub OAuth app for the device login, written in Constants.cs. The GitHub secret is GH_OAUTH_CLIENT_ID. A development build has none.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:70",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:70",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-preview.yml:67",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-stable.yml:67",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "SECRET_LANGUAGE_MODEL_LAF_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        ".github/workflows/cd-sideload-preview.yml:65",
+        ".github/workflows/cd-sideload-stable.yml:65",
+        ".github/workflows/cd-store-preview.yml:62",
+        ".github/workflows/cd-store-stable.yml:62"
+      ],
+      "default_in": null,
+      "units": [
+        "Files.App"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Token that unlocks the Windows language model for the package, written in Constants.cs. Each channel has its GitHub secret: LAF_TOKEN_SIDELOAD_PREVIEW, LAF_TOKEN_SIDELOAD_STABLE, LAF_TOKEN_STORE_PREVIEW and LAF_TOKEN_STORE_STABLE.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:71",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:71",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-preview.yml:68",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-stable.yml:68",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "SENTRY_AUTH_TOKEN",
+      "secret": true,
+      "required": false,
+      "read_in": [
+        "src/Files.App/Files.App.csproj:54",
+        ".github/workflows/cd-sideload-preview.yml:152",
+        ".github/workflows/cd-sideload-stable.yml:152",
+        ".github/workflows/cd-store-preview.yml:149",
+        ".github/workflows/cd-store-stable.yml:149"
+      ],
+      "default_in": null,
+      "units": [
+        "Files.App"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "what": "Token of the Sentry account. MSBuild reads it as a property and turns on the upload of symbols; sentry-cli uses it for the same. Without it the step is skipped.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:147",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:156",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:147",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:156",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-preview.yml:144",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-preview.yml:153",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-stable.yml:144",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-stable.yml:153",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "AZURE_TENANT_ID",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/cd-sideload-preview.yml:106",
+        ".github/workflows/cd-sideload-preview.yml:179",
+        ".github/workflows/cd-sideload-stable.yml:106",
+        ".github/workflows/cd-sideload-stable.yml:179",
+        ".github/workflows/cd-store-preview.yml:103",
+        ".github/workflows/cd-store-stable.yml:103"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Azure tenant of the signing account. The step that signs reads it from the GitHub secrets.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:106",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:179",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:106",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:179",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-preview.yml:103",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-stable.yml:103",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "AZURE_CLIENT_ID",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/cd-sideload-preview.yml:107",
+        ".github/workflows/cd-sideload-preview.yml:180",
+        ".github/workflows/cd-sideload-stable.yml:107",
+        ".github/workflows/cd-sideload-stable.yml:180",
+        ".github/workflows/cd-store-preview.yml:104",
+        ".github/workflows/cd-store-stable.yml:104"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Azure application that signs the launcher and the sideload bundle.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:107",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:180",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:107",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:180",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-preview.yml:104",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-stable.yml:104",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "AZURE_CLIENT_SECRET",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/cd-sideload-preview.yml:108",
+        ".github/workflows/cd-sideload-preview.yml:181",
+        ".github/workflows/cd-sideload-stable.yml:108",
+        ".github/workflows/cd-sideload-stable.yml:181",
+        ".github/workflows/cd-store-preview.yml:105",
+        ".github/workflows/cd-store-stable.yml:105"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Secret of the Azure application that signs.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:108",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:181",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:108",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:181",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-preview.yml:105",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-stable.yml:105",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "SIGNING_ACCOUNT_NAME",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/cd-sideload-preview.yml:110",
+        ".github/workflows/cd-sideload-preview.yml:183",
+        ".github/workflows/cd-sideload-stable.yml:110",
+        ".github/workflows/cd-sideload-stable.yml:183",
+        ".github/workflows/cd-store-preview.yml:107",
+        ".github/workflows/cd-store-stable.yml:107"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Name of the Azure Trusted Signing account.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:110",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:183",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:110",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:183",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-preview.yml:107",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-stable.yml:107",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "SIGNING_PROFILE_NAME",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/cd-sideload-preview.yml:111",
+        ".github/workflows/cd-sideload-preview.yml:184",
+        ".github/workflows/cd-sideload-stable.yml:111",
+        ".github/workflows/cd-sideload-stable.yml:184",
+        ".github/workflows/cd-store-preview.yml:108",
+        ".github/workflows/cd-store-stable.yml:108"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Certificate profile of the Azure Trusted Signing account.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:111",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-preview.yml:184",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:111",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-sideload-stable.yml:184",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-preview.yml:108",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/cd-store-stable.yml:108",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "BOT_APP_ID",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/format-xaml.yml:19"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "what": "Id of the GitHub App whose token lets the /format comment push formatted XAML to a pull request.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/format-xaml.yml:19",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "BOT_PRIVATE_KEY",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/format-xaml.yml:20"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "what": "Private key of the same GitHub App.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/format-xaml.yml:20",
+          "how": "secret"
+        }
+      ]
+    },
+    {
+      "name": "GH_TOKEN",
+      "secret": true,
+      "required": true,
+      "read_in": [
+        ".github/workflows/format-xaml.yml:35",
+        ".github/workflows/format-xaml.yml:52"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "what": "Token of the GitHub App, made at line 17 and read by the gh command line in the later steps.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/format-xaml.yml:31",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "CAN_RUN",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/format-xaml.yml:44"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "what": "Flag of the /format workflow: the steps stop when a check sets it to 0.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/format-xaml.yml:27",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/format-xaml.yml:38",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "PULL_REQUEST_ID",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/scripts/Convert-TrxToMarkdown.ps1:140"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "what": "Pull request number for the link in the test report. Its only setting is in a commented step (ci.yml:381)."
+    },
+    {
+      "name": "GITHUB_SHA",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/scripts/Convert-TrxToMarkdown.ps1:103"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "what": "Commit of the run, given by GitHub Actions, for the test report script that no active step calls."
+    },
+    {
+      "name": "GITHUB_RUN_ID",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/scripts/Convert-TrxToMarkdown.ps1:148"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "what": "Id of the run, given by GitHub Actions, for the same report."
+    },
+    {
+      "name": "GITHUB_JOB",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/scripts/Convert-TrxToMarkdown.ps1:148"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "what": "Name of the job, given by GitHub Actions, for the same report."
+    },
+    {
+      "name": "GITHUB_STEP_SUMMARY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/ci.yml:255"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "what": "File of the job summary, given by GitHub Actions: the package sizes are written there."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/format-xaml.yml:27",
+        ".github/workflows/format-xaml.yml:31"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [],
+      "what": "File that passes variables to the next steps, given by GitHub Actions."
+    },
+    {
+      "name": "TEMP",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/Files.App/Constants.cs:214",
+        ".github/workflows/ci.yml:314"
+      ],
+      "default_in": null,
+      "units": [
+        "Files.App",
+        "Files.InteractionTests"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "what": "Folder of temporary files. The app expands it in the paths a person types; CI saves the runtime installer there. Windows sets it."
+    },
+    {
+      "name": "SystemDrive",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/Files.App/Constants.cs:230"
+      ],
+      "default_in": null,
+      "units": [
+        "Files.App"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Letter of the system drive, C: when missing. Windows sets it."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/Files.App/ViewModels/Settings/DevToolsViewModel.cs:214",
+        "src/Files.App/Utils/Shell/LaunchHelper.cs:119",
+        "src/Files.App/Utils/Shell/LaunchHelper.cs:120"
+      ],
+      "default_in": null,
+      "units": [
+        "Files.App"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Search path. The app looks for the chosen code editor in it and rebuilds it for the programs it opens, together with every variable of the machine and of the user (LaunchHelper.cs:104 and 115). Windows sets it."
+    },
+    {
+      "name": "ProgramFiles",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/Files.App.Server/Cloud/CloudDrivesDetector.cs:13",
+        "src/Files.App.Server/Cloud/GoogleDriveCloudDetector.cs:210",
+        "src/Files.App.Server/Cloud/GoogleDriveCloudDetector.cs:183"
+      ],
+      "default_in": null,
+      "units": [
+        "Files.App.Server"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Folder where the server looks for the programs of the cloud drives. Windows sets it."
+    },
+    {
+      "name": "ProgramFiles(x86)",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/Files.App.Server/Cloud/OXDriveCloudDetector.cs:59",
+        "src/Files.App.Server/Cloud/GoogleDriveCloudDetector.cs:183",
+        ".github/scripts/Create-MsixBundle.ps1:36",
+        ".github/scripts/Create-MsixBundle.ps1:130"
+      ],
+      "default_in": null,
+      "units": [
+        "Files.App.Server",
+        "Files.App"
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "what": "Folder of 32-bit programs. The server looks for OX Drive and Google Drive there and the bundle script for makeappx and the VCLibs packages. Windows sets it."
+    },
+    {
+      "name": "USERPROFILE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/Files.App/Services/PreviewPopupProviders/SeerProProvider.cs:100"
+      ],
+      "default_in": null,
+      "units": [
+        "Files.App"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Folder of the user, where the app looks for the settings of the previewer Seer Pro. Windows sets it."
+    },
+    {
+      "name": "LOCALAPPDATA",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/Files.App.Launcher/FilesLauncher.cpp:73",
+        "src/Files.App.OpenDialog/FilesOpenDialog.cpp:153",
+        "src/Files.App.SaveDialog/FilesSaveDialog.cpp:425",
+        "src/Files.App/ViewModels/Settings/AdvancedViewModel.cs:86"
+      ],
+      "default_in": null,
+      "units": [
+        "Files.App",
+        "Files.App.Launcher",
+        "Files.App.OpenDialog",
+        "Files.App.OpenDialog.Win32",
+        "Files.App.SaveDialog",
+        "Files.App.SaveDialog.Win32"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Local data folder of the user. The launcher and the dialogs start the app through its alias in Microsoft/WindowsApps; the app copies the launcher files to its Files folder. Windows sets it."
+    },
+    {
+      "name": "WINDIR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        "src/Files.App.OpenDialog/FilesOpenDialog.cpp:25",
+        "src/Files.App.SaveDialog/FilesSaveDialog.cpp:23",
+        "src/Files.App/Helpers/Win32/Win32Helper.Storage.cs:446"
+      ],
+      "default_in": null,
+      "units": [
+        "Files.App",
+        "Files.App.OpenDialog",
+        "Files.App.OpenDialog.Win32",
+        "Files.App.SaveDialog",
+        "Files.App.SaveDialog.Win32"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Windows folder: the dialogs load the system comdlg32.dll from it and the app starts explorer.exe. Windows sets it."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": "Files desktop app",
+      "unit": "Files.App",
+      "external": "GitHub OAuth device authorization",
+      "method": "external provider",
+      "at": "src/Files.App/Utils/Git/GitHelpers.cs:410",
+      "has": "login/device/code",
+      "checked_at": "src/Files.App/Utils/Git/GitHelpers.cs:449",
+      "account": {
+        "from": "external",
+        "env": [
+          "SECRET_GITHUB_OAUTH_CLIENT_ID"
+        ],
+        "at": "src/Files.App/Utils/Git/GitHelpers.cs:94"
+      },
+      "needed_for": [
+        "Authorize Git access with a GitHub device code"
+      ],
+      "what": "GitHub device login for pull, push and fetch: the person enters a code on github.com and the app keeps the token in the Windows credential vault (src/Files.App/Helpers/CredentialsHelpers.cs:12). A development build has an empty client id, so this login works only in the released builds."
+    },
+    {
+      "interface": "Files desktop app",
+      "unit": "Files.App",
+      "method": "basic",
+      "at": "src/Files.App/Helpers/UI/UIFilesystemHelpers.cs:311",
+      "has": "FtpManager.Credentials[host]",
+      "checked_at": "src/Files.App/Utils/Storage/StorageItems/FtpStorageFolder.cs:377",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Browse an FTP server"
+      ],
+      "what": "User name and password of an FTP server, asked by a dialog and kept in memory by host. Without them the app signs in as the anonymous user."
+    },
+    {
+      "interface": "Files desktop app",
+      "unit": "Files.App",
+      "method": "basic",
+      "at": "src/Files.App/Services/Storage/StorageNetworkService.cs:229",
+      "has": "GetFor_CredentialEntryDialog",
+      "checked_at": "src/Files.App/Services/Storage/StorageNetworkService.cs:247",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Connect to a protected network share"
+      ],
+      "what": "User name and password of a Windows network share, asked when the current Windows account is refused."
+    }
+  ],
   "gaps": [
     {
       "class": "outside_repository",
       "unit": null,
-      "what": "Store submission and release signing use external accounts.",
-      "why": "Release workflows separate signing, packaging and publishing from development and tests."
+      "what": "The submission of the msixupload to the Microsoft Store.",
+      "why": "cd-store-preview.yml and cd-store-stable.yml end by keeping the msixupload as an artifact (line 168). A search of the tracked files for msstore, StoreBroker and Partner Center finds nothing: a person submits it."
     },
     {
       "class": "not_started",
       "unit": "Files.App.Server",
       "what": "No independent development startup command is declared for the COM server.",
-      "why": "The package manifest registers the out-of-process server and Windows activates it on demand."
+      "why": "src/Files.App/Package.appxmanifest:200 registers it as an out-of-process server and Windows starts it when the app asks for one of its classes. No launch profile or document starts it alone."
     },
     {
-      "class": "other_kind",
+      "class": "no_tests",
       "unit": "Files.App.UITests",
-      "what": "The UI test project is a controls showcase rather than the CI interaction suite.",
-      "why": "Its WinUI application entry contrasts with the MSTest project and the dotnet test workflow."
+      "what": "Files.App.UITests holds no automated test.",
+      "why": "It is a WinUI gallery of the controls that a person opens from its two launch profiles: a search for TestClass and TestMethod in its folder finds nothing and no workflow runs it."
     },
     {
       "class": "not_started",
       "unit": "Files.App.Launcher",
       "what": "No development start of the launcher is declared.",
-      "why": "Windows runs the launcher when a folder is opened once Files is set as the default file manager; no file writes a command that starts it from source."
+      "why": "Windows runs the launcher when a folder is opened once Files is the default file manager (src/Files.App/Assets/FilesOpenDialog/SetFilesAsDefault.reg writes its command). No file writes a command that starts it from source."
     },
     {
       "class": "no_tests",
@@ -1114,7 +4181,49 @@
       "class": "no_tests",
       "unit": "Files.App.Server",
       "what": "The COM server has no tests.",
-      "why": "No test file under src/Files.App.Server and no test project references it."
+      "why": "No test file under src/Files.App.Server and no test project references it. The interaction tests reach it only through the running app."
+    },
+    {
+      "class": "no_unit_tests",
+      "unit": "Files.App",
+      "what": "The app has no unit tests.",
+      "why": "AGENTS.md:58 lists tests/Files.App.UnitTests, but the folder is not in the repository and Files.slnx names only the gallery and the interaction tests (lines 65 and 71)."
+    },
+    {
+      "class": "no_debug",
+      "unit": null,
+      "what": "No debug profile for the COM server, the launcher and the dialog libraries.",
+      "why": "The tracked files hold three launchSettings.json, for Files.App, Files.SourceGenerators and Files.App.UITests, and no .vscode, .run or .vcxproj.user file. No document describes how to attach a debugger."
+    },
+    {
+      "class": "not_started",
+      "unit": "Files.App.UITests",
+      "what": "No command or document starts the controls gallery.",
+      "why": "Only its two Visual Studio launch profiles do, listed here as debug commands."
+    },
+    {
+      "class": "external_account_required",
+      "unit": null,
+      "what": "The accounts behind the release: Azure Trusted Signing, Cloudflare R2, Sentry, Bing Maps, the GitHub OAuth app, the limited access tokens of Windows and the Store account.",
+      "why": "The four release workflows read them as GitHub secrets of the environment Deployments. The repository holds no account that can stand for them."
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "The guide to build and start the project from source.",
+      "why": ".github/README.md:40 sends to files.community/docs. In the repository only AGENTS.md has build commands, for agents, and CONTRIBUTING.md has the steps of the interaction tests."
+    },
+    {
+      "class": "not_established",
+      "unit": "Files.App.OpenDialog",
+      "what": "How the file dialog libraries reach the released packages.",
+      "why": "The app registers Files.App.OpenDialog and Files.App.SaveDialog from its files (src/Files.App/ViewModels/Settings/AdvancedViewModel.cs:150-160), but no workflow builds them: the release builds only the launcher and Files.App.csproj, which names neither project, and Git ignores the libraries (.gitignore:7-8). The solution build of AGENTS.md:68 is the only declared one. Only a look at a released package can tell."
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "Formatting, signing and upkeep steps that are none of the kinds.",
+      "why": "XamlStyler: installed and run as a check in ci.yml:61 and 69, and by the /format comment in format-xaml.yml:79 and 84-86, which commits and pushes with git and gh. Azure/artifact-signing-action signs the launcher in the four release workflows (line 104, or 101 for the Store) and the sideload bundles (line 177). ci.yml measures the package sizes (:179, :244) and copies the test files (:213). The release workflows move NuGet.Config aside while they sign and delete empty files (line 170, or 165). Convert-TrxToMarkdown.ps1 writes a test report, but its steps are commented out (ci.yml:374-392). crowdin.yml and dependabot.yml only configure services."
     }
   ]
 }

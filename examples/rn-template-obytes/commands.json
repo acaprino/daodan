@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "rn-template-obytes",
   "commit": "fd9b358ed11913d2a49fd9ffa6582fe03ba130e7",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -59,8 +59,13 @@
           }
         ]
       },
-      "what": "Installs or updates root dependencies after merging lockfile changes.",
-      "in_daodan": "not measured"
+      "what": "Installs or updates the root dependencies, by hand as the README of a generated app says or from the post-merge hook.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "README-project.md:25",
+        "docs/src/content/docs/guides/upgrading-deps.mdx:29"
+      ],
+      "note": "The hook never gets there: it looks for changes in pnpm-lock.yml (.husky/post-merge:9), while the lockfile is pnpm-lock.yaml."
     },
     {
       "kind": "prepares",
@@ -124,6 +129,26 @@
         ]
       },
       "what": "Generates native ios/ and android/ projects via Expo Continuous Native Generation.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/src/content/docs/getting-started/environment-vars-config.mdx:98"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "obytesapp",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "prebuild",
+        "--clean"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/content/docs/guides/upgrading-deps.mdx:34",
+      "has": "pnpm prebuild --clean",
+      "from_docs": true,
+      "what": "Deletes the generated ios/ and android/ folders and writes them again, after an upgrade of the dependencies.",
       "in_daodan": "not measured"
     },
     {
@@ -190,7 +215,10 @@
         ]
       },
       "what": "Prebuilds native iOS and Android folders for the development environment with strict Zod env validation.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/src/content/docs/getting-started/environment-vars-config.mdx:142"
+      ]
     },
     {
       "kind": "prepares",
@@ -229,7 +257,11 @@
         ]
       },
       "what": "Prebuilds native iOS and Android folders for the preview environment with strict Zod env validation.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/src/content/docs/getting-started/environment-vars-config.mdx:145",
+        "docs/src/content/docs/ci-cd/app-releasing-process.mdx:83"
+      ]
     },
     {
       "kind": "prepares",
@@ -268,7 +300,11 @@
         ]
       },
       "what": "Prebuilds native iOS and Android folders for the production environment with strict Zod env validation.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/src/content/docs/getting-started/environment-vars-config.mdx:148",
+        "docs/src/content/docs/ci-cd/app-releasing-process.mdx:104"
+      ]
     },
     {
       "kind": "prepares",
@@ -292,11 +328,15 @@
           {
             "name": "EXPO_NO_DOTENV",
             "at": ".github/actions/setup-jdk-generate-apk/action.yml:46"
+          },
+          {
+            "name": "EXPO_PUBLIC_API_URL",
+            "at": "env.ts:13"
           }
         ]
       },
       "what": "Runs environment-specific Expo prebuild inside the Android APK generation composite action.",
-      "note": "Composite action defaults APP_ENV to staging, whereas package.json defines prebuild:development, prebuild:preview, and prebuild:production.",
+      "note": "Both workflows that use the action pass staging, and package.json has no prebuild:staging: the step cannot succeed as the files are. The other scripts are strict too, and with the .env file off nothing sets EXPO_PUBLIC_API_URL.",
       "in_daodan": "not measured"
     },
     {
@@ -313,7 +353,10 @@
       "declared_in": "package.json:45",
       "has": "\"install-maestro\": \"curl -Ls 'https://get.maestro.mobile.dev' | bash\",",
       "what": "Downloads and installs the Maestro mobile UI test CLI.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/src/content/docs/testing/end-to-end-testing.mdx:28"
+      ]
     },
     {
       "kind": "prepares",
@@ -332,6 +375,71 @@
         ".github/workflows/e2e-android-eas-build.yml:52"
       ],
       "what": "Installs Maestro CLI on the macOS GitHub Actions runner before running Android emulator E2E tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "obytesapp",
+      "root": ".",
+      "argv": [
+        "wget",
+        "${{ github.event.inputs.apk-url }}",
+        "-O",
+        "./app-release.apk"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/e2e-android-eas-build.yml:32",
+      "has": "run: wget ${{ github.event.inputs.apk-url }} -O ./app-release.apk",
+      "what": "Downloads the APK of an EAS build, whose address is given when the workflow is started by hand.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "obytesapp",
+      "root": ".",
+      "argv": [
+        "adb",
+        "install",
+        "${{ github.workspace }}/app-release.apk"
+      ],
+      "shell": true,
+      "surface": "android",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/e2e-android.yml:104",
+      "has": "adb install \"${{ github.workspace }}/app-release.apk\"",
+      "also_in": [
+        ".github/workflows/e2e-android-eas-build.yml:96"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "android-emulator",
+            "at": ".github/workflows/e2e-android.yml:94"
+          }
+        ]
+      },
+      "what": "Installs the APK on the emulator of the CI runner before the Maestro flows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "obytesapp",
+      "root": ".",
+      "argv": [
+        "npm",
+        "install",
+        "-g",
+        "pnpm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/content/docs/getting-started/create-new-app.md:27",
+      "has": "npm install -g pnpm",
+      "from_docs": true,
+      "what": "Installs pnpm, which the starter and the command line that creates an app need.",
       "in_daodan": "not measured"
     },
     {
@@ -362,8 +470,31 @@
           }
         ]
       },
-      "what": "Starts the Expo Metro bundler serving development iOS and Android builds.",
-      "note": "Plain expo start serves both mobile platforms without fixing one target surface; Metro default port 8081 is not declared in repository config.",
+      "what": "Starts the Expo Metro bundler that serves the development builds of the app.",
+      "note": "Plain expo start serves every platform without fixing one; the default port of Metro is not declared in the repository.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/src/content/docs/getting-started/environment-vars-config.mdx:129",
+        "claude.md:36"
+      ]
+    },
+    {
+      "kind": "starts",
+      "unit": "obytesapp",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "start",
+        "-c"
+      ],
+      "interface": "Mobile and web app",
+      "port": null,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/src/content/docs/guides/upgrading-deps.mdx:37",
+      "has": "pnpm start -c",
+      "from_docs": true,
+      "what": "Starts Metro with its cache cleared, as documented after an upgrade or a change of .env.",
       "in_daodan": "not measured"
     },
     {
@@ -399,7 +530,11 @@
         ]
       },
       "what": "Starts the Expo Metro bundler with EXPO_PUBLIC_APP_ENV=preview.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/src/content/docs/getting-started/environment-vars-config.mdx:132",
+        "claude.md:46"
+      ]
     },
     {
       "kind": "starts",
@@ -434,7 +569,10 @@
         ]
       },
       "what": "Starts the Expo Metro bundler with EXPO_PUBLIC_APP_ENV=production.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/src/content/docs/getting-started/environment-vars-config.mdx:135"
+      ]
     },
     {
       "kind": "starts",
@@ -476,7 +614,11 @@
         ]
       },
       "what": "Compiles and launches the native Android development app on an emulator or device.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "README-project.md:37",
+        "docs/src/content/docs/getting-started/create-new-app.md:92"
+      ]
     },
     {
       "kind": "starts",
@@ -586,7 +728,11 @@
         ]
       },
       "what": "Compiles and launches the native iOS development app on an iOS simulator or device.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "README-project.md:31",
+        "docs/src/content/docs/getting-started/create-new-app.md:89"
+      ]
     },
     {
       "kind": "starts",
@@ -619,10 +765,17 @@
             "name": "EXPO_PUBLIC_API_URL",
             "at": "src/lib/api/client.tsx:5"
           }
+        ],
+        "commands": [
+          {
+            "name": "pnpm install --frozen-lockfile",
+            "at": ".github/actions/setup-node-pnpm-install/action.yml:28"
+          }
         ]
       },
       "what": "Compiles and launches the native iOS app in the preview environment.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "Requires a React Native development environment for iOS as described in docs/src/content/docs/getting-started/create-new-app.md:15."
     },
     {
       "kind": "starts",
@@ -658,7 +811,10 @@
         ]
       },
       "what": "Compiles and launches the native iOS app in the production environment.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "claude.md:47"
+      ]
     },
     {
       "kind": "starts",
@@ -775,7 +931,10 @@
         ]
       },
       "what": "Triggers a preview-profile iOS cloud build on Expo EAS.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/src/content/docs/ci-cd/app-releasing-process.mdx:95"
+      ]
     },
     {
       "kind": "builds",
@@ -803,7 +962,10 @@
         ]
       },
       "what": "Triggers a preview-profile Android APK cloud build on Expo EAS.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/src/content/docs/ci-cd/app-releasing-process.mdx:96"
+      ]
     },
     {
       "kind": "builds",
@@ -831,7 +993,11 @@
         ]
       },
       "what": "Triggers a production-profile iOS store build on Expo EAS.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/src/content/docs/ci-cd/app-releasing-process.mdx:105",
+        "claude.md:48"
+      ]
     },
     {
       "kind": "builds",
@@ -859,7 +1025,10 @@
         ]
       },
       "what": "Triggers a production-profile Android App Bundle build on Expo EAS.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/src/content/docs/ci-cd/app-releasing-process.mdx:106"
+      ]
     },
     {
       "kind": "builds",
@@ -908,7 +1077,11 @@
         ]
       },
       "what": "Submits a non-interactive Android EAS cloud build from GitHub Actions.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "evidence": [
+        ".github/workflows/eas-build-preview.yml:43",
+        ".github/workflows/eas-build-prod.yml:42"
+      ]
     },
     {
       "kind": "builds",
@@ -957,7 +1130,8 @@
         ]
       },
       "what": "Submits a non-interactive iOS EAS cloud build from GitHub Actions when IOS input is true.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "No workflow turns this step on: eas-build-preview.yml:46 passes false and eas-build-prod.yml passes nothing, so the default false of the action holds."
     },
     {
       "kind": "builds",
@@ -1014,7 +1188,7 @@
         ]
       },
       "what": "Builds the release Android APK locally in CI for Maestro E2E testing.",
-      "note": "Runs inside the generated android/ directory after cd android (android/ is absent until Expo prebuild runs).",
+      "note": "Runs inside the generated android/ directory after cd android (android/ is absent until Expo prebuild runs). The prebuild before it asks for a staging script that does not exist.",
       "in_daodan": "not measured"
     },
     {
@@ -1033,7 +1207,26 @@
       "has": "./android/gradlew assembleRelease -p ./android",
       "inside": "scripts/genrate-apk-and-install",
       "what": "Builds a release Android APK via Gradle from the local helper script.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The last line of the script, adb install, holds a literal placeholder instead of the path of the APK: it must be changed by hand.",
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm expo prebuild",
+            "at": "package.json:13"
+          }
+        ],
+        "tools": [
+          {
+            "name": "java",
+            "at": ".github/actions/setup-jdk-generate-apk/action.yml:33"
+          },
+          {
+            "name": "android-sdk",
+            "at": "app.config.ts:56"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -1058,7 +1251,11 @@
         ]
       },
       "what": "Runs the Jest and React Native Testing Library unit test suite.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/src/content/docs/testing/unit-testing.mdx:57",
+        "claude.md:40"
+      ]
     },
     {
       "kind": "tests",
@@ -1078,7 +1275,15 @@
       "has": "\"test:ci\": \"pnpm run test --coverage\",",
       "configured_in": "jest.config.js:1",
       "what": "Runs the Jest unit test suite and writes coverage and JUnit reports.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm install --frozen-lockfile",
+            "at": ".github/actions/setup-node-pnpm-install/action.yml:28"
+          }
+        ]
+      }
     },
     {
       "kind": "tests",
@@ -1099,7 +1304,10 @@
       "has": "\"test:watch\": \"pnpm run test --watch\",",
       "configured_in": "jest.config.js:1",
       "what": "Runs Jest in interactive watch mode.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/src/content/docs/testing/unit-testing.mdx:58"
+      ]
     },
     {
       "kind": "tests",
@@ -1178,7 +1386,10 @@
       },
       "what": "Runs the Maestro mobile UI test flows locally against the development build (com.obytes.development).",
       "note": "Platform-agnostic mobile E2E script supporting either iOS or Android (via .maestro/utils/hide-keyboard.yaml), so surface is omitted.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/src/content/docs/testing/end-to-end-testing.mdx:43"
+      ]
     },
     {
       "kind": "tests",
@@ -1214,6 +1425,15 @@
             "install-maestro"
           ],
           "declared_in": ".github/workflows/e2e-android.yml:60"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "adb",
+            "install",
+            "${{ github.workspace }}/app-release.apk"
+          ],
+          "declared_in": ".github/workflows/e2e-android.yml:104"
         }
       ],
       "needs": {
@@ -1235,7 +1455,85 @@
         ]
       },
       "what": "Runs Maestro E2E flows on an Android API 29 emulator in GitHub Actions after installing app-release.apk via adb.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "env.ts:32-36 has no com.obytes.staging package, so an APK built from these files does not carry the identifier the flows open."
+    },
+    {
+      "kind": "tests",
+      "unit": "obytesapp",
+      "root": ".",
+      "argv": [],
+      "interface": "Mobile and web app",
+      "surface": "android",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "mobile-dev-inc/action-maestro-cloud@v1.4.1",
+        "job": "generate-and-test-apk",
+        "step": 5
+      },
+      "runner": "maestro",
+      "scope": "ui",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/e2e-android-maestro.yml:47",
+      "has": "uses: mobile-dev-inc/action-maestro-cloud@v1.4.1",
+      "configured_in": ".maestro/config.yaml:1",
+      "evidence": [
+        ".github/workflows/e2e-android-maestro.yml:50",
+        ".github/workflows/e2e-android-maestro.yml:52"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/actions/setup-node-pnpm-install/action.yml:28"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "prebuild:${{ inputs.APP_ENV }}"
+          ],
+          "declared_in": ".github/actions/setup-jdk-generate-apk/action.yml:39"
+        },
+        {
+          "root": "android",
+          "argv": [
+            "chmod",
+            "+x",
+            "./gradlew"
+          ],
+          "declared_in": ".github/actions/setup-jdk-generate-apk/action.yml:41"
+        },
+        {
+          "root": "android",
+          "argv": [
+            "./gradlew",
+            "assembleRelease",
+            "--no-daemon"
+          ],
+          "declared_in": ".github/actions/setup-jdk-generate-apk/action.yml:42"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "MAESTRO_CLOUD_API_KEY",
+            "at": ".github/workflows/e2e-android-maestro.yml:49"
+          },
+          {
+            "name": "APP_ID",
+            "at": ".github/workflows/e2e-android-maestro.yml:52"
+          }
+        ]
+      },
+      "what": "The Maestro Cloud action is configured to run the .maestro flows against the release APK if the build succeeds.",
+      "in_daodan": "not measured",
+      "note": "The workflow supplies staging at .github/workflows/e2e-android-maestro.yml:38. No prebuild:staging script exists in package.json. The subsequent steps in the generated android directory and the upload depend on that missing step."
     },
     {
       "kind": "prepares",
@@ -1246,13 +1544,10 @@
         "install",
         "--frozen-lockfile"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "cli/package.json:23",
-        "cli/pnpm-lock.yaml:1"
-      ],
-      "why": "cli/ is a standalone pnpm package with its own cli/pnpm-lock.yaml and declares no install script.",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "cli/pnpm-lock.yaml:1",
+      "has": "lockfileVersion: '6.0'",
       "what": "Installs create-obytes-app CLI dependencies from cli/pnpm-lock.yaml.",
       "in_daodan": "not measured"
     },
@@ -1271,6 +1566,53 @@
       "has": "\"start\": \"node .\"",
       "what": "Runs the create-obytes-app Node.js scaffolding CLI (expects a project name argument).",
       "note": "Plain CLI program without a graphical or terminal UI surface.",
+      "in_daodan": "not measured",
+      "port": null,
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "cli/setup-project.js:11"
+          },
+          {
+            "name": "git",
+            "at": "cli/clone-repo.js:25"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "starts",
+      "unit": "create-obytes-app",
+      "root": ".",
+      "argv": [
+        "npx",
+        "create-obytes-app@latest",
+        "MyApp"
+      ],
+      "interface": "Project scaffolding CLI",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cli/README.md:16",
+      "has": "npx create-obytes-app@latest MyApp",
+      "from_docs": true,
+      "also_in": [
+        "docs/src/content/docs/getting-started/create-new-app.md:33"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "cli/setup-project.js:11"
+          },
+          {
+            "name": "git",
+            "at": "cli/clone-repo.js:25"
+          }
+        ]
+      },
+      "note": "It runs the package of the npm registry, not the code of cli/; no workflow of the repository publishes it.",
+      "what": "Runs the published command line, which creates the app MyApp in the current folder.",
       "in_daodan": "not measured"
     },
     {
@@ -1302,13 +1644,11 @@
         "install",
         "--frozen-lockfile"
       ],
-      "source": "proposal",
-      "grade": "proposto",
-      "rests_on": [
-        "docs/package.json:12",
-        "docs/pnpm-lock.yaml:1"
-      ],
-      "why": "docs/ is a standalone pnpm package with its own docs/pnpm-lock.yaml and declares no install script.",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "docs/pnpm-lock.yaml:1",
+      "has": "lockfileVersion: '9.0'",
+      "note": "docs/README.md:42, left from the Starlight template, says npm install instead; the package has a pnpm lockfile.",
       "what": "Installs Astro Starlight documentation site dependencies from docs/pnpm-lock.yaml.",
       "in_daodan": "not measured"
     },
@@ -1327,7 +1667,8 @@
       "declared_in": "docs/package.json:6",
       "has": "\"dev\": \"astro dev\",",
       "also_in": [
-        "docs/package.json:7"
+        "docs/package.json:7",
+        "docs/README.md:43"
       ],
       "configured_in": "docs/astro.config.mjs:8",
       "port": null,
@@ -1352,7 +1693,18 @@
       "configured_in": "docs/astro.config.mjs:8",
       "port": null,
       "what": "Serves the built Astro Starlight documentation site locally for preview.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/README.md:45"
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "astro build",
+            "at": "docs/package.json:8"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1368,7 +1720,94 @@
       "has": "\"build\": \"astro build\",",
       "configured_in": "docs/astro.config.mjs:8",
       "what": "Builds the static Astro Starlight documentation site and llms.txt output into docs/dist/.",
+      "in_daodan": "not measured",
+      "also_in": [
+        "docs/README.md:44"
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "npm install",
+            "at": "docs/README.md:42"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "obytesapp",
+      "root": ".",
+      "argv": [
+        "cross-env",
+        "SKIP_BRANCH_PROTECTION=true",
+        "np",
+        "--no-publish",
+        "--no-cleanup",
+        "--no-release-draft"
+      ],
+      "env": {
+        "SKIP_BRANCH_PROTECTION": "true"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:36",
+      "has": "np --no-publish --no-cleanup --no-release-draft",
+      "also_in": [
+        "docs/src/content/docs/ci-cd/app-releasing-process.mdx:54"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "SKIP_BRANCH_PROTECTION",
+            "at": "package.json:36"
+          }
+        ]
+      },
+      "what": "Raises the version, commits, tags and pushes without publishing to npm; the pushed tag starts the GitHub release workflow.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "obytesapp",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "app-release",
+        "${{ github.event.inputs.release-type }}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/new-app-version.yml:65",
+      "has": "pnpm app-release ${{ github.event.inputs.release-type }}",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/actions/setup-node-pnpm-install/action.yml:28"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "GH_TOKEN",
+            "at": ".github/workflows/new-app-version.yml:53"
+          }
+        ],
+        "tools": [
+          {
+            "name": "git",
+            "at": ".github/workflows/new-app-version.yml:57"
+          }
+        ]
+      },
+      "what": "Raises the version by the chosen step in CI and pushes the commit and the tag.",
+      "in_daodan": "not measured",
+      "note": "Before installing dependencies the workflow configures the Git commit identity via user.email and user.name at lines 57 and 58."
     },
     {
       "kind": "deploys",
@@ -1378,13 +1817,15 @@
       "argv": [],
       "launcher": {
         "tool": "github-actions",
-        "type": "ncipollo/release-action@v1"
+        "type": "ncipollo/release-action@v1",
+        "job": "release",
+        "step": 2
       },
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/new-github-release.yml:31",
       "has": "ncipollo/release-action@v1",
-      "what": "Create the GitHub release.",
+      "what": "Publishes the GitHub release of a pushed tag, with generated notes and no files.",
       "in_daodan": "not measured"
     }
   ],
@@ -1418,8 +1859,63 @@
           "how": "literal"
         },
         {
+          "where": "script",
+          "at": "package.json:22",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:25",
+          "how": "literal"
+        },
+        {
           "where": "deployment",
           "at": "eas.json:19",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "eas.json:35",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "eas.json:49",
+          "how": "literal"
+        },
+        {
+          "where": "deployment",
+          "at": "eas.json:62",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:21",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:23",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:24",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:26",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:27",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "package.json:28",
           "how": "literal"
         }
       ],
@@ -1440,7 +1936,7 @@
         "env.ts:57",
         "src/lib/api/client.tsx:5"
       ],
-      "required": true,
+      "required": false,
       "default_in": "env.ts:57",
       "set_in": [
         {
@@ -1449,7 +1945,7 @@
           "how": "literal"
         }
       ],
-      "what": "Base URL for the Axios Posts REST API client; must be a valid URL when STRICT_ENV_VALIDATION=1."
+      "what": "The posts client uses this base URL. It falls back to an empty string. A valid URL is required for strict validation and for remote requests."
     },
     {
       "name": "EXPO_PUBLIC_ASSOCIATED_DOMAIN",
@@ -1463,10 +1959,10 @@
       ],
       "read_in": "env.ts:58",
       "required": false,
-      "feature": "universal links associated domain",
+      "feature": "none today: app.config.ts does not use it",
       "default_in": null,
       "set_in": [],
-      "what": "Optional associated domain URL declared in the Zod environment schema."
+      "what": "Optional URL declared in the environment schema for app links; no file reads it after env.ts."
     },
     {
       "name": "EXPO_PUBLIC_VAR_NUMBER",
@@ -1534,7 +2030,7 @@
           "how": "literal"
         }
       ],
-      "what": "Optional build-time-only variable exposed for app.config.ts usage without the EXPO_PUBLIC_ client prefix."
+      "what": "Example of a variable for build time only, without the EXPO_PUBLIC_ prefix. env.ts reads it and app.config.ts does not use it."
     },
     {
       "name": "SECRET_KEY",
@@ -1706,7 +2202,7 @@
       ],
       "read_in": ".github/actions/setup-jdk-generate-apk/action.yml:46",
       "required": false,
-      "default_in": ".github/actions/setup-jdk-generate-apk/action.yml:46",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -1714,7 +2210,7 @@
           "how": "literal"
         }
       ],
-      "what": "Disables Expo CLI automatic .env file loading during CI Gradle APK builds."
+      "what": "Stops the Expo tools from loading the .env file during the APK build in CI; no file of the repository reads it."
     },
     {
       "name": "EXPO_TOKEN",
@@ -1746,7 +2242,7 @@
           "how": "secret"
         }
       ],
-      "what": "Expo account access token required by expo/expo-github-action to submit EAS builds."
+      "what": "Expo account access token required by expo/expo-github-action to submit EAS builds. The input of the composite action has a default that is not empty (.github/actions/eas-build/action.yml:51), so its own check for a missing token never stops; the check of the two workflows does."
     },
     {
       "name": "MAESTRO_CLOUD_API_KEY",
@@ -1768,6 +2264,150 @@
         }
       ],
       "what": "Maestro Cloud API key authenticating APK and flow uploads in e2e-android-maestro.yml."
+    },
+    {
+      "name": "Name",
+      "secret": false,
+      "units": [
+        "obytesapp"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".maestro/utils/login.yaml:11",
+        ".maestro/auth/login-with-validation.yaml:21"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": ".maestro/utils/login.yaml:3",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": ".maestro/auth/login-with-validation.yaml:3",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": ".maestro/app/tabs.yaml:3",
+          "how": "literal"
+        }
+      ],
+      "what": "Name the Maestro flows type in the sign-in form."
+    },
+    {
+      "name": "EMAIL",
+      "secret": false,
+      "units": [
+        "obytesapp"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".maestro/utils/login.yaml:14",
+        ".maestro/auth/login-with-validation.yaml:27"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": ".maestro/utils/login.yaml:4",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": ".maestro/auth/login-with-validation.yaml:4",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": ".maestro/app/tabs.yaml:4",
+          "how": "literal"
+        }
+      ],
+      "what": "E-mail the Maestro flows type in the sign-in form."
+    },
+    {
+      "name": "PASSWORD",
+      "secret": true,
+      "units": [
+        "obytesapp"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".maestro/utils/login.yaml:18",
+        ".maestro/auth/login-with-validation.yaml:31"
+      ],
+      "required": false,
+      "default_in": ".maestro/utils/login.yaml:5",
+      "set_in": [
+        {
+          "where": "script",
+          "at": ".maestro/utils/login.yaml:5",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": ".maestro/auth/login-with-validation.yaml:5",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": ".maestro/app/tabs.yaml:5",
+          "how": "literal"
+        }
+      ],
+      "what": "Password the Maestro flows type in the sign-in form. The app accepts any password of six characters or more."
+    },
+    {
+      "name": "Title",
+      "secret": false,
+      "units": [
+        "obytesapp"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".maestro/app/create-post.yaml:18",
+      "required": false,
+      "default_in": ".maestro/app/create-post.yaml:3",
+      "set_in": [
+        {
+          "where": "script",
+          "at": ".maestro/app/create-post.yaml:3",
+          "how": "literal"
+        }
+      ],
+      "what": "Title of the post the Maestro flow creates."
+    },
+    {
+      "name": "CONTENT",
+      "secret": false,
+      "units": [
+        "obytesapp"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".maestro/app/create-post.yaml:25",
+      "required": false,
+      "default_in": ".maestro/app/create-post.yaml:4",
+      "set_in": [
+        {
+          "where": "script",
+          "at": ".maestro/app/create-post.yaml:4",
+          "how": "literal"
+        }
+      ],
+      "what": "Body of the post the Maestro flow creates."
     },
     {
       "name": "GH_TOKEN",
@@ -1804,9 +2444,7 @@
       "units": [
         "obytesapp"
       ],
-      "used_for": [
-        "tests"
-      ],
+      "used_for": [],
       "read_in": ".github/workflows/type-check.yml:48",
       "required": false,
       "feature": "PR review annotations for tsc errors",
@@ -1827,7 +2465,6 @@
         "obytesapp"
       ],
       "used_for": [
-        "tests",
         "release"
       ],
       "read_in": [
@@ -1842,17 +2479,17 @@
       "set_in": [
         {
           "where": "ci",
+          "at": ".github/workflows/compress-images.yml:37",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
           "at": ".github/workflows/lint-ts.yml:43",
           "how": "secret"
         },
         {
           "where": "ci",
-          "at": ".github/workflows/type-check.yml:48",
-          "how": "secret"
-        },
-        {
-          "where": "ci",
-          "at": ".github/workflows/compress-images.yml:37",
+          "at": ".github/workflows/new-app-version.yml:47",
           "how": "secret"
         },
         {
@@ -1862,11 +2499,46 @@
         },
         {
           "where": "ci",
-          "at": ".github/workflows/new-app-version.yml:47",
+          "at": ".github/workflows/type-check.yml:48",
           "how": "secret"
         }
       ],
-      "what": "GitHub Actions workflow token consumed by reviewdog, image compression, stale triage, and release fallback steps."
+      "what": "Token of the GitHub Actions run, passed to reviewdog, image compression, the stale job and the fallback step of the version workflow."
+    },
+    {
+      "name": "CI",
+      "secret": false,
+      "units": [
+        "obytesapp"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": ".github/actions/setup-jdk-generate-apk/action.yml:48",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/setup-jdk-generate-apk/action.yml:48",
+          "how": "literal"
+        }
+      ],
+      "what": "Set for the APK build so that the Expo tools ask no question; no file of the repository reads it."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/new-app-version.yml:48",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [
@@ -1879,7 +2551,10 @@
       "checked_at": "src/features/auth/components/login-form.tsx:10",
       "account": {
         "from": "fixture",
-        "env": [],
+        "env": [
+          "EMAIL",
+          "PASSWORD"
+        ],
         "at": ".maestro/utils/login.yaml:4",
         "user": "user@test.com"
       },
@@ -1894,7 +2569,103 @@
         "User sign-out",
         "tests of obytesapp"
       ],
-      "what": "Demo login form validated client-side with Zod (any valid email and 6+ char password signs in locally with a hardcoded demo token); Maestro E2E flows use user@test.com."
+      "what": "Demo login form checked in the app only: any valid e-mail and a password of six characters or more sign in with a fixed demo token, and no server is asked. The Maestro flows use user@test.com."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "Expo.dev EAS",
+      "method": "token",
+      "at": ".github/actions/eas-build/action.yml:65",
+      "has": "expo/expo-github-action@v8",
+      "account": {
+        "from": "external",
+        "env": [
+          "EXPO_TOKEN"
+        ],
+        "at": ".github/actions/eas-build/action.yml:68",
+        "documented_in": ".github/workflows/eas-build-preview.yml:12"
+      },
+      "needed_for": [
+        "Preview Android build on EAS",
+        "Production Android build on EAS"
+      ],
+      "what": "The two EAS workflows sign in to Expo with an access token kept in the secrets of the repository."
+    },
+    {
+      "interface": null,
+      "unit": "obytesapp",
+      "external": "Expo.dev EAS",
+      "method": "external provider",
+      "at": "docs/src/content/docs/ci-cd/app-releasing-process.mdx:91",
+      "has": "eas login",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "EAS build from a developer machine"
+      ],
+      "what": "A developer signs in with their own Expo account through eas login before a build started by hand."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "Maestro Cloud",
+      "method": "api key",
+      "at": ".github/workflows/e2e-android-maestro.yml:47",
+      "has": "mobile-dev-inc/action-maestro-cloud@v1.4.1",
+      "account": {
+        "from": "external",
+        "env": [
+          "MAESTRO_CLOUD_API_KEY"
+        ],
+        "at": ".github/workflows/e2e-android-maestro.yml:49"
+      },
+      "needed_for": [
+        "Android E2E on Maestro Cloud"
+      ],
+      "what": "The workflow uploads the APK and the flows with an API key kept in the secrets of the repository."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "GitHub",
+      "method": "token",
+      "at": ".github/workflows/new-app-version.yml:50",
+      "has": "actions/checkout@v4",
+      "account": {
+        "from": "external",
+        "env": [
+          "GH_TOKEN"
+        ],
+        "at": ".github/workflows/new-app-version.yml:53"
+      },
+      "needed_for": [
+        "Version bump and GitHub release"
+      ],
+      "what": "The checkout keeps a personal token with write access, and np pushes the version commit and the tag with it."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "GitHub",
+      "method": "token",
+      "at": ".github/workflows/lint-ts.yml:43",
+      "has": "github_token:",
+      "account": {
+        "from": "external",
+        "env": [
+          "GITHUB_TOKEN"
+        ],
+        "at": ".github/workflows/lint-ts.yml:43"
+      },
+      "needed_for": [
+        "CI lint and type review",
+        "Image compression pull request",
+        "Scheduled stale issue triage"
+      ],
+      "what": "The jobs that write on issues and pull requests use the token GitHub gives to the run, also in type-check.yml:48, compress-images.yml:37 and stale.yml:18."
     }
   ],
   "gaps": [
@@ -1905,46 +2676,58 @@
       "why": "package.json start/web scripts and metro.config.js rely on Expo Metro's implicit default port (8081) without setting --port."
     },
     {
+      "class": "port_not_declared",
+      "unit": "ossified-orbit",
+      "what": "Port of astro dev and astro preview",
+      "why": "docs/package.json:6 and :9 pass no port and docs/astro.config.mjs sets none. docs/README.md:43 says 3000, a text left from the template that the default of Astro does not follow."
+    },
+    {
       "class": "no_debug",
       "unit": "obytesapp",
       "what": "No debug launcher or debugger script is declared for the Expo React Native app",
-      "why": ".vscode/ contains only extensions.json, project.code-snippets, and settings.json (no launch.json), and Expo/Hermes debugging attaches via React Native DevTools rather than node --inspect."
+      "why": ".vscode/ has only extensions.json, project.code-snippets and settings.json, no launch.json. src/lib/api/provider.tsx:9 turns on the React Query developer tools of Expo (docs/src/content/docs/guides/data-fetching.mdx:146), which show the cache and debug no code."
     },
     {
       "class": "other_kind",
       "unit": "obytesapp",
-      "what": "Non-lifecycle scripts declared in package.json and CI workflows: xcode (xed -b ios), doctor (npx expo-doctor@latest and .github/scripts/expo-doctor.sh), app-release (np), lint, lint:fix, type-check, lint:translations, check-all, commitlint, lint-staged",
-      "why": "Linting, formatting, type-checking, diagnostics, Xcode opening, and semantic release automation fall outside tests/starts/builds/prepares/debug."
-    },
-    {
-      "class": "environment_file",
-      "unit": "obytesapp",
-      "what": "Committed .env file in repository root holds environment variable values",
-      "why": "Only the six variable names (EXPO_PUBLIC_APP_ENV, EXPO_PUBLIC_API_URL, EXPO_PUBLIC_VAR_NUMBER, EXPO_PUBLIC_VAR_BOOL, SECRET_KEY, APP_BUILD_ONLY_VAR) were listed without reading values."
+      "what": "Scripts that are not a test, start, build or preparation: xcode (xed -b ios), doctor (npx expo-doctor@latest, and .github/scripts/expo-doctor.sh in CI), lint, lint:fix, type-check, lint:translations, check-all, commitlint, lint-staged, astro (docs/package.json:10), pnpm expo install --fix and pnpm up -i (upgrading-deps.mdx:60, 104), and the CI jobs that compress images and close stale issues",
+      "why": "They check, format, open an editor, upgrade dependencies or keep the repository in order. check-all (package.json:42) ends with the unit tests, which have their own command."
     },
     {
       "class": "secret_in_source",
       "unit": "obytesapp",
-      "what": "Hardcoded test/demo credential literals appear in .maestro/app/tabs.yaml:5, .maestro/auth/login-with-validation.yaml:5, .maestro/utils/login.yaml:5, src/features/auth/login-screen.tsx:15, and src/features/auth/components/login-form.test.tsx:52,61",
-      "why": "Literal password and demo access/refresh token values are written directly in source and Maestro test flows; their values were not read or copied."
+      "what": "Hardcoded test/demo credential literals appear in .maestro/app/tabs.yaml:5, .maestro/auth/login-with-validation.yaml:5, .maestro/utils/login.yaml:5, src/features/auth/login-screen.tsx:15, and src/features/auth/components/login-form.test.tsx:37,52,61",
+      "why": "Demo passwords and tokens written in the source and in the test flows; secrets.json names each place. Besides, login-screen.tsx:14 prints the submitted form, password included, on the console."
     },
     {
       "class": "external_account_required",
       "unit": "obytesapp",
-      "what": "Expo EAS cloud builds and Maestro Cloud E2E runs require external service accounts and tokens",
-      "why": "EAS workflows require EXPO_TOKEN (.github/actions/eas-build/action.yml:68) and Maestro Cloud workflow requires MAESTRO_CLOUD_API_KEY (.github/workflows/e2e-android-maestro.yml:49)."
-    },
-    {
-      "class": "outside_repository",
-      "unit": "obytesapp",
-      "what": "Maestro Cloud Android E2E test execution in .github/workflows/e2e-android-maestro.yml:47 is delegated to an external GitHub Action",
-      "why": "The step invokes mobile-dev-inc/action-maestro-cloud@v1.4.1 with api-key, app-file, and APP_ID=com.obytes.staging without declaring a shell command inside the repository."
+      "what": "EAS builds, Maestro Cloud runs and the version workflow need accounts and tokens",
+      "why": "EAS workflows require EXPO_TOKEN (.github/actions/eas-build/action.yml:68) and Maestro Cloud workflow requires MAESTRO_CLOUD_API_KEY (.github/workflows/e2e-android-maestro.yml:49), and new-app-version.yml:53 a personal GH_TOKEN that can push."
     },
     {
       "class": "no_tests",
       "unit": "create-obytes-app",
       "what": "cli/ (create-obytes-app) has no unit or integration tests",
       "why": "No test file under cli/ and no test script in cli/package.json."
+    },
+    {
+      "class": "not_established",
+      "unit": "obytesapp",
+      "what": "How the APK of the staging environment is meant to be built",
+      "why": "e2e-android.yml:40 and e2e-android-maestro.yml:38 ask for staging, but package.json has no prebuild:staging, env.ts:7 does not list the name and no identifier com.obytes.staging exists."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "create-obytes-app",
+      "what": "Publication of create-obytes-app on npm",
+      "why": "cli/README.md:16 runs the published package, but no script or workflow of the repository publishes it."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "ossified-orbit",
+      "what": "Deployment of the documentation site",
+      "why": "docs/astro.config.mjs:9 names starter.obytes.com and docs/public/_redirects is read by a static host; no workflow or configuration deploys docs/."
     }
   ]
 }

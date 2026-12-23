@@ -3,7 +3,7 @@
   "root": "rn-template-obytes",
   "scope": "sistema",
   "commit": "fd9b358ed11913d2a49fd9ffa6582fe03ba130e7",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Obytes Starter",
@@ -439,7 +439,7 @@
       "members": [
         "src/app/+html.tsx"
       ],
-      "what": "Expo Router static web HTML document template configuring viewport, ScrollViewStyleReset, and light/dark background media rules.",
+      "what": "Expo Router web HTML document template for static rendering, configuring viewport, ScrollViewStyleReset, and light/dark background media rules.",
       "proof": [
         {
           "at": "src/app/+html.tsx:7",
@@ -636,7 +636,7 @@
         "cli/clone-repo.js",
         "cli/utils.js"
       ],
-      "what": "Fetches the latest release tag from the GitHub Releases API and shallow-clones the template repository into the target folder.",
+      "what": "Fetches the latest release tag from the GitHub Releases API and shallow-clones the template repository into the target folder; it falls back to the master branch when the tag cannot be read.",
       "proof": [
         {
           "at": "cli/clone-repo.js:6",
@@ -656,7 +656,7 @@
         "cli/index.js",
         "cli/setup-project.js"
       ],
-      "what": "Parses the project name argument, deletes template-only folders (docs, cli, ios, android, .git, LICENSE), initializes git, updates package.json and env.ts, and runs pnpm install.",
+      "what": "Parses the project name argument, deletes template-only files (docs, cli, ios, android, .git, LICENSE, README.md), initializes git, updates package.json and env.ts, and runs pnpm install.",
       "proof": [
         {
           "at": "cli/setup-project.js:73",
@@ -792,6 +792,10 @@
         {
           "at": ".github/workflows/e2e-android.yml:105",
           "has": "$HOME/.maestro/bin/maestro test .maestro/"
+        },
+        {
+          "at": ".github/workflows/e2e-android-eas-build.yml:32",
+          "has": "run: wget ${{ github.event.inputs.apk-url }} -O ./app-release.apk"
         }
       ]
     },
@@ -804,7 +808,7 @@
         ".github/workflows/eas-build-prod.yml",
         ".github/actions/eas-build/action.yml"
       ],
-      "what": "GitHub Actions workflows and composite action authenticating with EXPO_TOKEN to trigger preview and production Android and iOS builds on Expo EAS.",
+      "what": "GitHub Actions workflows and composite action that authenticate with EXPO_TOKEN and start preview and production builds on Expo EAS. Both workflows build Android only: the iOS step runs when the IOS input is true, and neither turns it on.",
       "proof": [
         {
           "at": ".github/actions/eas-build/action.yml:65",
@@ -844,16 +848,12 @@
         ".github/workflows/lint-ts.yml",
         ".github/workflows/type-check.yml",
         ".github/workflows/expo-doctor.yml",
-        ".github/workflows/compress-images.yml",
         ".github/scripts/expo-doctor.sh",
         ".github/actions/setup-node-pnpm-install/action.yml",
         "eslint.config.mjs",
-        "scripts/i18next-syntax-validation.js",
-        ".husky",
-        "commitlint.config.js",
-        "lint-staged.config.js"
+        "scripts/i18next-syntax-validation.js"
       ],
-      "what": "ESLint (including Tailwind and i18n JSON rules), TypeScript type-checking, Expo Doctor diagnostics, image compression, and Husky git hooks.",
+      "what": "ESLint (including Tailwind and i18n JSON rules), TypeScript type-checking and Expo Doctor diagnostics, run in CI and from package.json scripts.",
       "proof": [
         {
           "at": ".github/workflows/lint-ts.yml:49",
@@ -866,6 +866,50 @@
         {
           "at": ".github/scripts/expo-doctor.sh:4",
           "has": "output=$(npx expo-doctor@latest 2>&1)"
+        }
+      ]
+    },
+    {
+      "name": "Git commit hooks",
+      "type": "funzionalità",
+      "inside": "Build, test and release workflows",
+      "members": [
+        ".husky",
+        "commitlint.config.js",
+        "lint-staged.config.js"
+      ],
+      "what": "Husky hooks of the repository: pre-commit refuses commits on main and master, then type-checks and lints the staged files; commit-msg checks the message with commitlint; post-merge is meant to reinstall the dependencies, but looks for pnpm-lock.yml while the lockfile is pnpm-lock.yaml.",
+      "proof": [
+        {
+          "at": ".husky/pre-commit:8",
+          "has": "if [[ -z $SKIP_BRANCH_PROTECTION ]]; then"
+        },
+        {
+          "at": ".husky/commit-msg:1",
+          "has": "pnpm commitlint --edit $1"
+        },
+        {
+          "at": ".husky/post-merge:9",
+          "has": "if changed 'pnpm-lock.yml'; then"
+        }
+      ]
+    },
+    {
+      "name": "Image compression job",
+      "type": "funzionalità",
+      "inside": "Build, test and release workflows",
+      "members": [
+        ".github/workflows/compress-images.yml"
+      ],
+      "what": "GitHub Actions workflow that compresses the images pushed to main or master with calibreapp/image-actions and proposes the result in a pull request.",
+      "proof": [
+        {
+          "at": ".github/workflows/compress-images.yml:35",
+          "has": "uses: calibreapp/image-actions@main"
+        },
+        {
+          "at": ".github/workflows/compress-images.yml:43",
+          "has": "uses: peter-evans/create-pull-request@v3"
         }
       ]
     },
@@ -925,6 +969,44 @@
       ]
     },
     {
+      "name": "Jest coverage reports",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": [
+        "jest.config.js:26",
+        ".github/workflows/test.yml:47"
+      ],
+      "what": "Files of the coverage/ folder that a Jest run with coverage writes: the JSON summary, the text table and the JUnit results that the pull request comment reads.",
+      "proof": [
+        {
+          "at": "jest.config.js:36",
+          "has": "coverageDirectory: '<rootDir>/coverage/',"
+        }
+      ]
+    },
+    {
+      "name": "Generated native projects",
+      "type": "filesystem",
+      "position": "external",
+      "evidence": [
+        ".gitignore:16",
+        ".gitignore:17",
+        "package.json:13",
+        ".github/actions/setup-jdk-generate-apk/action.yml:40"
+      ],
+      "what": "The ios/ and android/ folders that expo prebuild writes from app.config.ts; they are ignored by git and Gradle builds the test APK in android/.",
+      "proof": [
+        {
+          "at": "package.json:13",
+          "has": "\"prebuild\": \"pnpm expo prebuild\","
+        },
+        {
+          "at": ".github/actions/setup-jdk-generate-apk/action.yml:42",
+          "has": "./gradlew assembleRelease --no-daemon"
+        }
+      ]
+    },
+    {
       "name": "Mobile user",
       "type": "attore",
       "position": "external",
@@ -948,7 +1030,9 @@
       "evidence": [
         "cli/index.js:11",
         "package.json:12",
-        ".github/workflows/new-app-version.yml:25"
+        ".github/workflows/new-app-version.yml:25",
+        ".husky/pre-commit:9",
+        "package.json:29"
       ],
       "what": "Engineer scaffolding a new app with create-obytes-app, running local builds/tests, or triggering releases.",
       "proof": [
@@ -1052,7 +1136,7 @@
         "src/features/feed/api.ts:20",
         "env.ts:13"
       ],
-      "what": "Configurable external REST backend (EXPO_PUBLIC_API_URL) serving GET /posts, GET /posts/:id, and POST /posts/add.",
+      "what": "External REST backend at EXPO_PUBLIC_API_URL, serving GET /posts, GET /posts/:id and POST /posts/add. The committed .env sets the public test API dummyjson.com.",
       "proof": [
         {
           "at": "src/lib/api/client.tsx:5",
@@ -1089,14 +1173,15 @@
       "position": "external",
       "registry": "expodev",
       "family": "provider",
-      "role": "cloud native build and submission service",
+      "role": "cloud native build service",
       "mode": "EAS CLI and expo-github-action API calls",
       "evidence": [
         "app.config.ts:12",
         "eas.json:5",
-        ".github/actions/eas-build/action.yml:65"
+        ".github/actions/eas-build/action.yml:65",
+        ".github/workflows/e2e-android-eas-build.yml:32"
       ],
-      "what": "Expo Application Services cloud platform building development, preview, simulator, and production iOS and Android binaries.",
+      "what": "Expo Application Services cloud platform building the development, preview and production Android and iOS binaries of the profiles in eas.json. Nothing in the repository submits a build to a store: the submit profiles are empty.",
       "proof": [
         {
           "at": "app.config.ts:12",
@@ -1182,15 +1267,10 @@
       "role": "documentation site pageview analytics",
       "mode": "client-side GA4 beacon via @minimal-analytics/ga4 script",
       "evidence": [
-        "docs/astro.config.mjs:60",
         "docs/astro.config.mjs:66"
       ],
-      "what": "GA4 analytics property (G-GQ45JJD1JC) loaded via jsDelivr minimal-analytics script in the documentation site head.",
+      "what": "GA4 analytics property (G-GQ45JJD1JC) that receives the page views of the documentation site.",
       "proof": [
-        {
-          "at": "docs/astro.config.mjs:60",
-          "has": "src: 'https://cdn.jsdelivr.net/npm/@minimal-analytics/ga4/dist/index.js',"
-        },
         {
           "at": "docs/astro.config.mjs:67",
           "has": "trackingId: 'G-GQ45JJD1JC',"
@@ -1219,6 +1299,7 @@
       "name": "Google Fonts",
       "type": "servizio o API",
       "position": "external",
+      "registry": "googlefonts",
       "family": "provider",
       "role": "web font stylesheet host for documentation site",
       "mode": "browser HTTPS stylesheet link",
@@ -1231,6 +1312,45 @@
         {
           "at": "docs/astro.config.mjs:54",
           "has": "href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&display=swap',"
+        }
+      ]
+    },
+    {
+      "name": "jsDelivr",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "jsdelivr",
+      "family": "provider",
+      "role": "host of the analytics script of the documentation site",
+      "mode": "browser HTTPS script tag",
+      "evidence": [
+        "docs/astro.config.mjs:60"
+      ],
+      "what": "CDN that serves the @minimal-analytics/ga4 script loaded by every documentation page.",
+      "proof": [
+        {
+          "at": "docs/astro.config.mjs:60",
+          "has": "src: 'https://cdn.jsdelivr.net/npm/@minimal-analytics/ga4/dist/index.js',"
+        }
+      ]
+    },
+    {
+      "name": "Maestro installer",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "download host of the Maestro command line",
+      "mode": "curl of an installation script piped to bash",
+      "evidence": [
+        "package.json:45",
+        ".github/workflows/e2e-android.yml:60",
+        ".github/workflows/e2e-android-eas-build.yml:52"
+      ],
+      "what": "Address get.maestro.mobile.dev, whose script installs the Maestro CLI on a developer machine or on the CI runner.",
+      "proof": [
+        {
+          "at": "package.json:45",
+          "has": "curl -Ls 'https://get.maestro.mobile.dev' | bash"
         }
       ]
     }
@@ -1249,6 +1369,7 @@
         "Onboarding status",
         "Theme and localization manager",
         "Selected theme",
+        "Selected language",
         "Onboarding screen",
         "Sign-in screen",
         "Feed screen"
@@ -1285,6 +1406,14 @@
           "kind": "legge",
           "cite": "src/lib/hooks/use-selected-theme.tsx:33",
           "has": "const theme = storage.getString(SELECTED_THEME);"
+        },
+        {
+          "from": "Selected language",
+          "to": "Theme and localization manager",
+          "data": "saved locale code, or the first device locale when none is saved",
+          "kind": "legge",
+          "cite": "src/lib/i18n/index.tsx:14",
+          "has": "lng: getLanguage() || getLocales()[0]?.languageTag,"
         },
         {
           "from": "Onboarding status",
@@ -1325,6 +1454,30 @@
           "kind": "chiama",
           "cite": "src/app/(app)/_layout.tsx:25",
           "has": "<Tabs.Screen"
+        },
+        {
+          "from": "Auth state store",
+          "to": "Auth state store",
+          "kind": "trasforma",
+          "cite": "src/features/auth/use-auth-store.tsx:30",
+          "has": "get().signIn(",
+          "data": "Restore the session when saved authentication data is available."
+        },
+        {
+          "from": "Auth state store",
+          "to": "Auth state store",
+          "kind": "trasforma",
+          "cite": "src/features/auth/use-auth-store.tsx:33",
+          "has": "get().signOut()",
+          "data": "Sign out when no saved authentication data is available."
+        },
+        {
+          "from": "Auth state store",
+          "to": "Auth state store",
+          "kind": "trasforma",
+          "cite": "src/features/auth/use-auth-store.tsx:38",
+          "has": "console.error(e)",
+          "data": "Log an exception while restoring the session. This catch does not itself call sign-out."
         }
       ],
       "entries": [
@@ -1435,10 +1588,10 @@
         {
           "from": "Sign-in screen",
           "to": "Auth state store",
-          "data": "demo access and refresh token pair passed to signIn",
+          "data": "fixed demo access and refresh token pair, whatever the e-mail and password are",
           "kind": "chiama",
-          "cite": "src/features/auth/login-screen.tsx:11",
-          "has": "const signIn = useAuthStore.use.signIn();"
+          "cite": "src/features/auth/login-screen.tsx:15",
+          "has": "signIn({ access:"
         },
         {
           "from": "Auth state store",
@@ -1461,7 +1614,7 @@
         {
           "node": "Sign-in screen",
           "kind": "controllo dell'interfaccia",
-          "what": "Login button press after Zod email and password validation"
+          "what": "Login button press; the form submits when the Zod e-mail and password rules pass"
         }
       ],
       "effects": [
@@ -1505,8 +1658,8 @@
           "to": "Auth state store",
           "data": "signOut store action call",
           "kind": "chiama",
-          "cite": "src/features/settings/settings-screen.tsx:20",
-          "has": "const signOut = useAuth.use.signOut();"
+          "cite": "src/features/settings/settings-screen.tsx:84",
+          "has": "onPress={signOut}"
         },
         {
           "from": "Auth state store",
@@ -1563,6 +1716,7 @@
         "Mobile user",
         "Feed screen",
         "Posts API client",
+        "Environment configuration",
         "Posts REST API",
         "Unsplash"
       ],
@@ -1582,6 +1736,14 @@
           "kind": "chiama",
           "cite": "src/features/feed/feed-screen.tsx:10",
           "has": "const { data, isPending, isError } = usePosts();"
+        },
+        {
+          "from": "Environment configuration",
+          "to": "Posts API client",
+          "data": "EXPO_PUBLIC_API_URL, base address of the requests",
+          "kind": "legge",
+          "cite": "src/lib/api/client.tsx:5",
+          "has": "baseURL: Env.EXPO_PUBLIC_API_URL,"
         },
         {
           "from": "Posts API client",
@@ -1612,6 +1774,11 @@
           "node": "Feed screen",
           "kind": "shown value",
           "what": "FlashList of PostCard items rendered with remote images"
+        },
+        {
+          "node": "Feed screen",
+          "kind": "shown value",
+          "what": "Text Error Loading data when the request fails (feed-screen.tsx:16)"
         }
       ]
     },
@@ -1660,6 +1827,14 @@
           "kind": "chiama",
           "cite": "src/features/feed/api.ts:31",
           "has": ".get(`posts/${variables.id}`)"
+        },
+        {
+          "from": "Post detail screen",
+          "to": "Posts API client",
+          "kind": "chiama",
+          "cite": "src/features/feed/post-detail-screen.tsx:15",
+          "has": "usePost(",
+          "data": "Request the post for the route ID. Show a spinner while loading, an error on failure and the title and body on success."
         }
       ],
       "entries": [
@@ -1674,6 +1849,11 @@
           "node": "Post detail screen",
           "kind": "shown value",
           "what": "Selected post title and body displayed"
+        },
+        {
+          "node": "Post detail screen",
+          "kind": "shown value",
+          "what": "Text Error loading post when the request fails (post-detail-screen.tsx:28)"
         }
       ]
     },
@@ -1696,8 +1876,8 @@
           "to": "App shell and route guard",
           "data": "tap on Create header link",
           "kind": "attiva",
-          "cite": "src/app/(app)/_layout.tsx:59",
-          "has": "<Link href=\"/feed/add-post\" asChild>"
+          "cite": "src/app/(app)/_layout.tsx:61",
+          "has": "Create"
         },
         {
           "from": "App shell and route guard",
@@ -1725,11 +1905,67 @@
         },
         {
           "from": "Posts API client",
+          "to": "Posts API client",
+          "kind": "trasforma",
+          "data": "Use POST and pass the mutation variables as request data.",
+          "cite": "src/features/feed/api.ts:43",
+          "has": "method:"
+        },
+        {
+          "from": "Posts API client",
           "to": "Posts REST API",
-          "data": "POST /posts/add JSON payload",
+          "data": "Target the posts/add endpoint.",
           "kind": "chiama",
           "cite": "src/features/feed/api.ts:42",
           "has": "url: 'posts/add',"
+        },
+        {
+          "from": "Posts REST API",
+          "to": "Posts API client",
+          "kind": "legge",
+          "data": "Return the response body on success.",
+          "cite": "src/features/feed/api.ts:45",
+          "has": "response.data"
+        },
+        {
+          "from": "Posts API client",
+          "to": "Add post screen",
+          "kind": "invia",
+          "data": "Run the success callback when the mutation resolves.",
+          "cite": "src/features/feed/add-post-screen.tsx:39",
+          "has": "onSuccess:"
+        },
+        {
+          "from": "Add post screen",
+          "to": "Add post screen",
+          "kind": "trasforma",
+          "data": "Show the success notice without invalidating the feed.",
+          "cite": "src/features/feed/add-post-screen.tsx:40",
+          "has": "showMessage("
+        },
+        {
+          "from": "Posts API client",
+          "to": "Add post screen",
+          "kind": "invia",
+          "data": "Run the error callback when the mutation fails.",
+          "cite": "src/features/feed/add-post-screen.tsx:47",
+          "has": "onError:"
+        },
+        {
+          "from": "Add post screen",
+          "to": "Add post screen",
+          "kind": "trasforma",
+          "data": "Display the failure message.",
+          "cite": "src/features/feed/add-post-screen.tsx:48",
+          "has": "showErrorMessage("
+        },
+        {
+          "from": "Add post screen",
+          "to": "Posts API client",
+          "kind": "chiama",
+          "cite": "src/features/feed/add-post-screen.tsx:37",
+          "has": "userId: 1",
+          "data": "Submit the entered fields with a fixed user ID. Display a success message or an error without automatically refreshing the list."
         }
       ],
       "entries": [
@@ -1753,7 +1989,7 @@
         {
           "node": "Add post screen",
           "kind": "shown value",
-          "what": "FlashMessage success or error toast shown"
+          "what": "Show a success or error notice. Success does not refresh the feed."
         }
       ]
     },
@@ -1825,15 +2061,15 @@
         {
           "from": "Mobile user",
           "to": "Not found screen",
-          "data": "navigation to unmatched URL and tap on home link",
+          "data": "An unmatched URL reaches the catch-all page by Expo Router file convention.",
           "kind": "attiva",
-          "cite": "src/app/[...messing].tsx:14",
-          "has": "<Link href=\"/\" className=\"mt-4\">"
+          "cite": "src/app/[...messing].tsx:5",
+          "has": "export default function NotFoundScreen()"
         },
         {
           "from": "Not found screen",
           "to": "App shell and route guard",
-          "data": "route transition back to /",
+          "data": "Tap the home link to navigate to /.",
           "kind": "chiama",
           "cite": "src/app/[...messing].tsx:14",
           "has": "<Link href=\"/\" className=\"mt-4\">"
@@ -1850,7 +2086,7 @@
         {
           "node": "App shell and route guard",
           "kind": "shown value",
-          "what": "User returned to the root app layout"
+          "what": "The missing-route page offers a link back to the root. Returning requires a tap."
         }
       ]
     },
@@ -1919,17 +2155,10 @@
         "Mobile user",
         "Settings screen",
         "Theme and localization manager",
-        "Selected language"
+        "Selected language",
+        "App shell and route guard"
       ],
       "arrows": [
-        {
-          "from": "Selected language",
-          "to": "Theme and localization manager",
-          "data": "persisted locale code loaded at i18next init",
-          "kind": "legge",
-          "cite": "src/lib/i18n/index.tsx:14",
-          "has": "lng: getLanguage() || getLocales()[0]?.languageTag,"
-        },
         {
           "from": "Mobile user",
           "to": "Settings screen",
@@ -1953,6 +2182,22 @@
           "kind": "scrive",
           "cite": "src/lib/i18n/utils.tsx:50",
           "has": "setLang(lang);"
+        },
+        {
+          "from": "Theme and localization manager",
+          "to": "App shell and route guard",
+          "data": "reload in development or on the web, restart in a release build, after the RTL change",
+          "kind": "attiva",
+          "cite": "src/lib/i18n/utils.tsx:38",
+          "has": "else RNRestart.restart();"
+        },
+        {
+          "from": "Selected language",
+          "to": "Theme and localization manager",
+          "data": "saved locale code read again when the app restarts",
+          "kind": "legge",
+          "cite": "src/lib/i18n/index.tsx:14",
+          "has": "lng: getLanguage() || getLocales()[0]?.languageTag,"
         }
       ],
       "entries": [
@@ -1995,6 +2240,14 @@
         },
         {
           "from": "Project initializer",
+          "to": "Project initializer",
+          "kind": "trasforma",
+          "data": "Require a project name. Otherwise show usage and exit with status 1.",
+          "cite": "cli/index.js:13",
+          "has": "if (!projectName)"
+        },
+        {
+          "from": "Project initializer",
           "to": "Template release cloner",
           "data": "cloneLastTemplateRelease(projectName) call",
           "kind": "chiama",
@@ -2004,26 +2257,82 @@
         {
           "from": "Template release cloner",
           "to": "GitHub",
-          "data": "GET latest release metadata and git clone -b tag",
+          "data": "Request metadata for the latest template release.",
           "kind": "chiama",
           "cite": "cli/clone-repo.js:6",
           "has": "const repoData = await fetch("
         },
         {
+          "from": "GitHub",
+          "to": "Template release cloner",
+          "data": "tag_name of the latest release, or master when it is missing",
+          "kind": "legge",
+          "cite": "cli/clone-repo.js:10",
+          "has": "return releaseData.tag_name || 'master';"
+        },
+        {
+          "from": "Template release cloner",
+          "to": "Template release cloner",
+          "kind": "trasforma",
+          "data": "Prepare the clone command at the selected revision.",
+          "cite": "cli/clone-repo.js:25",
+          "has": "git clone -b"
+        },
+        {
+          "from": "Template release cloner",
+          "to": "GitHub",
+          "kind": "chiama",
+          "data": "Run the clone against the template repository.",
+          "cite": "cli/clone-repo.js:26",
+          "has": "await runCommand(cloneStarter"
+        },
+        {
           "from": "Template release cloner",
           "to": "Scaffolded project workspace",
-          "data": "shallow-cloned starter repository tree",
+          "data": "Run the shallow clone command for the selected tag or fallback branch.",
           "kind": "scrive",
-          "cite": "cli/clone-repo.js:25",
-          "has": "const cloneStarter = `git clone -b ${latest_release}"
+          "cite": "cli/clone-repo.js:26",
+          "has": "await runCommand(cloneStarter"
         },
         {
           "from": "Project initializer",
           "to": "Scaffolded project workspace",
-          "data": "cleaned files, fresh git repo, rewritten package.json and env.ts, pnpm install",
+          "data": "Remove template-only files from the cloned project.",
+          "kind": "scrive",
+          "cite": "cli/setup-project.js:31",
+          "has": "fs.removeSync("
+        },
+        {
+          "from": "Project initializer",
+          "to": "Scaffolded project workspace",
+          "kind": "scrive",
+          "data": "Initialize a new Git repository in the project.",
+          "cite": "cli/setup-project.js:7",
+          "has": "git init"
+        },
+        {
+          "from": "Project initializer",
+          "to": "Scaffolded project workspace",
+          "data": "package.json with the new name, version 0.0.1 and repository",
           "kind": "scrive",
           "cite": "cli/setup-project.js:49",
           "has": "fs.writeJsonSync(packageJsonPath, packageJson, { spaces: 2 });"
+        },
+        {
+          "from": "Project initializer",
+          "to": "Scaffolded project workspace",
+          "data": "env.ts with the app name and identifiers of the project",
+          "kind": "scrive",
+          "cite": "cli/setup-project.js:62",
+          "has": "fs.writeFileSync(configPath, replaced, { spaces: 2 });"
+        },
+        {
+          "from": "Project initializer",
+          "to": "Scaffolded project workspace",
+          "data": "dependencies installed with pnpm",
+          "kind": "scrive",
+          "cite": "cli/setup-project.js:11",
+          "has": "await runCommand(`cd ${projectName} && pnpm install`,"
         }
       ],
       "entries": [
@@ -2057,10 +2366,18 @@
         {
           "from": "Developer",
           "to": "Static site configuration",
-          "data": "astro dev or astro build invocation",
+          "data": "Run astro build for static output.",
           "kind": "attiva",
           "cite": "docs/package.json:8",
           "has": "\"build\": \"astro build\""
+        },
+        {
+          "from": "Developer",
+          "to": "Static site configuration",
+          "kind": "attiva",
+          "data": "Alternatively run the development server for live previews.",
+          "cite": "docs/package.json:6",
+          "has": "astro dev"
         },
         {
           "from": "Static site configuration",
@@ -2069,6 +2386,14 @@
           "kind": "chiama",
           "cite": "docs/astro.config.mjs:11",
           "has": "starlight({"
+        },
+        {
+          "from": "Static site configuration",
+          "to": "Static site configuration",
+          "kind": "trasforma",
+          "data": "Register the Starlight plugin for llms.txt.",
+          "cite": "docs/astro.config.mjs:13",
+          "has": "starlightLlmsTxt()"
         },
         {
           "from": "Mobile and web app",
@@ -2090,26 +2415,20 @@
         {
           "node": "Documentation guide pages",
           "kind": "shown value",
-          "what": "Static HTML guides and llms.txt rendered with live code snippets from root"
+          "what": "Guides include code from the app. A build writes static pages and llms.txt, while dev serves a preview."
         }
       ]
     },
     {
-      "name": "Documentation analytics, stars, and comments loading",
+      "name": "GitHub star count on the documentation home page",
       "area": "integrazioni esterne",
       "types": [
-        "funzionale",
-        "operativo"
+        "funzionale"
       ],
       "nodes": [
         "Documentation reader",
         "Documentation landing page",
-        "Documentation guide pages",
-        "Static site configuration",
-        "GitHub",
-        "Giscus",
-        "Google Analytics",
-        "Google Fonts"
+        "GitHub"
       ],
       "arrows": [
         {
@@ -2129,9 +2448,45 @@
           "has": "fetch(\"https://api.github.com/repos/obytes/react-native-template-obytes\")"
         },
         {
+          "from": "GitHub",
+          "to": "Documentation landing page",
+          "data": "stargazers_count written in the star badge",
+          "kind": "legge",
+          "cite": "docs/src/components/GithubStar.astro:97",
+          "has": "const starCount = data.stargazers_count;"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Documentation landing page",
+          "kind": "rotta",
+          "what": "Browser page load of /"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Documentation landing page",
+          "kind": "shown value",
+          "what": "Number of stars in the badge; when the request fails the spinner goes away and the error is written on the console"
+        }
+      ]
+    },
+    {
+      "name": "Comments on a documentation page",
+      "area": "integrazioni esterne",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Documentation reader",
+        "Documentation guide pages",
+        "Giscus"
+      ],
+      "arrows": [
+        {
           "from": "Documentation reader",
           "to": "Documentation guide pages",
-          "data": "navigation to documentation guide and comment interaction",
+          "data": "opening of a page that ends with the date of its last update and the comments",
           "kind": "attiva",
           "cite": "docs/src/components/LastUpdated.astro:15",
           "has": "<Comments />"
@@ -2143,6 +2498,45 @@
           "kind": "chiama",
           "cite": "docs/src/components/Comments.astro:14",
           "has": "<script src=\"https://giscus.app/client.js\""
+        }
+      ],
+      "entries": [
+        {
+          "node": "Documentation guide pages",
+          "kind": "rotta",
+          "what": "Browser page load of any Starlight guide route"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Giscus",
+          "kind": "external message",
+          "what": "Comments of the GitHub Discussions category Docs Comments loaded for the address of the page"
+        }
+      ]
+    },
+    {
+      "name": "Page view analytics and web font of the documentation",
+      "area": "integrazioni esterne",
+      "types": [
+        "operativo"
+      ],
+      "nodes": [
+        "Documentation reader",
+        "Documentation guide pages",
+        "Static site configuration",
+        "jsDelivr",
+        "Google Analytics",
+        "Google Fonts"
+      ],
+      "arrows": [
+        {
+          "from": "Documentation reader",
+          "to": "Documentation guide pages",
+          "data": "opening of a page from the sidebar",
+          "kind": "attiva",
+          "cite": "docs/astro.config.mjs:75",
+          "has": "link: '/overview',"
         },
         {
           "from": "Documentation guide pages",
@@ -2151,6 +2545,14 @@
           "kind": "usa",
           "cite": "docs/astro.config.mjs:29",
           "has": "head: ["
+        },
+        {
+          "from": "Static site configuration",
+          "to": "jsDelivr",
+          "data": "download of the @minimal-analytics/ga4 script",
+          "kind": "chiama",
+          "cite": "docs/astro.config.mjs:60",
+          "has": "src: 'https://cdn.jsdelivr.net/npm/@minimal-analytics/ga4/dist/index.js',"
         },
         {
           "from": "Static site configuration",
@@ -2171,11 +2573,6 @@
       ],
       "entries": [
         {
-          "node": "Documentation landing page",
-          "kind": "rotta",
-          "what": "Browser page load of /"
-        },
-        {
           "node": "Documentation guide pages",
           "kind": "rotta",
           "what": "Browser page load of any Starlight guide route"
@@ -2183,24 +2580,19 @@
       ],
       "effects": [
         {
-          "node": "GitHub",
-          "kind": "external message",
-          "what": "Public repository metadata fetched for star badge"
-        },
-        {
-          "node": "Giscus",
-          "kind": "external message",
-          "what": "GitHub Discussions comment thread loaded"
-        },
-        {
           "node": "Google Analytics",
           "kind": "external message",
           "what": "Pageview beacon transmitted"
+        },
+        {
+          "node": "Documentation guide pages",
+          "kind": "shown value",
+          "what": "Text drawn with IBM Plex Mono from Google Fonts"
         }
       ]
     },
     {
-      "name": "CI unit testing and quality checks",
+      "name": "CI unit tests",
       "area": "esercizio",
       "types": [
         "devops",
@@ -2209,9 +2601,27 @@
       "nodes": [
         "Github Actions",
         "Unit test suite",
-        "Code quality and doctor checks",
-        "Expo doctor report file",
+        "Jest coverage reports",
         "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Push or pull request on main or master"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Jest coverage reports",
+          "kind": "state change",
+          "what": "Coverage and JUnit files written in coverage/"
+        },
+        {
+          "node": "GitHub",
+          "kind": "external message",
+          "what": "Coverage and results commented on the pull request; the run is its check"
+        }
       ],
       "arrows": [
         {
@@ -2224,19 +2634,131 @@
         },
         {
           "from": "Unit test suite",
+          "to": "Jest coverage reports",
+          "data": "coverage summary, coverage table and JUnit results",
+          "kind": "scrive",
+          "cite": "package.json:43",
+          "has": "pnpm run test --coverage"
+        },
+        {
+          "from": "Jest coverage reports",
+          "to": "Unit test suite",
+          "data": "reports read for the pull request comment",
+          "kind": "legge",
+          "cite": ".github/workflows/test.yml:42",
+          "has": "coverage-summary-path: ./coverage/coverage-summary.json"
+        },
+        {
+          "from": "Unit test suite",
           "to": "GitHub",
           "data": "Jest coverage and JUnit summary PR comment",
           "kind": "chiama",
           "cite": ".github/workflows/test.yml:39",
           "has": "uses: MishaKav/jest-coverage-comment@main"
+        }
+      ]
+    },
+    {
+      "name": "CI lint and type review",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "operativo"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Code quality and doctor checks",
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Push or pull request on main or master"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "kind": "external message",
+          "what": "ESLint and TypeScript findings posted by reviewdog as a pull request review"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Code quality and doctor checks",
+          "data": "ESLint run on a push",
+          "kind": "attiva",
+          "cite": ".github/workflows/lint-ts.yml:49",
+          "has": "run: pnpm run lint"
         },
         {
           "from": "Github Actions",
           "to": "Code quality and doctor checks",
-          "data": "push or PR trigger for ESLint, tsc, expo-doctor, and image compression",
+          "data": "TypeScript check on a push",
           "kind": "attiva",
-          "cite": ".github/workflows/lint-ts.yml:49",
-          "has": "run: pnpm run lint"
+          "cite": ".github/workflows/type-check.yml:54",
+          "has": "run: pnpm type-check"
+        },
+        {
+          "from": "Code quality and doctor checks",
+          "to": "GitHub",
+          "data": "ESLint findings of a pull request",
+          "kind": "chiama",
+          "cite": ".github/workflows/lint-ts.yml:41",
+          "has": "uses: reviewdog/action-eslint@v1"
+        },
+        {
+          "from": "Code quality and doctor checks",
+          "to": "GitHub",
+          "data": "TypeScript errors of a pull request",
+          "kind": "chiama",
+          "cite": ".github/workflows/type-check.yml:46",
+          "has": "pnpm type-check | reviewdog -name=\"tsc\""
+        }
+      ]
+    },
+    {
+      "name": "Expo Doctor report on pull requests",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "operativo"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Code quality and doctor checks",
+        "Expo doctor report file",
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Push on main or master, or pull request, that changes package.json or pnpm-lock.yaml"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Expo doctor report file",
+          "kind": "state change",
+          "what": "Markdown report written in .expo/expo-doctor.md"
+        },
+        {
+          "node": "GitHub",
+          "kind": "external message",
+          "what": "Report kept as one sticky comment of the pull request"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Code quality and doctor checks",
+          "data": "run of the Expo Doctor script after a prebuild",
+          "kind": "attiva",
+          "cite": ".github/workflows/expo-doctor.yml:54",
+          "has": ".github/scripts/expo-doctor.sh"
         },
         {
           "from": "Code quality and doctor checks",
@@ -2257,34 +2779,121 @@
         {
           "from": "Code quality and doctor checks",
           "to": "GitHub",
-          "data": "reviewdog lint/tsc annotations, sticky expo-doctor comment, and compressed image PR",
+          "data": "sticky pull request comment with the report",
           "kind": "chiama",
           "cite": ".github/workflows/expo-doctor.yml:58",
           "has": "uses: marocchino/sticky-pull-request-comment@v2"
         }
+      ]
+    },
+    {
+      "name": "Image compression pull request",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "operativo"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Image compression job",
+        "GitHub"
       ],
       "entries": [
         {
           "node": "Github Actions",
           "kind": "evento del repository",
-          "what": "Push or pull_request targeting main/master"
+          "what": "Push of JPG, PNG or WebP files on main or master, or manual start"
         }
       ],
       "effects": [
         {
-          "node": "Expo doctor report file",
+          "node": "GitHub",
           "kind": "state change",
-          "what": "Diagnostic markdown generated in .expo/expo-doctor.md"
+          "what": "Pull request Auto Compress Images opened when an image became smaller"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Image compression job",
+          "data": "compression of the images of the repository",
+          "kind": "attiva",
+          "cite": ".github/workflows/compress-images.yml:35",
+          "has": "uses: calibreapp/image-actions@main"
         },
         {
-          "node": "GitHub",
-          "kind": "external message",
-          "what": "PR comments, reviewdog annotations, and commit checks posted"
+          "from": "Image compression job",
+          "to": "GitHub",
+          "data": "branch and pull request with the compressed images",
+          "kind": "chiama",
+          "cite": ".github/workflows/compress-images.yml:43",
+          "has": "uses: peter-evans/create-pull-request@v3"
         }
       ]
     },
     {
-      "name": "Android E2E testing on emulator and Maestro Cloud",
+      "name": "Checks on a local commit",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "operativo"
+      ],
+      "nodes": [
+        "Developer",
+        "Git commit hooks",
+        "Code quality and doctor checks"
+      ],
+      "entries": [
+        {
+          "node": "Git commit hooks",
+          "kind": "evento del repository",
+          "what": "git commit in a clone where the prepare script installed Husky"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Git commit hooks",
+          "kind": "shown value",
+          "what": "Commit refused on main or master or with a message outside the conventional format"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Git commit hooks",
+          "data": "commit on the current branch",
+          "kind": "attiva",
+          "cite": ".husky/pre-commit:9",
+          "has": "BRANCH=$(git rev-parse --abbrev-ref HEAD)"
+        },
+        {
+          "from": "Git commit hooks",
+          "to": "Code quality and doctor checks",
+          "data": "type check of the whole project",
+          "kind": "chiama",
+          "cite": ".husky/pre-commit:23",
+          "has": "pnpm type-check"
+        },
+        {
+          "from": "Git commit hooks",
+          "to": "Code quality and doctor checks",
+          "data": "ESLint with fixes on the staged files",
+          "kind": "chiama",
+          "cite": ".husky/pre-commit:24",
+          "has": "pnpm lint-staged"
+        },
+        {
+          "from": "Git commit hooks",
+          "to": "Git commit hooks",
+          "data": "commit message checked with commitlint",
+          "kind": "trasforma",
+          "cite": ".husky/commit-msg:1",
+          "has": "pnpm commitlint --edit $1"
+        }
+      ]
+    },
+    {
+      "name": "Android E2E on an emulator with a Gradle APK",
       "area": "esercizio",
       "types": [
         "devops",
@@ -2293,25 +2902,126 @@
       "nodes": [
         "Github Actions",
         "Android E2E test suite",
-        "Android device",
-        "Maestro Cloud"
+        "Generated native projects",
+        "Maestro installer",
+        "Android device"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Pull request labelled android-test-github, or manual start"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Android device",
+          "kind": "state change",
+          "what": "Release APK installed on an API 29 emulator and the Maestro flows run, with a JUnit report"
+        }
       ],
       "arrows": [
         {
           "from": "Github Actions",
           "to": "Android E2E test suite",
-          "data": "workflow_dispatch or labeled PR trigger building release APK via Gradle",
+          "data": "APK build for the staging environment",
           "kind": "attiva",
+          "cite": ".github/workflows/e2e-android.yml:38",
+          "has": "uses: ./.github/actions/setup-jdk-generate-apk"
+        },
+        {
+          "from": "Android E2E test suite",
+          "to": "Generated native projects",
+          "data": "android project requested with pnpm prebuild:staging, a script package.json does not have",
+          "kind": "scrive",
+          "cite": ".github/actions/setup-jdk-generate-apk/action.yml:39",
+          "has": "pnpm prebuild:${{ inputs.APP_ENV }}"
+        },
+        {
+          "from": "Generated native projects",
+          "to": "Android E2E test suite",
+          "data": "release APK assembled by Gradle in the android folder",
+          "kind": "legge",
           "cite": ".github/actions/setup-jdk-generate-apk/action.yml:42",
           "has": "./gradlew assembleRelease --no-daemon"
         },
         {
           "from": "Android E2E test suite",
+          "to": "Maestro installer",
+          "data": "installation script of the Maestro command line",
+          "kind": "chiama",
+          "cite": "package.json:45",
+          "has": "curl -Ls 'https://get.maestro.mobile.dev' | bash"
+        },
+        {
+          "from": "Android E2E test suite",
           "to": "Android device",
-          "data": "adb install app-release.apk and Maestro UI flow execution on emulator",
+          "data": "adb install of app-release.apk",
+          "kind": "chiama",
+          "cite": ".github/workflows/e2e-android.yml:104",
+          "has": "adb install \"${{ github.workspace }}/app-release.apk\""
+        },
+        {
+          "from": "Android E2E test suite",
+          "to": "Android device",
+          "data": "Maestro flows run against com.obytes.staging",
           "kind": "chiama",
           "cite": ".github/workflows/e2e-android.yml:105",
           "has": "$HOME/.maestro/bin/maestro test .maestro/"
+        }
+      ]
+    },
+    {
+      "name": "Android E2E on Maestro Cloud",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "operativo"
+      ],
+      "nodes": [
+        "Github Actions",
+        "Android E2E test suite",
+        "Generated native projects",
+        "Maestro Cloud"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Pull request labelled android-test-maestro-cloud, or manual start"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Maestro Cloud",
+          "kind": "external message",
+          "what": "Cloud run of the Maestro flows on the release APK"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Github Actions",
+          "to": "Android E2E test suite",
+          "data": "APK build for the staging environment",
+          "kind": "attiva",
+          "cite": ".github/workflows/e2e-android-maestro.yml:36",
+          "has": "uses: ./.github/actions/setup-jdk-generate-apk"
+        },
+        {
+          "from": "Android E2E test suite",
+          "to": "Generated native projects",
+          "data": "android project requested with pnpm prebuild:staging, a script package.json does not have",
+          "kind": "scrive",
+          "cite": ".github/actions/setup-jdk-generate-apk/action.yml:39",
+          "has": "pnpm prebuild:${{ inputs.APP_ENV }}"
+        },
+        {
+          "from": "Generated native projects",
+          "to": "Android E2E test suite",
+          "data": "release APK assembled by Gradle in the android folder",
+          "kind": "legge",
+          "cite": ".github/actions/setup-jdk-generate-apk/action.yml:42",
+          "has": "./gradlew assembleRelease --no-daemon"
         },
         {
           "from": "Android E2E test suite",
@@ -2321,29 +3031,82 @@
           "cite": ".github/workflows/e2e-android-maestro.yml:47",
           "has": "uses: mobile-dev-inc/action-maestro-cloud@v1.4.1"
         }
+      ]
+    },
+    {
+      "name": "Android E2E on an EAS APK",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "operativo"
+      ],
+      "nodes": [
+        "Developer",
+        "Github Actions",
+        "Android E2E test suite",
+        "Expo.dev EAS",
+        "Maestro installer",
+        "Android device"
       ],
       "entries": [
         {
           "node": "Github Actions",
           "kind": "evento del repository",
-          "what": "Labeled pull_request (android-test-github / android-test-maestro-cloud) or workflow_dispatch"
+          "what": "Manual start with the address of an EAS APK"
         }
       ],
       "effects": [
         {
           "node": "Android device",
           "kind": "state change",
-          "what": "Maestro flows verified on Android API 29 emulator with JUnit report"
+          "what": "Downloaded APK installed on an API 29 emulator and the Maestro flows run"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Github Actions",
+          "data": "manual start with the address of the APK",
+          "kind": "attiva",
+          "cite": ".github/workflows/e2e-android-eas-build.yml:16",
+          "has": "workflow_dispatch:"
         },
         {
-          "node": "Maestro Cloud",
-          "kind": "external message",
-          "what": "Cloud Android E2E test run executed"
+          "from": "Github Actions",
+          "to": "Android E2E test suite",
+          "data": "test job on the emulator, after the download job",
+          "kind": "attiva",
+          "cite": ".github/workflows/e2e-android-eas-build.yml:42",
+          "has": "needs: download-eas-apk"
+        },
+        {
+          "from": "Android E2E test suite",
+          "to": "Expo.dev EAS",
+          "data": "download of the APK",
+          "kind": "chiama",
+          "cite": ".github/workflows/e2e-android-eas-build.yml:32",
+          "has": "run: wget ${{ github.event.inputs.apk-url }} -O ./app-release.apk"
+        },
+        {
+          "from": "Android E2E test suite",
+          "to": "Maestro installer",
+          "data": "installation script of the Maestro command line",
+          "kind": "chiama",
+          "cite": ".github/workflows/e2e-android-eas-build.yml:52",
+          "has": "run: npm run install-maestro"
+        },
+        {
+          "from": "Android E2E test suite",
+          "to": "Android device",
+          "data": "adb install of the APK and Maestro flows",
+          "kind": "chiama",
+          "cite": ".github/workflows/e2e-android-eas-build.yml:97",
+          "has": "$HOME/.maestro/bin/maestro test .maestro/"
         }
       ]
     },
     {
-      "name": "Version bump, GitHub release, and EAS build",
+      "name": "Version bump and GitHub release",
       "area": "esercizio",
       "types": [
         "devops",
@@ -2353,9 +3116,21 @@
         "Developer",
         "Github Actions",
         "Version and release pipeline",
-        "GitHub",
-        "EAS cloud build pipeline",
-        "Expo.dev EAS"
+        "GitHub"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Manual start of New App Version with patch, minor or major"
+        }
+      ],
+      "effects": [
+        {
+          "node": "GitHub",
+          "kind": "state change",
+          "what": "Version commit and tag pushed, then a GitHub release published with generated notes"
+        }
       ],
       "arrows": [
         {
@@ -2369,7 +3144,7 @@
         {
           "from": "Github Actions",
           "to": "Version and release pipeline",
-          "data": "pnpm app-release invocation and tag-triggered release job",
+          "data": "pnpm app-release with the chosen release type",
           "kind": "attiva",
           "cite": ".github/workflows/new-app-version.yml:65",
           "has": "pnpm app-release ${{ github.event.inputs.release-type }}"
@@ -2377,11 +3152,56 @@
         {
           "from": "Version and release pipeline",
           "to": "GitHub",
-          "data": "git version tag push and published GitHub Release with notes",
+          "data": "version commit and tag pushed by np",
+          "kind": "scrive",
+          "cite": "package.json:36",
+          "has": "np --no-publish --no-cleanup --no-release-draft"
+        },
+        {
+          "from": "GitHub",
+          "to": "Version and release pipeline",
+          "data": "push of the tag",
+          "kind": "attiva",
+          "cite": ".github/workflows/new-github-release.yml:15",
+          "has": "tags:"
+        },
+        {
+          "from": "Version and release pipeline",
+          "to": "GitHub",
+          "data": "published GitHub release with generated notes",
           "kind": "chiama",
           "cite": ".github/workflows/new-github-release.yml:31",
           "has": "uses: ncipollo/release-action@v1"
-        },
+        }
+      ]
+    },
+    {
+      "name": "Preview Android build on EAS",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "operativo"
+      ],
+      "nodes": [
+        "GitHub",
+        "EAS cloud build pipeline",
+        "Expo.dev EAS"
+      ],
+      "entries": [
+        {
+          "node": "EAS cloud build pipeline",
+          "kind": "evento del repository",
+          "what": "Published GitHub release, or manual start"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Expo.dev EAS",
+          "kind": "external message",
+          "what": "Android build of the preview profile queued; the workflow does not wait for it"
+        }
+      ],
+      "arrows": [
         {
           "from": "GitHub",
           "to": "EAS cloud build pipeline",
@@ -2391,9 +3211,55 @@
           "has": "types: [published]"
         },
         {
+          "from": "EAS cloud build pipeline",
+          "to": "Expo.dev EAS",
+          "data": "Android build of the preview profile",
+          "kind": "chiama",
+          "cite": ".github/actions/eas-build/action.yml:72",
+          "has": "pnpm build:${{ inputs.APP_ENV }}:android"
+        }
+      ]
+    },
+    {
+      "name": "Production Android build on EAS",
+      "area": "esercizio",
+      "types": [
+        "devops",
+        "operativo"
+      ],
+      "nodes": [
+        "Developer",
+        "Github Actions",
+        "EAS cloud build pipeline",
+        "Expo.dev EAS"
+      ],
+      "entries": [
+        {
+          "node": "Github Actions",
+          "kind": "evento del repository",
+          "what": "Manual start of EAS Production Build"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Expo.dev EAS",
+          "kind": "external message",
+          "what": "Android build of the production profile queued; the workflow does not wait for it"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Github Actions",
+          "data": "manual start of the production build",
+          "kind": "attiva",
+          "cite": ".github/workflows/eas-build-prod.yml:17",
+          "has": "workflow_dispatch:"
+        },
+        {
           "from": "Github Actions",
           "to": "EAS cloud build pipeline",
-          "data": "workflow_dispatch trigger for preview or production EAS build",
+          "data": "EAS build action with APP_ENV production",
           "kind": "attiva",
           "cite": ".github/workflows/eas-build-prod.yml:40",
           "has": "uses: ./.github/actions/eas-build"
@@ -2401,29 +3267,144 @@
         {
           "from": "EAS cloud build pipeline",
           "to": "Expo.dev EAS",
-          "data": "authenticated EAS Android and iOS build submission",
+          "data": "Android build of the production profile",
           "kind": "chiama",
           "cite": ".github/actions/eas-build/action.yml:72",
           "has": "pnpm build:${{ inputs.APP_ENV }}:android"
         }
+      ]
+    },
+    {
+      "name": "EAS build from a developer machine",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Environment configuration",
+        "Expo.dev EAS"
       ],
       "entries": [
         {
-          "node": "Github Actions",
-          "kind": "evento del repository",
-          "what": "Manual dispatch of New App Version or EAS Production Build"
+          "node": "Environment configuration",
+          "kind": "comando",
+          "what": "pnpm build:<profile>:<platform>, the only way the repository gives to start an EAS build for iOS or for the development client"
         }
       ],
       "effects": [
         {
-          "node": "GitHub",
-          "kind": "state change",
-          "what": "New version tag and GitHub Release published"
-        },
-        {
           "node": "Expo.dev EAS",
           "kind": "external message",
-          "what": "Cloud Android/iOS build queued on EAS"
+          "what": "Android or iOS build of the development, preview or production profile"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Environment configuration",
+          "data": "profile and platform of the build",
+          "kind": "attiva",
+          "cite": "package.json:29",
+          "has": "eas build --profile development --platform ios"
+        },
+        {
+          "from": "Environment configuration",
+          "to": "Expo.dev EAS",
+          "data": "build profile with its environment, and the EAS project id",
+          "kind": "chiama",
+          "cite": "package.json:32",
+          "has": "eas build --profile preview --platform android"
+        }
+      ]
+    },
+    {
+      "name": "Native project generation with strict environment checks",
+      "area": "esercizio",
+      "types": [
+        "tecnico",
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Environment configuration",
+        "Generated native projects"
+      ],
+      "entries": [
+        {
+          "node": "Environment configuration",
+          "kind": "comando",
+          "what": "pnpm prebuild:development, prebuild:preview or prebuild:production"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Generated native projects",
+          "kind": "state change",
+          "what": "ios and android folders written with the identifiers of the environment"
+        },
+        {
+          "node": "Environment configuration",
+          "kind": "shown value",
+          "what": "List of the invalid variables and a stop when the environment does not pass the schema"
+        }
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Environment configuration",
+          "data": "Development prebuild with strict validation enabled.",
+          "kind": "attiva",
+          "cite": "package.json:22",
+          "has": "STRICT_ENV_VALIDATION=1 pnpm run prebuild"
+        },
+        {
+          "from": "Developer",
+          "to": "Environment configuration",
+          "kind": "attiva",
+          "data": "Production prebuild with strict validation enabled.",
+          "cite": "package.json:26",
+          "has": "prebuild:production"
+        },
+        {
+          "from": "Developer",
+          "to": "Environment configuration",
+          "kind": "attiva",
+          "data": "Preview prebuild with strict validation enabled.",
+          "cite": "package.json:21",
+          "has": "prebuild:preview"
+        },
+        {
+          "from": "Environment configuration",
+          "to": "Environment configuration",
+          "data": "environment values checked with the Zod schema",
+          "kind": "trasforma",
+          "cite": "env.ts:65",
+          "has": "const parsed = envSchema.safeParse(env);"
+        },
+        {
+          "from": "Environment configuration",
+          "to": "Environment configuration",
+          "kind": "trasforma",
+          "data": "On failure in strict mode, report the invalid fields before throwing.",
+          "cite": "env.ts:74",
+          "has": "if (STRICT_ENV_VALIDATION)"
+        },
+        {
+          "from": "Environment configuration",
+          "to": "Environment configuration",
+          "kind": "trasforma",
+          "data": "Stop on invalid input before native project generation.",
+          "cite": "env.ts:76",
+          "has": "throw new Error("
+        },
+        {
+          "from": "Environment configuration",
+          "to": "Generated native projects",
+          "data": "Generate native projects from Expo configuration only after successful validation.",
+          "kind": "scrive",
+          "cite": "package.json:13",
+          "has": "\"prebuild\": \"pnpm expo prebuild\","
         }
       ]
     },
@@ -2521,7 +3502,7 @@
     },
     {
       "what": "Committed .env file is excluded from node members and citations",
-      "why": "Non-template .env file; values were never opened or cited per secret handling rules (its variable names are catalogued in commands.json)."
+      "why": "It is not a template, and the map does not cite a file of values: its variables are in commands.json and its sample secrets in secrets.json."
     },
     {
       "what": "Settings screen Support Us and Links items (Share, Rate, Support, Privacy, Terms, GitHub, Website) have empty no-op onPress handlers",
@@ -2530,6 +3511,38 @@
     {
       "what": "Native ios/ and android/ projects are absent from the repository",
       "why": "Expo Continuous Native Generation (CNG) generates ios/ and android/ at prebuild time (ignored by .gitignore:16-17)."
+    },
+    {
+      "what": "The two workflows that build an APK for the Maestro tests ask for a staging environment that the project does not define",
+      "why": ".github/actions/setup-jdk-generate-apk/action.yml:39 runs prebuild:staging, package.json has only the development, preview and production scripts, and env.ts:26-36 has no com.obytes.staging identifier. The action also turns off the .env file (line 46) and sets no EXPO_PUBLIC_API_URL, which the strict check of env.ts:13 requires."
+    },
+    {
+      "what": "Whether a release made by the tag workflow starts the preview EAS build",
+      "why": "new-github-release.yml:31 gives no token to the action, so it publishes with the default token of the run, and GitHub documents that events made with that token start no other workflow. Only a run can show it; the workflow can also be started by hand (eas-build-preview.yml:17)."
+    },
+    {
+      "what": "Where the documentation site is hosted",
+      "why": "docs/astro.config.mjs:9 gives the address starter.obytes.com and docs/public/_redirects is a file of static hosts, but no workflow, configuration or page of the repository deploys docs/."
+    },
+    {
+      "what": "Web HTML shell is in no flow",
+      "why": "src/app/+html.tsx:3-4 says it is used during static rendering, and app.config.ts:63-66 sets no web.output: whether the web build applies it depends on the default of Expo, not on a file of the project."
+    },
+    {
+      "what": "post-merge hook that never installs",
+      "why": ".husky/post-merge:9 looks for changes in pnpm-lock.yml, while the lockfile is pnpm-lock.yaml, so its pnpm install at line 11 is not reached and has no flow."
+    },
+    {
+      "what": "Whether the stale job can mark and close issues",
+      "why": ".github/workflows/stale.yml:7-9 gives the token of the run only contents: read and pull-requests: write, and not issues: write, while stale-issue-message (line 19) asks for issues too. Only a run shows what GitHub refuses."
+    },
+    {
+      "what": "Whether the Maestro flows pass on the present screens",
+      "why": ".maestro/utils/login.yaml:22 waits for Typography, a text of the Style tab, right after a sign-in that opens the feed (src/features/auth/login-screen.tsx:16), and .maestro/app/create-post.yaml:24 waits for a validation message that no file of src/ writes: it is the default text of the Zod version. Only a run can tell."
+    },
+    {
+      "what": "Whether the pre-commit hook stops a commit on main on every system",
+      "why": ".husky/pre-commit:8 and :12 use [[, which bash has and a plain sh such as dash does not, and the file names no interpreter: it depends on the sh of the machine."
     }
   ]
 }

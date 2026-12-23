@@ -3,7 +3,7 @@
  "root": "radix-themes",
  "scope": "sistema",
  "commit": "1faff10ac26ae17f09944d418c6949b93fc6b566",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Radix Themes",
@@ -57,7 +57,8 @@
     }
    ],
    "members": [
-    "packages/radix-ui-themes/src/components/theme.tsx"
+    "packages/radix-ui-themes/src/components/theme.tsx",
+    "packages/radix-ui-themes/src/components/theme-panel.tsx"
    ],
    "inside": "Radix Themes"
   },
@@ -87,8 +88,8 @@
      "has": "toHaveScreenshot("
     },
     {
-      "at": ".github/workflows/ci.yml:3",
-      "has": "on:"
+     "at": ".github/workflows/ci.yml:3",
+     "has": "on:"
     }
    ],
    "members": [
@@ -109,9 +110,26 @@
    ],
    "members": [
     "packages/radix-ui-themes/scripts",
-    "turbo.json"
+    "turbo.json",
+    ".github/workflows/publish.yml",
+    "packages/radix-ui-themes/package.json"
    ],
    "inside": "Radix Themes"
+  },
+  {
+   "name": "npm registry",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Publish the filtered package with provenance.",
+   "proof": [
+    {
+     "at": ".github/workflows/publish.yml:41",
+     "has": "publish --access public"
+    }
+   ],
+   "family": "provider",
+   "role": "distribution",
+   "mode": "package upload"
   }
  ],
  "flows": [
@@ -249,6 +267,156 @@
      "data": "Open the button demo route",
      "cite": "apps/playground/tests/visual-regression.spec.ts:268",
      "has": "page.goto('/sink/button')"
+    },
+    {
+     "from": "Playwright visual suite",
+     "to": "Playwright visual suite",
+     "kind": "trasforma",
+     "data": "Compare the rendered button page with its stored screenshot.",
+     "cite": "apps/playground/tests/visual-regression.spec.ts:270",
+     "has": "toHaveScreenshot("
+    }
+   ]
+  },
+  {
+   "name": "Publish Radix Themes on release",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Workspace package build",
+    "npm registry"
+   ],
+   "entries": [
+    {
+     "node": "Workspace package build",
+     "kind": "evento del repository",
+     "what": "A repository release is created."
+    }
+   ],
+   "effects": [
+    {
+     "node": "npm registry",
+     "what": "The release job publishes the built package."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Workspace package build",
+     "to": "Workspace package build",
+     "kind": "trasforma",
+     "data": "Build the filtered workspace packages.",
+     "cite": ".github/workflows/publish.yml:38",
+     "has": "pnpm --filter"
+    },
+    {
+     "from": "Workspace package build",
+     "to": "npm registry",
+     "kind": "trasferisce",
+     "data": "Publish the public package with provenance.",
+     "cite": ".github/workflows/publish.yml:41",
+     "has": "publish --access public"
+    }
+   ]
+  },
+  {
+   "name": "Change the accent color through the theme panel",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Contributor",
+    "Theme provider"
+   ],
+   "entries": [
+    {
+     "node": "Contributor",
+     "kind": "controllo dell'interfaccia",
+     "what": "Select an accent color."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "Theme provider",
+     "kind": "attiva",
+     "data": "Pass the selected accent to the theme context.",
+     "cite": "packages/radix-ui-themes/src/components/theme-panel.tsx:320",
+     "has": "onAccentColorChange(event.target.value"
+    },
+    {
+     "from": "Theme provider",
+     "to": "Theme provider",
+     "kind": "trasforma",
+     "data": "The context uses the state setter for the selected accent.",
+     "cite": "packages/radix-ui-themes/src/components/theme.tsx:112",
+     "has": "onAccentColorChange={setAccentColor}"
+    },
+    {
+     "from": "Theme provider",
+     "to": "Theme provider",
+     "kind": "trasforma",
+     "data": "Render the updated color as a theme data attribute.",
+     "cite": "packages/radix-ui-themes/src/components/theme.tsx:197",
+     "has": "data-accent-color={accentColor}"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Theme provider",
+     "what": "The theme element exposes the new accent to CSS."
+    }
+   ]
+  },
+  {
+   "name": "Copy the theme configuration",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Contributor",
+    "Theme provider"
+   ],
+   "entries": [
+    {
+     "node": "Contributor",
+     "kind": "controllo dell'interfaccia",
+     "what": "Click Copy Theme in the theme panel."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "Theme provider",
+     "kind": "attiva",
+     "data": "Request the theme configuration.",
+     "cite": "packages/radix-ui-themes/src/components/theme-panel.tsx:680",
+     "has": "onClick={handleCopyThemeConfig}"
+    },
+    {
+     "from": "Theme provider",
+     "to": "Theme provider",
+     "kind": "trasforma",
+     "data": "Wait for the browser clipboard operation.",
+     "cite": "packages/radix-ui-themes/src/components/theme-panel.tsx:248",
+     "has": "navigator.clipboard.writeText(textToCopy)"
+    },
+    {
+     "from": "Theme provider",
+     "to": "Theme provider",
+     "kind": "trasforma",
+     "data": "After success, reset copy feedback after two seconds.",
+     "cite": "packages/radix-ui-themes/src/components/theme-panel.tsx:250",
+     "has": "setTimeout("
+    }
+   ],
+   "effects": [
+    {
+     "node": "Theme provider",
+     "what": "The serialized settings are on the clipboard. The success state is temporary."
     }
    ]
   }
@@ -304,10 +472,5 @@
    "kind": "npm-package"
   }
  ],
- "gaps": [
-  {
-   "what": "The component library is imported by a consumer.",
-   "why": "A running playground is provided in a separate workspace."
-  }
- ]
+ "gaps": []
 }

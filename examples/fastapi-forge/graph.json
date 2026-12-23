@@ -158,6 +158,7 @@
       ]
     },
     {
+      "registry": "pypi",
       "name": "PyPI",
       "type": "servizio o API",
       "url": "https://pypi.org/simple",
@@ -183,7 +184,7 @@
         "literal": "ui.run(",
         "handler": "fastapi_forge/frontend/main.py::run_ui",
         "at": "fastapi_forge/frontend/main.py:41",
-        "kind": "NiceGUI auto-index page serving the visual designer on the first open port in 8777..8999; UI callbacks flow over NiceGUI's internal WebSocket/Socket.IO transport"
+        "kind": "page of the visual designer: the interface is built at startup (setup_ui and create_ui_components, frontend/main.py:62-63) and served by ui.run() on the first open port in 8777..8999; no route or @ui.page is written in the project"
       }
     ],
     "page": [
@@ -580,7 +581,7 @@
     {
       "caller": "fastapi_forge/project_io/database/postgres_inspector.py:13",
       "to": "postgresql",
-      "what": "opens psycopg2 TCP connection using the user-supplied postgresql:// connection string",
+      "what": "opens psycopg2 TCP connection using the user-supplied postgresql:// connection string; only the scheme postgresql:// is accepted (postgres_inspector.py:18), and the whole string, credentials included, is then written to the log (schema.py:25)",
       "used_by": [
         "fastapi_forge/__main__.py:124",
         "fastapi_forge/frontend/panels/project_config_panel.py:66"
@@ -853,7 +854,9 @@
       "declared_in": [
         ".github/workflows/cli_test.yaml:37"
       ],
-      "reads": [],
+      "reads": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:23"
+      ],
       "note": "consumed by the generated game_zone FastAPI project during CI integration tests"
     },
     {
@@ -861,7 +864,9 @@
       "declared_in": [
         ".github/workflows/cli_test.yaml:38"
       ],
-      "reads": [],
+      "reads": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:24"
+      ],
       "note": "mapped Postgres service container port passed to the generated game_zone test suite"
     },
     {
@@ -869,7 +874,9 @@
       "declared_in": [
         ".github/workflows/cli_test.yaml:39"
       ],
-      "reads": [],
+      "reads": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:25"
+      ],
       "note": "Postgres username passed to the generated game_zone test suite"
     },
     {
@@ -877,7 +884,9 @@
       "declared_in": [
         ".github/workflows/cli_test.yaml:40"
       ],
-      "reads": [],
+      "reads": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:26"
+      ],
       "note": "Postgres password set as literal in CI for the generated game_zone test suite (value not read)"
     },
     {
@@ -885,8 +894,10 @@
       "declared_in": [
         ".github/workflows/cli_test.yaml:41"
       ],
-      "reads": [],
-      "note": "Postgres database name passed to the generated game_zone test suite"
+      "reads": [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/{{cookiecutter.project_name}}/settings.py:27"
+      ],
+      "note": "Postgres database name passed to the generated game_zone test suite; the pytest-env setting of the generated pyproject.toml replaces it with test"
     },
     {
       "key": "TWINE_USERNAME",
@@ -938,12 +949,14 @@
   ],
   "gaps": [
     {
-      "what": "fastapi_forge/template/{{cookiecutter.project_name}}/ holds a full FastAPI/SQLAlchemy/Alembic/Redis/RabbitMQ/Taskiq/Prometheus/Logfire/JWT scaffold with its own pyproject.toml, Dockerfile, Makefile, docker-compose.yaml, and .github/workflows/check.yaml: these are Cookiecutter template outputs, not runtime routes, modules, dependencies, or services of fastapi-forge",
-      "class": "template_payload"
+      "what": "fastapi_forge/template/{{cookiecutter.project_name}}/ (54 tracked files) holds the FastAPI project the program generates, with its own pyproject.toml, Dockerfile, Makefile, docker-compose.yaml and .github/workflows/check.yaml. Its 9 written routes (/health, five under /demo, three under /auth), the 5 CRUD routes rendered per model (fastapi_forge/render/templates/routes.py), the queue demo.message.send and the Taskiq task are not listed as routes, modules or services of fastapi-forge",
+      "class": "template_payload",
+      "why": "They exist only in a generated project. The manifest has Jinja blocks among its dependencies (lines 17-52), so it is not valid TOML, and its name is a template expression."
     },
     {
-      "what": "NiceGUI mounts the designer on the auto-index route GET / and drives all UI actions over its internal Socket.IO/WebSocket transport rather than explicit HTTP API routes, so top-level routes has no internal HTTP callers",
-      "class": "framework_callback"
+      "what": "No route is written for the visual designer: fastapi_forge/frontend/main.py:41 calls ui.run() and NiceGUI serves the interface built before it, so the page GET / has no caller inside the repository, and its button and field callbacks are Python functions, not HTTP routes",
+      "class": "framework_callback",
+      "why": "A search for @ui.page and for route decorators in the tracked Python files outside the template finds nothing; the path and the transport belong to the library, whose source is not in the checkout."
     },
     {
       "what": "fastapi_forge/frontend/main.py:44 picks the first free port in 8777..8999 dynamically via native.find_open_port(8777, 8999)",
@@ -955,7 +968,8 @@
     },
     {
       "what": "post_gen_project.py:12-21 shells out to uv lock, cp .env.example .env, and make lint inside the generated project directory; cp and make assume a POSIX environment and uv lock requires network access to PyPI",
-      "class": "subprocess_call"
+      "class": "subprocess_call",
+      "why": "The hook declares no check for these tools, and subprocess.run(check=True) (line 9) stops the generation when one fails or is missing."
     },
     {
       "what": "fastapi_forge/project_io/__init__.py::load_from_yaml and load_from_database have no callers inside the repository",
@@ -970,12 +984,28 @@
       "class": "note"
     },
     {
-      "what": "init.sql:122 creates an index on categories(parent_category_id), a column absent from CREATE TABLE categories (init.sql:84-94), and docker-compose.yaml:16 runs pg_isready -U postgres while POSTGRES_USER is forge",
-      "class": "note"
+      "what": "init.sql:122 creates an index on categories(parent_category_id), a column absent from CREATE TABLE categories (init.sql:84-94), so the triggers after it (lines 133-159) are not created when the script stops at the first error; docker-compose.yaml:16 runs pg_isready -U postgres while POSTGRES_USER is forge",
+      "class": "note",
+      "why": "Whether the container stays up after the failed script depends on the entrypoint of the postgres image and on restart: always (docker-compose.yaml:14), which only a run can tell."
     },
     {
       "what": "PostgreSQL schema introspection and CI end-to-end generation tests require a running PostgreSQL server",
       "class": "needs_live_service"
+    },
+    {
+      "what": "README.md:44-47 lists Celery and S3 among the integrations",
+      "class": "note",
+      "why": "No generator code or template file has them: their checkboxes, like MySQL, are disabled and marked Coming soon! (fastapi_forge/frontend/panels/project_config_panel.py:132-137, 189-194, 224-229)."
+    },
+    {
+      "what": "AsyncIOWriter catches OSError and only logs it (fastapi_forge/project_io/io/writer.py:16-17, 23-24): an export or a generation whose file cannot be written goes on and can report success",
+      "class": "note",
+      "why": "The method returns nothing and no caller checks the file (fastapi_forge/frontend/panels/left_panel.py:59)."
+    },
+    {
+      "what": "The schema and the builder do not accept the same project names: the pattern of fastapi_forge/schemas.py:26-29 lets through names that ProjectNameValidator (fastapi_forge/core/project_validators/validators.py:15) refuses, such as one with a hyphen",
+      "class": "note",
+      "why": "The first check runs when the project is loaded or exported, the second only when it is generated."
     }
   ]
 }

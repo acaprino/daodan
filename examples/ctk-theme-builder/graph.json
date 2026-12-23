@@ -33,7 +33,6 @@
         "ctktooltip",
         "ctkfontawesome",
         "colorharmonies",
-        "colour",
         "matplotlib",
         "pillow",
         "pyperclip",
@@ -49,8 +48,7 @@
         "pip",
         "pyenv",
         "bash",
-        "batch",
-        "numpy"
+        "batch"
       ],
       "start": {
         "command": "ctk-theme-builder",
@@ -87,10 +85,20 @@
         "ctk_tb/model/preferences.py::preference_setting",
         "ctk_tb/model/ctk_theme_builder.py::update_preference_value",
         "ctk_tb/controller/migrate_assets.py::preference_value",
-        "theme_builder_setup.py::initialise_database"
+        "theme_builder_setup.py::initialise_database",
+        "ctk_tb/model/preferences.py::preference_row",
+        "ctk_tb/model/ctk_theme_builder.py::cascade_dict",
+        "ctk_tb/model/ctk_theme_builder.py::cascade_enabled",
+        "ctk_tb/model/ctk_theme_builder.py::colour_palette_entries",
+        "ctk_tb/runtime_init.py::app_versions",
+        "ctk_tb/runtime_init.py::update_app_version",
+        "ctk_tb/runtime_init.py::ensure_text_disabled_cascade_metadata",
+        "ctk_tb/runtime_init.py::ensure_theme_dir_preference",
+        "theme_builder_setup.py::apply_repo_updates"
       ]
     },
     {
+      "registry": "pypi",
       "name": "PyPI",
       "type": "servizio o API",
       "declared_in": [
@@ -101,7 +109,10 @@
         "ctk_tb/utils/update_check.py::fetch_update_status",
         "utils/publish.sh",
         "build_app.sh",
-        "ctk_tb/utils/upgrade_script_generator.py::_linux_upgrade_text"
+        "ctk_tb/utils/upgrade_script_generator.py::_linux_upgrade_text",
+        "build_app.bat",
+        "utils/test_wheel_install.sh",
+        "ctk_tb/utils/upgrade_script_generator.py::_windows_upgrade_text"
       ]
     },
     {
@@ -186,6 +197,20 @@
         "kind": "shell_launcher",
         "at": "ctk_tb/utils/ctk_theme_builder_qa_app.sh:48",
         "handler": "ctk_tb/utils/ctk_theme_builder_qa_app.py::App"
+      },
+      {
+        "module": "ctk-theme-builder",
+        "name": "ctk_theme_builder_qa_app.bat",
+        "kind": "shell_launcher",
+        "at": "ctk_tb/utils/ctk_theme_builder_qa_app.bat:19",
+        "handler": "ctk_tb/utils/ctk_theme_builder_qa_app.py::App"
+      },
+      {
+        "module": "ctk-theme-builder",
+        "name": "ctk_theme_migrate.bat",
+        "kind": "shell_launcher",
+        "at": "ctk_tb/utils/ctk_theme_migrate.bat:11",
+        "handler": "ctk_tb/utils/ctk_theme_migrate.py::ThemeConverter"
       }
     ],
     "screen": [
@@ -562,6 +587,14 @@
         "at": "ctk_tb/model/ctk_theme_builder.py:335",
         "handler": "ctk_tb/utils/ctk_theme_builder_qa_app.py::App.listen_for_close",
         "caller": "ctk_tb/model/ctk_theme_builder.py::request_close_qa_app"
+      },
+      {
+        "module": "ctk-theme-builder",
+        "kind": "subprocess",
+        "protocol": "powershell.exe or pwsh.exe script creating a Windows .lnk through WScript.Shell",
+        "at": "ctk_tb/utils/launcher_generator.py:416",
+        "handler": "ctk_tb/utils/launcher_generator.py::_create_windows_shortcut",
+        "caller": "ctk_tb/utils/launcher_generator.py::_create_windows_shortcut"
       }
     ],
     "event": [
@@ -585,6 +618,13 @@
         "kind": "dialog_open",
         "at": "ctk_tb/view/about.py:108",
         "handler": "ctk_tb/view/about.py::About._start_update_check"
+      },
+      {
+        "module": "ctk-theme-builder",
+        "name": "QA close request check",
+        "kind": "tk_after",
+        "at": "ctk_tb/utils/ctk_theme_builder_qa_app.py:208",
+        "handler": "ctk_tb/utils/ctk_theme_builder_qa_app.py::App.check_for_running"
       }
     ],
     "test": [
@@ -814,6 +854,106 @@
       "caller": "ctk_tb/model/ctk_theme_builder.py:757",
       "to": "sqlite",
       "what": "read palette tile entries"
+    },
+    {
+      "caller": "build_app.bat:13",
+      "to": "PyPI",
+      "what": "pip install virtualenv"
+    },
+    {
+      "caller": "build_app.bat:14",
+      "to": "PyPI",
+      "what": "pip install -r requirements.txt into .venv on Windows"
+    },
+    {
+      "caller": "utils/test_wheel_install.sh:119",
+      "to": "PyPI",
+      "what": "pip install --upgrade pip in the scratch virtualenv"
+    },
+    {
+      "caller": "utils/test_wheel_install.sh:122",
+      "to": "PyPI",
+      "what": "pip install of the local wheel, whose dependencies come from the index"
+    },
+    {
+      "caller": "ctk_tb/utils/upgrade_script_generator.py:146",
+      "to": "PyPI",
+      "what": "generated Windows upgrade script runs pip install --upgrade ctk-theme-builder"
+    },
+    {
+      "caller": "ctk_tb/runtime_init.py:103",
+      "to": "sqlite",
+      "what": "read the recorded application versions"
+    },
+    {
+      "caller": "ctk_tb/runtime_init.py:118",
+      "to": "sqlite",
+      "what": "update the recorded application version"
+    },
+    {
+      "caller": "ctk_tb/runtime_init.py:196",
+      "to": "sqlite",
+      "what": "apply the version-gated SQL of repo_updates.json"
+    },
+    {
+      "caller": "ctk_tb/runtime_init.py:244",
+      "to": "sqlite",
+      "what": "insert missing text_color_disabled cascade rows"
+    },
+    {
+      "caller": "ctk_tb/runtime_init.py:264",
+      "to": "sqlite",
+      "what": "set the theme_json_dir preference"
+    },
+    {
+      "caller": "ctk_tb/model/preferences.py:196",
+      "to": "sqlite",
+      "what": "read one preference row"
+    },
+    {
+      "caller": "ctk_tb/model/ctk_theme_builder.py:399",
+      "to": "sqlite",
+      "what": "read the cascade rows of a palette tile"
+    },
+    {
+      "caller": "ctk_tb/model/ctk_theme_builder.py:441",
+      "to": "sqlite",
+      "what": "count the cascade rows of a palette tile"
+    },
+    {
+      "caller": "ctk_tb/controller/migrate_assets.py:22",
+      "to": "sqlite",
+      "what": "read one preference of the legacy database"
+    },
+    {
+      "caller": "theme_builder_setup.py:141",
+      "to": "sqlite",
+      "what": "apply repo updates to the installed database"
+    },
+    {
+      "caller": "theme_builder_setup.py:244",
+      "to": "sqlite",
+      "what": "create the installed database"
+    },
+    {
+      "caller": "theme_builder_setup.py:297",
+      "to": "sqlite",
+      "what": "read one preference of the installed database"
+    },
+    {
+      "caller": "theme_builder_setup.py:316",
+      "to": "sqlite",
+      "what": "read the installed application versions"
+    },
+    {
+      "caller": "theme_builder_setup.py:333",
+      "to": "sqlite",
+      "what": "update the installed application version"
+    },
+    {
+      "caller": "theme_builder_setup.py:362",
+      "to": "sqlite",
+      "what": "insert or update one preference of the installed database"
     }
   ],
   "stores": {
@@ -825,7 +965,6 @@
       ],
       "writes": [
         "ctk_tb/model/preferences.py::upsert_preference",
-        "ctk_tb/model/preferences.py::update_preference_value",
         "ctk_tb/model/ctk_theme_builder.py::update_preference_value",
         "ctk_tb/runtime_init.py::apply_repo_updates",
         "ctk_tb/runtime_init.py::ensure_theme_dir_preference"
@@ -833,7 +972,6 @@
       "reads": [
         "ctk_tb/model/preferences.py::preference_setting",
         "ctk_tb/model/preferences.py::preference_row",
-        "ctk_tb/model/preferences.py::preferences_dict_list",
         "ctk_tb/controller/migrate_assets.py::preference_value",
         "ctk_tb/utils/loggerutl.py::_safe_preference_setting"
       ]
@@ -884,7 +1022,7 @@
       "node_type": "filesystem",
       "kind": "theme JSON files in ~/CTkThemeBuilder/themes",
       "declared_in": [
-        "ctk_tb/paths.py:23"
+        "ctk_tb/paths.py:24"
       ],
       "writes": [
         "ctk_tb/view/control_panel.py::ControlPanel.save_theme",
@@ -900,43 +1038,51 @@
         "ctk_tb/view/control_panel.py::ControlPanel.load_theme",
         "ctk_tb/model/ctk_theme_builder.py::user_themes_list",
         "ctk_tb/model/ctk_theme_builder.py::merge_themes",
-        "ctk_tb/view/export_import.py::Exporter.export_theme"
+        "ctk_tb/view/export_import.py::Exporter.export_theme",
+        "ctk_tb/view/control_panel.py::ControlPanel.save_theme_as"
       ]
     },
     "files/palettes": {
       "node_type": "filesystem",
       "kind": "palette JSON files in ~/CTkThemeBuilder/palettes",
       "declared_in": [
-        "ctk_tb/paths.py:24"
+        "ctk_tb/paths.py:25"
       ],
       "writes": [
         "ctk_tb/view/control_panel.py::ControlPanel.create_theme_palette",
         "ctk_tb/view/control_panel.py::ControlPanel.save_theme_palette",
+        "ctk_tb/view/control_panel.py::ControlPanel.save_theme_as",
         "ctk_tb/view/control_panel.py::ControlPanel.delete_theme",
         "ctk_tb/runtime_init.py::migrate_legacy_user_files",
         "ctk_tb/controller/migrate_assets.py::migrate_assets"
       ],
       "reads": [
         "ctk_tb/view/control_panel.py::ControlPanel.load_theme",
-        "ctk_tb/view/control_panel.py::ControlPanel.load_theme_palette"
+        "ctk_tb/view/control_panel.py::ControlPanel.load_theme_palette",
+        "ctk_tb/view/control_panel.py::ControlPanel.save_theme_as"
       ]
     },
     "files/work_in_progress": {
       "node_type": "filesystem",
       "kind": "working theme JSON and palette .tmpl in ~/CTkThemeBuilder/tmp",
       "declared_in": [
-        "ctk_tb/paths.py:26",
+        "ctk_tb/paths.py:27",
         "ctk_tb/view/control_panel.py:2036"
       ],
       "writes": [
         "ctk_tb/view/control_panel.py::ControlPanel.update_wip_file",
         "ctk_tb/view/control_panel.py::ControlPanel.load_theme",
-        "ctk_tb/view/geometry_dialog.py::GeometryDialog.save_geometry_edits"
+        "ctk_tb/view/geometry_dialog.py::GeometryDialog.save_geometry_edits",
+        "ctk_tb/view/control_panel.py::ControlPanel.stash_theme_palette",
+        "ctk_tb/view/control_panel.py::ControlPanel.save_theme_palette",
+        "ctk_tb/view/control_panel.py::ControlPanel.delete_theme"
       ],
       "reads": [
         "ctk_tb/view/ctk_theme_preview.py::PreviewPanel",
         "ctk_tb/utils/ctk_theme_builder_qa_app.py::App",
-        "ctk_tb/view/control_panel.py::ControlPanel.save_theme"
+        "ctk_tb/view/control_panel.py::ControlPanel.save_theme",
+        "ctk_tb/view/control_panel.py::ControlPanel.load_stashed_theme_palette",
+        "ctk_tb/view/control_panel.py::ControlPanel.save_theme_palette"
       ]
     },
     "files/qa_markers": {
@@ -973,12 +1119,14 @@
     },
     "files/runtime_log": {
       "node_type": "filesystem",
-      "kind": "Loguru log ~/CTkThemeBuilder/logs/runtime.log",
+      "kind": "Loguru log ~/CTkThemeBuilder/logs/runtime.log, written by every module through the file sink of ctk_tb/utils/loggerutl.py:110",
       "declared_in": [
         "ctk_tb/utils/loggerutl.py:37"
       ],
       "writes": [
-        "ctk_tb/utils/loggerutl.py::truncate_log"
+        "ctk_tb/utils/loggerutl.py::truncate_log",
+        "ctk_tb/utils/loggerutl.py::_log_unhandled_exception",
+        "ctk_tb/utils/loggerutl.py::install_tk_callback_logging"
       ],
       "reads": [
         "ctk_tb/view/preferences.py::LogViewerDialog._load_log_contents",
@@ -1038,12 +1186,13 @@
     {
       "key": "log_level",
       "declared_in": [
+        "assets/config/repo_updates.json:515",
         "ctk_tb/view/preferences.py:839"
       ],
       "reads": [
-        "ctk_tb/utils/loggerutl.py:62"
+        "ctk_tb/utils/loggerutl.py:74"
       ],
-      "note": "Logger preferences (log_level, log_filename) read at import time with defaults."
+      "note": "Preference logger/log_level, seeded as Info, chosen in Preferences and read when the logger module is imported."
     },
     {
       "key": "APPDATA",
@@ -1064,7 +1213,8 @@
         "ctk_tb/utils/launcher_generator.py:101",
         "ctk_tb/view/export_import.py:135",
         "ctk_tb/view/preferences.py:222",
-        "ctk_tb/view/ctk_theme_preview.py:105"
+        "ctk_tb/view/ctk_theme_preview.py:105",
+        "ctk_tb/view/export_import.py:319"
       ],
       "note": "Windows desktop and home folder."
     },
@@ -1086,9 +1236,73 @@
       ],
       "reads": [
         "ctk_tb/view/preferences.py:223",
-        "theme_builder_setup.py:41"
+        "theme_builder_setup.py:41",
+        "ctk_tb/runtime_init.py:194"
       ],
-      "note": "User name shown as default theme author."
+      "note": "User name shown as default theme author on Windows, and read by the legacy ZIP installer."
+    },
+    {
+      "key": "USER",
+      "declared_in": [
+        "ctk_tb/view/preferences.py:225"
+      ],
+      "reads": [
+        "ctk_tb/view/preferences.py:225",
+        "ctk_tb/runtime_init.py:194"
+      ],
+      "note": "User name shown as default theme author on Linux and macOS."
+    },
+    {
+      "key": "HOME",
+      "declared_in": [
+        "ctk_tb/view/preferences.py:226"
+      ],
+      "reads": [
+        "ctk_tb/paths.py:23",
+        "ctk_tb/view/preferences.py:226",
+        "ctk_tb/view/ctk_theme_preview.py:107",
+        "ctk_tb/view/export_import.py:132",
+        "ctk_tb/view/export_import.py:316",
+        "utils/package.sh:27",
+        "ctk_tb/utils/package.sh:33"
+      ],
+      "note": "Home folder on Linux and macOS: Path.home() places the data folder ~/CTkThemeBuilder under it, and the export and import dialogs start from it."
+    },
+    {
+      "key": "PYTHONPATH",
+      "declared_in": [
+        "ctk_theme_builder.sh:16"
+      ],
+      "reads": [
+        "ctk_theme_builder.sh:16",
+        "ctk_theme_builder.bat:13",
+        "ctk_tb/utils/ctk_theme_builder_qa_app.sh:16",
+        "ctk_tb/utils/ctk_theme_builder_qa_app.bat:16",
+        "ctk_tb/utils/launcher_generator.py:216",
+        "ctk_tb/utils/launcher_generator.py:296"
+      ],
+      "note": "Import path to which the launchers add the package root."
+    },
+    {
+      "key": "PYENV_VERSION",
+      "declared_in": [
+        "utils/test_wheel_install.sh:109"
+      ],
+      "reads": [
+        "utils/test_wheel_install.sh:113"
+      ],
+      "note": "Python version of the wheel check, exported from its first argument and read by pyenv."
+    },
+    {
+      "key": "FULL_PATH",
+      "declared_in": [
+        "ctk_theme_builder.sh:27"
+      ],
+      "reads": [
+        "ctk_theme_builder.sh:27",
+        "ctk_tb/utils/ctk_theme_builder_qa_app.sh:22"
+      ],
+      "note": "Set by no file; read by the launchers only when their file is renamed."
     },
     {
       "key": "tool.pytest.ini_options.testpaths",
@@ -1099,6 +1313,26 @@
         "pyproject.toml:82"
       ],
       "note": "pytest collects tests/; tests/conftest.py points HOME at a temporary folder."
+    },
+    {
+      "key": "PIP_NO_SETUPTOOLS",
+      "kind": "environment variable",
+      "declared_in": [
+        "get-pip.py:51"
+      ],
+      "reads": [
+        "get-pip.py:51"
+      ]
+    },
+    {
+      "key": "PIP_NO_WHEEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "get-pip.py:61"
+      ],
+      "reads": [
+        "get-pip.py:61"
+      ]
     }
   ],
   "gaps": [
@@ -1119,8 +1353,16 @@
       "class": "not_runnable_at_commit"
     },
     {
-      "what": "Widget properties are edited through about 200 per-widget buttons and colour tiles created in loops; only the File and Tools menu commands are listed under entry_points.action",
+      "what": "Widget properties are edited through 14 geometry buttons, 16 palette tiles and one colour tile per property of the chosen view, created in loops (71 properties in assets/views/Basic.json, 71 in Categorised.json); only the 24 File and Tools menu commands are listed under entry_points.action",
       "class": "not_fully_enumerated"
+    },
+    {
+      "what": "assets/config/repo_updates.json seeds 30 preference rows; config lists only the three that change how the processes start or talk (listener_port, theme_json_dir, log_level), the other 27 being appearance, scaling, window geometry and editor defaults",
+      "class": "not_fully_enumerated"
+    },
+    {
+      "what": "Five helpers of ctk_tb/model/preferences.py open the database but no program calls them (delete_preference, preferences_dict_list, preferences_scope_list, scope_preferences, update_preference_value; only the __main__ block of ctk_tb/model/ctk_theme_builder.py uses scope_preferences), so they are not listed as calls, readers or writers",
+      "class": "dead_code"
     },
     {
       "what": "The repository has no CI configuration",

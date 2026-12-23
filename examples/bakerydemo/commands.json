@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "bakerydemo",
   "commit": "890285b95dcf980215ab9e9942d64ed2b47c48c3",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -2512,7 +2512,7 @@
         "at": "bakerydemo/base/tests/test_home_page.py:38"
       },
       "needed_for": [
-        "tests of ."
+        "Admin sign-in"
       ],
       "what": "The administrator the home page test creates and signs in with the test client, without going through the form.",
       "note": "The test signs in at bakerydemo/base/tests/test_home_page.py:41 and then creates a page through the admin (line 68)."
@@ -2547,9 +2547,7 @@
         "at": "bakerydemo/base/fixtures/bakerydemo.json:15074",
         "documented_in": "readme.md:239"
       },
-      "needed_for": [
-        "writing pages through the v3 API"
-      ],
+      "needed_for": [],
       "what": "Token of the v3 API of a demo user: the token rows are in the fixture and wagtail.api.v3 checks them.",
       "note": "The template .env.example and the documentation write the administrator's token for the external tool wagtail-cli; it is not copied here."
     },
@@ -2653,6 +2651,11 @@
       "unit": ".@pip",
       "what": "Whether the local start needs collectstatic.",
       "why": "The base settings use ManifestStaticFilesStorage and the documentation does not have it run before runserver; AGENTS.md:32 reports manifest problems with the dev settings in the tests. Only a run can tell."
+    },
+    {
+      "what": "No declared debugger session",
+      "why": "Checked the tracked IDE launch profiles, task declarations, CI, startup instructions and debugger flags. No tracked command launches or attaches a debugger.",
+      "class": "no_debug"
     }
   ]
 }

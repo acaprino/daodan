@@ -3,7 +3,7 @@
  "root": "ice-macos-11edd391-git",
  "scope": "sistema",
  "commit": "11edd39115f3f43a83ae114b5348df6a0e1741cf",
- "made": "2026-12-01",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Ice",
@@ -865,7 +865,7 @@
     "Ice/Info.plist:6",
     "Ice/Updates/UpdatesManager.swift:22"
    ],
-   "what": "jordanbaird.github.io/ice-releases/appcast.xml, polled by Sparkle to check for and download signed Ice updates.",
+   "what": "jordanbaird.github.io/ice-releases/appcast.xml, the update feed read by Sparkle; the address of the update archive is inside the feed.",
    "proof": [
     {
      "at": "Ice/Info.plist:6",
@@ -947,7 +947,7 @@
  ],
  "flows": [
   {
-   "name": "Startup, migration, and permission gate",
+   "name": "Startup and permission gate",
    "area": "esercizio",
    "types": [
     "operativo",
@@ -956,7 +956,6 @@
    "nodes": [
     "macOS computer",
     "App lifecycle and state",
-    "App preferences",
     "Permissions checker",
     "Permissions window",
     "Menu bar section controller",
@@ -971,34 +970,10 @@
     {
      "from": "macOS computer",
      "to": "App lifecycle and state",
-     "data": "application launch lifecycle event",
+     "data": "application did finish launching event",
      "kind": "attiva",
-     "cite": "Ice/Main/IceApp.swift:9",
-     "has": "struct IceApp: App"
-    },
-    {
-     "from": "App preferences",
-     "to": "App lifecycle and state",
-     "data": "migration flags and legacy preference values",
-     "kind": "legge",
-     "cite": "Ice/Utilities/MigrationManager.swift:59",
-     "has": "Defaults.bool(forKey: .hasMigrated0_8_0)"
-    },
-    {
-     "from": "App lifecycle and state",
-     "to": "App preferences",
-     "data": "migrated keys and completed migration flags",
-     "kind": "scrive",
-     "cite": "Ice/Utilities/MigrationManager.swift:298",
-     "has": "Defaults.set(newData, forKey: .menuBarAppearanceConfigurationV2)"
-    },
-    {
-     "from": "macOS computer",
-     "to": "Permissions checker",
-     "data": "Accessibility and Screen Recording grant status",
-     "kind": "legge",
-     "cite": "Ice/Permissions/Permission.swift:129",
-     "has": "checkIsProcessTrusted()"
+     "cite": "Ice/Main/AppDelegate.swift:27",
+     "has": "func applicationDidFinishLaunching(_ notification: Notification)"
     },
     {
      "from": "App lifecycle and state",
@@ -1007,6 +982,14 @@
      "kind": "chiama",
      "cite": "Ice/Main/AppDelegate.swift:52",
      "has": "appState.permissionsManager.permissionsState"
+    },
+    {
+     "from": "macOS computer",
+     "to": "Permissions checker",
+     "data": "Accessibility and Screen Recording grant status",
+     "kind": "legge",
+     "cite": "Ice/Permissions/Permission.swift:129",
+     "has": "checkIsProcessTrusted()"
     },
     {
      "from": "App lifecycle and state",
@@ -1082,11 +1065,6 @@
    ],
    "effects": [
     {
-     "node": "App preferences",
-     "kind": "state change",
-     "what": "legacy 0.8.0 to 0.11.10 preferences migrated"
-    },
-    {
      "node": "Permissions window",
      "kind": "shown value",
      "what": "Permissions window opened if Accessibility is not granted"
@@ -1095,6 +1073,142 @@
      "node": "Menu bar section controller",
      "kind": "state change",
      "what": "all managers initialized when required permissions are present"
+    }
+   ]
+  },
+  {
+   "name": "Migration of settings saved by older versions",
+   "area": "dati dell'utente",
+   "types": [
+    "dati",
+    "tecnico"
+   ],
+   "nodes": [
+    "macOS computer",
+    "App lifecycle and state",
+    "App preferences",
+    "Settings store manager",
+    "Control item positions",
+    "User",
+    "Appearance configuration"
+   ],
+   "arrows": [
+    {
+     "from": "macOS computer",
+     "to": "App lifecycle and state",
+     "data": "app launch, migrations run while the app is created",
+     "kind": "attiva",
+     "cite": "Ice/Main/IceApp.swift:15",
+     "has": "MigrationManager.migrateAll(appState: appState)"
+    },
+    {
+     "from": "App preferences",
+     "to": "App lifecycle and state",
+     "data": "migration flags of 0.8.0, 0.10.0, 0.10.1, and 0.11.10",
+     "kind": "legge",
+     "cite": "Ice/Utilities/MigrationManager.swift:59",
+     "has": "Defaults.bool(forKey: .hasMigrated0_8_0)"
+    },
+    {
+     "from": "App preferences",
+     "to": "App lifecycle and state",
+     "data": "legacy Sections value with the old hotkeys and control items",
+     "kind": "legge",
+     "cite": "Ice/Utilities/MigrationManager.swift:329",
+     "has": "Defaults.data(forKey: .sections)"
+    },
+    {
+     "from": "App preferences",
+     "to": "App lifecycle and state",
+     "data": "appearance configuration V1",
+     "kind": "legge",
+     "cite": "Ice/Utilities/MigrationManager.swift:274",
+     "has": "Defaults.data(forKey: .menuBarAppearanceConfiguration)"
+    },
+    {
+     "from": "App lifecycle and state",
+     "to": "Settings store manager",
+     "data": "old section hotkeys assigned to the matching hotkey actions",
+     "kind": "chiama",
+     "cite": "Ice/Utilities/MigrationManager.swift:106",
+     "has": "hotkey.keyCombination = keyCombination"
+    },
+    {
+     "from": "App lifecycle and state",
+     "to": "Control item positions",
+     "data": "positions moved from the old autosave names to the new ones",
+     "kind": "scrive",
+     "cite": "Ice/Utilities/MigrationManager.swift:156",
+     "has": "StatusItemDefaults.migrate(key: .preferredPosition, from: autosaveName, to: identifier)"
+    },
+    {
+     "from": "Control item positions",
+     "to": "App lifecycle and state",
+     "data": "control items with no saved position after the 0.10.0 bug",
+     "kind": "legge",
+     "cite": "Ice/Utilities/MigrationManager.swift:232",
+     "has": "StatusItemDefaults[.preferredPosition, identifier.rawValue] == nil"
+    },
+    {
+     "from": "App lifecycle and state",
+     "to": "Control item positions",
+     "data": "corrupted positions deleted by the 0.10.1 migration",
+     "kind": "scrive",
+     "cite": "Ice/Utilities/MigrationManager.swift:241",
+     "has": "StatusItemDefaults[.preferredPosition, identifier.rawValue] = nil"
+    },
+    {
+     "from": "App lifecycle and state",
+     "to": "User",
+     "data": "alert saying that the item positions had to be reset",
+     "kind": "trasferisce",
+     "cite": "Ice/Utilities/MigrationManager.swift:41",
+     "has": "alert.runModal()"
+    },
+    {
+     "from": "App lifecycle and state",
+     "to": "Appearance configuration",
+     "data": "converted MenuBarAppearanceConfigurationV2",
+     "kind": "scrive",
+     "cite": "Ice/Utilities/MigrationManager.swift:298",
+     "has": "Defaults.set(newData, forKey: .menuBarAppearanceConfigurationV2)"
+    },
+    {
+     "from": "App lifecycle and state",
+     "to": "App preferences",
+     "data": "completed migration flag",
+     "kind": "scrive",
+     "cite": "Ice/Utilities/MigrationManager.swift:67",
+     "has": "Defaults.set(true, forKey: .hasMigrated0_8_0)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "App lifecycle and state",
+     "kind": "avvio di un processo",
+     "what": "IceApp.init runs MigrationManager.migrateAll before the app delegate starts"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Settings store manager",
+     "kind": "state change",
+     "what": "0.8.0 section hotkeys moved to the matching hotkey actions"
+    },
+    {
+     "node": "Control item positions",
+     "kind": "state change",
+     "what": "status item keys renamed for 0.8.0 and 0.10.0, or reset for 0.10.1"
+    },
+    {
+     "node": "Appearance configuration",
+     "kind": "state change",
+     "what": "appearance configuration V1 converted to V2 for 0.11.10"
+    },
+    {
+     "node": "App preferences",
+     "kind": "state change",
+     "what": "completed migration flags saved"
     }
    ]
   },
@@ -1110,32 +1224,67 @@
     "Permissions checker",
     "macOS computer",
     "App lifecycle and state",
-    "Settings window"
+    "Settings window",
+    "Advanced",
+    "Menu Bar Layout",
+    "Ice Bar"
    ],
    "arrows": [
     {
      "from": "User",
      "to": "Permissions window",
-     "data": "click on Grant Permission or Continue",
+     "data": "click on Grant Permission",
      "kind": "attiva",
+     "cite": "Ice/Permissions/PermissionsView.swift:171",
+     "has": "Text(\"Grant Permission\")"
+    },
+    {
+     "from": "Permissions window",
+     "to": "Permissions checker",
+     "data": "permission request",
+     "kind": "chiama",
      "cite": "Ice/Permissions/PermissionsView.swift:160",
      "has": "permission.performRequest()"
     },
     {
      "from": "Permissions window",
      "to": "Permissions checker",
-     "data": "permission request and async wait",
+     "data": "wait until the permission is granted",
      "kind": "chiama",
      "cite": "Ice/Permissions/PermissionsView.swift:162",
      "has": "await permission.waitForPermission()"
     },
     {
+     "from": "Permissions window",
+     "to": "App lifecycle and state",
+     "data": "Ice brought to the front, with the window open again, after the grant",
+     "kind": "chiama",
+     "cite": "Ice/Permissions/PermissionsView.swift:163",
+     "has": "appState.activate(withPolicy: .regular)"
+    },
+    {
+     "from": "User",
+     "to": "Permissions window",
+     "data": "click on Continue or Continue in Limited Mode",
+     "kind": "attiva",
+     "cite": "Ice/Permissions/PermissionsView.swift:126",
+     "has": "Text(continueButtonText)"
+    },
+    {
      "from": "Permissions checker",
      "to": "macOS computer",
-     "data": "Accessibility trust prompt or Screen Recording System Settings URL",
+     "data": "Screen Recording page of System Settings, after the capture access request",
      "kind": "chiama",
      "cite": "Ice/Permissions/Permission.swift:83",
      "has": "NSWorkspace.shared.open(settingsURL)"
+    },
+    {
+     "from": "Permissions checker",
+     "to": "macOS computer",
+     "data": "Accessibility trust prompt",
+     "kind": "chiama",
+     "cite": "Ice/Permissions/Permission.swift:132",
+     "has": "checkIsProcessTrusted(prompt: true)"
     },
     {
      "from": "macOS computer",
@@ -1160,6 +1309,54 @@
      "kind": "attiva",
      "cite": "Ice/Main/AppDelegate.swift:92",
      "has": "appState.openSettingsWindow()"
+    },
+    {
+     "from": "User",
+     "to": "Advanced",
+     "data": "click on Grant Permission in Advanced settings",
+     "kind": "attiva",
+     "cite": "Ice/Settings/SettingsPanes/AdvancedSettingsPane.swift:159",
+     "has": "Button(\"Grant Permission\")"
+    },
+    {
+     "from": "Advanced",
+     "to": "Permissions checker",
+     "data": "permission request from the Advanced pane",
+     "kind": "chiama",
+     "cite": "Ice/Settings/SettingsPanes/AdvancedSettingsPane.swift:160",
+     "has": "permission.performRequest()"
+    },
+    {
+     "from": "User",
+     "to": "Menu Bar Layout",
+     "data": "click on the link to Advanced settings",
+     "kind": "attiva",
+     "cite": "Ice/Settings/SettingsPanes/MenuBarLayoutSettingsPane.swift:65",
+     "has": "Button {"
+    },
+    {
+     "from": "Menu Bar Layout",
+     "to": "Advanced",
+     "data": "link shown when Screen Recording is missing",
+     "kind": "attiva",
+     "cite": "Ice/Settings/SettingsPanes/MenuBarLayoutSettingsPane.swift:66",
+     "has": "settingsNavigationIdentifier = .advanced"
+    },
+    {
+     "from": "User",
+     "to": "Ice Bar",
+     "data": "click on Open Ice Settings",
+     "kind": "attiva",
+     "cite": "Ice/UI/IceBar/IceBar.swift:320",
+     "has": "Text(\"Open Ice Settings\")"
+    },
+    {
+     "from": "Ice Bar",
+     "to": "Settings window",
+     "data": "Open Ice Settings link shown when Screen Recording is missing",
+     "kind": "attiva",
+     "cite": "Ice/UI/IceBar/IceBar.swift:318",
+     "has": "appState.appDelegate?.openSettingsWindow()"
     }
    ],
    "entries": [
@@ -1167,6 +1364,21 @@
      "node": "Permissions window",
      "kind": "controllo dell'interfaccia",
      "what": "Grant Permission and Continue buttons"
+    },
+    {
+     "node": "Advanced",
+     "kind": "controllo dell'interfaccia",
+     "what": "Grant Permission button in the Permissions section"
+    },
+    {
+     "node": "Menu Bar Layout",
+     "kind": "controllo dell'interfaccia",
+     "what": "link to Advanced settings, shown when Screen Recording is missing"
+    },
+    {
+     "node": "Ice Bar",
+     "kind": "controllo dell'interfaccia",
+     "what": "Open Ice Settings link, shown when Screen Recording is missing"
     }
    ],
    "effects": [
@@ -1174,6 +1386,142 @@
      "node": "Settings window",
      "kind": "shown value",
      "what": "Settings window opens after permissions are granted and setup completes"
+    }
+   ]
+  },
+  {
+   "name": "Settings window opened from the menus",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Menu bar status items",
+    "Input event monitor",
+    "Menu bar section controller",
+    "Menu Bar Search",
+    "App lifecycle and state",
+    "Settings window",
+    "macOS computer"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Menu bar status items",
+     "data": "choose Ice Settings in the Ice menu",
+     "kind": "attiva",
+     "cite": "Ice/MenuBar/ControlItem/ControlItem.swift:428",
+     "has": "title: \"Ice Settings"
+    },
+    {
+     "from": "Menu bar status items",
+     "to": "App lifecycle and state",
+     "data": "open Settings from the Ice menu",
+     "kind": "chiama",
+     "cite": "Ice/MenuBar/ControlItem/ControlItem.swift:429",
+     "has": "#selector(AppDelegate.openSettingsWindow)"
+    },
+    {
+     "from": "User",
+     "to": "Input event monitor",
+     "data": "right-click in an empty area of the menu bar",
+     "kind": "attiva",
+     "cite": "Ice/Events/EventManager.swift:32",
+     "has": "handleShowRightClickMenu()"
+    },
+    {
+     "from": "Input event monitor",
+     "to": "Menu bar section controller",
+     "data": "empty-area context menu",
+     "kind": "chiama",
+     "cite": "Ice/Events/EventManager.swift:265",
+     "has": "showRightClickMenu(at: mouseLocation)"
+    },
+    {
+     "from": "Menu bar section controller",
+     "to": "App lifecycle and state",
+     "data": "open Settings from the empty-area menu",
+     "kind": "chiama",
+     "cite": "Ice/MenuBar/MenuBarManager.swift:344",
+     "has": "#selector(AppDelegate.openSettingsWindow)"
+    },
+    {
+     "from": "User",
+     "to": "Menu Bar Search",
+     "data": "click on the settings button of the search panel",
+     "kind": "attiva",
+     "cite": "Ice/MenuBar/Search/MenuBarSearchPanel.swift:215",
+     "has": "SettingsButton {"
+    },
+    {
+     "from": "Menu Bar Search",
+     "to": "App lifecycle and state",
+     "data": "search panel closed, then Settings opened",
+     "kind": "chiama",
+     "cite": "Ice/MenuBar/Search/MenuBarSearchPanel.swift:217",
+     "has": "appDelegate?.openSettingsWindow()"
+    },
+    {
+     "from": "App lifecycle and state",
+     "to": "Settings window",
+     "data": "app activated and Settings window opened",
+     "kind": "attiva",
+     "cite": "Ice/Main/AppDelegate.swift:92",
+     "has": "appState.openSettingsWindow()"
+    },
+    {
+     "from": "User",
+     "to": "Settings window",
+     "data": "choice of a pane in the sidebar",
+     "kind": "attiva",
+     "cite": "Ice/Settings/SettingsView.swift:50",
+     "has": "List(selection: $navigationState.settingsNavigationIdentifier)"
+    },
+    {
+     "from": "macOS computer",
+     "to": "App lifecycle and state",
+     "data": "last window closed",
+     "kind": "attiva",
+     "cite": "Ice/Main/AppDelegate.swift:62",
+     "has": "applicationShouldTerminateAfterLastWindowClosed"
+    },
+    {
+     "from": "App lifecycle and state",
+     "to": "macOS computer",
+     "data": "Ice stays running and goes back to a menu bar agent without a Dock icon",
+     "kind": "chiama",
+     "cite": "Ice/Main/AppDelegate.swift:64",
+     "has": "deactivate(withPolicy: .accessory)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Menu bar status items",
+     "kind": "controllo dell'interfaccia",
+     "what": "Ice Settings menu item"
+    },
+    {
+     "node": "Input event monitor",
+     "kind": "evento hardware",
+     "what": "right-click in an empty area of the menu bar"
+    },
+    {
+     "node": "Menu Bar Search",
+     "kind": "controllo dell'interfaccia",
+     "what": "settings button of the search panel"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Settings window",
+     "kind": "shown value",
+     "what": "Settings window in front with the chosen pane"
+    },
+    {
+     "node": "macOS computer",
+     "kind": "state change",
+     "what": "Ice back to a menu bar agent when the last window closes"
     }
    ]
   },
@@ -1190,7 +1538,9 @@
     "Input event monitor",
     "Menu bar section controller",
     "Ice Bar",
-    "macOS computer"
+    "Menu bar appearance controller",
+    "Menu Bar Overlay",
+    "Settings store manager"
    ],
    "arrows": [
     {
@@ -1210,6 +1560,14 @@
      "has": "mouseDownMonitor = UniversalEventMonitor"
     },
     {
+     "from": "Settings store manager",
+     "to": "Input event monitor",
+     "data": "switches for show on click, hover, and scroll",
+     "kind": "legge",
+     "cite": "Ice/Events/EventManager.swift:151",
+     "has": "generalSettingsManager.showOnClick"
+    },
+    {
      "from": "Menu bar status items",
      "to": "Menu bar section controller",
      "data": "toggle hidden or always-hidden section",
@@ -1218,12 +1576,60 @@
      "has": "section?.toggle()"
     },
     {
+     "from": "Menu bar status items",
+     "to": "Menu bar section controller",
+     "data": "toggle the section chosen in the Ice context menu",
+     "kind": "chiama",
+     "cite": "Ice/MenuBar/ControlItem/ControlItem.swift:519",
+     "has": "Self.sectionStorage.value(for: menuItem)?.toggle()"
+    },
+    {
      "from": "Input event monitor",
      "to": "Menu bar section controller",
-     "data": "show, hide, or toggle section on click, hover, scroll, or smart rehide",
+     "data": "toggle the section on a click in an empty area of the menu bar",
      "kind": "chiama",
      "cite": "Ice/Events/EventManager.swift:172",
      "has": "hiddenSection.toggle()"
+    },
+    {
+     "from": "Input event monitor",
+     "to": "Menu bar section controller",
+     "data": "show the section on hover after the set delay, and hide it when the pointer leaves",
+     "kind": "chiama",
+     "cite": "Ice/Events/EventManager.swift:378",
+     "has": "hiddenSection.show()"
+    },
+    {
+     "from": "Input event monitor",
+     "to": "Menu bar section controller",
+     "data": "show or hide the section by scroll direction",
+     "kind": "chiama",
+     "cite": "Ice/Events/EventManager.swift:424",
+     "has": "hiddenSection.show()"
+    },
+    {
+     "from": "Input event monitor",
+     "to": "Menu bar status items",
+     "data": "every section and divider shown during a Command-drag, when the setting allows it",
+     "kind": "scrive",
+     "cite": "Ice/Events/EventManager.swift:335",
+     "has": "section.controlItem.state = .showItems"
+    },
+    {
+     "from": "Input event monitor",
+     "to": "Menu bar appearance controller",
+     "data": "start of a Command-drag of a menu bar item",
+     "kind": "chiama",
+     "cite": "Ice/Events/EventManager.swift:326",
+     "has": "appearanceManager.setIsDraggingMenuBarItem(true)"
+    },
+    {
+     "from": "Menu bar appearance controller",
+     "to": "Menu Bar Overlay",
+     "data": "overlay faded out while an item is dragged",
+     "kind": "chiama",
+     "cite": "Ice/MenuBar/Appearance/MenuBarAppearanceManager.swift:152",
+     "has": "panel.isDraggingMenuBarItem = isDragging"
     },
     {
      "from": "Menu bar section controller",
@@ -1240,14 +1646,6 @@
      "kind": "attiva",
      "cite": "Ice/MenuBar/MenuBarSection.swift:147",
      "has": "await iceBarPanel?.show(section: .hidden"
-    },
-    {
-     "from": "Menu bar section controller",
-     "to": "macOS computer",
-     "data": "activate or yield app to hide overlapping application menus",
-     "kind": "chiama",
-     "cite": "Ice/MenuBar/MenuBarManager.swift:359",
-     "has": "appState.activate(withPolicy: .regular)"
     }
    ],
    "entries": [
@@ -1276,6 +1674,178 @@
    ]
   },
   {
+   "name": "Automatic rehide of shown sections",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Settings store manager",
+    "Input event monitor",
+    "Menu bar section controller",
+    "User",
+    "macOS computer",
+    "Menu bar status items"
+   ],
+   "arrows": [
+    {
+     "from": "Settings store manager",
+     "to": "Input event monitor",
+     "data": "auto-rehide switch and smart strategy",
+     "kind": "legge",
+     "cite": "Ice/Events/EventManager.swift:183",
+     "has": "generalSettingsManager.autoRehide"
+    },
+    {
+     "from": "Settings store manager",
+     "to": "Menu bar section controller",
+     "data": "auto-rehide switch, timed strategy, and rehide interval",
+     "kind": "legge",
+     "cite": "Ice/MenuBar/MenuBarSection.swift:264",
+     "has": "generalSettingsManager.rehideInterval"
+    },
+    {
+     "from": "User",
+     "to": "Input event monitor",
+     "data": "mouse click in another window",
+     "kind": "attiva",
+     "cite": "Ice/Events/EventManager.swift:30",
+     "has": "handleSmartRehide(with: event)"
+    },
+    {
+     "from": "Input event monitor",
+     "to": "Menu bar section controller",
+     "data": "hide every section after a click in an active regular app",
+     "kind": "chiama",
+     "cite": "Ice/Events/EventManager.swift:249",
+     "has": "section.hide()"
+    },
+    {
+     "from": "macOS computer",
+     "to": "Menu bar section controller",
+     "data": "frontmost application change",
+     "kind": "attiva",
+     "cite": "Ice/MenuBar/MenuBarManager.swift:119",
+     "has": "publisher(for: \\.frontmostApplication)"
+    },
+    {
+     "from": "Menu bar section controller",
+     "to": "Menu bar status items",
+     "data": "control items set back to the hideItems state",
+     "kind": "scrive",
+     "cite": "Ice/MenuBar/MenuBarSection.swift:222",
+     "has": "controlItem.state = .hideItems"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Input event monitor",
+     "kind": "evento hardware",
+     "what": "click outside the menu bar with the smart strategy"
+    },
+    {
+     "node": "Menu bar section controller",
+     "kind": "orario",
+     "what": "rehide interval elapsed with the timed strategy"
+    },
+    {
+     "node": "Menu bar section controller",
+     "kind": "evento del sistema operativo",
+     "what": "frontmost application changed with the focused app strategy"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Menu bar status items",
+     "kind": "state change",
+     "what": "shown sections collapsed again"
+    }
+   ]
+  },
+  {
+   "name": "Application menus hidden to make room for items",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Menu bar status items",
+    "Menu bar section controller",
+    "Settings store manager",
+    "macOS computer",
+    "Global hotkey registry"
+   ],
+   "arrows": [
+    {
+     "from": "Menu bar status items",
+     "to": "Menu bar section controller",
+     "data": "state change of a control item",
+     "kind": "attiva",
+     "cite": "Ice/MenuBar/MenuBarManager.swift:152",
+     "has": "sections.map { $0.controlItem.$state }"
+    },
+    {
+     "from": "Settings store manager",
+     "to": "Menu bar section controller",
+     "data": "Hide application menus preference",
+     "kind": "legge",
+     "cite": "Ice/MenuBar/MenuBarManager.swift:168",
+     "has": "advancedSettingsManager.hideApplicationMenus"
+    },
+    {
+     "from": "macOS computer",
+     "to": "Menu bar section controller",
+     "data": "application menu frame read through Accessibility",
+     "kind": "legge",
+     "cite": "Ice/MenuBar/MenuBarManager.swift:296",
+     "has": "systemWideElement.elementAtPosition("
+    },
+    {
+     "from": "Global hotkey registry",
+     "to": "Menu bar section controller",
+     "data": "toggle application menus",
+     "kind": "chiama",
+     "cite": "Ice/Hotkeys/HotkeyAction.swift:47",
+     "has": "menuBarManager.toggleApplicationMenus()"
+    },
+    {
+     "from": "Menu bar section controller",
+     "to": "macOS computer",
+     "data": "activate Ice as a regular app when items would overlap the menus",
+     "kind": "chiama",
+     "cite": "Ice/MenuBar/MenuBarManager.swift:359",
+     "has": "appState.activate(withPolicy: .regular)"
+    },
+    {
+     "from": "Menu bar section controller",
+     "to": "macOS computer",
+     "data": "deactivate Ice to give the menus back",
+     "kind": "chiama",
+     "cite": "Ice/MenuBar/MenuBarManager.swift:370",
+     "has": "appState.deactivate(withPolicy: .accessory)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Menu bar status items",
+     "kind": "cambio di un dato",
+     "what": "control item state changed when a section is shown or hidden"
+    },
+    {
+     "node": "Global hotkey registry",
+     "kind": "evento hardware",
+     "what": "hotkey of the Toggle Application Menus action"
+    }
+   ],
+   "effects": [
+    {
+     "node": "macOS computer",
+     "kind": "state change",
+     "what": "Ice activated so that the menus of the front app disappear, then deactivated"
+    }
+   ]
+  },
+  {
    "name": "Ice Bar item activation",
    "area": "funzioni principali",
    "types": [
@@ -1289,6 +1859,30 @@
     "macOS computer"
    ],
    "arrows": [
+    {
+     "from": "Ice Bar",
+     "to": "Menu bar item engine",
+     "data": "refresh of the item cache before the panel is shown",
+     "kind": "chiama",
+     "cite": "Ice/UI/IceBar/IceBar.swift:163",
+     "has": "itemManager.cacheItemsIfNeeded()"
+    },
+    {
+     "from": "Ice Bar",
+     "to": "Item image capture and cache",
+     "data": "refresh of the item images before the panel is shown",
+     "kind": "chiama",
+     "cite": "Ice/UI/IceBar/IceBar.swift:166",
+     "has": "imageCache.updateCache()"
+    },
+    {
+     "from": "macOS computer",
+     "to": "Ice Bar",
+     "data": "menu bar window image used for the panel background color",
+     "kind": "legge",
+     "cite": "Ice/UI/IceBar/IceBarColorManager.swift:98",
+     "has": "ScreenCapture.captureWindow(window.windowID"
+    },
     {
      "from": "Menu bar item engine",
      "to": "Ice Bar",
@@ -1328,6 +1922,22 @@
      "kind": "chiama",
      "cite": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift:685",
      "has": "event.post(tap: .cgSessionEventTap)"
+    },
+    {
+     "from": "Menu bar item engine",
+     "to": "User",
+     "data": "alert when the menu bar has no room for the item",
+     "kind": "trasferisce",
+     "cite": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift:1353",
+     "has": "alert.messageText = \"Not enough room to show"
+    },
+    {
+     "from": "Menu bar item engine",
+     "to": "macOS computer",
+     "data": "item moved back to its section when the temporary show interval ends, tried again after 3 seconds while a mouse button is down, its interface is open, or the move failed",
+     "kind": "chiama",
+     "cite": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift:1439",
+     "has": "try await move(item: item, to: context.returnDestination)"
     }
    ],
    "entries": [
@@ -1342,6 +1952,11 @@
      "node": "macOS computer",
      "kind": "state change",
      "what": "hidden menu bar item temporarily moved on-screen, clicked, and later returned"
+    },
+    {
+     "node": "User",
+     "kind": "shown value",
+     "what": "alert when there is not enough room to show the item"
     }
    ]
   },
@@ -1375,6 +1990,14 @@
      "kind": "attiva",
      "cite": "Ice/MenuBar/ControlItem/ControlItem.swift:531",
      "has": "searchPanel.show(on: screen)"
+    },
+    {
+     "from": "Menu Bar Search",
+     "to": "Item image capture and cache",
+     "data": "refresh of the item images before the panel is shown",
+     "kind": "chiama",
+     "cite": "Ice/MenuBar/Search/MenuBarSearchPanel.swift:105",
+     "has": "imageCache.updateCache()"
     },
     {
      "from": "Menu bar item engine",
@@ -1415,6 +2038,22 @@
      "kind": "chiama",
      "cite": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift:1364",
      "has": "try await click(item: item, with: mouseButton)"
+    },
+    {
+     "from": "Menu bar item engine",
+     "to": "User",
+     "data": "alert when the menu bar has no room for the item",
+     "kind": "trasferisce",
+     "cite": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift:1353",
+     "has": "alert.messageText = \"Not enough room to show"
+    },
+    {
+     "from": "Menu bar item engine",
+     "to": "macOS computer",
+     "data": "item moved back to its section when the temporary show interval ends, tried again after 3 seconds while a mouse button is down, its interface is open, or the move failed",
+     "kind": "chiama",
+     "cite": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift:1439",
+     "has": "try await move(item: item, to: context.returnDestination)"
     }
    ],
    "entries": [
@@ -1434,6 +2073,11 @@
      "node": "macOS computer",
      "kind": "state change",
      "what": "matching menu bar item temporarily shown and clicked"
+    },
+    {
+     "node": "User",
+     "kind": "shown value",
+     "what": "alert when there is not enough room to show the item"
     }
    ]
   },
@@ -1448,7 +2092,8 @@
     "Menu Bar Layout",
     "Menu bar item engine",
     "Item image capture and cache",
-    "macOS computer"
+    "macOS computer",
+    "Input event monitor"
    ],
    "arrows": [
     {
@@ -1477,6 +2122,14 @@
     },
     {
      "from": "Menu Bar Layout",
+     "to": "User",
+     "data": "alert when macOS does not let the item move or its app is unresponsive",
+     "kind": "trasferisce",
+     "cite": "Ice/UI/LayoutBar/LayoutBarItemView.swift:157",
+     "has": "alert.runModal()"
+    },
+    {
+     "from": "Menu Bar Layout",
      "to": "Menu bar item engine",
      "data": "move item to left or right of target item",
      "kind": "chiama",
@@ -1485,11 +2138,35 @@
     },
     {
      "from": "Menu bar item engine",
+     "to": "Input event monitor",
+     "data": "event monitors stopped while the item moves",
+     "kind": "chiama",
+     "cite": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift:1102",
+     "has": "appState.eventManager.stopAll()"
+    },
+    {
+     "from": "Menu bar item engine",
      "to": "macOS computer",
      "data": "synthetic Command-drag CGEvents to reorder status item",
      "kind": "chiama",
      "cite": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift:1042",
      "has": "try await scrombleEvent("
+    },
+    {
+     "from": "macOS computer",
+     "to": "Menu bar item engine",
+     "data": "new item frame, checked after each of at most five attempts",
+     "kind": "legge",
+     "cite": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift:1119",
+     "has": "let newFrame = getCurrentFrame(for: item)"
+    },
+    {
+     "from": "Menu Bar Layout",
+     "to": "User",
+     "data": "alert when the move fails",
+     "kind": "trasferisce",
+     "cite": "Ice/UI/LayoutBar/LayoutBarPaddingView.swift:138",
+     "has": "let alert = NSAlert(error: error)"
     }
    ],
    "entries": [
@@ -1504,6 +2181,11 @@
      "node": "macOS computer",
      "kind": "state change",
      "what": "system menu bar item repositioned to the dropped section and order"
+    },
+    {
+     "node": "User",
+     "kind": "shown value",
+     "what": "alert when the item cannot be moved"
     }
    ]
   },
@@ -1525,6 +2207,14 @@
     "macOS computer"
    ],
    "arrows": [
+    {
+     "from": "Appearance configuration",
+     "to": "Menu bar appearance controller",
+     "data": "configuration saved by an earlier run",
+     "kind": "legge",
+     "cite": "Ice/MenuBar/Appearance/MenuBarAppearanceManager.swift:50",
+     "has": "Defaults.data(forKey: .menuBarAppearanceConfigurationV2)"
+    },
     {
      "from": "User",
      "to": "Menu Bar Appearance",
@@ -1558,9 +2248,33 @@
      "has": "panel.showAppearanceEditorPopover()"
     },
     {
+     "from": "User",
+     "to": "Appearance Editor Popover",
+     "data": "appearance changes, closed with Done",
+     "kind": "attiva",
+     "cite": "Ice/MenuBar/Appearance/MenuBarAppearanceEditor/MenuBarAppearanceEditor.swift:42",
+     "has": "Button(\"Done\", action: closePopover)"
+    },
+    {
      "from": "Menu Bar Appearance",
      "to": "Menu bar appearance controller",
-     "data": "updated or previewed appearance configuration",
+     "data": "edited appearance configuration",
+     "kind": "chiama",
+     "cite": "Ice/MenuBar/Appearance/MenuBarAppearanceEditor/MenuBarAppearanceEditor.swift:264",
+     "has": "appearanceManager.bindings.configuration.lightModeConfiguration"
+    },
+    {
+     "from": "Menu Bar Appearance",
+     "to": "Menu bar appearance controller",
+     "data": "preview of the light or dark configuration while the button is held",
+     "kind": "chiama",
+     "cite": "Ice/MenuBar/Appearance/MenuBarAppearanceEditor/MenuBarAppearanceEditor.swift:322",
+     "has": "appearanceManager.previewConfiguration = newValue ? configuration : nil"
+    },
+    {
+     "from": "Menu Bar Appearance",
+     "to": "Menu bar appearance controller",
+     "data": "default configuration from the Reset button",
      "kind": "chiama",
      "cite": "Ice/MenuBar/Appearance/MenuBarAppearanceEditor/MenuBarAppearanceEditor.swift:94",
      "has": "appearanceManager.configuration = .defaultConfiguration"
@@ -1568,10 +2282,10 @@
     {
      "from": "Appearance Editor Popover",
      "to": "Menu bar appearance controller",
-     "data": "edited appearance settings from popover",
+     "data": "edited appearance configuration, from the same editor shown in the popover",
      "kind": "chiama",
-     "cite": "Ice/MenuBar/Appearance/MenuBarAppearanceEditor/MenuBarAppearanceEditorPanel.swift:98",
-     "has": ".environmentObject(appState.appearanceManager)"
+     "cite": "Ice/MenuBar/Appearance/MenuBarAppearanceEditor/MenuBarAppearanceEditor.swift:275",
+     "has": "appearanceManager.bindings.configuration.staticConfiguration"
     },
     {
      "from": "Menu bar appearance controller",
@@ -1683,18 +2397,50 @@
     {
      "from": "Menu bar spacing controller",
      "to": "Global macOS defaults",
-     "data": "NSStatusItemSpacing and NSStatusItemSelectionPadding via defaults -currentHost",
+     "data": "NSStatusItemSpacing and NSStatusItemSelectionPadding written via defaults -currentHost",
      "kind": "scrive",
      "cite": "Ice/MenuBar/Spacing/MenuBarItemSpacingManager.swift:68",
      "has": "runCommand(\"defaults\""
     },
     {
      "from": "Menu bar spacing controller",
+     "to": "Global macOS defaults",
+     "data": "both keys deleted when the offset is zero",
+     "kind": "scrive",
+     "cite": "Ice/MenuBar/Spacing/MenuBarItemSpacingManager.swift:63",
+     "has": "\"-currentHost\", \"delete\", \"-globalDomain\""
+    },
+    {
+     "from": "Menu bar spacing controller",
      "to": "macOS computer",
-     "data": "terminate and relaunch running menu bar apps and ControlCenter",
+     "data": "running menu bar apps and Control Center asked to quit, then forced",
+     "kind": "chiama",
+     "cite": "Ice/MenuBar/Spacing/MenuBarItemSpacingManager.swift:85",
+     "has": "app.terminate()"
+    },
+    {
+     "from": "Menu bar spacing controller",
+     "to": "macOS computer",
+     "data": "relaunch of the menu bar apps that were closed",
      "kind": "chiama",
      "cite": "Ice/MenuBar/Spacing/MenuBarItemSpacingManager.swift:123",
      "has": "NSWorkspace.shared.openApplication"
+    },
+    {
+     "from": "Menu bar spacing controller",
+     "to": "General",
+     "data": "names of the apps that could not be relaunched",
+     "kind": "trasferisce",
+     "cite": "Ice/MenuBar/Spacing/MenuBarItemSpacingManager.swift:207",
+     "has": "throw GroupedRelaunchError(failedApps: failedApps)"
+    },
+    {
+     "from": "General",
+     "to": "User",
+     "data": "alert with the failed apps",
+     "kind": "trasferisce",
+     "cite": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:333",
+     "has": "let alert = NSAlert(error: error)"
     }
    ],
    "entries": [
@@ -1714,31 +2460,33 @@
      "node": "macOS computer",
      "kind": "state change",
      "what": "apps owning menu bar items restarted to pick up new spacing"
+    },
+    {
+     "node": "User",
+     "kind": "shown value",
+     "what": "alert naming the apps that could not be relaunched"
     }
    ]
   },
   {
-   "name": "Global hotkey configuration and execution",
+   "name": "Global hotkey recording",
    "area": "funzioni principali",
    "types": [
-    "funzionale",
-    "hardware"
+    "funzionale"
    ],
    "nodes": [
     "User",
     "Hotkeys",
+    "macOS computer",
     "Settings store manager",
     "Hotkey bindings",
-    "Global hotkey registry",
-    "macOS computer",
-    "Menu bar section controller",
-    "Menu Bar Search"
+    "Global hotkey registry"
    ],
    "arrows": [
     {
      "from": "User",
      "to": "Hotkeys",
-     "data": "record or clear a keyboard shortcut",
+     "data": "record a keyboard shortcut",
      "kind": "attiva",
      "cite": "Ice/UI/HotkeyRecorder/HotkeyRecorder.swift:47",
      "has": "model.startRecording()"
@@ -1750,6 +2498,22 @@
      "kind": "legge",
      "cite": "Ice/UI/HotkeyRecorder/HotkeyRecorderModel.swift:78",
      "has": "guard !keyCombination.isReservedBySystem else"
+    },
+    {
+     "from": "Hotkeys",
+     "to": "User",
+     "data": "alert when the shortcut is reserved by macOS",
+     "kind": "trasferisce",
+     "cite": "Ice/UI/HotkeyRecorder/HotkeyRecorder.swift:35",
+     "has": "\"Hotkey is reserved by macOS\""
+    },
+    {
+     "from": "User",
+     "to": "Hotkeys",
+     "data": "clear a recorded shortcut",
+     "kind": "attiva",
+     "cite": "Ice/UI/HotkeyRecorder/HotkeyRecorder.swift:65",
+     "has": "model.hotkey.keyCombination = nil"
     },
     {
      "from": "Hotkeys",
@@ -1768,6 +2532,14 @@
      "has": "Defaults.set(dict, forKey: .hotkeys)"
     },
     {
+     "from": "Hotkey bindings",
+     "to": "Settings store manager",
+     "data": "saved hotkeys loaded at startup",
+     "kind": "legge",
+     "cite": "Ice/Settings/SettingsManagers/HotkeySettingsManager.swift:38",
+     "has": "Defaults.dictionary(forKey: .hotkeys)"
+    },
+    {
      "from": "Hotkeys",
      "to": "Global hotkey registry",
      "data": "register shortcut listener",
@@ -1776,13 +2548,62 @@
      "has": "appState.hotkeyRegistry.register("
     },
     {
+     "from": "Settings store manager",
+     "to": "Global hotkey registry",
+     "data": "hotkeys enabled again with the app state at startup",
+     "kind": "chiama",
+     "cite": "Ice/Settings/SettingsManagers/HotkeySettingsManager.swift:65",
+     "has": "hotkey.assignAppState(appState)"
+    },
+    {
      "from": "Global hotkey registry",
      "to": "macOS computer",
      "data": "Carbon RegisterEventHotKey registration",
      "kind": "chiama",
      "cite": "Ice/Hotkeys/HotkeyRegistry.swift:152",
      "has": "RegisterEventHotKey("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Hotkeys",
+     "kind": "controllo dell'interfaccia",
+     "what": "HotkeyRecorder control in Hotkeys pane"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Hotkey bindings",
+     "kind": "state change",
+     "what": "shortcut bindings persisted in UserDefaults"
     },
+    {
+     "node": "Global hotkey registry",
+     "kind": "state change",
+     "what": "shortcut registered with macOS"
+    },
+    {
+     "node": "User",
+     "kind": "shown value",
+     "what": "alert when the shortcut is reserved by macOS"
+    }
+   ]
+  },
+  {
+   "name": "Action run by a global hotkey",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "hardware"
+   ],
+   "nodes": [
+    "macOS computer",
+    "Global hotkey registry",
+    "Menu bar section controller",
+    "Menu Bar Search",
+    "Settings store manager"
+   ],
+   "arrows": [
     {
      "from": "macOS computer",
      "to": "Global hotkey registry",
@@ -1794,10 +2615,18 @@
     {
      "from": "Global hotkey registry",
      "to": "Menu bar section controller",
-     "data": "toggle section or application menus",
+     "data": "toggle the hidden or always-hidden section",
      "kind": "chiama",
      "cite": "Ice/Hotkeys/HotkeyAction.swift:26",
      "has": "section.toggle()"
+    },
+    {
+     "from": "Global hotkey registry",
+     "to": "Menu bar section controller",
+     "data": "toggle application menus",
+     "kind": "chiama",
+     "cite": "Ice/Hotkeys/HotkeyAction.swift:47",
+     "has": "menuBarManager.toggleApplicationMenus()"
     },
     {
      "from": "Global hotkey registry",
@@ -1818,11 +2647,6 @@
    ],
    "entries": [
     {
-     "node": "Hotkeys",
-     "kind": "controllo dell'interfaccia",
-     "what": "HotkeyRecorder control in Hotkeys pane"
-    },
-    {
      "node": "Global hotkey registry",
      "kind": "evento hardware",
      "what": "global keyboard shortcut pressed"
@@ -1830,19 +2654,24 @@
    ],
    "effects": [
     {
-     "node": "Hotkey bindings",
-     "kind": "state change",
-     "what": "shortcut bindings persisted in UserDefaults"
-    },
-    {
      "node": "Menu bar section controller",
      "kind": "state change",
      "what": "configured hotkey action executed"
+    },
+    {
+     "node": "Menu Bar Search",
+     "kind": "shown value",
+     "what": "search panel opened or closed"
+    },
+    {
+     "node": "Settings store manager",
+     "kind": "state change",
+     "what": "Ice Bar or section dividers switched on or off"
     }
    ]
   },
   {
-   "name": "Preference persistence and custom icon import",
+   "name": "General and advanced preferences saved and applied",
    "area": "dati dell'utente",
    "types": [
     "funzionale",
@@ -1852,21 +2681,18 @@
     "User",
     "General",
     "Advanced",
-    "Custom icon image file",
     "Settings store manager",
     "General and advanced settings",
-    "Menu bar status items",
-    "Control item positions",
-    "macOS computer"
+    "Menu bar status items"
    ],
    "arrows": [
     {
      "from": "User",
      "to": "General",
-     "data": "general preference edits, Launch at Login, or Choose image",
+     "data": "general preference edits",
      "kind": "attiva",
-     "cite": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:145",
-     "has": "Button(\"Choose image"
+     "cite": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:186",
+     "has": "Toggle(\"Use Ice Bar\""
     },
     {
      "from": "User",
@@ -1877,28 +2703,12 @@
      "has": "Toggle(\"Hide application menus"
     },
     {
-     "from": "Custom icon image file",
-     "to": "General",
-     "data": "custom icon image bytes via security-scoped fileImporter",
-     "kind": "legge",
-     "cite": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:160",
-     "has": "let data = try Data(contentsOf: url)"
-    },
-    {
-     "from": "General",
-     "to": "macOS computer",
-     "data": "register or unregister Launch at Login service",
-     "kind": "chiama",
-     "cite": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:88",
-     "has": "LaunchAtLogin.Toggle()"
-    },
-    {
      "from": "General",
      "to": "Settings store manager",
-     "data": "updated general settings and custom ControlItemImageSet",
+     "data": "updated general settings",
      "kind": "chiama",
-     "cite": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:161",
-     "has": "manager.iceIcon = ControlItemImageSet("
+     "cite": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:211",
+     "has": "manager.bindings.showOnClick"
     },
     {
      "from": "Advanced",
@@ -1911,10 +2721,10 @@
     {
      "from": "Settings store manager",
      "to": "General and advanced settings",
-     "data": "persisted UserDefaults keys",
+     "data": "changed UserDefaults keys",
      "kind": "scrive",
-     "cite": "Ice/Settings/SettingsManagers/GeneralSettingsManager.swift:138",
-     "has": "Defaults.set(data, forKey: .iceIcon)"
+     "cite": "Ice/Settings/SettingsManagers/GeneralSettingsManager.swift:155",
+     "has": "Defaults.set(useIceBar, forKey: .useIceBar)"
     },
     {
      "from": "General and advanced settings",
@@ -1927,18 +2737,224 @@
     {
      "from": "Settings store manager",
      "to": "Menu bar status items",
-     "data": "icon visibility, custom image, and divider updates",
+     "data": "icon visibility, click behavior, and divider updates",
      "kind": "chiama",
+     "cite": "Ice/MenuBar/ControlItem/ControlItem.swift:230",
+     "has": "generalSettingsManager.$showIceIcon"
+    }
+   ],
+   "entries": [
+    {
+     "node": "General",
+     "kind": "controllo dell'interfaccia",
+     "what": "General settings controls"
+    },
+    {
+     "node": "Advanced",
+     "kind": "controllo dell'interfaccia",
+     "what": "Advanced settings controls"
+    }
+   ],
+   "effects": [
+    {
+     "node": "General and advanced settings",
+     "kind": "state change",
+     "what": "user settings saved to UserDefaults"
+    },
+    {
+     "node": "Menu bar status items",
+     "kind": "state change",
+     "what": "control items updated with the new settings"
+    }
+   ]
+  },
+  {
+   "name": "Custom menu bar icon import",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "User",
+    "General",
+    "Custom icon image file",
+    "Settings store manager",
+    "General and advanced settings",
+    "Menu bar status items"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "General",
+     "data": "click on Choose image and choice of a file",
+     "kind": "attiva",
+     "cite": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:145",
+     "has": "Button(\"Choose image"
+    },
+    {
+     "from": "Custom icon image file",
+     "to": "General",
+     "data": "custom icon image bytes via security-scoped fileImporter",
+     "kind": "legge",
+     "cite": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:160",
+     "has": "let data = try Data(contentsOf: url)"
+    },
+    {
+     "from": "General",
+     "to": "User",
+     "data": "error alert when the file cannot be read",
+     "kind": "trasferisce",
+     "cite": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:165",
+     "has": "isPresentingError = true"
+    },
+    {
+     "from": "General",
+     "to": "Settings store manager",
+     "data": "custom ControlItemImageSet with the image bytes",
+     "kind": "chiama",
+     "cite": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:161",
+     "has": "manager.iceIcon = ControlItemImageSet("
+    },
+    {
+     "from": "Settings store manager",
+     "to": "General and advanced settings",
+     "data": "JSON-encoded ControlItemImageSet",
+     "kind": "scrive",
+     "cite": "Ice/Settings/SettingsManagers/GeneralSettingsManager.swift:138",
+     "has": "Defaults.set(data, forKey: .iceIcon)"
+    },
+    {
+     "from": "Settings store manager",
+     "to": "Menu bar status items",
+     "data": "new icon image",
+     "kind": "chiama",
+     "cite": "Ice/MenuBar/ControlItem/ControlItem.swift:247",
+     "has": "generalSettingsManager.$iceIcon"
+    }
+   ],
+   "entries": [
+    {
+     "node": "General",
+     "kind": "controllo dell'interfaccia",
+     "what": "Choose image button of the Ice icon menu"
+    }
+   ],
+   "effects": [
+    {
+     "node": "General and advanced settings",
+     "kind": "state change",
+     "what": "custom icon bytes saved in UserDefaults"
+    },
+    {
+     "node": "Menu bar status items",
+     "kind": "shown value",
+     "what": "Ice icon replaced with the chosen image"
+    },
+    {
+     "node": "General",
+     "kind": "shown value",
+     "what": "error alert when the file cannot be read"
+    }
+   ]
+  },
+  {
+   "name": "Launch at login switch",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "General",
+    "macOS computer"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "General",
+     "data": "switch Launch at login",
+     "kind": "attiva",
+     "cite": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:88",
+     "has": "LaunchAtLogin.Toggle()"
+    },
+    {
+     "from": "General",
+     "to": "macOS computer",
+     "data": "register or unregister Launch at Login service",
+     "kind": "chiama",
+     "cite": "Ice/Settings/SettingsPanes/GeneralSettingsPane.swift:88",
+     "has": "LaunchAtLogin.Toggle()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "General",
+     "kind": "controllo dell'interfaccia",
+     "what": "Launch at login toggle"
+    }
+   ],
+   "effects": [
+    {
+     "node": "macOS computer",
+     "kind": "state change",
+     "what": "Ice registered or removed as a login item"
+    }
+   ]
+  },
+  {
+   "name": "Status item positions kept across restarts and hiding",
+   "area": "dati dell'utente",
+   "types": [
+    "dati",
+    "tecnico"
+   ],
+   "nodes": [
+    "Control item positions",
+    "Menu bar status items",
+    "Settings store manager",
+    "macOS computer"
+   ],
+   "arrows": [
+    {
+     "from": "Control item positions",
+     "to": "Menu bar status items",
+     "data": "saved position checked when the control item is created",
+     "kind": "legge",
+     "cite": "Ice/MenuBar/ControlItem/ControlItem.swift:90",
+     "has": "StatusItemDefaults[.preferredPosition, autosaveName]"
+    },
+    {
+     "from": "Menu bar status items",
+     "to": "Control item positions",
+     "data": "default position when none is saved",
+     "kind": "scrive",
+     "cite": "Ice/MenuBar/ControlItem/ControlItem.swift:93",
+     "has": "StatusItemDefaults[.preferredPosition, autosaveName] = 0"
+    },
+    {
+     "from": "Settings store manager",
+     "to": "Menu bar status items",
+     "data": "Show Ice icon preference",
+     "kind": "attiva",
      "cite": "Ice/MenuBar/ControlItem/ControlItem.swift:230",
      "has": "generalSettingsManager.$showIceIcon"
     },
     {
      "from": "Control item positions",
      "to": "Menu bar status items",
-     "data": "preferred menu bar position on init and hide",
+     "data": "preferred position read before the item is hidden",
      "kind": "legge",
-     "cite": "Ice/MenuBar/ControlItem/ControlItem.swift:90",
-     "has": "StatusItemDefaults[.preferredPosition, autosaveName]"
+     "cite": "Ice/MenuBar/ControlItem/ControlItem.swift:559",
+     "has": "let cached = StatusItemDefaults[.preferredPosition, autosaveName]"
+    },
+    {
+     "from": "Menu bar status items",
+     "to": "macOS computer",
+     "data": "status item removed from the menu bar",
+     "kind": "chiama",
+     "cite": "Ice/MenuBar/ControlItem/ControlItem.swift:560",
+     "has": "statusItem.isVisible = false"
     },
     {
      "from": "Menu bar status items",
@@ -1951,26 +2967,21 @@
    ],
    "entries": [
     {
-     "node": "General",
-     "kind": "controllo dell'interfaccia",
-     "what": "General settings controls and fileImporter"
+     "node": "Menu bar status items",
+     "kind": "avvio di un processo",
+     "what": "control items created at launch"
     },
     {
-     "node": "Advanced",
-     "kind": "controllo dell'interfaccia",
-     "what": "Advanced settings controls"
+     "node": "Settings store manager",
+     "kind": "cambio di un dato",
+     "what": "Show Ice icon preference switched off"
     }
    ],
    "effects": [
     {
-     "node": "General and advanced settings",
-     "kind": "state change",
-     "what": "user settings and custom icon data persisted to UserDefaults"
-    },
-    {
      "node": "Control item positions",
      "kind": "state change",
-     "what": "status item positions preserved across show/hide"
+     "what": "preferred position written back after macOS deletes it"
     }
    ]
   },
@@ -1993,7 +3004,7 @@
     {
      "from": "User",
      "to": "About",
-     "data": "click Check for Updates or toggle automatic update flags",
+     "data": "click on Check for Updates",
      "kind": "attiva",
      "cite": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:128",
      "has": "Button(\"Check for Updates\")"
@@ -2009,7 +3020,7 @@
     {
      "from": "About",
      "to": "Updater and notifications",
-     "data": "manual check or automatic update preference change",
+     "data": "manual update check",
      "kind": "chiama",
      "cite": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:129",
      "has": "updatesManager.checkForUpdates()"
@@ -2021,6 +3032,14 @@
      "kind": "chiama",
      "cite": "Ice/MenuBar/ControlItem/ControlItem.swift:540",
      "has": "appState.updatesManager.checkForUpdates()"
+    },
+    {
+     "from": "Updater and notifications",
+     "to": "User",
+     "data": "Debug builds only: alert that the update check is not supported",
+     "kind": "trasferisce",
+     "cite": "Ice/Updates/UpdatesManager.swift:80",
+     "has": "Checking for updates is not supported in debug mode."
     },
     {
      "from": "Updater and notifications",
@@ -2043,7 +3062,7 @@
     {
      "node": "About",
      "kind": "controllo dell'interfaccia",
-     "what": "Check for Updates button and automatic update toggles"
+     "what": "Check for Updates button"
     },
     {
      "node": "Menu bar status items",
@@ -2070,9 +3089,58 @@
     "Updater and notifications",
     "macOS computer",
     "User",
-    "Settings window"
+    "Settings window",
+    "About"
    ],
    "arrows": [
+    {
+     "from": "User",
+     "to": "About",
+     "data": "switch for automatic update checks",
+     "kind": "attiva",
+     "cite": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:113",
+     "has": "updatesManager.bindings.automaticallyChecksForUpdates"
+    },
+    {
+     "from": "About",
+     "to": "Updater and notifications",
+     "data": "automatic check preference",
+     "kind": "chiama",
+     "cite": "Ice/Updates/UpdatesManager.swift:40",
+     "has": "updater.automaticallyChecksForUpdates = newValue"
+    },
+    {
+     "from": "User",
+     "to": "About",
+     "data": "switch for automatic update downloads",
+     "kind": "attiva",
+     "cite": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:121",
+     "has": "updatesManager.bindings.automaticallyDownloadsUpdates"
+    },
+    {
+     "from": "About",
+     "to": "Updater and notifications",
+     "data": "automatic download preference",
+     "kind": "chiama",
+     "cite": "Ice/Updates/UpdatesManager.swift:51",
+     "has": "updater.automaticallyDownloadsUpdates = newValue"
+    },
+    {
+     "from": "Updater and notifications",
+     "to": "Github Pages",
+     "data": "scheduled appcast check started with the updater",
+     "kind": "chiama",
+     "cite": "Ice/Updates/UpdatesManager.swift:23",
+     "has": "startingUpdater: true"
+    },
+    {
+     "from": "Updater and notifications",
+     "to": "macOS computer",
+     "data": "request for the notification permission",
+     "kind": "chiama",
+     "cite": "Ice/UserNotifications/UserNotificationManager.swift:32",
+     "has": "notificationCenter.requestAuthorization(options: [.badge, .alert, .sound])"
+    },
     {
      "from": "Github Pages",
      "to": "Updater and notifications",
@@ -2084,7 +3152,7 @@
     {
      "from": "Updater and notifications",
      "to": "macOS computer",
-     "data": "request notification permission and post local UpdateCheck alert",
+     "data": "local UpdateCheck notification",
      "kind": "chiama",
      "cite": "Ice/UserNotifications/UserNotificationManager.swift:51",
      "has": "notificationCenter.add(request)"
@@ -2120,6 +3188,14 @@
      "kind": "attiva",
      "cite": "Ice/Updates/UpdatesManager.swift:88",
      "has": "appState.openSettingsWindow()"
+    },
+    {
+     "from": "Updater and notifications",
+     "to": "macOS computer",
+     "data": "delivered notification removed after the update gets attention",
+     "kind": "chiama",
+     "cite": "Ice/UserNotifications/UserNotificationManager.swift:56",
+     "has": "notificationCenter.removeDeliveredNotifications(withIdentifiers:"
     }
    ],
    "entries": [
@@ -2144,6 +3220,11 @@
      "node": "Settings window",
      "kind": "shown value",
      "what": "Settings window and Sparkle update UI opened when notification is clicked"
+    },
+    {
+     "node": "macOS computer",
+     "kind": "state change",
+     "what": "delivered notification removed once the update has been seen"
     }
    ]
   },
@@ -2172,10 +3253,18 @@
     {
      "from": "About",
      "to": "GitHub",
-     "data": "open jordanbaird/Ice repository or issues page in browser",
+     "data": "open the jordanbaird/Ice repository in the browser",
      "kind": "chiama",
      "cite": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:148",
      "has": "openURL(contributeURL)"
+    },
+    {
+     "from": "About",
+     "to": "GitHub",
+     "data": "open the issues page in the browser",
+     "kind": "chiama",
+     "cite": "Ice/Settings/SettingsPanes/AboutSettingsPane.swift:151",
+     "has": "openURL(issuesURL)"
     },
     {
      "from": "About",
@@ -2231,7 +3320,8 @@
     "Global macOS defaults",
     "Menu bar item engine",
     "Menu bar section controller",
-    "Item image capture and cache"
+    "Item image capture and cache",
+    "App lifecycle and state"
    ],
    "arrows": [
     {
@@ -2245,7 +3335,7 @@
     {
      "from": "Menu bar item engine",
      "to": "macOS computer",
-     "data": "enforce always-hidden divider order and rehide temporarily shown items on timer",
+     "data": "always-hidden divider moved back to its place when the order is wrong",
      "kind": "chiama",
      "cite": "Ice/MenuBar/MenuBarItems/MenuBarItemManager.swift:1486",
      "has": "slowMove(item: alwaysHiddenControlItem"
@@ -2284,6 +3374,22 @@
     },
     {
      "from": "macOS computer",
+     "to": "App lifecycle and state",
+     "data": "Ice becomes the frontmost application",
+     "kind": "attiva",
+     "cite": "Ice/Main/AppState.swift:112",
+     "has": "publisher(for: \\.frontmostApplication)"
+    },
+    {
+     "from": "App lifecycle and state",
+     "to": "Item image capture and cache",
+     "data": "images of every section captured again when Ice comes to the front or Settings opens",
+     "kind": "chiama",
+     "cite": "Ice/Main/AppState.swift:150",
+     "has": "imageCache.updateCacheWithoutChecks("
+    },
+    {
+     "from": "macOS computer",
      "to": "Item image capture and cache",
      "data": "composite or per-window menu bar item bitmaps every 3 seconds",
      "kind": "legge",
@@ -2295,7 +3401,7 @@
     {
      "node": "Menu bar item engine",
      "kind": "orario",
-     "what": "5-second item cache timer and temp-shown rehide timer"
+     "what": "5-second item cache timer and running application changes"
     },
     {
      "node": "Item image capture and cache",
@@ -2382,6 +3488,63 @@
      "what": "strict SwiftLint pass or failure status on GitHub"
     }
    ]
+  },
+  {
+   "name": "Local build of Ice in Xcode",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Desktop app",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Desktop app",
+     "data": "build of the Ice scheme",
+     "kind": "attiva",
+     "cite": "Ice.xcodeproj/xcshareddata/xcschemes/Ice.xcscheme:5",
+     "has": "<BuildAction"
+    },
+    {
+     "from": "GitHub",
+     "to": "Desktop app",
+     "data": "five SwiftPM packages: Sparkle, LaunchAtLogin-Modern, AXSwift, CompactSlider, and Ifrit",
+     "kind": "legge",
+     "cite": "Ice.xcodeproj/project.pbxproj:393",
+     "has": "https://github.com/sparkle-project/Sparkle"
+    },
+    {
+     "from": "Desktop app",
+     "to": "Developer",
+     "data": "result of the SwiftLint build phase",
+     "kind": "trasferisce",
+     "cite": "Ice.xcodeproj/project.pbxproj:167",
+     "has": "if which swiftlint > /dev/null"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "comando",
+     "what": "build of the shared Ice scheme"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop app",
+     "kind": "returned value",
+     "what": "Ice.app built"
+    },
+    {
+     "node": "Developer",
+     "kind": "shown value",
+     "what": "SwiftLint warnings, or a message when SwiftLint is not installed"
+    }
+   ]
   }
  ],
  "areas": [
@@ -2441,6 +3604,18 @@
   {
    "what": "Private CoreGraphics Services (CGS) window server contract",
    "why": "Ice/Bridging/Shims/Private.swift binds undocumented macOS SkyLight/CoreGraphics symbols via @_silgen_name whose implementation lives in macOS system frameworks outside the repository"
+  },
+  {
+   "what": "Host of the downloaded update archives",
+   "why": "Sparkle takes the archive address from the appcast, and the appcast file is not in this repository; Ice/Info.plist:6 only gives the address of the feed"
+  },
+  {
+   "what": "Release of a new version: signing, notarization, archive publication, appcast generation, and the Homebrew cask",
+   "why": "The only workflow in the repository is .github/workflows/lint.yml; README.md names the download and the cask but no file here produces them"
+  },
+  {
+   "what": "Which menu bar apps are relaunched when the item spacing changes",
+   "why": "The loop in Ice/MenuBar/Spacing/MenuBarItemSpacingManager.swift:169 leaves with break at the first Control Center or Ice process, while its comment says to skip it, so the apps reached depend on the order of an unordered set of process identifiers"
   }
  ]
 }

@@ -2,7 +2,7 @@
  "case": "netbox",
  "root": "stack-netbox-836c1e43",
  "scope": "sistema",
- "made": "2026-11-29",
+ "made": "2026-12-23",
  "commit": "836c1e43a0e812984d54bc6ccf59e869e4aaed6b",
  "nodes": [
   {
@@ -509,11 +509,12 @@
    "position": "external",
    "family": "piattaforma di integrazione",
    "role": "translation of the interface strings",
-   "mode": "mapping of the source and translated PO files",
+   "mode": "client run by the maintainer with tx pull; the source strings are taken from the repository",
    "evidence": [
-    ".tx/config:2"
+    ".tx/config:2",
+    "docs/development/release-checklist.md:143"
    ],
-   "what": "The translation platform that holds the strings of the project.",
+   "what": "The translation platform that receives the English strings of the project and gives back the translated ones.",
    "proof": [
     {
      "at": ".tx/config:2",
@@ -3881,7 +3882,8 @@
     "Log In",
     "Authentication and permissions",
     "Instance configuration files",
-    "LDAP directory"
+    "LDAP directory",
+    "User session"
    ],
    "entries": [
     {
@@ -3898,6 +3900,10 @@
     {
      "node": "LDAP directory",
      "what": "user checked by the directory"
+    },
+    {
+     "node": "User session",
+     "what": "session opened"
     }
    ],
    "arrows": [
@@ -3932,6 +3938,57 @@
      "kind": "chiama",
      "cite": "netbox/netbox/authentication/__init__.py:360",
      "has": "NBLDAPBackend()"
+    },
+    {
+     "from": "Log In",
+     "to": "User session",
+     "data": "the session of the user",
+     "kind": "scrive",
+     "cite": "netbox/account/views.py:119",
+     "has": "auth_login(request, form.get_user())"
+    }
+   ]
+  },
+  {
+   "name": "Sign-out",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Network engineer",
+    "Log In",
+    "User session"
+   ],
+   "entries": [
+    {
+     "node": "Network engineer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Log Out in the user menu"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User session",
+     "what": "session closed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Network engineer",
+     "to": "Log In",
+     "data": "the request to leave",
+     "kind": "attiva",
+     "cite": "netbox/templates/inc/user_menu.html:53",
+     "has": "{% url 'logout' %}"
+    },
+    {
+     "from": "Log In",
+     "to": "User session",
+     "data": "the end of the session",
+     "kind": "scrive",
+     "cite": "netbox/account/views.py:174",
+     "has": "auth_logout(request)"
     }
    ]
   },
@@ -4171,8 +4228,8 @@
      "to": "Authentication and permissions",
      "data": "the required permission",
      "kind": "chiama",
-     "cite": "netbox/utilities/views.py:125",
-     "has": "def has_permission"
+     "cite": "netbox/utilities/views.py:130",
+     "has": "user.has_perms("
     },
     {
      "from": "Object permission",
@@ -4336,6 +4393,49 @@
    ]
   },
   {
+   "name": "Saved filter creation",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Network engineer",
+    "Customization",
+    "Saved filter"
+   ],
+   "entries": [
+    {
+     "node": "Network engineer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Save on the filters of a list, then the form"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Saved filter",
+     "what": "filter kept for the user, or shared"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Network engineer",
+     "to": "Customization",
+     "data": "the filters and their name",
+     "kind": "attiva",
+     "cite": "netbox/extras/views.py:408",
+     "has": "class SavedFilterEditView"
+    },
+    {
+     "from": "Customization",
+     "to": "Saved filter",
+     "data": "the filter with its owner",
+     "kind": "scrive",
+     "cite": "netbox/netbox/views/generic/object_views.py:305",
+     "has": "form.save()"
+    }
+   ]
+  },
+  {
    "name": "Preferences of a new user",
    "area": "dati dell'utente",
    "types": [
@@ -4409,6 +4509,195 @@
      "kind": "legge",
      "cite": "netbox/extras/views.py:638",
      "has": "notifications.unread()"
+    }
+   ]
+  },
+  {
+   "name": "Subscription to an object",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Network engineer",
+    "Object pages",
+    "Subscription"
+   ],
+   "entries": [
+    {
+     "node": "Network engineer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Subscribe on the page of an object"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Subscription",
+     "what": "user subscribed to the changes of the object"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Network engineer",
+     "to": "Object pages",
+     "data": "the object to follow",
+     "kind": "attiva",
+     "cite": "netbox/utilities/templates/buttons/subscribe.html:14",
+     "has": "{% trans \"Subscribe\" %}"
+    },
+    {
+     "from": "Object pages",
+     "to": "Subscription",
+     "data": "the user and the object",
+     "kind": "scrive",
+     "cite": "netbox/netbox/views/generic/object_views.py:305",
+     "has": "form.save()"
+    }
+   ]
+  },
+  {
+   "name": "Notification dismissal",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Network engineer",
+    "User account",
+    "Notification"
+   ],
+   "entries": [
+    {
+     "node": "Network engineer",
+     "kind": "controllo dell'interfaccia",
+     "what": "cross beside a notification, or dismiss all"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Notification",
+     "what": "notification deleted"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Network engineer",
+     "to": "User account",
+     "data": "the notification to dismiss",
+     "kind": "attiva",
+     "cite": "netbox/templates/htmx/notifications.html:29",
+     "has": "extras:notification_dismiss"
+    },
+    {
+     "from": "User account",
+     "to": "Notification",
+     "data": "the removal of the notification",
+     "kind": "scrive",
+     "cite": "netbox/extras/views.py:694",
+     "has": "notification.delete()"
+    }
+   ]
+  },
+  {
+   "name": "Object list display",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Network engineer",
+    "Object pages",
+    "Saved filter",
+    "Database"
+   ],
+   "entries": [
+    {
+     "node": "Network engineer",
+     "kind": "controllo dell'interfaccia",
+     "what": "an item of the menu, with filters"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Database",
+     "what": "objects read"
+    },
+    {
+     "node": "Object pages",
+     "what": "table shown"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Network engineer",
+     "to": "Object pages",
+     "data": "the filters of the list",
+     "kind": "attiva",
+     "cite": "netbox/netbox/views/generic/bulk_views.py:193",
+     "has": "def get(self, request)"
+    },
+    {
+     "from": "Saved filter",
+     "to": "Object pages",
+     "data": "the saved filters named in the request",
+     "kind": "legge",
+     "cite": "netbox/netbox/filtersets.py:137",
+     "has": "SavedFilter.objects.restrict_to_shared(user)"
+    },
+    {
+     "from": "Database",
+     "to": "Object pages",
+     "data": "the objects that pass the filters",
+     "kind": "legge",
+     "cite": "netbox/netbox/views/generic/bulk_views.py:204",
+     "has": "self.filterset(request.GET"
+    }
+   ]
+  },
+  {
+   "name": "Object page display",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Network engineer",
+    "Object pages",
+    "Database"
+   ],
+   "entries": [
+    {
+     "node": "Network engineer",
+     "kind": "controllo dell'interfaccia",
+     "what": "link of an object"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Database",
+     "what": "object read"
+    },
+    {
+     "node": "Object pages",
+     "what": "page of the object shown"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Network engineer",
+     "to": "Object pages",
+     "data": "the object to open",
+     "kind": "attiva",
+     "cite": "netbox/netbox/views/generic/object_views.py:72",
+     "has": "def get(self, request, **kwargs)"
+    },
+    {
+     "from": "Database",
+     "to": "Object pages",
+     "data": "the object the user may see",
+     "kind": "legge",
+     "cite": "netbox/netbox/views/generic/object_views.py:79",
+     "has": "self.get_object(**kwargs)"
     }
    ]
   },
@@ -4491,6 +4780,92 @@
    ]
   },
   {
+   "name": "Custom validation of an object",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Object pages",
+    "Application core",
+    "Dynamic configuration"
+   ],
+   "entries": [
+    {
+     "node": "Object pages",
+     "kind": "cambio di un dato",
+     "what": "an object is checked before it is saved"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application core",
+     "what": "save refused when a rule is broken"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Object pages",
+     "to": "Application core",
+     "data": "the object, through a signal",
+     "kind": "attiva",
+     "cite": "netbox/extras/signals.py:115",
+     "has": "post_clean"
+    },
+    {
+     "from": "Dynamic configuration",
+     "to": "Application core",
+     "data": "the rules of the object type",
+     "kind": "legge",
+     "cite": "netbox/extras/signals.py:121",
+     "has": "CUSTOM_VALIDATORS"
+    }
+   ]
+  },
+  {
+   "name": "Refusal of a tag not meant for an object",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Object pages",
+    "Application core",
+    "Tag"
+   ],
+   "entries": [
+    {
+     "node": "Object pages",
+     "kind": "cambio di un dato",
+     "what": "a tag is put on an object"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application core",
+     "what": "save refused when the tag is reserved to other types"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Object pages",
+     "to": "Application core",
+     "data": "the chosen tags, through a signal",
+     "kind": "attiva",
+     "cite": "netbox/extras/signals.py:130",
+     "has": "m2m_changed, sender=TaggedItem"
+    },
+    {
+     "from": "Tag",
+     "to": "Application core",
+     "data": "the object types each tag is reserved to",
+     "kind": "legge",
+     "cite": "netbox/extras/signals.py:139",
+     "has": "object_types__isnull=False"
+    }
+   ]
+  },
+  {
    "name": "Object deletion",
    "area": "funzioni principali",
    "types": [
@@ -4501,7 +4876,8 @@
     "Object pages",
     "Database",
     "Change logging and event queue",
-    "Object change"
+    "Object change",
+    "Dynamic configuration"
    ],
    "entries": [
     {
@@ -4546,12 +4922,106 @@
      "has": "@receiver(pre_delete)"
     },
     {
+     "from": "Dynamic configuration",
+     "to": "Change logging and event queue",
+     "data": "the protection rules, which can refuse the deletion",
+     "kind": "legge",
+     "cite": "netbox/core/signals.py:199",
+     "has": "PROTECTION_RULES"
+    },
+    {
      "from": "Change logging and event queue",
      "to": "Object change",
      "data": "the data before the deletion",
      "kind": "scrive",
      "cite": "netbox/core/signals.py:230",
      "has": "objectchange.save()"
+    }
+   ]
+  },
+  {
+   "name": "Bulk edit of selected objects",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Network engineer",
+    "Object pages",
+    "Database"
+   ],
+   "entries": [
+    {
+     "node": "Network engineer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Edit Selected, then Apply"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Database",
+     "what": "objects changed together, or none"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Network engineer",
+     "to": "Object pages",
+     "data": "the selected objects and the new values",
+     "kind": "attiva",
+     "cite": "netbox/netbox/views/generic/bulk_views.py:936",
+     "has": "def post"
+    },
+    {
+     "from": "Object pages",
+     "to": "Database",
+     "data": "each object, in one transaction",
+     "kind": "scrive",
+     "cite": "netbox/netbox/views/generic/bulk_views.py:908",
+     "has": "obj.save()"
+    }
+   ]
+  },
+  {
+   "name": "Bulk deletion of selected objects",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Network engineer",
+    "Object pages",
+    "Database"
+   ],
+   "entries": [
+    {
+     "node": "Network engineer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Delete Selected, then the confirmation"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Database",
+     "what": "objects removed together, or none"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Network engineer",
+     "to": "Object pages",
+     "data": "the selected objects and the confirmation",
+     "kind": "attiva",
+     "cite": "netbox/netbox/views/generic/bulk_views.py:1211",
+     "has": "def post"
+    },
+    {
+     "from": "Object pages",
+     "to": "Database",
+     "data": "the removal of each object, in one transaction",
+     "kind": "scrive",
+     "cite": "netbox/netbox/views/generic/bulk_views.py:1253",
+     "has": "obj.delete()"
     }
    ]
   },
@@ -4639,6 +5109,61 @@
    ]
   },
   {
+   "name": "Object read over the REST API",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client",
+    "REST API",
+    "Database"
+   ],
+   "entries": [
+    {
+     "node": "API client",
+     "kind": "rotta",
+     "what": "GET of an object"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Database",
+     "what": "object read"
+    },
+    {
+     "node": "API client",
+     "what": "object received with its ETag"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client",
+     "to": "REST API",
+     "data": "the object to read",
+     "kind": "chiama",
+     "cite": "netbox/netbox/api/viewsets/__init__.py:77",
+     "has": "def retrieve"
+    },
+    {
+     "from": "Database",
+     "to": "REST API",
+     "data": "the object the token may see",
+     "kind": "legge",
+     "cite": "netbox/netbox/api/viewsets/__init__.py:78",
+     "has": "self.get_object()"
+    },
+    {
+     "from": "REST API",
+     "to": "API client",
+     "data": "the object and its version, in the ETag header",
+     "kind": "trasferisce",
+     "cite": "netbox/netbox/api/viewsets/__init__.py:80",
+     "has": "Response(serializer.data)"
+    }
+   ]
+  },
+  {
    "name": "Object write over the REST API",
    "area": "funzioni principali",
    "types": [
@@ -4700,6 +5225,57 @@
      "kind": "scrive",
      "cite": "netbox/core/signals.py:167",
      "has": "objectchange.save()"
+    }
+   ]
+  },
+  {
+   "name": "Refusal of an update based on an old version",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client",
+    "REST API",
+    "Database"
+   ],
+   "entries": [
+    {
+     "node": "API client",
+     "kind": "rotta",
+     "what": "PATCH or PUT with If-Match"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API client",
+     "what": "412 with the current ETag; object left as it was"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client",
+     "to": "REST API",
+     "data": "the change and the ETag the client knows",
+     "kind": "chiama",
+     "cite": "netbox/netbox/api/viewsets/__init__.py:60",
+     "has": "HTTP_IF_MATCH"
+    },
+    {
+     "from": "Database",
+     "to": "REST API",
+     "data": "the object, locked",
+     "kind": "legge",
+     "cite": "netbox/netbox/api/viewsets/__init__.py:376",
+     "has": "self.get_object_with_snapshot()"
+    },
+    {
+     "from": "REST API",
+     "to": "API client",
+     "data": "the refusal, when the versions differ",
+     "kind": "trasferisce",
+     "cite": "netbox/netbox/api/viewsets/__init__.py:69",
+     "has": "raise PreconditionFailed("
     }
    ]
   },
@@ -4773,8 +5349,8 @@
      "to": "Database",
      "data": "the objects",
      "kind": "scrive",
-     "cite": "netbox/netbox/api/viewsets/mixins.py:481",
-     "has": "def perform_bulk_create"
+     "cite": "netbox/netbox/api/viewsets/__init__.py:361",
+     "has": "serializer.save()"
     },
     {
      "from": "Background request",
@@ -4957,13 +5533,20 @@
     "API client",
     "IPAM API",
     "Prefix",
-    "IP address"
+    "IP address",
+    "IP range",
+    "VRF"
    ],
    "entries": [
     {
      "node": "API client",
      "kind": "rotta",
      "what": "POST /api/ipam/prefixes/<int:pk>/available-ips/"
+    },
+    {
+     "node": "API client",
+     "kind": "rotta",
+     "what": "POST /api/ipam/ip-ranges/<int:pk>/available-ips/"
     }
    ],
    "effects": [
@@ -4972,8 +5555,12 @@
      "what": "free addresses found"
     },
     {
+     "node": "IP range",
+     "what": "free addresses found, when asked for a range"
+    },
+    {
      "node": "IP address",
-     "what": "addresses created"
+     "what": "addresses created; 409 when they are not enough"
     }
    ],
    "arrows": [
@@ -4990,8 +5577,24 @@
      "to": "IPAM API",
      "data": "the prefix and its free addresses",
      "kind": "legge",
-     "cite": "netbox/ipam/api/views.py:454",
-     "has": "class PrefixAvailableIPAddressesView"
+     "cite": "netbox/ipam/api/views.py:418",
+     "has": "parent.iter_available_ips()"
+    },
+    {
+     "from": "IP range",
+     "to": "IPAM API",
+     "data": "the range, when the request names one",
+     "kind": "legge",
+     "cite": "netbox/ipam/api/views.py:463",
+     "has": "IPRange.objects.restrict("
+    },
+    {
+     "from": "VRF",
+     "to": "IPAM API",
+     "data": "the VRF of the parent, given to the new addresses",
+     "kind": "legge",
+     "cite": "netbox/ipam/api/views.py:436",
+     "has": "parent.vrf.pk"
     },
     {
      "from": "IPAM API",
@@ -5000,6 +5603,657 @@
      "kind": "scrive",
      "cite": "netbox/ipam/api/views.py:308",
      "has": "serializer.save()"
+    }
+   ]
+  },
+  {
+   "name": "Next available prefix allocation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client",
+    "IPAM API",
+    "Prefix"
+   ],
+   "entries": [
+    {
+     "node": "API client",
+     "kind": "rotta",
+     "what": "POST /api/ipam/prefixes/<int:pk>/available-prefixes/"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Prefix",
+     "what": "child prefixes created; 409 when the space is not enough"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client",
+     "to": "IPAM API",
+     "data": "the lengths of the wanted prefixes",
+     "kind": "chiama",
+     "cite": "netbox/ipam/api/urls.py:43",
+     "has": "available-prefixes/"
+    },
+    {
+     "from": "Prefix",
+     "to": "IPAM API",
+     "data": "the free space of the parent",
+     "kind": "legge",
+     "cite": "netbox/ipam/api/views.py:366",
+     "has": "parent.get_available_prefixes()"
+    },
+    {
+     "from": "IPAM API",
+     "to": "Prefix",
+     "data": "the allocated prefixes",
+     "kind": "scrive",
+     "cite": "netbox/ipam/api/views.py:308",
+     "has": "serializer.save()"
+    }
+   ]
+  },
+  {
+   "name": "Next available VLAN allocation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client",
+    "IPAM API",
+    "VLAN"
+   ],
+   "entries": [
+    {
+     "node": "API client",
+     "kind": "rotta",
+     "what": "POST /api/ipam/vlan-groups/<int:pk>/available-vlans/"
+    }
+   ],
+   "effects": [
+    {
+     "node": "VLAN",
+     "what": "VLANs created; 409 when the numbers are not enough"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client",
+     "to": "IPAM API",
+     "data": "the names of the wanted VLANs",
+     "kind": "chiama",
+     "cite": "netbox/ipam/api/urls.py:53",
+     "has": "available-vlans/"
+    },
+    {
+     "from": "VLAN",
+     "to": "IPAM API",
+     "data": "the free numbers of the group",
+     "kind": "legge",
+     "cite": "netbox/ipam/api/views.py:476",
+     "has": "parent.get_available_vids()"
+    },
+    {
+     "from": "IPAM API",
+     "to": "VLAN",
+     "data": "the allocated VLANs",
+     "kind": "scrive",
+     "cite": "netbox/ipam/api/views.py:308",
+     "has": "serializer.save()"
+    }
+   ]
+  },
+  {
+   "name": "Next available ASN allocation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client",
+    "IPAM API",
+    "ASN"
+   ],
+   "entries": [
+    {
+     "node": "API client",
+     "kind": "rotta",
+     "what": "POST /api/ipam/asn-ranges/<int:pk>/available-asns/"
+    }
+   ],
+   "effects": [
+    {
+     "node": "ASN",
+     "what": "ASNs created; 409 when the numbers are not enough"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client",
+     "to": "IPAM API",
+     "data": "the wanted ASNs",
+     "kind": "chiama",
+     "cite": "netbox/ipam/api/urls.py:33",
+     "has": "available-asns/"
+    },
+    {
+     "from": "ASN",
+     "to": "IPAM API",
+     "data": "the free numbers of the range",
+     "kind": "legge",
+     "cite": "netbox/ipam/api/views.py:326",
+     "has": "parent.get_available_asns()"
+    },
+    {
+     "from": "IPAM API",
+     "to": "ASN",
+     "data": "the allocated ASNs",
+     "kind": "scrive",
+     "cite": "netbox/ipam/api/views.py:308",
+     "has": "serializer.save()"
+    }
+   ]
+  },
+  {
+   "name": "Assignment of an existing IP address",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Network engineer",
+    "IPAM",
+    "IP address"
+   ],
+   "entries": [
+    {
+     "node": "Network engineer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Assign IP on the form opened from an interface"
+    }
+   ],
+   "effects": [
+    {
+     "node": "IP address",
+     "what": "address tied to the interface"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Network engineer",
+     "to": "IPAM",
+     "data": "the search of the address",
+     "kind": "attiva",
+     "cite": "netbox/templates/ipam/inc/ipaddress_edit_header.html:12",
+     "has": "ipam:ipaddress_assign"
+    },
+    {
+     "from": "IP address",
+     "to": "IPAM",
+     "data": "the first hundred matches",
+     "kind": "legge",
+     "cite": "netbox/ipam/views.py:1266",
+     "has": "IPAddressFilterSet(request.POST"
+    },
+    {
+     "from": "IPAM",
+     "to": "IP address",
+     "data": "the chosen address with its interface",
+     "kind": "scrive",
+     "cite": "netbox/netbox/views/generic/object_views.py:305",
+     "has": "form.save()"
+    }
+   ]
+  },
+  {
+   "name": "Primary address cleared by a deletion",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "IP address",
+    "Device",
+    "Virtual machine"
+   ],
+   "entries": [
+    {
+     "node": "IP address",
+     "kind": "cambio di un dato",
+     "what": "an address is deleted"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Device",
+     "what": "primary address removed"
+    },
+    {
+     "node": "Virtual machine",
+     "what": "primary address removed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "IP address",
+     "to": "Device",
+     "data": "the removal of the primary address",
+     "kind": "scrive",
+     "cite": "netbox/ipam/signals.py:64",
+     "has": "device.save()"
+    },
+    {
+     "from": "IP address",
+     "to": "Virtual machine",
+     "data": "the removal of the primary address",
+     "kind": "scrive",
+     "cite": "netbox/ipam/signals.py:68",
+     "has": "virtualmachine.save()"
+    }
+   ]
+  },
+  {
+   "name": "Device creation with its components",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Network engineer",
+    "Devices",
+    "Device",
+    "Device type",
+    "Device component"
+   ],
+   "entries": [
+    {
+     "node": "Network engineer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Create on the form of a device"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Device",
+     "what": "device saved"
+    },
+    {
+     "node": "Device component",
+     "what": "ports, interfaces and bays of the type created"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Network engineer",
+     "to": "Devices",
+     "data": "the name, the type, the role and the place",
+     "kind": "attiva",
+     "cite": "netbox/dcim/views.py:3038",
+     "has": "class DeviceEditView"
+    },
+    {
+     "from": "Devices",
+     "to": "Device",
+     "data": "the device",
+     "kind": "scrive",
+     "cite": "netbox/netbox/views/generic/object_views.py:305",
+     "has": "form.save()"
+    },
+    {
+     "from": "Device type",
+     "to": "Device",
+     "data": "the component templates of the type",
+     "kind": "legge",
+     "cite": "netbox/dcim/models/devices.py:1160",
+     "has": "self.device_type.interfacetemplates.all()"
+    },
+    {
+     "from": "Device",
+     "to": "Device component",
+     "data": "one component for each template",
+     "kind": "scrive",
+     "cite": "netbox/dcim/models/devices.py:1099",
+     "has": "bulk_create(components)"
+    }
+   ]
+  },
+  {
+   "name": "Module installation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Network engineer",
+    "Devices",
+    "Module",
+    "Device component"
+   ],
+   "entries": [
+    {
+     "node": "Network engineer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Create on the form of a module"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Module",
+     "what": "module saved"
+    },
+    {
+     "node": "Device component",
+     "what": "components of the module created or taken over"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Network engineer",
+     "to": "Devices",
+     "data": "the bay, the type of module and the choices on components",
+     "kind": "attiva",
+     "cite": "netbox/dcim/views.py:3384",
+     "has": "class ModuleEditView"
+    },
+    {
+     "from": "Devices",
+     "to": "Module",
+     "data": "the module",
+     "kind": "scrive",
+     "cite": "netbox/netbox/views/generic/object_views.py:305",
+     "has": "form.save()"
+    },
+    {
+     "from": "Module",
+     "to": "Device component",
+     "data": "the components of the type of module",
+     "kind": "scrive",
+     "cite": "netbox/dcim/models/modules.py:598",
+     "has": "bulk_create(create_instances)"
+    }
+   ]
+  },
+  {
+   "name": "Device type import",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Network engineer",
+    "Device types",
+    "Device type"
+   ],
+   "entries": [
+    {
+     "node": "Network engineer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Import on the list of device types"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Device type",
+     "what": "type and component templates created"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Network engineer",
+     "to": "Device types",
+     "data": "the definition in YAML, JSON or CSV",
+     "kind": "attiva",
+     "cite": "netbox/dcim/views.py:1682",
+     "has": "class DeviceTypeImportView"
+    },
+    {
+     "from": "Device types",
+     "to": "Device type",
+     "data": "the templates of the components, with the type",
+     "kind": "scrive",
+     "cite": "netbox/netbox/views/generic/bulk_views.py:561",
+     "has": "f.save()"
+    }
+   ]
+  },
+  {
+   "name": "Interfaces added to several devices",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Network engineer",
+    "Devices",
+    "Device component"
+   ],
+   "entries": [
+    {
+     "node": "Network engineer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Interfaces under Add Components on the list of devices"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Device component",
+     "what": "interfaces created on each device"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Network engineer",
+     "to": "Devices",
+     "data": "the devices and the pattern of the names",
+     "kind": "attiva",
+     "cite": "netbox/templates/dcim/buttons/bulk_add_components.html:51",
+     "has": "dcim:device_bulk_add_interface"
+    },
+    {
+     "from": "Devices",
+     "to": "Device component",
+     "data": "one interface for each name and device",
+     "kind": "scrive",
+     "cite": "netbox/netbox/views/generic/bulk_views.py:1404",
+     "has": "component_form.save()"
+    }
+   ]
+  },
+  {
+   "name": "Site change of a location",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Network engineer",
+    "Sites and locations",
+    "Location",
+    "Rack",
+    "Device",
+    "Power feed"
+   ],
+   "entries": [
+    {
+     "node": "Network engineer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Save on the form of a location"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Rack",
+     "what": "site updated"
+    },
+    {
+     "node": "Device",
+     "what": "site updated"
+    },
+    {
+     "node": "Power feed",
+     "what": "site of the power panels updated"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Network engineer",
+     "to": "Sites and locations",
+     "data": "the new site of the location",
+     "kind": "attiva",
+     "cite": "netbox/dcim/views.py:775",
+     "has": "class LocationEditView"
+    },
+    {
+     "from": "Sites and locations",
+     "to": "Location",
+     "data": "the location",
+     "kind": "scrive",
+     "cite": "netbox/netbox/views/generic/object_views.py:305",
+     "has": "form.save()"
+    },
+    {
+     "from": "Location",
+     "to": "Rack",
+     "data": "the site of the racks it holds",
+     "kind": "scrive",
+     "cite": "netbox/dcim/signals.py:190",
+     "has": "Rack.objects.using(using)"
+    },
+    {
+     "from": "Location",
+     "to": "Device",
+     "data": "the site of the devices it holds",
+     "kind": "scrive",
+     "cite": "netbox/dcim/signals.py:191",
+     "has": "Device.objects.using(using)"
+    },
+    {
+     "from": "Location",
+     "to": "Power feed",
+     "data": "the site of the power panels it holds",
+     "kind": "scrive",
+     "cite": "netbox/dcim/signals.py:192",
+     "has": "PowerPanel.objects.using(using)"
+    }
+   ]
+  },
+  {
+   "name": "Site change of a rack",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Network engineer",
+    "Racks",
+    "Rack",
+    "Device"
+   ],
+   "entries": [
+    {
+     "node": "Network engineer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Save on the form of a rack"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Rack",
+     "what": "site and location saved"
+    },
+    {
+     "node": "Device",
+     "what": "site and location updated"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Network engineer",
+     "to": "Racks",
+     "data": "the new site or location of the rack",
+     "kind": "attiva",
+     "cite": "netbox/dcim/views.py:1231",
+     "has": "class RackEditView"
+    },
+    {
+     "from": "Racks",
+     "to": "Rack",
+     "data": "the rack",
+     "kind": "scrive",
+     "cite": "netbox/netbox/views/generic/object_views.py:305",
+     "has": "form.save()"
+    },
+    {
+     "from": "Rack",
+     "to": "Device",
+     "data": "the site and the location of the devices it holds",
+     "kind": "scrive",
+     "cite": "netbox/dcim/signals.py:219",
+     "has": "filter(rack=instance)"
+    }
+   ]
+  },
+  {
+   "name": "Prefix hierarchy update",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Network engineer",
+    "IPAM",
+    "Prefix"
+   ],
+   "entries": [
+    {
+     "node": "Network engineer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Create or Save on the form of a prefix"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Prefix",
+     "what": "depth and number of children recomputed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Network engineer",
+     "to": "IPAM",
+     "data": "the prefix and its VRF",
+     "kind": "attiva",
+     "cite": "netbox/ipam/views.py:967",
+     "has": "class PrefixEditView"
+    },
+    {
+     "from": "IPAM",
+     "to": "Prefix",
+     "data": "the prefix",
+     "kind": "scrive",
+     "cite": "netbox/netbox/views/generic/object_views.py:305",
+     "has": "form.save()"
+    },
+    {
+     "from": "Prefix",
+     "to": "Prefix",
+     "data": "the number of children of the prefixes around it",
+     "kind": "trasforma",
+     "cite": "netbox/ipam/signals.py:17",
+     "has": "['_children']"
+    },
+    {
+     "from": "Prefix",
+     "to": "Prefix",
+     "data": "the depth of the prefixes inside it",
+     "kind": "trasforma",
+     "cite": "netbox/ipam/signals.py:27",
+     "has": "['_depth']"
     }
    ]
   },
@@ -5131,6 +6385,478 @@
      "kind": "scrive",
      "cite": "netbox/dcim/signals.py:296",
      "has": "is_active=False"
+    }
+   ]
+  },
+  {
+   "name": "Cable removal",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Network engineer",
+    "Connections",
+    "Cable",
+    "Cable path tracing",
+    "Cable path"
+   ],
+   "entries": [
+    {
+     "node": "Network engineer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Delete on the page of a cable"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Cable",
+     "what": "cable removed"
+    },
+    {
+     "node": "Cable path",
+     "what": "paths retraced without the cable"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Network engineer",
+     "to": "Connections",
+     "data": "the confirmation",
+     "kind": "attiva",
+     "cite": "netbox/dcim/views.py:5079",
+     "has": "class CableDeleteView"
+    },
+    {
+     "from": "Connections",
+     "to": "Cable",
+     "data": "the removal of the cable",
+     "kind": "scrive",
+     "cite": "netbox/netbox/views/generic/object_views.py:497",
+     "has": "obj.delete()"
+    },
+    {
+     "from": "Cable",
+     "to": "Cable path tracing",
+     "data": "the removed cable, through a signal",
+     "kind": "attiva",
+     "cite": "netbox/dcim/signals.py:301",
+     "has": "post_delete, sender=Cable"
+    },
+    {
+     "from": "Cable path tracing",
+     "to": "Cable path",
+     "data": "the new path, or its removal",
+     "kind": "scrive",
+     "cite": "netbox/dcim/signals.py:307",
+     "has": "cablepath.retrace()"
+    }
+   ]
+  },
+  {
+   "name": "Circuit termination change",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Network engineer",
+    "Circuits",
+    "Circuit",
+    "Cable path tracing",
+    "Cable path"
+   ],
+   "entries": [
+    {
+     "node": "Network engineer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Create or Save on the form of a circuit termination"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Circuit",
+     "what": "termination saved"
+    },
+    {
+     "node": "Cable path",
+     "what": "paths through the other end rebuilt"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Network engineer",
+     "to": "Circuits",
+     "data": "the circuit, the side and the place",
+     "kind": "attiva",
+     "cite": "netbox/circuits/views.py:542",
+     "has": "class CircuitTerminationEditView"
+    },
+    {
+     "from": "Circuits",
+     "to": "Circuit",
+     "data": "the termination",
+     "kind": "scrive",
+     "cite": "netbox/netbox/views/generic/object_views.py:305",
+     "has": "form.save()"
+    },
+    {
+     "from": "Circuit",
+     "to": "Cable path tracing",
+     "data": "the termination at the other end, through a signal",
+     "kind": "attiva",
+     "cite": "netbox/circuits/signals.py:17",
+     "has": "rebuild_paths([peer_termination])"
+    },
+    {
+     "from": "Cable path tracing",
+     "to": "Cable path",
+     "data": "the paths that cross it",
+     "kind": "legge",
+     "cite": "netbox/dcim/utils.py:377",
+     "has": "CablePath.objects.filter(_nodes__overlap"
+    },
+    {
+     "from": "Cable path tracing",
+     "to": "Cable path",
+     "data": "the paths, deleted and traced again",
+     "kind": "scrive",
+     "cite": "netbox/dcim/utils.py:413",
+     "has": "create_cablepaths(origins)"
+    }
+   ]
+  },
+  {
+   "name": "Wireless link creation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Network engineer",
+    "Wireless",
+    "Wireless link",
+    "Device component",
+    "Cable path tracing",
+    "Cable path"
+   ],
+   "entries": [
+    {
+     "node": "Network engineer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Create on the form of a wireless link"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Wireless link",
+     "what": "link saved"
+    },
+    {
+     "node": "Device component",
+     "what": "both interfaces refer to the link"
+    },
+    {
+     "node": "Cable path",
+     "what": "path traced from each interface"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Network engineer",
+     "to": "Wireless",
+     "data": "the two interfaces and the link settings",
+     "kind": "attiva",
+     "cite": "netbox/wireless/views.py:247",
+     "has": "class WirelessLinkEditView"
+    },
+    {
+     "from": "Wireless",
+     "to": "Wireless link",
+     "data": "the link",
+     "kind": "scrive",
+     "cite": "netbox/netbox/views/generic/object_views.py:305",
+     "has": "form.save()"
+    },
+    {
+     "from": "Wireless link",
+     "to": "Device component",
+     "data": "the reference on both interfaces",
+     "kind": "scrive",
+     "cite": "netbox/wireless/signals.py:34",
+     "has": "instance.interface_a.save()"
+    },
+    {
+     "from": "Wireless link",
+     "to": "Cable path tracing",
+     "data": "the two interfaces",
+     "kind": "chiama",
+     "cite": "netbox/wireless/signals.py:49",
+     "has": "create_cablepaths([interface])"
+    },
+    {
+     "from": "Cable path tracing",
+     "to": "Cable path",
+     "data": "the path from each interface",
+     "kind": "scrive",
+     "cite": "netbox/dcim/utils.py:262",
+     "has": "path.save()"
+    }
+   ]
+  },
+  {
+   "name": "Contact assignment",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Network engineer",
+    "Tenancy",
+    "Contact"
+   ],
+   "entries": [
+    {
+     "node": "Network engineer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Add a contact on the Contacts tab of an object"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Contact",
+     "what": "contact assigned to the object, with a role and a priority"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Network engineer",
+     "to": "Tenancy",
+     "data": "the object and the contact",
+     "kind": "attiva",
+     "cite": "netbox/templates/tenancy/object_contacts.html:7",
+     "has": "tenancy:contactassignment_add"
+    },
+    {
+     "from": "Tenancy",
+     "to": "Contact",
+     "data": "the assignment",
+     "kind": "scrive",
+     "cite": "netbox/netbox/views/generic/object_views.py:305",
+     "has": "form.save()"
+    }
+   ]
+  },
+  {
+   "name": "Devices added to a cluster",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Network engineer",
+    "Virtualization",
+    "Cluster",
+    "Device"
+   ],
+   "entries": [
+    {
+     "node": "Network engineer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Assign Device on the page of a cluster"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Device",
+     "what": "device tied to the cluster"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Network engineer",
+     "to": "Virtualization",
+     "data": "the devices to add",
+     "kind": "attiva",
+     "cite": "netbox/templates/virtualization/cluster/base.html:15",
+     "has": "virtualization:cluster_add_devices"
+    },
+    {
+     "from": "Cluster",
+     "to": "Virtualization",
+     "data": "the cluster",
+     "kind": "legge",
+     "cite": "netbox/virtualization/views.py:368",
+     "has": "get_object_or_404(self.queryset, pk=pk)"
+    },
+    {
+     "from": "Virtualization",
+     "to": "Device",
+     "data": "the cluster of each device",
+     "kind": "scrive",
+     "cite": "netbox/virtualization/views.py:380",
+     "has": "device.save()"
+    }
+   ]
+  },
+  {
+   "name": "Site of a cluster passed to its virtual machines",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Cluster",
+    "Virtual machine"
+   ],
+   "entries": [
+    {
+     "node": "Cluster",
+     "kind": "cambio di un dato",
+     "what": "a cluster with a site is saved"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Virtual machine",
+     "what": "site updated"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Cluster",
+     "to": "Virtual machine",
+     "data": "the site of the cluster",
+     "kind": "scrive",
+     "cite": "netbox/virtualization/signals.py:27",
+     "has": "VirtualMachine.objects.using(using).filter(cluster=instance)"
+    }
+   ]
+  },
+  {
+   "name": "Disk total of a virtual machine",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Virtual machine"
+   ],
+   "entries": [
+    {
+     "node": "Virtual machine",
+     "kind": "cambio di un dato",
+     "what": "a virtual disk is saved or deleted"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Virtual machine",
+     "what": "total size of the disks recomputed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Virtual machine",
+     "to": "Virtual machine",
+     "data": "the sizes of its virtual disks into the total",
+     "kind": "trasforma",
+     "cite": "netbox/virtualization/signals.py:16",
+     "has": "VirtualMachine.objects.using(using)"
+    }
+   ]
+  },
+  {
+   "name": "Tunnel creation with its terminations",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Network engineer",
+    "VPN",
+    "Tunnel"
+   ],
+   "entries": [
+    {
+     "node": "Network engineer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Create on the form of a tunnel"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Tunnel",
+     "what": "tunnel and up to two terminations saved"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Network engineer",
+     "to": "VPN",
+     "data": "the tunnel, its settings and its ends",
+     "kind": "attiva",
+     "cite": "netbox/vpn/views.py:155",
+     "has": "forms.TunnelCreateForm"
+    },
+    {
+     "from": "VPN",
+     "to": "Tunnel",
+     "data": "the tunnel and its terminations",
+     "kind": "scrive",
+     "cite": "netbox/vpn/forms/model_forms.py:218",
+     "has": "TunnelTermination.objects.create("
+    }
+   ]
+  },
+  {
+   "name": "Choice search in a form",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Network engineer",
+    "Front-end bundle",
+    "REST API"
+   ],
+   "entries": [
+    {
+     "node": "Network engineer",
+     "kind": "controllo dell'interfaccia",
+     "what": "typing in a selection field"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Front-end bundle",
+     "what": "matching objects offered"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Network engineer",
+     "to": "Front-end bundle",
+     "data": "the text to search",
+     "kind": "attiva",
+     "cite": "netbox/project-static/src/select/classes/dynamicTomSelect.ts:132",
+     "has": "self.getRequestUrl(value)"
+    },
+    {
+     "from": "Front-end bundle",
+     "to": "REST API",
+     "data": "the text and the filters of the field",
+     "kind": "chiama",
+     "cite": "netbox/project-static/src/select/classes/dynamicTomSelect.ts:142",
+     "has": "fetch(url)"
+    },
+    {
+     "from": "REST API",
+     "to": "Front-end bundle",
+     "data": "the matching objects",
+     "kind": "trasferisce",
+     "cite": "netbox/project-static/src/select/classes/dynamicTomSelect.ts:145",
+     "has": "apiData.results"
     }
    ]
   },
@@ -5272,7 +6998,8 @@
     "Network engineer",
     "Provisioning",
     "Config context",
-    "Config template"
+    "Config template",
+    "Device"
    ],
    "entries": [
     {
@@ -5283,8 +7010,12 @@
    ],
    "effects": [
     {
+     "node": "Device",
+     "what": "merged context read from its copy"
+    },
+    {
      "node": "Config context",
-     "what": "context read"
+     "what": "contexts merged on the spot when there is no copy"
     },
     {
      "node": "Config template",
@@ -5301,12 +7032,20 @@
      "has": "class DeviceRenderConfigView"
     },
     {
+     "from": "Device",
+     "to": "Provisioning",
+     "data": "the merged context, from the copy kept on the device",
+     "kind": "legge",
+     "cite": "netbox/extras/models/configs.py:377",
+     "has": "_config_context_data"
+    },
+    {
      "from": "Config context",
      "to": "Provisioning",
-     "data": "the merged context",
+     "data": "the contexts that apply, merged when the device has no copy",
      "kind": "legge",
-     "cite": "netbox/extras/views.py:1309",
-     "has": "get_config_context()"
+     "cite": "netbox/extras/models/configs.py:392",
+     "has": "ConfigContext.objects.get_for_object("
     },
     {
      "from": "Config template",
@@ -5328,7 +7067,8 @@
     "API client",
     "DCIM API",
     "Config template",
-    "Config context"
+    "Config context",
+    "Device"
    ],
    "entries": [
     {
@@ -5343,8 +7083,12 @@
      "what": "template read"
     },
     {
+     "node": "Device",
+     "what": "merged context read from its copy"
+    },
+    {
      "node": "Config context",
-     "what": "context read"
+     "what": "contexts merged on the spot when there is no copy"
     },
     {
      "node": "API client",
@@ -5369,15 +7113,87 @@
      "has": "get_config_template()"
     },
     {
+     "from": "Device",
+     "to": "DCIM API",
+     "data": "the merged context, from the copy kept on the device",
+     "kind": "legge",
+     "cite": "netbox/extras/models/configs.py:377",
+     "has": "_config_context_data"
+    },
+    {
      "from": "Config context",
      "to": "DCIM API",
-     "data": "the merged context",
+     "data": "the contexts that apply, merged when the device has no copy",
      "kind": "legge",
-     "cite": "netbox/extras/api/mixins.py:144",
-     "has": "get_config_context()"
+     "cite": "netbox/extras/models/configs.py:392",
+     "has": "ConfigContext.objects.get_for_object("
     },
     {
      "from": "DCIM API",
+     "to": "API client",
+     "data": "the rendered configuration",
+     "kind": "trasferisce",
+     "cite": "netbox/extras/api/mixins.py:148",
+     "has": "render_configtemplate("
+    }
+   ]
+  },
+  {
+   "name": "Virtual machine configuration rendering over the API",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client",
+    "Virtualization API",
+    "Config template",
+    "Virtual machine"
+   ],
+   "entries": [
+    {
+     "node": "API client",
+     "kind": "rotta",
+     "what": "POST /api/virtualization/virtual-machines/<int:pk>/render-config/"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Virtual machine",
+     "what": "merged context read from its copy"
+    },
+    {
+     "node": "API client",
+     "what": "configuration received"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client",
+     "to": "Virtualization API",
+     "data": "the virtual machine and extra data",
+     "kind": "chiama",
+     "cite": "netbox/virtualization/api/views.py:66",
+     "has": "RenderConfigMixin"
+    },
+    {
+     "from": "Config template",
+     "to": "Virtualization API",
+     "data": "the template of the virtual machine",
+     "kind": "legge",
+     "cite": "netbox/extras/api/mixins.py:137",
+     "has": "get_config_template()"
+    },
+    {
+     "from": "Virtual machine",
+     "to": "Virtualization API",
+     "data": "the merged context, from the copy kept on the virtual machine",
+     "kind": "legge",
+     "cite": "netbox/extras/models/configs.py:377",
+     "has": "_config_context_data"
+    },
+    {
+     "from": "Virtualization API",
      "to": "API client",
      "data": "the rendered configuration",
      "kind": "trasferisce",
@@ -5582,7 +7398,8 @@
    "nodes": [
     "Network engineer",
     "Object pages",
-    "Export template"
+    "Export template",
+    "Database"
    ],
    "entries": [
     {
@@ -5593,7 +7410,15 @@
    ],
    "effects": [
     {
+     "node": "Database",
+     "what": "objects read"
+    },
+    {
      "node": "Export template",
+     "what": "template applied, when one is chosen"
+    },
+    {
+     "node": "Object pages",
      "what": "file downloaded; CSV or YAML without a template"
     }
    ],
@@ -5605,6 +7430,14 @@
      "kind": "attiva",
      "cite": "netbox/netbox/views/generic/bulk_views.py:210",
      "has": "'export' in request.GET"
+    },
+    {
+     "from": "Database",
+     "to": "Object pages",
+     "data": "the objects that pass the filters of the list",
+     "kind": "legge",
+     "cite": "netbox/netbox/views/generic/bulk_views.py:204",
+     "has": "self.filterset(request.GET"
     },
     {
      "from": "Export template",
@@ -5858,6 +7691,14 @@
      "has": "HomeView"
     },
     {
+     "from": "Application cache",
+     "to": "Home",
+     "data": "the entries still kept, which avoid the request",
+     "kind": "legge",
+     "cite": "netbox/extras/dashboard/widgets.py:374",
+     "has": "cache.get(self.cache_key)"
+    },
+    {
      "from": "Home",
      "to": "RSS feed",
      "data": "the address of the feed",
@@ -6100,6 +7941,79 @@
    ]
   },
   {
+   "name": "Data source synchronization from the command line",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Administrator",
+    "Command line",
+    "Data source",
+    "Data source backends",
+    "Data file"
+   ],
+   "entries": [
+    {
+     "node": "Administrator",
+     "kind": "comando",
+     "what": "manage.py syncdatasource"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Data file",
+     "what": "files updated"
+    },
+    {
+     "node": "Data source",
+     "what": "marked as failed on an error"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Command line",
+     "data": "the names of the sources, or all of them",
+     "kind": "attiva",
+     "cite": "netbox/core/management/commands/syncdatasource.py:17",
+     "has": "def handle"
+    },
+    {
+     "from": "Data source",
+     "to": "Command line",
+     "data": "the sources to synchronize",
+     "kind": "legge",
+     "cite": "netbox/core/management/commands/syncdatasource.py:23",
+     "has": "DataSource.objects.filter("
+    },
+    {
+     "from": "Command line",
+     "to": "Data source backends",
+     "data": "the synchronization, without the queue",
+     "kind": "chiama",
+     "cite": "netbox/core/management/commands/syncdatasource.py:38",
+     "has": "datasource.sync()"
+    },
+    {
+     "from": "Data source backends",
+     "to": "Data file",
+     "data": "the new, changed and deleted files",
+     "kind": "scrive",
+     "cite": "netbox/core/models/data.py:252",
+     "has": "bulk_create(new_datafiles"
+    },
+    {
+     "from": "Command line",
+     "to": "Data source",
+     "data": "the failed status, on an error",
+     "kind": "scrive",
+     "cite": "netbox/core/management/commands/syncdatasource.py:42",
+     "has": "DataSourceStatusChoices.FAILED"
+    }
+   ]
+  },
+  {
    "name": "Update of the objects that follow a data file",
    "area": "integrazioni esterne",
    "types": [
@@ -6161,6 +8075,58 @@
      "kind": "scrive",
      "cite": "netbox/core/models/files.py:90",
      "has": "storage.open("
+    }
+   ]
+  },
+  {
+   "name": "Template update from its data file on request",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Network engineer",
+    "Object pages",
+    "Data file",
+    "Config template"
+   ],
+   "entries": [
+    {
+     "node": "Network engineer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Sync in the warning that the data file is newer"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Config template",
+     "what": "content taken from the file"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Network engineer",
+     "to": "Object pages",
+     "data": "the object to update",
+     "kind": "attiva",
+     "cite": "netbox/templates/inc/sync_warning.html:14",
+     "has": "{% sync_button object %}"
+    },
+    {
+     "from": "Data file",
+     "to": "Object pages",
+     "data": "the content of the file",
+     "kind": "legge",
+     "cite": "netbox/extras/models/configs.py:473",
+     "has": "self.data_file.data"
+    },
+    {
+     "from": "Object pages",
+     "to": "Config template",
+     "data": "the new content",
+     "kind": "scrive",
+     "cite": "netbox/netbox/views/generic/feature_views.py:233",
+     "has": "obj.sync(save=True)"
     }
    ]
   },
@@ -6245,6 +8211,69 @@
      "from": "Webhook delivery",
      "to": "Webhook receiver",
      "data": "the signed request",
+     "kind": "chiama",
+     "cite": "netbox/extras/webhooks.py:139",
+     "has": "session.send("
+    }
+   ]
+  },
+  {
+   "name": "Webhook retry after a failed answer",
+   "area": "integrazioni esterne",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Webhook receiver",
+    "Webhook delivery",
+    "Task queues"
+   ],
+   "entries": [
+    {
+     "node": "Webhook receiver",
+     "kind": "messaggio",
+     "what": "an answer outside 200-299, when RQ_RETRY_MAX is above zero"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Task queues",
+     "what": "task marked as failed and queued again"
+    },
+    {
+     "node": "Webhook receiver",
+     "what": "request received again"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Webhook receiver",
+     "to": "Webhook delivery",
+     "data": "the status of the answer",
+     "kind": "trasferisce",
+     "cite": "netbox/extras/webhooks.py:144",
+     "has": "response.status_code"
+    },
+    {
+     "from": "Webhook delivery",
+     "to": "Task queues",
+     "data": "the failure of the task",
+     "kind": "trasferisce",
+     "cite": "netbox/extras/webhooks.py:148",
+     "has": "raise requests.exceptions.RequestException"
+    },
+    {
+     "from": "Task queues",
+     "to": "Webhook delivery",
+     "data": "the task again, within the allowed attempts",
+     "kind": "attiva",
+     "cite": "netbox/extras/event_rules.py:46",
+     "has": "get_rq_retry()"
+    },
+    {
+     "from": "Webhook delivery",
+     "to": "Webhook receiver",
+     "data": "the request again",
      "kind": "chiama",
      "cite": "netbox/extras/webhooks.py:139",
      "has": "session.send("
@@ -6485,6 +8514,62 @@
    ]
   },
   {
+   "name": "Script upload over the API",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client",
+    "Extras API",
+    "Scripts folder",
+    "Script module"
+   ],
+   "entries": [
+    {
+     "node": "API client",
+     "kind": "rotta",
+     "what": "POST /api/extras/scripts/upload/"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Scripts folder",
+     "what": "file stored, or removed when the module cannot be saved"
+    },
+    {
+     "node": "Script module",
+     "what": "module registered"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client",
+     "to": "Extras API",
+     "data": "the Python file",
+     "kind": "chiama",
+     "cite": "netbox/extras/api/urls.py:28",
+     "has": "scripts/upload"
+    },
+    {
+     "from": "Extras API",
+     "to": "Scripts folder",
+     "data": "the validated file",
+     "kind": "scrive",
+     "cite": "netbox/extras/api/serializers_/scripts.py:75",
+     "has": "storage.save(file.name, file)"
+    },
+    {
+     "from": "Extras API",
+     "to": "Script module",
+     "data": "the module",
+     "kind": "scrive",
+     "cite": "netbox/extras/api/serializers_/scripts.py:78",
+     "has": "super().create(validated_data)"
+    }
+   ]
+  },
+  {
    "name": "Script run",
    "area": "funzioni principali",
    "types": [
@@ -6598,6 +8683,88 @@
      "kind": "legge",
      "cite": "netbox/extras/models/mixins.py:41",
      "has": "storages[\"scripts\"].open("
+    },
+    {
+     "from": "Script execution",
+     "to": "Database",
+     "data": "what the script changes, when committed",
+     "kind": "scrive",
+     "cite": "netbox/extras/jobs.py:324",
+     "has": "script.run(data, commit)"
+    },
+    {
+     "from": "Script execution",
+     "to": "Job",
+     "data": "the log and the output",
+     "kind": "scrive",
+     "cite": "netbox/extras/jobs.py:366",
+     "has": "script.get_job_data()"
+    },
+    {
+     "from": "Job",
+     "to": "Scripts",
+     "data": "the log and the output of the run",
+     "kind": "legge",
+     "cite": "netbox/extras/views.py:1899",
+     "has": "kwargs.get('job_pk')"
+    }
+   ]
+  },
+  {
+   "name": "Script run from the command line",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Administrator",
+    "Command line",
+    "Script module",
+    "Script execution",
+    "Database",
+    "Job"
+   ],
+   "entries": [
+    {
+     "node": "Administrator",
+     "kind": "comando",
+     "what": "manage.py runscript"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Database",
+     "what": "changes of the script, when committed"
+    },
+    {
+     "node": "Job",
+     "what": "log and output kept"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Command line",
+     "data": "the script, its data and the user",
+     "kind": "attiva",
+     "cite": "netbox/extras/management/commands/runscript.py:30",
+     "has": "def handle"
+    },
+    {
+     "from": "Script module",
+     "to": "Command line",
+     "data": "the script",
+     "kind": "legge",
+     "cite": "netbox/extras/management/commands/runscript.py:42",
+     "has": "get_module_and_script("
+    },
+    {
+     "from": "Command line",
+     "to": "Script execution",
+     "data": "the run at once, without the queue",
+     "kind": "chiama",
+     "cite": "netbox/extras/management/commands/runscript.py:93",
+     "has": "ScriptJob.enqueue("
     },
     {
      "from": "Script execution",
@@ -6741,6 +8908,234 @@
    ]
   },
   {
+   "name": "Object permission grant",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Administrator",
+    "Users and permissions",
+    "Object permission"
+   ],
+   "entries": [
+    {
+     "node": "Administrator",
+     "kind": "controllo dell'interfaccia",
+     "what": "Create or Save on the form of a permission"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Object permission",
+     "what": "permission given to users and groups"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Users and permissions",
+     "data": "the object types, the actions, the constraints and who gets them",
+     "kind": "attiva",
+     "cite": "netbox/users/views.py:326",
+     "has": "class ObjectPermissionEditView"
+    },
+    {
+     "from": "Users and permissions",
+     "to": "Object permission",
+     "data": "the permission",
+     "kind": "scrive",
+     "cite": "netbox/netbox/views/generic/object_views.py:305",
+     "has": "form.save()"
+    }
+   ]
+  },
+  {
+   "name": "User creation",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Administrator",
+    "Users and permissions",
+    "User"
+   ],
+   "entries": [
+    {
+     "node": "Administrator",
+     "kind": "controllo dell'interfaccia",
+     "what": "Create on the form of a user"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User",
+     "what": "account created"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Users and permissions",
+     "data": "the name, the password and the groups",
+     "kind": "attiva",
+     "cite": "netbox/users/views.py:177",
+     "has": "class UserEditView"
+    },
+    {
+     "from": "Users and permissions",
+     "to": "User",
+     "data": "the account",
+     "kind": "scrive",
+     "cite": "netbox/netbox/views/generic/object_views.py:305",
+     "has": "form.save()"
+    }
+   ]
+  },
+  {
+   "name": "Event rule definition",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Administrator",
+    "Operations",
+    "Event rule"
+   ],
+   "entries": [
+    {
+     "node": "Administrator",
+     "kind": "controllo dell'interfaccia",
+     "what": "Create or Save on the form of an event rule"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Event rule",
+     "what": "rule in force"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Operations",
+     "data": "the object types, the events, the conditions and the action",
+     "kind": "attiva",
+     "cite": "netbox/extras/views.py:860",
+     "has": "class EventRuleEditView"
+    },
+    {
+     "from": "Operations",
+     "to": "Event rule",
+     "data": "the rule",
+     "kind": "scrive",
+     "cite": "netbox/netbox/views/generic/object_views.py:305",
+     "has": "form.save()"
+    }
+   ]
+  },
+  {
+   "name": "Change log display",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Administrator",
+    "Operations",
+    "Object change"
+   ],
+   "entries": [
+    {
+     "node": "Administrator",
+     "kind": "controllo dell'interfaccia",
+     "what": "Change Log in the menu"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Object change",
+     "what": "changes listed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Operations",
+     "data": "the filters of the log",
+     "kind": "attiva",
+     "cite": "netbox/netbox/navigation/menu.py:427",
+     "has": "_('Change Log')"
+    },
+    {
+     "from": "Object change",
+     "to": "Operations",
+     "data": "the changes, with who made them",
+     "kind": "legge",
+     "cite": "netbox/core/views.py:339",
+     "has": "ObjectChange.objects.valid_models()"
+    }
+   ]
+  },
+  {
+   "name": "Job deletion",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Administrator",
+    "Operations",
+    "Job",
+    "Task queues"
+   ],
+   "entries": [
+    {
+     "node": "Administrator",
+     "kind": "controllo dell'interfaccia",
+     "what": "Delete on the page of a job"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Job",
+     "what": "job removed"
+    },
+    {
+     "node": "Task queues",
+     "what": "queued work cancelled"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Operations",
+     "data": "the confirmation",
+     "kind": "attiva",
+     "cite": "netbox/core/views.py:314",
+     "has": "class JobDeleteView"
+    },
+    {
+     "from": "Operations",
+     "to": "Job",
+     "data": "the removal of the job",
+     "kind": "scrive",
+     "cite": "netbox/netbox/views/generic/object_views.py:497",
+     "has": "obj.delete()"
+    },
+    {
+     "from": "Job",
+     "to": "Task queues",
+     "data": "the cancellation of its work",
+     "kind": "scrive",
+     "cite": "netbox/core/models/jobs.py:226",
+     "has": "job.cancel()"
+    }
+   ]
+  },
+  {
    "name": "Plugin catalog display",
    "area": "amministrazione",
    "types": [
@@ -6788,6 +9183,14 @@
      "has": "get_catalog_plugins()"
     },
     {
+     "from": "Application cache",
+     "to": "Plugin framework",
+     "data": "the catalog still kept, which avoids the request",
+     "kind": "legge",
+     "cite": "netbox/core/plugins.py:233",
+     "has": "cache.get(CACHE_KEY_CATALOG_FEED"
+    },
+    {
      "from": "Plugin framework",
      "to": "NetBox plugin catalog",
      "data": "the request of one page",
@@ -6801,7 +9204,58 @@
      "data": "the catalog, for an hour",
      "kind": "scrive",
      "cite": "netbox/core/plugins.py:237",
-     "has": "CACHE_KEY_CATALOG_FEED"
+     "has": "cache.set(CACHE_KEY_CATALOG_FEED"
+    }
+   ]
+  },
+  {
+   "name": "Installed plugins read over the API",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "API client",
+    "Plugins API",
+    "Plugin framework"
+   ],
+   "entries": [
+    {
+     "node": "API client",
+     "kind": "rotta",
+     "what": "GET /api/plugins/installed-plugins/"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API client",
+     "what": "names and versions received"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "API client",
+     "to": "Plugins API",
+     "data": "the request of the list",
+     "kind": "chiama",
+     "cite": "netbox/netbox/plugins/urls.py:15",
+     "has": "installed-plugins/"
+    },
+    {
+     "from": "Plugin framework",
+     "to": "Plugins API",
+     "data": "the installed plugins",
+     "kind": "legge",
+     "cite": "netbox/netbox/plugins/views.py:41",
+     "has": "registry['plugins']['installed']"
+    },
+    {
+     "from": "Plugins API",
+     "to": "API client",
+     "data": "the name, the version and the author of each",
+     "kind": "trasferisce",
+     "cite": "netbox/netbox/plugins/views.py:39",
+     "has": "return Response("
     }
    ]
   },
@@ -6889,18 +9343,18 @@
     {
      "from": "Network engineer",
      "to": "Web interface",
-     "data": "the address or coordinates of an object",
+     "data": "the click on the button of the address or of the coordinates",
      "kind": "attiva",
-     "cite": "netbox/netbox/ui/attrs.py:490",
-     "has": "MAPS_URL"
+     "cite": "netbox/templates/ui/attrs/address.html:8",
+     "has": "{% trans \"Map\" %}"
     },
     {
      "from": "Web interface",
      "to": "Google Maps",
-     "data": "the address in a link",
+     "data": "the address in the link, after the value of MAPS_URL",
      "kind": "usa",
-     "cite": "netbox/netbox/ui/attrs.py:51",
-     "has": "MAPS_URL"
+     "cite": "netbox/templates/ui/attrs/address.html:7",
+     "has": "{{ map_url }}{{ value }}"
     }
    ]
   },
@@ -7069,6 +9523,70 @@
    ]
   },
   {
+   "name": "Refusal of writes in maintenance mode",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Browser",
+    "Application core",
+    "Dynamic configuration",
+    "Database"
+   ],
+   "entries": [
+    {
+     "node": "Browser",
+     "kind": "rotta",
+     "what": "any request while MAINTENANCE_MODE is on"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Database",
+     "what": "connection made read only for the request"
+    },
+    {
+     "node": "Browser",
+     "what": "message or 503 instead of the change"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Application core",
+     "data": "the request",
+     "kind": "chiama",
+     "cite": "netbox/netbox/middleware.py:270",
+     "has": "def __call__"
+    },
+    {
+     "from": "Dynamic configuration",
+     "to": "Application core",
+     "data": "whether maintenance mode is on",
+     "kind": "legge",
+     "cite": "netbox/netbox/middleware.py:271",
+     "has": "get_config().MAINTENANCE_MODE"
+    },
+    {
+     "from": "Application core",
+     "to": "Database",
+     "data": "the read-only mode of the connection",
+     "kind": "chiama",
+     "cite": "netbox/netbox/middleware.py:296",
+     "has": "SET SESSION CHARACTERISTICS"
+    },
+    {
+     "from": "Application core",
+     "to": "Browser",
+     "data": "the maintenance page or the message",
+     "kind": "trasferisce",
+     "cite": "netbox/netbox/middleware.py:311",
+     "has": "exceptions/maintenance_mode.html"
+    }
+   ]
+  },
+  {
    "name": "Background task requeue",
    "area": "amministrazione",
    "types": [
@@ -7174,6 +9692,7 @@
     "operativo"
    ],
    "nodes": [
+    "Linux server",
     "Background worker",
     "Job",
     "Task queues"
@@ -7196,6 +9715,22 @@
     }
    ],
    "arrows": [
+    {
+     "from": "Linux server",
+     "to": "Background worker",
+     "data": "systemd starts rqworker for the high, default and low queues",
+     "kind": "attiva",
+     "cite": "contrib/netbox-rq.service:14",
+     "has": "rqworker high default low"
+    },
+    {
+     "from": "Linux server",
+     "to": "Background worker",
+     "data": "systemd restarts the worker on failure",
+     "kind": "attiva",
+     "cite": "contrib/netbox-rq.service:16",
+     "has": "Restart=on-failure"
+    },
     {
      "from": "Background worker",
      "to": "Job",
@@ -7653,7 +10188,9 @@
     "Cable path",
     "Static files folder",
     "Search cache entry",
-    "User session"
+    "User session",
+    "Device",
+    "Documentation"
    ],
    "entries": [
     {
@@ -7682,6 +10219,14 @@
     {
      "node": "User session",
      "what": "expired sessions removed"
+    },
+    {
+     "node": "Device",
+     "what": "merged contexts filled"
+    },
+    {
+     "node": "Documentation",
+     "what": "site rendered, when asked for"
     }
    ],
    "arrows": [
@@ -7711,11 +10256,35 @@
     },
     {
      "from": "Command line",
+     "to": "Device",
+     "data": "the merged contexts missing on devices and virtual machines",
+     "kind": "scrive",
+     "cite": "netbox/core/management/commands/upgrade.py:68",
+     "has": "call_command('rebuild_config_context_cache'"
+    },
+    {
+     "from": "Command line",
+     "to": "Documentation",
+     "data": "the rendering of the site, when asked for",
+     "kind": "chiama",
+     "cite": "netbox/core/management/commands/upgrade.py:84",
+     "has": "'zensical', 'build'"
+    },
+    {
+     "from": "Command line",
      "to": "Static files folder",
      "data": "the collected static files",
      "kind": "scrive",
      "cite": "netbox/core/management/commands/upgrade.py:91",
      "has": "call_command('collectstatic'"
+    },
+    {
+     "from": "Command line",
+     "to": "Database",
+     "data": "the removal of stale content types",
+     "kind": "scrive",
+     "cite": "netbox/core/management/commands/upgrade.py:98",
+     "has": "call_command('remove_stale_contenttypes'"
     },
     {
      "from": "Command line",
@@ -7891,12 +10460,13 @@
   },
   {
    "name": "Check of a change",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
    "nodes": [
     "GitHub",
+    "Github Actions",
     "Continuous integration",
     "Application core",
     "Front-end bundle",
@@ -7936,11 +10506,27 @@
    "arrows": [
     {
      "from": "GitHub",
-     "to": "Continuous integration",
-     "data": "the push or the pull request",
+     "to": "Github Actions",
+     "data": "push on the listed branches, subject to path exclusions",
      "kind": "attiva",
-     "cite": ".github/workflows/ci.yml:4",
-     "has": "on:"
+     "cite": ".github/workflows/ci.yml:5",
+     "has": "push:"
+    },
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "data": "pull request subject to path exclusions",
+     "kind": "attiva",
+     "cite": ".github/workflows/ci.yml:14",
+     "has": "pull_request:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Continuous integration",
+     "data": "start the workflow job on the configured Ubuntu runner",
+     "kind": "attiva",
+     "cite": ".github/workflows/ci.yml:37",
+     "has": "runs-on: ubuntu-latest"
     },
     {
      "from": "Continuous integration",
@@ -7985,8 +10571,50 @@
    ]
   },
   {
+   "name": "Front-end bundling",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Contributor",
+    "Front-end bundle"
+   ],
+   "entries": [
+    {
+     "node": "Contributor",
+     "kind": "comando",
+     "what": "yarn bundle"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Front-end bundle",
+     "what": "scripts and styles rebuilt in dist"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "Front-end bundle",
+     "data": "the changed sources",
+     "kind": "attiva",
+     "cite": "netbox/project-static/package.json:12",
+     "has": "node bundle.cjs"
+    },
+    {
+     "from": "Front-end bundle",
+     "to": "Front-end bundle",
+     "data": "the sources into the served files",
+     "kind": "trasforma",
+     "cite": "netbox/project-static/bundle.cjs:80",
+     "has": "esbuild.build("
+    }
+   ]
+  },
+  {
    "name": "Publication of a release",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -7994,7 +10622,9 @@
     "Maintainer",
     "Package release",
     "Documentation",
-    "PyPI"
+    "PyPI",
+    "Postgres",
+    "Redis"
    ],
    "entries": [
     {
@@ -8011,6 +10641,14 @@
     {
      "node": "PyPI",
      "what": "package published"
+    },
+    {
+     "node": "Postgres",
+     "what": "smoke test run on the built package"
+    },
+    {
+     "node": "Redis",
+     "what": "smoke test run on the built package"
     }
    ],
    "arrows": [
@@ -8032,6 +10670,22 @@
     },
     {
      "from": "Package release",
+     "to": "Postgres",
+     "data": "the test database of the smoke test",
+     "kind": "usa",
+     "cite": ".github/workflows/release.yml:243",
+     "has": "image: postgres:17"
+    },
+    {
+     "from": "Package release",
+     "to": "Redis",
+     "data": "the test queue and cache of the smoke test",
+     "kind": "usa",
+     "cite": ".github/workflows/release.yml:256",
+     "has": "image: redis:7"
+    },
+    {
+     "from": "Package release",
      "to": "PyPI",
      "data": "the verified wheel and source archive",
      "kind": "trasferisce",
@@ -8041,15 +10695,59 @@
    ]
   },
   {
+   "name": "Rehearsal of a release on Test PyPI",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Package release",
+    "PyPI"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "workflow run by hand on a v* tag"
+    }
+   ],
+   "effects": [
+    {
+     "node": "PyPI",
+     "what": "package published on the test index only"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Package release",
+     "data": "the version tag",
+     "kind": "attiva",
+     "cite": ".github/workflows/release.yml:27",
+     "has": "workflow_dispatch"
+    },
+    {
+     "from": "Package release",
+     "to": "PyPI",
+     "data": "the verified wheel and source archive",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/release.yml:353",
+     "has": "test.pypi.org/legacy/"
+    }
+   ]
+  },
+  {
    "name": "Source strings extraction",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
    "nodes": [
     "Translation strings update",
     "Web interface",
-    "GitHub"
+    "GitHub",
+    "Transifex"
    ],
    "entries": [
     {
@@ -8066,6 +10764,10 @@
     {
      "node": "GitHub",
      "what": "strings committed"
+    },
+    {
+     "node": "Transifex",
+     "what": "strings open to translation"
     }
    ],
    "arrows": [
@@ -8084,12 +10786,84 @@
      "kind": "trasferisce",
      "cite": ".github/workflows/update-translation-strings.yml:51",
      "has": "add-and-commit"
+    },
+    {
+     "from": "GitHub",
+     "to": "Transifex",
+     "data": "the new source strings, to be translated",
+     "kind": "trasferisce",
+     "cite": "docs/development/translations.md:17",
+     "has": "Transifex automatically"
+    }
+   ]
+  },
+  {
+   "name": "Retrieval of the translated strings",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Transifex",
+    "Web interface",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "comando",
+     "what": "tx pull --force, before a release"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Web interface",
+     "what": "translated strings compiled"
+    },
+    {
+     "node": "GitHub",
+     "what": "translations committed"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Transifex",
+     "data": "the request of every language",
+     "kind": "chiama",
+     "cite": "docs/development/release-checklist.md:143",
+     "has": "tx pull --force"
+    },
+    {
+     "from": "Transifex",
+     "to": "Web interface",
+     "data": "the translated strings of each language",
+     "kind": "trasferisce",
+     "cite": ".tx/config:5",
+     "has": "netbox/translations/<lang>/LC_MESSAGES/django.po"
+    },
+    {
+     "from": "Web interface",
+     "to": "Web interface",
+     "data": "the strings into the form the application loads",
+     "kind": "trasforma",
+     "cite": "docs/development/release-checklist.md:149",
+     "has": "compilemessages"
+    },
+    {
+     "from": "Maintainer",
+     "to": "GitHub",
+     "data": "the commit of the translations",
+     "kind": "trasferisce",
+     "cite": "docs/development/translations.md:47",
+     "has": "pushed back up to GitHub"
     }
    ]
   },
   {
    "name": "Publication of the documentation",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -8123,7 +10897,7 @@
   },
   {
    "name": "Triage of a new issue",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -8160,6 +10934,22 @@
      "has": "types: [opened]"
     },
     {
+     "from": "GitHub",
+     "to": "Issue triage",
+     "data": "the latest releases",
+     "kind": "legge",
+     "cite": ".github/workflows/claude-issue-triage.yml:41",
+     "has": "gh release list"
+    },
+    {
+     "from": "GitHub",
+     "to": "Issue triage",
+     "data": "the issues that look alike",
+     "kind": "legge",
+     "cite": ".github/scripts/triage_issue.py:167",
+     "has": "\"gh\", \"search\", \"issues\""
+    },
+    {
      "from": "Issue triage",
      "to": "Anthropic",
      "data": "the issue, the templates and the possible duplicates",
@@ -8178,8 +10968,102 @@
    ]
   },
   {
+   "name": "Closing of an issue without a template",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Contributor",
+    "Issue triage",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Contributor",
+     "kind": "evento del repository",
+     "what": "an issue is opened without labels"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "issue closed and locked"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "Issue triage",
+     "data": "the issue without labels",
+     "kind": "attiva",
+     "cite": ".github/workflows/enforce-issue-labels.yml:15",
+     "has": "github.event.issue.labels[0] == null"
+    },
+    {
+     "from": "Issue triage",
+     "to": "GitHub",
+     "data": "the closing with a comment",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/enforce-issue-labels.yml:29",
+     "has": "gh issue close"
+    }
+   ]
+  },
+  {
+   "name": "Reopening of an issue without a milestone",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Issue triage",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "an issue is closed as completed"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "issue reopened with a comment"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Issue triage",
+     "data": "the closed issue",
+     "kind": "attiva",
+     "cite": ".github/workflows/enforce-milestone.yml:14",
+     "has": "state_reason == 'completed'"
+    },
+    {
+     "from": "GitHub",
+     "to": "Issue triage",
+     "data": "the state and the milestone, after a pause",
+     "kind": "legge",
+     "cite": ".github/workflows/enforce-milestone.yml:28",
+     "has": "gh issue view"
+    },
+    {
+     "from": "Issue triage",
+     "to": "GitHub",
+     "data": "the reopening",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/enforce-milestone.yml:36",
+     "has": "gh issue reopen"
+    }
+   ]
+  },
+  {
    "name": "Assistance on a pull request",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -8222,7 +11106,7 @@
   },
   {
    "name": "Check of a contributor",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -8264,8 +11148,51 @@
    ]
   },
   {
+   "name": "Vouching of a contributor in a discussion",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Contributor vouching",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "evento del repository",
+     "what": "comment with a vouch command in a discussion"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "list of vouched people updated"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Contributor vouching",
+     "data": "the command on the person",
+     "kind": "attiva",
+     "cite": ".github/workflows/vouch-manage-by-discussion.yml:5",
+     "has": "discussion_comment"
+    },
+    {
+     "from": "Contributor vouching",
+     "to": "GitHub",
+     "data": "the commit of the updated list",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/vouch-manage-by-discussion.yml:39",
+     "has": "vouch/action/manage-by-discussion"
+    }
+   ]
+  },
+  {
    "name": "Closing of stale issues",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -8283,23 +11210,39 @@
    "effects": [
     {
      "node": "GitHub",
-     "what": "old issues and pull requests closed"
+     "what": "old issues and pull requests closed, old discussions locked"
     }
    ],
    "arrows": [
     {
      "from": "Stale issue closing",
      "to": "GitHub",
-     "data": "the labels, the comments and the closings",
+     "data": "the labels, the comments and the closings of what nobody touches any more",
      "kind": "trasferisce",
      "cite": ".github/workflows/close-stale-issues.yml:19",
      "has": "actions/stale"
+    },
+    {
+     "from": "Stale issue closing",
+     "to": "GitHub",
+     "data": "the closing of issues left incomplete",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/close-incomplete-issues.yml:18",
+     "has": "actions/stale"
+    },
+    {
+     "from": "Stale issue closing",
+     "to": "GitHub",
+     "data": "the lock of old discussions",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/lock-threads.yml:22",
+     "has": "dessant/lock-threads"
     }
    ]
   },
   {
    "name": "Scanning of the code",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -8332,8 +11275,51 @@
    ]
   },
   {
+   "name": "Development database dump",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Contributor",
+    "Database scripts",
+    "Database"
+   ],
+   "entries": [
+    {
+     "node": "Contributor",
+     "kind": "comando",
+     "what": "scripts/save_database.sh"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Database scripts",
+     "what": "dump written to the named file"
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "Database scripts",
+     "data": "the file to write",
+     "kind": "attiva",
+     "cite": "scripts/save_database.sh:6",
+     "has": "scripts/save_database.sh <dump.sql>"
+    },
+    {
+     "from": "Database",
+     "to": "Database scripts",
+     "data": "the whole database",
+     "kind": "legge",
+     "cite": "scripts/save_database.sh:11",
+     "has": "pg_dump $DB"
+    }
+   ]
+  },
+  {
    "name": "Development database restore",
-   "area": "development and release",
+   "area": "esercizio",
    "types": [
     "devops"
    ],
@@ -8407,10 +11393,6 @@
   {
    "name": "esercizio",
    "present": true
-  },
-  {
-   "name": "development and release",
-   "present": true
   }
  ],
  "packages": [
@@ -8440,10 +11422,6 @@
    "why": "Each object has the same list, detail, add, edit, delete, import, bulk edit, rename and bulk delete pages, drawn once as Object pages."
   },
   {
-   "what": "Who pulls the translated strings from Transifex and commits them to the repository.",
-   "why": "Only the mapping .tx/config is here; no workflow calls Transifex."
-  },
-  {
    "what": "No flow reaches the Mail server.",
    "why": "The SMTP settings are there and User.email_user() can send, but no code of the project calls it; Django's default handler of errors to ADMINS is outside the repository."
   },
@@ -8464,12 +11442,12 @@
    "why": "The webhook is set in that service; the repository has only the build commands."
   },
   {
-   "what": "contrib/netbox.env was not opened.",
-   "why": "It is a file of values; only the name of its one variable was taken."
-  },
-  {
    "what": "The links of the interface to docs, help and plugin pages of NetBox Labs are not drawn.",
    "why": "They are plain links, not calls."
+  },
+  {
+   "what": "Entities, screens and API groups that no flow names: Site, Region, Cooling feed, Application service, Provider, Virtual circuit, Tenant, L2VPN, Wireless LAN and Owner; Device components and Power and cooling; the Circuits, Tenancy, VPN and Wireless APIs.",
+   "why": "In the signals, jobs, views and API of their apps nothing was found with an effect that the other flows do not already show: they are listed, shown, saved and deleted by the generic views and view sets, drawn once with Object pages, REST API and Database."
   }
  ]
 }

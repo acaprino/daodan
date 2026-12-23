@@ -3,7 +3,7 @@
  "root": "customtkinter-lib",
  "scope": "sistema",
  "commit": "33a77cb1dbe40a7d869d7d13567090e21e8846af",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "CustomTkinter",
@@ -24,7 +24,7 @@
   {
    "name": "Desktop examples and showroom",
    "type": "schermata",
-   "what": "Widget showroom and example desktop windows.",
+   "what": "Widget showroom of the package and five example desktop windows.",
    "proof": [
     {
      "at": "customtkinter/__init__.py:92",
@@ -37,40 +37,280 @@
    ],
    "members": [
     "examples",
-    "customtkinter/__init__.py"
+    "customtkinter/__init__.py::run_showroom",
+    "customtkinter/__init__.py::_Showroom"
    ],
    "inside": "CustomTkinter"
   },
   {
-   "name": "Widgets and window classes",
+   "name": "Library settings functions",
    "type": "funzionalità",
-   "what": "Window classes and widgets handle interaction, geometry and styling.",
+   "what": "Module functions that an application calls to read and set the mode, the color theme, the scaling, the DPI flag and the parent class of CTk.",
+   "proof": [
+    {
+     "at": "customtkinter/__init__.py:55",
+     "has": "def set_appearance_mode"
+    },
+    {
+     "at": "customtkinter/__init__.py:68",
+     "has": "def set_default_color_theme"
+    },
+    {
+     "at": "customtkinter/__init__.py:73",
+     "has": "def set_widget_scaling"
+    }
+   ],
+   "members": [
+    "customtkinter/__init__.py::set_appearance_mode",
+    "customtkinter/__init__.py::get_appearance_mode",
+    "customtkinter/__init__.py::set_default_color_theme",
+    "customtkinter/__init__.py::set_widget_scaling",
+    "customtkinter/__init__.py::set_window_scaling",
+    "customtkinter/__init__.py::deactivate_automatic_dpi_awareness",
+    "customtkinter/__init__.py::set_ctk_parent_class"
+   ],
+   "inside": "CustomTkinter"
+  },
+  {
+   "name": "Application windows",
+   "type": "funzionalità",
+   "what": "Main window CTk and second window CTkToplevel: scaled geometry, background, title bar color and icon.",
    "proof": [
     {
      "at": "customtkinter/windows/ctk_tk.py:18",
      "has": "class CTk("
     },
     {
-     "at": "customtkinter/windows/widgets/ctk_button.py:13",
-     "has": "class CTkButton("
+     "at": "customtkinter/windows/ctk_toplevel.py:16",
+     "has": "class CTkToplevel("
     }
    ],
    "members": [
     "customtkinter/windows/ctk_tk.py",
-    "customtkinter/windows/ctk_toplevel.py",
-    "customtkinter/windows/widgets/ctk_button.py",
-    "customtkinter/windows/widgets/core_widget_classes"
+    "customtkinter/windows/ctk_toplevel.py"
+   ],
+   "inside": "CustomTkinter"
+  },
+  {
+   "name": "Input dialog",
+   "type": "schermata",
+   "what": "Modal window with a text, one entry and the buttons Ok and Cancel.",
+   "proof": [
+    {
+     "at": "customtkinter/windows/ctk_input_dialog.py:11",
+     "has": "class CTkInputDialog("
+    },
+    {
+     "at": "customtkinter/windows/ctk_input_dialog.py:54",
+     "has": "self.grab_set()"
+    }
+   ],
+   "members": [
+    "customtkinter/windows/ctk_input_dialog.py"
+   ],
+   "inside": "CustomTkinter"
+  },
+  {
+   "name": "Widget base class",
+   "type": "funzionalità",
+   "what": "Common part of the widgets: size, background of the parent, redraw on resize, mode and scaling changes.",
+   "proof": [
+    {
+     "at": "customtkinter/windows/widgets/core_widget_classes/ctk_base_class.py:23",
+     "has": "class CTkBaseClass("
+    },
+    {
+     "at": "customtkinter/windows/widgets/core_widget_classes/ctk_base_class.py:182",
+     "has": "def _update_dimensions_event"
+    }
+   ],
+   "members": [
+    "customtkinter/windows/widgets/core_widget_classes/ctk_base_class.py",
+    "customtkinter/windows/widgets/utility"
+   ],
+   "inside": "CustomTkinter"
+  },
+  {
+   "name": "Buttons",
+   "type": "funzionalità",
+   "what": "CTkButton: click with a color animation, image, text and command.",
+   "proof": [
+    {
+     "at": "customtkinter/windows/widgets/ctk_button.py:13",
+     "has": "class CTkButton("
+    },
+    {
+     "at": "customtkinter/windows/widgets/ctk_button.py:556",
+     "has": "def _on_release"
+    }
+   ],
+   "members": [
+    "customtkinter/windows/widgets/ctk_button.py"
+   ],
+   "inside": "CustomTkinter"
+  },
+  {
+   "name": "Choice controls",
+   "type": "funzionalità",
+   "what": "Check box, switch and radio button, each bound to an optional tkinter variable.",
+   "proof": [
+    {
+     "at": "customtkinter/windows/widgets/ctk_checkbox.py:429",
+     "has": "def toggle"
+    },
+    {
+     "at": "customtkinter/windows/widgets/ctk_switch.py:416",
+     "has": "def toggle"
+    },
+    {
+     "at": "customtkinter/windows/widgets/ctk_radiobutton.py:394",
+     "has": "def invoke"
+    }
+   ],
+   "members": [
+    "customtkinter/windows/widgets/ctk_checkbox.py",
+    "customtkinter/windows/widgets/ctk_switch.py",
+    "customtkinter/windows/widgets/ctk_radiobutton.py"
+   ],
+   "inside": "CustomTkinter"
+  },
+  {
+   "name": "Drop-down controls",
+   "type": "funzionalità",
+   "what": "Option menu and combo box, which open the same native menu.",
+   "proof": [
+    {
+     "at": "customtkinter/windows/widgets/ctk_optionmenu.py:349",
+     "has": "def _open_dropdown_menu"
+    },
+    {
+     "at": "customtkinter/windows/widgets/ctk_combobox.py:218",
+     "has": "def _open_dropdown_menu"
+    },
+    {
+     "at": "customtkinter/windows/widgets/core_widget_classes/dropdown_menu.py:12",
+     "has": "class DropdownMenu("
+    }
+   ],
+   "members": [
+    "customtkinter/windows/widgets/ctk_optionmenu.py",
+    "customtkinter/windows/widgets/ctk_combobox.py",
+    "customtkinter/windows/widgets/core_widget_classes/dropdown_menu.py"
+   ],
+   "inside": "CustomTkinter"
+  },
+  {
+   "name": "Slider and progress bar",
+   "type": "funzionalità",
+   "what": "Slider with range and steps, and progress bar set by value or animated.",
+   "proof": [
+    {
+     "at": "customtkinter/windows/widgets/ctk_slider.py:328",
+     "has": "def _update_value"
+    },
+    {
+     "at": "customtkinter/windows/widgets/ctk_progressbar.py:264",
+     "has": "def _internal_loop"
+    }
+   ],
+   "members": [
+    "customtkinter/windows/widgets/ctk_slider.py",
+    "customtkinter/windows/widgets/ctk_progressbar.py"
+   ],
+   "inside": "CustomTkinter"
+  },
+  {
+   "name": "Scrolling controls",
+   "type": "funzionalità",
+   "what": "Scroll bar and frame that scrolls its content.",
+   "proof": [
+    {
+     "at": "customtkinter/windows/widgets/ctk_scrollbar.py:292",
+     "has": "def set"
+    },
+    {
+     "at": "customtkinter/windows/widgets/ctk_scrollable_frame.py:264",
+     "has": "def _mouse_wheel_all"
+    }
+   ],
+   "members": [
+    "customtkinter/windows/widgets/ctk_scrollbar.py",
+    "customtkinter/windows/widgets/ctk_scrollable_frame.py"
+   ],
+   "inside": "CustomTkinter"
+  },
+  {
+   "name": "Text inputs",
+   "type": "funzionalità",
+   "what": "One-line entry with a placeholder and multi-line text box.",
+   "proof": [
+    {
+     "at": "customtkinter/windows/widgets/ctk_entry.py:12",
+     "has": "class CTkEntry("
+    },
+    {
+     "at": "customtkinter/windows/widgets/ctk_textbox.py:13",
+     "has": "class CTkTextbox("
+    }
+   ],
+   "members": [
+    "customtkinter/windows/widgets/ctk_entry.py",
+    "customtkinter/windows/widgets/ctk_textbox.py"
+   ],
+   "inside": "CustomTkinter"
+  },
+  {
+   "name": "Labels and frames",
+   "type": "funzionalità",
+   "what": "Text and image label and rounded container.",
+   "proof": [
+    {
+     "at": "customtkinter/windows/widgets/ctk_label.py:13",
+     "has": "class CTkLabel("
+    },
+    {
+     "at": "customtkinter/windows/widgets/ctk_frame.py:9",
+     "has": "class CTkFrame("
+    }
+   ],
+   "members": [
+    "customtkinter/windows/widgets/ctk_label.py",
+    "customtkinter/windows/widgets/ctk_frame.py"
+   ],
+   "inside": "CustomTkinter"
+  },
+  {
+   "name": "Tabs and segmented buttons",
+   "type": "funzionalità",
+   "what": "Row of buttons of which one is selected, and tabs that show one frame at a time.",
+   "proof": [
+    {
+     "at": "customtkinter/windows/widgets/ctk_segmented_button.py:378",
+     "has": "def set"
+    },
+    {
+     "at": "customtkinter/windows/widgets/ctk_tabview.py:109",
+     "has": "def _segmented_button_callback"
+    }
+   ],
+   "members": [
+    "customtkinter/windows/widgets/ctk_segmented_button.py",
+    "customtkinter/windows/widgets/ctk_tabview.py"
    ],
    "inside": "CustomTkinter"
   },
   {
    "name": "Tk canvas rendering",
    "type": "funzionalità",
-   "what": "DrawEngine uses Tk canvases with platform-selected paths for rounded controls.",
+   "what": "DrawEngine draws the rounded parts of the widgets on Tk canvases with polygons, font glyphs or circles.",
    "proof": [
     {
      "at": "customtkinter/windows/widgets/core_rendering/draw_engine.py:127",
      "has": "return self.__draw_rounded_rect_with_border_polygon_shapes"
+    },
+    {
+     "at": "customtkinter/windows/widgets/core_rendering/ctk_canvas.py:73",
+     "has": "def create_aa_circle"
     }
    ],
    "members": [
@@ -90,10 +330,14 @@
     {
      "at": "customtkinter/windows/widgets/theme/theme_manager.py:34",
      "has": "cls.theme[key] = cls.theme[key][\"macOS\"]"
+    },
+    {
+     "at": "customtkinter/windows/widgets/theme/__init__.py:5",
+     "has": "ThemeManager.load_theme(\"blue\")"
     }
    ],
    "members": [
-    "customtkinter/windows/widgets/theme/theme_manager.py"
+    "customtkinter/windows/widgets/theme"
    ],
    "inside": "CustomTkinter"
   },
@@ -150,7 +394,27 @@
     }
    ],
    "members": [
-    "customtkinter/windows/widgets/font"
+    "customtkinter/windows/widgets/font/font_manager.py",
+    "customtkinter/windows/widgets/font/__init__.py"
+   ],
+   "inside": "CustomTkinter"
+  },
+  {
+   "name": "Font objects",
+   "type": "funzionalità",
+   "what": "CTkFont keeps an unscaled size and tells the widgets that use it when it changes.",
+   "proof": [
+    {
+     "at": "customtkinter/windows/widgets/font/ctk_font.py:12",
+     "has": "class CTkFont("
+    },
+    {
+     "at": "customtkinter/windows/widgets/font/ctk_font.py:82",
+     "has": "_size_configure_callback_list"
+    }
+   ],
+   "members": [
+    "customtkinter/windows/widgets/font/ctk_font.py"
    ],
    "inside": "CustomTkinter"
   },
@@ -174,9 +438,168 @@
    "inside": "CustomTkinter"
   },
   {
+   "name": "Theme values",
+   "type": "entità",
+   "what": "Colors, corner radii, border widths and fonts of the loaded theme, by widget class.",
+   "proof": [
+    {
+     "at": "customtkinter/windows/widgets/theme/theme_manager.py:10",
+     "has": "theme: dict"
+    }
+   ],
+   "members": [
+    "store:memory/theme values"
+   ],
+   "inside": "Theme manager"
+  },
+  {
+   "name": "Appearance mode state",
+   "type": "entità",
+   "what": "Current mode, whether the user or the system sets it, and the callbacks to notify.",
+   "proof": [
+    {
+     "at": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:14",
+     "has": "appearance_mode = 0"
+    },
+    {
+     "at": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:13",
+     "has": "appearance_mode_set_by"
+    }
+   ],
+   "members": [
+    "store:memory/appearance mode"
+   ],
+   "inside": "Appearance mode tracker"
+  },
+  {
+   "name": "Scaling factors",
+   "type": "entità",
+   "what": "User factors for widgets and windows, DPI factor of each window and the callbacks to notify.",
+   "proof": [
+    {
+     "at": "customtkinter/windows/widgets/scaling/scaling_tracker.py:10",
+     "has": "window_dpi_scaling_dict"
+    },
+    {
+     "at": "customtkinter/windows/widgets/scaling/scaling_tracker.py:12",
+     "has": "widget_scaling = 1"
+    }
+   ],
+   "members": [
+    "store:memory/scaling factors"
+   ],
+   "inside": "DPI and scaling tracker"
+  },
+  {
+   "name": "Preferred drawing method",
+   "type": "entità",
+   "what": "Polygons, font glyphs or circles, one choice for the whole process.",
+   "proof": [
+    {
+     "at": "customtkinter/windows/widgets/core_rendering/draw_engine.py:30",
+     "has": "preferred_drawing_method"
+    }
+   ],
+   "members": [
+    "store:memory/preferred drawing method"
+   ],
+   "inside": "Tk canvas rendering"
+  },
+  {
+   "name": "Scaled image cache",
+   "type": "entità",
+   "what": "Tk images of one CTkImage by size, for the light and the dark mode.",
+   "proof": [
+    {
+     "at": "customtkinter/windows/widgets/image/ctk_image.py:35",
+     "has": "_scaled_light_photo_images"
+    }
+   ],
+   "members": [
+    "store:memory/scaled image cache"
+   ],
+   "inside": "Scaled image adapter"
+  },
+  {
+   "name": "Theme JSON resources",
+   "type": "filesystem",
+   "what": "The four built-in themes blue, green, gold and dark-blue, one JSON file each.",
+   "proof": [
+    {
+     "at": "customtkinter/windows/widgets/theme/theme_manager.py:20",
+     "has": "f\"{theme_name_or_path}.json\""
+    },
+    {
+     "at": "customtkinter/windows/widgets/theme/theme_manager.py:11",
+     "has": "_built_in_themes"
+    }
+   ],
+   "members": [
+    "customtkinter/assets/themes",
+    "store:theme JSON files"
+   ],
+   "inside": "CustomTkinter"
+  },
+  {
+   "name": "Bundled fonts",
+   "type": "filesystem",
+   "what": "Roboto and shape-font files bundled in the Python package.",
+   "proof": [
+    {
+     "at": "customtkinter/windows/widgets/font/__init__.py:14",
+     "has": "Roboto-Regular.ttf"
+    },
+    {
+     "at": "customtkinter/windows/widgets/font/__init__.py:18",
+     "has": "CustomTkinter_shapes_font.otf"
+    }
+   ],
+   "members": [
+    "customtkinter/assets/fonts",
+    "store:bundled font files"
+   ],
+   "inside": "CustomTkinter"
+  },
+  {
+   "name": "Window icon file",
+   "type": "filesystem",
+   "what": "Icon of the title bar on Windows.",
+   "proof": [
+    {
+     "at": "customtkinter/windows/ctk_tk.py:245",
+     "has": "CustomTkinter_icon_Windows.ico"
+    }
+   ],
+   "members": [
+    "customtkinter/assets/icons",
+    "store:window title bar icon"
+   ],
+   "inside": "CustomTkinter"
+  },
+  {
+   "name": "Example image files",
+   "type": "filesystem",
+   "what": "Images loaded by three of the desktop examples.",
+   "proof": [
+    {
+     "at": "examples/image_example.py:19",
+     "has": "CustomTkinter_logo_single.png"
+    },
+    {
+     "at": "examples/example_background_image.py:21",
+     "has": "bg_gradient.jpg"
+    }
+   ],
+   "members": [
+    "examples/test_images",
+    "store:demo image assets"
+   ],
+   "inside": "CustomTkinter"
+  },
+  {
    "name": "Desktop test scripts",
    "type": "altro",
-   "what": "Direct assertion harnesses and visual checks for windows and widgets.",
+   "what": "Unit harness with assertions on real windows, one separate entry check and 32 scripts to judge by eye.",
    "proof": [
     {
      "at": "test/unit_tests/test_all.py:5",
@@ -214,6 +637,26 @@
    "inside": "CustomTkinter"
   },
   {
+   "name": "Release configuration",
+   "type": "altro",
+   "what": "tbump settings with the current version, the commit and tag texts and the two files that hold the version.",
+   "proof": [
+    {
+     "at": "pyproject.toml:9",
+     "has": "current = \"6.0.0\""
+    },
+    {
+     "at": "pyproject.toml:30",
+     "has": "src = \"setup.cfg\""
+    }
+   ],
+   "members": [
+    "pyproject.toml",
+    "dev-proces.md"
+   ],
+   "inside": "CustomTkinter"
+  },
+  {
    "name": "Desktop user",
    "type": "attore",
    "what": "Interacts with desktop controls in the example or host application.",
@@ -231,31 +674,51 @@
   {
    "name": "Application developer",
    "type": "attore",
-   "what": "Imports the package and runs local demos, tests or release builds.",
+   "what": "Imports the package in a program, runs the showroom, the examples and the test scripts.",
    "proof": [
     {
      "at": "Readme.md:69",
      "has": "import customtkinter"
     },
     {
-     "at": "dev-proces.md:24",
-     "has": "python -m build"
+     "at": "Readme.md:98",
+     "has": "ctk.run_showroom()"
     }
    ],
    "position": "external",
    "evidence": [
     "Readme.md:69",
-    "dev-proces.md:24"
+    "Readme.md:98"
    ]
   },
   {
-   "name": "Tkinter desktop toolkit",
-   "type": "servizio o API",
-   "what": "Local Tk widget, canvas and main-loop API shipped with supported Python installations.",
+   "name": "Library maintainer",
+   "type": "attore",
+   "what": "Owner or contributor who bumps the version, builds the distribution and publishes it.",
    "proof": [
     {
-     "at": "customtkinter/windows/ctk_tk.py:1",
-     "has": "import tkinter"
+     "at": "dev-proces.md:13",
+     "has": "tbump 5.2.3"
+    },
+    {
+     "at": "dev-proces.md:20",
+     "has": "Publish new version to PyPI (Tom)"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "dev-proces.md:13",
+    "dev-proces.md:20"
+   ]
+  },
+  {
+   "name": "Host desktop window system",
+   "type": "servizio o API",
+   "what": "Window system of the computer, reached through tkinter and Tk: windows, canvases, menus, timers and input events.",
+   "proof": [
+    {
+     "at": "customtkinter/windows/ctk_tk.py:40",
+     "has": "CTK_PARENT_CLASS.__init__"
     },
     {
      "at": "customtkinter/windows/ctk_tk.py:170",
@@ -264,17 +727,17 @@
    ],
    "position": "external",
    "evidence": [
-    "customtkinter/windows/ctk_tk.py:1",
+    "customtkinter/windows/ctk_tk.py:40",
     "customtkinter/windows/ctk_tk.py:170"
    ],
    "family": "provider",
-   "role": "desktop rendering and event delivery",
-   "mode": "local Python API"
+   "role": "desktop graphics, windows and events",
+   "mode": "tkinter calls to Tk"
   },
   {
    "name": "Windows display API",
    "type": "servizio o API",
-   "what": "Windows APIs for monitor DPI and private font registration.",
+   "what": "Windows calls for monitor DPI, DPI awareness, title bar color and private font registration.",
    "proof": [
     {
      "at": "customtkinter/windows/widgets/scaling/scaling_tracker.py:164",
@@ -283,21 +746,26 @@
     {
      "at": "customtkinter/windows/widgets/font/font_manager.py:41",
      "has": "AddFontResourceExW"
+    },
+    {
+     "at": "customtkinter/windows/ctk_tk.py:304",
+     "has": "DwmSetWindowAttribute"
     }
    ],
    "position": "external",
    "evidence": [
     "customtkinter/windows/widgets/scaling/scaling_tracker.py:164",
-    "customtkinter/windows/widgets/font/font_manager.py:41"
+    "customtkinter/windows/widgets/font/font_manager.py:41",
+    "customtkinter/windows/ctk_tk.py:304"
    ],
    "family": "provider",
-   "role": "system DPI and font registration",
+   "role": "system DPI, title bar color and font registration",
    "mode": "ctypes calls to Windows DLLs"
   },
   {
-   "name": "darkdetect appearance provider",
+   "name": "Operating system appearance setting",
    "type": "servizio o API",
-   "what": "Python dependency reporting the system appearance mode.",
+   "what": "Light or dark setting of the desktop system, read through the darkdetect library.",
    "proof": [
     {
      "at": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:48",
@@ -309,69 +777,107 @@
     "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:48"
    ],
    "family": "provider",
-   "role": "system theme detection",
-   "mode": "local Python API"
+   "role": "system light or dark mode",
+   "mode": "local calls of the darkdetect library"
   },
   {
-   "name": "Pillow image toolkit",
+   "name": "macOS global preferences",
    "type": "servizio o API",
-   "what": "Optional image decoding, resizing and conversion to Tk PhotoImage.",
+   "what": "Global key NSRequiresAquaSystemAppearance, which allows the dark title bar to every program of the user.",
    "proof": [
     {
-     "at": "customtkinter/windows/widgets/image/ctk_image.py:3",
-     "has": "from PIL import Image, ImageTk"
+     "at": "customtkinter/windows/ctk_tk.py:254",
+     "has": "defaults write -g NSRequiresAquaSystemAppearance"
+    },
+    {
+     "at": "customtkinter/windows/ctk_tk.py:262",
+     "has": "defaults delete -g NSRequiresAquaSystemAppearance"
     }
    ],
    "position": "external",
    "evidence": [
-    "customtkinter/windows/widgets/image/ctk_image.py:3"
+    "customtkinter/windows/ctk_tk.py:254",
+    "customtkinter/windows/ctk_tk.py:262"
    ],
    "family": "provider",
-   "role": "image decoding and scaling",
-   "mode": "local Python API"
+   "role": "dark title bar permission",
+   "mode": "defaults command in a shell"
   },
   {
-   "name": "Theme JSON resources",
-   "type": "filesystem",
-   "what": "Bundled named themes and optional caller-supplied JSON path.",
+   "name": "PyPI",
+   "type": "servizio o API",
+   "what": "Python package registry that receives the built distribution and from which pip installs it.",
    "proof": [
     {
-     "at": "customtkinter/windows/widgets/theme/theme_manager.py:20",
-     "has": "f\"{theme_name_or_path}.json\""
+     "at": "dev-proces.md:25",
+     "has": "python -m twine upload dist/*"
     },
+    {
+     "at": "Readme.md:55",
+     "has": "pip3 install customtkinter"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "dev-proces.md:25",
+    "Readme.md:55"
+   ],
+   "registry": "pypi",
+   "family": "provider",
+   "role": "package registry",
+   "mode": "Twine upload by hand"
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "what": "Repository with the branches develop and master, the release pull request and the version tag. The repositories of the commit hooks are there too.",
+   "proof": [
+    {
+     "at": "dev-proces.md:16",
+     "has": "on Github"
+    },
+    {
+     "at": "pyproject.toml:6",
+     "has": "github_url"
+    },
+    {
+     "at": ".pre-commit-config.yaml:2",
+     "has": "github.com/pre-commit/pre-commit-hooks"
+    }
+   ],
+   "position": "external",
+   "evidence": [
+    "dev-proces.md:16",
+    "pyproject.toml:6",
+    ".pre-commit-config.yaml:2"
+   ],
+   "registry": "github",
+   "family": "provider",
+   "role": "source repository",
+   "mode": "git push and pull request by hand"
+  },
+  {
+   "name": "Custom theme file",
+   "type": "filesystem",
+   "what": "Theme JSON file of the application, given by path; the library only reads it.",
+   "proof": [
     {
      "at": "customtkinter/windows/widgets/theme/theme_manager.py:23",
      "has": "open(theme_name_or_path"
-    }
-   ],
-   "position": "external",
-   "evidence": [
-    "customtkinter/windows/widgets/theme/theme_manager.py:20",
-    "customtkinter/windows/widgets/theme/theme_manager.py:23"
-   ]
-  },
-  {
-   "name": "Bundled fonts",
-   "type": "filesystem",
-   "what": "Roboto and shape-font files bundled in the Python package.",
-   "proof": [
-    {
-     "at": "customtkinter/windows/widgets/font/__init__.py:14",
-     "has": "Roboto-Regular.ttf"
     },
     {
-     "at": "customtkinter/windows/widgets/font/__init__.py:18",
-     "has": "CustomTkinter_shapes_font.otf"
+     "at": "customtkinter/windows/widgets/theme/theme_manager.py:24",
+     "has": "json.load(f)"
     }
    ],
    "position": "external",
    "evidence": [
-    "customtkinter/windows/widgets/font/__init__.py:14",
-    "customtkinter/windows/widgets/font/__init__.py:18"
+    "customtkinter/windows/widgets/theme/theme_manager.py:23",
+    "customtkinter/windows/widgets/theme/theme_manager.py:24"
    ]
   },
   {
-   "name": "Linux per-user font directory",
+   "name": "Linux user font directory",
    "type": "filesystem",
    "what": "Linux user font directory receiving copied bundled fonts.",
    "proof": [
@@ -389,21 +895,6 @@
     "customtkinter/windows/widgets/font/font_manager.py:9",
     "customtkinter/windows/widgets/font/font_manager.py:58"
    ]
-  },
-  {
-   "name": "Example image files",
-   "type": "filesystem",
-   "what": "Bundled images loaded by desktop examples.",
-   "proof": [
-    {
-     "at": "examples/image_example.py:19",
-     "has": "CustomTkinter_logo_single.png"
-    }
-   ],
-   "position": "external",
-   "evidence": [
-    "examples/image_example.py:19"
-   ]
   }
  ],
  "flows": [
@@ -415,9 +906,11 @@
    ],
    "nodes": [
     "Application developer",
-    "Tkinter desktop toolkit",
     "Desktop examples and showroom",
-    "Widgets and window classes"
+    "Library settings functions",
+    "Application windows",
+    "Tabs and segmented buttons",
+    "Host desktop window system"
    ],
    "entries": [
     {
@@ -428,7 +921,7 @@
    ],
    "effects": [
     {
-     "node": "Tkinter desktop toolkit",
+     "node": "Host desktop window system",
      "what": "Tk enters the window event loop."
     }
    ],
@@ -438,20 +931,36 @@
      "to": "Desktop examples and showroom",
      "kind": "attiva",
      "data": "showroom startup",
-     "cite": "customtkinter/__init__.py:92",
-     "has": "def run_showroom"
+     "cite": "Readme.md:98",
+     "has": "ctk.run_showroom()"
     },
     {
      "from": "Desktop examples and showroom",
-     "to": "Widgets and window classes",
+     "to": "Library settings functions",
      "kind": "chiama",
-     "data": "root window construction",
-     "cite": "examples/simple_example.py:6",
-     "has": "app = customtkinter.CTk()"
+     "data": "light mode, then the blue theme",
+     "cite": "customtkinter/__init__.py:93",
+     "has": "set_appearance_mode(\"Light\")"
     },
     {
-     "from": "Widgets and window classes",
-     "to": "Tkinter desktop toolkit",
+     "from": "Desktop examples and showroom",
+     "to": "Application windows",
+     "kind": "chiama",
+     "data": "showroom window construction",
+     "cite": "customtkinter/__init__.py:107",
+     "has": "super().__init__()"
+    },
+    {
+     "from": "Desktop examples and showroom",
+     "to": "Tabs and segmented buttons",
+     "kind": "chiama",
+     "data": "main tabs of the showroom",
+     "cite": "customtkinter/__init__.py:147",
+     "has": "CTkTabview(self)"
+    },
+    {
+     "from": "Application windows",
+     "to": "Host desktop window system",
      "kind": "chiama",
      "data": "native event loop dispatch",
      "cite": "customtkinter/windows/ctk_tk.py:170",
@@ -460,303 +969,7 @@
    ]
   },
   {
-   "name": "Handle a button release and redraw the control",
-   "area": "funzioni principali",
-   "types": [
-    "funzionale"
-   ],
-   "nodes": [
-    "Desktop user",
-    "Desktop examples and showroom",
-    "Widgets and window classes",
-    "Tk canvas rendering",
-    "Tkinter desktop toolkit"
-   ],
-   "entries": [
-    {
-     "node": "Desktop user",
-     "kind": "controllo dell'interfaccia",
-     "what": "Releases the pointer over an enabled button."
-    }
-   ],
-   "effects": [
-    {
-     "node": "Desktop examples and showroom",
-     "what": "The demo callback prints the selected value."
-    }
-   ],
-   "arrows": [
-    {
-     "from": "Desktop user",
-     "to": "Widgets and window classes",
-     "kind": "attiva",
-     "data": "button release event",
-     "cite": "customtkinter/windows/widgets/ctk_button.py:129",
-     "has": "\"<ButtonRelease-1>\""
-    },
-    {
-     "from": "Widgets and window classes",
-     "to": "Tk canvas rendering",
-     "kind": "chiama",
-     "data": "scaled rounded rectangle geometry",
-     "cite": "customtkinter/windows/widgets/ctk_button.py:197",
-     "has": "draw_rounded_rect_with_border"
-    },
-    {
-     "from": "Tk canvas rendering",
-     "to": "Tkinter desktop toolkit",
-     "kind": "chiama",
-     "data": "polygon drawing",
-     "cite": "customtkinter/windows/widgets/core_rendering/draw_engine.py:139",
-     "has": "self._canvas.create_polygon"
-    },
-    {
-     "from": "Widgets and window classes",
-     "to": "Desktop examples and showroom",
-     "kind": "chiama",
-     "data": "application callback",
-     "cite": "customtkinter/windows/widgets/ctk_button.py:564",
-     "has": "self._command()"
-    }
-   ]
-  },
-  {
-   "name": "Load a named or custom color theme",
-   "area": "funzioni principali",
-   "types": [
-    "dati"
-   ],
-   "nodes": [
-    "Application developer",
-    "Widgets and window classes",
-    "Theme manager",
-    "Theme JSON resources"
-   ],
-   "entries": [
-    {
-     "node": "Application developer",
-     "kind": "comando",
-     "what": "Calls set_default_color_theme with a built-in name or file path."
-    }
-   ],
-   "effects": [
-    {
-     "node": "Widgets and window classes",
-     "what": "Widgets use themed style defaults."
-    }
-   ],
-   "arrows": [
-    {
-     "from": "Application developer",
-     "to": "Theme manager",
-     "kind": "chiama",
-     "data": "theme name or path",
-     "cite": "customtkinter/__init__.py:70",
-     "has": "ThemeManager.load_theme"
-    },
-    {
-     "from": "Theme JSON resources",
-     "to": "Theme manager",
-     "kind": "legge",
-     "data": "theme JSON input",
-     "cite": "customtkinter/windows/widgets/theme/theme_manager.py:21",
-     "has": "json.load(f)"
-    },
-    {
-     "from": "Theme manager",
-     "to": "Widgets and window classes",
-     "kind": "trasferisce",
-     "data": "platform-filtered defaults",
-     "cite": "customtkinter/windows/widgets/theme/theme_manager.py:34",
-     "has": "cls.theme[key] = cls.theme[key][\"macOS\"]"
-    }
-   ]
-  },
-  {
-   "name": "Follow changes to the system appearance",
-   "area": "funzioni principali",
-   "types": [
-    "operativo"
-   ],
-   "nodes": [
-    "Appearance mode tracker",
-    "Widgets and window classes",
-    "Tkinter desktop toolkit",
-    "darkdetect appearance provider"
-   ],
-   "entries": [
-    {
-     "node": "Appearance mode tracker",
-     "kind": "orario",
-     "what": "Tk schedules the appearance check while an application window exists."
-    }
-   ],
-   "effects": [
-    {
-     "node": "Widgets and window classes",
-     "what": "Registered widgets receive the changed light or dark mode."
-    }
-   ],
-   "arrows": [
-    {
-     "from": "Tkinter desktop toolkit",
-     "to": "Appearance mode tracker",
-     "kind": "attiva",
-     "data": "after callback",
-     "cite": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:35",
-     "has": "app.after(cls.update_loop_interval, cls.update)"
-    },
-    {
-     "from": "Appearance mode tracker",
-     "to": "darkdetect appearance provider",
-     "kind": "chiama",
-     "data": "OS appearance query",
-     "cite": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:48",
-     "has": "darkdetect.theme()"
-    },
-    {
-     "from": "Appearance mode tracker",
-     "to": "Widgets and window classes",
-     "kind": "trasferisce",
-     "data": "updated light or dark mode",
-     "cite": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:76",
-     "has": "callback(\"Dark\")"
-    }
-   ]
-  },
-  {
-   "name": "Apply monitor DPI and user scaling",
-   "area": "funzioni principali",
-   "types": [
-    "hardware"
-   ],
-   "nodes": [
-    "DPI and scaling tracker",
-    "Widgets and window classes",
-    "Tkinter desktop toolkit",
-    "Windows display API"
-   ],
-   "entries": [
-    {
-     "node": "DPI and scaling tracker",
-     "kind": "orario",
-     "what": "A Tk timer checks registered windows for DPI changes."
-    }
-   ],
-   "effects": [
-    {
-     "node": "Widgets and window classes",
-     "what": "Window and widget sizes reflect effective scaling."
-    }
-   ],
-   "arrows": [
-    {
-     "from": "Tkinter desktop toolkit",
-     "to": "DPI and scaling tracker",
-     "kind": "attiva",
-     "data": "after callback",
-     "cite": "customtkinter/windows/widgets/scaling/scaling_tracker.py:83",
-     "has": "window_root.after(100, cls.check_dpi_scaling)"
-    },
-    {
-     "from": "DPI and scaling tracker",
-     "to": "Windows display API",
-     "kind": "chiama",
-     "data": "Windows monitor DPI query",
-     "cite": "customtkinter/windows/widgets/scaling/scaling_tracker.py:164",
-     "has": "GetDpiForMonitor"
-    },
-    {
-     "from": "DPI and scaling tracker",
-     "to": "Widgets and window classes",
-     "kind": "trasferisce",
-     "data": "monitor DPI multiplied by user widget scaling",
-     "cite": "customtkinter/windows/widgets/scaling/scaling_tracker.py:22",
-     "has": "* cls.widget_scaling"
-    }
-   ]
-  },
-  {
-   "name": "Render an image for the current appearance and scale",
-   "area": "funzioni principali",
-   "types": [
-    "funzionale"
-   ],
-   "nodes": [
-    "Application developer",
-    "Tkinter desktop toolkit",
-    "Desktop examples and showroom",
-    "Example image files",
-    "Widgets and window classes",
-    "Scaled image adapter",
-    "Pillow image toolkit"
-   ],
-   "entries": [
-    {
-     "node": "Application developer",
-     "kind": "avvio di un processo",
-     "what": "Runs the image example with Pillow available."
-    }
-   ],
-   "effects": [
-    {
-     "node": "Tkinter desktop toolkit",
-     "what": "A label receives the scaled image selected for its appearance mode."
-    }
-   ],
-   "arrows": [
-    {
-     "from": "Application developer",
-     "to": "Desktop examples and showroom",
-     "kind": "attiva",
-     "data": "image example startup",
-     "cite": "examples/image_example.py:117",
-     "has": "app.mainloop()"
-    },
-    {
-     "from": "Example image files",
-     "to": "Desktop examples and showroom",
-     "kind": "legge",
-     "data": "local image data",
-     "cite": "examples/image_example.py:19",
-     "has": "Image.open"
-    },
-    {
-     "from": "Desktop examples and showroom",
-     "to": "Widgets and window classes",
-     "kind": "chiama",
-     "data": "example widget uses CTkImage",
-     "cite": "examples/image_example.py:19",
-     "has": "customtkinter.CTkImage"
-    },
-    {
-     "from": "Widgets and window classes",
-     "to": "Scaled image adapter",
-     "kind": "chiama",
-     "data": "widget scaling and mode",
-     "cite": "customtkinter/windows/widgets/ctk_button.py:174",
-     "has": "create_scaled_photo_image"
-    },
-    {
-     "from": "Scaled image adapter",
-     "to": "Pillow image toolkit",
-     "kind": "chiama",
-     "data": "resize and create a Tk photo image",
-     "cite": "customtkinter/windows/widgets/image/ctk_image.py:101",
-     "has": "ImageTk.PhotoImage"
-    },
-    {
-     "from": "Scaled image adapter",
-     "to": "Tkinter desktop toolkit",
-     "kind": "trasferisce",
-     "data": "scaled photo image in a Tk label",
-     "cite": "customtkinter/windows/widgets/ctk_button.py:174",
-     "has": "self._image_label.configure"
-    }
-   ]
-  },
-  {
-   "name": "Register bundled fonts on desktop systems",
+   "name": "Prepare the theme, mode, fonts and drawing method when the library is imported",
    "area": "funzioni principali",
    "types": [
     "tecnico"
@@ -764,31 +977,115 @@
    "nodes": [
     "Application developer",
     "Font registration",
+    "Tk canvas rendering",
+    "Preferred drawing method",
     "Bundled fonts",
     "Windows display API",
-    "Linux per-user font directory"
+    "Linux user font directory",
+    "Theme manager",
+    "Theme JSON resources",
+    "Theme values",
+    "Appearance mode tracker",
+    "Operating system appearance setting",
+    "Appearance mode state"
    ],
    "entries": [
     {
      "node": "Application developer",
-     "kind": "comando",
-     "what": "Imports the library and triggers font module initialization."
+     "kind": "avvio di un processo",
+     "what": "Imports the library, which loads the blue theme and its fonts, reads the system mode and chooses how to draw."
     }
    ],
    "effects": [
     {
-     "node": "Font registration",
-     "what": "Fonts are available for widget rendering when registration succeeds."
+     "node": "Theme values",
+     "what": "The blue theme is in memory. When its file is missing, the import stops with a FileNotFoundError that points to the packaging page of the wiki (theme/__init__.py:7)."
+    },
+    {
+     "node": "Windows display API",
+     "what": "Fonts are available to the process on Windows."
+    },
+    {
+     "node": "Linux user font directory",
+     "what": "The three fonts are copied into ~/.fonts and stay there."
+    },
+    {
+     "node": "Preferred drawing method",
+     "what": "When the shapes font cannot be loaded, circles replace the glyphs and a warning goes to the error output."
     }
    ],
    "arrows": [
     {
      "from": "Application developer",
+     "to": "Appearance mode tracker",
+     "kind": "attiva",
+     "data": "import of the package: first reading of the mode",
+     "cite": "customtkinter/windows/widgets/appearance_mode/__init__.py:4",
+     "has": "init_appearance_mode()"
+    },
+    {
+     "from": "Operating system appearance setting",
+     "to": "Appearance mode tracker",
+     "kind": "legge",
+     "data": "light or dark",
+     "cite": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:48",
+     "has": "darkdetect.theme()"
+    },
+    {
+     "from": "Appearance mode tracker",
+     "to": "Appearance mode state",
+     "kind": "scrive",
+     "data": "mode of the system",
+     "cite": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:22",
+     "has": "cls.appearance_mode = new_appearance_mode"
+    },
+    {
+     "from": "Application developer",
+     "to": "Theme manager",
+     "kind": "attiva",
+     "data": "import of the package: default theme",
+     "cite": "customtkinter/windows/widgets/theme/__init__.py:5",
+     "has": "ThemeManager.load_theme(\"blue\")"
+    },
+    {
+     "from": "Theme JSON resources",
+     "to": "Theme manager",
+     "kind": "legge",
+     "data": "blue theme",
+     "cite": "customtkinter/windows/widgets/theme/theme_manager.py:21",
+     "has": "json.load(f)"
+    },
+    {
+     "from": "Theme manager",
+     "to": "Theme values",
+     "kind": "scrive",
+     "data": "values of the blue theme",
+     "cite": "customtkinter/windows/widgets/theme/theme_manager.py:21",
+     "has": "cls.theme = json.load(f)"
+    },
+    {
+     "from": "Application developer",
      "to": "Font registration",
      "kind": "attiva",
-     "data": "font subsystem initialization",
-     "cite": "customtkinter/windows/widgets/font/__init__.py:10",
-     "has": "FontManager.init_font_manager()"
+     "data": "import of the package",
+     "cite": "Readme.md:69",
+     "has": "import customtkinter"
+    },
+    {
+     "from": "Application developer",
+     "to": "Tk canvas rendering",
+     "kind": "attiva",
+     "data": "import of the package: glyph table and drawing method of the platform",
+     "cite": "customtkinter/windows/widgets/core_rendering/__init__.py:6",
+     "has": "CTkCanvas.init_font_character_mapping()"
+    },
+    {
+     "from": "Tk canvas rendering",
+     "to": "Preferred drawing method",
+     "kind": "scrive",
+     "data": "polygons on macOS, font glyphs elsewhere",
+     "cite": "customtkinter/windows/widgets/core_rendering/__init__.py:12",
+     "has": "font_shapes"
     },
     {
      "from": "Bundled fonts",
@@ -803,16 +1100,1890 @@
      "to": "Windows display API",
      "kind": "chiama",
      "data": "private Windows font registration",
-     "cite": "customtkinter/windows/widgets/font/font_manager.py:41",
-     "has": "AddFontResourceExW"
+     "cite": "customtkinter/windows/widgets/font/font_manager.py:46",
+     "has": "add_font_resource_ex(byref(path_buffer), flags, 0)"
     },
     {
      "from": "Font registration",
-     "to": "Linux per-user font directory",
+     "to": "Linux user font directory",
      "kind": "scrive",
      "data": "Linux font copy",
      "cite": "customtkinter/windows/widgets/font/font_manager.py:58",
      "has": "shutil.copy"
+    },
+    {
+     "from": "Font registration",
+     "to": "Preferred drawing method",
+     "kind": "scrive",
+     "data": "fallback to circles when the shapes font is not loaded",
+     "cite": "customtkinter/windows/widgets/font/__init__.py:24",
+     "has": "circle_shapes"
+    }
+   ]
+  },
+  {
+   "name": "Open the main window with the current theme, mode and scaling",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Application developer",
+    "Application windows",
+    "macOS global preferences",
+    "Host desktop window system",
+    "Appearance mode tracker",
+    "DPI and scaling tracker",
+    "Windows display API",
+    "Theme values",
+    "Window icon file"
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "avvio di un processo",
+     "what": "A program creates CTk()."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Host desktop window system",
+     "what": "The main window exists with its background, size and callbacks."
+    },
+    {
+     "node": "Windows display API",
+     "what": "On Windows the title bar is dark or light as the mode."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Application windows",
+     "kind": "chiama",
+     "data": "window construction",
+     "cite": "Readme.md:74",
+     "has": "customtkinter.CTk()"
+    },
+    {
+     "from": "Application windows",
+     "to": "macOS global preferences",
+     "kind": "scrive",
+     "data": "permission for the dark title bar, with Python below 3.10 on macOS",
+     "cite": "customtkinter/windows/ctk_tk.py:254",
+     "has": "defaults write"
+    },
+    {
+     "from": "Application windows",
+     "to": "Host desktop window system",
+     "kind": "chiama",
+     "data": "Tk root window",
+     "cite": "customtkinter/windows/ctk_tk.py:40",
+     "has": "CTK_PARENT_CLASS.__init__"
+    },
+    {
+     "from": "Application windows",
+     "to": "Appearance mode tracker",
+     "kind": "chiama",
+     "data": "callback for mode changes",
+     "cite": "customtkinter/windows/ctk_tk.py:41",
+     "has": "CTkAppearanceModeBaseClass.__init__"
+    },
+    {
+     "from": "Application windows",
+     "to": "DPI and scaling tracker",
+     "kind": "chiama",
+     "data": "window callback and DPI awareness",
+     "cite": "customtkinter/windows/ctk_tk.py:42",
+     "has": "scaling_type=\"window\""
+    },
+    {
+     "from": "DPI and scaling tracker",
+     "to": "Windows display API",
+     "kind": "chiama",
+     "data": "per-monitor DPI awareness of the process",
+     "cite": "customtkinter/windows/widgets/scaling/scaling_tracker.py:146",
+     "has": "SetProcessDpiAwareness"
+    },
+    {
+     "from": "Theme values",
+     "to": "Application windows",
+     "kind": "legge",
+     "data": "background color of the window",
+     "cite": "customtkinter/windows/ctk_tk.py:53",
+     "has": "ThemeManager.theme[\"CTk\"][\"fg_color\"]"
+    },
+    {
+     "from": "Application windows",
+     "to": "Windows display API",
+     "kind": "chiama",
+     "data": "dark or light title bar",
+     "cite": "customtkinter/windows/ctk_tk.py:304",
+     "has": "DwmSetWindowAttribute"
+    },
+    {
+     "from": "Window icon file",
+     "to": "Application windows",
+     "kind": "legge",
+     "data": "title bar icon after 200 ms, on Windows",
+     "cite": "customtkinter/windows/ctk_tk.py:245",
+     "has": "CustomTkinter_icon_Windows.ico"
+    }
+   ]
+  },
+  {
+   "name": "Close a window and restore the macOS preference",
+   "area": "funzioni principali",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Desktop examples and showroom",
+    "Application windows",
+    "macOS global preferences",
+    "Host desktop window system",
+    "Appearance mode tracker",
+    "DPI and scaling tracker"
+   ],
+   "entries": [
+    {
+     "node": "Desktop examples and showroom",
+     "kind": "controllo dell'interfaccia",
+     "what": "A program or its user closes the window, here the showroom."
+    }
+   ],
+   "effects": [
+    {
+     "node": "macOS global preferences",
+     "what": "On macOS with Python below 3.10, the global key is deleted for every program. The end of a second window deletes it too (ctk_toplevel.py:229)."
+    },
+    {
+     "node": "Host desktop window system",
+     "what": "The window and its widgets are gone."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop examples and showroom",
+     "to": "Application windows",
+     "kind": "chiama",
+     "data": "end of the window",
+     "cite": "customtkinter/__init__.py:309",
+     "has": "self.destroy()"
+    },
+    {
+     "from": "Application windows",
+     "to": "macOS global preferences",
+     "kind": "scrive",
+     "data": "removal of the global key, with Python below 3.10 on macOS",
+     "cite": "customtkinter/windows/ctk_tk.py:262",
+     "has": "defaults delete"
+    },
+    {
+     "from": "Application windows",
+     "to": "Host desktop window system",
+     "kind": "chiama",
+     "data": "destruction of the Tk window",
+     "cite": "customtkinter/windows/ctk_tk.py:92",
+     "has": "tkinter.Tk.destroy(self)"
+    },
+    {
+     "from": "Application windows",
+     "to": "Appearance mode tracker",
+     "kind": "chiama",
+     "data": "removal of the mode callback",
+     "cite": "customtkinter/windows/ctk_tk.py:93",
+     "has": "CTkAppearanceModeBaseClass.destroy(self)"
+    },
+    {
+     "from": "Application windows",
+     "to": "DPI and scaling tracker",
+     "kind": "chiama",
+     "data": "removal of the window from the scaling list",
+     "cite": "customtkinter/windows/ctk_tk.py:94",
+     "has": "CTkScalingBaseClass.destroy(self)"
+    }
+   ]
+  },
+  {
+   "name": "Load a named or custom color theme",
+   "area": "funzioni principali",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Application developer",
+    "Library settings functions",
+    "Theme manager",
+    "Theme JSON resources",
+    "Custom theme file",
+    "Theme values",
+    "Buttons"
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "comando",
+     "what": "Calls set_default_color_theme with a built-in name or file path. The import itself loads the blue theme."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Theme values",
+     "what": "New widgets take their colors, sizes and fonts from the loaded theme."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Library settings functions",
+     "kind": "chiama",
+     "data": "theme name or path",
+     "cite": "Readme.md:72",
+     "has": "set_default_color_theme(\"blue\")"
+    },
+    {
+     "from": "Library settings functions",
+     "to": "Theme manager",
+     "kind": "chiama",
+     "data": "theme name or path",
+     "cite": "customtkinter/__init__.py:70",
+     "has": "ThemeManager.load_theme"
+    },
+    {
+     "from": "Theme JSON resources",
+     "to": "Theme manager",
+     "kind": "legge",
+     "data": "built-in theme",
+     "cite": "customtkinter/windows/widgets/theme/theme_manager.py:21",
+     "has": "json.load(f)"
+    },
+    {
+     "from": "Custom theme file",
+     "to": "Theme manager",
+     "kind": "legge",
+     "data": "theme of the application",
+     "cite": "customtkinter/windows/widgets/theme/theme_manager.py:24",
+     "has": "json.load(f)"
+    },
+    {
+     "from": "Theme manager",
+     "to": "Theme manager",
+     "kind": "trasforma",
+     "data": "values of the running platform and corrected widget names",
+     "cite": "customtkinter/windows/widgets/theme/theme_manager.py:34",
+     "has": "cls.theme[key][\"macOS\"]"
+    },
+    {
+     "from": "Theme manager",
+     "to": "Theme values",
+     "kind": "scrive",
+     "data": "platform-filtered defaults",
+     "cite": "customtkinter/windows/widgets/theme/theme_manager.py:38",
+     "has": "cls.theme[key] = cls.theme[key][\"Linux\"]"
+    },
+    {
+     "from": "Theme values",
+     "to": "Buttons",
+     "kind": "legge",
+     "data": "defaults of a new button",
+     "cite": "customtkinter/windows/widgets/ctk_button.py:61",
+     "has": "ThemeManager.theme[\"CTkButton\"][\"fg_color\"]"
+    }
+   ]
+  },
+  {
+   "name": "Set the light or dark mode from the application",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Desktop examples and showroom",
+    "Library settings functions",
+    "Appearance mode tracker",
+    "Appearance mode state",
+    "Widget base class",
+    "Application windows",
+    "Host desktop window system",
+    "Windows display API"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Picks Light, Dark or System in the menu of the showroom."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Widget base class",
+     "what": "The registered widgets are drawn again with the colors of the mode."
+    },
+    {
+     "node": "Application windows",
+     "what": "Windows change background and, on Windows, the title bar."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Desktop examples and showroom",
+     "kind": "attiva",
+     "data": "chosen mode",
+     "cite": "customtkinter/__init__.py:123",
+     "has": "command=self._change_appearance_mode_event"
+    },
+    {
+     "from": "Desktop examples and showroom",
+     "to": "Library settings functions",
+     "kind": "chiama",
+     "data": "Light, Dark or System",
+     "cite": "customtkinter/__init__.py:300",
+     "has": "set_appearance_mode(new_appearance_mode)"
+    },
+    {
+     "from": "Library settings functions",
+     "to": "Appearance mode tracker",
+     "kind": "chiama",
+     "data": "mode name",
+     "cite": "customtkinter/__init__.py:57",
+     "has": "AppearanceModeTracker.set_appearance_mode"
+    },
+    {
+     "from": "Appearance mode tracker",
+     "to": "Appearance mode state",
+     "kind": "scrive",
+     "data": "new mode, set by the user",
+     "cite": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:110",
+     "has": "cls.appearance_mode = new_appearance_mode"
+    },
+    {
+     "from": "Appearance mode tracker",
+     "to": "Appearance mode state",
+     "kind": "scrive",
+     "data": "System: the mode is again the one of the system, read by the next check",
+     "cite": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:122",
+     "has": "cls.appearance_mode_set_by = \"system\""
+    },
+    {
+     "from": "Appearance mode tracker",
+     "to": "Widget base class",
+     "kind": "chiama",
+     "data": "Light or Dark",
+     "cite": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:76",
+     "has": "callback(\"Dark\")"
+    },
+    {
+     "from": "Appearance mode tracker",
+     "to": "Application windows",
+     "kind": "chiama",
+     "data": "Light or Dark",
+     "cite": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:69",
+     "has": "callback(\"Light\")"
+    },
+    {
+     "from": "Widget base class",
+     "to": "Host desktop window system",
+     "kind": "chiama",
+     "data": "redraw of the widget",
+     "cite": "customtkinter/windows/widgets/core_widget_classes/ctk_base_class.py:223",
+     "has": "super().update_idletasks()"
+    },
+    {
+     "from": "Application windows",
+     "to": "Windows display API",
+     "kind": "chiama",
+     "data": "title bar of the new mode",
+     "cite": "customtkinter/windows/ctk_tk.py:304",
+     "has": "DwmSetWindowAttribute"
+    }
+   ]
+  },
+  {
+   "name": "Follow changes to the system appearance",
+   "area": "funzioni principali",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Host desktop window system",
+    "Appearance mode tracker",
+    "Operating system appearance setting",
+    "Appearance mode state",
+    "Widget base class",
+    "Application windows"
+   ],
+   "entries": [
+    {
+     "node": "Appearance mode tracker",
+     "kind": "orario",
+     "what": "Tk runs the check every 30 ms while an application window exists."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Widget base class",
+     "what": "Registered widgets receive the changed light or dark mode, unless the application chose one."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Host desktop window system",
+     "to": "Appearance mode tracker",
+     "kind": "attiva",
+     "data": "after callback",
+     "cite": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:92",
+     "has": "app.after(cls.update_loop_interval, cls.update)"
+    },
+    {
+     "from": "Operating system appearance setting",
+     "to": "Appearance mode tracker",
+     "kind": "legge",
+     "data": "light or dark",
+     "cite": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:48",
+     "has": "darkdetect.theme()"
+    },
+    {
+     "from": "Appearance mode tracker",
+     "to": "Appearance mode state",
+     "kind": "scrive",
+     "data": "detected mode",
+     "cite": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:86",
+     "has": "cls.appearance_mode = new_appearance_mode"
+    },
+    {
+     "from": "Appearance mode tracker",
+     "to": "Widget base class",
+     "kind": "chiama",
+     "data": "updated light or dark mode",
+     "cite": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:76",
+     "has": "callback(\"Dark\")"
+    },
+    {
+     "from": "Appearance mode tracker",
+     "to": "Application windows",
+     "kind": "chiama",
+     "data": "updated light or dark mode",
+     "cite": "customtkinter/windows/widgets/appearance_mode/appearance_mode_tracker.py:69",
+     "has": "callback(\"Light\")"
+    }
+   ]
+  },
+  {
+   "name": "Change the widget scaling from the application",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Desktop examples and showroom",
+    "Library settings functions",
+    "DPI and scaling tracker",
+    "Scaling factors",
+    "Widget base class",
+    "Host desktop window system"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Picks a percentage from 80% to 120% in the menu of the showroom."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Widget base class",
+     "what": "Widgets take the new size, at least 0.4 times the original one."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Desktop examples and showroom",
+     "kind": "attiva",
+     "data": "chosen percentage",
+     "cite": "customtkinter/__init__.py:127",
+     "has": "command=self._change_scaling_event"
+    },
+    {
+     "from": "Desktop examples and showroom",
+     "to": "Library settings functions",
+     "kind": "chiama",
+     "data": "factor",
+     "cite": "customtkinter/__init__.py:304",
+     "has": "set_widget_scaling(new_scaling_float)"
+    },
+    {
+     "from": "Library settings functions",
+     "to": "DPI and scaling tracker",
+     "kind": "chiama",
+     "data": "factor",
+     "cite": "customtkinter/__init__.py:75",
+     "has": "ScalingTracker.set_widget_scaling"
+    },
+    {
+     "from": "DPI and scaling tracker",
+     "to": "Scaling factors",
+     "kind": "scrive",
+     "data": "factor, not below 0.4",
+     "cite": "customtkinter/windows/widgets/scaling/scaling_tracker.py:31",
+     "has": "max(widget_scaling_factor, 0.4)"
+    },
+    {
+     "from": "DPI and scaling tracker",
+     "to": "Widget base class",
+     "kind": "chiama",
+     "data": "DPI factor multiplied by the user factor",
+     "cite": "customtkinter/windows/widgets/scaling/scaling_tracker.py:54",
+     "has": "set_scaling_callback("
+    },
+    {
+     "from": "Widget base class",
+     "to": "Host desktop window system",
+     "kind": "chiama",
+     "data": "scaled width and height",
+     "cite": "customtkinter/windows/widgets/core_widget_classes/ctk_base_class.py:228",
+     "has": "super().configure(width="
+    }
+   ]
+  },
+  {
+   "name": "Change the window scaling from the application",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Desktop test scripts",
+    "Library settings functions",
+    "DPI and scaling tracker",
+    "Scaling factors",
+    "Application windows",
+    "Host desktop window system"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Moves the slider of a manual scaling script."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Host desktop window system",
+     "what": "Each open window takes the scaled size at once and its scaled limits of size a second later."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Desktop test scripts",
+     "kind": "attiva",
+     "data": "slider value",
+     "cite": "test/manual_integration_tests/test_scaling/test_scaling_toplevel_pack.py:44",
+     "has": "command=slider_function"
+    },
+    {
+     "from": "Desktop test scripts",
+     "to": "Library settings functions",
+     "kind": "chiama",
+     "data": "factor",
+     "cite": "test/manual_integration_tests/test_scaling/test_scaling_toplevel_pack.py:30",
+     "has": "customtkinter.set_window_scaling(value * 2)"
+    },
+    {
+     "from": "Library settings functions",
+     "to": "DPI and scaling tracker",
+     "kind": "chiama",
+     "data": "factor",
+     "cite": "customtkinter/__init__.py:80",
+     "has": "ScalingTracker.set_window_scaling"
+    },
+    {
+     "from": "DPI and scaling tracker",
+     "to": "Scaling factors",
+     "kind": "scrive",
+     "data": "factor, not below 0.4",
+     "cite": "customtkinter/windows/widgets/scaling/scaling_tracker.py:36",
+     "has": "max(window_scaling_factor, 0.4)"
+    },
+    {
+     "from": "DPI and scaling tracker",
+     "to": "Application windows",
+     "kind": "chiama",
+     "data": "DPI factor multiplied by the user factor",
+     "cite": "customtkinter/windows/widgets/scaling/scaling_tracker.py:55",
+     "has": "* cls.window_scaling"
+    },
+    {
+     "from": "Application windows",
+     "to": "Host desktop window system",
+     "kind": "chiama",
+     "data": "scaled geometry of the window",
+     "cite": "customtkinter/windows/ctk_tk.py:121",
+     "has": "super().geometry("
+    },
+    {
+     "from": "Host desktop window system",
+     "to": "Application windows",
+     "kind": "attiva",
+     "data": "scaled minimum and maximum size after 1000 ms",
+     "cite": "customtkinter/windows/ctk_tk.py:124",
+     "has": "self.after(1000, self._set_scaled_min_max)"
+    }
+   ]
+  },
+  {
+   "name": "Rescale open windows when the monitor DPI changes",
+   "area": "funzioni principali",
+   "types": [
+    "hardware"
+   ],
+   "nodes": [
+    "Host desktop window system",
+    "DPI and scaling tracker",
+    "Windows display API",
+    "Scaling factors",
+    "Application windows",
+    "Widget base class"
+   ],
+   "entries": [
+    {
+     "node": "DPI and scaling tracker",
+     "kind": "orario",
+     "what": "A Tk timer checks the registered windows every 100 ms."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application windows",
+     "what": "The size of the window follows the DPI of its monitor."
+    },
+    {
+     "node": "Widget base class",
+     "what": "The widgets of the window are scaled again."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Host desktop window system",
+     "to": "DPI and scaling tracker",
+     "kind": "attiva",
+     "data": "after callback",
+     "cite": "customtkinter/windows/widgets/scaling/scaling_tracker.py:201",
+     "has": "app.after(cls.update_loop_interval, cls.check_dpi_scaling)"
+    },
+    {
+     "from": "DPI and scaling tracker",
+     "to": "Windows display API",
+     "kind": "chiama",
+     "data": "Windows monitor DPI query",
+     "cite": "customtkinter/windows/widgets/scaling/scaling_tracker.py:164",
+     "has": "GetDpiForMonitor"
+    },
+    {
+     "from": "DPI and scaling tracker",
+     "to": "Scaling factors",
+     "kind": "scrive",
+     "data": "new DPI factor of the window",
+     "cite": "customtkinter/windows/widgets/scaling/scaling_tracker.py:181",
+     "has": "= current_dpi_scaling_value"
+    },
+    {
+     "from": "DPI and scaling tracker",
+     "to": "Application windows",
+     "kind": "chiama",
+     "data": "monitor DPI multiplied by the user window scaling",
+     "cite": "customtkinter/windows/widgets/scaling/scaling_tracker.py:187",
+     "has": "update_scaling_callbacks_for_window(window)"
+    },
+    {
+     "from": "DPI and scaling tracker",
+     "to": "Widget base class",
+     "kind": "chiama",
+     "data": "monitor DPI multiplied by the user widget scaling",
+     "cite": "customtkinter/windows/widgets/scaling/scaling_tracker.py:64",
+     "has": "* cls.widget_scaling"
+    },
+    {
+     "from": "Application windows",
+     "to": "Host desktop window system",
+     "kind": "chiama",
+     "data": "scaled geometry of the window",
+     "cite": "customtkinter/windows/ctk_tk.py:121",
+     "has": "super().geometry("
+    }
+   ]
+  },
+  {
+   "name": "Redraw a widget when its size changes",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Host desktop window system",
+    "Widget base class",
+    "Buttons",
+    "Tk canvas rendering",
+    "Preferred drawing method"
+   ],
+   "entries": [
+    {
+     "node": "Widget base class",
+     "kind": "evento del sistema operativo",
+     "what": "Tk reports a new width or height of the widget."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Host desktop window system",
+     "what": "The rounded shape fills the new size."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Host desktop window system",
+     "to": "Widget base class",
+     "kind": "attiva",
+     "data": "new size",
+     "cite": "customtkinter/windows/widgets/core_widget_classes/ctk_base_class.py:71",
+     "has": "'<Configure>', self._update_dimensions_event"
+    },
+    {
+     "from": "Widget base class",
+     "to": "Buttons",
+     "kind": "chiama",
+     "data": "drawing of the widget, here a button",
+     "cite": "customtkinter/windows/widgets/core_widget_classes/ctk_base_class.py:188",
+     "has": "self._draw(no_color_updates=True)"
+    },
+    {
+     "from": "Buttons",
+     "to": "Tk canvas rendering",
+     "kind": "chiama",
+     "data": "scaled rounded rectangle geometry",
+     "cite": "customtkinter/windows/widgets/ctk_button.py:197",
+     "has": "draw_rounded_rect_with_border"
+    },
+    {
+     "from": "Preferred drawing method",
+     "to": "Tk canvas rendering",
+     "kind": "legge",
+     "data": "polygons, glyphs or circles",
+     "cite": "customtkinter/windows/widgets/core_rendering/draw_engine.py:124",
+     "has": "self.preferred_drawing_method"
+    },
+    {
+     "from": "Tk canvas rendering",
+     "to": "Host desktop window system",
+     "kind": "chiama",
+     "data": "polygon, on macOS or by choice",
+     "cite": "customtkinter/windows/widgets/core_rendering/draw_engine.py:139",
+     "has": "create_polygon"
+    },
+    {
+     "from": "Tk canvas rendering",
+     "to": "Host desktop window system",
+     "kind": "chiama",
+     "data": "circle glyph of the shapes font, on Windows and Linux",
+     "cite": "customtkinter/windows/widgets/core_rendering/ctk_canvas.py:76",
+     "has": "self.create_text"
+    }
+   ]
+  },
+  {
+   "name": "Run the command of a clicked button",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Buttons",
+    "Host desktop window system",
+    "Desktop examples and showroom"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Releases the pointer over an enabled button."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop examples and showroom",
+     "what": "The demo callback prints a line."
+    },
+    {
+     "node": "Buttons",
+     "what": "The button flashes to its normal color and back to the hover color after 100 ms."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Buttons",
+     "kind": "attiva",
+     "data": "button release event",
+     "cite": "customtkinter/windows/widgets/ctk_button.py:129",
+     "has": "\"<ButtonRelease-1>\""
+    },
+    {
+     "from": "Buttons",
+     "to": "Host desktop window system",
+     "kind": "chiama",
+     "data": "normal color of the button parts",
+     "cite": "customtkinter/windows/widgets/ctk_button.py:540",
+     "has": "self._canvas.itemconfig(\"inner_parts\""
+    },
+    {
+     "from": "Host desktop window system",
+     "to": "Buttons",
+     "kind": "attiva",
+     "data": "end of the click animation",
+     "cite": "customtkinter/windows/widgets/ctk_button.py:561",
+     "has": "self.after(100, self._click_animation)"
+    },
+    {
+     "from": "Buttons",
+     "to": "Desktop examples and showroom",
+     "kind": "chiama",
+     "data": "application callback",
+     "cite": "customtkinter/windows/widgets/ctk_button.py:564",
+     "has": "self._command()"
+    }
+   ]
+  },
+  {
+   "name": "Toggle a check box, switch or radio button",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Choice controls",
+    "Tk canvas rendering",
+    "Host desktop window system",
+    "Desktop examples and showroom"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Clicks the box or its text."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Host desktop window system",
+     "what": "The tkinter variable holds the new value and the mark is drawn."
+    },
+    {
+     "node": "Desktop examples and showroom",
+     "what": "The callback of the application runs."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Choice controls",
+     "kind": "attiva",
+     "data": "click",
+     "cite": "customtkinter/windows/widgets/ctk_checkbox.py:135",
+     "has": "\"<Button-1>\", self.toggle"
+    },
+    {
+     "from": "Choice controls",
+     "to": "Tk canvas rendering",
+     "kind": "chiama",
+     "data": "check mark",
+     "cite": "customtkinter/windows/widgets/ctk_checkbox.py:185",
+     "has": "draw_checkmark"
+    },
+    {
+     "from": "Choice controls",
+     "to": "Host desktop window system",
+     "kind": "scrive",
+     "data": "on or off value of the variable",
+     "cite": "customtkinter/windows/widgets/ctk_checkbox.py:426",
+     "has": "self._variable.set("
+    },
+    {
+     "from": "Choice controls",
+     "to": "Desktop examples and showroom",
+     "kind": "chiama",
+     "data": "application callback",
+     "cite": "customtkinter/windows/widgets/ctk_checkbox.py:434",
+     "has": "self._command()"
+    }
+   ]
+  },
+  {
+   "name": "Update a choice control when its variable changes",
+   "area": "funzioni principali",
+   "types": [
+    "dati"
+   ],
+   "nodes": [
+    "Host desktop window system",
+    "Choice controls",
+    "Tk canvas rendering"
+   ],
+   "entries": [
+    {
+     "node": "Choice controls",
+     "kind": "cambio di un dato",
+     "what": "The application or another widget writes the shared tkinter variable."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Choice controls",
+     "what": "The control shows the value of the variable, without calling the command."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Host desktop window system",
+     "to": "Choice controls",
+     "kind": "attiva",
+     "data": "write of the variable",
+     "cite": "customtkinter/windows/widgets/ctk_checkbox.py:119",
+     "has": "trace_add(\"write\", self._variable_callback)"
+    },
+    {
+     "from": "Choice controls",
+     "to": "Tk canvas rendering",
+     "kind": "chiama",
+     "data": "new state of the control",
+     "cite": "customtkinter/windows/widgets/ctk_switch.py:204",
+     "has": "draw_rounded_slider_with_border_and_button"
+    }
+   ]
+  },
+  {
+   "name": "Pick a value from a drop-down menu",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Drop-down controls",
+    "Host desktop window system",
+    "Desktop examples and showroom"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Clicks an option menu or the arrow of a combo box."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Drop-down controls",
+     "what": "The control shows the chosen value."
+    },
+    {
+     "node": "Desktop examples and showroom",
+     "what": "The callback of the application gets the value."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Drop-down controls",
+     "kind": "attiva",
+     "data": "click",
+     "cite": "customtkinter/windows/widgets/ctk_optionmenu.py:140",
+     "has": "\"<Button-1>\", self._clicked"
+    },
+    {
+     "from": "Drop-down controls",
+     "to": "Host desktop window system",
+     "kind": "chiama",
+     "data": "menu under the control",
+     "cite": "customtkinter/windows/widgets/core_widget_classes/dropdown_menu.py:120",
+     "has": "self.tk_popup("
+    },
+    {
+     "from": "Host desktop window system",
+     "to": "Drop-down controls",
+     "kind": "attiva",
+     "data": "chosen entry",
+     "cite": "customtkinter/windows/widgets/core_widget_classes/dropdown_menu.py:98",
+     "has": "self._button_callback(v)"
+    },
+    {
+     "from": "Drop-down controls",
+     "to": "Desktop examples and showroom",
+     "kind": "chiama",
+     "data": "chosen value",
+     "cite": "customtkinter/windows/widgets/ctk_optionmenu.py:383",
+     "has": "self._command(self._current_value)"
+    },
+    {
+     "from": "Drop-down controls",
+     "to": "Host desktop window system",
+     "kind": "chiama",
+     "data": "menu closed by a second click on the control",
+     "cite": "customtkinter/windows/widgets/core_widget_classes/dropdown_menu.py:123",
+     "has": "self.unpost()"
+    }
+   ]
+  },
+  {
+   "name": "Drag a slider to move a progress bar",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Slider and progress bar",
+    "Tk canvas rendering",
+    "Desktop examples and showroom"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Drags the slider of the simple example."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Slider and progress bar",
+     "what": "The progress bar follows the slider."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Slider and progress bar",
+     "kind": "attiva",
+     "data": "pointer position",
+     "cite": "customtkinter/windows/widgets/ctk_slider.py:120",
+     "has": "\"<B1-Motion>\""
+    },
+    {
+     "from": "Slider and progress bar",
+     "to": "Slider and progress bar",
+     "kind": "trasforma",
+     "data": "position into a value of the range, rounded to the step",
+     "cite": "customtkinter/windows/widgets/ctk_slider.py:331",
+     "has": "self._round_to_step_size("
+    },
+    {
+     "from": "Slider and progress bar",
+     "to": "Tk canvas rendering",
+     "kind": "chiama",
+     "data": "slider with its button",
+     "cite": "customtkinter/windows/widgets/ctk_slider.py:174",
+     "has": "draw_rounded_slider_with_border_and_button"
+    },
+    {
+     "from": "Slider and progress bar",
+     "to": "Desktop examples and showroom",
+     "kind": "chiama",
+     "data": "value",
+     "cite": "customtkinter/windows/widgets/ctk_slider.py:342",
+     "has": "self._command(self._output_value)"
+    },
+    {
+     "from": "Desktop examples and showroom",
+     "to": "Slider and progress bar",
+     "kind": "chiama",
+     "data": "value for the progress bar",
+     "cite": "examples/simple_example.py:16",
+     "has": "progressbar_1.set(value)"
+    }
+   ]
+  },
+  {
+   "name": "Animate a progress bar until it is stopped",
+   "area": "funzioni principali",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Desktop examples and showroom",
+    "Slider and progress bar",
+    "Tk canvas rendering",
+    "Host desktop window system"
+   ],
+   "entries": [
+    {
+     "node": "Desktop examples and showroom",
+     "kind": "avvio di un processo",
+     "what": "The showroom starts its bars when it opens."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Slider and progress bar",
+     "what": "The bar moves every 20 ms until stop()."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop examples and showroom",
+     "to": "Slider and progress bar",
+     "kind": "chiama",
+     "data": "start of the automatic mode",
+     "cite": "customtkinter/__init__.py:240",
+     "has": "self.progressbar_1.start()"
+    },
+    {
+     "from": "Slider and progress bar",
+     "to": "Tk canvas rendering",
+     "kind": "chiama",
+     "data": "bar at the new value",
+     "cite": "customtkinter/windows/widgets/ctk_progressbar.py:128",
+     "has": "draw_rounded_progress_bar_with_border"
+    },
+    {
+     "from": "Tk canvas rendering",
+     "to": "Host desktop window system",
+     "kind": "chiama",
+     "data": "moved part of the bar, as a polygon",
+     "cite": "customtkinter/windows/widgets/core_rendering/draw_engine.py:742",
+     "has": "self._canvas.coords(\"progress_line_1\""
+    },
+    {
+     "from": "Host desktop window system",
+     "to": "Slider and progress bar",
+     "kind": "attiva",
+     "data": "next step after 20 ms",
+     "cite": "customtkinter/windows/widgets/ctk_progressbar.py:271",
+     "has": "self.after(20, self._internal_loop)"
+    }
+   ]
+  },
+  {
+   "name": "Scroll a frame with the mouse wheel or its bar",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Scrolling controls",
+    "Host desktop window system",
+    "Tk canvas rendering"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Turns the wheel over a scrollable frame or drags its bar."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Host desktop window system",
+     "what": "The content moves and the bar shows the visible part."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Scrolling controls",
+     "kind": "attiva",
+     "data": "wheel event",
+     "cite": "customtkinter/windows/widgets/ctk_scrollable_frame.py:82",
+     "has": "self._mouse_wheel_all"
+    },
+    {
+     "from": "Desktop user",
+     "to": "Scrolling controls",
+     "kind": "attiva",
+     "data": "drag of the bar",
+     "cite": "customtkinter/windows/widgets/ctk_scrollbar.py:87",
+     "has": "\"<B1-Motion>\", self._on_motion"
+    },
+    {
+     "from": "Scrolling controls",
+     "to": "Host desktop window system",
+     "kind": "chiama",
+     "data": "steps up or down, sideways with Shift",
+     "cite": "customtkinter/windows/widgets/ctk_scrollable_frame.py:286",
+     "has": "yview_scroll("
+    },
+    {
+     "from": "Host desktop window system",
+     "to": "Scrolling controls",
+     "kind": "trasferisce",
+     "data": "visible part of the content",
+     "cite": "customtkinter/windows/widgets/ctk_scrollable_frame.py:62",
+     "has": "yscrollcommand=self._scrollbar.set"
+    },
+    {
+     "from": "Scrolling controls",
+     "to": "Tk canvas rendering",
+     "kind": "chiama",
+     "data": "bar of the new length",
+     "cite": "customtkinter/windows/widgets/ctk_scrollbar.py:139",
+     "has": "draw_rounded_scrollbar"
+    }
+   ]
+  },
+  {
+   "name": "Show the scroll bars of a text box only when needed",
+   "area": "funzioni principali",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Host desktop window system",
+    "Text inputs",
+    "Scrolling controls"
+   ],
+   "entries": [
+    {
+     "node": "Text inputs",
+     "kind": "orario",
+     "what": "A Tk timer checks the text box every 200 ms."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Scrolling controls",
+     "what": "A bar appears when the text is longer or wider than the box and goes away when it fits."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Host desktop window system",
+     "to": "Text inputs",
+     "kind": "attiva",
+     "data": "after callback",
+     "cite": "customtkinter/windows/widgets/ctk_textbox.py:177",
+     "has": "self._scrollbar_update_time"
+    },
+    {
+     "from": "Host desktop window system",
+     "to": "Text inputs",
+     "kind": "legge",
+     "data": "visible part of the text",
+     "cite": "customtkinter/windows/widgets/ctk_textbox.py:165",
+     "has": "self._textbox.yview() != (0.0, 1.0)"
+    },
+    {
+     "from": "Text inputs",
+     "to": "Scrolling controls",
+     "kind": "chiama",
+     "data": "bar placed or removed",
+     "cite": "customtkinter/windows/widgets/ctk_textbox.py:152",
+     "has": "self._y_scrollbar.grid_forget()"
+    }
+   ]
+  },
+  {
+   "name": "Show and clear the placeholder of an entry",
+   "area": "funzioni principali",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Text inputs",
+    "Host desktop window system",
+    "Application windows"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Enters or leaves an empty entry."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Host desktop window system",
+     "what": "The placeholder is there only while the entry is empty and without focus."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Text inputs",
+     "kind": "attiva",
+     "data": "focus on the entry",
+     "cite": "customtkinter/windows/widgets/ctk_entry.py:103",
+     "has": "\"<FocusIn>\", self._entry_focus_in"
+    },
+    {
+     "from": "Text inputs",
+     "to": "Host desktop window system",
+     "kind": "chiama",
+     "data": "removal of the placeholder and return of the hiding character",
+     "cite": "customtkinter/windows/widgets/ctk_entry.py:321",
+     "has": "self._entry.delete(0, tkinter.END)"
+    },
+    {
+     "from": "Desktop user",
+     "to": "Application windows",
+     "kind": "attiva",
+     "data": "click elsewhere in the window",
+     "cite": "customtkinter/windows/ctk_tk.py:86",
+     "has": "self.bind_all(\"<Button-1>\", set_focus, add=True)"
+    },
+    {
+     "from": "Application windows",
+     "to": "Host desktop window system",
+     "kind": "chiama",
+     "data": "focus moved to the clicked widget",
+     "cite": "customtkinter/windows/ctk_tk.py:85",
+     "has": "event.widget.focus_set()"
+    },
+    {
+     "from": "Desktop user",
+     "to": "Text inputs",
+     "kind": "attiva",
+     "data": "focus leaves the entry",
+     "cite": "customtkinter/windows/widgets/ctk_entry.py:105",
+     "has": "\"<FocusOut>\", self._entry_focus_out"
+    },
+    {
+     "from": "Text inputs",
+     "to": "Host desktop window system",
+     "kind": "chiama",
+     "data": "placeholder text in its own color",
+     "cite": "customtkinter/windows/widgets/ctk_entry.py:313",
+     "has": "self._entry.insert(0, self._placeholder_text)"
+    }
+   ]
+  },
+  {
+   "name": "Switch the visible tab",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Buttons",
+    "Tabs and segmented buttons",
+    "Host desktop window system"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Clicks the name of a tab."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Host desktop window system",
+     "what": "The frame of the chosen tab replaces the other."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Buttons",
+     "kind": "attiva",
+     "data": "click on the tab name",
+     "cite": "customtkinter/windows/widgets/ctk_button.py:129",
+     "has": "\"<ButtonRelease-1>\""
+    },
+    {
+     "from": "Buttons",
+     "to": "Tabs and segmented buttons",
+     "kind": "chiama",
+     "data": "name of the tab",
+     "cite": "customtkinter/windows/widgets/ctk_segmented_button.py:181",
+     "has": "self.set(v, from_button_callback=True)"
+    },
+    {
+     "from": "Tabs and segmented buttons",
+     "to": "Tabs and segmented buttons",
+     "kind": "trasforma",
+     "data": "chosen name into the current tab",
+     "cite": "customtkinter/windows/widgets/ctk_tabview.py:111",
+     "has": "self._current_name = selected_name"
+    },
+    {
+     "from": "Tabs and segmented buttons",
+     "to": "Host desktop window system",
+     "kind": "chiama",
+     "data": "removal of the old frame, then the new one in the grid",
+     "cite": "customtkinter/windows/widgets/ctk_tabview.py:110",
+     "has": "grid_forget()"
+    }
+   ]
+  },
+  {
+   "name": "Ask for a value with the input dialog",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Desktop examples and showroom",
+    "Input dialog",
+    "Host desktop window system",
+    "Text inputs"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses Open CTkInputDialog, types a text and confirms with Ok or Return."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop examples and showroom",
+     "what": "The caller gets the text, or None after Cancel or closing."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Desktop examples and showroom",
+     "kind": "attiva",
+     "data": "request of the dialog",
+     "cite": "customtkinter/__init__.py:283",
+     "has": "command=self._open_input_dialog_event"
+    },
+    {
+     "from": "Desktop examples and showroom",
+     "to": "Input dialog",
+     "kind": "chiama",
+     "data": "title and question",
+     "cite": "customtkinter/__init__.py:296",
+     "has": "CTkInputDialog(title="
+    },
+    {
+     "from": "Input dialog",
+     "to": "Host desktop window system",
+     "kind": "chiama",
+     "data": "block of the other windows",
+     "cite": "customtkinter/windows/ctk_input_dialog.py:54",
+     "has": "self.grab_set()"
+    },
+    {
+     "from": "Input dialog",
+     "to": "Text inputs",
+     "kind": "chiama",
+     "data": "entry for the answer",
+     "cite": "customtkinter/windows/ctk_input_dialog.py:69",
+     "has": "CTkEntry(master=self"
+    },
+    {
+     "from": "Input dialog",
+     "to": "Host desktop window system",
+     "kind": "chiama",
+     "data": "wait until the dialog is closed",
+     "cite": "customtkinter/windows/ctk_input_dialog.py:116",
+     "has": "self.master.wait_window(self)"
+    },
+    {
+     "from": "Text inputs",
+     "to": "Input dialog",
+     "kind": "legge",
+     "data": "typed text",
+     "cite": "customtkinter/windows/ctk_input_dialog.py:103",
+     "has": "self._entry.get()"
+    },
+    {
+     "from": "Input dialog",
+     "to": "Desktop examples and showroom",
+     "kind": "trasferisce",
+     "data": "typed text or None",
+     "cite": "customtkinter/windows/ctk_input_dialog.py:117",
+     "has": "return self._user_input"
+    }
+   ]
+  },
+  {
+   "name": "Open a second window",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Desktop examples and showroom",
+    "Application windows",
+    "Theme values",
+    "Windows display API",
+    "Host desktop window system"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses Open CTkToplevel in the showroom."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Host desktop window system",
+     "what": "A second window opens with the current mode and scaling."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Desktop examples and showroom",
+     "kind": "attiva",
+     "data": "request of the window",
+     "cite": "customtkinter/__init__.py:282",
+     "has": "command=self._open_ctktoplevel_event"
+    },
+    {
+     "from": "Desktop examples and showroom",
+     "to": "Application windows",
+     "kind": "chiama",
+     "data": "second window",
+     "cite": "customtkinter/__init__.py:290",
+     "has": "CTkToplevel(self)"
+    },
+    {
+     "from": "Theme values",
+     "to": "Application windows",
+     "kind": "legge",
+     "data": "background color of the window",
+     "cite": "customtkinter/windows/ctk_toplevel.py:49",
+     "has": "ThemeManager.theme[\"CTkToplevel\"][\"fg_color\"]"
+    },
+    {
+     "from": "Application windows",
+     "to": "Windows display API",
+     "kind": "chiama",
+     "data": "dark or light title bar",
+     "cite": "customtkinter/windows/ctk_toplevel.py:263",
+     "has": "DwmSetWindowAttribute"
+    },
+    {
+     "from": "Application windows",
+     "to": "Host desktop window system",
+     "kind": "chiama",
+     "data": "window shown again 5 ms after the title bar change",
+     "cite": "customtkinter/windows/ctk_toplevel.py:275",
+     "has": "self._revert_withdraw_after_windows_set_titlebar_color"
+    }
+   ]
+  },
+  {
+   "name": "Rebuild the showroom with another theme or drawing method",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Desktop examples and showroom",
+    "Library settings functions",
+    "Theme manager",
+    "Preferred drawing method",
+    "Application windows"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Picks a theme or a drawing method in the showroom."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application windows",
+     "what": "A new showroom window replaces the old one, drawn with the choice."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Desktop examples and showroom",
+     "kind": "attiva",
+     "data": "chosen theme",
+     "cite": "customtkinter/__init__.py:119",
+     "has": "command=self._change_theme_event"
+    },
+    {
+     "from": "Desktop examples and showroom",
+     "to": "Library settings functions",
+     "kind": "chiama",
+     "data": "theme name",
+     "cite": "customtkinter/__init__.py:307",
+     "has": "set_default_color_theme(new_theme)"
+    },
+    {
+     "from": "Library settings functions",
+     "to": "Theme manager",
+     "kind": "chiama",
+     "data": "theme name",
+     "cite": "customtkinter/__init__.py:70",
+     "has": "ThemeManager.load_theme"
+    },
+    {
+     "from": "Desktop user",
+     "to": "Desktop examples and showroom",
+     "kind": "attiva",
+     "data": "chosen drawing method",
+     "cite": "customtkinter/__init__.py:132",
+     "has": "command=self._change_drawing_event"
+    },
+    {
+     "from": "Desktop examples and showroom",
+     "to": "Preferred drawing method",
+     "kind": "scrive",
+     "data": "polygons, glyphs or circles",
+     "cite": "customtkinter/__init__.py:312",
+     "has": "DrawEngine.preferred_drawing_method = new_drawing_method"
+    },
+    {
+     "from": "Desktop examples and showroom",
+     "to": "Application windows",
+     "kind": "chiama",
+     "data": "end of the old window",
+     "cite": "customtkinter/__init__.py:314",
+     "has": "self.destroy()"
+    },
+    {
+     "from": "Desktop examples and showroom",
+     "to": "Application windows",
+     "kind": "chiama",
+     "data": "new window while one is requested",
+     "cite": "customtkinter/__init__.py:98",
+     "has": "app = _Showroom()"
+    }
+   ]
+  },
+  {
+   "name": "Render an image for the current appearance and scale",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Application developer",
+    "Desktop examples and showroom",
+    "Example image files",
+    "Scaled image adapter",
+    "Labels and frames",
+    "Scaled image cache",
+    "Host desktop window system"
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "avvio di un processo",
+     "what": "Runs the image example with Pillow available."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Host desktop window system",
+     "what": "A label receives the scaled image selected for its appearance mode."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Desktop examples and showroom",
+     "kind": "attiva",
+     "data": "image example startup",
+     "cite": "examples/image_example.py:116",
+     "has": "app = App()"
+    },
+    {
+     "from": "Example image files",
+     "to": "Desktop examples and showroom",
+     "kind": "legge",
+     "data": "local image data",
+     "cite": "examples/image_example.py:19",
+     "has": "Image.open"
+    },
+    {
+     "from": "Desktop examples and showroom",
+     "to": "Scaled image adapter",
+     "kind": "chiama",
+     "data": "light and dark image with their size",
+     "cite": "examples/image_example.py:22",
+     "has": "customtkinter.CTkImage(light_image="
+    },
+    {
+     "from": "Desktop examples and showroom",
+     "to": "Labels and frames",
+     "kind": "chiama",
+     "data": "label with an image",
+     "cite": "examples/image_example.py:34",
+     "has": "image=self.logo_image"
+    },
+    {
+     "from": "Labels and frames",
+     "to": "Scaled image adapter",
+     "kind": "chiama",
+     "data": "widget scaling and mode",
+     "cite": "customtkinter/windows/widgets/ctk_label.py:159",
+     "has": "create_scaled_photo_image"
+    },
+    {
+     "from": "Scaled image adapter",
+     "to": "Scaled image adapter",
+     "kind": "trasforma",
+     "data": "resized Tk image",
+     "cite": "customtkinter/windows/widgets/image/ctk_image.py:101",
+     "has": "self._light_image.resize(scaled_size)"
+    },
+    {
+     "from": "Scaled image adapter",
+     "to": "Scaled image cache",
+     "kind": "scrive",
+     "data": "Tk image by size",
+     "cite": "customtkinter/windows/widgets/image/ctk_image.py:101",
+     "has": "self._scaled_light_photo_images[scaled_size]"
+    },
+    {
+     "from": "Scaled image cache",
+     "to": "Scaled image adapter",
+     "kind": "legge",
+     "data": "Tk image already made for that size",
+     "cite": "customtkinter/windows/widgets/image/ctk_image.py:99",
+     "has": "return self._scaled_light_photo_images[scaled_size]"
+    },
+    {
+     "from": "Labels and frames",
+     "to": "Host desktop window system",
+     "kind": "chiama",
+     "data": "scaled photo image in a Tk label",
+     "cite": "customtkinter/windows/widgets/ctk_label.py:159",
+     "has": "self._label.configure(image="
+    }
+   ]
+  },
+  {
+   "name": "Update the widgets when their font changes",
+   "area": "funzioni principali",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Desktop test scripts",
+    "Font objects",
+    "Labels and frames",
+    "Host desktop window system"
+   ],
+   "entries": [
+    {
+     "node": "Desktop test scripts",
+     "kind": "cambio di un dato",
+     "what": "A program configures a CTkFont that widgets already use."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Host desktop window system",
+     "what": "The text of the widgets takes the new font."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop test scripts",
+     "to": "Font objects",
+     "kind": "chiama",
+     "data": "new size",
+     "cite": "test/manual_integration_tests/test_font.py:73",
+     "has": "label_font.configure(size=10"
+    },
+    {
+     "from": "Font objects",
+     "to": "Labels and frames",
+     "kind": "chiama",
+     "data": "callback of each widget",
+     "cite": "customtkinter/windows/widgets/font/ctk_font.py:83",
+     "has": "callback()"
+    },
+    {
+     "from": "Labels and frames",
+     "to": "Host desktop window system",
+     "kind": "chiama",
+     "data": "scaled font of the label",
+     "cite": "customtkinter/windows/widgets/ctk_label.py:150",
+     "has": "font=self._apply_font_scaling(self._font)"
+    }
+   ]
+  },
+  {
+   "name": "Switch between the login page and the main page of an example",
+   "area": "funzioni principali",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Desktop user",
+    "Buttons",
+    "Desktop examples and showroom",
+    "Text inputs",
+    "Host desktop window system"
+   ],
+   "entries": [
+    {
+     "node": "Desktop user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses Login or Back in the background image example."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Desktop examples and showroom",
+     "what": "The typed name and password are printed, no check is made, and the other page is shown."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Desktop user",
+     "to": "Buttons",
+     "kind": "attiva",
+     "data": "Login button",
+     "cite": "customtkinter/windows/widgets/ctk_button.py:129",
+     "has": "\"<ButtonRelease-1>\""
+    },
+    {
+     "from": "Buttons",
+     "to": "Desktop examples and showroom",
+     "kind": "chiama",
+     "data": "login callback",
+     "cite": "examples/example_background_image.py:36",
+     "has": "command=self.login_event"
+    },
+    {
+     "from": "Text inputs",
+     "to": "Desktop examples and showroom",
+     "kind": "legge",
+     "data": "typed name and password",
+     "cite": "examples/example_background_image.py:49",
+     "has": "self.username_entry.get()"
+    },
+    {
+     "from": "Desktop examples and showroom",
+     "to": "Host desktop window system",
+     "kind": "chiama",
+     "data": "main page in place of the login page",
+     "cite": "examples/example_background_image.py:52",
+     "has": "self.main_frame.grid("
+    },
+    {
+     "from": "Buttons",
+     "to": "Desktop examples and showroom",
+     "kind": "chiama",
+     "data": "back callback",
+     "cite": "examples/example_background_image.py:45",
+     "has": "command=self.back_event"
     }
    ]
   },
@@ -825,8 +2996,9 @@
    "nodes": [
     "Application developer",
     "Desktop test scripts",
-    "Widgets and window classes",
-    "Tkinter desktop toolkit"
+    "Application windows",
+    "Library settings functions",
+    "Host desktop window system"
    ],
    "entries": [
     {
@@ -838,7 +3010,7 @@
    "effects": [
     {
      "node": "Desktop test scripts",
-     "what": "The scripts exercise actual windows and check selected behavior."
+     "what": "Each class prints its checks and leaves its event loop after about two seconds."
     }
    ],
    "arrows": [
@@ -852,7 +3024,7 @@
     },
     {
      "from": "Desktop test scripts",
-     "to": "Widgets and window classes",
+     "to": "Application windows",
      "kind": "chiama",
      "data": "create a test root window",
      "cite": "test/unit_tests/test_ctk.py:7",
@@ -860,11 +3032,152 @@
     },
     {
      "from": "Desktop test scripts",
-     "to": "Tkinter desktop toolkit",
+     "to": "Library settings functions",
+     "kind": "chiama",
+     "data": "mode changes checked on the window",
+     "cite": "test/unit_tests/test_ctk.py:91",
+     "has": "set_appearance_mode(\"light\")"
+    },
+    {
+     "from": "Desktop test scripts",
+     "to": "Host desktop window system",
      "kind": "chiama",
      "data": "GUI test event loop",
      "cite": "test/unit_tests/test_ctk.py:16",
      "has": "self.root_ctk.mainloop()"
+    }
+   ]
+  },
+  {
+   "name": "Check the widgets by eye with a manual script",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Application developer",
+    "Desktop test scripts",
+    "Buttons",
+    "Desktop user",
+    "Host desktop window system"
+   ],
+   "entries": [
+    {
+     "node": "Application developer",
+     "kind": "comando",
+     "what": "Runs one of the 32 scripts of test/manual_integration_tests."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Host desktop window system",
+     "what": "A window stays open for a person to judge; nothing is asserted."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Application developer",
+     "to": "Desktop test scripts",
+     "kind": "attiva",
+     "data": "theme color script",
+     "cite": "test/manual_integration_tests/test_theme_colors.py:7",
+     "has": "app = customtkinter.CTk()"
+    },
+    {
+     "from": "Desktop test scripts",
+     "to": "Buttons",
+     "kind": "chiama",
+     "data": "each kind of widget, enabled and disabled",
+     "cite": "test/manual_integration_tests/test_theme_colors.py:19",
+     "has": "customtkinter.CTkButton(master=master"
+    },
+    {
+     "from": "Desktop user",
+     "to": "Desktop test scripts",
+     "kind": "attiva",
+     "data": "light or dark",
+     "cite": "test/manual_integration_tests/test_theme_colors.py:82",
+     "has": "values=[\"light\", \"dark\"]"
+    },
+    {
+     "from": "Desktop test scripts",
+     "to": "Host desktop window system",
+     "kind": "chiama",
+     "data": "event loop until the window is closed",
+     "cite": "test/manual_integration_tests/test_theme_colors.py:85",
+     "has": "app.mainloop()"
+    }
+   ]
+  },
+  {
+   "name": "Bump the version and open the release pull request",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Library maintainer",
+    "Release configuration",
+    "Setuptools packaging",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Library maintainer",
+     "kind": "comando",
+     "what": "Runs tbump with the new version."
+    }
+   ],
+   "effects": [
+    {
+     "node": "Setuptools packaging",
+     "what": "setup.cfg and customtkinter/__init__.py hold the new version."
+    },
+    {
+     "node": "GitHub",
+     "what": "The version tag is there, and master holds the release once the owner has approved the pull request from develop."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Library maintainer",
+     "to": "Release configuration",
+     "kind": "attiva",
+     "data": "new version",
+     "cite": "dev-proces.md:13",
+     "has": "tbump 5.2.3"
+    },
+    {
+     "from": "Release configuration",
+     "to": "Setuptools packaging",
+     "kind": "scrive",
+     "data": "version of the package",
+     "cite": "pyproject.toml:30",
+     "has": "src = \"setup.cfg\""
+    },
+    {
+     "from": "Release configuration",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "version tag, pushed by the default of tbump to the repository of the settings",
+     "cite": "pyproject.toml:6",
+     "has": "github_url"
+    },
+    {
+     "from": "Library maintainer",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "release pull request",
+     "cite": "dev-proces.md:16",
+     "has": "Create pull request"
+    },
+    {
+     "from": "Library maintainer",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "approval of the owner and merge into master",
+     "cite": "dev-proces.md:17",
+     "has": "merge to `/master`"
     }
    ]
   },
@@ -875,14 +3188,15 @@
     "devops"
    ],
    "nodes": [
-    "Application developer",
+    "Library maintainer",
     "Setuptools packaging",
     "Theme JSON resources",
+    "Window icon file",
     "Bundled fonts"
    ],
    "entries": [
     {
-     "node": "Application developer",
+     "node": "Library maintainer",
      "kind": "comando",
      "what": "Runs the release guide's Python build command from the root."
     }
@@ -890,12 +3204,12 @@
    "effects": [
     {
      "node": "Setuptools packaging",
-     "what": "The build backend uses package metadata and includes shipped assets."
+     "what": "The source archive and the wheel are written to dist, with the shipped assets."
     }
    ],
    "arrows": [
     {
-     "from": "Application developer",
+     "from": "Library maintainer",
      "to": "Setuptools packaging",
      "kind": "attiva",
      "data": "distribution build command",
@@ -911,12 +3225,72 @@
      "has": "include customtkinter/assets/themes/*"
     },
     {
+     "from": "Window icon file",
+     "to": "Setuptools packaging",
+     "kind": "legge",
+     "data": "icon inclusion",
+     "cite": "MANIFEST.in:4",
+     "has": "include customtkinter/assets/icons/*"
+    },
+    {
      "from": "Bundled fonts",
      "to": "Setuptools packaging",
      "kind": "legge",
      "data": "font bundle inclusion",
      "cite": "MANIFEST.in:3",
      "has": "include customtkinter/assets/fonts/Roboto/*"
+    }
+   ]
+  },
+  {
+   "name": "Publish the distribution to PyPI",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Library maintainer",
+    "Setuptools packaging",
+    "PyPI",
+    "Application developer"
+   ],
+   "entries": [
+    {
+     "node": "Library maintainer",
+     "kind": "comando",
+     "what": "Runs the Twine upload after the build."
+    }
+   ],
+   "effects": [
+    {
+     "node": "PyPI",
+     "what": "The new version can be installed with pip."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Library maintainer",
+     "to": "Setuptools packaging",
+     "kind": "attiva",
+     "data": "build into an emptied dist",
+     "cite": "dev-proces.md:24",
+     "has": "python -m build"
+    },
+    {
+     "from": "Setuptools packaging",
+     "to": "PyPI",
+     "kind": "trasferisce",
+     "data": "files of dist",
+     "cite": "dev-proces.md:25",
+     "has": "twine upload dist/*"
+    },
+    {
+     "from": "PyPI",
+     "to": "Application developer",
+     "kind": "trasferisce",
+     "data": "installed package",
+     "cite": "Readme.md:55",
+     "has": "pip3 install customtkinter"
     }
    ]
   }
@@ -965,15 +3339,11 @@
  "gaps": [
   {
    "what": "Cross-platform visual rendering and monitor changes",
-   "why": "The routines and OS branches are observable statically; the rendered result depends on the local Tk build, display, platform and fonts."
+   "why": "The choice of the drawing method, the DPI query and the title bar calls are read in the source. How they look depends on the Tk build, the display, the system and the fonts, and no screenshot or automated visual check is in test/."
   },
   {
-   "what": "Custom theme persistence",
-   "why": "ThemeManager.save_theme opens the external theme file in read mode before json.dump, so a functional write is not established by the code."
-  },
-  {
-   "what": "Manual integration coverage",
-   "why": "Representative window and theme flows are mapped; the manual test directories contain additional visual checks without a single automated runner."
+   "what": "When Tk finds the fonts copied on Linux",
+   "why": "font_manager.py:58 copies them into ~/.fonts while the program is already starting and nothing refreshes the font cache. Whether the first run already draws with them can be seen only by running it."
   }
  ]
 }

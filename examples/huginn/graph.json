@@ -418,7 +418,8 @@
    ],
    "used_by": [
     "app/models/agents/dropbox_watch_agent.rb::DropboxWatchAgent",
-    "app/models/agents/dropbox_file_url_agent.rb::DropboxFileUrlAgent"
+    "app/models/agents/dropbox_file_url_agent.rb::DropboxFileUrlAgent",
+    "lib/dropbox_api_client.rb:10"
    ]
   },
   {
@@ -429,7 +430,8 @@
     "config/initializers/devise.rb:283"
    ],
    "used_by": [
-    "app/models/agents/evernote_agent.rb::EvernoteAgent"
+    "app/models/agents/evernote_agent.rb::EvernoteAgent",
+    "app/concerns/evernote_concern.rb:15"
    ]
   },
   {
@@ -479,7 +481,8 @@
     "app/models/agents/tumblr_likes_agent.rb::TumblrLikesAgent",
     "app/models/agents/tumblr_publish_agent.rb::TumblrPublishAgent",
     "lib/omniauth/strategies/tumblr.rb:53",
-    "lib/omniauth/strategies/tumblr.rb:65"
+    "lib/omniauth/strategies/tumblr.rb:65",
+    "lib/tumblr_api_client.rb:29"
    ]
   },
   {
@@ -492,7 +495,8 @@
    ],
    "used_by": [
     "app/models/agents/threads_user_agent.rb::ThreadsUserAgent",
-    "app/models/agents/threads_publish_agent.rb::ThreadsPublishAgent"
+    "app/models/agents/threads_publish_agent.rb::ThreadsPublishAgent",
+    "lib/threads_api_client.rb:14"
    ]
   },
   {
@@ -506,7 +510,8 @@
    "used_by": [
     "app/models/agents/raindrop_bookmarks_agent.rb::RaindropBookmarksAgent",
     "app/models/agents/raindrop_publish_agent.rb::RaindropPublishAgent",
-    "lib/omniauth/strategies/raindrop.rb:35"
+    "lib/omniauth/strategies/raindrop.rb:35",
+    "lib/raindrop_api_client.rb:10"
    ]
   },
   {
@@ -583,7 +588,8 @@
    ],
    "used_by": [
     "app/models/agents/weibo_publish_agent.rb::WeiboPublishAgent",
-    "app/models/agents/weibo_user_agent.rb::WeiboUserAgent"
+    "app/models/agents/weibo_user_agent.rb::WeiboUserAgent",
+    "lib/weibo_api_client.rb:12"
    ]
   },
   {
@@ -3381,7 +3387,9 @@
    "reads": [
     "config/environments/development.rb:7",
     "config/environments/production.rb:85",
-    "config/initializers/devise.rb:269"
+    "config/initializers/devise.rb:269",
+    "config/environments/test.rb:64",
+    "app/models/agents/data_output_agent.rb:14"
    ]
   },
   {
@@ -3391,7 +3399,9 @@
    ],
    "reads": [
     "config/puma.rb:30",
-    "deployment/heroku/puma.rb:27"
+    "deployment/heroku/puma.rb:27",
+    "config/puma.rb:27",
+    "docker/scripts/setup_env:63"
    ]
   },
   {
@@ -3401,7 +3411,8 @@
    ],
    "reads": [
     "config/puma.rb:27",
-    "config/puma.rb:30"
+    "config/puma.rb:30",
+    "docker/scripts/setup_env:62"
    ]
   },
   {
@@ -3412,7 +3423,9 @@
    "reads": [
     "Gemfile:198",
     "config/database.yml:2",
-    "config/initializers/delayed_job.rb:24"
+    "config/initializers/delayed_job.rb:24",
+    "config/database.yml:17",
+    "config/database.yml:29"
    ]
   },
   {
@@ -3433,7 +3446,8 @@
    "reads": [
     "config/database.yml:8",
     "config/database.yml:24",
-    "config/database.yml:35"
+    "config/database.yml:35",
+    ".s2i/bin/run:5"
    ]
   },
   {
@@ -3444,7 +3458,8 @@
    "reads": [
     "config/database.yml:9",
     "config/database.yml:25",
-    "config/database.yml:36"
+    "config/database.yml:36",
+    ".s2i/bin/run:11"
    ]
   },
   {
@@ -3475,7 +3490,8 @@
     ".env.example:36"
    ],
    "reads": [
-    "config/application.rb:51"
+    "config/application.rb:51",
+    "db/native_json_migrate/20260403000000_change_agents_options_and_events_payload_to_native_json.rb:4"
    ]
   },
   {
@@ -3502,7 +3518,8 @@
     ".env.example:63"
    ],
    "reads": [
-    "app/models/user.rb:6"
+    "app/models/user.rb:6",
+    "app/helpers/users_helper.rb:7"
    ]
   },
   {
@@ -3548,7 +3565,8 @@
    ],
    "reads": [
     "app/mailers/system_mailer.rb:2",
-    "config/initializers/devise.rb:16"
+    "config/initializers/devise.rb:16",
+    "app/models/agents/email_agent.rb:28"
    ]
   },
   {
@@ -3557,7 +3575,8 @@
     ".env.example:186"
    ],
    "reads": [
-    "app/concerns/openai_concern.rb:97"
+    "app/concerns/openai_concern.rb:97",
+    "app/concerns/openai_concern.rb:177"
    ]
   },
   {
@@ -3575,7 +3594,8 @@
     ".env.example:253"
    ],
    "reads": [
-    "lib/outbound_proxy.rb:21"
+    "lib/outbound_proxy.rb:21",
+    "docker/scripts/setup_env:142"
    ]
   },
   {
@@ -3584,7 +3604,8 @@
     ".env.example:261"
    ],
    "reads": [
-    "lib/outbound_proxy.rb:25"
+    "lib/outbound_proxy.rb:25",
+    "docker/scripts/setup_env:130"
    ]
   },
   {
@@ -3604,7 +3625,8 @@
    ],
    "reads": [
     "app/models/agents/local_file_agent.rb:12",
-    "app/models/agents/shell_command_agent.rb:9"
+    "app/models/agents/shell_command_agent.rb:9",
+    "lib/google_calendar.rb:74"
    ]
   },
   {
@@ -3613,7 +3635,8 @@
     ".env.example:288"
    ],
    "reads": [
-    "app/helpers/dot_helper.rb:28"
+    "app/helpers/dot_helper.rb:28",
+    "bin/screenshots:16"
    ]
   },
   {
@@ -3686,6 +3709,1091 @@
    ],
    "reads": [
     "config/puma.rb:33"
+   ]
+  },
+  {
+   "key": "RAILS_ENV",
+   "declared_in": [
+    "docker/multi-process/Dockerfile:35",
+    "docker/single-process/Dockerfile:32",
+    "docker/test/Dockerfile:38",
+    "docker/scripts/setup_env:59",
+    "docker/test/scripts/test_env:9"
+   ],
+   "reads": [
+    "config/puma.rb:5",
+    "deployment/heroku/puma.rb:2",
+    "lib/gemfile_helper.rb:4",
+    "spec/rails_helper.rb:1",
+    "docker/single-process/scripts/init:18"
+   ]
+  },
+  {
+   "key": "RACK_ENV",
+   "declared_in": [
+    ".s2i/bin/run:34"
+   ],
+   "reads": [
+    ".s2i/bin/run:34"
+   ]
+  },
+  {
+   "key": "CI",
+   "declared_in": [
+    "docker/test/develop.yml:32",
+    "docker/test/develop.yml:52"
+   ],
+   "reads": [
+    "lib/gemfile_helper.rb:77",
+    "config/environments/test.rb:67",
+    "spec/rails_helper.rb:6",
+    "spec/rails_helper.rb:58",
+    "spec/capybara_helper.rb:6"
+   ]
+  },
+  {
+   "key": "RAILS_MAX_THREADS",
+   "declared_in": [],
+   "reads": [
+    "config/puma.rb:24"
+   ]
+  },
+  {
+   "key": "PUMA_FORK_WORKER_AFTER_REQUESTS",
+   "declared_in": [],
+   "reads": [
+    "config/puma.rb:38"
+   ]
+  },
+  {
+   "key": "RAILS_LOG_TO_STDOUT",
+   "declared_in": [
+    "docker/scripts/setup_env:60"
+   ],
+   "reads": [
+    "config/puma.rb:18",
+    "config/environments/production.rb:28",
+    "config/environments/production.rb:116"
+   ]
+  },
+  {
+   "key": "RAILS_SERVE_STATIC_FILES",
+   "declared_in": [
+    "docker/scripts/setup_env:61"
+   ],
+   "reads": [
+    "config/environments/production.rb:26",
+    "docker/scripts/setup_env:61"
+   ]
+  },
+  {
+   "key": "ASSET_HOST",
+   "declared_in": [],
+   "reads": [
+    "config/environments/production.rb:78",
+    "config/environments/production.rb:87"
+   ]
+  },
+  {
+   "key": "FORCE_SSL",
+   "declared_in": [
+    "app.json:19"
+   ],
+   "reads": [
+    "config/environments/production.rb:61",
+    "config/initializers/devise.rb:270",
+    "app/views/application/_upgrade_warning.html.erb:15"
+   ]
+  },
+  {
+   "key": "DATABASE_ENCODING",
+   "declared_in": [
+    "docker/scripts/setup_env:52"
+   ],
+   "reads": [
+    "config/database.yml:3",
+    "config/database.yml:18",
+    "config/database.yml:30"
+   ]
+  },
+  {
+   "key": "TEST_DATABASE_NAME",
+   "declared_in": [
+    "docker/test/develop.yml:38",
+    "docker/test/develop.yml:58"
+   ],
+   "reads": [
+    "config/database.yml:19"
+   ]
+  },
+  {
+   "key": "DATABASE_POOL",
+   "declared_in": [],
+   "reads": [
+    "config/database.yml:5",
+    "config/database.yml:20",
+    "config/database.yml:32"
+   ]
+  },
+  {
+   "key": "DATABASE_SOCKET",
+   "declared_in": [
+    "docker/scripts/setup_env:136"
+   ],
+   "reads": [
+    "config/database.yml:10",
+    "config/database.yml:23",
+    "config/database.yml:37"
+   ]
+  },
+  {
+   "key": "DATABASE_URL",
+   "declared_in": [],
+   "reads": [
+    "docker/scripts/setup_env:14",
+    "bin/setup_heroku:93"
+   ]
+  },
+  {
+   "key": "ON_HEROKU",
+   "declared_in": [
+    "app.json:18",
+    "docker/multi-process/Dockerfile:50",
+    "docker/single-process/Dockerfile:47"
+   ],
+   "reads": [
+    "Gemfile:193",
+    "config/environments/production.rb:29",
+    "config/initializers/mysqlpls.rb:4",
+    "lib/gemfile_helper.rb:19",
+    "app/views/devise/registrations/new.html.erb:12"
+   ]
+  },
+  {
+   "key": "PROCFILE_PATH",
+   "declared_in": [
+    "app.json:17"
+   ],
+   "reads": [
+    "app.json:17"
+   ]
+  },
+  {
+   "key": "HEROKU_POSTGRESQL_ROSE_URL",
+   "declared_in": [],
+   "reads": [
+    "Gemfile:194",
+    "config/environments/production.rb:30"
+   ]
+  },
+  {
+   "key": "HEROKU_POSTGRESQL_GOLD_URL",
+   "declared_in": [],
+   "reads": [
+    "Gemfile:195",
+    "config/environments/production.rb:31"
+   ]
+  },
+  {
+   "key": "ALLOW_UNCONFIRMED_ACCESS_FOR",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/devise.rb:114"
+   ]
+  },
+  {
+   "key": "CONFIRM_WITHIN",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/devise.rb:122"
+   ]
+  },
+  {
+   "key": "MIN_PASSWORD_LENGTH",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/devise.rb:153"
+   ]
+  },
+  {
+   "key": "RESET_PASSWORD_WITHIN",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/devise.rb:199"
+   ]
+  },
+  {
+   "key": "LOCK_STRATEGY",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/devise.rb:169"
+   ]
+  },
+  {
+   "key": "MAX_FAILED_LOGIN_ATTEMPTS",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/devise.rb:183"
+   ]
+  },
+  {
+   "key": "UNLOCK_STRATEGY",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/devise.rb:179"
+   ]
+  },
+  {
+   "key": "UNLOCK_AFTER",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/devise.rb:186"
+   ]
+  },
+  {
+   "key": "REMEMBER_FOR",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/devise.rb:135"
+   ]
+  },
+  {
+   "key": "IMPORT_DEFAULT_SCENARIO_FOR_ALL_USERS",
+   "declared_in": [],
+   "reads": [
+    "app/importers/default_scenario_importer.rb:4"
+   ]
+  },
+  {
+   "key": "DEFAULT_SCENARIO_FILE",
+   "declared_in": [
+    "docker/scripts/setup_env:91"
+   ],
+   "reads": [
+    "app/importers/default_scenario_importer.rb:11"
+   ]
+  },
+  {
+   "key": "SMTP_DELIVERY_METHOD",
+   "declared_in": [],
+   "reads": [
+    "config/environments/production.rb:92"
+   ]
+  },
+  {
+   "key": "SMTP_DOMAIN",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/action_mailer.rb:4"
+   ]
+  },
+  {
+   "key": "SMTP_ENABLE_STARTTLS_AUTO",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/action_mailer.rb:18"
+   ]
+  },
+  {
+   "key": "SMTP_SSL",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/action_mailer.rb:16"
+   ]
+  },
+  {
+   "key": "SMTP_AUTHENTICATION",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/action_mailer.rb:6"
+   ]
+  },
+  {
+   "key": "SMTP_OPENSSL_VERIFY_MODE",
+   "declared_in": [
+    "docker/scripts/setup_env:102"
+   ],
+   "reads": [
+    "config/initializers/action_mailer.rb:21"
+   ]
+  },
+  {
+   "key": "SMTP_OPENSSL_CA_PATH",
+   "declared_in": [
+    "docker/scripts/setup_env:101"
+   ],
+   "reads": [
+    "config/initializers/action_mailer.rb:22"
+   ]
+  },
+  {
+   "key": "SMTP_OPENSSL_CA_FILE",
+   "declared_in": [
+    "docker/scripts/setup_env:100"
+   ],
+   "reads": [
+    "config/initializers/action_mailer.rb:23"
+   ]
+  },
+  {
+   "key": "SMTP_OPEN_TIMEOUT",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/action_mailer.rb:25",
+    "lib/network_timeout.rb:58"
+   ]
+  },
+  {
+   "key": "SMTP_READ_TIMEOUT",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/action_mailer.rb:24",
+    "lib/network_timeout.rb:59"
+   ]
+  },
+  {
+   "key": "SEND_EMAIL_IN_DEVELOPMENT",
+   "declared_in": [],
+   "reads": [
+    "config/environments/development.rb:77"
+   ]
+  },
+  {
+   "key": "AGENT_LOG_LENGTH",
+   "declared_in": [],
+   "reads": [
+    "app/models/agent_log.rb:30"
+   ]
+  },
+  {
+   "key": "TWITTER_OAUTH_KEY",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/devise.rb:245",
+    "app/concerns/twitter_concern.rb:13"
+   ]
+  },
+  {
+   "key": "TWITTER_OAUTH_SECRET",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/devise.rb:246",
+    "app/concerns/twitter_concern.rb:14"
+   ]
+  },
+  {
+   "key": "TUMBLR_OAUTH_KEY",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/devise.rb:251",
+    "app/concerns/tumblr_concern.rb:14"
+   ]
+  },
+  {
+   "key": "TUMBLR_OAUTH_SECRET",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/devise.rb:252",
+    "app/concerns/tumblr_concern.rb:18"
+   ]
+  },
+  {
+   "key": "DROPBOX_OAUTH_KEY",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/devise.rb:257"
+   ]
+  },
+  {
+   "key": "DROPBOX_OAUTH_SECRET",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/devise.rb:258"
+   ]
+  },
+  {
+   "key": "EVERNOTE_OAUTH_KEY",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/devise.rb:277"
+   ]
+  },
+  {
+   "key": "EVERNOTE_OAUTH_SECRET",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/devise.rb:278"
+   ]
+  },
+  {
+   "key": "USE_EVERNOTE_SANDBOX",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/devise.rb:280",
+    "app/concerns/evernote_concern.rb:26"
+   ]
+  },
+  {
+   "key": "GOOGLE_CLIENT_ID",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/devise.rb:288"
+   ]
+  },
+  {
+   "key": "GOOGLE_CLIENT_SECRET",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/devise.rb:289"
+   ]
+  },
+  {
+   "key": "THREADS_APP_ID",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/devise.rb:303",
+    "app/concerns/threads_concern.rb:32"
+   ]
+  },
+  {
+   "key": "THREADS_APP_SECRET",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/devise.rb:304",
+    "app/concerns/threads_concern.rb:33"
+   ]
+  },
+  {
+   "key": "RAINDROP_CLIENT_ID",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/devise.rb:309",
+    "app/concerns/raindrop_concern.rb:30"
+   ]
+  },
+  {
+   "key": "RAINDROP_CLIENT_SECRET",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/devise.rb:310",
+    "app/concerns/raindrop_concern.rb:34"
+   ]
+  },
+  {
+   "key": "FARADAY_HTTP_BACKEND",
+   "declared_in": [],
+   "reads": [
+    "app/concerns/web_request_concern.rb:187"
+   ]
+  },
+  {
+   "key": "GRPC_USE_SYSTEM_ROOTS_OVER_LANGUAGE_CALLBACK",
+   "declared_in": [],
+   "reads": [
+    "config/application.rb:20"
+   ]
+  },
+  {
+   "key": "OUTBOUND_NETWORK_OPEN_TIMEOUT",
+   "declared_in": [],
+   "reads": [
+    "lib/network_timeout.rb:18"
+   ]
+  },
+  {
+   "key": "OUTBOUND_NETWORK_TIMEOUT",
+   "declared_in": [],
+   "reads": [
+    "lib/network_timeout.rb:93"
+   ]
+  },
+  {
+   "key": "DEFAULT_HTTP_USER_AGENT",
+   "declared_in": [],
+   "reads": [
+    "app/concerns/web_request_concern.rb:203"
+   ]
+  },
+  {
+   "key": "ALLOW_UNRESTRICTED_AGENT_WEB_RESPONSES",
+   "declared_in": [],
+   "reads": [
+    "app/controllers/web_requests_controller.rb:45"
+   ]
+  },
+  {
+   "key": "ENABLE_SMOKESCREEN",
+   "declared_in": [
+    "docker/scripts/setup_env:92"
+   ],
+   "reads": [
+    "docker/scripts/setup_env:130",
+    "docker/scripts/setup_env:142",
+    "docker/multi-process/scripts/bootstrap.sh:6",
+    "docker/single-process/scripts/init:12"
+   ]
+  },
+  {
+   "key": "START_SMOKESCREEN",
+   "declared_in": [
+    "docker/scripts/setup_env:105"
+   ],
+   "reads": [
+    "docker/scripts/setup_env:130",
+    "docker/multi-process/scripts/bootstrap.sh:6",
+    "docker/single-process/scripts/init:12"
+   ]
+  },
+  {
+   "key": "SMOKESCREEN_OPTS",
+   "declared_in": [
+    "docker/scripts/setup_env:103"
+   ],
+   "reads": [
+    "docker/scripts/smokescreen:7"
+   ]
+  },
+  {
+   "key": "SMOKESCREEN_COMMIT",
+   "declared_in": [
+    "docker/multi-process/Dockerfile:5",
+    "docker/single-process/Dockerfile:5"
+   ],
+   "reads": [
+    "docker/multi-process/Dockerfile:9",
+    "docker/single-process/Dockerfile:9"
+   ]
+  },
+  {
+   "key": "ENABLE_SECOND_PRECISION_SCHEDULE",
+   "declared_in": [],
+   "reads": [
+    "app/models/agents/scheduler_agent.rb:11"
+   ]
+  },
+  {
+   "key": "SCHEDULER_FREQUENCY",
+   "declared_in": [],
+   "reads": [
+    "lib/agent_runner.rb:17"
+   ]
+  },
+  {
+   "key": "EVENT_EXPIRATION_CHECK",
+   "declared_in": [],
+   "reads": [
+    "lib/huginn_scheduler.rb:124"
+   ]
+  },
+  {
+   "key": "DIAGRAM_DEFAULT_LAYOUT",
+   "declared_in": [],
+   "reads": [
+    "app/helpers/dot_helper.rb:176"
+   ]
+  },
+  {
+   "key": "TIMEZONE",
+   "declared_in": [],
+   "reads": [
+    "config/application.rb:58",
+    "lib/huginn_scheduler.rb:115"
+   ]
+  },
+  {
+   "key": "LOCALE",
+   "declared_in": [],
+   "reads": [
+    "config/application.rb:63"
+   ]
+  },
+  {
+   "key": "FAILED_JOBS_TO_KEEP",
+   "declared_in": [],
+   "reads": [
+    "lib/huginn_scheduler.rb:190"
+   ]
+  },
+  {
+   "key": "DELAYED_JOB_SHUTDOWN_GRACE",
+   "declared_in": [],
+   "reads": [
+    "lib/delayed_job_watchdog/master.rb:46",
+    "lib/delayed_job_watchdog/master.rb:95"
+   ]
+  },
+  {
+   "key": "AGENT_EXECUTION_LOCK_TIMEOUT",
+   "declared_in": [],
+   "reads": [
+    "app/models/agent.rb:10"
+   ]
+  },
+  {
+   "key": "DELAYED_JOB_SLEEP_DELAY",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/delayed_job.rb:7"
+   ]
+  },
+  {
+   "key": "SPRING",
+   "declared_in": [],
+   "reads": [
+    "Gemfile:162",
+    "bin/spring:13"
+   ]
+  },
+  {
+   "key": "BUNDLE_GEMFILE",
+   "declared_in": [],
+   "reads": [
+    "config/boot.rb:1"
+   ]
+  },
+  {
+   "key": "BACKTRACE",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/backtrace_silencers.rb:8"
+   ]
+  },
+  {
+   "key": "COVERAGE",
+   "declared_in": [],
+   "reads": [
+    "spec/rails_helper.rb:3"
+   ]
+  },
+  {
+   "key": "RSPEC_TASK",
+   "declared_in": [
+    "lib/tasks/rspec.rake:5"
+   ],
+   "reads": [
+    "spec/rails_helper.rb:77"
+   ]
+  },
+  {
+   "key": "CHROME_BIN",
+   "declared_in": [
+    "docker/test/Dockerfile:37",
+    "docker/test/develop.yml:33",
+    "docker/test/develop.yml:53"
+   ],
+   "reads": [
+    "spec/capybara_helper.rb:23",
+    "bin/screenshots:28"
+   ]
+  },
+  {
+   "key": "USE_HEADED_CHROME",
+   "declared_in": [],
+   "reads": [
+    "spec/capybara_helper.rb:40"
+   ]
+  },
+  {
+   "key": "OUTDATED_DOCKER_REGISTRY",
+   "declared_in": [
+    ".github/workflows/ci.yml:371"
+   ],
+   "reads": [
+    "app/controllers/application_controller.rb:62"
+   ]
+  },
+  {
+   "key": "START_MYSQL",
+   "declared_in": [
+    "docker/scripts/setup_env:104"
+   ],
+   "reads": [
+    "docker/scripts/setup_env:43",
+    "docker/scripts/setup_env:135",
+    "docker/multi-process/scripts/bootstrap.sh:12"
+   ]
+  },
+  {
+   "key": "DO_NOT_RUN_JOBS",
+   "declared_in": [],
+   "reads": [
+    "docker/multi-process/scripts/init:14"
+   ]
+  },
+  {
+   "key": "DO_NOT_CREATE_DATABASE",
+   "declared_in": [],
+   "reads": [
+    "docker/multi-process/scripts/foreman.sh:21",
+    "docker/single-process/scripts/init:17",
+    ".s2i/bin/run:17"
+   ]
+  },
+  {
+   "key": "DO_NOT_MIGRATE",
+   "declared_in": [],
+   "reads": [
+    "docker/multi-process/scripts/foreman.sh:26",
+    ".s2i/bin/run:22"
+   ]
+  },
+  {
+   "key": "DO_NOT_SEED",
+   "declared_in": [],
+   "reads": [
+    "docker/multi-process/scripts/foreman.sh:30",
+    "docker/single-process/scripts/init:32",
+    ".s2i/bin/run:27"
+   ]
+  },
+  {
+   "key": "INTENTIONALLY_SLEEP",
+   "declared_in": [
+    "docker/multi-process/develop.yml:25"
+   ],
+   "reads": [
+    "docker/multi-process/scripts/foreman.sh:5"
+   ]
+  },
+  {
+   "key": "DATABASE_INITIAL_CONNECT_MAX_RETRIES",
+   "declared_in": [],
+   "reads": [
+    "docker/multi-process/scripts/foreman.sh:10"
+   ]
+  },
+  {
+   "key": "DATABASE_INITIAL_CONNECT_SLEEP",
+   "declared_in": [],
+   "reads": [
+    "docker/multi-process/scripts/foreman.sh:15"
+   ]
+  },
+  {
+   "key": "WORKER_CMD",
+   "declared_in": [],
+   "reads": [
+    "docker/single-process/scripts/init:6",
+    ".s2i/bin/run:36"
+   ]
+  },
+  {
+   "key": "HUGINN_DATABASE_NAME",
+   "declared_in": [],
+   "reads": [
+    "docker/scripts/setup_env:58"
+   ]
+  },
+  {
+   "key": "HUGINN_DATABASE_USERNAME",
+   "declared_in": [],
+   "reads": [
+    "docker/scripts/setup_env:56"
+   ]
+  },
+  {
+   "key": "HUGINN_DATABASE_PASSWORD",
+   "declared_in": [],
+   "reads": [
+    "docker/scripts/setup_env:57"
+   ]
+  },
+  {
+   "key": "HUGINN_DATABASE_HOST",
+   "declared_in": [],
+   "reads": [
+    "docker/scripts/setup_env:48"
+   ]
+  },
+  {
+   "key": "HUGINN_DATABASE_PORT",
+   "declared_in": [],
+   "reads": [
+    "docker/scripts/setup_env:49"
+   ]
+  },
+  {
+   "key": "HUGINN_DATABASE_ENCODING",
+   "declared_in": [],
+   "reads": [
+    "docker/scripts/setup_env:52",
+    "docker/scripts/setup_env:54"
+   ]
+  },
+  {
+   "key": "HUGINN_RAILS_ENV",
+   "declared_in": [],
+   "reads": [
+    "docker/scripts/setup_env:59"
+   ]
+  },
+  {
+   "key": "HUGINN_PORT",
+   "declared_in": [],
+   "reads": [
+    "docker/scripts/setup_env:63"
+   ]
+  },
+  {
+   "key": "HUGINN_USE_GRAPHVIZ_DOT",
+   "declared_in": [],
+   "reads": [
+    "docker/scripts/setup_env:47"
+   ]
+  },
+  {
+   "key": "MYSQL_PORT_3306_TCP_ADDR",
+   "declared_in": [],
+   "reads": [
+    "docker/scripts/setup_env:34"
+   ]
+  },
+  {
+   "key": "MYSQL_PORT_3306_TCP_PORT",
+   "declared_in": [],
+   "reads": [
+    "docker/scripts/setup_env:37"
+   ]
+  },
+  {
+   "key": "MYSQL_ROOT_PASSWORD",
+   "declared_in": [
+    "docker/test/develop.yml:6",
+    ".github/workflows/ci.yml:42"
+   ],
+   "reads": [
+    "docker/test/develop.yml:6",
+    ".github/workflows/ci.yml:42"
+   ]
+  },
+  {
+   "key": "POSTGRES_PORT_5432_TCP_ADDR",
+   "declared_in": [],
+   "reads": [
+    "docker/scripts/setup_env:38"
+   ]
+  },
+  {
+   "key": "POSTGRES_PORT_5432_TCP_PORT",
+   "declared_in": [],
+   "reads": [
+    "docker/scripts/setup_env:41"
+   ]
+  },
+  {
+   "key": "POSTGRES_USER",
+   "declared_in": [
+    "docker/test/develop.yml:17",
+    ".github/workflows/ci.yml:53"
+   ],
+   "reads": [
+    "docker/test/develop.yml:17",
+    ".github/workflows/ci.yml:53"
+   ]
+  },
+  {
+   "key": "POSTGRES_PASSWORD",
+   "declared_in": [
+    "docker/test/develop.yml:18",
+    ".github/workflows/ci.yml:54"
+   ],
+   "reads": [
+    "docker/test/develop.yml:18",
+    ".github/workflows/ci.yml:54"
+   ]
+  },
+  {
+   "key": "HUGINN_IMAGE",
+   "declared_in": [
+    "docker/test/Dockerfile:1",
+    ".github/workflows/ci.yml:416"
+   ],
+   "reads": [
+    "docker/test/Dockerfile:2"
+   ]
+  },
+  {
+   "key": "CAPISTRANO_DEPLOY_SERVER",
+   "declared_in": [],
+   "reads": [
+    "config/deploy/production.rb:1"
+   ]
+  },
+  {
+   "key": "CAPISTRANO_DEPLOY_USER",
+   "declared_in": [],
+   "reads": [
+    "config/deploy/production.rb:2"
+   ]
+  },
+  {
+   "key": "CAPISTRANO_DEPLOY_PORT",
+   "declared_in": [],
+   "reads": [
+    "config/deploy/production.rb:3"
+   ]
+  },
+  {
+   "key": "CAPISTRANO_DEPLOY_REPO_URL",
+   "declared_in": [],
+   "reads": [
+    "config/deploy.rb:8"
+   ]
+  },
+  {
+   "key": "CAPISTRANO_DEPLOY_BRANCH",
+   "declared_in": [],
+   "reads": [
+    "config/deploy.rb:11"
+   ]
+  },
+  {
+   "key": "BRANCH",
+   "declared_in": [],
+   "reads": [
+    "config/deploy.rb:11"
+   ]
+  },
+  {
+   "key": "VERSION",
+   "declared_in": [],
+   "reads": [
+    "lib/tasks/vendor.rake:15"
+   ]
+  },
+  {
+   "key": "DOCKERHUB_USERNAME",
+   "declared_in": [
+    ".github/workflows/ci.yml:363",
+    ".github/workflows/docker-tag.yml:140"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:363",
+    ".github/workflows/docker-tag.yml:140"
+   ]
+  },
+  {
+   "key": "DOCKERHUB_TOKEN",
+   "declared_in": [
+    ".github/workflows/ci.yml:364",
+    ".github/workflows/docker-tag.yml:141"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:364",
+    ".github/workflows/docker-tag.yml:141"
+   ]
+  },
+  {
+   "key": "GH_TOKEN",
+   "declared_in": [
+    ".github/workflows/ci.yml:158",
+    ".github/workflows/container-downloads.yml:79",
+    ".github/workflows/docker-tag.yml:95"
+   ],
+   "reads": [
+    ".github/workflows/ci.yml:158",
+    ".github/workflows/container-downloads.yml:79",
+    ".github/workflows/docker-tag.yml:95",
+    ".github/workflows/actions-lock.yml:26",
+    ".github/workflows/renovate_bundle_install_ruby.yml:38"
+   ]
+  },
+  {
+   "key": "GITHUB_OUTPUT",
+   "declared_in": [],
+   "reads": [
+    ".github/workflows/docker-tag.yml:46",
+    ".github/workflows/docker-tag.yml:119"
+   ]
+  },
+  {
+   "key": "GITHUB_REPOSITORY",
+   "declared_in": [],
+   "reads": [
+    ".github/workflows/ci.yml:163",
+    ".github/workflows/container-downloads.yml:84",
+    ".github/workflows/docker-tag.yml:112",
+    ".github/workflows/docker-tag.yml:120",
+    ".github/workflows/docker-tag.yml:122",
+    ".github/workflows/docker-tag.yml:162",
+    ".github/workflows/docker-tag.yml:166"
+   ]
+  },
+  {
+   "key": "GITHUB_SERVER_URL",
+   "declared_in": [],
+   "reads": [
+    ".github/workflows/ci.yml:163",
+    ".github/workflows/container-downloads.yml:84",
+    ".github/workflows/docker-tag.yml:122",
+    ".github/workflows/docker-tag.yml:166"
+   ]
+  },
+  {
+   "key": "GITHUB_SHA",
+   "declared_in": [],
+   "reads": [
+    ".github/workflows/ci.yml:324",
+    ".github/workflows/ci.yml:371",
+    ".github/workflows/ci.yml:375"
+   ]
+  },
+  {
+   "key": "GITHUB_RUN_ID",
+   "declared_in": [],
+   "reads": [
+    ".github/workflows/docker-tag.yml:122",
+    ".github/workflows/docker-tag.yml:166"
+   ]
+  },
+  {
+   "key": "GITHUB_REF_NAME",
+   "declared_in": [],
+   "reads": [
+    ".github/workflows/ci.yml:323",
+    ".github/workflows/ci.yml:374"
+   ]
+  },
+  {
+   "key": "RUNNER_TEMP",
+   "declared_in": [],
+   "reads": [
+    ".github/workflows/ci.yml:162",
+    ".github/workflows/ci.yml:165",
+    ".github/workflows/container-downloads.yml:76",
+    ".github/workflows/container-downloads.yml:83",
+    ".github/workflows/container-downloads.yml:97"
+   ]
+  },
+  {
+   "key": "TZ",
+   "declared_in": [],
+   "reads": [
+    "config/initializers/timezone.rb:2"
+   ]
+  },
+  {
+   "key": "DOTENV_LINEBREAK_MODE",
+   "declared_in": [],
+   "reads": [
+    "vendor/gems/dotenv-3.2.0/lib/dotenv/parser.rb:102"
+   ]
+  },
+  {
+   "key": "RAILS_ROOT",
+   "declared_in": [],
+   "reads": [
+    "vendor/gems/dotenv-3.2.0/lib/dotenv/rails.rb:58"
+   ]
+  },
+  {
+   "key": "JQ_AGENT_TEST_SECRET",
+   "kind": "environment",
+   "declared_in": [
+    "spec/models/agents/jq_agent_spec.rb:81"
+   ],
+   "reads": [
+    "spec/models/agents/jq_agent_spec.rb:79"
    ]
   }
  ],

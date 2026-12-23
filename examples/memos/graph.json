@@ -33,19 +33,19 @@
       ],
       "technologies": [
         "go",
-        "connect",
+        "connectrpc",
         "grpc-gateway",
         "grpc",
         "protobuf",
         "cobra",
         "viper",
         "sqlite",
-        "postgres",
+        "postgresql",
         "mysql",
         "aws-sdk-go-v2",
         "openai",
         "genai",
-        "mcp-go-sdk",
+        "mcp",
         "goldmark",
         "cel-go",
         "golang-jwt",
@@ -59,10 +59,12 @@
         "gofakes3",
         "testify",
         "testcontainers",
-        "golangci-lint",
+        "golangcilint",
         "docker",
         "docker-compose",
-        "github.actions"
+        "github.actions",
+        "jsonschema-go",
+        "shortuuid"
       ],
       "entry": "cmd/memos/main.go",
       "embeds": [
@@ -149,18 +151,18 @@
         "vitest",
         "tailwind",
         "base-ui",
-        "react-router",
-        "connect",
+        "reactrouterdom",
+        "connectrpc",
         "connect-web",
         "protobuf",
-        "tanstack-query",
+        "tanstackquery",
         "i18next",
         "react-i18next",
         "leaflet",
         "maplibre-gl",
         "katex",
         "dompurify",
-        "lucide-react",
+        "lucideicons",
         "class-variance-authority",
         "clsx",
         "tailwind-merge",
@@ -171,14 +173,20 @@
         "@usememos/ui",
         "@usememos/editor",
         "@usememos/canvas",
-        "biome",
         "typescript",
-        "testing-library",
+        "testinglibrary",
         "jsdom",
         "pnpm",
         "react-dom",
         "babel",
-        "biomejs"
+        "biomejs",
+        "react-leaflet",
+        "leaflet.markercluster",
+        "pele",
+        "@pierre/highlights",
+        "uuid",
+        "copy-to-clipboard",
+        "@github/relative-time-element"
       ],
       "entry": "web/src/main.tsx",
       "out_dir": "server/frontend/dist",
@@ -223,7 +231,7 @@
         "protobuf",
         "protobuf-es",
         "grpc",
-        "connect",
+        "connectrpc",
         "grpc-gateway",
         "openapi"
       ],
@@ -275,7 +283,7 @@
     {
       "from": "memos",
       "to": "github.com/usememos/memos",
-      "kind": "dependency",
+      "kind": "rpc",
       "at": "web/src/connect.ts:184",
       "via": "same origin (window.location.origin); in development the Vite proxy sends /memos.api to http://localhost:8081",
       "declared_in": [
@@ -295,18 +303,18 @@
       ]
     },
     {
-      "from": "memos",
-      "to": "github.com/usememos/memos",
+      "from": "github.com/usememos/memos",
+      "to": "memos",
       "kind": "embeds",
-      "at": "web/package.json:11",
-      "via": "pnpm release writes the SPA into server/frontend/dist, which go:embed bakes into the binary",
+      "at": "server/frontend/frontend.go:20",
+      "via": "go:embed bakes server/frontend/dist into the binary; pnpm release of the web module writes it there",
       "declared_in": [
-        "server/frontend/frontend.go:20"
+        "web/package.json:11"
       ]
     },
     {
-      "from": "proto",
-      "to": "github.com/usememos/memos",
+      "from": "github.com/usememos/memos",
+      "to": "proto",
       "kind": "codegen",
       "at": "proto/buf.gen.yaml:12",
       "via": "Go messages, gRPC stubs, Connect handlers, gateway and OpenAPI into proto/gen (checked in)",
@@ -315,8 +323,8 @@
       ]
     },
     {
-      "from": "proto",
-      "to": "memos",
+      "from": "memos",
+      "to": "proto",
       "kind": "codegen",
       "at": "proto/buf.gen.yaml:27",
       "via": "TypeScript messages and service descriptors into web/src/types/proto (checked in)",
@@ -363,7 +371,7 @@
       "registry": "aws.s3",
       "type": "servizio o API",
       "declared_in": [
-        "go.mod",
+        "go.mod:11",
         "provider/storage/s3/s3.go:78"
       ],
       "used_by": [
@@ -378,7 +386,7 @@
       "registry": "openai",
       "type": "servizio o API",
       "declared_in": [
-        "go.mod",
+        "go.mod:25",
         "provider/ai/stt/openai/openai.go:20",
         "core/instancesetting/instancesetting.go:28"
       ],
@@ -393,12 +401,12 @@
       "type": "servizio o API",
       "url": "https://generativelanguage.googleapis.com/v1beta",
       "declared_in": [
-        "go.mod",
+        "go.mod:41",
         "provider/ai/audiollm/gemini/gemini.go:22",
         "core/instancesetting/instancesetting.go:29"
       ],
       "used_by": [
-        "provider/ai/audiollm/gemini/gemini.go::New",
+        "provider/ai/audiollm/gemini/gemini.go::Model.GenerateFromAudio",
         "server/api/ai_service.go::APIService.Transcribe"
       ]
     },
@@ -406,7 +414,7 @@
       "name": "OAuth2 provider",
       "type": "autenticazione",
       "declared_in": [
-        "go.mod",
+        "go.mod:38",
         "provider/idp/oauth2/oauth2.go:48",
         "web/src/components/CreateIdentityProviderDialog.tsx:35"
       ],
@@ -414,7 +422,8 @@
         "provider/idp/oauth2/oauth2.go::IdentityProvider.ExchangeToken",
         "provider/idp/oauth2/oauth2.go::IdentityProvider.UserInfo",
         "server/api/auth_service_sso.go::APIService.resolveSSOIdentity",
-        "web/src/utils/sso.ts::signInWithSSO"
+        "web/src/utils/sso.ts::signInWithSSO",
+        "web/src/components/Settings/LinkedIdentitySection.tsx:118"
       ]
     },
     {
@@ -422,7 +431,7 @@
       "type": "servizio o API",
       "declared_in": [
         "internal/email/config.go:12",
-        "internal/email/client.go:95"
+        "internal/email/client.go:86"
       ],
       "used_by": [
         "internal/email/client.go::Client.Send",
@@ -479,6 +488,18 @@
       ]
     },
     {
+      "name": "Google Maps",
+      "registry": "gcp.maps",
+      "type": "servizio o API",
+      "url": "https://www.google.com/maps",
+      "declared_in": [
+        "web/src/components/map/LocationPicker.tsx:148"
+      ],
+      "used_by": [
+        "web/src/components/map/LocationPicker.tsx:149"
+      ]
+    },
+    {
       "name": "Cloudflare Turnstile",
       "registry": "cloudflare.turnstile",
       "type": "servizio o API",
@@ -509,7 +530,16 @@
         ".github/workflows",
         ".github/actions"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/backend-tests.yml:3",
+        ".github/workflows/frontend-tests.yml:3",
+        ".github/workflows/proto-linter.yml:3",
+        ".github/workflows/build-canary-image.yml:3",
+        ".github/workflows/release.yml:3",
+        ".github/workflows/upgrade-smoke.yml:11",
+        ".github/workflows/demo-deploy.yml:4",
+        ".github/workflows/stale.yml:3"
+      ]
     },
     {
       "name": "Docker Hub",
@@ -520,7 +550,12 @@
         ".github/workflows/release.yml:284",
         "scripts/compose.yaml:3"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/build-canary-image.yml:82",
+        ".github/workflows/release.yml:274",
+        "scripts/release_smoke_test.sh:187",
+        "store/test/containers.go:103"
+      ]
     },
     {
       "name": "GitHub Container Registry",
@@ -530,7 +565,10 @@
         ".github/workflows/build-canary-image.yml:131",
         ".github/workflows/release.yml:341"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/build-canary-image.yml:153",
+        ".github/workflows/release.yml:347"
+      ]
     },
     {
       "name": "GitHub Releases",
@@ -540,7 +578,21 @@
         "scripts/install.sh:52",
         "scripts/install.sh:269"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/release.yml:218",
+        "scripts/install.sh:52",
+        "scripts/install.sh:282"
+      ]
+    },
+    {
+      "name": "GitHub Issues",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/stale.yml:25"
+      ],
+      "used_by": [
+        ".github/workflows/stale.yml:25"
+      ]
     },
     {
       "registry": "render",
@@ -548,7 +600,9 @@
       "declared_in": [
         ".github/workflows/demo-deploy.yml:12"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/demo-deploy.yml:12"
+      ]
     },
     {
       "registry": "codecov",
@@ -556,7 +610,9 @@
       "declared_in": [
         ".github/workflows/backend-tests.yml:84"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/backend-tests.yml:84"
+      ]
     },
     {
       "name": "Buf Schema Registry",
@@ -567,7 +623,10 @@
         "proto/buf.yaml:3",
         "proto/buf.lock"
       ],
-      "used_by": []
+      "used_by": [
+        "proto/buf.gen.yaml:11",
+        ".github/workflows/proto-linter.yml:29"
+      ]
     },
     {
       "name": "unicode.org",
@@ -2954,6 +3013,321 @@
         "at": "web/src/components/UserMenu.tsx:163",
         "does": "POST /memos.api.AuthService/SignOut",
         "handler": "web/src/contexts/AuthContext.tsx:159"
+      },
+      {
+        "label": "pin or unpin a memo",
+        "in": "web/src/components/MemoActionMenu/MemoActionMenu.tsx",
+        "at": "web/src/components/MemoActionMenu/MemoActionMenu.tsx:146",
+        "does": "POST /memos.api.MemoService/UpdateMemo",
+        "handler": "web/src/components/MemoActionMenu/hooks.ts:66"
+      },
+      {
+        "label": "archive a memo",
+        "in": "web/src/components/MemoActionMenu/MemoActionMenu.tsx",
+        "at": "web/src/components/MemoActionMenu/MemoActionMenu.tsx:149",
+        "does": "POST /memos.api.MemoService/UpdateMemo",
+        "handler": "web/src/components/MemoActionMenu/hooks.ts:84"
+      },
+      {
+        "label": "restore an archived memo",
+        "in": "web/src/components/MemoActionMenu/MemoActionMenu.tsx",
+        "at": "web/src/components/MemoActionMenu/MemoActionMenu.tsx:116",
+        "does": "POST /memos.api.MemoService/UpdateMemo",
+        "handler": "web/src/components/MemoActionMenu/hooks.ts:84"
+      },
+      {
+        "label": "confirm the deletion of a memo",
+        "in": "web/src/components/MemoActionMenu/MemoActionMenu.tsx",
+        "at": "web/src/components/MemoActionMenu/MemoActionMenu.tsx:183",
+        "does": "POST /memos.api.MemoService/DeleteMemo",
+        "handler": "web/src/components/MemoActionMenu/hooks.ts:140"
+      },
+      {
+        "label": "revoke a share link",
+        "in": "web/src/components/MemoDetailSidebar/MemoSharePanel.tsx",
+        "at": "web/src/components/MemoDetailSidebar/MemoSharePanel.tsx:79",
+        "does": "POST /memos.api.MemoService/DeleteMemoShare",
+        "handler": "web/src/components/MemoDetailSidebar/MemoSharePanel.tsx:45"
+      },
+      {
+        "label": "delete all unused attachments",
+        "in": "web/src/pages/Attachments.tsx",
+        "at": "web/src/pages/Attachments.tsx:272",
+        "does": "POST /memos.api.AttachmentService/ListAttachments, then BatchDeleteAttachments in batches",
+        "handler": "web/src/pages/Attachments.tsx:127"
+      },
+      {
+        "label": "done in the drawing sheet of an existing drawing",
+        "in": "web/src/components/DrawingSheet/DrawingViewer.tsx",
+        "at": "web/src/components/DrawingSheet/DrawingViewer.tsx:101",
+        "does": "POST /memos.api.AttachmentService/UploadAttachment, replacing the file",
+        "handler": "web/src/components/DrawingSheet/DrawingViewer.tsx:81"
+      },
+      {
+        "label": "delete a saved view",
+        "in": "web/src/pages/MemoViews.tsx",
+        "at": "web/src/pages/MemoViews.tsx:680",
+        "does": "POST /memos.api.UserService/DeleteMemoView",
+        "handler": "web/src/pages/MemoViews.tsx:479"
+      },
+      {
+        "label": "save a new or changed view",
+        "in": "web/src/pages/MemoViews.tsx",
+        "at": "web/src/pages/MemoViews.tsx:588",
+        "does": "POST /memos.api.UserService/CreateMemoView or UpdateMemoView (an existing view)",
+        "handler": "web/src/pages/MemoViews.tsx:470"
+      },
+      {
+        "label": "create a space",
+        "in": "web/src/components/CreateSpaceDialog.tsx",
+        "at": "web/src/components/CreateSpaceDialog.tsx:88",
+        "does": "POST /memos.api.SpaceService/CreateSpace",
+        "handler": "web/src/components/CreateSpaceDialog.tsx:48"
+      },
+      {
+        "label": "save a space",
+        "in": "web/src/components/Settings/SpacesSection.tsx",
+        "at": "web/src/components/Settings/SpacesSection.tsx:543",
+        "does": "POST /memos.api.SpaceService/UpdateSpace",
+        "handler": "web/src/components/Settings/SpacesSection.tsx:384"
+      },
+      {
+        "label": "delete a space",
+        "in": "web/src/components/Settings/SpacesSection.tsx",
+        "at": "web/src/components/Settings/SpacesSection.tsx:736",
+        "does": "POST /memos.api.SpaceService/DeleteSpace",
+        "handler": "web/src/components/Settings/SpacesSection.tsx:444"
+      },
+      {
+        "label": "change the role of a space member",
+        "in": "web/src/components/Settings/SpacesSection.tsx",
+        "at": "web/src/components/Settings/SpacesSection.tsx:640",
+        "does": "POST /memos.api.SpaceService/UpdateSpaceMember",
+        "handler": "web/src/components/Settings/SpacesSection.tsx:398"
+      },
+      {
+        "label": "remove a space member",
+        "in": "web/src/components/Settings/SpacesSection.tsx",
+        "at": "web/src/components/Settings/SpacesSection.tsx:746",
+        "does": "POST /memos.api.SpaceService/DeleteSpaceMember",
+        "handler": "web/src/components/Settings/SpacesSection.tsx:408"
+      },
+      {
+        "label": "revoke a space invitation",
+        "in": "web/src/components/Settings/SpacesSection.tsx",
+        "at": "web/src/components/Settings/SpacesSection.tsx:758",
+        "does": "POST /memos.api.SpaceService/DeleteSpaceInvitation",
+        "handler": "web/src/components/Settings/SpacesSection.tsx:420"
+      },
+      {
+        "label": "accept a space invitation",
+        "in": "web/src/components/Inbox/SpaceInvitationMessage.tsx",
+        "at": "web/src/components/Inbox/SpaceInvitationMessage.tsx:184",
+        "does": "POST /memos.api.SpaceService/AcceptSpaceInvitation",
+        "handler": "web/src/components/Inbox/SpaceInvitationMessage.tsx:87"
+      },
+      {
+        "label": "decline a space invitation",
+        "in": "web/src/components/Inbox/SpaceInvitationMessage.tsx",
+        "at": "web/src/components/Inbox/SpaceInvitationMessage.tsx:181",
+        "does": "POST /memos.api.SpaceService/DeclineSpaceInvitation",
+        "handler": "web/src/components/Inbox/SpaceInvitationMessage.tsx:96"
+      },
+      {
+        "label": "archive a notification",
+        "in": "web/src/components/Inbox/MemoCommentMessage.tsx",
+        "at": "web/src/components/Inbox/MemoCommentMessage.tsx:113",
+        "does": "POST /memos.api.UserService/UpdateUserNotification",
+        "handler": "web/src/components/Inbox/MemoCommentMessage.tsx:24"
+      },
+      {
+        "label": "delete a notification",
+        "in": "web/src/components/Inbox/MemoCommentMessage.tsx",
+        "at": "web/src/components/Inbox/MemoCommentMessage.tsx:121",
+        "does": "POST /memos.api.UserService/DeleteUserNotification",
+        "handler": "web/src/components/Inbox/MemoCommentMessage.tsx:35"
+      },
+      {
+        "label": "save my profile",
+        "in": "web/src/components/UpdateAccountDialog.tsx",
+        "at": "web/src/components/UpdateAccountDialog.tsx:235",
+        "does": "POST /memos.api.UserService/UpdateUser",
+        "handler": "web/src/components/UpdateAccountDialog.tsx:113"
+      },
+      {
+        "label": "change a password",
+        "in": "web/src/components/ChangeMemberPasswordDialog.tsx",
+        "at": "web/src/components/ChangeMemberPasswordDialog.tsx:108",
+        "does": "POST /memos.api.UserService/UpdateUser",
+        "handler": "web/src/components/ChangeMemberPasswordDialog.tsx:40"
+      },
+      {
+        "label": "choose the language of the interface",
+        "in": "web/src/components/Settings/PreferencesSection.tsx",
+        "at": "web/src/components/Settings/PreferencesSection.tsx:94",
+        "does": "POST /memos.api.UserService/UpdateUserSetting",
+        "handler": "web/src/components/Settings/PreferencesSection.tsx:24"
+      },
+      {
+        "label": "revoke a personal access token",
+        "in": "web/src/components/Settings/AccessTokenSection.tsx",
+        "at": "web/src/components/Settings/AccessTokenSection.tsx:296",
+        "does": "POST /memos.api.UserService/DeletePersonalAccessToken",
+        "handler": "web/src/components/Settings/AccessTokenSection.tsx:251"
+      },
+      {
+        "label": "save an existing webhook",
+        "in": "web/src/components/CreateWebhookDialog.tsx",
+        "at": "web/src/components/CreateWebhookDialog.tsx:284",
+        "does": "POST /memos.api.UserService/UpdateUserWebhook",
+        "handler": "web/src/components/CreateWebhookDialog.tsx:123"
+      },
+      {
+        "label": "reveal the signing secret of a webhook",
+        "in": "web/src/components/CreateWebhookDialog.tsx",
+        "at": "web/src/components/CreateWebhookDialog.tsx:209",
+        "does": "POST /memos.api.UserService/GetUserWebhookSigningSecret",
+        "handler": "web/src/components/CreateWebhookDialog.tsx:82"
+      },
+      {
+        "label": "delete a webhook",
+        "in": "web/src/components/Settings/WebhookSection.tsx",
+        "at": "web/src/components/Settings/WebhookSection.tsx:142",
+        "does": "POST /memos.api.UserService/DeleteUserWebhook",
+        "handler": "web/src/components/Settings/WebhookSection.tsx:57"
+      },
+      {
+        "label": "link an external identity",
+        "in": "web/src/components/Settings/LinkedIdentitySection.tsx",
+        "at": "web/src/components/Settings/LinkedIdentitySection.tsx:183",
+        "does": "sends the browser to the provider's authUrl; the callback page then calls POST /memos.api.UserService/CreateLinkedIdentity",
+        "handler": "web/src/components/Settings/LinkedIdentitySection.tsx:93"
+      },
+      {
+        "label": "unlink an external identity",
+        "in": "web/src/components/Settings/LinkedIdentitySection.tsx",
+        "at": "web/src/components/Settings/LinkedIdentitySection.tsx:178",
+        "does": "POST /memos.api.UserService/DeleteLinkedIdentity",
+        "handler": "web/src/components/Settings/LinkedIdentitySection.tsx:127"
+      },
+      {
+        "label": "save a member (admin)",
+        "in": "web/src/components/CreateUserDialog.tsx",
+        "at": "web/src/components/CreateUserDialog.tsx:158",
+        "does": "POST /memos.api.UserService/UpdateUser",
+        "handler": "web/src/components/CreateUserDialog.tsx:52"
+      },
+      {
+        "label": "archive a member (admin)",
+        "in": "web/src/components/Settings/MemberSection.tsx",
+        "at": "web/src/components/Settings/MemberSection.tsx:214",
+        "does": "POST /memos.api.UserService/UpdateUser",
+        "handler": "web/src/components/Settings/MemberSection.tsx:56"
+      },
+      {
+        "label": "restore a member (admin)",
+        "in": "web/src/components/Settings/MemberSection.tsx",
+        "at": "web/src/components/Settings/MemberSection.tsx:184",
+        "does": "POST /memos.api.UserService/UpdateUser",
+        "handler": "web/src/components/Settings/MemberSection.tsx:75"
+      },
+      {
+        "label": "delete a member (admin)",
+        "in": "web/src/components/Settings/MemberSection.tsx",
+        "at": "web/src/components/Settings/MemberSection.tsx:225",
+        "does": "POST /memos.api.UserService/DeleteUser",
+        "handler": "web/src/components/Settings/MemberSection.tsx:96"
+      },
+      {
+        "label": "save an existing identity provider",
+        "in": "web/src/components/CreateIdentityProviderDialog.tsx",
+        "at": "web/src/components/CreateIdentityProviderDialog.tsx:615",
+        "does": "POST /memos.api.IdentityProviderService/UpdateIdentityProvider",
+        "handler": "web/src/components/CreateIdentityProviderDialog.tsx:328"
+      },
+      {
+        "label": "delete an identity provider",
+        "in": "web/src/components/Settings/SSOSection.tsx",
+        "at": "web/src/components/Settings/SSOSection.tsx:191",
+        "does": "POST /memos.api.IdentityProviderService/DeleteIdentityProvider",
+        "handler": "web/src/components/Settings/SSOSection.tsx:74"
+      },
+      {
+        "label": "open the chosen place in Google Maps",
+        "in": "web/src/components/map/LocationPicker.tsx",
+        "at": "web/src/components/map/LocationPicker.tsx:181",
+        "does": "opens https://www.google.com/maps in a new tab",
+        "handler": "web/src/components/map/LocationPicker.tsx:146"
+      },
+      {
+        "label": "choose files to attach",
+        "in": "web/src/components/MemoEditor/edit/Toolbar/InsertMenu.tsx",
+        "at": "web/src/components/MemoEditor/edit/Toolbar/InsertMenu.tsx:195",
+        "does": "keeps the files in the editor; they go with POST /memos.api.AttachmentService/UploadAttachment when the memo is saved",
+        "handler": "web/src/components/MemoEditor/edit/hooks/useFileUpload.ts:34"
+      },
+      {
+        "label": "record an audio",
+        "in": "web/src/components/MemoEditor/edit/Toolbar/InsertMenu.tsx",
+        "at": "web/src/components/MemoEditor/edit/Toolbar/InsertMenu.tsx:142",
+        "does": "starts the recording from the microphone; the file is uploaded when the memo is saved",
+        "handler": "web/src/components/MemoEditor/edit/EditSession.tsx:257"
+      },
+      {
+        "label": "transcribe a recording",
+        "in": "web/src/components/MemoEditor/edit/components/AudioRecorderPanel.tsx",
+        "at": "web/src/components/MemoEditor/edit/components/AudioRecorderPanel.tsx:71",
+        "does": "POST /memos.api.AIService/Transcribe",
+        "handler": "web/src/components/MemoEditor/edit/EditSession.tsx:301"
+      },
+      {
+        "label": "add the current location to a memo",
+        "in": "web/src/components/MemoEditor/edit/Toolbar/InsertMenu.tsx",
+        "at": "web/src/components/MemoEditor/edit/Toolbar/InsertMenu.tsx:144",
+        "does": "asks the browser for the position, then GET https://nominatim.openstreetmap.org/reverse for the name of the place",
+        "handler": "web/src/components/MemoEditor/edit/Toolbar/InsertMenu.tsx:87"
+      },
+      {
+        "label": "save the general settings of the instance",
+        "in": "web/src/components/Settings/InstanceSection.tsx",
+        "at": "web/src/components/Settings/InstanceSection.tsx:260",
+        "does": "POST /memos.api.InstanceService/UpdateInstanceSetting",
+        "handler": "web/src/components/Settings/InstanceSection.tsx:83"
+      },
+      {
+        "label": "save the notification settings of the instance",
+        "in": "web/src/components/Settings/NotificationSection.tsx",
+        "at": "web/src/components/Settings/NotificationSection.tsx:329",
+        "does": "POST /memos.api.InstanceService/UpdateInstanceSetting",
+        "handler": "web/src/components/Settings/NotificationSection.tsx:147"
+      },
+      {
+        "label": "save the storage settings of the instance",
+        "in": "web/src/components/Settings/StorageSection.tsx",
+        "at": "web/src/components/Settings/StorageSection.tsx:435",
+        "does": "POST /memos.api.InstanceService/UpdateInstanceSetting",
+        "handler": "web/src/components/Settings/StorageSection.tsx:254"
+      },
+      {
+        "label": "save the transcription settings of the instance",
+        "in": "web/src/components/Settings/AISection.tsx",
+        "at": "web/src/components/Settings/AISection.tsx:324",
+        "does": "POST /memos.api.InstanceService/UpdateInstanceSetting",
+        "handler": "web/src/components/Settings/AISection.tsx:208"
+      },
+      {
+        "label": "save the profile of the instance",
+        "in": "web/src/components/UpdateCustomizedProfileDialog.tsx",
+        "at": "web/src/components/UpdateCustomizedProfileDialog.tsx:137",
+        "does": "POST /memos.api.InstanceService/UpdateInstanceSetting",
+        "handler": "web/src/components/UpdateCustomizedProfileDialog.tsx:72"
+      },
+      {
+        "label": "save the tag settings",
+        "in": "web/src/components/Settings/TagsSection.tsx",
+        "at": "web/src/components/Settings/TagsSection.tsx:296",
+        "does": "POST /memos.api.UserService/UpdateUserSetting",
+        "handler": "web/src/components/Settings/TagsSection.tsx:128"
       }
     ],
     "main": [
@@ -3014,8 +3388,8 @@
       {
         "module": "github.com/usememos/memos",
         "command": "go run ./markdown/parser/tagdata",
-        "symbol": "markdown/parser/tagdata/main.go::fetch",
-        "at": "markdown/parser/tagdata/main.go:27",
+        "symbol": "markdown/parser/tagdata/main.go::main",
+        "at": "markdown/parser/tagdata/main.go:37",
         "what": "development-time generator of the tag Unicode tables"
       }
     ],
@@ -3032,7 +3406,7 @@
         "what": "cleanup of expired entries of the in-memory caches (instance settings, users, user settings)",
         "symbol": "store/cache/cache.go::Cache.cleanupLoop",
         "at": "store/cache/cache.go:222",
-        "every": "CleanupInterval of the cache configuration",
+        "every": "5 minutes: CleanupInterval of the cache configuration (store/store.go:43)",
         "started_at": "store/cache/cache.go:88"
       },
       {
@@ -4250,12 +4624,12 @@
       "through": "server/api/auth_service_sso.go:214"
     },
     {
-      "caller": "internal/email/client.go:95",
+      "caller": "internal/email/client.go:86",
       "to": "SMTP server",
       "what": "SMTP with STARTTLS: connect, authenticate, send the message"
     },
     {
-      "caller": "internal/email/client.go:130",
+      "caller": "internal/email/client.go:120",
       "to": "SMTP server",
       "what": "SMTP over TLS (SSL): connect, authenticate, send the message"
     },
@@ -4315,10 +4689,11 @@
       "what": "opens the connection pool with the DSN"
     },
     {
-      "caller": "web/src/components/map/BasemapLayer.tsx:11",
+      "caller": "web/src/components/map/BasemapLayer.tsx:50",
       "to": "OpenFreeMap",
       "method": "GET",
-      "what": "the vector style (positron or dark) and its tiles, loaded by MapLibre"
+      "what": "the vector style (positron or dark) and its tiles, loaded by MapLibre",
+      "path": "/styles/positron or /styles/dark"
     },
     {
       "caller": "web/src/components/map/map-utils.tsx:10",
@@ -4335,19 +4710,25 @@
       "what": "Nominatim reverse geocoding: lat, lon, format=json"
     },
     {
-      "caller": "web/src/components/ChallengeWidget.tsx:21",
+      "caller": "web/src/components/map/LocationPicker.tsx:149",
+      "to": "gcp.maps",
+      "what": "browser navigation in a new tab to the chosen place, with latitude and longitude in the query",
+      "path": "/maps"
+    },
+    {
+      "caller": "web/src/components/ChallengeWidget.tsx:49",
       "to": "cloudflare.turnstile",
       "method": "GET",
       "what": "the widget script, when the instance profile names the turnstile provider"
     },
     {
-      "caller": "web/src/components/ChallengeWidget.tsx:22",
+      "caller": "web/src/components/ChallengeWidget.tsx:49",
       "to": "hcaptcha",
       "method": "GET",
       "what": "the widget script, when the instance profile names the hcaptcha provider"
     },
     {
-      "caller": "markdown/parser/tagdata/main.go:88",
+      "caller": "markdown/parser/tagdata/main.go:89",
       "to": "unicode.org",
       "method": "GET",
       "what": "Unicode data files, at development time only"
@@ -4366,20 +4747,20 @@
     {
       "caller": ".github/workflows/build-canary-image.yml:82",
       "to": "docker-hub",
-      "what": "image push by digest, then the canary tag for Docker Hub"
+      "what": "image push by digest; the canary tag is added at line 153"
     },
     {
-      "caller": ".github/workflows/build-canary-image.yml:131",
+      "caller": ".github/workflows/build-canary-image.yml:153",
       "to": "GitHub Container Registry",
       "what": "canary image manifest push to ghcr.io/usememos/memos"
     },
     {
       "caller": ".github/workflows/release.yml:274",
       "to": "docker-hub",
-      "what": "image push of a release"
+      "what": "image push of a release by digest; the version tags are added at line 347"
     },
     {
-      "caller": ".github/workflows/release.yml:341",
+      "caller": ".github/workflows/release.yml:347",
       "to": "GitHub Container Registry",
       "what": "release image manifest tags pushed to ghcr.io/usememos/memos"
     },
@@ -4395,10 +4776,15 @@
       "what": "latest release tag from api.github.com"
     },
     {
-      "caller": "scripts/install.sh:269",
+      "caller": "scripts/install.sh:282",
       "to": "GitHub Releases",
       "method": "GET",
-      "what": "binary archive and checksums.txt of the chosen tag"
+      "what": "binary archive (line 282) and checksums.txt (line 283) of the chosen tag"
+    },
+    {
+      "caller": ".github/workflows/stale.yml:25",
+      "to": "GitHub Issues",
+      "what": "actions/stale marks and closes the inactive issues and pull requests, every day"
     },
     {
       "caller": ".github/workflows/demo-deploy.yml:12",
@@ -4410,6 +4796,21 @@
       "caller": "proto/buf.gen.yaml:11",
       "to": "Buf Schema Registry",
       "what": "remote plugins of buf generate and the googleapis dependency"
+    },
+    {
+      "caller": "web/src/components/Settings/LinkedIdentitySection.tsx:118",
+      "to": "OAuth2 provider",
+      "what": "browser navigation to the provider's authUrl to link an identity to the signed-in account"
+    },
+    {
+      "caller": "scripts/release_smoke_test.sh:187",
+      "to": "docker-hub",
+      "what": "docker pull of an image the release smoke test needs and does not find locally"
+    },
+    {
+      "caller": "store/test/containers.go:103",
+      "to": "docker-hub",
+      "what": "the mysql:8.4 image of the store tests, pulled by testcontainers; postgres:18 at line 205 and the released neosmemo/memos images at line 354"
     }
   ],
   "stores": {
@@ -4427,7 +4828,9 @@
         "store/db/sqlite/memo.go::DB.DeleteMemo",
         "store/db/sqlite/memo.go::DB.RefreshMemoDerivedPayload",
         "store/db/sqlite/memo_attachment.go::DB.ApplyMemoMutation",
-        "store/db/sqlite/memo_delete_policy.go::DB.DeleteMemoWithPolicy"
+        "store/db/sqlite/memo_delete_policy.go::DB.DeleteMemoWithPolicy",
+        "store/db/sqlite/space_delete.go::DB.DeleteSpace",
+        "store/db/sqlite/user_delete.go::DB.DeleteUser"
       ],
       "reads": [
         "store/db/sqlite/memo.go::DB.ListMemos",
@@ -4457,10 +4860,15 @@
       "writes": [
         "store/db/sqlite/memo_relation.go::DB.UpsertMemoRelation",
         "store/db/sqlite/memo_relation.go::DB.DeleteMemoRelation",
-        "store/db/sqlite/memo_attachment.go::DB.ApplyMemoMutation"
+        "store/db/sqlite/memo_attachment.go::DB.ApplyMemoMutation",
+        "store/db/sqlite/memo_delete_policy.go::DB.DeleteMemoWithPolicy",
+        "store/db/sqlite/space_delete.go::DB.DeleteSpace",
+        "store/db/sqlite/user_delete.go::DB.DeleteUser"
       ],
       "reads": [
-        "store/db/sqlite/memo_relation.go::DB.ListMemoRelations"
+        "store/db/sqlite/memo_relation.go::DB.ListMemoRelations",
+        "store/db/sqlite/memo.go::DB.ListMemos",
+        "store/db/sqlite/memo_delete_policy.go::DB.DeleteMemoWithPolicy"
       ]
     },
     "database/attachment": {
@@ -4477,7 +4885,10 @@
         "store/db/sqlite/attachment.go::DB.DeleteAttachment",
         "store/db/sqlite/attachment.go::DB.DeleteAttachments",
         "store/db/sqlite/attachment_delete.go::DB.DeleteAttachmentsWithPolicy",
-        "store/db/sqlite/memo_attachment.go::DB.ApplyMemoMutation"
+        "store/db/sqlite/memo_attachment.go::DB.ApplyMemoMutation",
+        "store/db/sqlite/memo_delete_policy.go::DB.DeleteMemoWithPolicy",
+        "store/db/sqlite/space_delete.go::DB.DeleteSpace",
+        "store/db/sqlite/user_delete.go::DB.DeleteUser"
       ],
       "reads": [
         "store/db/sqlite/attachment.go::DB.ListAttachments",
@@ -4530,7 +4941,8 @@
       ],
       "writes": [
         "store/db/sqlite/user_setting.go::DB.UpsertUserSetting",
-        "store/db/sqlite/user_setting.go::DB.DeleteUserSettings"
+        "store/db/sqlite/user_setting.go::DB.DeleteUserSettings",
+        "store/db/sqlite/user_delete.go::DB.DeleteUser"
       ],
       "reads": [
         "store/db/sqlite/user_setting.go::DB.ListUserSettings",
@@ -4579,7 +4991,9 @@
         "store/db/sqlite/space.go::DB.DeclineSpaceInvitation",
         "store/db/sqlite/space.go::DB.RevokeSpaceInvitation",
         "store/db/sqlite/space.go::DB.UpdateSpaceMember",
-        "store/db/sqlite/space.go::DB.DeleteSpaceMember"
+        "store/db/sqlite/space.go::DB.DeleteSpaceMember",
+        "store/db/sqlite/space_delete.go::DB.DeleteSpace",
+        "store/db/sqlite/user_delete.go::DB.DeleteUser"
       ],
       "reads": [
         "store/db/sqlite/space.go::DB.ListSpaceMembers",
@@ -4596,7 +5010,11 @@
       ],
       "writes": [
         "store/db/sqlite/reaction.go::DB.UpsertReaction",
-        "store/db/sqlite/reaction.go::DB.DeleteReaction"
+        "store/db/sqlite/reaction.go::DB.DeleteReaction",
+        "store/db/sqlite/memo.go::DB.DeleteMemo",
+        "store/db/sqlite/memo_delete_policy.go::DB.DeleteMemoWithPolicy",
+        "store/db/sqlite/space_delete.go::DB.DeleteSpace",
+        "store/db/sqlite/user_delete.go::DB.DeleteUser"
       ],
       "reads": [
         "store/db/sqlite/reaction.go::DB.ListReactions",
@@ -4613,7 +5031,10 @@
       ],
       "writes": [
         "store/db/sqlite/memo_share.go::DB.CreateMemoShare",
-        "store/db/sqlite/memo_share.go::DB.DeleteMemoShare"
+        "store/db/sqlite/memo_share.go::DB.DeleteMemoShare",
+        "store/db/sqlite/memo_delete_policy.go::DB.DeleteMemoWithPolicy",
+        "store/db/sqlite/space_delete.go::DB.DeleteSpace",
+        "store/db/sqlite/user_delete.go::DB.DeleteUser"
       ],
       "reads": [
         "store/db/sqlite/memo_share.go::DB.ListMemoShares",
@@ -4631,7 +5052,8 @@
       "writes": [
         "store/db/sqlite/inbox.go::DB.CreateInbox",
         "store/db/sqlite/inbox.go::DB.UpdateInbox",
-        "store/db/sqlite/inbox.go::DB.DeleteInbox"
+        "store/db/sqlite/inbox.go::DB.DeleteInbox",
+        "store/db/sqlite/user_delete.go::DB.DeleteUser"
       ],
       "reads": [
         "store/db/sqlite/inbox.go::DB.ListInboxes"
@@ -4656,10 +5078,12 @@
       "writes": [
         "store/db/sqlite/idp.go::DB.CreateIdentityProvider",
         "store/db/sqlite/idp.go::DB.UpdateIdentityProvider",
-        "store/db/sqlite/idp.go::DB.DeleteIdentityProvider"
+        "store/db/sqlite/idp.go::DB.DeleteIdentityProvider",
+        "store/db/sqlite/auth_config.go::DB.ApplyAuthenticationConfigMutationTx"
       ],
       "reads": [
-        "store/db/sqlite/idp.go::DB.ListIdentityProviders"
+        "store/db/sqlite/idp.go::DB.ListIdentityProviders",
+        "store/db/sqlite/auth_config.go::DB.ApplyAuthenticationConfigMutationTx"
       ]
     },
     "database/user_identity": {
@@ -4673,7 +5097,8 @@
       "writes": [
         "store/db/sqlite/user_identity.go::DB.CreateUserIdentity",
         "store/db/sqlite/user_identity.go::DB.CreateUserWithIdentity",
-        "store/db/sqlite/user_identity.go::DB.DeleteUserIdentities"
+        "store/db/sqlite/user_identity.go::DB.DeleteUserIdentities",
+        "store/db/sqlite/user_delete.go::DB.DeleteUser"
       ],
       "reads": [
         "store/db/sqlite/user_identity.go::DB.ListUserIdentities"
@@ -4691,10 +5116,13 @@
         "store/db/sqlite/instance_setting.go::DB.UpsertInstanceSetting",
         "store/db/sqlite/instance_setting.go::DB.CreateInstanceSettingIfNotExists",
         "store/db/sqlite/instance_setting.go::DB.UpdateInstanceSettingIfUnchanged",
-        "store/db/sqlite/instance_setting.go::DB.DeleteInstanceSetting"
+        "store/db/sqlite/instance_setting.go::DB.DeleteInstanceSetting",
+        "store/db/sqlite/auth_config.go::DB.ApplyAuthenticationConfigMutationTx"
       ],
       "reads": [
-        "store/db/sqlite/instance_setting.go::DB.ListInstanceSettings"
+        "store/db/sqlite/instance_setting.go::DB.ListInstanceSettings",
+        "store/db/sqlite/instance_setting.go::DB.GetInstanceSettingTx",
+        "store/db/sqlite/auth_config.go::DB.ApplyAuthenticationConfigMutationTx"
       ],
       "through": {
         "writes": [
@@ -4814,11 +5242,24 @@
         "store/store.go:54"
       ],
       "writes": [
-        "store/cache.go"
+        "store/cache/cache.go::Cache.SetWithTTL",
+        "store/cache/cache.go::Cache.Delete"
       ],
       "reads": [
-        "store/cache.go"
-      ]
+        "store/cache/cache.go::Cache.Get"
+      ],
+      "through": {
+        "writes": [
+          "store/instance_setting.go:161",
+          "store/user.go:134",
+          "store/user_setting.go:61"
+        ],
+        "reads": [
+          "store/instance_setting.go:137",
+          "store/user.go:214",
+          "store/user_setting.go:88"
+        ]
+      }
     },
     "memory/sse clients": {
       "node_type": "coda",
@@ -4841,11 +5282,22 @@
         "server/api/api.go:293"
       ],
       "writes": [
-        "server/api/ratelimit.go"
+        "internal/ratelimit/ratelimit.go::MemoryLimiter.Consume",
+        "internal/ratelimit/ratelimit.go::MemoryLimiter.Hit",
+        "internal/ratelimit/ratelimit.go::MemoryLimiter.Refund"
       ],
       "reads": [
-        "server/api/ratelimit.go"
-      ]
+        "internal/ratelimit/ratelimit.go::MemoryLimiter.Allowed"
+      ],
+      "through": {
+        "writes": [
+          "server/api/ratelimit.go::APIService.charge",
+          "server/api/ratelimit.go::APIService.throttleAndCharge"
+        ],
+        "reads": [
+          "server/fileserver/memo_export.go:101"
+        ]
+      }
     },
     "memory/link metadata cache": {
       "node_type": "entità",
@@ -4905,15 +5357,29 @@
         "web/src/utils/oauth.ts:147"
       ]
     },
+    "sessionStorage/chunk-reload": {
+      "node_type": "entità",
+      "kind": "browser sessionStorage: mark that the page was already reloaded once after a missing chunk, so that it does not loop",
+      "declared_in": [
+        "web/src/utils/lazy.ts:8"
+      ],
+      "writes": [
+        "web/src/utils/lazy.ts:10"
+      ],
+      "reads": [
+        "web/src/utils/lazy.ts:9"
+      ]
+    },
     "localStorage/memo drafts": {
       "node_type": "entità",
       "kind": "browser localStorage: one draft per editor key",
       "declared_in": [
-        "web/src/components/MemoEditor/edit/draftKey.ts"
+        "web/src/components/MemoEditor/edit/draftKey.ts:10"
       ],
       "writes": [
         "web/src/components/MemoEditor/edit/services/cacheService.ts:94",
-        "web/src/components/MemoEditor/edit/services/cacheService.ts:158"
+        "web/src/components/MemoEditor/edit/services/cacheService.ts:158",
+        "web/src/components/UserMenu.tsx:171"
       ],
       "reads": [
         "web/src/components/MemoEditor/edit/services/cacheService.ts:132"
@@ -4921,12 +5387,14 @@
     },
     "localStorage/device preferences": {
       "node_type": "entità",
-      "kind": "browser localStorage: memos-device-preferences, memos-view-setting, memos-locale, memos-theme, the sidebar width and the dismissed welcome guide",
+      "kind": "browser localStorage: memos-device-preferences, memos-view-setting, memos-locale, memos-theme, the sidebar width, the dismissed welcome guide and the state of the tag tree (tag-view-as-tree, tag-tree-expanded)",
       "declared_in": [
         "web/src/hooks/useDevicePreferences.ts:15",
         "web/src/contexts/ViewContext.tsx:32",
         "web/src/utils/i18n.ts:6",
-        "web/src/utils/theme.ts:21"
+        "web/src/utils/theme.ts:21",
+        "web/src/components/AppSidebar/TagsSection.tsx:75",
+        "web/src/components/TagTree.tsx:220"
       ],
       "writes": [
         "web/src/hooks/useDevicePreferences.ts:72",
@@ -4934,7 +5402,8 @@
         "web/src/utils/i18n.ts:44",
         "web/src/utils/theme.ts:102",
         "web/src/components/AppSidebar/useSidebarWidth.ts:66",
-        "web/src/components/WelcomeGuide/useWelcomeGuide.ts:21"
+        "web/src/components/WelcomeGuide/useWelcomeGuide.ts:21",
+        "web/src/hooks/useLocalStorage.ts:35"
       ],
       "reads": [
         "web/src/hooks/useDevicePreferences.ts:44",
@@ -4942,14 +5411,15 @@
         "web/src/utils/i18n.ts:35",
         "web/src/utils/theme.ts:90",
         "web/src/components/AppSidebar/useSidebarWidth.ts:34",
-        "web/src/components/WelcomeGuide/useWelcomeGuide.ts:13"
+        "web/src/components/WelcomeGuide/useWelcomeGuide.ts:13",
+        "web/src/hooks/useLocalStorage.ts:11"
       ]
     },
     "react-query cache": {
       "node_type": "entità",
       "kind": "in-memory cache of server data in the browser, invalidated by mutations and by SSE events",
       "declared_in": [
-        "web/src/lib/query-client.ts"
+        "web/src/lib/query-client.ts:17"
       ],
       "writes": [
         "web/src/hooks/useLiveMemoRefresh.ts:481"
@@ -4957,6 +5427,71 @@
       "reads": [
         "web/src/hooks/useMemoQueries.ts:265"
       ]
+    },
+    "BroadcastChannel/access token": {
+      "node_type": "coda",
+      "kind": "messages between the tabs of the browser: the access token one tab has just refreshed; a tab that is closed misses them",
+      "declared_in": [
+        "web/src/auth-state.ts:13",
+        "web/src/auth-state.ts:31"
+      ],
+      "writes": [
+        "web/src/auth-state.ts:88"
+      ],
+      "reads": [
+        "web/src/auth-state.ts:32"
+      ]
+    },
+    "BroadcastChannel/live refresh": {
+      "node_type": "coda",
+      "kind": "messages between the tabs of the browser: the events and the state of the one SSE stream, that the tab holding the Web Lock keeps open",
+      "declared_in": [
+        "web/src/hooks/useLiveMemoRefresh.ts:338",
+        "web/src/hooks/useLiveMemoRefresh.ts:359"
+      ],
+      "writes": [
+        "web/src/hooks/useLiveMemoRefresh.ts:98"
+      ],
+      "reads": [
+        "web/src/hooks/useLiveMemoRefresh.ts:295"
+      ]
+    },
+    "memory/webhook queue": {
+      "node_type": "coda",
+      "kind": "buffered channel of 128 webhook requests, drained by 4 goroutines started with the process; a full queue drops the request, a restart loses what is queued",
+      "declared_in": [
+        "internal/webhook/webhook.go:38"
+      ],
+      "writes": [
+        "internal/webhook/webhook.go::PostAsync"
+      ],
+      "reads": [
+        "internal/webhook/webhook.go:44"
+      ],
+      "through": {
+        "writes": [
+          "server/api/memo_service_webhooks.go:81",
+          "server/api/memo_service_webhooks.go:100"
+        ]
+      }
+    },
+    "memory/email queue": {
+      "node_type": "coda",
+      "kind": "buffered channel of 128 e-mails, drained by 2 goroutines started with the process; a full queue drops the message, a restart loses what is queued",
+      "declared_in": [
+        "internal/email/email.go:14"
+      ],
+      "writes": [
+        "internal/email/email.go::SendAsync"
+      ],
+      "reads": [
+        "internal/email/email.go:19"
+      ],
+      "through": {
+        "writes": [
+          "core/notification/email.go:30"
+        ]
+      }
     }
   },
   "config": [
@@ -5033,7 +5568,9 @@
       "reads": [
         "cmd/memos/main.go:127",
         "cmd/memos/config.go:215",
-        "store/db/postgres/postgres.go:27"
+        "store/db/postgres/postgres.go:27",
+        "store/db/sqlite/sqlite.go:61",
+        "store/db/mysql/mysql.go:35"
       ]
     },
     {
@@ -5198,6 +5735,50 @@
       ]
     },
     {
+      "key": "SKIP_CONTAINER_TESTS, MEMOS_TEST_IMAGE_BUILT",
+      "kind": "environment of the store tests: the first skips the tests that need Docker, the second uses the local image memos-test:local instead of building it",
+      "declared_in": [
+        "store/test/containers.go:85",
+        "store/test/containers.go:330"
+      ],
+      "reads": [
+        "store/test/containers.go:85",
+        "store/test/containers.go:330"
+      ]
+    },
+    {
+      "key": "MEMOS_VERSION, MEMOS_INSTALL_DIR, MEMOS_SKIP_CHECKSUM, MEMOS_INSTALL_QUIET, REPO",
+      "kind": "environment of the installer: the release to install, where, whether to verify the checksum, how much to print, from which GitHub repository",
+      "declared_in": [
+        "scripts/install.sh:7",
+        "scripts/install.sh:8",
+        "scripts/install.sh:9",
+        "scripts/install.sh:10",
+        "scripts/install.sh:5"
+      ],
+      "reads": [
+        "scripts/install.sh:251",
+        "scripts/install.sh:99",
+        "scripts/install.sh:141",
+        "scripts/install.sh:33",
+        "scripts/install.sh:52"
+      ]
+    },
+    {
+      "key": "MEMOS_SMOKE_CANDIDATE_IMAGE, MEMOS_SMOKE_PREVIOUS_IMAGE, MEMOS_SMOKE_KEEP_RESOURCES",
+      "kind": "environment of the release smoke test: the images to compare and whether to keep the containers",
+      "declared_in": [
+        "scripts/release_smoke_test.sh:13",
+        "scripts/release_smoke_test.sh:14",
+        "scripts/release_smoke_test.sh:15"
+      ],
+      "reads": [
+        "scripts/release_smoke_test.sh:13",
+        "scripts/release_smoke_test.sh:14",
+        "scripts/release_smoke_test.sh:15"
+      ]
+    },
+    {
       "key": "${env:NAME} in configuration files",
       "kind": "environment names referenced from the declarative configuration; the names are in the operator's files, not in the repository",
       "declared_in": [
@@ -5211,10 +5792,431 @@
       "key": "instance settings",
       "kind": "not environment: storage, email, AI providers, access mode and usage limits are rows of system_setting, edited in the app or declared in the configuration directory",
       "declared_in": [
-        "proto/store/instance_setting.proto"
+        "proto/store/instance_setting.proto:9"
       ],
       "reads": [
-        "store/instance_setting.go"
+        "store/instance_setting.go::Store.GetInstanceSetting"
+      ]
+    },
+    {
+      "key": "DOCKER_HUB_USERNAME, DOCKER_HUB_TOKEN, RENDER_DEPLOY_HOOK, github.token",
+      "kind": "secrets of the GitHub Actions workflows: account of Docker Hub, deploy hook of the demo, token of the run (for the container registry, the releases)",
+      "declared_in": [
+        ".github/workflows/build-canary-image.yml:70",
+        ".github/workflows/build-canary-image.yml:71",
+        ".github/workflows/demo-deploy.yml:12"
+      ],
+      "reads": [
+        ".github/workflows/build-canary-image.yml:70",
+        ".github/workflows/build-canary-image.yml:71",
+        ".github/workflows/build-canary-image.yml:78",
+        ".github/workflows/build-canary-image.yml:140",
+        ".github/workflows/demo-deploy.yml:12",
+        ".github/workflows/proto-linter.yml:26",
+        ".github/workflows/release.yml:262",
+        ".github/workflows/release.yml:263",
+        ".github/workflows/release.yml:270",
+        ".github/workflows/release.yml:325",
+        ".github/workflows/stale.yml:27"
+      ]
+    },
+    {
+      "key": "MEMOS_UID",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/entrypoint.sh:5"
+      ],
+      "reads": [
+        "scripts/entrypoint.sh:5"
+      ]
+    },
+    {
+      "key": "MEMOS_GID",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/entrypoint.sh:6"
+      ],
+      "reads": [
+        "scripts/entrypoint.sh:6"
+      ]
+    },
+    {
+      "key": "SKIP_CONTAINER_TESTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "store/test/containers.go:85"
+      ],
+      "reads": [
+        "store/test/containers.go:85"
+      ]
+    },
+    {
+      "key": "MEMOS_TEST_IMAGE_BUILT",
+      "kind": "environment variable",
+      "declared_in": [
+        "store/test/containers.go:330"
+      ],
+      "reads": [
+        "store/test/containers.go:330"
+      ]
+    },
+    {
+      "key": "MEMOS_SMOKE_CANDIDATE_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/release_smoke_test.sh:13"
+      ],
+      "reads": [
+        "scripts/release_smoke_test.sh:13"
+      ]
+    },
+    {
+      "key": "MEMOS_SMOKE_PREVIOUS_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/release_smoke_test.sh:14"
+      ],
+      "reads": [
+        "scripts/release_smoke_test.sh:14"
+      ]
+    },
+    {
+      "key": "MEMOS_SMOKE_KEEP_RESOURCES",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/release_smoke_test.sh:15"
+      ],
+      "reads": [
+        "scripts/release_smoke_test.sh:15"
+      ]
+    },
+    {
+      "key": "VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-canary-image.yml:88",
+        ".github/workflows/release.yml:144",
+        ".github/workflows/release.yml:280",
+        "scripts/release_smoke_test.sh:172",
+        "AGENTS.md:173"
+      ],
+      "reads": [
+        "scripts/Dockerfile:20",
+        "scripts/Dockerfile:24",
+        ".github/workflows/release.yml:151"
+      ]
+    },
+    {
+      "key": "COMMIT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-canary-image.yml:89",
+        ".github/workflows/release.yml:281",
+        "scripts/release_smoke_test.sh:173",
+        "AGENTS.md:174"
+      ],
+      "reads": [
+        "scripts/Dockerfile:24"
+      ]
+    },
+    {
+      "key": "DOCKER_HUB_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-canary-image.yml:70",
+        ".github/workflows/build-canary-image.yml:140",
+        ".github/workflows/release.yml:262",
+        ".github/workflows/release.yml:325"
+      ],
+      "reads": [
+        ".github/workflows/build-canary-image.yml:70",
+        ".github/workflows/build-canary-image.yml:140",
+        ".github/workflows/release.yml:262",
+        ".github/workflows/release.yml:325"
+      ]
+    },
+    {
+      "key": "DOCKER_HUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-canary-image.yml:71",
+        ".github/workflows/build-canary-image.yml:141",
+        ".github/workflows/release.yml:263",
+        ".github/workflows/release.yml:326"
+      ],
+      "reads": [
+        ".github/workflows/build-canary-image.yml:71",
+        ".github/workflows/build-canary-image.yml:141",
+        ".github/workflows/release.yml:263",
+        ".github/workflows/release.yml:326"
+      ]
+    },
+    {
+      "key": "RENDER_DEPLOY_HOOK",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/demo-deploy.yml:12"
+      ],
+      "reads": [
+        ".github/workflows/demo-deploy.yml:12"
+      ]
+    },
+    {
+      "key": "MEMOS_ENTRYPOINT_SWITCHED",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/entrypoint.sh:19"
+      ],
+      "reads": [
+        "scripts/entrypoint.sh:13"
+      ]
+    },
+    {
+      "key": "DEV",
+      "kind": "environment variable",
+      "declared_in": [
+        "web/src/components/MemoEditor/edit/services/mediaMetadataService.ts:349"
+      ],
+      "reads": [
+        "web/src/components/MemoEditor/edit/services/mediaMetadataService.ts:349"
+      ]
+    },
+    {
+      "key": "TARGETOS",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/Dockerfile:21"
+      ],
+      "reads": [
+        "scripts/Dockerfile:21"
+      ]
+    },
+    {
+      "key": "TARGETARCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/Dockerfile:21"
+      ],
+      "reads": [
+        "scripts/Dockerfile:21"
+      ]
+    },
+    {
+      "key": "BUILDPLATFORM",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/Dockerfile:1"
+      ],
+      "reads": [
+        "scripts/Dockerfile:1"
+      ]
+    },
+    {
+      "key": "GOOS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:123",
+        ".github/workflows/release.yml:145",
+        "scripts/Dockerfile:21"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:129",
+        ".github/workflows/release.yml:151",
+        ".github/workflows/release.yml:156"
+      ]
+    },
+    {
+      "key": "GOARCH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:124",
+        ".github/workflows/release.yml:146",
+        "scripts/Dockerfile:21"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:151"
+      ]
+    },
+    {
+      "key": "GOARM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:125",
+        ".github/workflows/release.yml:147"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:152"
+      ]
+    },
+    {
+      "key": "ARTIFACT_PREFIX",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:20"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:151",
+        ".github/workflows/release.yml:182",
+        ".github/workflows/release.yml:208"
+      ]
+    },
+    {
+      "key": "ARTIFACT_RETENTION_DAYS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:19"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:171",
+        ".github/workflows/release.yml:194"
+      ]
+    },
+    {
+      "key": "REF_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:47"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:59"
+      ]
+    },
+    {
+      "key": "EVENT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:48"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:50"
+      ]
+    },
+    {
+      "key": "DOCKER_METADATA_OUTPUT_JSON",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-canary-image.yml:156"
+      ],
+      "reads": [
+        ".github/workflows/build-canary-image.yml:153"
+      ]
+    },
+    {
+      "key": "GITHUB_WORKSPACE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:338"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:338"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-canary-image.yml:53"
+      ],
+      "reads": [
+        ".github/workflows/build-canary-image.yml:53",
+        ".github/workflows/release.yml:51",
+        ".github/workflows/release.yml:53",
+        ".github/workflows/release.yml:59",
+        ".github/workflows/release.yml:63",
+        ".github/workflows/release.yml:54",
+        ".github/workflows/release.yml:55"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:164"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:164"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/release_smoke_test.sh:86"
+      ],
+      "reads": [
+        "scripts/release_smoke_test.sh:86"
+      ]
+    },
+    {
+      "key": "MEMOS_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/install.sh:7"
+      ],
+      "reads": [
+        "scripts/install.sh:7"
+      ]
+    },
+    {
+      "key": "MEMOS_INSTALL_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/install.sh:8"
+      ],
+      "reads": [
+        "scripts/install.sh:8"
+      ]
+    },
+    {
+      "key": "MEMOS_SKIP_CHECKSUM",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/install.sh:9"
+      ],
+      "reads": [
+        "scripts/install.sh:9"
+      ]
+    },
+    {
+      "key": "MEMOS_INSTALL_QUIET",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/install.sh:10"
+      ],
+      "reads": [
+        "scripts/install.sh:10"
+      ]
+    },
+    {
+      "key": "REPO",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/install.sh:5"
+      ],
+      "reads": [
+        "scripts/install.sh:5"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/install.sh:114"
+      ],
+      "reads": [
+        "scripts/install.sh:114"
+      ]
+    },
+    {
+      "key": "PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/install.sh:294"
+      ],
+      "reads": [
+        "scripts/install.sh:294",
+        "scripts/entrypoint_test.go:30",
+        "scripts/install_test.go:66"
       ]
     }
   ],
@@ -5252,7 +6254,7 @@
       "class": "path_parameter"
     },
     {
-      "what": "the database driver is chosen at start from the profile (store/db/db.go:19): the same Store method reaches one of three implementations (sqlite, mysql, postgres), each with its own SQL; writers and readers are listed for the sqlite driver, the other two have the same functions",
+      "what": "the database driver is chosen at start from the profile (store/db/db.go:19): the same Store method reaches one of three implementations (sqlite, mysql, postgres), each with its own SQL; writers and readers are listed for the sqlite driver, the other two implement the same store.Driver interface (store/driver.go)",
       "class": "driver_from_configuration"
     },
     {
@@ -5268,11 +6270,11 @@
       "class": "address_from_data"
     },
     {
-      "what": "the server-side verifier of the challenge token is the interface ratelimit.Challenge, which no file of the repository implements or assigns (APIService.Challenge stays nil): the calls to Turnstile or hCaptcha from the server cannot be found",
+      "what": "the server-side verifier of the challenge token is the interface ratelimit.Challenge, which no file of the repository implements or assigns (APIService.Challenge stays nil): the calls to Turnstile or hCaptcha from the server cannot be found. The same holds for ratelimit.SignupPolicy: APIService.SignupPolicy (server/api/api.go:84) is never assigned either, so every registration is allowed by it",
       "class": "missing_implementation"
     },
     {
-      "what": "actions lists the controls that start the flows of the system map, not every control of the app: the screens are built from the @usememos/ui components and their labels are i18n keys resolved at run time (web/src/locales), so an exhaustive list needs the rendered app",
+      "what": "action lists the controls that change data: every writing procedure the web app calls is in at least one entry, and one procedure called from several places keeps the main ones. It is not every control of the app: links, filters, menus and the controls that only show something are left out, since the screens are built from the @usememos/ui components and their labels are i18n keys resolved at run time (web/src/locales), so an exhaustive list needs the rendered app",
       "class": "actions_not_enumerated"
     },
     {
@@ -5288,7 +6290,7 @@
       "class": "access_policy"
     },
     {
-      "what": "through of the stores lists only the handlers read in the code for this reference; the other RPCs reach the same tables through Store methods not followed one by one",
+      "what": "through of the stores lists only the handlers read in the code for this reference; the other RPCs reach the same tables through Store methods not followed one by one. readers names the methods that return the rows: the methods that only join or check a table for permissions (user, space and space_member above all, in store/db/sqlite) are not listed",
       "class": "partial"
     }
   ]

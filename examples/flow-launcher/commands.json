@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "flow-launcher",
   "commit": "282500d336abd0b349175ecc52d09f38110bc0f0",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -131,7 +131,8 @@
             "at": ".github/workflows/dotnet.yml:34"
           }
         ]
-      }
+      },
+      "note": "No other file of the checkout names vpk: the packaging script uses Squirrel.exe from the NuGet cache (Scripts/post_build.ps1:82)."
     },
     {
       "kind": "prepares",
@@ -157,7 +158,10 @@
             "at": ".github/workflows/dotnet.yml:49"
           }
         ]
-      }
+      },
+      "also_in": [
+        "appveyor.yml:14"
+      ]
     },
     {
       "kind": "prepares",
@@ -186,6 +190,56 @@
           ],
           "declared_in": ".github/workflows/dotnet.yml:49"
         }
+      ],
+      "also_in": [
+        "appveyor.yml:15"
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "requests",
+        "-q"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release_pr.yml:24",
+      "has": "pip install requests -q",
+      "what": "Installs the requests library for the script that writes the release notes into the release pull request.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "Python 3",
+            "at": ".github/workflows/release_pr.yml:18"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "azure-pipelines.yml:28",
+      "has": "task: NuGetCommand@2",
+      "what": "Restores the packages of every solution in Azure Pipelines.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "azure-pipelines",
+        "type": "NuGetCommand@2"
+      },
+      "also_in": [
+        "azure-pipelines.yml:26",
+        "azure-pipelines.yml:30"
       ]
     },
     {
@@ -223,7 +277,8 @@
           ],
           "declared_in": ".github/workflows/dotnet.yml:44"
         }
-      ]
+      ],
+      "note": "The job first writes FlowVersion and the run number into SolutionAssemblyInfo.cs with an action (dotnet.yml:26-30). Building Flow.Launcher.Plugin also writes its NuGet package (Flow.Launcher.Plugin/Flow.Launcher.Plugin.csproj:27). The build of the app first ends every running Flow.Launcher.exe (Flow.Launcher/Flow.Launcher.csproj:187)."
     },
     {
       "kind": "tests",
@@ -241,7 +296,7 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/dotnet.yml:52",
-      "has": "dotnet test --no-build",
+      "has": "dotnet test --no-build --verbosity normal -c Release",
       "what": "Runs the NUnit test project after the solution build. Explorer tests require WSearch.",
       "in_daodan": "not measured",
       "runner": "NUnit",
@@ -301,7 +356,7 @@
           "declared_in": ".github/workflows/dotnet.yml:50"
         }
       ],
-      "note": "The same suite also includes unit coverage.",
+      "note": "Most of the suite is unit tests. The Explorer tests open the Windows Search catalog through Microsoft.Search.Interop. WindowsDialogTest is marked Explicit and is not part of this run (Flow.Launcher.Test/WindowsDialogTest.cs:23).",
       "targets": [
         "Flow.Launcher",
         "Flow.Launcher.Core",
@@ -338,8 +393,12 @@
       "needs": {
         "tools": [
           {
-            "name": ".NET 9 SDK on Windows",
-            "at": ".github/workflows/dotnet.yml:34"
+            "name": "Visual Studio 2022 image of AppVeyor",
+            "at": "appveyor.yml:27"
+          },
+          {
+            "name": ".NET 9 SDK",
+            "at": "global.json:3"
           }
         ],
         "services": [
@@ -349,7 +408,7 @@
           }
         ]
       },
-      "note": "The AppVeyor file leaves service initialization to the runner environment.",
+      "note": "The init section starts Windows Search (appveyor.yml:14-15). The solution is built by the MSBuild step of AppVeyor (appveyor.yml:41-43) before this line. WindowsDialogTest is marked Explicit and is not part of this run.",
       "targets": [
         "Flow.Launcher",
         "Flow.Launcher.Core",
@@ -362,7 +421,81 @@
         "Flow.Launcher.Plugin.Shell",
         "Flow.Launcher.Plugin.Url",
         "Flow.Launcher.Plugin.WebSearch"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sc",
+            "config",
+            "WSearch",
+            "start=",
+            "auto"
+          ],
+          "declared_in": "appveyor.yml:14"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "net",
+            "start",
+            "WSearch"
+          ],
+          "declared_in": "appveyor.yml:15"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "nuget",
+            "restore"
+          ],
+          "declared_in": "appveyor.yml:32"
+        }
       ]
+    },
+    {
+      "kind": "tests",
+      "unit": "Flow.Launcher.Test",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "azure-pipelines.yml:38",
+      "has": "task: VSTest@2",
+      "what": "Runs the test assemblies with the Visual Studio test runner in Azure Pipelines.",
+      "in_daodan": "not measured",
+      "runner": "VSTest with the NUnit adapter",
+      "scope": "integration",
+      "launcher": {
+        "tool": "azure-pipelines",
+        "type": "VSTest@2"
+      },
+      "targets": [
+        "Flow.Launcher",
+        "Flow.Launcher.Core",
+        "Flow.Launcher.Infrastructure",
+        "Flow.Launcher.Plugin",
+        "Flow.Launcher.Plugin.Calculator",
+        "Flow.Launcher.Plugin.Explorer",
+        "Flow.Launcher.Plugin.PluginsManager",
+        "Flow.Launcher.Plugin.Program",
+        "Flow.Launcher.Plugin.Shell",
+        "Flow.Launcher.Plugin.Url",
+        "Flow.Launcher.Plugin.WebSearch"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "buildPlatform",
+            "at": "azure-pipelines.yml:40"
+          },
+          {
+            "name": "buildConfiguration",
+            "at": "azure-pipelines.yml:41"
+          }
+        ]
+      },
+      "note": "The pipeline installs the .NET SDK 3.1.100 on windows-2019 (azure-pipelines.yml:11, 23), while the solution asks for 9.0 (global.json:3). No step starts Windows Search."
     },
     {
       "kind": "builds",
@@ -377,7 +510,7 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/dotnet.yml:55",
       "has": ".\\Scripts\\post_build.ps1",
-      "what": "Publishes a self-contained win-x64 build, creates the Squirrel installer and produces the portable ZIP.",
+      "what": "Packages the built solution: removes duplicated plugin DLLs, publishes the self-contained win-x64 app, makes the NuGet package and the Squirrel installer, and zips the portable version into Output/Packages.",
       "in_daodan": "not measured",
       "whole_system": true,
       "before": [
@@ -410,13 +543,35 @@
           {
             "name": "Windows PowerShell and restored Squirrel.Windows 1.9.0",
             "at": "Scripts/post_build.ps1:36"
+          },
+          {
+            "name": "NuGet CLI",
+            "at": "Scripts/post_build.ps1:75"
+          }
+        ],
+        "env": [
+          {
+            "name": "FlowVersion",
+            "at": "Scripts/post_build.ps1:8"
+          },
+          {
+            "name": "APPVEYOR_BUILD_FOLDER",
+            "at": "Scripts/post_build.ps1:20"
+          },
+          {
+            "name": "USERPROFILE",
+            "at": "Scripts/post_build.ps1:36"
+          },
+          {
+            "name": "LOCALAPPDATA",
+            "at": "Scripts/post_build.ps1:112"
           }
         ]
       },
       "also_in": [
         "appveyor.yml:47"
       ],
-      "note": "The script reads a version from its environment or the compiled DLL. CI builds the solution before invoking this package stage."
+      "note": "The script reads a version from its environment or the compiled DLL. CI builds the solution before invoking this package stage. In GitHub Actions the result is only uploaded as workflow artifacts (dotnet.yml:56-91); in AppVeyor it feeds the deploy section. The parameters default to Release and the repository folder (Scripts/post_build.ps1:2-3)."
     },
     {
       "kind": "debug",
@@ -429,9 +584,9 @@
         "README.md:434",
         "README.md:438",
         "Flow.Launcher/Flow.Launcher.csproj:17",
-        "Flow.Launcher.sln"
+        "Flow.Launcher.sln:5"
       ],
-      "why": "The development guide specifies Visual Studio 2022 and .NET 9. The source solution exposes a Debug WPF startup project.",
+      "why": "The section Developing/Debugging of README.md names Visual Studio 2022 and the .NET 9 SDK, and states no launch action. The solution lists the WPF app first and gives it a Debug configuration. The checkout holds no launchSettings.json, .vscode or .run file.",
       "what": "Opens the WPF startup project for debugging in Visual Studio.",
       "in_daodan": "not measured",
       "launcher": {
@@ -450,7 +605,8 @@
         ]
       },
       "surface": "windows",
-      "interface": "Launcher window"
+      "interface": "Launcher window",
+      "note": "The solution builds the twelve plugins before the app (Flow.Launcher.sln:6-19). A Debug build leaves out the start at logon, the update checks and the crash window (Flow.Launcher/App.xaml.cs:287, 308, 326, 392)."
     },
     {
       "kind": "builds",
@@ -468,14 +624,14 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/default_plugins.yml:45",
-      "has": "dotnet publish",
+      "has": "dotnet publish 'Plugins/Flow.Launcher.Plugin.BrowserBookmark/Flow.Launcher.Plugin.BrowserBookmark.csproj'",
       "what": "Publishes the bundled BrowserBookmark plugin for its separate package.",
       "in_daodan": "not measured",
       "needs": {
         "tools": [
           {
             "name": ".NET 9 SDK on Windows",
-            "at": ".github/workflows/dotnet.yml:34"
+            "at": ".github/workflows/default_plugins.yml:17"
           }
         ]
       }
@@ -496,14 +652,14 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/default_plugins.yml:68",
-      "has": "dotnet publish",
+      "has": "dotnet publish 'Plugins/Flow.Launcher.Plugin.Calculator/Flow.Launcher.Plugin.Calculator.csproj'",
       "what": "Publishes the bundled Calculator plugin for its separate package.",
       "in_daodan": "not measured",
       "needs": {
         "tools": [
           {
             "name": ".NET 9 SDK on Windows",
-            "at": ".github/workflows/dotnet.yml:34"
+            "at": ".github/workflows/default_plugins.yml:17"
           }
         ]
       }
@@ -524,14 +680,14 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/default_plugins.yml:91",
-      "has": "dotnet publish",
+      "has": "dotnet publish 'Plugins/Flow.Launcher.Plugin.Explorer/Flow.Launcher.Plugin.Explorer.csproj'",
       "what": "Publishes the bundled Explorer plugin for its separate package.",
       "in_daodan": "not measured",
       "needs": {
         "tools": [
           {
             "name": ".NET 9 SDK on Windows",
-            "at": ".github/workflows/dotnet.yml:34"
+            "at": ".github/workflows/default_plugins.yml:17"
           }
         ]
       }
@@ -552,14 +708,14 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/default_plugins.yml:114",
-      "has": "dotnet publish",
+      "has": "dotnet publish 'Plugins/Flow.Launcher.Plugin.PluginIndicator/Flow.Launcher.Plugin.PluginIndicator.csproj'",
       "what": "Publishes the bundled PluginIndicator plugin for its separate package.",
       "in_daodan": "not measured",
       "needs": {
         "tools": [
           {
             "name": ".NET 9 SDK on Windows",
-            "at": ".github/workflows/dotnet.yml:34"
+            "at": ".github/workflows/default_plugins.yml:17"
           }
         ]
       }
@@ -580,14 +736,14 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/default_plugins.yml:137",
-      "has": "dotnet publish",
+      "has": "dotnet publish 'Plugins/Flow.Launcher.Plugin.PluginsManager/Flow.Launcher.Plugin.PluginsManager.csproj'",
       "what": "Publishes the bundled PluginsManager plugin for its separate package.",
       "in_daodan": "not measured",
       "needs": {
         "tools": [
           {
             "name": ".NET 9 SDK on Windows",
-            "at": ".github/workflows/dotnet.yml:34"
+            "at": ".github/workflows/default_plugins.yml:17"
           }
         ]
       }
@@ -608,14 +764,14 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/default_plugins.yml:160",
-      "has": "dotnet publish",
+      "has": "dotnet publish 'Plugins/Flow.Launcher.Plugin.ProcessKiller/Flow.Launcher.Plugin.ProcessKiller.csproj'",
       "what": "Publishes the bundled ProcessKiller plugin for its separate package.",
       "in_daodan": "not measured",
       "needs": {
         "tools": [
           {
             "name": ".NET 9 SDK on Windows",
-            "at": ".github/workflows/dotnet.yml:34"
+            "at": ".github/workflows/default_plugins.yml:17"
           }
         ]
       }
@@ -636,14 +792,14 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/default_plugins.yml:183",
-      "has": "dotnet publish",
+      "has": "dotnet publish 'Plugins/Flow.Launcher.Plugin.Program/Flow.Launcher.Plugin.Program.csproj'",
       "what": "Publishes the bundled Program plugin for its separate package.",
       "in_daodan": "not measured",
       "needs": {
         "tools": [
           {
             "name": ".NET 9 SDK on Windows",
-            "at": ".github/workflows/dotnet.yml:34"
+            "at": ".github/workflows/default_plugins.yml:17"
           }
         ]
       }
@@ -664,14 +820,14 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/default_plugins.yml:206",
-      "has": "dotnet publish",
+      "has": "dotnet publish 'Plugins/Flow.Launcher.Plugin.Shell/Flow.Launcher.Plugin.Shell.csproj'",
       "what": "Publishes the bundled Shell plugin for its separate package.",
       "in_daodan": "not measured",
       "needs": {
         "tools": [
           {
             "name": ".NET 9 SDK on Windows",
-            "at": ".github/workflows/dotnet.yml:34"
+            "at": ".github/workflows/default_plugins.yml:17"
           }
         ]
       }
@@ -692,14 +848,14 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/default_plugins.yml:229",
-      "has": "dotnet publish",
+      "has": "dotnet publish 'Plugins/Flow.Launcher.Plugin.Sys/Flow.Launcher.Plugin.Sys.csproj'",
       "what": "Publishes the bundled Sys plugin for its separate package.",
       "in_daodan": "not measured",
       "needs": {
         "tools": [
           {
             "name": ".NET 9 SDK on Windows",
-            "at": ".github/workflows/dotnet.yml:34"
+            "at": ".github/workflows/default_plugins.yml:17"
           }
         ]
       }
@@ -720,14 +876,14 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/default_plugins.yml:252",
-      "has": "dotnet publish",
+      "has": "dotnet publish 'Plugins/Flow.Launcher.Plugin.Url/Flow.Launcher.Plugin.Url.csproj'",
       "what": "Publishes the bundled Url plugin for its separate package.",
       "in_daodan": "not measured",
       "needs": {
         "tools": [
           {
             "name": ".NET 9 SDK on Windows",
-            "at": ".github/workflows/dotnet.yml:34"
+            "at": ".github/workflows/default_plugins.yml:17"
           }
         ]
       }
@@ -748,14 +904,14 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/default_plugins.yml:275",
-      "has": "dotnet publish",
+      "has": "dotnet publish 'Plugins/Flow.Launcher.Plugin.WebSearch/Flow.Launcher.Plugin.WebSearch.csproj'",
       "what": "Publishes the bundled WebSearch plugin for its separate package.",
       "in_daodan": "not measured",
       "needs": {
         "tools": [
           {
             "name": ".NET 9 SDK on Windows",
-            "at": ".github/workflows/dotnet.yml:34"
+            "at": ".github/workflows/default_plugins.yml:17"
           }
         ]
       }
@@ -776,17 +932,812 @@
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": ".github/workflows/default_plugins.yml:298",
-      "has": "dotnet publish",
+      "has": "dotnet publish 'Plugins/Flow.Launcher.Plugin.WindowsSettings/Flow.Launcher.Plugin.WindowsSettings.csproj'",
       "what": "Publishes the bundled WindowsSettings plugin for its separate package.",
       "in_daodan": "not measured",
       "needs": {
         "tools": [
           {
             "name": ".NET 9 SDK on Windows",
-            "at": ".github/workflows/dotnet.yml:34"
+            "at": ".github/workflows/default_plugins.yml:17"
           }
         ]
       }
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher.Plugin.BrowserBookmark",
+      "root": ".",
+      "argv": [
+        "7z",
+        "a",
+        "-tzip",
+        "Flow.Launcher.Plugin.BrowserBookmark.zip",
+        "./Flow.Launcher.Plugin.BrowserBookmark/*"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default_plugins.yml:46",
+      "has": "7z a -tzip \"Flow.Launcher.Plugin.BrowserBookmark.zip\"",
+      "what": "Zips the published BrowserBookmark plugin for its GitHub release.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "Plugins/Flow.Launcher.Plugin.BrowserBookmark/Flow.Launcher.Plugin.BrowserBookmark.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "Flow.Launcher.Plugin.BrowserBookmark"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:45"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "7-Zip",
+            "at": ".github/workflows/default_plugins.yml:46"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher.Plugin.Calculator",
+      "root": ".",
+      "argv": [
+        "7z",
+        "a",
+        "-tzip",
+        "Flow.Launcher.Plugin.Calculator.zip",
+        "./Flow.Launcher.Plugin.Calculator/*"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default_plugins.yml:69",
+      "has": "7z a -tzip \"Flow.Launcher.Plugin.Calculator.zip\"",
+      "what": "Zips the published Calculator plugin for its GitHub release.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "Plugins/Flow.Launcher.Plugin.Calculator/Flow.Launcher.Plugin.Calculator.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "Flow.Launcher.Plugin.Calculator"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:68"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "7-Zip",
+            "at": ".github/workflows/default_plugins.yml:69"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher.Plugin.Explorer",
+      "root": ".",
+      "argv": [
+        "7z",
+        "a",
+        "-tzip",
+        "Flow.Launcher.Plugin.Explorer.zip",
+        "./Flow.Launcher.Plugin.Explorer/*"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default_plugins.yml:92",
+      "has": "7z a -tzip \"Flow.Launcher.Plugin.Explorer.zip\"",
+      "what": "Zips the published Explorer plugin for its GitHub release.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "Plugins/Flow.Launcher.Plugin.Explorer/Flow.Launcher.Plugin.Explorer.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "Flow.Launcher.Plugin.Explorer"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:91"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "7-Zip",
+            "at": ".github/workflows/default_plugins.yml:92"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher.Plugin.PluginIndicator",
+      "root": ".",
+      "argv": [
+        "7z",
+        "a",
+        "-tzip",
+        "Flow.Launcher.Plugin.PluginIndicator.zip",
+        "./Flow.Launcher.Plugin.PluginIndicator/*"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default_plugins.yml:115",
+      "has": "7z a -tzip \"Flow.Launcher.Plugin.PluginIndicator.zip\"",
+      "what": "Zips the published PluginIndicator plugin for its GitHub release.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "Plugins/Flow.Launcher.Plugin.PluginIndicator/Flow.Launcher.Plugin.PluginIndicator.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "Flow.Launcher.Plugin.PluginIndicator"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:114"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "7-Zip",
+            "at": ".github/workflows/default_plugins.yml:115"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher.Plugin.PluginsManager",
+      "root": ".",
+      "argv": [
+        "7z",
+        "a",
+        "-tzip",
+        "Flow.Launcher.Plugin.PluginsManager.zip",
+        "./Flow.Launcher.Plugin.PluginsManager/*"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default_plugins.yml:138",
+      "has": "7z a -tzip \"Flow.Launcher.Plugin.PluginsManager.zip\"",
+      "what": "Zips the published PluginsManager plugin for its GitHub release.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "Plugins/Flow.Launcher.Plugin.PluginsManager/Flow.Launcher.Plugin.PluginsManager.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "Flow.Launcher.Plugin.PluginsManager"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:137"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "7-Zip",
+            "at": ".github/workflows/default_plugins.yml:138"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher.Plugin.ProcessKiller",
+      "root": ".",
+      "argv": [
+        "7z",
+        "a",
+        "-tzip",
+        "Flow.Launcher.Plugin.ProcessKiller.zip",
+        "./Flow.Launcher.Plugin.ProcessKiller/*"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default_plugins.yml:161",
+      "has": "7z a -tzip \"Flow.Launcher.Plugin.ProcessKiller.zip\"",
+      "what": "Zips the published ProcessKiller plugin for its GitHub release.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "Plugins/Flow.Launcher.Plugin.ProcessKiller/Flow.Launcher.Plugin.ProcessKiller.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "Flow.Launcher.Plugin.ProcessKiller"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:160"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "7-Zip",
+            "at": ".github/workflows/default_plugins.yml:161"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher.Plugin.Program",
+      "root": ".",
+      "argv": [
+        "7z",
+        "a",
+        "-tzip",
+        "Flow.Launcher.Plugin.Program.zip",
+        "./Flow.Launcher.Plugin.Program/*"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default_plugins.yml:184",
+      "has": "7z a -tzip \"Flow.Launcher.Plugin.Program.zip\"",
+      "what": "Zips the published Program plugin for its GitHub release.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "Plugins/Flow.Launcher.Plugin.Program/Flow.Launcher.Plugin.Program.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "Flow.Launcher.Plugin.Program"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:183"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "7-Zip",
+            "at": ".github/workflows/default_plugins.yml:184"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher.Plugin.Shell",
+      "root": ".",
+      "argv": [
+        "7z",
+        "a",
+        "-tzip",
+        "Flow.Launcher.Plugin.Shell.zip",
+        "./Flow.Launcher.Plugin.Shell/*"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default_plugins.yml:207",
+      "has": "7z a -tzip \"Flow.Launcher.Plugin.Shell.zip\"",
+      "what": "Zips the published Shell plugin for its GitHub release.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "Plugins/Flow.Launcher.Plugin.Shell/Flow.Launcher.Plugin.Shell.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "Flow.Launcher.Plugin.Shell"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:206"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "7-Zip",
+            "at": ".github/workflows/default_plugins.yml:207"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher.Plugin.Sys",
+      "root": ".",
+      "argv": [
+        "7z",
+        "a",
+        "-tzip",
+        "Flow.Launcher.Plugin.Sys.zip",
+        "./Flow.Launcher.Plugin.Sys/*"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default_plugins.yml:230",
+      "has": "7z a -tzip \"Flow.Launcher.Plugin.Sys.zip\"",
+      "what": "Zips the published Sys plugin for its GitHub release.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "Plugins/Flow.Launcher.Plugin.Sys/Flow.Launcher.Plugin.Sys.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "Flow.Launcher.Plugin.Sys"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:229"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "7-Zip",
+            "at": ".github/workflows/default_plugins.yml:230"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher.Plugin.Url",
+      "root": ".",
+      "argv": [
+        "7z",
+        "a",
+        "-tzip",
+        "Flow.Launcher.Plugin.Url.zip",
+        "./Flow.Launcher.Plugin.Url/*"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default_plugins.yml:253",
+      "has": "7z a -tzip \"Flow.Launcher.Plugin.Url.zip\"",
+      "what": "Zips the published Url plugin for its GitHub release.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "Plugins/Flow.Launcher.Plugin.Url/Flow.Launcher.Plugin.Url.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "Flow.Launcher.Plugin.Url"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:252"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "7-Zip",
+            "at": ".github/workflows/default_plugins.yml:253"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher.Plugin.WebSearch",
+      "root": ".",
+      "argv": [
+        "7z",
+        "a",
+        "-tzip",
+        "Flow.Launcher.Plugin.WebSearch.zip",
+        "./Flow.Launcher.Plugin.WebSearch/*"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default_plugins.yml:276",
+      "has": "7z a -tzip \"Flow.Launcher.Plugin.WebSearch.zip\"",
+      "what": "Zips the published WebSearch plugin for its GitHub release.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "Plugins/Flow.Launcher.Plugin.WebSearch/Flow.Launcher.Plugin.WebSearch.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "Flow.Launcher.Plugin.WebSearch"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:275"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "7-Zip",
+            "at": ".github/workflows/default_plugins.yml:276"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher.Plugin.WindowsSettings",
+      "root": ".",
+      "argv": [
+        "7z",
+        "a",
+        "-tzip",
+        "Flow.Launcher.Plugin.WindowsSettings.zip",
+        "./Flow.Launcher.Plugin.WindowsSettings/*"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/default_plugins.yml:299",
+      "has": "7z a -tzip \"Flow.Launcher.Plugin.WindowsSettings.zip\"",
+      "what": "Zips the published WindowsSettings plugin for its GitHub release.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "Plugins/Flow.Launcher.Plugin.WindowsSettings/Flow.Launcher.Plugin.WindowsSettings.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "Flow.Launcher.Plugin.WindowsSettings"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:298"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "7-Zip",
+            "at": ".github/workflows/default_plugins.yml:299"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "appveyor.yml:42",
+      "has": "project: Flow.Launcher.sln",
+      "what": "Builds the solution in Release for Any CPU with the MSBuild step of AppVeyor.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "appveyor",
+        "type": "MSBuild",
+        "project": "Flow.Launcher.sln",
+        "configuration": "Release",
+        "platform": "Any CPU"
+      },
+      "also_in": [
+        "appveyor.yml:28",
+        "appveyor.yml:29"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "nuget",
+            "restore"
+          ],
+          "declared_in": "appveyor.yml:32"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Visual Studio 2022 image of AppVeyor",
+            "at": "appveyor.yml:27"
+          }
+        ]
+      },
+      "note": "AppVeyor first writes the version into SolutionAssemblyInfo.cs and into the plugin.json of every bundled plugin (appveyor.yml:20-25, 34-40)."
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "azure-pipelines.yml:32",
+      "has": "task: VSBuild@1",
+      "what": "Builds every solution of the checkout in Release for Any CPU with Visual Studio in Azure Pipelines.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "launcher": {
+        "tool": "azure-pipelines",
+        "type": "VSBuild@1"
+      },
+      "also_in": [
+        "azure-pipelines.yml:34"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "solution",
+            "at": "azure-pipelines.yml:34"
+          },
+          {
+            "name": "buildPlatform",
+            "at": "azure-pipelines.yml:35"
+          },
+          {
+            "name": "buildConfiguration",
+            "at": "azure-pipelines.yml:36"
+          }
+        ]
+      },
+      "note": "The pipeline installs the .NET SDK 3.1.100 on windows-2019 (azure-pipelines.yml:11, 23), while the solution asks for 9.0 (global.json:3)."
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "publish",
+        "-c",
+        "Release",
+        "$csproj",
+        "/p:PublishProfile=$profile"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Scripts/post_build.ps1:106",
+      "has": "dotnet publish -c Release $csproj /p:PublishProfile=$profile",
+      "what": "Publishes the app self-contained for win-x64 into Output/Release, over the solution build.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "inside": "Scripts/post_build.ps1",
+      "configured_in": "Flow.Launcher/Properties/PublishProfiles/Net9.0-SelfContained.pubxml:12",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "build",
+            "--no-restore",
+            "-c",
+            "Release"
+          ],
+          "declared_in": ".github/workflows/dotnet.yml:46"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK on Windows",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "note": "$csproj is Flow.Launcher/Flow.Launcher.csproj and $profile is the Net9.0-SelfContained profile (Scripts/post_build.ps1:101-102)."
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher",
+      "root": ".",
+      "argv": [
+        "nuget",
+        "pack",
+        "$spec",
+        "-Version",
+        "$version",
+        "-BasePath",
+        "$input",
+        "-OutputDirectory",
+        "$output",
+        "-Properties",
+        "Configuration=Release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Scripts/post_build.ps1:75",
+      "has": "nuget pack $spec -Version $version -BasePath $input",
+      "what": "Packs the published app and its plugins into the FlowLauncher package that Squirrel reads.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "inside": "Scripts/post_build.ps1",
+      "configured_in": "Scripts/flowlauncher.nuspec:14",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "-c",
+            "Release",
+            "$csproj",
+            "/p:PublishProfile=$profile"
+          ],
+          "declared_in": "Scripts/post_build.ps1:106"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "NuGet CLI",
+            "at": "Scripts/post_build.ps1:75"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher",
+      "root": ".",
+      "argv": [
+        "Squirrel",
+        "--releasify",
+        "$nupkg",
+        "--releaseDir",
+        "$temp",
+        "--setupIcon",
+        "$icon",
+        "--no-msi"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Scripts/post_build.ps1:87",
+      "has": "Squirrel --releasify $nupkg --releaseDir $temp",
+      "what": "Turns the package into the Squirrel installer, the full package and the RELEASES file. The installer becomes Flow-Launcher-Setup.exe.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "inside": "Scripts/post_build.ps1",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "nuget",
+            "pack",
+            "$spec",
+            "-Version",
+            "$version",
+            "-BasePath",
+            "$input",
+            "-OutputDirectory",
+            "$output",
+            "-Properties",
+            "Configuration=Release"
+          ],
+          "declared_in": "Scripts/post_build.ps1:75"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Squirrel.Windows 1.9.0 from the NuGet cache",
+            "at": "Scripts/post_build.ps1:82"
+          }
+        ],
+        "env": [
+          {
+            "name": "USERPROFILE",
+            "at": "Scripts/post_build.ps1:82"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "prepares",
+      "unit": "Flow.Launcher",
+      "root": ".",
+      "argv": [
+        "&",
+        "$outputLocation\\Flow-Launcher-Setup.exe",
+        "--silent"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Scripts/post_build.ps1:111",
+      "has": "$outputLocation\\Flow-Launcher-Setup.exe --silent",
+      "what": "Installs the new app silently on the machine that packages it. The portable version is a ZIP of this installed copy.",
+      "shell": true,
+      "inside": "Scripts/post_build.ps1",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "Squirrel",
+            "--releasify",
+            "$nupkg",
+            "--releaseDir",
+            "$temp",
+            "--setupIcon",
+            "$icon",
+            "--no-msi"
+          ],
+          "declared_in": "Scripts/post_build.ps1:87"
+        }
+      ],
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "Flow.Launcher",
+      "root": ".",
+      "argv": [
+        "Compress-Archive",
+        "-Path",
+        "$env:LocalAppData\\FlowLauncher",
+        "-DestinationPath",
+        "$outputLocation\\Flow-Launcher-Portable.zip"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Scripts/post_build.ps1:113",
+      "has": "Compress-Archive -Path $env:LocalAppData\\FlowLauncher",
+      "what": "Zips the installed app with an empty UserData folder as the portable version.",
+      "in_daodan": "not measured",
+      "shell": true,
+      "inside": "Scripts/post_build.ps1",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "&",
+            "$outputLocation\\Flow-Launcher-Setup.exe",
+            "--silent"
+          ],
+          "declared_in": "Scripts/post_build.ps1:111"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "LOCALAPPDATA",
+            "at": "Scripts/post_build.ps1:113"
+          }
+        ]
+      },
+      "note": "The script installs the new app on the machine that packages it, then adds the UserData folder that marks a portable install (Scripts/post_build.ps1:111-112)."
     },
     {
       "kind": "starts",
@@ -802,12 +1753,21 @@
       "has": "<OutputType>WinExe</OutputType>",
       "what": "Runs the WPF launcher from source.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "interface": "Launcher window",
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 9 SDK on Windows",
+            "at": "global.json:3"
+          }
+        ]
+      },
+      "note": "The app has no project reference to the bundled plugins: only a build of Flow.Launcher.sln writes them into Output/Debug/Plugins (Flow.Launcher.sln:6-19). dotnet run builds the project first, and that build ends every running Flow.Launcher.exe (Flow.Launcher/Flow.Launcher.csproj:186-187). Started without a build while an instance of the same user runs, the app only brings the window of that instance forward (Flow.Launcher/App.xaml.cs:154, 474)."
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "Flow.Launcher.Plugin.BrowserBookmark",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -820,13 +1780,57 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/default_plugins.yml:50",
       "has": "softprops/action-gh-release@v3",
-      "what": "Create or update a GitHub release.",
-      "in_daodan": "not measured"
+      "what": "Publishes the BrowserBookmark plugin as a GitHub release of the repository Flow-Launcher/Flow.Launcher.Plugin.BrowserBookmark, on every push to master or by hand.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "Plugins/Flow.Launcher.Plugin.BrowserBookmark/Flow.Launcher.Plugin.BrowserBookmark.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "Flow.Launcher.Plugin.BrowserBookmark"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:45"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "7z",
+            "a",
+            "-tzip",
+            "Flow.Launcher.Plugin.BrowserBookmark.zip",
+            "./Flow.Launcher.Plugin.BrowserBookmark/*"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:46"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/default_plugins.yml:52",
+        ".github/workflows/default_plugins.yml:54"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub release and catalog hosting",
+            "at": ".github/workflows/default_plugins.yml:52"
+          }
+        ],
+        "env": [
+          {
+            "name": "PUBLISH_PLUGINS",
+            "at": ".github/workflows/default_plugins.yml:56"
+          }
+        ]
+      },
+      "note": "The tag is the version in plugin.json, which an earlier step takes from the first line of appveyor.yml (default_plugins.yml:19-34)."
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "Flow.Launcher.Plugin.Calculator",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -839,13 +1843,57 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/default_plugins.yml:73",
       "has": "softprops/action-gh-release@v3",
-      "what": "Create or update a GitHub release.",
-      "in_daodan": "not measured"
+      "what": "Publishes the Calculator plugin as a GitHub release of the repository Flow-Launcher/Flow.Launcher.Plugin.Calculator, on every push to master or by hand.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "Plugins/Flow.Launcher.Plugin.Calculator/Flow.Launcher.Plugin.Calculator.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "Flow.Launcher.Plugin.Calculator"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:68"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "7z",
+            "a",
+            "-tzip",
+            "Flow.Launcher.Plugin.Calculator.zip",
+            "./Flow.Launcher.Plugin.Calculator/*"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:69"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/default_plugins.yml:75",
+        ".github/workflows/default_plugins.yml:77"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub release and catalog hosting",
+            "at": ".github/workflows/default_plugins.yml:75"
+          }
+        ],
+        "env": [
+          {
+            "name": "PUBLISH_PLUGINS",
+            "at": ".github/workflows/default_plugins.yml:79"
+          }
+        ]
+      },
+      "note": "The tag is the version in plugin.json, which an earlier step takes from the first line of appveyor.yml (default_plugins.yml:19-34)."
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "Flow.Launcher.Plugin.Explorer",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -858,13 +1906,57 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/default_plugins.yml:96",
       "has": "softprops/action-gh-release@v3",
-      "what": "Create or update a GitHub release.",
-      "in_daodan": "not measured"
+      "what": "Publishes the Explorer plugin as a GitHub release of the repository Flow-Launcher/Flow.Launcher.Plugin.Explorer, on every push to master or by hand.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "Plugins/Flow.Launcher.Plugin.Explorer/Flow.Launcher.Plugin.Explorer.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "Flow.Launcher.Plugin.Explorer"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:91"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "7z",
+            "a",
+            "-tzip",
+            "Flow.Launcher.Plugin.Explorer.zip",
+            "./Flow.Launcher.Plugin.Explorer/*"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:92"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/default_plugins.yml:98",
+        ".github/workflows/default_plugins.yml:100"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub release and catalog hosting",
+            "at": ".github/workflows/default_plugins.yml:98"
+          }
+        ],
+        "env": [
+          {
+            "name": "PUBLISH_PLUGINS",
+            "at": ".github/workflows/default_plugins.yml:102"
+          }
+        ]
+      },
+      "note": "The tag is the version in plugin.json, which an earlier step takes from the first line of appveyor.yml (default_plugins.yml:19-34)."
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "Flow.Launcher.Plugin.PluginIndicator",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -877,13 +1969,57 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/default_plugins.yml:119",
       "has": "softprops/action-gh-release@v3",
-      "what": "Create or update a GitHub release.",
-      "in_daodan": "not measured"
+      "what": "Publishes the PluginIndicator plugin as a GitHub release of the repository Flow-Launcher/Flow.Launcher.Plugin.PluginIndicator, on every push to master or by hand.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "Plugins/Flow.Launcher.Plugin.PluginIndicator/Flow.Launcher.Plugin.PluginIndicator.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "Flow.Launcher.Plugin.PluginIndicator"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:114"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "7z",
+            "a",
+            "-tzip",
+            "Flow.Launcher.Plugin.PluginIndicator.zip",
+            "./Flow.Launcher.Plugin.PluginIndicator/*"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:115"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/default_plugins.yml:121",
+        ".github/workflows/default_plugins.yml:123"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub release and catalog hosting",
+            "at": ".github/workflows/default_plugins.yml:121"
+          }
+        ],
+        "env": [
+          {
+            "name": "PUBLISH_PLUGINS",
+            "at": ".github/workflows/default_plugins.yml:125"
+          }
+        ]
+      },
+      "note": "The tag is the version in plugin.json, which an earlier step takes from the first line of appveyor.yml (default_plugins.yml:19-34)."
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "Flow.Launcher.Plugin.PluginsManager",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -896,13 +2032,57 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/default_plugins.yml:142",
       "has": "softprops/action-gh-release@v3",
-      "what": "Create or update a GitHub release.",
-      "in_daodan": "not measured"
+      "what": "Publishes the PluginsManager plugin as a GitHub release of the repository Flow-Launcher/Flow.Launcher.Plugin.PluginsManager, on every push to master or by hand.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "Plugins/Flow.Launcher.Plugin.PluginsManager/Flow.Launcher.Plugin.PluginsManager.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "Flow.Launcher.Plugin.PluginsManager"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:137"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "7z",
+            "a",
+            "-tzip",
+            "Flow.Launcher.Plugin.PluginsManager.zip",
+            "./Flow.Launcher.Plugin.PluginsManager/*"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:138"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/default_plugins.yml:144",
+        ".github/workflows/default_plugins.yml:146"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub release and catalog hosting",
+            "at": ".github/workflows/default_plugins.yml:144"
+          }
+        ],
+        "env": [
+          {
+            "name": "PUBLISH_PLUGINS",
+            "at": ".github/workflows/default_plugins.yml:148"
+          }
+        ]
+      },
+      "note": "The tag is the version in plugin.json, which an earlier step takes from the first line of appveyor.yml (default_plugins.yml:19-34)."
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "Flow.Launcher.Plugin.ProcessKiller",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -915,13 +2095,57 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/default_plugins.yml:165",
       "has": "softprops/action-gh-release@v3",
-      "what": "Create or update a GitHub release.",
-      "in_daodan": "not measured"
+      "what": "Publishes the ProcessKiller plugin as a GitHub release of the repository Flow-Launcher/Flow.Launcher.Plugin.ProcessKiller, on every push to master or by hand.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "Plugins/Flow.Launcher.Plugin.ProcessKiller/Flow.Launcher.Plugin.ProcessKiller.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "Flow.Launcher.Plugin.ProcessKiller"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:160"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "7z",
+            "a",
+            "-tzip",
+            "Flow.Launcher.Plugin.ProcessKiller.zip",
+            "./Flow.Launcher.Plugin.ProcessKiller/*"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:161"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/default_plugins.yml:167",
+        ".github/workflows/default_plugins.yml:169"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub release and catalog hosting",
+            "at": ".github/workflows/default_plugins.yml:167"
+          }
+        ],
+        "env": [
+          {
+            "name": "PUBLISH_PLUGINS",
+            "at": ".github/workflows/default_plugins.yml:171"
+          }
+        ]
+      },
+      "note": "The tag is the version in plugin.json, which an earlier step takes from the first line of appveyor.yml (default_plugins.yml:19-34)."
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "Flow.Launcher.Plugin.Program",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -934,13 +2158,57 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/default_plugins.yml:188",
       "has": "softprops/action-gh-release@v3",
-      "what": "Create or update a GitHub release.",
-      "in_daodan": "not measured"
+      "what": "Publishes the Program plugin as a GitHub release of the repository Flow-Launcher/Flow.Launcher.Plugin.Program, on every push to master or by hand.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "Plugins/Flow.Launcher.Plugin.Program/Flow.Launcher.Plugin.Program.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "Flow.Launcher.Plugin.Program"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:183"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "7z",
+            "a",
+            "-tzip",
+            "Flow.Launcher.Plugin.Program.zip",
+            "./Flow.Launcher.Plugin.Program/*"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:184"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/default_plugins.yml:190",
+        ".github/workflows/default_plugins.yml:192"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub release and catalog hosting",
+            "at": ".github/workflows/default_plugins.yml:190"
+          }
+        ],
+        "env": [
+          {
+            "name": "PUBLISH_PLUGINS",
+            "at": ".github/workflows/default_plugins.yml:194"
+          }
+        ]
+      },
+      "note": "The tag is the version in plugin.json, which an earlier step takes from the first line of appveyor.yml (default_plugins.yml:19-34)."
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "Flow.Launcher.Plugin.Shell",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -953,13 +2221,57 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/default_plugins.yml:211",
       "has": "softprops/action-gh-release@v3",
-      "what": "Create or update a GitHub release.",
-      "in_daodan": "not measured"
+      "what": "Publishes the Shell plugin as a GitHub release of the repository Flow-Launcher/Flow.Launcher.Plugin.Shell, on every push to master or by hand.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "Plugins/Flow.Launcher.Plugin.Shell/Flow.Launcher.Plugin.Shell.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "Flow.Launcher.Plugin.Shell"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:206"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "7z",
+            "a",
+            "-tzip",
+            "Flow.Launcher.Plugin.Shell.zip",
+            "./Flow.Launcher.Plugin.Shell/*"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:207"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/default_plugins.yml:213",
+        ".github/workflows/default_plugins.yml:215"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub release and catalog hosting",
+            "at": ".github/workflows/default_plugins.yml:213"
+          }
+        ],
+        "env": [
+          {
+            "name": "PUBLISH_PLUGINS",
+            "at": ".github/workflows/default_plugins.yml:217"
+          }
+        ]
+      },
+      "note": "The tag is the version in plugin.json, which an earlier step takes from the first line of appveyor.yml (default_plugins.yml:19-34)."
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "Flow.Launcher.Plugin.Sys",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -972,13 +2284,57 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/default_plugins.yml:234",
       "has": "softprops/action-gh-release@v3",
-      "what": "Create or update a GitHub release.",
-      "in_daodan": "not measured"
+      "what": "Publishes the Sys plugin as a GitHub release of the repository Flow-Launcher/Flow.Launcher.Plugin.Sys, on every push to master or by hand.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "Plugins/Flow.Launcher.Plugin.Sys/Flow.Launcher.Plugin.Sys.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "Flow.Launcher.Plugin.Sys"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:229"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "7z",
+            "a",
+            "-tzip",
+            "Flow.Launcher.Plugin.Sys.zip",
+            "./Flow.Launcher.Plugin.Sys/*"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:230"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/default_plugins.yml:236",
+        ".github/workflows/default_plugins.yml:238"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub release and catalog hosting",
+            "at": ".github/workflows/default_plugins.yml:236"
+          }
+        ],
+        "env": [
+          {
+            "name": "PUBLISH_PLUGINS",
+            "at": ".github/workflows/default_plugins.yml:240"
+          }
+        ]
+      },
+      "note": "The tag is the version in plugin.json, which an earlier step takes from the first line of appveyor.yml (default_plugins.yml:19-34)."
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "Flow.Launcher.Plugin.Url",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -991,13 +2347,57 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/default_plugins.yml:257",
       "has": "softprops/action-gh-release@v3",
-      "what": "Create or update a GitHub release.",
-      "in_daodan": "not measured"
+      "what": "Publishes the Url plugin as a GitHub release of the repository Flow-Launcher/Flow.Launcher.Plugin.Url, on every push to master or by hand.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "Plugins/Flow.Launcher.Plugin.Url/Flow.Launcher.Plugin.Url.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "Flow.Launcher.Plugin.Url"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:252"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "7z",
+            "a",
+            "-tzip",
+            "Flow.Launcher.Plugin.Url.zip",
+            "./Flow.Launcher.Plugin.Url/*"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:253"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/default_plugins.yml:259",
+        ".github/workflows/default_plugins.yml:261"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub release and catalog hosting",
+            "at": ".github/workflows/default_plugins.yml:259"
+          }
+        ],
+        "env": [
+          {
+            "name": "PUBLISH_PLUGINS",
+            "at": ".github/workflows/default_plugins.yml:263"
+          }
+        ]
+      },
+      "note": "The tag is the version in plugin.json, which an earlier step takes from the first line of appveyor.yml (default_plugins.yml:19-34)."
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "Flow.Launcher.Plugin.WebSearch",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -1010,13 +2410,57 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/default_plugins.yml:280",
       "has": "softprops/action-gh-release@v3",
-      "what": "Create or update a GitHub release.",
-      "in_daodan": "not measured"
+      "what": "Publishes the WebSearch plugin as a GitHub release of the repository Flow-Launcher/Flow.Launcher.Plugin.WebSearch, on every push to master or by hand.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "Plugins/Flow.Launcher.Plugin.WebSearch/Flow.Launcher.Plugin.WebSearch.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "Flow.Launcher.Plugin.WebSearch"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:275"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "7z",
+            "a",
+            "-tzip",
+            "Flow.Launcher.Plugin.WebSearch.zip",
+            "./Flow.Launcher.Plugin.WebSearch/*"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:276"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/default_plugins.yml:282",
+        ".github/workflows/default_plugins.yml:284"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub release and catalog hosting",
+            "at": ".github/workflows/default_plugins.yml:282"
+          }
+        ],
+        "env": [
+          {
+            "name": "PUBLISH_PLUGINS",
+            "at": ".github/workflows/default_plugins.yml:286"
+          }
+        ]
+      },
+      "note": "The tag is the version in plugin.json, which an earlier step takes from the first line of appveyor.yml (default_plugins.yml:19-34)."
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "Flow.Launcher.Plugin.WindowsSettings",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -1029,25 +2473,82 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/default_plugins.yml:303",
       "has": "softprops/action-gh-release@v3",
-      "what": "Create or update a GitHub release.",
-      "in_daodan": "not measured"
+      "what": "Publishes the WindowsSettings plugin as a GitHub release of the repository Flow-Launcher/Flow.Launcher.Plugin.WindowsSettings, on every push to master or by hand.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "publish",
+            "Plugins/Flow.Launcher.Plugin.WindowsSettings/Flow.Launcher.Plugin.WindowsSettings.csproj",
+            "-c",
+            "Release",
+            "-o",
+            "Flow.Launcher.Plugin.WindowsSettings"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:298"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "7z",
+            "a",
+            "-tzip",
+            "Flow.Launcher.Plugin.WindowsSettings.zip",
+            "./Flow.Launcher.Plugin.WindowsSettings/*"
+          ],
+          "declared_in": ".github/workflows/default_plugins.yml:299"
+        }
+      ],
+      "also_in": [
+        ".github/workflows/default_plugins.yml:305",
+        ".github/workflows/default_plugins.yml:307"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub release and catalog hosting",
+            "at": ".github/workflows/default_plugins.yml:305"
+          }
+        ],
+        "env": [
+          {
+            "name": "PUBLISH_PLUGINS",
+            "at": ".github/workflows/default_plugins.yml:309"
+          }
+        ]
+      },
+      "note": "The tag is the version in plugin.json, which an earlier step takes from the first line of appveyor.yml (default_plugins.yml:19-34)."
     },
     {
       "kind": "deploys",
-      "unit": null,
+      "unit": "Flow.Launcher.Plugin",
       "root": ".",
       "argv": [],
       "source": "ci",
       "grade": "dichiarato",
       "declared_in": "appveyor.yml:62",
       "has": "provider: NuGet",
-      "what": "Delegate delivery through the AppVeyor NuGet provider under the configured release conditions.",
+      "what": "Publishes the Flow.Launcher.Plugin package, which the solution build writes, to the NuGet gallery. Only for the branch master.",
       "in_daodan": "not measured",
-      "whole_system": true,
       "launcher": {
         "tool": "appveyor",
         "type": "NuGet"
-      }
+      },
+      "also_in": [
+        "appveyor.yml:50",
+        "appveyor.yml:67"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "NuGet",
+            "at": "appveyor.yml:62"
+          }
+        ]
+      },
+      "note": "The API key is encrypted in the file for the AppVeyor account (appveyor.yml:65). The package version is written in the project (Flow.Launcher.Plugin/Flow.Launcher.Plugin.csproj:18), not taken from the app version."
     },
     {
       "kind": "deploys",
@@ -1058,13 +2559,48 @@
       "grade": "dichiarato",
       "declared_in": "appveyor.yml:69",
       "has": "provider: GitHub",
-      "what": "Delegate delivery through the AppVeyor GitHub provider under the configured release conditions.",
+      "what": "Publishes the installer, the portable ZIP, the full package and RELEASES as an early access release of the repository Flow-Launcher/Prereleases. Only for the branch dev.",
       "in_daodan": "not measured",
       "whole_system": true,
       "launcher": {
         "tool": "appveyor",
         "type": "GitHub"
-      }
+      },
+      "also_in": [
+        "appveyor.yml:70",
+        "appveyor.yml:85",
+        "appveyor.yml:88"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "powershell",
+            "-File",
+            ".\\Scripts\\post_build.ps1"
+          ],
+          "declared_in": "appveyor.yml:47"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub release and catalog hosting",
+            "at": "appveyor.yml:70"
+          }
+        ],
+        "env": [
+          {
+            "name": "prereleaseTag",
+            "at": "appveyor.yml:71"
+          },
+          {
+            "name": "APPVEYOR_REPO_COMMIT_MESSAGE",
+            "at": "appveyor.yml:77"
+          }
+        ]
+      },
+      "note": "The token is encrypted in the file for the AppVeyor account (appveyor.yml:84)."
     },
     {
       "kind": "deploys",
@@ -1075,59 +2611,345 @@
       "grade": "dichiarato",
       "declared_in": "appveyor.yml:90",
       "has": "provider: GitHub",
-      "what": "Delegate delivery through the AppVeyor GitHub provider under the configured release conditions.",
+      "what": "Creates a draft GitHub release of Flow Launcher with the installer, the portable ZIP, the full package and RELEASES. Only for the branch master. A person publishes the draft.",
       "in_daodan": "not measured",
       "whole_system": true,
       "launcher": {
         "tool": "appveyor",
         "type": "GitHub"
+      },
+      "also_in": [
+        "appveyor.yml:91",
+        "appveyor.yml:94",
+        "appveyor.yml:98"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "powershell",
+            "-File",
+            ".\\Scripts\\post_build.ps1"
+          ],
+          "declared_in": "appveyor.yml:47"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub release and catalog hosting",
+            "at": "appveyor.yml:90"
+          }
+        ],
+        "env": [
+          {
+            "name": "FlowVersion",
+            "at": "appveyor.yml:91"
+          }
+        ]
+      },
+      "note": "The token is encrypted in the file for the AppVeyor account (appveyor.yml:93). Installed apps read the published release (Flow.Launcher.Core/Updater.cs:134)."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "curl",
+        "-L",
+        "-f",
+        "-s",
+        "-o",
+        "/dev/null",
+        "-w",
+        "%{http_code}",
+        "-X",
+        "POST",
+        "-H",
+        "Accept: application/vnd.github+json",
+        "-H",
+        "Authorization: Bearer ${{ secrets.DEPLOY_FLOW_DOCS }}",
+        "https://api.github.com/repos/Flow-Launcher/docs/dispatches",
+        "-d",
+        "{\"event_type\":\"regenerate-api-docs\"}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release_deploy.yml:20",
+      "has": "repos/Flow-Launcher/docs/dispatches",
+      "what": "Asks the repository Flow-Launcher/docs to regenerate the API reference of the plugin package after a release.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "update-docs",
+        "step": 1
+      },
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub release and catalog hosting",
+            "at": ".github/workflows/release_deploy.yml:20"
+          }
+        ],
+        "env": [
+          {
+            "name": "DEPLOY_FLOW_DOCS",
+            "at": ".github/workflows/release_deploy.yml:19"
+          }
+        ]
+      },
+      "note": "The job runs when a release is published, or by hand, and fails when the answer is not 204. The work itself is in the other repository."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "curl",
+        "-L",
+        "-f",
+        "-s",
+        "-o",
+        "/dev/null",
+        "-w",
+        "%{http_code}",
+        "-X",
+        "POST",
+        "-H",
+        "Accept: application/vnd.github+json",
+        "-H",
+        "Authorization: Bearer ${{ secrets.DEPLOY_FLOW_WEBSITE }}",
+        "https://api.github.com/repos/Flow-Launcher/flow-launcher.github.io/dispatches",
+        "-d",
+        "{\"event_type\":\"deploy\"}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release_deploy.yml:33",
+      "has": "repos/Flow-Launcher/flow-launcher.github.io/dispatches",
+      "what": "Asks the website repository to deploy the site after a release.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "deploy-website",
+        "step": 1
+      },
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub release and catalog hosting",
+            "at": ".github/workflows/release_deploy.yml:33"
+          }
+        ],
+        "env": [
+          {
+            "name": "DEPLOY_FLOW_WEBSITE",
+            "at": ".github/workflows/release_deploy.yml:32"
+          }
+        ]
+      },
+      "note": "The job runs when a release is published, or by hand, and fails when the answer is not 204. The work itself is in the other repository."
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "curl",
+        "-L",
+        "-f",
+        "-s",
+        "-o",
+        "/dev/null",
+        "-w",
+        "%{http_code}",
+        "-X",
+        "POST",
+        "-H",
+        "Accept: application/vnd.github+json",
+        "-H",
+        "Authorization: Bearer ${{ secrets.Publish_Chocolatey }}",
+        "https://api.github.com/repos/Flow-Launcher/chocolatey-package/dispatches",
+        "-d",
+        "{\"event_type\":\"publish\"}"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release_deploy.yml:46",
+      "has": "repos/Flow-Launcher/chocolatey-package/dispatches",
+      "what": "Asks the repository Flow-Launcher/chocolatey-package to publish the new version to Chocolatey.",
+      "in_daodan": "not measured",
+      "whole_system": true,
+      "shell": true,
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "publish-chocolatey",
+        "step": 1
+      },
+      "needs": {
+        "services": [
+          {
+            "name": "GitHub release and catalog hosting",
+            "at": ".github/workflows/release_deploy.yml:46"
+          }
+        ],
+        "env": [
+          {
+            "name": "Publish_Chocolatey",
+            "at": ".github/workflows/release_deploy.yml:45"
+          }
+        ]
+      },
+      "note": "The job runs when a release is published, or by hand, and fails when the answer is not 204. The work itself is in the other repository."
+    },
+    {
+      "kind": "deploys",
+      "unit": "Flow.Launcher",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/winget.yml:10",
+      "has": "vedantmgoyal2009/winget-releaser@v2",
+      "what": "Submits the latest release to the Windows Package Manager as Flow-Launcher.Flow-Launcher. A person starts the workflow.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "vedantmgoyal2009/winget-releaser@v2",
+        "job": "publish",
+        "step": 1
+      },
+      "also_in": [
+        ".github/workflows/winget.yml:12"
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "WinGet package repository",
+            "at": ".github/workflows/winget.yml:12"
+          }
+        ],
+        "env": [
+          {
+            "name": "WINGET_TOKEN",
+            "at": ".github/workflows/winget.yml:13"
+          }
+        ]
       }
     }
   ],
   "environment": [
     {
       "name": "FlowVersion",
-      "unit": "Flow.Launcher",
+      "secret": false,
+      "required": false,
       "units": [
         "Flow.Launcher"
       ],
-      "secret": false,
-      "required": false,
       "read_in": [
         "Scripts/post_build.ps1:8",
-        "Scripts/post_build.ps1:12"
+        "Scripts/post_build.ps1:12",
+        ".github/workflows/dotnet.yml:30",
+        "appveyor.yml:23",
+        "appveyor.yml:24",
+        "appveyor.yml:25",
+        "appveyor.yml:37",
+        "appveyor.yml:91"
       ],
       "default_in": "Scripts/post_build.ps1:9",
-      "used_for": [
-        "builds"
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/dotnet.yml:19",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": "appveyor.yml:9",
+          "how": "reference"
+        }
       ],
-      "what": "Release version override. Without it the packaging script reads the compiled assembly version."
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "what": "Version of the release, written flowVersion in the AppVeyor file and in the script: Windows ignores the case of the name. Without it the packaging script reads the version of the compiled DLL. The GitHub Actions value and the version of appveyor.yml are two different numbers: only the second reaches the published release."
     },
     {
       "name": "NUGET_CERT_REVOCATION_MODE",
-      "unit": null,
+      "secret": false,
+      "required": false,
       "units": [
         "Flow.Launcher"
       ],
-      "secret": false,
-      "required": false,
       "read_in": [
+        ".github/workflows/dotnet.yml:42",
         ".github/workflows/dotnet.yml:44"
       ],
-      "default_in": ".github/workflows/dotnet.yml:20",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/dotnet.yml:20",
+          "how": "literal"
+        }
+      ],
       "used_for": [
         "prepares"
       ],
-      "what": "NuGet restore setting supplied by the GitHub Actions runner."
+      "what": "Read by NuGet itself: offline makes the check of package signatures use only cached revocation lists. Set for the whole job of the Build workflow."
     },
     {
       "name": "PUBLISH_PLUGINS",
       "secret": true,
-      "required": false,
-      "units": [],
-      "read_in": ".github/workflows/default_plugins.yml:102",
+      "required": true,
+      "units": [
+        "Flow.Launcher.Plugin.BrowserBookmark",
+        "Flow.Launcher.Plugin.Calculator",
+        "Flow.Launcher.Plugin.Explorer",
+        "Flow.Launcher.Plugin.PluginIndicator",
+        "Flow.Launcher.Plugin.PluginsManager",
+        "Flow.Launcher.Plugin.ProcessKiller",
+        "Flow.Launcher.Plugin.Program",
+        "Flow.Launcher.Plugin.Shell",
+        "Flow.Launcher.Plugin.Sys",
+        "Flow.Launcher.Plugin.Url",
+        "Flow.Launcher.Plugin.WebSearch",
+        "Flow.Launcher.Plugin.WindowsSettings"
+      ],
+      "read_in": [
+        ".github/workflows/default_plugins.yml:56",
+        ".github/workflows/default_plugins.yml:79",
+        ".github/workflows/default_plugins.yml:102",
+        ".github/workflows/default_plugins.yml:125",
+        ".github/workflows/default_plugins.yml:148",
+        ".github/workflows/default_plugins.yml:171",
+        ".github/workflows/default_plugins.yml:194",
+        ".github/workflows/default_plugins.yml:217",
+        ".github/workflows/default_plugins.yml:240",
+        ".github/workflows/default_plugins.yml:263",
+        ".github/workflows/default_plugins.yml:286",
+        ".github/workflows/default_plugins.yml:309"
+      ],
       "default_in": null,
       "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/default_plugins.yml:56",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/default_plugins.yml:79",
+          "how": "secret"
+        },
         {
           "where": "ci",
           "at": ".github/workflows/default_plugins.yml:102",
@@ -1177,43 +2999,827 @@
           "where": "ci",
           "at": ".github/workflows/default_plugins.yml:309",
           "how": "secret"
-        },
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "GitHub token of the workflow that publishes the twelve bundled plugins, with the right to create releases in their repositories. It is given to the action as its token input."
+    },
+    {
+      "name": "BUILD_NUMBER",
+      "secret": false,
+      "required": false,
+      "units": [
+        "Flow.Launcher"
+      ],
+      "read_in": [
+        ".github/workflows/dotnet.yml:30"
+      ],
+      "default_in": null,
+      "set_in": [
         {
           "where": "ci",
-          "at": ".github/workflows/default_plugins.yml:56",
-          "how": "secret"
-        },
+          "at": ".github/workflows/dotnet.yml:21",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Number of the workflow run, the fourth part of the assembly version."
+    },
+    {
+      "name": "prereleaseTag",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "read_in": [
+        "appveyor.yml:71"
+      ],
+      "default_in": null,
+      "set_in": [
         {
           "where": "ci",
-          "at": ".github/workflows/default_plugins.yml:79",
+          "at": "appveyor.yml:12",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Four-part version that names the early access release. AppVeyor sets it only on the branch dev."
+    },
+    {
+      "name": "APPVEYOR_BUILD_VERSION",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "read_in": [
+        "appveyor.yml:8"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "appveyor.yml:1",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "what": "Version of the AppVeyor build, from the pattern on the first line of the file. The init script splits it into flowVersion and prereleaseTag."
+    },
+    {
+      "name": "APPVEYOR_REPO_BRANCH",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "read_in": [
+        "appveyor.yml:10"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Branch of the build, given by AppVeyor: dev also gets a prerelease tag."
+    },
+    {
+      "name": "APPVEYOR_REPO_COMMIT_MESSAGE",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "read_in": [
+        "appveyor.yml:77"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Message of the commit, given by AppVeyor and copied into the text of the early access release."
+    },
+    {
+      "name": "APPVEYOR_BUILD_FOLDER",
+      "secret": false,
+      "required": false,
+      "units": [
+        "Flow.Launcher"
+      ],
+      "read_in": [
+        "Scripts/post_build.ps1:20",
+        "Scripts/post_build.ps1:21"
+      ],
+      "default_in": "Scripts/post_build.ps1:23",
+      "set_in": [],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Folder of the checkout, given by AppVeyor. Without it the packaging script uses its solution parameter."
+    },
+    {
+      "name": "APPVEYOR",
+      "secret": false,
+      "required": false,
+      "units": [
+        "Flow.Launcher.Plugin"
+      ],
+      "read_in": [
+        "Flow.Launcher.Plugin/Flow.Launcher.Plugin.csproj:33"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Given by AppVeyor: when it is True the plugin package is built as a continuous integration build, with deterministic source paths."
+    },
+    {
+      "name": "USERPROFILE",
+      "secret": false,
+      "required": false,
+      "units": [
+        "Flow.Launcher",
+        "Flow.Launcher.Plugin.Explorer",
+        "Flow.Launcher.Test"
+      ],
+      "read_in": [
+        "Scripts/post_build.ps1:36",
+        "Scripts/post_build.ps1:82",
+        "appveyor.yml:18",
+        "Plugins/Flow.Launcher.Plugin.Explorer/Search/Everything/EverythingDownloadHelper.cs:84",
+        "Flow.Launcher.Test/Plugins/ShellPluginTest.cs:406",
+        "Flow.Launcher.Test/Plugins/ShellPluginTest.cs:423",
+        "Flow.Launcher.Test/Plugins/ShellPluginTest.cs:472"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "builds",
+        "starts",
+        "tests"
+      ],
+      "what": "Folder of the Windows user. The packaging script finds Squirrel in its NuGet cache, and the Explorer plugin looks there for Everything installed with Scoop."
+    },
+    {
+      "name": "LOCALAPPDATA",
+      "secret": false,
+      "required": false,
+      "units": [
+        "Flow.Launcher"
+      ],
+      "read_in": [
+        "Scripts/post_build.ps1:112",
+        "Scripts/post_build.ps1:113"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Local application data folder of Windows, written LocalAppData in the script: the silent install goes there and is zipped as the portable version."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/update_release_pr.py:184",
+        ".github/workflows/pr_milestone.yml:20",
+        ".github/workflows/top-ranking-issues.yml:15"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release_pr.yml:22",
           "how": "secret"
         }
       ],
       "used_for": [
         "release"
       ],
-      "what": "The GitHub Actions publication step reads this name from the secrets context."
+      "what": "Token with which the release pull request script reads the pull requests and rewrites the description of the release one: there it holds PR_TOKEN, and the script stops when it is not set. In the milestone and top issues workflows it is the token that GitHub gives to every run."
+    },
+    {
+      "name": "PR_TOKEN",
+      "secret": true,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/release_pr.yml:22"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release_pr.yml:22",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "Repository secret that becomes GITHUB_TOKEN of the release pull request script."
+    },
+    {
+      "name": "DEPLOY_FLOW_DOCS",
+      "secret": true,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/release_deploy.yml:19"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release_deploy.yml:19",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "GitHub token that starts the regeneration of the API reference in Flow-Launcher/docs."
+    },
+    {
+      "name": "DEPLOY_FLOW_WEBSITE",
+      "secret": true,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/release_deploy.yml:32"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release_deploy.yml:32",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "GitHub token that starts the deployment of the website repository."
+    },
+    {
+      "name": "Publish_Chocolatey",
+      "secret": true,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/release_deploy.yml:45"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release_deploy.yml:45",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "GitHub token that starts the publication in Flow-Launcher/chocolatey-package."
+    },
+    {
+      "name": "WINGET_TOKEN",
+      "secret": true,
+      "required": true,
+      "units": [
+        "Flow.Launcher"
+      ],
+      "read_in": [
+        ".github/workflows/winget.yml:13"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/winget.yml:13",
+          "how": "secret"
+        }
+      ],
+      "used_for": [
+        "release"
+      ],
+      "what": "GitHub token with which the action proposes the new version to the Windows Package Manager."
+    },
+    {
+      "name": "github_token",
+      "secret": true,
+      "required": true,
+      "units": [],
+      "read_in": [
+        ".github/workflows/top-ranking-issues.yml:15"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/top-ranking-issues.yml:15",
+          "how": "secret"
+        }
+      ],
+      "used_for": [],
+      "what": "Variable of the action that keeps the dashboard of the most voted issues. It holds GITHUB_TOKEN of the workflow run."
+    },
+    {
+      "name": "Agent.ToolsDirectory",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "read_in": [
+        "azure-pipelines.yml:24"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "prepares"
+      ],
+      "what": "Folder of the tools of the build agent, given by Azure Pipelines: the .NET SDK is installed under it."
+    },
+    {
+      "name": "solution",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "read_in": [
+        "azure-pipelines.yml:30",
+        "azure-pipelines.yml:34"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "azure-pipelines.yml:14",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "what": "Pipeline variable: the solutions that Azure Pipelines restores and builds."
+    },
+    {
+      "name": "buildPlatform",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "read_in": [
+        "azure-pipelines.yml:35",
+        "azure-pipelines.yml:40"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "azure-pipelines.yml:15",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "what": "Pipeline variable: the platform of the Azure Pipelines build and tests."
+    },
+    {
+      "name": "buildConfiguration",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "read_in": [
+        "azure-pipelines.yml:36",
+        "azure-pipelines.yml:41"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": "azure-pipelines.yml:16",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "what": "Pipeline variable: the configuration of the Azure Pipelines build and tests."
+    },
+    {
+      "name": "days-before-stale",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "read_in": [
+        ".github/workflows/stale.yml:23",
+        ".github/workflows/stale.yml:24"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/stale.yml:10",
+          "how": "literal"
+        }
+      ],
+      "used_for": [],
+      "what": "Days without activity after which an issue is marked stale."
+    },
+    {
+      "name": "days-before-close",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "read_in": [
+        ".github/workflows/stale.yml:25"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/stale.yml:11",
+          "how": "literal"
+        }
+      ],
+      "used_for": [],
+      "what": "Days after which a stale issue is closed."
+    },
+    {
+      "name": "exempt-issue-labels",
+      "secret": false,
+      "required": false,
+      "units": [],
+      "read_in": [
+        ".github/workflows/stale.yml:23",
+        ".github/workflows/stale.yml:30"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/stale.yml:12",
+          "how": "literal"
+        }
+      ],
+      "used_for": [],
+      "what": "Label that keeps an issue from becoming stale."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "required": false,
+      "units": [
+        "Flow.Launcher.Plugin.Program",
+        "Flow.Launcher.Plugin.Shell"
+      ],
+      "read_in": [
+        "Plugins/Flow.Launcher.Plugin.Program/Programs/Win32.cs:510",
+        "Plugins/Flow.Launcher.Plugin.Shell/Main.cs:497"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Program folders of Windows. The Program plugin lists the executables found there, and the Shell plugin checks that a command exists."
+    },
+    {
+      "name": "HOMEDRIVE",
+      "secret": false,
+      "required": false,
+      "units": [
+        "Flow.Launcher.Plugin.Explorer"
+      ],
+      "read_in": [
+        "Plugins/Flow.Launcher.Plugin.Explorer/Search/EnvironmentVariables.cs:46"
+      ],
+      "default_in": "Plugins/Flow.Launcher.Plugin.Explorer/Search/EnvironmentVariables.cs:46",
+      "set_in": [],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Drive with which the Explorer plugin completes a path that names none, such as the one of HOMEPATH."
+    },
+    {
+      "name": "windir",
+      "secret": false,
+      "required": false,
+      "units": [
+        "Flow.Launcher.Plugin.WindowsSettings"
+      ],
+      "read_in": [
+        "Plugins/Flow.Launcher.Plugin.WindowsSettings/Helper/ResultHelper.cs:178",
+        "Plugins/Flow.Launcher.Plugin.WindowsSettings/WindowsSettings.json:1969"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Windows folder. It is expanded in the command of 130 entries of the settings list before the command is started."
+    },
+    {
+      "name": "SystemRoot",
+      "secret": false,
+      "required": false,
+      "units": [
+        "Flow.Launcher.Plugin.WindowsSettings"
+      ],
+      "read_in": [
+        "Plugins/Flow.Launcher.Plugin.WindowsSettings/Helper/ResultHelper.cs:178",
+        "Plugins/Flow.Launcher.Plugin.WindowsSettings/WindowsSettings.json:2285"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Windows folder. It is expanded in the command of 116 entries of the settings list before the command is started."
+    },
+    {
+      "name": "ProgramFiles",
+      "secret": false,
+      "required": false,
+      "units": [
+        "Flow.Launcher.Plugin.WindowsSettings"
+      ],
+      "read_in": [
+        "Plugins/Flow.Launcher.Plugin.WindowsSettings/Helper/ResultHelper.cs:178",
+        "Plugins/Flow.Launcher.Plugin.WindowsSettings/WindowsSettings.json:5144"
+      ],
+      "default_in": null,
+      "set_in": [],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Folder of the installed programs. It is expanded in the command of one entry of the settings list, ViewScannersAndCameras, before the command is started."
+    },
+    {
+      "name": "FLOW_VERSION",
+      "secret": false,
+      "required": false,
+      "units": [
+        "Flow.Launcher.Core"
+      ],
+      "read_in": [
+        "Flow.Launcher.Core/Plugin/PythonPlugin.cs:33",
+        "Flow.Launcher.Core/Plugin/ProcessStreamPluginV2.cs:37"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Flow.Launcher.Core/Plugin/PythonPlugin.cs:33",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "Flow.Launcher.Core/Plugin/ProcessStreamPluginV2.cs:37",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Written by the launcher for the process of a Python plugin or of any version 2 plugin, never read here: the version of the launcher. Version 1 Node.js and executable plugins do not receive it. The two places are where it is set."
+    },
+    {
+      "name": "FLOW_PROGRAM_DIRECTORY",
+      "secret": false,
+      "required": false,
+      "units": [
+        "Flow.Launcher.Core"
+      ],
+      "read_in": [
+        "Flow.Launcher.Core/Plugin/PythonPlugin.cs:34",
+        "Flow.Launcher.Core/Plugin/ProcessStreamPluginV2.cs:38"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Flow.Launcher.Core/Plugin/PythonPlugin.cs:34",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "Flow.Launcher.Core/Plugin/ProcessStreamPluginV2.cs:38",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Written by the launcher for the process of a Python plugin or of any version 2 plugin, never read here: the folder of the running version. Version 1 Node.js and executable plugins do not receive it. The two places are where it is set."
+    },
+    {
+      "name": "FLOW_APPLICATION_DIRECTORY",
+      "secret": false,
+      "required": false,
+      "units": [
+        "Flow.Launcher.Core"
+      ],
+      "read_in": [
+        "Flow.Launcher.Core/Plugin/PythonPlugin.cs:35",
+        "Flow.Launcher.Core/Plugin/ProcessStreamPluginV2.cs:39"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Flow.Launcher.Core/Plugin/PythonPlugin.cs:35",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "Flow.Launcher.Core/Plugin/ProcessStreamPluginV2.cs:39",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Written by the launcher for the process of a Python plugin or of any version 2 plugin, never read here: the folder above it, where Squirrel keeps the versions. Version 1 Node.js and executable plugins do not receive it. The two places are where it is set."
+    },
+    {
+      "name": "PYTHONPATH",
+      "secret": false,
+      "required": false,
+      "units": [
+        "Flow.Launcher.Core"
+      ],
+      "read_in": [
+        "Flow.Launcher.Core/Plugin/PythonPlugin.cs:28",
+        "Flow.Launcher.Core/Plugin/PythonPluginV2.cs:28"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Flow.Launcher.Core/Plugin/PythonPlugin.cs:28",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "Flow.Launcher.Core/Plugin/PythonPluginV2.cs:28",
+          "how": "reference"
+        }
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Written by the launcher for the process of a Python plugin; the interpreter reads it to find the JsonRPC folder beside the program. The two places are where it is set."
+    },
+    {
+      "name": "PYTHONDONTWRITEBYTECODE",
+      "secret": false,
+      "required": false,
+      "units": [
+        "Flow.Launcher.Core"
+      ],
+      "read_in": [
+        "Flow.Launcher.Core/Plugin/PythonPlugin.cs:31",
+        "Flow.Launcher.Core/Plugin/PythonPluginV2.cs:29"
+      ],
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Flow.Launcher.Core/Plugin/PythonPlugin.cs:31",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "Flow.Launcher.Core/Plugin/PythonPluginV2.cs:29",
+          "how": "literal"
+        }
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Written by the launcher for the process of a Python plugin; the interpreter then writes no compiled files, which would hold absolute paths. The two places are where it is set."
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": "Settings window",
+      "unit": "Flow.Launcher.Infrastructure",
+      "method": "basic",
+      "at": "Flow.Launcher.Infrastructure/Http/Http.cs:66",
+      "has": "new NetworkCredential(Proxy.UserName, Proxy.Password)",
+      "checked_at": "Flow.Launcher/SettingPages/ViewModels/SettingsPaneProxyViewModel.cs:48",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "Flow.Launcher.Infrastructure/UserSettings/Settings.cs:583"
+      },
+      "needed_for": [
+        "Set and test the web proxy"
+      ],
+      "what": "Optional user and password of an HTTP proxy, typed in the proxy page of the settings and used by the shared HTTP client of the launcher. A proxy without a user name needs none. A button tests them against the GitHub page of the project.",
+      "external": "HTTP proxy set by the person"
+    }
+  ],
   "gaps": [
     {
       "class": "outside_repository",
       "unit": "Flow.Launcher",
-      "what": "Third-party plugin runtime installation varies by plugin.",
-      "why": "The checkout provides the plugin host, Python/Node settings and catalog links, while plugin-specific launch dependencies live outside the solution."
+      "what": "What each community plugin installs and runs.",
+      "why": "The launcher downloads Python 3.11.4 (Flow.Launcher.Core/ExternalPlugins/Environments/PythonEnvironment.cs:48) or Node.js 16.18.0 (Flow.Launcher.Core/ExternalPlugins/Environments/TypeScriptEnvironment.cs:43) when a plugin needs one. The code and the libraries of the plugin are in its own repository."
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "The commands that regenerate the API reference, deploy the website and push the Chocolatey package.",
+      "why": "release_deploy.yml only sends an event to three other repositories of Flow-Launcher. Their workflows are not in this checkout."
     },
     {
       "class": "external_account_required",
       "unit": null,
-      "what": "External release publication uses managed credentials.",
-      "why": "The release deployment jobs invoke package registry and repository publishing services."
+      "what": "Every publication needs an account of the project: AppVeyor, the NuGet gallery and GitHub.",
+      "why": "appveyor.yml holds its two credentials encrypted for the AppVeyor account (lines 65, 84 and 93). The workflows read PUBLISH_PLUGINS, DEPLOY_FLOW_DOCS, DEPLOY_FLOW_WEBSITE, Publish_Chocolatey, WINGET_TOKEN and PR_TOKEN from the repository secrets."
     },
     {
       "class": "no_login",
       "unit": "Flow.Launcher",
-      "what": "No sign-in for the local launcher.",
-      "why": "The mapped flows use desktop settings and public update endpoints. External plugins can implement their own integrations."
+      "what": "No sign-in for the person who uses the launcher.",
+      "why": "A search for password, credential, token and authorization in the C# and XAML files finds only the HTTP proxy account and a password field that community plugins can ask for in their settings (Flow.Launcher.Core/Plugin/JsonRPCPluginSettings.cs:354). The update and catalog requests send no credential."
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "Steps that are neither a build nor a publication: the script .github/update_release_pr.py (release_pr.yml:25), the version stamping (dotnet.yml:26, default_plugins.yml:20, appveyor.yml:34), the issue and pull request workflows (stale.yml, top-ranking-issues.yml, pr_assignee.yml, pr_milestone.yml), Dependabot and the Crowdin translation sync (crowdin.yml).",
+      "why": "They rewrite the release pull request, set version numbers and look after issues, dependencies and translations. No command kind describes them."
+    },
+    {
+      "class": "other_kind",
+      "unit": "Flow.Launcher",
+      "what": "Flow.Launcher/Themes/ThemeBuilder/ThemeConvertor.py has no command.",
+      "why": "It turns an Alfred theme into a XAML theme with file names written in its last line, uses the print statement of Python 2, and no document, project or workflow names it."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "Flow.Launcher",
+      "what": "No declared command runs the tests that open real windows.",
+      "why": "The nine cases of WindowsDialogTest drive native file dialogs and are marked Explicit (Flow.Launcher.Test/WindowsDialogTest.cs:23), so a plain dotnet test leaves them out. No document or workflow gives the filter to run them."
+    },
+    {
+      "class": "no_tests",
+      "unit": "Flow.Launcher.Plugin.BrowserBookmark",
+      "what": "The BrowserBookmark plugin has no tests.",
+      "why": "Flow.Launcher.Test is the only test project. It has no reference to this plugin and no test file names it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "Flow.Launcher.Plugin.PluginIndicator",
+      "what": "The PluginIndicator plugin has no tests.",
+      "why": "Flow.Launcher.Test is the only test project. It has no reference to this plugin and no test file names it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "Flow.Launcher.Plugin.ProcessKiller",
+      "what": "The ProcessKiller plugin has no tests.",
+      "why": "Flow.Launcher.Test is the only test project. It has no reference to this plugin and no test file names it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "Flow.Launcher.Plugin.Sys",
+      "what": "The Sys plugin has no tests.",
+      "why": "Flow.Launcher.Test is the only test project. It has no reference to this plugin and no test file names it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "Flow.Launcher.Plugin.WindowsSettings",
+      "what": "The WindowsSettings plugin has no tests.",
+      "why": "Flow.Launcher.Test is the only test project. It has no reference to this plugin and no test file names it."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "Whether Azure Pipelines still runs azure-pipelines.yml.",
+      "why": "The file asks for the .NET SDK 3.1.100 on windows-2019, which cannot build a solution pinned to .NET 9 (global.json:3). No other file names the pipeline, and its state is only in the Azure DevOps project."
+    },
+    {
+      "class": "not_established",
+      "unit": "Flow.Launcher.Plugin.Explorer",
+      "what": "The full list of the environment variables the app can read.",
+      "why": "Explorer lists every variable of the user whose value is a folder (Plugins/Flow.Launcher.Plugin.Explorer/Search/EnvironmentVariables.cs:48), and Explorer, Shell and Program expand any name typed by the person or written in a shortcut (for example Plugins/Flow.Launcher.Plugin.Shell/Main.cs:220). Only the names written in the source have an entry."
+    },
+    {
+      "unit": "Flow.Launcher",
+      "class": "no_debug",
+      "what": "An explicit debugger launch or attach command.",
+      "why": "The review included Directory.Build.props, the tracked IDE configurations, scripts and workflow steps. No debugger profile or invocation was confirmed. The suggested command remains a proposal."
     }
   ]
 }

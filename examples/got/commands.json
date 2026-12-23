@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "got",
   "commit": "c196ad006b5c5c21717bafb93a384e68d2f33998",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -251,6 +251,39 @@
       "has": "\"release\"",
       "what": "Run the package release through np.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "got",
+      "root": ".",
+      "argv": [
+        "node",
+        "--import=tsx/esm",
+        "--experimental-bench",
+        "--bench",
+        "benchmark/index.ts"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "benchmark/index.ts:1",
+      "has": "node --import=tsx/esm --experimental-bench --bench benchmark/index.ts",
+      "what": "Run the Node benchmark suite after starting the local HTTPS benchmark server.",
+      "in_daodan": "not measured",
+      "runner": "node:bench",
+      "needs": {
+        "tools": [
+          {
+            "name": "node",
+            "at": "benchmark/index.ts:1"
+          }
+        ],
+        "services": [
+          {
+            "name": "Benchmark HTTPS server",
+            "at": "benchmark/index.ts:1"
+          }
+        ]
+      }
     }
   ],
   "environment": [
@@ -375,6 +408,20 @@
         }
       ],
       "what": "Time zone, set and restored by a retry test that checks Retry-After dates across time zones."
+    },
+    {
+      "name": "API_KEY",
+      "secret": true,
+      "required": false,
+      "read_in": "documentation/2-options.md:232",
+      "default_in": null,
+      "units": [
+        "got"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "what": "Optional key read by the options example in the documentation."
     }
   ],
   "logins": [
@@ -405,20 +452,20 @@
     {
       "class": "other_kind",
       "unit": "got",
-      "what": "xo lint and tsc --noEmit inside the test scripts (package.json:18-19); the release npm run release = np (package.json:20); the benchmark node --import=tsx/esm --experimental-bench --bench benchmark/index.ts (written only in the comment at benchmark/index.ts:1)",
-      "why": "Linting, type-checking, releasing and benchmarking are none of the five kinds; the first two run as part of npm test."
+      "what": "xo lint and tsc --noEmit inside the test scripts (package.json:18-19).",
+      "why": "These steps run as part of npm test and check style and types."
     },
     {
       "class": "secret_in_source",
       "unit": "got",
       "what": "documentation/examples/advanced-creation.js:119 writes a signing secret literally in the request context of the example",
-      "why": "It is a demonstration value of the HMAC signing extension, given instead of the SECRET variable the example otherwise reads at line 93; its value is not copied here."
+      "why": "See the literal locations in secrets.json. The application must supply its own credentials."
     },
     {
       "class": "secret_in_source",
       "unit": "got",
       "what": "test/helpers/run-example.ts:24 writes the SECRET value of the example tests and test/plugin-guide.ts:25 writes the GitHub token of the plugin guide test literally",
-      "why": "Test values given in the code instead of coming from a variable; their values are not copied here."
+      "why": "See the literal locations in secrets.json. The application must supply its own credentials."
     },
     {
       "class": "not_established",

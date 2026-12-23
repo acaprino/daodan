@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "vaadin-crm",
   "commit": "801f66514e12a946219b0b9de158166a0f74b307",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -100,7 +100,7 @@
         ]
       },
       "what": "Runs the full CI Maven verification: Surefire unit and Browserless UI tests, Spring Boot server startup, and headless TestBench E2E browser tests.",
-      "note": "The it profile starts Spring Boot on ${PORT:8080} via spring-boot-maven-plugin before Failsafe; LoginE2ETest also binds SpringBootTest.WebEnvironment.RANDOM_PORT.",
+      "note": "The it profile starts Spring Boot on ${PORT:8080} (pom.xml:204, with the debug port 5895 of pom.xml:169) before Failsafe, but LoginE2ETest opens the server it starts itself on a random port (LoginE2ETest.java:17, :30). The workflow installs no browser: it uses that of the ubuntu-latest runner. verify also bundles the production frontend.",
       "in_daodan": "not measured"
     },
     {
@@ -116,7 +116,7 @@
       ],
       "runner": "maven-failsafe",
       "scope": "ui",
-      "source": "project",
+      "source": "convention",
       "grade": "dichiarato",
       "declared_in": "pom.xml:193",
       "has": "<id>it</id>",
@@ -136,7 +136,7 @@
         ]
       },
       "what": "Runs Maven verification with the it profile, executing Surefire tests plus Failsafe TestBench E2E browser tests under src/test/java/com/example/application/it/.",
-      "note": "Requires a Vaadin TestBench Pro license (~/.vaadin/proKey) and a local browser/WebDriver; pass -Dheadless=true -Dcom.vaadin.testbench.Parameters.headless=true for headless runs.",
+      "note": "No file writes this command: it is the profile of pom.xml. It wants a Vaadin license in ~/.vaadin/proKey and a local browser; CI adds -Dheadless=true -Dcom.vaadin.testbench.Parameters.headless=true for headless runs.",
       "in_daodan": "not measured"
     },
     {
@@ -162,12 +162,13 @@
           },
           {
             "name": "maven",
-            "at": "pom.xml:156"
+            "at": ".mvn/wrapper/maven-wrapper.properties:1"
           }
         ]
       },
       "what": "Runs JUnit Jupiter unit and Spring Boot Browserless UI unit tests (ContactFormTest, ListViewTest, CrmUIUnitTest), excluding **/it/**.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The wrapper downloads Maven 3.8.1 (.mvn/wrapper/maven-wrapper.properties:1); README.md:8 and the CI use an installed mvn, which takes the same goal."
     },
     {
       "kind": "starts",
@@ -201,13 +202,44 @@
         ]
       },
       "what": "Starts the Spring Boot and Vaadin Flow web application in development mode on port 8080 (or $PORT) with embedded H2 seeded from data.sql.",
-      "note": "pom.xml sets defaultGoal to spring-boot:run so plain `mvn` invokes the same goal; application.properties sets vaadin.launch-browser=true and spring-boot-maven-plugin opens JDWP on port 5895.",
+      "note": "Plain `mvn` (README.md:8) runs the same goal, the default one of pom.xml. The plugin also opens the debug port 5895 (pom.xml:169) and vaadin.launch-browser=true opens the default browser.",
       "in_daodan": "not measured"
     },
     {
       "kind": "starts",
-      "unit": null,
-      "whole_system": true,
+      "unit": "com.example.application:flowcrmtutorial",
+      "interface": "Web application",
+      "surface": "web",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "IDE",
+        "type": "Java main class",
+        "request": "com.example.application.Application"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:8",
+      "has": "by running the `Application` class directly from your IDE",
+      "configured_in": "src/main/java/com/example/application/Application.java:26",
+      "port": 8080,
+      "port_in": "src/main/resources/application.properties:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "java",
+            "at": "pom.xml:13"
+          }
+        ]
+      },
+      "what": "Starts the web application from the main method of Application in an IDE.",
+      "note": "The document names no IDE and no run configuration is tracked (.gitignore:2 and :7 exclude those of IntelliJ IDEA).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "com.example.application:flowcrmtutorial",
       "interface": "Web application",
       "surface": "web",
       "root": ".",
@@ -226,22 +258,41 @@
         {
           "root": ".",
           "argv": [
-            "mvn",
+            "./mvnw",
             "package"
           ],
-          "declared_in": "pom.xml:181"
+          "declared_in": "pom.xml:10"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "build",
+            "."
+          ],
+          "declared_in": "Dockerfile:1"
         }
       ],
       "needs": {
         "tools": [
           {
+            "name": "docker",
+            "at": "Dockerfile:1"
+          },
+          {
             "name": "java",
             "at": "Dockerfile:1"
           }
+        ],
+        "env": [
+          {
+            "name": "PORT",
+            "at": "src/main/resources/application.properties:1"
+          }
         ]
       },
-      "what": "Starts the packaged Vaadin CRM fat JAR with its embedded H2 database as the whole-system container entrypoint on port 8080.",
-      "note": "Declared in Dockerfile (folder '.'); no WORKDIR set (image defaults to /), copies target/*.jar to /app.jar in eclipse-temurin:17-jre (note version mismatch with pom.xml Java 21).",
+      "what": "Entry point of the container image: starts the packaged JAR with its embedded H2 database on port 8080.",
+      "note": "It runs inside the image, in / because no WORKDIR is set. The image has Java 17 (Dockerfile:1) and the JAR is compiled for Java 21 (pom.xml:13): see the gap.",
       "in_daodan": "not measured"
     },
     {
@@ -265,12 +316,13 @@
           },
           {
             "name": "maven",
-            "at": "pom.xml:177"
+            "at": ".mvn/wrapper/maven-wrapper.properties:1"
           }
         ]
       },
       "what": "Compiles Java sources, runs Surefire unit tests, invokes vaadin-maven-plugin build-frontend, and packages target/*.jar.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The wrapper downloads Maven 3.8.1 (.mvn/wrapper/maven-wrapper.properties:1); README.md:8 and the CI use an installed mvn, which takes the same goal."
     },
     {
       "kind": "builds",
@@ -280,7 +332,7 @@
         "mvn",
         "vaadin:build-frontend"
       ],
-      "source": "project",
+      "source": "convention",
       "grade": "dichiarato",
       "declared_in": "pom.xml:183",
       "has": "<goal>build-frontend</goal>",
@@ -298,6 +350,52 @@
         ]
       },
       "what": "Generates and bundles the Vaadin Flow production frontend assets via vaadin-maven-plugin.",
+      "in_daodan": "not measured",
+      "note": "No file writes this command alone: pom.xml binds the goal to the build, and the package command runs it after compiling the classes it scans.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./mvnw",
+            "compile"
+          ],
+          "declared_in": "pom.xml:10"
+        }
+      ]
+    },
+    {
+      "kind": "builds",
+      "unit": "com.example.application:flowcrmtutorial",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "."
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:1",
+      "has": "FROM eclipse-temurin:17-jre",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./mvnw",
+            "package"
+          ],
+          "declared_in": "pom.xml:10"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Dockerfile:1"
+          }
+        ]
+      },
+      "what": "Builds the container image from the JAR already packaged in target/.",
+      "note": "No file of the project writes docker build: it is Docker's own command for the Dockerfile that is there. Nothing pushes the image.",
       "in_daodan": "not measured"
     },
     {
@@ -389,7 +487,7 @@
       ],
       "read_in": ".github/workflows/validation.yml:26",
       "required": false,
-      "default_in": ".github/workflows/validation.yml:12",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -411,7 +509,7 @@
       ],
       "read_in": ".github/workflows/validation.yml:34",
       "required": false,
-      "default_in": ".github/workflows/validation.yml:13",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -433,7 +531,7 @@
       ],
       "read_in": ".github/workflows/validation.yml:31",
       "required": false,
-      "default_in": ".github/workflows/validation.yml:14",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -442,6 +540,340 @@
         }
       ],
       "what": "Apache Maven version installed by stCarolas/setup-maven in the CI validation workflow (3.8.7)."
+    },
+    {
+      "name": "JAVA_HOME",
+      "secret": false,
+      "units": [
+        "com.example.application:flowcrmtutorial"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "debug"
+      ],
+      "read_in": [
+        "mvnw:119",
+        "mvnw.cmd:61"
+      ],
+      "required": false,
+      "default_in": "mvnw:133",
+      "set_in": [],
+      "what": "JDK the Maven wrapper runs on. Without it mvnw takes java from PATH, while mvnw.cmd stops with an error."
+    },
+    {
+      "name": "JAVACMD",
+      "secret": false,
+      "units": [
+        "com.example.application:flowcrmtutorial"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "debug"
+      ],
+      "read_in": [
+        "mvnw:139"
+      ],
+      "required": false,
+      "default_in": "mvnw:145",
+      "set_in": [],
+      "what": "Java program the shell wrapper runs Maven with; without it, that of JAVA_HOME or of PATH."
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "units": [
+        "com.example.application:flowcrmtutorial"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "debug"
+      ],
+      "read_in": [
+        "mvnw:43",
+        "mvnw.cmd:44"
+      ],
+      "required": false,
+      "default_in": "mvnw.cmd:44",
+      "set_in": [],
+      "what": "Home folder where the wrapper looks for the start-up files of the user (.mavenrc, mavenrc_pre and mavenrc_post)."
+    },
+    {
+      "name": "M2_HOME",
+      "secret": false,
+      "units": [
+        "com.example.application:flowcrmtutorial"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "debug"
+      ],
+      "read_in": [
+        "mvnw:75"
+      ],
+      "required": false,
+      "default_in": "mvnw:92",
+      "set_in": [],
+      "what": "Maven home the shell wrapper passes on; without it the wrapper takes the folder above its own."
+    },
+    {
+      "name": "MAVEN_OPTS",
+      "secret": false,
+      "units": [
+        "com.example.application:flowcrmtutorial"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "debug"
+      ],
+      "read_in": [
+        "mvnw:285",
+        "mvnw.cmd:161"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Options of the JVM of Maven, added after those of .mvn/jvm.config, a file the project does not have."
+    },
+    {
+      "name": "MAVEN_CONFIG",
+      "secret": false,
+      "units": [
+        "com.example.application:flowcrmtutorial"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "debug"
+      ],
+      "read_in": [
+        "mvnw:310",
+        "mvnw.cmd:161"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Arguments the wrapper puts before those of the command line."
+    },
+    {
+      "name": "MAVEN_DEBUG_OPTS",
+      "secret": false,
+      "units": [
+        "com.example.application:flowcrmtutorial"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "debug"
+      ],
+      "read_in": [
+        "mvnw.cmd:161"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "More options of the JVM of Maven, read only by the Windows wrapper."
+    },
+    {
+      "name": "MAVEN_BASEDIR",
+      "secret": false,
+      "units": [
+        "com.example.application:flowcrmtutorial"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "debug"
+      ],
+      "read_in": [
+        "mvnw:281",
+        "mvnw.cmd:88"
+      ],
+      "required": false,
+      "default_in": "mvnw:281",
+      "set_in": [],
+      "what": "Project folder the wrapper uses instead of the one it finds."
+    },
+    {
+      "name": "MAVEN_SKIP_RC",
+      "secret": false,
+      "units": [
+        "com.example.application:flowcrmtutorial"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "debug"
+      ],
+      "read_in": [
+        "mvnw:37",
+        "mvnw.cmd:47"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "When set, the wrapper does not load the mavenrc files of the system and of the user."
+    },
+    {
+      "name": "MVNW_REPOURL",
+      "secret": false,
+      "units": [
+        "com.example.application:flowcrmtutorial"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "debug"
+      ],
+      "read_in": [
+        "mvnw:214",
+        "mvnw.cmd:136"
+      ],
+      "required": false,
+      "default_in": "mvnw:217",
+      "set_in": [],
+      "what": "Repository the wrapper JAR is downloaded from when it is missing. It counts only for mvnw.cmd: mvnw reads the wrapperUrl of .mvn/wrapper/maven-wrapper.properties:2 after it and uses that one (mvnw:219-222). The JAR is tracked, so the download does not normally happen."
+    },
+    {
+      "name": "MVNW_USERNAME",
+      "secret": false,
+      "units": [
+        "com.example.application:flowcrmtutorial"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "debug"
+      ],
+      "read_in": [
+        "mvnw:235",
+        "mvnw.cmd:146",
+        ".mvn/wrapper/MavenWrapperDownloader.java:99"
+      ],
+      "required": false,
+      "feature": "download of the wrapper from a repository with an account",
+      "default_in": null,
+      "set_in": [],
+      "what": "User of that download, when the repository asks for one."
+    },
+    {
+      "name": "MVNW_PASSWORD",
+      "secret": true,
+      "units": [
+        "com.example.application:flowcrmtutorial"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "debug"
+      ],
+      "read_in": [
+        "mvnw:235",
+        "mvnw.cmd:146",
+        ".mvn/wrapper/MavenWrapperDownloader.java:99"
+      ],
+      "required": false,
+      "feature": "download of the wrapper from a repository with an account",
+      "default_in": null,
+      "set_in": [],
+      "what": "Password of that download, when the repository asks for one."
+    },
+    {
+      "name": "MVNW_VERBOSE",
+      "secret": false,
+      "units": [
+        "com.example.application:flowcrmtutorial"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "debug"
+      ],
+      "read_in": [
+        "mvnw:207",
+        "mvnw.cmd:132"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "When true, the wrapper prints what it downloads and the project folder."
+    },
+    {
+      "name": "MAVEN_BATCH_ECHO",
+      "secret": false,
+      "units": [
+        "com.example.application:flowcrmtutorial"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "debug"
+      ],
+      "read_in": [
+        "mvnw.cmd:41"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "When on, the Windows wrapper prints its commands."
+    },
+    {
+      "name": "MAVEN_BATCH_PAUSE",
+      "secret": false,
+      "units": [
+        "com.example.application:flowcrmtutorial"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "debug"
+      ],
+      "read_in": [
+        "mvnw.cmd:178"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "When on, the Windows wrapper waits for a key before it ends."
+    },
+    {
+      "name": "MAVEN_TERMINATE_CMD",
+      "secret": false,
+      "units": [
+        "com.example.application:flowcrmtutorial"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "debug"
+      ],
+      "read_in": [
+        "mvnw.cmd:180"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "When on, the Windows wrapper closes the command window with the exit code."
     }
   ],
   "logins": [
@@ -466,8 +898,10 @@
         "Contact creation",
         "Contact editing",
         "Contact deletion",
+        "Contact editing cancellation",
+        "Invalid contact rejection",
         "Dashboard analytics display",
-        "tests of com.example.application:flowcrmtutorial"
+        "Pull request CI verification and E2E testing"
       ],
       "what": "Form login at /login for the seeded in-memory USER account 'user' (used by LoginE2ETest and documented on LoginView)."
     },
@@ -492,6 +926,8 @@
         "Contact creation",
         "Contact editing",
         "Contact deletion",
+        "Contact editing cancellation",
+        "Invalid contact rejection",
         "Dashboard analytics display"
       ],
       "what": "Form login at /login for the seeded in-memory USER/ADMIN account 'admin' (documented on LoginView)."
@@ -519,14 +955,32 @@
     {
       "class": "external_account_required",
       "unit": "com.example.application:flowcrmtutorial",
-      "what": "Vaadin Pro license required for TestBench E2E tests (mvn verify -Pit) and Vaadin Charts",
-      "why": "CI provisions ~/.vaadin/proKey from secrets.TB_LICENSE (.github/workflows/validation.yml:37-39); unit and Browserless tests via mvn test do not require this secret."
+      "what": "Vaadin license wanted by the browser tests, and whether the production build wants it too",
+      "why": "CI writes ~/.vaadin/proKey from secrets.TB_LICENSE in the step «Set TB License» (.github/workflows/validation.yml:35-39). The module also takes the commercial artifact vaadin (comment at pom.xml:82) for the chart of DashboardView.java:39: whether packaging or development mode asks for the license as well is decided in Vaadin's plugins, and only a run without the file shows it."
     },
     {
       "class": "not_established",
       "unit": "com.example.application:flowcrmtutorial",
-      "what": "Dockerfile runtime image (eclipse-temurin:17-jre at Dockerfile:1) conflicts with Java 21 compilation target (pom.xml:13)",
-      "why": "A JAR compiled for Java 21 will not run on a Java 17 JRE without updating the Dockerfile base image or downgrading java.version."
+      "what": "Whether the image of the Dockerfile starts: its runtime is Java 17 (Dockerfile:1) and the module is compiled for Java 21 (pom.xml:13)",
+      "why": "A Java 17 runtime refuses class files compiled for Java 21, so the entry point should fail. No workflow, script or document builds or runs the image, and the reference does not run it."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "com.example.application:flowcrmtutorial",
+      "what": "How the live demo named at README.md:5 is deployed",
+      "why": "The only workflow, .github/workflows/validation.yml, runs on pull requests and deploys nothing; no manifest, registry or hosting file is among the 42 tracked files, so no deploys command is written."
+    },
+    {
+      "class": "not_established",
+      "unit": "com.example.application:flowcrmtutorial",
+      "what": "Which browser and driver LoginE2ETest needs",
+      "why": "The only browser written is in a commented annotation (LoginE2ETest.java:16) and the workflow installs none: the choice is a default of Vaadin TestBench, seen only in a run."
+    },
+    {
+      "class": "other_kind",
+      "unit": "com.example.application:flowcrmtutorial",
+      "what": "CI steps that publish the test results and upload the reports and screenshots (.github/workflows/validation.yml:42-54)",
+      "why": "They report the outcome of the tests on GitHub: they build, start, test or publish nothing of the product."
     }
   ]
 }

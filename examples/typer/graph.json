@@ -9,26 +9,291 @@
       "tool": "uv",
       "lockfile": "uv.lock",
       "languages": [
-        "python"
+        "python",
+        "shell",
+        "markdown",
+        "css",
+        "javascript",
+        "dockerfile"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": ">=3.11",
+          "declared_in": "pyproject.toml:14"
+        },
+        {
+          "tool": "python",
+          "version": "3.11",
+          "declared_in": ".python-version:1"
+        },
+        {
+          "tool": "python",
+          "version": "3.15, 3.15t",
+          "declared_in": ".github/workflows/test.yml:22"
+        },
+        {
+          "tool": "python",
+          "version": "3.11",
+          "declared_in": ".github/workflows/test.yml:27"
+        },
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".github/workflows/test.yml:30"
+        },
+        {
+          "tool": "python",
+          "version": "3.13",
+          "declared_in": ".github/workflows/test.yml:33"
+        },
+        {
+          "tool": "python",
+          "version": "3.14",
+          "declared_in": ".github/workflows/test.yml:36"
+        }
       ],
       "technologies": [
-        "Pydantic",
-        "Rich",
-        "Shellingham",
+        "python",
         "uv",
         "pdm-backend",
+        "pydantic",
+        "rich",
+        "shellingham",
+        "annotated-doc",
+        "colorama",
         "pytest",
-        "Zensical"
+        "pytest-cov",
+        "pytest-xdist",
+        "pytest-sugar",
+        "coverage",
+        "mypy",
+        "ty",
+        "ruff",
+        "typos",
+        "prek",
+        "zizmor",
+        "zensical",
+        "mkdocstrings",
+        "griffe-typingdoc",
+        "markdown-include-variants",
+        "mdx-include",
+        "pydantic-settings",
+        "pygithub",
+        "smokeshow",
+        "bash",
+        "docker",
+        "docker-compose",
+        "github.actions",
+        "dependabot",
+        "wrangler"
       ],
+      "test": {
+        "command": "uv run bash scripts/test.sh",
+        "declared_in": ".github/workflows/test.yml:69",
+        "runner": "pytest",
+        "source": "ci"
+      },
+      "build": {
+        "command": "uv build",
+        "declared_in": ".github/workflows/publish.yml:35"
+      },
       "runnable": true,
-      "description": "Typer, a library to build command-line interfaces from Python type hints, with the typer console command that runs a user's module.",
+      "description": "Typer, a library to build command-line interfaces from Python type hints, with the typer console command that runs a user's module. The same unit holds the documentation site, its tutorial examples, the tests and the release scripts.",
       "category": "module",
       "kind": "cli",
       "surfaces": []
     }
   ],
   "module_edges": [],
-  "externals": [],
+  "externals": [
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/add-to-project.yml:3",
+        ".github/workflows/build-docs.yml:2",
+        ".github/workflows/bump-pre-commit-hooks.yml:3",
+        ".github/workflows/conflict.yml:2",
+        ".github/workflows/create-draft-release.yml:3",
+        ".github/workflows/deploy-docs.yml:2",
+        ".github/workflows/guard-dependencies.yml:3",
+        ".github/workflows/issue-manager.yml:3",
+        ".github/workflows/pre-commit.yml:3",
+        ".github/workflows/prepare-release.yml:3",
+        ".github/workflows/publish.yml:3",
+        ".github/workflows/smokeshow.yml:3",
+        ".github/workflows/test-cpython-nightly.yml:3",
+        ".github/workflows/test-redistribute.yml:3",
+        ".github/workflows/test.yml:3",
+        ".github/workflows/zizmor.yml:3"
+      ],
+      "used_by": [
+        ".github/workflows/add-to-project.yml",
+        ".github/workflows/build-docs.yml",
+        ".github/workflows/bump-pre-commit-hooks.yml",
+        ".github/workflows/conflict.yml",
+        ".github/workflows/create-draft-release.yml",
+        ".github/workflows/deploy-docs.yml",
+        ".github/workflows/guard-dependencies.yml",
+        ".github/workflows/issue-manager.yml",
+        ".github/workflows/pre-commit.yml",
+        ".github/workflows/prepare-release.yml",
+        ".github/workflows/publish.yml",
+        ".github/workflows/smokeshow.yml",
+        ".github/workflows/test-cpython-nightly.yml",
+        ".github/workflows/test-redistribute.yml",
+        ".github/workflows/test.yml",
+        ".github/workflows/zizmor.yml"
+      ]
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/create-draft-release.yml:50",
+        ".github/workflows/prepare-release.yml:75",
+        ".github/workflows/bump-pre-commit-hooks.yml:61",
+        ".github/workflows/guard-dependencies.yml:35",
+        "scripts/deploy_docs_status.py:5"
+      ],
+      "used_by": [
+        "scripts/deploy_docs_status.py",
+        "scripts/get-pwsh-activate.sh:1",
+        "scripts/docker/Dockerfile:16",
+        ".github/workflows/create-draft-release.yml",
+        ".github/workflows/prepare-release.yml",
+        ".github/workflows/bump-pre-commit-hooks.yml",
+        ".github/workflows/guard-dependencies.yml",
+        ".github/workflows/pre-commit.yml",
+        ".github/workflows/issue-manager.yml",
+        ".github/workflows/conflict.yml",
+        ".github/workflows/add-to-project.yml",
+        ".github/workflows/zizmor.yml",
+        ".github/workflows/smokeshow.yml",
+        ".github/workflows/test-cpython-nightly.yml:26"
+      ]
+    },
+    {
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/dependabot.yml:4",
+        ".github/dependabot.yml:21",
+        ".github/dependabot.yml:34",
+        ".github/dependabot.yml:46"
+      ],
+      "used_by": [
+        ".github/dependabot.yml"
+      ]
+    },
+    {
+      "registry": "pypi",
+      "type": "servizio o API",
+      "declared_in": [
+        "uv.lock:12",
+        ".github/workflows/publish.yml:37"
+      ],
+      "used_by": [
+        ".github/workflows/publish.yml:37",
+        ".github/workflows/test.yml:65",
+        ".github/workflows/build-docs.yml:67",
+        ".github/workflows/test-redistribute.yml:30",
+        ".github/workflows/test.yml:110",
+        ".github/workflows/test-cpython-nightly.yml:44",
+        ".github/workflows/pre-commit.yml:53",
+        ".github/workflows/deploy-docs.yml:38",
+        ".github/workflows/smokeshow.yml:36",
+        ".github/workflows/test-redistribute.yml:40"
+      ]
+    },
+    {
+      "registry": "cloudflare.pages",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/deploy-docs.yml:64",
+        ".github/workflows/deploy-docs.yml:68"
+      ],
+      "used_by": [
+        ".github/workflows/deploy-docs.yml:68"
+      ]
+    },
+    {
+      "name": "Smokeshow",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/smokeshow.yml:43",
+        "pyproject.toml:77"
+      ],
+      "used_by": [
+        ".github/workflows/smokeshow.yml:43"
+      ]
+    },
+    {
+      "name": "pre-commit.ci lite",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/pre-commit.yml:85"
+      ],
+      "used_by": [
+        ".github/workflows/pre-commit.yml:85"
+      ]
+    },
+    {
+      "registry": "docker-hub",
+      "type": "altro",
+      "declared_in": [
+        "scripts/docker/Dockerfile:1"
+      ],
+      "used_by": [
+        "scripts/docker/Dockerfile:1"
+      ]
+    },
+    {
+      "name": "GitHub Container Registry",
+      "type": "servizio o API",
+      "url": "https://ghcr.io",
+      "declared_in": [
+        "scripts/docker/Dockerfile:20"
+      ],
+      "used_by": [
+        "scripts/docker/Dockerfile:20"
+      ]
+    },
+    {
+      "name": "openSUSE Build Service",
+      "type": "servizio o API",
+      "url": "https://download.opensuse.org",
+      "declared_in": [
+        "scripts/docker/Dockerfile:4",
+        "scripts/docker/Dockerfile:5"
+      ],
+      "used_by": [
+        "scripts/docker/Dockerfile:4",
+        "scripts/docker/Dockerfile:5"
+      ]
+    },
+    {
+      "registry": "jsdelivr",
+      "type": "servizio o API",
+      "declared_in": [
+        "docs/css/custom.css:2"
+      ],
+      "used_by": [
+        "docs/css/custom.css:2"
+      ]
+    },
+    {
+      "registry": "googlefonts",
+      "type": "servizio o API",
+      "declared_in": [
+        "docs/css/custom.css:4"
+      ],
+      "used_by": [
+        "docs/css/custom.css:4"
+      ]
+    }
+  ],
   "entry_points": {
     "main": [
       {
@@ -41,6 +306,222 @@
         "at": "typer/cli.py:316",
         "name": "Typer wrapper",
         "symbol": "typer/cli.py::main"
+      },
+      {
+        "module": "typer",
+        "at": "typer/__main__.py:3",
+        "name": "python -m typer"
+      }
+    ],
+    "command": [
+      {
+        "module": "typer",
+        "at": "typer/cli.py:147",
+        "symbol": "typer/cli.py::maybe_add_run_to_cli",
+        "name": "typer PATH_OR_MODULE run",
+        "what": "runs the app or function found in the file or module; it exists only when one is given"
+      },
+      {
+        "module": "typer",
+        "at": "typer/cli.py:279",
+        "symbol": "typer/cli.py::docs",
+        "name": "typer PATH_OR_MODULE utils docs",
+        "what": "writes the Markdown reference of the app"
+      },
+      {
+        "module": "typer",
+        "at": "typer/cli.py:169",
+        "symbol": "typer/cli.py::print_version",
+        "name": "typer --version",
+        "what": "prints the version of the package"
+      },
+      {
+        "module": "typer",
+        "at": "typer/completion.py:67",
+        "symbol": "typer/completion.py::install_callback",
+        "name": "--install-completion",
+        "what": "installs the completion of the shell in use, in the typer command and in every app that keeps completion on"
+      },
+      {
+        "module": "typer",
+        "at": "typer/completion.py:74",
+        "symbol": "typer/completion.py::show_callback",
+        "name": "--show-completion",
+        "what": "prints the completion script of the shell in use"
+      }
+    ],
+    "library_api": [
+      {
+        "module": "typer",
+        "symbol": "typer/main.py::Typer",
+        "at": "typer/main.py:108",
+        "what": "application object: registers commands, callbacks and groups, and is callable as the program"
+      },
+      {
+        "module": "typer",
+        "symbol": "typer/main.py::run",
+        "at": "typer/main.py:1669",
+        "what": "runs one function as a CLI"
+      },
+      {
+        "module": "typer",
+        "symbol": "typer/main.py::launch",
+        "at": "typer/main.py:1710",
+        "what": "opens a URL or a file with the default application"
+      },
+      {
+        "module": "typer",
+        "symbol": "typer/params.py::Option",
+        "at": "typer/params.py:14",
+        "what": "declares a CLI option"
+      },
+      {
+        "module": "typer",
+        "symbol": "typer/params.py::Argument",
+        "at": "typer/params.py:844",
+        "what": "declares a CLI argument"
+      },
+      {
+        "module": "typer",
+        "symbol": "typer/models.py::Context",
+        "at": "typer/models.py:21",
+        "what": "context of the running command"
+      },
+      {
+        "module": "typer",
+        "symbol": "typer/models.py::CallbackParam",
+        "at": "typer/models.py:151",
+        "what": "parameter object given to callbacks"
+      },
+      {
+        "module": "typer",
+        "symbol": "typer/models.py::FileText",
+        "at": "typer/models.py:31",
+        "what": "text file parameter for reading"
+      },
+      {
+        "module": "typer",
+        "symbol": "typer/models.py::FileTextWrite",
+        "at": "typer/models.py:58",
+        "what": "text file parameter for writing"
+      },
+      {
+        "module": "typer",
+        "symbol": "typer/models.py::FileBinaryRead",
+        "at": "typer/models.py:85",
+        "what": "binary file parameter for reading"
+      },
+      {
+        "module": "typer",
+        "symbol": "typer/models.py::FileBinaryWrite",
+        "at": "typer/models.py:116",
+        "what": "binary file parameter for writing"
+      },
+      {
+        "module": "typer",
+        "symbol": "typer/_click/termui.py::prompt",
+        "at": "typer/_click/termui.py:78",
+        "what": "asks for a value and validates it"
+      },
+      {
+        "module": "typer",
+        "symbol": "typer/_click/termui.py::confirm",
+        "at": "typer/_click/termui.py:162",
+        "what": "asks a yes or no question"
+      },
+      {
+        "module": "typer",
+        "symbol": "typer/_click/termui.py::progressbar",
+        "at": "typer/_click/termui.py:208",
+        "what": "progress bar over an iterable or a length"
+      },
+      {
+        "module": "typer",
+        "symbol": "typer/_click/termui.py::style",
+        "at": "typer/_click/termui.py:323",
+        "what": "adds ANSI styles to a text"
+      },
+      {
+        "module": "typer",
+        "symbol": "typer/_click/termui.py::secho",
+        "at": "typer/_click/termui.py:381",
+        "what": "prints a styled text"
+      },
+      {
+        "module": "typer",
+        "symbol": "typer/_click/termui.py::getchar",
+        "at": "typer/_click/termui.py:413",
+        "what": "reads one key from the terminal"
+      },
+      {
+        "module": "typer",
+        "symbol": "typer/_click/utils.py::echo",
+        "at": "typer/_click/utils.py:199",
+        "what": "prints a text or bytes to standard output or error"
+      },
+      {
+        "module": "typer",
+        "symbol": "typer/_click/utils.py::get_app_dir",
+        "at": "typer/_click/utils.py:340",
+        "what": "path of the configuration folder of an application on this system"
+      },
+      {
+        "module": "typer",
+        "symbol": "typer/_click/utils.py::format_filename",
+        "at": "typer/_click/utils.py:303",
+        "what": "file name safe to print"
+      },
+      {
+        "module": "typer",
+        "symbol": "typer/_click/utils.py::get_text_stream",
+        "at": "typer/_click/utils.py:287",
+        "what": "standard stream in text mode"
+      },
+      {
+        "module": "typer",
+        "symbol": "typer/_click/utils.py::get_binary_stream",
+        "at": "typer/_click/utils.py:279",
+        "what": "standard stream in binary mode"
+      },
+      {
+        "module": "typer",
+        "symbol": "typer/exceptions.py::Exit",
+        "at": "typer/exceptions.py:21",
+        "what": "raised by a program to end with an exit code"
+      },
+      {
+        "module": "typer",
+        "symbol": "typer/exceptions.py::Abort",
+        "at": "typer/exceptions.py:17",
+        "what": "raised by a program to end with the aborted message and exit code 1"
+      },
+      {
+        "module": "typer",
+        "symbol": "typer/exceptions.py::TyperException",
+        "at": "typer/exceptions.py:1",
+        "what": "base of the errors that are shown to the person without a traceback"
+      },
+      {
+        "module": "typer",
+        "symbol": "typer/_click/exceptions.py::BadParameter",
+        "at": "typer/_click/exceptions.py:75",
+        "what": "raised by a callback or parser to reject the value of a parameter"
+      },
+      {
+        "module": "typer",
+        "at": "typer/__init__.py:5",
+        "what": "get_terminal_size of the Python standard library, exported again"
+      },
+      {
+        "module": "typer",
+        "at": "typer/__init__.py:7",
+        "what": "typer.colors, the names of the terminal colors"
+      },
+      {
+        "module": "typer",
+        "symbol": "typer/testing.py::CliRunner",
+        "at": "typer/testing.py:128",
+        "what": "runs an application in a test with captured input and output"
       }
     ],
     "server": [
@@ -50,19 +531,969 @@
         "name": "Local documentation preview",
         "port": 8008,
         "port_in": "scripts/docs.py:85"
+      },
+      {
+        "module": "typer",
+        "at": "scripts/docs.py:118",
+        "name": "Preview of the built documentation site, on all interfaces",
+        "symbol": "scripts/docs.py::serve",
+        "port": 8008,
+        "port_in": "scripts/docs.py:117"
+      }
+    ],
+    "script": [
+      {
+        "module": "typer",
+        "at": "scripts/docs.py:46",
+        "symbol": "scripts/docs.py::generate_readme",
+        "what": "writes README.md from docs/index.md"
+      },
+      {
+        "module": "typer",
+        "at": "scripts/docs.py:57",
+        "symbol": "scripts/docs.py::verify_readme",
+        "what": "fails when README.md differs from docs/index.md"
+      },
+      {
+        "module": "typer",
+        "at": "scripts/docs.py:74",
+        "symbol": "scripts/docs.py::live",
+        "what": "serves the documentation with live reload"
+      },
+      {
+        "module": "typer",
+        "at": "scripts/docs.py:92",
+        "symbol": "scripts/docs.py::build",
+        "what": "builds the documentation site with Zensical"
+      },
+      {
+        "module": "typer",
+        "at": "scripts/docs.py:102",
+        "symbol": "scripts/docs.py::serve",
+        "what": "serves the built site/ folder"
+      },
+      {
+        "module": "typer",
+        "at": "scripts/docs.py:124",
+        "symbol": "scripts/docs.py::remove_unused_docs_src",
+        "what": "deletes tutorial snippets that no page names"
+      },
+      {
+        "module": "typer",
+        "at": "scripts/prepare_release.py:98",
+        "symbol": "scripts/prepare_release.py::prepare",
+        "what": "writes the next version and dates its release notes"
+      },
+      {
+        "module": "typer",
+        "at": "scripts/prepare_release.py:160",
+        "symbol": "scripts/prepare_release.py::current_version",
+        "what": "prints the version of the package"
+      },
+      {
+        "module": "typer",
+        "at": "scripts/prepare_release.py:177",
+        "symbol": "scripts/prepare_release.py::release_notes",
+        "what": "prints the notes of the current version"
+      },
+      {
+        "module": "typer",
+        "at": "scripts/add_latest_release_date.py:11",
+        "symbol": "scripts/add_latest_release_date.py::main",
+        "what": "adds the date to the latest release title"
+      },
+      {
+        "module": "typer",
+        "at": "scripts/deploy_docs_status.py:26",
+        "symbol": "scripts/deploy_docs_status.py::main",
+        "what": "writes the deploy status and the preview comment on the pull request"
+      },
+      {
+        "module": "typer",
+        "at": "scripts/test.sh:13",
+        "what": "runs pytest in parallel with coverage"
+      },
+      {
+        "module": "typer",
+        "at": "scripts/test-cov-html.sh:6",
+        "what": "runs the tests and writes the HTML coverage report"
+      },
+      {
+        "module": "typer",
+        "at": "scripts/test-files.sh:7",
+        "what": "fails when a page of docs/ shows a tutorial command left as copied (Usage: tutorial or python tutorial)"
+      },
+      {
+        "module": "typer",
+        "at": "scripts/lint.sh:6",
+        "what": "type checks and lints"
+      },
+      {
+        "module": "typer",
+        "at": "scripts/format.sh:5",
+        "what": "fixes and formats the code"
+      },
+      {
+        "module": "typer",
+        "at": "scripts/get-pwsh-activate.sh:1",
+        "what": "downloads the PowerShell activation script of a virtual environment"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "typer",
+        "what": "weekly run of the test matrix",
+        "at": ".github/workflows/test.yml:10",
+        "cron": "0 0 * * 1"
+      },
+      {
+        "module": "typer",
+        "what": "tests on the main branch of CPython",
+        "at": ".github/workflows/test-cpython-nightly.yml:5",
+        "cron": "0 0 * * *"
+      },
+      {
+        "module": "typer",
+        "what": "issue manager over the labelled issues and pull requests",
+        "at": ".github/workflows/issue-manager.yml:5",
+        "cron": "13 21 * * *"
+      },
+      {
+        "module": "typer",
+        "what": "update of the pre-commit hook versions",
+        "at": ".github/workflows/bump-pre-commit-hooks.yml:5",
+        "cron": "0 12 1 * *"
+      },
+      {
+        "module": "typer",
+        "what": "Dependabot updates of GitHub Actions",
+        "at": ".github/dependabot.yml:7",
+        "every": "monthly"
+      },
+      {
+        "module": "typer",
+        "what": "Dependabot updates of Python packages",
+        "at": ".github/dependabot.yml:24",
+        "every": "monthly"
+      },
+      {
+        "module": "typer",
+        "what": "Dependabot updates of the Docker image",
+        "at": ".github/dependabot.yml:37",
+        "every": "monthly"
+      },
+      {
+        "module": "typer",
+        "what": "Dependabot updates of the Compose file",
+        "at": ".github/dependabot.yml:49",
+        "every": "monthly"
+      }
+    ],
+    "event": [
+      {
+        "module": "typer",
+        "what": "pull request or new issue: adds it to the organization project",
+        "at": ".github/workflows/add-to-project.yml:3"
+      },
+      {
+        "module": "typer",
+        "what": "push to master or pull request: builds the site when the documentation changed",
+        "at": ".github/workflows/build-docs.yml:2"
+      },
+      {
+        "module": "typer",
+        "what": "manual start: updates the hook versions",
+        "at": ".github/workflows/bump-pre-commit-hooks.yml:3"
+      },
+      {
+        "module": "typer",
+        "what": "push or updated pull request: labels pull requests with merge conflicts",
+        "at": ".github/workflows/conflict.yml:2"
+      },
+      {
+        "module": "typer",
+        "what": "merged pull request with the release label: creates the draft GitHub release",
+        "at": ".github/workflows/create-draft-release.yml:3"
+      },
+      {
+        "module": "typer",
+        "what": "end of Build Docs: deploys the site to Cloudflare Pages and reports on the pull request",
+        "at": ".github/workflows/deploy-docs.yml:2"
+      },
+      {
+        "module": "typer",
+        "what": "pull request that changes the dependency files: closes it when its author is outside the organization",
+        "at": ".github/workflows/guard-dependencies.yml:3"
+      },
+      {
+        "module": "typer",
+        "what": "issue comment, label on an issue or pull request, or manual start: runs the issue-manager action",
+        "at": ".github/workflows/issue-manager.yml:3"
+      },
+      {
+        "module": "typer",
+        "what": "pull request: runs the hooks and pushes the format fixes",
+        "at": ".github/workflows/pre-commit.yml:3"
+      },
+      {
+        "module": "typer",
+        "what": "manual start with a bump: opens the release pull request",
+        "at": ".github/workflows/prepare-release.yml:3"
+      },
+      {
+        "module": "typer",
+        "what": "published GitHub release: builds the distributions and uploads them to PyPI",
+        "at": ".github/workflows/publish.yml:3"
+      },
+      {
+        "module": "typer",
+        "what": "end of Test: publishes the HTML coverage report",
+        "at": ".github/workflows/smokeshow.yml:3"
+      },
+      {
+        "module": "typer",
+        "what": "manual start: tests on the main branch of CPython",
+        "at": ".github/workflows/test-cpython-nightly.yml:3"
+      },
+      {
+        "module": "typer",
+        "what": "push to master or pull request: tests the source distribution and builds the wheel from it",
+        "at": ".github/workflows/test-redistribute.yml:3"
+      },
+      {
+        "module": "typer",
+        "what": "push to master or pull request: tests on the system and Python matrix, then the total coverage",
+        "at": ".github/workflows/test.yml:3"
+      },
+      {
+        "module": "typer",
+        "what": "push to master, pull request or manual start: security scan of the workflows",
+        "at": ".github/workflows/zizmor.yml:3"
       }
     ],
     "test": [
       {
         "module": "typer",
+        "at": "tests/test_ambiguous_params.py:17",
+        "symbol": "tests/test_ambiguous_params.py::test_split_annotations_from_typer_annotations_simple",
+        "runner": "pytest",
+        "tests_in_file": 10
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_annotated.py:12",
+        "symbol": "tests/test_annotated.py::test_annotated_argument_with_default",
+        "runner": "pytest",
+        "tests_in_file": 6
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_atomic_file.py:10",
+        "symbol": "tests/test_atomic_file.py::test_atomic_write",
+        "runner": "pytest",
+        "tests_in_file": 4
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_callback_warning.py:8",
+        "symbol": "tests/test_callback_warning.py::test_warns_when_callback_is_not_supported",
+        "runner": "pytest",
+        "tests_in_file": 2
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_cli/test_app_other_name.py:5",
+        "symbol": "tests/test_cli/test_app_other_name.py::test_script_help",
+        "runner": "pytest",
+        "tests_in_file": 2
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_cli/test_completion_run.py:6",
+        "symbol": "tests/test_cli/test_completion_run.py::test_script_completion_run",
+        "runner": "pytest",
+        "tests_in_file": 1
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_cli/test_doc.py:7",
+        "symbol": "tests/test_cli/test_doc.py::test_doc",
+        "runner": "pytest",
+        "tests_in_file": 8
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_cli/test_empty_script.py:5",
+        "symbol": "tests/test_cli/test_empty_script.py::test_script_help",
+        "runner": "pytest",
+        "tests_in_file": 1
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_cli/test_extending_app.py:5",
+        "symbol": "tests/test_cli/test_extending_app.py::test_script_help",
+        "runner": "pytest",
+        "tests_in_file": 6
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_cli/test_extending_empty_app.py:5",
+        "symbol": "tests/test_cli/test_extending_empty_app.py::test_script_help",
+        "runner": "pytest",
+        "tests_in_file": 3
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_cli/test_func_other_name.py:5",
+        "symbol": "tests/test_cli/test_func_other_name.py::test_script",
+        "runner": "pytest",
+        "tests_in_file": 1
+      },
+      {
+        "module": "typer",
         "at": "tests/test_cli/test_help.py:10",
-        "symbol": "tests/test_cli/test_help.py::test_script_help"
+        "symbol": "tests/test_cli/test_help.py::test_script_help",
+        "runner": "pytest",
+        "tests_in_file": 8
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_cli/test_multi_app.py:5",
+        "symbol": "tests/test_cli/test_multi_app.py::test_script_help",
+        "runner": "pytest",
+        "tests_in_file": 6
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_cli/test_multi_app_cli.py:5",
+        "symbol": "tests/test_cli/test_multi_app_cli.py::test_script_help",
+        "runner": "pytest",
+        "tests_in_file": 5
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_cli/test_multi_app_sub.py:5",
+        "symbol": "tests/test_cli/test_multi_app_sub.py::test_script_help",
+        "runner": "pytest",
+        "tests_in_file": 2
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_cli/test_multi_func.py:5",
+        "symbol": "tests/test_cli/test_multi_func.py::test_help",
+        "runner": "pytest",
+        "tests_in_file": 5
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_cli/test_not_python.py:5",
+        "symbol": "tests/test_cli/test_not_python.py::test_not_python",
+        "runner": "pytest",
+        "tests_in_file": 1
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_cli/test_parser.py:10",
+        "symbol": "tests/test_cli/test_parser.py::test_double_dash",
+        "runner": "pytest",
+        "tests_in_file": 3
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_cli/test_program_name.py:4",
+        "symbol": "tests/test_cli/test_program_name.py::test_detect_program_name_submodule_path",
+        "runner": "pytest",
+        "tests_in_file": 1
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_cli/test_sub.py:5",
+        "symbol": "tests/test_cli/test_sub.py::test_script_hello",
+        "runner": "pytest",
+        "tests_in_file": 7
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_cli/test_sub_completion.py:6",
+        "symbol": "tests/test_cli/test_sub_completion.py::test_script_completion_run",
+        "runner": "pytest",
+        "tests_in_file": 1
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_cli/test_sub_help.py:5",
+        "symbol": "tests/test_cli/test_sub_help.py::test_script_help",
+        "runner": "pytest",
+        "tests_in_file": 1
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_cli/test_version.py:5",
+        "symbol": "tests/test_cli/test_version.py::test_script_help",
+        "runner": "pytest",
+        "tests_in_file": 1
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_coercion.py:12",
+        "symbol": "tests/test_coercion.py::test_coercion",
+        "runner": "pytest",
+        "tests_in_file": 13
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_completion/test_completion.py:16",
+        "symbol": "tests/test_completion/test_completion.py::test_show_completion",
+        "runner": "pytest",
+        "tests_in_file": 12
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_completion/test_completion_choice.py:8",
+        "symbol": "tests/test_completion/test_completion_choice.py::test_script",
+        "runner": "pytest",
+        "tests_in_file": 2
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_completion/test_completion_choice_no_case.py:8",
+        "symbol": "tests/test_completion/test_completion_choice_no_case.py::test_script",
+        "runner": "pytest",
+        "tests_in_file": 2
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_completion/test_completion_complete.py:24",
+        "symbol": "tests/test_completion/test_completion_complete.py::test_completion_complete_subcommand_bash",
+        "runner": "pytest",
+        "tests_in_file": 10
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_completion/test_completion_complete_no_help.py:8",
+        "symbol": "tests/test_completion/test_completion_complete_no_help.py::test_completion_complete_subcommand_zsh",
+        "runner": "pytest",
+        "tests_in_file": 4
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_completion/test_completion_complete_rich.py:8",
+        "symbol": "tests/test_completion/test_completion_complete_rich.py::test_script",
+        "runner": "pytest",
+        "tests_in_file": 6
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_completion/test_completion_file.py:8",
+        "symbol": "tests/test_completion/test_completion_file.py::test_script",
+        "runner": "pytest",
+        "tests_in_file": 2
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_completion/test_completion_install.py:19",
+        "symbol": "tests/test_completion/test_completion_install.py::test_completion_install_no_shell",
+        "runner": "pytest",
+        "tests_in_file": 5
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_completion/test_completion_option_colon.py:8",
+        "symbol": "tests/test_completion/test_completion_option_colon.py::test_script",
+        "runner": "pytest",
+        "tests_in_file": 18
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_completion/test_completion_path.py:8",
+        "symbol": "tests/test_completion/test_completion_path.py::test_script",
+        "runner": "pytest",
+        "tests_in_file": 2
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_completion/test_completion_show.py:16",
+        "symbol": "tests/test_completion/test_completion_show.py::test_completion_show_no_shell",
+        "runner": "pytest",
+        "tests_in_file": 7
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_completion/test_sanitization.py:33",
+        "symbol": "tests/test_completion/test_sanitization.py::test_sanitize_help_text",
+        "runner": "pytest",
+        "tests_in_file": 1
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_core.py:14",
+        "symbol": "tests/test_core.py::test_parameter_metavar",
+        "runner": "pytest",
+        "tests_in_file": 25
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_deprecation.py:8",
+        "symbol": "tests/test_deprecation.py::test_deprecation",
+        "runner": "pytest",
+        "tests_in_file": 1
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_docs_cleanup.py:46",
+        "symbol": "tests/test_docs_cleanup.py::test_keep_file_variants",
+        "runner": "pytest",
+        "tests_in_file": 2
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_exit_errors.py:10",
+        "symbol": "tests/test_exit_errors.py::test_eoferror",
+        "runner": "pytest",
+        "tests_in_file": 4
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_future_annotations.py:11",
+        "symbol": "tests/test_future_annotations.py::test_annotated",
+        "runner": "pytest",
+        "tests_in_file": 1
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_hidden.py:19",
+        "symbol": "tests/test_hidden.py::test_hidden_option",
+        "runner": "pytest",
+        "tests_in_file": 3
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_launch.py:21",
+        "symbol": "tests/test_launch.py::test_launch_url_unix",
+        "runner": "pytest",
+        "tests_in_file": 10
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_others.py:23",
+        "symbol": "tests/test_others.py::test_help_from_info",
+        "runner": "pytest",
+        "tests_in_file": 28
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_param_meta_empty.py:7",
+        "symbol": "tests/test_param_meta_empty.py::test_default_with_class_with_custom_eq",
+        "runner": "pytest",
+        "tests_in_file": 1
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_prepare_release.py:27",
+        "symbol": "tests/test_prepare_release.py::test_bump_version",
+        "runner": "pytest",
+        "tests_in_file": 14
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_prog_name.py:6",
+        "symbol": "tests/test_prog_name.py::test_custom_prog_name",
+        "runner": "pytest",
+        "tests_in_file": 1
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_progress_bar.py:36",
+        "symbol": "tests/test_progress_bar.py::test_progressbar",
+        "runner": "pytest",
+        "tests_in_file": 9
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_rich_import.py:8",
+        "symbol": "tests/test_rich_import.py::test_rich_not_imported_unnecessary",
+        "runner": "pytest",
+        "tests_in_file": 1
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_rich_markup_mode.py:14",
+        "symbol": "tests/test_rich_markup_mode.py::test_rich_markup_mode_none",
+        "runner": "pytest",
+        "tests_in_file": 10
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_rich_utils.py:13",
+        "symbol": "tests/test_rich_utils.py::test_rich_utils_click_rewrapp",
+        "runner": "pytest",
+        "tests_in_file": 11
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_suggest_commands.py:7",
+        "symbol": "tests/test_suggest_commands.py::test_typo_suggestion_enabled",
+        "runner": "pytest",
+        "tests_in_file": 5
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_terminal_control_characters.py:75",
+        "symbol": "tests/test_terminal_control_characters.py::test_error_values",
+        "runner": "pytest",
+        "tests_in_file": 4
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_termui.py:19",
+        "symbol": "tests/test_termui.py::test_raw_terminal",
+        "runner": "pytest",
+        "tests_in_file": 24
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_tracebacks.py:7",
+        "symbol": "tests/test_tracebacks.py::test_traceback_no_rich",
+        "runner": "pytest",
+        "tests_in_file": 5
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_type_conversion.py:20",
+        "symbol": "tests/test_type_conversion.py::test_optional",
+        "runner": "pytest",
+        "tests_in_file": 30
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_types.py:61",
+        "symbol": "tests/test_types.py::test_enum_choice",
+        "runner": "pytest",
+        "tests_in_file": 7
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_types_file.py:71",
+        "symbol": "tests/test_types_file.py::test_text_stdin_dash",
+        "runner": "pytest",
+        "tests_in_file": 25
+      },
+      {
+        "module": "typer",
+        "at": "tests/test_win_console.py:51",
+        "symbol": "tests/test_win_console.py::test_winconsole_stdin",
+        "runner": "pytest",
+        "tests_in_file": 10
       }
     ]
   },
   "routes": [],
-  "external_calls": [],
-  "stores": {},
+  "external_calls": [
+    {
+      "caller": "scripts/deploy_docs_status.py:34",
+      "to": "github",
+      "what": "lists the pull requests and finds the one whose head commit was deployed"
+    },
+    {
+      "caller": "scripts/deploy_docs_status.py:43",
+      "to": "github",
+      "what": "creates the pending commit status of the documentation deploy"
+    },
+    {
+      "caller": "scripts/deploy_docs_status.py:52",
+      "to": "github",
+      "what": "creates the error commit status when a deploy step fails"
+    },
+    {
+      "caller": "scripts/deploy_docs_status.py:62",
+      "to": "github",
+      "what": "creates the success commit status that says the documentation did not change, when nothing was deployed"
+    },
+    {
+      "caller": "scripts/deploy_docs_status.py:71",
+      "to": "github",
+      "what": "creates the success commit status with the link to the run"
+    },
+    {
+      "caller": "scripts/deploy_docs_status.py:118",
+      "to": "github",
+      "what": "updates the preview comment already on the pull request"
+    },
+    {
+      "caller": "scripts/deploy_docs_status.py:121",
+      "to": "github",
+      "what": "adds the preview comment with the links of the changed pages"
+    },
+    {
+      "caller": ".github/workflows/create-draft-release.yml:50",
+      "to": "github",
+      "what": "gh release create --draft with the notes of the merged version"
+    },
+    {
+      "caller": ".github/workflows/prepare-release.yml:75",
+      "to": "github",
+      "what": "opens the release pull request"
+    },
+    {
+      "caller": ".github/workflows/bump-pre-commit-hooks.yml:61",
+      "to": "github",
+      "what": "opens the pull request with the new hook versions"
+    },
+    {
+      "caller": ".github/workflows/guard-dependencies.yml:35",
+      "to": "github",
+      "what": "comments on a pull request of an outside author that changes the dependency files"
+    },
+    {
+      "caller": ".github/workflows/guard-dependencies.yml:42",
+      "to": "github",
+      "what": "closes that pull request"
+    },
+    {
+      "caller": ".github/workflows/pre-commit.yml:83",
+      "to": "github",
+      "what": "pushes the automatic format commit to the pull request branch"
+    },
+    {
+      "caller": ".github/workflows/issue-manager.yml:32",
+      "to": "github",
+      "what": "the issue-manager action reads and updates labelled issues and pull requests"
+    },
+    {
+      "caller": ".github/workflows/conflict.yml:18",
+      "to": "github",
+      "what": "labels and comments pull requests with merge conflicts"
+    },
+    {
+      "caller": ".github/workflows/add-to-project.yml:18",
+      "to": "github",
+      "what": "adds new issues and pull requests to the organization project"
+    },
+    {
+      "caller": ".github/workflows/zizmor.yml:25",
+      "to": "github",
+      "what": "the zizmor action uploads its findings to code scanning"
+    },
+    {
+      "caller": ".github/workflows/test-cpython-nightly.yml:26",
+      "to": "github",
+      "what": "checks out the main branch of python/cpython"
+    },
+    {
+      "caller": "scripts/get-pwsh-activate.sh:1",
+      "to": "github",
+      "what": "downloads Activate.ps1 from the CPython repository"
+    },
+    {
+      "caller": "scripts/docker/Dockerfile:16",
+      "to": "github",
+      "what": "downloads the PowerShell package from its GitHub release"
+    },
+    {
+      "caller": ".github/workflows/test.yml:65",
+      "to": "pypi",
+      "what": "uv sync downloads the packages of the tests group"
+    },
+    {
+      "caller": ".github/workflows/build-docs.yml:67",
+      "to": "pypi",
+      "what": "uv sync --locked downloads the packages of the docs group"
+    },
+    {
+      "caller": ".github/workflows/test.yml:110",
+      "to": "pypi",
+      "what": "uv sync --locked downloads the packages of the tests group for the coverage job"
+    },
+    {
+      "caller": ".github/workflows/test-cpython-nightly.yml:44",
+      "to": "pypi",
+      "what": "uv sync --locked downloads the packages of the tests group for the CPython just built"
+    },
+    {
+      "caller": ".github/workflows/pre-commit.yml:53",
+      "to": "pypi",
+      "what": "uv sync --locked downloads the packages of the dev group"
+    },
+    {
+      "caller": ".github/workflows/deploy-docs.yml:38",
+      "to": "pypi",
+      "what": "uv sync --locked downloads the packages of the github-actions group"
+    },
+    {
+      "caller": ".github/workflows/smokeshow.yml:36",
+      "to": "pypi",
+      "what": "uv sync --locked downloads the packages of the github-actions group"
+    },
+    {
+      "caller": ".github/workflows/test-redistribute.yml:30",
+      "to": "pypi",
+      "what": "pip install downloads the build front end"
+    },
+    {
+      "caller": ".github/workflows/test-redistribute.yml:40",
+      "to": "pypi",
+      "what": "pip install downloads the packages of the tests group"
+    },
+    {
+      "caller": ".github/workflows/publish.yml:37",
+      "to": "pypi",
+      "what": "uv publish uploads the wheel and the source distribution with an OIDC identity"
+    },
+    {
+      "caller": ".github/workflows/deploy-docs.yml:68",
+      "to": "cloudflare.pages",
+      "what": "wrangler pages deploy uploads the built site"
+    },
+    {
+      "caller": ".github/workflows/smokeshow.yml:43",
+      "to": "Smokeshow",
+      "what": "uploads the HTML coverage report"
+    },
+    {
+      "caller": ".github/workflows/pre-commit.yml:85",
+      "to": "pre-commit.ci lite",
+      "what": "hands over the automatic format changes of a pull request from a fork"
+    },
+    {
+      "caller": "scripts/docker/Dockerfile:1",
+      "to": "docker-hub",
+      "what": "pulls the python image"
+    },
+    {
+      "caller": "scripts/docker/Dockerfile:20",
+      "to": "GitHub Container Registry",
+      "what": "copies the uv binary from the uv image"
+    },
+    {
+      "caller": "scripts/docker/Dockerfile:5",
+      "to": "openSUSE Build Service",
+      "what": "downloads the key of the fish package repository"
+    },
+    {
+      "caller": "docs/css/custom.css:2",
+      "to": "jsdelivr",
+      "what": "the reader's browser loads the Fira Code font"
+    },
+    {
+      "caller": "docs/css/custom.css:4",
+      "to": "googlefonts",
+      "what": "the reader's browser loads the Noto Color Emoji font"
+    }
+  ],
+  "stores": {
+    "file/shell completion scripts": {
+      "node_type": "filesystem",
+      "kind": "completion script of each program in the folder that its shell reads: .bash_completions, .zfunc, fish completions",
+      "writes": [
+        "typer/_completion_shared.py:118",
+        "typer/_completion_shared.py:146",
+        "typer/_completion_shared.py:157"
+      ],
+      "reads": []
+    },
+    "file/shell startup files": {
+      "node_type": "filesystem",
+      "kind": ".bashrc, .zshrc and the PowerShell profile, which get the lines that load the completion script",
+      "writes": [
+        "typer/_completion_shared.py:112",
+        "typer/_completion_shared.py:139",
+        "typer/_completion_shared.py:200"
+      ],
+      "reads": [
+        "typer/_completion_shared.py:106",
+        "typer/_completion_shared.py:128"
+      ]
+    },
+    "file/user program": {
+      "node_type": "filesystem",
+      "kind": "Python file or module chosen on the typer command line",
+      "writes": [],
+      "reads": [
+        "typer/cli.py:135"
+      ]
+    },
+    "file/generated Markdown": {
+      "node_type": "filesystem",
+      "kind": "Markdown reference of a CLI, at the path given to --output",
+      "writes": [
+        "typer/cli.py:310"
+      ],
+      "reads": []
+    },
+    "file/command file parameters": {
+      "node_type": "filesystem",
+      "kind": "files opened for parameters of a file type, with an atomic replacement when asked",
+      "writes": [
+        "typer/_click/_compat.py:419",
+        "typer/_param_types.py::_open_cli_file"
+      ],
+      "reads": [
+        "typer/_param_types.py::_open_cli_file"
+      ]
+    },
+    "file/documentation site": {
+      "node_type": "filesystem",
+      "kind": "static site built by Zensical in site/",
+      "writes": [
+        "scripts/docs.py:97"
+      ],
+      "reads": [
+        "scripts/docs.py:118",
+        ".github/workflows/deploy-docs.yml:68"
+      ]
+    },
+    "file/README": {
+      "node_type": "filesystem",
+      "kind": "README.md generated from docs/index.md",
+      "writes": [
+        "scripts/docs.py:53"
+      ],
+      "reads": [
+        "scripts/docs.py:64"
+      ]
+    },
+    "file/version file": {
+      "node_type": "filesystem",
+      "kind": "typer/__init__.py, which holds the version of the package",
+      "declared_in": [
+        ".github/workflows/prepare-release.yml:29"
+      ],
+      "writes": [
+        "scripts/prepare_release.py:147"
+      ],
+      "reads": [
+        "scripts/prepare_release.py:141",
+        "scripts/prepare_release.py:201"
+      ]
+    },
+    "file/release notes": {
+      "node_type": "filesystem",
+      "kind": "docs/release-notes.md",
+      "declared_in": [
+        ".github/workflows/prepare-release.yml:30"
+      ],
+      "writes": [
+        "scripts/prepare_release.py:150",
+        "scripts/add_latest_release_date.py:31"
+      ],
+      "reads": [
+        "scripts/prepare_release.py:142",
+        "scripts/prepare_release.py:203"
+      ]
+    },
+    "file/coverage data": {
+      "node_type": "filesystem",
+      "kind": "coverage data files per system and Python version, and the HTML report in htmlcov/",
+      "writes": [
+        "scripts/test.sh:13",
+        ".github/workflows/test.yml:113"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:112",
+        ".github/workflows/smokeshow.yml:43"
+      ]
+    }
+  },
   "config": [
     {
       "name": "Docs live-reload endpoint",
@@ -71,12 +1502,666 @@
     {
       "name": "Test terminal width",
       "at": "scripts/test.sh:7"
+    },
+    {
+      "key": "TERMINAL_WIDTH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env:4",
+        "scripts/test.sh:7"
+      ],
+      "reads": [
+        "typer/rich_utils.py:71"
+      ],
+      "note": "width of the help and error panels"
+    },
+    {
+      "key": "_TYPER_FORCE_DISABLE_TERMINAL",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/test.sh:9"
+      ],
+      "reads": [
+        "typer/rich_utils.py:76"
+      ],
+      "note": "turns the terminal output of Rich off, for the tests"
+    },
+    {
+      "key": "GITHUB_ACTIONS",
+      "kind": "environment variable",
+      "declared_in": [
+        "typer/rich_utils.py:79"
+      ],
+      "reads": [
+        "typer/rich_utils.py:79"
+      ],
+      "note": "set by the runner; forces the terminal output of Rich"
+    },
+    {
+      "key": "FORCE_COLOR",
+      "kind": "environment variable",
+      "declared_in": [
+        "typer/rich_utils.py:79"
+      ],
+      "reads": [
+        "typer/rich_utils.py:79"
+      ],
+      "note": "forces the terminal output of Rich"
+    },
+    {
+      "key": "PY_COLORS",
+      "kind": "environment variable",
+      "declared_in": [
+        "typer/rich_utils.py:79"
+      ],
+      "reads": [
+        "typer/rich_utils.py:79"
+      ],
+      "note": "forces the terminal output of Rich"
+    },
+    {
+      "key": "TYPER_USE_RICH",
+      "kind": "environment variable",
+      "declared_in": [
+        "typer/core.py:35"
+      ],
+      "reads": [
+        "typer/core.py:35"
+      ],
+      "note": "false turns the Rich help, errors and tracebacks off"
+    },
+    {
+      "key": "TYPER_STANDARD_TRACEBACK",
+      "kind": "environment variable",
+      "declared_in": [
+        "typer/main.py:57"
+      ],
+      "reads": [
+        "typer/main.py:57"
+      ],
+      "note": "keeps the standard Python traceback"
+    },
+    {
+      "key": "_<PROGRAM>_COMPLETE",
+      "kind": "environment variable",
+      "declared_in": [
+        "typer/core.py:998"
+      ],
+      "reads": [
+        "typer/core.py:1000"
+      ],
+      "note": "shell and instruction of a completion request, set by the installed completion script"
+    },
+    {
+      "key": "_TYPER_COMPLETE_ARGS",
+      "kind": "environment variable",
+      "declared_in": [
+        "typer/_completion_classes.py:110"
+      ],
+      "reads": [
+        "typer/_completion_classes.py:110",
+        "typer/_completion_classes.py:161",
+        "typer/_completion_classes.py:214"
+      ],
+      "note": "command line to complete, for zsh, fish and PowerShell"
+    },
+    {
+      "key": "_TYPER_COMPLETE_FISH_ACTION",
+      "kind": "environment variable",
+      "declared_in": [
+        "typer/_completion_classes.py:185"
+      ],
+      "reads": [
+        "typer/_completion_classes.py:185"
+      ],
+      "note": "tells the fish completion whether to list items or only say that there are some"
+    },
+    {
+      "key": "_TYPER_COMPLETE_WORD_TO_COMPLETE",
+      "kind": "environment variable",
+      "declared_in": [
+        "typer/_completion_classes.py:215"
+      ],
+      "reads": [
+        "typer/_completion_classes.py:215"
+      ],
+      "note": "word under the cursor in PowerShell"
+    },
+    {
+      "key": "COMP_WORDS",
+      "kind": "environment variable",
+      "declared_in": [
+        "typer/_completion_classes.py:40"
+      ],
+      "reads": [
+        "typer/_completion_classes.py:40"
+      ],
+      "note": "command line to complete in Bash"
+    },
+    {
+      "key": "_TYPER_COMPLETE_TEST_DISABLE_SHELL_DETECTION",
+      "kind": "environment variable",
+      "declared_in": [
+        "typer/completion.py:19"
+      ],
+      "reads": [
+        "typer/completion.py:19",
+        "typer/completion.py:49",
+        "typer/_completion_shared.py:213"
+      ],
+      "note": "turns the detection of the shell off, for the tests"
+    },
+    {
+      "key": "PYDANTIC_DISABLE_PLUGINS",
+      "kind": "environment variable",
+      "declared_in": [
+        "typer/_adapters.py:51"
+      ],
+      "reads": [
+        "typer/_adapters.py:51"
+      ],
+      "note": "set while the validators of the parameters are built and put back afterwards"
+    },
+    {
+      "key": "XDG_CONFIG_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "typer/_click/utils.py:373"
+      ],
+      "reads": [
+        "typer/_click/utils.py:373"
+      ],
+      "note": "base of the application folder on Linux"
+    },
+    {
+      "key": "LOCALAPPDATA",
+      "kind": "environment variable",
+      "declared_in": [
+        "typer/_click/utils.py:361"
+      ],
+      "reads": [
+        "typer/_click/utils.py:362"
+      ],
+      "note": "base of the application folder on Windows without a roaming profile"
+    },
+    {
+      "key": "LINENUMS",
+      "kind": "environment variable",
+      "declared_in": [
+        "mkdocs.env.yml:5",
+        "scripts/docs.py:88"
+      ],
+      "reads": [
+        "mkdocs.env.yml:5"
+      ],
+      "note": "line numbers in the code blocks of the site, on in the live preview"
+    },
+    {
+      "key": "PREPARE_RELEASE_BUMP",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/prepare-release.yml:49"
+      ],
+      "reads": [
+        "scripts/prepare_release.py:102"
+      ],
+      "note": "part of the version to raise"
+    },
+    {
+      "key": "PREPARE_RELEASE_VERSION_FILE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/prepare-release.yml:29",
+        ".github/workflows/create-draft-release.yml:18"
+      ],
+      "reads": [
+        "scripts/prepare_release.py:109",
+        "scripts/prepare_release.py:164",
+        "scripts/prepare_release.py:181"
+      ],
+      "note": "file with the version"
+    },
+    {
+      "key": "PREPARE_RELEASE_RELEASE_NOTES_FILE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/prepare-release.yml:30",
+        ".github/workflows/create-draft-release.yml:19"
+      ],
+      "reads": [
+        "scripts/prepare_release.py:121",
+        "scripts/prepare_release.py:192"
+      ],
+      "note": "release notes file"
+    },
+    {
+      "key": "PREPARE_RELEASE_DATE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/prepare-release.yml:50"
+      ],
+      "reads": [
+        "scripts/prepare_release.py:134"
+      ],
+      "note": "date of the release, today when empty"
+    },
+    {
+      "key": "DEPLOY_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/deploy-docs.yml:81"
+      ],
+      "reads": [
+        "scripts/deploy_docs_status.py:15"
+      ],
+      "note": "address of the deployed preview"
+    },
+    {
+      "key": "COMMIT_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/deploy-docs.yml:43"
+      ],
+      "reads": [
+        "scripts/deploy_docs_status.py:16"
+      ],
+      "note": "commit whose documentation is deployed"
+    },
+    {
+      "key": "RUN_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/deploy-docs.yml:44"
+      ],
+      "reads": [
+        "scripts/deploy_docs_status.py:17"
+      ],
+      "note": "workflow run linked by the commit status"
+    },
+    {
+      "key": "STATE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/deploy-docs.yml:45"
+      ],
+      "reads": [
+        "scripts/deploy_docs_status.py:18"
+      ],
+      "note": "phase of the deploy to report"
+    },
+    {
+      "key": "UV_PYTHON",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:42"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:42"
+      ],
+      "note": "Python version of a matrix job, read by uv"
+    },
+    {
+      "key": "UV_RESOLUTION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:43"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:43"
+      ],
+      "note": "highest or lowest-direct resolution of a matrix job, read by uv"
+    },
+    {
+      "key": "COVERAGE_FILE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:71"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:71"
+      ],
+      "note": "coverage data file of a matrix job, read by coverage"
+    },
+    {
+      "key": "_TYPER_STANDARD_TRACEBACK",
+      "kind": "environment variable",
+      "declared_in": [
+        "typer/main.py:57"
+      ],
+      "reads": [
+        "typer/main.py:57"
+      ],
+      "note": "older name of TYPER_STANDARD_TRACEBACK"
+    },
+    {
+      "key": "COMP_CWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "typer/_completion_shared.py:26"
+      ],
+      "reads": [
+        "typer/_completion_classes.py:41"
+      ],
+      "note": "position of the word to complete in Bash"
+    },
+    {
+      "key": "APPDATA",
+      "kind": "environment variable",
+      "declared_in": [
+        "typer/_click/utils.py:361"
+      ],
+      "reads": [
+        "typer/_click/utils.py:362"
+      ],
+      "note": "base of the application folder on Windows for a roaming profile"
+    },
+    {
+      "key": "_TYPER_RUN_INSTALL_COMPLETION_TESTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/test.sh:11"
+      ],
+      "reads": [
+        "tests/utils.py:31"
+      ],
+      "note": "allows the tests that install the shell completion"
+    },
+    {
+      "key": "CONTEXT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:72",
+        ".github/workflows/test-cpython-nightly.yml:53"
+      ],
+      "reads": [
+        "pyproject.toml:127"
+      ],
+      "note": "static context of the coverage data"
+    },
+    {
+      "key": "UV_NO_SYNC",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/test.yml:15",
+        ".github/workflows/test-cpython-nightly.yml:11"
+      ],
+      "reads": [
+        ".github/workflows/test.yml:69",
+        ".github/workflows/test-cpython-nightly.yml:50"
+      ],
+      "note": "read by uv run, which then leaves the environment as the install step made it"
+    },
+    {
+      "key": "UV_SYSTEM_PYTHON",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/docker/Dockerfile:22"
+      ],
+      "reads": [
+        "scripts/docker/Dockerfile:28"
+      ],
+      "note": "read by uv, which installs into the system Python of the image"
+    },
+    {
+      "key": "DYLD_FALLBACK_LIBRARY_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/docs.py:23"
+      ],
+      "reads": [
+        "scripts/docs.py:88",
+        "scripts/docs.py:97",
+        "scripts/docs.py:23"
+      ],
+      "note": "passed to Zensical, for the Cairo library of Homebrew on macOS"
+    },
+    {
+      "key": "AWESOME_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs_src/arguments/envvar/tutorial001.py:9"
+      ],
+      "reads": [
+        "docs_src/arguments/envvar/tutorial001.py:9",
+        "docs_src/arguments/envvar/tutorial002.py:10",
+        "docs_src/arguments/envvar/tutorial003.py:11"
+      ],
+      "note": "name argument of the tutorial on environment variables; GOD_NAME is the second choice of tutorial002.py"
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/deploy_docs_status.py:13"
+      ],
+      "reads": [
+        "scripts/deploy_docs_status.py:13"
+      ],
+      "note": "set by the runner; repository of the pull request"
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/deploy-docs.yml:42",
+        ".github/workflows/deploy-docs.yml:73",
+        ".github/workflows/deploy-docs.yml:80"
+      ],
+      "reads": [
+        "scripts/deploy_docs_status.py:14",
+        ".github/workflows/deploy-docs.yml:55",
+        ".github/workflows/smokeshow.yml:41",
+        ".github/workflows/conflict.yml:21",
+        ".github/workflows/issue-manager.yml:34"
+      ],
+      "note": "credential of the workflow run for the GitHub API"
+    },
+    {
+      "key": "CLOUDFLARE_API_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/deploy-docs.yml:66"
+      ],
+      "reads": [
+        ".github/workflows/deploy-docs.yml:66"
+      ],
+      "note": "repository secret given to the wrangler action"
+    },
+    {
+      "key": "CLOUDFLARE_ACCOUNT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/deploy-docs.yml:67"
+      ],
+      "reads": [
+        ".github/workflows/deploy-docs.yml:67"
+      ],
+      "note": "repository secret given to the wrangler action"
+    },
+    {
+      "key": "SMOKESHOW_AUTH_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/smokeshow.yml:50"
+      ],
+      "reads": [
+        ".github/workflows/smokeshow.yml:43",
+        ".github/workflows/smokeshow.yml:50"
+      ],
+      "note": "repository secret read by the smokeshow command"
+    },
+    {
+      "key": "PROJECTS_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/add-to-project.yml:21"
+      ],
+      "reads": [
+        ".github/workflows/add-to-project.yml:21"
+      ],
+      "note": "repository secret given to the add-to-project action"
+    },
+    {
+      "key": "PROJECT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/deploy-docs.yml:62"
+      ],
+      "reads": [
+        ".github/workflows/deploy-docs.yml:68"
+      ]
+    },
+    {
+      "key": "BRANCH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/deploy-docs.yml:63"
+      ],
+      "reads": [
+        ".github/workflows/deploy-docs.yml:68"
+      ]
+    },
+    {
+      "key": "VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/create-draft-release.yml:47",
+        ".github/workflows/prepare-release.yml:64"
+      ],
+      "reads": [
+        ".github/workflows/create-draft-release.yml:50",
+        ".github/workflows/prepare-release.yml:67"
+      ]
+    },
+    {
+      "key": "BASE_BRANCH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/bump-pre-commit-hooks.yml:45"
+      ],
+      "reads": [
+        ".github/workflows/bump-pre-commit-hooks.yml:62"
+      ]
+    },
+    {
+      "key": "CAN_PUSH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/pre-commit.yml:8"
+      ],
+      "reads": [
+        ".github/workflows/pre-commit.yml:24",
+        ".github/workflows/pre-commit.yml:35",
+        ".github/workflows/pre-commit.yml:68",
+        ".github/workflows/pre-commit.yml:71",
+        ".github/workflows/pre-commit.yml:86"
+      ]
+    },
+    {
+      "key": "GITHUB_BASE_REF",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/pre-commit.yml:56"
+      ],
+      "reads": [
+        ".github/workflows/pre-commit.yml:56"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/prepare-release.yml:67"
+      ],
+      "reads": [
+        ".github/workflows/prepare-release.yml:67"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_ATTEMPT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/prepare-release.yml:67"
+      ],
+      "reads": [
+        ".github/workflows/prepare-release.yml:67"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/create-draft-release.yml:43"
+      ],
+      "reads": [
+        ".github/workflows/create-draft-release.yml:43",
+        ".github/workflows/prepare-release.yml:57",
+        ".github/workflows/pre-commit.yml:62",
+        ".github/workflows/pre-commit.yml:64"
+      ]
+    },
+    {
+      "key": "GITHUB_CONTEXT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-docs.yml:49",
+        ".github/workflows/bump-pre-commit-hooks.yml:21",
+        ".github/workflows/create-draft-release.yml:23",
+        ".github/workflows/deploy-docs.yml:23",
+        ".github/workflows/issue-manager.yml:30",
+        ".github/workflows/pre-commit.yml:20",
+        ".github/workflows/pre-commit.yml:103",
+        ".github/workflows/prepare-release.yml:34",
+        ".github/workflows/publish.yml:20",
+        ".github/workflows/smokeshow.yml:21",
+        ".github/workflows/test-redistribute.yml:17",
+        ".github/workflows/test.yml:47",
+        ".github/workflows/test.yml:87",
+        ".github/workflows/test.yml:133"
+      ],
+      "reads": [
+        ".github/workflows/build-docs.yml:50",
+        ".github/workflows/bump-pre-commit-hooks.yml:22",
+        ".github/workflows/create-draft-release.yml:24",
+        ".github/workflows/deploy-docs.yml:24",
+        ".github/workflows/issue-manager.yml:31",
+        ".github/workflows/pre-commit.yml:21",
+        ".github/workflows/pre-commit.yml:104",
+        ".github/workflows/prepare-release.yml:35",
+        ".github/workflows/publish.yml:21",
+        ".github/workflows/smokeshow.yml:22",
+        ".github/workflows/test-redistribute.yml:18",
+        ".github/workflows/test.yml:48",
+        ".github/workflows/test.yml:88",
+        ".github/workflows/test.yml:134"
+      ]
     }
   ],
   "gaps": [
     {
-      "what": "Repository root does not supply the README main.py.",
-      "why": "The README provides code to put into a consumer script. Checked-in tutorial examples live in docs_src."
+      "class": "not_enumerated",
+      "what": "The 152 test files of tests/test_tutorial, with 596 test functions, are not listed one by one.",
+      "why": "Each one runs a tutorial example of docs_src. The other test files are listed with their number of test functions; parametrized cases are not expanded."
+    },
+    {
+      "class": "not_enumerated",
+      "what": "The 244 programs and modules of docs_src are not listed as example entry points.",
+      "why": "They are the snippets of the tutorial pages, included there and run by tests/test_tutorial. Without the 60 __init__.py files, 237 of the 244 call app() or typer.run."
+    },
+    {
+      "class": "outside_repository",
+      "what": "The variables that the application chooses for its own options (envvar and auto_envvar_prefix) have no config entry.",
+      "why": "typer/_click/core.py:946 reads the name that the author of the program declares, so the name is not in this repository."
+    },
+    {
+      "class": "outside_repository",
+      "what": "scripts/docker/Dockerfile:28 installs requirements.txt, which the repository does not track.",
+      "why": "git ls-files has no requirements.txt and .gitignore has no rule for one, so the image of the completion container cannot be built from this commit alone. docs/contributing.md:40 names the same file."
+    },
+    {
+      "class": "not_enumerated",
+      "what": "16 variables that only steps of the workflows read have no config entry.",
+      "why": "They carry a value from one line of a workflow to the next, such as VERSION and BRANCH, or to a program the step runs, such as GH_TOKEN for gh and the SMOKESHOW_GITHUB names for smokeshow. No code of the repository reads them. Each one is in the environment of commands.json with the lines that set and read it."
     }
   ]
 }

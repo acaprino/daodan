@@ -521,12 +521,12 @@
   },
   {
    "name": "Bats",
-   "unit": "scripts",
+   "unit": "kdash",
    "evidence": "scripts/install.test.bats#L1"
   },
   {
    "name": "unittest",
-   "unit": "deployment",
+   "unit": "kdash",
    "evidence": "deployment/aur/packager_test.py#L24"
   }
  ],
@@ -559,17 +559,22 @@
   {
    "name": "crates.io",
    "kind": "package registry",
-   "evidence": ".github/workflows/cd.yml#L339"
+   "evidence": ".github/workflows/cd.yml#L354"
   },
   {
    "name": "Docker Hub",
    "kind": "container registry",
-   "evidence": ".github/workflows/cd.yml#L335"
+   "evidence": ".github/workflows/cd.yml#L333"
   },
   {
    "name": "Arch User Repository",
    "kind": "package registry",
-   "evidence": ".github/workflows/cd.yml#L407"
+   "evidence": ".github/workflows/cd.yml#L462"
+  },
+  {
+   "name": "Kubernetes release downloads",
+   "kind": "download host of the kubectl binary in the Docker image (storage.googleapis.com)",
+   "evidence": "Dockerfile#L40"
   }
  ],
  "needs": {
@@ -587,8 +592,12 @@
   "The cargo-husky hooks pre-commit and pre-push have no extension, only a #!/bin/sh line",
   "Cargo.lock also holds older transitive versions of direct dependencies (base64 0.21.7 and 0.22.1, openssl-probe 0.1.5, rand 0.9.3, serde-saphyr 0.0.29): the direct ones resolve to the versions matching Cargo.toml",
   "test_data/ui-overview-test.txt is a golden fixture rewritten by make test-golden (KDASH_GOLDEN=1)",
-  "test_data/secrets.yaml holds literal service-account token values of Kubernetes Secret test fixtures (lines 7 and 24)",
-  "artwork/ mixes raster images (PNG, JPG), excluded as binary, with two SVG logos, which are text and are listed as SVG"
+  "test_data/secrets.yaml holds literal service-account token values of Kubernetes Secret test fixtures (lines 7 and 24), and src/app/secrets.rs repeats them decoded in its test (lines 166 and 181)",
+  "artwork/ mixes raster images (PNG, JPG), excluded as binary, with two SVG logos, which are text and are listed as SVG",
+  "The publish-aur-bin job of .github/workflows/cd.yml (lines 480-575) is commented out: a tag does not publish kdash-bin, only publish-aur-manual.yml does",
+  "publish-cargo in .github/workflows/cicd-test.yml runs cargo publish with --dry-run: it is not a publication",
+  "README.md:433 lists duct.rs among the libraries used, but Cargo.toml and Cargo.lock do not hold it",
+  "deployment/chocolatey pushes to the Git repository kdash-rs/choco-kdash, never to the Chocolatey gallery"
  ],
  "cases": [
   "no-build-file",

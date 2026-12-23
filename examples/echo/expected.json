@@ -54,7 +54,7 @@
  "needs": {"container": false, "reason": ""},
  "traps": [
   "the repository is the Echo framework itself: there is no main package and no runnable example; the func main in echo.go is inside the package doc comment and the README example (go run .) has no file in the repository",
-  "go.mod names the module github.com/labstack/echo/v5 while the Makefile's PKG is github.com/labstack/echo: go list github.com/labstack/echo/... still matches the v5 packages because the pattern's ... covers the v5 path element",
+  "go.mod names the module github.com/labstack/echo/v5 while the Makefile's PKG is github.com/labstack/echo: go list github.com/labstack/echo/... should match the v5 packages because the pattern's ... covers the v5 path element (not verified by a run)",
   "github.com/stretchr/testify and golang.org/x/net are imported only by _test.go files (x/net/http2 and x/net/websocket); golang.org/x/time/rate is the only external import of non-test code (middleware/rate_limiter.go); go.mod does not mark any of them as test-only",
   "four requirements of go.mod are // indirect (go-spew, go-difflib, x/text, yaml.v3) and go.sum also lists gopkg.in/check.v1: none is a direct dependency",
   "echotest is a non-test package that imports testing: test helpers shipped as part of the library",

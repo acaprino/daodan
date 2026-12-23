@@ -7,11 +7,13 @@
       "root": ".",
       "manifest": "go.mod",
       "tool": "go",
-      "lockfile": null,
+      "lockfile": "go.sum",
       "languages": [
         "go",
         "c",
-        "objective-c"
+        "objective-c",
+        "java",
+        "glsl"
       ],
       "toolchains": [
         {
@@ -27,12 +29,75 @@
         "OpenGL",
         "CGO",
         "testify",
-        "urfave-cli"
+        "urfave-cli",
+        "WebAssembly",
+        "WebGL",
+        "OpenGL ES",
+        "D-Bus",
+        "systray",
+        "fsnotify",
+        "go-text",
+        "goldmark",
+        "oksvg",
+        "go-i18n",
+        "go-indexeddb",
+        "TOML",
+        "gomobile",
+        "github.actions",
+        "golangci-lint"
       ],
       "runnable": false,
       "description": "Fyne, a cross-platform Go GUI toolkit with desktop, mobile and browser drivers, widgets, themes and a test driver.",
       "category": "module",
       "kind": "library",
+      "surfaces": []
+    },
+    {
+      "name": "app",
+      "root": "cmd/fyne/internal/commands/testdata/short_module",
+      "manifest": "cmd/fyne/internal/commands/testdata/short_module/go.mod",
+      "tool": "go",
+      "languages": [
+        "go"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.13",
+          "declared_in": "cmd/fyne/internal/commands/testdata/short_module/go.mod:3"
+        }
+      ],
+      "technologies": [
+        "Go"
+      ],
+      "runnable": false,
+      "description": "Manifest-only input for command tests. No application sources in this directory.",
+      "category": "support",
+      "kind": "test",
+      "surfaces": []
+    },
+    {
+      "name": "some/module/v2",
+      "root": "cmd/fyne/internal/commands/testdata/modules_app",
+      "manifest": "cmd/fyne/internal/commands/testdata/modules_app/go.mod",
+      "tool": "go",
+      "languages": [
+        "go"
+      ],
+      "toolchains": [
+        {
+          "tool": "go",
+          "version": "1.13",
+          "declared_in": "cmd/fyne/internal/commands/testdata/modules_app/go.mod:3"
+        }
+      ],
+      "technologies": [
+        "Go"
+      ],
+      "runnable": false,
+      "description": "Manifest-only input for command tests. No application sources in this directory.",
+      "category": "support",
+      "kind": "test",
       "surfaces": []
     }
   ],
@@ -41,13 +106,260 @@
     {
       "name": "Host desktop window system",
       "type": "servizio o API",
-      "declared_in": "internal/driver/glfw/driver.go:31"
+      "declared_in": [
+        "internal/driver/glfw/driver.go:31",
+        "go.mod:17"
+      ],
+      "used_by": [
+        "internal/driver/glfw/window_desktop.go",
+        "internal/driver/glfw/loop.go",
+        "internal/driver/glfw/clipboard.go",
+        "internal/driver/glfw/accessibility_darwin.go",
+        "internal/driver/glfw/accessibility_windows.go"
+      ]
     },
     {
       "name": "Github Actions",
       "registry": "github.actions",
       "type": "servizio o API",
-      "declared_in": ".github/workflows/platform_tests.yml:1"
+      "declared_in": [
+        ".github/workflows/platform_tests.yml:1",
+        ".github/workflows/mobile_tests.yml:1",
+        ".github/workflows/web_tests.yml:1",
+        ".github/workflows/static_analysis.yml:1"
+      ],
+      "used_by": [
+        ".github/workflows/platform_tests.yml",
+        ".github/workflows/mobile_tests.yml",
+        ".github/workflows/web_tests.yml",
+        ".github/workflows/static_analysis.yml"
+      ]
+    },
+    {
+      "name": "Coveralls",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/platform_tests.yml:80"
+      ],
+      "used_by": [
+        ".github/workflows/platform_tests.yml"
+      ],
+      "registry": "coveralls"
+    },
+    {
+      "name": "System notification service",
+      "type": "servizio o API",
+      "declared_in": [
+        "app/app_xdg.go:88",
+        "app/app_darwin.go:113",
+        "app/app_windows.go:157"
+      ],
+      "used_by": [
+        "app/app_xdg.go",
+        "app/app_darwin.go",
+        "app/app_darwin.m",
+        "app/app_windows.go",
+        "app/app_mobile_and.go",
+        "app/app_wasm.go",
+        "app/app_mobile_and.c",
+        "internal/driver/mobile/app/FyneNotificationReceiver.java"
+      ],
+      "note": "freedesktop service on the session D-Bus, UserNotifications or osascript on macOS, toast through PowerShell on Windows, NotificationManager on Android, Notification API in a browser."
+    },
+    {
+      "name": "Desktop screen saver service",
+      "type": "servizio o API",
+      "declared_in": [
+        "internal/driver/glfw/driver_xdg.go:27"
+      ],
+      "used_by": [
+        "internal/driver/glfw/driver_xdg.go"
+      ],
+      "note": "org.freedesktop.ScreenSaver on the session D-Bus, asked not to lock the screen."
+    },
+    {
+      "name": "XDG Desktop Portal",
+      "type": "servizio o API",
+      "declared_in": [
+        "go.mod:32",
+        "app/app_xdg.go:42"
+      ],
+      "used_by": [
+        "app/app_xdg.go",
+        "dialog/file_xdg_flatpak.go"
+      ]
+    },
+    {
+      "name": "System tray",
+      "type": "servizio o API",
+      "declared_in": [
+        "go.mod:6",
+        "internal/driver/glfw/driver_desktop.go:68"
+      ],
+      "used_by": [
+        "internal/driver/glfw/driver_desktop.go"
+      ]
+    },
+    {
+      "name": "Default web browser",
+      "type": "applicazione",
+      "declared_in": [
+        "app/app_xdg.go:35"
+      ],
+      "used_by": [
+        "app/app_xdg.go",
+        "app/app_desktop_darwin.go",
+        "app/app_windows.go",
+        "app/app_mobile_and.go",
+        "app/app_openurl_wasm.go",
+        "app/app_mobile_desktop.go"
+      ]
+    },
+    {
+      "name": "System secret store",
+      "type": "servizio o API",
+      "declared_in": [
+        "app/secret_preferences_darwin.m:26",
+        "app/secret_preferences_windows.go:14",
+        "internal/driver/mobile/app/GoNativeActivity.java:40"
+      ],
+      "used_by": [
+        "app/secret_preferences_darwin.go",
+        "app/secret_preferences_windows.go",
+        "app/secret_preferences_android.go",
+        "app/secret_preferences_darwin.m"
+      ]
+    },
+    {
+      "name": "Remote web server",
+      "type": "servizio o API",
+      "declared_in": [
+        "internal/repository/http.go:73",
+        "resource.go:71"
+      ],
+      "used_by": [
+        "internal/repository/http.go",
+        "resource.go"
+      ],
+      "note": "Any address that the app gives; the toolkit names no host."
+    },
+    {
+      "name": "ANGLE library archive",
+      "type": "servizio o API",
+      "declared_in": [
+        "internal/driver/mobile/gl/dll_windows.go:23"
+      ],
+      "used_by": [
+        "internal/driver/mobile/gl/dll_windows.go"
+      ],
+      "url": "https://dl.google.com/go/mobile/",
+      "note": "Windows only, when the libraries are not on the computer and the package of the mobile driver is loaded, which only its tests do."
+    },
+    {
+      "name": "Browser IndexedDB",
+      "type": "database",
+      "declared_in": [
+        "go.mod:22",
+        "internal/repository/indexdb_wasm.go:36"
+      ],
+      "used_by": [
+        "internal/repository/indexdb_wasm.go",
+        "internal/repository/indexdb_file_wasm.go",
+        "app/app_wasm.go"
+      ]
+    },
+    {
+      "name": "Mobile device",
+      "type": "dispositivo",
+      "declared_in": [
+        "internal/driver/mobile/driver.go:184"
+      ],
+      "used_by": [
+        "internal/driver/mobile/driver.go",
+        "internal/driver/mobile/app/android.go",
+        "internal/driver/mobile/app/darwin_ios.go",
+        "internal/driver/mobile/app/GoNativeActivity.java",
+        "internal/driver/mobile/file_android.go"
+      ]
+    },
+    {
+      "name": "Embedded display",
+      "type": "dispositivo",
+      "declared_in": [
+        "driver/embedded/driver.go:20"
+      ],
+      "used_by": [
+        "internal/driver/embedded/driver.go"
+      ]
+    },
+    {
+      "name": "Browser page",
+      "type": "dispositivo",
+      "declared_in": [
+        "internal/driver/glfw/window_wasm.go:556",
+        "go.mod:13"
+      ],
+      "used_by": [
+        "internal/driver/glfw/window_wasm.go",
+        "dialog/file_wasm.go",
+        "internal/repository/browser_wasm.go",
+        "internal/painter/gl/gl_wasm.go"
+      ]
+    },
+    {
+      "name": "Go toolchain",
+      "type": "altro",
+      "declared_in": [
+        "cmd/fyne/internal/commands/build.go:253",
+        "cmd/fyne/internal/mobile/build.go:335"
+      ],
+      "used_by": [
+        "cmd/fyne/internal/commands/build.go",
+        "cmd/fyne/internal/mobile/build.go",
+        "cmd/fyne/internal/mobile/env.go",
+        "cmd/fyne/internal/mobile/init.go",
+        "cmd/fyne/internal/commands/deprecated.go"
+      ]
+    },
+    {
+      "name": "Mobile build tools",
+      "type": "altro",
+      "declared_in": [
+        "cmd/fyne/internal/mobile/env.go:245",
+        "cmd/fyne/internal/mobile/env.go:439",
+        "cmd/fyne/internal/mobile/build_androidapp.go:424"
+      ],
+      "used_by": [
+        "cmd/fyne/internal/mobile/env.go",
+        "cmd/fyne/internal/mobile/build_androidapp.go",
+        "cmd/fyne/internal/mobile/build_iosapp.go",
+        "cmd/fyne/internal/commands/install.go"
+      ],
+      "note": "Android SDK and NDK, bundletool, adb, Xcode command line tools, ios-deploy."
+    },
+    {
+      "name": "Package signing tools",
+      "type": "altro",
+      "declared_in": [
+        "cmd/fyne/internal/commands/release.go:333",
+        "cmd/fyne/internal/commands/release.go:424",
+        "cmd/fyne/internal/commands/release.go:434"
+      ],
+      "used_by": [
+        "cmd/fyne/internal/commands/release.go",
+        "cmd/fyne/internal/mobile/build_iosapp.go"
+      ]
+    },
+    {
+      "name": "Remote Git host",
+      "type": "servizio o API",
+      "declared_in": [
+        "cmd/fyne/internal/commands/get.go:91"
+      ],
+      "used_by": [
+        "cmd/fyne/internal/commands/get.go"
+      ],
+      "note": "Host of the import path given to fyne get; none is fixed."
     }
   ],
   "entry_points": {
@@ -79,26 +391,690 @@
         "at": "test/app.go:196",
         "what": "Application constructor for in-memory tests."
       }
+    ],
+    "command": [
+      {
+        "module": "fyne.io/fyne/v2",
+        "command": "fyne bundle",
+        "at": "cmd/fyne/main.go:24",
+        "handler": "cmd/fyne/internal/commands/bundle.go::Bundle",
+        "what": "Writes files as Go resources."
+      },
+      {
+        "module": "fyne.io/fyne/v2",
+        "command": "fyne env",
+        "at": "cmd/fyne/main.go:25",
+        "handler": "cmd/fyne/internal/commands/env.go::Env",
+        "what": "Prints the versions and variables of the development environment."
+      },
+      {
+        "module": "fyne.io/fyne/v2",
+        "command": "fyne get",
+        "at": "cmd/fyne/main.go:26",
+        "handler": "cmd/fyne/internal/commands/get.go::Get",
+        "what": "Clones an app, packages it and installs it."
+      },
+      {
+        "module": "fyne.io/fyne/v2",
+        "command": "fyne install",
+        "at": "cmd/fyne/main.go:27",
+        "handler": "cmd/fyne/internal/commands/install.go::Install",
+        "what": "Installs an app on this computer or on a phone."
+      },
+      {
+        "module": "fyne.io/fyne/v2",
+        "command": "fyne package",
+        "at": "cmd/fyne/main.go:28",
+        "handler": "cmd/fyne/internal/commands/package.go::Package",
+        "what": "Packages an app for a desktop, a phone or the web."
+      },
+      {
+        "module": "fyne.io/fyne/v2",
+        "command": "fyne release",
+        "at": "cmd/fyne/main.go:29",
+        "handler": "cmd/fyne/internal/commands/release.go::Release",
+        "what": "Packages and signs an app for a store."
+      },
+      {
+        "module": "fyne.io/fyne/v2",
+        "command": "fyne version",
+        "at": "cmd/fyne/main.go:30",
+        "handler": "cmd/fyne/internal/commands/version.go::Version",
+        "what": "Prints the version of the command."
+      },
+      {
+        "module": "fyne.io/fyne/v2",
+        "command": "fyne serve",
+        "at": "cmd/fyne/main.go:31",
+        "handler": "cmd/fyne/internal/commands/serve.go::Serve",
+        "what": "Packages an app for the web and serves it over HTTP."
+      },
+      {
+        "module": "fyne.io/fyne/v2",
+        "command": "fyne translate",
+        "at": "cmd/fyne/main.go:32",
+        "handler": "cmd/fyne/internal/commands/translate.go::Translate",
+        "what": "Collects the strings to translate."
+      },
+      {
+        "module": "fyne.io/fyne/v2",
+        "command": "fyne build",
+        "at": "cmd/fyne/main.go:33",
+        "handler": "cmd/fyne/internal/commands/build.go::Build",
+        "what": "Compiles an app with its metadata."
+      },
+      {
+        "module": "fyne.io/fyne/v2",
+        "command": "fyne vendor",
+        "at": "cmd/fyne/main.go:36",
+        "handler": "cmd/fyne/internal/commands/deprecated.go::Vendor",
+        "what": "Deprecated: runs go mod vendor."
+      }
+    ],
+    "route": [
+      {
+        "module": "fyne.io/fyne/v2",
+        "method": "GET",
+        "path": "/",
+        "handler": "cmd/fyne/internal/commands/serve.go::Server.serve",
+        "at": "cmd/fyne/internal/commands/serve.go:102",
+        "what": "Files of the folder wasm, on port 8080 by default, while fyne serve runs."
+      }
+    ],
+    "public_api": [
+      {
+        "module": "fyne.io/fyne/v2",
+        "symbol": "app/app.go::New",
+        "at": "app/app.go:163",
+        "what": "Creates an app with the driver of the build."
+      },
+      {
+        "module": "fyne.io/fyne/v2",
+        "symbol": "app/app_gl.go::NewWithID",
+        "at": "app/app_gl.go:12",
+        "what": "Creates an app with a unique ID; files app_mobile.go, app_noos.go and app_software.go hold the other drivers."
+      },
+      {
+        "module": "fyne.io/fyne/v2",
+        "symbol": "app/app_noos.go::SetDriverDetails",
+        "at": "app/app_noos.go:20",
+        "what": "Gives an embedded app its display and its event queue."
+      },
+      {
+        "module": "fyne.io/fyne/v2",
+        "symbol": "app/app_mobile.go::NewWithID",
+        "at": "app/app_mobile.go:13",
+        "what": "Initialize the mobile driver, clipboard and theme change handler."
+      }
+    ],
+    "event": [
+      {
+        "module": "fyne.io/fyne/v2",
+        "what": "Interrupt or termination signal: the desktop app quits.",
+        "at": "internal/driver/glfw/driver_desktop.go:289"
+      },
+      {
+        "module": "fyne.io/fyne/v2",
+        "what": "Change of the settings file of the user: settings loaded and applied again.",
+        "at": "app/settings_desktop.go:70"
+      },
+      {
+        "module": "fyne.io/fyne/v2",
+        "what": "Change of preferences.json by another program: preferences loaded again.",
+        "at": "app/preferences_other.go:22"
+      },
+      {
+        "module": "fyne.io/fyne/v2",
+        "what": "Change of the colour scheme of the desktop, sent by the portal.",
+        "at": "app/app_xdg.go:153"
+      },
+      {
+        "module": "fyne.io/fyne/v2",
+        "what": "Life cycle, touch, key and paint events of a phone.",
+        "at": "internal/driver/mobile/driver.go:223"
+      },
+      {
+        "module": "fyne.io/fyne/v2",
+        "what": "Alarm of a scheduled notification on Android, in a package whose manifest declares this receiver; the manifest template of cmd/fyne does not.",
+        "at": "internal/driver/mobile/app/FyneNotificationReceiver.java:26"
+      },
+      {
+        "module": "fyne.io/fyne/v2",
+        "what": "Tests on three systems, on push and pull request.",
+        "at": ".github/workflows/platform_tests.yml:2",
+        "runs_in": "Github Actions"
+      },
+      {
+        "module": "fyne.io/fyne/v2",
+        "what": "Tests and build with the mobile driver, on push and pull request.",
+        "at": ".github/workflows/mobile_tests.yml:2",
+        "runs_in": "Github Actions"
+      },
+      {
+        "module": "fyne.io/fyne/v2",
+        "what": "Build for the browser, on push and pull request.",
+        "at": ".github/workflows/web_tests.yml:2",
+        "runs_in": "Github Actions"
+      },
+      {
+        "module": "fyne.io/fyne/v2",
+        "what": "Lint, format and licences, on push and pull request.",
+        "at": ".github/workflows/static_analysis.yml:2",
+        "runs_in": "Github Actions"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "fyne.io/fyne/v2",
+        "what": "Timer of each scheduled notification, armed again at the start of the app.",
+        "at": "internal/scheduler/scheduler.go:158"
+      }
     ]
   },
-  "routes": [],
+  "routes": [
+    {
+      "module": "fyne.io/fyne/v2",
+      "method": "GET",
+      "path": "/",
+      "handler": "cmd/fyne/internal/commands/serve.go::Server.serve",
+      "at": "cmd/fyne/internal/commands/serve.go:102"
+    }
+  ],
   "external_calls": [
     {
-      "caller": "internal/driver/glfw/driver.go:128",
+      "caller": "internal/driver/glfw/window_desktop.go:844",
       "to": "Host desktop window system",
       "kind": "native graphics",
-      "what": "Runs the desktop driver event loop."
+      "what": "Creates the native window with its OpenGL context."
+    },
+    {
+      "caller": "internal/driver/glfw/loop.go:232",
+      "to": "Host desktop window system",
+      "kind": "native graphics",
+      "what": "Shows the drawn frame."
+    },
+    {
+      "caller": "app/app_xdg.go:89",
+      "to": "System notification service",
+      "kind": "D-Bus",
+      "what": "Sends a notification on the session bus."
+    },
+    {
+      "caller": "app/app_darwin.go:113",
+      "to": "System notification service",
+      "kind": "process",
+      "what": "Sends a notification of an app with no bundle."
+    },
+    {
+      "caller": "app/app_windows.go:157",
+      "to": "System notification service",
+      "kind": "process",
+      "what": "Runs the script of a toast notification."
+    },
+    {
+      "caller": "internal/driver/glfw/driver_xdg.go:42",
+      "to": "Desktop screen saver service",
+      "kind": "D-Bus",
+      "what": "Asks to keep the screen on."
+    },
+    {
+      "caller": "app/app_xdg.go:42",
+      "to": "XDG Desktop Portal",
+      "kind": "D-Bus",
+      "what": "Reads the light or dark preference."
+    },
+    {
+      "caller": "app/app_xdg.go:28",
+      "to": "XDG Desktop Portal",
+      "kind": "D-Bus",
+      "what": "Opens a link of a Flatpak app."
+    },
+    {
+      "caller": "dialog/file_xdg_flatpak.go:39",
+      "to": "XDG Desktop Portal",
+      "kind": "D-Bus",
+      "what": "Shows the file chooser of the desktop."
+    },
+    {
+      "caller": "dialog/file_xdg_flatpak.go:53",
+      "to": "XDG Desktop Portal",
+      "kind": "D-Bus",
+      "what": "Shows the save dialog of the desktop."
+    },
+    {
+      "caller": "internal/driver/glfw/driver_desktop.go:68",
+      "to": "System tray",
+      "kind": "native call",
+      "what": "Registers the tray icon."
+    },
+    {
+      "caller": "app/app_xdg.go:37",
+      "to": "Default web browser",
+      "kind": "process",
+      "what": "Opens a link."
+    },
+    {
+      "caller": "app/app_desktop_darwin.go:27",
+      "to": "Default web browser",
+      "kind": "process",
+      "what": "Opens a link."
+    },
+    {
+      "caller": "app/app_windows.go:72",
+      "to": "Default web browser",
+      "kind": "process",
+      "what": "Opens a link."
+    },
+    {
+      "caller": "app/secret_preferences_darwin.m:26",
+      "to": "System secret store",
+      "kind": "native call",
+      "what": "Reads the values from the Keychain."
+    },
+    {
+      "caller": "app/secret_preferences_darwin.m:51",
+      "to": "System secret store",
+      "kind": "native call",
+      "what": "Writes the values in the Keychain."
+    },
+    {
+      "caller": "app/secret_preferences_windows.go:54",
+      "to": "System secret store",
+      "kind": "native call",
+      "what": "Protects the values for the current user."
+    },
+    {
+      "caller": "resource.go:71",
+      "to": "Remote web server",
+      "method": "GET",
+      "what": "Downloads a resource."
+    },
+    {
+      "caller": "internal/repository/http.go:57",
+      "to": "Remote web server",
+      "method": "HEAD",
+      "what": "Checks that a file exists."
+    },
+    {
+      "caller": "internal/repository/http.go:73",
+      "to": "Remote web server",
+      "method": "GET",
+      "what": "Reads a remote file."
+    },
+    {
+      "caller": "internal/repository/http.go:83",
+      "to": "Remote web server",
+      "method": "HEAD",
+      "what": "Checks that a file can be read."
+    },
+    {
+      "caller": "internal/driver/mobile/gl/dll_windows.go:25",
+      "to": "ANGLE library archive",
+      "method": "GET",
+      "what": "Downloads the OpenGL ES libraries for Windows."
+    },
+    {
+      "caller": "internal/repository/indexdb_wasm.go:36",
+      "to": "Browser IndexedDB",
+      "kind": "browser API",
+      "what": "Opens the database of the files."
+    },
+    {
+      "caller": "internal/driver/mobile/app/android.go:527",
+      "to": "Mobile device",
+      "kind": "native graphics",
+      "what": "Shows the drawn frame on Android."
+    },
+    {
+      "caller": "internal/driver/embedded/driver.go:228",
+      "to": "Embedded display",
+      "kind": "callback",
+      "what": "Gives the frame to the program that owns the display."
+    },
+    {
+      "caller": "internal/driver/glfw/window_wasm.go:556",
+      "to": "Browser page",
+      "kind": "browser API",
+      "what": "Creates the canvas of the app in the page."
+    },
+    {
+      "caller": "cmd/fyne/internal/commands/build.go:253",
+      "to": "Go toolchain",
+      "kind": "process",
+      "what": "go build of the app."
+    },
+    {
+      "caller": "cmd/fyne/internal/mobile/build.go:335",
+      "to": "Go toolchain",
+      "kind": "process",
+      "what": "go build of the mobile library."
+    },
+    {
+      "caller": "cmd/fyne/internal/commands/deprecated.go:18",
+      "to": "Go toolchain",
+      "kind": "process",
+      "what": "go mod vendor."
+    },
+    {
+      "caller": "cmd/fyne/internal/mobile/build_iosapp.go:127",
+      "to": "Mobile build tools",
+      "kind": "process",
+      "what": "Builds the iOS app."
+    },
+    {
+      "caller": "cmd/fyne/internal/mobile/build_androidapp.go:391",
+      "to": "Mobile build tools",
+      "kind": "process",
+      "what": "Converts the manifest and resources for a bundle."
+    },
+    {
+      "caller": "cmd/fyne/internal/mobile/build_androidapp.go:424",
+      "to": "Mobile build tools",
+      "kind": "process",
+      "what": "Writes the .aab bundle."
+    },
+    {
+      "caller": "cmd/fyne/internal/commands/install.go:224",
+      "to": "Mobile build tools",
+      "kind": "process",
+      "what": "Installs with adb or ios-deploy."
+    },
+    {
+      "caller": "cmd/fyne/internal/commands/release.go:334",
+      "to": "Package signing tools",
+      "kind": "process",
+      "what": "Signs the macOS app."
+    },
+    {
+      "caller": "cmd/fyne/internal/commands/release.go:349",
+      "to": "Package signing tools",
+      "kind": "process",
+      "what": "Signs the macOS installer."
+    },
+    {
+      "caller": "cmd/fyne/internal/commands/release.go:424",
+      "to": "Package signing tools",
+      "kind": "process",
+      "what": "Signs the Android package."
+    },
+    {
+      "caller": "cmd/fyne/internal/commands/release.go:389",
+      "to": "Package signing tools",
+      "kind": "process",
+      "what": "Writes the Windows package."
+    },
+    {
+      "caller": "cmd/fyne/internal/commands/release.go:442",
+      "to": "Package signing tools",
+      "kind": "process",
+      "what": "Signs the Windows package."
+    },
+    {
+      "caller": "cmd/fyne/internal/commands/get.go:91",
+      "to": "Remote Git host",
+      "kind": "process",
+      "what": "Clones the app."
+    },
+    {
+      "caller": ".github/workflows/platform_tests.yml:80",
+      "to": "Coveralls",
+      "kind": "GitHub action",
+      "what": "Sends the coverage of the Linux job."
+    },
+    {
+      "caller": ".github/workflows/platform_tests.yml:57",
+      "to": "Github Actions",
+      "kind": "GitHub action",
+      "what": "Keeps the failed test images for one day."
+    },
+    {
+      "caller": "internal/driver/glfw/clipboard.go:29",
+      "to": "Host desktop window system",
+      "kind": "native call",
+      "what": "Reads the clipboard."
+    },
+    {
+      "caller": "internal/driver/glfw/clipboard.go:46",
+      "to": "Host desktop window system",
+      "kind": "native call",
+      "what": "Writes the clipboard."
+    },
+    {
+      "caller": "internal/driver/glfw/accessibility_darwin.go:73",
+      "to": "Host desktop window system",
+      "kind": "native call",
+      "what": "Gives the accessible elements of a window to macOS, in a build with the tag accessibility."
+    },
+    {
+      "caller": "internal/driver/glfw/driver_xdg.go:28",
+      "to": "Desktop screen saver service",
+      "kind": "D-Bus",
+      "what": "Lets the screen go off again."
+    },
+    {
+      "caller": "internal/driver/mobile/app/GoNativeActivity.java:261",
+      "to": "Mobile device",
+      "kind": "Android intent",
+      "what": "Shows the document picker to open a file."
+    },
+    {
+      "caller": "internal/driver/mobile/app/GoNativeActivity.java:278",
+      "to": "Mobile device",
+      "kind": "Android intent",
+      "what": "Shows the document picker to save a file."
+    },
+    {
+      "caller": "internal/driver/mobile/app/GoNativeActivity.java:333",
+      "to": "Mobile device",
+      "kind": "Android AlarmManager",
+      "what": "Sets the alarm of a scheduled notification."
+    },
+    {
+      "caller": "internal/driver/mobile/app/FyneNotificationReceiver.java:62",
+      "to": "System notification service",
+      "kind": "Android NotificationManager",
+      "what": "Shows a scheduled notification on Android."
+    },
+    {
+      "caller": "app/app_xdg.go:112",
+      "to": "XDG Desktop Portal",
+      "kind": "D-Bus",
+      "what": "Sends a notification of a Flatpak app."
+    },
+    {
+      "caller": "internal/painter/gl/gl_wasm.go:157",
+      "to": "Browser page",
+      "kind": "browser API",
+      "what": "Draws with WebGL."
     }
   ],
   "stores": {
     "application preferences": {
+      "node_type": "entità",
       "kind": "json",
-      "declared_in": "app/preferences.go:83",
+      "declared_in": [
+        "app/preferences_other.go:13",
+        "app/preferences_wasm.go:12"
+      ],
       "reads": [
-        "app/preferences.go:115"
+        "app/preferences.go:115",
+        "app/preferences_wasm.go:20"
       ],
       "writes": [
-        "app/preferences.go:89"
+        "app/preferences.go:89",
+        "app/preferences_wasm.go:56"
+      ]
+    },
+    "secret preferences": {
+      "node_type": "entità",
+      "kind": "encrypted file, or base64 text in local storage in a browser",
+      "declared_in": [
+        "app/secret_preferences_file.go:15",
+        "app/secret_preferences_wasm.go:13"
+      ],
+      "writes": [
+        "app/secret_preferences_file.go:57",
+        "app/secret_preferences_wasm.go:31"
+      ],
+      "reads": [
+        "app/secret_preferences_file.go:24",
+        "app/secret_preferences_wasm.go:22"
+      ]
+    },
+    "user settings": {
+      "node_type": "entità",
+      "kind": "json file shared by the Fyne apps of the user",
+      "declared_in": [
+        "app/settings.go:27"
+      ],
+      "writes": [
+        "cmd/fyne_settings/settings/appearance.go:171"
+      ],
+      "reads": [
+        "app/settings_file.go:32",
+        "cmd/fyne_settings/settings/appearance.go:149"
+      ]
+    },
+    "app cache": {
+      "node_type": "entità",
+      "kind": "files with an encoded name in the cache folder of the app",
+      "declared_in": [
+        "app/cache.go:70",
+        "app/cache_other.go:14"
+      ],
+      "writes": [
+        "app/cache.go:61",
+        "resource.go:109"
+      ],
+      "reads": [
+        "app/cache.go:55",
+        "resource.go:93"
+      ]
+    },
+    "scheduled notifications": {
+      "node_type": "entità",
+      "kind": "json entry of the app cache",
+      "declared_in": [
+        "internal/scheduler/scheduler.go:22"
+      ],
+      "writes": [
+        "internal/scheduler/scheduler.go:200"
+      ],
+      "reads": [
+        "internal/scheduler/scheduler.go:215"
+      ]
+    },
+    "notification icon": {
+      "node_type": "entità",
+      "kind": "png file in the cache folder of the app",
+      "declared_in": [
+        "app/icon_cache_file.go:20"
+      ],
+      "writes": [
+        "app/icon_cache_file.go:47"
+      ],
+      "reads": [
+        "app/app_xdg.go:77"
+      ]
+    },
+    "app documents": {
+      "node_type": "entità",
+      "kind": "files in the folder Documents of the app storage",
+      "declared_in": [
+        "app/storage.go:30"
+      ],
+      "writes": [
+        "internal/docs.go:45"
+      ],
+      "reads": [
+        "internal/docs.go:82"
+      ]
+    },
+    "browser files/meta": {
+      "node_type": "entità",
+      "kind": "IndexedDB object store of the database files",
+      "declared_in": [
+        "internal/repository/indexdb_wasm.go:37"
+      ],
+      "writes": [
+        "internal/repository/indexdb_file_wasm.go:128",
+        "internal/repository/indexdb_wasm.go:152",
+        "internal/repository/indexdb_wasm.go:265"
+      ],
+      "reads": [
+        "internal/repository/indexdb_wasm.go:80",
+        "internal/repository/indexdb_wasm.go:201"
+      ]
+    },
+    "browser files/data": {
+      "node_type": "entità",
+      "kind": "IndexedDB object store of the database files",
+      "declared_in": [
+        "internal/repository/indexdb_wasm.go:50"
+      ],
+      "writes": [
+        "internal/repository/indexdb_file_wasm.go:137",
+        "internal/repository/indexdb_wasm.go:277"
+      ],
+      "reads": [
+        "internal/repository/indexdb_wasm.go:103"
+      ]
+    },
+    "app metadata FyneApp.toml": {
+      "node_type": "entità",
+      "kind": "toml file of the source folder of an app",
+      "declared_in": [
+        "internal/metadata/load.go:26"
+      ],
+      "writes": [
+        "internal/metadata/save.go:29"
+      ],
+      "reads": [
+        "internal/metadata/load.go:27",
+        "app/meta_development.go:20"
+      ]
+    },
+    "BrowserFileRepository.files": {
+      "node_type": "entità",
+      "kind": "Session-scoped in-memory index by path",
+      "declared_in": [
+        "internal/repository/browser_wasm.go:42"
+      ],
+      "writes": [
+        "internal/repository/browser_wasm.go:99",
+        "internal/repository/browser_wasm.go:118"
+      ],
+      "reads": [
+        "internal/repository/browser_wasm.go:139"
+      ]
+    },
+    "BrowserFileRepository.folders": {
+      "node_type": "entità",
+      "kind": "Session-scoped in-memory index by path",
+      "declared_in": [
+        "internal/repository/browser_wasm.go:43"
+      ],
+      "writes": [
+        "internal/repository/browser_wasm.go:110"
+      ],
+      "reads": [
+        "internal/repository/browser_wasm.go:209"
+      ]
+    },
+    "Navigation.stack": {
+      "node_type": "entità",
+      "kind": "In-memory views and titles",
+      "declared_in": [
+        "container/navigation.go:23",
+        "container/navigation.go:24"
+      ],
+      "writes": [
+        "container/navigation.go:65",
+        "container/navigation.go:66"
+      ],
+      "reads": [
+        "container/navigation.go:80",
+        "container/navigation.go:89"
       ]
     }
   },
@@ -118,12 +1094,502 @@
     {
       "at": ".github/workflows/platform_tests.yml:14",
       "what": "Per-platform Go test flags and CI environments."
+    },
+    {
+      "key": "FYNE_FONT",
+      "kind": "environment variable",
+      "declared_in": [
+        "theme/theme.go:85"
+      ],
+      "reads": [
+        "theme/theme.go:85"
+      ],
+      "what": "Font file used in place of the one of the theme."
+    },
+    {
+      "key": "FYNE_FONT_MONOSPACE",
+      "kind": "environment variable",
+      "declared_in": [
+        "theme/theme.go:98"
+      ],
+      "reads": [
+        "theme/theme.go:98"
+      ],
+      "what": "Monospace font file."
+    },
+    {
+      "key": "FYNE_FONT_SYMBOL",
+      "kind": "environment variable",
+      "declared_in": [
+        "theme/theme.go:102"
+      ],
+      "reads": [
+        "theme/theme.go:102"
+      ],
+      "what": "Symbol font file."
+    },
+    {
+      "key": "FYNE_SCALE",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/driver/glfw/scale.go:16"
+      ],
+      "reads": [
+        "internal/driver/glfw/scale.go:47"
+      ],
+      "what": "Scale of the interface on a desktop."
+    },
+    {
+      "key": "FYNE_DISABLE_DPI_DETECTION",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/driver/glfw/window_desktop.go:35"
+      ],
+      "reads": [
+        "internal/driver/glfw/window_desktop.go:384"
+      ],
+      "what": "Leaves the scale at 1 whatever the density of the screen."
+    },
+    {
+      "key": "FYNE_PLATFORM",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/driver/glfw/wayland_csd_linux.go:57"
+      ],
+      "reads": [
+        "internal/driver/glfw/wayland_csd_linux.go:57"
+      ],
+      "what": "Choice of X11 or Wayland."
+    },
+    {
+      "key": "WAYLAND_DISPLAY",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/driver/glfw/wayland_csd_linux.go:64"
+      ],
+      "reads": [
+        "internal/driver/glfw/wayland_csd_linux.go:64"
+      ],
+      "what": "Shows that a Wayland session is running."
+    },
+    {
+      "key": "DISPLAY",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/driver/glfw/wayland_csd_linux.go:67"
+      ],
+      "reads": [
+        "internal/driver/glfw/wayland_csd_linux.go:67"
+      ],
+      "what": "Shows that an X11 display is available."
+    },
+    {
+      "key": "FYNE_CACHE",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/cache/base.go:32"
+      ],
+      "reads": [
+        "internal/cache/base.go:32"
+      ],
+      "what": "Life of the cached textures and text sizes, as a Go duration."
+    },
+    {
+      "key": "FYNE_GL_DEBUG",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/painter/gl/stats.go:19"
+      ],
+      "reads": [
+        "internal/painter/gl/stats.go:19"
+      ],
+      "what": "Prints the OpenGL statistics."
+    },
+    {
+      "key": "FILESDIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/app/config_mobile_and.go:12"
+      ],
+      "reads": [
+        "internal/app/config_mobile_and.go:12",
+        "internal/painter/font_prod.go:18"
+      ],
+      "what": "Folder of the app files on Android, set by its activity."
+    },
+    {
+      "key": "ANDROID_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "cmd/fyne/internal/mobile/env.go:245"
+      ],
+      "reads": [
+        "cmd/fyne/internal/util/mobile.go:13",
+        "cmd/fyne/internal/util/mobile.go:56",
+        "cmd/fyne/internal/mobile/env.go:245",
+        "cmd/fyne/internal/mobile/build.go:240",
+        "cmd/fyne/internal/mobile/gendex/gendex.go:54",
+        "cmd/fyne/internal/mobile/binres/sdk.go:58",
+        "cmd/fyne/internal/mobile/binres/binres_test.go:379",
+        "cmd/fyne/internal/mobile/binres/binres_test.go:463",
+        "cmd/fyne/internal/mobile/binres/binres_test.go:477",
+        "cmd/fyne/internal/mobile/binres/testdata/gen.sh:4",
+        "cmd/fyne/internal/mobile/binres/testdata/gen.sh:7"
+      ],
+      "what": "Folder of the Android SDK."
+    },
+    {
+      "key": "ANDROID_NDK_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "cmd/fyne/internal/mobile/env.go:237"
+      ],
+      "reads": [
+        "cmd/fyne/internal/mobile/env.go:237"
+      ],
+      "what": "Folder of the Android NDK."
+    },
+    {
+      "key": "GO",
+      "kind": "environment variable",
+      "declared_in": [
+        "cmd/fyne/internal/commands/build.go:313"
+      ],
+      "reads": [
+        "cmd/fyne/internal/commands/build.go:313"
+      ],
+      "what": "Go command used by fyne build."
+    },
+    {
+      "key": "GOOS",
+      "kind": "environment variable",
+      "declared_in": [
+        "cmd/fyne/internal/commands/build.go:387"
+      ],
+      "reads": [
+        "cmd/fyne/internal/commands/build.go:387"
+      ],
+      "what": "Target system when no target is given."
+    },
+    {
+      "key": "GOFLAGS",
+      "kind": "environment variable",
+      "declared_in": [
+        "cmd/fyne/internal/commands/build.go:409"
+      ],
+      "reads": [
+        "cmd/fyne/internal/commands/build.go:409"
+      ],
+      "what": "Flags of the go command, joined to those of fyne build."
+    },
+    {
+      "key": "GOARCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "cmd/fyne/internal/commands/package-windows.go:87"
+      ],
+      "reads": [
+        "cmd/fyne/internal/commands/package-windows.go:87"
+      ],
+      "what": "Architecture of the Windows resources."
+    },
+    {
+      "at": "app/app_gl.go:1",
+      "what": "Build tags that choose the driver: the system, mobile, ci for the in-memory app, tamago, noos and tinygo."
+    },
+    {
+      "at": "cmd/fyne_demo/FyneApp.toml:1",
+      "what": "Metadata of the demo: icon, name, ID, version, desktop entry and migration."
+    },
+    {
+      "at": "cmd/fyne_settings/FyneApp.toml",
+      "what": "Metadata of the settings program."
+    },
+    {
+      "at": "cmd/hello/FyneApp.toml",
+      "what": "Metadata of the Hello example."
+    },
+    {
+      "at": ".golangci.yml:1",
+      "what": "Rules of golangci-lint."
+    },
+    {
+      "at": ".github/workflows/web_tests.yml:20",
+      "what": "Target of the browser build."
+    },
+    {
+      "key": "TMPDIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/driver/mobile/app/android.go:131"
+      ],
+      "reads": [
+        "internal/driver/mobile/app/android.go:131",
+        "app/storage.go:19",
+        "app/meta_development.go:64"
+      ],
+      "what": "Temporary folder of an Android app, set by the native start of the driver (internal/driver/mobile/app/android.c:119) and copied to the Go environment."
+    },
+    {
+      "key": "LD_LIBRARY_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/driver/mobile/app/android.go:131"
+      ],
+      "reads": [
+        "internal/driver/mobile/app/android.go:131"
+      ],
+      "what": "Copied from the C environment to the Go one when an Android app starts."
+    },
+    {
+      "key": "PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/driver/mobile/app/android.go:131"
+      ],
+      "reads": [
+        "internal/driver/mobile/app/android.go:133"
+      ],
+      "what": "Copied from the C environment to the Go one when an Android app starts."
+    },
+    {
+      "key": "LOCALAPPDATA",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/driver/mobile/gl/dll_windows.go:117"
+      ],
+      "reads": [
+        "internal/driver/mobile/gl/dll_windows.go:117",
+        "internal/driver/mobile/gl/dll_windows.go:148",
+        "internal/driver/mobile/gl/dll_windows.go:152",
+        "internal/driver/mobile/gl/dll_windows.go:154",
+        "app/cache_other.go:14"
+      ],
+      "what": "User data folder of Windows: the mobile GL layer looks there for the ANGLE libraries, also among those of Chrome, and saves the ones it downloads. os.UserCacheDir also takes from it the folder of the app cache."
+    },
+    {
+      "key": "ProgramFiles(x86)",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/driver/mobile/gl/dll_windows.go:150"
+      ],
+      "reads": [
+        "internal/driver/mobile/gl/dll_windows.go:150"
+      ],
+      "what": "Windows folder searched for the ANGLE libraries of an installed Chrome."
+    },
+    {
+      "key": "GOPATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/driver/mobile/gl/dll_windows.go:99"
+      ],
+      "reads": [
+        "internal/driver/mobile/gl/dll_windows.go:99",
+        "internal/driver/mobile/gl/dll_windows.go:227",
+        "cmd/fyne/internal/mobile/env.go:39"
+      ],
+      "what": "Go workspace: second folder for the ANGLE libraries on Windows and, read through goEnv with go env as a fallback, the place of the mobile tool files."
+    },
+    {
+      "key": "XDG_CONFIG_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "internal/app/config_xdg.go:11"
+      ],
+      "reads": [
+        "internal/app/config_xdg.go:11"
+      ],
+      "what": "Base folder of the settings and preferences on Linux and BSD, read by os.UserConfigDir. dialog/main_test.go:33 points it to a temporary folder."
+    },
+    {
+      "key": "XDG_CACHE_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "app/cache_other.go:14"
+      ],
+      "reads": [
+        "app/cache_other.go:14"
+      ],
+      "what": "Base folder of the app cache on Linux and BSD, read by os.UserCacheDir."
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "dialog/file.go:380"
+      ],
+      "reads": [
+        "dialog/file.go:380",
+        "dialog/file.go:666",
+        "internal/app/config_desktop_darwin.go:11"
+      ],
+      "what": "Home folder read by os.UserHomeDir for the file dialog and the settings on macOS. dialog/main_test.go:30 points it to a temporary folder."
+    },
+    {
+      "key": "USERPROFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "dialog/file.go:380"
+      ],
+      "reads": [
+        "dialog/file.go:380",
+        "dialog/file.go:666",
+        "internal/app/config_windows.go:11"
+      ],
+      "what": "Home folder on Windows, read by os.UserHomeDir for the file dialog and the settings. dialog/main_test.go:30 points it to a temporary folder."
+    },
+    {
+      "key": "LANG",
+      "kind": "environment variable",
+      "declared_in": [
+        "lang/lang.go:258"
+      ],
+      "reads": [
+        "lang/lang.go:258",
+        "lang/locale.go:13"
+      ],
+      "what": "Locale of the user on Linux and BSD, read by the go-locale library to choose the translation of the interface."
+    },
+    {
+      "key": "HOMEPATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "cmd/fyne/internal/mobile/build.go:249"
+      ],
+      "reads": [
+        "cmd/fyne/internal/mobile/build.go:249"
+      ],
+      "what": "Home folder on Windows, hidden in the printed commands of a mobile build."
+    },
+    {
+      "key": "ProgramFiles",
+      "kind": "environment variable",
+      "declared_in": [
+        "cmd/fyne/internal/commands/install.go:165"
+      ],
+      "reads": [
+        "cmd/fyne/internal/commands/install.go:165"
+      ],
+      "what": "Windows folder where fyne install puts an app when no folder is given."
+    },
+    {
+      "key": "CGO_LDFLAGS",
+      "kind": "environment variable",
+      "declared_in": [
+        "cmd/fyne/internal/commands/build.go:203"
+      ],
+      "reads": [
+        "cmd/fyne/internal/commands/build.go:203"
+      ],
+      "what": "Linker flags of cgo: lld in the Linux jobs."
+    },
+    {
+      "key": "CGO_CFLAGS",
+      "kind": "environment variable",
+      "declared_in": [
+        "cmd/fyne/internal/commands/build.go:202"
+      ],
+      "reads": [
+        "cmd/fyne/internal/commands/build.go:202"
+      ],
+      "what": "C flags of cgo; the fyne command appends the minimum macOS version to it."
+    },
+    {
+      "key": "CGO_ENABLED",
+      "kind": "environment variable",
+      "declared_in": [
+        "cmd/fyne/internal/commands/env.go:30"
+      ],
+      "reads": [
+        "cmd/fyne/internal/commands/env.go:30"
+      ],
+      "what": "Printed by fyne env."
+    },
+    {
+      "key": "GO111MODULE",
+      "kind": "environment variable",
+      "declared_in": [
+        "cmd/fyne/internal/commands/env.go:30"
+      ],
+      "reads": [
+        "cmd/fyne/internal/commands/env.go:30"
+      ],
+      "what": "Module mode of the go command, only printed by fyne env."
+    },
+    {
+      "key": "FYNE_THEME",
+      "kind": "environment variable",
+      "declared_in": [
+        "app/settings.go:148"
+      ],
+      "reads": [
+        "app/settings.go:148"
+      ]
+    },
+    {
+      "key": "FILESPATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "app/app_mobile_and_test.go:15"
+      ],
+      "reads": [
+        "app/app_mobile_and_test.go:15",
+        "app/app_mobile_and_test.go:23"
+      ]
+    },
+    {
+      "key": "TESTLDFLAGS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/platform_tests.yml:50"
+      ],
+      "reads": [
+        ".github/workflows/platform_tests.yml:54"
+      ]
+    },
+    {
+      "key": "MIN_TEST_COVERAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/platform_tests.yml:72"
+      ],
+      "reads": [
+        ".github/workflows/platform_tests.yml:76"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/mobile_tests.yml:32"
+      ],
+      "reads": [
+        ".github/workflows/mobile_tests.yml:32",
+        ".github/workflows/platform_tests.yml:37",
+        ".github/workflows/platform_tests.yml:38",
+        ".github/workflows/platform_tests.yml:42",
+        ".github/workflows/platform_tests.yml:50",
+        ".github/workflows/static_analysis.yml:35"
+      ]
     }
   ],
   "gaps": [
     {
-      "what": "No root executable or application HTTP interface.",
-      "why": "The module provides GUI APIs and runnable packages in cmd/."
+      "what": "No single program at the root of the module.",
+      "why": "The module is a library: its programs are the packages in cmd, and an app of another repository calls app.New or app.NewWithID."
+    },
+    {
+      "what": "The tests are given by the constructor of the in-memory app, not one by one.",
+      "why": "Go discovers tests across packages. The files included by go test ./... depend on the target and build tags. For example, container/apptabs_mobile_test.go:1 requires mobile."
+    },
+    {
+      "what": "No cloud provider is listed among the externals.",
+      "why": "cloud.go and app/cloud.go hold only the interfaces and the switch to a provider; its code belongs to other modules."
+    },
+    {
+      "what": "The generator of the bindings is not an entry point.",
+      "why": "data/binding/binding.go:1 has a go:generate line that runs gen.go, a file that is not in the folder."
     }
   ]
 }

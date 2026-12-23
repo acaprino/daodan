@@ -47,6 +47,18 @@
     {
       "path": "README.md",
       "language": "Markdown"
+    },
+    {
+      "path": "docs/index.md",
+      "language": "Markdown"
+    },
+    {
+      "path": "tools/translation-postprocess/postprocess.py",
+      "language": "Python"
+    },
+    {
+      "path": "installer/flatpak/generate-nuget-sources.sh",
+      "language": "Shell"
     }
   ],
   "excluded": [
@@ -187,6 +199,26 @@
       "depends_on": [
         "SeConv"
       ]
+    },
+    {
+      "name": "SubtitleEdit.sln",
+      "root": ".",
+      "kind": "dotnet-solution",
+      "manifest": "SubtitleEdit.sln",
+      "source_roots": [
+        "."
+      ],
+      "depends_on": []
+    },
+    {
+      "name": "docs",
+      "root": "docs",
+      "kind": "jekyll-site",
+      "manifest": "docs/_config.yml",
+      "source_roots": [
+        "docs"
+      ],
+      "depends_on": []
     }
   ],
   "workspace": {
@@ -682,6 +714,21 @@
       "name": "xUnit",
       "unit": "SeConvTests",
       "evidence": "tests/seconv/SeConvTests.csproj"
+    },
+    {
+      "name": "BenchmarkDotNet",
+      "unit": "UiBenchmarks",
+      "evidence": "tests/benchmarks/Program.cs#L3"
+    },
+    {
+      "name": "Jekyll",
+      "unit": "docs",
+      "evidence": ".github/workflows/deploy-docs.yml#L22"
+    },
+    {
+      "name": "libVLC",
+      "unit": "UI",
+      "evidence": "src/ui/Features/Main/Layout/InitVideoPlayer.cs#L149"
     }
   ],
   "services": [
@@ -699,6 +746,231 @@
       "name": "llama.cpp server",
       "kind": "http",
       "evidence": "src/libuilogic/LlamaCpp/LlamaCppServerManager.cs#L1283"
+    },
+    {
+      "name": "Openai API",
+      "kind": "http",
+      "evidence": "src/libuilogic/AutoTranslate/ChatGptTranslate.cs#L261"
+    },
+    {
+      "name": "Anthropic",
+      "kind": "http",
+      "evidence": "src/libuilogic/AutoTranslate/AnthropicTranslate.cs#L95"
+    },
+    {
+      "name": "Gemini AI",
+      "kind": "http",
+      "evidence": "src/libuilogic/AutoTranslate/GeminiTranslate.cs#L99"
+    },
+    {
+      "name": "DeepL",
+      "kind": "http",
+      "evidence": "src/libuilogic/AutoTranslate/DeepLTranslate.cs#L239"
+    },
+    {
+      "name": "Deepseek",
+      "kind": "http",
+      "evidence": "src/libuilogic/AutoTranslate/DeepSeekTranslate.cs#L96"
+    },
+    {
+      "name": "Mistral AI",
+      "kind": "http",
+      "evidence": "src/libuilogic/AutoTranslate/MistralTranslate.cs#L99"
+    },
+    {
+      "name": "Groq",
+      "kind": "http",
+      "evidence": "src/libuilogic/AutoTranslate/GroqTranslate.cs#L121"
+    },
+    {
+      "name": "Perplexity AI",
+      "kind": "http",
+      "evidence": "src/libuilogic/AutoTranslate/PerplexityTranslate.cs#L143"
+    },
+    {
+      "name": "OpenRouter",
+      "kind": "http",
+      "evidence": "src/libuilogic/AutoTranslate/OpenRouterTranslate.cs#L135"
+    },
+    {
+      "name": "NVIDIA NIM API",
+      "kind": "http",
+      "evidence": "src/libuilogic/AutoTranslate/NvidiaTranslate.cs#L152"
+    },
+    {
+      "name": "Opper",
+      "kind": "http",
+      "evidence": "src/libuilogic/AutoTranslate/OpperTranslate.cs#L104"
+    },
+    {
+      "name": "API Route",
+      "kind": "http",
+      "evidence": "src/libuilogic/AutoTranslate/ApiRouteTranslate.cs#L117"
+    },
+    {
+      "name": "OpenCode Go",
+      "kind": "http",
+      "evidence": "src/libuilogic/AutoTranslate/OpenAiCompatibleTranslate.cs#L169"
+    },
+    {
+      "name": "Google Translate",
+      "kind": "http",
+      "evidence": "src/libuilogic/AutoTranslate/GoogleTranslateV1.cs#L79"
+    },
+    {
+      "name": "Microsoft Translator",
+      "kind": "http",
+      "evidence": "src/libuilogic/AutoTranslate/MicrosoftTranslator.cs#L99"
+    },
+    {
+      "name": "Baidu Translate",
+      "kind": "http",
+      "evidence": "src/libuilogic/AutoTranslate/BaiduTranslate.cs#L86"
+    },
+    {
+      "name": "Papago",
+      "kind": "http",
+      "evidence": "src/libuilogic/AutoTranslate/PapagoTranslate.cs#L60"
+    },
+    {
+      "name": "Lara Translate",
+      "kind": "http",
+      "evidence": "src/libuilogic/AutoTranslate/LaraTranslate.cs#L80"
+    },
+    {
+      "name": "MyMemory",
+      "kind": "http",
+      "evidence": "src/libuilogic/AutoTranslate/MyMemoryApi.cs#L220"
+    },
+    {
+      "name": "LibreTranslate",
+      "kind": "http",
+      "evidence": "src/libuilogic/AutoTranslate/LibreTranslate.cs#L62"
+    },
+    {
+      "name": "NLLB server",
+      "kind": "http",
+      "evidence": "src/libuilogic/AutoTranslate/NoLanguageLeftBehindServe.cs#L63"
+    },
+    {
+      "name": "LM Studio",
+      "kind": "http",
+      "evidence": "src/libuilogic/AutoTranslate/LmStudioTranslate.cs#L72"
+    },
+    {
+      "name": "Ollama",
+      "kind": "http",
+      "evidence": "src/libuilogic/AutoTranslate/OllamaTranslate.cs#L78"
+    },
+    {
+      "name": "OpenAI-compatible server",
+      "kind": "http",
+      "evidence": "src/libuilogic/AutoTranslate/OpenAiCompatibleTranslate.cs#L169"
+    },
+    {
+      "name": "Cloud Vision (Google)",
+      "kind": "http",
+      "evidence": "src/ui/Features/Ocr/Engines/GoogleVisionOcr.cs#L164"
+    },
+    {
+      "name": "Google Lens",
+      "kind": "http",
+      "evidence": "src/ui/Logic/Ocr/GoogleLens/LensCore.cs#L448"
+    },
+    {
+      "name": "Z.ai GLM",
+      "kind": "http",
+      "evidence": "src/ui/Features/Ocr/Engines/GlmOcr.cs#L75"
+    },
+    {
+      "name": "Cloud Speech (Google)",
+      "kind": "http",
+      "evidence": "src/ui/Features/Video/SpeechToText/GoogleCloud/GoogleCloudSttService.cs#L424"
+    },
+    {
+      "name": "Cloud Storage (Google)",
+      "kind": "http",
+      "evidence": "src/ui/Features/Video/SpeechToText/GoogleCloud/GoogleCloudSttService.cs#L447"
+    },
+    {
+      "name": "Alibaba Cloud DashScope",
+      "kind": "http",
+      "evidence": "src/ui/Features/Video/SpeechToText/DashScope/DashScopeSttService.cs#L117"
+    },
+    {
+      "name": "AllTalk TTS server",
+      "kind": "http",
+      "evidence": "src/ui/Logic/Download/TtsDownloadService.cs#L172"
+    },
+    {
+      "name": "Elevenlabs",
+      "kind": "http",
+      "evidence": "src/ui/Logic/Download/TtsDownloadService.cs#L233"
+    },
+    {
+      "name": "Murf",
+      "kind": "http",
+      "evidence": "src/ui/Logic/Download/TtsDownloadService.cs#L258"
+    },
+    {
+      "name": "Azure Speech",
+      "kind": "http",
+      "evidence": "src/ui/Logic/Download/TtsDownloadService.cs#L287"
+    },
+    {
+      "name": "Google Cloud Text-to-Speech",
+      "kind": "gRPC SDK",
+      "evidence": "src/ui/Logic/Download/TtsDownloadService.cs#L669"
+    },
+    {
+      "name": "CrispASR speech server",
+      "kind": "http",
+      "evidence": "src/ui/Features/Video/TextToSpeech/Engines/Confucius4TtsCrispAsr.cs#L456"
+    },
+    {
+      "name": "audio.cpp speech server",
+      "kind": "http",
+      "evidence": "src/ui/Features/Video/TextToSpeech/Engines/BreezeTtsAudioCpp.cs#L389"
+    },
+    {
+      "name": "qwen3-tts.cpp server",
+      "kind": "http",
+      "evidence": "src/ui/Features/Video/TextToSpeech/Engines/Qwen3TtsCpp.cs#L295"
+    },
+    {
+      "name": "kokoro.cpp server",
+      "kind": "http",
+      "evidence": "src/ui/Features/Video/TextToSpeech/Engines/KokoroTtsCpp.cs#L190"
+    },
+    {
+      "name": "GitHub",
+      "kind": "http",
+      "evidence": "src/ui/Features/Help/CheckForUpdates/UpdateCheckService.cs#L144"
+    },
+    {
+      "name": "Hugging Face",
+      "kind": "http",
+      "evidence": "src/ui/Logic/Download/TtsDownloadService.cs#L135"
+    },
+    {
+      "name": "VideoLAN download server",
+      "kind": "http",
+      "evidence": "src/ui/Logic/Download/LibVlcDownloadService.cs#L40"
+    },
+    {
+      "name": "OpenAI Whisper model storage",
+      "kind": "http",
+      "evidence": "src/ui/Logic/Download/WhisperDownloadService.cs#L78"
+    },
+    {
+      "name": "LibreOffice Extensions",
+      "kind": "http",
+      "evidence": "src/ui/Logic/Download/SpellCheckDictionaryDownloadService.cs#L25"
+    },
+    {
+      "name": "SourceForge",
+      "kind": "http",
+      "evidence": "src/ui/Logic/Download/SpellCheckDictionaryDownloadService.cs#L25"
     }
   ],
   "needs": {
@@ -710,6 +982,9 @@
     "The solution uses .NET 10. LibSE also targets .NET Standard 2.1, and only the UI project has a tracked NuGet lockfile.",
     "Native Linux video features need mpv and FFmpeg. The documented Flatpak and macOS package bundle their media dependencies.",
     "CI runs three library and converter test projects and shards the headless UI tests to isolate the shared Avalonia dispatcher.",
-    "Installer builds, self-contained publish outputs and local development launches have different runtime requirements."
+    "Installer builds, self-contained publish outputs and local development launches have different runtime requirements.",
+    "UiBenchmarks is not a member of SubtitleEdit.sln: a build of the solution does not build it.",
+    "The online translation, OCR and speech services are optional. Each needs an address, a key or a download that the user configures, and opening, editing and saving subtitles needs none of them.",
+    "The local servers for speech, OCR and translation are third-party programs that the editor downloads and starts on a loopback port. They are not modules of this repository."
   ]
 }

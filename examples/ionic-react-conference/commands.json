@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "ionic-react-conference",
   "commit": "695f3e039d75fcd29026112e101d89e32a9fe731",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -984,6 +984,18 @@
       "unit": "ionic-react-conference-app",
       "what": "Push services are not configured in the example.",
       "why": "The Android build conditionally uses separately supplied Google Services configuration."
+    },
+    {
+      "what": "No production deployment command identified.",
+      "why": "vercel.json:3 rewrites requests to the browser entry point. The package scripts and CI workflows validate and synchronize native projects without publishing a hosted site or store release.",
+      "class": "not_established",
+      "unit": "ionic-react-conference-app"
+    },
+    {
+      "what": "Lint, lint:fix, typecheck:e2e, eslint and prettier in package.json:35-39.",
+      "why": "These commands check or format sources. They do not execute the Playwright suite.",
+      "class": "other_kind",
+      "unit": "ionic-react-conference-app"
     }
   ]
 }

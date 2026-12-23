@@ -39,7 +39,7 @@
         "dotnet",
         "nuget",
         "octokit",
-        "newtonsoft.json",
+        "json-net",
         "commandlineparser"
       ],
       "target_framework": "netstandard2.0",
@@ -153,7 +153,7 @@
         "dotnet",
         "nuget",
         "communitytoolkit.mvvm",
-        "newtonsoft.json"
+        "json-net"
       ],
       "target_framework": "netstandard2.0",
       "runnable": false,
@@ -282,7 +282,7 @@
       ],
       "target_framework": "net9.0-windows10.0.22621.0",
       "runnable": true,
-      "description": "WinUI front end of Lively: wallpaper library, gallery and settings, talking to the core over gRPC.",
+      "description": "WinUI front end of Lively: wallpaper library, gallery and settings, talking to the core over gRPC. It compiles the view models and factories of the shared project Lively.UI.Shared.",
       "category": "module",
       "kind": "app",
       "surfaces": [
@@ -301,7 +301,8 @@
       ],
       "technologies": [
         "dotnet",
-        "nuget"
+        "nuget",
+        "commandlineparser"
       ],
       "target_framework": "net8.0",
       "runnable": true,
@@ -391,7 +392,9 @@
         "wpf",
         "win32",
         "grpc",
-        "nlog"
+        "nlog",
+        "winforms",
+        "magick.net"
       ],
       "target_framework": "net9.0-windows10.0.18362.0",
       "runnable": true,
@@ -408,181 +411,308 @@
       "from": "Lively.Common.Services",
       "to": "Lively.Common",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.Common.Services/Lively.Common.Services.csproj"
+      "at": "src/Lively/Lively.Common.Services/Lively.Common.Services.csproj:16"
     },
     {
       "from": "Lively.Common",
       "to": "Lively.Models",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.Common/Lively.Common.csproj"
+      "at": "src/Lively/Lively.Common/Lively.Common.csproj:24"
     },
     {
       "from": "Lively.Gallery.Client",
       "to": "Lively.Common",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.Gallery.Client/Lively.Gallery.Client.csproj"
+      "at": "src/Lively/Lively.Gallery.Client/Lively.Gallery.Client.csproj:16"
     },
     {
       "from": "Lively.Gallery.Client",
       "to": "Lively.Models",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.Gallery.Client/Lively.Gallery.Client.csproj"
+      "at": "src/Lively/Lively.Gallery.Client/Lively.Gallery.Client.csproj:17"
     },
     {
       "from": "Lively.Grpc.Client",
       "to": "Lively.Common",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.Grpc.Client/Lively.Grpc.Client.csproj"
+      "at": "src/Lively/Lively.Grpc.Client/Lively.Grpc.Client.csproj:13"
     },
     {
       "from": "Lively.Grpc.Client",
       "to": "Lively.Grpc.Common",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.Grpc.Client/Lively.Grpc.Client.csproj"
+      "at": "src/Lively/Lively.Grpc.Client/Lively.Grpc.Client.csproj:14"
     },
     {
       "from": "Lively.Grpc.Client",
       "to": "Lively.Models",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.Grpc.Client/Lively.Grpc.Client.csproj"
+      "at": "src/Lively/Lively.Grpc.Client/Lively.Grpc.Client.csproj:15"
     },
     {
       "from": "Lively.Player.CefSharp",
       "to": "Lively.Common.Services",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.Player.CefSharp/Lively.Player.CefSharp.csproj"
+      "at": "src/Lively/Lively.Player.CefSharp/Lively.Player.CefSharp.csproj:132"
     },
     {
       "from": "Lively.Player.CefSharp",
       "to": "Lively.Common",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.Player.CefSharp/Lively.Player.CefSharp.csproj"
+      "at": "src/Lively/Lively.Player.CefSharp/Lively.Player.CefSharp.csproj:136"
     },
     {
       "from": "Lively.Player.CefSharp",
       "to": "Lively.Models",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.Player.CefSharp/Lively.Player.CefSharp.csproj"
+      "at": "src/Lively/Lively.Player.CefSharp/Lively.Player.CefSharp.csproj:140"
     },
     {
       "from": "Lively.Player.Vlc",
       "to": "Lively.Common",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.Player.Vlc/Lively.Player.Vlc.csproj"
+      "at": "src/Lively/Lively.Player.Vlc/Lively.Player.Vlc.csproj:91"
     },
     {
       "from": "Lively.Player.Vlc",
       "to": "Lively.Models",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.Player.Vlc/Lively.Player.Vlc.csproj"
+      "at": "src/Lively/Lively.Player.Vlc/Lively.Player.Vlc.csproj:95"
     },
     {
       "from": "Lively.Player.WebView2",
       "to": "Lively.Common.Services",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj"
+      "at": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj:112"
     },
     {
       "from": "Lively.Player.WebView2",
       "to": "Lively.Common",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj"
+      "at": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj:116"
     },
     {
       "from": "Lively.Player.WebView2",
       "to": "Lively.Models",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj"
+      "at": "src/Lively/Lively.Player.WebView2/Lively.Player.WebView2.csproj:120"
     },
     {
       "from": "Lively.Player.Wmf",
       "to": "Lively.Common",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.Player.Wmf/Lively.Player.Wmf.csproj"
+      "at": "src/Lively/Lively.Player.Wmf/Lively.Player.Wmf.csproj:128"
     },
     {
       "from": "Lively.Player.Wmf",
       "to": "Lively.Models",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.Player.Wmf/Lively.Player.Wmf.csproj"
+      "at": "src/Lively/Lively.Player.Wmf/Lively.Player.Wmf.csproj:132"
     },
     {
       "from": "Lively.UI.WinUI",
       "to": "Lively.Common.Services",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+      "at": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:155"
     },
     {
       "from": "Lively.UI.WinUI",
       "to": "Lively.Common",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+      "at": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:156"
     },
     {
       "from": "Lively.UI.WinUI",
       "to": "Lively.Grpc.Client",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+      "at": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:157"
     },
     {
       "from": "Lively.UI.WinUI",
       "to": "Lively.ML",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+      "at": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:158"
     },
     {
       "from": "Lively.UI.WinUI",
       "to": "Lively.Models",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+      "at": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:159"
     },
     {
       "from": "Lively.UI.WinUI",
       "to": "Lively.Gallery.Client",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj"
+      "at": "src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:160"
     },
     {
       "from": "Lively.Utility.Commandline",
       "to": "Lively.Grpc.Client",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.Utility.Commandline/Lively.Utility.Commandline.csproj"
+      "at": "src/Lively/Lively.Utility.Commandline/Lively.Utility.Commandline.csproj:13"
     },
     {
       "from": "Lively.Utility.ConsoleDemo",
       "to": "Lively.Grpc.Client",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.Utility.ConsoleDemo/Lively.Utility.ConsoleDemo.csproj"
+      "at": "src/Lively/Lively.Utility.ConsoleDemo/Lively.Utility.ConsoleDemo.csproj:10"
     },
     {
       "from": "Lively.Utility.ConsoleDemo",
       "to": "Lively.Grpc.Common",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.Utility.ConsoleDemo/Lively.Utility.ConsoleDemo.csproj"
+      "at": "src/Lively/Lively.Utility.ConsoleDemo/Lively.Utility.ConsoleDemo.csproj:11"
     },
     {
       "from": "Lively.Utility.ConsoleDemo",
       "to": "Lively.Models",
       "kind": "project-reference",
-      "at": "src/Lively/Lively.Utility.ConsoleDemo/Lively.Utility.ConsoleDemo.csproj"
+      "at": "src/Lively/Lively.Utility.ConsoleDemo/Lively.Utility.ConsoleDemo.csproj:12"
     },
     {
       "from": "Lively",
       "to": "Lively.Common.Services",
       "kind": "project-reference",
-      "at": "src/Lively/Lively/Lively.csproj"
+      "at": "src/Lively/Lively/Lively.csproj:67"
     },
     {
       "from": "Lively",
       "to": "Lively.Grpc.Common",
       "kind": "project-reference",
-      "at": "src/Lively/Lively/Lively.csproj"
+      "at": "src/Lively/Lively/Lively.csproj:68"
     },
     {
       "from": "Lively",
       "to": "Lively.Models",
       "kind": "project-reference",
-      "at": "src/Lively/Lively/Lively.csproj"
+      "at": "src/Lively/Lively/Lively.csproj:69"
+    },
+    {
+      "from": "Lively",
+      "to": "Lively.UI.WinUI",
+      "kind": "launches",
+      "at": "src/Lively/Lively/Services/RunnerService.cs:182"
+    },
+    {
+      "from": "Lively",
+      "to": "Lively.UI.WinUI",
+      "kind": "ipc",
+      "at": "src/Lively/Lively/Services/RunnerService.cs:155",
+      "via": "redirected standard input: LM lines"
+    },
+    {
+      "from": "Lively",
+      "to": "Lively.Utility.Watchdog",
+      "kind": "launches",
+      "at": "src/Lively/Lively/Core/Watchdog/WatchdogProcess.cs:42"
+    },
+    {
+      "from": "Lively",
+      "to": "Lively.Utility.Watchdog",
+      "kind": "ipc",
+      "at": "src/Lively/Lively/Core/Watchdog/WatchdogProcess.cs:73",
+      "via": "redirected standard input: process ids to add, remove or clear"
+    },
+    {
+      "from": "Lively",
+      "to": "Lively.Player.WebView2",
+      "kind": "launches",
+      "at": "src/Lively/Lively/Core/Wallpapers/WebWebView2.cs:186"
+    },
+    {
+      "from": "Lively",
+      "to": "Lively.Player.WebView2",
+      "kind": "ipc",
+      "at": "src/Lively/Lively/Core/Wallpapers/WebWebView2.cs:142",
+      "via": "JSON messages on redirected standard input and output"
+    },
+    {
+      "from": "Lively",
+      "to": "Lively.Player.CefSharp",
+      "kind": "launches",
+      "at": "src/Lively/Lively/Core/Wallpapers/WebCefSharpProcess.cs:129"
+    },
+    {
+      "from": "Lively",
+      "to": "Lively.Player.CefSharp",
+      "kind": "ipc",
+      "at": "src/Lively/Lively/Core/Wallpapers/WebCefSharpProcess.cs:264",
+      "via": "JSON messages on redirected standard input and output"
+    },
+    {
+      "from": "Lively",
+      "to": "Lively.Player.Vlc",
+      "kind": "launches",
+      "at": "src/Lively/Lively/Core/Wallpapers/VideoLibVlcPlayer.cs:135"
+    },
+    {
+      "from": "Lively",
+      "to": "Lively.Player.Vlc",
+      "kind": "ipc",
+      "at": "src/Lively/Lively/Core/Wallpapers/VideoLibVlcPlayer.cs:309",
+      "via": "JSON messages on redirected standard input and output"
+    },
+    {
+      "from": "Lively",
+      "to": "Lively.Player.Wmf",
+      "kind": "launches",
+      "at": "src/Lively/Lively/Core/Wallpapers/VideoWmfProcess.cs:98"
+    },
+    {
+      "from": "Lively",
+      "to": "Lively.Player.Wmf",
+      "kind": "ipc",
+      "at": "src/Lively/Lively/Core/Wallpapers/VideoWmfProcess.cs:179",
+      "via": "JSON messages on redirected standard input and output"
+    },
+    {
+      "from": "Lively.Utility.Screensaver",
+      "to": "Lively",
+      "kind": "launches",
+      "at": "src/Lively/Lively.Utility.Screensaver/Program.cs:46",
+      "note": "starts the core with the screensaver verb"
+    },
+    {
+      "from": "Lively.Grpc.Client",
+      "to": "Lively",
+      "kind": "rpc",
+      "at": "src/Lively/Lively.Grpc.Client/WinDesktopCoreClient.cs:39",
+      "via": "gRPC over a Windows named pipe"
+    },
+    {
+      "from": "Lively.UI.WinUI",
+      "to": "Lively",
+      "kind": "rpc",
+      "at": "src/Lively/Lively.UI.WinUI/Views/Pages/LibraryView.xaml.cs:71",
+      "via": "Lively.Grpc.Client"
+    },
+    {
+      "from": "Lively.Utility.Commandline",
+      "to": "Lively",
+      "kind": "rpc",
+      "at": "src/Lively/Lively.Utility.Commandline/Program.cs:34",
+      "via": "Lively.Grpc.Client"
+    },
+    {
+      "from": "Lively.Utility.ConsoleDemo",
+      "to": "Lively",
+      "kind": "rpc",
+      "at": "src/Lively/Lively.Utility.ConsoleDemo/Program.cs:45",
+      "via": "Lively.Grpc.Client"
+    },
+    {
+      "from": "Lively.UI.WinUI",
+      "to": "Lively",
+      "kind": "shared-storage",
+      "at": "src/Lively/Lively.UI.Shared/ViewModels/ControlPanel/ScreensaverLayoutViewModel.cs:374",
+      "via": "ScreenSaverLayout.json"
+    },
+    {
+      "from": "Lively.UI.WinUI",
+      "to": "Lively",
+      "kind": "shared-storage",
+      "at": "src/Lively/Lively.UI.Shared/ViewModels/LibraryViewModel.cs:533",
+      "via": "wallpaper library folder: the front end writes LivelyInfo.json, the core reads it"
     }
   ],
   "externals": [
@@ -591,15 +721,114 @@
       "registry": "github",
       "type": "servizio o API",
       "used_by": [
-        "src/Lively/Lively.Common/Helpers/GithubUtil.cs:18"
+        "src/Lively/Lively.Common/Helpers/GithubUtil.cs:18",
+        "src/Lively/Lively.Common.Services/GithubUpdaterService.cs:115",
+        "src/Lively/Lively.UI.Shared/ViewModels/DepthEstimateWallpaperViewModel.cs:246",
+        "src/Lively/Lively.UI.WinUI/Views/Pages/AboutView.xaml:49",
+        "src/Lively/Lively.Common.Services/HttpDownloadService.cs:75"
+      ],
+      "declared_in": [
+        "src/Lively/Lively.Common/Lively.Common.csproj:12"
       ]
     },
     {
       "name": "Lively Gallery API",
       "type": "servizio o API",
       "used_by": [
-        "src/Lively/Lively.Gallery.Client/GalleryClient.cs:211"
+        "src/Lively/Lively.Gallery.Client/GalleryClient.cs:211",
+        "src/Lively/Lively.Gallery.Client/GalleryClient.cs:302",
+        "src/Lively/Lively.UI.WinUI/Services/DiskCacheService.cs"
+      ],
+      "declared_in": [
+        "src/Lively/Lively.UI.WinUI/App.xaml.cs:148"
       ]
+    },
+    {
+      "name": "Google OAuth",
+      "registry": "google.oauth",
+      "type": "autenticazione",
+      "declared_in": [
+        "src/Lively/Lively.UI.WinUI/App.xaml.cs:149"
+      ],
+      "used_by": [
+        "src/Lively/Lively.Gallery.Client/GalleryClient.cs:94"
+      ]
+    },
+    {
+      "name": "GitHub OAuth",
+      "registry": "github.oauth",
+      "type": "autenticazione",
+      "declared_in": [
+        "src/Lively/Lively.UI.WinUI/App.xaml.cs:150"
+      ],
+      "used_by": [
+        "src/Lively/Lively.Gallery.Client/GalleryClient.cs:94"
+      ]
+    },
+    {
+      "name": "Youtube",
+      "registry": "youtube",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/Lively/Lively.Player.WebView2/Form1.cs:228"
+      ],
+      "used_by": [
+        "src/Lively/Lively.Player.WebView2/Form1.cs:228",
+        "src/Lively/Lively.Player.CefSharp/Form1.cs:393"
+      ]
+    },
+    {
+      "name": "Shadertoy",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/Lively/Lively.Player.WebView2/Form1.cs:213"
+      ],
+      "used_by": [
+        "src/Lively/Lively.Player.WebView2/Form1.cs:213",
+        "src/Lively/Lively.Player.CefSharp/Form1.cs:384"
+      ]
+    },
+    {
+      "name": "Lively website",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/Lively/Lively.UI.WinUI/Views/Pages/AppUpdateView.xaml.cs:72"
+      ],
+      "used_by": [
+        "src/Lively/Lively.UI.WinUI/Views/Pages/AppUpdateView.xaml.cs:73"
+      ]
+    },
+    {
+      "name": "Microsoft WebView2 download",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/Lively/Lively.UI.Shared/Helpers/WebViewUtil.cs:16"
+      ],
+      "used_by": [
+        "src/Lively/Lively.UI.Shared/Helpers/WebViewUtil.cs:38"
+      ]
+    },
+    {
+      "name": "mpv player",
+      "type": "applicazione",
+      "declared_in": [
+        "src/Lively/Lively.Common/Constants.cs:48"
+      ],
+      "used_by": [
+        "src/Lively/Lively/Core/Wallpapers/VideoMpvPlayer.cs:319"
+      ],
+      "note": "executable expected in plugins/mpv; not in the repository"
+    },
+    {
+      "name": "VLC media player",
+      "type": "applicazione",
+      "declared_in": [
+        "src/Lively/Lively.Common/Constants.cs:56"
+      ],
+      "used_by": [
+        "src/Lively/Lively/Core/Wallpapers/VideoVlcPlayer.cs:156"
+      ],
+      "note": "executable expected in plugins/vlc; not in the repository"
     }
   ],
   "entry_points": {
@@ -654,9 +883,644 @@
         "at": "src/Lively/Lively.Utility.Screensaver/Program.cs:18",
         "name": "Screensaver helper"
       }
+    ],
+    "screen": [
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/LivelyProperty/EyeDropper.xaml:2",
+        "name": "EyeDropper"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/LivelyProperty/LivelyPropertiesTray.xaml:2",
+        "name": "LivelyPropertiesTray"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/LivelyProperty/LivelyPropertiesView.xaml:2",
+        "name": "LivelyPropertiesView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/MainWindow.xaml:2",
+        "name": "MainWindow"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/AboutView.xaml:2",
+        "name": "AboutView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/AddWallpaperCreateView.xaml:2",
+        "name": "AddWallpaperCreateView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/AddWallpaperDataView.xaml:2",
+        "name": "AddWallpaperDataView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/AddWallpaperView.xaml:2",
+        "name": "AddWallpaperView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/AppThemeView.xaml:2",
+        "name": "AppThemeView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/AppUpdateView.xaml:2",
+        "name": "AppUpdateView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/ChooseDisplayView.xaml:2",
+        "name": "ChooseDisplayView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/ControlPanel/ControlPanelView.xaml:2",
+        "name": "ControlPanelView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/ControlPanel/ScreensaverLayoutView.xaml:2",
+        "name": "ScreensaverLayoutView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/ControlPanel/WallpaperLayoutCustomiseView.xaml:2",
+        "name": "WallpaperLayoutCustomiseView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/ControlPanel/WallpaperLayoutView.xaml:2",
+        "name": "WallpaperLayoutView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/DepthEstimateWallpaperView.xaml:2",
+        "name": "DepthEstimateWallpaperView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/Gallery/GalleryFeaturedView.xaml:2",
+        "name": "GalleryFeaturedView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/Gallery/GalleryLibraryView.xaml:2",
+        "name": "GalleryLibraryView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/Gallery/GalleryLoginView.xaml:2",
+        "name": "GalleryLoginView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/Gallery/GallerySubscriptionView.xaml:2",
+        "name": "GallerySubscriptionView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/Gallery/GalleryView.xaml:2",
+        "name": "GalleryView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/Gallery/ManageAccountView.xaml:2",
+        "name": "ManageAccountView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/Gallery/ReportWallpaperView.xaml:2",
+        "name": "ReportWallpaperView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/Gallery/RestoreWallpaperView.xaml:2",
+        "name": "RestoreWallpaperView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/Gallery/ShareWallpaperView.xaml:2",
+        "name": "ShareWallpaperView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/HelpView.xaml:2",
+        "name": "HelpView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/LibraryAboutView.xaml:2",
+        "name": "LibraryAboutView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/LibraryView.xaml:2",
+        "name": "LibraryView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/Settings/FindMoreAppsView.xaml:2",
+        "name": "FindMoreAppsView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/Settings/SettingsGeneralView.xaml:2",
+        "name": "SettingsGeneralView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/Settings/SettingsPerformanceView.xaml:2",
+        "name": "SettingsPerformanceView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/Settings/SettingsScreensaverView.xaml:2",
+        "name": "SettingsScreensaverView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/Settings/SettingsSystemView.xaml:2",
+        "name": "SettingsSystemView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/Settings/SettingsWallpaperView.xaml:2",
+        "name": "SettingsWallpaperView"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "at": "src/Lively/Lively.UI.WinUI/Views/Pages/TrayMenuHelp.xaml:2",
+        "name": "TrayMenuHelp"
+      },
+      {
+        "module": "Lively",
+        "at": "src/Lively/Lively/Views/BlankWindow.xaml:2",
+        "name": "BlankWindow"
+      },
+      {
+        "module": "Lively",
+        "at": "src/Lively/Lively/Views/DebugLog.xaml:2",
+        "name": "DebugLog"
+      },
+      {
+        "module": "Lively",
+        "at": "src/Lively/Lively/Views/DiagnosticMenu.xaml:2",
+        "name": "DiagnosticMenu"
+      },
+      {
+        "module": "Lively",
+        "at": "src/Lively/Lively/Views/DwmThumbnailWindow.xaml:2",
+        "name": "DwmThumbnailWindow"
+      },
+      {
+        "module": "Lively",
+        "at": "src/Lively/Lively/Views/LibraryPreview.xaml:2",
+        "name": "LibraryPreview"
+      },
+      {
+        "module": "Lively",
+        "at": "src/Lively/Lively/Views/ScreenSaverPreview.xaml:2",
+        "name": "ScreenSaverPreview"
+      },
+      {
+        "module": "Lively",
+        "at": "src/Lively/Lively/Views/SplashWindow.xaml:2",
+        "name": "SplashWindow"
+      },
+      {
+        "module": "Lively",
+        "at": "src/Lively/Lively/Views/TransparentWindow.xaml:2",
+        "name": "TransparentWindow"
+      },
+      {
+        "module": "Lively",
+        "at": "src/Lively/Lively/Views/WallpaperPreview.xaml:2",
+        "name": "WallpaperPreview"
+      },
+      {
+        "module": "Lively",
+        "at": "src/Lively/Lively/Views/WindowCoverageDebugOverlay.xaml:2",
+        "name": "WindowCoverageDebugOverlay"
+      },
+      {
+        "module": "Lively.Player.Wmf",
+        "at": "src/Lively/Lively.Player.Wmf/MainWindow.xaml:2",
+        "name": "MainWindow"
+      },
+      {
+        "module": "Lively.Player.WebView2",
+        "at": "src/Lively/Lively.Player.WebView2/Form1.cs:26",
+        "name": "Form1"
+      },
+      {
+        "module": "Lively.Player.CefSharp",
+        "at": "src/Lively/Lively.Player.CefSharp/Form1.cs:26",
+        "name": "Form1"
+      },
+      {
+        "module": "Lively.Player.Vlc",
+        "at": "src/Lively/Lively.Player.Vlc/Form1.cs:21",
+        "name": "Form1"
+      }
+    ],
+    "cli": [
+      {
+        "module": "Lively",
+        "command": "app",
+        "at": "src/Lively/Lively.Common/CommandlineArgs.cs:12",
+        "handler": "src/Lively/Lively/Commandline/CommandHandler.cs:67",
+        "what": "Show, hide, quit or restart the interface; change volume, playback, layout, startup and icons"
+      },
+      {
+        "module": "Lively",
+        "command": "setwp",
+        "at": "src/Lively/Lively.Common/CommandlineArgs.cs:61",
+        "handler": "src/Lively/Lively/Commandline/CommandHandler.cs:67",
+        "what": "Apply a wallpaper from a path, or a random one, to a display"
+      },
+      {
+        "module": "Lively",
+        "command": "closewp",
+        "at": "src/Lively/Lively.Common/CommandlineArgs.cs:78",
+        "handler": "src/Lively/Lively/Commandline/CommandHandler.cs:67",
+        "what": "Close the wallpaper of a display"
+      },
+      {
+        "module": "Lively",
+        "command": "seekwp",
+        "at": "src/Lively/Lively.Common/CommandlineArgs.cs:87",
+        "handler": "src/Lively/Lively/Commandline/CommandHandler.cs:67",
+        "what": "Move the playback position of a wallpaper"
+      },
+      {
+        "module": "Lively",
+        "command": "setprop",
+        "at": "src/Lively/Lively.Common/CommandlineArgs.cs:101",
+        "handler": "src/Lively/Lively/Commandline/CommandHandler.cs:67",
+        "what": "Change a customisation value of a wallpaper"
+      },
+      {
+        "module": "Lively",
+        "command": "screensaver",
+        "at": "src/Lively/Lively.Common/CommandlineArgs.cs:115",
+        "handler": "src/Lively/Lively/Commandline/CommandHandler.cs:67",
+        "what": "Show, preview or configure the screensaver"
+      },
+      {
+        "module": "Lively",
+        "command": "screenshot",
+        "at": "src/Lively/Lively.Common/CommandlineArgs.cs:144",
+        "handler": "src/Lively/Lively/Commandline/CommandHandler.cs:67",
+        "what": "Save a screenshot of a wallpaper"
+      },
+      {
+        "module": "Lively.Utility.Screensaver",
+        "command": "/s",
+        "at": "src/Lively/Lively.Utility.Screensaver/Program.cs:90",
+        "handler": "src/Lively/Lively.Utility.Screensaver/Program.cs:46",
+        "what": "Full screen: starts or calls the core to show the screensaver"
+      },
+      {
+        "module": "Lively.Utility.Screensaver",
+        "command": "/p",
+        "at": "src/Lively/Lively.Utility.Screensaver/Program.cs:86",
+        "handler": "src/Lively/Lively.Utility.Screensaver/Program.cs:46",
+        "what": "Preview in the window of the Windows dialog, when a core is running"
+      },
+      {
+        "module": "Lively.Utility.Screensaver",
+        "command": "/c",
+        "at": "src/Lively/Lively.Utility.Screensaver/Program.cs:82",
+        "handler": "src/Lively/Lively.Utility.Screensaver/Program.cs:46",
+        "what": "Configuration: opens the screensaver settings of a running core"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "command": "--trayWidget",
+        "at": "src/Lively/Lively.UI.WinUI/StartArgs.cs:7",
+        "handler": "src/Lively/Lively.UI.WinUI/App.xaml.cs:88",
+        "what": "Opens only the customisation panel of the running wallpaper"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "command": "--appUpdate",
+        "at": "src/Lively/Lively.UI.WinUI/StartArgs.cs:12",
+        "handler": "src/Lively/Lively.UI.WinUI/App.xaml.cs:115",
+        "what": "Opens the window on the updates page"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "Lively",
+        "at": "src/Lively/Lively/Core/Suspend/Playback.cs:56",
+        "every": "the process timer interval of the settings",
+        "symbol": "src/Lively/Lively/Core/Suspend/Playback.cs::Timer_Tick",
+        "what": "Pauses, resumes or mutes the players from the foreground window and the power state"
+      },
+      {
+        "module": "Lively.Common.Services",
+        "at": "src/Lively/Lively.Common.Services/GithubUpdaterService.cs:33",
+        "every": "12 hours after a check, 30 minutes after a failure; the timer ticks every 5 minutes",
+        "symbol": "src/Lively/Lively.Common.Services/GithubUpdaterService.cs::RetryTimer_Elapsed",
+        "what": "Looks for a newer GitHub release"
+      },
+      {
+        "module": "Lively",
+        "at": "src/Lively/Lively/Core/WinDesktopCore.cs:60",
+        "every": "30 seconds",
+        "symbol": "src/Lively/Lively/Core/WinDesktopCore.cs::ScreensaverIdleTimer_Elapsed",
+        "what": "Starts the screensaver when the session has been idle for the chosen time"
+      },
+      {
+        "module": "Lively",
+        "at": "src/Lively/Lively/Services/TranslucentTBService.cs:42",
+        "every": "500 milliseconds",
+        "symbol": "src/Lively/Lively/Services/TranslucentTBService.cs::TranslucentTBService",
+        "what": "Applies the taskbar theme again"
+      }
+    ],
+    "event": [
+      {
+        "module": "Lively",
+        "at": "src/Lively/Lively/Core/WinDesktopCore.cs:108",
+        "symbol": "src/Lively/Lively/Core/WinDesktopCore.cs::DisplaySettingsChanged_Hwnd",
+        "what": "A display is attached, removed or resized"
+      },
+      {
+        "module": "Lively",
+        "at": "src/Lively/Lively/Core/WinDesktopCore.cs:107",
+        "symbol": "src/Lively/Lively/Core/WinDesktopCore.cs::SystemEvents_SessionSwitch",
+        "what": "The Windows session is unlocked"
+      },
+      {
+        "module": "Lively",
+        "at": "src/Lively/Lively/Core/WinDesktopCore.cs:112",
+        "symbol": "src/Lively/Lively/Core/WinDesktopCore.cs::RawInput_MouseMoveRaw",
+        "what": "Raw mouse and keyboard input to forward to a wallpaper"
+      },
+      {
+        "module": "Lively",
+        "at": "src/Lively/Lively/Core/WinDesktopCore.cs:1100",
+        "symbol": "src/Lively/Lively/Core/WinDesktopCore.cs::WndProc_TaskbarCreated",
+        "what": "Explorer restarted and created the taskbar again"
+      },
+      {
+        "module": "Lively",
+        "at": "src/Lively/Lively/App.xaml.cs:196",
+        "symbol": "src/Lively/Lively/App.xaml.cs::App",
+        "what": "The Windows colours change: the automatic theme follows them"
+      },
+      {
+        "module": "Lively",
+        "at": "src/Lively/Lively/Core/Suspend/Playback.cs:64",
+        "symbol": "src/Lively/Lively/Core/Suspend/Playback.cs::SystemEvents_SessionSwitch",
+        "what": "The session is locked or unlocked: the playback monitor takes note"
+      },
+      {
+        "module": "Lively",
+        "at": "src/Lively/Lively/Services/TranslucentTBService.cs:48",
+        "symbol": "src/Lively/Lively/Services/TranslucentTBService.cs::TranslucentTBService",
+        "what": "The session is unlocked: the taskbar theme is applied again"
+      },
+      {
+        "module": "Lively",
+        "at": "src/Lively/Lively/Services/ScreensaverService.cs:99",
+        "symbol": "src/Lively/Lively/Services/ScreensaverService.cs::RawInput_UserInput",
+        "what": "Mouse or keyboard input while the screensaver runs"
+      }
+    ],
+    "ipc": [
+      {
+        "module": "Lively",
+        "transport": "gRPC on a Windows named pipe",
+        "at": "src/Lively/Lively/App.xaml.cs:275",
+        "handler": "src/Lively/Lively/App.xaml.cs:275"
+      },
+      {
+        "module": "Lively.UI.WinUI",
+        "transport": "standard input: LM lines from the core",
+        "at": "src/Lively/Lively.UI.WinUI/Views/MainWindow.xaml.cs:162",
+        "handler": "src/Lively/Lively.UI.WinUI/Views/MainWindow.xaml.cs:171"
+      },
+      {
+        "module": "Lively.Player.WebView2",
+        "transport": "standard input: JSON messages from the core",
+        "at": "src/Lively/Lively.Player.WebView2/Form1.cs:437",
+        "handler": "src/Lively/Lively.Player.WebView2/Form1.cs:450"
+      },
+      {
+        "module": "Lively.Player.CefSharp",
+        "transport": "standard input: JSON messages from the core",
+        "at": "src/Lively/Lively.Player.CefSharp/Form1.cs:149",
+        "handler": "src/Lively/Lively.Player.CefSharp/Form1.cs:136"
+      },
+      {
+        "module": "Lively.Player.Vlc",
+        "transport": "standard input: JSON messages from the core",
+        "at": "src/Lively/Lively.Player.Vlc/Form1.cs:296",
+        "handler": "src/Lively/Lively.Player.Vlc/Form1.cs:296"
+      },
+      {
+        "module": "Lively.Player.Wmf",
+        "transport": "standard input: JSON messages from the core",
+        "at": "src/Lively/Lively.Player.Wmf/MainWindow.xaml.cs:128",
+        "handler": "src/Lively/Lively.Player.Wmf/MainWindow.xaml.cs:128"
+      },
+      {
+        "module": "Lively.Utility.Watchdog",
+        "transport": "standard input: process ids from the core",
+        "at": "src/Lively/Lively.Utility.Watchdog/Program.cs:91",
+        "handler": "src/Lively/Lively.Utility.Watchdog/Program.cs:91"
+      }
     ]
   },
   "routes": [
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Commands.CommandsService/ShowUI",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/commands.proto:6",
+      "handler": "src/Lively/Lively/RPC/CommandsServer.cs:33",
+      "caller": "src/Lively/Lively.Grpc.Client/CommandsClient.cs:27",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Commands.CommandsService/CloseUI",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/commands.proto:7",
+      "handler": "src/Lively/Lively/RPC/CommandsServer.cs:39",
+      "caller": "src/Lively/Lively.Grpc.Client/CommandsClient.cs:32",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Commands.CommandsService/RestartUI",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/commands.proto:8",
+      "handler": "src/Lively/Lively/RPC/CommandsServer.cs:45",
+      "caller": "src/Lively/Lively.Grpc.Client/CommandsClient.cs:37",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Commands.CommandsService/ShowDebugger",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/commands.proto:9",
+      "handler": "src/Lively/Lively/RPC/CommandsServer.cs:57",
+      "caller": "src/Lively/Lively.Grpc.Client/CommandsClient.cs:47",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Commands.CommandsService/Screensaver",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/commands.proto:10",
+      "handler": "src/Lively/Lively/RPC/CommandsServer.cs:66",
+      "caller": "src/Lively/Lively.Grpc.Client/CommandsClient.cs:52",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Commands.CommandsService/ShutDown",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/commands.proto:11",
+      "handler": "src/Lively/Lively/RPC/CommandsServer.cs:90",
+      "caller": "src/Lively/Lively.Grpc.Client/CommandsClient.cs:86",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Commands.CommandsService/AutomationCommand",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/commands.proto:12",
+      "handler": "src/Lively/Lively/RPC/CommandsServer.cs:102",
+      "caller": "src/Lively/Lively/App.xaml.cs:76",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Commands.CommandsService/SaveRectUI",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/commands.proto:13",
+      "handler": "src/Lively/Lively/RPC/CommandsServer.cs:108",
+      "caller": "src/Lively/Lively.Grpc.Client/CommandsClient.cs:105",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Commands.CommandsService/RestartUIWithArgs",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/commands.proto:14",
+      "handler": "src/Lively/Lively/RPC/CommandsServer.cs:51",
+      "caller": "src/Lively/Lively.Grpc.Client/CommandsClient.cs:42",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Display.DisplayService/GetScreens",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/display.proto:6",
+      "handler": "src/Lively/Lively/RPC/DisplayManagerServer.cs:26",
+      "caller": "src/Lively/Lively.Grpc.Client/DisplayManagerClient.cs:49",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Display.DisplayService/GetVirtualScreenBounds",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/display.proto:7",
+      "handler": "src/Lively/Lively/RPC/DisplayManagerServer.cs:59",
+      "caller": "src/Lively/Lively.Grpc.Client/DisplayManagerClient.cs:79",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Display.DisplayService/SubscribeDisplayChanged",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/display.proto:8",
+      "handler": "src/Lively/Lively/RPC/DisplayManagerServer.cs:71",
+      "caller": "src/Lively/Lively.Grpc.Client/DisplayManagerClient.cs:92",
+      "transport": "Windows named pipe",
+      "streaming": "server"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Settings.SettingsService/GetSettings",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/settings.proto:6",
+      "handler": "src/Lively/Lively/RPC/UserSettingsServer.cs:226",
+      "caller": "src/Lively/Lively.Grpc.Client/UserSettingsClient.cs:43",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Settings.SettingsService/SetSettings",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/settings.proto:7",
+      "handler": "src/Lively/Lively/RPC/UserSettingsServer.cs:86",
+      "caller": "src/Lively/Lively.Grpc.Client/UserSettingsClient.cs:33",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Settings.SettingsService/GetAppRulesSettings",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/settings.proto:8",
+      "handler": "src/Lively/Lively/RPC/UserSettingsServer.cs:51",
+      "caller": "src/Lively/Lively.Grpc.Client/UserSettingsClient.cs:56",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Settings.SettingsService/SetAppRulesSettings",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/settings.proto:9",
+      "handler": "src/Lively/Lively/RPC/UserSettingsServer.cs:65",
+      "caller": "src/Lively/Lively.Grpc.Client/UserSettingsClient.cs:86",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Update.UpdateService/CheckUpdate",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/update.proto:7",
+      "handler": "src/Lively/Lively/RPC/AppUpdateServer.cs:30",
+      "caller": "src/Lively/Lively.Grpc.Client/AppUpdaterClient.cs:46",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Update.UpdateService/GetUpdateStatus",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/update.proto:8",
+      "handler": "src/Lively/Lively/RPC/AppUpdateServer.cs:120",
+      "caller": "src/Lively/Lively.Grpc.Client/AppUpdaterClient.cs:74",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Update.UpdateService/StartUpdate",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/update.proto:9",
+      "handler": "src/Lively/Lively/RPC/AppUpdateServer.cs:55",
+      "caller": "src/Lively/Lively.Grpc.Client/AppUpdaterClient.cs:62",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Update.UpdateService/SubscribeUpdateChecked",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/update.proto:10",
+      "handler": "src/Lively/Lively/RPC/AppUpdateServer.cs:133",
+      "caller": "src/Lively/Lively.Grpc.Client/AppUpdaterClient.cs:91",
+      "transport": "Windows named pipe",
+      "streaming": "server"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Update.UpdateService/GetLatestRelease",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/update.proto:11",
+      "handler": "src/Lively/Lively/RPC/AppUpdateServer.cs:36",
+      "caller": "src/Lively/Lively.Grpc.Client/AppUpdaterClient.cs:51",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Update.UpdateService/SwitchReleaseChannel",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/update.proto:12",
+      "handler": "src/Lively/Lively/RPC/AppUpdateServer.cs:90",
+      "caller": "src/Lively/Lively.Grpc.Client/AppUpdaterClient.cs:67",
+      "transport": "Windows named pipe"
+    },
     {
       "method": "RPC",
       "path": "/Lively.Grpc.Common.Proto.Desktop.DesktopService/SetWallpaper",
@@ -667,11 +1531,132 @@
     },
     {
       "method": "RPC",
-      "path": "/Lively.Grpc.Common.Proto.Commands.CommandsService/AutomationCommand",
-      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/commands.proto:13",
-      "handler": "src/Lively/Lively/RPC/CommandsServer.cs:102",
-      "caller": "src/Lively/Lively/App.xaml.cs:76",
+      "path": "/Lively.Grpc.Common.Proto.Desktop.DesktopService/GetWallpapers",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/wallpaper.proto:7",
+      "handler": "src/Lively/Lively/RPC/WinDesktopCoreServer.cs:197",
+      "caller": "src/Lively/Lively.Grpc.Client/WinDesktopCoreClient.cs:109",
+      "transport": "Windows named pipe",
+      "streaming": "server"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Desktop.DesktopService/PreviewWallpaper",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/wallpaper.proto:8",
+      "handler": "src/Lively/Lively/RPC/WinDesktopCoreServer.cs:243",
+      "caller": "src/Lively/Lively.Grpc.Client/WinDesktopCoreClient.cs:153",
       "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Desktop.DesktopService/CloseAllWallpapers",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/wallpaper.proto:9",
+      "handler": "src/Lively/Lively/RPC/WinDesktopCoreServer.cs:269",
+      "caller": "src/Lively/Lively.Grpc.Client/WinDesktopCoreClient.cs:158",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Desktop.DesktopService/CloseWallpaperMonitor",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/wallpaper.proto:10",
+      "handler": "src/Lively/Lively/RPC/WinDesktopCoreServer.cs:275",
+      "caller": "src/Lively/Lively.Grpc.Client/WinDesktopCoreClient.cs:179",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Desktop.DesktopService/CloseWallpaperLibrary",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/wallpaper.proto:11",
+      "handler": "src/Lively/Lively/RPC/WinDesktopCoreServer.cs:285",
+      "caller": "src/Lively/Lively.Grpc.Client/WinDesktopCoreClient.cs:171",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Desktop.DesktopService/CloseWallpaperCategory",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/wallpaper.proto:12",
+      "handler": "src/Lively/Lively/RPC/WinDesktopCoreServer.cs:300",
+      "caller": "src/Lively/Lively.Grpc.Client/WinDesktopCoreClient.cs:163",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Desktop.DesktopService/SubscribeWallpaperChanged",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/wallpaper.proto:13",
+      "handler": "src/Lively/Lively/RPC/WinDesktopCoreServer.cs:313",
+      "caller": "src/Lively/Lively.Grpc.Client/WinDesktopCoreClient.cs:218",
+      "transport": "Windows named pipe",
+      "streaming": "server"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Desktop.DesktopService/SubscribeWallpaperError",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/wallpaper.proto:14",
+      "handler": "src/Lively/Lively/RPC/WinDesktopCoreServer.cs:344",
+      "caller": "src/Lively/Lively.Grpc.Client/WinDesktopCoreClient.cs:246",
+      "transport": "Windows named pipe",
+      "streaming": "server"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Desktop.DesktopService/SubscribeUpdateWallpaper",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/wallpaper.proto:15",
+      "transport": "Windows named pipe",
+      "streaming": "server",
+      "note": "declared in the proto file only: no server override and no client call"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Desktop.DesktopService/SendMessageWallpaper",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/wallpaper.proto:16",
+      "handler": "src/Lively/Lively/RPC/WinDesktopCoreServer.cs:379",
+      "caller": "src/Lively/Lively.Grpc.Client/WinDesktopCoreClient.cs:187",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Desktop.DesktopService/GetCoreStats",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/wallpaper.proto:17",
+      "handler": "src/Lively/Lively/RPC/WinDesktopCoreServer.cs:63",
+      "caller": "src/Lively/Lively.Grpc.Client/WinDesktopCoreClient.cs:56",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Desktop.DesktopService/TakeScreenshot",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/wallpaper.proto:18",
+      "handler": "src/Lively/Lively/RPC/WinDesktopCoreServer.cs:400",
+      "caller": "src/Lively/Lively.Grpc.Client/WinDesktopCoreClient.cs:207",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Desktop.DesktopService/EditWallpaper",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/wallpaper.proto:19",
+      "handler": "src/Lively/Lively/RPC/WinDesktopCoreServer.cs:155",
+      "caller": "src/Lively/Lively.Grpc.Client/WinDesktopCoreClient.cs:81",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "RPC",
+      "path": "/Lively.Grpc.Common.Proto.Desktop.DesktopService/CreateWallpaper",
+      "declared_in": "src/Lively/Lively.Grpc.Common/Proto/wallpaper.proto:20",
+      "handler": "src/Lively/Lively/RPC/WinDesktopCoreServer.cs:89",
+      "caller": "src/Lively/Lively.Grpc.Client/WinDesktopCoreClient.cs:93",
+      "transport": "Windows named pipe"
+    },
+    {
+      "method": "GET",
+      "path": "/signin-oidc-github",
+      "declared_in": "src/Lively/Lively.Gallery.Client/GalleryClient.cs:86",
+      "handler": "src/Lively/Lively.Gallery.Client/GalleryClient.cs:116",
+      "transport": "HTTP on 127.0.0.1:43821 while a sign-in is pending"
+    },
+    {
+      "method": "GET",
+      "path": "/signin-oidc",
+      "declared_in": "src/Lively/Lively.Gallery.Client/GalleryClient.cs:89",
+      "handler": "src/Lively/Lively.Gallery.Client/GalleryClient.cs:396",
+      "transport": "HTTP on 127.0.0.1:43821 while a sign-in is pending"
     }
   ],
   "external_calls": [
@@ -684,8 +1669,202 @@
     {
       "caller": "src/Lively/Lively.Gallery.Client/GalleryClient.cs:211",
       "to": "Lively Gallery API",
+      "kind": "HTTP",
+      "operation": "Search gallery wallpaper metadata",
+      "method": "GET",
+      "path": "gallery/search"
+    },
+    {
+      "caller": "src/Lively/Lively.Gallery.Client/GalleryClient.cs:55",
+      "to": "Lively Gallery API",
+      "kind": "HTTP",
+      "operation": "Read the profile of the signed-in account",
+      "method": "GET",
+      "path": "users/@me"
+    },
+    {
+      "caller": "src/Lively/Lively.Gallery.Client/GalleryClient.cs:62",
+      "to": "Lively Gallery API",
+      "kind": "HTTP",
+      "operation": "Delete the gallery account",
+      "method": "DELETE",
+      "path": "users/@me"
+    },
+    {
+      "caller": "src/Lively/Lively.Gallery.Client/GalleryClient.cs:126",
+      "to": "Lively Gallery API",
+      "kind": "HTTP",
+      "operation": "Exchange a Google authorisation code for gallery tokens",
+      "method": "POST",
+      "path": "auth/google-token"
+    },
+    {
+      "caller": "src/Lively/Lively.Gallery.Client/GalleryClient.cs:140",
+      "to": "Lively Gallery API",
+      "kind": "HTTP",
+      "operation": "Exchange a GitHub authorisation code for gallery tokens",
+      "method": "POST",
+      "path": "auth/google-token"
+    },
+    {
+      "caller": "src/Lively/Lively.Gallery.Client/GalleryClient.cs:157",
+      "to": "Lively Gallery API",
+      "kind": "HTTP",
+      "operation": "Refresh the gallery session",
+      "method": "POST",
+      "path": "auth/refresh"
+    },
+    {
+      "caller": "src/Lively/Lively.Gallery.Client/GalleryClient.cs:165",
+      "to": "Lively Gallery API",
+      "kind": "HTTP",
+      "operation": "End the gallery session",
+      "method": "GET",
+      "path": "auth/logout"
+    },
+    {
+      "caller": "src/Lively/Lively.Gallery.Client/GalleryClient.cs:176",
+      "to": "Lively Gallery API",
+      "kind": "HTTP",
+      "operation": "Download a wallpaper package",
+      "method": "GET",
+      "path": "gallery/{id}/download"
+    },
+    {
+      "caller": "src/Lively/Lively.Gallery.Client/GalleryClient.cs:182",
+      "to": "Lively Gallery API",
+      "kind": "HTTP",
+      "operation": "Upload a wallpaper package",
+      "method": "POST",
+      "path": "gallery"
+    },
+    {
+      "caller": "src/Lively/Lively.Gallery.Client/GalleryClient.cs:194",
+      "to": "Lively Gallery API",
+      "kind": "HTTP",
+      "operation": "Read one wallpaper",
+      "method": "GET",
+      "path": "gallery/{id}"
+    },
+    {
+      "caller": "src/Lively/Lively.Gallery.Client/GalleryClient.cs:225",
+      "to": "Lively Gallery API",
+      "kind": "HTTP",
+      "operation": "List the wallpapers kept in the account",
+      "method": "GET",
+      "path": "users/@me/wallpapers"
+    },
+    {
+      "caller": "src/Lively/Lively.Gallery.Client/GalleryClient.cs:240",
+      "to": "Lively Gallery API",
+      "kind": "HTTP",
+      "operation": "Keep a wallpaper in the account",
+      "method": "PUT",
+      "path": "users/@me/wallpapers/{id}"
+    },
+    {
+      "caller": "src/Lively/Lively.Gallery.Client/GalleryClient.cs:257",
+      "to": "Lively Gallery API",
+      "kind": "HTTP",
+      "operation": "Remove a wallpaper from the account",
+      "method": "DELETE",
+      "path": "users/@me/wallpapers/{id}"
+    },
+    {
+      "caller": "src/Lively/Lively.Gallery.Client/GalleryClient.cs:266",
+      "to": "Lively Gallery API",
+      "kind": "HTTP",
+      "operation": "Health check; nothing in the solution calls this method",
+      "method": "GET",
+      "path": "health"
+    },
+    {
+      "caller": "src/Lively/Lively.UI.WinUI/Services/DiskCacheService.cs:36",
+      "to": "Lively Gallery API",
+      "kind": "HTTP or HTTPS, as the address of the picture says",
+      "operation": "Fetch preview images whose addresses come from the search results",
+      "method": "GET"
+    },
+    {
+      "caller": "src/Lively/Lively.Common.Services/HttpDownloadService.cs:75",
+      "to": "GitHub",
       "kind": "HTTPS",
-      "operation": "Search gallery wallpaper metadata"
+      "operation": "Download a release asset: the application installer or the depth model",
+      "method": "GET"
+    },
+    {
+      "caller": "src/Lively/Lively.UI.WinUI/Views/Pages/AboutView.xaml:49",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "operation": "Show contributor pictures",
+      "method": "GET"
+    },
+    {
+      "caller": "src/Lively/Lively.Gallery.Client/GalleryClient.cs:94",
+      "to": "Google OAuth",
+      "kind": "HTTPS in the default browser",
+      "operation": "Open the Google consent page"
+    },
+    {
+      "caller": "src/Lively/Lively.Gallery.Client/GalleryClient.cs:94",
+      "to": "GitHub OAuth",
+      "kind": "HTTPS in the default browser",
+      "operation": "Open the GitHub consent page"
+    },
+    {
+      "caller": "src/Lively/Lively.UI.Shared/Helpers/WebViewUtil.cs:38",
+      "to": "Microsoft WebView2 download",
+      "kind": "HTTPS",
+      "operation": "Download the WebView2 runtime installer",
+      "method": "GET"
+    },
+    {
+      "caller": "src/Lively/Lively.UI.WinUI/Views/Pages/AppUpdateView.xaml.cs:73",
+      "to": "Lively website",
+      "kind": "HTTPS in WebView2",
+      "operation": "Show the changelog page"
+    },
+    {
+      "caller": "src/Lively/Lively.Player.WebView2/Form1.cs:213",
+      "to": "Shadertoy",
+      "kind": "HTTPS in WebView2",
+      "operation": "Embed a shader as wallpaper"
+    },
+    {
+      "caller": "src/Lively/Lively.Player.WebView2/Form1.cs:228",
+      "to": "Youtube",
+      "kind": "HTTPS in WebView2",
+      "operation": "Embed a video as wallpaper"
+    },
+    {
+      "caller": "src/Lively/Lively.Player.CefSharp/Form1.cs:384",
+      "to": "Shadertoy",
+      "kind": "HTTPS in CefSharp",
+      "operation": "Embed a shader as wallpaper"
+    },
+    {
+      "caller": "src/Lively/Lively.Player.CefSharp/Form1.cs:393",
+      "to": "Youtube",
+      "kind": "HTTPS in CefSharp",
+      "operation": "Embed a video as wallpaper"
+    },
+    {
+      "caller": "src/Lively/Lively/Core/Wallpapers/VideoMpvPlayer.cs:319",
+      "to": "mpv player",
+      "kind": "child process",
+      "operation": "Start mpv for a video, picture, gif or stream wallpaper"
+    },
+    {
+      "caller": "src/Lively/Lively/Core/Wallpapers/VideoMpvPlayer.cs:394",
+      "to": "mpv player",
+      "kind": "JSON over a Windows named pipe",
+      "operation": "Send playback and property commands"
+    },
+    {
+      "caller": "src/Lively/Lively/Core/Wallpapers/VideoVlcPlayer.cs:156",
+      "to": "VLC media player",
+      "kind": "child process",
+      "operation": "Start VLC for a video wallpaper"
     }
   ],
   "stores": {
@@ -697,8 +1876,10 @@
       ],
       "writes": [
         "src/Lively/Lively/Services/UserSettingsService.cs:71",
+        "src/Lively/Lively/Services/UserSettingsService.cs:75",
         "src/Lively/Lively/Services/UserSettingsService.cs:79"
-      ]
+      ],
+      "holds": "Settings.json, AppRules.json and WallpaperLayout.json"
     },
     "Wallpaper library metadata": {
       "kind": "per-wallpaper JSON",
@@ -709,6 +1890,114 @@
       "writes": [
         "src/Lively/Lively.Common/Factories/WallpaperLibraryFactory.cs:141"
       ]
+    },
+    "Wallpaper customisation data": {
+      "kind": "per-wallpaper and per-display JSON",
+      "declared_in": "src/Lively/Lively.Common/Constants.cs:39",
+      "reads": [
+        "src/Lively/Lively/Commandline/CommandHandler.cs:383",
+        "src/Lively/Lively.UI.Shared/ViewModels/CustomiseWallpaperViewModel.cs:54"
+      ],
+      "writes": [
+        "src/Lively/Lively/Factories/LivelyPropertyFactory.cs:40",
+        "src/Lively/Lively.UI.Shared/ViewModels/CustomiseWallpaperViewModel.cs:229",
+        "src/Lively/Lively/Commandline/CommandHandler.cs:457"
+      ],
+      "node_type": "filesystem",
+      "path_note": "<library>/SaveData/wpdata/<wallpaper>/<display>/LivelyProperties.json"
+    },
+    "Screensaver layout file": {
+      "kind": "per-user JSON",
+      "declared_in": "src/Lively/Lively.Common/Constants.cs:21",
+      "reads": [
+        "src/Lively/Lively.UI.Shared/ViewModels/ControlPanel/ScreensaverLayoutViewModel.cs:382",
+        "src/Lively/Lively/Services/ScreensaverService.cs:209"
+      ],
+      "writes": [
+        "src/Lively/Lively.UI.Shared/ViewModels/ControlPanel/ScreensaverLayoutViewModel.cs:374"
+      ],
+      "node_type": "filesystem"
+    },
+    "Gallery session tokens": {
+      "kind": "per-user file encrypted with DPAPI",
+      "declared_in": "src/Lively/Lively.Common/Constants.cs:28",
+      "reads": [
+        "src/Lively/Lively.Gallery.Client/JsonTokenStore.cs:36"
+      ],
+      "writes": [
+        "src/Lively/Lively.Gallery.Client/JsonTokenStore.cs:25",
+        "src/Lively/Lively.Gallery.Client/JsonTokenStore.cs:56"
+      ],
+      "node_type": "filesystem"
+    },
+    "Gallery image cache": {
+      "kind": "temporary files with an expiry",
+      "declared_in": "src/Lively/Lively.UI.WinUI/App.xaml.cs:156",
+      "reads": [
+        "src/Lively/Lively.UI.WinUI/Services/DiskCacheService.cs:39"
+      ],
+      "writes": [
+        "src/Lively/Lively.UI.WinUI/Services/DiskCacheService.cs:37"
+      ],
+      "node_type": "filesystem"
+    },
+    "Depth model folder": {
+      "kind": "per-user ONNX model files",
+      "declared_in": "src/Lively/Lively.Common/Constants.cs:68",
+      "reads": [
+        "src/Lively/Lively.UI.Shared/ViewModels/DepthEstimateWallpaperViewModel.cs:136"
+      ],
+      "writes": [
+        "src/Lively/Lively.UI.Shared/ViewModels/DepthEstimateWallpaperViewModel.cs:210"
+      ],
+      "node_type": "filesystem"
+    },
+    "Music exclusion rules": {
+      "kind": "per-user JSON",
+      "declared_in": "src/Lively/Lively.Common/Constants.cs:23",
+      "reads": [
+        "src/Lively/Lively.UI.Shared/ViewModels/Settings/SettingsWallpaperViewModel.cs:444"
+      ],
+      "writes": [
+        "src/Lively/Lively.UI.Shared/ViewModels/Settings/SettingsWallpaperViewModel.cs:436"
+      ],
+      "node_type": "filesystem",
+      "holds": "applications to ignore in now-playing; only the settings page reads it back"
+    },
+    "Run at startup entry": {
+      "kind": "HKCU Run value, or the StartupTask of the MSIX package",
+      "declared_in": "src/Lively/Lively/Helpers/WindowsStartup.cs:35",
+      "reads": [],
+      "writes": [
+        "src/Lively/Lively/Helpers/WindowsStartup.cs:41",
+        "src/Lively/Lively/Helpers/WindowsStartup.cs:67"
+      ],
+      "node_type": "altro"
+    },
+    "Theme files": {
+      "kind": "per-user theme folders",
+      "declared_in": "src/Lively/Lively.Common/Constants.cs:25",
+      "reads": [
+        "src/Lively/Lively.UI.Shared/ViewModels/Settings/AppThemeViewModel.cs:50"
+      ],
+      "writes": [
+        "src/Lively/Lively.UI.Shared/Factories/AppThemeFactory.cs:25",
+        "src/Lively/Lively/AppInitializer.cs:106"
+      ],
+      "node_type": "filesystem"
+    },
+    "Log files": {
+      "kind": "per-user text logs",
+      "declared_in": "src/Lively/Lively.Common/Constants.cs:13",
+      "reads": [
+        "src/Lively/Lively.Common/Helpers/LogUtil.cs:70"
+      ],
+      "writes": [
+        "src/Lively/Lively/Nlog.config:11",
+        "src/Lively/Lively.UI.WinUI/Nlog.config:11"
+      ],
+      "node_type": "filesystem",
+      "holds": "written by NLog in the core and the front end"
     }
   },
   "config": [
@@ -735,12 +2024,61 @@
     {
       "name": "Desktop installer package",
       "at": "src/installer/Script_x64.iss:1"
+    },
+    {
+      "name": "Named pipe and single instance names",
+      "at": "src/Lively/Lively.Common/Constants.cs:75"
+    },
+    {
+      "name": "Staged player executables the core starts",
+      "at": "src/Lively/Lively.Common/Constants.cs:48"
+    },
+    {
+      "name": "Per-user data paths",
+      "at": "src/Lively/Lively.Common/Constants.cs:12"
+    },
+    {
+      "name": "Wallpaper property schema",
+      "at": "schemas/livelyPropertiesSchema.json"
+    },
+    {
+      "name": "MSIX package identity, startup task and capabilities",
+      "at": "src/Lively/Lively.UI.WinUI/Package.appxmanifest"
+    },
+    {
+      "name": "32-bit desktop installer package",
+      "at": "src/installer/Script.iss:5",
+      "note": "older script: version 2.0.7.2, while Script_x64.iss declares 2.2.1.4 and the core project 2.2.1.5"
     }
   ],
   "gaps": [
     {
       "what": "No checked-in CI test pipeline or dedicated solution tests",
-      "why": "The tracked source provides desktop executables, library projects and an interactive console IPC demo."
+      "why": "The repository has no workflow and no test project. The tracked source provides desktop executables, library projects and an interactive console IPC demo."
+    },
+    {
+      "what": "Lively.UI.Shared as a module of its own",
+      "why": "src/Lively/Lively.sln:34 declares it as a shared project (.shproj), which produces no assembly and cannot be built alone. src/Lively/Lively.UI.WinUI/Lively.UI.WinUI.csproj:388, the only import of its .projitems, compiles its sources, so they are source roots of Lively.UI.WinUI here."
+    },
+    {
+      "what": "Step that builds the players, the front end and the helpers and copies them into the folders the core starts them from",
+      "why": "Lively.csproj copies Plugins and Bundle folders, and the MSIX build of the front end a Build folder: none of them is in the repository. Two names differ as well: Constants.cs expects Lively.PlayerWmf.exe and WatchdogProcess.cs expects Lively.Watchdog, while the projects build Lively.Player.Wmf and Lively.Utility.Watchdog."
+    },
+    {
+      "what": "Implementation of the gallery API",
+      "why": "Only the client is in the repository; the server at the address in App.xaml.cs:148 is not."
+    },
+    {
+      "what": "Reader of the music exclusion rules outside the settings page",
+      "why": "The settings page writes and reads MusicAppExclusionRules.json, but neither the core nor the players load it."
+    },
+    {
+      "what": "OpenWeatherMap integration",
+      "why": "Constants.cs declares a key and a WeatherSettings.json path, and no code uses them."
+    },
+    {
+      "what": "Working folders that are not listed among the stores",
+      "why": "Seven folders of Lively.Common/Constants.cs hold temporary files or the private profile of an embedded browser or player: temp (15), Cef (16), WebView2 (17), Mpv (18), the theme cache (26), the CEF cache (27) and Screenshots (29). AppInitializer.cs:42-45 empties temp, the theme cache, the CEF cache and Screenshots at every start."
     }
   ]
 }

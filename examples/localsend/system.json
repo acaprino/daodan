@@ -3,7 +3,7 @@
  "root": "stack-localsend-d1e6198f",
  "scope": "sistema",
  "commit": "d1e6198f401939a9b76854f406f7dbb27d67a808",
- "made": "2026-11-29",
+ "made": "2026-12-23",
  "nodes": [
   {"name": "LocalSend", "type": "altro", "what": "The whole system: an app and a terminal client that send files between devices of the same local network, the shared protocol library and the WebRTC signaling server.", "members": ["."], "proof": [{"at": "app/pubspec.yaml:2", "has": "open source cross-platform alternative to AirDrop"}]},
   {"name": "User", "type": "attore", "position": "external", "what": "The person who sends or receives files with the app.", "evidence": ["app/lib/pages/home_page.dart"], "proof": [{"at": "app/lib/pages/home_page.dart:146", "has": "ReceiveTab()"}]},
@@ -24,7 +24,7 @@
   {"name": "Github Actions", "type": "servizio o API", "position": "external", "registry": "github.actions", "family": "provider", "role": "runner of the checks, the package builds and the release", "mode": "workflow files of the repository", "what": "The service that runs the workflows of the repository.", "evidence": [".github/workflows"], "proof": [{"at": ".github/workflows/ci.yml:1", "has": "name: CI"}]},
   {"name": "GitHub · releases", "type": "servizio o API", "position": "external", "registry": "github", "family": "provider", "role": "draft release that holds the packages", "mode": "release actions of a workflow", "what": "The releases of the repository, where the packages are published.", "evidence": [".github/workflows/release.yml:90"], "proof": [{"at": ".github/workflows/release.yml:90", "has": "release-drafter/release-drafter"}]},
   {"name": "Azure · Trusted Signing", "type": "servizio o API", "position": "external", "registry": "azure", "family": "provider", "role": "signature of the Windows binaries", "mode": "signing action with an OpenID Connect login", "what": "The Azure service that signs the Windows executables, libraries and installer.", "evidence": [".github/workflows/build_windows_exe.yml:62", ".github/workflows/build_windows_cli_exe.yml:61"], "proof": [{"at": ".github/workflows/build_windows_exe.yml:62", "has": "azure/trusted-signing-action"}]},
-  {"name": "Apple · notary service", "type": "servizio o API", "position": "external", "registry": "apple", "family": "provider", "role": "notarization of the macOS packages", "mode": "command line tool of a maintainer's script", "what": "The Apple service that notarizes the disk image and the terminal client of macOS.", "evidence": ["support/scripts/compile_mac_dmg.sh:46", "support/scripts/compile_mac_cli.sh:33"], "proof": [{"at": "support/scripts/compile_mac_dmg.sh:46", "has": "Sending to apple for notarization"}]},
+  {"name": "Apple · notary service", "type": "servizio o API", "position": "external", "registry": "apple", "family": "provider", "role": "notarization of the macOS packages", "mode": "command line tool of a maintainer's script", "what": "The Apple service that notarizes the disk image and the terminal client of macOS.", "evidence": ["support/scripts/compile_mac_dmg.sh:48", "support/scripts/compile_mac_cli.sh:37"], "proof": [{"at": "support/scripts/compile_mac_dmg.sh:48", "has": "xcrun notarytool submit"}]},
   {"name": "WinGet", "type": "servizio o API", "position": "external", "family": "piattaforma di integrazione", "role": "Windows package manager where the installers are published", "mode": "publishing action started by a release", "what": "The community repository of Windows packages that lists the app and the terminal client.", "evidence": [".github/workflows/winget.yml"], "proof": [{"at": ".github/workflows/winget.yml:17", "has": "winget-releaser"}]},
   {"name": "store.rg-adguard.net", "type": "servizio o API", "position": "external", "family": "provider", "role": "download links of the package signed by the Microsoft Store", "mode": "form post of a maintainer's script", "what": "A third party site that gives the download links of a Microsoft Store package.", "evidence": ["support/scripts/msix/msix_downloader.ps1:52"], "proof": [{"at": "support/scripts/msix/msix_downloader.ps1:52", "has": "store.rg-adguard.net"}]},
   {"name": "App", "type": "applicazione", "inside": "LocalSend", "on": ["Android phone or tablet", "Android TV", "iPhone or iPad", "Windows PC", "Linux PC", "Mac"], "what": "The Flutter app: screens, state, persistence and the native shells of every platform.", "members": ["app"], "proof": [{"at": "app/lib/main.dart:25", "has": "Future<void> main"}, {"at": "app/pubspec.yaml:1", "has": "localsend_app"}]},
@@ -127,6 +127,19 @@
     {"from": "Discovered device", "to": "Network isolates", "data": "confirmed device", "kind": "trasferisce", "cite": "packages/localsend_isolates/lib/src/task/discovery/discovery.dart:102", "has": "discovery.listen()"},
     {"from": "Network isolates", "to": "Nearby devices", "data": "device", "kind": "trasferisce", "cite": "app/lib/provider/network/nearby_devices_provider.dart:54", "has": "IsolateDiscoveryListenAction"}
    ]},
+  {"name": "Scan of one subnet", "area": "funzioni principali", "types": ["funzionale", "hardware"], "nodes": ["User", "Send", "Nearby devices", "Network isolates", "Rust bridge", "Discovery engine", "HTTP client", "Protocol routes", "Discovered device"], "entries": [{"node": "Send", "kind": "controllo dell'interfaccia", "what": "one address of this device chosen in the scan menu"}], "effects": [{"node": "Nearby devices", "what": "the devices found among the addresses of the subnet"}, {"node": "Protocol routes", "what": "this device registered on each device that answers"}],
+   "arrows": [
+    {"from": "User", "to": "Send", "data": "address of one interface", "kind": "attiva", "cite": "app/lib/pages/tabs/send_tab.dart:353", "has": "StartLegacySubnetScan"},
+    {"from": "Send", "to": "Nearby devices", "data": "subnet, port and encryption choice", "kind": "chiama", "cite": "app/lib/provider/network/scan_facade.dart:55", "has": "StartLegacyScan"},
+    {"from": "Nearby devices", "to": "Network isolates", "data": "subnet to scan", "kind": "chiama", "cite": "app/lib/provider/network/nearby_devices_provider.dart:178", "has": "IsolateDiscoverySubnetScanAction"},
+    {"from": "Network isolates", "to": "Rust bridge", "data": "subnet to scan", "kind": "chiama", "cite": "packages/localsend_isolates/lib/src/task/discovery/discovery.dart:160", "has": "discovery.scanSubnet"},
+    {"from": "Rust bridge", "to": "Discovery engine", "data": "subnet to scan", "kind": "chiama", "cite": "packages/localsend_isolates/rust/src/api/discovery.rs:388", "has": "scan_subnet"},
+    {"from": "Discovery engine", "to": "HTTP client", "data": "register of this device to every address", "kind": "chiama", "cite": "packages/core/src/discovery/mod.rs:165", "has": ".register("},
+    {"from": "HTTP client", "to": "Protocol routes", "data": "POST register to each address", "kind": "chiama", "cite": "packages/core/src/http/client/v2.rs:93", "has": ".post(&url)"},
+    {"from": "Discovery engine", "to": "Discovered device", "data": "confirmed device", "kind": "scrive", "cite": "packages/core/src/discovery/mod.rs:191", "has": "self.store.upsert"},
+    {"from": "Discovered device", "to": "Network isolates", "data": "confirmed device", "kind": "trasferisce", "cite": "packages/localsend_isolates/lib/src/task/discovery/discovery.dart:102", "has": "discovery.listen()"},
+    {"from": "Network isolates", "to": "Nearby devices", "data": "device", "kind": "trasferisce", "cite": "app/lib/provider/network/nearby_devices_provider.dart:54", "has": "IsolateDiscoveryListenAction"}
+   ]},
   {"name": "Answer to the announcement of a device", "area": "funzioni principali", "types": ["operativo", "hardware"], "nodes": ["Local network", "Multicast sockets", "Discovery engine", "HTTP client", "Protocol routes", "Discovered device"], "entries": [{"node": "Local network", "kind": "messaggio", "what": "a multicast announcement"}], "effects": [{"node": "Discovered device", "what": "the peer stored with its address"}, {"node": "Protocol routes", "what": "this device registered on the peer"}],
    "arrows": [
     {"from": "Local network", "to": "Multicast sockets", "data": "UDP announcement of a peer", "kind": "trasferisce", "cite": "packages/core/src/multicast/mod.rs:342", "has": "recv_from"},
@@ -164,6 +177,12 @@
     {"from": "File selection", "to": "Apps (APK)", "data": "app picker", "kind": "attiva", "cite": "app/lib/util/native/file_picker.dart:373", "has": "ApkPickerPage"},
     {"from": "Send", "to": "Selection", "data": "selected files", "kind": "attiva", "cite": "app/lib/pages/tabs/send_tab.dart:133", "has": "SelectedFilesPage"}
    ]},
+  {"name": "Files dropped on the window", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "App", "File selection", "Send"], "entries": [{"node": "App", "kind": "controllo dell'interfaccia", "what": "files or folders dropped on the window"}], "effects": [{"node": "File selection", "what": "the files selected for sending"}, {"node": "Send", "what": "the Send tab shown"}],
+   "arrows": [
+    {"from": "User", "to": "App", "data": "dropped files and folders", "kind": "attiva", "cite": "app/lib/pages/home_page.dart:85", "has": "onDragDone"},
+    {"from": "App", "to": "File selection", "data": "folders, then files", "kind": "chiama", "cite": "app/lib/pages/home_page.dart:91", "has": "AddDirectoryAction"},
+    {"from": "App", "to": "Send", "data": "tab to show", "kind": "attiva", "cite": "app/lib/pages/home_page.dart:104", "has": "changeTab(HomeTab.send)"}
+   ]},
   {"name": "File sending to a device", "area": "funzioni principali", "types": ["funzionale", "hardware"], "nodes": ["User", "Send", "File sending", "Waiting for response", "Transfer progress", "Network isolates", "Rust bridge", "HTTP client", "Protocol routes", "Upload session"], "entries": [{"node": "Send", "kind": "controllo dell'interfaccia", "what": "a device in the list"}], "effects": [{"node": "Protocol routes", "what": "the files received by the other device"}, {"node": "Transfer progress", "what": "the result of each file"}, {"node": "Waiting for response", "what": "the wait, a refusal or an error"}, {"node": "Upload session", "what": "the session on the receiver"}],
    "arrows": [
     {"from": "User", "to": "Send", "data": "chosen device", "kind": "attiva", "cite": "app/lib/pages/tabs/send_tab.dart:228", "has": "vm.onTapDevice"},
@@ -179,6 +198,26 @@
     {"from": "Rust bridge", "to": "HTTP client", "data": "content of one file", "kind": "chiama", "cite": "packages/localsend_isolates/rust/src/api/http.rs:136", "has": ".upload("},
     {"from": "HTTP client", "to": "Protocol routes", "data": "POST upload to the receiver", "kind": "trasferisce", "cite": "packages/core/src/http/client/v2.rs:260", "has": "self.client.post(&url).body(body)"},
     {"from": "Network isolates", "to": "File sending", "data": "progress and result of each file", "kind": "trasferisce", "cite": "app/lib/provider/network/send_provider.dart:641", "has": "taskResult.events"}
+   ]},
+  {"name": "Sending to a favorite device", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "Send", "Favorites", "Rust bridge", "HTTP client", "Protocol routes", "File sending"], "entries": [{"node": "Favorites", "kind": "controllo dell'interfaccia", "what": "a favorite in the list"}], "effects": [{"node": "File sending", "what": "a send session to the favorite"}, {"node": "Protocol routes", "what": "the favorite answers at its stored address"}],
+   "arrows": [
+    {"from": "User", "to": "Send", "data": "favorites button", "kind": "attiva", "cite": "app/lib/pages/tabs/send_tab.dart:193", "has": "vm.onTapFavorite"},
+    {"from": "Send", "to": "Favorites", "data": "dialog", "kind": "attiva", "cite": "app/lib/pages/tabs/send_tab_vm.dart:95", "has": "FavoritesDialog"},
+    {"from": "User", "to": "Favorites", "data": "chosen favorite", "kind": "attiva", "cite": "app/lib/widget/dialogs/favorite_dialog.dart:103", "has": "_checkConnectionToDevice(favorite)"},
+    {"from": "Favorites", "to": "Rust bridge", "data": "register to the stored address", "kind": "chiama", "cite": "app/lib/widget/dialogs/favorite_dialog.dart:48", "has": ".register("},
+    {"from": "Rust bridge", "to": "HTTP client", "data": "register", "kind": "chiama", "cite": "packages/localsend_isolates/rust/src/api/http.rs:53", "has": ".register(protocol, ip, port, payload)"},
+    {"from": "HTTP client", "to": "Protocol routes", "data": "POST register to the device", "kind": "chiama", "cite": "packages/core/src/http/client/v2.rs:93", "has": ".post(&url)"},
+    {"from": "Send", "to": "File sending", "data": "favorite device and selected files", "kind": "chiama", "cite": "app/lib/pages/tabs/send_tab_vm.dart:114", "has": ".startSession("}
+   ]},
+  {"name": "Automatic retry after a checksum mismatch", "area": "funzioni principali", "types": ["operativo"], "nodes": ["Protocol routes", "Upload session", "HTTP client", "Rust bridge", "Network isolates"], "entries": [{"node": "Protocol routes", "kind": "rotta", "what": "POST /api/localsend/v2/upload whose content does not match the checksum"}], "effects": [{"node": "Upload session", "what": "the file open to another attempt"}, {"node": "Protocol routes", "what": "the file received again"}],
+   "arrows": [
+    {"from": "Protocol routes", "to": "Upload session", "data": "file waiting again, up to the limit of attempts", "kind": "scrive", "cite": "packages/core/src/http/server/v2.rs:674", "has": "FileStatusV2::Pending"},
+    {"from": "Protocol routes", "to": "HTTP client", "data": "422, checksum mismatch", "kind": "trasferisce", "cite": "packages/core/src/http/server/v2.rs:456", "has": "UNPROCESSABLE_ENTITY"},
+    {"from": "HTTP client", "to": "Rust bridge", "data": "status of the upload", "kind": "trasferisce", "cite": "packages/localsend_isolates/rust/src/api/http.rs:136", "has": ".upload("},
+    {"from": "Rust bridge", "to": "Network isolates", "data": "status of the upload", "kind": "trasferisce", "cite": "packages/localsend_isolates/lib/src/isolate/child/upload_isolate.dart:196", "has": "e.status != 422"},
+    {"from": "Network isolates", "to": "Rust bridge", "data": "content of one file", "kind": "chiama", "cite": "packages/localsend_isolates/lib/src/task/upload/http_upload.dart:35", "has": ".upload("},
+    {"from": "Rust bridge", "to": "HTTP client", "data": "content of one file", "kind": "chiama", "cite": "packages/localsend_isolates/rust/src/api/http.rs:136", "has": ".upload("},
+    {"from": "HTTP client", "to": "Protocol routes", "data": "POST upload to the receiver", "kind": "trasferisce", "cite": "packages/core/src/http/client/v2.rs:260", "has": "self.client.post(&url).body(body)"}
    ]},
   {"name": "File reception with confirmation", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "Protocol routes", "Rust bridge", "Network isolates", "Server control", "File receiving", "Incoming request", "Options", "Transfer progress", "Upload session", "Received files", "History entry"], "entries": [{"node": "Protocol routes", "kind": "rotta", "what": "POST /api/localsend/v2/prepare-upload, then POST /api/localsend/v2/upload"}, {"node": "Incoming request", "kind": "controllo dell'interfaccia", "what": "the Accept button"}], "effects": [{"node": "Received files", "what": "the files saved"}, {"node": "History entry", "what": "one entry per file"}, {"node": "Transfer progress", "what": "the progress and the result"}, {"node": "Upload session", "what": "the active session"}, {"node": "Options", "what": "destination and names of the request"}],
    "arrows": [
@@ -212,6 +251,26 @@
     {"from": "Rust bridge", "to": "Protocol routes", "data": "decision", "kind": "trasferisce", "cite": "packages/localsend_isolates/rust/src/api/server.rs:500", "has": "decision_tx"},
     {"from": "Protocol routes", "to": "Received files", "data": "content of one file", "kind": "scrive", "cite": "packages/core/src/http/server/common/save.rs:131", "has": "tokio::fs::File::create"},
     {"from": "File receiving", "to": "History entry", "data": "received file", "kind": "scrive", "cite": "app/lib/provider/network/server/controller/receive_controller.dart:357", "has": "AddHistoryEntryAction"}
+   ]},
+  {"name": "Refusal of an incoming request", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "Incoming request", "File receiving", "Network isolates", "Rust bridge", "Protocol routes", "File sending", "Waiting for response"], "entries": [{"node": "Incoming request", "kind": "controllo dell'interfaccia", "what": "the Decline button, or leaving the screen"}], "effects": [{"node": "Waiting for response", "what": "the refusal shown to the sender"}],
+   "arrows": [
+    {"from": "User", "to": "Incoming request", "data": "refusal", "kind": "attiva", "cite": "app/lib/pages/receive_page.dart:369", "has": "decline"},
+    {"from": "Incoming request", "to": "File receiving", "data": "refusal", "kind": "chiama", "cite": "app/lib/provider/network/server/controller/receive_controller.dart:223", "has": "declineFileRequest()"},
+    {"from": "File receiving", "to": "Network isolates", "data": "no accepted file", "kind": "chiama", "cite": "app/lib/provider/network/server/controller/receive_controller.dart:624", "has": "IsolateHttpServerPrepareUploadDecisionAction(config: null)"},
+    {"from": "Network isolates", "to": "Rust bridge", "data": "no accepted file", "kind": "chiama", "cite": "packages/localsend_isolates/lib/src/isolate/child/server_isolate.dart:575", "has": "respondPrepareUpload"},
+    {"from": "Rust bridge", "to": "Protocol routes", "data": "refusal", "kind": "trasferisce", "cite": "packages/localsend_isolates/rust/src/api/server.rs:497", "has": "PrepareUploadDecisionV2::Decline"},
+    {"from": "Protocol routes", "to": "File sending", "data": "403 to the sender", "kind": "trasferisce", "cite": "packages/core/src/http/server/v2.rs:312", "has": "StatusCode::FORBIDDEN"},
+    {"from": "File sending", "to": "Waiting for response", "data": "refused session", "kind": "trasferisce", "cite": "app/lib/provider/network/send_provider.dart:304", "has": "SessionStatus.declined"}
+   ]},
+  {"name": "Received photo or video saved to the gallery", "area": "funzioni principali", "types": ["tecnico", "hardware"], "nodes": ["Protocol routes", "Rust bridge", "Network isolates", "App cache", "Received files"], "entries": [{"node": "Protocol routes", "kind": "rotta", "what": "POST /api/localsend/v2/upload of a photo or a video, with saving to the gallery on"}], "effects": [{"node": "Received files", "what": "the photo or video in the gallery"}, {"node": "App cache", "what": "the temporary copy, deleted afterwards"}],
+   "arrows": [
+    {"from": "Protocol routes", "to": "Rust bridge", "data": "file that starts to arrive", "kind": "trasferisce", "cite": "packages/core/src/http/server/v2.rs:425", "has": "ServerEventV2::FileUpload"},
+    {"from": "Rust bridge", "to": "Network isolates", "data": "file that starts to arrive", "kind": "trasferisce", "cite": "packages/localsend_isolates/lib/src/isolate/child/server_isolate.dart:472", "has": "RsServerEvent_FileUpload"},
+    {"from": "Network isolates", "to": "Rust bridge", "data": "path in the temporary folder", "kind": "chiama", "cite": "packages/localsend_isolates/lib/src/isolate/child/server_isolate.dart:684", "has": ".respondFileUpload("},
+    {"from": "Rust bridge", "to": "Protocol routes", "data": "path in the temporary folder", "kind": "trasferisce", "cite": "packages/localsend_isolates/rust/src/api/server.rs:565", "has": "target_tx"},
+    {"from": "Protocol routes", "to": "App cache", "data": "content of the photo or video", "kind": "scrive", "cite": "packages/core/src/http/server/common/save.rs:131", "has": "tokio::fs::File::create"},
+    {"from": "App cache", "to": "Network isolates", "data": "complete photo or video", "kind": "legge", "cite": "packages/localsend_isolates/lib/src/isolate/child/server_isolate.dart:712", "has": "saveCachedFileToGallery("},
+    {"from": "Network isolates", "to": "Received files", "data": "photo or video in the gallery, or in the destination folder when the gallery refuses it", "kind": "scrive", "cite": "packages/localsend_isolates/lib/src/task/server/file_saver.dart:134", "has": "Gal.putImage"}
    ]},
   {"name": "Text message reception", "area": "comunicazioni", "types": ["funzionale"], "nodes": ["Protocol routes", "Rust bridge", "Network isolates", "Server control", "File receiving", "Incoming request", "History entry"], "entries": [{"node": "Protocol routes", "kind": "rotta", "what": "POST /api/localsend/v2/prepare-upload with one text file and its preview"}], "effects": [{"node": "Incoming request", "what": "the message shown, to copy or open"}, {"node": "History entry", "what": "the message in the history"}],
    "arrows": [
@@ -275,8 +334,13 @@
     {"from": "Web share routes", "to": "Rust bridge", "data": "request of the browser", "kind": "trasferisce", "cite": "packages/core/src/http/server/web.rs:366", "has": "web.event_tx.send(event)"},
     {"from": "Rust bridge", "to": "Network isolates", "data": "request of the browser", "kind": "trasferisce", "cite": "packages/localsend_isolates/lib/src/isolate/child/server_isolate.dart:529", "has": "RsServerEvent_WebPrepareDownload"},
     {"from": "Network isolates", "to": "Server control", "data": "server event", "kind": "trasferisce", "cite": "app/lib/provider/network/server/server_provider.dart:186", "has": "events.listen"},
+    {"from": "Server control", "to": "Link sharing", "data": "request of the browser", "kind": "chiama", "cite": "app/lib/provider/network/server/server_provider.dart:364", "has": "_sendController.onPrepareDownload(event)"},
+    {"from": "User", "to": "Share via link", "data": "accept button", "kind": "attiva", "cite": "app/lib/pages/web_share_page.dart:307", "has": "onPressed"},
     {"from": "Share via link", "to": "Server control", "data": "acceptance of the browser", "kind": "chiama", "cite": "app/lib/pages/web_share_page.dart:308", "has": "acceptWebDownloadRequest"},
+    {"from": "Server control", "to": "Link sharing", "data": "acceptance of the browser", "kind": "chiama", "cite": "app/lib/provider/network/server/server_provider.dart:330", "has": "_sendController.acceptRequest(sessionId)"},
     {"from": "Link sharing", "to": "Network isolates", "data": "decision and file paths", "kind": "chiama", "cite": "app/lib/provider/network/server/controller/send_controller.dart:171", "has": "IsolateHttpServerPrepareDownloadDecisionAction"},
+    {"from": "Network isolates", "to": "Rust bridge", "data": "decision and file paths", "kind": "chiama", "cite": "packages/localsend_isolates/lib/src/isolate/child/server_isolate.dart:587", "has": "respondPrepareDownload"},
+    {"from": "Rust bridge", "to": "Web share routes", "data": "decision and file paths", "kind": "trasferisce", "cite": "packages/localsend_isolates/rust/src/api/server.rs:612", "has": "decision_tx"},
     {"from": "Web share routes", "to": "Download page", "data": "list of files and their content", "kind": "trasferisce", "cite": "packages/core/src/http/server/web.rs:392", "has": "file_list_response"}
    ]},
   {"name": "Link reception from a browser", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["User", "Receive", "Share via link", "Server control", "Network isolates", "Rust bridge", "Web share routes", "Upload page", "Browser visitor", "Protocol routes", "File receiving", "Incoming request", "Received files"], "entries": [{"node": "Receive", "kind": "controllo dell'interfaccia", "what": "the link button"}, {"node": "Upload page", "kind": "controllo dell'interfaccia", "what": "files chosen or dropped in the browser"}], "effects": [{"node": "Received files", "what": "the files uploaded by the browser, after the acceptance"}, {"node": "Incoming request", "what": "the request of the browser"}],
@@ -295,7 +359,17 @@
     {"from": "Network isolates", "to": "Server control", "data": "server event", "kind": "trasferisce", "cite": "app/lib/provider/network/server/server_provider.dart:186", "has": "events.listen"},
     {"from": "Server control", "to": "File receiving", "data": "request", "kind": "chiama", "cite": "app/lib/provider/network/server/server_provider.dart:347", "has": "onPrepareUpload"},
     {"from": "File receiving", "to": "Incoming request", "data": "sender and files", "kind": "attiva", "cite": "app/lib/provider/network/server/controller/receive_controller.dart:234", "has": "ReceivePage(receiveProvider)"},
+    {"from": "User", "to": "Incoming request", "data": "acceptance", "kind": "attiva", "cite": "app/lib/pages/receive_page.dart:379", "has": "onAccept"},
+    {"from": "Incoming request", "to": "File receiving", "data": "accepted files with their names", "kind": "chiama", "cite": "app/lib/provider/network/server/controller/receive_controller.dart:220", "has": "acceptFileRequest(selectedFiles)"},
+    {"from": "File receiving", "to": "Network isolates", "data": "decision with destination and names", "kind": "chiama", "cite": "app/lib/provider/network/server/controller/receive_controller.dart:604", "has": "IsolateHttpServerPrepareUploadDecisionAction"},
+    {"from": "Network isolates", "to": "Rust bridge", "data": "accepted file ids, then the target of each file", "kind": "chiama", "cite": "packages/localsend_isolates/lib/src/isolate/child/server_isolate.dart:575", "has": "respondPrepareUpload"},
+    {"from": "Rust bridge", "to": "Protocol routes", "data": "decision", "kind": "trasferisce", "cite": "packages/localsend_isolates/rust/src/api/server.rs:500", "has": "decision_tx"},
     {"from": "Protocol routes", "to": "Received files", "data": "content of one file", "kind": "scrive", "cite": "packages/core/src/http/server/common/save.rs:131", "has": "tokio::fs::File::create"}
+   ]},
+  {"name": "Browser visit with no shared link", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Browser visitor", "Web share routes", "Error 403 page"], "entries": [{"node": "Web share routes", "kind": "rotta", "what": "GET / while no link is shared"}], "effects": [{"node": "Error 403 page", "what": "the page that says nothing is shared"}],
+   "arrows": [
+    {"from": "Browser visitor", "to": "Web share routes", "data": "GET /", "kind": "chiama", "cite": "packages/core/src/http/server/mod.rs:629", "has": "web::index"},
+    {"from": "Web share routes", "to": "Error 403 page", "data": "refusal page", "kind": "trasferisce", "cite": "packages/core/src/http/server/web.rs:296", "has": "error_403_page"}
    ]},
   {"name": "Favorite device registration", "area": "dati dell'utente", "types": ["funzionale"], "nodes": ["User", "Send", "Favorites", "Rust bridge", "HTTP client", "Protocol routes", "Favorite device"], "entries": [{"node": "Send", "kind": "controllo dell'interfaccia", "what": "the favorites button, then add"}], "effects": [{"node": "Favorite device", "what": "the device stored"}, {"node": "Protocol routes", "what": "the device answers with its fingerprint"}],
    "arrows": [
@@ -316,11 +390,23 @@
     {"from": "Device Details", "to": "Verify", "data": "fingerprint of the device", "kind": "attiva", "cite": "app/lib/pages/device_details_page.dart:91", "has": "onTap: () async => await context.push("},
     {"from": "Device Details", "to": "Favorite device", "data": "favorite removed", "kind": "scrive", "cite": "app/lib/pages/device_details_page.dart:54", "has": "RemoveFavoriteAction"}
    ]},
+  {"name": "Update of the name of a favorite", "area": "dati dell'utente", "types": ["operativo"], "nodes": ["Network isolates", "Nearby devices", "Favorite device", "App settings store"], "entries": [{"node": "Nearby devices", "kind": "cambio di un dato", "what": "a favorite without a name chosen by the user is found in the network"}], "effects": [{"node": "Favorite device", "what": "the current name of the device"}],
+   "arrows": [
+    {"from": "Network isolates", "to": "Nearby devices", "data": "found device", "kind": "trasferisce", "cite": "app/lib/provider/network/nearby_devices_provider.dart:56", "has": "RegisterDeviceAction(device)"},
+    {"from": "Nearby devices", "to": "Favorite device", "data": "new name of the device", "kind": "scrive", "cite": "app/lib/provider/network/nearby_devices_provider.dart:92", "has": "UpdateFavoriteAction"},
+    {"from": "Favorite device", "to": "App settings store", "data": "favorites", "kind": "scrive", "cite": "app/lib/provider/favorites_provider.dart:56", "has": "setFavorites"}
+   ]},
   {"name": "Reception history consultation", "area": "dati dell'utente", "types": ["funzionale"], "nodes": ["User", "Receive", "History", "History entry"], "entries": [{"node": "Receive", "kind": "controllo dell'interfaccia", "what": "the history button"}], "effects": [{"node": "History", "what": "the list of what was received"}],
    "arrows": [
     {"from": "User", "to": "Receive", "data": "history button", "kind": "attiva", "cite": "app/lib/pages/tabs/receive_tab.dart:163", "has": "onPressed"},
     {"from": "Receive", "to": "History", "data": "page", "kind": "attiva", "cite": "app/lib/pages/tabs/receive_tab.dart:164", "has": "ReceiveHistoryPage()"},
     {"from": "History entry", "to": "History", "data": "received files and messages", "kind": "legge", "cite": "app/lib/pages/receive_history_page.dart:65", "has": "receiveHistoryProvider"}
+   ]},
+  {"name": "Opening of a received file", "area": "dati dell'utente", "types": ["funzionale"], "nodes": ["User", "History", "History entry", "Received files"], "entries": [{"node": "History", "kind": "controllo dell'interfaccia", "what": "an entry, or open and show in folder in its menu"}], "effects": [{"node": "Received files", "what": "the file, or its folder, opened by the system"}],
+   "arrows": [
+    {"from": "User", "to": "History", "data": "chosen entry", "kind": "attiva", "cite": "app/lib/pages/receive_history_page.dart:204", "has": "_openFile("},
+    {"from": "History entry", "to": "History", "data": "received files and messages", "kind": "legge", "cite": "app/lib/pages/receive_history_page.dart:65", "has": "receiveHistoryProvider"},
+    {"from": "History", "to": "Received files", "data": "file or its folder, opened with the program of the system", "kind": "usa", "cite": "app/lib/util/native/open_file.dart:25", "has": "OpenFile.open"}
    ]},
   {"name": "Reception history removal", "area": "dati dell'utente", "types": ["funzionale"], "nodes": ["User", "History", "History entry", "App settings store"], "entries": [{"node": "History", "kind": "controllo dell'interfaccia", "what": "delete one entry, or the whole history"}], "effects": [{"node": "App settings store", "what": "the entries removed; the files stay"}],
    "arrows": [
@@ -398,14 +484,48 @@
     {"from": "App Store · in-app purchases", "to": "Purchases", "data": "state of the purchase", "kind": "trasferisce", "cite": "app/lib/provider/purchase_provider.dart:28", "has": "purchaseStream"},
     {"from": "Google Play Billing", "to": "Purchases", "data": "state of the purchase", "kind": "trasferisce", "cite": "app/lib/provider/purchase_provider.dart:28", "has": "purchaseStream"}
    ]},
-  {"name": "Server recovery after suspension", "area": "esercizio", "types": ["operativo", "tecnico"], "nodes": ["iPhone or iPad", "Android phone or tablet", "Startup", "Server control", "Network isolates", "Rust bridge", "Protocol routes"], "entries": [{"node": "iPhone or iPad", "kind": "evento del sistema operativo", "what": "the app back in the foreground"}, {"node": "Android phone or tablet", "kind": "evento del sistema operativo", "what": "the app back in the foreground"}], "effects": [{"node": "Protocol routes", "what": "the server listening again"}],
+  {"name": "Restore of the donations", "area": "pagamenti e abbonamenti", "types": ["funzionale"], "nodes": ["User", "Donate", "Purchases", "App Store · in-app purchases", "Google Play Billing"], "entries": [{"node": "Donate", "kind": "controllo dell'interfaccia", "what": "the restore button; the page asks for it by itself when it opens"}], "effects": [{"node": "Purchases", "what": "the past donations marked as bought"}],
+   "arrows": [
+    {"from": "User", "to": "Donate", "data": "opened page or restore button", "kind": "attiva", "cite": "app/lib/pages/donation/donation_page.dart:90", "has": "vm.restore"},
+    {"from": "Donate", "to": "Purchases", "data": "request of the past purchases", "kind": "chiama", "cite": "app/lib/pages/donation/donation_page_vm.dart:35", "has": "PurchaseRestoreAction()"},
+    {"from": "Purchases", "to": "App Store · in-app purchases", "data": "request of the past purchases on iOS and macOS", "kind": "chiama", "cite": "app/lib/provider/purchase_provider.dart:153", "has": "restorePurchases()"},
+    {"from": "Purchases", "to": "Google Play Billing", "data": "request of the past purchases on Android", "kind": "chiama", "cite": "app/lib/provider/purchase_provider.dart:153", "has": "restorePurchases()"},
+    {"from": "App Store · in-app purchases", "to": "Purchases", "data": "state of the purchase", "kind": "trasferisce", "cite": "app/lib/provider/purchase_provider.dart:28", "has": "purchaseStream"},
+    {"from": "Google Play Billing", "to": "Purchases", "data": "state of the purchase", "kind": "trasferisce", "cite": "app/lib/provider/purchase_provider.dart:28", "has": "purchaseStream"}
+   ]},
+  {"name": "Server recovery after suspension", "area": "esercizio", "types": ["operativo", "tecnico"], "nodes": ["iPhone or iPad", "Android phone or tablet", "Startup", "Server control", "Network isolates", "Rust bridge", "Protocol routes"], "entries": [{"node": "iPhone or iPad", "kind": "evento del sistema operativo", "what": "the app back in the foreground"}, {"node": "Android phone or tablet", "kind": "evento del sistema operativo", "what": "the app back in the foreground"}], "effects": [{"node": "Protocol routes", "what": "the server listening again"}, {"node": "Network isolates", "what": "on iOS, the discovery started again on new sockets"}],
    "arrows": [
     {"from": "iPhone or iPad", "to": "Startup", "data": "app resumed", "kind": "attiva", "cite": "app/lib/main.dart:66", "has": "TargetPlatform.iOS, TargetPlatform.android"},
     {"from": "Android phone or tablet", "to": "Startup", "data": "app resumed", "kind": "attiva", "cite": "app/lib/main.dart:66", "has": "TargetPlatform.iOS, TargetPlatform.android"},
     {"from": "Startup", "to": "Server control", "data": "check of the server", "kind": "chiama", "cite": "app/lib/main.dart:69", "has": "ensureRunning"},
     {"from": "Server control", "to": "Network isolates", "data": "stop, then start, when the probe fails", "kind": "chiama", "cite": "app/lib/provider/network/server/server_provider.dart:401", "has": "_restartDeadServer"},
     {"from": "Network isolates", "to": "Rust bridge", "data": "server start", "kind": "chiama", "cite": "packages/localsend_isolates/lib/src/task/server/http_server.dart:33", "has": "startServer"},
+    {"from": "Rust bridge", "to": "Protocol routes", "data": "port, certificate and PIN", "kind": "attiva", "cite": "packages/localsend_isolates/rust/src/api/server.rs:256", "has": "start_with_port"},
+    {"from": "Startup", "to": "Network isolates", "data": "restart of the discovery, on iOS", "kind": "chiama", "cite": "app/lib/main.dart:73", "has": "IsolateDiscoveryRestartAction"},
+    {"from": "Network isolates", "to": "Rust bridge", "data": "stop of the discovery, which then binds new sockets", "kind": "chiama", "cite": "packages/localsend_isolates/lib/src/task/discovery/discovery.dart:130", "has": "discovery.stop()"}
+   ]},
+  {"name": "Change of the network addresses", "area": "esercizio", "types": ["operativo"], "nodes": ["Local network", "App", "Receive", "Nearby devices"], "entries": [{"node": "Local network", "kind": "evento del sistema operativo", "what": "a connection that changes, or the app back in the foreground"}], "effects": [{"node": "Receive", "what": "the current addresses of this device"}, {"node": "Nearby devices", "what": "the interfaces of the next scan"}], "note": "On Windows the app does not listen to the changes: it reads the addresses when it starts and when it comes back to the foreground.",
+   "arrows": [
+    {"from": "Local network", "to": "App", "data": "change of the connection", "kind": "trasferisce", "cite": "app/lib/provider/local_ip_provider.dart:53", "has": "onConnectivityChanged"},
+    {"from": "App", "to": "Receive", "data": "addresses of this device", "kind": "trasferisce", "cite": "app/lib/pages/tabs/receive_tab.dart:58", "has": "localIpProvider"},
+    {"from": "App", "to": "Nearby devices", "data": "interfaces to scan", "kind": "trasferisce", "cite": "app/lib/provider/network/scan_facade.dart:21", "has": "localIpProvider"}
+   ]},
+  {"name": "Server restart after a lost listener", "area": "esercizio", "types": ["operativo", "tecnico"], "nodes": ["Protocol routes", "Rust bridge", "Network isolates", "Server control"], "entries": [{"node": "Protocol routes", "kind": "evento del sistema operativo", "what": "the listening socket fails"}], "effects": [{"node": "Protocol routes", "what": "the server listening again"}],
+   "arrows": [
+    {"from": "Protocol routes", "to": "Rust bridge", "data": "failure of the listener", "kind": "trasferisce", "cite": "packages/core/src/http/server/mod.rs:265", "has": "ServerEventV2::ListenerFailed"},
+    {"from": "Rust bridge", "to": "Network isolates", "data": "failure of the listener", "kind": "trasferisce", "cite": "packages/localsend_isolates/lib/src/isolate/child/server_isolate.dart:547", "has": "RsServerEvent_ListenerFailed"},
+    {"from": "Network isolates", "to": "Server control", "data": "server event", "kind": "trasferisce", "cite": "app/lib/provider/network/server/server_provider.dart:186", "has": "events.listen"},
+    {"from": "Server control", "to": "Network isolates", "data": "stop, then start with the same settings", "kind": "chiama", "cite": "app/lib/provider/network/server/server_provider.dart:370", "has": "_restartAfterListenerFailure"},
+    {"from": "Network isolates", "to": "Rust bridge", "data": "server start", "kind": "chiama", "cite": "packages/localsend_isolates/lib/src/task/server/http_server.dart:33", "has": "startServer"},
     {"from": "Rust bridge", "to": "Protocol routes", "data": "port, certificate and PIN", "kind": "attiva", "cite": "packages/localsend_isolates/rust/src/api/server.rs:256", "has": "start_with_port"}
+   ]},
+  {"name": "Repair of a blocked connection", "area": "esercizio", "types": ["funzionale", "hardware"], "nodes": ["User", "Send", "Troubleshoot", "Windows PC", "macOS shell", "Mac"], "entries": [{"node": "Troubleshoot", "kind": "controllo dell'interfaccia", "what": "the fix button, or the button that opens the firewall settings"}], "effects": [{"node": "Windows PC", "what": "the firewall lets the port in"}, {"node": "Mac", "what": "the firewall settings opened"}],
+   "arrows": [
+    {"from": "User", "to": "Send", "data": "troubleshoot button", "kind": "attiva", "cite": "app/lib/pages/tabs/send_tab.dart:236", "has": "onPressed"},
+    {"from": "Send", "to": "Troubleshoot", "data": "page", "kind": "attiva", "cite": "app/lib/pages/tabs/send_tab.dart:237", "has": "TroubleshootPage()"},
+    {"from": "Troubleshoot", "to": "Windows PC", "data": "firewall rules for the port, added as administrator", "kind": "attiva", "cite": "app/lib/util/native/cmd_helper.dart:11", "has": "Process.run("},
+    {"from": "Troubleshoot", "to": "macOS shell", "data": "request of the firewall settings", "kind": "chiama", "cite": "app/lib/pages/troubleshoot_page.dart:53", "has": "openFirewallSettings()"},
+    {"from": "macOS shell", "to": "Mac", "data": "firewall settings of the system", "kind": "attiva", "cite": "app/macos/Runner/Utilities.swift:21", "has": "NSWorkspace.shared.open(url)"}
    ]},
   {"name": "Creation of the device identity", "area": "accesso e identità", "types": ["tecnico"], "nodes": ["Startup", "Rust bridge", "Cryptography", "Device certificate", "App settings store"], "entries": [{"node": "Startup", "kind": "avvio di un processo", "what": "the first start of the app"}], "effects": [{"node": "Cryptography", "what": "the certificate generated"}, {"node": "Device certificate", "what": "the identity created"}, {"node": "App settings store", "what": "the identity persisted"}],
    "arrows": [
@@ -431,6 +551,17 @@
     {"from": "User", "to": "Waiting for response", "data": "verify button", "kind": "attiva", "cite": "app/lib/pages/send_page.dart:159", "has": "verifyPage.title"},
     {"from": "Waiting for response", "to": "Verify", "data": "fingerprint of the receiver", "kind": "attiva", "cite": "app/lib/pages/send_page.dart:150", "has": "context.push("}
    ]},
+  {"name": "Sending to a device protected by a PIN", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["User", "Send", "File sending", "Rust bridge", "HTTP client", "Protocol routes"], "entries": [{"node": "Send", "kind": "controllo dell'interfaccia", "what": "a device whose owner has set a PIN"}], "effects": [{"node": "Protocol routes", "what": "the offer let in only with the right PIN"}],
+   "arrows": [
+    {"from": "User", "to": "Send", "data": "chosen device", "kind": "attiva", "cite": "app/lib/pages/tabs/send_tab.dart:228", "has": "vm.onTapDevice"},
+    {"from": "Send", "to": "File sending", "data": "device and selected files", "kind": "chiama", "cite": "app/lib/pages/tabs/send_tab_vm.dart:162", "has": ".startSession("},
+    {"from": "File sending", "to": "Rust bridge", "data": "offer of files, then the same offer with the PIN", "kind": "chiama", "cite": "app/lib/provider/network/send_provider.dart:261", "has": "client.prepareUpload"},
+    {"from": "Rust bridge", "to": "HTTP client", "data": "offer of files and PIN", "kind": "chiama", "cite": "packages/localsend_isolates/rust/src/api/http.rs:75", "has": ".prepare_upload("},
+    {"from": "HTTP client", "to": "Protocol routes", "data": "POST prepare-upload to the receiver", "kind": "chiama", "cite": "packages/core/src/http/client/v2.rs:175", "has": ".post(&url)"},
+    {"from": "Protocol routes", "to": "File sending", "data": "401 for a missing or wrong PIN, 429 after too many attempts", "kind": "trasferisce", "cite": "packages/core/src/http/server/v2.rs:235", "has": "check_pin("},
+    {"from": "File sending", "to": "User", "data": "dialog that asks for the PIN", "kind": "trasferisce", "cite": "app/lib/provider/network/send_provider.dart:282", "has": "PinDialog("},
+    {"from": "User", "to": "File sending", "data": "typed PIN", "kind": "attiva", "cite": "app/lib/widget/dialogs/pin_dialog.dart:63", "has": "context.pop(_textController.text)"}
+   ]},
   {"name": "Transfer notification on Android", "area": "comunicazioni", "types": ["tecnico", "hardware"], "nodes": ["File sending", "File receiving", "Network isolates", "Android phone or tablet"], "entries": [{"node": "File sending", "kind": "cambio di un dato", "what": "a session accepted by the receiver"}, {"node": "File receiving", "kind": "cambio di un dato", "what": "a request accepted"}], "effects": [{"node": "Android phone or tablet", "what": "the process kept alive and the progress in the notification"}],
    "arrows": [
     {"from": "File sending", "to": "Network isolates", "data": "start of a transfer, then its progress", "kind": "chiama", "cite": "app/lib/provider/network/send_provider.dart:451", "has": "TransferNotification.start"},
@@ -440,6 +571,12 @@
   {"name": "Cache clearing", "area": "esercizio", "types": ["tecnico"], "nodes": ["Startup", "App cache"], "entries": [{"node": "Startup", "kind": "avvio di un processo", "what": "a start without shared content, on a mobile device"}], "effects": [{"node": "App cache", "what": "the temporary files deleted"}],
    "arrows": [
     {"from": "Startup", "to": "App cache", "data": "temporary files to delete", "kind": "scrive", "cite": "app/lib/config/init.dart:309", "has": "ClearCacheAction"}
+   ]},
+  {"name": "Upgrade of the stored settings", "area": "esercizio", "types": ["dati", "tecnico"], "nodes": ["App settings store", "Startup", "Desktop integration"], "entries": [{"node": "Startup", "kind": "avvio di un processo", "what": "the first start after an update that changes the stored settings"}], "effects": [{"node": "App settings store", "what": "the settings in the form of version 4"}, {"node": "Desktop integration", "what": "the Send to entry written again"}],
+   "arrows": [
+    {"from": "App settings store", "to": "Startup", "data": "version of the stored settings", "kind": "legge", "cite": "app/lib/provider/persistence_provider.dart:134", "has": "existingPrefs['flutter.$_version']"},
+    {"from": "Startup", "to": "Desktop integration", "data": "new entry of the Send to menu", "kind": "chiama", "cite": "app/lib/provider/persistence_provider_migrations.dart:23", "has": "enableContextMenu()"},
+    {"from": "Startup", "to": "App settings store", "data": "settings in the new form and their version", "kind": "scrive", "cite": "app/lib/provider/persistence_provider_migrations.dart:12", "has": "setValue"}
    ]},
   {"name": "Closing to the tray", "area": "esercizio", "types": ["funzionale"], "nodes": ["User", "Desktop integration", "Setting"], "entries": [{"node": "Desktop integration", "kind": "controllo dell'interfaccia", "what": "the close button of the window"}], "effects": [{"node": "Desktop integration", "what": "the window hidden, or the app closed"}],
    "arrows": [
@@ -496,6 +633,17 @@
     {"from": "Terminal receiving", "to": "Protocol routes", "data": "decision, then the path of each file", "kind": "trasferisce", "cite": "cli/src/app/receive.rs:487", "has": "PrepareUploadDecisionV2::Accept(ids)"},
     {"from": "Protocol routes", "to": "Terminal destination folder", "data": "content of one file", "kind": "scrive", "cite": "packages/core/src/http/server/common/save.rs:131", "has": "tokio::fs::File::create"}
    ]},
+  {"name": "Cancellation from the terminal", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Terminal user", "Event log", "Terminal sending", "Terminal receiving", "HTTP client", "Protocol routes", "Upload session"], "entries": [{"node": "Event log", "kind": "controllo dell'interfaccia", "what": "Ctrl+C while a transfer runs"}], "effects": [{"node": "Upload session", "what": "the session removed on both devices"}],
+   "arrows": [
+    {"from": "Terminal user", "to": "Event log", "data": "Ctrl+C", "kind": "attiva", "cite": "cli/src/app/mod.rs:443", "has": "Intent::Cancel"},
+    {"from": "Event log", "to": "Terminal sending", "data": "stop of the running send", "kind": "chiama", "cite": "cli/src/app/mod.rs:484", "has": "self.send"},
+    {"from": "Event log", "to": "Terminal receiving", "data": "stop of the running reception", "kind": "chiama", "cite": "cli/src/app/mod.rs:491", "has": "self.cancel_receive()"},
+    {"from": "Terminal sending", "to": "HTTP client", "data": "session to cancel", "kind": "chiama", "cite": "cli/src/send_task.rs:257", "has": ".cancel("},
+    {"from": "Terminal receiving", "to": "Protocol routes", "data": "session to end on this device", "kind": "chiama", "cite": "cli/src/app/receive.rs:400", "has": "server.cancel_v2_session"},
+    {"from": "Terminal receiving", "to": "HTTP client", "data": "session to cancel on the sender", "kind": "chiama", "cite": "cli/src/app/receive.rs:421", "has": ".cancel("},
+    {"from": "HTTP client", "to": "Protocol routes", "data": "POST cancel to the other device", "kind": "chiama", "cite": "packages/core/src/http/client/v2.rs:301", "has": "self.client.post(&url).send()"},
+    {"from": "Protocol routes", "to": "Upload session", "data": "end of the session", "kind": "scrive", "cite": "packages/core/src/http/server/v2.rs:505", "has": "*slot = None"}
+   ]},
   {"name": "Device pairing", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Terminal user", "Event log", "Device list", "Terminal receiving", "Paired device", "Paired devices file"], "entries": [{"node": "Event log", "kind": "controllo dell'interfaccia", "what": "P on a request, or D for the device list"}], "effects": [{"node": "Paired devices file", "what": "the trusted devices stored"}],
    "arrows": [
     {"from": "Terminal user", "to": "Event log", "data": "answer P", "kind": "attiva", "cite": "cli/src/app/mod.rs:456", "has": "Intent::Answer"},
@@ -542,6 +690,23 @@
     {"from": "Signaling peer", "to": "Peer relay", "data": "channel of the target peer", "kind": "legge", "cite": "server/src/controller/ws_controller.rs:333", "has": "tx_local_map.get(&target)"},
     {"from": "Peer relay", "to": "Signaling client", "data": "offer or answer to the target peer", "kind": "trasferisce", "cite": "server/src/controller/ws_controller.rs:359", "has": "tx.try_send(server_message)"}
    ]},
+  {"name": "Update of a signaling peer's information", "area": "integrazioni esterne", "types": ["operativo"], "note": "The server runs it for every connected client. The app of this version does not connect: its constant webRTCEnabled is false.", "nodes": ["Signaling client", "Peer relay", "Signaling peer"], "entries": [{"node": "Peer relay", "kind": "messaggio", "what": "an UPDATE message of a connected peer"}], "effects": [{"node": "Signaling peer", "what": "the information replaced"}, {"node": "Signaling client", "what": "the other peers informed"}],
+   "arrows": [
+    {"from": "Signaling client", "to": "Peer relay", "data": "new name or device type", "kind": "trasferisce", "cite": "packages/core/src/webrtc/signaling.rs:374", "has": "WsClientMessage::Update"},
+    {"from": "Peer relay", "to": "Signaling peer", "data": "new information", "kind": "scrive", "cite": "server/src/controller/ws_controller.rs:295", "has": "peer_state.client = info"},
+    {"from": "Peer relay", "to": "Signaling client", "data": "update to the other peers of the address", "kind": "trasferisce", "cite": "server/src/controller/ws_controller.rs:307", "has": "WsServerMessage::Update"}
+   ]},
+  {"name": "Departure of a signaling peer", "area": "integrazioni esterne", "types": ["operativo"], "note": "The server runs it for every connected client. The app of this version does not connect: its constant webRTCEnabled is false.", "nodes": ["Peer relay", "Signaling peer", "Signaling client"], "entries": [{"node": "Peer relay", "kind": "messaggio", "what": "a connection closed, or silent beyond the time limit"}], "effects": [{"node": "Signaling peer", "what": "the peer removed"}, {"node": "Signaling client", "what": "the other peers informed"}],
+   "arrows": [
+    {"from": "Peer relay", "to": "Signaling peer", "data": "peer to remove", "kind": "scrive", "cite": "server/src/controller/ws_controller.rs:262", "has": "tx_local_map.remove"},
+    {"from": "Peer relay", "to": "Signaling client", "data": "departure to the other peers of the address", "kind": "trasferisce", "cite": "server/src/controller/ws_controller.rs:278", "has": "WsServerMessage::Left"}
+   ]},
+  {"name": "Refusal of too many signaling requests", "area": "integrazioni esterne", "types": ["operativo"], "note": "The server runs it for every connected client. The app of this version does not connect: its constant webRTCEnabled is false.", "nodes": ["Signaling client", "Peer relay", "Signaling peer"], "entries": [{"node": "Peer relay", "kind": "rotta", "what": "GET /v1/ws beyond the connections or the requests allowed to an address"}], "effects": [{"node": "Signaling client", "what": "the connection refused"}],
+   "arrows": [
+    {"from": "Signaling client", "to": "Peer relay", "data": "connection or message beyond the limit", "kind": "chiama", "cite": "packages/core/src/webrtc/signaling.rs:199", "has": "connect_async"},
+    {"from": "Signaling peer", "to": "Peer relay", "data": "number of peers of the address", "kind": "legge", "cite": "server/src/controller/ws_controller.rs:121", "has": "tx_local_map.len()"},
+    {"from": "Peer relay", "to": "Signaling client", "data": "limit reached, then the connection closed", "kind": "trasferisce", "cite": "server/src/controller/ws_controller.rs:156", "has": "Limit reached"}
+   ]},
   {"name": "Hourly reset of the request counters", "area": "esercizio", "types": ["operativo"], "nodes": ["Request count reset", "Peer relay"], "entries": [{"node": "Request count reset", "kind": "orario", "what": "every hour, at minute 0"}], "effects": [{"node": "Peer relay", "what": "the limit of requests per address starts again"}],
    "arrows": [
     {"from": "Request count reset", "to": "Peer relay", "data": "empty counters per address", "kind": "scrive", "cite": "server/src/config/scheduler.rs:15", "has": "clear()"}
@@ -586,7 +751,12 @@
     {"from": "Maintainer", "to": "Release tooling", "data": "script", "kind": "attiva", "cite": "support/scripts/compile_mac_dmg.sh:10", "has": "fvm flutter build macos"},
     {"from": "Release tooling", "to": "App", "data": "macOS build", "kind": "chiama", "cite": "support/scripts/compile_mac_dmg.sh:10", "has": "fvm flutter build macos"},
     {"from": "Release tooling", "to": "Command line client", "data": "macOS builds", "kind": "chiama", "cite": "support/scripts/compile_mac_cli.sh:10", "has": "cargo build --release --package localsend-cli"},
-    {"from": "Release tooling", "to": "Apple · notary service", "data": "signed disk image and archives", "kind": "trasferisce", "cite": "support/scripts/compile_mac_dmg.sh:46", "has": "Sending to apple for notarization"}
+    {"from": "Release tooling", "to": "Apple · notary service", "data": "signed disk image and archives", "kind": "trasferisce", "cite": "support/scripts/compile_mac_dmg.sh:48", "has": "xcrun notarytool submit"}
+   ]},
+  {"name": "Store packages built by hand", "area": "esercizio", "types": ["devops"], "nodes": ["Maintainer", "Release tooling", "App"], "entries": [{"node": "Release tooling", "kind": "comando", "what": "compile_android_appbundle.ps1, compile_ios.sh, compile_mac_appstore.sh and compile_windows_msix_store.ps1"}], "effects": [{"node": "App", "what": "the packages for the stores; no file of the repository uploads them"}],
+   "arrows": [
+    {"from": "Maintainer", "to": "Release tooling", "data": "script of one store", "kind": "attiva", "cite": "support/scripts/compile_android_appbundle.ps1:8", "has": "fvm flutter build appbundle"},
+    {"from": "Release tooling", "to": "App", "data": "Android bundle, iOS archive, macOS app and Microsoft Store package", "kind": "chiama", "cite": "support/scripts/compile_ios.sh:13", "has": "fvm flutter build ipa"}
    ]},
   {"name": "Build without proprietary parts", "area": "esercizio", "types": ["devops"], "nodes": ["Github Actions", "Release tooling", "Purchases", "App"], "entries": [{"node": "Github Actions", "kind": "evento del repository", "what": "the Android build"}], "effects": [{"node": "App", "what": "the Android packages without the store library"}, {"node": "Purchases", "what": "the purchase code left out of the build"}],
    "arrows": [
@@ -646,15 +816,14 @@
  ],
  "gaps": [
   {"what": "The git submodule support/submodules/flutter (the Flutter SDK) is not in the checkout.", "why": "The submodule is not initialised: only its commit is recorded. The app is built with a Flutter SDK of the same version installed elsewhere."},
-  {"what": "The flows from the app to the signaling server and to the STUN server (device presence, WebRTC reception) are not drawn.", "why": "app/lib/provider/network/webrtc/signaling_provider.dart:22 sets webRTCEnabled to false and app/lib/config/init.dart:238 is the only caller, so the code is not reached in this version; the nodes stay because the code and the server are there."},
+  {"what": "The flows from the app to the signaling server and to the STUN server (Signaling connection, WebRTC transfer, STUN server: device presence, sending and reception over WebRTC) are not drawn.", "why": "app/lib/provider/network/webrtc/signaling_provider.dart:22 sets webRTCEnabled to false and app/lib/config/init.dart:238 is the only caller, so the code is not reached in this version; the nodes stay because the code and the server are there."},
   {"what": "Where the public signaling server (wss://public.localsend.org/v1/ws) is deployed and with which values.", "why": "The repository has only the Dockerfile of the server: no workflow builds or deploys the image and no file sets its variables."},
   {"what": "The receiving side of a transfer is drawn inside the same system: an arrow from the HTTP client to the Protocol routes goes to another device.", "why": "Each device runs both sides; another implementation of the protocol could answer instead."},
   {"what": "The version 3 routes have no flow.", "why": "No caller of this version selects the version 3 client; the client also calls version 3 paths (prepare-upload, upload, cancel) that the server does not serve."},
-  {"what": "Where the received files end for a device that saves to the gallery.", "why": "The gallery plugin (gal) writes them after they went through the cache; its code is a dependency."},
   {"what": "The sites opened in a browser from the app (localsend.org, GitHub, Codeberg, GitHub Sponsors, Ko-fi, Apple's terms) are not nodes.", "why": "The app only opens the address; it exchanges no data with them."},
   {"what": "The distribution channels named in CONTRIBUTING.md (Scoop, Chocolatey, Homebrew, Flathub, AUR, Nixpkgs, F-Droid, Snap, Microsoft Store, Amazon) and Weblate are not nodes.", "why": "Only documentation names them: their configuration lives in other repositories or services."},
   {"what": "app/web (a page and a manifest) belongs to the App node and starts nothing.", "why": "It is the scaffold of Flutter's web target; no workflow, script or document builds it, and the app uses native libraries a browser does not have."},
   {"what": "support/docs, support/readme, the root documents (README, CONTRIBUTING, CHANGELOG, CODE_SIGNING, AGENTS, CLAUDE) and the root manifests are owned by no other node than the whole system.", "why": "They are documentation and workspace configuration."},
-  {"what": "The lines that call the Apple notary tool in the two macOS scripts were not read.", "why": "They hold the name of a password variable and stay masked; the step is cited by the text printed before it."}
+  {"what": "No arrow touches the nodes Android TV, Linux PC and Browser.", "why": "They are the devices where the screens are shown, named by the field on of those screens: Android TV runs the same package as a phone, and on Linux PC and in the Browser the flows end at the program or at the page."}
  ]
 }

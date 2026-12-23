@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "navidrome",
   "commit": "498fb5e14acff9122c723e3791c24ff2784e704a",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -46,7 +46,7 @@
           "declared_in": ".github/workflows/pipeline.yml:163"
         }
       ],
-      "what": "Runs every Go package of the server except the plugins package (522 *_test.go files, mostly Ginkgo suites) with the race detector and coverage.",
+      "what": "Runs every Go package of the root module except the plugins package (471 *_test.go files, mostly Ginkgo suites) with the race detector and coverage.",
       "note": "The plugins package is excluded here and run by its own job.",
       "in_daodan": "not measured"
     },
@@ -379,7 +379,7 @@
         }
       ],
       "configured_in": "ui/vite.config.js:44",
-      "what": "Runs the 99 Vitest component and reducer test files of the web UI in jsdom.",
+      "what": "Runs the 98 Vitest component and reducer test files of the web UI in jsdom.",
       "in_daodan": "not measured"
     },
     {
@@ -871,7 +871,7 @@
       "surface": "web",
       "port": 4533,
       "port_in": "Makefile:254",
-      "what": "Runs a Navidrome image given as tag=<tag>, mounting the local data and music folders.",
+      "what": "Runs a Navidrome image given as tag=<tag>, with tmp/<tag> mounted as its data folder and, when navidrome.toml exists, that file and the music folder it names, both read-only.",
       "note": "Usage: make docker-run tag=<tag>.",
       "in_daodan": "not measured"
     },
@@ -971,8 +971,8 @@
           "declared_in": "Dockerfile:72"
         }
       ],
-      "what": "Cross-compiles the static binary for the Alpine image in the build-alpine stage.",
-      "note": "The trixie build stage compiles the release binaries the same way (Dockerfile:141).",
+      "what": "Cross-compiles the binary of the container image in the build-alpine stage, linked dynamically against musl; the stage fails if the result is static (Dockerfile:81-83).",
+      "note": "The build stage links the static binaries of the downloads instead (Dockerfile:141).",
       "in_daodan": "not measured"
     },
     {
@@ -995,7 +995,7 @@
           }
         ]
       },
-      "what": "Cross-compiles binaries for the PLATFORMS list into ./binaries with the Dockerfile binary target.",
+      "what": "Cross-compiles binaries for the PLATFORMS list into ./binaries with the Dockerfile binary target (docker buildx build, Makefile:216).",
       "in_daodan": "not measured"
     },
     {
@@ -1019,7 +1019,8 @@
         ]
       },
       "what": "Builds the container image tagged DOCKER_TAG (navidrome/navidrome:develop).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "configured_in": "Dockerfile:1"
     },
     {
       "kind": "builds",
@@ -1033,7 +1034,53 @@
       "grade": "dichiarato",
       "declared_in": "Makefile:234",
       "has": "docker-msi:",
-      "what": "Cross-compiles the Windows binaries and builds MSI installers with a WiX container.",
+      "what": "Cross-compiles the Windows binaries, builds an Alpine image with msitools and runs build_msi.sh in it for 386 and amd64, which leaves the MSI installers in binaries/msi.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker buildx",
+            "at": "Makefile:216"
+          }
+        ]
+      },
+      "configured_in": "release/wix/msitools.dockerfile:1"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-it",
+        "--rm",
+        "-v",
+        "$(PWD):/workspace",
+        "-v",
+        "$(PWD)/binaries:/workspace/binaries",
+        "-e",
+        "GIT_TAG=${GIT_TAG}",
+        "navidrome-msi-builder",
+        "sh",
+        "-c",
+        "release/wix/build_msi.sh /workspace 386 && release/wix/build_msi.sh /workspace amd64"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:238",
+      "has": "docker run -it --rm -v $(PWD)",
+      "inside": "Makefile:234",
+      "needs": {
+        "env": [
+          {
+            "name": "GIT_TAG",
+            "at": "release/wix/build_msi.sh:8"
+          }
+        ]
+      },
+      "configured_in": "release/wix/msitools.dockerfile:1",
+      "what": "Builds the two MSI installers inside the msitools image.",
       "in_daodan": "not measured"
     },
     {
@@ -1056,8 +1103,9 @@
           }
         ]
       },
-      "what": "Builds snapshot binaries and packages for all platforms with GoReleaser, without publishing.",
-      "in_daodan": "not measured"
+      "what": "Cross-compiles the binaries, then packs them with GoReleaser (goreleaser release --clean --skip=publish --snapshot, Makefile:259) into archives and deb and rpm packages, without publishing.",
+      "in_daodan": "not measured",
+      "configured_in": "release/goreleaser.yml:10"
     },
     {
       "kind": "builds",
@@ -1084,8 +1132,24 @@
           }
         ]
       },
-      "what": "Builds the Windows MSI installer from the cross-compiled binaries (386 at line 609).",
-      "in_daodan": "not measured"
+      "what": "Builds the Windows MSI installer from the cross-compiled binaries (386 at line 609); the script also downloads the FFmpeg programs it packs.",
+      "in_daodan": "not measured",
+      "note": "Runs through sudo with GIT_TAG set. FFmpeg comes from the navidrome/ffmpeg-windows-builds releases (release/wix/build_msi.sh:43-44).",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt-get",
+            "install",
+            "-y",
+            "wixl",
+            "jq"
+          ],
+          "declared_in": ".github/workflows/pipeline.yml:602"
+        }
+      ],
+      "configured_in": "release/wix/navidrome.wxs:74"
     },
     {
       "kind": "builds",
@@ -1210,7 +1274,11 @@
       "declared_in": "plugins/examples/Makefile:78",
       "has": "GOOS=wasip1 GOARCH=wasm go build -buildmode=c-shared",
       "what": "Compiles the example plugin to WebAssembly (tinygo instead when installed, line 76); make all-go packs it as crypto-ticker.ndp.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "plugins/examples/Makefile:76",
+        "plugins/examples/Makefile:49"
+      ]
     },
     {
       "kind": "builds",
@@ -1233,7 +1301,11 @@
       "declared_in": "plugins/examples/Makefile:78",
       "has": "GOOS=wasip1 GOARCH=wasm go build -buildmode=c-shared",
       "what": "Compiles the minimal example plugin to WebAssembly (tinygo when installed).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "plugins/examples/Makefile:76",
+        "plugins/examples/Makefile:49"
+      ]
     },
     {
       "kind": "builds",
@@ -1256,7 +1328,11 @@
       "declared_in": "plugins/examples/Makefile:78",
       "has": "GOOS=wasip1 GOARCH=wasm go build -buildmode=c-shared",
       "what": "Compiles the Wikimedia example plugin to WebAssembly (tinygo when installed).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "plugins/examples/Makefile:76",
+        "plugins/examples/Makefile:49"
+      ]
     },
     {
       "kind": "builds",
@@ -1277,7 +1353,8 @@
       "declared_in": "plugins/examples/Makefile:97",
       "has": "build --release --target $(RUST_TARGET)",
       "what": "Compiles the Rust example plugin to WebAssembly; make all-rust packs it as an .ndp.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": "plugins/examples/Makefile:53"
     },
     {
       "kind": "builds",
@@ -1298,7 +1375,8 @@
       "declared_in": "plugins/examples/Makefile:97",
       "has": "build --release --target $(RUST_TARGET)",
       "what": "Compiles the Rust example plugin to WebAssembly.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": "plugins/examples/Makefile:53"
     },
     {
       "kind": "builds",
@@ -1319,7 +1397,8 @@
       "declared_in": "plugins/examples/Makefile:97",
       "has": "build --release --target $(RUST_TARGET)",
       "what": "Compiles the Rust example plugin to WebAssembly.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": "plugins/examples/Makefile:53"
     },
     {
       "kind": "builds",
@@ -1396,7 +1475,8 @@
       "has": "GOOS=wasip1 GOARCH=wasm go build -buildvcs=false -buildmode=c-shared",
       "what": "Compiles a test plugin to WebAssembly; the same pattern rule builds each of the 19 Go modules of plugins/testdata (make all, line 9).",
       "note": "The plugin test suite runs the same go build itself (plugins/testdata_builder_test.go:77).",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": "plugins/testdata/Makefile:33"
     },
     {
       "kind": "builds",
@@ -1432,7 +1512,9 @@
       "declared_in": ".github/workflows/pipeline.yml:174",
       "has": "go build -o ndpgen .",
       "what": "Builds the ndpgen code generator binary in CI after its tests.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": ".github/workflows/pipeline.yml:326",
+      "note": "The Windows job builds it as ndpgen.exe (pipeline.yml:326)."
     },
     {
       "kind": "builds",
@@ -1513,7 +1595,8 @@
       "declared_in": "Makefile:31",
       "has": "setup: check_env download-deps install-golangci-lint setup-git",
       "what": "Downloads the Go modules, builds golangci-lint, installs the git hooks and runs npm ci in ui.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": "Makefile:178"
     },
     {
       "kind": "prepares",
@@ -1584,7 +1667,9 @@
       "targets": [
         "github.com/navidrome/navidrome",
         "github.com/navidrome/navidrome/plugins/pdk/go",
-        "nd-pdk"
+        "nd-pdk-host",
+        "nd-pdk-capabilities",
+        "nd-pdk-types"
       ],
       "root": ".",
       "argv": [
@@ -1748,7 +1833,7 @@
       "declared_in": "Makefile:160",
       "has": "go run . -schemas -input=../../capabilities",
       "inside": "Makefile:154",
-      "what": "Generates the JSON schemas of the plugin capabilities.",
+      "what": "Generates the XTP YAML schemas of the plugin capabilities in plugins/capabilities (plugins/cmd/ndpgen/main.go:388).",
       "in_daodan": "not measured"
     },
     {
@@ -1812,6 +1897,73 @@
       "declared_in": "Makefile:150",
       "has": "wire: check_go_env",
       "what": "Regenerates the Wire dependency-injection code.",
+      "in_daodan": "not measured",
+      "also_in": "cmd/wire_gen.go:3"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/navidrome/navidrome/tools/ctxvariant",
+      "targets": [
+        "github.com/navidrome/navidrome/tools/ctxvariant",
+        "github.com/navidrome/navidrome/tools/sqltext"
+      ],
+      "root": ".",
+      "argv": [
+        "make",
+        "install-golangci-lint"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:81",
+      "has": "install-golangci-lint: ##@Development Build golangci-lint",
+      "needs": {
+        "env": [
+          {
+            "name": "GOLANGCI_LINT_VERSION",
+            "at": "Makefile:82"
+          }
+        ]
+      },
+      "configured_in": ".custom-gcl.yml:5",
+      "note": "It downloads the released golangci-lint first (Makefile:90) and runs its custom command (Makefile:91).",
+      "what": "Builds ./bin/golangci-lint with the two linters of the repository, tools/ctxvariant and tools/sqltext, compiled in (.custom-gcl.yml:5-9).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "make",
+        "setup-git"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:181",
+      "has": "setup-git: ##@Development Setup Git hooks",
+      "what": "Links the pre-commit and pre-push hooks of git/ into .git/hooks.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/navidrome/navidrome",
+      "root": "plugins",
+      "argv": [
+        "go",
+        "tool",
+        "go-jsonschema",
+        "-p",
+        "plugins",
+        "--struct-name-from-title",
+        "-o",
+        "manifest_gen.go",
+        "manifest-schema.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/manifest.go:38",
+      "has": "go tool go-jsonschema -p plugins",
+      "what": "Generates the Go types of the plugin manifest from its JSON schema (go:generate directive).",
       "in_daodan": "not measured"
     },
     {
@@ -1888,9 +2040,10 @@
       ],
       "rests_on": [
         "Makefile:195",
-        "conf/configuration.go:991"
+        "conf/configuration.go:991",
+        ".devcontainer/devcontainer.json:15"
       ],
-      "why": "The Makefile builds an unoptimized binary for remote debugging but declares no debugger; Delve is Go's debugger convention.",
+      "why": "The Makefile builds an unoptimized binary for remote debugging but declares no debugger; Delve is Go's debugger convention. The dev container grants SYS_PTRACE, the capability a debugger needs.",
       "what": "Runs the debug build under Delve.",
       "in_daodan": "not measured"
     },
@@ -1956,8 +2109,7 @@
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "github.com/navidrome/navidrome",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -1971,13 +2123,44 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/pipeline.yml:461",
       "has": "docker/build-push-action@v7",
-      "what": "Build and push the container image.",
-      "in_daodan": "not measured"
+      "what": "Builds the container image of one platform and pushes it by digest, without a tag, to ghcr.io and to the Docker Hub repository.",
+      "in_daodan": "not measured",
+      "targets": [
+        "github.com/navidrome/navidrome",
+        "ui"
+      ],
+      "configured_in": "Dockerfile:1",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_HUB_REPO",
+            "at": ".github/workflows/pipeline.yml:419"
+          },
+          {
+            "name": "DOCKER_HUB_USERNAME",
+            "at": ".github/workflows/pipeline.yml:420"
+          },
+          {
+            "name": "DOCKER_HUB_PASSWORD",
+            "at": ".github/workflows/pipeline.yml:421"
+          },
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/pipeline.yml:418"
+          }
+        ],
+        "services": [
+          {
+            "name": "Docker Hub and ghcr.io",
+            "at": ".github/workflows/pipeline.yml:471"
+          }
+        ]
+      },
+      "note": "Once per matrix platform, only for Linux except arm/v5 and only when the Docker Hub user is configured (line 460); the two manifest jobs then give the digests their tags."
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "github.com/navidrome/navidrome",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -1990,7 +2173,1759 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/pipeline.yml:645",
       "has": "goreleaser/goreleaser-action@v7",
-      "what": "Publish the GoReleaser distribution.",
+      "what": "Packs the binaries built earlier into archives, deb and rpm packages and checksums and, on a tag, uploads them with the MSI installers to a draft GitHub release.",
+      "in_daodan": "not measured",
+      "targets": [
+        "github.com/navidrome/navidrome",
+        "ui"
+      ],
+      "configured_in": "release/goreleaser.yml:101",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/pipeline.yml:650"
+          },
+          {
+            "name": "RELEASE_FLAGS",
+            "at": ".github/workflows/pipeline.yml:642"
+          }
+        ],
+        "services": [
+          {
+            "name": "GitHub Releases",
+            "at": "release/goreleaser.yml:101"
+          }
+        ]
+      },
+      "note": "Arguments: release --clean -f release/goreleaser.yml (line 648). When the run is not for a tag, RELEASE_FLAGS adds --skip=publish --snapshot (line 642), so nothing is published. A maintainer publishes the draft by hand."
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/navidrome/navidrome",
+      "targets": [
+        "github.com/navidrome/navidrome",
+        "ui"
+      ],
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "create",
+        "$(jq -cr '.tags | map(select(startswith(\"ghcr.io\"))) | map(\"-t \" + .) | join(\" \")' <<< \"$DOCKER_METADATA_OUTPUT_JSON\")",
+        "$(printf '${{ env.REGISTRY_IMAGE }}@sha256:%s ' *)"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "run",
+        "job": "push-manifest-ghcr",
+        "step": 4,
+        "conditional": true
+      },
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pipeline.yml:519",
+      "has": "docker buildx imagetools create",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_METADATA_OUTPUT_JSON",
+            "at": ".github/workflows/pipeline.yml:519"
+          },
+          {
+            "name": "REGISTRY_IMAGE",
+            "at": ".github/workflows/pipeline.yml:499"
+          },
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/pipeline.yml:514"
+          }
+        ],
+        "services": [
+          {
+            "name": "ghcr.io",
+            "at": ".github/workflows/pipeline.yml:499"
+          }
+        ]
+      },
+      "what": "Joins the pushed digests in one multi-platform image and gives it its tags on ghcr.io.",
+      "note": "Runs in /tmp/digests, where each file name is a digest, and only when the Docker Hub user is configured (line 497).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/navidrome/navidrome",
+      "targets": [
+        "github.com/navidrome/navidrome",
+        "ui"
+      ],
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "create",
+        "$(jq -cr '.tags | map(select(startswith(\"ghcr.io\") | not)) | map(\"-t \" + .) | join(\" \")' <<< \"$DOCKER_METADATA_OUTPUT_JSON\")",
+        "$(printf 'ghcr.io/${{ github.repository }}@sha256:%s ' *)"
+      ],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "nick-fields/retry@v4",
+        "job": "push-manifest-dockerhub",
+        "step": 4,
+        "conditional": true
+      },
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pipeline.yml:566",
+      "has": "docker buildx imagetools create",
+      "needs": {
+        "env": [
+          {
+            "name": "DOCKER_METADATA_OUTPUT_JSON",
+            "at": ".github/workflows/pipeline.yml:566"
+          },
+          {
+            "name": "DOCKER_HUB_REPO",
+            "at": ".github/workflows/pipeline.yml:532"
+          },
+          {
+            "name": "DOCKER_HUB_USERNAME",
+            "at": ".github/workflows/pipeline.yml:555"
+          },
+          {
+            "name": "DOCKER_HUB_PASSWORD",
+            "at": ".github/workflows/pipeline.yml:556"
+          }
+        ],
+        "services": [
+          {
+            "name": "Docker Hub",
+            "at": ".github/workflows/pipeline.yml:527"
+          }
+        ]
+      },
+      "what": "Copies the multi-platform image from ghcr.io to Docker Hub with its tags.",
+      "note": "One job per repository: DOCKER_HUB_REPO and, in the upstream project only, navidrome/navidrome (line 538). A failure does not stop the pipeline (line 533) and the command is tried three times.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/navidrome/navidrome",
+      "targets": [
+        "github.com/navidrome/navidrome",
+        "ui"
+      ],
+      "root": ".",
+      "argv": [
+        "make",
+        "release",
+        "V=X.X.X"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:315",
+      "has": "release:",
+      "needs": {
+        "env": [
+          {
+            "name": "V",
+            "at": "Makefile:316"
+          }
+        ],
+        "tools": [
+          {
+            "name": "git",
+            "at": "Makefile:320"
+          }
+        ]
+      },
+      "what": "Checks the working tree, runs make pre-push, then creates the tag vX.X.X and pushes it (Makefile:320-321); the pushed tag starts the pipeline that publishes the images and the draft release.",
+      "note": "The push skips the git hook (--no-verify) because the checks have just run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "github.com/navidrome/navidrome",
+      "interface": "Web UI",
+      "root": "contrib/k8s",
+      "argv": [
+        "kubectl",
+        "apply",
+        "-f",
+        "manifest.yml"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "contrib/k8s/manifest.yml:25",
+      "has": "name: navidrome-deployment",
+      "surface": "web",
+      "port": 4533,
+      "port_in": "contrib/k8s/manifest.yml:42",
+      "needs": {
+        "tools": [
+          {
+            "name": "kubectl and a cluster",
+            "at": "contrib/k8s/manifest.yml:22"
+          }
+        ],
+        "env": [
+          {
+            "name": "SECRET_INTERNAL_DOMAIN_NAME",
+            "at": "contrib/k8s/manifest.yml:98"
+          }
+        ]
+      },
+      "what": "Deploys the published image to a Kubernetes cluster, with a volume for the data, a service on port 4533 and a Traefik ingress with a certificate.",
+      "note": "contrib/k8s/README.md describes the manifest but gives no command. The host name holds ${SECRET_INTERNAL_DOMAIN_NAME}, which kubectl does not expand: replace it first, with the music path and the old image tag 0.49.3.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/navidrome/navidrome",
+      "interface": "Web UI",
+      "root": ".",
+      "argv": [
+        "/usr/bin/navidrome",
+        "--configfile",
+        "/etc/navidrome/navidrome.toml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/navidrome.service:14",
+      "has": "ExecStart=/usr/bin/navidrome --configfile",
+      "platform": "linux",
+      "surface": "web",
+      "port": 4533,
+      "port_in": "conf/configuration.go:991",
+      "what": "Starts the installed server as a systemd service, as the user navidrome, with its data in /var/lib/navidrome.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/navidrome/navidrome",
+      "interface": "Web UI",
+      "root": ".",
+      "argv": [
+        "/opt/navidrome/${RC_SVCNAME}",
+        "--datafolder",
+        "/opt/navidrome"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/navidrome:4",
+      "has": "command=\"/opt/navidrome/${RC_SVCNAME}\"",
+      "also_in": "contrib/navidrome:5",
+      "platform": "linux",
+      "surface": "web",
+      "port": 4533,
+      "port_in": "conf/configuration.go:991",
+      "what": "Starts the installed server as an OpenRC service in the background.",
+      "note": "OpenRC sets RC_SVCNAME to the name of the service file and joins command and command_args (lines 4-5).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/navidrome/navidrome",
+      "interface": "Web UI",
+      "root": ".",
+      "argv": [
+        "/usr/sbin/daemon",
+        "-S",
+        "-l",
+        "${navidrome_facility}",
+        "-s",
+        "${navidrome_priority}",
+        "-T",
+        "${name}",
+        "-t",
+        "${name}",
+        "-p",
+        "${pidfile}",
+        "${procname}",
+        "--configfile",
+        "${navidrome_config}",
+        "--datafolder",
+        "${navidrome_datafolder}",
+        "${navidrome_flags}"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "contrib/freebsd_rc:45",
+      "has": "${procname} --configfile ${navidrome_config}",
+      "also_in": "contrib/freebsd_rc:43",
+      "surface": "web",
+      "port": 4533,
+      "port_in": "conf/configuration.go:991",
+      "what": "Starts the installed server as a FreeBSD rc service under daemon(8).",
+      "note": "The rc variables have their defaults at lines 29-36; the service runs only with navidrome_enable set to YES.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/navidrome/navidrome",
+      "interface": "Web UI",
+      "root": ".",
+      "argv": [
+        "navidrome",
+        "service",
+        "start",
+        "--configfile",
+        "/etc/navidrome/navidrome.toml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "release/linux/postinstall.sh:28",
+      "has": "navidrome service start --configfile /etc/navidrome/navidrome.toml",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "navidrome",
+            "service",
+            "stop",
+            "--configfile",
+            "/etc/navidrome/navidrome.toml"
+          ],
+          "declared_in": "release/linux/postinstall.sh:28"
+        }
+      ],
+      "surface": "web",
+      "port": 4533,
+      "port_in": "conf/configuration.go:991",
+      "what": "Restarts the installed service when the deb or rpm package is upgraded.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "navidrome",
+        "service",
+        "execute",
+        "-c",
+        "/etc/navidrome/navidrome.toml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "cmd/svc.go:103",
+      "has": "arguments := []string{\"service\", \"execute\"}",
+      "interface": "Web UI",
+      "needs": {
+        "env": [
+          {
+            "name": "ND_SYSTEMD_PRIORITY_LOGGING",
+            "at": "cmd/svc.go:257"
+          }
+        ]
+      },
+      "surface": "web",
+      "port": 4533,
+      "port_in": "conf/configuration.go:991",
+      "note": "The -c argument is the configuration file given to service install (cmd/svc.go:104-105); the deb and rpm packages give /etc/navidrome/navidrome.toml.",
+      "what": "Runs the server as the system service that navidrome service install registers (the ExecStart of the unit, cmd/svc.go:249).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/navidrome/navidrome",
+      "interface": "Web UI",
+      "root": ".",
+      "argv": [
+        "Navidrome.exe",
+        "service",
+        "execute",
+        "--configfile",
+        "[MSI_INSTALLATIONDIRECTORY]navidrome.ini",
+        "--logfile",
+        "[ND_DATAFOLDER]\\navidrome.log"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "release/wix/navidrome.wxs:74",
+      "has": "Arguments='service execute --configfile",
+      "also_in": "release/wix/navidrome.wxs:76",
+      "platform": "windows",
+      "surface": "web",
+      "port": 4533,
+      "port_in": "conf/configuration.go:991",
+      "what": "Starts the server as the Windows service that the MSI installer registers; it starts with Windows and at the end of the installation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/navidrome/navidrome",
+      "interface": "Web UI",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "--rm",
+        "-p",
+        "4533:4533",
+        "$$VOLUMES",
+        "$(tag)"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:254",
+      "has": "docker run --rm -p 4533:4533 $$VOLUMES $(tag)",
+      "inside": "Makefile:243",
+      "surface": "web",
+      "port": 4533,
+      "port_in": "Makefile:254",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "Makefile:254"
+          }
+        ],
+        "env": [
+          {
+            "name": "tag",
+            "at": "Makefile:244"
+          }
+        ]
+      },
+      "what": "Runs a published or local image with its data in tmp/<tag>, as the recipe of make docker-run.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "navidrome",
+        "service",
+        "install",
+        "--user",
+        "navidrome",
+        "--working-directory",
+        "/var/lib/navidrome",
+        "--configfile",
+        "/etc/navidrome/navidrome.toml"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "release/linux/postinstall.sh:25",
+      "has": "navidrome service install --user navidrome",
+      "platform": "linux",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "useradd",
+            "--home-dir",
+            "/var/lib/navidrome",
+            "--no-create-home",
+            "--system",
+            "--user-group",
+            "navidrome"
+          ],
+          "declared_in": "release/linux/preinstall.sh:8"
+        }
+      ],
+      "what": "Registers the server as a system service after the first installation of the deb or rpm package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "download"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pipeline.yml:163",
+      "has": "go mod download",
+      "also_in": ".github/workflows/pipeline.yml:313",
+      "what": "Downloads the Go modules in CI, before the tests on Linux and on Windows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/navidrome/navidrome",
+      "targets": [
+        "github.com/navidrome/navidrome",
+        "ui"
+      ],
+      "root": ".",
+      "argv": [
+        "make",
+        "wt",
+        "name=feature-name"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:279",
+      "has": "wt: check_go_env",
+      "needs": {
+        "env": [
+          {
+            "name": "name",
+            "at": "Makefile:280"
+          },
+          {
+            "name": "go",
+            "at": "Makefile:285"
+          }
+        ]
+      },
+      "what": "Creates a git worktree under .worktrees and prepares it with setup-worktree.sh.",
+      "note": "With go=1 the UI is skipped.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/navidrome/navidrome",
+      "targets": [
+        "github.com/navidrome/navidrome",
+        "ui"
+      ],
+      "root": ".",
+      "argv": [
+        "./scripts/setup-worktree.sh",
+        "$(WORKTREES_DIR)/${name}"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:288",
+      "has": "./scripts/setup-worktree.sh $(WORKTREES_DIR)/${name}",
+      "also_in": "Makefile:286",
+      "configured_in": "scripts/setup-worktree.sh:31",
+      "what": "Downloads the Go modules, runs npm ci in ui, creates the data folder and copies navidrome.toml into a worktree.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "make",
+        "api-bundle"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:111",
+      "has": "api-bundle: install-api-tools",
+      "what": "Bundles the OpenAPI specification of API v1 into api/bundled, as YAML and as JSON, with vacuum.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/navidrome/navidrome",
+      "targets": [
+        "github.com/navidrome/navidrome",
+        "test-streams",
+        "test-streams-rs"
+      ],
+      "root": "plugins/internal/streamtest",
+      "argv": [
+        "sh",
+        "generate.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/internal/streamtest/streamtest.go:9",
+      "has": "//go:generate sh generate.sh",
+      "configured_in": "plugins/internal/streamtest/generate.sh:6",
+      "what": "Regenerates the host wrapper and the Go and Rust clients that the stream test plugins use; go generate runs it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/navidrome/navidrome",
+      "targets": [
+        "github.com/navidrome/navidrome",
+        "ui"
+      ],
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "devcontainer",
+        "type": "dockerfile",
+        "request": "Dockerfile"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".devcontainer/devcontainer.json:4",
+      "has": "\"dockerfile\": \"Dockerfile\"",
+      "configured_in": ".devcontainer/Dockerfile:5",
+      "what": "Creates the development container of an editor, with Go 1.27, Node.js 24 and FFmpeg.",
+      "note": "It installs no dependencies and starts nothing; ports 4533 and 4633 are forwarded (lines 53-56).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plugins/examples/coverartarchive-py",
+      "root": "plugins/examples/coverartarchive-py",
+      "argv": [
+        "curl",
+        "-Ls",
+        "https://raw.githubusercontent.com/extism/python-pdk/main/install.sh",
+        "|",
+        "bash"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/coverartarchive-py/README.md:16",
+      "has": "extism/python-pdk/main/install.sh | bash",
+      "from_docs": true,
+      "what": "Installs extism-py, the compiler of Python plugins.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "plugins/examples/nowplaying-py",
+      "root": "plugins/examples/nowplaying-py",
+      "argv": [
+        "curl",
+        "-Ls",
+        "https://raw.githubusercontent.com/extism/python-pdk/main/install.sh",
+        "|",
+        "bash"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/nowplaying-py/README.md:16",
+      "has": "extism/python-pdk/main/install.sh | bash",
+      "from_docs": true,
+      "what": "Installs extism-py, the compiler of Python plugins.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "wikimedia-plugin",
+      "root": "plugins/examples/wikimedia",
+      "argv": [
+        "bash",
+        "prepare.sh",
+        "&&",
+        "go",
+        "get",
+        "./..."
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/wikimedia/xtp.toml:17",
+      "has": "prepare = \"bash prepare.sh && go get ./...\"",
+      "what": "Checks the tools the XTP command needs and downloads the Go modules of the plugin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "library-inspector-rs",
+      "root": "plugins/examples/library-inspector-rs",
+      "argv": [
+        "rustup",
+        "target",
+        "add",
+        "wasm32-wasip1"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/library-inspector-rs/README.md:21",
+      "has": "rustup target add wasm32-wasip1",
+      "from_docs": true,
+      "what": "Installs the WebAssembly target of the Rust compiler.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "./.github/workflows/validate-migrations.sh"
+      ],
+      "runner": "validate-migrations.sh",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pipeline.yml:149",
+      "has": "run: ./.github/workflows/validate-migrations.sh",
+      "needs": {
+        "env": [
+          {
+            "name": "BASE_REF",
+            "at": ".github/workflows/pipeline.yml:148"
+          }
+        ],
+        "tools": [
+          {
+            "name": "git",
+            "at": ".github/workflows/pipeline.yml:144"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "git",
+            "fetch",
+            "--no-tags",
+            "origin",
+            "+refs/heads/${{ github.event.pull_request.base.ref }}:refs/remotes/origin/${{ github.event.pull_request.base.ref }}"
+          ],
+          "declared_in": ".github/workflows/pipeline.yml:144"
+        }
+      ],
+      "what": "On a pull request, checks that the new database migrations have valid names and come after those of the base branch.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "./output/${{ env.PLATFORM }}/navidrome",
+        "--help"
+      ],
+      "shell": true,
+      "runner": "shell",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pipeline.yml:448",
+      "has": "\"$BIN\" --help",
+      "needs": {
+        "env": [
+          {
+            "name": "PLATFORM",
+            "at": ".github/workflows/pipeline.yml:446"
+          }
+        ],
+        "tools": [
+          {
+            "name": "QEMU",
+            "at": ".github/workflows/pipeline.yml:438"
+          }
+        ]
+      },
+      "what": "Smoke test in CI: runs each cross-compiled Linux binary, under QEMU when needed, to catch crashes at startup.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "make",
+        "test",
+        "PKG=./server/jellyfin/..."
+      ],
+      "runner": "go test",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "server/jellyfin/README.md:406",
+      "has": "make test PKG=./server/jellyfin/...",
+      "from_docs": true,
+      "needs": {
+        "env": [
+          {
+            "name": "PKG",
+            "at": "Makefile:58"
+          }
+        ]
+      },
+      "what": "Runs the tests of the Jellyfin API, with its end-to-end suite against a real SQLite database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/navidrome/navidrome/plugins/cmd/ndpgen",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "./plugins/cmd/ndpgen/..."
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/cmd/ndpgen/README.md:218",
+      "has": "go test ./plugins/cmd/ndpgen/...",
+      "from_docs": true,
+      "what": "Runs the tests of the plugin code generator, as its README says.",
+      "note": "ndpgen has its own go.mod, so from the root module this pattern matches no package; make test-ndpgen changes folder first.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "targets": [
+        "github.com/navidrome/navidrome",
+        "github.com/navidrome/navidrome/plugins/cmd/ndpgen",
+        "ui"
+      ],
+      "root": ".",
+      "argv": [
+        "make",
+        "pre-push"
+      ],
+      "runner": "make",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:351",
+      "has": "pre-push: lintall testall",
+      "what": "Runs every linter and every test, Go and UI, before a push.",
+      "note": "The pre-push git hook runs it only when the pushed commits change ui/, and make pre-push-go otherwise (git/pre-push:5-22).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/navidrome/navidrome",
+      "targets": [
+        "github.com/navidrome/navidrome",
+        "github.com/navidrome/navidrome/plugins/cmd/ndpgen"
+      ],
+      "root": ".",
+      "argv": [
+        "make",
+        "pre-push-go"
+      ],
+      "runner": "make",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:354",
+      "has": "pre-push-go: lint test test-ndpgen test-i18n",
+      "note": "The pre-push git hook runs it when the push leaves ui/ unchanged (git/pre-push:5-22).",
+      "what": "Runs the Go linters, the Go tests of the server and of ndpgen and the check of the translations.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "go",
+        "build",
+        "-tags=\"${BUILD_TAGS}\"",
+        "-ldflags=\"${LD_EXTRA} -w -s -X github.com/navidrome/navidrome/consts.gitSha=${GIT_SHA} -X github.com/navidrome/navidrome/consts.gitTag=${GIT_TAG}\"",
+        "-o",
+        "/out/navidrome${EXT}",
+        "."
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Dockerfile:141",
+      "has": "go build -tags=\"${BUILD_TAGS}\" -ldflags=\"${LD_EXTRA}",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "mod",
+            "download"
+          ],
+          "declared_in": "Dockerfile:104"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./release/build-tags.sh"
+          ],
+          "declared_in": "Dockerfile:140"
+        }
+      ],
+      "what": "Cross-compiles the binary of the downloads for one platform in the build stage, statically linked except on macOS.",
+      "note": "verify-binary.sh (line 146) and xx-verify --static (line 150) then check the result; the binary stage exports it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/navidrome/navidrome",
+      "targets": [
+        "github.com/navidrome/navidrome",
+        "ui"
+      ],
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "docker/build-push-action@v7",
+        "job": "build",
+        "step": 4
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/pipeline.yml:424",
+      "has": "docker/build-push-action@v7",
+      "configured_in": "Dockerfile:152",
+      "needs": {
+        "env": [
+          {
+            "name": "GIT_SHA",
+            "at": ".github/workflows/pipeline.yml:433"
+          },
+          {
+            "name": "GIT_TAG",
+            "at": ".github/workflows/pipeline.yml:434"
+          },
+          {
+            "name": "PLATFORM",
+            "at": ".github/workflows/pipeline.yml:430"
+          }
+        ]
+      },
+      "what": "Cross-compiles the binary of one platform with the Dockerfile binary target and keeps it as a CI artifact.",
+      "note": "Once for each of the 11 platforms of the matrix (line 396).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/navidrome/navidrome",
+      "targets": [
+        "github.com/navidrome/navidrome",
+        "ui"
+      ],
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "build",
+        "--platform",
+        "$(PLATFORMS)",
+        "--build-arg",
+        "GIT_TAG=${GIT_TAG}",
+        "--build-arg",
+        "GIT_SHA=${GIT_SHA}",
+        "--output",
+        "\"./binaries\"",
+        "--target",
+        "binary",
+        "."
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:216",
+      "has": "docker buildx build",
+      "inside": "Makefile:215",
+      "configured_in": "Dockerfile:152",
+      "what": "Recipe of make docker-build: exports the binaries of the PLATFORMS list to ./binaries.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/navidrome/navidrome",
+      "targets": [
+        "github.com/navidrome/navidrome",
+        "ui"
+      ],
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "build",
+        "--platform",
+        "$(IMAGE_PLATFORMS)",
+        "--build-arg",
+        "GIT_TAG=${GIT_TAG}",
+        "--build-arg",
+        "GIT_SHA=${GIT_SHA}",
+        "--tag",
+        "$(DOCKER_TAG)",
+        "."
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:227",
+      "has": "docker buildx build",
+      "inside": "Makefile:223",
+      "configured_in": "Dockerfile:1",
+      "what": "Recipe of make docker-image: builds the container image for the IMAGE_PLATFORMS list.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "-q",
+        "-t",
+        "navidrome-msi-builder",
+        "-f",
+        "release/wix/msitools.dockerfile",
+        "."
+      ],
+      "env": {
+        "DOCKER_CLI_HINTS": "false"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:236",
+      "has": "docker build -q -t navidrome-msi-builder",
+      "inside": "Makefile:234",
+      "configured_in": "release/wix/msitools.dockerfile:1",
+      "what": "Builds the Alpine image with msitools in which make docker-msi packs the Windows installers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/navidrome/navidrome",
+      "root": ".",
+      "argv": [
+        "goreleaser",
+        "release",
+        "-f",
+        "release/goreleaser.yml",
+        "--clean",
+        "--skip=publish",
+        "--snapshot"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:259",
+      "has": "goreleaser release -f release/goreleaser.yml",
+      "inside": "Makefile:257",
+      "configured_in": "release/goreleaser.yml:10",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "make",
+            "docker-build"
+          ],
+          "declared_in": "Makefile:257"
+        }
+      ],
+      "what": "Recipe of make package: packs the binaries of ./binaries into archives and deb and rpm packages.",
+      "note": "GoReleaser compiles nothing: release/xxgo copies the binary of each platform.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/navidrome/navidrome",
+      "targets": [
+        "github.com/navidrome/navidrome",
+        "ui"
+      ],
+      "root": ".",
+      "argv": [
+        "make",
+        "buildall"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:191",
+      "has": "buildall: deprecated build",
+      "what": "Deprecated name of make build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "crypto-ticker",
+      "targets": [
+        "crypto-ticker",
+        "minimal-plugin",
+        "wikimedia-plugin"
+      ],
+      "root": "plugins/examples",
+      "argv": [
+        "make",
+        "all-go"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/Makefile:49",
+      "has": "all-go: $(PLUGINS:%=%.ndp)",
+      "what": "Builds and packs the Go example plugins.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "plugins/examples/coverartarchive-py",
+      "targets": [
+        "plugins/examples/coverartarchive-py",
+        "plugins/examples/nowplaying-py"
+      ],
+      "root": "plugins/examples",
+      "argv": [
+        "make",
+        "all-python"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/Makefile:51",
+      "has": "all-python: $(PYTHON_PLUGINS:%=%.ndp)",
+      "needs": {
+        "tools": [
+          {
+            "name": "extism-py",
+            "at": "plugins/examples/Makefile:85"
+          }
+        ]
+      },
+      "what": "Builds and packs the Python example plugins.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "discord-rich-presence-rs",
+      "targets": [
+        "discord-rich-presence-rs",
+        "library-inspector-rs",
+        "webhook-rs"
+      ],
+      "root": "plugins/examples",
+      "argv": [
+        "make",
+        "all-rust"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/Makefile:53",
+      "has": "all-rust: $(RUST_PLUGINS:%=%.ndp)",
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "plugins/examples/Makefile:94"
+          }
+        ]
+      },
+      "what": "Builds and packs the Rust example plugins.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "plugins/examples/coverartarchive-py",
+      "root": "plugins/examples/coverartarchive-py",
+      "argv": [
+        "make",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/coverartarchive-py/Makefile:6",
+      "has": "build: $(WASM_FILE)",
+      "needs": {
+        "tools": [
+          {
+            "name": "extism-py",
+            "at": "plugins/examples/coverartarchive-py/Makefile:9"
+          }
+        ]
+      },
+      "what": "Compiles the plugin to WebAssembly with extism-py, without packing it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "plugins/examples/nowplaying-py",
+      "root": "plugins/examples/nowplaying-py",
+      "argv": [
+        "make",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/nowplaying-py/Makefile:6",
+      "has": "build: $(WASM_FILE)",
+      "needs": {
+        "tools": [
+          {
+            "name": "extism-py",
+            "at": "plugins/examples/nowplaying-py/Makefile:9"
+          }
+        ]
+      },
+      "what": "Compiles the plugin to WebAssembly with extism-py, without packing it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "crypto-ticker",
+      "root": "plugins/examples/crypto-ticker",
+      "argv": [
+        "tinygo",
+        "build",
+        "-o",
+        "plugin.wasm",
+        "-target",
+        "wasip1",
+        "-buildmode=c-shared",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/crypto-ticker/README.md:37",
+      "has": "tinygo build -o plugin.wasm -target wasip1 -buildmode=c-shared .",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "tinygo",
+            "at": "plugins/examples/crypto-ticker/README.md:37"
+          }
+        ]
+      },
+      "what": "Compiles the example plugin with TinyGo; the next line packs it with its manifest as an .ndp file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "minimal-plugin",
+      "root": "plugins/examples/minimal",
+      "argv": [
+        "tinygo",
+        "build",
+        "-o",
+        "plugin.wasm",
+        "-target",
+        "wasip1",
+        "-buildmode=c-shared",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/minimal/README.md:11",
+      "has": "tinygo build -o plugin.wasm -target wasip1 -buildmode=c-shared .",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "tinygo",
+            "at": "plugins/examples/minimal/README.md:11"
+          }
+        ]
+      },
+      "what": "Compiles the example plugin with TinyGo; the next line packs it with its manifest as an .ndp file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "wikimedia-plugin",
+      "root": "plugins/examples/wikimedia",
+      "argv": [
+        "tinygo",
+        "build",
+        "-target",
+        "wasip1",
+        "-buildmode=c-shared",
+        "-o",
+        "plugin.wasm",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/wikimedia/README.md:28",
+      "has": "tinygo build -target wasip1 -buildmode=c-shared -o plugin.wasm .",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "tinygo",
+            "at": "plugins/examples/wikimedia/README.md:28"
+          }
+        ]
+      },
+      "what": "Compiles the example plugin with TinyGo; the next line packs it with its manifest as an .ndp file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "wikimedia-plugin",
+      "root": "plugins/examples/wikimedia",
+      "argv": [
+        "xtp",
+        "plugin",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/wikimedia/README.md:43",
+      "has": "xtp plugin build",
+      "from_docs": true,
+      "configured_in": "plugins/examples/wikimedia/xtp.toml:11",
+      "needs": {
+        "tools": [
+          {
+            "name": "xtp",
+            "at": "plugins/examples/wikimedia/README.md:43"
+          }
+        ]
+      },
+      "what": "Compiles the plugin with the XTP command, which runs the build script of xtp.toml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "library-inspector-rs",
+      "root": "plugins/examples/library-inspector-rs",
+      "argv": [
+        "cargo",
+        "build",
+        "--target",
+        "wasm32-wasip1",
+        "--release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/library-inspector-rs/README.md:24",
+      "has": "cargo build --target wasm32-wasip1 --release",
+      "from_docs": true,
+      "what": "Compiles the example plugin to WebAssembly; line 27 packs it as library-inspector.ndp.",
+      "note": "The make library-inspector.ndp the README offers next (line 34) matches no folder: the plugin is library-inspector-rs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "webhook-rs",
+      "root": "plugins/examples/webhook-rs",
+      "argv": [
+        "cargo",
+        "build",
+        "--release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/webhook-rs/README.md:30",
+      "has": "cargo build --release",
+      "from_docs": true,
+      "configured_in": "plugins/examples/webhook-rs/.cargo/config.toml:2",
+      "what": "Compiles the example plugin to WebAssembly.",
+      "note": "The next line packs the file from target/wasm32-unknown-unknown, but .cargo/config.toml builds for wasm32-wasip1, so the file is in another folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "crypto-ticker",
+      "root": "plugins/examples",
+      "argv": [
+        "make",
+        "crypto-ticker.ndp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/crypto-ticker/README.md:44",
+      "has": "make crypto-ticker.ndp",
+      "from_docs": true,
+      "configured_in": "plugins/examples/Makefile:65",
+      "what": "Builds the plugin and packs it with its manifest as an .ndp file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "minimal-plugin",
+      "root": "plugins/examples",
+      "argv": [
+        "make",
+        "minimal.ndp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/minimal/README.md:18",
+      "has": "make minimal.ndp",
+      "from_docs": true,
+      "configured_in": "plugins/examples/Makefile:65",
+      "what": "Builds the plugin and packs it with its manifest as an .ndp file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "wikimedia-plugin",
+      "root": "plugins/examples",
+      "argv": [
+        "make",
+        "wikimedia.ndp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/wikimedia/README.md:37",
+      "has": "make wikimedia.ndp",
+      "from_docs": true,
+      "configured_in": "plugins/examples/Makefile:65",
+      "what": "Builds the plugin and packs it with its manifest as an .ndp file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "plugins/examples/coverartarchive-py",
+      "root": "plugins/examples",
+      "argv": [
+        "make",
+        "coverartarchive-py.ndp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/coverartarchive-py/README.md:26",
+      "has": "make coverartarchive-py.ndp",
+      "from_docs": true,
+      "configured_in": "plugins/examples/Makefile:65",
+      "what": "Builds the plugin and packs it with its manifest as an .ndp file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "plugins/examples/nowplaying-py",
+      "root": "plugins/examples",
+      "argv": [
+        "make",
+        "nowplaying-py.ndp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/nowplaying-py/README.md:26",
+      "has": "make nowplaying-py.ndp",
+      "from_docs": true,
+      "configured_in": "plugins/examples/Makefile:65",
+      "what": "Builds the plugin and packs it with its manifest as an .ndp file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "discord-rich-presence-rs",
+      "root": "plugins/examples",
+      "argv": [
+        "make",
+        "discord-rich-presence-rs.ndp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/discord-rich-presence-rs/README.md:58",
+      "has": "make discord-rich-presence-rs.ndp",
+      "from_docs": true,
+      "configured_in": "plugins/examples/Makefile:65",
+      "what": "Builds the plugin and packs it with its manifest as an .ndp file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "webhook-rs",
+      "root": "plugins/examples",
+      "argv": [
+        "make",
+        "webhook-rs.ndp"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/webhook-rs/README.md:23",
+      "has": "make webhook-rs.ndp",
+      "from_docs": true,
+      "configured_in": "plugins/examples/Makefile:65",
+      "what": "Builds the plugin and packs it with its manifest as an .ndp file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "plugins/examples/coverartarchive-py",
+      "root": "plugins/examples/coverartarchive-py",
+      "argv": [
+        "extism-py",
+        "plugin/__init__.py",
+        "-o",
+        "plugin.wasm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/coverartarchive-py/README.md:32",
+      "has": "extism-py plugin/__init__.py -o plugin.wasm",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "extism-py",
+            "at": "plugins/examples/coverartarchive-py/README.md:14"
+          }
+        ]
+      },
+      "what": "Compiles the plugin directly; the next line packs it with its manifest as an .ndp file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "plugins/examples/nowplaying-py",
+      "root": "plugins/examples/nowplaying-py",
+      "argv": [
+        "extism-py",
+        "plugin/__init__.py",
+        "-o",
+        "plugin.wasm"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/nowplaying-py/README.md:32",
+      "has": "extism-py plugin/__init__.py -o plugin.wasm",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "extism-py",
+            "at": "plugins/examples/nowplaying-py/README.md:14"
+          }
+        ]
+      },
+      "what": "Compiles the plugin directly; the next line packs it with its manifest as an .ndp file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "minimal-plugin",
+      "root": "plugins/examples",
+      "argv": [
+        "extism",
+        "call",
+        "minimal.wasm",
+        "nd_get_artist_biography",
+        "--wasi",
+        "--input",
+        "{\"id\":\"1\",\"name\":\"The Beatles\"}"
+      ],
+      "runner": "extism",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/README.md:61",
+      "has": "extism call minimal.wasm nd_get_artist_biography --wasi",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "extism",
+            "at": "plugins/examples/README.md:55"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": "plugins/examples",
+          "argv": [
+            "unzip",
+            "-p",
+            "minimal.ndp",
+            "plugin.wasm",
+            ">",
+            "minimal.wasm"
+          ],
+          "declared_in": "plugins/examples/README.md:58"
+        }
+      ],
+      "note": "The result is read by eye: the guide states no expected output.",
+      "what": "Calls one function of the compiled minimal plugin without the server, as the guide of the examples says.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "wikimedia-plugin",
+      "root": "plugins/examples",
+      "argv": [
+        "extism",
+        "call",
+        "wikimedia.wasm",
+        "nd_get_artist_url",
+        "--wasi",
+        "--input",
+        "{\"id\":\"1\",\"name\":\"The Beatles\",\"mbid\":\"b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d\"}",
+        "--allow-host",
+        "query.wikidata.org"
+      ],
+      "runner": "extism",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/wikimedia/README.md:85",
+      "has": "extism call wikimedia.wasm nd_get_artist_url --wasi",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "extism",
+            "at": "plugins/examples/wikimedia/README.md:73"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": "plugins/examples",
+          "argv": [
+            "unzip",
+            "-p",
+            "wikimedia.ndp",
+            "plugin.wasm",
+            ">",
+            "wikimedia.wasm"
+          ],
+          "declared_in": "plugins/examples/wikimedia/README.md:82"
+        }
+      ],
+      "note": "The expected answer is at line 92.",
+      "what": "Asks the compiled Wikimedia plugin for the page of an artist, against the real Wikidata.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "wikimedia-plugin",
+      "root": "plugins/examples",
+      "argv": [
+        "extism",
+        "call",
+        "wikimedia.wasm",
+        "nd_get_artist_biography",
+        "--wasi",
+        "--input",
+        "{\"id\":\"1\",\"name\":\"The Beatles\",\"mbid\":\"b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d\"}",
+        "--allow-host",
+        "query.wikidata.org",
+        "--allow-host",
+        "en.wikipedia.org"
+      ],
+      "runner": "extism",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/wikimedia/README.md:98",
+      "has": "extism call wikimedia.wasm nd_get_artist_biography --wasi",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "extism",
+            "at": "plugins/examples/wikimedia/README.md:73"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": "plugins/examples",
+          "argv": [
+            "unzip",
+            "-p",
+            "wikimedia.ndp",
+            "plugin.wasm",
+            ">",
+            "wikimedia.wasm"
+          ],
+          "declared_in": "plugins/examples/wikimedia/README.md:82"
+        }
+      ],
+      "also_in": "plugins/examples/README.md:69",
+      "what": "Asks the compiled Wikimedia plugin for the biography of an artist, against the real Wikidata and Wikipedia.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "wikimedia-plugin",
+      "root": "plugins/examples",
+      "argv": [
+        "extism",
+        "call",
+        "wikimedia.wasm",
+        "nd_get_artist_images",
+        "--wasi",
+        "--input",
+        "{\"id\":\"1\",\"name\":\"The Beatles\",\"mbid\":\"b10bbbfc-cf9e-42e0-be17-e2c3e1d2600d\"}",
+        "--allow-host",
+        "query.wikidata.org"
+      ],
+      "runner": "extism",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/wikimedia/README.md:107",
+      "has": "extism call wikimedia.wasm nd_get_artist_images --wasi",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "extism",
+            "at": "plugins/examples/wikimedia/README.md:73"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": "plugins/examples",
+          "argv": [
+            "unzip",
+            "-p",
+            "wikimedia.ndp",
+            "plugin.wasm",
+            ">",
+            "wikimedia.wasm"
+          ],
+          "declared_in": "plugins/examples/wikimedia/README.md:82"
+        }
+      ],
+      "what": "Asks the compiled Wikimedia plugin for the images of an artist, against the real Wikidata.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "plugins/examples/nowplaying-py",
+      "root": "plugins/examples/nowplaying-py",
+      "argv": [
+        "extism",
+        "call",
+        "nowplaying-py.wasm",
+        "nd_manifest",
+        "--wasi"
+      ],
+      "runner": "extism",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/examples/nowplaying-py/README.md:61",
+      "has": "extism call nowplaying-py.wasm nd_manifest --wasi",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "extism",
+            "at": "plugins/examples/README.md:55"
+          }
+        ]
+      },
+      "what": "Calls the manifest function of the compiled Python plugin without the server, as its README says.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/navidrome/navidrome/plugins/cmd/ndpgen",
+      "targets": [
+        "github.com/navidrome/navidrome"
+      ],
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "./plugins/cmd/ndpgen",
+        "-input",
+        "./plugins/host",
+        "-output",
+        "./plugins/pdk"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "plugins/cmd/ndpgen/README.md:31",
+      "has": "go run ./plugins/cmd/ndpgen",
+      "from_docs": true,
+      "note": "ndpgen has its own go.mod, so from the root module this path is outside the main module; the make gen targets change folder first.",
+      "what": "Generates the client wrappers of the host services, as the README of ndpgen says.",
       "in_daodan": "not measured"
     }
   ],
@@ -2039,7 +3974,7 @@
           "how": "literal"
         }
       ],
-      "what": "HTTP port of the server (Port setting through the ND_ environment prefix)."
+      "what": "HTTP port of the server (Port setting through the ND_ environment prefix); it wins over PORT when both are set."
     },
     {
       "name": "ND_MUSICFOLDER",
@@ -2057,6 +3992,11 @@
         {
           "where": "dockerfile",
           "at": "Dockerfile:206",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": ".devcontainer/devcontainer.json:60",
           "how": "literal"
         }
       ],
@@ -2078,6 +4018,11 @@
         {
           "where": "dockerfile",
           "at": "Dockerfile:207",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": ".devcontainer/devcontainer.json:61",
           "how": "literal"
         }
       ],
@@ -2218,7 +4163,7 @@
           "how": "literal"
         }
       ],
-      "what": "Session timeout set up by core/auth."
+      "what": "How long the token of a web session stays valid; every renewal starts it again (core/auth/auth.go:110)."
     },
     {
       "name": "ND_CACHEFOLDER",
@@ -2711,7 +4656,13 @@
       ],
       "required": false,
       "default_in": "conf/configuration.go:1109",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "server/jellyfin/README.md:38",
+          "how": "literal"
+        }
+      ],
       "what": "Mounts the Jellyfin API at /jellyfin; default false."
     },
     {
@@ -2729,7 +4680,13 @@
       ],
       "required": false,
       "default_in": "conf/configuration.go:1111",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "server/jellyfin/README.md:41",
+          "how": "literal"
+        }
+      ],
       "what": "Starts Jellyfin auto-discovery when the Jellyfin API is enabled."
     },
     {
@@ -3042,7 +4999,13 @@
       ],
       "required": false,
       "default_in": "conf/configuration.go:1147",
-      "set_in": [],
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "server/jellyfin/README.md:43",
+          "how": "literal"
+        }
+      ],
       "what": "Bounds how many Jellyfin collection responses stream at once, each holding a database cursor."
     },
     {
@@ -3112,8 +5075,14 @@
       "required": false,
       "feature": "syslog priority prefixes on log lines",
       "default_in": null,
-      "set_in": [],
-      "what": "With JOURNAL_STREAM set, prefixes log lines with syslog priorities so journald assigns severities."
+      "set_in": [
+        {
+          "where": "script",
+          "at": "cmd/svc.go:257",
+          "how": "literal"
+        }
+      ],
+      "what": "With JOURNAL_STREAM set, prefixes log lines with syslog priorities so journald assigns severities; the systemd unit that navidrome service install writes sets it."
     },
     {
       "name": "JOURNAL_STREAM",
@@ -3213,7 +5182,8 @@
       ],
       "read_in": [
         "Makefile:188",
-        "Dockerfile:62"
+        "Dockerfile:62",
+        "Dockerfile:106"
       ],
       "required": false,
       "default_in": "Makefile:11",
@@ -3226,6 +5196,11 @@
         {
           "where": "ci",
           "at": ".github/workflows/pipeline.yml:433",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pipeline.yml:468",
           "how": "reference"
         }
       ],
@@ -3243,7 +5218,9 @@
       ],
       "read_in": [
         "Makefile:188",
-        "Dockerfile:63"
+        "Dockerfile:63",
+        "Dockerfile:107",
+        "release/wix/build_msi.sh:8"
       ],
       "required": false,
       "default_in": "Makefile:12",
@@ -3261,6 +5238,11 @@
         {
           "where": "ci",
           "at": ".github/workflows/pipeline.yml:606",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pipeline.yml:469",
           "how": "reference"
         }
       ],
@@ -3401,8 +5383,15 @@
         "tests"
       ],
       "read_in": [
-        ".github/workflows/pipeline.yml:148",
-        ".github/workflows/check-new-nolint.sh:7"
+        ".github/workflows/check-new-nolint.sh:7",
+        ".github/workflows/validate-migrations.sh:24",
+        ".github/workflows/check-new-nolint.sh:10",
+        ".github/workflows/check-new-nolint.sh:53",
+        ".github/workflows/validate-migrations.sh:69",
+        ".github/workflows/validate-migrations.sh:70",
+        ".github/workflows/validate-migrations.sh:86",
+        ".github/workflows/validate-migrations.sh:113",
+        ".github/workflows/validate-migrations.sh:123"
       ],
       "required": false,
       "default_in": ".github/workflows/check-new-nolint.sh:7",
@@ -3473,6 +5462,11 @@
           "where": "ci",
           "at": ".github/workflows/pipeline.yml:421",
           "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pipeline.yml:556",
+          "how": "secret"
         }
       ],
       "what": "Docker Hub password or token for the image push."
@@ -3486,7 +5480,8 @@
       ],
       "read_in": [
         ".github/workflows/pipeline.yml:419",
-        ".github/workflows/pipeline.yml:532"
+        ".github/workflows/pipeline.yml:532",
+        ".github/actions/prepare-docker/action.yml:35"
       ],
       "required": false,
       "default_in": null,
@@ -3495,6 +5490,16 @@
           "where": "ci",
           "at": ".github/workflows/pipeline.yml:419",
           "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/pipeline.yml:538",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/prepare-docker/action.yml:50",
+          "how": "reference"
         }
       ],
       "what": "Docker Hub repository of the published images."
@@ -3607,7 +5612,7 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/pipeline.yml:17",
+      "read_in": ".github/workflows/pipeline.yml:641",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3653,7 +5658,10 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/pipeline.yml:259",
+      "read_in": [
+        ".github/workflows/pipeline.yml:284",
+        ".github/workflows/pipeline.yml:290"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3672,7 +5680,7 @@
       "used_for": [
         "tests"
       ],
-      "read_in": ".github/workflows/pipeline.yml:260",
+      "read_in": ".github/workflows/pipeline.yml:291",
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3772,7 +5780,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/pipeline.yml:499",
+      "read_in": [
+        ".github/workflows/pipeline.yml:520",
+        ".github/workflows/pipeline.yml:524"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [
@@ -3943,6 +5954,3566 @@
         }
       ],
       "what": "Personal access token that opens the translation update pull request."
+    },
+    {
+      "name": "ND_UNIXSOCKETPERM",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/server.go:87"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:992",
+      "set_in": [],
+      "what": "Permissions, in octal, of the Unix socket when Address names one."
+    },
+    {
+      "name": "ND_ENFORCENONROOTUSER",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "conf/configuration.go:883"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:993",
+      "set_in": [],
+      "what": "Refuses to start when the server runs as root (ignored on Windows)."
+    },
+    {
+      "name": "ND_LOGFILE",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "cmd/svc.go:86"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:989",
+      "set_in": [],
+      "what": "File that receives the log instead of the standard error."
+    },
+    {
+      "name": "ND_TLSCERT",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "cmd/root.go:155"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:996",
+      "set_in": [],
+      "what": "Path of the TLS certificate; with ND_TLSKEY it makes the server answer over HTTPS."
+    },
+    {
+      "name": "ND_TLSKEY",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "cmd/root.go:155"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:997",
+      "set_in": [],
+      "what": "Path of the private key of the TLS certificate."
+    },
+    {
+      "name": "ND_UIWELCOMEMESSAGE",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/serve_index.go:49"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:999",
+      "set_in": [],
+      "what": "Message shown on the login screen."
+    },
+    {
+      "name": "ND_MAXSIDEBARPLAYLISTS",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/serve_index.go:50"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1000",
+      "set_in": [],
+      "what": "How many playlists the sidebar of the web UI lists."
+    },
+    {
+      "name": "ND_ENABLEEXTERNALSERVICES",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "conf/configuration.go:491"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1011",
+      "set_in": [],
+      "what": "Allows calls to external services (Last.fm, ListenBrainz, Deezer and others); false turns them all off."
+    },
+    {
+      "name": "ND_ENABLEM3UEXTERNALALBUMART",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/artwork/resolve.go:132"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1012",
+      "set_in": [],
+      "what": "Allows downloading playlist artwork named by a URL inside an M3U file."
+    },
+    {
+      "name": "ND_ENABLEMEDIAFILECOVERART",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/artwork/artwork.go:266"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1013",
+      "set_in": [],
+      "what": "Serves the artwork embedded in a track; false falls back to the cover of the disc or album."
+    },
+    {
+      "name": "ND_IMAGECACHESIZE",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/artwork/image_cache.go:29"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1003",
+      "set_in": [],
+      "what": "Maximum size of the image cache."
+    },
+    {
+      "name": "ND_ALBUMPLAYCOUNTMODE",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "persistence/criteria_sql.go:143"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1004",
+      "set_in": [],
+      "what": "How the play count of an album is computed: absolute or normalized by its number of tracks."
+    },
+    {
+      "name": "ND_ENABLEARTWORKPRECACHE",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/artwork/worker.go:329"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1005",
+      "set_in": [],
+      "what": "Resizes and caches artwork before anyone asks for it."
+    },
+    {
+      "name": "ND_AUTOIMPORTPLAYLISTS",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "scanner/phase_4_playlists.go:48"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1006",
+      "set_in": [],
+      "what": "Imports the playlist files found while scanning the library."
+    },
+    {
+      "name": "ND_DEFAULTPLAYLISTPUBLICVISIBILITY",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/playlists/import.go:255"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1007",
+      "set_in": [],
+      "what": "Makes imported playlists public by default."
+    },
+    {
+      "name": "ND_PLAYLISTSPATH",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/playlists/playlists.go:100"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1008",
+      "set_in": [],
+      "what": "Patterns of the library folders from which playlists are imported; empty means every folder."
+    },
+    {
+      "name": "ND_SMARTPLAYLISTREFRESHDELAY",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "model/playlist.go:62"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1009",
+      "set_in": [],
+      "what": "Minimum time between two evaluations of a smart playlist."
+    },
+    {
+      "name": "ND_AUTOTRANSCODEDOWNLOAD",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/subsonic/stream.go:78"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1014",
+      "set_in": [],
+      "what": "Applies the transcoding set for the player to a download that names no format."
+    },
+    {
+      "name": "ND_DEFAULTDOWNSAMPLINGFORMAT",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/stream/legacy_client.go:24"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1015",
+      "set_in": [],
+      "what": "Audio format used when a client asks only for a lower bit rate."
+    },
+    {
+      "name": "ND_SEARCH_BACKEND",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "persistence/sql_search.go:44"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1017",
+      "set_in": [],
+      "what": "Search engine: fts, the full text index of SQLite, or legacy."
+    },
+    {
+      "name": "ND_SEARCH_FULLSTRING",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "persistence/sql_search.go:44"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1016",
+      "set_in": [],
+      "what": "Uses the legacy search engine and also matches text inside words."
+    },
+    {
+      "name": "ND_MATCHER_PREFERSTARRED",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/matcher/matcher.go:571"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1018",
+      "set_in": [],
+      "what": "Prefers starred tracks when several match a song named by an external service."
+    },
+    {
+      "name": "ND_MATCHER_FUZZYTHRESHOLD",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/matcher/matcher.go:342"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1019",
+      "set_in": [],
+      "what": "Minimum similarity, in percent, for a fuzzy match between songs."
+    },
+    {
+      "name": "ND_RECENTLYADDEDBY",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "model/mediafile.go:472"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1020",
+      "set_in": [],
+      "what": "Date that orders the recently added albums: scan, birth time or modification time of the files."
+    },
+    {
+      "name": "ND_PREFERSORTTAGS",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "persistence/artist_repository.go:303"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1021",
+      "set_in": [],
+      "what": "Orders artists and albums by their sort tags."
+    },
+    {
+      "name": "ND_ENABLENATURALSORTING",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "persistence/helpers.go:43"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1022",
+      "set_in": [],
+      "what": "Orders names with numbers in their numeric order."
+    },
+    {
+      "name": "ND_IGNOREDARTICLES",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/subsonic/browsing.go:69"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1023",
+      "set_in": [],
+      "what": "Articles ignored at the start of a name when ordering."
+    },
+    {
+      "name": "ND_INDEXGROUPS",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "persistence/artist_repository.go:129"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1024",
+      "set_in": [],
+      "what": "Groups of letters in the artist index."
+    },
+    {
+      "name": "ND_MPVPATH",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/playback/mpv/mpv.go:131"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1026",
+      "set_in": [],
+      "what": "Path of the mpv program used for jukebox playback."
+    },
+    {
+      "name": "ND_MPVCMDTEMPLATE",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/playback/mpv/mpv.go:78"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1027",
+      "set_in": [],
+      "what": "Command line that starts mpv for jukebox playback."
+    },
+    {
+      "name": "ND_COVERARTPRIORITY",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/artwork/resolve.go:130"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1028",
+      "set_in": [],
+      "what": "Where to look for album covers, in order."
+    },
+    {
+      "name": "ND_COVERARTQUALITY",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/artwork/resize.go:51"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1029",
+      "set_in": [],
+      "what": "Quality of the resized images, from 0 to 100."
+    },
+    {
+      "name": "ND_ENABLEWEBPENCODING",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/artwork/resize.go:120"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1030",
+      "set_in": [],
+      "what": "Encodes the resized images as WebP."
+    },
+    {
+      "name": "ND_ARTISTARTPRIORITY",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/artwork/resolve.go:128"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1031",
+      "set_in": [],
+      "what": "Where to look for artist images, in order."
+    },
+    {
+      "name": "ND_ARTISTIMAGEFOLDER",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/artwork/resolve.go:564"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1032",
+      "set_in": [],
+      "what": "Folder with artist images, looked up by the name of the artist."
+    },
+    {
+      "name": "ND_DISCARTPRIORITY",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/artwork/artwork.go:320"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1033",
+      "set_in": [],
+      "what": "Where to look for the cover of a disc, in order."
+    },
+    {
+      "name": "ND_LYRICSPRIORITY",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/lyrics/lyrics.go:163"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1034",
+      "set_in": [],
+      "what": "Where to look for lyrics, in order: file extensions and embedded tags."
+    },
+    {
+      "name": "ND_ENABLEGRAVATAR",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/auth.go:76"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1035",
+      "set_in": [],
+      "what": "Shows the Gravatar image of the users who have an e-mail address."
+    },
+    {
+      "name": "ND_ENABLEUSEREDITING",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/apiauth/service.go:63"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1038",
+      "set_in": [],
+      "what": "Lets users who are not administrators edit their own account."
+    },
+    {
+      "name": "ND_ENABLEARTWORKUPLOAD",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/jellyfin/images.go:117"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1049",
+      "set_in": [],
+      "what": "Lets users who are not administrators upload images."
+    },
+    {
+      "name": "ND_MAXIMAGEUPLOADSIZE",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/artwork/uploader.go:20"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1050",
+      "set_in": [],
+      "what": "Maximum size of an uploaded image."
+    },
+    {
+      "name": "ND_MAXIMAGESIZE",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/artwork/processor.go:61"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1051",
+      "set_in": [],
+      "what": "Maximum size of an image the server reads."
+    },
+    {
+      "name": "ND_DEFAULTSHAREEXPIRATION",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/share.go:95"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1054",
+      "set_in": [],
+      "what": "How long a new public share lasts when no expiry is given."
+    },
+    {
+      "name": "ND_DEFAULTDOWNLOADABLESHARE",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/serve_index.go:73"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1055",
+      "set_in": [],
+      "what": "Makes new shares downloadable by default."
+    },
+    {
+      "name": "ND_DEFAULTTHEME",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/serve_index.go:55"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1039",
+      "set_in": [],
+      "what": "Theme of the web UI for a new user."
+    },
+    {
+      "name": "ND_DEFAULTLANGUAGE",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/serve_index.go:56"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1040",
+      "set_in": [],
+      "what": "Language of the web UI for a new user."
+    },
+    {
+      "name": "ND_DEFAULTUIVOLUME",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/serve_index.go:57"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1041",
+      "set_in": [],
+      "what": "Initial volume of the web player, in percent."
+    },
+    {
+      "name": "ND_UISEARCHDEBOUNCEMS",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/serve_index.go:58"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1042",
+      "set_in": [],
+      "what": "Pause, in milliseconds, before the UI starts a search while typing."
+    },
+    {
+      "name": "ND_UICOVERARTSIZE",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/artwork/worker.go:337"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1043",
+      "set_in": [],
+      "what": "Size, in pixels, of the covers the UI asks for, from 200 to 1200."
+    },
+    {
+      "name": "ND_ENABLEREPLAYGAIN",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/serve_index.go:81"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1045",
+      "set_in": [],
+      "what": "Offers the ReplayGain options in the web player."
+    },
+    {
+      "name": "ND_ENABLECOVERANIMATION",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/serve_index.go:61"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1046",
+      "set_in": [],
+      "what": "Animates the cover in the web player."
+    },
+    {
+      "name": "ND_ENABLENOWPLAYING",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/scrobbler/play_tracker.go:144"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1047",
+      "set_in": [],
+      "what": "Records and shows what each user is playing."
+    },
+    {
+      "name": "ND_UIPLAYBACKREPORTINTERVAL",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/serve_index.go:65"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1048",
+      "set_in": [],
+      "what": "How often the web player reports its position."
+    },
+    {
+      "name": "ND_ENABLELOGREDACTING",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "conf/configuration.go:418"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1059",
+      "set_in": [],
+      "what": "Hides passwords and tokens in the log."
+    },
+    {
+      "name": "ND_AUTHREQUESTLIMIT",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/apiv1/gate.go:82"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1060",
+      "set_in": [],
+      "what": "How many login attempts an address may make in one window; 0 removes the limit."
+    },
+    {
+      "name": "ND_AUTHWINDOWLENGTH",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/apiv1/gate.go:83"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1061",
+      "set_in": [],
+      "what": "Length of the window in which login attempts are counted."
+    },
+    {
+      "name": "ND_PLUGINS_CACHESIZE",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "plugins/manager.go:121"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1126",
+      "set_in": [],
+      "what": "Maximum size of the cache of compiled plugins."
+    },
+    {
+      "name": "ND_PLUGINS_AUTORELOAD",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "plugins/manager.go:155"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1127",
+      "set_in": [],
+      "what": "Watches the plugins folder and reloads a plugin when its file changes."
+    },
+    {
+      "name": "ND_PLUGINS_LOGLEVEL",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "plugins/manager.go:167"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1128",
+      "set_in": [],
+      "what": "Log level of the plugins, when it must differ from the server's."
+    },
+    {
+      "name": "ND_PLUGINS_MAXTASKDURATION",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "plugins/host_taskqueue.go:506"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1129",
+      "set_in": [],
+      "what": "Longest time a queued plugin task may run."
+    },
+    {
+      "name": "ND_HTTPHEADERS_FRAMEOPTIONS",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/middlewares.go:114"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1114",
+      "set_in": [],
+      "what": "Value of the X-Frame-Options header."
+    },
+    {
+      "name": "ND_SCANNER_WATCHERWAIT",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "cmd/root.go:258"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1076",
+      "set_in": [],
+      "what": "How long the watcher waits after a file change before it scans; 0 turns the watcher off."
+    },
+    {
+      "name": "ND_SCANNER_SCANONSTARTUP",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "cmd/root.go:225"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1077",
+      "set_in": [],
+      "what": "Scans the library when the server starts."
+    },
+    {
+      "name": "ND_SCANNER_EXTRACTOR",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/storage/local/local.go:31"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1075",
+      "set_in": [],
+      "what": "Tag reader of the scanner; a value other than the default is replaced with a warning."
+    },
+    {
+      "name": "ND_SCANNER_ARTISTJOINER",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "model/metadata/map_participants.go:220"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1078",
+      "set_in": [],
+      "what": "Text placed between the names of several artists."
+    },
+    {
+      "name": "ND_JUKEBOX_ENABLED",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "cmd/root.go:374"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1069",
+      "set_in": [],
+      "what": "Turns on jukebox playback, on the audio devices of the server."
+    },
+    {
+      "name": "ND_JUKEBOX_DEVICES",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/playback/playbackserver.go:39"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1070",
+      "set_in": [],
+      "what": "Audio devices of the jukebox."
+    },
+    {
+      "name": "ND_JUKEBOX_DEFAULT",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/playback/playbackserver.go:39"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1071",
+      "set_in": [],
+      "what": "Name of the default jukebox device."
+    },
+    {
+      "name": "ND_JUKEBOX_ADMINONLY",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/subsonic/jukebox.go:38"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1072",
+      "set_in": [],
+      "what": "Reserves the jukebox to administrators."
+    },
+    {
+      "name": "ND_BACKUP_COUNT",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "cmd/backup.go:103"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1117",
+      "set_in": [],
+      "what": "How many database backups are kept."
+    },
+    {
+      "name": "ND_PID_TRACK",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "db/migrations/20260720015443_uniform_canonical_ids.go:110"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1118",
+      "set_in": [],
+      "what": "Tags that make up the persistent identifier of a track."
+    },
+    {
+      "name": "ND_PID_ALBUM",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "db/migrations/20260720015443_uniform_canonical_ids.go:110"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1119",
+      "set_in": [],
+      "what": "Tags that make up the persistent identifier of an album."
+    },
+    {
+      "name": "ND_INSPECT_ENABLED",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/nativeapi/native_api.go:216"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1120",
+      "set_in": [],
+      "what": "Turns on the endpoint that shows the raw tags of a file."
+    },
+    {
+      "name": "ND_INSPECT_MAXREQUESTS",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/nativeapi/native_api.go:218"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1121",
+      "set_in": [],
+      "what": "How many inspect requests may run together."
+    },
+    {
+      "name": "ND_INSPECT_BACKLOGLIMIT",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/nativeapi/native_api.go:220"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1122",
+      "set_in": [],
+      "what": "How many inspect requests may wait."
+    },
+    {
+      "name": "ND_INSPECT_BACKLOGTIMEOUT",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/nativeapi/native_api.go:221"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1123",
+      "set_in": [],
+      "what": "How long an inspect request may wait."
+    },
+    {
+      "name": "ND_SUBSONIC_APPENDSUBTITLE",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "model/mediafile.go:112"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1086",
+      "set_in": [],
+      "what": "Adds the subtitle tag to track titles."
+    },
+    {
+      "name": "ND_SUBSONIC_APPENDALBUMVERSION",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "model/album.go:87"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1087",
+      "set_in": [],
+      "what": "Adds the version tag to album names."
+    },
+    {
+      "name": "ND_SUBSONIC_ARTISTPARTICIPATIONS",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/filter/filters.go:51"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1088",
+      "set_in": [],
+      "what": "Lists under an artist also the albums where they only take part."
+    },
+    {
+      "name": "ND_SUBSONIC_DEFAULTREPORTREALPATH",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/players.go:56"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1089",
+      "set_in": [],
+      "what": "Makes new players receive the real file path."
+    },
+    {
+      "name": "ND_SUBSONIC_ENABLEAVERAGERATING",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/subsonic/browsing.go:417"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1090",
+      "set_in": [],
+      "what": "Sends the average rating of all users in Subsonic responses."
+    },
+    {
+      "name": "ND_SUBSONIC_LEGACYCLIENTS",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/subsonic/helpers.go:148"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1091",
+      "set_in": [],
+      "what": "Clients that receive responses without the OpenSubsonic fields."
+    },
+    {
+      "name": "ND_SUBSONIC_MINIMALCLIENTS",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/subsonic/helpers.go:209"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1092",
+      "set_in": [],
+      "what": "Clients that receive only the essential fields."
+    },
+    {
+      "name": "ND_TRANSCODING_MAXCONCURRENT",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/stream/media_streamer.go:36"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1093",
+      "set_in": [],
+      "what": "How many transcodings may run together; 0 is no limit."
+    },
+    {
+      "name": "ND_TRANSCODING_MAXCONCURRENTPERUSER",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/stream/media_streamer.go:36"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1094",
+      "set_in": [],
+      "what": "How many transcodings one user may run together; 0 is no limit."
+    },
+    {
+      "name": "ND_TRANSCODING_ENABLECANCELLATION",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/stream/media_streamer.go:303"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1095",
+      "set_in": [],
+      "what": "Stops a transcoding when the client disconnects."
+    },
+    {
+      "name": "ND_LASTFM_LANGUAGE",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "conf/configuration.go:500"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1098",
+      "set_in": [],
+      "what": "Languages, separated by commas, of the Last.fm biographies."
+    },
+    {
+      "name": "ND_LASTFM_SCROBBLEFIRSTARTISTONLY",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "adapters/lastfm/agent.go:358"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1101",
+      "set_in": [],
+      "what": "Sends only the first artist of a track to Last.fm."
+    },
+    {
+      "name": "ND_LASTFM_MINSCROBBLEDURATION",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "adapters/lastfm/agent.go:413"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1102",
+      "set_in": [],
+      "what": "Tracks up to this length are not sent to Last.fm."
+    },
+    {
+      "name": "ND_DEEZER_ENABLED",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "adapters/deezer/deezer.go:195"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1103",
+      "set_in": [],
+      "what": "Uses Deezer as a source of artist images and information."
+    },
+    {
+      "name": "ND_DEEZER_LANGUAGE",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "conf/configuration.go:503"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1104",
+      "set_in": [],
+      "what": "Languages, separated by commas, asked of Deezer."
+    },
+    {
+      "name": "ND_LISTENBRAINZ_BASEURL",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "adapters/listenbrainz/agent.go:34"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1106",
+      "set_in": [],
+      "what": "Address of the ListenBrainz API."
+    },
+    {
+      "name": "ND_LISTENBRAINZ_ARTISTALGORITHM",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "adapters/listenbrainz/client.go:321"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1107",
+      "set_in": [],
+      "what": "Algorithm ListenBrainz uses for similar artists."
+    },
+    {
+      "name": "ND_LISTENBRAINZ_TRACKALGORITHM",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "adapters/listenbrainz/client.go:360"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1108",
+      "set_in": [],
+      "what": "Algorithm ListenBrainz uses for similar tracks."
+    },
+    {
+      "name": "ND_JELLYFIN_SERVERNAME",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/jellyfin/system.go:28"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1110",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "server/jellyfin/README.md:39",
+          "how": "literal"
+        }
+      ],
+      "what": "Name the server shows to Jellyfin clients."
+    },
+    {
+      "name": "ND_JELLYFIN_EXPOSEDPUBLICUSERS",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "server/jellyfin/users.go:56",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "server/jellyfin/README.md:40",
+          "how": "literal"
+        }
+      ],
+      "what": "Users listed on the login screen of Jellyfin clients, separated by commas. The option has no default in conf/configuration.go, so viper may not read this variable although the README gives it."
+    },
+    {
+      "name": "ND_JELLYFIN_QUICKCONNECT",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/quickconnect/quickconnect.go:88"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1112",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "server/jellyfin/README.md:42",
+          "how": "literal"
+        }
+      ],
+      "what": "Allows Jellyfin clients to sign in with a code approved in the web UI."
+    },
+    {
+      "name": "ND_ENABLESCROBBLEHISTORY",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/scrobbler/play_tracker.go:528"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1113",
+      "set_in": [],
+      "what": "Keeps the history of the plays in the database."
+    },
+    {
+      "name": "ND_AGENTS",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/agents/agents.go:97"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1096",
+      "set_in": [],
+      "what": "Metadata agents, in order of preference; plugins are named here too."
+    },
+    {
+      "name": "ND_DEVLOGSOURCELINE",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "conf/configuration.go:417"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1132",
+      "set_in": [],
+      "what": "Adds the source line to each log entry."
+    },
+    {
+      "name": "ND_DEVACTIVITYPANEL",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/serve_index.go:68"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1136",
+      "set_in": [],
+      "what": "Shows the activity panel in the UI and serves its events."
+    },
+    {
+      "name": "ND_DEVACTIVITYPANELUPDATERATE",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "scanner/controller.go:42"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1137",
+      "set_in": [],
+      "what": "Minimum time between two scan progress events."
+    },
+    {
+      "name": "ND_DEVSIDEBARPLAYLISTS",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/serve_index.go:74"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1138",
+      "set_in": [],
+      "what": "Shows the playlists in the sidebar."
+    },
+    {
+      "name": "ND_DEVSHOWARTISTPAGE",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/serve_index.go:76"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1139",
+      "set_in": [],
+      "what": "Shows the artist page in the UI."
+    },
+    {
+      "name": "ND_DEVUISHOWCONFIG",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/nativeapi/native_api.go:230"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1140",
+      "set_in": [],
+      "what": "Serves the configuration to the UI, which shows it."
+    },
+    {
+      "name": "ND_DEVNEWEVENTSTREAM",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/serve_index.go:78"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1141",
+      "set_in": [],
+      "what": "Makes the UI use the newer client of the event stream."
+    },
+    {
+      "name": "ND_DEVOFFSETOPTIMIZE",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "persistence/sql_base_repository.go:438"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1143",
+      "set_in": [],
+      "what": "Offset from which paged queries use the faster form."
+    },
+    {
+      "name": "ND_DEVMAXPLAYLISTTRACKSPERREQUEST",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/playlists/playlists.go:24"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1144",
+      "set_in": [],
+      "what": "Maximum number of playlist tracks in one response."
+    },
+    {
+      "name": "ND_DEVARTWORKMAXREQUESTS",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/jellyfin/api.go:90"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1148",
+      "set_in": [],
+      "what": "How many artwork requests may run together."
+    },
+    {
+      "name": "ND_DEVARTWORKTHROTTLEBACKLOGLIMIT",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/jellyfin/api.go:90"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1149",
+      "set_in": [],
+      "what": "How many artwork requests may wait."
+    },
+    {
+      "name": "ND_DEVARTWORKTHROTTLEBACKLOGTIMEOUT",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/jellyfin/api.go:91"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1150",
+      "set_in": [],
+      "what": "How long an artwork request may wait."
+    },
+    {
+      "name": "ND_DEVARTWORKTHROTTLEBUFFERED",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "server/throttle_backlog.go:41"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1151",
+      "set_in": [],
+      "what": "Buffers artwork responses so that a slow client does not hold a slot."
+    },
+    {
+      "name": "ND_DEVARTWORKWORKERCONCURRENCY",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/artwork/worker.go:77"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1154",
+      "set_in": [],
+      "what": "How many local artwork jobs run together."
+    },
+    {
+      "name": "ND_DEVARTWORKEXTERNALMAXRPS",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/artwork/gate.go:78"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1157",
+      "set_in": [],
+      "what": "Maximum artwork requests per second to external services."
+    },
+    {
+      "name": "ND_DEVARTISTINFOTIMETOLIVE",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/external/provider.go:241"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1158",
+      "set_in": [],
+      "what": "How long the external information of an artist stays fresh."
+    },
+    {
+      "name": "ND_DEVALBUMINFOTIMETOLIVE",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/external/provider.go:137"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1159",
+      "set_in": [],
+      "what": "How long the external information of an album stays fresh."
+    },
+    {
+      "name": "ND_DEVEXTERNALSCANNER",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "scanner/controller.go:39"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1160",
+      "set_in": [],
+      "what": "Runs the scanner in a separate process."
+    },
+    {
+      "name": "ND_DEVSCANNERTHREADS",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "scanner/phase_1_folders.go:220"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1161",
+      "set_in": [],
+      "what": "How many folders are scanned together."
+    },
+    {
+      "name": "ND_DEVSELECTIVEWATCHER",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "scanner/watcher.go:104"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1162",
+      "set_in": [],
+      "what": "Scans only the changed folders when the watcher sees a change."
+    },
+    {
+      "name": "ND_DEVINSIGHTSINITIALDELAY",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "cmd/root.go:348"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1163",
+      "set_in": [],
+      "what": "Wait before the first usage report."
+    },
+    {
+      "name": "ND_DEVENABLEPLAYERINSIGHTS",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/metrics/insights.go:383"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1164",
+      "set_in": [],
+      "what": "Includes the players in the usage report."
+    },
+    {
+      "name": "ND_DEVENABLEPLUGINSINSIGHTS",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/metrics/insights.go:378"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1165",
+      "set_in": [],
+      "what": "Includes the plugins in the usage report."
+    },
+    {
+      "name": "ND_DEVPLUGINCOMPILATIONTIMEOUT",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "conf/configuration.go:432"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1166",
+      "set_in": [],
+      "what": "Longest time the compilation of a plugin may take."
+    },
+    {
+      "name": "ND_DEVEXTERNALARTISTFETCHMULTIPLIER",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/agents/agents.go:268"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1167",
+      "set_in": [],
+      "what": "How many more artists than needed are asked of an external agent."
+    },
+    {
+      "name": "ND_DEVPRESERVEUNICODEINEXTERNALCALLS",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/artwork/agent_images.go:19"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1168",
+      "set_in": [],
+      "what": "Keeps typographic Unicode characters in the names sent to external services."
+    },
+    {
+      "name": "ND_DEVENABLEMEDIAFILEPROBE",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/stream/decider.go:444"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1169",
+      "set_in": [],
+      "what": "Probes a file with ffprobe before deciding how to stream it."
+    },
+    {
+      "name": "ND_DEVMATCHESTIMATEDCONTENTLENGTH",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:1202",
+        "core/stream/media_streamer.go:181"
+      ],
+      "required": false,
+      "default_in": "conf/configuration.go:1170",
+      "set_in": [],
+      "what": "Makes the length of a transcoded stream match the estimate sent to the client."
+    },
+    {
+      "name": "ND_SEARCHFULLSTRING",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:622",
+        "conf/configuration.go:539"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Deprecated name of ND_SEARCH_FULLSTRING; still read, with a warning in the log."
+    },
+    {
+      "name": "ND_REVERSEPROXYWHITELIST",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:622",
+        "conf/configuration.go:540"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Deprecated name of ND_EXTAUTH_TRUSTEDSOURCES; still read, with a warning in the log."
+    },
+    {
+      "name": "ND_REVERSEPROXYUSERHEADER",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:622",
+        "conf/configuration.go:541"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Deprecated name of ND_EXTAUTH_USERHEADER; still read, with a warning in the log."
+    },
+    {
+      "name": "ND_HTTPSECURITYHEADERS_CUSTOMFRAMEOPTIONSVALUE",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:622",
+        "conf/configuration.go:542"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Deprecated name of ND_HTTPHEADERS_FRAMEOPTIONS; still read, with a warning in the log."
+    },
+    {
+      "name": "ND_COVERJPEGQUALITY",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:622",
+        "conf/configuration.go:543"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Deprecated name of ND_COVERARTQUALITY; still read, with a warning in the log."
+    },
+    {
+      "name": "ND_SIMILARSONGSMATCHTHRESHOLD",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:622",
+        "conf/configuration.go:544"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Deprecated name of ND_MATCHER_FUZZYTHRESHOLD; still read, with a warning in the log."
+    },
+    {
+      "name": "ND_ENABLETRANSCODINGCANCELLATION",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:622",
+        "conf/configuration.go:545"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Deprecated name of ND_TRANSCODING_ENABLECANCELLATION; still read, with a warning in the log."
+    },
+    {
+      "name": "ND_RECENTLYADDEDBYMODTIME",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:629",
+        "conf/configuration.go:546"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Deprecated: true is the same as ND_RECENTLYADDEDBY set to the modification time."
+    },
+    {
+      "name": "ND_DEVENABLEBUFFEREDSCROBBLE",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:561",
+        "conf/configuration.go:538"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Deprecated and without effect: the server only logs a warning when it is set."
+    },
+    {
+      "name": "ND_SPOTIFY_ID",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:580",
+        "conf/configuration.go:549"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Removed option: the server only logs a warning when it is set."
+    },
+    {
+      "name": "ND_SPOTIFY_SECRET",
+      "secret": true,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "conf/configuration.go:580",
+        "conf/configuration.go:549"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Removed option, once the secret of a Spotify application: the server only logs a warning when it is set."
+    },
+    {
+      "name": "NAVIDROME_TEST_FAKE_PROCESS",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tests/fakeproc/fakeproc.go:34",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "tests/fakeproc/fakeproc.go:69",
+          "how": "reference"
+        }
+      ],
+      "what": "Tells a test binary started as a child to act as a fake process, with the behaviour given as JSON."
+    },
+    {
+      "name": "GORACE",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "tests/fakeproc/fakeproc.go:71",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "tests/fakeproc/fakeproc.go:71",
+          "how": "literal"
+        }
+      ],
+      "what": "Options of the Go race detector: the fake processes of the tests exit at once."
+    },
+    {
+      "name": "NODE_ENV",
+      "secret": false,
+      "units": [
+        "ui"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "ui/src/store/createAdminStore.js:34",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Would turn on the Redux developer tools in development; vite.config.js:40 defines process.env as an empty object, so the bundle finds no value."
+    },
+    {
+      "name": "EN_FILE",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/validate-translations.sh:34",
+      "required": false,
+      "default_in": ".github/workflows/validate-translations.sh:34",
+      "set_in": [],
+      "what": "Reference translation file of the translation check."
+    },
+    {
+      "name": "TRANSLATION_DIR",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/validate-translations.sh:35",
+      "required": false,
+      "default_in": ".github/workflows/validate-translations.sh:35",
+      "set_in": [],
+      "what": "Folder of the translations to check."
+    },
+    {
+      "name": "GITHUB_ACTIONS",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/validate-migrations.sh:40",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by GitHub: the migration check then also writes annotations on the pull request."
+    },
+    {
+      "name": "SUPPORTED_PLATFORMS",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "Makefile:19",
+      "required": false,
+      "default_in": "Makefile:18",
+      "set_in": [],
+      "what": "Platforms for which the Makefile can cross-compile."
+    },
+    {
+      "name": "GOLANGCI_LINT_VERSION",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome",
+        "github.com/navidrome/navidrome/tools/ctxvariant",
+        "github.com/navidrome/navidrome/tools/sqltext"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": "Makefile:82",
+      "required": false,
+      "default_in": "Makefile:23",
+      "set_in": [],
+      "what": "Version of golangci-lint that make install-golangci-lint builds."
+    },
+    {
+      "name": "VACUUM_VERSION",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "Makefile:100",
+      "required": false,
+      "default_in": "Makefile:24",
+      "set_in": [],
+      "what": "Version of vacuum, the OpenAPI linter and bundler."
+    },
+    {
+      "name": "OAPI_CODEGEN_VERSION",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "Makefile:101",
+      "required": false,
+      "default_in": "Makefile:25",
+      "set_in": [],
+      "what": "Version of the generator of the API v1 server code."
+    },
+    {
+      "name": "OASDIFF_VERSION",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "Makefile:102",
+      "required": false,
+      "default_in": "Makefile:26",
+      "set_in": [],
+      "what": "Version of oasdiff, which finds breaking API changes."
+    },
+    {
+      "name": "GOBIN",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "Makefile:100",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Makefile:100",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder where make install-api-tools installs the tools."
+    },
+    {
+      "name": "GOTOOLCHAIN",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome",
+        "github.com/navidrome/navidrome/tools/ctxvariant",
+        "github.com/navidrome/navidrome/tools/sqltext"
+      ],
+      "used_for": [
+        "prepares",
+        "builds"
+      ],
+      "read_in": "Makefile:91",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Makefile:91",
+          "how": "variable"
+        }
+      ],
+      "what": "Go toolchain used to build golangci-lint, the one of the repository."
+    },
+    {
+      "name": "name",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": [
+        "Makefile:170",
+        "Makefile:175",
+        "Makefile:283"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Make variable: name of the new migration or of the worktree."
+    },
+    {
+      "name": "go",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "Makefile:285",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Make variable of make wt: when set, the UI of the worktree is not prepared."
+    },
+    {
+      "name": "tag",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "Makefile:254",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Make variable: image that make docker-run starts."
+    },
+    {
+      "name": "V",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "Makefile:320",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Make variable: version that make release tags and pushes."
+    },
+    {
+      "name": "DOCKER_CLI_HINTS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "Makefile:236",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "Makefile:236",
+          "how": "literal"
+        }
+      ],
+      "what": "Turns off the hints of the Docker command while the MSI builder image is built."
+    },
+    {
+      "name": "GOOS",
+      "secret": false,
+      "units": [
+        "crypto-ticker",
+        "minimal-plugin",
+        "wikimedia-plugin",
+        "github.com/navidrome/navidrome",
+        "github.com/navidrome/navidrome/plugins/cmd/ndpgen"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "plugins/examples/Makefile:78",
+        "release/xxgo:10"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "plugins/examples/Makefile:78",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "plugins/testdata/Makefile:35",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "plugins/testdata_builder_test.go:79",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "plugins/cmd/ndpgen/integration_test.go:401",
+          "how": "literal"
+        }
+      ],
+      "what": "Target system of a Go build: wasip1 for the plugins; GoReleaser sets it for release/xxgo, which picks the binary to pack."
+    },
+    {
+      "name": "GOARCH",
+      "secret": false,
+      "units": [
+        "crypto-ticker",
+        "minimal-plugin",
+        "wikimedia-plugin",
+        "github.com/navidrome/navidrome",
+        "github.com/navidrome/navidrome/plugins/cmd/ndpgen"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "plugins/examples/Makefile:78",
+        "release/xxgo:10"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "plugins/examples/Makefile:78",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "plugins/testdata/Makefile:35",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "plugins/testdata_builder_test.go:79",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "plugins/cmd/ndpgen/integration_test.go:401",
+          "how": "literal"
+        }
+      ],
+      "what": "Target architecture of a Go build: wasm for the plugins; GoReleaser sets it for release/xxgo."
+    },
+    {
+      "name": "GOARM",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": "release/xxgo:12",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "ARM version of the binary to pack; GoReleaser sets it for release/xxgo."
+    },
+    {
+      "name": "CARGO_BUILD_RUSTC",
+      "secret": false,
+      "units": [
+        "discord-rich-presence-rs",
+        "library-inspector-rs",
+        "webhook-rs",
+        "test-streams-rs"
+      ],
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "read_in": "plugins/examples/Makefile:97",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "plugins/examples/Makefile:97",
+          "how": "variable"
+        },
+        {
+          "where": "script",
+          "at": "plugins/stream_integration_test.go:192",
+          "how": "variable"
+        }
+      ],
+      "what": "Path of the Rust compiler of rustup, so that cargo finds the WebAssembly target."
+    },
+    {
+      "name": "PYTHONPATH",
+      "secret": false,
+      "units": [
+        "plugins/examples/coverartarchive-py",
+        "plugins/examples/nowplaying-py"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "plugins/examples/Makefile:88",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "plugins/examples/Makefile:88",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder where extism-py looks for the modules of the plugin."
+    },
+    {
+      "name": "WORKBOX_DIR",
+      "secret": false,
+      "units": [
+        "ui"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "ui/bin/update-workbox.sh:7",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "ui/bin/update-workbox.sh:5",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder of the Workbox files copied into the UI."
+    },
+    {
+      "name": "VARIANT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".devcontainer/Dockerfile:5",
+      "required": false,
+      "default_in": ".devcontainer/Dockerfile:4",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".devcontainer/devcontainer.json:7",
+          "how": "literal"
+        }
+      ],
+      "what": "Go version of the development container."
+    },
+    {
+      "name": "INSTALL_NODE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".devcontainer/Dockerfile:10",
+      "required": false,
+      "default_in": ".devcontainer/Dockerfile:8",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".devcontainer/devcontainer.json:9",
+          "how": "literal"
+        }
+      ],
+      "what": "Installs Node.js in the development container."
+    },
+    {
+      "name": "NODE_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".devcontainer/Dockerfile:10",
+      "required": false,
+      "default_in": ".devcontainer/Dockerfile:9",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".devcontainer/devcontainer.json:10",
+          "how": "literal"
+        }
+      ],
+      "what": "Node.js version of the development container."
+    },
+    {
+      "name": "TARGETPLATFORM",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Dockerfile:49",
+        "Dockerfile:96"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Platform the image or binary is built for; docker buildx sets it and the xx tools read it."
+    },
+    {
+      "name": "BUILDPLATFORM",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "Dockerfile:46",
+        "Dockerfile:93"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Platform that runs the build; docker buildx sets it."
+    },
+    {
+      "name": "PLATFORM",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/pipeline.yml:430",
+        ".github/workflows/pipeline.yml:446"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/pipeline.yml:410",
+          "how": "reference"
+        }
+      ],
+      "what": "Platform of the matrix job with underscores, used in folder and artifact names."
+    },
+    {
+      "name": "DOCKER_HUB_ENABLED",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/actions/prepare-docker/action.yml:38",
+      "required": false,
+      "feature": "Docker Hub publishing",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/actions/prepare-docker/action.yml:51",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/actions/prepare-docker/action.yml:48",
+          "how": "literal"
+        }
+      ],
+      "what": "true when a Docker Hub repository is configured; decides whether the image is pushed there."
+    },
+    {
+      "name": "DOCKER_METADATA_OUTPUT_JSON",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/pipeline.yml:519",
+        ".github/workflows/pipeline.yml:566"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Tags of the image; docker/metadata-action exports it in the prepare-docker action."
+    },
+    {
+      "name": "SECRET_INTERNAL_DOMAIN_NAME",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "contrib/k8s/manifest.yml:98",
+        "contrib/k8s/manifest.yml:110"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Domain under which the Kubernetes ingress publishes the server."
+    },
+    {
+      "name": "navidrome_enable",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "contrib/freebsd_rc:26",
+      "required": false,
+      "default_in": "contrib/freebsd_rc:31",
+      "set_in": [],
+      "what": "Turns the FreeBSD service on. It is a variable of rc.conf."
+    },
+    {
+      "name": "navidrome_user",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "contrib/freebsd_rc:49",
+      "required": false,
+      "default_in": "contrib/freebsd_rc:29",
+      "set_in": [],
+      "what": "User of the FreeBSD service. It is a variable of rc.conf."
+    },
+    {
+      "name": "navidrome_group",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "contrib/freebsd_rc:30",
+      "required": false,
+      "default_in": "contrib/freebsd_rc:30",
+      "set_in": [],
+      "what": "Group of the FreeBSD service. It is a variable of rc.conf."
+    },
+    {
+      "name": "navidrome_config",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "contrib/freebsd_rc:45",
+      "required": false,
+      "default_in": "contrib/freebsd_rc:32",
+      "set_in": [],
+      "what": "Configuration file of the FreeBSD service. It is a variable of rc.conf."
+    },
+    {
+      "name": "navidrome_flags",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "contrib/freebsd_rc:45",
+      "required": false,
+      "default_in": "contrib/freebsd_rc:33",
+      "set_in": [],
+      "what": "More arguments for the FreeBSD service. It is a variable of rc.conf."
+    },
+    {
+      "name": "navidrome_facility",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "contrib/freebsd_rc:44",
+      "required": false,
+      "default_in": "contrib/freebsd_rc:34",
+      "set_in": [],
+      "what": "Syslog facility of the FreeBSD service. It is a variable of rc.conf."
+    },
+    {
+      "name": "navidrome_priority",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "contrib/freebsd_rc:44",
+      "required": false,
+      "default_in": "contrib/freebsd_rc:35",
+      "set_in": [],
+      "what": "Syslog priority of the FreeBSD service. It is a variable of rc.conf."
+    },
+    {
+      "name": "navidrome_datafolder",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "contrib/freebsd_rc:45",
+      "required": false,
+      "default_in": "contrib/freebsd_rc:36",
+      "set_in": [],
+      "what": "Data folder of the FreeBSD service. It is a variable of rc.conf."
+    },
+    {
+      "name": "GITHUB_WORKSPACE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/pipeline.yml:609",
+        ".github/workflows/pipeline.yml:610"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the checkout, set by GitHub: the MSI script starts from it."
+    },
+    {
+      "name": "GITHUB_REF",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/pipeline.yml:45",
+        ".github/workflows/pipeline.yml:37"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Branch or tag of the run, set by GitHub: a run without a tag gets a snapshot version."
+    },
+    {
+      "name": "GITHUB_EVENT_PATH",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": ".github/workflows/pipeline.yml:51",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "File with the event of the run, set by GitHub: the pull request number goes into the version."
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/coverage-on-pr.yml:46",
+        ".octocov.yml:33"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Owner and name of the repository, set by GitHub: the coverage report uses it."
+    },
+    {
+      "name": "XX_VERSION",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "Dockerfile:13",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:8",
+          "how": "literal"
+        }
+      ],
+      "what": "Commit of the xx cross-compilation tools the image build fetches."
+    },
+    {
+      "name": "RC_SVCNAME",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "contrib/navidrome:3",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Name of the service, set by OpenRC; it gives the names of the program, the user, the pid file and the logs."
+    },
+    {
+      "name": "CC",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "Dockerfile:141",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:124",
+          "how": "reference"
+        }
+      ],
+      "what": "C compiler of the target that go build uses; set to its gcc for every system but macOS."
+    },
+    {
+      "name": "CXX",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "Dockerfile:141",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:125",
+          "how": "reference"
+        }
+      ],
+      "what": "C++ compiler of the target that go build uses; set to its g++ for every system but macOS."
+    },
+    {
+      "name": "LD_EXTRA",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "Dockerfile:141",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:126",
+          "how": "literal"
+        },
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:134",
+          "how": "literal"
+        }
+      ],
+      "what": "Linker flags for a static binary; 32-bit ARM also asks for LLD. Empty for macOS."
+    },
+    {
+      "name": "EXT",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "Dockerfile:144",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "Dockerfile:137",
+          "how": "literal"
+        }
+      ],
+      "what": "File extension of the binary: .exe for Windows, otherwise empty."
+    },
+    {
+      "name": "DEBIAN_FRONTEND",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": ".devcontainer/Dockerfile:13",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": ".devcontainer/Dockerfile:13",
+          "how": "literal"
+        }
+      ],
+      "what": "Non-interactive apt-get in the development container."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".github/actions/prepare-docker/action.yml:47",
+        ".github/actions/prepare-docker/action.yml:48",
+        ".github/actions/prepare-docker/action.yml:50",
+        ".github/actions/prepare-docker/action.yml:51",
+        ".github/workflows/pipeline.yml:410",
+        ".github/workflows/pipeline.yml:642"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the runner where a step writes variables for the later steps; set by GitHub Actions."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "tests",
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/coverage-on-pr.yml:51",
+        ".github/workflows/pipeline.yml:48",
+        ".github/workflows/pipeline.yml:56",
+        ".github/workflows/pipeline.yml:75",
+        ".github/workflows/pipeline.yml:101",
+        ".github/workflows/pipeline.yml:389",
+        ".github/workflows/pipeline.yml:670",
+        ".github/workflows/push-translations.yml:23",
+        ".github/workflows/update-translations.yml:20"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the runner where a step writes its outputs; set by GitHub Actions."
+    },
+    {
+      "name": "GITHUB_PATH",
+      "secret": false,
+      "units": [
+        "github.com/navidrome/navidrome"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/pipeline.yml:277",
+        ".github/workflows/pipeline.yml:300"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "File of the runner to which the Windows job adds the folders of MSYS2 and FFmpeg for the later steps; set by GitHub Actions."
     }
   ],
   "logins": [
@@ -3962,7 +9533,6 @@
         "user": "admin"
       },
       "needed_for": [
-        "make dev",
         "Sign in to the web UI"
       ],
       "note": "The user name comes from consts.DevInitialUserName (consts/consts.go:57).",
@@ -3981,13 +9551,12 @@
         "at": "core/auth/first_admin.go:39"
       },
       "needed_for": [
-        "make dev",
         "Create the first administrator"
       ],
       "what": "On an empty database the UI asks for the first administrator's name and password (ui/src/authProvider.js:32) and creates that account."
     },
     {
-      "interface": null,
+      "interface": "Subsonic API",
       "unit": "github.com/navidrome/navidrome",
       "method": "token",
       "at": "server/subsonic/middlewares.go:162",
@@ -4004,7 +9573,7 @@
       "what": "Subsonic clients sign each request with user name and password, salted token or JWT."
     },
     {
-      "interface": null,
+      "interface": "Subsonic API",
       "unit": "github.com/navidrome/navidrome",
       "method": "api key",
       "at": "server/subsonic/middlewares.go:196",
@@ -4013,10 +9582,14 @@
         "from": "registration",
         "env": []
       },
-      "what": "OpenSubsonic clients may authenticate with an API key instead of credentials."
+      "what": "OpenSubsonic clients may authenticate with an API key instead of credentials; the key also works in place of the password (server/subsonic/middlewares.go:164).",
+      "needed_for": [
+        "Authenticate a Subsonic client",
+        "Create an API key for a client"
+      ]
     },
     {
-      "interface": null,
+      "interface": "Jellyfin-compatible API",
       "unit": "github.com/navidrome/navidrome",
       "method": "token",
       "at": "server/jellyfin/auth.go:27",
@@ -4026,10 +9599,13 @@
         "from": "registration",
         "env": []
       },
-      "what": "Jellyfin clients authenticate by name and password and receive an API token (only when Jellyfin is enabled)."
+      "what": "Jellyfin clients authenticate by name and password and receive an API token (only when Jellyfin is enabled).",
+      "needed_for": [
+        "Sign in a Jellyfin client"
+      ]
     },
     {
-      "interface": null,
+      "interface": "API v1",
       "unit": "github.com/navidrome/navidrome",
       "method": "token",
       "at": "server/apiv1/auth_handlers.go:19",
@@ -4038,7 +9614,10 @@
         "from": "registration",
         "env": []
       },
-      "what": "API v1 issues scoped tokens from a user name and password (only with DevAPIv1)."
+      "what": "API v1 issues scoped tokens from a user name and password (only with DevAPIv1).",
+      "needed_for": [
+        "Sign in to API v1"
+      ]
     },
     {
       "interface": "Login screen",
@@ -4050,9 +9629,134 @@
       "external": "Reverse proxy",
       "account": {
         "from": "external",
+        "env": [
+          "ND_EXTAUTH_TRUSTEDSOURCES",
+          "ND_EXTAUTH_USERHEADER"
+        ]
+      },
+      "what": "A trusted reverse proxy may pass the authenticated user name in a header (ExtAuth.UserHeader), for the web UI and for Subsonic requests (server/subsonic/middlewares.go:60). On a first visit the server creates the user; the first of all is an administrator (server/auth.go:382-390).",
+      "needed_for": [
+        "Sign in through a reverse proxy header",
+        "Authenticate a Subsonic client"
+      ]
+    },
+    {
+      "interface": "Prometheus metrics exporter",
+      "unit": "github.com/navidrome/navidrome",
+      "method": "basic",
+      "at": "core/metrics/prometheus.go:95",
+      "has": "middleware.BasicAuth(\"metrics\"",
+      "account": {
+        "from": "none",
+        "env": [
+          "ND_PROMETHEUS_PASSWORD"
+        ]
+      },
+      "needed_for": [
+        "Expose Prometheus metrics"
+      ],
+      "what": "Basic authentication on the metrics endpoint, only when a password is configured; the user name is a constant (consts/consts.go:134)."
+    },
+    {
+      "interface": "Jellyfin-compatible API",
+      "unit": "github.com/navidrome/navidrome",
+      "method": "token",
+      "at": "server/jellyfin/quickconnect.go:108",
+      "has": "func (api *Router) authenticateWithQuickConnect(",
+      "checked_at": "server/nativeapi/quickconnect.go:57",
+      "account": {
+        "from": "registration",
         "env": []
       },
-      "what": "A trusted reverse proxy may pass the authenticated user name in a header (ExtAuth.UserHeader)."
+      "needed_for": [
+        "Sign in a Jellyfin client",
+        "Approve a Jellyfin client with Quick Connect"
+      ],
+      "what": "Quick Connect: a Jellyfin client shows a code, a signed-in user approves it, and the client receives its token."
+    },
+    {
+      "interface": "API v1",
+      "unit": "github.com/navidrome/navidrome",
+      "method": "form",
+      "at": "server/apiv1/auth_handlers.go:28",
+      "has": "rt.auth.Setup(ctx, b.Username, b.Password",
+      "account": {
+        "from": "registration",
+        "env": []
+      },
+      "needed_for": [
+        "Create the first administrator through API v1"
+      ],
+      "what": "API v1 creates the first administrator from a user name and a password (only with DevAPIv1)."
+    },
+    {
+      "interface": "API v1",
+      "unit": "github.com/navidrome/navidrome",
+      "method": "token",
+      "at": "server/apiv1/gate.go:235",
+      "has": "func bearerToken(r *http.Request)",
+      "account": {
+        "from": "registration",
+        "env": []
+      },
+      "what": "Requests to API v1 carry the issued token as a bearer token; each operation asks for its scope.",
+      "needed_for": [
+        "Authorize an API v1 request"
+      ]
+    },
+    {
+      "interface": "Web UI",
+      "unit": "github.com/navidrome/navidrome",
+      "method": "external provider",
+      "at": "server/auth.go:235",
+      "has": "func UsernameFromConfig(*http.Request) string {",
+      "external": "Server configuration",
+      "account": {
+        "from": "none",
+        "env": [
+          "ND_DEVAUTOLOGINUSERNAME"
+        ]
+      },
+      "needed_for": [
+        "Sign in to the web UI"
+      ],
+      "what": "Development option: signs every request in as the user it names, without a password."
+    },
+    {
+      "interface": "Last.fm link endpoints",
+      "unit": "github.com/navidrome/navidrome",
+      "method": "external provider",
+      "at": "adapters/lastfm/auth_router.go:61",
+      "has": "r.Get(\"/link/callback\", s.callback)",
+      "external": "Last.fm",
+      "account": {
+        "from": "external",
+        "env": [
+          "ND_LASTFM_APIKEY",
+          "ND_LASTFM_SECRET"
+        ]
+      },
+      "needed_for": [
+        "Link a Last.fm account"
+      ],
+      "what": "A signed-in user authorizes Navidrome on Last.fm, which calls this address back; the server keeps the session key of the user."
+    },
+    {
+      "interface": "ListenBrainz link endpoints",
+      "unit": "github.com/navidrome/navidrome",
+      "method": "external provider",
+      "at": "adapters/listenbrainz/auth_router.go:54",
+      "has": "r.Put(\"/link\", s.link)",
+      "external": "ListenBrainz",
+      "checked_at": "adapters/listenbrainz/client.go:107",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "Link a ListenBrainz account"
+      ],
+      "what": "A signed-in user pastes the token of their ListenBrainz account, which the server validates and keeps."
     }
   ],
   "gaps": [
@@ -4065,8 +9769,8 @@
     {
       "class": "not_established",
       "unit": "github.com/navidrome/navidrome",
-      "what": "178 settings have a default (viper.SetDefault, conf/configuration.go:985-1170) and each is read as ND_<KEY> with dots as underscores through AutomaticEnv (1199-1202); 52 are listed, the other 126 (UI options, artwork, Subsonic, transcoding, PID, inspect, search, matcher and most Dev* flags) are not.",
-      "why": "Only settings whose reading code or field comment was read are listed; the purpose of the rest was not read in code."
+      "what": "Seven options have no default: DbPath, BasePath, BaseHost, BaseScheme, Tags, DevLogLevels and Jellyfin.ExposedPublicUsers. Only the last is listed as a variable, because server/jellyfin/README.md:40 documents it.",
+      "why": "viper fills the options from the environment only for the keys it knows, from a default, a flag or the configuration file, so these variables are probably not read; it takes a run to confirm it. BaseURL sets the three Base options (conf/configuration.go:468-470)."
     },
     {
       "class": "secret_in_source",
@@ -4077,14 +9781,14 @@
     {
       "class": "other_kind",
       "unit": "github.com/navidrome/navidrome",
-      "what": "make lint, lintall, format, api-lint, api-diff, install-golangci-lint, setup-git, pre-push, pre-push-go, release, wt, rm-wt, ls-wt, stop, clean, docker-platforms, help; CI golangci-lint, goimports and go mod tidy checks (.github/workflows/pipeline.yml:82-90), image publishing and goreleaser (pipeline.yml:645).",
-      "why": "Lint, format, hooks and release commands are none of the five kinds."
+      "what": "make lint, lintall, format, api-lint, api-diff, rm-wt, ls-wt, stop, clean, docker-platforms, help and the check_* targets; the CI golangci-lint, goimports and go mod tidy checks (.github/workflows/pipeline.yml:82-90), the jq check of the translations (pipeline.yml:371) and the //nolint gate (.github/workflows/nolint-gate.yml); the workflows that report coverage, link the downloads, label the reviews and close stale issues.",
+      "why": "Lint, format, cleaning and repository upkeep are none of the kinds of command listed here."
     },
     {
       "class": "other_kind",
       "unit": "ui",
       "what": "npm run lint, prettier, check-formatting and type-check (ui/package.json:12-15); CI lint at pipeline.yml:350.",
-      "why": "Lint and format commands are none of the five kinds."
+      "why": "Lint, format and type-check commands are none of the kinds of command listed here."
     },
     {
       "class": "no_debug",
@@ -4127,6 +9831,48 @@
       "unit": "ui",
       "what": "vite preview (npm run serve) uses Vite's default preview port.",
       "why": "ui/vite.config.js sets server.port only, not preview.port."
+    },
+    {
+      "class": "other_kind",
+      "unit": "github.com/navidrome/navidrome",
+      "what": "The translations sent to POEditor (.github/workflows/push-translations.sh) and those fetched from it into a pull request (.github/workflows/update-translations.sh).",
+      "why": "They move content between the repository and a service; they build, test, start or publish nothing of the product."
+    },
+    {
+      "class": "other_kind",
+      "unit": "github.com/navidrome/navidrome",
+      "what": "The maintenance subcommands of the server binary: scan, backup, pls, user, plugin, service, doctor, artwork, missing, search and inspect (cmd/*.go).",
+      "why": "They work on an installed library and its database. Of service, install, start and execute are listed; the packages also run service uninstall when they are removed (release/linux/preremove.sh:10)."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "github.com/navidrome/navidrome",
+      "what": "The commands that the guides give for a plugin the reader writes: tinygo build, cargo build, extism-py, xtp plugin init and build, zip, go test (plugins/README.md:82, 1229, 1283, 1336, 1352; plugins/capabilities/README.md:39-55; plugins/examples/README.md:97-119; plugins/pdk/go/README.md:244, 370; plugins/pdk/rust/README.md:124).",
+      "why": "They run in the folder of a plugin that the repository does not hold. The example plugins have their own entries."
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/navidrome/navidrome",
+      "what": "25 Go benchmarks in 10 files, such as core/artwork/benchmark_decode_test.go:12, have no command.",
+      "why": "No Makefile target, workflow or guide passes -bench."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "github.com/navidrome/navidrome",
+      "what": "The publication of the draft GitHub release, and of the repositories and stores that take Navidrome from it.",
+      "why": "release/goreleaser.yml:102 leaves the release as a draft and no workflow publishes it."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "github.com/navidrome/navidrome",
+      "what": "Publishing images and linking Last.fm need accounts of Docker Hub, GitHub and Last.fm.",
+      "why": "The credentials come from CI secrets (.github/workflows/pipeline.yml:420-421) or from the configuration of the server (conf/configuration.go:1099-1100)."
+    },
+    {
+      "class": "environment_file",
+      "unit": "github.com/navidrome/navidrome",
+      "what": "/etc/sysconfig/navidrome: the systemd unit that navidrome service install writes reads its variables from this file when it exists (cmd/svc.go:256).",
+      "why": "The repository holds no such file and the packages install none; the names in it are the choice of who runs the server."
     }
   ]
 }

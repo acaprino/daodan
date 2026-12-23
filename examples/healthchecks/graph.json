@@ -30,6 +30,16 @@
           "tool": "python",
           "version": "3.12, 3.13, 3.14, 3.15",
           "declared_in": ".github/workflows/tests.yml"
+        },
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".github/workflows/mypy.yml"
+        },
+        {
+          "tool": "python",
+          "version": "3.12+",
+          "declared_in": "README.md"
         }
       ],
       "technologies": [
@@ -55,7 +65,22 @@
         "minio",
         "apprise",
         "jquery",
-        "mypy"
+        "mypy",
+        "argon2",
+        "segno",
+        "django-stubs-ext",
+        "github.actions",
+        "markdown",
+        "pygments",
+        "django-stubs",
+        "time-machine",
+        "coverage",
+        "tom-select",
+        "nouislider",
+        "dompurify",
+        "zxcvbn",
+        "webauthn-json",
+        "bootstrap-native"
       ],
       "dev_manifest": "requirements-dev.txt",
       "start": {
@@ -456,15 +481,27 @@
         ".github/workflows/mypy.yml",
         ".github/workflows/publish_docker_image.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/tests.yml:13",
+        ".github/workflows/coverage.yml:13",
+        ".github/workflows/mypy.yml:13",
+        ".github/workflows/publish_docker_image.yml:13"
+      ]
     },
     {
       "registry": "docker-hub",
       "type": "altro",
       "declared_in": [
-        ".github/workflows/publish_docker_image.yml:19"
+        ".github/workflows/publish_docker_image.yml:19",
+        "docker/Dockerfile:1",
+        "docker/docker-compose.yml:6"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/publish_docker_image.yml:36",
+        "docker/Dockerfile:1",
+        "docker/Dockerfile:24",
+        "docker/docker-compose.yml:6"
+      ]
     },
     {
       "registry": "coveralls",
@@ -472,7 +509,24 @@
       "declared_in": [
         ".github/workflows/coverage.yml:32"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/coverage.yml:32"
+      ]
+    },
+    {
+      "registry": "pypi",
+      "type": "servizio o API",
+      "declared_in": [
+        "requirements.txt:1",
+        "requirements-dev.txt:1"
+      ],
+      "used_by": [
+        "docker/Dockerfile:15",
+        "docker/Dockerfile:37",
+        ".github/workflows/tests.yml:52",
+        ".github/workflows/coverage.yml:25",
+        ".github/workflows/mypy.yml:25"
+      ]
     }
   ],
   "entry_points": {
@@ -3293,6 +3347,18 @@
         "what": "Django system check of UUID columns on MariaDB",
         "symbol": "hc/api/apps.py::mariadb_uuid_check",
         "at": "hc/api/apps.py:85"
+      },
+      {
+        "module": ".",
+        "what": "Django system check that the Apprise library is installed when the integration is on",
+        "symbol": "hc/integrations/apprise/apps.py::apprise_installed_check",
+        "at": "hc/integrations/apprise/apps.py:15"
+      },
+      {
+        "module": ".",
+        "what": "Django system check of the settings the WhatsApp integration needs",
+        "symbol": "hc/integrations/whatsapp/apps.py::whatsapp_settings_check",
+        "at": "hc/integrations/whatsapp/apps.py:15"
       }
     ],
     "test": [
@@ -3838,6 +3904,13 @@
     },
     {
       "caller": "templates/front/docs_single.html:25",
+      "module": ".",
+      "method": "GET",
+      "path": "/docs/",
+      "handler": "hc/front/views.py::serve_doc"
+    },
+    {
+      "caller": "templates/emails/login-body-html.html:40",
       "module": ".",
       "method": "GET",
       "path": "/docs/",
@@ -5407,12 +5480,17 @@
       "what": "removal of the old bodies of a check"
     },
     {
+      "caller": "hc/api/management/commands/pruneobjects.py:25",
+      "to": "aws.s3",
+      "what": "list of the first level of the bucket, one prefix per check"
+    },
+    {
       "caller": "hc/api/management/commands/pruneobjects.py:37",
       "to": "aws.s3",
       "what": "list of the bodies of a check that no longer exists"
     },
     {
-      "caller": "hc/api/management/commands/pruneobjects.py:41",
+      "caller": "hc/api/management/commands/pruneobjects.py:40",
       "to": "aws.s3",
       "what": "removal of those bodies"
     },
@@ -5670,7 +5748,16 @@
         "hc/accounts/views.py::project",
         "hc/accounts/views.py::login_webauthn",
         "hc/accounts/views.py::login_totp",
-        "hc/accounts/views.py::unsubscribe_reports"
+        "hc/accounts/views.py::unsubscribe_reports",
+        "hc/accounts/backends.py::BasicBackend.get_user",
+        "hc/accounts/forms.py::ChangeEmailForm.clean_email",
+        "hc/accounts/management/commands/createsuperuser.py::Command.validate_email",
+        "hc/accounts/management/commands/pruneusers.py::Command.handle",
+        "hc/accounts/management/commands/senddeletionscheduled.py::Command.members",
+        "hc/accounts/models.py::Project.invite_suggestions",
+        "hc/accounts/models.py::Project.update_next_nag_dates",
+        "hc/accounts/models.py::Project.team_emails",
+        "hc/accounts/views.py::check_token"
       ]
     },
     "database/accounts_profile": {
@@ -5713,7 +5800,17 @@
         "hc/api/management/commands/sendreports.py::Command.handle_one_nag",
         "hc/accounts/management/commands/senddeletionscheduled.py::Command.handle",
         "hc/accounts/management/commands/sendinactivitynotices.py::Command.handle",
-        "hc/accounts/management/commands/pruneusers.py::Command.handle"
+        "hc/accounts/management/commands/pruneusers.py::Command.handle",
+        "hc/accounts/models.py::Project.owner_profile",
+        "hc/accounts/models.py::Project.invite",
+        "hc/accounts/models.py::Project.update_next_nag_dates",
+        "hc/accounts/views.py::_make_user",
+        "hc/accounts/views.py::_check_2fa",
+        "hc/accounts/views.py::login",
+        "hc/accounts/views.py::signup",
+        "hc/accounts/views.py::project",
+        "hc/accounts/views.py::unsubscribe_reports",
+        "hc/api/views.py::bounces"
       ]
     },
     "database/accounts_project": {
@@ -5735,7 +5832,13 @@
         "hc/accounts/models.py::Profile.projects",
         "hc/front/views.py::_get_project_for_user",
         "hc/api/views.py::ping_by_slug",
-        "hc/accounts/views.py::project"
+        "hc/accounts/views.py::project",
+        "hc/accounts/models.py::Profile.project_ids",
+        "hc/accounts/views.py::_redirect_after_login",
+        "hc/accounts/views.py::profile",
+        "hc/api/decorators.py::authorize",
+        "hc/api/decorators.py::authorize_read",
+        "hc/integrations/prometheus/views.py::metrics"
       ]
     },
     "database/accounts_member": {
@@ -5756,7 +5859,11 @@
         "hc/front/views.py::_get_channel_for_user",
         "hc/front/views.py::_get_project_for_user",
         "hc/accounts/views.py::project",
-        "hc/accounts/management/commands/sendinactivitynotices.py"
+        "hc/accounts/management/commands/sendinactivitynotices.py::has_projects_with_active_members",
+        "hc/accounts/models.py::Project.invite",
+        "hc/accounts/models.py::Project.transfer_request",
+        "hc/accounts/management/commands/pruneusers.py::Command.handle",
+        "hc/accounts/views.py::profile"
       ]
     },
     "database/accounts_credential": {
@@ -5772,7 +5879,9 @@
       "reads": [
         "hc/accounts/views.py::_check_2fa",
         "hc/accounts/views.py::login_webauthn",
-        "hc/accounts/views.py::add_webauthn"
+        "hc/accounts/views.py::add_webauthn",
+        "hc/accounts/views.py::remove_totp",
+        "hc/accounts/views.py::remove_credential"
       ]
     },
     "database/api_check": {
@@ -5818,7 +5927,23 @@
         "hc/front/views.py::status",
         "hc/front/views.py::_get_project_summary",
         "hc/front/views.py::details",
-        "hc/integrations/prometheus/views.py::metrics"
+        "hc/integrations/prometheus/views.py::metrics",
+        "hc/accounts/models.py::Profile.checks_from_all_projects",
+        "hc/accounts/models.py::Profile.num_checks_used",
+        "hc/accounts/models.py::Profile.can_accept",
+        "hc/accounts/models.py::Project.get_n_down",
+        "hc/accounts/views.py::remove_project",
+        "hc/api/models.py::Check.ping",
+        "hc/api/models.py::Channel.assign_all_checks",
+        "hc/api/transports.py::Transport.down_checks",
+        "hc/api/views.py::_lookup",
+        "hc/api/views.py::get_check_by_unique_key",
+        "hc/api/views.py::flips_by_unique_key",
+        "hc/front/views.py::_get_check_for_user",
+        "hc/front/views.py::projects_menu",
+        "hc/front/views.py::badges",
+        "hc/front/views.py::channels",
+        "hc/front/views.py::channel_checks"
       ]
     },
     "database/api_ping": {
@@ -5840,7 +5965,10 @@
         "hc/front/views.py::ping_body",
         "hc/front/views.py::_get_events",
         "hc/api/transports.py::Transport.last_ping",
-        "hc/accounts/management/commands/sendinactivitynotices.py::Command.handle"
+        "hc/accounts/management/commands/sendinactivitynotices.py::Command.handle",
+        "hc/api/models.py::Check.prune",
+        "hc/api/models.py::Check.visible_pings",
+        "hc/api/models.py::Ping.duration"
       ]
     },
     "database/api_flip": {
@@ -5862,7 +5990,8 @@
         "hc/api/views.py::flips",
         "hc/api/views.py::metrics",
         "hc/front/views.py::_get_events",
-        "hc/accounts/management/commands/sendflappingnotices.py::Command.handle"
+        "hc/accounts/management/commands/sendflappingnotices.py::Command.handle",
+        "hc/api/models.py::Flip.down_duration"
       ]
     },
     "database/api_channel": {
@@ -5917,7 +6046,8 @@
         "hc/integrations/victorops/views.py::add",
         "hc/integrations/webhook/views.py::webhook_form",
         "hc/integrations/whatsapp/views.py::whatsapp_form",
-        "hc/integrations/zulip/views.py::add"
+        "hc/integrations/zulip/views.py::add",
+        "hc/api/admin.py::ChannelsAdmin.disable"
       ],
       "reads": [
         "hc/api/models.py::Flip.select_channels",
@@ -5929,7 +6059,13 @@
         "hc/front/views.py::details",
         "hc/integrations/email/views.py::verify",
         "hc/integrations/email/views.py::unsubscribe",
-        "hc/accounts/models.py::Project.have_channel_issues"
+        "hc/accounts/models.py::Project.have_channel_issues",
+        "hc/api/models.py::Check.assign_all_channels",
+        "hc/api/models.py::Check.channels_str",
+        "hc/api/views.py::get_checks",
+        "hc/front/views.py::checks",
+        "hc/integrations/group/forms.py::GroupForm.__init__",
+        "hc/accounts/management/commands/senddeletionscheduled.py::Command.send_channel_notifications"
       ]
     },
     "database/api_notification": {
@@ -5961,7 +6097,8 @@
       ],
       "writes": [
         "hc/api/models.py::TokenBucket.authorize",
-        "hc/api/management/commands/prunetokenbucket.py::Command.handle"
+        "hc/api/management/commands/prunetokenbucket.py::Command.handle",
+        "hc/api/models.py::TokenBucket.record_s3_get_object_error"
       ],
       "reads": [
         "hc/api/models.py::TokenBucket.authorize",
@@ -5979,7 +6116,11 @@
           "hc/integrations/signal/transport.py::Signal.notify",
           "hc/integrations/signal/views.py::verify_signal_number",
           "hc/integrations/po/transport.py::Pushover.notify",
-          "hc/integrations/ntfy/transport.py::Ntfy.notify"
+          "hc/integrations/ntfy/transport.py::Ntfy.notify",
+          "hc/api/models.py::Ping.get_body_bytes"
+        ],
+        "reads": [
+          "hc/api/models.py::Ping.get_body_bytes"
         ]
       }
     },
@@ -6034,7 +6175,20 @@
         "hc/integrations/pd/views.py::add",
         "hc/integrations/po/views.py::add",
         "hc/integrations/pushbullet/views.py::add",
-        "hc/integrations/slack/views.py::add_btn"
+        "hc/integrations/slack/views.py::add_btn",
+        "hc/accounts/views.py::login",
+        "hc/accounts/views.py::check_token",
+        "hc/accounts/views.py::profile",
+        "hc/accounts/views.py::set_password",
+        "hc/accounts/views.py::change_email",
+        "hc/accounts/views.py::remove_totp",
+        "hc/accounts/views.py::remove_credential",
+        "hc/front/views.py::_refresh_last_active_date",
+        "hc/integrations/discord/views.py::add_complete",
+        "hc/integrations/github/views.py::save",
+        "hc/integrations/pd/views.py::add_complete",
+        "hc/integrations/pushbullet/views.py::add_complete",
+        "hc/integrations/slack/views.py::add_complete"
       ],
       "reads": [
         "hc/accounts/views.py::login_webauthn",
@@ -6076,7 +6230,9 @@
         "hc/api/management/commands/pruneobjects.py::Command.handle"
       ],
       "reads": [
-        "hc/lib/s3.py::get_object"
+        "hc/lib/s3.py::get_object",
+        "hc/lib/s3.py::_remove_objects",
+        "hc/api/management/commands/pruneobjects.py::Command.handle"
       ]
     },
     "files/search.db": {
@@ -6105,6 +6261,20 @@
       "reads": [
         "hc/front/views.py::serve_doc",
         "hc/front/management/commands/populate_searchdb.py::Command.handle"
+      ]
+    },
+    "files/templates/front/snippets": {
+      "node_type": "filesystem",
+      "kind": "code samples: a text source and its highlighted HTML, both tracked",
+      "declared_in": [
+        "hc/front/management/commands/pygmentize.py:18"
+      ],
+      "writes": [
+        "hc/front/management/commands/pygmentize.py::_process"
+      ],
+      "reads": [
+        "hc/front/management/commands/pygmentize.py::_process",
+        "templates/front/show_usage_modal.html"
       ]
     },
     "files/static-collected": {
@@ -7068,6 +7238,161 @@
         "manage.py:7",
         "hc/wsgi.py:16"
       ]
+    },
+    {
+      "key": "SECRET_KEY_FILE",
+      "declared_in": [],
+      "reads": [
+        "hc/settings.py:57"
+      ]
+    },
+    {
+      "key": "DB_PASSWORD_FILE",
+      "declared_in": [],
+      "reads": [
+        "hc/settings.py:57"
+      ]
+    },
+    {
+      "key": "EMAIL_HOST_PASSWORD_FILE",
+      "declared_in": [],
+      "reads": [
+        "hc/settings.py:57"
+      ]
+    },
+    {
+      "key": "S3_SECRET_KEY_FILE",
+      "declared_in": [],
+      "reads": [
+        "hc/settings.py:57"
+      ]
+    },
+    {
+      "key": "DISCORD_CLIENT_SECRET_FILE",
+      "declared_in": [],
+      "reads": [
+        "hc/settings.py:57"
+      ]
+    },
+    {
+      "key": "GITHUB_CLIENT_SECRET_FILE",
+      "declared_in": [],
+      "reads": [
+        "hc/settings.py:57"
+      ]
+    },
+    {
+      "key": "GITHUB_PRIVATE_KEY_FILE",
+      "declared_in": [],
+      "reads": [
+        "hc/settings.py:57"
+      ]
+    },
+    {
+      "key": "MATRIX_ACCESS_TOKEN_FILE",
+      "declared_in": [],
+      "reads": [
+        "hc/settings.py:57"
+      ]
+    },
+    {
+      "key": "NTFY_SH_TOKEN_FILE",
+      "declared_in": [],
+      "reads": [
+        "hc/settings.py:57"
+      ]
+    },
+    {
+      "key": "PUSHOVER_API_TOKEN_FILE",
+      "declared_in": [],
+      "reads": [
+        "hc/settings.py:57"
+      ]
+    },
+    {
+      "key": "PUSHBULLET_CLIENT_SECRET_FILE",
+      "declared_in": [],
+      "reads": [
+        "hc/settings.py:57"
+      ]
+    },
+    {
+      "key": "SLACK_CLIENT_SECRET_FILE",
+      "declared_in": [],
+      "reads": [
+        "hc/settings.py:57"
+      ]
+    },
+    {
+      "key": "TELEGRAM_TOKEN_FILE",
+      "declared_in": [],
+      "reads": [
+        "hc/settings.py:57"
+      ]
+    },
+    {
+      "key": "TWILIO_AUTH_FILE",
+      "declared_in": [],
+      "reads": [
+        "hc/settings.py:57"
+      ]
+    },
+    {
+      "key": "TRELLO_APP_KEY_FILE",
+      "declared_in": [],
+      "reads": [
+        "hc/settings.py:57"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/coverage.yml:34"
+      ],
+      "reads": [
+        ".github/workflows/coverage.yml:34"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish_docker_image.yml:21"
+      ],
+      "reads": [
+        ".github/workflows/publish_docker_image.yml:21"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish_docker_image.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/publish_docker_image.yml:22"
+      ]
+    },
+    {
+      "key": "PYCURL_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "README.md:103"
+      ],
+      "reads": [
+        "README.md:109"
+      ]
+    },
+    {
+      "key": "OPENSSL_LOCATION",
+      "kind": "environment variable",
+      "declared_in": [
+        "README.md:104"
+      ],
+      "reads": [
+        "README.md:106"
+      ]
     }
   ],
   "gaps": [
@@ -7100,7 +7425,7 @@
       "class": "redirects_not_enumerated"
     },
     {
-      "what": "links inside the documentation pages (templates/docs) and inside the plain-text e-mails are not listed as callers; of the HTML e-mails only the links built by a model method are",
+      "what": "links inside the documentation pages (templates/docs) and inside the plain-text e-mails (templates/emails/login-body-text.html:19 among them) are not listed as callers: the documentation links are written in Markdown with paths relative to the page or with the address of the instance as a placeholder, not with {% url %}",
       "class": "callers_not_enumerated"
     },
     {
@@ -7128,7 +7453,7 @@
       "class": "form_posts_to_many"
     },
     {
-      "what": "tests are listed per folder with the number of files: 202 files with 1,785 methods named test_",
+      "what": "tests are listed per folder with the number of files: 202 files with 1,786 methods named test_",
       "class": "tests_per_folder"
     },
     {
@@ -7140,7 +7465,7 @@
       "class": "implicit_table"
     },
     {
-      "what": "expected.json of the case knows frameworks and services only; the module, its toolchains and technologies are read from the manifests",
+      "what": "expected.json of the case leaves only the facet excluded unknown: templates/docs holds Markdown that is documentation and also the content the site serves, so no single reason of the vocabulary fits it",
       "class": "partial_premap"
     }
   ]

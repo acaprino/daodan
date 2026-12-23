@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "clsx",
   "commit": "925494cf31bcd97d3337aacd34e659e80cae7fe2",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -229,8 +229,13 @@
     {
       "class": "other_kind",
       "unit": "clsx",
-      "what": "CI coverage reporting commands outside the five command kinds: c8 report --reporter=text-lcov > coverage.lcov and bash <(curl -s https://codecov.io/bash) (.github/workflows/ci.yml:45-46)",
-      "why": "Formatting LCOV reports and uploading coverage metrics to Codecov fall outside tests, starts, builds, prepares, and debug."
+      "what": "Coverage formatting and upload in .github/workflows/ci.yml:45-46.",
+      "why": "The c8 report and Codecov upload publish test metrics without releasing or deploying an application or a package."
+    },
+    {
+      "what": "No deployment or publication command was found.",
+      "why": "The package scripts and CI workflow build bundles, run tests and upload coverage. No npm publish or release action is declared.",
+      "class": "not_established"
     }
   ]
 }

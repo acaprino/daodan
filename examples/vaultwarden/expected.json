@@ -146,11 +146,14 @@
     {"name": "Duo Security", "kind": "authentication", "evidence": "src/api/core/two_factor/duo_oidc.rs#L262"},
     {"name": "YubiCloud", "kind": "authentication", "evidence": "src/api/core/two_factor/yubikey.rs#L49"},
     {"name": "Bitwarden push relay", "kind": "messaging", "evidence": "src/api/push.rs#L293"},
-    {"name": "Have I Been Pwned", "kind": "api", "evidence": "src/api/core/mod.rs#L160"}
+    {"name": "Have I Been Pwned", "kind": "api", "evidence": "src/api/core/mod.rs#L160"},
+    {"name": "GitHub", "kind": "api", "evidence": "src/api/admin.rs#L712"},
+    {"name": "Cloudflare", "kind": "api", "evidence": "src/api/admin.rs#L747"}
   ],
   "connections": [
     {"kind": "http-route", "key": "POST /admin", "provided_by": ["vaultwarden"], "used_by": ["vaultwarden"], "evidence": ["src/api/admin.rs", "src/static/templates/admin/login.hbs"]},
-    {"kind": "http-route", "key": "GET /alive", "provided_by": ["vaultwarden"], "used_by": ["vaultwarden"], "evidence": ["src/api/web.rs", "docker/healthcheck.sh"]}
+    {"kind": "http-route", "key": "GET /alive", "provided_by": ["vaultwarden"], "used_by": ["vaultwarden"], "evidence": ["src/api/web.rs", "docker/healthcheck.sh"]},
+    {"kind": "http-route", "key": "POST /test/seeder/seed", "provided_by": ["vaultwarden"], "used_by": ["vaultwarden"], "evidence": ["src/api/test_seeder.rs", "tools/sdk-live-tests/seed_vector.py"]}
   ],
   "unknown": [],
   "cases": ["generated-file", "vendored-code", "documentation-tree", "binary-file", "needs-build", "undeclared-connections", "internal-link", "git-dependency", "build-variants", "version-disagree", "version-in-image", "version-range", "locked-versions", "transitive-not-direct", "inherited-settings", "symlinks", "saas-service", "service-from-config", "framework-per-unit", "test-only-framework", "one-unit-many-parts", "shebang-only"],

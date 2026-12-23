@@ -946,6 +946,220 @@
         "TERMINFO_DIRS",
         "PREFIX"
       ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/release.yml:8"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:30",
+        ".github/workflows/release.yml:57",
+        ".github/workflows/release.yml:68",
+        ".github/workflows/release.yml:92",
+        ".github/workflows/release.yml:93",
+        ".github/workflows/release.yml:94",
+        ".github/workflows/release.yml:95",
+        ".github/workflows/release.yml:96",
+        ".github/workflows/release.yml:97",
+        ".github/workflows/release.yml:98",
+        ".github/workflows/release.yml:99",
+        ".github/workflows/release.yml:100",
+        ".github/workflows/release.yml:101",
+        ".github/workflows/release.yml:102"
+      ]
+    },
+    {
+      "key": "CARGO_TERM_COLOR",
+      "declared_in": [
+        ".github/workflows/ci.yml:6",
+        ".github/workflows/release.yml:9"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:6",
+        ".github/workflows/release.yml:9"
+      ]
+    },
+    {
+      "key": "RUSTFLAGS",
+      "declared_in": [
+        ".builds/linux.yml:47",
+        ".builds/freebsd.yml:37",
+        ".builds/linux.yml:50",
+        ".builds/freebsd.yml:40"
+      ],
+      "reads": [
+        ".builds/linux.yml:47",
+        ".builds/linux.yml:50",
+        ".builds/freebsd.yml:37",
+        ".builds/freebsd.yml:40"
+      ]
+    },
+    {
+      "key": "MACOSX_DEPLOYMENT_TARGET",
+      "declared_in": [
+        "Makefile:39",
+        "Makefile:41",
+        "Makefile:42"
+      ],
+      "reads": [
+        "Makefile:39",
+        "Makefile:41",
+        "Makefile:42"
+      ]
+    },
+    {
+      "key": "XDG_ACTIVATION_TOKEN",
+      "declared_in": [],
+      "reads": [
+        "alacritty/src/main.rs:101"
+      ]
+    },
+    {
+      "key": "DESKTOP_STARTUP_ID",
+      "declared_in": [],
+      "reads": [
+        "alacritty/src/main.rs:101"
+      ]
+    },
+    {
+      "key": "WAYLAND_DISPLAY",
+      "declared_in": [],
+      "reads": [
+        "alacritty/src/polling/ipc.rs:224"
+      ]
+    },
+    {
+      "key": "DISPLAY",
+      "declared_in": [],
+      "reads": [
+        "alacritty/src/polling/ipc.rs:224"
+      ]
+    },
+    {
+      "key": "HOME",
+      "declared_in": [],
+      "reads": [
+        "alacritty/src/config/mod.rs:381",
+        "alacritty_terminal/src/tty/unix.rs:141"
+      ]
+    },
+    {
+      "key": "USER",
+      "declared_in": [],
+      "reads": [
+        "alacritty_terminal/src/tty/unix.rs:133"
+      ]
+    },
+    {
+      "key": "SHELL",
+      "declared_in": [],
+      "reads": [
+        "alacritty_terminal/src/tty/unix.rs:149"
+      ]
+    },
+    {
+      "key": "TERMINFO",
+      "declared_in": [],
+      "reads": [
+        "alacritty_terminal/src/tty/mod.rs:128"
+      ]
+    },
+    {
+      "key": "TERMINFO_DIRS",
+      "declared_in": [],
+      "reads": [
+        "alacritty_terminal/src/tty/mod.rs:134"
+      ]
+    },
+    {
+      "key": "PREFIX",
+      "declared_in": [],
+      "reads": [
+        "alacritty_terminal/src/tty/mod.rs:140"
+      ]
+    },
+    {
+      "key": "GITHUB_REF",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/release.yml:29",
+        ".github/workflows/release.yml:30",
+        ".github/workflows/release.yml:55",
+        ".github/workflows/release.yml:57",
+        ".github/workflows/release.yml:64",
+        ".github/workflows/release.yml:68"
+      ]
+    },
+    {
+      "key": "VERSION",
+      "declared_in": [
+        "alacritty/build.rs:13"
+      ],
+      "reads": [
+        "alacritty/src/main.rs:145"
+      ]
+    },
+    {
+      "key": "CARGO_MANIFEST_DIR",
+      "declared_in": [],
+      "reads": [
+        "alacritty_terminal/tests/ref.rs:22"
+      ]
+    },
+    {
+      "key": "CARGO_PKG_NAME",
+      "declared_in": [],
+      "reads": [
+        "alacritty_config_derive/src/config_deserialize/de_struct.rs:11",
+        "alacritty_config_derive/tests/config.rs:156"
+      ]
+    },
+    {
+      "key": "CARGO_PKG_VERSION",
+      "declared_in": [],
+      "reads": [
+        "alacritty/build.rs:9",
+        "alacritty_terminal/src/term/mod.rs:1266",
+        "alacritty_terminal/src/term/mod.rs:3296"
+      ]
+    },
+    {
+      "key": "OUT_DIR",
+      "declared_in": [],
+      "reads": [
+        "alacritty/build.rs:15",
+        "alacritty/src/main.rs:53"
+      ]
+    },
+    {
+      "key": "WINDOWID",
+      "declared_in": [
+        "alacritty_terminal/src/tty/unix.rs:234"
+      ],
+      "reads": [
+        "alacritty_terminal/src/tty/unix.rs:234"
+      ]
+    },
+    {
+      "key": "ALACRITTY_SOCKET",
+      "kind": "environment variable",
+      "declared_in": [
+        "alacritty/src/polling/ipc.rs:181"
+      ],
+      "reads": [
+        "alacritty/src/polling/ipc.rs:181"
+      ]
+    },
+    {
+      "key": "ALACRITTY_EXTRA_LOG_TARGETS",
+      "kind": "environment variable",
+      "declared_in": [
+        "alacritty/src/logging.rs:44"
+      ],
+      "reads": [
+        "alacritty/src/logging.rs:44"
+      ]
     }
   ],
   "gaps": [

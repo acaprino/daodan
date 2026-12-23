@@ -68,7 +68,6 @@
         "unstorage",
         "cloudflare-kv",
         "vercel-kv",
-        "upstash-redis",
         "idb-keyval",
         "lru-cache",
         "shiki",
@@ -77,7 +76,6 @@
         "emoji-mart",
         "fuse.js",
         "ultrahtml",
-        "cheerio",
         "virtua",
         "blurhash",
         "slimeform",
@@ -213,20 +211,14 @@
       ]
     },
     {
-      "from": "elk-docs",
-      "to": "@elk-zone/elk",
+      "from": "@elk-zone/elk",
+      "to": "elk-docs",
       "kind": "workspace-member",
       "at": "pnpm-workspace.yaml:82",
       "via": "docs is the only package of the pnpm workspace; one lockfile at the root holds both",
       "declared_in": [
         "pnpm-lock.yaml:389"
       ]
-    },
-    {
-      "from": "@elk-zone/elk",
-      "to": "elk-docs",
-      "kind": "workspace-member",
-      "at": "pnpm-workspace.yaml:82"
     }
   ],
   "externals": [
@@ -258,7 +250,56 @@
         "server/utils/shared.ts::fetchAppInfo",
         "server/api/[server]/login.ts:33",
         "server/api/[server]/oauth/[origin].ts:33",
-        "service-worker/notification.ts::findNotification"
+        "service-worker/notification.ts::findNotification",
+        "app/composables/emojis.ts",
+        "app/composables/push-notifications/usePushManager.ts",
+        "app/composables/tiptap/suggestion.ts",
+        "app/components/account/AccountFollowButton.vue",
+        "app/components/account/AccountFollowRequestButton.vue",
+        "app/components/account/AccountHeader.vue",
+        "app/components/account/AccountMoreButton.vue",
+        "app/components/list/Account.vue",
+        "app/components/list/ListEntry.vue",
+        "app/components/list/Lists.vue",
+        "app/components/report/ReportModal.vue",
+        "app/components/status/edit/StatusEditHistory.vue",
+        "app/components/status/StatusActionsMore.vue",
+        "app/components/status/StatusPoll.vue",
+        "app/components/status/StatusReactedBy.vue",
+        "app/components/status/StatusScheduledCard.vue",
+        "app/components/tag/TagActionButton.vue",
+        "app/components/timeline/TimelineBlocks.vue",
+        "app/components/timeline/TimelineBookmarks.vue",
+        "app/components/timeline/TimelineConversations.vue",
+        "app/components/timeline/TimelineDomainBlocks.vue",
+        "app/components/timeline/TimelineFavourites.vue",
+        "app/components/timeline/TimelineHome.vue",
+        "app/components/timeline/TimelineMutes.vue",
+        "app/components/timeline/TimelineNotifications.vue",
+        "app/components/timeline/TimelinePinned.vue",
+        "app/components/timeline/TimelinePublic.vue",
+        "app/components/timeline/TimelinePublicLocal.vue",
+        "app/components/timeline/TimelineScheduledPosts.vue",
+        "app/pages/hashtags/index.vue",
+        "app/pages/settings/profile/appearance.vue",
+        "app/pages/[[server]]/@[account]/[status].vue",
+        "app/pages/[[server]]/@[account]/index/index.vue",
+        "app/pages/[[server]]/@[account]/index/with_replies.vue",
+        "app/pages/[[server]]/@[account]/index/media.vue",
+        "app/pages/[[server]]/@[account]/index/followers.vue",
+        "app/pages/[[server]]/@[account]/index/following.vue",
+        "app/pages/[[server]]/@[account]/index/collections.vue",
+        "app/pages/[[server]]/collections/index.vue",
+        "app/pages/[[server]]/collections/[id].vue",
+        "app/pages/[[server]]/explore/index.vue",
+        "app/pages/[[server]]/explore/links.vue",
+        "app/pages/[[server]]/explore/tags.vue",
+        "app/pages/[[server]]/explore/users.vue",
+        "app/pages/[[server]]/list/[list]/index.vue",
+        "app/pages/[[server]]/list/[list]/index/index.vue",
+        "app/pages/[[server]]/list/[list]/index/accounts.vue",
+        "app/pages/[[server]]/lists/index.vue",
+        "app/pages/[[server]]/tags/[tag].vue"
       ]
     },
     {
@@ -320,9 +361,17 @@
       "registry": "github.actions",
       "type": "servizio o API",
       "declared_in": [
-        ".github/workflows"
+        ".github/workflows/ci.yml:17",
+        ".github/workflows/docker.yml:20",
+        ".github/workflows/release.yml:13",
+        ".github/workflows/semantic-pull-request.yml:18"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/docker.yml",
+        ".github/workflows/release.yml",
+        ".github/workflows/semantic-pull-request.yml"
+      ]
     },
     {
       "name": "GitHub Container Registry",
@@ -362,18 +411,10 @@
       "declared_in": [
         "Dockerfile:1"
       ],
-      "used_by": [],
-      "when": "image build only: the base image"
-    },
-    {
-      "name": "StackBlitz",
-      "type": "servizio o API",
-      "declared_in": [
-        ".stackblitzrc",
-        ".stackblitz/codeflow.json"
+      "used_by": [
+        "Dockerfile:1"
       ],
-      "used_by": [],
-      "when": "development environment only: it starts npm run dev:mocked"
+      "when": "image build only: the base image"
     }
   ],
   "entry_points": {
@@ -1308,7 +1349,7 @@
       {
         "module": "@elk-zone/elk",
         "symbol": "scripts/prepare-translation-status.ts",
-        "at": "scripts/prepare-translation-status.ts:61",
+        "at": "scripts/prepare-translation-status.ts:146",
         "kind": "node script",
         "started_by": "prepare, prepare-translation-status (package.json:21, :30)"
       },
@@ -1343,7 +1384,7 @@
       {
         "module": "@elk-zone/elk",
         "symbol": "scripts/generate-pwa-icons.ts",
-        "at": "scripts/generate-pwa-icons.ts:1",
+        "at": "scripts/generate-pwa-icons.ts:200",
         "kind": "node script",
         "started_by": "generate-pwa-icons (package.json:31)"
       },
@@ -3170,7 +3211,8 @@
       ],
       "reads": [
         "app/composables/emojis.ts:19",
-        "app/composables/tiptap/suggestion.ts:89"
+        "app/composables/tiptap/suggestion.ts:89",
+        "app/composables/emojis.ts:62"
       ]
     },
     "localStorage/elk-notification": {
@@ -3634,6 +3676,185 @@
         "docs/nuxt.config.ts:9"
       ],
       "reads": []
+    },
+    {
+      "key": "NUXT_STORAGE_DRIVER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:12",
+        "netlify.toml:12",
+        "docs/content/2.deployment/1.netlify.md:49"
+      ],
+      "reads": [
+        "nuxt.config.ts:156"
+      ]
+    },
+    {
+      "key": "MOCK_USER",
+      "kind": "environment variable",
+      "declared_in": [
+        "nuxt.config.ts:102"
+      ],
+      "reads": [
+        "nuxt.config.ts:102"
+      ]
+    },
+    {
+      "key": "VITE_DEV_PWA",
+      "kind": "environment variable",
+      "declared_in": [
+        "package.json:12",
+        "package.json:14",
+        "package.json:15"
+      ],
+      "reads": [
+        "config/pwa.ts:7",
+        "config/pwa.ts:24"
+      ]
+    },
+    {
+      "key": "PULL_REQUEST",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/env.ts:12"
+      ],
+      "reads": [
+        "config/env.ts:12"
+      ]
+    },
+    {
+      "key": "BRANCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/env.ts:20"
+      ],
+      "reads": [
+        "config/env.ts:20"
+      ]
+    },
+    {
+      "key": "CONTEXT",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/env.ts:28"
+      ],
+      "reads": [
+        "config/env.ts:28"
+      ]
+    },
+    {
+      "key": "NITRO_SSL_CERT",
+      "kind": "environment variable",
+      "declared_in": [
+        "https-dev-config/local-https-server.mjs:4"
+      ],
+      "reads": [
+        "https-dev-config/local-https-server.mjs:4"
+      ]
+    },
+    {
+      "key": "NITRO_SSL_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "https-dev-config/local-https-server.mjs:5"
+      ],
+      "reads": [
+        "https-dev-config/local-https-server.mjs:5"
+      ]
+    },
+    {
+      "key": "UID",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:42"
+      ],
+      "reads": [
+        "Dockerfile:42"
+      ]
+    },
+    {
+      "key": "GID",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:41"
+      ],
+      "reads": [
+        "Dockerfile:41"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:26",
+        ".github/workflows/semantic-pull-request.yml:24",
+        "docs/.env.example:3"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:26",
+        ".github/workflows/semantic-pull-request.yml:24"
+      ]
+    },
+    {
+      "key": "CI",
+      "kind": "environment variable",
+      "declared_in": [
+        "nuxt.config.ts:102"
+      ],
+      "reads": [
+        "nuxt.config.ts:102",
+        "nuxt.config.ts:156"
+      ]
+    },
+    {
+      "key": "AMD64_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker.yml:89"
+      ],
+      "reads": [
+        ".github/workflows/docker.yml:95"
+      ]
+    },
+    {
+      "key": "ARM64_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker.yml:90"
+      ],
+      "reads": [
+        ".github/workflows/docker.yml:95"
+      ]
+    },
+    {
+      "key": "IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker.yml:91"
+      ],
+      "reads": [
+        ".github/workflows/docker.yml:98"
+      ]
+    },
+    {
+      "key": "TAGS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker.yml:92"
+      ],
+      "reads": [
+        ".github/workflows/docker.yml:94"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker.yml:99"
+      ],
+      "reads": [
+        ".github/workflows/docker.yml:99"
+      ]
     }
   ],
   "gaps": [
@@ -3728,6 +3949,34 @@
     {
       "what": "run_and_observe needs a Mastodon server reachable from the container and an account on it: sign in, publish, favourite and follow write real data on a public service of others; the mocked user of .env.mock is a value of that file, which is not read here",
       "class": "needs_credentials"
+    },
+    {
+      "what": "StackBlitz is not an external: .stackblitzrc and .stackblitz/codeflow.json only configure a development environment (npm run dev:mocked), and app/components/status/StatusPreviewStackBlitz.vue draws a card with a link and makes no request",
+      "class": "note"
+    },
+    {
+      "what": "signing out leaves the entries of the account in localStorage: clearUserLocalStorage (app/composables/users.ts:358) looks for value.value[id], but value is already the entry of the account (users.ts:334), so drafts, settings and custom emojis stay; the store has no delete there",
+      "class": "note"
+    },
+    {
+      "what": "unregister (app/composables/users.ts:206) asks for registrationError to be false and true at once: it is never true, so the unsubscription of the browser's push manager after it never runs",
+      "class": "note"
+    },
+    {
+      "what": "createPushSubscription.ts:32 compares the endpoint of the push subscription (an address of the browser's push service) with the host name of the Mastodon server: they are never equal, so an existing subscription is never reused: it is made again every time",
+      "class": "note"
+    },
+    {
+      "what": "the service worker reads the form field link (service-worker/share-target.ts:52), but the manifest names it url (modules/pwa/i18n.ts:125): the address of a shared page is dropped",
+      "class": "note"
+    },
+    {
+      "what": "/api/[server]/clear compares the key of the query with adminKey, which is empty by default (nuxt.config.ts:160): with NUXT_ADMIN_KEY not set, an empty key in the query passes the check of server/api/[server]/clear.ts:8",
+      "class": "note"
+    },
+    {
+      "what": "the embedded player of a post (app/components/status/StatusEmbeddedMedia.vue:11) is an iframe whose address comes from the preview card the Mastodon server sends (app/composables/content-parse.ts:201): its host is known only at run time",
+      "class": "dynamic_target"
     }
   ]
 }

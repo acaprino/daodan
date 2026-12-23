@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "openfga",
   "commit": "a6d23adba6a686d94d337958816559acb191f4c1",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -424,8 +424,8 @@
       ],
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": "Makefile:67",
-      "has": "@go build -v -o",
+      "declared_in": "Makefile:65",
+      "has": "build:",
       "needs": {
         "tools": [
           {
@@ -438,7 +438,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "builds",
+      "kind": "prepares",
       "unit": "github.com/openfga/openfga",
       "root": ".",
       "argv": [
@@ -447,8 +447,8 @@
       ],
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": "Makefile:71",
-      "has": "@go install -v",
+      "declared_in": "Makefile:69",
+      "has": "install:",
       "needs": {
         "tools": [
           {
@@ -457,7 +457,7 @@
           }
         ]
       },
-      "what": "Installs the openfga binary into GOPATH/bin.",
+      "what": "Install the OpenFGA service executable in the Go binary directory.",
       "in_daodan": "not measured"
     },
     {
@@ -677,8 +677,8 @@
       ],
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": "Makefile:40",
-      "has": "@go mod tidy && go mod vendor",
+      "declared_in": "Makefile:38",
+      "has": "deps:",
       "what": "Tidies go.mod and vendors the dependencies.",
       "in_daodan": "not measured"
     },
@@ -692,8 +692,8 @@
       ],
       "source": "project",
       "grade": "dichiarato",
-      "declared_in": "Makefile:58",
-      "has": "@go generate ./...",
+      "declared_in": "Makefile:56",
+      "has": "generate-mocks:",
       "needs": {
         "tools": [
           {
@@ -4316,6 +4316,210 @@
       "default_in": "Makefile:8",
       "set_in": [],
       "what": "Folder where the Makefile installs golangci-lint, mockgen, CompileDaemon and openfga (default GOPATH/bin)."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/create-helm-release-pr.yaml:59",
+        ".github/workflows/main.yaml:26",
+        ".github/workflows/main.yaml:63",
+        ".github/workflows/main.yaml:100",
+        ".github/workflows/pull_request.yaml:48",
+        ".github/workflows/pull_request.yaml:87",
+        ".github/workflows/pull_request.yaml:126",
+        ".github/workflows/pull_request.yaml:294",
+        ".github/workflows/release.yaml:26",
+        ".github/workflows/release.yaml:101"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "tests",
+        "builds",
+        "release"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_STEP_SUMMARY",
+      "secret": false,
+      "required": false,
+      "read_in": ".github/workflows/pull_request.yaml:361",
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "tests",
+        "builds"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_REF",
+      "secret": false,
+      "required": false,
+      "read_in": ".github/workflows/release.yaml:26",
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_REF_NAME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/release.yaml:177",
+        ".github/workflows/release.yaml:216",
+        ".github/workflows/release.yaml:226"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/release.yaml:178",
+        ".github/workflows/release.yaml:216",
+        ".github/workflows/release.yaml:225"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "DOCKER_HOST",
+      "secret": false,
+      "required": false,
+      "read_in": "pkg/testutils/dockerclient_test.go:30",
+      "default_in": null,
+      "what": "Environment setting for the test process.",
+      "used_for": [
+        "tests"
+      ],
+      "units": [],
+      "set_in": [
+        {
+          "at": "pkg/testutils/dockerclient_test.go:30",
+          "where": "script",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "HOME",
+      "secret": false,
+      "required": false,
+      "read_in": "cmd/util/util.go:85",
+      "default_in": null,
+      "what": "Environment setting for the test process.",
+      "used_for": [
+        "tests"
+      ],
+      "units": [],
+      "set_in": [
+        {
+          "at": "cmd/util/util.go:85",
+          "where": "script",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "OPENFGA_DISPATCH_THROTTLING_ENABLED",
+      "secret": false,
+      "required": false,
+      "read_in": "cmd/run/run_test.go:1633",
+      "default_in": null,
+      "what": "Environment setting for the test process.",
+      "used_for": [
+        "tests"
+      ],
+      "units": [],
+      "set_in": [
+        {
+          "at": "cmd/run/run_test.go:1633",
+          "where": "script",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "OPENFGA_DISPATCH_THROTTLING_FREQUENCY",
+      "secret": false,
+      "required": false,
+      "read_in": "cmd/run/run_test.go:1634",
+      "default_in": null,
+      "what": "Environment setting for the test process.",
+      "used_for": [
+        "tests"
+      ],
+      "units": [],
+      "set_in": [
+        {
+          "at": "cmd/run/run_test.go:1634",
+          "where": "script",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "OPENFGA_DISPATCH_THROTTLING_MAX_THRESHOLD",
+      "secret": false,
+      "required": false,
+      "read_in": "cmd/run/run_test.go:1636",
+      "default_in": null,
+      "what": "Environment setting for the test process.",
+      "used_for": [
+        "tests"
+      ],
+      "units": [],
+      "set_in": [
+        {
+          "at": "cmd/run/run_test.go:1636",
+          "where": "script",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "OPENFGA_DISPATCH_THROTTLING_THRESHOLD",
+      "secret": false,
+      "required": false,
+      "read_in": "cmd/run/run_test.go:1635",
+      "default_in": null,
+      "what": "Environment setting for the test process.",
+      "used_for": [
+        "tests"
+      ],
+      "units": [],
+      "set_in": [
+        {
+          "at": "cmd/run/run_test.go:1635",
+          "where": "script",
+          "how": "literal"
+        }
+      ]
     }
   ],
   "logins": [

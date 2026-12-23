@@ -3,7 +3,7 @@
  "root": "eartrumpet",
  "scope": "sistema",
  "commit": "e6d957f75bdba105cf580d379d5f5e2591af652d",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "EarTrumpet",
@@ -25,7 +25,8 @@
    "members": [
     "EarTrumpet/App.xaml",
     "EarTrumpet/App.xaml.cs",
-    "EarTrumpet/Extensibility"
+    "EarTrumpet/DebugHelpers.cs",
+    "EarTrumpet/Interop/Helpers/SingleInstanceAppMutex.cs"
    ],
    "what": "WPF startup initializes settings and reporting, enforces one instance, and initializes Windows audio and the tray.",
    "proof": [
@@ -43,7 +44,7 @@
     "EarTrumpet/UI",
     "EarTrumpet/AppSettings.cs"
    ],
-   "what": "Notification-area flyout, full mixer, settings window and global shortcut actions.",
+   "what": "Notification-area flyout, full mixer window and the view models behind them, with the saved settings of the app.",
    "proof": [
     {
      "at": "EarTrumpet/App.xaml.cs:91",
@@ -74,7 +75,7 @@
    "members": [
     "EarTrumpet/DataModel/Storage"
    ],
-   "what": "Uses Windows package-local storage when the process has package identity, and HKCU for unpackaged launches.",
+   "what": "Uses Windows package-local storage when the process has package identity, and HKCU for unpackaged launches. Values other than strings are kept as XML, except booleans in package storage.",
    "proof": [
     {
      "at": "EarTrumpet/DataModel/Storage/StorageFactory.cs:9",
@@ -89,7 +90,7 @@
    "members": [
     "EarTrumpet/Diagnosis"
    ],
-   "what": "Bugsnag reporting, local diagnostics and trace capture.",
+   "what": "Bugsnag reporting when telemetry is enabled, a trace buffer of the last 2000 lines in memory and a diagnostics text file on request.",
    "proof": [
     {
      "at": "EarTrumpet/Diagnosis/ErrorReporter.cs:48",
@@ -104,7 +105,7 @@
    "members": [
     "EarTrumpet.ColorTool"
    ],
-   "what": "Separate WPF developer tool with its own main window.",
+   "what": "Separate WPF developer tool that lists and searches the system and immersive colours of Windows.",
    "proof": [
     {
      "at": "EarTrumpet.ColorTool/App.xaml:5",
@@ -119,10 +120,9 @@
    "members": [
     "EarTrumpet.Package",
     "Packaging",
-    ".chocolatey",
     "EarTrumpet.vs15.sln"
    ],
-   "what": "Desktop Bridge packages the WPF app with a startup task. Release scripts also package the unpackaged executable for Chocolatey.",
+   "what": "Desktop Bridge packages the WPF app with a startup task, for the Store and for App Installer.",
    "proof": [
     {
      "at": "EarTrumpet.Package/EarTrumpet.Package.wapproj:47",
@@ -135,11 +135,11 @@
    "name": "Windows build and distribution",
    "type": "altro",
    "members": [
-    ".github/workflows",
+    ".github/workflows/main.yml",
     ".azure-pipelines.yml",
     "GitVersion.yml"
    ],
-   "what": "Builds x86 channel artifacts and runs separate signing and publishing stages.",
+   "what": "Builds the three x86 channels (AppInstaller, Store, Chocolatey), then signs them and publishes or stages each one in a release job that pull requests skip.",
    "proof": [
     {
      "at": ".github/workflows/main.yml:34",
@@ -149,10 +149,183 @@
    "inside": "EarTrumpet"
   },
   {
+   "name": "Settings window",
+   "type": "schermata",
+   "members": [
+    "EarTrumpet/UI/Views/SettingsWindow.xaml",
+    "EarTrumpet/UI/Views/SettingsWindow.xaml.cs",
+    "EarTrumpet/UI/ViewModels/SettingsViewModel.cs"
+   ],
+   "what": "Pages for shortcuts, mouse, community and legacy options, the about page and the pages of the add-ons.",
+   "proof": [
+    {
+     "at": "EarTrumpet/App.xaml.cs:263",
+     "has": "new SettingsWindow"
+    }
+   ],
+   "inside": "Tray mixer and settings"
+  },
+  {
+   "name": "Notification area icon",
+   "type": "funzionalità",
+   "members": [
+    "EarTrumpet/UI/Helpers/ShellNotifyIcon.cs",
+    "EarTrumpet/UI/Helpers/TaskbarIconSource.cs"
+   ],
+   "what": "Draws the tray icon and its tooltip and turns clicks, middle clicks and wheel turns on it into actions.",
+   "proof": [
+    {
+     "at": "EarTrumpet/App.xaml.cs:86",
+     "has": "new ShellNotifyIcon"
+    }
+   ],
+   "inside": "Tray mixer and settings"
+  },
+  {
+   "name": "Theme manager",
+   "type": "funzionalità",
+   "members": [
+    "EarTrumpet/UI/Themes",
+    "EarTrumpet/DataModel/SystemSettings.cs"
+   ],
+   "what": "Follows the light, dark, accent and high contrast settings of Windows.",
+   "proof": [
+    {
+     "at": "EarTrumpet/App.xaml.cs:80",
+     "has": "ThemeManager"
+    }
+   ],
+   "inside": "Tray mixer and settings"
+  },
+  {
+   "name": "Global hotkeys",
+   "type": "funzionalità",
+   "members": [
+    "EarTrumpet/Interop/Helpers/HotkeyManager.cs"
+   ],
+   "what": "Registers the shortcuts with Windows and tells the app which one was pressed.",
+   "proof": [
+    {
+     "at": "EarTrumpet/Interop/Helpers/HotkeyManager.cs:57",
+     "has": "User32.RegisterHotKey"
+    }
+   ],
+   "inside": "EarTrumpet"
+  },
+  {
+   "name": "Audio app identification",
+   "type": "funzionalità",
+   "members": [
+    "EarTrumpet/DataModel/AppInformation",
+    "EarTrumpet/DataModel/ProcessWatcherService.cs"
+   ],
+   "what": "Finds the name and icon of the process behind an audio session and waits for that process to end.",
+   "proof": [
+    {
+     "at": "EarTrumpet/DataModel/AppInformation/AppInformationFactory.cs:7",
+     "has": "CreateForProcess"
+    }
+   ],
+   "inside": "EarTrumpet"
+  },
+  {
+   "name": "Add-on host",
+   "type": "funzionalità",
+   "members": [
+    "EarTrumpet/Extensibility"
+   ],
+   "what": "Loads external add-ons from the Addons folder with MEF and, in development identities only, the built-in Actions add-on.",
+   "proof": [
+    {
+     "at": "EarTrumpet/Extensibility/Hosting/AddonManager.cs:18",
+     "has": "void Load(bool shouldLoadInternalAddons"
+    }
+   ],
+   "inside": "EarTrumpet"
+  },
+  {
+   "name": "Actions add-on",
+   "type": "funzionalità",
+   "members": [
+    "EarTrumpet/Addons/EarTrumpet.Actions"
+   ],
+   "what": "Rules with triggers, conditions and audio actions. Compiled into the app, but loaded only when the package name ends with (dev) or in VSDebug builds.",
+   "proof": [
+    {
+     "at": "EarTrumpet/Addons/EarTrumpet.Actions/EarTrumpetActionsAddon.cs:114",
+     "has": "void OnTriggered"
+    }
+   ],
+   "inside": "EarTrumpet"
+  },
+  {
+   "name": "Chocolatey package",
+   "type": "altro",
+   "members": [
+    ".chocolatey"
+   ],
+   "what": "Package definition and the PowerShell scripts that Chocolatey runs to install, update and remove the unpackaged app.",
+   "proof": [
+    {
+     "at": ".chocolatey/eartrumpet.nuspec:4",
+     "has": "<id>eartrumpet</id>"
+    }
+   ],
+   "inside": "EarTrumpet"
+  },
+  {
+   "name": "README refresh jobs",
+   "type": "lavoro a orario",
+   "members": [
+    ".github/workflows/translators.yml",
+    ".github/workflows/sponsors.yml"
+   ],
+   "what": "Weekly list of translators and daily list of sponsors, both written in the README.",
+   "proof": [
+    {
+     "at": ".github/workflows/translators.yml:5",
+     "has": "cron:"
+    }
+   ],
+   "inside": "EarTrumpet"
+  },
+  {
+   "name": "Repository README",
+   "type": "entità",
+   "members": [
+    "README.md"
+   ],
+   "what": "Front page of the project with the sponsors and translators lists.",
+   "proof": [
+    {
+     "at": "README.md:54",
+     "has": "begin-translators"
+    }
+   ],
+   "inside": "EarTrumpet"
+  },
+  {
+   "name": "Interface and Store texts",
+   "type": "entità",
+   "members": [
+    "EarTrumpet/Properties",
+    "Packaging/MicrosoftStore/PDPs",
+    "crowdin.yml"
+   ],
+   "what": "English and translated texts of the app and of its Microsoft Store page.",
+   "proof": [
+    {
+     "at": "crowdin.yml:4",
+     "has": "EarTrumpet/Properties/Resources.resx"
+    }
+   ],
+   "inside": "EarTrumpet"
+  },
+  {
    "name": "Windows user",
    "type": "attore",
    "position": "external",
-   "what": "Uses the Windows mixer, tray UI and settings.",
+   "what": "Uses the tray icon, the mixer, the shortcuts and the settings.",
    "proof": [
     {
      "at": "EarTrumpet/App.xaml.cs:91",
@@ -191,7 +364,7 @@
    "name": "Windows settings store",
    "type": "filesystem",
    "position": "external",
-   "what": "Windows local settings or the per-user registry according to packaging identity.",
+   "what": "Windows local settings or the per-user registry according to packaging identity. The app also reads there the theme choices of Windows.",
    "proof": [
     {
      "at": "EarTrumpet/DataModel/Storage/StorageFactory.cs:9",
@@ -230,6 +403,272 @@
    "family": "provider",
    "role": "CI and distribution automation",
    "mode": "GitHub Actions workflow"
+  },
+  {
+   "name": "Developer",
+   "type": "attore",
+   "position": "external",
+   "what": "Runs debug builds and the development channel, where the developer menu and the Actions add-on exist.",
+   "proof": [
+    {
+     "at": "EarTrumpet/DebugHelpers.cs:28",
+     "has": "Developer options"
+    }
+   ]
+  },
+  {
+   "name": "Windows shell",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Taskbar notification area, hotkey registration and window messages of Windows (Shell32 and User32).",
+   "proof": [
+    {
+     "at": "EarTrumpet/UI/Helpers/ShellNotifyIcon.cs:133",
+     "has": "Shell_NotifyIconW"
+    }
+   ],
+   "family": "piattaforma di integrazione",
+   "role": "Tray icon, global hotkeys and system events",
+   "mode": "Win32 calls and window messages"
+  },
+  {
+   "name": "Windows Settings and Control Panel",
+   "type": "applicazione",
+   "position": "external",
+   "what": "Sound pages of Windows and the old volume mixer.",
+   "proof": [
+    {
+     "at": "EarTrumpet/Interop/Helpers/SettingsPageHelper.cs:12",
+     "has": "ms-settings:"
+    }
+   ],
+   "family": "piattaforma di integrazione",
+   "role": "Windows sound settings",
+   "mode": "Process start"
+  },
+  {
+   "name": "Default web browser",
+   "type": "applicazione",
+   "position": "external",
+   "what": "Opens the pages the app links to.",
+   "proof": [
+    {
+     "at": "EarTrumpet/Interop/Helpers/ProcessHelper.cs:13",
+     "has": "Process.Start(fileName)"
+    }
+   ],
+   "family": "piattaforma di integrazione",
+   "role": "Opens the linked pages",
+   "mode": "Process start"
+  },
+  {
+   "name": "Running Windows processes",
+   "type": "altro",
+   "position": "external",
+   "what": "Programs that play audio or that a rule of the Actions add-on watches.",
+   "proof": [
+    {
+     "at": "EarTrumpet/DataModel/ProcessWatcherService.cs:33",
+     "has": "Kernel32.OpenProcess"
+    }
+   ],
+   "family": "piattaforma di integrazione",
+   "role": "Processes that play audio or drive a rule",
+   "mode": "Process handles of Windows"
+  },
+  {
+   "name": "Add-ons folder",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Addons folder beside the executable, with one folder for each add-on and version.",
+   "proof": [
+    {
+     "at": "EarTrumpet/Extensibility/Hosting/AddonResolver.cs:28",
+     "has": "\"Addons\""
+    }
+   ]
+  },
+  {
+   "name": "User files",
+   "type": "filesystem",
+   "position": "external",
+   "what": "Diagnostics text file in the temporary folder and the .eta-xml files a person chooses.",
+   "proof": [
+    {
+     "at": "EarTrumpet/Diagnosis/LocalDataExporter.cs:30",
+     "has": "File.WriteAllText"
+    }
+   ]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Hosts the repository, its issues and the privacy page, and gives the list of sponsors.",
+   "proof": [
+    {
+     "at": "EarTrumpet/UI/ViewModels/EarTrumpetAboutPageViewModel.cs:51",
+     "has": "https://github.com/File-New-Project/EarTrumpet/issues/new/choose"
+    }
+   ],
+   "registry": "github",
+   "family": "provider",
+   "role": "Repository, project pages and sponsors list",
+   "mode": "Web pages, git push and GitHub Actions"
+  },
+  {
+   "name": "Crowdin",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Holds the translations and the list of the translators.",
+   "proof": [
+    {
+     "at": ".github/workflows/translators.yml:23",
+     "has": "api.crowdin.com"
+    }
+   ],
+   "registry": "crowdin",
+   "family": "piattaforma di integrazione",
+   "role": "Translations and translators list",
+   "mode": "REST API and repository files"
+  },
+  {
+   "name": "NuGet",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Gives the packages of the solution and the Windows SDK build tools.",
+   "proof": [
+    {
+     "at": ".github/workflows/main.yml:94",
+     "has": "nuget restore EarTrumpet.vs15.sln"
+    }
+   ],
+   "registry": "nuget",
+   "family": "provider",
+   "role": "Build packages",
+   "mode": "NuGet restore and install"
+  },
+  {
+   "name": "Azure Code Signing",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Signs the executable and the bundle of each release.",
+   "proof": [
+    {
+     "at": ".github/workflows/main.yml:308",
+     "has": "Azure.CodeSigning.Dlib.dll"
+    }
+   ],
+   "registry": "azure",
+   "family": "provider",
+   "role": "Code signing",
+   "mode": "signtool with the Azure code signing library"
+  },
+  {
+   "name": "Microsoft Partner Center",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Receives the submissions of the Microsoft Store page and package.",
+   "proof": [
+    {
+     "at": ".github/workflows/main.yml:474",
+     "has": "Complete-ApplicationSubmission"
+    }
+   ],
+   "family": "provider",
+   "role": "Microsoft Store publication",
+   "mode": "StoreBroker PowerShell module"
+  },
+  {
+   "name": "PowerShell Gallery",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Gives the StoreBroker module to the release job.",
+   "proof": [
+    {
+     "at": ".github/workflows/main.yml:460",
+     "has": "Install-Module -Name StoreBroker"
+    }
+   ],
+   "family": "provider",
+   "role": "PowerShell modules",
+   "mode": "Install-Module"
+  },
+  {
+   "name": "Staging server",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Web server that receives the signed AppInstaller and Store packages, one folder for each branch. Its address is a repository secret.",
+   "proof": [
+    {
+     "at": ".github/workflows/main.yml:441",
+     "has": "scp -B"
+    }
+   ],
+   "family": "provider",
+   "role": "Staging of the signed packages",
+   "mode": "SSH and SCP"
+  },
+  {
+   "name": "install.eartrumpet.app",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Address where App Installer reads the package manifest and the bundle of each branch.",
+   "proof": [
+    {
+     "at": ".github/workflows/main.yml:192",
+     "has": "https://install.eartrumpet.app/"
+    }
+   ],
+   "family": "provider",
+   "role": "Distribution of the side-loaded package",
+   "mode": "HTTPS"
+  },
+  {
+   "name": "eartrumpet.app",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Website of the project, with the page on the damaged font.",
+   "proof": [
+    {
+     "at": "EarTrumpet/App.xaml.cs:173",
+     "has": "https://eartrumpet.app/jmp/fixfonts"
+    }
+   ],
+   "family": "provider",
+   "role": "Help page",
+   "mode": "Web page"
+  },
+  {
+   "name": "Azure Pipelines",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Older parallel build of the AppInstaller and Store packages.",
+   "proof": [
+    {
+     "at": ".azure-pipelines.yml:36",
+     "has": "vmImage: vs2017-win2016"
+    }
+   ],
+   "registry": "azure-pipelines",
+   "family": "provider",
+   "role": "Older CI build",
+   "mode": "Azure Pipelines YAML"
+  },
+  {
+   "name": "Chocolatey",
+   "type": "servizio o API",
+   "position": "external",
+   "what": "Package manager that installs the unpackaged app.",
+   "proof": [
+    {
+     "at": "README.md:64",
+     "has": "choco install eartrumpet"
+    }
+   ],
+   "family": "provider",
+   "role": "Installation of the unpackaged app",
+   "mode": "choco client and package scripts"
   }
  ],
  "flows": [
@@ -242,8 +681,12 @@
    "nodes": [
     "Windows PC",
     "EarTrumpet desktop app",
+    "Theme manager",
     "Audio device and session control",
-    "Tray mixer and settings"
+    "Windows Core Audio",
+    "Global hotkeys",
+    "Notification area icon",
+    "Windows shell"
    ],
    "arrows": [
     {
@@ -256,6 +699,22 @@
     },
     {
      "from": "EarTrumpet desktop app",
+     "to": "EarTrumpet desktop app",
+     "kind": "trasforma",
+     "data": "A second copy finds the named mutex taken and shuts down",
+     "cite": "EarTrumpet/App.xaml.cs:74",
+     "has": "Shutdown()"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Theme manager",
+     "kind": "chiama",
+     "data": "Load the theme before any window",
+     "cite": "EarTrumpet/App.xaml.cs:80",
+     "has": ".Load()"
+    },
+    {
+     "from": "EarTrumpet desktop app",
      "to": "Audio device and session control",
      "kind": "chiama",
      "data": "Initialize playback device manager",
@@ -263,25 +722,61 @@
      "has": "WindowsAudioFactory.Create"
     },
     {
+     "from": "Windows Core Audio",
+     "to": "Audio device and session control",
+     "kind": "legge",
+     "data": "List of the active playback devices",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceManager.cs:67",
+     "has": "EnumAudioEndpoints"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "EarTrumpet desktop app",
+     "kind": "attiva",
+     "data": "The devices are loaded, or their loading failed and the app goes on without them",
+     "cite": "EarTrumpet/App.xaml.cs:83",
+     "has": "deviceManager.Loaded"
+    },
+    {
      "from": "EarTrumpet desktop app",
-     "to": "Tray mixer and settings",
+     "to": "Global hotkeys",
      "kind": "chiama",
-     "data": "Create shell notification icon and mixer",
-     "cite": "EarTrumpet/App.xaml.cs:86",
-     "has": "new ShellNotifyIcon"
+     "data": "Register the saved shortcuts",
+     "cite": "EarTrumpet/App.xaml.cs:112",
+     "has": "Settings.RegisterHotkeys()"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Notification area icon",
+     "kind": "chiama",
+     "data": "Show the tray icon with its tooltip",
+     "cite": "EarTrumpet/App.xaml.cs:119",
+     "has": "_trayIcon.IsVisible = true"
+    },
+    {
+     "from": "Notification area icon",
+     "to": "Windows shell",
+     "kind": "chiama",
+     "data": "Add the icon to the notification area, again after a restart of the shell",
+     "cite": "EarTrumpet/UI/Helpers/ShellNotifyIcon.cs:133",
+     "has": "NIM_ADD"
     }
    ],
    "entries": [
     {
      "node": "Windows PC",
      "kind": "avvio di un processo",
-     "what": "Windows launches the packaged application"
+     "what": "Windows starts the app at sign-in, or a person opens it"
     }
    ],
    "effects": [
     {
-     "node": "Tray mixer and settings",
-     "what": "Mixer flyout and notification tray initialized"
+     "node": "Notification area icon",
+     "what": "The tray icon is visible and answers to clicks"
+    },
+    {
+     "node": "EarTrumpet desktop app",
+     "what": "A second copy of the app closes at once"
     }
    ]
   },
@@ -311,6 +806,14 @@
      "to": "Audio device and session control",
      "kind": "chiama",
      "data": "Update application session volume",
+     "cite": "EarTrumpet/UI/ViewModels/AudioSessionViewModel.cs:50",
+     "has": "_stream.Volume = value/100f"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Windows Core Audio",
+     "kind": "scrive",
+     "data": "Write new session master volume, on a logarithmic scale when that option is on",
      "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:52",
      "has": "_simpleVolume.SetMasterVolume"
     },
@@ -318,9 +821,9 @@
      "from": "Audio device and session control",
      "to": "Windows Core Audio",
      "kind": "scrive",
-     "data": "Write new session master volume",
-     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:52",
-     "has": "_simpleVolume.SetMasterVolume"
+     "data": "Mute the session when its volume reaches zero",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:74",
+     "has": "_simpleVolume.SetMute"
     }
    ],
    "entries": [
@@ -354,15 +857,15 @@
      "from": "Windows user",
      "to": "Tray mixer and settings",
      "kind": "attiva",
-     "data": "Choose an output device from the mixer",
-     "cite": "EarTrumpet/UI/ViewModels/DeviceCollectionViewModel.cs:195",
-     "has": "app.MoveToDevice(device?.Id"
+     "data": "Choose an output device, or the default one, from the menu of the application",
+     "cite": "EarTrumpet/UI/ViewModels/FocusedAppItemViewModel.cs:40",
+     "has": "parent.MoveAppToDevice(app, dev)"
     },
     {
      "from": "Tray mixer and settings",
      "to": "Audio device and session control",
      "kind": "chiama",
-     "data": "Request application session movement",
+     "data": "Request application session movement, for every group of the same application",
      "cite": "EarTrumpet/UI/ViewModels/AppItemViewModel.cs:114",
      "has": "MoveToDevice(id, hide)"
     },
@@ -373,6 +876,14 @@
      "data": "Persist endpoint for an individual application",
      "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioPolicyConfigService.cs:59",
      "has": "SetPersistedDefaultAudioEndpoint"
+    },
+    {
+     "from": "Tray mixer and settings",
+     "to": "Tray mixer and settings",
+     "kind": "trasforma",
+     "data": "Show a temporary entry of the application under the new device until its session appears there",
+     "cite": "EarTrumpet/UI/ViewModels/DeviceCollectionViewModel.cs:201",
+     "has": "newDevice.AppMovingToThisDevice"
     }
    ],
    "entries": [
@@ -390,7 +901,7 @@
    ]
   },
   {
-   "name": "Packaged and unpackaged settings",
+   "name": "Read and save the settings of the app",
    "area": "dati dell'utente",
    "types": [
     "dati"
@@ -398,7 +909,8 @@
    "nodes": [
     "EarTrumpet desktop app",
     "Settings storage",
-    "Windows settings store"
+    "Windows settings store",
+    "Error reporter"
    ],
    "arrows": [
     {
@@ -410,6 +922,14 @@
      "has": "Settings = new AppSettings()"
     },
     {
+     "from": "Settings storage",
+     "to": "Settings storage",
+     "kind": "trasforma",
+     "data": "Choose package storage or the registry from the package identity",
+     "cite": "EarTrumpet/DataModel/Storage/StorageFactory.cs:9",
+     "has": "App.HasIdentity"
+    },
+    {
      "from": "Windows settings store",
      "to": "Settings storage",
      "kind": "legge",
@@ -418,12 +938,36 @@
      "has": "_appDataManager.LocalSettings.Values[key]"
     },
     {
+     "from": "Windows settings store",
+     "to": "Settings storage",
+     "kind": "legge",
+     "data": "Read unpackaged app preferences from the registry",
+     "cite": "EarTrumpet/DataModel/Storage/Internal/RegistrySettingsBag.cs:59",
+     "has": "regKey.GetValue(key)"
+    },
+    {
+     "from": "Settings storage",
+     "to": "Windows settings store",
+     "kind": "scrive",
+     "data": "Persist settings in the packaged local settings",
+     "cite": "EarTrumpet/DataModel/Storage/Internal/WindowsStorageSettingsBag.cs:82",
+     "has": "_appDataManager.LocalSettings.Values[key] = value"
+    },
+    {
      "from": "Settings storage",
      "to": "Windows settings store",
      "kind": "scrive",
      "data": "Persist settings in the unpackaged registry store",
      "cite": "EarTrumpet/DataModel/Storage/Internal/RegistrySettingsBag.cs:73",
      "has": "regKey.SetValue(key, value)"
+    },
+    {
+     "from": "Settings storage",
+     "to": "Error reporter",
+     "kind": "chiama",
+     "data": "Report a failed read of package storage and go on with the default value",
+     "cite": "EarTrumpet/DataModel/Storage/Internal/WindowsStorageSettingsBag.cs:73",
+     "has": "ErrorReporter.LogWarning(ex)"
     }
    ],
    "entries": [
@@ -441,7 +985,7 @@
    ]
   },
   {
-   "name": "Configured error reporting",
+   "name": "Report a warning to Bugsnag",
    "area": "integrazioni esterne",
    "types": [
     "operativo"
@@ -449,6 +993,7 @@
    "nodes": [
     "EarTrumpet desktop app",
     "Error reporter",
+    "Audio device and session control",
     "Bugsnag"
    ],
    "arrows": [
@@ -456,9 +1001,33 @@
      "from": "EarTrumpet desktop app",
      "to": "Error reporter",
      "kind": "chiama",
-     "data": "Initialize the Bugsnag client when telemetry is enabled",
+     "data": "Create the reporter with the saved telemetry choice",
+     "cite": "EarTrumpet/App.xaml.cs:56",
+     "has": "new ErrorReporter(Settings)"
+    },
+    {
+     "from": "Error reporter",
+     "to": "Error reporter",
+     "kind": "trasforma",
+     "data": "Create the Bugsnag client only when telemetry is enabled, which is off by default in the listed European regions",
      "cite": "EarTrumpet/Diagnosis/ErrorReporter.cs:25",
      "has": "_settings.IsTelemetryEnabled"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Error reporter",
+     "kind": "chiama",
+     "data": "Warn that the audio devices could not be loaded",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceManager.cs:83",
+     "has": "ErrorReporter.LogWarning(ex)"
+    },
+    {
+     "from": "Error reporter",
+     "to": "Error reporter",
+     "kind": "trasforma",
+     "data": "Replace the device data of the report and add the app state and settings",
+     "cite": "EarTrumpet/Diagnosis/ErrorReporter.cs:57",
+     "has": "SnapshotData.Device"
     },
     {
      "from": "Error reporter",
@@ -492,6 +1061,7 @@
    "nodes": [
     "Github Actions",
     "Windows build and distribution",
+    "NuGet",
     "EarTrumpet desktop app",
     "Desktop packaging"
    ],
@@ -500,9 +1070,41 @@
      "from": "Github Actions",
      "to": "Windows build and distribution",
      "kind": "attiva",
-     "data": "Push or pull request triggers CI",
+     "data": "Push to a listed branch or pull request to dev triggers CI",
      "cite": ".github/workflows/main.yml:3",
      "has": "push:"
+    },
+    {
+     "from": "Windows build and distribution",
+     "to": "Windows build and distribution",
+     "kind": "trasforma",
+     "data": "Compute the version from the git history",
+     "cite": ".github/workflows/main.yml:60",
+     "has": "gitversion/execute"
+    },
+    {
+     "from": "NuGet",
+     "to": "Windows build and distribution",
+     "kind": "trasferisce",
+     "data": "Restored packages of the solution",
+     "cite": ".github/workflows/main.yml:94",
+     "has": "nuget restore EarTrumpet.vs15.sln"
+    },
+    {
+     "from": "Windows build and distribution",
+     "to": "EarTrumpet desktop app",
+     "kind": "scrive",
+     "data": "Put the Bugsnag key of the repository secrets in the app configuration",
+     "cite": ".github/workflows/main.yml:100",
+     "has": "Set-Content"
+    },
+    {
+     "from": "Windows build and distribution",
+     "to": "Desktop packaging",
+     "kind": "scrive",
+     "data": "Publisher and channel name in the package manifest",
+     "cite": ".github/workflows/main.yml:110",
+     "has": "Identity.Publisher"
     },
     {
      "from": "Windows build and distribution",
@@ -513,12 +1115,36 @@
      "has": "msbuild EarTrumpet/EarTrumpet.csproj"
     },
     {
+     "from": "EarTrumpet desktop app",
+     "to": "Desktop packaging",
+     "kind": "scrive",
+     "data": "Version of the build in the package manifest",
+     "cite": "EarTrumpet/prebuild.ps1:7",
+     "has": "$xml.Save"
+    },
+    {
+     "from": "Windows build and distribution",
+     "to": "Desktop packaging",
+     "kind": "chiama",
+     "data": "Create the Store upload package",
+     "cite": ".github/workflows/main.yml:140",
+     "has": "msbuild EarTrumpet.Package/EarTrumpet.Package.wapproj"
+    },
+    {
      "from": "Windows build and distribution",
      "to": "Desktop packaging",
      "kind": "chiama",
      "data": "Create Windows package uploads and sideload bundles",
      "cite": ".github/workflows/main.yml:174",
      "has": "msbuild EarTrumpet.Package/EarTrumpet.Package.wapproj"
+    },
+    {
+     "from": "Windows build and distribution",
+     "to": "Github Actions",
+     "kind": "trasferisce",
+     "data": "Store package kept for the release job",
+     "cite": ".github/workflows/main.yml:149",
+     "has": "actions/upload-artifact"
     }
    ],
    "entries": [
@@ -531,7 +1157,2935 @@
    "effects": [
     {
      "node": "Desktop packaging",
-     "what": "Release packages staged for follow-on signing or upload"
+     "what": "Unsigned packages of the three channels kept as workflow artifacts, except on pull requests"
+    }
+   ]
+  },
+  {
+   "name": "Show the welcome dialog at the first run",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Settings storage",
+    "EarTrumpet desktop app",
+    "Tray mixer and settings",
+    "Windows user",
+    "Windows settings store"
+   ],
+   "arrows": [
+    {
+     "from": "Settings storage",
+     "to": "EarTrumpet desktop app",
+     "kind": "legge",
+     "data": "First-run mark not found",
+     "cite": "EarTrumpet/App.xaml.cs:138",
+     "has": "!Settings.HasShownFirstRun"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Settings storage",
+     "kind": "chiama",
+     "data": "Save that the welcome was shown",
+     "cite": "EarTrumpet/App.xaml.cs:145",
+     "has": "Settings.HasShownFirstRun = true"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Tray mixer and settings",
+     "kind": "chiama",
+     "data": "Open the welcome dialog",
+     "cite": "EarTrumpet/App.xaml.cs:147",
+     "has": "new WelcomeViewModel(Settings)"
+    },
+    {
+     "from": "Windows user",
+     "to": "Tray mixer and settings",
+     "kind": "attiva",
+     "data": "Allow or refuse the error reports",
+     "cite": "EarTrumpet/UI/ViewModels/WelcomeViewModel.cs:19",
+     "has": "_settings.IsTelemetryEnabled = value"
+    },
+    {
+     "from": "Tray mixer and settings",
+     "to": "Settings storage",
+     "kind": "chiama",
+     "data": "Save the telemetry choice",
+     "cite": "EarTrumpet/AppSettings.cs:160",
+     "has": "_settings.Set(\"IsTelemetryEnabled\", value)"
+    },
+    {
+     "from": "Settings storage",
+     "to": "Windows settings store",
+     "kind": "scrive",
+     "data": "Both values in the settings of the user",
+     "cite": "EarTrumpet/DataModel/Storage/Internal/WindowsStorageSettingsBag.cs:82",
+     "has": "LocalSettings.Values[key] = value"
+    }
+   ],
+   "entries": [
+    {
+     "node": "EarTrumpet desktop app",
+     "kind": "avvio di un processo",
+     "what": "First start for this user"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows settings store",
+     "what": "The first run and the telemetry choice are remembered"
+    }
+   ]
+  },
+  {
+   "name": "Open the volume flyout from the tray icon",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Windows shell",
+    "Notification area icon",
+    "EarTrumpet desktop app",
+    "Tray mixer and settings"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Windows shell",
+     "kind": "attiva",
+     "data": "Click on the tray icon",
+     "cite": "EarTrumpet/UI/Helpers/ShellNotifyIcon.cs:183",
+     "has": "WM_LBUTTONUP"
+    },
+    {
+     "from": "Windows shell",
+     "to": "Notification area icon",
+     "kind": "invia",
+     "data": "Message of the notification icon",
+     "cite": "EarTrumpet/UI/Helpers/ShellNotifyIcon.cs:160",
+     "has": "CallbackMsgWndProc(msg)"
+    },
+    {
+     "from": "Notification area icon",
+     "to": "EarTrumpet desktop app",
+     "kind": "attiva",
+     "data": "Primary action of the icon",
+     "cite": "EarTrumpet/UI/Helpers/ShellNotifyIcon.cs:190",
+     "has": "PrimaryInvoke?.Invoke"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Tray mixer and settings",
+     "kind": "chiama",
+     "data": "Open the flyout",
+     "cite": "EarTrumpet/App.xaml.cs:114",
+     "has": "_flyoutViewModel.OpenFlyout(type)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Clicks the tray icon or selects it with the keyboard"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Tray mixer and settings",
+     "what": "The flyout shows the devices and their applications"
+    }
+   ]
+  },
+  {
+   "name": "Open the mixer or the settings from the tray menu",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Notification area icon",
+    "EarTrumpet desktop app",
+    "Tray mixer and settings",
+    "Settings window"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Notification area icon",
+     "kind": "attiva",
+     "data": "Right click on the tray icon",
+     "cite": "EarTrumpet/UI/Helpers/ShellNotifyIcon.cs:203",
+     "has": "SecondaryInvoke?.Invoke"
+    },
+    {
+     "from": "Notification area icon",
+     "to": "EarTrumpet desktop app",
+     "kind": "attiva",
+     "data": "Request of the menu",
+     "cite": "EarTrumpet/App.xaml.cs:115",
+     "has": "SecondaryInvoke +="
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Tray mixer and settings",
+     "kind": "chiama",
+     "data": "Open the mixer",
+     "cite": "EarTrumpet/App.xaml.cs:231",
+     "has": "_mixerWindow.OpenOrBringToFront"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Settings window",
+     "kind": "chiama",
+     "data": "Open the settings",
+     "cite": "EarTrumpet/App.xaml.cs:232",
+     "has": "_settingsWindow.OpenOrBringToFront"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses the volume mixer or the settings in the menu of the tray icon"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Tray mixer and settings",
+     "what": "The full mixer window opens or comes to the front"
+    },
+    {
+     "node": "Settings window",
+     "what": "The settings open or come to the front"
+    }
+   ]
+  },
+  {
+   "name": "Expand or collapse the flyout",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Tray mixer and settings",
+    "Settings storage",
+    "Windows settings store"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Tray mixer and settings",
+     "kind": "attiva",
+     "data": "Expand or collapse button",
+     "cite": "EarTrumpet/UI/Views/FlyoutWindow.xaml:131",
+     "has": "{Binding ExpandCollapse}"
+    },
+    {
+     "from": "Tray mixer and settings",
+     "to": "Tray mixer and settings",
+     "kind": "trasforma",
+     "data": "Close the flyout, change its state and open it again",
+     "cite": "EarTrumpet/UI/ViewModels/FlyoutViewModel.cs:269",
+     "has": "DoExpandCollapse()"
+    },
+    {
+     "from": "Tray mixer and settings",
+     "to": "Settings storage",
+     "kind": "chiama",
+     "data": "New state of the flyout",
+     "cite": "EarTrumpet/UI/ViewModels/FlyoutViewModel.cs:195",
+     "has": "_settings.IsExpanded = IsExpanded"
+    },
+    {
+     "from": "Settings storage",
+     "to": "Windows settings store",
+     "kind": "scrive",
+     "data": "Value in package storage",
+     "cite": "EarTrumpet/DataModel/Storage/Internal/WindowsStorageSettingsBag.cs:82",
+     "has": "LocalSettings.Values[key] = value"
+    },
+    {
+     "from": "Settings storage",
+     "to": "Windows settings store",
+     "kind": "scrive",
+     "data": "Value in the registry",
+     "cite": "EarTrumpet/DataModel/Storage/Internal/RegistrySettingsBag.cs:73",
+     "has": "regKey.SetValue(key, value)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the expand button of the flyout"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Tray mixer and settings",
+     "what": "The flyout shows every device, or only the default one"
+    },
+    {
+     "node": "Windows settings store",
+     "what": "The choice is saved for the next opening"
+    }
+   ]
+  },
+  {
+   "name": "Change the volume of a device",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Tray mixer and settings",
+    "Audio device and session control",
+    "Windows Core Audio"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Tray mixer and settings",
+     "kind": "attiva",
+     "data": "New value of the device slider",
+     "cite": "EarTrumpet/UI/Views/DeviceView.xaml:124",
+     "has": "Value=\"{Binding Device.Volume, Mode=TwoWay}\""
+    },
+    {
+     "from": "Tray mixer and settings",
+     "to": "Audio device and session control",
+     "kind": "chiama",
+     "data": "Volume from 0 to 1",
+     "cite": "EarTrumpet/UI/ViewModels/AudioSessionViewModel.cs:50",
+     "has": "_stream.Volume = value/100f"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Windows Core Audio",
+     "kind": "scrive",
+     "data": "Master volume of the device",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDevice.cs:117",
+     "has": "SetMasterVolumeLevelScalar"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Windows Core Audio",
+     "kind": "scrive",
+     "data": "Mute at zero, unmute above it",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDevice.cs:142",
+     "has": "_deviceVolume.SetMute"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Moves the slider of a device"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows Core Audio",
+     "what": "The master volume of the device changes"
+    }
+   ]
+  },
+  {
+   "name": "Mute an application or a device",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Tray mixer and settings",
+    "Audio device and session control",
+    "Windows Core Audio"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Tray mixer and settings",
+     "kind": "attiva",
+     "data": "Click on the application icon",
+     "cite": "EarTrumpet/UI/Views/AppItemView.xaml:62",
+     "has": "Command=\"{Binding ToggleMute}\""
+    },
+    {
+     "from": "Windows user",
+     "to": "Tray mixer and settings",
+     "kind": "attiva",
+     "data": "Click on the device icon",
+     "cite": "EarTrumpet/UI/Views/DeviceView.xaml:62",
+     "has": "Command=\"{Binding Device.ToggleMute}\""
+    },
+    {
+     "from": "Tray mixer and settings",
+     "to": "Audio device and session control",
+     "kind": "chiama",
+     "data": "Opposite of the current mute state",
+     "cite": "EarTrumpet/UI/ViewModels/AudioSessionViewModel.cs:38",
+     "has": "_stream.IsMuted = value"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Windows Core Audio",
+     "kind": "scrive",
+     "data": "Mute state of the application session",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:74",
+     "has": "_simpleVolume.SetMute"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Windows Core Audio",
+     "kind": "scrive",
+     "data": "Mute state of the device",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDevice.cs:142",
+     "has": "_deviceVolume.SetMute"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Clicks the icon of an application or of a device"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows Core Audio",
+     "what": "The session or the device is muted or unmuted"
+    }
+   ]
+  },
+  {
+   "name": "Restore the saved output of a new audio session",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows Core Audio",
+    "Audio device and session control",
+    "Audio app identification"
+   ],
+   "arrows": [
+    {
+     "from": "Windows Core Audio",
+     "to": "Audio device and session control",
+     "kind": "invia",
+     "data": "New audio session",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSessionCollection.cs:88",
+     "has": "OnSessionCreated"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Audio app identification",
+     "kind": "chiama",
+     "data": "Name and icon of the process of the session",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:160",
+     "has": "AppInformationFactory.CreateForProcess"
+    },
+    {
+     "from": "Windows Core Audio",
+     "to": "Audio device and session control",
+     "kind": "legge",
+     "data": "Output device saved for the process",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioPolicyConfigService.cs:74",
+     "has": "GetPersistedDefaultAudioEndpoint"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Audio device and session control",
+     "kind": "trasforma",
+     "data": "Decide to move the session when it started on another device",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:318",
+     "has": "MoveToDevice(persistedDeviceId, false)"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Windows Core Audio",
+     "kind": "scrive",
+     "data": "Output device of the process",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioPolicyConfigService.cs:59",
+     "has": "SetPersistedDefaultAudioEndpoint"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Audio device and session control",
+     "kind": "trasforma",
+     "data": "After 200 ms, hide the old session unless it is still playing",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:325",
+     "has": "TimeSpan.FromMilliseconds(200)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows Core Audio",
+     "kind": "evento del sistema operativo",
+     "what": "An application opens an audio session"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows Core Audio",
+     "what": "The session moves to the device saved for its application"
+    }
+   ]
+  },
+  {
+   "name": "Change the default playback device from the tray menu",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Notification area icon",
+    "EarTrumpet desktop app",
+    "Audio device and session control",
+    "Windows Core Audio",
+    "Tray mixer and settings"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Notification area icon",
+     "kind": "attiva",
+     "data": "Open the menu with the secondary button",
+     "cite": "EarTrumpet/UI/Helpers/ShellNotifyIcon.cs:203",
+     "has": "SecondaryInvoke?.Invoke"
+    },
+    {
+     "from": "Notification area icon",
+     "to": "EarTrumpet desktop app",
+     "kind": "chiama",
+     "data": "Ask for the devices and commands of the menu",
+     "cite": "EarTrumpet/App.xaml.cs:115",
+     "has": "GetTrayContextMenuItems()"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Audio device and session control",
+     "kind": "chiama",
+     "data": "Chosen device",
+     "cite": "EarTrumpet/App.xaml.cs:188",
+     "has": "dev.MakeDefaultDevice()"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Windows Core Audio",
+     "kind": "scrive",
+     "data": "Default multimedia device",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceManager.cs:131",
+     "has": "SetDefaultEndpoint(device.Id, role)"
+    },
+    {
+     "from": "Windows Core Audio",
+     "to": "Audio device and session control",
+     "kind": "invia",
+     "data": "The default device changed",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceManager.cs:224",
+     "has": "OnDefaultDeviceChanged"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Tray mixer and settings",
+     "kind": "invia",
+     "data": "New default device",
+     "cite": "EarTrumpet/UI/ViewModels/DeviceCollectionViewModel.cs:37",
+     "has": "DefaultChanged += OnDefaultChanged"
+    },
+    {
+     "from": "Tray mixer and settings",
+     "to": "Notification area icon",
+     "kind": "attiva",
+     "data": "Tooltip and icon to refresh",
+     "cite": "EarTrumpet/UI/ViewModels/DeviceCollectionViewModel.cs:90",
+     "has": "TrayPropertyChanged.Invoke()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses a device in the menu of the tray icon"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows Core Audio",
+     "what": "Windows uses the chosen device by default"
+    },
+    {
+     "node": "Notification area icon",
+     "what": "The icon and its tooltip describe the new default device"
+    }
+   ]
+  },
+  {
+   "name": "Change the default device volume from the tray icon",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Windows shell",
+    "Notification area icon",
+    "EarTrumpet desktop app",
+    "Audio device and session control",
+    "Windows Core Audio"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Windows shell",
+     "kind": "attiva",
+     "data": "Wheel turn while the pointer is on the icon",
+     "cite": "EarTrumpet/UI/Helpers/ShellNotifyIcon.cs:167",
+     "has": "User32.WM_INPUT"
+    },
+    {
+     "from": "Windows shell",
+     "to": "Notification area icon",
+     "kind": "invia",
+     "data": "Raw mouse input",
+     "cite": "EarTrumpet/UI/Helpers/ShellNotifyIcon.cs:170",
+     "has": "InputHelper.ProcessMouseInputMessage"
+    },
+    {
+     "from": "Notification area icon",
+     "to": "EarTrumpet desktop app",
+     "kind": "attiva",
+     "data": "Direction of the wheel",
+     "cite": "EarTrumpet/UI/Helpers/ShellNotifyIcon.cs:173",
+     "has": "Scrolled?.Invoke(this, wheelDelta)"
+    },
+    {
+     "from": "Notification area icon",
+     "to": "EarTrumpet desktop app",
+     "kind": "attiva",
+     "data": "Middle click on the icon",
+     "cite": "EarTrumpet/UI/Helpers/ShellNotifyIcon.cs:197",
+     "has": "TertiaryInvoke?.Invoke"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Audio device and session control",
+     "kind": "chiama",
+     "data": "Two points up or down when the wheel option is on",
+     "cite": "EarTrumpet/App.xaml.cs:132",
+     "has": "IncrementVolume(Math.Sign(wheelDelta) * 2)"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Audio device and session control",
+     "kind": "chiama",
+     "data": "Mute or unmute after a middle click",
+     "cite": "EarTrumpet/App.xaml.cs:116",
+     "has": "ToggleMute.Execute(null)"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Windows Core Audio",
+     "kind": "scrive",
+     "data": "Master volume of the default device",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDevice.cs:117",
+     "has": "SetMasterVolumeLevelScalar"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Windows Core Audio",
+     "kind": "scrive",
+     "data": "Mute state of the default device",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDevice.cs:142",
+     "has": "_deviceVolume.SetMute"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Turns the wheel over the tray icon or presses it with the middle button"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows Core Audio",
+     "what": "The default device changes volume or mute state"
+    }
+   ]
+  },
+  {
+   "name": "Change the default volume with the wheel while the flyout is open",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Tray mixer and settings",
+    "Windows shell",
+    "Windows user",
+    "Audio device and session control",
+    "Windows Core Audio"
+   ],
+   "arrows": [
+    {
+     "from": "Tray mixer and settings",
+     "to": "Windows shell",
+     "kind": "chiama",
+     "data": "Mouse hook set while the flyout is open, only with the option on",
+     "cite": "EarTrumpet/Interop/Helpers/MouseHook.cs:40",
+     "has": "SetWindowsHookEx(WH_MOUSE_LL"
+    },
+    {
+     "from": "Windows user",
+     "to": "Windows shell",
+     "kind": "attiva",
+     "data": "Wheel turn anywhere on the screen",
+     "cite": "EarTrumpet/Interop/Helpers/MouseHook.cs:56",
+     "has": "WM_MOUSEWHEEL"
+    },
+    {
+     "from": "Windows shell",
+     "to": "Tray mixer and settings",
+     "kind": "invia",
+     "data": "Position and direction of the wheel",
+     "cite": "EarTrumpet/Interop/Helpers/MouseHook.cs:61",
+     "has": "MouseWheelEvent(this"
+    },
+    {
+     "from": "Tray mixer and settings",
+     "to": "Audio device and session control",
+     "kind": "chiama",
+     "data": "Two points up or down when the pointer is outside the flyout",
+     "cite": "EarTrumpet/UI/ViewModels/FlyoutViewModel.cs:326",
+     "has": "existing.IncrementVolume(Math.Sign(e.Delta) * 2)"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Windows Core Audio",
+     "kind": "scrive",
+     "data": "Master volume of the default device",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDevice.cs:117",
+     "has": "SetMasterVolumeLevelScalar"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Turns the wheel outside the flyout, with the global wheel option on"
+    },
+    {
+     "node": "Tray mixer and settings",
+     "kind": "controllo dell'interfaccia",
+     "what": "The flyout opens with the global wheel option on"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows Core Audio",
+     "what": "The default device moves by two points"
+    }
+   ]
+  },
+  {
+   "name": "Open a window with a global hotkey",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Windows shell",
+    "Global hotkeys",
+    "EarTrumpet desktop app",
+    "Tray mixer and settings",
+    "Settings window"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Windows shell",
+     "kind": "attiva",
+     "data": "Key combination",
+     "cite": "EarTrumpet/Interop/Helpers/HotkeyManager.cs:57",
+     "has": "User32.RegisterHotKey"
+    },
+    {
+     "from": "Windows shell",
+     "to": "Global hotkeys",
+     "kind": "invia",
+     "data": "Hotkey message",
+     "cite": "EarTrumpet/Interop/Helpers/HotkeyManager.cs:34",
+     "has": "User32.WM_HOTKEY"
+    },
+    {
+     "from": "Global hotkeys",
+     "to": "EarTrumpet desktop app",
+     "kind": "attiva",
+     "data": "Shortcut that was pressed",
+     "cite": "EarTrumpet/Interop/Helpers/HotkeyManager.cs:38",
+     "has": "KeyPressed?.Invoke(hotkey)"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Tray mixer and settings",
+     "kind": "chiama",
+     "data": "Open the flyout",
+     "cite": "EarTrumpet/App.xaml.cs:107",
+     "has": "_flyoutViewModel.OpenFlyout(InputType.Keyboard)"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Tray mixer and settings",
+     "kind": "chiama",
+     "data": "Open or close the mixer",
+     "cite": "EarTrumpet/App.xaml.cs:108",
+     "has": "_mixerWindow.OpenOrClose()"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Settings window",
+     "kind": "chiama",
+     "data": "Open the settings",
+     "cite": "EarTrumpet/App.xaml.cs:109",
+     "has": "_settingsWindow.OpenOrBringToFront()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses a saved shortcut in any program"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Tray mixer and settings",
+     "what": "The flyout, the mixer or the settings open"
+    }
+   ]
+  },
+  {
+   "name": "Change the volume of every device with a hotkey",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Windows shell",
+    "Global hotkeys",
+    "EarTrumpet desktop app",
+    "Audio device and session control",
+    "Windows Core Audio"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Windows shell",
+     "kind": "attiva",
+     "data": "Key combination",
+     "cite": "EarTrumpet/Interop/Helpers/HotkeyManager.cs:57",
+     "has": "User32.RegisterHotKey"
+    },
+    {
+     "from": "Windows shell",
+     "to": "Global hotkeys",
+     "kind": "invia",
+     "data": "Hotkey message",
+     "cite": "EarTrumpet/Interop/Helpers/HotkeyManager.cs:34",
+     "has": "User32.WM_HOTKEY"
+    },
+    {
+     "from": "Global hotkeys",
+     "to": "EarTrumpet desktop app",
+     "kind": "attiva",
+     "data": "Shortcut that was pressed",
+     "cite": "EarTrumpet/Interop/Helpers/HotkeyManager.cs:38",
+     "has": "KeyPressed?.Invoke(hotkey)"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Audio device and session control",
+     "kind": "chiama",
+     "data": "Two points up, also for the devices this shortcut had muted",
+     "cite": "EarTrumpet/App.xaml.cs:286",
+     "has": "device.IncrementVolume(2)"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Audio device and session control",
+     "kind": "chiama",
+     "data": "Two points down",
+     "cite": "EarTrumpet/App.xaml.cs:297",
+     "has": "device.Volume -= 2"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Windows Core Audio",
+     "kind": "scrive",
+     "data": "Master volume of each device",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDevice.cs:117",
+     "has": "SetMasterVolumeLevelScalar"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the shortcut for all volumes up or down"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows Core Audio",
+     "what": "Every playback device that is not muted moves by two points"
+    }
+   ]
+  },
+  {
+   "name": "Set a keyboard shortcut",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Settings window",
+    "Tray mixer and settings",
+    "Settings storage",
+    "Windows settings store",
+    "Global hotkeys",
+    "Windows shell"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Settings window",
+     "kind": "attiva",
+     "data": "New combination, with the current hotkeys paused while typing",
+     "cite": "EarTrumpet/UI/ViewModels/HotkeyViewModel.cs:123",
+     "has": "HotkeyManager.Current.Pause()"
+    },
+    {
+     "from": "Settings window",
+     "to": "Tray mixer and settings",
+     "kind": "chiama",
+     "data": "Combination that differs from the saved one",
+     "cite": "EarTrumpet/UI/ViewModels/HotkeyViewModel.cs:115",
+     "has": "_save(_hotkey)"
+    },
+    {
+     "from": "Tray mixer and settings",
+     "to": "Settings storage",
+     "kind": "chiama",
+     "data": "Save the combination",
+     "cite": "EarTrumpet/AppSettings.cs:65",
+     "has": "_settings.Set(\"Hotkey\", value)"
+    },
+    {
+     "from": "Settings storage",
+     "to": "Windows settings store",
+     "kind": "scrive",
+     "data": "Combination as XML",
+     "cite": "EarTrumpet/DataModel/Storage/Internal/RegistrySettingsBag.cs:73",
+     "has": "regKey.SetValue(key, value)"
+    },
+    {
+     "from": "Tray mixer and settings",
+     "to": "Global hotkeys",
+     "kind": "chiama",
+     "data": "Replace the registered combination",
+     "cite": "EarTrumpet/AppSettings.cs:66",
+     "has": "HotkeyManager.Current.Register(FlyoutHotkey)"
+    },
+    {
+     "from": "Global hotkeys",
+     "to": "Windows shell",
+     "kind": "chiama",
+     "data": "Register the combination with Windows",
+     "cite": "EarTrumpet/Interop/Helpers/HotkeyManager.cs:57",
+     "has": "User32.RegisterHotKey"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Types a combination on the shortcuts page"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows settings store",
+     "what": "The shortcut is saved"
+    },
+    {
+     "node": "Windows shell",
+     "what": "Windows sends the new combination to the app"
+    }
+   ]
+  },
+  {
+   "name": "Save a preference in the settings window",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Settings window",
+    "Settings storage",
+    "Windows settings store",
+    "Notification area icon"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Settings window",
+     "kind": "attiva",
+     "data": "Wheel over the tray icon",
+     "cite": "EarTrumpet/UI/ViewModels/EarTrumpetMouseSettingsPageViewModel.cs:10",
+     "has": "_settings.UseScrollWheelInTray = value"
+    },
+    {
+     "from": "Windows user",
+     "to": "Settings window",
+     "kind": "attiva",
+     "data": "Wheel anywhere while the flyout is open",
+     "cite": "EarTrumpet/UI/ViewModels/EarTrumpetMouseSettingsPageViewModel.cs:16",
+     "has": "_settings.UseGlobalMouseWheelHook = value"
+    },
+    {
+     "from": "Windows user",
+     "to": "Settings window",
+     "kind": "attiva",
+     "data": "Logarithmic volume scale",
+     "cite": "EarTrumpet/UI/ViewModels/EarTrumpetCommunitySettingsPageViewModel.cs:9",
+     "has": "_settings.UseLogarithmicVolume = value"
+    },
+    {
+     "from": "Windows user",
+     "to": "Settings window",
+     "kind": "attiva",
+     "data": "Legacy tray icon",
+     "cite": "EarTrumpet/UI/ViewModels/EarTrumpetLegacySettingsPageViewModel.cs:10",
+     "has": "_settings.UseLegacyIcon = value"
+    },
+    {
+     "from": "Windows user",
+     "to": "Settings window",
+     "kind": "attiva",
+     "data": "Telemetry choice on the about page",
+     "cite": "EarTrumpet/UI/ViewModels/EarTrumpetAboutPageViewModel.cs:20",
+     "has": "_settings.IsTelemetryEnabled = value"
+    },
+    {
+     "from": "Settings window",
+     "to": "Settings storage",
+     "kind": "chiama",
+     "data": "New value of the option",
+     "cite": "EarTrumpet/AppSettings.cs:139",
+     "has": "_settings.Set(\"UseScrollWheelInTray\", value)"
+    },
+    {
+     "from": "Settings storage",
+     "to": "Windows settings store",
+     "kind": "scrive",
+     "data": "Value in package storage or in the registry",
+     "cite": "EarTrumpet/DataModel/Storage/Internal/WindowsStorageSettingsBag.cs:82",
+     "has": "LocalSettings.Values[key] = value"
+    },
+    {
+     "from": "Settings window",
+     "to": "Notification area icon",
+     "kind": "attiva",
+     "data": "The legacy icon option changed",
+     "cite": "EarTrumpet/AppSettings.cs:126",
+     "has": "UseLegacyIconChanged?.Invoke"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Turns an option on or off"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows settings store",
+     "what": "The option is saved"
+    },
+    {
+     "node": "Notification area icon",
+     "what": "The legacy icon option redraws the tray icon"
+    }
+   ]
+  },
+  {
+   "name": "Create a diagnostics file",
+   "area": "dati dell'utente",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Windows user",
+    "Settings window",
+    "Error reporter",
+    "Audio device and session control",
+    "User files"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Settings window",
+     "kind": "attiva",
+     "data": "Request for the diagnostics",
+     "cite": "EarTrumpet/UI/ViewModels/EarTrumpetAboutPageViewModel.cs:48",
+     "has": "_openDiagnostics.Invoke()"
+    },
+    {
+     "from": "Settings window",
+     "to": "Error reporter",
+     "kind": "chiama",
+     "data": "Collect the data",
+     "cite": "EarTrumpet/App.xaml.cs:251",
+     "has": "_errorReporter.DisplayDiagnosticData()"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Error reporter",
+     "kind": "legge",
+     "data": "Devices and sessions in use",
+     "cite": "EarTrumpet/Diagnosis/LocalDataExporter.cs:26",
+     "has": "WindowsAudioFactory.Create"
+    },
+    {
+     "from": "Error reporter",
+     "to": "User files",
+     "kind": "scrive",
+     "data": "Text file in the temporary folder",
+     "cite": "EarTrumpet/Diagnosis/LocalDataExporter.cs:30",
+     "has": "File.WriteAllText"
+    },
+    {
+     "from": "Error reporter",
+     "to": "User files",
+     "kind": "attiva",
+     "data": "Open the file with its default program",
+     "cite": "EarTrumpet/Diagnosis/LocalDataExporter.cs:31",
+     "has": "ProcessHelper.StartNoThrow(fileName)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Asks for the diagnostics on the about page"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User files",
+     "what": "A text file with app, system, devices and recent log opens"
+    }
+   ]
+  },
+  {
+   "name": "Show live audio peaks",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Tray mixer and settings",
+    "Audio device and session control",
+    "Windows Core Audio"
+   ],
+   "arrows": [
+    {
+     "from": "Tray mixer and settings",
+     "to": "Tray mixer and settings",
+     "kind": "attiva",
+     "data": "Start or stop the timer with the windows",
+     "cite": "EarTrumpet/UI/ViewModels/DeviceCollectionViewModel.cs:212",
+     "has": "_isFlyoutVisible || _isFullWindowVisible"
+    },
+    {
+     "from": "Tray mixer and settings",
+     "to": "Audio device and session control",
+     "kind": "chiama",
+     "data": "Refresh the peaks of every device",
+     "cite": "EarTrumpet/UI/ViewModels/DeviceCollectionViewModel.cs:137",
+     "has": "_deviceManager.UpdatePeakValues()"
+    },
+    {
+     "from": "Windows Core Audio",
+     "to": "Audio device and session control",
+     "kind": "legge",
+     "data": "Peak values of devices and sessions",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDevice.cs:178",
+     "has": "ReadPeakValues(_meter)"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Tray mixer and settings",
+     "kind": "invia",
+     "data": "New peaks for the sliders",
+     "cite": "EarTrumpet/UI/ViewModels/DeviceCollectionViewModel.cs:143",
+     "has": "UpdatePeakValueForeground()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Tray mixer and settings",
+     "kind": "orario",
+     "what": "Timer of 30 ticks each second while the flyout or the mixer is open"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Tray mixer and settings",
+     "what": "The sliders show the current peaks"
+    }
+   ]
+  },
+  {
+   "name": "Remove an application when its process ends",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Audio device and session control",
+    "Audio app identification",
+    "Running Windows processes",
+    "Tray mixer and settings"
+   ],
+   "arrows": [
+    {
+     "from": "Audio device and session control",
+     "to": "Audio app identification",
+     "kind": "chiama",
+     "data": "Process to watch",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:160",
+     "has": "trackProcess: true"
+    },
+    {
+     "from": "Audio app identification",
+     "to": "Running Windows processes",
+     "kind": "ascolta",
+     "data": "End of any watched process, checked in turns of five seconds",
+     "cite": "EarTrumpet/DataModel/ProcessWatcherService.cs:89",
+     "has": "WaitForMultipleObjects"
+    },
+    {
+     "from": "Audio app identification",
+     "to": "Audio device and session control",
+     "kind": "attiva",
+     "data": "Process that ended",
+     "cite": "EarTrumpet/DataModel/ProcessWatcherService.cs:119",
+     "has": "act(data.processId)"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Audio device and session control",
+     "kind": "trasforma",
+     "data": "Mark the session as disconnected",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:373",
+     "has": "_isDisconnected = true"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Tray mixer and settings",
+     "kind": "invia",
+     "data": "Session state",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:376",
+     "has": "RaisePropertyChanged(nameof(State))"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Running Windows processes",
+     "kind": "evento del sistema operativo",
+     "what": "A process with an audio session ends"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Tray mixer and settings",
+     "what": "The application leaves the mixer"
+    }
+   ]
+  },
+  {
+   "name": "Follow audio changes made in Windows",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows Core Audio",
+    "Audio device and session control",
+    "Tray mixer and settings"
+   ],
+   "arrows": [
+    {
+     "from": "Windows Core Audio",
+     "to": "Audio device and session control",
+     "kind": "invia",
+     "data": "Device added or active again",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceManager.cs:178",
+     "has": "OnDeviceAdded"
+    },
+    {
+     "from": "Windows Core Audio",
+     "to": "Audio device and session control",
+     "kind": "invia",
+     "data": "Device removed, disabled or unplugged",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceManager.cs:211",
+     "has": "OnDeviceRemoved"
+    },
+    {
+     "from": "Windows Core Audio",
+     "to": "Audio device and session control",
+     "kind": "invia",
+     "data": "Volume and mute of a device",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDevice.cs:81",
+     "has": "IAudioEndpointVolumeCallback.OnNotify"
+    },
+    {
+     "from": "Windows Core Audio",
+     "to": "Audio device and session control",
+     "kind": "invia",
+     "data": "Volume and mute of a session",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:380",
+     "has": "OnSimpleVolumeChanged"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Tray mixer and settings",
+     "kind": "invia",
+     "data": "Devices to add or remove in the mixer",
+     "cite": "EarTrumpet/UI/ViewModels/DeviceCollectionViewModel.cs:38",
+     "has": "Devices.CollectionChanged += OnCollectionChanged"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Tray mixer and settings",
+     "kind": "invia",
+     "data": "Values to refresh in the mixer",
+     "cite": "EarTrumpet/UI/ViewModels/AudioSessionViewModel.cs:30",
+     "has": "RaisePropertyChanged(e.PropertyName)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows Core Audio",
+     "kind": "evento del sistema operativo",
+     "what": "A device is plugged or removed, or another program changes a volume"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Tray mixer and settings",
+     "what": "The mixer shows the same devices and volumes as Windows"
+    }
+   ]
+  },
+  {
+   "name": "Follow the Windows theme",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows shell",
+    "Theme manager",
+    "Windows settings store",
+    "Tray mixer and settings"
+   ],
+   "arrows": [
+    {
+     "from": "Windows shell",
+     "to": "Theme manager",
+     "kind": "invia",
+     "data": "Setting that changed",
+     "cite": "EarTrumpet/UI/Themes/Manager.cs:93",
+     "has": "ImmersiveColorSet"
+    },
+    {
+     "from": "Theme manager",
+     "to": "Theme manager",
+     "kind": "trasforma",
+     "data": "Wait 250 ms so that several messages give one change",
+     "cite": "EarTrumpet/UI/Themes/Manager.cs:113",
+     "has": "_themeChangeTimer.Start()"
+    },
+    {
+     "from": "Windows settings store",
+     "to": "Theme manager",
+     "kind": "legge",
+     "data": "Light theme, transparency and accent values of the user",
+     "cite": "EarTrumpet/DataModel/SystemSettings.cs:37",
+     "has": "subKey.GetValue<int>(valueName, defaultValue)"
+    },
+    {
+     "from": "Theme manager",
+     "to": "Tray mixer and settings",
+     "kind": "invia",
+     "data": "The theme changed",
+     "cite": "EarTrumpet/UI/Themes/Manager.cs:120",
+     "has": "ThemeChanged?.Invoke()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows shell",
+     "kind": "evento del sistema operativo",
+     "what": "The person changes theme, accent colour or contrast in Windows"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Tray mixer and settings",
+     "what": "The windows take the new colours"
+    }
+   ]
+  },
+  {
+   "name": "Open the Windows sound settings",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "EarTrumpet desktop app",
+    "Windows Settings and Control Panel"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "EarTrumpet desktop app",
+     "kind": "attiva",
+     "data": "Entry of the submenu",
+     "cite": "EarTrumpet/App.xaml.cs:209",
+     "has": "LegacyControlPanelHelper.Open(\"playback\")"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Windows Settings and Control Panel",
+     "kind": "attiva",
+     "data": "Page of the Settings app",
+     "cite": "EarTrumpet/Interop/Helpers/SettingsPageHelper.cs:12",
+     "has": "ms-settings:"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Windows Settings and Control Panel",
+     "kind": "attiva",
+     "data": "Page of the old sound panel",
+     "cite": "EarTrumpet/Interop/Helpers/LegacyControlPanelHelper.cs:17",
+     "has": "mmsys.cpl"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Windows Settings and Control Panel",
+     "kind": "attiva",
+     "data": "Old volume mixer",
+     "cite": "EarTrumpet/Interop/Helpers/LegacyControlPanelHelper.cs:31",
+     "has": "sndvol.exe"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses an entry of the legacy submenu of the tray icon"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows Settings and Control Panel",
+     "what": "The chosen Windows page or the old mixer opens"
+    }
+   ]
+  },
+  {
+   "name": "Open the project pages in the browser",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "Settings window",
+    "Default web browser",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Settings window",
+     "kind": "attiva",
+     "data": "Feedback link",
+     "cite": "EarTrumpet/UI/ViewModels/EarTrumpetAboutPageViewModel.cs:36",
+     "has": "OpenGitHubIssueChooser"
+    },
+    {
+     "from": "Settings window",
+     "to": "Default web browser",
+     "kind": "attiva",
+     "data": "Address of the page",
+     "cite": "EarTrumpet/UI/ViewModels/EarTrumpetAboutPageViewModel.cs:51",
+     "has": "issues/new/choose"
+    },
+    {
+     "from": "Default web browser",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Privacy policy, project or issue page",
+     "cite": "EarTrumpet/UI/ViewModels/EarTrumpetAboutPageViewModel.cs:53",
+     "has": "blob/master/PRIVACY.md"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses about, feedback or privacy policy"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "The page opens in the browser"
+    }
+   ]
+  },
+  {
+   "name": "Recover from a damaged font at startup",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "EarTrumpet desktop app",
+    "Error reporter",
+    "Windows user",
+    "Default web browser",
+    "eartrumpet.app"
+   ],
+   "arrows": [
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "EarTrumpet desktop app",
+     "kind": "trasforma",
+     "data": "Recognize the font error in the stack of the exception",
+     "cite": "EarTrumpet/App.xaml.cs:66",
+     "has": "IsCriticalFontLoadFailure(ex)"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Error reporter",
+     "kind": "chiama",
+     "data": "Warning with the exception",
+     "cite": "EarTrumpet/App.xaml.cs:68",
+     "has": "ErrorReporter.LogWarning(ex)"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Windows user",
+     "kind": "invia",
+     "data": "Message with the explanation",
+     "cite": "EarTrumpet/App.xaml.cs:165",
+     "has": "MessageBox.Show"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Default web browser",
+     "kind": "attiva",
+     "data": "Address of the instructions",
+     "cite": "EarTrumpet/App.xaml.cs:173",
+     "has": "https://eartrumpet.app/jmp/fixfonts"
+    },
+    {
+     "from": "Default web browser",
+     "to": "eartrumpet.app",
+     "kind": "chiama",
+     "data": "Page with the instructions",
+     "cite": "EarTrumpet/App.xaml.cs:173",
+     "has": "https://eartrumpet.app/jmp/fixfonts"
+    }
+   ],
+   "entries": [
+    {
+     "node": "EarTrumpet desktop app",
+     "kind": "avvio di un processo",
+     "what": "WPF cannot load a font during startup"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Default web browser",
+     "what": "The help page opens when the person accepts, then the app ends"
+    }
+   ]
+  },
+  {
+   "name": "Load the add-ons at startup",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "EarTrumpet desktop app",
+    "Add-on host",
+    "Add-ons folder",
+    "Actions add-on"
+   ],
+   "arrows": [
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Add-on host",
+     "kind": "chiama",
+     "data": "Load, with the built-in add-ons only for a development identity",
+     "cite": "EarTrumpet/App.xaml.cs:99",
+     "has": "AddonManager.Load(shouldLoadInternalAddons: HasDevIdentity)"
+    },
+    {
+     "from": "Add-ons folder",
+     "to": "Add-on host",
+     "kind": "legge",
+     "data": "Assemblies of the newest version not above the app",
+     "cite": "EarTrumpet/Extensibility/Hosting/AddonResolver.cs:63",
+     "has": "new DirectoryCatalog"
+    },
+    {
+     "from": "Add-ons folder",
+     "to": "Add-on host",
+     "kind": "legge",
+     "data": "Manifest of the add-on",
+     "cite": "EarTrumpet/Extensibility/EarTrumpetAddon.cs:27",
+     "has": "File.ReadAllText(manifestPath)"
+    },
+    {
+     "from": "Add-on host",
+     "to": "Actions add-on",
+     "kind": "attiva",
+     "data": "Built-in Actions add-on",
+     "cite": "EarTrumpet/Extensibility/Hosting/AddonManager.cs:57",
+     "has": "new EarTrumpetActionsAddon()"
+    },
+    {
+     "from": "Add-on host",
+     "to": "Add-on host",
+     "kind": "trasforma",
+     "data": "Drop an add-on that fails to initialize and go on",
+     "cite": "EarTrumpet/Extensibility/Hosting/AddonManager.cs:35",
+     "has": "Host.Addons.Remove(addon)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "EarTrumpet desktop app",
+     "kind": "avvio di un processo",
+     "what": "The audio devices are loaded"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Add-on host",
+     "what": "The add-ons give entries to the tray menu, the mixer and the settings"
+    }
+   ]
+  },
+  {
+   "name": "Quit the app from the tray menu",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Windows user",
+    "EarTrumpet desktop app",
+    "Notification area icon",
+    "Windows shell",
+    "Add-on host"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "EarTrumpet desktop app",
+     "kind": "attiva",
+     "data": "Exit entry of the menu",
+     "cite": "EarTrumpet/App.xaml.cs:233",
+     "has": "new RelayCommand(Shutdown)"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "EarTrumpet desktop app",
+     "kind": "trasforma",
+     "data": "Release the mutex that keeps a single copy",
+     "cite": "EarTrumpet/App.xaml.cs:60",
+     "has": "ReleaseExclusivity()"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Notification area icon",
+     "kind": "chiama",
+     "data": "Hide the tray icon",
+     "cite": "EarTrumpet/App.xaml.cs:87",
+     "has": "_trayIcon.IsVisible = false"
+    },
+    {
+     "from": "Notification area icon",
+     "to": "Windows shell",
+     "kind": "chiama",
+     "data": "Remove the icon from the notification area",
+     "cite": "EarTrumpet/UI/Helpers/ShellNotifyIcon.cs:148",
+     "has": "NIM_DELETE"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Add-on host",
+     "kind": "chiama",
+     "data": "Tell the add-ons that the app shuts down",
+     "cite": "EarTrumpet/App.xaml.cs:100",
+     "has": "AddonManager.Shutdown()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses exit in the menu of the tray icon"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows shell",
+     "what": "The tray icon is removed"
+    },
+    {
+     "node": "EarTrumpet desktop app",
+     "what": "The process ends and frees the named mutex"
+    }
+   ]
+  },
+  {
+   "name": "Save an audio action",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Actions add-on",
+    "Settings storage",
+    "Windows settings store"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Actions add-on",
+     "kind": "attiva",
+     "data": "Action with its triggers and conditions",
+     "cite": "EarTrumpet/Addons/EarTrumpet.Actions/ViewModel/ActionsCategoryViewModel.cs:98",
+     "has": "earTrumpetActionViewModel.GetAction()"
+    },
+    {
+     "from": "Actions add-on",
+     "to": "Settings storage",
+     "kind": "chiama",
+     "data": "All the actions of the person",
+     "cite": "EarTrumpet/Addons/EarTrumpet.Actions/EarTrumpetActionsAddon.cs:33",
+     "has": "Settings.Set(c_actionsSettingKey, value)"
+    },
+    {
+     "from": "Settings storage",
+     "to": "Windows settings store",
+     "kind": "scrive",
+     "data": "Actions as XML",
+     "cite": "EarTrumpet/DataModel/Storage/Internal/WindowsStorageSettingsBag.cs:82",
+     "has": "LocalSettings.Values[key] = value"
+    },
+    {
+     "from": "Settings storage",
+     "to": "Actions add-on",
+     "kind": "legge",
+     "data": "Saved actions, read again",
+     "cite": "EarTrumpet/Addons/EarTrumpet.Actions/EarTrumpetActionsAddon.cs:94",
+     "has": "Settings.Get(c_actionsSettingKey"
+    },
+    {
+     "from": "Actions add-on",
+     "to": "Actions add-on",
+     "kind": "trasforma",
+     "data": "Register every trigger",
+     "cite": "EarTrumpet/Addons/EarTrumpet.Actions/EarTrumpetActionsAddon.cs:95",
+     "has": "_triggerManager.Register(t)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Saves an action in the settings of a development build"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows settings store",
+     "what": "The action is stored"
+    },
+    {
+     "node": "Actions add-on",
+     "what": "Its triggers are active at once"
+    }
+   ]
+  },
+  {
+   "name": "Run an audio action when its trigger fires",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Global hotkeys",
+    "Actions add-on",
+    "Audio device and session control",
+    "Running Windows processes",
+    "Windows Core Audio",
+    "Settings storage",
+    "Add-on host",
+    "Windows settings store"
+   ],
+   "arrows": [
+    {
+     "from": "Global hotkeys",
+     "to": "Actions add-on",
+     "kind": "attiva",
+     "data": "Shortcut of an action",
+     "cite": "EarTrumpet/Addons/EarTrumpet.Actions/DataModel/Processing/TriggerManager.cs:80",
+     "has": "Triggered?.Invoke(trig)"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Actions add-on",
+     "kind": "invia",
+     "data": "Default playback device changed",
+     "cite": "EarTrumpet/Addons/EarTrumpet.Actions/DataModel/Processing/AudioTriggerManager.cs:30",
+     "has": "DefaultChanged += PlaybackDeviceManager_DefaultChanged"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Actions add-on",
+     "kind": "invia",
+     "data": "Playback device added or removed",
+     "cite": "EarTrumpet/Addons/EarTrumpet.Actions/DataModel/Processing/AudioTriggerManager.cs:28",
+     "has": "DeviceAdded +="
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Actions add-on",
+     "kind": "invia",
+     "data": "Application added or removed on a playback device",
+     "cite": "EarTrumpet/Addons/EarTrumpet.Actions/DataModel/Processing/AudioTriggerManager.cs:26",
+     "has": "AppAdded +="
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Actions add-on",
+     "kind": "invia",
+     "data": "Mute or playing state of an application changed",
+     "cite": "EarTrumpet/Addons/EarTrumpet.Actions/DataModel/Processing/AudioTriggerManager.cs:25",
+     "has": "AppPropertyChanged += OnAppPropertyChanged"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Actions add-on",
+     "kind": "invia",
+     "data": "Default recording device changed",
+     "cite": "EarTrumpet/Addons/EarTrumpet.Actions/DataModel/Processing/AudioTriggerManager.cs:34",
+     "has": "DefaultChanged += RecordingMgr_DefaultChanged"
+    },
+    {
+     "from": "Running Windows processes",
+     "to": "Actions add-on",
+     "kind": "invia",
+     "data": "End of a watched process",
+     "cite": "EarTrumpet/Addons/EarTrumpet.Actions/DataModel/ProcessWatcher.cs:85",
+     "has": "info.StopCallbacks.ForEach"
+    },
+    {
+     "from": "Add-on host",
+     "to": "Actions add-on",
+     "kind": "attiva",
+     "data": "Startup of the app",
+     "cite": "EarTrumpet/Extensibility/Hosting/AddonManager.cs:52",
+     "has": "AddonEventKind.AddonsInitialized"
+    },
+    {
+     "from": "Add-on host",
+     "to": "Actions add-on",
+     "kind": "attiva",
+     "data": "Shutdown of the app",
+     "cite": "EarTrumpet/Extensibility/Hosting/AddonManager.cs:65",
+     "has": "AddonEventKind.AppShuttingDown"
+    },
+    {
+     "from": "Actions add-on",
+     "to": "Actions add-on",
+     "kind": "trasforma",
+     "data": "Go on only when all the conditions are met",
+     "cite": "EarTrumpet/Addons/EarTrumpet.Actions/EarTrumpetActionsAddon.cs:117",
+     "has": "ConditionProcessor.IsMet(c)"
+    },
+    {
+     "from": "Actions add-on",
+     "to": "Audio device and session control",
+     "kind": "chiama",
+     "data": "New volume of an application or a device",
+     "cite": "EarTrumpet/Addons/EarTrumpet.Actions/DataModel/Processing/ActionProcessor.cs:186",
+     "has": "stream.Volume = vol"
+    },
+    {
+     "from": "Actions add-on",
+     "to": "Audio device and session control",
+     "kind": "chiama",
+     "data": "Mute, unmute or toggle an application or a device",
+     "cite": "EarTrumpet/Addons/EarTrumpet.Actions/DataModel/Processing/ActionProcessor.cs:169",
+     "has": "stream.IsMuted = true"
+    },
+    {
+     "from": "Actions add-on",
+     "to": "Audio device and session control",
+     "kind": "chiama",
+     "data": "New default device",
+     "cite": "EarTrumpet/Addons/EarTrumpet.Actions/DataModel/Processing/ActionProcessor.cs:31",
+     "has": "mgr.Default = dev"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Windows Core Audio",
+     "kind": "scrive",
+     "data": "Volume of the device",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDevice.cs:117",
+     "has": "SetMasterVolumeLevelScalar"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Windows Core Audio",
+     "kind": "scrive",
+     "data": "Mute state of the device",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDevice.cs:142",
+     "has": "_deviceVolume.SetMute"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Windows Core Audio",
+     "kind": "scrive",
+     "data": "Volume of the application",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:52",
+     "has": "_simpleVolume.SetMasterVolume"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Windows Core Audio",
+     "kind": "scrive",
+     "data": "Mute state of the application",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:74",
+     "has": "_simpleVolume.SetMute"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Windows Core Audio",
+     "kind": "scrive",
+     "data": "Default device of Windows",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceManager.cs:131",
+     "has": "SetDefaultEndpoint"
+    },
+    {
+     "from": "Actions add-on",
+     "to": "Settings storage",
+     "kind": "chiama",
+     "data": "Variable used by other actions",
+     "cite": "EarTrumpet/Addons/EarTrumpet.Actions/DataModel/LocalVariablesContainer.cs:10",
+     "has": "_settings.Set"
+    },
+    {
+     "from": "Settings storage",
+     "to": "Windows settings store",
+     "kind": "scrive",
+     "data": "Variable in the packaged local settings",
+     "cite": "EarTrumpet/DataModel/Storage/Internal/WindowsStorageSettingsBag.cs:82",
+     "has": "_appDataManager.LocalSettings.Values[key] = value"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Global hotkeys",
+     "kind": "controllo dell'interfaccia",
+     "what": "The shortcut of an action is pressed"
+    },
+    {
+     "node": "Audio device and session control",
+     "kind": "evento del sistema operativo",
+     "what": "A device or an application appears, leaves or changes"
+    },
+    {
+     "node": "Running Windows processes",
+     "kind": "evento del sistema operativo",
+     "what": "A watched process ends"
+    },
+    {
+     "node": "Add-on host",
+     "kind": "avvio di un processo",
+     "what": "The add-ons are ready at startup, or the app shuts down"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows Core Audio",
+     "what": "Volume, mute or default device set by the action"
+    },
+    {
+     "node": "Windows settings store",
+     "what": "Variable of the action saved"
+    }
+   ]
+  },
+  {
+   "name": "Run an audio action from the tray menu",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "EarTrumpet desktop app",
+    "Add-on host",
+    "Actions add-on",
+    "Developer",
+    "Audio device and session control",
+    "Windows Core Audio"
+   ],
+   "arrows": [
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Add-on host",
+     "kind": "chiama",
+     "data": "Menu entries of the add-ons",
+     "cite": "EarTrumpet/App.xaml.cs:222",
+     "has": "AddonManager.Host.TrayContextMenuItems"
+    },
+    {
+     "from": "Add-on host",
+     "to": "Actions add-on",
+     "kind": "chiama",
+     "data": "Actions with a menu trigger",
+     "cite": "EarTrumpet/Addons/EarTrumpet.Actions/EarTrumpetActionsAddon.cs:77",
+     "has": "ax is ContextMenuTrigger"
+    },
+    {
+     "from": "Developer",
+     "to": "Actions add-on",
+     "kind": "attiva",
+     "data": "Action chosen in the menu",
+     "cite": "EarTrumpet/Addons/EarTrumpet.Actions/EarTrumpetActionsAddon.cs:84",
+     "has": "TriggerAction(item)"
+    },
+    {
+     "from": "Actions add-on",
+     "to": "Actions add-on",
+     "kind": "trasforma",
+     "data": "Run each step of the action",
+     "cite": "EarTrumpet/Addons/EarTrumpet.Actions/EarTrumpetActionsAddon.cs:125",
+     "has": "ActionProcessor.Invoke(a)"
+    },
+    {
+     "from": "Actions add-on",
+     "to": "Audio device and session control",
+     "kind": "chiama",
+     "data": "New volume of an application or a device",
+     "cite": "EarTrumpet/Addons/EarTrumpet.Actions/DataModel/Processing/ActionProcessor.cs:186",
+     "has": "stream.Volume = vol"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Windows Core Audio",
+     "kind": "scrive",
+     "data": "Volume of the application",
+     "cite": "EarTrumpet/DataModel/WindowsAudio/Internal/AudioDeviceSession.cs:52",
+     "has": "_simpleVolume.SetMasterVolume"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses an action that has the menu trigger"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows Core Audio",
+     "what": "The change of the action is applied, such as a new volume, without checking its conditions"
+    }
+   ]
+  },
+  {
+   "name": "Import and export the audio actions",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "Actions add-on",
+    "User files",
+    "Settings storage"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Actions add-on",
+     "kind": "attiva",
+     "data": "File to import",
+     "cite": "EarTrumpet/Addons/EarTrumpet.Actions/ViewModel/ImportExportPageViewModel.cs:39",
+     "has": "Import(dlg.FileName)"
+    },
+    {
+     "from": "User files",
+     "to": "Actions add-on",
+     "kind": "legge",
+     "data": "Actions of the .eta-xml file, with new ids",
+     "cite": "EarTrumpet/Addons/EarTrumpet.Actions/EarTrumpetActionsAddon.cs:100",
+     "has": "File.ReadAllText(fileName)"
+    },
+    {
+     "from": "Actions add-on",
+     "to": "Settings storage",
+     "kind": "chiama",
+     "data": "Imported and existing actions together",
+     "cite": "EarTrumpet/Addons/EarTrumpet.Actions/EarTrumpetActionsAddon.cs:106",
+     "has": "Actions = imported.ToArray()"
+    },
+    {
+     "from": "Actions add-on",
+     "to": "User files",
+     "kind": "scrive",
+     "data": "Saved actions as XML text",
+     "cite": "EarTrumpet/Addons/EarTrumpet.Actions/ViewModel/ImportExportPageViewModel.cs:60",
+     "has": "File.WriteAllText"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses import or export in the settings of the add-on"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User files",
+     "what": "The exported actions are in the chosen file"
+    },
+    {
+     "node": "Settings storage",
+     "what": "The imported actions are added to the saved ones"
+    }
+   ]
+  },
+  {
+   "name": "Open the color tool from a debug build",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Developer",
+    "EarTrumpet desktop app",
+    "Color tool"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "EarTrumpet desktop app",
+     "kind": "attiva",
+     "data": "Entry of the developer menu, only in debug builds",
+     "cite": "EarTrumpet/DebugHelpers.cs:48",
+     "has": "View colors"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Color tool",
+     "kind": "attiva",
+     "data": "Start the separate executable",
+     "cite": "EarTrumpet/DebugHelpers.cs:49",
+     "has": "EarTrumpet.ColorTool.exe"
+    },
+    {
+     "from": "Color tool",
+     "to": "Color tool",
+     "kind": "trasforma",
+     "data": "List and filter the immersive colours of Windows",
+     "cite": "EarTrumpet.ColorTool/ColorViewModel.cs:64",
+     "has": "ImmersiveSystemColors.GetList()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses View colors in the developer menu"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Color tool",
+     "what": "The colour list opens in its own process"
+    }
+   ]
+  },
+  {
+   "name": "Simulate audio devices in a debug build",
+   "area": "funzioni principali",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Developer",
+    "EarTrumpet desktop app",
+    "Audio device and session control",
+    "Tray mixer and settings"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "EarTrumpet desktop app",
+     "kind": "attiva",
+     "data": "Entry of the developer menu, only in debug builds",
+     "cite": "EarTrumpet/DebugHelpers.cs:41",
+     "has": "DebugAddMockDevice"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Audio device and session control",
+     "kind": "chiama",
+     "data": "Add a device with three mock applications to the device list",
+     "cite": "EarTrumpet/DebugHelpers.cs:121",
+     "has": "addInfo.Invoke(devManager"
+    },
+    {
+     "from": "EarTrumpet desktop app",
+     "to": "Audio device and session control",
+     "kind": "chiama",
+     "data": "Tell the device list that each device was removed",
+     "cite": "EarTrumpet/DebugHelpers.cs:71",
+     "has": "OnDeviceRemoved(dev.Id)"
+    },
+    {
+     "from": "Audio device and session control",
+     "to": "Tray mixer and settings",
+     "kind": "invia",
+     "data": "Changed device list",
+     "cite": "EarTrumpet/UI/ViewModels/DeviceCollectionViewModel.cs:38",
+     "has": "_deviceManager.Devices.CollectionChanged += OnCollectionChanged"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer",
+     "kind": "controllo dell'interfaccia",
+     "what": "Chooses Add mock device or Remove all devices in the developer menu"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Tray mixer and settings",
+     "what": "The mixer shows the mock device with its applications, or no device"
+    }
+   ]
+  },
+  {
+   "name": "Publish the Microsoft Store release",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Windows build and distribution",
+    "NuGet",
+    "Azure Code Signing",
+    "Staging server",
+    "PowerShell Gallery",
+    "Microsoft Partner Center"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Windows build and distribution",
+     "kind": "attiva",
+     "data": "Release job after the build, not for pull requests",
+     "cite": ".github/workflows/main.yml:251",
+     "has": "github.event_name != 'pull_request'"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Windows build and distribution",
+     "kind": "trasferisce",
+     "data": "Artifacts of the build job",
+     "cite": ".github/workflows/main.yml:262",
+     "has": "actions/download-artifact"
+    },
+    {
+     "from": "NuGet",
+     "to": "Windows build and distribution",
+     "kind": "trasferisce",
+     "data": "Windows SDK build tools with signtool",
+     "cite": ".github/workflows/main.yml:272",
+     "has": "nuget install Microsoft.Windows.SDK.BuildTools"
+    },
+    {
+     "from": "Windows build and distribution",
+     "to": "Azure Code Signing",
+     "kind": "chiama",
+     "data": "Executable of the Store package to sign",
+     "cite": ".github/workflows/main.yml:308",
+     "has": "Azure.CodeSigning.Dlib.dll"
+    },
+    {
+     "from": "Windows build and distribution",
+     "to": "Windows build and distribution",
+     "kind": "trasforma",
+     "data": "Pack the signed executable in a new upload package",
+     "cite": ".github/workflows/main.yml:317",
+     "has": "makeappx.exe\" pack"
+    },
+    {
+     "from": "Windows build and distribution",
+     "to": "Staging server",
+     "kind": "trasferisce",
+     "data": "Signed Store package",
+     "cite": ".github/workflows/main.yml:452",
+     "has": "/var/www/html/store/$Branch"
+    },
+    {
+     "from": "PowerShell Gallery",
+     "to": "Windows build and distribution",
+     "kind": "trasferisce",
+     "data": "StoreBroker module",
+     "cite": ".github/workflows/main.yml:460",
+     "has": "Install-Module -Name StoreBroker"
+    },
+    {
+     "from": "Windows build and distribution",
+     "to": "Microsoft Partner Center",
+     "kind": "trasferisce",
+     "data": "Package, texts and images of the submission",
+     "cite": ".github/workflows/main.yml:473",
+     "has": "Update-ApplicationSubmission"
+    },
+    {
+     "from": "Windows build and distribution",
+     "to": "Microsoft Partner Center",
+     "kind": "chiama",
+     "data": "Commit the submission",
+     "cite": ".github/workflows/main.yml:474",
+     "has": "Complete-ApplicationSubmission"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A push to a listed branch ends the build of the Store channel"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Microsoft Partner Center",
+     "what": "A submission with the new package and page is sent for certification"
+    },
+    {
+     "node": "Staging server",
+     "what": "The signed package is copied to the Store folder of the branch"
+    }
+   ]
+  },
+  {
+   "name": "Stage the AppInstaller release",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Windows build and distribution",
+    "Azure Code Signing",
+    "Staging server"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Windows build and distribution",
+     "kind": "attiva",
+     "data": "Release job after the build, not for pull requests",
+     "cite": ".github/workflows/main.yml:251",
+     "has": "github.event_name != 'pull_request'"
+    },
+    {
+     "from": "Windows build and distribution",
+     "to": "Azure Code Signing",
+     "kind": "chiama",
+     "data": "Executable to sign",
+     "cite": ".github/workflows/main.yml:357",
+     "has": "Azure.CodeSigning.Dlib.dll"
+    },
+    {
+     "from": "Windows build and distribution",
+     "to": "Azure Code Signing",
+     "kind": "chiama",
+     "data": "Bundle to sign",
+     "cite": ".github/workflows/main.yml:375",
+     "has": "Azure.CodeSigning.Dlib.dll"
+    },
+    {
+     "from": "Windows build and distribution",
+     "to": "Staging server",
+     "kind": "chiama",
+     "data": "Create the folder of the branch",
+     "cite": ".github/workflows/main.yml:440",
+     "has": "mkdir -p /var/www/html/$Branch"
+    },
+    {
+     "from": "Windows build and distribution",
+     "to": "Staging server",
+     "kind": "trasferisce",
+     "data": "Signed bundle and appinstaller file",
+     "cite": ".github/workflows/main.yml:441",
+     "has": "scp -B"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A push to a listed branch ends the build of the AppInstaller channel"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Staging server",
+     "what": "The signed bundle and its appinstaller file are in the folder of the branch"
+    }
+   ]
+  },
+  {
+   "name": "Assemble the Chocolatey package",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "Windows build and distribution",
+    "Azure Code Signing",
+    "Chocolatey package"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "Windows build and distribution",
+     "kind": "attiva",
+     "data": "Release job after the build, not for pull requests",
+     "cite": ".github/workflows/main.yml:251",
+     "has": "github.event_name != 'pull_request'"
+    },
+    {
+     "from": "Windows build and distribution",
+     "to": "Azure Code Signing",
+     "kind": "chiama",
+     "data": "Loose executable to sign",
+     "cite": ".github/workflows/main.yml:389",
+     "has": "Azure.CodeSigning.Dlib.dll"
+    },
+    {
+     "from": "Windows build and distribution",
+     "to": "Chocolatey package",
+     "kind": "trasferisce",
+     "data": "Zip of the loose files",
+     "cite": ".github/workflows/main.yml:392",
+     "has": "release.zip"
+    },
+    {
+     "from": "Windows build and distribution",
+     "to": "Chocolatey package",
+     "kind": "scrive",
+     "data": "Version of the build in the package definition",
+     "cite": ".github/workflows/main.yml:403",
+     "has": "metadata.version = $Version"
+    },
+    {
+     "from": "Windows build and distribution",
+     "to": "Chocolatey package",
+     "kind": "chiama",
+     "data": "Pack the scripts and the zip",
+     "cite": ".github/workflows/main.yml:410",
+     "has": "choco pack"
+    },
+    {
+     "from": "Windows build and distribution",
+     "to": "Github Actions",
+     "kind": "trasferisce",
+     "data": "Chocolatey package kept as an artifact",
+     "cite": ".github/workflows/main.yml:414",
+     "has": "actions/upload-artifact"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A push to a listed branch ends the build of the Chocolatey channel"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Github Actions",
+     "what": "The nupkg file is a workflow artifact. No step publishes it"
+    }
+   ]
+  },
+  {
+   "name": "Install the app with Chocolatey",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Windows user",
+    "Chocolatey",
+    "Chocolatey package",
+    "Windows PC"
+   ],
+   "arrows": [
+    {
+     "from": "Windows user",
+     "to": "Chocolatey",
+     "kind": "attiva",
+     "data": "Install command",
+     "cite": "README.md:64",
+     "has": "choco install eartrumpet"
+    },
+    {
+     "from": "Chocolatey",
+     "to": "Chocolatey package",
+     "kind": "attiva",
+     "data": "Unpack the zip of the package",
+     "cite": ".chocolatey/tools/chocolateyinstall.ps1:7",
+     "has": "Install-ChocolateyZipPackage"
+    },
+    {
+     "from": "Chocolatey package",
+     "to": "Windows PC",
+     "kind": "scrive",
+     "data": "Shortcut in the Start menu",
+     "cite": ".chocolatey/tools/chocolateyinstall.ps1:12",
+     "has": "Install-ChocolateyShortcut"
+    },
+    {
+     "from": "Chocolatey package",
+     "to": "Windows PC",
+     "kind": "scrive",
+     "data": "Start at sign-in in the Run key of the user",
+     "cite": ".chocolatey/tools/chocolateyinstall.ps1:15",
+     "has": "CurrentVersion\\Run"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows user",
+     "kind": "comando",
+     "what": "Runs choco install eartrumpet"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows PC",
+     "what": "The app is unpacked, has a shortcut and starts at sign-in"
+    }
+   ]
+  },
+  {
+   "name": "Remove the app with Chocolatey",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Chocolatey",
+    "Chocolatey package",
+    "Windows PC"
+   ],
+   "arrows": [
+    {
+     "from": "Chocolatey",
+     "to": "Chocolatey package",
+     "kind": "attiva",
+     "data": "Script that runs before an upgrade or a removal",
+     "cite": ".chocolatey/tools/chocolateybeforemodify.ps1:1",
+     "has": "Get-Process -Name EarTrumpet"
+    },
+    {
+     "from": "Chocolatey package",
+     "to": "Windows PC",
+     "kind": "chiama",
+     "data": "Stop the running app",
+     "cite": ".chocolatey/tools/chocolateybeforemodify.ps1:3",
+     "has": "Stop-Process -Force"
+    },
+    {
+     "from": "Chocolatey package",
+     "to": "Windows PC",
+     "kind": "scrive",
+     "data": "Remove the shortcut of the Start menu",
+     "cite": ".chocolatey/tools/chocolateyuninstall.ps1:1",
+     "has": "Remove-Item"
+    },
+    {
+     "from": "Chocolatey package",
+     "to": "Windows PC",
+     "kind": "scrive",
+     "data": "Remove the start at sign-in from the Run key of the user",
+     "cite": ".chocolatey/tools/chocolateyuninstall.ps1:2",
+     "has": "Remove-ItemProperty"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Chocolatey",
+     "kind": "comando",
+     "what": "A person removes the package. An upgrade runs only the first script"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows PC",
+     "what": "The app is closed, and its shortcut and its start at sign-in are removed"
+    }
+   ]
+  },
+  {
+   "name": "Update the side-loaded app at launch",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Desktop packaging",
+    "Windows PC",
+    "install.eartrumpet.app"
+   ],
+   "arrows": [
+    {
+     "from": "Desktop packaging",
+     "to": "Windows PC",
+     "kind": "legge",
+     "data": "Update check asked for when the app starts",
+     "cite": "EarTrumpet.Package/EarTrumpet.Package.wapproj:31",
+     "has": "OnApplicationRun"
+    },
+    {
+     "from": "Windows PC",
+     "to": "install.eartrumpet.app",
+     "kind": "chiama",
+     "data": "Request for the manifest of the branch",
+     "cite": ".github/workflows/main.yml:192",
+     "has": "EarTrumpet.Package.appinstaller"
+    },
+    {
+     "from": "install.eartrumpet.app",
+     "to": "Windows PC",
+     "kind": "trasferisce",
+     "data": "Bundle of the new version",
+     "cite": ".github/workflows/main.yml:193",
+     "has": "MainBundle.Uri"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Windows PC",
+     "kind": "avvio di un processo",
+     "what": "The app installed from the appinstaller file starts"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Windows PC",
+     "what": "Windows installs a newer bundle when the manifest names one"
+    }
+   ]
+  },
+  {
+   "name": "Refresh the translators list each week",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "README refresh jobs",
+    "Crowdin",
+    "Repository README",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "README refresh jobs",
+     "kind": "attiva",
+     "data": "Weekly schedule",
+     "cite": ".github/workflows/translators.yml:5",
+     "has": "cron: '0 0 * * 0'"
+    },
+    {
+     "from": "Crowdin",
+     "to": "README refresh jobs",
+     "kind": "legge",
+     "data": "Members of the translation project",
+     "cite": ".github/workflows/translators.yml:23",
+     "has": "projects/407880/members"
+    },
+    {
+     "from": "README refresh jobs",
+     "to": "Repository README",
+     "kind": "scrive",
+     "data": "Avatars and names between the two marks",
+     "cite": ".github/workflows/translators.yml:39",
+     "has": "Set-Content -Path .\\README.md"
+    },
+    {
+     "from": "README refresh jobs",
+     "to": "GitHub",
+     "kind": "trasferisce",
+     "data": "Commit pushed to master",
+     "cite": ".github/workflows/translators.yml:47",
+     "has": "git push origin master"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "orario",
+     "what": "Sundays at 00:00, or by hand"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Repository README",
+     "what": "The list of translators is up to date on master"
+    }
+   ]
+  },
+  {
+   "name": "Refresh the sponsors list each day",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Github Actions",
+    "README refresh jobs",
+    "GitHub",
+    "Repository README"
+   ],
+   "arrows": [
+    {
+     "from": "Github Actions",
+     "to": "README refresh jobs",
+     "kind": "attiva",
+     "data": "Daily schedule",
+     "cite": ".github/workflows/sponsors.yml:5",
+     "has": "cron: 0 12 1-31 * *"
+    },
+    {
+     "from": "GitHub",
+     "to": "README refresh jobs",
+     "kind": "legge",
+     "data": "Sponsors of the organization",
+     "cite": ".github/workflows/sponsors.yml:14",
+     "has": "github-sponsors-readme-action"
+    },
+    {
+     "from": "README refresh jobs",
+     "to": "Repository README",
+     "kind": "scrive",
+     "data": "Avatars of the sponsors",
+     "cite": ".github/workflows/sponsors.yml:17",
+     "has": "file: 'README.md'"
+    },
+    {
+     "from": "README refresh jobs",
+     "to": "GitHub",
+     "kind": "trasferisce",
+     "data": "Working folder committed to master",
+     "cite": ".github/workflows/sponsors.yml:22",
+     "has": "github-pages-deploy-action"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "orario",
+     "what": "Every day at 12:00, or by hand"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "The README with the current sponsors is on master"
+    }
+   ]
+  },
+  {
+   "name": "Translate the interface and Store texts",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Interface and Store texts",
+    "Crowdin"
+   ],
+   "arrows": [
+    {
+     "from": "Interface and Store texts",
+     "to": "Crowdin",
+     "kind": "legge",
+     "data": "English texts of the app",
+     "cite": "crowdin.yml:4",
+     "has": "source: EarTrumpet/Properties/Resources.resx"
+    },
+    {
+     "from": "Interface and Store texts",
+     "to": "Crowdin",
+     "kind": "legge",
+     "data": "English texts of the Store page",
+     "cite": "crowdin.yml:6",
+     "has": "source: /Packaging/MicrosoftStore/PDPs/en-us/pdp.xml"
+    },
+    {
+     "from": "Crowdin",
+     "to": "Interface and Store texts",
+     "kind": "scrive",
+     "data": "Translated files of the app, one for each language",
+     "cite": "crowdin.yml:5",
+     "has": "translation: /EarTrumpet/Properties/Resources.%locale%.resx"
+    },
+    {
+     "from": "Crowdin",
+     "to": "Interface and Store texts",
+     "kind": "scrive",
+     "data": "Translated Store pages",
+     "cite": "crowdin.yml:7",
+     "has": "translation: /Packaging/MicrosoftStore/PDPs/%locale%/pdp.xml"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Crowdin",
+     "kind": "cambio di un dato",
+     "what": "Receives the English texts and their translations"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interface and Store texts",
+     "what": "The translated files enter the repository"
+    }
+   ]
+  },
+  {
+   "name": "Build with the older Azure pipeline",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Azure Pipelines",
+    "Windows build and distribution",
+    "NuGet",
+    "Desktop packaging"
+   ],
+   "arrows": [
+    {
+     "from": "Azure Pipelines",
+     "to": "Windows build and distribution",
+     "kind": "attiva",
+     "data": "Build of two channels",
+     "cite": ".azure-pipelines.yml:33",
+     "has": "job: Build"
+    },
+    {
+     "from": "NuGet",
+     "to": "Windows build and distribution",
+     "kind": "trasferisce",
+     "data": "Restored packages",
+     "cite": ".azure-pipelines.yml:82",
+     "has": "NuGetCommand@2"
+    },
+    {
+     "from": "Windows build and distribution",
+     "to": "Desktop packaging",
+     "kind": "chiama",
+     "data": "Store upload package",
+     "cite": ".azure-pipelines.yml:121",
+     "has": "EarTrumpet.Package/EarTrumpet.Package.wapproj"
+    },
+    {
+     "from": "Windows build and distribution",
+     "to": "Desktop packaging",
+     "kind": "chiama",
+     "data": "Side-loaded package",
+     "cite": ".azure-pipelines.yml:138",
+     "has": "EarTrumpet.Package/EarTrumpet.Package.wapproj"
+    },
+    {
+     "from": "Windows build and distribution",
+     "to": "Azure Pipelines",
+     "kind": "trasferisce",
+     "data": "Packages kept as artifacts",
+     "cite": ".azure-pipelines.yml:128",
+     "has": "PublishBuildArtifacts@1"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Azure Pipelines",
+     "kind": "evento del repository",
+     "what": "A push to a listed branch or a pull request to dev, if the project is still connected"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Azure Pipelines",
+     "what": "The unsigned AppInstaller and Store packages are build artifacts. Nothing is published"
     }
    ]
   }
@@ -572,6 +4126,11 @@
  ],
  "packages": [
   {
+   "path": ".",
+   "manifest": "EarTrumpet.vs15.sln",
+   "kind": "dotnet-solution"
+  },
+  {
    "path": "EarTrumpet",
    "manifest": "EarTrumpet/EarTrumpet.csproj",
    "kind": "dotnet-project"
@@ -589,12 +4148,36 @@
  ],
  "gaps": [
   {
-   "what": "Distribution credentials and linked services",
-   "why": "Release signing and publication are handled by pipeline steps. External account contents are outside the checkout."
+   "what": "Publication of the Chocolatey and winget packages",
+   "why": "The README names both installs (README.md:63-64), but the release job stops at an artifact with the nupkg file (.github/workflows/main.yml:410-417). A search of the tracked files finds no choco push and no winget manifest, so the step that publishes them is outside the checkout."
   },
   {
-   "what": "OS and UI detail",
-   "why": "Hotkeys, shell hooks, accessibility, localization and optional add-ons share the desktop process and are not separate processes or server routes."
+   "what": "Server behind install.eartrumpet.app",
+   "why": "The packages are copied to a host whose name is a repository secret (.github/workflows/main.yml:441), while the appinstaller file names install.eartrumpet.app (.github/workflows/main.yml:192). The checkout does not say that they are the same machine, so the two stay separate nodes."
+  },
+  {
+   "what": "State of the older Azure pipeline",
+   "why": ".azure-pipelines.yml covers two of the three channels, never signs and still asks for the vs2017-win2016 image. Only the Azure DevOps project can say whether it still runs."
+  },
+  {
+   "what": "Crowdin exchange",
+   "why": "crowdin.yml has only the paths of the source and translated files. How Crowdin is connected to the repository and when it writes are set in the Crowdin project."
+  },
+  {
+   "what": "Unhandled errors sent by the Bugsnag client",
+   "why": "The code calls Notify only for warnings (EarTrumpet/Diagnosis/ErrorReporter.cs:48). PRIVACY.md:7 also speaks of data sent at crash time, which would come from the default behaviour of the Bugsnag 2.2.0 package, and its source is not in the checkout. The about page can throw on purpose with Ctrl and Shift pressed (EarTrumpet/UI/ViewModels/EarTrumpetAboutPageViewModel.cs:45), and no handler of the repository catches it."
+  },
+  {
+   "what": "Process start trigger of the Actions add-on",
+   "why": "RegisterStart keeps its new entry in a local variable and never stores it (EarTrumpet/Addons/EarTrumpet.Actions/DataModel/ProcessWatcher.cs:120), while RegisterStop does (line 99). For a process that already runs, the lookup of that entry fails (line 71) and the error is only traced (line 140). By reading, a start is seen only when a stop trigger for the same process was registered before. A run on Windows can confirm it."
+  },
+  {
+   "what": "External add-ons",
+   "why": "The app loads any EarTrumpet*.dll of its Addons folder (EarTrumpet/Extensibility/Hosting/AddonResolver.cs:63). No add-on outside the built-in Actions one is in the checkout, so what they add is unknown."
+  },
+  {
+   "what": "Small interface behaviours",
+   "why": "The flows leave out the keys inside a row, the touch popups, the test beep of a slider, the saved position of the windows and the layout for right-to-left languages. They change how a command is given or shown, not its effect."
   }
  ]
 }

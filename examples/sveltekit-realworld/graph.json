@@ -104,7 +104,17 @@
         "src/lib/api.js::get",
         "src/lib/api.js::del",
         "src/lib/api.js::post",
-        "src/lib/api.js::put"
+        "src/lib/api.js::put",
+        "src/routes/+page.server.js:19",
+        "src/routes/article/[slug]/+page.server.js:9",
+        "src/routes/editor/+page.server.js:16",
+        "src/routes/editor/[slug]/+page.server.js:7",
+        "src/routes/login/+page.server.js:14",
+        "src/routes/profile/@[user]/+layout.server.js:4",
+        "src/routes/profile/@[user]/+page.server.js:20",
+        "src/routes/profile/@[user]/get_articles.js:12",
+        "src/routes/register/+page.server.js:21",
+        "src/routes/settings/+page.server.js:28"
       ],
       "note": "All page loads and form actions call this external REST API through src/lib/api.js"
     },

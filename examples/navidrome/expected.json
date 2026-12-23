@@ -183,6 +183,7 @@
     {"name": "github.com/navidrome/navidrome/plugins/pdk/go", "kind": "go-module", "root": "plugins/pdk/go", "manifest": "plugins/pdk/go/go.mod", "source_roots": ["plugins/pdk/go"], "depends_on": [], "config": {}},
     {"name": "github.com/navidrome/navidrome/tools/ctxvariant", "kind": "go-module", "root": "tools/ctxvariant", "manifest": "tools/ctxvariant/go.mod", "source_roots": ["tools/ctxvariant"], "depends_on": [], "config": {"entry_files": ["tools/ctxvariant/plugin.go"]}},
     {"name": "github.com/navidrome/navidrome/tools/sqltext", "kind": "go-module", "root": "tools/sqltext", "manifest": "tools/sqltext/go.mod", "source_roots": ["tools/sqltext"], "depends_on": [], "config": {"entry_files": ["tools/sqltext/plugin.go"]}},
+    {"name": null, "kind": "docker-project", "root": "release/wix", "manifest": "release/wix/msitools.dockerfile", "source_roots": ["release/wix"], "depends_on": ["github.com/navidrome/navidrome"], "config": {"entry_files": ["release/wix/build_msi.sh"]}},
     {"name": "crypto-ticker", "kind": "go-module", "root": "plugins/examples/crypto-ticker", "manifest": "plugins/examples/crypto-ticker/go.mod", "source_roots": ["plugins/examples/crypto-ticker"], "depends_on": ["github.com/navidrome/navidrome/plugins/pdk/go"], "config": {"entry_files": ["plugins/examples/crypto-ticker/main.go"]}},
     {"name": "minimal-plugin", "kind": "go-module", "root": "plugins/examples/minimal", "manifest": "plugins/examples/minimal/go.mod", "source_roots": ["plugins/examples/minimal"], "depends_on": ["github.com/navidrome/navidrome/plugins/pdk/go"], "config": {"entry_files": ["plugins/examples/minimal/main.go"]}},
     {"name": "wikimedia-plugin", "kind": "go-module", "root": "plugins/examples/wikimedia", "manifest": "plugins/examples/wikimedia/go.mod", "source_roots": ["plugins/examples/wikimedia"], "depends_on": ["github.com/navidrome/navidrome/plugins/pdk/go"], "config": {"entry_files": ["plugins/examples/wikimedia/main.go"]}},
@@ -287,7 +288,16 @@
     {"name": "Navidrome background images", "kind": "images", "evidence": "server/backgrounds/handler.go#L23"},
     {"name": "POEditor", "kind": "translations", "evidence": ".github/workflows/update-translations.yml#L15"},
     {"name": "Docker Hub", "kind": "registry", "evidence": ".github/workflows/pipeline.yml#L526"},
-    {"name": "GitHub Container Registry", "kind": "registry", "evidence": ".github/workflows/pipeline.yml#L490"}
+    {"name": "GitHub Container Registry", "kind": "registry", "evidence": ".github/workflows/pipeline.yml#L490"},
+    {"name": "GitHub releases", "kind": "releases", "evidence": ".github/workflows/pipeline.yml#L645"},
+    {"name": "Caddy", "kind": "proxy", "evidence": "contrib/docker-compose/docker-compose-caddy.yml#L11"},
+    {"name": "Traefik", "kind": "proxy", "evidence": "contrib/docker-compose/docker-compose-traefik.yml#L11"},
+    {"name": "Discord", "kind": "API", "evidence": "plugins/examples/discord-rich-presence-rs/src/rpc.rs#L379"},
+    {"name": "Coinbase", "kind": "API", "evidence": "plugins/examples/crypto-ticker/main.go#L21"},
+    {"name": "Wikidata", "kind": "metadata", "evidence": "plugins/examples/wikimedia/main.go#L38"},
+    {"name": "DBpedia", "kind": "metadata", "evidence": "plugins/examples/wikimedia/main.go#L39"},
+    {"name": "Wikipedia", "kind": "metadata", "evidence": "plugins/examples/wikimedia/main.go#L40"},
+    {"name": "Cover Art Archive", "kind": "metadata", "evidence": "plugins/examples/coverartarchive-py/plugin/__init__.py#L39"}
   ],
   "needs": {"container": false, "reason": ""},
   "traps": [
@@ -306,6 +316,7 @@
   "connections": [
     {"kind": "http-route", "key": "/auth/login", "provided_by": ["github.com/navidrome/navidrome"], "used_by": ["ui"], "evidence": ["server/server.go", "ui/src/authProvider.js"]},
     {"kind": "http-route", "key": "/api/*", "provided_by": ["github.com/navidrome/navidrome"], "used_by": ["ui"], "evidence": ["server/nativeapi/native_api.go", "ui/src/dataProvider/wrapperDataProvider.js", "ui/vite.config.js"]},
+    {"kind": "http-route", "key": "/rest/*", "provided_by": ["github.com/navidrome/navidrome"], "used_by": ["ui"], "evidence": ["server/subsonic/api.go", "ui/src/subsonic/index.js"]},
     {"kind": "event", "key": "/api/events", "provided_by": ["github.com/navidrome/navidrome"], "used_by": ["ui"], "evidence": ["server/events/sse.go", "ui/src/eventStream.js"]},
     {"kind": "ipc-command", "key": "Extism host functions and plugin exports", "provided_by": ["github.com/navidrome/navidrome"], "used_by": ["github.com/navidrome/navidrome/plugins/pdk/go", "nd-pdk-host"], "evidence": ["plugins/host/scheduler_gen.go", "plugins/pdk/go/host/nd_host_scheduler.go", "plugins/pdk/rust/nd-pdk-host/src/nd_host_scheduler.rs"]}
   ],

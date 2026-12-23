@@ -3,7 +3,7 @@
   "root": "zls",
   "scope": "sistema",
   "commit": "37a0d59803419dda5f97133cbc8fe6c68098386d",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "ZLS",
@@ -207,7 +207,8 @@
       "members": [
         "src/configuration.zig",
         "src/Config.zig",
-        "src/BuildAssociatedConfig.zig"
+        "src/BuildAssociatedConfig.zig",
+        "store:memory/configuration"
       ],
       "what": "Merges frontend, initialization, and workspace settings, discovers zig on PATH, queries zig env, generates cached builtin.zig, and validates filesystem paths.",
       "proof": [
@@ -293,7 +294,6 @@
         "src/analysis.zig",
         "src/ast.zig",
         "src/analyser",
-        "src/print_ast.zig",
         "src/testing.zig",
         "store:memory/intern_pool"
       ],
@@ -385,6 +385,25 @@
         {
           "at": "src/features/semantic_tokens.zig:86",
           "has": "pub fn @\"textDocument/semanticTokens/full\""
+        }
+      ]
+    },
+    {
+      "name": "Syntax tree printer",
+      "type": "altro",
+      "inside": "Language server",
+      "members": [
+        "src/print_ast.zig"
+      ],
+      "what": "Standalone Zig program, also reached as zls.testing.print_ast, that prints the syntax tree of one .zig or .zon file.",
+      "proof": [
+        {
+          "at": "src/print_ast.zig:844",
+          "has": "pub fn main("
+        },
+        {
+          "at": "src/print_ast.zig:5",
+          "has": "zig run src/print_ast.zig"
         }
       ]
     },
@@ -706,9 +725,10 @@
         "build.zig.zon:18",
         ".github/workflows/artifacts.yml:28",
         ".github/workflows/main.yml:39",
-        ".github/workflows/coverage.yml:29"
+        ".github/workflows/coverage.yml:29",
+        "flake.nix:3"
       ],
-      "what": "Hosts dependency tarballs in build.zig.zon/deps.nix, release tarballs for Wasmtime/kcov/Minisign, and the Actions API queried by the release workflow.",
+      "what": "Hosts the dependency tarballs of build.zig.zon and deps.nix, the inputs nixpkgs and zig-flake of flake.nix, the release tarballs of Wasmtime, kcov and Minisign, and the Actions API queried by the release workflow.",
       "proof": [
         {
           "at": "build.zig.zon:18",
@@ -775,6 +795,30 @@
         {
           "at": ".github/workflows/artifacts.yml:87",
           "has": "https://releases.zigtools.org/v1/zls/publish"
+        }
+      ]
+    },
+    {
+      "name": "Tracy profiler",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "optional profiler that receives the timing zones and allocations of the server",
+      "mode": "events of the TracyClient.cpp compiled into builds made with -Denable-tracy",
+      "evidence": [
+        "build.zig.zon:29",
+        "build.zig:504",
+        "src/tracy.zig:113"
+      ],
+      "what": "Separate Tracy application a contributor uses to profile a ZLS built with -Denable-tracy.",
+      "proof": [
+        {
+          "at": "src/tracy.zig:113",
+          "has": "___tracy_emit_zone_begin_callstack"
+        },
+        {
+          "at": "build.zig:504",
+          "has": "TracyClient.cpp"
         }
       ]
     }
@@ -851,6 +895,14 @@
         {
           "from": "LSP protocol dispatcher",
           "to": "LSP editor client",
+          "data": "window/showMessage with the errors of zls.json, kept until the initialize request",
+          "kind": "trasferisce",
+          "cite": "src/Server.zig:483",
+          "has": "\"window/showMessage\""
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "LSP editor client",
           "data": "server capabilities, dynamic capability registrations, and workspace/configuration request",
           "kind": "trasferisce",
           "cite": "src/Server.zig:664",
@@ -881,20 +933,20 @@
           "has": "writeFile(io, .{"
         },
         {
-          "from": "Workspace source tree",
-          "to": "Document store and workspace index",
-          "data": "recursive scan of workspace .zig source files",
-          "kind": "legge",
-          "cite": "src/DocumentStore.zig:941",
-          "has": "openDir(store.io, sub_path"
-        },
-        {
           "from": "LSP protocol dispatcher",
           "to": "Document store and workspace index",
           "data": "workspace folder URI for initial indexing",
           "kind": "chiama",
           "cite": "src/Server.zig:856",
           "has": "loadDirectoryRecursive(uri)"
+        },
+        {
+          "from": "Workspace source tree",
+          "to": "Document store and workspace index",
+          "data": "recursive scan of workspace .zig source files",
+          "kind": "legge",
+          "cite": "src/DocumentStore.zig:941",
+          "has": "openDir(store.io, sub_path"
         }
       ],
       "entries": [
@@ -1052,6 +1104,14 @@
         },
         {
           "from": "Diagnostics publisher",
+          "to": "Diagnostics publisher",
+          "data": "check inside the process with the AstGen or ZonGen of the Zig library, for .zon files, without a zig executable, or with prefer_ast_check_as_child_process off",
+          "kind": "trasforma",
+          "cite": "src/features/diagnostics.zig:306",
+          "has": "std.zig.AstGen.generate"
+        },
+        {
+          "from": "Diagnostics publisher",
           "to": "Editing assistance features",
           "data": "handle and analyser for auto-discard unused-variable diagnostics",
           "kind": "chiama",
@@ -1107,7 +1167,8 @@
         "LSP protocol dispatcher",
         "Editing assistance features",
         "Document store and workspace index",
-        "Semantic analysis engine"
+        "Semantic analysis engine",
+        "Workspace source tree"
       ],
       "arrows": [
         {
@@ -1159,6 +1220,14 @@
           "has": "analyser.store.getOrLoadHandle"
         },
         {
+          "from": "Workspace source tree",
+          "to": "Editing assistance features",
+          "data": "names of the files and folders offered inside import, embedFile, and path strings",
+          "kind": "legge",
+          "cite": "src/features/completions.zig:996",
+          "has": "openDirAbsolute(io, dir_path"
+        },
+        {
           "from": "Editing assistance features",
           "to": "LSP editor client",
           "data": "completion items with snippets or signature help information",
@@ -1208,7 +1277,7 @@
         {
           "from": "LSP editor client",
           "to": "LSP protocol dispatcher",
-          "data": "definition, declaration, typeDefinition, hover, or documentSymbol request",
+          "data": "definition, declaration, typeDefinition, or hover request",
           "kind": "chiama",
           "cite": "src/Server.zig:1478",
           "has": "features/goto.zig"
@@ -1242,13 +1311,13 @@
           "to": "Semantic analysis engine",
           "data": "imported dependency handles and declaration scopes",
           "kind": "legge",
-          "cite": "src/analysis.zig:4717",
-          "has": "handle.getDocumentScope()"
+          "cite": "src/analysis.zig:4853",
+          "has": "analyser.store.getOrLoadHandle(uri)"
         },
         {
           "from": "Navigation and lookup features",
           "to": "LSP editor client",
-          "data": "target locations, Markdown hover contents, or document symbol tree",
+          "data": "target locations or Markdown hover contents",
           "kind": "trasferisce",
           "cite": "src/Server.zig:1540",
           "has": "sendToClientResponse(request.id, result)"
@@ -1258,19 +1327,102 @@
         {
           "node": "LSP protocol dispatcher",
           "kind": "rotta",
-          "what": "RPC textDocument/definition, declaration, typeDefinition, hover, and documentSymbol"
+          "what": "RPC textDocument/definition, declaration, typeDefinition, and hover"
         }
       ],
       "effects": [
         {
           "node": "LSP editor client",
           "kind": "returned value",
-          "what": "jump target location, hover documentation, or symbol outline"
+          "what": "jump target location or hover documentation"
         }
       ]
     },
     {
-      "name": "Workspace symbol search and cross-file refactoring",
+      "name": "Workspace symbol search",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "LSP editor client",
+        "LSP protocol dispatcher",
+        "Navigation and lookup features",
+        "Document store and workspace index"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "LSP editor client",
+          "data": "text of a symbol to look for in the workspace",
+          "kind": "attiva",
+          "cite": "src/features/workspace_symbols.zig:15",
+          "has": "pub fn @\"workspace/symbol\""
+        },
+        {
+          "from": "LSP editor client",
+          "to": "LSP protocol dispatcher",
+          "data": "workspace/symbol request with the query",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1491",
+          "has": "features/workspace_symbols.zig"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Navigation and lookup features",
+          "data": "symbol query",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1491",
+          "has": "features/workspace_symbols.zig"
+        },
+        {
+          "from": "Navigation and lookup features",
+          "to": "Document store and workspace index",
+          "data": "request to build the missing trigram indexes of the workspace files",
+          "kind": "chiama",
+          "cite": "src/features/workspace_symbols.zig:29",
+          "has": "loadTrigramStores"
+        },
+        {
+          "from": "Document store and workspace index",
+          "to": "Navigation and lookup features",
+          "data": "declarations whose names match the trigrams of the query",
+          "kind": "legge",
+          "cite": "src/features/workspace_symbols.zig:39",
+          "has": "declarationsForQuery"
+        },
+        {
+          "from": "Navigation and lookup features",
+          "to": "LSP editor client",
+          "data": "matching symbols with their file and position",
+          "kind": "trasferisce",
+          "cite": "src/Server.zig:1540",
+          "has": "sendToClientResponse(request.id, result)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "LSP protocol dispatcher",
+          "kind": "rotta",
+          "what": "RPC workspace/symbol"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Document store and workspace index",
+          "kind": "state change",
+          "what": "trigram index built and kept for each workspace file"
+        },
+        {
+          "node": "LSP editor client",
+          "kind": "returned value",
+          "what": "symbol search results; an empty query gives none"
+        }
+      ]
+    },
+    {
+      "name": "Cross-file references, highlights, and rename",
       "area": "funzioni principali",
       "types": [
         "funzionale"
@@ -1287,7 +1439,7 @@
         {
           "from": "Developer",
           "to": "LSP editor client",
-          "data": "workspace symbol query, find references, highlight, or rename request",
+          "data": "find references, highlight, or rename of the symbol at the cursor",
           "kind": "attiva",
           "cite": "src/features/references.zig:18",
           "has": "pub fn @\"textDocument/rename\""
@@ -1295,7 +1447,7 @@
         {
           "from": "LSP editor client",
           "to": "LSP protocol dispatcher",
-          "data": "workspace/symbol, references, documentHighlight, prepareRename, or rename request",
+          "data": "references, documentHighlight, prepareRename, or rename request",
           "kind": "chiama",
           "cite": "src/Server.zig:1484",
           "has": "features/references.zig"
@@ -1303,18 +1455,18 @@
         {
           "from": "LSP protocol dispatcher",
           "to": "Navigation and lookup features",
-          "data": "symbol query or cursor target and replacement name",
+          "data": "cursor position and, for rename, the new name",
           "kind": "chiama",
-          "cite": "src/Server.zig:1491",
-          "has": "features/workspace_symbols.zig"
+          "cite": "src/Server.zig:1486",
+          "has": "features/references.zig"
         },
         {
           "from": "Document store and workspace index",
           "to": "Navigation and lookup features",
-          "data": "trigram symbol index and loaded workspace document handles",
+          "data": "handle and syntax tree of the document",
           "kind": "legge",
-          "cite": "src/features/workspace_symbols.zig:29",
-          "has": "loadTrigramStores"
+          "cite": "src/features/references.zig:768",
+          "has": "document_store.getHandle"
         },
         {
           "from": "Navigation and lookup features",
@@ -1325,9 +1477,17 @@
           "has": "server.initAnalyser"
         },
         {
+          "from": "Document store and workspace index",
+          "to": "Navigation and lookup features",
+          "data": "the other files where a public symbol can be used: those of its modules, or those that import it",
+          "kind": "legge",
+          "cite": "src/features/references.zig:392",
+          "has": "analyser.store.getOrLoadHandle(uri)"
+        },
+        {
           "from": "Navigation and lookup features",
           "to": "LSP editor client",
-          "data": "matching workspace symbols, reference locations, highlights, or WorkspaceEdit",
+          "data": "reference locations, highlights, or WorkspaceEdit",
           "kind": "trasferisce",
           "cite": "src/Server.zig:1540",
           "has": "sendToClientResponse(request.id, result)"
@@ -1337,19 +1497,19 @@
         {
           "node": "LSP protocol dispatcher",
           "kind": "rotta",
-          "what": "RPC workspace/symbol, textDocument/references, documentHighlight, prepareRename, and rename"
+          "what": "RPC textDocument/references, documentHighlight, prepareRename, and rename"
         }
       ],
       "effects": [
         {
           "node": "LSP editor client",
           "kind": "returned value",
-          "what": "symbol search results, reference locations, or rename edits"
+          "what": "reference locations, highlighted ranges, or rename edits"
         }
       ]
     },
     {
-      "name": "Code actions, autofix, and document formatting",
+      "name": "Document formatting",
       "area": "funzioni principali",
       "types": [
         "funzionale"
@@ -1358,16 +1518,13 @@
         "Developer",
         "LSP editor client",
         "LSP protocol dispatcher",
-        "Document store and workspace index",
-        "Editing assistance features",
-        "Diagnostics publisher",
-        "Semantic analysis engine"
+        "Document store and workspace index"
       ],
       "arrows": [
         {
           "from": "Developer",
           "to": "LSP editor client",
-          "data": "format document, invoke code action, or save file",
+          "data": "format document command or format on save",
           "kind": "attiva",
           "cite": "src/Server.zig:1233",
           "has": "fn formattingHandler("
@@ -1375,26 +1532,99 @@
         {
           "from": "LSP editor client",
           "to": "LSP protocol dispatcher",
-          "data": "formatting, codeAction, willSaveWaitUntil, or didSave message",
+          "data": "textDocument/formatting request",
           "kind": "chiama",
-          "cite": "src/Server.zig:1488",
-          "has": "features/code_actions.zig"
+          "cite": "src/Server.zig:1483",
+          "has": "formattingHandler"
         },
         {
           "from": "Document store and workspace index",
           "to": "LSP protocol dispatcher",
-          "data": "document AST rendered via Zig formatter and diffed into TextEdits",
+          "data": "syntax tree of the document, refused when it has parse errors",
           "kind": "legge",
           "cite": "src/Server.zig:1238",
           "has": "document_store.getHandle"
         },
         {
           "from": "LSP protocol dispatcher",
-          "to": "Editing assistance features",
-          "data": "code action or autofix request for document handle",
+          "to": "LSP protocol dispatcher",
+          "data": "tree rendered by the Zig formatter and compared with the source",
+          "kind": "trasforma",
+          "cite": "src/Server.zig:1242",
+          "has": "renderAlloc"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "LSP editor client",
+          "data": "text edits that turn the source into its formatted form",
+          "kind": "trasferisce",
+          "cite": "src/Server.zig:1540",
+          "has": "sendToClientResponse(request.id, result)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "LSP protocol dispatcher",
+          "kind": "rotta",
+          "what": "RPC textDocument/formatting"
+        }
+      ],
+      "effects": [
+        {
+          "node": "LSP editor client",
+          "kind": "returned value",
+          "what": "formatting edits, or none when the file is already formatted or does not parse"
+        }
+      ]
+    },
+    {
+      "name": "Code action request",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "LSP editor client",
+        "LSP protocol dispatcher",
+        "Editing assistance features",
+        "Document store and workspace index",
+        "Diagnostics publisher",
+        "Zig compiler toolchain",
+        "Semantic analysis engine"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "LSP editor client",
+          "data": "quick fix or source action asked on a diagnostic",
+          "kind": "attiva",
+          "cite": "src/features/code_actions.zig:30",
+          "has": "pub fn @\"textDocument/codeAction\""
+        },
+        {
+          "from": "LSP editor client",
+          "to": "LSP protocol dispatcher",
+          "data": "textDocument/codeAction request with the range and the wanted kinds",
           "kind": "chiama",
-          "cite": "src/Server.zig:308",
-          "has": "builder.generateCodeAction"
+          "cite": "src/Server.zig:1488",
+          "has": "features/code_actions.zig"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Editing assistance features",
+          "data": "document URI, range, and wanted kinds",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1488",
+          "has": "features/code_actions.zig"
+        },
+        {
+          "from": "Document store and workspace index",
+          "to": "Editing assistance features",
+          "data": "document handle and syntax tree",
+          "kind": "legge",
+          "cite": "src/features/code_actions.zig:35",
+          "has": "document_store.getHandle"
         },
         {
           "from": "Editing assistance features",
@@ -1405,9 +1635,17 @@
           "has": "getAstCheckDiagnostics"
         },
         {
+          "from": "Diagnostics publisher",
+          "to": "Zig compiler toolchain",
+          "data": "source code piped to zig ast-check --color off",
+          "kind": "chiama",
+          "cite": "src/features/diagnostics.zig:342",
+          "has": "\"ast-check\""
+        },
+        {
           "from": "Editing assistance features",
           "to": "Semantic analysis engine",
-          "data": "symbol context for quick-fix and source.fixAll code actions",
+          "data": "symbol context for quick-fix and source code actions",
           "kind": "chiama",
           "cite": "src/features/code_actions.zig:44",
           "has": "server.initAnalyser"
@@ -1415,15 +1653,104 @@
         {
           "from": "Editing assistance features",
           "to": "LSP editor client",
-          "data": "code actions list returned for textDocument/codeAction",
+          "data": "list of code actions with their edits",
           "kind": "trasferisce",
           "cite": "src/Server.zig:1540",
           "has": "sendToClientResponse(request.id, result)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "LSP protocol dispatcher",
+          "kind": "rotta",
+          "what": "RPC textDocument/codeAction"
+        }
+      ],
+      "effects": [
+        {
+          "node": "LSP editor client",
+          "kind": "returned value",
+          "what": "quick fixes and source actions the developer can apply"
+        }
+      ]
+    },
+    {
+      "name": "Autofix on save",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "Developer",
+        "LSP editor client",
+        "LSP protocol dispatcher",
+        "Document store and workspace index",
+        "Diagnostics publisher",
+        "Zig compiler toolchain",
+        "Editing assistance features",
+        "Semantic analysis engine"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "LSP editor client",
+          "data": "save of the file, with the force_autofix option on",
+          "kind": "attiva",
+          "cite": "src/Server.zig:280",
+          "has": "force_autofix"
+        },
+        {
+          "from": "LSP editor client",
+          "to": "LSP protocol dispatcher",
+          "data": "textDocument/willSaveWaitUntil request or textDocument/didSave notification",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1472",
+          "has": "willSaveWaitUntilHandler"
+        },
+        {
+          "from": "Document store and workspace index",
+          "to": "LSP protocol dispatcher",
+          "data": "document handle and syntax tree",
+          "kind": "legge",
+          "cite": "src/Server.zig:1171",
+          "has": "document_store.getHandle"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Diagnostics publisher",
+          "data": "ast-check error bundle query for the saved document",
+          "kind": "chiama",
+          "cite": "src/Server.zig:291",
+          "has": "getAstCheckDiagnostics"
+        },
+        {
+          "from": "Diagnostics publisher",
+          "to": "Zig compiler toolchain",
+          "data": "source code piped to zig ast-check --color off",
+          "kind": "chiama",
+          "cite": "src/features/diagnostics.zig:342",
+          "has": "\"ast-check\""
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Editing assistance features",
+          "data": "errors to turn into source.fixAll edits",
+          "kind": "chiama",
+          "cite": "src/Server.zig:308",
+          "has": "builder.generateCodeAction"
+        },
+        {
+          "from": "Editing assistance features",
+          "to": "Semantic analysis engine",
+          "data": "lookup of the unused symbols to discard",
+          "kind": "chiama",
+          "cite": "src/features/code_actions.zig:327",
+          "has": "analyser.lookupSymbolGlobal"
         },
         {
           "from": "LSP protocol dispatcher",
           "to": "LSP editor client",
-          "data": "formatted TextEdits or workspace/applyEdit autofix request",
+          "data": "workspace/applyEdit request after didSave, or the edits as the answer to willSaveWaitUntil",
           "kind": "trasferisce",
           "cite": "src/Server.zig:1179",
           "has": "\"workspace/applyEdit\""
@@ -1433,14 +1760,14 @@
         {
           "node": "LSP protocol dispatcher",
           "kind": "rotta",
-          "what": "RPC textDocument/formatting, codeAction, willSaveWaitUntil, and didSave"
+          "what": "RPC textDocument/willSaveWaitUntil or textDocument/didSave"
         }
       ],
       "effects": [
         {
           "node": "LSP editor client",
-          "kind": "returned value",
-          "what": "formatting edits, code actions, or applied autofix workspace edits"
+          "kind": "state change",
+          "what": "fix-all edits applied to the document being saved"
         }
       ]
     },
@@ -1462,7 +1789,7 @@
         {
           "from": "LSP editor client",
           "to": "LSP protocol dispatcher",
-          "data": "semanticTokens, inlayHint, foldingRange, or selectionRange request",
+          "data": "semanticTokens or inlayHint request",
           "kind": "chiama",
           "cite": "src/Server.zig:1473",
           "has": "features/semantic_tokens.zig"
@@ -1494,7 +1821,7 @@
         {
           "from": "Editing assistance features",
           "to": "LSP editor client",
-          "data": "encoded semantic tokens, inlay hints, folding ranges, or selection ranges",
+          "data": "encoded semantic tokens or inlay hints",
           "kind": "trasferisce",
           "cite": "src/Server.zig:1540",
           "has": "sendToClientResponse(request.id, result)"
@@ -1504,14 +1831,518 @@
         {
           "node": "LSP protocol dispatcher",
           "kind": "rotta",
-          "what": "RPC semanticTokens/full, semanticTokens/range, inlayHint, foldingRange, and selectionRange"
+          "what": "RPC semanticTokens/full, semanticTokens/range, and inlayHint"
         }
       ],
       "effects": [
         {
           "node": "LSP editor client",
           "kind": "returned value",
-          "what": "semantic highlighting, inline type/parameter hints, and structural ranges"
+          "what": "semantic highlighting and inline type or parameter hints"
+        }
+      ]
+    },
+    {
+      "name": "Document outline, folding, and selection ranges",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "LSP editor client",
+        "LSP protocol dispatcher",
+        "Navigation and lookup features",
+        "Editing assistance features",
+        "Document store and workspace index"
+      ],
+      "arrows": [
+        {
+          "from": "LSP editor client",
+          "to": "LSP protocol dispatcher",
+          "data": "documentSymbol, foldingRange, or selectionRange request",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1482",
+          "has": "features/document_symbol.zig"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Navigation and lookup features",
+          "data": "document URI whose outline is wanted",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1482",
+          "has": "features/document_symbol.zig"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Editing assistance features",
+          "data": "document URI and, for selection ranges, the cursor positions",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1489",
+          "has": "features/folding_range.zig"
+        },
+        {
+          "from": "Document store and workspace index",
+          "to": "Navigation and lookup features",
+          "data": "parsed syntax tree walked for the declarations",
+          "kind": "legge",
+          "cite": "src/features/document_symbol.zig:25",
+          "has": "document_store.getHandle"
+        },
+        {
+          "from": "Document store and workspace index",
+          "to": "Editing assistance features",
+          "data": "parsed syntax tree walked for blocks and enclosing nodes",
+          "kind": "legge",
+          "cite": "src/features/folding_range.zig:24",
+          "has": "document_store.getHandle"
+        },
+        {
+          "from": "Navigation and lookup features",
+          "to": "LSP editor client",
+          "data": "tree of document symbols",
+          "kind": "trasferisce",
+          "cite": "src/Server.zig:1540",
+          "has": "sendToClientResponse(request.id, result)"
+        },
+        {
+          "from": "Editing assistance features",
+          "to": "LSP editor client",
+          "data": "folding ranges or nested selection ranges",
+          "kind": "trasferisce",
+          "cite": "src/Server.zig:1540",
+          "has": "sendToClientResponse(request.id, result)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "LSP protocol dispatcher",
+          "kind": "rotta",
+          "what": "RPC textDocument/documentSymbol, foldingRange, and selectionRange"
+        }
+      ],
+      "effects": [
+        {
+          "node": "LSP editor client",
+          "kind": "returned value",
+          "what": "document outline, foldable regions, or growing selections, from the syntax tree alone"
+        }
+      ]
+    },
+    {
+      "name": "Document close and diagnostics removal",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "LSP editor client",
+        "LSP protocol dispatcher",
+        "Document store and workspace index",
+        "Diagnostics publisher"
+      ],
+      "arrows": [
+        {
+          "from": "LSP editor client",
+          "to": "LSP protocol dispatcher",
+          "data": "textDocument/didClose notification",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1511",
+          "has": "closeDocumentHandler"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Document store and workspace index",
+          "data": "removal of the handle with the editor buffer and its syntax tree",
+          "kind": "scrive",
+          "cite": "src/Server.zig:1200",
+          "has": "closeLspSyncedDocument"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Diagnostics publisher",
+          "data": "request to drop the diagnostics of the closed document",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1203",
+          "has": "clearSingleDocumentDiagnostics"
+        },
+        {
+          "from": "Diagnostics publisher",
+          "to": "LSP editor client",
+          "data": "textDocument/publishDiagnostics without the diagnostics of that document",
+          "kind": "trasferisce",
+          "cite": "src/DiagnosticsCollection.zig:286",
+          "has": "\"textDocument/publishDiagnostics\""
+        }
+      ],
+      "entries": [
+        {
+          "node": "LSP protocol dispatcher",
+          "kind": "rotta",
+          "what": "RPC textDocument/didClose"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Document store and workspace index",
+          "kind": "state change",
+          "what": "document dropped from the store; it is read from disk when something needs it again"
+        },
+        {
+          "node": "LSP editor client",
+          "kind": "shown value",
+          "what": "diagnostics of the closed document removed"
+        }
+      ]
+    },
+    {
+      "name": "Refresh of files changed on disk",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "tecnico"
+      ],
+      "nodes": [
+        "LSP editor client",
+        "LSP protocol dispatcher",
+        "Document store and workspace index",
+        "Workspace source tree"
+      ],
+      "arrows": [
+        {
+          "from": "LSP editor client",
+          "to": "LSP protocol dispatcher",
+          "data": "workspace/didChangeWatchedFiles notification for .zig and .zon files",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1512",
+          "has": "didChangeWatchedFilesHandler"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Document store and workspace index",
+          "data": "URI of each changed or deleted file",
+          "kind": "chiama",
+          "cite": "src/Server.zig:893",
+          "has": "refreshDocumentFromFileSystem"
+        },
+        {
+          "from": "Workspace source tree",
+          "to": "Document store and workspace index",
+          "data": "new content of a loaded file that is not open in the editor",
+          "kind": "legge",
+          "cite": "src/DocumentStore.zig:724",
+          "has": "readFileAllocOptions"
+        }
+      ],
+      "entries": [
+        {
+          "node": "LSP protocol dispatcher",
+          "kind": "rotta",
+          "what": "RPC workspace/didChangeWatchedFiles"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Document store and workspace index",
+          "kind": "state change",
+          "what": "loaded files parsed again or removed; files open in the editor keep the version of the buffer"
+        }
+      ]
+    },
+    {
+      "name": "Workspace folder addition and removal",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "LSP editor client",
+        "LSP protocol dispatcher",
+        "Document store and workspace index",
+        "Workspace source tree",
+        "Build system protocol client"
+      ],
+      "arrows": [
+        {
+          "from": "LSP editor client",
+          "to": "LSP protocol dispatcher",
+          "data": "workspace/didChangeWorkspaceFolders notification with the added and removed folders",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1513",
+          "has": "didChangeWorkspaceFoldersHandler"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Document store and workspace index",
+          "data": "added folder to load",
+          "kind": "chiama",
+          "cite": "src/Server.zig:856",
+          "has": "loadDirectoryRecursive(uri)"
+        },
+        {
+          "from": "Workspace source tree",
+          "to": "Document store and workspace index",
+          "data": "recursive scan of the .zig files of the added folder",
+          "kind": "legge",
+          "cite": "src/DocumentStore.zig:941",
+          "has": "openDir(store.io, sub_path"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Build system protocol client",
+          "data": "stop of Build-On-Save for a removed folder, or its start for an added one when the editor does not support workspace/configuration",
+          "kind": "chiama",
+          "cite": "src/Server.zig:765",
+          "has": "build_on_save.deinit()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "LSP protocol dispatcher",
+          "kind": "rotta",
+          "what": "RPC workspace/didChangeWorkspaceFolders"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Document store and workspace index",
+          "kind": "state change",
+          "what": "files of the added folder loaded"
+        },
+        {
+          "node": "Build system protocol client",
+          "kind": "state change",
+          "what": "Build-On-Save process of a removed folder stopped"
+        }
+      ]
+    },
+    {
+      "name": "Runtime configuration change",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale",
+        "operativo"
+      ],
+      "nodes": [
+        "LSP editor client",
+        "LSP protocol dispatcher",
+        "Configuration manager",
+        "Zig compiler toolchain",
+        "Build system protocol client",
+        "Document store and workspace index",
+        "Diagnostics publisher"
+      ],
+      "arrows": [
+        {
+          "from": "LSP editor client",
+          "to": "LSP protocol dispatcher",
+          "data": "workspace/didChangeConfiguration notification or answer to workspace/configuration",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1514",
+          "has": "didChangeConfigurationHandler"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "LSP editor client",
+          "data": "workspace/configuration request for the zls section, when the editor supports the pull model",
+          "kind": "chiama",
+          "cite": "src/Server.zig:939",
+          "has": "requestConfiguration"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Configuration manager",
+          "data": "editor settings, the provider with the highest priority",
+          "kind": "scrive",
+          "cite": "src/Server.zig:957",
+          "has": "setConfiguration(.lsp_configuration"
+        },
+        {
+          "from": "Configuration manager",
+          "to": "Zig compiler toolchain",
+          "data": "zig env of the newly configured or found executable",
+          "kind": "chiama",
+          "cite": "src/configuration.zig:175",
+          "has": "getZigEnv"
+        },
+        {
+          "from": "Configuration manager",
+          "to": "LSP protocol dispatcher",
+          "data": "options that changed and messages about invalid paths",
+          "kind": "trasferisce",
+          "cite": "src/Server.zig:962",
+          "has": "config_manager.resolveConfiguration"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Build system protocol client",
+          "data": "start, restart, or stop of Build-On-Save in every workspace folder",
+          "kind": "chiama",
+          "cite": "src/Server.zig:999",
+          "has": "refreshBuildOnSave"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Document store and workspace index",
+          "data": "reload of every build.zig when the Zig executable or library changed",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1009",
+          "has": "invalidateBuildFile"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Diagnostics publisher",
+          "data": "new diagnostics of the open documents when the Zig executable or library changed",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1021",
+          "has": "generateDiagnostics"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "LSP editor client",
+          "data": "window/showMessage warning when zig is missing or its version is not supported",
+          "kind": "trasferisce",
+          "cite": "src/Server.zig:1035",
+          "has": "zig executable could not be found"
+        }
+      ],
+      "entries": [
+        {
+          "node": "LSP protocol dispatcher",
+          "kind": "rotta",
+          "what": "RPC workspace/didChangeConfiguration, or the answer to workspace/configuration"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Configuration manager",
+          "kind": "state change",
+          "what": "resolved configuration replaced"
+        },
+        {
+          "node": "Build system protocol client",
+          "kind": "state change",
+          "what": "Build-On-Save processes follow the new options"
+        },
+        {
+          "node": "LSP editor client",
+          "kind": "shown value",
+          "what": "warnings about invalid paths, a missing zig, or an unsupported version"
+        }
+      ]
+    },
+    {
+      "name": "Server shutdown and exit",
+      "area": "funzioni principali",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "LSP editor client",
+        "LSP protocol dispatcher",
+        "CLI and process launcher"
+      ],
+      "arrows": [
+        {
+          "from": "LSP editor client",
+          "to": "LSP protocol dispatcher",
+          "data": "shutdown request, then exit notification",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1471",
+          "has": "shutdownHandler"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "LSP editor client",
+          "data": "empty answer to shutdown",
+          "kind": "trasferisce",
+          "cite": "src/Server.zig:1540",
+          "has": "sendToClientResponse(request.id, result)"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "CLI and process launcher",
+          "data": "final status: success only when exit follows shutdown",
+          "kind": "trasferisce",
+          "cite": "src/Server.zig:627",
+          "has": ".exiting_failure"
+        },
+        {
+          "from": "CLI and process launcher",
+          "to": "LSP editor client",
+          "data": "process exit code 0 or 1",
+          "kind": "trasferisce",
+          "cite": "src/main.zig:599",
+          "has": ".exiting_failure => return 1"
+        }
+      ],
+      "entries": [
+        {
+          "node": "LSP protocol dispatcher",
+          "kind": "rotta",
+          "what": "RPC shutdown and exit"
+        }
+      ],
+      "effects": [
+        {
+          "node": "CLI and process launcher",
+          "kind": "state change",
+          "what": "message loop ended and process closed"
+        },
+        {
+          "node": "LSP editor client",
+          "kind": "returned value",
+          "what": "exit code of the server"
+        }
+      ]
+    },
+    {
+      "name": "Rejection of invalid or out-of-order messages",
+      "area": "funzioni principali",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "LSP editor client",
+        "LSP protocol dispatcher"
+      ],
+      "arrows": [
+        {
+          "from": "LSP editor client",
+          "to": "LSP protocol dispatcher",
+          "data": "JSON-RPC request or notification",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1424",
+          "has": "readJsonMessage"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "LSP protocol dispatcher",
+          "data": "method checked against the lifecycle state: before initialize, during it, or after shutdown",
+          "kind": "trasforma",
+          "cite": "src/Server.zig:1619",
+          "has": "error.ServerNotInitialized"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "LSP editor client",
+          "data": "JSON-RPC error response to a failed request; failed notifications are only logged",
+          "kind": "trasferisce",
+          "cite": "src/Server.zig:1567",
+          "has": "sendToClientResponseError"
+        }
+      ],
+      "entries": [
+        {
+          "node": "LSP protocol dispatcher",
+          "kind": "messaggio",
+          "what": "a request that is out of order, has invalid parameters, or fails while it is handled"
+        }
+      ],
+      "effects": [
+        {
+          "node": "LSP editor client",
+          "kind": "returned value",
+          "what": "error code and name, while the server keeps running; a message that is not valid JSON-RPC ends the loop instead (src/Server.zig:1437)"
         }
       ]
     },
@@ -1614,6 +2445,14 @@
         },
         {
           "from": "Document store and workspace index",
+          "to": "Document store and workspace index",
+          "data": "result thrown away and build loaded again when build.zig changed while the build runner was working",
+          "kind": "trasforma",
+          "cite": "src/DocumentStore.zig:1222",
+          "has": ".running_but_already_invalidated"
+        },
+        {
+          "from": "Document store and workspace index",
           "to": "LSP editor client",
           "data": "workspace/semanticTokens/refresh and workspace/inlayHint/refresh requests",
           "kind": "chiama",
@@ -1625,7 +2464,7 @@
         {
           "node": "LSP protocol dispatcher",
           "kind": "rotta",
-          "what": "RPC textDocument/didSave on build.zig or lazy module import resolution"
+          "what": "RPC textDocument/didOpen, didChange, or didSave on build.zig, or first import resolved in a file of the project"
         }
       ],
       "effects": [
@@ -1665,10 +2504,18 @@
         {
           "from": "LSP protocol dispatcher",
           "to": "Build system protocol client",
-          "data": "workspace BuildOnSave start and manual save trigger on textDocument/didSave",
+          "data": "start of Build-On-Save for a workspace folder, with its step and arguments",
           "kind": "chiama",
           "cite": "src/Server.zig:818",
           "has": "BuildOnSave.init("
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Build system protocol client",
+          "data": "request of a new build after textDocument/didSave, used when the build runner cannot watch the files",
+          "kind": "chiama",
+          "cite": "src/Server.zig:1190",
+          "has": "sendManualWatchUpdate"
         },
         {
           "from": "Build system protocol client",
@@ -1755,10 +2602,10 @@
         {
           "from": "LSP protocol dispatcher",
           "to": "CLI and process launcher",
-          "data": "scoped std.log diagnostic events routed to logFn",
+          "data": "scoped std.log messages of the server, such as the client name, routed to logFn",
           "kind": "chiama",
-          "cite": "src/main.zig:39",
-          "has": ".logFn = logFn"
+          "cite": "src/Server.zig:465",
+          "has": "log.info(\"Client Info:"
         },
         {
           "from": "CLI and process launcher",
@@ -1780,8 +2627,8 @@
       "entries": [
         {
           "node": "LSP protocol dispatcher",
-          "kind": "avvio di un processo",
-          "what": "server runtime events logged via std.log"
+          "kind": "messaggio",
+          "what": "a client message whose handling writes a std.log message"
         }
       ],
       "effects": [
@@ -1798,7 +2645,7 @@
       ]
     },
     {
-      "name": "Configuration and builtin metadata code generation",
+      "name": "Regeneration of the configuration sources",
       "area": "esercizio",
       "types": [
         "devops"
@@ -1807,14 +2654,13 @@
         "Developer",
         "Build and packaging definitions",
         "Configuration and metadata generator",
-        "Configuration manager",
-        "Semantic analysis engine"
+        "Configuration manager"
       ],
       "arrows": [
         {
           "from": "Developer",
           "to": "Build and packaging definitions",
-          "data": "zig build or zig build gen command",
+          "data": "zig build gen, or zig build config-gen with its own arguments, after an edit of src/tools/config.json",
           "kind": "attiva",
           "cite": "build.zig:114",
           "has": "b.step(\"gen\""
@@ -1822,9 +2668,9 @@
         {
           "from": "Build and packaging definitions",
           "to": "Configuration and metadata generator",
-          "data": "zls_gen execution over src/tools/config.json and src/tools/langref.html.in",
+          "data": "zls_gen run with --generate-config and --generate-schema",
           "kind": "chiama",
-          "cite": "build.zig:100",
+          "cite": "build.zig:119",
           "has": "b.addRunArtifact(gen_exe)"
         },
         {
@@ -1837,18 +2683,26 @@
         },
         {
           "from": "Configuration and metadata generator",
-          "to": "Semantic analysis engine",
-          "data": "generated build-time version_data.zig builtin documentation module",
-          "kind": "scrive",
-          "cite": "build.zig:108",
-          "has": "\"version_data.zig\""
+          "to": "Configuration and metadata generator",
+          "data": "options of config.json turned into schema.json, the JSON schema of zls.json",
+          "kind": "trasforma",
+          "cite": "src/tools/config_gen.zig:189",
+          "has": "createFile(io, path"
+        },
+        {
+          "from": "Configuration and metadata generator",
+          "to": "Developer",
+          "data": "VS Code configuration properties written to the path given with --generate-vscode-config",
+          "kind": "trasferisce",
+          "cite": "src/tools/config_gen.zig:235",
+          "has": "createFile(io, path"
         }
       ],
       "entries": [
         {
           "node": "Build and packaging definitions",
           "kind": "comando",
-          "what": "zig build and zig build gen steps"
+          "what": "zig build gen or zig build config-gen"
         }
       ],
       "effects": [
@@ -1858,9 +2712,85 @@
           "what": "src/Config.zig and schema.json synchronized with src/tools/config.json"
         },
         {
+          "node": "Developer",
+          "kind": "returned value",
+          "what": "VS Code configuration properties to copy into vscode-zig"
+        }
+      ]
+    },
+    {
+      "name": "Build of the language server from source",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Build and packaging definitions",
+        "GitHub",
+        "Configuration and metadata generator",
+        "Semantic analysis engine",
+        "CLI and process launcher"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Build and packaging definitions",
+          "data": "zig build command",
+          "kind": "attiva",
+          "cite": "CONTRIBUTING.md:13",
+          "has": "`zig build`"
+        },
+        {
+          "from": "GitHub",
+          "to": "Build and packaging definitions",
+          "data": "archives of known-folders, diffz, and lsp-kit, pinned by hash",
+          "kind": "legge",
+          "cite": "build.zig.zon:18",
+          "has": "https://github.com/ziglibs/known-folders"
+        },
+        {
+          "from": "Build and packaging definitions",
+          "to": "Configuration and metadata generator",
+          "data": "zls_gen run over src/tools/langref.html.in",
+          "kind": "chiama",
+          "cite": "build.zig:100",
+          "has": "b.addRunArtifact(gen_exe)"
+        },
+        {
+          "from": "Configuration and metadata generator",
+          "to": "Semantic analysis engine",
+          "data": "generated version_data.zig with the documentation and signatures of the Zig builtins",
+          "kind": "scrive",
+          "cite": "build.zig:108",
+          "has": "\"version_data.zig\""
+        },
+        {
+          "from": "Build and packaging definitions",
+          "to": "CLI and process launcher",
+          "data": "zls executable installed in zig-out/bin",
+          "kind": "scrive",
+          "cite": "build.zig:217",
+          "has": "b.installArtifact(exe)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Build and packaging definitions",
+          "kind": "comando",
+          "what": "zig build"
+        }
+      ],
+      "effects": [
+        {
           "node": "Semantic analysis engine",
           "kind": "state change",
-          "what": "version_data.zig compiled into ZLS module"
+          "what": "builtin reference compiled into the server"
+        },
+        {
+          "node": "CLI and process launcher",
+          "kind": "state change",
+          "what": "zls executable ready to be started by an editor"
         }
       ]
     },
@@ -2033,10 +2963,18 @@
         {
           "from": "GitHub",
           "to": "Release workflow",
-          "data": "latest successful workflow run commit SHA and Minisign release archive",
+          "data": "commit of the last successful run of this workflow, and Minisign release archive",
           "kind": "legge",
           "cite": ".github/workflows/artifacts.yml:28",
           "has": "https://api.github.com"
+        },
+        {
+          "from": "Release workflow",
+          "to": "Release workflow",
+          "data": "scheduled run that skips every later step when HEAD has a tag or is the last published commit",
+          "kind": "trasforma",
+          "cite": ".github/workflows/artifacts.yml:38",
+          "has": "$LAST_SUCCESS_COMMIT = $CURRENT_COMMIT"
         },
         {
           "from": "Release workflow",
@@ -2045,6 +2983,22 @@
           "kind": "chiama",
           "cite": ".github/workflows/artifacts.yml:68",
           "has": "zig build release -Drelease-minisign"
+        },
+        {
+          "from": "Build and packaging definitions",
+          "to": "Build and packaging definitions",
+          "data": "executables of every target compressed with tar or 7z and each archive signed with minisign",
+          "kind": "trasforma",
+          "cite": "build.zig:603",
+          "has": "\"minisign\", \"-Sm\""
+        },
+        {
+          "from": "Build and packaging definitions",
+          "to": "Release workflow",
+          "data": "release.json and the archives, read to compute each SHA-256 and size",
+          "kind": "legge",
+          "cite": ".github/workflows/prepare_release_payload.zig:18",
+          "has": "zig-out/release.json"
         },
         {
           "from": "Release workflow",
@@ -2085,6 +3039,181 @@
           "node": "Zigtools Releases API",
           "kind": "state change",
           "what": "release metadata published to the ZLS release index"
+        }
+      ]
+    },
+    {
+      "name": "Nix package build",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "Build and packaging definitions",
+        "GitHub",
+        "Test suite"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Build and packaging definitions",
+          "data": "build of the zls package of the flake",
+          "kind": "attiva",
+          "cite": "flake.nix:48",
+          "has": "zls = pkgs.stdenvNoCC.mkDerivation"
+        },
+        {
+          "from": "GitHub",
+          "to": "Build and packaging definitions",
+          "data": "nixpkgs and zig-flake inputs, and the dependency archives of deps.nix",
+          "kind": "legge",
+          "cite": "flake.nix:3",
+          "has": "github:NixOS/nixpkgs"
+        },
+        {
+          "from": "Build and packaging definitions",
+          "to": "Build and packaging definitions",
+          "data": "offline zig build install in ReleaseSafe with the prefetched packages",
+          "kind": "trasforma",
+          "cite": "flake.nix:72",
+          "has": "zig build install --system"
+        },
+        {
+          "from": "Build and packaging definitions",
+          "to": "Test suite",
+          "data": "zig build test in the check phase of the derivation",
+          "kind": "chiama",
+          "cite": "flake.nix:75",
+          "has": "zig build test --system"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Build and packaging definitions",
+          "kind": "comando",
+          "what": "build of packages.<system>.zls on x86_64 or aarch64 Linux and macOS"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Build and packaging definitions",
+          "kind": "returned value",
+          "what": "Nix package with the zls executable, only when the tests pass"
+        }
+      ]
+    },
+    {
+      "name": "Profiling of the language server with Tracy",
+      "area": "esercizio",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Developer",
+        "Build and packaging definitions",
+        "GitHub",
+        "LSP protocol dispatcher",
+        "Tracy profiler"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Build and packaging definitions",
+          "data": "zig build with -Denable-tracy, off by default",
+          "kind": "attiva",
+          "cite": "build.zig:78",
+          "has": "\"enable-tracy\""
+        },
+        {
+          "from": "GitHub",
+          "to": "Build and packaging definitions",
+          "data": "lazy Tracy archive, fetched only for this build",
+          "kind": "legge",
+          "cite": "build.zig.zon:30",
+          "has": "https://github.com/wolfpld/tracy"
+        },
+        {
+          "from": "Build and packaging definitions",
+          "to": "LSP protocol dispatcher",
+          "data": "Tracy C++ client compiled into the server",
+          "kind": "scrive",
+          "cite": "build.zig:504",
+          "has": "TracyClient.cpp"
+        },
+        {
+          "from": "LSP protocol dispatcher",
+          "to": "Tracy profiler",
+          "data": "timing zones of the handled messages and allocations",
+          "kind": "trasferisce",
+          "cite": "src/tracy.zig:113",
+          "has": "___tracy_emit_zone_begin_callstack"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Build and packaging definitions",
+          "kind": "comando",
+          "what": "zig build -Denable-tracy, then a session of the profiled server"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Tracy profiler",
+          "kind": "shown value",
+          "what": "time spent in each request, in the Tracy application"
+        }
+      ]
+    },
+    {
+      "name": "Printing of the syntax tree of a Zig file",
+      "area": "esercizio",
+      "types": [
+        "tecnico"
+      ],
+      "nodes": [
+        "Developer",
+        "Syntax tree printer",
+        "Workspace source tree"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "Syntax tree printer",
+          "data": "zig run src/print_ast.zig with the path of a file",
+          "kind": "attiva",
+          "cite": "src/print_ast.zig:5",
+          "has": "zig run src/print_ast.zig"
+        },
+        {
+          "from": "Workspace source tree",
+          "to": "Syntax tree printer",
+          "data": "source of the .zig or .zon file",
+          "kind": "legge",
+          "cite": "src/print_ast.zig:857",
+          "has": "openFile(io, file_path"
+        },
+        {
+          "from": "Syntax tree printer",
+          "to": "Developer",
+          "data": "readable syntax tree on stdout",
+          "kind": "trasferisce",
+          "cite": "src/print_ast.zig:883",
+          "has": ".stdout()"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Syntax tree printer",
+          "kind": "comando",
+          "what": "zig run src/print_ast.zig -- ./my_source.zig"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Developer",
+          "kind": "returned value",
+          "what": "syntax tree of the file; a parse error is logged first"
         }
       ]
     }
@@ -2132,24 +3261,16 @@
   ],
   "gaps": [
     {
-      "what": "Root documentation and repository metadata files (README.md, CONTRIBUTING.md, LICENSE, .gitignore, .gitattributes)",
-      "why": "Documentation, licence, and Git configuration files rather than executable system parts."
+      "what": "What the WASI build of the server does without child processes",
+      "why": "On wasm32-wasi std.process.can_spawn is false, so zig env, zig ast-check, build.zig loading, and Build-On-Save are compiled out, and /lib and /cache are the default preopened directories (src/configuration.zig:146, src/DocumentStore.zig:37). The flows describe the native build; the repository only runs the WASI build in the tests (.github/workflows/main.yml:46), and no host that serves it to an editor is declared."
     },
     {
-      "what": "Optional Tracy profiler integration (src/tracy.zig and lazy dependency tracy in build.zig.zon)",
-      "why": "Disabled by default (build.zig:78); only compiles TracyClient.cpp and streams telemetry to an external Tracy profiler when built with -Denable-tracy."
+      "what": "src/analyser/degibberish.zig is in no flow",
+      "why": "A search of src and tests finds it only in src/analyser/analyser.zig, which re-exports it and refers to it in a test. src/analyser/README.md says that most of the directory is future work."
     },
     {
-      "what": "WASI target runtime path",
-      "why": "When compiled for wasm32-wasi, std.process.can_spawn is false so Zig compiler toolchain subprocesses (zig env, zig ast-check, BSP, Build-On-Save) are disabled and /lib and /cache WASI preopens are used instead (src/configuration.zig:146, src/DocumentStore.zig:37)."
-    },
-    {
-      "what": "Experimental analyser modules under src/analyser/",
-      "why": "src/analyser/README.md notes that most of src/analyser/ is future work; InternPool, error_msg, string_pool, and segmented_list are used by src/analysis.zig (and src/Server.zig), src/analyser/completions.zig is used by src/features/completions.zig, while src/analyser/degibberish.zig is only re-exported and tested in src/analyser/analyser.zig."
-    },
-    {
-      "what": "Standalone AST pretty-printer CLI in src/print_ast.zig",
-      "why": "Defines pub fn main at src/print_ast.zig:844 for ad-hoc AST inspection via zig run, but is not declared as an executable artifact in build.zig."
+      "what": "How the profiled server reaches the Tracy application",
+      "why": "The connection is opened by public/TracyClient.cpp of the lazy tracy dependency (build.zig:504), whose source is not in the checkout. Its address and direction are not established."
     }
   ]
 }

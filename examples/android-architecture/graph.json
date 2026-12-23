@@ -194,7 +194,9 @@
       "used_by": [
         "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/ToDoDatabase.kt::ToDoDatabase",
         "app/src/main/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDao.kt::TaskDao",
-        "shared-test/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DatabaseTestModule.kt::DatabaseTestModule"
+        "shared-test/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DatabaseTestModule.kt::DatabaseTestModule",
+        "app/src/main/java/com/example/android/architecture/blueprints/todoapp/di/DataModules.kt:60",
+        "app/src/androidTest/java/com/example/android/architecture/blueprints/todoapp/data/source/local/TaskDaoTest.kt:43"
       ]
     },
     {
@@ -1401,6 +1403,81 @@
     {
       "at": ".google/packaging.yaml:20",
       "what": "Google sample catalog metadata (status PUBLISHED)"
+    },
+    {
+      "key": "GRADLE_USER_HOME",
+      "kind": "environment",
+      "declared_in": [
+        "gradle/wrapper/gradle-wrapper.properties:1"
+      ],
+      "reads": [
+        "gradle/wrapper/gradle-wrapper.properties:1",
+        "gradle/wrapper/gradle-wrapper.properties:4"
+      ]
+    },
+    {
+      "key": "JAVA_HOME",
+      "kind": "environment",
+      "declared_in": [
+        "gradlew:121"
+      ],
+      "reads": [
+        "gradlew:121",
+        "gradlew.bat:40"
+      ]
+    },
+    {
+      "key": "JAVA_OPTS",
+      "kind": "environment",
+      "declared_in": [
+        "gradlew:238"
+      ],
+      "reads": [
+        "gradlew:238",
+        "gradlew.bat:75"
+      ]
+    },
+    {
+      "key": "GRADLE_OPTS",
+      "kind": "environment",
+      "declared_in": [
+        "gradlew:238"
+      ],
+      "reads": [
+        "gradlew:238",
+        "gradlew.bat:75"
+      ]
+    },
+    {
+      "key": "DEBUG",
+      "kind": "environment",
+      "declared_in": [
+        "gradlew.bat:17"
+      ],
+      "reads": [
+        "gradlew.bat:17"
+      ]
+    },
+    {
+      "key": "OS",
+      "kind": "environment",
+      "declared_in": [
+        "gradlew.bat:25"
+      ],
+      "reads": [
+        "gradlew.bat:25",
+        "gradlew.bat:90"
+      ]
+    },
+    {
+      "key": "GRADLE_EXIT_CONSOLE",
+      "kind": "environment",
+      "declared_in": [
+        "gradlew.bat:86"
+      ],
+      "reads": [
+        "gradlew.bat:86"
+      ]
     }
   ],
   "gaps": [

@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "localsend",
   "commit": "d1e6198f401939a9b76854f406f7dbb27d67a808",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -97,6 +97,26 @@
     },
     {
       "kind": "tests",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "fvm",
+        "flutter",
+        "test"
+      ],
+      "runner": "flutter_test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "AGENTS.md:57",
+      "has": "fvm flutter test",
+      "what": "Runs the tests of the app with the pinned Flutter.",
+      "note": "AGENTS.md:58 runs one file, which is not in the repository (app/test/unit/util/security_helper_test.dart), AGENTS.md:59 one test by name.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
       "unit": "localsend",
       "root": "packages/core",
       "argv": [
@@ -145,7 +165,10 @@
       ],
       "what": "Runs the unit tests and the ten integration test files of the core library.",
       "note": "The feature flag is needed: without it the crate does not compile.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "also_in": [
+        "AGENTS.md:67"
+      ]
     },
     {
       "kind": "tests",
@@ -209,6 +232,33 @@
       ],
       "what": "Runs the unit tests of the terminal client.",
       "note": "CI only checks this crate.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "localsend",
+      "root": "packages/core",
+      "argv": [
+        "cargo",
+        "run",
+        "--release",
+        "--example",
+        "stress_send",
+        "--features",
+        "full",
+        "--",
+        "[host]",
+        "[port]",
+        "[pin]"
+      ],
+      "runner": "cargo",
+      "scope": "integration",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "packages/core/examples/stress_send.rs:6",
+      "has": "cargo run --release --example stress_send",
+      "what": "Stress test: sends many files to a running receiver over plain HTTP.",
+      "note": "It needs a receiver with encryption off (stress_send.rs:3); no test framework and no CI runs it.",
       "in_daodan": "not measured"
     },
     {
@@ -539,8 +589,7 @@
       ],
       "what": "Runs the app with the pinned Flutter version.",
       "note": "Every target, as the other starts of the app.",
-      "in_daodan": "not measured",
-      "surface": "android"
+      "in_daodan": "not measured"
     },
     {
       "kind": "starts",
@@ -656,7 +705,31 @@
       "port": 53317,
       "port_in": "cli/src/storage/config.rs:34",
       "what": "Sends a file to a device without a keyboard, then ends.",
-      "note": "README.md:202 and 213 write the same with an alias and with a text.",
+      "note": "README.md:202 writes the same with an alias.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "localsend-cli",
+      "root": ".",
+      "argv": [
+        "localsend-cli",
+        "send",
+        "--to",
+        "Cute Tomato",
+        "--text",
+        "https://localsend.org"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:213",
+      "has": "localsend-cli send --to \"Cute Tomato\" --text",
+      "configured_in": "cli/src/main.rs:18",
+      "port": 53317,
+      "port_in": "cli/src/storage/config.rs:34",
+      "what": "Sends a text message to a device without a keyboard, then ends.",
+      "note": "README.md:214 reads the text from the standard input.",
       "in_daodan": "not measured"
     },
     {
@@ -932,10 +1005,28 @@
         "support/scripts/compile_windows_exe.ps1:8",
         "support/scripts/compile_windows_zip.ps1:8",
         "support/scripts/compile_windows_msix_signed.ps1:12",
-        "support/scripts/compile_windows_msix_store.ps1:6",
         "AGENTS.md:46"
       ],
       "what": "Installs the Dart dependencies of the workspace with the pinned Flutter.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "fvm",
+        "flutter",
+        "pub",
+        "get"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_windows_msix_store.ps1:6",
+      "has": "fvm flutter pub get",
+      "inside": "support/scripts/compile_windows_msix_store.ps1",
+      "what": "Installs the Dart dependencies before the store package.",
+      "note": "The script does not enter the app folder: it resolves the workspace from the root.",
       "in_daodan": "not measured"
     },
     {
@@ -974,7 +1065,7 @@
       "in_daodan": "not measured"
     },
     {
-      "kind": "prepares",
+      "kind": "builds",
       "unit": "packages/localsend_isolates/rust",
       "targets": [
         "localsend_isolates"
@@ -1084,6 +1175,34 @@
       "has": "rustup target add aarch64-apple-darwin",
       "inside": "support/scripts/compile_mac_cli.sh",
       "what": "Adds the two macOS targets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend-cli",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "localsend-cli"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:177",
+      "has": "brew install localsend-cli",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "brew",
+            "update"
+          ],
+          "declared_in": "README.md:176"
+        }
+      ],
+      "what": "Installs the published terminal client on macOS and Linux.",
+      "note": "README.md:184 upgrades it. The formula is not in this repository.",
       "in_daodan": "not measured"
     },
     {
@@ -1218,6 +1337,212 @@
         ".github/workflows/build_linux_rpm_x64.yml:65"
       ],
       "what": "Installs the packaging tool of the deb and rpm packages.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "--branch",
+        "${{ env.FLUTTER_VERSION }}",
+        "https://github.com/flutter/flutter.git",
+        "$HOME/flutter"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_linux_tar_arm64.yml:40",
+      "has": "git clone --depth 1 --branch",
+      "also_in": [
+        ".github/workflows/build_linux_deb_arm64.yml:40",
+        ".github/workflows/build_linux_appimage_arm64.yml:43"
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "FLUTTER_VERSION",
+            "at": ".github/workflows/build_linux_tar_arm64.yml:40"
+          }
+        ]
+      },
+      "what": "Installs the Flutter SDK on the Linux ARM64 runner.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "--branch",
+        "${{ env.FLUTTER_VERSION }}",
+        "https://github.com/flutter/flutter.git",
+        "$env:USERPROFILE\\flutter"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_windows_zip_arm64.yml:44",
+      "has": "git clone --depth 1 --branch",
+      "needs": {
+        "env": [
+          {
+            "name": "FLUTTER_VERSION",
+            "at": ".github/workflows/build_windows_zip_arm64.yml:44"
+          }
+        ]
+      },
+      "what": "Installs the Flutter SDK on the Windows ARM64 runner.",
+      "note": "This workflow pins another Flutter version than the others (build_windows_zip_arm64.yml:9).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "nuget",
+        "install",
+        "Microsoft.ArtifactSigning.Client",
+        "-x",
+        "-OutputDirectory",
+        "$dir"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_windows_exe.yml:113",
+      "has": "nuget install Microsoft.ArtifactSigning.Client",
+      "what": "Installs the signing library that the installer compiler calls.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "git",
+        "clone",
+        "https://github.com/flutter/flutter.git",
+        "$HOME/flutter"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CONTRIBUTING.md:189",
+      "has": "git clone https://github.com/flutter/flutter.git",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt",
+            "install",
+            "git"
+          ],
+          "declared_in": "CONTRIBUTING.md:188"
+        }
+      ],
+      "what": "Installs Flutter on the self-hosted ARM64 runner.",
+      "note": "The workflows of today use the ARM64 runners of GitHub.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "fvm",
+        "use",
+        "3.41.9"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "CONTRIBUTING.md:167",
+      "has": "fvm use 3.41.9",
+      "what": "Changes the pinned Flutter version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "sdkmanager",
+        "platform-tools",
+        "platforms;android-33"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_android_apk.sh:11",
+      "has": "sdkmanager \"platform-tools\" \"platforms;android-33\"",
+      "inside": "support/scripts/compile_android_apk.sh",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt",
+            "install",
+            "openjdk-11-jdk",
+            "sdkmanager"
+          ],
+          "declared_in": "support/scripts/compile_android_apk.sh:9"
+        }
+      ],
+      "what": "Installs the Android SDK for the local APK script.",
+      "note": "Written in a comment of the script; it names JDK 11, while the build asks for Java 17 (app/android/app/build.gradle:31).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "brew",
+        "install",
+        "create-dmg"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_mac_dmg.sh:2",
+      "has": "brew install create-dmg",
+      "inside": "support/scripts/compile_mac_dmg.sh",
+      "what": "Installs the tool that makes the disk image.",
+      "note": "Written in a comment of the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "sudo",
+        "apt",
+        "install",
+        "curl",
+        "clang",
+        "cmake",
+        "libgtk-3-dev",
+        "ninja-build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_linux_appimage.sh:2",
+      "has": "sudo apt install curl clang cmake",
+      "inside": "support/scripts/compile_linux_appimage.sh",
+      "what": "Installs the system packages for the local AppImage script.",
+      "note": "Written in a comment of the script; compile_linux_appimage.sh:3 and 5 add the packages of the tray and of the AppImage tool.",
       "in_daodan": "not measured"
     },
     {
@@ -1451,6 +1776,26 @@
       "configured_in": "packages/localsend_isolates/flutter_rust_bridge.yaml:1",
       "what": "Generates the bindings between Dart and Rust.",
       "note": "The generated files are tracked.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "localsend_isolates",
+      "root": "packages/localsend_isolates",
+      "argv": [
+        "dart",
+        "run",
+        "build_runner",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "AGENTS.md:80",
+      "has": "build_runner",
+      "configured_in": "packages/localsend_isolates/build.yaml:1",
+      "what": "Generates the model code of the isolate layer.",
+      "note": "The guide names the tool and the package without the whole command; the generated files are tracked.",
       "in_daodan": "not measured"
     },
     {
@@ -1830,6 +2175,148 @@
       "kind": "builds",
       "unit": "localsend_app",
       "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "AppImageCrafters/build-appimage",
+        "job": "build_appimage_x86_64",
+        "step": 11
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_linux_appimage_x64.yml:81",
+      "has": "AppImageCrafters/build-appimage",
+      "configured_in": "support/build/appimage/AppImageBuilder_x86_64.yml:1",
+      "needs": {
+        "env": [
+          {
+            "name": "APP_VERSION",
+            "at": ".github/workflows/build_linux_appimage_x64.yml:83"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": "app",
+          "argv": [
+            "flutter",
+            "build",
+            "linux"
+          ],
+          "declared_in": ".github/workflows/build_linux_appimage_x64.yml:61"
+        }
+      ],
+      "what": "Builds the x86_64 AppImage and its update file, a CI artifact.",
+      "note": "release.yml:30 calls the workflow.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "AppImageCrafters/build-appimage",
+        "job": "build_appimage_arm_64",
+        "step": 11
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_linux_appimage_arm64.yml:82",
+      "has": "AppImageCrafters/build-appimage",
+      "configured_in": "support/build/appimage/AppImageBuilder_arm_64.yml:1",
+      "needs": {
+        "env": [
+          {
+            "name": "APP_VERSION",
+            "at": ".github/workflows/build_linux_appimage_arm64.yml:84"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": "app",
+          "argv": [
+            "flutter",
+            "build",
+            "linux"
+          ],
+          "declared_in": ".github/workflows/build_linux_appimage_arm64.yml:62"
+        }
+      ],
+      "what": "Builds the arm_64 AppImage and its update file, a CI artifact.",
+      "note": "No other workflow calls it: it starts by hand.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "cd",
+        "app/build/linux/x64/release/bundle",
+        "&&",
+        "tar",
+        "-czvf",
+        "../../../../../result.tar.gz",
+        "*"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_linux_tar_x64.yml:62",
+      "has": "tar -czvf ../../../../../result.tar.gz",
+      "before": [
+        {
+          "root": "app",
+          "argv": [
+            "flutter",
+            "build",
+            "linux"
+          ],
+          "declared_in": ".github/workflows/build_linux_tar_x64.yml:57"
+        }
+      ],
+      "what": "Packs the Linux x64 build in an archive, a CI artifact.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [
+        "cd",
+        "app/build/linux/arm64/release/bundle",
+        "&&",
+        "tar",
+        "-czvf",
+        "../../../../../result.tar.gz",
+        "*"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_linux_tar_arm64.yml:64",
+      "has": "tar -czvf ../../../../../result.tar.gz",
+      "before": [
+        {
+          "root": "app",
+          "argv": [
+            "flutter",
+            "build",
+            "linux"
+          ],
+          "declared_in": ".github/workflows/build_linux_tar_arm64.yml:59"
+        }
+      ],
+      "what": "Packs the Linux arm64 build in an archive, a CI artifact.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": ".",
       "argv": [
         "appimage-builder"
       ],
@@ -1859,13 +2346,13 @@
         }
       ],
       "what": "Builds the AppImage on a maintainer's computer.",
-      "note": "CI does the same with an action (build_linux_appimage_x64.yml:81), which has no words.",
+      "note": "CI does the same with an action (.github/workflows/build_linux_appimage_x64.yml:81).",
       "in_daodan": "not measured"
     },
     {
       "kind": "builds",
       "unit": "localsend_app",
-      "root": ".",
+      "root": "app",
       "argv": [
         "appimage-builder",
         "--recipe",
@@ -1886,7 +2373,8 @@
         ]
       },
       "what": "Builds the AppImage from its recipe.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "README.md:263 says to run it from app; the tracked recipes have other names and are in support/build/appimage."
     },
     {
       "kind": "builds",
@@ -2177,6 +2665,66 @@
     {
       "kind": "builds",
       "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "Compress-Archive",
+        "-Path",
+        "build/windows/x64/runner/Release/*",
+        "-DestinationPath",
+        "LocalSend-${{ needs.build.outputs.version }}-windows-x86-64.zip"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_windows_zip_x64.yml:107",
+      "has": "Compress-Archive -Path",
+      "before": [
+        {
+          "root": "app",
+          "argv": [
+            "flutter",
+            "build",
+            "windows"
+          ],
+          "declared_in": ".github/workflows/build_windows_zip_x64.yml:58"
+        }
+      ],
+      "what": "Packs the signed portable Windows x64 build, a CI artifact.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "Compress-Archive",
+        "-Path",
+        "build/windows/arm64/runner/Release/*",
+        "-DestinationPath",
+        "LocalSend-${{ needs.build.outputs.version }}-windows-arm-64.zip"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_windows_zip_arm64.yml:129",
+      "has": "Compress-Archive -Path",
+      "before": [
+        {
+          "root": "app",
+          "argv": [
+            "flutter",
+            "build",
+            "windows"
+          ],
+          "declared_in": ".github/workflows/build_windows_zip_arm64.yml:78"
+        }
+      ],
+      "what": "Packs the signed portable Windows arm64 build, a CI artifact.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
       "root": ".",
       "argv": [
         "iscc",
@@ -2188,6 +2736,38 @@
       "has": "iscc .\\support\\scripts\\compile_windows_exe-inno.iss",
       "inside": "support/scripts/compile_windows_exe.ps1",
       "what": "Builds the Windows installer on a maintainer's computer.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "Compress-Archive",
+        "-Path",
+        "build/windows/x64/runner/Release/*",
+        "-DestinationPath",
+        "LocalSend-XXX-windows-x86-64.zip"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_windows_zip.ps1:11",
+      "has": "Compress-Archive -Path",
+      "inside": "support/scripts/compile_windows_zip.ps1",
+      "before": [
+        {
+          "root": "app",
+          "argv": [
+            "fvm",
+            "flutter",
+            "build",
+            "windows"
+          ],
+          "declared_in": "support/scripts/compile_windows_zip.ps1:9"
+        }
+      ],
+      "what": "Packs the portable Windows build on a maintainer's computer.",
       "in_daodan": "not measured"
     },
     {
@@ -2208,7 +2788,97 @@
       "has": "fvm flutter pub run msix:create --store",
       "inside": "support/scripts/compile_windows_msix_store.ps1",
       "what": "Builds the package of the Microsoft Store.",
-      "note": "The msix package is no dependency of any manifest, and the script does not enter the app folder; README.md:308 writes it without fvm.",
+      "note": "The msix package is no dependency of any manifest, and the script does not enter the app folder.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "flutter",
+        "build",
+        "apk"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:270",
+      "has": "flutter build apk",
+      "what": "Builds the APK of the app.",
+      "note": "README.md:263 says to run it from app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "flutter",
+        "build",
+        "appbundle"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:276",
+      "has": "flutter build appbundle",
+      "what": "Builds the Android bundle for Google Play.",
+      "note": "README.md:263 says to run it from app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "flutter",
+        "build",
+        "ipa"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:282",
+      "has": "flutter build ipa",
+      "what": "Builds the iOS archive.",
+      "note": "README.md:263 says to run it from app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "flutter",
+        "build",
+        "macos"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:288",
+      "has": "flutter build macos",
+      "what": "Builds the macOS app.",
+      "note": "README.md:263 says to run it from app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "flutter",
+        "build",
+        "windows"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:296",
+      "has": "flutter build windows",
+      "what": "Builds the Windows app.",
+      "note": "README.md:263 says to run it from app.",
       "in_daodan": "not measured"
     },
     {
@@ -2228,6 +2898,97 @@
       "has": "flutter pub run msix:create",
       "what": "Builds a local Windows package.",
       "note": "The msix package is no dependency of any manifest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "flutter",
+        "pub",
+        "run",
+        "msix:create",
+        "--store"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:308",
+      "has": "flutter pub run msix:create --store",
+      "what": "Builds the package of the Microsoft Store.",
+      "note": "The msix package is no dependency of any manifest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "flutter",
+        "build",
+        "linux"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:316",
+      "has": "flutter build linux",
+      "what": "Builds the Linux app.",
+      "note": "README.md:263 says to run it from app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend_app",
+      "root": "app",
+      "argv": [
+        "fvm",
+        "dart",
+        "run",
+        "msix:create",
+        "--certificate-path",
+        "../secrets/windows-tienisto.pfx",
+        "--certificate-password",
+        "$CERTIFICATE_PASSWORD"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_windows_msix_signed.ps1:13",
+      "has": "fvm dart run msix:create",
+      "inside": "support/scripts/compile_windows_msix_signed.ps1",
+      "needs": {
+        "files": [
+          {
+            "name": "secrets/windows-tienisto.pfx, not tracked",
+            "at": "support/scripts/compile_windows_msix_signed.ps1:13"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": "app",
+          "argv": [
+            "fvm",
+            "flutter",
+            "clean"
+          ],
+          "declared_in": "support/scripts/compile_windows_msix_signed.ps1:11"
+        },
+        {
+          "root": "app",
+          "argv": [
+            "fvm",
+            "flutter",
+            "pub",
+            "get"
+          ],
+          "declared_in": "support/scripts/compile_windows_msix_signed.ps1:12"
+        }
+      ],
+      "what": "Builds the Windows package signed with a certificate file.",
+      "note": "CERTIFICATE_PASSWORD is a mandatory parameter of the script (compile_windows_msix_signed.ps1:7), not an environment variable. The msix package is no dependency of any manifest.",
       "in_daodan": "not measured"
     },
     {
@@ -2373,6 +3134,39 @@
       "unit": "localsend-cli",
       "root": ".",
       "argv": [
+        "tar",
+        "-czvf",
+        "LocalSend-CLI-${{ needs.build.outputs.version }}-${{ matrix.suffix }}.tar.gz",
+        "-C",
+        "target/release",
+        "localsend-cli"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build_linux_cli.yml:45",
+      "has": "tar -czvf LocalSend-CLI-",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "build",
+            "--release",
+            "--package",
+            "localsend-cli"
+          ],
+          "declared_in": ".github/workflows/build_linux_cli.yml:41"
+        }
+      ],
+      "what": "Packs the terminal client for Linux, a CI artifact.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend-cli",
+      "root": ".",
+      "argv": [
         "cargo",
         "build",
         "--release",
@@ -2434,6 +3228,78 @@
         }
       ],
       "what": "Builds the terminal client for Intel Macs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend-cli",
+      "root": ".",
+      "argv": [
+        "tar",
+        "-czvf",
+        "$ARM_NAME.tar.gz",
+        "-C",
+        "$ARM_NAME",
+        "localsend-cli"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_mac_cli.sh:47",
+      "has": "tar -czvf \"$ARM_NAME.tar.gz\"",
+      "inside": "support/scripts/compile_mac_cli.sh",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "build",
+            "--release",
+            "--package",
+            "localsend-cli",
+            "--target",
+            "aarch64-apple-darwin"
+          ],
+          "declared_in": "support/scripts/compile_mac_cli.sh:10"
+        }
+      ],
+      "what": "Packs the signed and notarized terminal client for Apple silicon Macs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "localsend-cli",
+      "root": ".",
+      "argv": [
+        "tar",
+        "-czvf",
+        "$X64_NAME.tar.gz",
+        "-C",
+        "$X64_NAME",
+        "localsend-cli"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "support/scripts/compile_mac_cli.sh:48",
+      "has": "tar -czvf \"$X64_NAME.tar.gz\"",
+      "inside": "support/scripts/compile_mac_cli.sh",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cargo",
+            "build",
+            "--release",
+            "--package",
+            "localsend-cli",
+            "--target",
+            "x86_64-apple-darwin"
+          ],
+          "declared_in": "support/scripts/compile_mac_cli.sh:11"
+        }
+      ],
+      "what": "Packs the signed and notarized terminal client for Intel Macs.",
       "in_daodan": "not measured"
     },
     {
@@ -2751,7 +3617,34 @@
     {
       "kind": "deploys",
       "unit": null,
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "release-drafter/release-drafter@v6",
+        "job": "release",
+        "step": 3
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:90",
+      "has": "release-drafter/release-drafter@v6",
       "whole_system": true,
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:92"
+          }
+        ]
+      },
+      "what": "Creates the draft of the GitHub release v<version>.",
+      "note": "Started by hand; a maintainer publishes the draft.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "localsend_app",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -2764,13 +3657,20 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:108",
       "has": "actions/upload-release-asset@v1",
-      "what": "Upload a GitHub release asset.",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:110"
+          }
+        ]
+      },
+      "what": "Uploads LocalSend-<version>-android-arm32v7.apk to the draft of the GitHub release.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "localsend_app",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -2783,13 +3683,20 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:118",
       "has": "actions/upload-release-asset@v1",
-      "what": "Upload a GitHub release asset.",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:120"
+          }
+        ]
+      },
+      "what": "Uploads LocalSend-<version>-android-arm64v8.apk to the draft of the GitHub release.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "localsend_app",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -2802,13 +3709,20 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:128",
       "has": "actions/upload-release-asset@v1",
-      "what": "Upload a GitHub release asset.",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:130"
+          }
+        ]
+      },
+      "what": "Uploads LocalSend-<version>-android-x64.apk to the draft of the GitHub release.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "localsend_app",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -2821,13 +3735,20 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:151",
       "has": "actions/upload-release-asset@v1",
-      "what": "Upload a GitHub release asset.",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:153"
+          }
+        ]
+      },
+      "what": "Uploads LocalSend-<version>-linux-x86-64.tar.gz to the draft of the GitHub release.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "localsend_app",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -2840,13 +3761,20 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:174",
       "has": "actions/upload-release-asset@v1",
-      "what": "Upload a GitHub release asset.",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:176"
+          }
+        ]
+      },
+      "what": "Uploads LocalSend-<version>-linux-arm-64.tar.gz to the draft of the GitHub release.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "localsend_app",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -2859,13 +3787,20 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:194",
       "has": "actions/upload-release-asset@v1",
-      "what": "Upload a GitHub release asset.",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:196"
+          }
+        ]
+      },
+      "what": "Uploads LocalSend-<version>-linux-x86-64.deb to the draft of the GitHub release.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "localsend_app",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -2878,13 +3813,20 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:214",
       "has": "actions/upload-release-asset@v1",
-      "what": "Upload a GitHub release asset.",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:216"
+          }
+        ]
+      },
+      "what": "Uploads LocalSend-<version>-linux-arm-64.deb to the draft of the GitHub release.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "localsend_app",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -2897,13 +3839,20 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:234",
       "has": "actions/upload-release-asset@v1",
-      "what": "Upload a GitHub release asset.",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:236"
+          }
+        ]
+      },
+      "what": "Uploads LocalSend-<version>-linux-x86-64.rpm to the draft of the GitHub release.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "localsend_app",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -2916,13 +3865,20 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:254",
       "has": "actions/upload-release-asset@v1",
-      "what": "Upload a GitHub release asset.",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:256"
+          }
+        ]
+      },
+      "what": "Uploads LocalSend-<version>-linux-x86-64.AppImage to the draft of the GitHub release.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "localsend_app",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -2935,13 +3891,20 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:264",
       "has": "actions/upload-release-asset@v1",
-      "what": "Upload a GitHub release asset.",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:266"
+          }
+        ]
+      },
+      "what": "Uploads LocalSend-<version>-linux-x86-64.AppImage.zsync to the draft of the GitHub release.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "localsend_app",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -2954,13 +3917,20 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:284",
       "has": "actions/upload-release-asset@v1",
-      "what": "Upload a GitHub release asset.",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:286"
+          }
+        ]
+      },
+      "what": "Uploads LocalSend-<version>-windows-x86-64.zip to the draft of the GitHub release.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "localsend_app",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -2973,13 +3943,20 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:304",
       "has": "actions/upload-release-asset@v1",
-      "what": "Upload a GitHub release asset.",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:306"
+          }
+        ]
+      },
+      "what": "Uploads LocalSend-<version>-windows-arm-64.zip to the draft of the GitHub release.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "localsend_app",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -2992,13 +3969,20 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:324",
       "has": "actions/upload-release-asset@v1",
-      "what": "Upload a GitHub release asset.",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:326"
+          }
+        ]
+      },
+      "what": "Uploads LocalSend-<version>-windows-x86-64.exe to the draft of the GitHub release.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "localsend-cli",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -3011,13 +3995,20 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:341",
       "has": "actions/upload-release-asset@v1",
-      "what": "Upload a GitHub release asset.",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:343"
+          }
+        ]
+      },
+      "what": "Uploads LocalSend-CLI-<version>-linux-x86-64.tar.gz to the draft of the GitHub release.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "localsend-cli",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -3030,13 +4021,20 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:358",
       "has": "actions/upload-release-asset@v1",
-      "what": "Upload a GitHub release asset.",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:360"
+          }
+        ]
+      },
+      "what": "Uploads LocalSend-CLI-<version>-linux-arm-64.tar.gz to the draft of the GitHub release.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "localsend-cli",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -3049,13 +4047,20 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:378",
       "has": "actions/upload-release-asset@v1",
-      "what": "Upload a GitHub release asset.",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:380"
+          }
+        ]
+      },
+      "what": "Uploads LocalSend-CLI-<version>-windows-x86-64.exe to the draft of the GitHub release.",
       "in_daodan": "not measured"
     },
     {
       "kind": "deploys",
-      "unit": null,
-      "whole_system": true,
+      "unit": "localsend-cli",
       "root": ".",
       "argv": [],
       "launcher": {
@@ -3068,7 +4073,69 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:398",
       "has": "actions/upload-release-asset@v1",
-      "what": "Upload a GitHub release asset.",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/release.yml:400"
+          }
+        ]
+      },
+      "what": "Uploads LocalSend-CLI-<version>-windows-arm-64.exe to the draft of the GitHub release.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "localsend_app",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "vedantmgoyal9/winget-releaser@main",
+        "job": "publish",
+        "step": 1
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/winget.yml:17",
+      "has": "vedantmgoyal9/winget-releaser@main",
+      "needs": {
+        "env": [
+          {
+            "name": "WINGET_TOKEN",
+            "at": ".github/workflows/winget.yml:22"
+          }
+        ]
+      },
+      "what": "Publishes the Windows program of the release on WinGet as LocalSend.LocalSend.",
+      "note": "Runs when a release is published, or by hand with its tag.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": "localsend-cli",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "vedantmgoyal9/winget-releaser@main",
+        "job": "publish",
+        "step": 2
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/winget.yml:24",
+      "has": "vedantmgoyal9/winget-releaser@main",
+      "needs": {
+        "env": [
+          {
+            "name": "WINGET_TOKEN",
+            "at": ".github/workflows/winget.yml:29"
+          }
+        ]
+      },
+      "what": "Publishes the Windows program of the release on WinGet as LocalSend.LocalSend.CLI.",
+      "note": "Runs when a release is published, or by hand with its tag.",
       "in_daodan": "not measured"
     }
   ],
@@ -3416,7 +4483,12 @@
       "read_in": [
         ".github/workflows/build_android_apk.yml:39",
         ".github/workflows/build_android_apk.yml:43",
-        ".github/workflows/build_android_apk.yml:79"
+        ".github/workflows/build_android_apk.yml:79",
+        ".github/workflows/build_android_apk.yml:40",
+        ".github/workflows/build_android_apk.yml:49",
+        ".github/workflows/build_android_apk.yml:71",
+        ".github/workflows/build_android_apk.yml:75",
+        ".github/workflows/build_android_apk.yml:87"
       ],
       "required": true,
       "default_in": null,
@@ -3803,7 +4875,9 @@
       "name": "FLUTTER_ROOT",
       "secret": false,
       "units": [
-        "packages/localsend_isolates/rust_builder"
+        "packages/localsend_isolates/rust_builder",
+        "app/ios",
+        "app/macos"
       ],
       "used_for": [
         "builds"
@@ -3811,7 +4885,11 @@
       "read_in": [
         "packages/localsend_isolates/rust_builder/cargokit/run_build_tool.sh:17",
         "packages/localsend_isolates/rust_builder/cargokit/run_build_tool.cmd:14",
-        ".github/workflows/build_linux_rpm_x64.yml:41"
+        ".github/workflows/build_linux_rpm_x64.yml:41",
+        "app/ios/Runner.xcodeproj/project.pbxproj:354",
+        "app/ios/Runner.xcodeproj/project.pbxproj:369",
+        "app/macos/Runner.xcodeproj/project.pbxproj:415",
+        "app/macos/Runner.xcodeproj/project.pbxproj:435"
       ],
       "required": false,
       "default_in": "packages/localsend_isolates/rust_builder/cargokit/run_build_tool.sh:18",
@@ -4393,12 +5471,16 @@
       "name": "PRODUCT_NAME",
       "secret": false,
       "units": [
-        "packages/localsend_isolates/rust_builder"
+        "packages/localsend_isolates/rust_builder",
+        "app/macos"
       ],
       "used_for": [
         "builds"
       ],
-      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:32",
+      "read_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:32",
+        "app/macos/Runner.xcodeproj/project.pbxproj:415"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [],
@@ -4423,12 +5505,22 @@
       "name": "PODS_ROOT",
       "secret": false,
       "units": [
-        "packages/localsend_isolates/rust_builder"
+        "packages/localsend_isolates/rust_builder",
+        "app/ios",
+        "app/macos"
       ],
       "used_for": [
         "builds"
       ],
-      "read_in": "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:41",
+      "read_in": [
+        "packages/localsend_isolates/rust_builder/cargokit/build_pod.sh:41",
+        "app/ios/Runner.xcodeproj/project.pbxproj:320",
+        "app/ios/Runner.xcodeproj/project.pbxproj:337",
+        "app/ios/Runner.xcodeproj/project.pbxproj:390",
+        "app/ios/Runner.xcodeproj/project.pbxproj:407",
+        "app/macos/Runner.xcodeproj/project.pbxproj:396",
+        "app/macos/Runner.xcodeproj/project.pbxproj:456"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [],
@@ -4494,6 +5586,154 @@
       "default_in": null,
       "set_in": [],
       "what": "Says that the build is for Windows; Cargo sets it."
+    },
+    {
+      "name": "CARGO_PKG_VERSION",
+      "secret": false,
+      "units": [
+        "localsend-cli"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "cli/src/banner.rs:21"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Version in the banner of the terminal client; Cargo sets it from the manifest."
+    },
+    {
+      "name": "PROJECT_DIR",
+      "secret": false,
+      "units": [
+        "app/macos"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "app/macos/Runner.xcodeproj/project.pbxproj:415"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the Xcode project; Xcode sets it."
+    },
+    {
+      "name": "PODS_PODFILE_DIR_PATH",
+      "secret": false,
+      "units": [
+        "app/ios",
+        "app/macos"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        "app/ios/Runner.xcodeproj/project.pbxproj:320",
+        "app/ios/Runner.xcodeproj/project.pbxproj:390",
+        "app/macos/Runner.xcodeproj/project.pbxproj:456"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Folder of the Podfile, to compare the lock files; CocoaPods sets it."
+    },
+    {
+      "name": "XDG_DATA_DIRS",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "support/build/appimage/AppImageBuilder_x86_64.yml:39",
+        "support/build/appimage/AppImageBuilder_arm_64.yml:39"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Data folders of the desktop; the AppImage puts its own before them."
+    },
+    {
+      "name": "tmp",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "support/scripts/msix/msix_downloader.ps1:41"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Temporary folder of Windows, where the store package is saved by default; Windows sets it."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/build_android_apk.yml:24",
+        ".github/workflows/build_linux_appimage_arm64.yml:26",
+        ".github/workflows/build_linux_appimage_x64.yml:27",
+        ".github/workflows/build_linux_cli.yml:20",
+        ".github/workflows/build_linux_deb_arm64.yml:23",
+        ".github/workflows/build_linux_deb_arm64.yml:65",
+        ".github/workflows/build_linux_deb_x64.yml:23",
+        ".github/workflows/build_linux_deb_x64.yml:66",
+        ".github/workflows/build_linux_rpm_x64.yml:23",
+        ".github/workflows/build_linux_rpm_x64.yml:76",
+        ".github/workflows/build_linux_tar_arm64.yml:23",
+        ".github/workflows/build_linux_tar_x64.yml:23",
+        ".github/workflows/build_windows_cli_exe.yml:20",
+        ".github/workflows/build_windows_exe.yml:23",
+        ".github/workflows/build_windows_exe_unsigned.yml:22",
+        ".github/workflows/build_windows_zip_arm64.yml:24",
+        ".github/workflows/build_windows_zip_x64.yml:23",
+        ".github/workflows/release.yml:86"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_PATH",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/build_linux_appimage_arm64.yml:44",
+        ".github/workflows/build_linux_deb_arm64.yml:41",
+        ".github/workflows/build_linux_tar_arm64.yml:41"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to extend the executable search path on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/ci.yml:104",
+        ".github/workflows/ci.yml:111",
+        ".github/workflows/ci.yml:118",
+        ".github/workflows/ci.yml:125",
+        ".github/workflows/ci.yml:132",
+        ".github/workflows/ci.yml:135"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [
@@ -4528,7 +5768,9 @@
         "from": "none",
         "env": []
       },
-      "needed_for": [],
+      "needed_for": [
+        "Link reception from a browser"
+      ],
       "what": "The page asks for the PIN when the person who receives set one.",
       "note": "No PIN is asked by default; the terminal client never sets one."
     },
@@ -4543,7 +5785,9 @@
         "from": "none",
         "env": []
       },
-      "needed_for": [],
+      "needed_for": [
+        "Link sharing to a browser"
+      ],
       "what": "The page asks for the PIN when the person who shares set one.",
       "note": "No PIN is asked by default; the terminal client never sets one."
     },
@@ -4558,7 +5802,10 @@
         "from": "none",
         "env": []
       },
-      "needed_for": [],
+      "needed_for": [
+        "File sending to a device",
+        "Sending to a device protected by a PIN"
+      ],
       "what": "The app asks for the PIN of the receiver when the receiver set one.",
       "note": "The terminal client does not support a PIN of the receiver."
     },
@@ -4579,6 +5826,136 @@
       ],
       "what": "A second start of the app proves with a stored random token that it runs on the same profile.",
       "note": "The app creates the token at its first start."
+    },
+    {
+      "interface": "Event log",
+      "unit": "localsend-cli",
+      "method": "certificate",
+      "at": "cli/src/app/receive.rs:155",
+      "has": "self.storage.paired.contains",
+      "checked_at": "cli/src/storage/paired.rs:119",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "cli/src/app/devices.rs:117"
+      },
+      "needed_for": [
+        "Device pairing",
+        "File reception on the terminal"
+      ],
+      "what": "The terminal client accepts files without a question from a device that the person paired; the fingerprint of the certificate identifies it.",
+      "note": "Without encryption the fingerprint is the one that the sender declares (cli/src/app/receive.rs:152)."
+    },
+    {
+      "interface": "App",
+      "unit": "localsend_app",
+      "method": "certificate",
+      "at": "app/lib/provider/network/server/controller/receive_controller.dart:131",
+      "has": "e.fingerprint == senderFingerprint",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "app/lib/widget/dialogs/favorite_edit_dialog.dart:214"
+      },
+      "needed_for": [
+        "File reception without confirmation"
+      ],
+      "what": "With quick save for favorites the app accepts files without a question from a favorite device, known by its fingerprint."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "GitHub · releases",
+      "method": "token",
+      "at": ".github/workflows/release.yml:92",
+      "has": "GITHUB_TOKEN",
+      "account": {
+        "from": "external",
+        "env": [
+          "GITHUB_TOKEN"
+        ],
+        "at": ".github/workflows/release.yml:92"
+      },
+      "needed_for": [
+        "Draft of a release"
+      ],
+      "what": "The release job writes the draft and its assets with the token of the workflow."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "Github Actions",
+      "method": "token",
+      "at": ".github/workflows/clear_workflows.yml:50",
+      "has": "token:",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": ".github/workflows/clear_workflows.yml:50"
+      },
+      "needed_for": [
+        "Removal of old workflow runs"
+      ],
+      "what": "The cleaning job deletes the old runs with the token of the workflow."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "WinGet",
+      "method": "token",
+      "at": ".github/workflows/winget.yml:22",
+      "has": "WINGET_TOKEN",
+      "account": {
+        "from": "external",
+        "env": [
+          "WINGET_TOKEN"
+        ],
+        "at": ".github/workflows/winget.yml:22"
+      },
+      "needed_for": [
+        "Publication on WinGet"
+      ],
+      "what": "The publication job opens the change on the WinGet repository with a personal token."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "Azure · Trusted Signing",
+      "method": "external provider",
+      "at": ".github/workflows/build_windows_exe.yml:46",
+      "has": "azure/login@v3",
+      "account": {
+        "from": "external",
+        "env": [
+          "AZURE_CLIENT_ID",
+          "AZURE_TENANT_ID",
+          "AZURE_SUBSCRIPTION_ID"
+        ],
+        "at": ".github/workflows/build_windows_exe.yml:48"
+      },
+      "needed_for": [
+        "Draft of a release"
+      ],
+      "what": "The Windows builds sign in to Azure with the identity token of the workflow, to sign the programs.",
+      "note": "The same step is in build_windows_cli_exe.yml:54, build_windows_zip_arm64.yml:81 and build_windows_zip_x64.yml:61. No password is used: the job asks for id-token: write."
+    },
+    {
+      "interface": null,
+      "unit": null,
+      "external": "Apple · notary service",
+      "method": "basic",
+      "at": "support/scripts/compile_mac_dmg.sh:48",
+      "has": "xcrun notarytool submit",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "support/scripts/compile_mac_dmg.sh:41"
+      },
+      "needed_for": [
+        "Notarized packages for macOS"
+      ],
+      "what": "The macOS scripts send the packages to Apple with an account, its app password and its team.",
+      "note": "compile_mac_cli.sh:37 does the same. The scripts assign the three values as shell variables with example contents: a maintainer writes the real ones."
     }
   ],
   "gaps": [
@@ -4623,6 +6000,18 @@
       "unit": "packages/localsend_isolates/rust",
       "what": "It has no tests.",
       "why": "No test in its source; CI only checks it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "packages/localsend_isolates/rust_builder",
+      "what": "It has no tests.",
+      "why": "git ls-files shows no test file under packages/localsend_isolates/rust_builder."
+    },
+    {
+      "class": "no_tests",
+      "unit": "build_tool",
+      "what": "It has no tests.",
+      "why": "Its README names example tests in test/, but no such folder is tracked."
     },
     {
       "class": "no_debug",
@@ -4711,14 +6100,14 @@
     {
       "class": "other_kind",
       "unit": "localsend_app",
-      "what": "dart format and flutter analyze (CI), flutter clean, the removal of the generated folder, the copies and archives of the packages, codesign, the notarization and stapler steps, signtool and the signing actions, the release and WinGet actions.",
-      "why": "They lint, format, clean, package or release."
+      "what": "dart format and flutter analyze (CI, AGENTS.md:55), the comparison of the versions, of the copyright lines and of the toolchains (.github/workflows/ci.yml:137, 151 and 174), flutter clean, flutter doctor, the removal of the generated folder, the copies of files, codesign, the notarization and stapler steps, signtool, the signing actions and the removal of old workflow runs (.github/workflows/clear_workflows.yml:48).",
+      "why": "They lint, format, compare, clean, sign or maintain: none of the kinds fits."
     },
     {
       "class": "other_kind",
       "unit": "localsend",
-      "what": "cargo clippy --features full --all-targets (CI) and the stress test example stress_send (packages/core/examples/stress_send.rs:6).",
-      "why": "The first lints; the second loads a running receiver with many files."
+      "what": "cargo clippy --features full --all-targets (CI, AGENTS.md:68).",
+      "why": "It lints."
     },
     {
       "class": "other_kind",
@@ -4729,26 +6118,14 @@
     {
       "class": "other_kind",
       "unit": "localsend-cli",
-      "what": "The same cargo check, the archive of the binary, codesign, notarization and the signing actions.",
-      "why": "They check, package or release."
+      "what": "The same cargo check, codesign, notarization and the signing actions.",
+      "why": "They check or sign."
     },
     {
       "class": "other_kind",
       "unit": null,
       "what": "support/scripts/release.dart, contributions_digester.dart, verify_exe_signature.ps1, download_windows_msix.ps1 and the d2 command of support/docs/README.md.",
-      "why": "They are release and documentation tools; the two Dart scripts were not read beyond their names."
-    },
-    {
-      "class": "not_established",
-      "unit": "localsend_app",
-      "what": "The words of the signed MSIX build (support/scripts/compile_windows_msix_signed.ps1:13).",
-      "why": "The line holds a certificate password parameter and was left masked."
-    },
-    {
-      "class": "not_established",
-      "unit": "localsend_app",
-      "what": "Whether APP_PASSWORD, assigned in support/scripts/compile_mac_dmg.sh:42 and support/scripts/compile_mac_cli.sh:29, holds a real value or a placeholder.",
-      "why": "The lines were left masked; the address beside them is an example address."
+      "why": "release.dart (usage at line 5) writes a new version in the files that CI compares, contributions_digester.dart shortens a list of contributions, the others check a signature, download the store package and draw a diagram: no kind fits."
     },
     {
       "class": "not_established",
@@ -4791,6 +6168,24 @@
       "unit": "localsend_app",
       "what": "A purchase in the Donate screen needs an account of the App Store or of Google Play.",
       "why": "The purchases go through the store of the platform."
+    },
+    {
+      "class": "no_login",
+      "unit": "server",
+      "what": "The signaling server asks no credential.",
+      "why": "Any client opens the WebSocket (server/src/main.rs:32); it only limits connections and requests per group of addresses (server/src/controller/ws_controller.rs:122)."
+    },
+    {
+      "class": "other_kind",
+      "unit": "build_tool",
+      "what": "The Cargokit command precompile-binaries (packages/localsend_isolates/rust_builder/cargokit/build_tool/lib/src/build_tool.dart:142), which publishes compiled libraries on GitHub Releases.",
+      "why": "Vendored with the tool: no script or workflow calls it and no cargokit.yaml is tracked to configure it."
+    },
+    {
+      "class": "not_established",
+      "unit": "localsend_app",
+      "what": "COCOAPODS_DISABLE_STATS is not in the environment.",
+      "why": "The two Podfiles set it (app/ios/Podfile:5, app/macos/Podfile:4) and only CocoaPods reads it."
     }
   ]
 }
