@@ -289,6 +289,28 @@
     {
       "name": "iOS Swift package",
       "at": "ios/App/CapApp-SPM/Package.swift:6"
+    },
+    {
+      "name": "Enable AndroidX for the native Gradle project.",
+      "key": "android.useAndroidX",
+      "at": "android/gradle.properties:22"
+    },
+    {
+      "name": "Set JVM options for Gradle.",
+      "key": "org.gradle.jvmargs",
+      "at": "android/gradle.properties:12"
+    },
+    {
+      "name": "Declare React as the Ionic project type.",
+      "key": "type",
+      "at": "ionic.config.json:6"
+    },
+    {
+      "key": "CI",
+      "declared_in": [],
+      "reads": [
+        "playwright.config.ts:29"
+      ]
     }
   ],
   "gaps": [

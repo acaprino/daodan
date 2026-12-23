@@ -87,9 +87,7 @@
    "source_roots": [
     "android/app/src"
    ],
-   "depends_on": [
-    "ionic-react-conference-app"
-   ],
+   "depends_on": [],
    "config": {}
   },
   {
@@ -101,7 +99,6 @@
     "ios/App/App"
    ],
    "depends_on": [
-    "ionic-react-conference-app",
     "CapApp-SPM"
    ],
    "config": {}

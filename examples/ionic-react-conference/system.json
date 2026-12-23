@@ -3,7 +3,7 @@
  "root": "ionic-react-conference",
  "scope": "sistema",
  "commit": "695f3e039d75fcd29026112e101d89e32a9fe731",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Ionic React Conference",
@@ -289,8 +289,8 @@
      "to": "Demo profile and tutorial",
      "kind": "attiva",
      "data": "Submit the demo login form",
-     "cite": "src/pages/Login.tsx:34",
-     "has": "const onLogin"
+     "cite": "src/pages/Login.tsx:65",
+     "has": "onSubmit={onLogin}"
     },
     {
      "from": "Demo profile and tutorial",
@@ -423,6 +423,74 @@
     {
      "node": "Capacitor native shells",
      "what": "Android and iOS projects synchronized"
+    }
+   ]
+  },
+  {
+   "name": "Complete or skip the tutorial",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Conference demo visitor",
+    "Demo profile and tutorial",
+    "Conference data and preferences",
+    "Device preferences"
+   ],
+   "arrows": [
+    {
+     "from": "Conference demo visitor",
+     "to": "Demo profile and tutorial",
+     "data": "skip the remaining tutorial pages",
+     "kind": "attiva",
+     "cite": "src/pages/Tutorial.tsx:54",
+     "has": "onClick={startApp}"
+    },
+    {
+     "from": "Conference demo visitor",
+     "to": "Demo profile and tutorial",
+     "data": "finish the last tutorial page",
+     "kind": "attiva",
+     "cite": "src/pages/Tutorial.tsx:95",
+     "has": "onClick={startApp}"
+    },
+    {
+     "from": "Demo profile and tutorial",
+     "to": "Conference data and preferences",
+     "data": "mark the tutorial as seen",
+     "kind": "chiama",
+     "cite": "src/pages/Tutorial.tsx:44",
+     "has": "setHasSeenTutorial(true)"
+    },
+    {
+     "from": "Conference data and preferences",
+     "to": "Conference data and preferences",
+     "data": "await the preference update before returning the action",
+     "kind": "trasforma",
+     "cite": "src/data/user/user.actions.ts:54",
+     "has": "setHasSeenTutorialData("
+    },
+    {
+     "from": "Conference data and preferences",
+     "to": "Device preferences",
+     "data": "save the tutorial flag",
+     "kind": "scrive",
+     "cite": "src/data/dataApi.ts:67",
+     "has": "Storage.set("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Demo profile and tutorial",
+     "kind": "controllo dell'interfaccia",
+     "what": "Skip or finish the tutorial"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Device preferences",
+     "what": "Tutorial completion recorded locally."
     }
    ]
   }
