@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 215 di 238** · in corso 23 · da iniziare 0 · terzo passaggio fatto su 159 · aggiornato il 23/12/2026 alle 12:03, ora italiana
+**Chiusi 216 di 238** · in corso 22 · da iniziare 0 · terzo passaggio fatto su 159 · aggiornato il 23/12/2026 alle 12:03, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,12 +15,13 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 60325 voci aggiunte, 16176 corrette e 4122 rimosse. Una voce sostituita con una più precisa conta
+In tutto 60410 voci aggiunte, 16184 corrette e 4123 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | [spring-petclinic](../../examples/spring-petclinic/) | 26 | 4 | 2 | 21 → 21 | 34 → 35 | 1 → 1 | 46 → 47 | 23/12 12:03 |
+| [spring-boot-admin](../../examples/spring-boot-admin/) | 85 | 8 | 1 | 20 → 20 | 67 → 67 | 10 → 10 | 13 → 13 | 23/12 12:03 |
 | [simplenote-electron](../../examples/simplenote-electron/) | 44 | 0 | 0 | 24 → 26 | 42 → 48 | 1 → 1 | 20 → 20 | 23/12 12:03 |
 | [mediamtx](../../examples/mediamtx/) | 254 | 28 | 9 | 25 → 26 | 30 → 74 | 3 → 9 | 16 → 16 | 23/12 12:03 |
 | [kotlinconf](../../examples/kotlinconf/) | 17 | 2 | 0 | 34 → 36 | 24 → 24 | 1 → 1 | 66 → 66 | 23/12 12:03 |
@@ -238,7 +239,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 ## In corso
 
-[axum](../../examples/axum/), [biff](../../examples/biff/), [clap](../../examples/clap/), [ecopaste](../../examples/ecopaste/), [electron-fiddle](../../examples/electron-fiddle/), [epic-stack](../../examples/epic-stack/), [eshop](../../examples/eshop/), [full-stack-fastapi](../../examples/full-stack-fastapi/), [gin-vue-admin](../../examples/gin-vue-admin/), [halloy](../../examples/halloy/), [huginn](../../examples/huginn/), [linkding](../../examples/linkding/), [listmonk](../../examples/listmonk/), [lldap](../../examples/lldap/), [neovide](../../examples/neovide/), [openfga](../../examples/openfga/), [pywebview-lib](../../examples/pywebview-lib/), [radix-themes](../../examples/radix-themes/), [requests](../../examples/requests/), [spring-boot-admin](../../examples/spring-boot-admin/), [sqlmodel](../../examples/sqlmodel/), [supersonic](../../examples/supersonic/), [wger](../../examples/wger/)
+[axum](../../examples/axum/), [biff](../../examples/biff/), [clap](../../examples/clap/), [ecopaste](../../examples/ecopaste/), [electron-fiddle](../../examples/electron-fiddle/), [epic-stack](../../examples/epic-stack/), [eshop](../../examples/eshop/), [full-stack-fastapi](../../examples/full-stack-fastapi/), [gin-vue-admin](../../examples/gin-vue-admin/), [halloy](../../examples/halloy/), [huginn](../../examples/huginn/), [linkding](../../examples/linkding/), [listmonk](../../examples/listmonk/), [lldap](../../examples/lldap/), [neovide](../../examples/neovide/), [openfga](../../examples/openfga/), [pywebview-lib](../../examples/pywebview-lib/), [radix-themes](../../examples/radix-themes/), [requests](../../examples/requests/), [sqlmodel](../../examples/sqlmodel/), [supersonic](../../examples/supersonic/), [wger](../../examples/wger/)
 
 ## Da iniziare
 
