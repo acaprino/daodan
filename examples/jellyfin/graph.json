@@ -2425,7 +2425,19 @@
     "MediaBrowser.Providers/MediaBrowser.Providers.csproj:28"
    ],
    "used_by": [
-    "MediaBrowser.Providers/Plugins/Tmdb/TmdbClientManager.cs::TmdbClientManager"
+    "MediaBrowser.Providers/Plugins/Tmdb/TmdbClientManager.cs::TmdbClientManager",
+    "MediaBrowser.Providers/Plugins/Tmdb/BoxSets/TmdbBoxSetImageProvider.cs",
+    "MediaBrowser.Providers/Plugins/Tmdb/BoxSets/TmdbBoxSetProvider.cs",
+    "MediaBrowser.Providers/Plugins/Tmdb/Movies/TmdbMovieImageProvider.cs",
+    "MediaBrowser.Providers/Plugins/Tmdb/Movies/TmdbMovieProvider.cs",
+    "MediaBrowser.Providers/Plugins/Tmdb/People/TmdbPersonImageProvider.cs",
+    "MediaBrowser.Providers/Plugins/Tmdb/People/TmdbPersonProvider.cs",
+    "MediaBrowser.Providers/Plugins/Tmdb/TV/TmdbEpisodeImageProvider.cs",
+    "MediaBrowser.Providers/Plugins/Tmdb/TV/TmdbEpisodeProvider.cs",
+    "MediaBrowser.Providers/Plugins/Tmdb/TV/TmdbSeasonImageProvider.cs",
+    "MediaBrowser.Providers/Plugins/Tmdb/TV/TmdbSeasonProvider.cs",
+    "MediaBrowser.Providers/Plugins/Tmdb/TV/TmdbSeriesImageProvider.cs",
+    "MediaBrowser.Providers/Plugins/Tmdb/TV/TmdbSeriesProvider.cs"
    ]
   },
   {
@@ -2438,7 +2450,8 @@
    ],
    "used_by": [
     "MediaBrowser.Providers/Plugins/MusicBrainz/MusicBrainzAlbumProvider.cs::MusicBrainzAlbumProvider",
-    "MediaBrowser.Providers/Plugins/MusicBrainz/MusicBrainzArtistProvider.cs::MusicBrainzArtistProvider"
+    "MediaBrowser.Providers/Plugins/MusicBrainz/MusicBrainzArtistProvider.cs::MusicBrainzArtistProvider",
+    "MediaBrowser.Providers/Plugins/MusicBrainz/MusicBrainzQueryExtensions.cs"
    ]
   },
   {
@@ -2460,7 +2473,9 @@
    ],
    "used_by": [
     "MediaBrowser.Providers/Plugins/AudioDb/AudioDbAlbumProvider.cs::AudioDbAlbumProvider",
-    "MediaBrowser.Providers/Plugins/AudioDb/AudioDbArtistProvider.cs::AudioDbArtistProvider"
+    "MediaBrowser.Providers/Plugins/AudioDb/AudioDbArtistProvider.cs::AudioDbArtistProvider",
+    "MediaBrowser.Providers/Plugins/AudioDb/AudioDbAlbumImageProvider.cs",
+    "MediaBrowser.Providers/Plugins/AudioDb/AudioDbArtistImageProvider.cs"
    ]
   },
   {
@@ -2472,7 +2487,8 @@
    ],
    "used_by": [
     "MediaBrowser.Providers/Plugins/Omdb/OmdbProvider.cs::OmdbProvider",
-    "MediaBrowser.Providers/Plugins/Omdb/OmdbItemProvider.cs::OmdbItemProvider"
+    "MediaBrowser.Providers/Plugins/Omdb/OmdbItemProvider.cs::OmdbItemProvider",
+    "MediaBrowser.Providers/Plugins/Omdb/OmdbImageProvider.cs"
    ]
   },
   {
@@ -2518,7 +2534,9 @@
    ],
    "used_by": [
     "src/Jellyfin.LiveTv/TunerHosts/M3UTunerHost.cs::M3UTunerHost",
-    "src/Jellyfin.LiveTv/TunerHosts/SharedHttpStream.cs::SharedHttpStream"
+    "src/Jellyfin.LiveTv/TunerHosts/SharedHttpStream.cs::SharedHttpStream",
+    "src/Jellyfin.LiveTv/TunerHosts/M3uParser.cs",
+    "src/Jellyfin.LiveTv/IO/DirectRecorder.cs"
    ]
   },
   {
@@ -2529,7 +2547,8 @@
    ],
    "used_by": [
     "src/Jellyfin.LiveTv/TunerHosts/HdHomerun/HdHomerunHost.cs::HdHomerunHost",
-    "src/Jellyfin.LiveTv/TunerHosts/HdHomerun/HdHomerunManager.cs::HdHomerunManager"
+    "src/Jellyfin.LiveTv/TunerHosts/HdHomerun/HdHomerunManager.cs::HdHomerunManager",
+    "src/Jellyfin.LiveTv/TunerHosts/HdHomerun/HdHomerunUdpStream.cs"
    ]
   },
   {
@@ -10422,6 +10441,271 @@
    "reads": [
     "src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:806",
     "src/Jellyfin.LiveTv/Recordings/RecordingsManager.cs:820"
+   ]
+  },
+  {
+   "key": "VERSION_OS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".devcontainer/install-ffmpeg.sh:19"
+   ],
+   "reads": [
+    ".devcontainer/install-ffmpeg.sh:24"
+   ]
+  },
+  {
+   "key": "VERSION_CODENAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".devcontainer/install-ffmpeg.sh:20"
+   ],
+   "reads": [
+    ".devcontainer/install-ffmpeg.sh:25"
+   ]
+  },
+  {
+   "key": "DPKG_ARCHITECTURE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".devcontainer/install-ffmpeg.sh:21"
+   ],
+   "reads": [
+    ".devcontainer/install-ffmpeg.sh:27"
+   ]
+  },
+  {
+   "key": "SDK_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-tests.yml:12",
+    ".github/workflows/ci-format.yml:12"
+   ],
+   "reads": [
+    ".github/workflows/ci-tests.yml:27",
+    ".github/workflows/ci-format.yml:22"
+   ]
+  },
+  {
+   "key": "JELLYFIN_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/openapi-merge.yml:30",
+    ".github/workflows/openapi-merge.yml:91"
+   ],
+   "reads": [
+    ".github/workflows/openapi-merge.yml:44",
+    ".github/workflows/openapi-merge.yml:62",
+    ".github/workflows/openapi-merge.yml:63",
+    ".github/workflows/openapi-merge.yml:67",
+    ".github/workflows/openapi-merge.yml:73",
+    ".github/workflows/openapi-merge.yml:105",
+    ".github/workflows/openapi-merge.yml:123",
+    ".github/workflows/openapi-merge.yml:124",
+    ".github/workflows/openapi-merge.yml:128",
+    ".github/workflows/openapi-merge.yml:134"
+   ]
+  },
+  {
+   "key": "TAG_BRANCH",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release-bump-version.yaml:21",
+    ".github/workflows/release-bump-version.yaml:65"
+   ],
+   "reads": [
+    ".github/workflows/release-bump-version.yaml:26",
+    ".github/workflows/release-bump-version.yaml:38",
+    ".github/workflows/release-bump-version.yaml:57",
+    ".github/workflows/release-bump-version.yaml:59",
+    ".github/workflows/release-bump-version.yaml:71",
+    ".github/workflows/release-bump-version.yaml:80",
+    ".github/workflows/release-bump-version.yaml:82"
+   ]
+  },
+  {
+   "key": "NEXT_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release-bump-version.yaml:48",
+    ".github/workflows/release-bump-version.yaml:66"
+   ],
+   "reads": [
+    ".github/workflows/release-bump-version.yaml:51",
+    ".github/workflows/release-bump-version.yaml:58",
+    ".github/workflows/release-bump-version.yaml:74",
+    ".github/workflows/release-bump-version.yaml:81"
+   ]
+  },
+  {
+   "key": "REPO_HOST",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/openapi-merge.yml:39",
+    ".github/workflows/openapi-merge.yml:48",
+    ".github/workflows/openapi-merge.yml:100",
+    ".github/workflows/openapi-merge.yml:109"
+   ],
+   "reads": [
+    ".github/workflows/openapi-merge.yml:39",
+    ".github/workflows/openapi-merge.yml:48",
+    ".github/workflows/openapi-merge.yml:100",
+    ".github/workflows/openapi-merge.yml:109"
+   ]
+  },
+  {
+   "key": "REPO_USER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/openapi-merge.yml:40",
+    ".github/workflows/openapi-merge.yml:49",
+    ".github/workflows/openapi-merge.yml:55",
+    ".github/workflows/openapi-merge.yml:101",
+    ".github/workflows/openapi-merge.yml:110",
+    ".github/workflows/openapi-merge.yml:116"
+   ],
+   "reads": [
+    ".github/workflows/openapi-merge.yml:40",
+    ".github/workflows/openapi-merge.yml:49",
+    ".github/workflows/openapi-merge.yml:55",
+    ".github/workflows/openapi-merge.yml:101",
+    ".github/workflows/openapi-merge.yml:110",
+    ".github/workflows/openapi-merge.yml:116"
+   ]
+  },
+  {
+   "key": "REPO_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/openapi-merge.yml:41",
+    ".github/workflows/openapi-merge.yml:50",
+    ".github/workflows/openapi-merge.yml:102",
+    ".github/workflows/openapi-merge.yml:111"
+   ],
+   "reads": [
+    ".github/workflows/openapi-merge.yml:41",
+    ".github/workflows/openapi-merge.yml:50",
+    ".github/workflows/openapi-merge.yml:102",
+    ".github/workflows/openapi-merge.yml:111"
+   ]
+  },
+  {
+   "key": "JF_BOT_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-compat.yml:132",
+    ".github/workflows/ci-compat.yml:151",
+    ".github/workflows/commands.yml:22",
+    ".github/workflows/commands.yml:29",
+    ".github/workflows/commands.yml:35",
+    ".github/workflows/commands.yml:60",
+    ".github/workflows/issue-stale.yml:21",
+    ".github/workflows/issue-template-check.yml:30",
+    ".github/workflows/openapi-workflow-run.yml:56",
+    ".github/workflows/pull-request-conflict.yml:24",
+    ".github/workflows/pull-request-stale.yaml:20"
+   ],
+   "reads": [
+    ".github/workflows/ci-compat.yml:132",
+    ".github/workflows/ci-compat.yml:151",
+    ".github/workflows/commands.yml:22",
+    ".github/workflows/commands.yml:29",
+    ".github/workflows/commands.yml:35",
+    ".github/workflows/commands.yml:60",
+    ".github/workflows/issue-stale.yml:21",
+    ".github/workflows/issue-template-check.yml:30",
+    ".github/workflows/openapi-workflow-run.yml:56",
+    ".github/workflows/pull-request-conflict.yml:24",
+    ".github/workflows/pull-request-stale.yaml:20"
+   ]
+  },
+  {
+   "key": "GH_PROJECTS_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/project-automation.yml:23"
+   ],
+   "reads": [
+    ".github/workflows/project-automation.yml:23"
+   ]
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/openapi-workflow-run.yml:21",
+    ".github/workflows/commands.yml:35"
+   ],
+   "reads": [
+    ".github/workflows/openapi-workflow-run.yml:52"
+   ]
+  },
+  {
+   "key": "HEAD_REF",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-compat.yml:56"
+   ],
+   "reads": [
+    ".github/workflows/ci-compat.yml:60"
+   ]
+  },
+  {
+   "key": "HEAD_SHA",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/openapi-workflow-run.yml:22"
+   ],
+   "reads": [
+    ".github/workflows/openapi-workflow-run.yml:24",
+    ".github/workflows/openapi-workflow-run.yml:28"
+   ]
+  },
+  {
+   "key": "GITHUB_REPOSITORY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/openapi-workflow-run.yml:24"
+   ],
+   "reads": [
+    ".github/workflows/openapi-workflow-run.yml:24",
+    ".github/workflows/openapi-workflow-run.yml:27"
+   ]
+  },
+  {
+   "key": "GITHUB_REF",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/openapi-merge.yml:91"
+   ],
+   "reads": [
+    ".github/workflows/openapi-merge.yml:91"
+   ]
+  },
+  {
+   "key": "GITHUB_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/openapi-merge.yml:30"
+   ],
+   "reads": [
+    ".github/workflows/openapi-merge.yml:30",
+    ".github/workflows/openapi-merge.yml:91",
+    ".github/workflows/release-bump-version.yaml:45",
+    ".github/workflows/release-bump-version.yaml:46",
+    ".github/workflows/release-bump-version.yaml:47",
+    ".github/workflows/release-bump-version.yaml:48"
+   ]
+  },
+  {
+   "key": "GITHUB_OUTPUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/ci-compat.yml:115"
+   ],
+   "reads": [
+    ".github/workflows/ci-compat.yml:115",
+    ".github/workflows/openapi-pull-request.yml:28",
+    ".github/workflows/openapi-workflow-run.yml:32"
    ]
   }
  ],
