@@ -821,7 +821,8 @@
         "src/ServiceDefaults/Clients/ChatCompletion/ServiceCollectionChatClientExtensions.cs::AddOpenAIChatClient",
         "seeddata/DataGenerator/ChatCompletionServiceExtensions.cs::AddOpenAIChatCompletion",
         "src/Evaluator/Program.cs::GetChatCompletionService",
-        "test/EvaluationTests/EvaluationTests.cs::EvaluationTests"
+        "test/EvaluationTests/EvaluationTests.cs::EvaluationTests",
+        "seeddata/DataGenerator/Generators/GeneratorBase.cs"
       ]
     },
     {
@@ -1951,6 +1952,32 @@
       ],
       "reads": [
         "src/StaffWebUI/Components/Layout/ThemePicker.razor"
+      ]
+    },
+    "localStorage/pdfjs.preferences": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "src/StaffWebUI/wwwroot/pdfjs-4.2.67-dist/web/viewer.mjs:5391"
+      ],
+      "writes": [
+        "src/StaffWebUI/wwwroot/pdfjs-4.2.67-dist/web/viewer.mjs:5391"
+      ],
+      "reads": [
+        "src/StaffWebUI/wwwroot/pdfjs-4.2.67-dist/web/viewer.mjs:5395"
+      ]
+    },
+    "localStorage/pdfjs.history": {
+      "node_type": "entità",
+      "kind": "Browser localStorage entry accessed under a literal key.",
+      "declared_in": [
+        "src/StaffWebUI/wwwroot/pdfjs-4.2.67-dist/web/viewer.mjs:14954"
+      ],
+      "writes": [
+        "src/StaffWebUI/wwwroot/pdfjs-4.2.67-dist/web/viewer.mjs:14954"
+      ],
+      "reads": [
+        "src/StaffWebUI/wwwroot/pdfjs-4.2.67-dist/web/viewer.mjs:14957"
       ]
     }
   },

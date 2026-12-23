@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 169 di 238** · in corso 69 · da iniziare 0 · terzo passaggio fatto su 15 · aggiornato il 23/12/2026 alle 11:47, ora italiana
+**Chiusi 169 di 238** · in corso 69 · da iniziare 0 · terzo passaggio fatto su 16 · aggiornato il 23/12/2026 alle 11:47, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 51007 voci aggiunte, 14574 corrette e 3878 rimosse. Una voce sostituita con una più precisa conta
+In tutto 51009 voci aggiunte, 14575 corrette e 3878 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -24,6 +24,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [primer-react](../../examples/primer-react/) | 429 | 82 | 17 | 6 → 37 | 68 → 100 | 8 → 8 | 5 → 31 | 23/12 11:47 |
 | [owncast](../../examples/owncast/) | 287 | 110 | 33 | 123 → 150 | 115 → 149 | 0 → 9 | 55 → 51 | 23/12 11:47 |
 | [gh-dash](../../examples/gh-dash/) | 301 | 30 | 9 | 6 → 35 | 37 → 43 | 1 → 2 | 8 → 17 | 23/12 11:47 |
+| [eshop-support](../../examples/eshop-support/) | 133 | 90 | 11 | 23 → 25 | 36 → 39 | 0 → 0 | 24 → 34 | 23/12 11:47 |
 | [tinyxml2](../../examples/tinyxml2/) | 55 | 46 | 21 | 12 → 19 | 34 → 40 | 0 → 1 | 19 → 16 | 23/12 11:46 |
 | [seal-android](../../examples/seal-android/) | 93 | 45 | 13 | 22 → 40 | 11 → 11 | 1 → 0 | 13 → 19 | 23/12 11:46 |
 | [pot-desktop](../../examples/pot-desktop/) | 450 | 47 | 38 | 12 → 50 | 21 → 52 | 10 → 13 | 6 → 19 | 23/12 11:46 |
@@ -170,7 +171,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [umami](../../examples/umami/) | 249 | 88 | 17 | 104 → 143 | 77 → 85 | 3 → 3 | 46 → 44 | 23/12 08:50 |
 | [robot-shop](../../examples/robot-shop/) | 125 | 79 | 29 | 27 → 43 | 54 → 72 | 10 → 16 | 67 → 68 | 23/12 08:49 |
 | [flow-launcher](../../examples/flow-launcher/) | 531 | 86 | 38 | 9 → 61 | 41 → 67 | 15 → 19 | 8 → 26 | 23/12 08:49 |
-| [eshop-support](../../examples/eshop-support/) | 131 | 89 | 11 | 23 → 25 | 36 → 39 | 0 → 0 | 24 → 34 | 23/12 08:49 |
 | [sharex](../../examples/sharex/) | 574 | 98 | 29 | 8 → 71 | 15 → 22 | 2 → 2 | 10 → 18 | 23/12 08:48 |
 | [flameshot](../../examples/flameshot/) | 122 | 48 | 16 | 17 → 24 | 37 → 98 | 2 → 3 | 26 → 30 | 23/12 08:48 |
 | [pake](../../examples/pake/) | 274 | 77 | 19 | 22 → 48 | 40 → 74 | 6 → 10 | 21 → 22 | 23/12 08:47 |
