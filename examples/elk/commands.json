@@ -2363,6 +2363,19 @@
         }
       ],
       "what": "The final tags of the image, one per line; the step sets it from docker/metadata-action."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/docker.yml:99",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [
@@ -2548,6 +2561,12 @@
       "unit": null,
       "what": "a start that also covers the documentation site",
       "why": "no file starts the app and the site together: they are two separate sites, and the compose file starts only Elk"
+    },
+    {
+      "unit": "@elk-zone/elk",
+      "class": "no_debug",
+      "what": "An explicit debugger launch or attach command.",
+      "why": "The review included docs/package.json, the tracked IDE configurations, scripts and workflow steps. No debugger profile or invocation was confirmed. The suggested command remains a proposal."
     }
   ]
 }

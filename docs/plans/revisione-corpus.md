@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 200 di 238** · in corso 38 · da iniziare 0 · terzo passaggio fatto su 123 · aggiornato il 23/12/2026 alle 12:00, ora italiana
+**Chiusi 200 di 238** · in corso 38 · da iniziare 0 · terzo passaggio fatto su 124 · aggiornato il 23/12/2026 alle 12:00, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,13 +15,14 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 57727 voci aggiunte, 15771 corrette e 4071 rimosse. Una voce sostituita con una più precisa conta
+In tutto 57746 voci aggiunte, 15772 corrette e 4071 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | [tiny-rdm](../../examples/tiny-rdm/) | 210 | 65 | 19 | 29 → 57 | 28 → 46 | 6 → 6 | 29 → 30 | 23/12 12:00 |
 | [qbitwebui](../../examples/qbitwebui/) | 101 | 61 | 7 | 30 → 45 | 30 → 35 | 3 → 3 | 18 → 22 | 23/12 12:00 |
+| [elk](../../examples/elk/) | 120 | 47 | 13 | 44 → 104 | 37 → 49 | 1 → 6 | 51 → 58 | 23/12 12:00 |
 | [echo](../../examples/echo/) | 127 | 31 | 6 | 11 → 38 | 17 → 23 | 0 → 0 | 18 → 20 | 23/12 12:00 |
 | [btop](../../examples/btop/) | 148 | 59 | 15 | 11 → 31 | 22 → 76 | 0 → 0 | 18 → 21 | 23/12 12:00 |
 | [zls](../../examples/zls/) | 132 | 33 | 22 | 15 → 29 | 17 → 28 | 1 → 2 | 19 → 15 | 23/12 11:59 |
@@ -187,7 +188,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [nx-examples](../../examples/nx-examples/) | 77 | 60 | 21 | 11 → 14 | 40 → 43 | 3 → 3 | 18 → 33 | 23/12 10:58 |
 | [rn-template-obytes](../../examples/rn-template-obytes/) | 142 | 70 | 23 | 18 → 30 | 46 → 55 | 1 → 3 | 17 → 29 | 23/12 10:57 |
 | [petclinic-microservices](../../examples/petclinic-microservices/) | 111 | 47 | 38 | 27 → 31 | 61 → 68 | 8 → 10 | 59 → 64 | 23/12 10:57 |
-| [elk](../../examples/elk/) | 101 | 46 | 13 | 44 → 104 | 37 → 49 | 1 → 6 | 51 → 57 | 23/12 10:57 |
 | [bank-of-anthos](../../examples/bank-of-anthos/) | 292 | 77 | 53 | 26 → 41 | 69 → 141 | 9 → 50 | 50 → 47 | 23/12 10:57 |
 | [semver](../../examples/semver/) | 31 | 27 | 15 | 12 → 19 | 14 → 18 | 0 → 0 | 24 → 18 | 23/12 10:55 |
 | [ionic-conference](../../examples/ionic-conference/) | 65 | 41 | 8 | 22 → 27 | 26 → 29 | 0 → 0 | 29 → 38 | 23/12 10:55 |

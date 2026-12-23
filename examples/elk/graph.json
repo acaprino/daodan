@@ -250,7 +250,56 @@
         "server/utils/shared.ts::fetchAppInfo",
         "server/api/[server]/login.ts:33",
         "server/api/[server]/oauth/[origin].ts:33",
-        "service-worker/notification.ts::findNotification"
+        "service-worker/notification.ts::findNotification",
+        "app/composables/emojis.ts",
+        "app/composables/push-notifications/usePushManager.ts",
+        "app/composables/tiptap/suggestion.ts",
+        "app/components/account/AccountFollowButton.vue",
+        "app/components/account/AccountFollowRequestButton.vue",
+        "app/components/account/AccountHeader.vue",
+        "app/components/account/AccountMoreButton.vue",
+        "app/components/list/Account.vue",
+        "app/components/list/ListEntry.vue",
+        "app/components/list/Lists.vue",
+        "app/components/report/ReportModal.vue",
+        "app/components/status/edit/StatusEditHistory.vue",
+        "app/components/status/StatusActionsMore.vue",
+        "app/components/status/StatusPoll.vue",
+        "app/components/status/StatusReactedBy.vue",
+        "app/components/status/StatusScheduledCard.vue",
+        "app/components/tag/TagActionButton.vue",
+        "app/components/timeline/TimelineBlocks.vue",
+        "app/components/timeline/TimelineBookmarks.vue",
+        "app/components/timeline/TimelineConversations.vue",
+        "app/components/timeline/TimelineDomainBlocks.vue",
+        "app/components/timeline/TimelineFavourites.vue",
+        "app/components/timeline/TimelineHome.vue",
+        "app/components/timeline/TimelineMutes.vue",
+        "app/components/timeline/TimelineNotifications.vue",
+        "app/components/timeline/TimelinePinned.vue",
+        "app/components/timeline/TimelinePublic.vue",
+        "app/components/timeline/TimelinePublicLocal.vue",
+        "app/components/timeline/TimelineScheduledPosts.vue",
+        "app/pages/hashtags/index.vue",
+        "app/pages/settings/profile/appearance.vue",
+        "app/pages/[[server]]/@[account]/[status].vue",
+        "app/pages/[[server]]/@[account]/index/index.vue",
+        "app/pages/[[server]]/@[account]/index/with_replies.vue",
+        "app/pages/[[server]]/@[account]/index/media.vue",
+        "app/pages/[[server]]/@[account]/index/followers.vue",
+        "app/pages/[[server]]/@[account]/index/following.vue",
+        "app/pages/[[server]]/@[account]/index/collections.vue",
+        "app/pages/[[server]]/collections/index.vue",
+        "app/pages/[[server]]/collections/[id].vue",
+        "app/pages/[[server]]/explore/index.vue",
+        "app/pages/[[server]]/explore/links.vue",
+        "app/pages/[[server]]/explore/tags.vue",
+        "app/pages/[[server]]/explore/users.vue",
+        "app/pages/[[server]]/list/[list]/index.vue",
+        "app/pages/[[server]]/list/[list]/index/index.vue",
+        "app/pages/[[server]]/list/[list]/index/accounts.vue",
+        "app/pages/[[server]]/lists/index.vue",
+        "app/pages/[[server]]/tags/[tag].vue"
       ]
     },
     {
@@ -3627,6 +3676,185 @@
         "docs/nuxt.config.ts:9"
       ],
       "reads": []
+    },
+    {
+      "key": "NUXT_STORAGE_DRIVER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".env.example:12",
+        "netlify.toml:12",
+        "docs/content/2.deployment/1.netlify.md:49"
+      ],
+      "reads": [
+        "nuxt.config.ts:156"
+      ]
+    },
+    {
+      "key": "MOCK_USER",
+      "kind": "environment variable",
+      "declared_in": [
+        "nuxt.config.ts:102"
+      ],
+      "reads": [
+        "nuxt.config.ts:102"
+      ]
+    },
+    {
+      "key": "VITE_DEV_PWA",
+      "kind": "environment variable",
+      "declared_in": [
+        "package.json:12",
+        "package.json:14",
+        "package.json:15"
+      ],
+      "reads": [
+        "config/pwa.ts:7",
+        "config/pwa.ts:24"
+      ]
+    },
+    {
+      "key": "PULL_REQUEST",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/env.ts:12"
+      ],
+      "reads": [
+        "config/env.ts:12"
+      ]
+    },
+    {
+      "key": "BRANCH",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/env.ts:20"
+      ],
+      "reads": [
+        "config/env.ts:20"
+      ]
+    },
+    {
+      "key": "CONTEXT",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/env.ts:28"
+      ],
+      "reads": [
+        "config/env.ts:28"
+      ]
+    },
+    {
+      "key": "NITRO_SSL_CERT",
+      "kind": "environment variable",
+      "declared_in": [
+        "https-dev-config/local-https-server.mjs:4"
+      ],
+      "reads": [
+        "https-dev-config/local-https-server.mjs:4"
+      ]
+    },
+    {
+      "key": "NITRO_SSL_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "https-dev-config/local-https-server.mjs:5"
+      ],
+      "reads": [
+        "https-dev-config/local-https-server.mjs:5"
+      ]
+    },
+    {
+      "key": "UID",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:42"
+      ],
+      "reads": [
+        "Dockerfile:42"
+      ]
+    },
+    {
+      "key": "GID",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:41"
+      ],
+      "reads": [
+        "Dockerfile:41"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:26",
+        ".github/workflows/semantic-pull-request.yml:24",
+        "docs/.env.example:3"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:26",
+        ".github/workflows/semantic-pull-request.yml:24"
+      ]
+    },
+    {
+      "key": "CI",
+      "kind": "environment variable",
+      "declared_in": [
+        "nuxt.config.ts:102"
+      ],
+      "reads": [
+        "nuxt.config.ts:102",
+        "nuxt.config.ts:156"
+      ]
+    },
+    {
+      "key": "AMD64_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker.yml:89"
+      ],
+      "reads": [
+        ".github/workflows/docker.yml:95"
+      ]
+    },
+    {
+      "key": "ARM64_IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker.yml:90"
+      ],
+      "reads": [
+        ".github/workflows/docker.yml:95"
+      ]
+    },
+    {
+      "key": "IMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker.yml:91"
+      ],
+      "reads": [
+        ".github/workflows/docker.yml:98"
+      ]
+    },
+    {
+      "key": "TAGS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker.yml:92"
+      ],
+      "reads": [
+        ".github/workflows/docker.yml:94"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/docker.yml:99"
+      ],
+      "reads": [
+        ".github/workflows/docker.yml:99"
+      ]
     }
   ],
   "gaps": [
