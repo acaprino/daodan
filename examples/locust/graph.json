@@ -543,7 +543,8 @@
       ],
       "used_by": [
         "examples/azure/grpc.yaml",
-        "examples/azure/postgres.yaml"
+        "examples/azure/postgres.yaml",
+        "examples/azure/README.md"
       ]
     }
   ],
@@ -2313,6 +2314,106 @@
       ],
       "reads": [
         "locust/runners.py:1430"
+      ]
+    },
+    {
+      "key": "READTHEDOCS_VIRTUALENV_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".readthedocs.yaml:13"
+      ],
+      "reads": [
+        ".readthedocs.yaml:13"
+      ]
+    },
+    {
+      "key": "BRANCH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/tests.yml:107"
+      ],
+      "reads": [
+        ".github/workflows/tests.yml:108"
+      ]
+    },
+    {
+      "key": "DOCKER_HUB_ACCESS_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/tests.yml:435",
+        ".github/workflows/tests.yml:478"
+      ],
+      "reads": [
+        ".github/workflows/tests.yml:435",
+        ".github/workflows/tests.yml:478"
+      ]
+    },
+    {
+      "key": "PYPI_API_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/tests.yml:522"
+      ],
+      "reads": [
+        ".github/workflows/tests.yml:522"
+      ]
+    },
+    {
+      "key": "NPM_AUTH_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/tests.yml:550"
+      ],
+      "reads": [
+        ".github/workflows/tests.yml:550"
+      ]
+    },
+    {
+      "key": "VIRTUAL_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/dispatch_test_scripts/run-local-web.sh:15"
+      ],
+      "reads": [
+        "examples/dispatch_test_scripts/run-local-web.sh:15",
+        "examples/dispatch_test_scripts/run-local-headless.sh:15",
+        "examples/dispatch_test_scripts/run-distributed-web.sh:36",
+        "examples/dispatch_test_scripts/run-distributed-headless.sh:36"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/stale.yml:21"
+      ],
+      "reads": [
+        ".github/workflows/stale.yml:21"
+      ]
+    },
+    {
+      "key": "GITHUB_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/tests.yml:110"
+      ],
+      "reads": [
+        ".github/workflows/tests.yml:110"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/tests.yml:102"
+      ],
+      "reads": [
+        ".github/workflows/tests.yml:102",
+        ".github/workflows/tests.yml:104",
+        ".github/workflows/tests.yml:108",
+        ".github/workflows/tests.yml:110",
+        ".github/workflows/tests.yml:112",
+        ".github/workflows/tests.yml:114"
       ]
     }
   ],
