@@ -174,6 +174,20 @@
         "src/settings/config.rs:347"
       ],
       "writes": []
+    },
+    "clipboard/host": {
+      "node_type": "entità",
+      "kind": "Clipboard register selected by Neovim RPC calls.",
+      "declared_in": [
+        "src/bridge/handler.rs:295",
+        "src/bridge/handler.rs:300"
+      ],
+      "writes": [
+        "src/bridge/clipboard.rs:48"
+      ],
+      "reads": [
+        "src/bridge/clipboard.rs:11"
+      ]
     }
   },
   "config": [
@@ -405,6 +419,233 @@
       ],
       "reads": [
         "src/renderer/opengl.rs:120"
+      ]
+    },
+    {
+      "key": "ARTIFACT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:337",
+        ".github/workflows/build.yml:375"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:421",
+        ".github/workflows/build.yml:424",
+        ".github/workflows/build.yml:425"
+      ]
+    },
+    {
+      "key": "ARTIFACT2",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:338",
+        ".github/workflows/build.yml:376"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:427",
+        ".github/workflows/build.yml:430",
+        ".github/workflows/build.yml:431"
+      ]
+    },
+    {
+      "key": "ARTIFACT3",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:377"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:433",
+        ".github/workflows/build.yml:436",
+        ".github/workflows/build.yml:437"
+      ]
+    },
+    {
+      "key": "ARTIFACT4",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:350"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:439",
+        ".github/workflows/build.yml:442",
+        ".github/workflows/build.yml:443"
+      ]
+    },
+    {
+      "key": "ARTIFACT5",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:351"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:445",
+        ".github/workflows/build.yml:448",
+        ".github/workflows/build.yml:449"
+      ]
+    },
+    {
+      "key": "ARTIFACT_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:295",
+        ".github/workflows/nightly.yml:314",
+        ".github/workflows/nightly.yml:341"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:353"
+      ]
+    },
+    {
+      "key": "ARTIFACT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:294",
+        ".github/workflows/nightly.yml:313",
+        ".github/workflows/nightly.yml:340"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:354"
+      ]
+    },
+    {
+      "key": "ARTIFACT_NAME_ARM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:315"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:357",
+        ".github/workflows/nightly.yml:365"
+      ]
+    },
+    {
+      "key": "ARTIFACT_PATH_ARM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:316"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:364"
+      ]
+    },
+    {
+      "key": "ARTIFACT_NAME_MACOS_TAR_X86",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:317"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:368",
+        ".github/workflows/nightly.yml:376"
+      ]
+    },
+    {
+      "key": "ARTIFACT_PATH_MACOS_TAR_X86",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:318"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:375"
+      ]
+    },
+    {
+      "key": "ARTIFACT_NAME_MACOS_TAR_ARM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:319"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:379",
+        ".github/workflows/nightly.yml:387"
+      ]
+    },
+    {
+      "key": "ARTIFACT_PATH_MACOS_TAR_ARM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:320"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:386"
+      ]
+    },
+    {
+      "key": "ARTIFACT_NAME_APPIMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:342"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:390",
+        ".github/workflows/nightly.yml:398"
+      ]
+    },
+    {
+      "key": "ARTIFACT_PATH_APPIMAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:343"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:397"
+      ]
+    },
+    {
+      "key": "ARTIFACT_NAME_APPIMAGE_ZSYNC",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:344"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:401",
+        ".github/workflows/nightly.yml:409"
+      ]
+    },
+    {
+      "key": "ARTIFACT_PATH_APPIMAGE_ZSYNC",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:345"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:408"
+      ]
+    },
+    {
+      "key": "ARTIFACT_NAME_WINDOWS_ZIP",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:296"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:412",
+        ".github/workflows/nightly.yml:420"
+      ]
+    },
+    {
+      "key": "ARTIFACT_PATH_WINDOWS_ZIP",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/nightly.yml:297"
+      ],
+      "reads": [
+        ".github/workflows/nightly.yml:419"
+      ]
+    },
+    {
+      "key": "LLVM_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:225"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:225",
+        ".github/workflows/build.yml:226",
+        ".github/workflows/nightly.yml:181",
+        ".github/workflows/nightly.yml:182",
+        ".github/workflows/release-draft.yml:206",
+        ".github/workflows/release-draft.yml:207"
       ]
     }
   ],

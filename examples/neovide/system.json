@@ -406,6 +406,139 @@
      "has": ".ui_attach("
     }
    ]
+  },
+  {
+   "name": "Write the editor register to the host clipboard",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Embedded Neovim",
+    "Neovim RPC bridge"
+   ],
+   "entries": [
+    {
+     "node": "Embedded Neovim",
+     "kind": "comando",
+     "what": "Neovim sends the set-clipboard RPC request."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Embedded Neovim",
+     "to": "Neovim RPC bridge",
+     "kind": "chiama",
+     "data": "Selected register and lines received by the clipboard handler.",
+     "cite": "src/bridge/handler.rs:301",
+     "has": "set_clipboard_contents("
+    },
+    {
+     "from": "Neovim RPC bridge",
+     "to": "Neovim RPC bridge",
+     "kind": "trasforma",
+     "data": "Convert the lines to clipboard contents and propagate a provider error if writing fails.",
+     "cite": "src/bridge/clipboard.rs:48",
+     "has": "clipboard.set_contents("
+    }
+   ],
+   "effects": [
+    {
+     "node": "Neovim RPC bridge",
+     "what": "The host clipboard receives the chosen text, or the handler returns an error."
+    }
+   ]
+  },
+  {
+   "name": "Read the host clipboard into Neovim",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Embedded Neovim",
+    "Neovim RPC bridge"
+   ],
+   "entries": [
+    {
+     "node": "Embedded Neovim",
+     "kind": "comando",
+     "what": "Neovim requests a clipboard register."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Embedded Neovim",
+     "to": "Neovim RPC bridge",
+     "kind": "chiama",
+     "data": "Request the selected register.",
+     "cite": "src/bridge/handler.rs:296",
+     "has": "get_clipboard_contents("
+    },
+    {
+     "from": "Neovim RPC bridge",
+     "to": "Neovim RPC bridge",
+     "kind": "trasforma",
+     "data": "Read text through the provider and strip carriage returns.",
+     "cite": "src/bridge/clipboard.rs:11",
+     "has": "clipboard.get_contents("
+    }
+   ],
+   "effects": [
+    {
+     "node": "Neovim RPC bridge",
+     "what": "The RPC handler returns clipboard contents or reports the provider error."
+    }
+   ]
+  },
+  {
+   "name": "Reload settings on a configuration change",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Neovide window"
+   ],
+   "entries": [
+    {
+     "node": "Neovide window",
+     "kind": "cambio di un dato",
+     "what": "The configuration file watcher receives a change."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Neovide window",
+     "to": "Neovide window",
+     "kind": "trasforma",
+     "data": "Watch the configuration location.",
+     "cite": "src/settings/config.rs:318",
+     "has": "debouncer.watch("
+    },
+    {
+     "from": "Neovide window",
+     "to": "Neovide window",
+     "kind": "trasforma",
+     "data": "Parse the changed file after reading it from disk.",
+     "cite": "src/settings/config.rs:291",
+     "has": "fs::read_to_string(path)"
+    },
+    {
+     "from": "Neovide window",
+     "to": "Neovide window",
+     "kind": "trasforma",
+     "data": "A changed setting produces a configuration event for the window loop.",
+     "cite": "src/settings/config.rs:360",
+     "has": "UserEvent::ConfigsChanged"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Neovide window",
+     "what": "The event loop receives a configuration update for changed settings."
+    }
+   ]
   }
  ],
  "areas": [

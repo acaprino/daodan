@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 195 · aggiornato il 23/12/2026 alle 12:07, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 196 · aggiornato il 23/12/2026 alle 12:07, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63252 voci aggiunte, 16377 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63279 voci aggiunte, 16377 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -23,6 +23,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [reflex-chat](../../examples/reflex-chat/) | 4 | 2 | 0 | 5 → 5 | 7 → 7 | 0 → 0 | 18 → 19 | 23/12 12:07 |
 | [radicale](../../examples/radicale/) | 51 | 10 | 0 | 23 → 24 | 38 → 38 | 2 → 2 | 11 → 12 | 23/12 12:07 |
 | [pywebview-lib](../../examples/pywebview-lib/) | 44 | 3 | 0 | 13 → 14 | 25 → 25 | 2 → 2 | 17 → 17 | 23/12 12:07 |
+| [neovide](../../examples/neovide/) | 94 | 1 | 2 | 3 → 7 | 21 → 27 | 10 → 12 | 4 → 3 | 23/12 12:07 |
 | [listmonk](../../examples/listmonk/) | 69 | 8 | 1 | 28 → 28 | 44 → 52 | 12 → 12 | 30 → 30 | 23/12 12:07 |
 | [koel](../../examples/koel/) | 476 | 75 | 7 | 91 → 91 | 41 → 74 | 1 → 2 | 54 → 56 | 23/12 12:07 |
 | [huginn](../../examples/huginn/) | 487 | 24 | 1 | 21 → 22 | 72 → 74 | 4 → 5 | 23 → 23 | 23/12 12:07 |
@@ -49,7 +50,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [sqlmodel](../../examples/sqlmodel/) | 147 | 8 | 3 | 4 → 8 | 15 → 29 | 3 → 3 | 2 → 4 | 23/12 12:05 |
 | [ratatui-lib](../../examples/ratatui-lib/) | 656 | 132 | 15 | 3 → 34 | 13 → 118 | 1 → 1 | 3 → 22 | 23/12 12:05 |
 | [radix-themes](../../examples/radix-themes/) | 22 | 3 | 3 | 3 → 4 | 20 → 30 | 1 → 1 | 3 → 3 | 23/12 12:05 |
-| [neovide](../../examples/neovide/) | 67 | 1 | 2 | 3 → 4 | 21 → 24 | 10 → 10 | 4 → 3 | 23/12 12:05 |
 | [mediamtx](../../examples/mediamtx/) | 254 | 28 | 9 | 25 → 26 | 30 → 74 | 3 → 9 | 16 → 16 | 23/12 12:05 |
 | [lldap](../../examples/lldap/) | 166 | 30 | 0 | 63 → 63 | 77 → 77 | 4 → 4 | 48 → 48 | 23/12 12:05 |
 | [chi](../../examples/chi/) | 7 | 1 | 0 | 16 → 16 | 22 → 24 | 0 → 0 | 30 → 31 | 23/12 12:05 |

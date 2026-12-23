@@ -489,6 +489,97 @@
       "in_daodan": "not measured",
       "interface": "Neovide window",
       "surface": "desktop"
+    },
+    {
+      "kind": "deploys",
+      "unit": "neovide-derive",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "publish",
+        "-p",
+        "neovide-derive"
+      ],
+      "declared_in": "website/docs/maintainer-cookbook.md:144",
+      "has": "cargo publish -p neovide-derive",
+      "what": "Publish neovide-derive to crates.io. Only if the derive crate needs a new release.",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "website/docs/maintainer-cookbook.md:144"
+          }
+        ],
+        "services": [
+          {
+            "name": "crates.io",
+            "at": "website/docs/maintainer-cookbook.md:144"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "deploys",
+      "unit": "neovide",
+      "root": ".",
+      "argv": [
+        "cargo",
+        "publish",
+        "-p",
+        "neovide"
+      ],
+      "declared_in": "website/docs/maintainer-cookbook.md:145",
+      "has": "cargo publish -p neovide",
+      "what": "Publish neovide to crates.io.",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "website/docs/maintainer-cookbook.md:145"
+          }
+        ],
+        "services": [
+          {
+            "name": "crates.io",
+            "at": "website/docs/maintainer-cookbook.md:145"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "publish",
+        "--workspace",
+        "--dry-run"
+      ],
+      "declared_in": "website/docs/maintainer-cookbook.md:91",
+      "has": "cargo publish --workspace --dry-run",
+      "what": "Validate the packages in a workspace publication dry run. No upload.",
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "needs": {
+        "tools": [
+          {
+            "name": "cargo",
+            "at": "website/docs/maintainer-cookbook.md:91"
+          }
+        ]
+      },
+      "whole_system": true
     }
   ],
   "environment": [
