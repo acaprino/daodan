@@ -20,7 +20,7 @@ ROOT = HERE.parents[1]
 # The last revision that held the review's working notes. The commit after it removed them.
 NOTES = "1e8ce5a3^"
 FOLDER = "docs/plans/revisione-corpus"
-SEED, SIZE, SECOND = 20261223, 120, (40, 20)
+SEED, SIZE, SECOND = 20261223, 120, (40, 20, 20)
 OUTCOMES = {"reference", "vocabulary", "checker", "pipeline", "excluded", "unprovable", "tool", "none"}
 LOST = {"json", "file", "api", "screen", "nowhere"}
 HARM = {"access", "secret", "production", "no"}
@@ -44,16 +44,17 @@ def notes() -> list[dict]:
 
 
 def sample() -> list[dict]:
-    """Two draws without repetition, each with every size of project in proportion to its notes. Part of each is read twice."""
+    """Three draws without repetition, each with every size of project in proportion to its notes. Part of each is read twice."""
     strata, draw, drawn = defaultdict(list), random.Random(SEED), []
     for note in notes():
         strata[note["size"]].append(note)
     for number, second in enumerate(SECOND, 1):
         total, chosen = sum(map(len, strata.values())), []
+        share = {size: SIZE * len(rows) / total for size, rows in strata.items()}
+        # Largest remainder: the whole parts first, then the notes left over where the most was cut off.
+        extra = sorted(share, key=lambda size: int(share[size]) - share[size])[:SIZE - sum(map(int, share.values()))]
         for size in sorted(strata):
-            chosen += draw.sample(strata[size], round(SIZE * len(strata[size]) / total))
-        if len(chosen) != SIZE:
-            raise ValueError(f"the shares of draw {number} give {len(chosen)} notes")
+            chosen += draw.sample(strata[size], int(share[size]) + (size in extra))
         twice, taken = {id(n) for n in draw.sample(chosen, second)}, {id(n) for n in chosen}
         strata = {size: [n for n in rows if id(n) not in taken] for size, rows in strata.items()}
         chosen.sort(key=lambda n: (n["case"], n["report"]))
