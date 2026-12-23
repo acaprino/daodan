@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "huginn",
   "commit": "c769b539642887c6d7b4ac13e474a402d0a925f5",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -3494,6 +3494,65 @@
       "has": "docker/build-push-action@v7.4.0",
       "what": "Build and push the container image.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "root": "docker/multi-process",
+      "argv": [
+        "make",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docker/multi-process/Makefile:1",
+      "has": "build:",
+      "what": "Build the multi-process image locally and assign its GHCR name without pushing it.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "make",
+            "at": "docker/multi-process/Makefile:1"
+          },
+          {
+            "name": "docker",
+            "at": "docker/multi-process/Makefile:2"
+          }
+        ]
+      },
+      "whole_system": true
+    },
+    {
+      "kind": "deploys",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "docker",
+        "buildx",
+        "imagetools",
+        "create",
+        "-t",
+        "$IMAGE:$TAG",
+        "-t",
+        "$IMAGE:latest",
+        "$IMAGE:$SHA"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/docker-tag.yml:145",
+      "has": "docker buildx imagetools create",
+      "what": "Publish the version tag and latest for the commit image in the registry selected by the matrix.",
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/docker-tag.yml:145"
+          }
+        ]
+      },
+      "whole_system": true
     }
   ],
   "environment": [
@@ -7293,6 +7352,199 @@
         }
       ],
       "what": "GitHub token provided by GitHub Actions for publishing stats, badges, deployments, and verifying action lockfiles."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/docker-tag.yml:46",
+        ".github/workflows/docker-tag.yml:119"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Path the runner supplies for step outputs."
+    },
+    {
+      "name": "GITHUB_REPOSITORY",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:163",
+        ".github/workflows/container-downloads.yml:84",
+        ".github/workflows/docker-tag.yml:112",
+        ".github/workflows/docker-tag.yml:120",
+        ".github/workflows/docker-tag.yml:122",
+        ".github/workflows/docker-tag.yml:162",
+        ".github/workflows/docker-tag.yml:166"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Owner and repository name of the workflow run."
+    },
+    {
+      "name": "GITHUB_SERVER_URL",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:163",
+        ".github/workflows/container-downloads.yml:84",
+        ".github/workflows/docker-tag.yml:122",
+        ".github/workflows/docker-tag.yml:166"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Base URL used to construct GitHub links."
+    },
+    {
+      "name": "GITHUB_SHA",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:324",
+        ".github/workflows/ci.yml:371",
+        ".github/workflows/ci.yml:375"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Commit selected by the event on the runner."
+    },
+    {
+      "name": "GITHUB_RUN_ID",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/docker-tag.yml:122",
+        ".github/workflows/docker-tag.yml:166"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Identifier of the current run."
+    },
+    {
+      "name": "GITHUB_REF_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:323",
+        ".github/workflows/ci.yml:374"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Short name of the triggering branch or tag."
+    },
+    {
+      "name": "RUNNER_TEMP",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": [
+        ".github/workflows/ci.yml:162",
+        ".github/workflows/ci.yml:165",
+        ".github/workflows/container-downloads.yml:76",
+        ".github/workflows/container-downloads.yml:83",
+        ".github/workflows/container-downloads.yml:97"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Temporary directory allocated to the job."
+    },
+    {
+      "name": "TZ",
+      "secret": false,
+      "units": [
+        "huginn"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "config/initializers/timezone.rb:2"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by timezone.rb for runtime configuration."
+    },
+    {
+      "name": "DOTENV_LINEBREAK_MODE",
+      "secret": false,
+      "units": [
+        "huginn"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "vendor/gems/dotenv-3.2.0/lib/dotenv/parser.rb:102"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by parser.rb for runtime configuration."
+    },
+    {
+      "name": "RAILS_ROOT",
+      "secret": false,
+      "units": [
+        "huginn"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "vendor/gems/dotenv-3.2.0/lib/dotenv/rails.rb:58"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Environment input used by rails.rb for runtime configuration."
+    },
+    {
+      "name": "JQ_AGENT_TEST_SECRET",
+      "secret": true,
+      "required": false,
+      "read_in": "spec/models/agents/jq_agent_spec.rb:79",
+      "default_in": null,
+      "what": "Environment fixture used by the JQ agent specification.",
+      "used_for": [
+        "tests"
+      ],
+      "units": [],
+      "set_in": [
+        {
+          "at": "spec/models/agents/jq_agent_spec.rb:81",
+          "where": "script",
+          "how": "literal"
+        }
+      ]
     }
   ],
   "logins": [
@@ -7372,7 +7624,6 @@
         "user": "bob"
       },
       "needed_for": [
-        "tests of .",
         "Agent creation and configuration",
         "Agent dry run",
         "Scenario export and import"
@@ -7393,7 +7644,6 @@
         "user": "jane"
       },
       "needed_for": [
-        "tests of .",
         "User account administration and impersonation"
       ],
       "what": "Fixture administrator 'jane' (admin: true) loaded from spec/fixtures/users.yml and authenticated via Warden login_as(users(:jane)) in admin feature specs."

@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 226 di 238** · in corso 12 · da iniziare 0 · terzo passaggio fatto su 169 · aggiornato il 23/12/2026 alle 12:05, ora italiana
+**Chiusi 227 di 238** · in corso 11 · da iniziare 0 · terzo passaggio fatto su 169 · aggiornato il 23/12/2026 alle 12:05, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,13 +15,14 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 61271 voci aggiunte, 16245 corrette e 4139 rimosse. Una voce sostituita con una più precisa conta
+In tutto 61758 voci aggiunte, 16254 corrette e 4140 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | [ratatui-lib](../../examples/ratatui-lib/) | 656 | 132 | 15 | 3 → 34 | 13 → 118 | 1 → 1 | 3 → 22 | 23/12 12:05 |
 | [mediamtx](../../examples/mediamtx/) | 254 | 28 | 9 | 25 → 26 | 30 → 74 | 3 → 9 | 16 → 16 | 23/12 12:05 |
+| [huginn](../../examples/huginn/) | 487 | 9 | 1 | 21 → 22 | 72 → 74 | 4 → 5 | 23 → 23 | 23/12 12:05 |
 | [beszel](../../examples/beszel/) | 264 | 73 | 25 | 32 → 50 | 63 → 97 | 3 → 16 | 24 → 27 | 23/12 12:05 |
 | [react-email](../../examples/react-email/) | 578 | 83 | 24 | 7 → 33 | 52 → 130 | 3 → 5 | 3 → 21 | 23/12 12:04 |
 | [primer-react](../../examples/primer-react/) | 429 | 82 | 17 | 6 → 37 | 68 → 100 | 8 → 8 | 5 → 31 | 23/12 12:04 |
@@ -249,7 +250,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 ## In corso
 
-[axum](../../examples/axum/), [biff](../../examples/biff/), [ecopaste](../../examples/ecopaste/), [huginn](../../examples/huginn/), [lldap](../../examples/lldap/), [neovide](../../examples/neovide/), [openfga](../../examples/openfga/), [pywebview-lib](../../examples/pywebview-lib/), [radix-themes](../../examples/radix-themes/), [requests](../../examples/requests/), [sqlmodel](../../examples/sqlmodel/), [wger](../../examples/wger/)
+[axum](../../examples/axum/), [biff](../../examples/biff/), [ecopaste](../../examples/ecopaste/), [lldap](../../examples/lldap/), [neovide](../../examples/neovide/), [openfga](../../examples/openfga/), [pywebview-lib](../../examples/pywebview-lib/), [radix-themes](../../examples/radix-themes/), [requests](../../examples/requests/), [sqlmodel](../../examples/sqlmodel/), [wger](../../examples/wger/)
 
 ## Da iniziare
 
