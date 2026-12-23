@@ -14,8 +14,15 @@
       "languages": [
         "rust"
       ],
-      "technologies": [],
-      "description": "Cargo workspace root aggregating the crates of spotify-player."
+      "technologies": [
+        "cargo",
+        "rust",
+        "cross",
+        "docker",
+        "nix",
+        "github.actions"
+      ],
+      "description": "Cargo workspace root with the single member spotify_player; it also holds the lint settings, the Dockerfile, the Nix package and the CI workflows."
     },
     {
       "name": "spotify_player",
@@ -129,6 +136,12 @@
       "to": "spotify_player",
       "kind": "workspace-member",
       "at": "Cargo.toml:2"
+    },
+    {
+      "from": "lyric_finder",
+      "to": ".",
+      "kind": "config",
+      "at": "lyric_finder/Cargo.toml:28"
     }
   ],
   "externals": [
@@ -146,7 +159,8 @@
         "spotify_player/src/client/spotify.rs::WebApiClient",
         "spotify_player/src/auth.rs::exchange_code_for_token",
         "spotify_player/src/streaming.rs::new_connection",
-        "spotify_player/src/token.rs::get_token_rspotify"
+        "spotify_player/src/token.rs::get_token_rspotify",
+        "spotify_player/src/client/mod.rs::retrieve_image"
       ]
     },
     {
@@ -201,10 +215,15 @@
       "type": "servizio o API",
       "declared_in": [
         ".github/workflows/cd.yml:67",
-        "spotify_player/Cargo.toml:121"
+        "spotify_player/Cargo.toml:121",
+        ".github/workflows/cd.yml:46",
+        "flake.nix:5",
+        "scripts/theme_parse:18"
       ],
       "used_by": [
-        ".github/workflows/cd.yml"
+        ".github/workflows/cd.yml",
+        "flake.nix",
+        "scripts/theme_parse"
       ]
     },
     {
@@ -212,10 +231,12 @@
       "type": "servizio o API",
       "declared_in": [
         ".github/workflows/docker.yml:17",
-        ".github/workflows/docker.yml:28"
+        ".github/workflows/docker.yml:28",
+        "Dockerfile:1"
       ],
       "used_by": [
-        ".github/workflows/docker.yml"
+        ".github/workflows/docker.yml",
+        "Dockerfile"
       ]
     },
     {
@@ -226,6 +247,38 @@
       ],
       "used_by": [
         "scripts/publish"
+      ]
+    },
+    {
+      "registry": "google-container-registry",
+      "type": "servizio o API",
+      "declared_in": [
+        "Dockerfile:6"
+      ],
+      "used_by": [
+        "Dockerfile"
+      ]
+    },
+    {
+      "name": "Clipboard tool",
+      "type": "servizio o API",
+      "declared_in": [
+        "spotify_player/src/event/clipboard.rs:81",
+        "spotify_player/Cargo.toml:80"
+      ],
+      "used_by": [
+        "spotify_player/src/event/clipboard.rs::get_clipboard_content",
+        "spotify_player/src/event/clipboard.rs::execute_copy_command"
+      ]
+    },
+    {
+      "name": "Player event hook command",
+      "type": "servizio o API",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:65"
+      ],
+      "used_by": [
+        "spotify_player/src/streaming.rs::execute_player_event_hook_command"
       ]
     }
   ],
@@ -391,6 +444,14 @@
         "kind": "client",
         "at": "spotify_player/src/cli/handlers.rs:242",
         "handler": "spotify_player/src/cli/handlers.rs:245"
+      },
+      {
+        "module": "spotify_player",
+        "channel": "UDP 127.0.0.1:client_port",
+        "kind": "server",
+        "at": "spotify_player/src/cli/handlers.rs:169",
+        "handler": "spotify_player/src/cli/client.rs:132",
+        "note": "temporary server that a CLI command starts in its own process when no instance answers"
       }
     ],
     "event": [
@@ -418,6 +479,16 @@
         "module": "spotify_player",
         "name": "Media control events",
         "at": "spotify_player/src/media_control.rs:101"
+      },
+      {
+        "module": "spotify_player",
+        "name": "Integrated player events",
+        "at": "spotify_player/src/streaming.rs:231"
+      },
+      {
+        "module": "spotify_player",
+        "name": "Media control metadata refresh, every second",
+        "at": "spotify_player/src/media_control.rs:190"
       }
     ],
     "test": [
@@ -483,7 +554,10 @@
       "to": "Spotify Web API",
       "what": "GET me/player through the Web API client",
       "used_by": [
-        "spotify_player/src/client/mod.rs:1673"
+        "spotify_player/src/client/mod.rs:1673",
+        "spotify_player/src/cli/client.rs:126",
+        "spotify_player/src/cli/client.rs:355",
+        "spotify_player/src/cli/client.rs:447"
       ]
     },
     {
@@ -491,7 +565,9 @@
       "to": "Spotify Web API",
       "what": "paged GET me/playlists",
       "used_by": [
-        "spotify_player/src/client/mod.rs:538"
+        "spotify_player/src/client/mod.rs:538",
+        "spotify_player/src/cli/client.rs:216",
+        "spotify_player/src/cli/client.rs:534"
       ]
     },
     {
@@ -499,7 +575,8 @@
       "to": "Spotify Web API",
       "what": "search across six item types",
       "used_by": [
-        "spotify_player/src/client/mod.rs:643"
+        "spotify_player/src/client/mod.rs:643",
+        "spotify_player/src/cli/client.rs:342"
       ]
     },
     {
@@ -523,7 +600,8 @@
       "to": "Spotify Connect streaming service",
       "what": "lyrics over the librespot session",
       "used_by": [
-        "spotify_player/src/client/mod.rs:495"
+        "spotify_player/src/client/mod.rs:495",
+        "spotify_player/src/cli/client.rs:893"
       ]
     },
     {
@@ -531,7 +609,8 @@
       "to": "Spotify Connect streaming service",
       "what": "autoplay radio query over mercury",
       "used_by": [
-        "spotify_player/src/client/mod.rs:627"
+        "spotify_player/src/client/mod.rs:627",
+        "spotify_player/src/cli/client.rs:362"
       ]
     },
     {
@@ -547,7 +626,8 @@
       "to": "Spotify accounts service",
       "what": "Web API token request with the authorization code",
       "used_by": [
-        "spotify_player/src/auth.rs:137"
+        "spotify_player/src/auth.rs:141",
+        "spotify_player/src/auth.rs:143"
       ]
     },
     {
@@ -605,12 +685,438 @@
       "used_by": [
         "spotify_player/src/client/mod.rs:1846"
       ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:414",
+      "to": "Spotify Web API",
+      "what": "pause of the playback; resume, next, previous, seek, repeat, shuffle and volume follow in the same match (:397-452)",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:514",
+        "spotify_player/src/cli/client.rs:466",
+        "spotify_player/src/cli/client.rs:483"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:1033",
+      "to": "Spotify Web API",
+      "what": "start playback of an album; artists, playlists and shows follow (:1037-1045)",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:382"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:1053",
+      "to": "Spotify Web API",
+      "what": "start playback of a list of tracks or episodes",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:382"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:372",
+      "to": "Spotify Web API",
+      "what": "transfer of the playback to a device",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:514"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:756",
+      "to": "Spotify Web API",
+      "what": "list of the available devices",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:524",
+        "spotify_player/src/client/mod.rs:827",
+        "spotify_player/src/cli/client.rs:150",
+        "spotify_player/src/cli/client.rs:212"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:652",
+      "to": "Spotify Web API",
+      "what": "item added to the playback queue",
+      "used_by": [
+        "spotify_player/src/client/handlers.rs:36"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:679",
+      "to": "Spotify Web API",
+      "what": "current playback queue",
+      "used_by": [
+        "spotify_player/src/client/handlers.rs:36"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:779",
+      "to": "Spotify Web API",
+      "what": "browse categories",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:480"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:810",
+      "to": "Spotify Web API",
+      "what": "playlists of a browse category",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:484"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:1464",
+      "to": "Spotify Web API",
+      "what": "playlist data; its items follow (:1473)",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:595",
+        "spotify_player/src/cli/client.rs:334",
+        "spotify_player/src/cli/client.rs:734",
+        "spotify_player/src/cli/client.rs:744"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:1528",
+      "to": "Spotify Web API",
+      "what": "artist data; top tracks, related artists and albums follow (:1535-1553)",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:598",
+        "spotify_player/src/cli/client.rs:336"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:1113",
+      "to": "Spotify Web API",
+      "what": "tracks of a radio station by id",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:627",
+        "spotify_player/src/cli/client.rs:362"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:1231",
+      "to": "Spotify Web API",
+      "what": "item added to a playlist, after its earlier occurrences are removed (:1224)",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:655"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:1248",
+      "to": "Spotify Web API",
+      "what": "track removed from a playlist",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:669"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:1285",
+      "to": "Spotify Web API",
+      "what": "playlist items reordered",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:689"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:1318",
+      "to": "Spotify Web API",
+      "what": "track saved in the library; albums, artists, playlists and shows follow (:1334-1387)",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:673"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:1402",
+      "to": "Spotify Web API",
+      "what": "track removed from the library; albums, artists, playlists and shows follow (:1412-1442)",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:676"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:1868",
+      "to": "Spotify Web API",
+      "what": "playlist created",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:713"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/cli/client.rs:500",
+      "to": "Spotify Web API",
+      "what": "playlist created by the CLI",
+      "used_by": [
+        "spotify_player/src/cli/client.rs:190"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/cli/client.rs:839",
+      "to": "Spotify Web API",
+      "what": "tracks imported into a playlist",
+      "used_by": [
+        "spotify_player/src/cli/client.rs:548",
+        "spotify_player/src/cli/client.rs:573",
+        "spotify_player/src/cli/client.rs:609"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:1094",
+      "to": "Spotify Connect streaming service",
+      "what": "tracks of the radio station over mercury",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:627",
+        "spotify_player/src/cli/client.rs:362"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/media_control.rs:43",
+      "to": "OS media control service",
+      "what": "metadata of the playing track",
+      "used_by": [
+        "spotify_player/src/media_control.rs:191"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/event/clipboard.rs:27",
+      "to": "Clipboard tool",
+      "what": "paste command run to read the clipboard",
+      "used_by": [
+        "spotify_player/src/event/mod.rs:763"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/event/clipboard.rs:34",
+      "to": "Clipboard tool",
+      "what": "copy command run to write the clipboard",
+      "used_by": [
+        "spotify_player/src/event/mod.rs:232"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/streaming.rs:145",
+      "to": "Player event hook command",
+      "what": "configured command run with the player event",
+      "used_by": [
+        "spotify_player/src/streaming.rs:296"
+      ]
+    },
+    {
+      "caller": "scripts/theme_parse:20",
+      "to": "GitHub",
+      "what": "colour scheme file of the iTerm2-Color-Schemes repository",
+      "used_by": [
+        "scripts/theme_parse:18"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:232",
+      "to": "Spotify Web API",
+      "what": "playback moved to an available device when nothing plays",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:305"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:509",
+      "to": "Spotify Web API",
+      "what": "profile of the current user",
+      "used_by": [
+        "spotify_player/src/client/handlers.rs:36"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:897",
+      "to": "Spotify Web API",
+      "what": "paged GET me/tracks",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:609",
+        "spotify_player/src/cli/client.rs:220",
+        "spotify_player/src/cli/client.rs:382"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:911",
+      "to": "Spotify Web API",
+      "what": "recently played tracks",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:605"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:935",
+      "to": "Spotify Web API",
+      "what": "paged GET me/top/tracks",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:601",
+        "spotify_player/src/cli/client.rs:224"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:963",
+      "to": "Spotify Web API",
+      "what": "followed artists; the next pages follow by cursor (:975)",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:557",
+        "spotify_player/src/cli/client.rs:232"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:990",
+      "to": "Spotify Web API",
+      "what": "paged GET me/albums",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:567",
+        "spotify_player/src/cli/client.rs:228"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:1003",
+      "to": "Spotify Web API",
+      "what": "paged GET me/shows",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:577"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:1212",
+      "to": "Spotify Web API",
+      "what": "search of one item type, to find an item by its name",
+      "used_by": [
+        "spotify_player/src/cli/client.rs:252"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:1452",
+      "to": "Spotify Web API",
+      "what": "data of a track",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:1123",
+        "spotify_player/src/cli/client.rs:337",
+        "spotify_player/src/cli/client.rs:419",
+        "spotify_player/src/cli/client.rs:892"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:1493",
+      "to": "Spotify Web API",
+      "what": "album data; its tracks follow (:1503)",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:597",
+        "spotify_player/src/client/mod.rs:659",
+        "spotify_player/src/cli/client.rs:335"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:1570",
+      "to": "Spotify Web API",
+      "what": "show data; its episodes follow (:1574)",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:632"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/client/mod.rs:1756",
+      "to": "Spotify Web API",
+      "what": "artist of the new track, for its genres",
+      "used_by": [
+        "spotify_player/src/client/mod.rs:1725"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/cli/client.rs:164",
+      "to": "Spotify Web API",
+      "what": "playback moved to a device by the connect command",
+      "used_by": [
+        "spotify_player/src/cli/client.rs:80"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/cli/client.rs:181",
+      "to": "Spotify Web API",
+      "what": "playing track removed from the liked tracks by like --unlike; without the option it is added (:183)",
+      "used_by": [
+        "spotify_player/src/cli/client.rs:80"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/cli/client.rs:490",
+      "to": "Spotify Web API",
+      "what": "profile of the current user, before every playlist command",
+      "used_by": [
+        "spotify_player/src/cli/client.rs:190"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/cli/client.rs:515",
+      "to": "Spotify Web API",
+      "what": "whether the user follows the playlist to delete; sync asks the same (:599)",
+      "used_by": [
+        "spotify_player/src/cli/client.rs:190"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/cli/client.rs:524",
+      "to": "Spotify Web API",
+      "what": "playlist unfollowed by the CLI",
+      "used_by": [
+        "spotify_player/src/cli/client.rs:190"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/cli/client.rs:551",
+      "to": "Spotify Web API",
+      "what": "playlist to fork",
+      "used_by": [
+        "spotify_player/src/cli/client.rs:190"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/cli/client.rs:557",
+      "to": "Spotify Web API",
+      "what": "playlist that a fork fills",
+      "used_by": [
+        "spotify_player/src/cli/client.rs:190"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/cli/client.rs:629",
+      "to": "Spotify Web API",
+      "what": "track added to a playlist by the CLI; the tracks of an album follow (:652)",
+      "used_by": [
+        "spotify_player/src/cli/client.rs:190"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/cli/client.rs:669",
+      "to": "Spotify Web API",
+      "what": "track removed from a playlist by the CLI; the tracks of an album follow (:692)",
+      "used_by": [
+        "spotify_player/src/cli/client.rs:190"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/cli/client.rs:814",
+      "to": "Spotify Web API",
+      "what": "tracks gone from the source playlist removed from the target, with --delete (:802 when 100 are ready)",
+      "used_by": [
+        "spotify_player/src/cli/client.rs:548",
+        "spotify_player/src/cli/client.rs:573",
+        "spotify_player/src/cli/client.rs:609"
+      ]
+    },
+    {
+      "caller": "spotify_player/src/auth.rs:172",
+      "to": "Spotify accounts service",
+      "what": "refresh of an expired cached Web API token",
+      "used_by": [
+        "spotify_player/src/auth.rs:141",
+        "spotify_player/src/auth.rs:143"
+      ]
     }
   ],
   "stores": {
     "cache/<key>_cache.json": {
       "node_type": "filesystem",
-      "kind": "JSON caches of the user's playlists, playlist folders, followed artists, saved shows, albums and tracks in the cache folder",
+      "kind": "JSON caches of the user's playlists, followed artists, saved shows, albums and tracks in the cache folder; PlaylistFolders_cache.json is only read (data.rs:171), no code of the project writes it",
       "declared_in": [
         "spotify_player/src/state/data.rs:260"
       ],
@@ -619,7 +1125,11 @@
       ],
       "writes": [
         "spotify_player/src/state/data.rs:261",
-        "spotify_player/src/client/mod.rs:548"
+        "spotify_player/src/client/mod.rs:548",
+        "spotify_player/src/client/mod.rs:558",
+        "spotify_player/src/client/mod.rs:568",
+        "spotify_player/src/client/mod.rs:578",
+        "spotify_player/src/client/mod.rs:614"
       ]
     },
     "cache/<client id>_token.json": {
@@ -637,7 +1147,7 @@
     },
     "cache (librespot)": {
       "node_type": "filesystem",
-      "kind": "librespot cache of credentials and audio files in the cache folder",
+      "kind": "librespot cache of credentials in the cache folder, and of audio files under audio/ when device.audio_cache is on (auth.rs:72)",
       "declared_in": [
         "spotify_player/src/auth.rs:78"
       ],
@@ -670,11 +1180,12 @@
       ],
       "reads": [
         "spotify_player/src/cli/client.rs:783",
-        "spotify_player/src/cli/client.rs:579"
+        "spotify_player/src/cli/client.rs:587"
       ],
       "writes": [
         "spotify_player/src/cli/client.rs:854",
-        "spotify_player/src/cli/client.rs:787"
+        "spotify_player/src/cli/client.rs:787",
+        "spotify_player/src/cli/client.rs:613"
       ]
     },
     "config/app.toml": {
@@ -722,7 +1233,8 @@
       "reads": [],
       "writes": [
         "spotify_player/src/main.rs:49",
-        "spotify_player/src/main.rs:65"
+        "spotify_player/src/main.rs:65",
+        "spotify_player/src/main.rs:71"
       ]
     }
   },
@@ -826,7 +1338,7 @@
         "spotify_player/src/config/mod.rs:55"
       ],
       "reads": [
-        "spotify_player/src/config/mod.rs:508"
+        "spotify_player/src/config/mod.rs:511"
       ]
     },
     {
@@ -835,7 +1347,7 @@
         "spotify_player/src/config/mod.rs:56"
       ],
       "reads": [
-        "spotify_player/src/config/mod.rs:508"
+        "spotify_player/src/config/mod.rs:509"
       ]
     },
     {
@@ -844,7 +1356,8 @@
         "spotify_player/src/config/mod.rs:59"
       ],
       "reads": [
-        "spotify_player/src/cli/handlers.rs:147"
+        "spotify_player/src/cli/handlers.rs:147",
+        "spotify_player/src/cli/client.rs:42"
       ]
     },
     {
@@ -853,7 +1366,8 @@
         "spotify_player/src/config/mod.rs:61"
       ],
       "reads": [
-        "spotify_player/src/auth.rs:114"
+        "spotify_player/src/auth.rs:87",
+        "spotify_player/src/client/mod.rs:141"
       ]
     },
     {
@@ -907,7 +1421,8 @@
         "spotify_player/src/config/mod.rs:118"
       ],
       "reads": [
-        "spotify_player/src/state/mod.rs:75"
+        "spotify_player/src/state/mod.rs:75",
+        "spotify_player/src/state/mod.rs:76"
       ]
     },
     {
@@ -918,6 +1433,363 @@
       "reads": [
         "spotify_player/src/client/mod.rs:1843",
         "spotify_player/src/client/mod.rs:1850"
+      ]
+    },
+    {
+      "key": "app.toml theme",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:54"
+      ],
+      "reads": [
+        "spotify_player/src/state/mod.rs:47"
+      ]
+    },
+    {
+      "key": "app.toml ncspot_only_get_endpoints",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:57"
+      ],
+      "reads": [
+        "spotify_player/src/client/mod.rs:98"
+      ]
+    },
+    {
+      "key": "app.toml playback_format",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:67"
+      ],
+      "reads": [
+        "spotify_player/src/ui/playback.rs:233"
+      ]
+    },
+    {
+      "key": "app.toml playback_metadata_fields",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:68"
+      ],
+      "reads": [
+        "spotify_player/src/ui/playback.rs:369"
+      ]
+    },
+    {
+      "key": "app.toml notify_format",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:70"
+      ],
+      "reads": [
+        "spotify_player/src/client/mod.rs:1952",
+        "spotify_player/src/client/mod.rs:1955"
+      ]
+    },
+    {
+      "key": "app.toml notify_timeout_in_secs",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:72"
+      ],
+      "reads": [
+        "spotify_player/src/client/mod.rs:1960",
+        "spotify_player/src/client/mod.rs:1962"
+      ]
+    },
+    {
+      "key": "app.toml notify_transient",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:75"
+      ],
+      "reads": [
+        "spotify_player/src/client/mod.rs:1966"
+      ]
+    },
+    {
+      "key": "app.toml tracks_playback_limit",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:77"
+      ],
+      "reads": [
+        "spotify_player/src/event/window.rs:367"
+      ]
+    },
+    {
+      "key": "app.toml top_tracks_limit",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:78"
+      ],
+      "reads": [
+        "spotify_player/src/client/mod.rs:929"
+      ]
+    },
+    {
+      "key": "app.toml app_refresh_duration_in_ms",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:85"
+      ],
+      "reads": [
+        "spotify_player/src/ui/mod.rs:40"
+      ]
+    },
+    {
+      "key": "app.toml playback_refresh_duration_in_ms",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:86"
+      ],
+      "reads": [
+        "spotify_player/src/client/handlers.rs:226",
+        "spotify_player/src/client/handlers.rs:236"
+      ]
+    },
+    {
+      "key": "app.toml api_rate_limit_retries",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:89"
+      ],
+      "reads": [
+        "spotify_player/src/client/mod.rs:122",
+        "spotify_player/src/client/mod.rs:149"
+      ]
+    },
+    {
+      "key": "app.toml page_size_in_rows",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:91"
+      ],
+      "reads": [
+        "spotify_player/src/event/page.rs:604",
+        "spotify_player/src/event/page.rs:610"
+      ]
+    },
+    {
+      "key": "app.toml play_icon",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:94"
+      ],
+      "reads": [
+        "spotify_player/src/ui/page.rs:1072",
+        "spotify_player/src/ui/page.rs:1143",
+        "spotify_player/src/ui/page.rs:1232",
+        "spotify_player/src/ui/playback.rs:261"
+      ]
+    },
+    {
+      "key": "app.toml pause_icon",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:95"
+      ],
+      "reads": [
+        "spotify_player/src/ui/page.rs:1074",
+        "spotify_player/src/ui/page.rs:1144",
+        "spotify_player/src/ui/page.rs:1234",
+        "spotify_player/src/ui/playback.rs:263"
+      ]
+    },
+    {
+      "key": "app.toml liked_icon",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:96"
+      ],
+      "reads": [
+        "spotify_player/src/ui/page.rs:1110",
+        "spotify_player/src/ui/page.rs:1154",
+        "spotify_player/src/ui/playback.rs:272"
+      ]
+    },
+    {
+      "key": "app.toml explicit_icon",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:97"
+      ],
+      "reads": [
+        "spotify_player/src/state/model.rs:352"
+      ]
+    },
+    {
+      "key": "app.toml border_type",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:100"
+      ],
+      "reads": [
+        "spotify_player/src/ui/utils.rs:22",
+        "spotify_player/src/ui/utils.rs:40"
+      ]
+    },
+    {
+      "key": "app.toml progress_bar_type",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:101"
+      ],
+      "reads": [
+        "spotify_player/src/ui/playback.rs:408"
+      ]
+    },
+    {
+      "key": "app.toml progress_bar_position",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:102"
+      ],
+      "reads": [
+        "spotify_player/src/ui/playback.rs:57",
+        "spotify_player/src/ui/playback.rs:467"
+      ]
+    },
+    {
+      "key": "app.toml layout",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:104"
+      ],
+      "reads": [
+        "spotify_player/src/ui/page.rs:462",
+        "spotify_player/src/ui/page.rs:463",
+        "spotify_player/src/ui/page.rs:465",
+        "spotify_player/src/ui/page.rs:466",
+        "spotify_player/src/ui/playback.rs:449",
+        "spotify_player/src/ui/playback.rs:473"
+      ]
+    },
+    {
+      "key": "app.toml genre_num",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:106"
+      ],
+      "reads": [
+        "spotify_player/src/ui/playback.rs:346"
+      ]
+    },
+    {
+      "key": "app.toml cover_img_length",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:109"
+      ],
+      "reads": [
+        "spotify_player/src/ui/playback.rs:213"
+      ]
+    },
+    {
+      "key": "app.toml cover_img_width",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:111"
+      ],
+      "reads": [
+        "spotify_player/src/ui/playback.rs:203",
+        "spotify_player/src/ui/playback.rs:217",
+        "spotify_player/src/ui/playback.rs:452"
+      ]
+    },
+    {
+      "key": "app.toml cover_img_pixels",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:113"
+      ],
+      "reads": [
+        "spotify_player/src/client/mod.rs:2010"
+      ]
+    },
+    {
+      "key": "app.toml enable_audio_visualization",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:121"
+      ],
+      "reads": [
+        "spotify_player/src/state/mod.rs:60",
+        "spotify_player/src/ui/playback.rs:36",
+        "spotify_player/src/ui/playback.rs:460"
+      ]
+    },
+    {
+      "key": "app.toml enable_cover_image_cache",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:126"
+      ],
+      "reads": [
+        "spotify_player/src/client/mod.rs:1813"
+      ]
+    },
+    {
+      "key": "app.toml device",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:128"
+      ],
+      "reads": [
+        "spotify_player/src/auth.rs:72",
+        "spotify_player/src/client/mod.rs:886",
+        "spotify_player/src/main.rs:98",
+        "spotify_player/src/streaming.rs:158",
+        "spotify_player/src/config/mod.rs:502"
+      ]
+    },
+    {
+      "key": "app.toml notify_streaming_only",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:131"
+      ],
+      "reads": [
+        "spotify_player/src/client/mod.rs:1844"
+      ]
+    },
+    {
+      "key": "app.toml seek_duration_secs",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:133"
+      ],
+      "reads": [
+        "spotify_player/src/event/mod.rs:619",
+        "spotify_player/src/event/mod.rs:630"
+      ]
+    },
+    {
+      "key": "app.toml sort_artist_albums_by_type",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:135"
+      ],
+      "reads": [
+        "spotify_player/src/client/mod.rs:2025"
+      ]
+    },
+    {
+      "key": "app.toml volume_scroll_step",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:137"
+      ],
+      "reads": [
+        "spotify_player/src/event/mod.rs:76",
+        "spotify_player/src/event/mod.rs:85"
+      ]
+    },
+    {
+      "key": "app.toml enable_mouse_scroll_volume",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:138"
+      ],
+      "reads": [
+        "spotify_player/src/event/mod.rs:72"
+      ]
+    },
+    {
+      "key": "app.toml custom_queue",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:143"
+      ],
+      "reads": [
+        "spotify_player/src/state/mod.rs:87"
+      ],
+      "note": "read only by should_use_custom_queue, which nothing calls: the option has no effect at this commit"
+    },
+    {
+      "key": "app.toml enable_relative_line_number",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:145"
+      ],
+      "reads": [
+        "spotify_player/src/ui/page.rs:1082",
+        "spotify_player/src/ui/page.rs:1239",
+        "spotify_player/src/ui/utils.rs:69"
+      ]
+    },
+    {
+      "key": "app.toml pause_on_startup",
+      "declared_in": [
+        "spotify_player/src/config/mod.rs:152"
+      ],
+      "reads": [
+        "spotify_player/src/streaming.rs:229"
       ]
     },
     {
@@ -932,6 +1804,13 @@
         "spotify_player/src/main.rs:247",
         "spotify_player/src/main.rs:266"
       ]
+    },
+    {
+      "key": "--theme",
+      "declared_in": [
+        "spotify_player/src/cli/mod.rs:183"
+      ],
+      "reads": []
     }
   ],
   "gaps": [
@@ -945,11 +1824,7 @@
     },
     {
       "class": "unlinked_crate",
-      "what": "lyric_finder is not a workspace member (Cargo.toml:2), not in Cargo.lock and not a dependency of spotify_player; it has no edge"
-    },
-    {
-      "class": "virtual_root",
-      "what": "Cargo.toml at the root is a virtual workspace manifest with one member and no package; it is not a module"
+      "what": "lyric_finder is not a workspace member (Cargo.toml:2), not in Cargo.lock and not a dependency of spotify_player; its only edge is the lint inheritance of lyric_finder/Cargo.toml:28, which names a workspace that does not list it"
     }
   ]
 }
