@@ -674,7 +674,11 @@
         "src/Files.App/Helpers/Application/AppLifecycleHelper.cs:494",
         "src/Files.App/Data/Commands/ActionCommand.cs:168",
         "src/Files.App/Helpers/Application/ActiveSessionTracker.cs:64",
-        ".github/workflows/cd-sideload-stable.yml:154"
+        ".github/workflows/cd-sideload-stable.yml:154",
+        "src/Files.App/Utils/Logger/SentryLogger.cs",
+        ".github/workflows/cd-sideload-preview.yml",
+        ".github/workflows/cd-store-preview.yml",
+        ".github/workflows/cd-store-stable.yml"
       ]
     },
     {
@@ -2152,6 +2156,279 @@
     {
       "name": "GitHub deployment environment of the Store packaging",
       "at": ".github/workflows/cd-store-preview.yml:21"
+    },
+    {
+      "key": "APPX_PACKAGE_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:40",
+        ".github/workflows/cd-sideload-preview.yml:35",
+        ".github/workflows/cd-sideload-stable.yml:35",
+        ".github/workflows/cd-store-preview.yml:34",
+        ".github/workflows/cd-store-stable.yml:34"
+      ],
+      "reads": [
+        ".github/workflows/cd-sideload-preview.yml:205",
+        ".github/workflows/cd-sideload-stable.yml:205",
+        ".github/workflows/cd-store-preview.yml:171",
+        ".github/workflows/cd-store-stable.yml:171"
+      ]
+    },
+    {
+      "key": "AUTOMATED_TESTS_ARCHITECTURE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:34"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:132",
+        ".github/workflows/ci.yml:200",
+        ".github/workflows/ci.yml:296"
+      ]
+    },
+    {
+      "key": "AUTOMATED_TESTS_ASSEMBLY_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:38"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:371"
+      ]
+    },
+    {
+      "key": "R2_ACCOUNT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd-sideload-preview.yml:201",
+        ".github/workflows/cd-sideload-stable.yml:201"
+      ],
+      "reads": [
+        ".github/workflows/cd-sideload-preview.yml:201",
+        ".github/workflows/cd-sideload-stable.yml:201"
+      ]
+    },
+    {
+      "key": "R2_ACCESS_KEY_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd-sideload-preview.yml:202",
+        ".github/workflows/cd-sideload-stable.yml:202"
+      ],
+      "reads": [
+        ".github/workflows/cd-sideload-preview.yml:202",
+        ".github/workflows/cd-sideload-stable.yml:202"
+      ]
+    },
+    {
+      "key": "R2_SECRET_ACCESS_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd-sideload-preview.yml:203",
+        ".github/workflows/cd-sideload-stable.yml:203"
+      ],
+      "reads": [
+        ".github/workflows/cd-sideload-preview.yml:203",
+        ".github/workflows/cd-sideload-stable.yml:203"
+      ]
+    },
+    {
+      "key": "R2_BUCKET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd-sideload-preview.yml:204",
+        ".github/workflows/cd-sideload-stable.yml:204"
+      ],
+      "reads": [
+        ".github/workflows/cd-sideload-preview.yml:204",
+        ".github/workflows/cd-sideload-stable.yml:204"
+      ]
+    },
+    {
+      "key": "AUTOMATED_TESTS_CONFIGURATION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:35"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:118",
+        ".github/workflows/ci.yml:132",
+        ".github/workflows/ci.yml:136",
+        ".github/workflows/ci.yml:157",
+        ".github/workflows/ci.yml:200"
+      ]
+    },
+    {
+      "key": "ARTIFACTS_STAGING_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:39",
+        ".github/workflows/cd-sideload-preview.yml:34",
+        ".github/workflows/cd-sideload-stable.yml:34",
+        ".github/workflows/cd-store-preview.yml:33",
+        ".github/workflows/cd-store-stable.yml:33"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:224",
+        ".github/workflows/ci.yml:297",
+        ".github/workflows/cd-sideload-preview.yml:170",
+        ".github/workflows/cd-sideload-preview.yml:212",
+        ".github/workflows/cd-sideload-stable.yml:170",
+        ".github/workflows/cd-sideload-stable.yml:212",
+        ".github/workflows/cd-store-preview.yml:165",
+        ".github/workflows/cd-store-stable.yml:165"
+      ]
+    },
+    {
+      "key": "AZURE_TENANT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd-sideload-preview.yml:106",
+        ".github/workflows/cd-sideload-preview.yml:179",
+        ".github/workflows/cd-sideload-stable.yml:106",
+        ".github/workflows/cd-sideload-stable.yml:179",
+        ".github/workflows/cd-store-preview.yml:103",
+        ".github/workflows/cd-store-stable.yml:103"
+      ],
+      "reads": [
+        ".github/workflows/cd-sideload-preview.yml:106",
+        ".github/workflows/cd-sideload-preview.yml:179",
+        ".github/workflows/cd-sideload-stable.yml:106",
+        ".github/workflows/cd-sideload-stable.yml:179",
+        ".github/workflows/cd-store-preview.yml:103",
+        ".github/workflows/cd-store-stable.yml:103"
+      ]
+    },
+    {
+      "key": "AZURE_CLIENT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd-sideload-preview.yml:107",
+        ".github/workflows/cd-sideload-preview.yml:180",
+        ".github/workflows/cd-sideload-stable.yml:107",
+        ".github/workflows/cd-sideload-stable.yml:180",
+        ".github/workflows/cd-store-preview.yml:104",
+        ".github/workflows/cd-store-stable.yml:104"
+      ],
+      "reads": [
+        ".github/workflows/cd-sideload-preview.yml:107",
+        ".github/workflows/cd-sideload-preview.yml:180",
+        ".github/workflows/cd-sideload-stable.yml:107",
+        ".github/workflows/cd-sideload-stable.yml:180",
+        ".github/workflows/cd-store-preview.yml:104",
+        ".github/workflows/cd-store-stable.yml:104"
+      ]
+    },
+    {
+      "key": "AZURE_CLIENT_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd-sideload-preview.yml:108",
+        ".github/workflows/cd-sideload-preview.yml:181",
+        ".github/workflows/cd-sideload-stable.yml:108",
+        ".github/workflows/cd-sideload-stable.yml:181",
+        ".github/workflows/cd-store-preview.yml:105",
+        ".github/workflows/cd-store-stable.yml:105"
+      ],
+      "reads": [
+        ".github/workflows/cd-sideload-preview.yml:108",
+        ".github/workflows/cd-sideload-preview.yml:181",
+        ".github/workflows/cd-sideload-stable.yml:108",
+        ".github/workflows/cd-sideload-stable.yml:181",
+        ".github/workflows/cd-store-preview.yml:105",
+        ".github/workflows/cd-store-stable.yml:105"
+      ]
+    },
+    {
+      "key": "SIGNING_ACCOUNT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd-sideload-preview.yml:110",
+        ".github/workflows/cd-sideload-preview.yml:183",
+        ".github/workflows/cd-sideload-stable.yml:110",
+        ".github/workflows/cd-sideload-stable.yml:183",
+        ".github/workflows/cd-store-preview.yml:107",
+        ".github/workflows/cd-store-stable.yml:107"
+      ],
+      "reads": [
+        ".github/workflows/cd-sideload-preview.yml:110",
+        ".github/workflows/cd-sideload-preview.yml:183",
+        ".github/workflows/cd-sideload-stable.yml:110",
+        ".github/workflows/cd-sideload-stable.yml:183",
+        ".github/workflows/cd-store-preview.yml:107",
+        ".github/workflows/cd-store-stable.yml:107"
+      ]
+    },
+    {
+      "key": "SIGNING_PROFILE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/cd-sideload-preview.yml:111",
+        ".github/workflows/cd-sideload-preview.yml:184",
+        ".github/workflows/cd-sideload-stable.yml:111",
+        ".github/workflows/cd-sideload-stable.yml:184",
+        ".github/workflows/cd-store-preview.yml:108",
+        ".github/workflows/cd-store-stable.yml:108"
+      ],
+      "reads": [
+        ".github/workflows/cd-sideload-preview.yml:111",
+        ".github/workflows/cd-sideload-preview.yml:184",
+        ".github/workflows/cd-sideload-stable.yml:111",
+        ".github/workflows/cd-sideload-stable.yml:184",
+        ".github/workflows/cd-store-preview.yml:108",
+        ".github/workflows/cd-store-stable.yml:108"
+      ]
+    },
+    {
+      "key": "BOT_APP_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/format-xaml.yml:19"
+      ],
+      "reads": [
+        ".github/workflows/format-xaml.yml:19"
+      ]
+    },
+    {
+      "key": "BOT_PRIVATE_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/format-xaml.yml:20"
+      ],
+      "reads": [
+        ".github/workflows/format-xaml.yml:20"
+      ]
+    },
+    {
+      "key": "CAN_RUN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/format-xaml.yml:27",
+        ".github/workflows/format-xaml.yml:38"
+      ],
+      "reads": [
+        ".github/workflows/format-xaml.yml:44"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/scripts/Convert-TrxToMarkdown.ps1:148"
+      ],
+      "reads": [
+        ".github/scripts/Convert-TrxToMarkdown.ps1:148"
+      ]
+    },
+    {
+      "key": "GITHUB_JOB",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/scripts/Convert-TrxToMarkdown.ps1:148"
+      ],
+      "reads": [
+        ".github/scripts/Convert-TrxToMarkdown.ps1:148"
+      ]
     }
   ],
   "gaps": [
