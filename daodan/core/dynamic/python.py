@@ -262,7 +262,7 @@ def plan(record: dict, files: list[str], read, *, recorder: bool = True) -> Obse
             gaps.append(gap)
             continue
         manager = "tox" if test["runner"] == "tox" else held.get(env)
-        if manager in {"uv", "poetry", "tox"}:
+        if manager in preparation.python.PROJECT_MANAGERS or manager == "tox":
             asked.extend(preparation.base.nearest_toolchains(record.get("toolchains", ()), root, {manager}))
         wanted = {"toolchains": asked} if asked else {}
         request = _request(stated, env) if picked else None
@@ -316,7 +316,7 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
             restores[run["manager"]].append(run["env"])
     vcs = planned.get("vcs") or {"names": [], "hosts": []}
     has_tox = any(run["runner"] == "tox" for run in runs)
-    required = {"python", *(restores.keys() & {"uv", "poetry"})}
+    required = {"python", *(restores.keys() & preparation.python.PROJECT_MANAGERS)}
     if has_tox:
         required.add("tox")
     chains = preparation.toolchains(stated, required=required)

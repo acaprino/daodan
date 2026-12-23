@@ -113,8 +113,8 @@ def stated_toolchains(record: dict, one: dict) -> list[dict]:
             if item not in found:
                 found.append(item)
     required = _required_tools({"apps": [one]}) - {*TOOLCHAINS, "rust"}
-    if "python" in required:
-        required.update(("uv", "poetry"))
+    for name in tuple(required):
+        required.update(getattr(preparation.TECHNOLOGIES.get(name), "PROJECT_MANAGERS", ()))
     root = posixpath.normpath(one.get("root") or ".")
     for item in preparation.base.nearest_toolchains(record.get("toolchains") or (), root, required):
         if item not in found:

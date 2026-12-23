@@ -4,6 +4,7 @@ tools come with, the shape of a restore line, and the composable hooks a technol
 A technology module registered in `TECHNOLOGIES` owns how that technology is configured and verified in Kiri:
 - `used(one)` (required): whether a planned module process (`start`, `build`, `verify` test, or pilot) uses it;
 - `NEED` / `needs(project, apps)` and `restores(project, apps)` (or `plan(project, planned)`): tools and restore lines;
+- `PROJECT_MANAGERS` lists manager declarations to collect. The plan names the managers to install in `project_tools`.
 - `install_steps(steps, interpreters)`: target selected installations at the environments this specialist restored.
 - `ENV` / `execute_lines(apps)`, `module_lines(one)`, `checks(one)` and `command_argv(entry)`: execution environment,
   per-module verification predicates, and offline runtime flags.

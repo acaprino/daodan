@@ -6,7 +6,7 @@ import pytest
 
 from daodan.core import container_runner, preparation
 from daodan.core.dynamic import runner
-from daodan.core.preparation import jvm, node
+from daodan.core.preparation import jvm, native_tools, node
 
 
 @pytest.mark.parametrize("tool", sorted(preparation.MISE_HOSTS))
@@ -21,6 +21,40 @@ def test_each_supported_installer_resolves_an_absent_version_exactly_once(tool):
     assert f' install {backend}@"$v"' in script and f"DAODAN-MISSING {tool}@latest" in script
     assert empty == {"tool": tool, "version": None}
     assert preparation.mised_tools([], required=(tool,)) == {tool}
+
+
+@pytest.mark.parametrize(("tool", "pin"), [("arm-none-eabi", "15.2.rel1"), ("vcpkg", "2026-10-29"),
+                                            ("conan", "2.34.0")])
+def test_native_dependencies_keep_their_own_version_request(tool, pin):
+    command = {"tool": "cmake", "needs": [tool]}
+    setup, *_ = container_runner.plan("cmake", [command])
+    assert f"DAODAN-MISSING {tool}@latest" in setup["argv"][2]
+    setup, *_ = container_runner.plan("cmake", [command], [{"tool": tool, "version": pin}])
+    assert f"DAODAN-MISSING {tool}@{pin}" in setup["argv"][2]
+    assert f"DAODAN-MISSING {tool}@latest" not in setup["argv"][2]
+
+
+def test_arm_uses_only_official_release_identifiers():
+    assert native_tools.arm_release("16.2.rel1") and native_tools.arm_release("13.2.Rel1")
+    for bad in ("12.2.mpacbti-bet1", "15.3.rc1", "16.2.rel", "16.2.rel1-rc", "16.2.rel1/other"):
+        assert not native_tools.arm_release(bad)
+
+
+def test_corrupt_native_download_leaves_no_executable(tmp_path, monkeypatch):
+    from io import BytesIO
+    monkeypatch.setattr(native_tools, "urlopen", lambda *args, **kwargs: BytesIO(b"altered"))
+    with pytest.raises(ValueError, match="SHA-256"):
+        native_tools.download("https://example.invalid", "0" * 64, tmp_path / "compiler")
+    assert not list(tmp_path.iterdir())
+
+
+def test_vcpkg_rejects_a_prerelease_before_checkout(tmp_path, monkeypatch):
+    from io import BytesIO
+    body = b'{"tag_name":"2026-12-01","prerelease":true,"draft":false}'
+    monkeypatch.setattr(native_tools, "urlopen", lambda *args, **kwargs: BytesIO(body))
+    with pytest.raises(ValueError, match="stable"):
+        native_tools.vcpkg("latest", tmp_path, tmp_path)
+    assert not list(tmp_path.iterdir())
 
 
 def test_only_missing_requirements_are_filled_in_and_unknown_backends_never_run():

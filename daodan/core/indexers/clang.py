@@ -991,19 +991,22 @@ def _run(project_dir: Path, work_dir: Path, chosen: list[dict], restored: dict, 
         required.update(("meson", "ninja"))
     if any("build" not in item for item in chosen) or restored:
         required.add("cmake")
-    required.difference_update(item.get("tool") for item in toolchains or () if item.get("version"))
-    chains = preparation.toolchains(wanted(toolchains, kinds), required=required)
-    needs = preparation.setup(sorted({item["manager"] for item in restored.values()}))
+    required.difference_update(item.get("tool") for item in toolchains or ()
+                               if item.get("version") and item.get("tool") in STATED)
+    managers = {item["manager"] for item in restored.values()}
+    extra = managers | (required & {"meson", "ninja"})
+    requests = [*wanted(toolchains, kinds), *(item for item in toolchains or () if item.get("tool") in extra)]
+    chains = preparation.toolchains(requests, required=required | managers)
     mise = [f"{preparation.T}/bin/cmake"] if cmake or "cmake" in required else []
-    lines = [*chains["lines"], *needs["lines"], *([CMAKE_ON_PATH] if restored else []),
+    lines = [*chains["lines"], *([CMAKE_ON_PATH] if restored and not mise else []),
              *(item["line"] for item in restored.values()),
              *([shlex.join(["python3", f"{TOOLS}/clang_run.py", "prepare", f"{TOOLS}/units.json", *mise]) + " || true"]
                if fetches or any(item.get("fetch") for item in chosen) else [])]
     from daodan.core.container_runner import TOOLS as RUNNERS
     command = ["python3", f"{TOOLS}/clang_run.py", f"{TOOLS}/units.json", OUT, str(cpus), *mise]
     options = {"prepare": ["sh", "-c", "\n".join([f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']}", *lines])],
-               "registries": tuple(dict.fromkeys([*(container.REGISTRIES if needs["registries"] or fetches else ()),
-                                                  *chains["hosts"], *needs["hosts"],
+               "registries": tuple(dict.fromkeys([*(container.REGISTRIES if managers or fetches else ()),
+                                                  *chains["hosts"],
                                                   *(RUNNERS["bazel"]["hosts"] if "bazel" in kinds else ()),
                                                   *(declared or {}).get("hosts", ()), *hosts])),
                "env": {**preparation.ENV, "TERM": "dumb"}} if lines else {"env": {"TERM": "dumb"}}
@@ -1018,7 +1021,7 @@ def _run(project_dir: Path, work_dir: Path, chosen: list[dict], restored: dict, 
         **({"keep_engine": True} if isinstance(engine, container.Engine) else {}), **options,
         inputs=lambda: {**tools(kinds), f"{TOOLS}/units.json": plan,
                         **{f"{preparation.IN}/{name}": preparation.fetched(url, digest, name)
-                           for url, digest, name in [*chains["files"], *needs["files"]]}})
+                           for url, digest, name in chains["files"]}})
     log = out_dir / "prepare.log"
     prepared = log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""
     gaps = chains["gaps"] + preparation.log_gaps(prepared) + list(

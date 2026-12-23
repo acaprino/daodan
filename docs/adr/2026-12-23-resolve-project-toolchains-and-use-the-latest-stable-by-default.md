@@ -23,10 +23,16 @@ The preparation reports `toolchain_unavailable` for `bun@latest`. The user can r
 
 - A project command tells preparation which tools it requires. A declaration gives the constraint, if any.
   The planner never invents a version, and a default never enters the pre-map as a project fact.
-- With no constraint, Kiri runs `mise latest` for that backend. Only a numeric release with optional numeric
+- With no constraint on a mise-managed tool, Kiri runs `mise latest` for that backend. Only a numeric release with optional numeric
   build metadata is eligible. Install, executable lookup and the generated launchers use that concrete result.
   The preparation records `DAODAN-RESOLVED` and stops on an empty answer, preview or failed installation.
   An unsupported constraint or conflicting requests remain visible as gaps.
+- Use the publisher's release data directly where mise lacks a current installer. On 23 December 2026 its
+  Arm backend stopped at 13.3 while [Arm](https://gitlab.arm.com/tooling/gnu-toolchains-for-arm) offered
+  16.2.rel1. Git sorts the official release branches. Accept only Arm release identifiers and verify the
+  archive against the published SHA-256. For [vcpkg](../reference/build-tools/vcpkg.md), verify the
+  Linux binary using the digest on the GitHub release. Keep registry tags and manifest baselines
+  separate from the program version. Conan uses mise's PyPI backend.
 - Daodan's own utilities keep their verified inputs. For example, the Go compiler that builds a recorder can
   differ from the Go compiler that runs project tests. A user-supplied environment, a wrapper distribution and
   a project's dependency lock continue to govern their own contents.
@@ -65,7 +71,7 @@ The preparation reports `toolchain_unavailable` for `bun@latest`. The user can r
     satisfies them all.
   - The `go` line of `go.mod` or `go.work` is a minimum: the highest one is installed, unless Daodan's own Go already
     meets it.
-- A tool with no installer in `preparation.MISE_HOSTS`, or a JDK vendor mise does not have, is a
+- A tool with no installer in `preparation.PROJECT_HOSTS`, or a JDK vendor mise does not have, is a
   `toolchain_unavailable` gap that names the tool, the version and the declaring file.
 - mise's downloads go through the egress proxy like every other host. At `run_and_observe` mise tasks run with
   `MISE_TASK_RUN_AUTO_INSTALL=false` (`preparation.mise.ENV`): a toolchain the preparation did not install is the

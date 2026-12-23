@@ -8,7 +8,14 @@
     "first": "ap-jTfJgJDwjWKkuvNeRp9jVS",
     "second": "ap-RxaI5GqkfmEQy3nKTuHdya",
     "projects": "ap-j1KwBanjIts7lJ4YJMr4hN",
-    "pythonLocks": "ap-by3otbQpM6isUXkv4AOLCu"
+    "pythonLocks": "ap-by3otbQpM6isUXkv4AOLCu",
+    "nativeFirst": "ap-mQvfWEQGhNMWNoxH6n4eWF",
+    "vcpkgFirst": "ap-1eFu9ONDdKY386cNsiHIFq",
+    "nativeSecond": "ap-i1BKxQ0JRJrLRfTwxkNG5P",
+    "cppProjects": "ap-tnkGEgJEP6lMnrW0UhHwQM",
+    "nativePins": "ap-USyzEvUFexu0XjL4YV9aSs",
+    "treeless": "ap-UVzpdWJ6Yn3AxMDPVUEoou",
+    "nativeProjectTrial": "ap-PbmQbAa30L5RTyEFeJHcwC"
   },
   "tools": [
     {
@@ -22,6 +29,27 @@
         "release-assets.githubusercontent.com:443"
       ],
       "firstSeconds": 9.15
+    },
+    {
+      "case": "arm-none-eabi",
+      "resolved": "16.2.rel1",
+      "observed": "arm-none-eabi-gcc (Arm GNU Toolchain 16.2.Rel1 (Build arm-16.56)) 16.2.1 20261201",
+      "seconds": 30.74,
+      "approvedOnce": [
+        "gitlab.arm.com:443",
+        "gitlabcommunity-eu1-eu-west-1-prod-packages.s3.eu-west-1.amazonaws.com:443"
+      ],
+      "firstSeconds": 33.27
+    },
+    {
+      "case": "arm-none-eabi@15.2.rel1",
+      "resolved": "15.2.rel1",
+      "observed": "arm-none-eabi-gcc (Arm GNU Toolchain 15.2.Rel1 (Build arm-15.86)) 15.2.1 20251203",
+      "seconds": 22.29,
+      "approvedOnce": [
+        "gitlab.arm.com:443",
+        "gitlabcommunity-eu1-eu-west-1-prod-packages.s3.eu-west-1.amazonaws.com:443"
+      ]
     },
     {
       "case": "bazel",
@@ -90,6 +118,21 @@
         "observed": "cmake version 3.28.3",
         "seconds": 3.73
       }
+    },
+    {
+      "case": "conan",
+      "resolved": "2.36.0",
+      "observed": "Conan version 2.36.0",
+      "seconds": 14.67,
+      "approvedOnce": [],
+      "firstSeconds": 10.3
+    },
+    {
+      "case": "conan@2.34.0",
+      "resolved": "2.34.0",
+      "observed": "Conan version 2.34.0",
+      "seconds": 10.77,
+      "approvedOnce": []
     },
     {
       "case": "deno",
@@ -379,6 +422,29 @@
       }
     },
     {
+      "case": "vcpkg",
+      "resolved": "2026-11-30",
+      "observed": "vcpkg package management program version 2026-11-30-43a535d19973ad34883828ded8ccac274e6905ed",
+      "seconds": 13.9,
+      "approvedOnce": [
+        "api.github.com:443",
+        "github.com:443",
+        "release-assets.githubusercontent.com:443"
+      ],
+      "firstSeconds": 17.86
+    },
+    {
+      "case": "vcpkg@2026-10-29",
+      "resolved": "2026-10-29",
+      "observed": "vcpkg package management program version 2026-10-29-139f2e53438b1529e178f6295bc563f4e0de734f",
+      "seconds": 20.6,
+      "approvedOnce": [
+        "api.github.com:443",
+        "github.com:443",
+        "release-assets.githubusercontent.com:443"
+      ]
+    },
+    {
       "case": "yarn",
       "resolved": "4.19.0",
       "observed": "4.19.0",
@@ -408,6 +474,26 @@
       "seconds": 13.44,
       "approvedOnce": [
         "archive.apache.org:443",
+        "github.com:443",
+        "release-assets.githubusercontent.com:443"
+      ]
+    },
+    {
+      "case": "arm-none-eabi",
+      "resolved": "16.2.rel1",
+      "observed": "arm-none-eabi-gcc (Arm GNU Toolchain 16.2.Rel1 (Build arm-16.56)) 16.2.1 20261201",
+      "seconds": 24.97,
+      "approvedOnce": [
+        "gitlab.arm.com:443",
+        "gitlabcommunity-eu1-eu-west-1-prod-packages.s3.eu-west-1.amazonaws.com:443"
+      ]
+    },
+    {
+      "case": "conan",
+      "resolved": "2.36.0",
+      "observed": "Conan version 2.36.0",
+      "seconds": 12.15,
+      "approvedOnce": [
         "github.com:443",
         "release-assets.githubusercontent.com:443"
       ]
@@ -490,6 +576,17 @@
       "python": "3.15.3"
     },
     {
+      "case": "vcpkg",
+      "resolved": "2026-11-30",
+      "observed": "vcpkg package management program version 2026-11-30-43a535d19973ad34883828ded8ccac274e6905ed",
+      "seconds": 17.65,
+      "approvedOnce": [
+        "api.github.com:443",
+        "github.com:443",
+        "release-assets.githubusercontent.com:443"
+      ]
+    },
+    {
       "case": "yarn",
       "resolved": "4.19.0",
       "observed": "4.19.0",
@@ -503,6 +600,59 @@
       "run": "bundled",
       "case": "zig",
       "reason": "The old probe did not add the bundled Zig directory to PATH. No comparable version was recorded."
+    }
+  ],
+  "experiments": [
+    {
+      "run": "nativeFirst",
+      "options": "--filter=blob:none --no-checkout",
+      "case": "vcpkg",
+      "resolved": "2026-11-30",
+      "observed": "vcpkg package management program version 2026-11-30-43a535d19973ad34883828ded8ccac274e6905ed",
+      "seconds": 328.96,
+      "approvedOnce": [
+        "api.github.com:443",
+        "github.com:443",
+        "release-assets.githubusercontent.com:443"
+      ]
+    },
+    {
+      "run": "treeless",
+      "options": "--filter=tree:0 --no-checkout",
+      "case": "vcpkg",
+      "resolved": "2026-11-30",
+      "observed": "vcpkg package management program version 2026-11-30-43a535d19973ad34883828ded8ccac274e6905ed",
+      "seconds": 148.33,
+      "approvedOnce": [
+        "api.github.com:443",
+        "github.com:443",
+        "release-assets.githubusercontent.com:443"
+      ]
+    },
+    {
+      "run": "nativeProjectTrial",
+      "mode": "project",
+      "options": "configure with stdout captured",
+      "case": "conan",
+      "resolved": "2.36.0",
+      "seconds": 14.12,
+      "approvedOnce": [
+        "github.com:443",
+        "release-assets.githubusercontent.com:443"
+      ]
+    },
+    {
+      "run": "nativeProjectTrial",
+      "mode": "project",
+      "options": "--filter=blob:none --no-checkout",
+      "case": "vcpkg",
+      "resolved": "2026-11-30",
+      "seconds": 307.53,
+      "approvedOnce": [
+        "api.github.com:443",
+        "github.com:443",
+        "release-assets.githubusercontent.com:443"
+      ]
     }
   ]
 }

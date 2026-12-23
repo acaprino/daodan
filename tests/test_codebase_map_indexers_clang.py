@@ -687,11 +687,11 @@ def test_a_root_that_declares_vcpkg_is_restored_as_the_pre_maps_configure_restor
     the initial cache that names its toolchain file; the configure of that root reads it (`premap.cmake`)."""
     result, seen = _index_stated(tmp_path, [], files={"vcpkg.json": '{"dependencies": ["fmt"]}'})
     script = seen["prepare"][-1]
-    assert "git clone -q --filter=blob:none https://github.com/microsoft/vcpkg" in script
-    assert f"tar -xzf {clang.TOOLS}/cmake.tar.gz -C {preparation.T}" in script  # a CMake to build ports with
+    assert "https://github.com/microsoft/vcpkg" in script and "vcpkg latest" in script
+    assert script.index(" latest cmake") < script.index("vcpkg install")
     assert "( cd /work && mkdir -p /daodan/state/prep/root && sh -c " in script and "prepare root )" in script
     assert "vcpkg install --x-manifest-root=." in script and "conan install" not in script
-    assert seen["inputs"][f"{preparation.IN}/vcpkg"] == Path("vcpkg")
+    assert f"{preparation.IN}/vcpkg" not in seen["inputs"]
     assert {"github.com", *container.REGISTRIES} <= set(seen["registries"])
     assert seen["env"]["VCPKG_ROOT"] == preparation.ENV["VCPKG_ROOT"] and seen["env"]["PATH"] == preparation.PATH
     assert _plan(seen) == [{"root": ".", "init": "/daodan/state/prep/root/init.cmake"}]
@@ -702,37 +702,26 @@ def test_a_root_that_declares_vcpkg_is_restored_as_the_pre_maps_configure_restor
                                "detail": "error: building fmt:x64-linux failed"}]
 
 
-def test_the_vcpkg_checkout_builds_the_pinned_ports_and_resolves_a_newer_baseline(tmp_path):
-    """The registry is pinned at a release: its ports and scripts are the ones a manifest without builtin-baseline
-    builds. Its versions database is the newest, from which vcpkg reads a baseline's port versions, so a manifest
-    whose baseline is newer than the pin still resolves."""
+def test_vcpkg_uses_the_latest_released_ports_and_resolves_a_newer_baseline(tmp_path, monkeypatch):
+    """Unreleased ports stay out, but a manifest can explicitly request a newer baseline."""
     import subprocess
+    from daodan.core.preparation import native_tools
     git = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "init.defaultBranch=master"]
     registry = tmp_path / "registry"
-    commits = []
-    for release in ("pinned", "newer"):
+    for release in ("2026.06.01", "2026.10.16", "2026.12.01-rc1"):
         for rel in ("ports/fmt/portfile.cmake", "versions/f-/fmt.json"):
             (registry / rel).parent.mkdir(parents=True, exist_ok=True)
             (registry / rel).write_text(release, encoding="utf-8")
-        if not commits:
+        if not (registry / ".git").exists():
             subprocess.run([*git, "init", "-q", str(registry)], check=True)
         subprocess.run([*git, "-C", str(registry), "add", "-A"], check=True)
         subprocess.run([*git, "-C", str(registry), "commit", "-q", "-m", release], check=True)
-        commits.append(subprocess.run(["git", "-C", str(registry), "rev-parse", "HEAD"], check=True,
-                                      capture_output=True, text=True).stdout.strip())
-    tools, given = tmp_path / "tools", tmp_path / "in"
-    (tools / "bin").mkdir(parents=True)
-    given.mkdir()
-    (given / "vcpkg").write_text("", encoding="utf-8")
-    [line] = preparation.cmake.VCPKG_NEED["setup"]
-    line = (line.replace("https://github.com/microsoft/vcpkg", f"file://{registry}")
-            .replace(preparation.cmake.VCPKG_REGISTRY, commits[0])
-            .replace(preparation.T, str(tools)).replace(preparation.IN, str(given)))
-    subprocess.run(["sh", "-c", line], check=True, capture_output=True, timeout=60)
-    checkout = tools / "vcpkg"
-    assert (checkout / "ports/fmt/portfile.cmake").read_text(encoding="utf-8") == "pinned"
-    assert (checkout / "versions/f-/fmt.json").read_text(encoding="utf-8") == "newer"
-    assert (tools / "bin/vcpkg").resolve() == checkout / "vcpkg"
+        subprocess.run([*git, "-C", str(registry), "tag", release], check=True)
+    monkeypatch.setattr(native_tools, "PORTS", registry.as_uri())
+    checkout = tmp_path / "vcpkg"
+    native_tools.ports(checkout)
+    assert (checkout / "ports/fmt/portfile.cmake").read_text() == "2026.10.16"
+    assert (checkout / "versions/f-/fmt.json").read_text() == "2026.12.01-rc1"
 
 
 def test_a_root_that_declares_both_managers_is_restored_by_the_one_the_pre_map_chose(tmp_path):
@@ -744,6 +733,7 @@ def test_a_root_that_declares_both_managers_is_restored_by_the_one_the_pre_map_c
         {"name": "conan", "cacheVariables": {"CMAKE_TOOLCHAIN_FILE": "build/conan_toolchain.cmake"}}]}
     _result, seen = _index_stated(tmp_path / "conan", [], files={**both, "CMakePresets.json": json.dumps(presets)})
     assert "conan install" in seen["prepare"][-1] and "vcpkg install" not in seen["prepare"][-1]
+    assert " latest conan" in seen["prepare"][-1]
     assert seen["inputs"][f"{preparation.IN}/uv.tar.gz"] == Path("uv.tar.gz")
     assert "center2.conan.io" in seen["registries"]
 

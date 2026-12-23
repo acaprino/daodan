@@ -7,7 +7,7 @@ import posixpath
 import shlex
 from types import SimpleNamespace
 
-from .base import PreparationPlan, GITHUB, IN, T, TAR, UNPACK_UV, UV, failure_marker, folder, guarded, restore_log, runs
+from .base import PreparationPlan, IN, T, TAR, failure_marker, folder, guarded, restore_log, runs
 
 # Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
 PLANNING = {
@@ -28,33 +28,7 @@ NEED = {
     "version": VERSION,
     "caps": TAR,
 }
-# The registry's release 2026.10.16, its commit. Its ports and scripts are what a manifest without builtin-baseline
-# builds (vcpkg's `BuiltinFilesRegistry`: the checkout's `ports`). The versions database stays the newest, which only
-# grows: vcpkg reads a baseline's port versions from the checkout's `versions` (`BuiltinGitRegistry::get_port_entry`,
-# `src/vcpkg/registries.cpp` of the tool's 2026-10-29), so a baseline newer than the release still resolves.
-# shortcut: a port of such a baseline builds with the release's scripts; move the pin with the tool.
-VCPKG_REGISTRY = "9eec002df1cd109f8f104cd966a763daf9751489"
-VCPKG_NEED = {
-    "files": [("https://github.com/microsoft/vcpkg-tool/releases/download/2026-10-29/vcpkg-glibc",
-               "8b10d43c1392a2d51622b1e439cb952289dcf56cbb595eb935847e79fe00d303", "vcpkg")],
-    "setup": [f"git clone -q --filter=blob:none https://github.com/microsoft/vcpkg {T}/vcpkg"
-              f" && git -C {T}/vcpkg checkout -q {VCPKG_REGISTRY} && git -C {T}/vcpkg checkout -q origin/HEAD -- versions"
-              f" && cp {IN}/vcpkg {T}/vcpkg/vcpkg && chmod 755 {T}/vcpkg/vcpkg && touch {T}/vcpkg/.vcpkg-root"
-              f" && ln -sf {T}/vcpkg/vcpkg {T}/bin/vcpkg"],
-    "registries": True,
-    "hosts": GITHUB,
-    "version": "2026-10-29",
-}
-CONAN_NEED = {
-    "files": [UV],
-    "setup": [f"{UNPACK_UV} && uv venv -q --python python3 {T}/conan"
-              f" && uv pip install -q --python {T}/conan conan==2.34.0"
-              f" && ln -sf {T}/conan/bin/conan {T}/bin/conan"],
-    "registries": True,
-    "hosts": ("center2.conan.io",),
-    "version": "2.34.0",
-    "caps": TAR,
-}
+PROJECT_MANAGERS = frozenset({"conan", "vcpkg"})
 ENV = None
 # cmake --build without -j delegates to the generator, which may count host CPUs.
 # Kiri limits memory across compilers. callgrind.stopped reports tests_killed.
@@ -139,7 +113,8 @@ def plan(project: Path, planned: dict, *, mised=(), **_kwargs) -> PreparationPla
         command = debug_configure(bdir, managed.get(top))
         configured.setdefault(top, guarded("cmake", top, command, scoped=top in scoped_tops))
     return {
-        "needs": [*([] if "cmake" in mised else ["cmake"]), *(item["manager"] for item in managed.values())],
+        "needs": [] if "cmake" in mised else ["cmake"],
+        "project_tools": sorted({item["manager"] for item in managed.values()}),
         "lines": [*(item["line"] for item in managed.values()), *configured.values()],
     }
 

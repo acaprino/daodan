@@ -15,18 +15,37 @@ PROBES = {
     "just": "just --version", "task": "task --version", "meson": "meson --version", "poetry": "poetry --version",
     "pnpm": "pnpm --version", "yarn": "yarn --version", "npm": "npm --version",
     "helm": "helm version --short", "ninja": "ninja --version",
+    "conan": "conan --version", "vcpkg": "vcpkg version", "arm-none-eabi": "arm-none-eabi-gcc --version",
     "bazel": "bazel --version", "uv": "uv --version", "maven": "mvn --version", "gradle": "gradle --version",
 }
 DRIVER = "/repo/benchmarks/module-runtime/toolchain_releases.py"
 
 
-PROJECTS = ("python", "npm", "pnpm", "yarn", "maven", "gradle", "ant", "uv", "poetry")
+PROJECTS = ("python", "npm", "pnpm", "yarn", "maven", "gradle", "ant", "uv", "poetry",
+            "arm-none-eabi", "conan", "vcpkg")
 
 
 def workload(project: Path, tool: str):
     """Run the generated restore or JVM setup, then execute a small project's own command."""
     from daodan.core import preparation as prep
 
+    if tool == "arm-none-eabi":
+        (project / "firmware.c").write_text("int sample(int a) { return a + 1; }\n")
+        return (prep.toolchains([], required=[tool]),
+                "arm-none-eabi-gcc -mcpu=cortex-m4 -c firmware.c -o /tmp/firmware.o"
+                " && test -s /tmp/firmware.o && arm-none-eabi-gcc --version")
+    if tool in ("conan", "vcpkg"):
+        (project / "CMakeLists.txt").write_text("cmake_minimum_required(VERSION 3.16)\nproject(sample NONE)\n")
+        if tool == "vcpkg":
+            (project / "vcpkg.json").write_text(json.dumps({
+                "name": "sample", "version": "1", "dependencies": ["vcpkg-cmake"],
+                "builtin-baseline": "9eec002df1cd109f8f104cd966a763daf9751489"}))
+        else:
+            (project / "conanfile.txt").write_text("[generators]\nCMakeToolchain\n")
+        plan = prep.toolchains([], required=[tool, "cmake"])
+        restore = prep.cmake.managed_restores(project, ["."])["."]
+        plan["lines"] += [restore["line"], f'test -s {restore["init"]}']
+        return plan, f'cmake -C {restore["init"]} -S . -B /tmp/build >&2 && {PROBES[tool]}'
     if tool in ("uv", "poetry"):
         from daodan.core.dynamic import runner
 
@@ -133,7 +152,7 @@ def measure(case: str) -> dict:
         ok = ok and bool(installed.get("python")) and any(
             line.startswith(installed["python"] + " ") for line in output.splitlines()[1:])
     if sys.argv[1] != "bundled":
-        ok = ok and bool(resolved) and resolved in output
+        ok = ok and bool(resolved) and resolved.casefold() in output.casefold()
     if not ok:
         print("OBSERVED", tool, repr(output[:200]))
     return {"case": case, "resolved": resolved, "ok": ok, "seconds": round(time.monotonic() - start, 2),
@@ -179,7 +198,14 @@ else:
         tests = cases.split() or list(allowed)
         for case in tests:
             tool, sep, version = case.partition("@")
-            if tool not in allowed or (sep and (mode != "stable" or not all(n.isdigit() for n in version.split(".")))):
+            if tool not in allowed or (sep and mode != "stable"):
+                raise ValueError(f"Unsupported tool or exact version {case!r}")
+            if not sep:
+                continue
+            parts = version.lower().replace(".rel", ".") if tool == "arm-none-eabi" else version
+            if tool == "vcpkg":
+                parts = version.replace("-", ".")
+            if not all(n.isdigit() for n in parts.split(".")):
                 raise ValueError(f"Unsupported tool or exact version {case!r}")
         if len(tests) != len(set(tests)):
             raise ValueError("Use unique tool requests")

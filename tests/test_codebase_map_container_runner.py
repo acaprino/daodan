@@ -593,7 +593,10 @@ def test_every_need_names_the_version_a_failed_install_reports():
     from daodan.core import preparation
     assert all(spec.get("version") for spec in preparation.NEEDS.values())
     lines = preparation.setup(set(preparation.NEEDS))["lines"]
-    assert all("DAODAN-MISSING" in line for line in lines) and any("vcpkg@2026-10-29" in line for line in lines)
+    assert all("DAODAN-MISSING" in line for line in lines)
+    for tool in preparation.NATIVE_HOSTS:
+        [line] = preparation.toolchains([], required=[tool])["lines"]
+        assert f"DAODAN-MISSING {tool}@latest" in line
 
 
 def test_the_needs_install_as_root_before_the_setup_and_one_into_the_image_keeps_one_root_preparation():

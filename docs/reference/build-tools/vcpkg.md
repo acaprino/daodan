@@ -10,7 +10,7 @@ Family: [C and C++](families/c-cpp.md).
 | Support level | 5/5 ([scale](README.md#support-scale)) |
 | Capabilities | static read of the manifest, restore for a CMake consumer in steps 4, 5 and 7, installed package graph; no command nodes |
 | Official site | [vcpkg.io](https://vcpkg.io/) |
-| Pinned version | the `vcpkg-glibc` binary of release `2026-10-29`, checked by SHA-256, with a clone of the `microsoft/vcpkg` registry checked out at its release `2026.10.16` (commit `9eec002d`, `VCPKG_REGISTRY`), its versions database the newest (`VCPKG_NEED` in `daodan/core/preparation/cmake.py`) |
+| Project version | The declared vcpkg-tool release or the latest stable release. The manifest controls the dependency baseline. |
 | Trigger files | `vcpkg.json` anywhere for the read; beside a top `CMakeLists.txt` for the restore |
 | `build-tools.json` gate | none: the reader runs on every project |
 
@@ -31,17 +31,13 @@ initial cache and how every configure reads it are in the [family](families/c-cp
 
 ## Commands Daodan runs
 
-Setup (`VCPKG_NEED`; the run's environment sets `VCPKG_ROOT=/daodan/state/tools/vcpkg`,
-`VCPKG_DISABLE_METRICS=1` and `VCPKG_BINARY_SOURCES=clear`):
+The installer runs in Kiri with `VCPKG_ROOT=/daodan/state/tools/vcpkg`, `VCPKG_DISABLE_METRICS=1`
+and `VCPKG_BINARY_SOURCES=clear`. It reads the requested release of `microsoft/vcpkg-tool` from
+GitHub, or the latest stable release if unspecified. It verifies the SHA-256 digest of `vcpkg-glibc`
+before making the file executable. A draft, preview or missing digest stops preparation.
 
-```sh
-git clone -q --filter=blob:none https://github.com/microsoft/vcpkg /daodan/state/tools/vcpkg \
-  && git -C /daodan/state/tools/vcpkg checkout -q 9eec002df1cd109f8f104cd966a763daf9751489 \
-  && git -C /daodan/state/tools/vcpkg checkout -q origin/HEAD -- versions \
-  && cp /daodan/state/in/vcpkg /daodan/state/tools/vcpkg/vcpkg && chmod 755 /daodan/state/tools/vcpkg/vcpkg \
-  && touch /daodan/state/tools/vcpkg/.vcpkg-root \
-  && ln -sf /daodan/state/tools/vcpkg/vcpkg /daodan/state/tools/bin/vcpkg
-```
+Git sorts the dated release tags of `microsoft/vcpkg`. The installer checks out the newest of those
+tags and then takes only the `versions` directory from `origin/HEAD`.
 
 The checkout's ports and scripts are those of the registry's release: a manifest without `builtin-baseline` builds
 them (vcpkg reads the checkout's `ports`). Its `versions` folder is the newest, and only grows: vcpkg reads the port
@@ -69,7 +65,7 @@ vcpkg x-package-info --x-installed --x-json --x-manifest-root=. --x-install-root
 
 - [`daodan/core/premap/vcpkg.py`](../../../daodan/core/premap/vcpkg.py): the manifest reader.
 - [`daodan/core/premap/cmake.py`](../../../daodan/core/premap/cmake.py): `VCPKG`, `GRAPHS`, `_manager`, `_vcpkg`.
-- [`daodan/core/preparation/cmake.py`](../../../daodan/core/preparation/cmake.py): `VCPKG_NEED`, `managed_restores`.
+- [Native installer](../../../daodan/core/preparation/native_tools.py) and [CMake restores](../../../daodan/core/preparation/cmake.py).
 - [`daodan/core/indexers/clang.py`](../../../daodan/core/indexers/clang.py) (`restores`): the restore steps 5 and 7
   share.
 

@@ -227,10 +227,12 @@ def plan(tool: str, commands: list[dict], stated: list[dict] = (), restores=(), 
         required.add("ninja")
     if "bun" in managers:
         required.add("bun")
+    asked = {*needs, *(n for c in commands for n in c.get("needs", ()))}
+    required.update(asked & (preparation.cmake.PROJECT_MANAGERS | {"arm-none-eabi"}))
     requests = [item for item in stated if item.get("tool") in required]
     chains = preparation.toolchains(requests, required=required, bundled=bundled)
     supplied = preparation.mised_tools(requests, required=required)
-    asked = {*needs, *(n for c in commands for n in c.get("needs", ()))} - supplied
+    asked.difference_update(supplied)
     needs = preparation.setup(asked)
     phase = "prepare" if spec.get("registries") or needs["lines"] or chains["lines"] or restores or any(
         c.get("phase") == "prepare" for c in commands) else "execute"
