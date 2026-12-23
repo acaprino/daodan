@@ -6033,9 +6033,7 @@
         "--no-compile-autoload-bunfig",
         "--define",
         "POLAR_CLI_BUILD=\"release\"",
-        "--target=${{",
-        "matrix.target",
-        "}}",
+        "--target=${{ matrix.target }}",
         "--outfile",
         "polar"
       ],
@@ -6072,7 +6070,19 @@
         }
       ],
       "what": "Builds the program of the CLI for each of the five systems of the release.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": ".github/workflows/release_cli.yml:119"
+          },
+          {
+            "name": "bun",
+            "at": ".github/workflows/release_cli.yml:148"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",

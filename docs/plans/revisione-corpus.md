@@ -24,6 +24,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [react-email](../../examples/react-email/) | 578 | 83 | 24 | 7 → 33 | 52 → 130 | 3 → 5 | 3 → 21 | 23/12 12:31 |
 | [qbitwebui](../../examples/qbitwebui/) | 101 | 61 | 7 | 30 → 45 | 30 → 35 | 3 → 3 | 18 → 22 | 23/12 12:31 |
 | [python-semver](../../examples/python-semver/) | 10 | 8 | 0 | 13 → 13 | 26 → 27 | 2 → 2 | 26 → 26 | 23/12 12:31 |
+| [polar](../../examples/polar/) | 2013 | 531 | 66 | 83 → 194 | 234 → 311 | 20 → 35 | 78 → 87 | 23/12 12:31 |
 | [geolibre](../../examples/geolibre/) | 1271 | 326 | 290 | 29 → 77 | 149 → 209 | 21 → 33 | 54 → 61 | 23/12 12:31 |
 | [fluent-m3u8](../../examples/fluent-m3u8/) | 85 | 38 | 21 | 13 → 21 | 16 → 29 | 4 → 4 | 25 → 32 | 23/12 12:31 |
 | [files-winui](../../examples/files-winui/) | 466 | 74 | 12 | 6 → 95 | 25 → 46 | 2 → 3 | 9 → 19 | 23/12 12:31 |
@@ -68,7 +69,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [quarkus-super-heroes](../../examples/quarkus-super-heroes/) | 544 | 141 | 27 | 47 → 59 | 176 → 218 | 54 → 58 | 45 → 43 | 23/12 12:14 |
 | [pot-desktop](../../examples/pot-desktop/) | 450 | 47 | 38 | 12 → 50 | 21 → 52 | 10 → 13 | 6 → 19 | 23/12 12:14 |
 | [postal](../../examples/postal/) | 435 | 69 | 21 | 25 → 47 | 40 → 40 | 3 → 4 | 27 → 28 | 23/12 12:14 |
-| [polar](../../examples/polar/) | 2013 | 531 | 66 | 83 → 194 | 234 → 311 | 20 → 35 | 78 → 87 | 23/12 12:14 |
 | [pocket-id](../../examples/pocket-id/) | 488 | 111 | 30 | 32 → 60 | 51 → 73 | 6 → 9 | 27 → 30 | 23/12 12:14 |
 | [plausible](../../examples/plausible/) | 377 | 151 | 27 | 131 → 147 | 101 → 135 | 4 → 6 | 49 → 46 | 23/12 12:14 |
 | [petclinic-microservices](../../examples/petclinic-microservices/) | 124 | 54 | 38 | 27 → 31 | 61 → 68 | 8 → 10 | 59 → 64 | 23/12 12:14 |
