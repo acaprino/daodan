@@ -2,6 +2,7 @@
 import csv
 from collections import Counter
 import json
+from statistics import median
 import subprocess
 import sys
 from pathlib import Path
@@ -25,13 +26,18 @@ def test_original_command_numbers_still_identify_the_same_targets():
     assert original <= numbered(current.splitlines())
 
 
-def observations(name):
+def records(name):
     with (PILOT / "pilot-targets.tsv").open(encoding="utf-8") as table:
         pins = {row["case"]: row["commit"] for row in csv.DictReader(table, delimiter="\t")}
     rows = [json.loads(line) for line in (HERE / "results" / f"pilot-{name}.jsonl").read_bytes().splitlines()]
     assert len(rows) == len(pins) == 5
     assert {row["case"]: row["commit"] for row in rows} == pins
     assert len({row["daodan"] for row in rows}) == 1
+    return rows
+
+
+def observations(name):
+    rows = records(name)
     apps = {(row["case"], app["root"], app["declared_in"]): app for row in rows for app in row["apps"]}
     assert len(apps) == sum(len(row["apps"]) for row in rows)
     ready = {key for key, app in apps.items() if app["state"] == "ready"}
@@ -41,6 +47,53 @@ def observations(name):
               for row in rows for observer in row["other_tests"] for run in observer["runs"]
               if run.get("exit_code") == 0 and run.get("tests", {}).get("passed") and not run["tests"]["failed"]}
     return apps, ready, passed, suites
+
+
+def test_three_pairs_preserve_observations_and_separate_fallbacks_from_model_answers():
+    def outcomes(apps):
+        return Counter((a["root"], a["declared_in"],
+            a["state"], a.get("probe", {}).get("status"),
+            tuple((t["path"], t["state"], t.get("exit")) for t in a.get("tests", [])),
+        ) for a in apps)
+
+    def standalone(data):
+        # Standalone suites run once, regardless of how many starts get another attempt.
+        return [(run["root"], run["runner"], run["exit_code"], run.get("tests"))
+                for observer in data["other_tests"] for run in observer["runs"]]
+
+    base_seconds, initial_seconds, final_seconds = [], [], []
+    fallbacks, calls, answers, peaks = [], 0, 0, []
+    for repeat in range(1, 4):
+        base, assisted = (records(f"2026-12-23-{arm}-{repeat}") for arm in ("base", "janura"))
+        assert {r["repetition"] for r in base + assisted} == {repeat}
+        assert {r["daodan"][:9] for r in base + assisted} == {"703b03b39"}
+        assert sum("recovery" in r for r in base + assisted) == (4 if repeat == 3 else 0)
+        prior = {r["case"]: r for r in base}
+        for row in assisted:
+            old = prior[row["case"]]
+            plan = row["planner"]
+            assert "argv" not in json.dumps(row)
+            assert [{k: v for k, v in t.items() if k != "argv"} for t in old["planned"]] == row["planned"]
+            expected = outcomes(old["apps"])
+            assert outcomes(row["apps"]) == expected
+            if plan["rounds"]:
+                assert outcomes(plan["rounds"][0]["apps"]) == expected
+            assert standalone(row) == standalone(old)
+            for usage in [plan["usage"], *(t["usage"] for t in plan["rounds"] if t["round"])]:
+                calls += usage["calls"]
+                answers += usage["answered"]
+                if usage["calls"]:
+                    peaks.append(usage["peak_module_chars"])
+        fallbacks.append(sum(bool(r["planner"]["fallback"]) for r in assisted))
+        base_seconds.append(sum(r["kiri_seconds"] for r in base))
+        final_seconds.append(sum(r["kiri_seconds"] for r in assisted))
+        initial_seconds.append(final_seconds[-1] - sum(
+            r["planner"].get("correction_execution_seconds", 0) for r in assisted))
+
+    assert fallbacks == [3, 4, 3]
+    assert (answers, calls, max(peaks)) == (31, 59, 69337)
+    assert [round(median(times) / 60, 2) for times in (base_seconds, initial_seconds, final_seconds)] == [
+        47.44, 44.62, 49.08]
 
 
 def test_reverse_output_trial_keeps_the_pins_and_counts_only_one_new_invocation():

@@ -4519,31 +4519,34 @@
    ],
    "decisioni": [],
    "corsa": "no",
-   "stato": "in-corso",
+   "stato": "fatta",
    "attende": null,
-   "nota": "Tre confronti di D19.2 sulla revisione 703b03b39, in corso. La proiezione conserva il numero della ripetizione, limita i dati HTTP e conta i caratteri del modulo per giro inclusi i tentativi ripetuti. Nessuna decisione prima degli esiti.",
+   "nota": "Tre coppie sui cinque progetti senza perdita né recupero. Mediane Kiri di 47,44, 44,62 e 49,08 minuti. Quattro tempi parziali nella terza coppia. Dieci ritorni alla base su 15 visite assistite. Janura resta su richiesta a 16.384 token, campione esteso rinviato.",
    "criteri": [
     {
      "testo": "La decisione cita le mediane delle ripetizioni e le regressioni per progetto",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/pilot.md#median-results-and-losses"
     },
     {
      "testo": "Una perdita di obiettivi impedisce di promuovere la variante",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/pilot.md#separate-thresholds-for-an-extended-trial"
     },
     {
      "testo": "Le soglie della fase estesa sono riportate a parte",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/pilot.md#separate-thresholds-for-an-extended-trial"
     }
    ],
    "prove": [
     "benchmarks/module-runtime/pilot_evidence.py",
     "benchmarks/module-runtime/summarize.py",
     "tests/test_module_runtime_report.py",
-    "https://modal.com/apps/alfio-caprino/main/ap-xEllrTsdByyWsvwi8MsJB1"
+    "https://modal.com/apps/alfio-caprino/main/ap-xEllrTsdByyWsvwi8MsJB1",
+    "benchmarks/minimum-product/pilot.md",
+    "benchmarks/minimum-product/test_pilot_comparison.py",
+    "benchmarks/minimum-product/results/pilot-2026-12-23-janura-3.jsonl"
    ],
    "madre": null,
    "storia": [
@@ -4552,6 +4555,12 @@
      "data": "2026-12-23",
      "stato": "in-corso",
      "riga": "Tre confronti di D19.2 sulla revisione 703b03b39, in corso. La proiezione conserva il numero della ripetizione, limita i dati HTTP e conta i caratteri del modulo per giro inclusi i tentativi ripetuti. Nessuna decisione prima degli esiti."
+    },
+    {
+     "giro": 91,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Tre coppie sui cinque progetti senza perdita né recupero. Mediane Kiri di 47,44, 44,62 e 49,08 minuti. Quattro tempi parziali nella terza coppia. Dieci ritorni alla base su 15 visite assistite. Janura resta su richiesta a 16.384 token, campione esteso rinviato."
     }
    ]
   },
@@ -7256,6 +7265,17 @@
    "eseguite": [
     "D07.2",
     "D07.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 91,
+   "data": "2026-12-23",
+   "testa": "d3e5844554c14d68794566bc3c5f6f624026497b",
+   "eseguite": [
+    "D19.3"
    ],
    "chiuse": [],
    "riparazione": false,

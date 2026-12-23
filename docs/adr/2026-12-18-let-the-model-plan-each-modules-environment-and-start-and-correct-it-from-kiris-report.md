@@ -307,6 +307,8 @@ Three invariants hold over every part below (the owner, 13 December 2026):
 
 - [Implementation plan and state of the review findings](../plans/avvio-guidato-dal-modello.md)
 - [Module runtime benchmark](../../benchmarks/module-runtime/README.md), «Decision rule» and «Correction rounds»
+- [Three paired trials on 23 December 2026](../../benchmarks/minimum-product/pilot.md#d193-on-23-december-2026).
+  The planner stays opt-in. Ten of 15 assisted visits fell back to the base plan.
 - [Starts and tests, `module_commands` v6](../../benchmarks/box-context/starts-and-tests.md), «Decision rule» and
   «Result»
 - [Module text](../../benchmarks/box-context/module-text.md) and

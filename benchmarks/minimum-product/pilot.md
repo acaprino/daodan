@@ -716,3 +716,93 @@ KIRI_VERIFY=1 KIRI_AUTO_APPROVE=1 KIRI_EXPLORE=0 KIRI_READERS=1 KIRI_PILOT_REPEA
   modal run benchmarks/module-runtime/modal_corpus.py --only ardalis-cleanarchitecture \
   --parallel 1 --out <private-file>
 ```
+
+
+## D19.3 on 23 December 2026
+
+**Keep Janura opt-in at 16,384 tokens. Defer the larger trial.** On the [fixed protocol](../module-runtime/README.md#d193--repeating-the-paired-pilot)
+at `703b03b39`, no project gained or lost a verified objective in any repetition.
+Ten of the 15 assisted project visits used the base plan. The five plans that contributed
+model output all reported incomplete evidence. This preserves the observed baseline while
+leaving the contribution of a complete plan unproven.
+
+**Example.** Cedar gets its original build and checkout tests when the planner cannot answer.
+A second command for the same checkout suite also passes. Cedar keeps its result, and there is
+still one passing objective.
+
+### Median results and losses
+
+All three pairs used the same five pins, 15 test objectives and six launch objectives. Each
+repetition had the counts shown here. Use the median of each arm's three totals for time and
+input. Corrections share the first visit. Count the standalone tests only once.
+
+| Arm | Ready modules | Test commands with exit / reached tests | Passing objectives | HTTP responses | Verified launches | Kiri minutes | Input characters |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Base | 2 | 7 / 6 | 2/15 | 2/6 | 1/6 | 47.44 | 0 |
+| Assisted, first plan | 2 | 7 / 6 | 2/15 | 2/6 | 1/6 | 44.62 | 499,577 |
+| Assisted, after corrections | 2 | 7 / 6 | 2/15 | 2/6 | 1/6 | 49.08 | 552,842 |
+
+| Project | Lost objectives in pairs 1, 2, 3 | Fallbacks | Evidence across all three pairs |
+| --- | --- | ---: | --- |
+| Alacritty | 0, 0, 0 | 1 | Workspace passed 267 tests. Ready window without an interaction. |
+| Healthchecks | 0, 0, 0 | 3 | Ready, HTTP 400. The Django suite was absent. |
+| LLDAP | 0, 0, 0 | 0 | Cargo passed 170 and failed five. The server never answered. No added goal has a passing receipt. |
+| NormCap | 0, 0, 0 | 3 | 398 passed, three failed and 13 skipped. Unverified window. |
+| Paperless | 0, 0, 0 | 3 | Two Angular runs each passed 1,785 tests, one objective. The UI answered HTTP 200. Missing `uv` stopped browser setup. No backend response. |
+
+The six commands that reached tests cover five distinct suites. Paperless backend passed
+3,995 tests and failed 142, except in base run 2 with 3,994 passing and 143 failing.
+All six backend reports show 13 skips and one error. A failed suite remains a missed objective.
+The unverified UI and the two windows do not satisfy the launch criteria.
+The [separate selections](../module-runtime/README.md#a-selected-build-test-and-start-in-one-visit)
+use a later revision and cannot add credit here.
+
+### Receipts and cost
+
+| Pair | Projected records | Kiri seconds, base / first / final | Requests answered including corrections | Fallbacks | Extra Kiri runs | Largest module input in one round |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| 1 | [Base](results/pilot-2026-12-23-base-1.jsonl) · [Janura](results/pilot-2026-12-23-janura-1.jsonl) | 2,701.5 / 2,572.6 / 2,572.6 | 9/19 | 3 | 0 | 69,337 |
+| 2 | [Base](results/pilot-2026-12-23-base-2.jsonl) · [Janura](results/pilot-2026-12-23-janura-2.jsonl) | 2,846.4 / 2,677.2 / 2,944.8 | 12/20 | 4 | 2 | 57,460 |
+| 3 | [Base](results/pilot-2026-12-23-base-3.jsonl) · [Janura](results/pilot-2026-12-23-janura-3.jsonl) | ≈3,207.2 / ≈2,857.6 / ≈2,993.8 | 10/20 | 3 | 1 | 58,756 |
+
+Janura answered 26 of 52 initial requests and five of seven correction requests.
+Only LLDAP reached correction. It ended with failed inference, an unchanged plan, then
+failed inference respectively. The initial Kiri times subtract only the execution of a
+correction from the final Kiri time. The phase clock gives 134.2 and 133.4 seconds in
+pair 2, then 136.2 in pair 3. The input includes retries and follow-up requests.
+Kiri time excludes model waits. Aggregate VM occupancy including waits was 2,790.8 /
+6,915.4 seconds in pair 1, then 2,893.7 / 6,515.5 in pair 2.
+
+**Example.** A workstation reconnects after Cedar has already run its tests. The VM still
+has the test results and the time spent in the process. Time spent by the old client
+collecting the results is unknown.
+
+The client restarted during pair 3. The same VMs supplied the four rows marked `recovery`.
+No projects or requests were repeated. Paperless base preserves the driver outcomes,
+test exits and local probe from the VM. The complete list of gaps and the step-by-step
+report are unavailable. The assisted runs for LLDAP, NormCap and Paperless used saved
+answers and the original execution records. Their report assembly recovered the revision
+from each checkout after the client omitted that field. Recovered Kiri seconds use process
+time without client overhead. The pause also affects occupancy, so these medians describe
+the trial and give no speed guarantee.
+
+- Pair 1 · [Base](https://modal.com/apps/alfio-caprino/main/ap-Wd4PS3wRCYPvuZMoRaO4PE) · [Janura](https://modal.com/apps/alfio-caprino/main/ap-uBsaC1Mlmwbkw4K0PEVTqq)
+- Pair 2 · [Base](https://modal.com/apps/alfio-caprino/main/ap-wR5Y1V0kaYCt9vo7keEC2K) · [Janura](https://modal.com/apps/alfio-caprino/main/ap-83iYgPZ0IKjBdwcpdaHc4y)
+- Pair 3 · [Base](https://modal.com/apps/alfio-caprino/main/ap-rsonue0C6igUpXS9VQ3fiC) · [Janura](https://modal.com/apps/alfio-caprino/main/ap-mGluAGOfEC1FhO0fTk14Um) · [Continuation](https://modal.com/apps/alfio-caprino/main/ap-MY0k6U1DqJuw4tCkUxRNjM)
+
+The [comparison tests](test_pilot_comparison.py) check each project's first and final outcomes,
+standalone runs, metering and recovery marks. [109 tests passed](https://modal.com/apps/alfio-caprino/main/ap-coTmiih5NLnzdhy39rYDHF).
+These pins precede the [selection fix](../module-runtime/README.md#one-approved-test-before-one-start)
+and [PR #194](https://github.com/acaprino/daodan/pull/194). A proposed test without an
+execution record earns no credit.
+
+### Separate thresholds for an extended trial
+
+A single lost objective in any repetition blocks promotion, even if another project
+improves. The [extended thresholds](../module-runtime/README.md#decision-rule) apply separately.
+Require gains of at least ten percentage points each on ready modules and suites run,
+zero regressions in every repetition, and at most twice the base Kiri minutes.
+Correction must add five points on each measure. Limit input to 135,000 characters per
+module per round. Each model size must qualify independently. These five projects
+show no improvement on either measure and cannot establish the extended result.
+

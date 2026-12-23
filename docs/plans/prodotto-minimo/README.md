@@ -7,7 +7,7 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**23 dicembre 2026 · giro 90.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
+**23 dicembre 2026 · giro 91.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
 Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0 e 2 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
@@ -136,9 +136,12 @@ impediscono di promuoverlo.
 **23 dicembre.** Con [l’ordine invertito](../../../benchmarks/module-runtime/README.md#reversing-the-order-on-2223-december-2026)
 il limite doppio restituisce otto comandi. Cinque erano già selezionati, due erano alternative note
 e uno aggiunge una variante di avvio di NormCap. Nessun nuovo avvio verificato. Nel controllo
-su Koa si perde una suite. Il limite resta a 16.384 token. D19.3 ripete avvii e suite sulla revisione
-`703b03b39`. Le [ricevute](../../../benchmarks/module-runtime/README.md#d193--repeating-the-paired-pilot)
-distinguono le ripetizioni e il massimo di caratteri per modulo, compresi i tentativi ripetuti.
+su Koa si perde una suite. Il limite resta a 16.384 token.
+
+**W7 · D19.3 conclusa il 23 dicembre.** Nelle [tre ripetizioni](../../../benchmarks/minimum-product/pilot.md#d193-on-23-december-2026)
+nessun progetto perde o guadagna obiettivi verificati. In 10 visite su 15 Daodan torna
+al piano di base. Le altre cinque hanno prove parziali. Janura resta su richiesta.
+La prova estesa attende risposte complete e confrontabili.
 
 Il piano parte da `4bb14d02`. Le prime 60 attività portano al prodotto minimo sulle tecnologie già supportate
 (W0–W5), le altre 50 vengono dopo (W6–W11).

@@ -4573,16 +4573,27 @@ Per il confronto valgono gli esiti registrati. Le proposte prive di una ricevuta
 | Sblocca | Nessuna |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
-| Stato al 23 dicembre | In corso. Le tre ripetizioni di D19.2 usano la stessa revisione. Il [conteggio per modulo e giro](../../../benchmarks/module-runtime/README.md#d193--repeating-the-paired-pilot) tiene separate le richieste di correzione e le esecuzioni effettive. |
+| Stato al 23 dicembre | Fatta, giro 91. [Decisione e ricevute delle tre ripetizioni](../../../benchmarks/minimum-product/pilot.md#d193-on-23-december-2026). Janura resta su richiesta a 16.384 token. Prova estesa rinviata. |
 | Nel foglio Jira | Sì: livello 5, priorità High |
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] La decisione cita le mediane delle ripetizioni e le regressioni per progetto
-- [ ] Una perdita di obiettivi impedisce di promuovere la variante
-- [ ] Le soglie della fase estesa sono riportate a parte
+- [x] La decisione cita le mediane delle ripetizioni e le regressioni per progetto
+- [x] Una perdita di obiettivi impedisce di promuovere la variante
+- [x] Le soglie della fase estesa sono riportate a parte
+
+**Esempio.** Il modello non completa il piano del negozio Cedar. Daodan esegue la suite della cassa
+che conosce già. Il negozio mantiene la verifica. Manca una prova del contributo del modello.
+
+**Decisione del 23 dicembre.** Tre coppie su `703b03b39`. Nessun obiettivo perso o aggiunto
+su ciascuno dei cinque progetti. Passano 2 obiettivi di test su 15 e 1 avvio su 6.
+Dieci visite assistite su 15 usano il piano di base. Le altre cinque hanno prove parziali.
+I tempi mediani di Kiri sono 47,44 minuti per la base, 44,62 con il primo piano e 49,08 con le correzioni.
+Nella terza coppia quattro misure recuperate dalle stesse macchine escludono il tempo del client.
+Ogni perdita blocca la promozione. Le [soglie della prova estesa](../../../benchmarks/minimum-product/pilot.md#separate-thresholds-for-an-extended-trial)
+si applicano separatamente. Il campione resta di cinque progetti.
 
 **Scheda originale del foglio Jira.** Titolo: Decidere se estendere la prova del piano IA. Bloccata da: D19.2. Sblocca: Nessuna.
 
