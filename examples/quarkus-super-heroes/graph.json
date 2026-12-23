@@ -952,7 +952,8 @@
         "rest-fights/deploy-for-remote-dev.sh:9"
       ],
       "used_by": [
-        "rest-fights/deploy-for-remote-dev.sh"
+        "rest-fights/deploy-for-remote-dev.sh",
+        "rest-narration/deploy-openai-key.sh:8"
       ]
     },
     {
@@ -998,7 +999,9 @@
         "rest-fights/deploy/helm/kubernetes/templates/configmap.yaml",
         "rest-heroes/deploy/helm/kubernetes/templates/configmap.yaml",
         "rest-villains/deploy/helm/kubernetes/templates/configmap.yaml",
-        "grpc-locations/deploy/helm/kubernetes/templates/configmap.yaml"
+        "grpc-locations/deploy/helm/kubernetes/templates/configmap.yaml",
+        ".github/workflows/dependabot-automerge.yml:26",
+        ".github/workflows/delete-artifacts.yml:20"
       ]
     },
     {

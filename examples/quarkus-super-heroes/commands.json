@@ -8807,7 +8807,7 @@
         "ui-super-heroes/src/main/docker/Dockerfile.jvm:102"
       ],
       "required": false,
-      "default_in": "rest-heroes/src/main/docker/Dockerfile.jvm:102",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -8872,7 +8872,7 @@
         "ui-super-heroes/src/main/docker/Dockerfile.jvm:103"
       ],
       "required": true,
-      "default_in": "rest-heroes/src/main/docker/Dockerfile.jvm:103",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
