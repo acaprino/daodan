@@ -4199,7 +4199,13 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".github/workflows/draft.yml:254",
+      "read_in": [
+        ".github/workflows/draft.yml:254",
+        ".github/workflows/draft.yml:255",
+        ".github/workflows/draft.yml:256",
+        ".github/workflows/draft.yml:257",
+        ".github/workflows/draft.yml:258"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],

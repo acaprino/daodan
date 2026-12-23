@@ -3015,7 +3015,8 @@
         "flake.nix",
         "snap/snapcraft.yaml",
         ".github/workflows/draft.yml",
-        ".github/workflows/publish.yml"
+        ".github/workflows/publish.yml",
+        "yazi-cli/src/package/git.rs"
       ]
     },
     {
@@ -4762,7 +4763,9 @@
       "declared_in": [
         "yazi-build/src/build.rs:17"
       ],
-      "reads": []
+      "reads": [
+        "yazi-build/src/build.rs:17"
+      ]
     },
     {
       "key": "JEMALLOC_SYS_WITH_MALLOC_CONF",
@@ -4889,7 +4892,10 @@
         "yazi-build/src/build.rs:18",
         "yazi-build/build.rs:68"
       ],
-      "reads": []
+      "reads": [
+        "yazi-build/src/build.rs:18",
+        "yazi-build/build.rs:68"
+      ]
     },
     {
       "key": "MACOSX_DEPLOYMENT_TARGET",
@@ -4945,7 +4951,8 @@
       "reads": [
         "yazi-fs/src/trash/freedesktop/trash.rs:28",
         "yazi-plugin/preset/ya.lua:34",
-        "yazi-build/src/common.rs:19"
+        "yazi-build/src/common.rs:19",
+        ".github/workflows/test.yml:54"
       ]
     },
     {
@@ -5161,28 +5168,36 @@
       "declared_in": [
         "yazi-adapter/src/drivers/ueberzug.rs:92"
       ],
-      "reads": []
+      "reads": [
+        "yazi-adapter/src/drivers/ueberzug.rs:92"
+      ]
     },
     {
       "key": "CLICOLOR",
       "declared_in": [
         "yazi-plugin/preset/plugins/zoxide.lua:109"
       ],
-      "reads": []
+      "reads": [
+        "yazi-plugin/preset/plugins/zoxide.lua:109"
+      ]
     },
     {
       "key": "CLICOLOR_FORCE",
       "declared_in": [
         "yazi-plugin/preset/plugins/zoxide.lua:110"
       ],
-      "reads": []
+      "reads": [
+        "yazi-plugin/preset/plugins/zoxide.lua:110"
+      ]
     },
     {
       "key": "_ZO_FZF_OPTS",
       "declared_in": [
         "yazi-plugin/preset/plugins/zoxide.lua:111"
       ],
-      "reads": []
+      "reads": [
+        "yazi-plugin/preset/plugins/zoxide.lua:111"
+      ]
     },
     {
       "key": "SCCACHE_GHA_ENABLED",
@@ -5368,7 +5383,11 @@
         ".github/workflows/draft.yml:254"
       ],
       "reads": [
-        ".github/workflows/draft.yml:254"
+        ".github/workflows/draft.yml:254",
+        ".github/workflows/draft.yml:255",
+        ".github/workflows/draft.yml:256",
+        ".github/workflows/draft.yml:257",
+        ".github/workflows/draft.yml:258"
       ]
     },
     {
