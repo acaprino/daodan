@@ -1686,7 +1686,7 @@
     {
       "caller": "fresh.config.ts:12",
       "to": "google.analytics",
-      "what": "sends server-side GA4 Measurement Protocol hits via fresh_ga4 when GA4_MEASUREMENT_ID is set"
+      "what": "Register the optional Google Analytics plugin. Its transport is implemented outside this source tree."
     },
     {
       "caller": "tasks/db_seed.ts:21",

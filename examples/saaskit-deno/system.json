@@ -2568,46 +2568,45 @@
       ]
     },
     {
-      "name": "Web traffic analytics reporting",
+      "name": "Register analytics with the Fresh application",
       "area": "integrazioni esterne",
       "types": [
         "tecnico"
       ],
       "nodes": [
-        "Visitor",
         "Fresh server",
         "Google Analytics"
       ],
       "arrows": [
         {
-          "from": "Visitor",
+          "from": "Fresh server",
           "to": "Fresh server",
-          "data": "HTTP page request",
-          "kind": "attiva",
-          "cite": "fresh.config.ts:12",
-          "has": "ga4Plugin()"
+          "data": "Start Fresh with the application configuration.",
+          "kind": "trasforma",
+          "cite": "main.ts:21",
+          "has": "await start(manifest, config)"
         },
         {
           "from": "Fresh server",
           "to": "Google Analytics",
-          "data": "server-side GA4 Measurement Protocol hit when GA4_MEASUREMENT_ID is set",
-          "kind": "chiama",
-          "cite": "fresh.config.ts:8",
-          "has": "fresh_ga4@0.0.4/mod.ts"
+          "data": "Register the external analytics plugin in the server configuration. Tracking requires the measurement ID.",
+          "kind": "usa",
+          "cite": "fresh.config.ts:12",
+          "has": "ga4Plugin()"
         }
       ],
       "entries": [
         {
           "node": "Fresh server",
-          "kind": "rotta",
-          "what": "Fresh plugin pipeline running ga4Plugin on incoming requests"
+          "kind": "avvio di un processo",
+          "what": "The server starts with the Fresh plugin configuration."
         }
       ],
       "effects": [
         {
           "node": "Google Analytics",
           "kind": "state change",
-          "what": "Analytics event recorded when GA4_MEASUREMENT_ID is configured"
+          "what": "The integration is configured. Event transmission and receipt depend on the plugin and runtime configuration."
         }
       ]
     },
@@ -3079,6 +3078,10 @@
     {
       "what": "No user self-service data deletion/export or outgoing email/notification flows exist",
       "why": "No route or task implements account deletion, personal data export, or transactional email/messaging."
+    },
+    {
+      "what": "Receipt of Google Analytics events",
+      "why": "fresh.config.ts:8 imports the external plugin and line 12 registers it. The plugin implementation and the remote service determine transmission and receipt."
     }
   ]
 }
