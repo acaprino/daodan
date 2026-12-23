@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 221 · aggiornato il 23/12/2026 alle 12:11, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 222 · aggiornato il 23/12/2026 alle 12:11, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63371 voci aggiunte, 16519 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63371 voci aggiunte, 16521 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -25,6 +25,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [screentogif](../../examples/screentogif/) | 54 | 28 | 10 | 21 → 24 | 13 → 23 | 0 → 0 | 27 → 29 | 23/12 12:11 |
 | [openfga](../../examples/openfga/) | 234 | 8 | 1 | 26 → 27 | 38 → 38 | 4 → 4 | 22 → 22 | 23/12 12:11 |
 | [got](../../examples/got/) | 285 | 4 | 3 | 19 → 21 | 8 → 9 | 1 → 1 | 17 → 15 | 23/12 12:11 |
+| [clap](../../examples/clap/) | 80 | 7 | 2 | 16 → 16 | 42 → 43 | 1 → 2 | 27 → 27 | 23/12 12:11 |
 | [chakra-ui](../../examples/chakra-ui/) | 74 | 42 | 19 | 28 → 28 | 95 → 121 | 3 → 4 | 52 → 61 | 23/12 12:11 |
 | [sveltekit-realworld](../../examples/sveltekit-realworld/) | 3 | 8 | 0 | 22 → 22 | 5 → 5 | 0 → 0 | 26 → 28 | 23/12 12:10 |
 | [spring-petclinic](../../examples/spring-petclinic/) | 26 | 4 | 2 | 21 → 21 | 34 → 35 | 1 → 1 | 46 → 47 | 23/12 12:10 |
@@ -101,7 +102,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [supersonic](../../examples/supersonic/) | 18 | 6 | 1 | 24 → 24 | 55 → 56 | 1 → 1 | 22 → 23 | 23/12 12:03 |
 | [linkding](../../examples/linkding/) | 80 | 5 | 1 | 26 → 28 | 81 → 81 | 12 → 12 | 23 → 24 | 23/12 12:03 |
 | [full-stack-fastapi](../../examples/full-stack-fastapi/) | 27 | 10 | 1 | 45 → 45 | 53 → 53 | 2 → 2 | 51 → 51 | 23/12 12:03 |
-| [clap](../../examples/clap/) | 80 | 5 | 2 | 16 → 16 | 42 → 43 | 1 → 2 | 27 → 27 | 23/12 12:03 |
 | [whisper-webui](../../examples/whisper-webui/) | 126 | 41 | 13 | 20 → 25 | 28 → 41 | 2 → 4 | 28 → 34 | 23/12 12:02 |
 | [vaadin-crm](../../examples/vaadin-crm/) | 81 | 30 | 5 | 12 → 14 | 9 → 11 | 0 → 0 | 11 → 18 | 23/12 12:02 |
 | [tilt-example-microservices](../../examples/tilt-example-microservices/) | 29 | 32 | 15 | 6 → 9 | 20 → 18 | 0 → 0 | 19 → 19 | 23/12 12:02 |
