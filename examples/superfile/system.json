@@ -3,7 +3,7 @@
  "root": "superfile",
  "scope": "sistema",
  "commit": "59e64c57384bdef070a90323f5b2678a54790e6f",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Superfile",
@@ -11,7 +11,7 @@
    "members": [
     "."
    ],
-   "what": "Modern terminal file manager, CI checks, and documentation site.",
+   "what": "Terminal file manager written in Go, with its end-to-end testsuite, its website, its release script and its GitHub workflows.",
    "proof": [
     {
      "at": "src/cmd/main.go:164",
@@ -22,7 +22,7 @@
   {
    "name": "Terminal user",
    "type": "attore",
-   "what": "Starts the file manager and chooses a directory.",
+   "what": "Runs spf in a terminal, installs it, and works on files with the keyboard.",
    "proof": [
     {
      "at": "website/src/content/docs/reference/cli.md:18",
@@ -34,7 +34,7 @@
   {
    "name": "Superfile TUI",
    "type": "applicazione",
-   "what": "Launches the Bubble Tea file manager.",
+   "what": "The spf program: reads the command line and runs the Bubble Tea file manager.",
    "proof": [
     {
      "at": "src/cmd/main.go:164",
@@ -43,14 +43,14 @@
    ],
    "members": [
     "main.go",
-    "src/cmd"
+    "src"
    ],
    "inside": "Superfile"
   },
   {
    "name": "File manager model",
    "type": "funzionalità",
-   "what": "Handles terminal messages and updates file panel state.",
+   "what": "Central Bubble Tea model: loads the settings, turns keys and messages into actions, updates the panels and draws the frame.",
    "proof": [
     {
      "at": "src/internal/model.go:125",
@@ -59,7 +59,12 @@
    ],
    "inside": "Superfile TUI",
    "members": [
-    "src/internal/model.go"
+    "src/internal/model.go",
+    "src/internal/key_function.go",
+    "src/internal/model_msg.go",
+    "src/internal/model_render.go",
+    "src/internal/config_function.go",
+    "src/internal/default_config.go"
    ]
   },
   {
@@ -81,7 +86,7 @@
   {
    "name": "Local filesystem",
    "type": "filesystem",
-   "what": "Provides files and directories for the current panel.",
+   "what": "Files and folders of the person, which the program lists, reads, changes and deletes.",
    "proof": [
     {
      "at": "src/internal/ui/filepanel/get_elements.go:18",
@@ -96,8 +101,8 @@
    "what": "Displays file panels and supplies input.",
    "proof": [
     {
-     "at": "src/internal/model.go:600",
-     "has": "m.fileModel.Render()"
+     "at": "src/internal/model.go:508",
+     "has": "tea.NewView(m.viewContent())"
     }
    ],
    "position": "external"
@@ -121,15 +126,15 @@
   {
    "name": "Go CI checks",
    "type": "altro",
-   "what": "Builds and tests Go packages on Linux, macOS and Windows.",
+   "what": "Builds, tests, checks the format and lints the Go module on Linux, macOS and Windows; format and lint are skipped on Windows.",
    "proof": [
     {
      "at": ".github/workflows/superfile-build-test.yml:55",
      "has": "go test -v ./..."
     },
     {
-      "at": ".github/workflows/superfile-build-test.yml:3",
-      "has": "on:"
+     "at": ".github/workflows/superfile-build-test.yml:3",
+     "has": "on:"
     }
    ],
    "members": [
@@ -140,17 +145,1164 @@
   {
    "name": "Documentation website",
    "type": "applicazione",
-   "what": "Serves the separate Astro documentation.",
+   "what": "Static Astro site of superfile.dev: home page, documentation of the current and of the released versions, brand page.",
    "proof": [
     {
-     "at": "website/README.md:12",
-     "has": "pnpm dev"
+     "at": "website/astro.config.mjs:18",
+     "has": "site: \"https://superfile.dev\""
     }
    ],
    "members": [
     "website"
    ],
    "inside": "Superfile"
+  },
+  {
+   "name": "Command line",
+   "type": "funzionalità",
+   "what": "Declares the path-list command and the options, writes the missing settings files, starts the interface and prints the last folder on request.",
+   "proof": [
+    {
+     "at": "src/cmd/main.go:89",
+     "has": "app.Run("
+    }
+   ],
+   "members": [
+    "src/cmd/main.go",
+    "src/cmd/help_printer.go"
+   ],
+   "inside": "Superfile TUI"
+  },
+  {
+   "name": "Configuration loader",
+   "type": "funzionalità",
+   "what": "Loads and validates the settings, hotkeys and theme, applies the overrides of the command line, and can repair a file with missing fields.",
+   "proof": [
+    {
+     "at": "src/internal/common/load_config.go:28",
+     "has": "utils.LoadTomlFile(variable.ConfigFile"
+    }
+   ],
+   "members": [
+    "src/internal/common",
+    "src/config",
+    "src/pkg/utils/file_utils.go"
+   ],
+   "inside": "Superfile TUI"
+  },
+  {
+   "name": "Shipped defaults",
+   "type": "filesystem",
+   "what": "Default settings, two sets of hotkeys and the themes, embedded in the program and read by the website and the testsuite.",
+   "proof": [
+    {
+     "at": "main.go:10",
+     "has": "src/superfile_config"
+    }
+   ],
+   "members": [
+    "src/superfile_config"
+   ],
+   "inside": "Superfile TUI"
+  },
+  {
+   "name": "Update check",
+   "type": "funzionalità",
+   "what": "After the interface closes, at most once in 24 hours, compares the version with the latest GitHub release.",
+   "proof": [
+    {
+     "at": "src/cmd/main.go:173",
+     "has": "CheckForUpdates()"
+    }
+   ],
+   "members": [
+    "src/cmd/main.go::CheckForUpdates",
+    "src/cmd/main.go::fetchLatestRelease"
+   ],
+   "inside": "Superfile TUI"
+  },
+  {
+   "name": "Diagnostic report",
+   "type": "funzionalità",
+   "what": "Prints versions, paths, environment and installed helper programs for a bug report.",
+   "proof": [
+    {
+     "at": "src/cmd/debug_info.go:39",
+     "has": "func printDebugInfo()"
+    }
+   ],
+   "members": [
+    "src/cmd/debug_info.go"
+   ],
+   "inside": "Superfile TUI"
+  },
+  {
+   "name": "Sidebar",
+   "type": "funzionalità",
+   "what": "Lists the home folders, the pinned folders and the mounted disks.",
+   "proof": [
+    {
+     "at": "src/internal/ui/sidebar/sidebar.go:94",
+     "has": "getDirectories(s.pinnedMgr"
+    }
+   ],
+   "members": [
+    "src/internal/ui/sidebar"
+   ],
+   "inside": "Superfile TUI"
+  },
+  {
+   "name": "File preview",
+   "type": "funzionalità",
+   "what": "Renders the folder, text, code or image under the cursor in a side panel.",
+   "proof": [
+    {
+     "at": "src/internal/ui/preview/render.go:163",
+     "has": "RenderWithPath("
+    }
+   ],
+   "members": [
+    "src/internal/ui/preview",
+    "src/pkg/file_preview"
+   ],
+   "inside": "Superfile TUI"
+  },
+  {
+   "name": "Thumbnail generator",
+   "type": "funzionalità",
+   "what": "Makes a JPEG of a video, a PDF or a PostScript file with an external program, once per file and run.",
+   "proof": [
+    {
+     "at": "src/pkg/file_preview/thumbnail_generator.go:217",
+     "has": "g.generateThumbnail(path)"
+    }
+   ],
+   "members": [
+    "src/pkg/file_preview/thumbnail_generator.go"
+   ],
+   "inside": "File preview"
+  },
+  {
+   "name": "Metadata panel",
+   "type": "funzionalità",
+   "what": "Collects size, dates, permissions, architecture, optional exiftool fields and optional MD5 of the item under the cursor.",
+   "proof": [
+    {
+     "at": "src/internal/ui/metadata/metadata.go:98",
+     "has": "getMetaDataUnsorted("
+    }
+   ],
+   "members": [
+    "src/internal/ui/metadata"
+   ],
+   "inside": "Superfile TUI"
+  },
+  {
+   "name": "Preview and metadata cache",
+   "type": "altro",
+   "what": "Entries in memory with an expiry time, for rendered images and metadata.",
+   "proof": [
+    {
+     "at": "src/pkg/cache/cache.go:20",
+     "has": "func New[T any]"
+    }
+   ],
+   "members": [
+    "src/pkg/cache"
+   ],
+   "inside": "Superfile TUI"
+  },
+  {
+   "name": "File operations",
+   "type": "funzionalità",
+   "what": "Creates, renames, copies, moves and deletes items, and stops at an item that fails.",
+   "proof": [
+    {
+     "at": "src/internal/handle_file_operations.go:30",
+     "has": "runFileProcessor("
+    }
+   ],
+   "members": [
+    "src/internal/handle_file_operations.go",
+    "src/internal/file_operations.go",
+    "src/internal/handle_modal.go"
+   ],
+   "inside": "Superfile TUI"
+  },
+  {
+   "name": "Archive operations",
+   "type": "funzionalità",
+   "what": "Writes a zip of the selected items and extracts an archive into a new folder.",
+   "proof": [
+    {
+     "at": "src/internal/file_operations_compress.go:86",
+     "has": "func zipSources("
+    }
+   ],
+   "members": [
+    "src/internal/file_operations_compress.go",
+    "src/internal/file_operations_extract.go"
+   ],
+   "inside": "Superfile TUI"
+  },
+  {
+   "name": "Trash adapter",
+   "type": "funzionalità",
+   "what": "Moves an item to the trash of the system: FreeDesktop folders on Linux, NSFileManager on macOS, IFileOperation on Windows.",
+   "proof": [
+    {
+     "at": "src/internal/trash/trash_linux.go:48",
+     "has": "func Move(path string)"
+    }
+   ],
+   "members": [
+    "src/internal/trash"
+   ],
+   "inside": "Superfile TUI"
+  },
+  {
+   "name": "Process bar",
+   "type": "funzionalità",
+   "what": "Receives the progress of the file operations through a channel and shows it.",
+   "proof": [
+    {
+     "at": "src/internal/ui/processbar/model_update.go:31",
+     "has": "<-m.msgChan"
+    }
+   ],
+   "members": [
+    "src/internal/ui/processbar"
+   ],
+   "inside": "Superfile TUI"
+  },
+  {
+   "name": "Confirmation dialogs",
+   "type": "funzionalità",
+   "what": "Asks before a delete, an overwrite or a quit, and offers Skip or Abort after an error.",
+   "proof": [
+    {
+     "at": "src/internal/ui/spferror/model.go:22",
+     "has": "Skip(runner"
+    }
+   ],
+   "members": [
+    "src/internal/ui/notify",
+    "src/internal/ui/spferror"
+   ],
+   "inside": "Superfile TUI"
+  },
+  {
+   "name": "Command prompt",
+   "type": "funzionalità",
+   "what": "Accepts a shell command or one of the split, cd and open commands.",
+   "proof": [
+    {
+     "at": "src/internal/ui/prompt/utils.go:10",
+     "has": "func getPromptAction("
+    }
+   ],
+   "members": [
+    "src/internal/ui/prompt"
+   ],
+   "inside": "Superfile TUI"
+  },
+  {
+   "name": "Zoxide jump",
+   "type": "funzionalità",
+   "what": "Lists the folders zoxide knows for the typed words and opens the chosen one.",
+   "proof": [
+    {
+     "at": "src/internal/ui/zoxide/model.go:109",
+     "has": "GetQueryCmd("
+    }
+   ],
+   "members": [
+    "src/internal/ui/zoxide"
+   ],
+   "inside": "Superfile TUI"
+  },
+  {
+   "name": "File opener",
+   "type": "funzionalità",
+   "what": "Opens an item with the program of the system, a configured program or an editor, or hands its path to the chooser file.",
+   "proof": [
+    {
+     "at": "src/internal/handle_panel_movement.go:70",
+     "has": "executeOpenCommand()"
+    }
+   ],
+   "members": [
+    "src/internal/handle_panel_movement.go",
+    "src/internal/handle_file_operations.go::openFileWithEditor",
+    "src/internal/handle_file_operations.go::openDirectoryWithEditor",
+    "src/internal/handle_file_operations.go::chooserFileWriteAndQuit"
+   ],
+   "inside": "Superfile TUI"
+  },
+  {
+   "name": "Help and sort menus",
+   "type": "funzionalità",
+   "what": "Overlay with the hotkeys and overlay with the sort options.",
+   "proof": [
+    {
+     "at": "src/internal/key_function.go:152",
+     "has": "m.helpMenu.Open()"
+    }
+   ],
+   "members": [
+    "src/internal/ui/helpmenu",
+    "src/internal/ui/sortmodel"
+   ],
+   "inside": "Superfile TUI"
+  },
+  {
+   "name": "Item clipboard",
+   "type": "funzionalità",
+   "what": "Holds in memory the paths marked for copy or cut.",
+   "proof": [
+    {
+     "at": "src/internal/handle_file_operations.go:254",
+     "has": "m.clipboard.Add("
+    }
+   ],
+   "members": [
+    "src/internal/ui/clipboard"
+   ],
+   "inside": "Superfile TUI"
+  },
+  {
+   "name": "Shell wrapper",
+   "type": "funzionalità",
+   "what": "Shell functions for sh, fish and PowerShell that run spf and then move the shell to the last folder.",
+   "proof": [
+    {
+     "at": "cd_on_quit/cd_on_quit.sh:15",
+     "has": ". \"$SPF_LAST_DIR\""
+    }
+   ],
+   "members": [
+    "cd_on_quit"
+   ],
+   "inside": "Superfile"
+  },
+  {
+   "name": "Install scripts",
+   "type": "funzionalità",
+   "what": "Scripts of the website that install a released binary or remove it.",
+   "proof": [
+    {
+     "at": "website/public/install.sh:85",
+     "has": "releases/download/"
+    }
+   ],
+   "members": [
+    "website/public/install.sh",
+    "website/public/install.ps1",
+    "website/public/uninstall.sh",
+    "website/public/uninstall.ps1"
+   ],
+   "inside": "Documentation website"
+  },
+  {
+   "name": "Python testsuite",
+   "type": "altro",
+   "what": "End-to-end tests that drive the built program through tmux, or through simulated keys on Windows, and check the files.",
+   "proof": [
+    {
+     "at": "testsuite/main.py:58",
+     "has": "run_tests(spf_path"
+    }
+   ],
+   "members": [
+    "testsuite"
+   ],
+   "inside": "Superfile"
+  },
+  {
+   "name": "Development workflow",
+   "type": "funzionalità",
+   "what": "Script and make targets that tidy, format, lint, test and build the program.",
+   "proof": [
+    {
+     "at": "dev.sh:301",
+     "has": "go build -o ./bin/spf"
+    }
+   ],
+   "members": [
+    "dev.sh",
+    "Makefile",
+    "build.sh"
+   ],
+   "inside": "Superfile"
+  },
+  {
+   "name": "Release build script",
+   "type": "funzionalità",
+   "what": "Builds the archives of a version for macOS, Linux and Windows on two architectures. Runs only on macOS.",
+   "proof": [
+    {
+     "at": "release/release.sh:47",
+     "has": "tar czf"
+    }
+   ],
+   "members": [
+    "release/release.sh"
+   ],
+   "inside": "Superfile"
+  },
+  {
+   "name": "NOTICE generator",
+   "type": "funzionalità",
+   "what": "Collects the licences of the Go dependencies for six targets and writes NOTICE.md.",
+   "proof": [
+    {
+     "at": "scripts/generate_notice.go:71",
+     "has": "exec.Command(\"go-licenses\""
+    }
+   ],
+   "members": [
+    "scripts/generate_notice.go",
+    "notice.tmpl"
+   ],
+   "inside": "Superfile"
+  },
+  {
+   "name": "Nix flake",
+   "type": "funzionalità",
+   "what": "Package, app and development shell for Nix.",
+   "proof": [
+    {
+     "at": "flake.nix:28",
+     "has": "pkgs.buildGoApplication"
+    }
+   ],
+   "members": [
+    "flake.nix",
+    "gomod2nix.toml"
+   ],
+   "inside": "Superfile"
+  },
+  {
+   "name": "Testsuite job",
+   "type": "altro",
+   "what": "Builds the program on Ubuntu and runs the Python testsuite.",
+   "proof": [
+    {
+     "at": ".github/workflows/testsuite-run.yml:45",
+     "has": "python testsuite/main.py -d"
+    }
+   ],
+   "members": [
+    ".github/workflows/testsuite-run.yml"
+   ],
+   "inside": "Superfile"
+  },
+  {
+   "name": "Website checks",
+   "type": "altro",
+   "what": "Checks the format of the website and builds it. It deploys nothing.",
+   "proof": [
+    {
+     "at": ".github/workflows/website-ci.yml:60",
+     "has": "pnpm build"
+    }
+   ],
+   "members": [
+    ".github/workflows/website-ci.yml"
+   ],
+   "inside": "Superfile"
+  },
+  {
+   "name": "WinGet publication",
+   "type": "altro",
+   "what": "Submits a released version to the Windows Package Manager.",
+   "proof": [
+    {
+     "at": ".github/workflows/winget.yml:13",
+     "has": "winget-releaser"
+    }
+   ],
+   "members": [
+    ".github/workflows/winget.yml"
+   ],
+   "inside": "Superfile"
+  },
+  {
+   "name": "Codeberg mirror job",
+   "type": "altro",
+   "what": "Copies every pushed ref to Codeberg.",
+   "proof": [
+    {
+     "at": ".github/workflows/mirror.yml:19",
+     "has": "mirror-action"
+    }
+   ],
+   "members": [
+    ".github/workflows/mirror.yml"
+   ],
+   "inside": "Superfile"
+  },
+  {
+   "name": "gomod2nix update job",
+   "type": "altro",
+   "what": "Regenerates gomod2nix.toml when the Go dependencies change, and commits it.",
+   "proof": [
+    {
+     "at": ".github/workflows/update-gomod2nix.yml:24",
+     "has": "nix develop"
+    }
+   ],
+   "members": [
+    ".github/workflows/update-gomod2nix.yml"
+   ],
+   "inside": "Superfile"
+  },
+  {
+   "name": "Licence and module checks",
+   "type": "altro",
+   "what": "Fail when NOTICE.md, go.mod or go.sum are out of date.",
+   "proof": [
+    {
+     "at": ".github/workflows/notice.yml:59",
+     "has": "make notice"
+    }
+   ],
+   "members": [
+    ".github/workflows/notice.yml",
+    ".github/workflows/go-mod-tidy.yml"
+   ],
+   "inside": "Superfile"
+  },
+  {
+   "name": "Pull request housekeeping",
+   "type": "altro",
+   "what": "Greets new contributors, sets labels and checks the title of a pull request.",
+   "proof": [
+    {
+     "at": ".github/workflows/lint-pr-title.yml:19",
+     "has": "action-semantic-pull-request"
+    }
+   ],
+   "members": [
+    ".github/workflows/default-pr-labels.yml",
+    ".github/workflows/first-interaction.yml",
+    ".github/workflows/labeler.yml",
+    ".github/workflows/lint-pr-title.yml"
+   ],
+   "inside": "Superfile"
+  },
+  {
+   "name": "Documentation pages",
+   "type": "schermata",
+   "what": "Pages of the current docs and of each released version, built from Markdown.",
+   "proof": [
+    {
+     "at": "website/src/pages/[...slug].astro:20",
+     "has": "all.map(page"
+    }
+   ],
+   "members": [
+    "website/src/pages/[...slug].astro",
+    "website/src/content",
+    "website/src/content.config.ts",
+    "website/src/layouts/Docs.astro",
+    "website/src/components/code.astro"
+   ],
+   "inside": "Documentation website"
+  },
+  {
+   "name": "Home page",
+   "type": "schermata",
+   "what": "Presentation page: install commands, themes, videos, changelog and contributors.",
+   "proof": [
+    {
+     "at": "website/src/pages/index.astro:32",
+     "has": "files.map("
+    }
+   ],
+   "members": [
+    "website/src/pages/index.astro",
+    "website/src/components/home"
+   ],
+   "inside": "Documentation website"
+  },
+  {
+   "name": "Released docs sync",
+   "type": "funzionalità",
+   "what": "Copies the docs of every release tag from git before a build.",
+   "proof": [
+    {
+     "at": "website/scripts/sync-versions.mjs:70",
+     "has": "function syncVersion(tag)"
+    }
+   ],
+   "members": [
+    "website/scripts/sync-versions.mjs",
+    "website/docs.config.mjs"
+   ],
+   "inside": "Documentation website"
+  },
+  {
+   "name": "Site search",
+   "type": "funzionalità",
+   "what": "Search dialog over the Pagefind index of the built site.",
+   "proof": [
+    {
+     "at": "website/src/components/Search.astro:189",
+     "has": "engine.debouncedSearch("
+    }
+   ],
+   "members": [
+    "website/src/components/Search.astro"
+   ],
+   "inside": "Documentation website"
+  },
+  {
+   "name": "Page comments",
+   "type": "funzionalità",
+   "what": "Embeds the giscus thread of a documentation page.",
+   "proof": [
+    {
+     "at": "website/src/components/Giscus.astro:34",
+     "has": "https://giscus.app/client.js"
+    }
+   ],
+   "members": [
+    "website/src/components/Giscus.astro",
+    "website/src/lib/comments.ts",
+    "giscus.json",
+    "website/public/giscus-dark.css",
+    "website/public/giscus-light.css"
+   ],
+   "inside": "Documentation website"
+  },
+  {
+   "name": "Repository numbers",
+   "type": "funzionalità",
+   "what": "Asks GitHub from the browser for stars, contributors and downloads, and keeps them for an hour.",
+   "proof": [
+    {
+     "at": "website/src/scripts/github-stats.ts:21",
+     "has": "fetch(API + path)"
+    }
+   ],
+   "members": [
+    "website/src/scripts/github-stats.ts"
+   ],
+   "inside": "Documentation website"
+  },
+  {
+   "name": "Theme gallery",
+   "type": "funzionalità",
+   "what": "Reads the shipped theme files at build time to paint previews of them.",
+   "proof": [
+    {
+     "at": "website/src/lib/themes.ts:41",
+     "has": "featured.map(readTheme)"
+    }
+   ],
+   "members": [
+    "website/src/lib/themes.ts",
+    "website/src/components/home/Themes.astro"
+   ],
+   "inside": "Documentation website"
+  },
+  {
+   "name": "Site theme switch",
+   "type": "funzionalità",
+   "what": "Light and dark theme of the website.",
+   "proof": [
+    {
+     "at": "website/src/components/ThemeToggle.astro:64",
+     "has": "localStorage.setItem(\"spf-theme\""
+    }
+   ],
+   "members": [
+    "website/src/components/ThemeToggle.astro",
+    "website/src/components/Head.astro"
+   ],
+   "inside": "Documentation website"
+  },
+  {
+   "name": "Website visitor",
+   "type": "attore",
+   "what": "Reads the website, searches it and comments on its pages.",
+   "proof": [
+    {
+     "at": "website/README.md:3",
+     "has": "the home page and the docs"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Contributor",
+   "type": "attore",
+   "what": "Changes the code or the website and runs its commands.",
+   "proof": [
+    {
+     "at": "website/README.md:7",
+     "has": "Run these from `website/`"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Maintainer",
+   "type": "attore",
+   "what": "Builds the release archives and publishes a release.",
+   "proof": [
+    {
+     "at": "release/release.sh:9",
+     "has": "must run on macOS"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Configuration files",
+   "type": "filesystem",
+   "what": "config.toml, hotkeys.toml and the theme folder in the configuration directory.",
+   "proof": [
+    {
+     "at": "src/config/fixed_variable.go:65",
+     "has": "config.toml"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Application data files",
+   "type": "filesystem",
+   "what": "Pinned folders, display choices, version marks, log and last folder, in the data and state directories.",
+   "proof": [
+    {
+     "at": "src/config/fixed_variable.go:46",
+     "has": "pinned.json"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "System trash",
+   "type": "filesystem",
+   "what": "Trash of the operating system.",
+   "proof": [
+    {
+     "at": "src/config/fixed_variable.go:60",
+     "has": "\"Trash\", \"info\""
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Thumbnail folder",
+   "type": "filesystem",
+   "what": "Temporary folder of a run, removed at the end.",
+   "proof": [
+    {
+     "at": "src/pkg/file_preview/thumbnail_generator.go:154",
+     "has": "superfiles-*"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "System clipboard",
+   "type": "dispositivo",
+   "what": "Clipboard of the operating system.",
+   "proof": [
+    {
+     "at": "src/internal/default_config.go:36",
+     "has": "clipboard.WriteAll"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Browser storage",
+   "type": "dispositivo",
+   "what": "Local storage of the browser: site theme and repository numbers.",
+   "proof": [
+    {
+     "at": "website/src/scripts/github-stats.ts:13",
+     "has": "localStorage.setItem("
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Built website",
+   "type": "filesystem",
+   "what": "website/dist: the static pages and the Pagefind index.",
+   "proof": [
+    {
+     "at": "website/package.json:5",
+     "has": "pagefind --site dist"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Release archives",
+   "type": "filesystem",
+   "what": "release/dist: one archive per system and architecture.",
+   "proof": [
+    {
+     "at": "release/release.sh:13",
+     "has": "mkdir dist"
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "Git checkout",
+   "type": "filesystem",
+   "what": "Local clone with the release tags.",
+   "proof": [
+    {
+     "at": "website/scripts/sync-versions.mjs:38",
+     "has": "\"tag\", \"--list\", \"v*\""
+    }
+   ],
+   "position": "external"
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "what": "Hosts the code and the releases, and answers the version and statistics requests.",
+   "proof": [
+    {
+     "at": "src/config/fixed_variable.go:21",
+     "has": "api.github.com/repos/yorukot/superfile/releases/latest"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "repository, releases, discussions and pull requests",
+   "mode": "REST API, release downloads and git",
+   "registry": "github"
+  },
+  {
+   "name": "ExifTool",
+   "type": "altro",
+   "what": "Optional program, used when the metadata option is on.",
+   "proof": [
+    {
+     "at": "src/internal/config_function.go:67",
+     "has": "exiftool.NewExiftool()"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "reads the metadata of files",
+   "mode": "child process kept open by go-exiftool"
+  },
+  {
+   "name": "zoxide",
+   "type": "altro",
+   "what": "Optional program with its own database of folders, used when zoxide_support is on.",
+   "proof": [
+    {
+     "at": "src/internal/config_function.go:80",
+     "has": "zoxidelib.New()"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "ranks the visited folders",
+   "mode": "child process through go-zoxide"
+  },
+  {
+   "name": "FFmpeg",
+   "type": "altro",
+   "what": "Optional program for video thumbnails.",
+   "proof": [
+    {
+     "at": "src/pkg/file_preview/thumbnail_generator.go:43",
+     "has": "\"ffmpeg\""
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "extracts a frame of a video",
+   "mode": "child process",
+   "registry": "ffmpeg"
+  },
+  {
+   "name": "Poppler pdftoppm",
+   "type": "altro",
+   "what": "Optional program for PDF thumbnails.",
+   "proof": [
+    {
+     "at": "src/pkg/file_preview/thumbnail_generator.go:87",
+     "has": "\"pdftoppm\""
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "renders the first page of a PDF",
+   "mode": "child process"
+  },
+  {
+   "name": "Ghostscript",
+   "type": "altro",
+   "what": "Optional program for PS and EPS thumbnails.",
+   "proof": [
+    {
+     "at": "src/pkg/file_preview/thumbnail_generator.go:125",
+     "has": "\"gs\""
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "renders the first page of a PostScript file",
+   "mode": "child process"
+  },
+  {
+   "name": "bat",
+   "type": "altro",
+   "what": "Optional alternative to the built-in highlighter, named bat or batcat.",
+   "proof": [
+    {
+     "at": "src/internal/ui/preview/render_utils.go:31",
+     "has": "exec.CommandContext(ctx, batCmd"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "highlights code",
+   "mode": "child process with a time limit"
+  },
+  {
+   "name": "Command shell",
+   "type": "altro",
+   "what": "/bin/sh, or PowerShell on Windows.",
+   "proof": [
+    {
+     "at": "src/pkg/utils/shell_utils.go:16",
+     "has": "/bin/sh"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "runs the commands of the prompt",
+   "mode": "child process"
+  },
+  {
+   "name": "Text editor",
+   "type": "altro",
+   "what": "The configured editor, EDITOR, or a default of the system.",
+   "proof": [
+    {
+     "at": "src/internal/handle_file_operations.go:525",
+     "has": "exec.Command(cmd, args...)"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "edits a file or a folder",
+   "mode": "child process that takes over the terminal"
+  },
+  {
+   "name": "System opener",
+   "type": "altro",
+   "what": "xdg-open, open, rundll32 or the program that open_with names.",
+   "proof": [
+    {
+     "at": "src/internal/handle_panel_movement.go:75",
+     "has": "xdg-open"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "opens a file with its program",
+   "mode": "detached child process"
+  },
+  {
+   "name": "giscus",
+   "type": "servizio o API",
+   "what": "Comment service that keeps the threads in GitHub discussions.",
+   "proof": [
+    {
+     "at": "website/src/components/Giscus.astro:34",
+     "has": "giscus.app"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "comments of the documentation pages",
+   "mode": "script and frame in the page"
+  },
+  {
+   "name": "Youtube",
+   "type": "servizio o API",
+   "what": "Player and thumbnails of the videos about superfile.",
+   "proof": [
+    {
+     "at": "website/src/components/home/Videos.astro:166",
+     "has": "youtube-nocookie.com/embed/"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "plays the videos of the home page",
+   "mode": "frame in the page",
+   "registry": "youtube"
+  },
+  {
+   "name": "Google Fonts",
+   "type": "servizio o API",
+   "what": "Serves the three font families of the site.",
+   "proof": [
+    {
+     "at": "website/src/components/Head.astro:47",
+     "has": "fonts.googleapis.com/css2"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "web fonts of the website",
+   "mode": "style sheet link",
+   "registry": "googlefonts"
+  },
+  {
+   "name": "Google Analytics",
+   "type": "servizio o API",
+   "what": "Receives the page views of superfile.dev.",
+   "proof": [
+    {
+     "at": "website/src/components/Head.astro:52",
+     "has": "window.minimalAnalytics"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "counts the visits",
+   "mode": "browser script",
+   "registry": "google.analytics"
+  },
+  {
+   "name": "jsDelivr",
+   "type": "servizio o API",
+   "what": "Hosts @minimal-analytics/ga4.",
+   "proof": [
+    {
+     "at": "website/src/components/Head.astro:54",
+     "has": "cdn.jsdelivr.net"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "serves the analytics script",
+   "mode": "script tag",
+   "registry": "jsdelivr"
+  },
+  {
+   "name": "Umami",
+   "type": "servizio o API",
+   "what": "Instance at umami.yorukot.me, limited to the domains of the site.",
+   "proof": [
+    {
+     "at": "website/src/components/Head.astro:55",
+     "has": "umami.yorukot.me"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "counts the visits",
+   "mode": "browser script"
+  },
+  {
+   "name": "gthanks",
+   "type": "servizio o API",
+   "what": "Image service at gthanks.yorukot.me.",
+   "proof": [
+    {
+     "at": "website/src/components/home/Contributing.astro:21",
+     "has": "gthanks.yorukot.me/image"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "draws the contributors",
+   "mode": "image in the page"
+  },
+  {
+   "name": "WinGet community repository",
+   "type": "servizio o API",
+   "what": "Package repository of the Windows Package Manager.",
+   "proof": [
+    {
+     "at": ".github/workflows/winget.yml:12",
+     "has": "Windows Package Manager Community Repository"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "distributes the Windows package",
+   "mode": "submission made by an action"
+  },
+  {
+   "name": "Codeberg",
+   "type": "servizio o API",
+   "what": "Second host of the code.",
+   "proof": [
+    {
+     "at": ".github/workflows/mirror.yml:21",
+     "has": "codeberg.org/yorukot/superfile.git"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "mirror of the repository",
+   "mode": "git push over HTTPS"
+  },
+  {
+   "name": "Renovate",
+   "type": "servizio o API",
+   "what": "Bot that opens and merges dependency updates.",
+   "proof": [
+    {
+     "at": ".github/renovate.json:3",
+     "has": "config:recommended"
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "dependency updates",
+   "mode": "settings file read by the bot",
+   "registry": "renovate"
+  },
+  {
+   "name": "tmux",
+   "type": "altro",
+   "what": "Terminal multiplexer that runs spf during the tests on Linux and macOS.",
+   "proof": [
+    {
+     "at": "testsuite/core/tmux_manager.py:40",
+     "has": "libtmux.Server("
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "terminal session of the tests",
+   "mode": "child process driven by libtmux"
+  },
+  {
+   "name": "go-licenses",
+   "type": "altro",
+   "what": "Program that reports the licences of Go dependencies.",
+   "proof": [
+    {
+     "at": "scripts/generate_notice.go:71",
+     "has": "exec.Command(\"go-licenses\""
+    }
+   ],
+   "position": "external",
+   "family": "provider",
+   "role": "licence report for NOTICE.md",
+   "mode": "child process"
   }
  ],
  "flows": [
@@ -180,7 +1332,7 @@
      "from": "Terminal user",
      "to": "Superfile TUI",
      "kind": "attiva",
-     "data": "Starts spf with an optional directory",
+     "data": "Start of spf with optional folders",
      "cite": "website/src/content/docs/reference/cli.md:18",
      "has": "spf ~/projects /tmp"
     },
@@ -221,8 +1373,8 @@
      "to": "Interactive terminal",
      "kind": "scrive",
      "data": "Rendered file panel",
-     "cite": "src/internal/model.go:600",
-     "has": "m.fileModel.Render()"
+     "cite": "src/internal/model.go:508",
+     "has": "tea.NewView(m.viewContent())"
     }
    ],
    "effects": [
@@ -239,8 +1391,10 @@
     "devops"
    ],
    "nodes": [
+    "GitHub",
     "Github Actions",
-    "Go CI checks"
+    "Go CI checks",
+    "Superfile TUI"
    ],
    "entries": [
     {
@@ -251,18 +1405,4915 @@
    ],
    "arrows": [
     {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Push or pull request",
+     "cite": ".github/workflows/superfile-build-test.yml:3",
+     "has": "on:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Go CI checks",
+     "kind": "attiva",
+     "data": "Build of every package",
+     "cite": ".github/workflows/superfile-build-test.yml:50",
+     "has": "go build -v ./..."
+    },
+    {
      "from": "Github Actions",
      "to": "Go CI checks",
      "kind": "attiva",
      "data": "Run the declared Go test command",
      "cite": ".github/workflows/superfile-build-test.yml:55",
      "has": "go test -v ./..."
+    },
+    {
+     "from": "Superfile TUI",
+     "to": "Go CI checks",
+     "kind": "legge",
+     "data": "Go code under lint",
+     "cite": ".github/workflows/superfile-build-test.yml:67",
+     "has": "golangci-lint-action"
     }
    ],
    "effects": [
     {
      "node": "Go CI checks",
-     "what": "Runs the Go package tests on the matrix hosts."
+     "what": "Fails when the build, a test, the format or the linter fails on a matrix host."
+    }
+   ]
+  },
+  {
+   "name": "Start superfile with its settings",
+   "area": "funzioni principali",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Command line",
+    "Configuration loader",
+    "Shipped defaults",
+    "Configuration files",
+    "Application data files",
+    "File manager model",
+    "Interactive terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Runs spf, with folders as optional arguments."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Command line",
+     "kind": "attiva",
+     "data": "Command with optional folders",
+     "cite": "website/src/content/docs/reference/cli.md:18",
+     "has": "spf ~/projects /tmp"
+    },
+    {
+     "from": "Command line",
+     "to": "Configuration loader",
+     "kind": "chiama",
+     "data": "Load the embedded defaults",
+     "cite": "src/cmd/main.go:36",
+     "has": "common.LoadAllDefaultConfig(content)"
+    },
+    {
+     "from": "Shipped defaults",
+     "to": "Configuration loader",
+     "kind": "legge",
+     "data": "Embedded settings, hotkeys and theme",
+     "cite": "src/internal/common/load_config.go:276",
+     "has": "content.ReadFile(variable.EmbedConfigFile)"
+    },
+    {
+     "from": "Configuration loader",
+     "to": "Configuration files",
+     "kind": "scrive",
+     "data": "Theme files, when the version changed",
+     "cite": "src/internal/common/load_config.go:319",
+     "has": "os.WriteFile(filepath.Join(variable.ThemeFolder"
+    },
+    {
+     "from": "Configuration loader",
+     "to": "Application data files",
+     "kind": "scrive",
+     "data": "Version of the written themes",
+     "cite": "src/internal/common/load_config.go:263",
+     "has": "variable.ThemeFileVersion"
+    },
+    {
+     "from": "Command line",
+     "to": "Configuration files",
+     "kind": "scrive",
+     "data": "Default config.toml and hotkeys.toml, when missing",
+     "cite": "src/cmd/main.go:232",
+     "has": "os.WriteFile(path"
+    },
+    {
+     "from": "Command line",
+     "to": "Application data files",
+     "kind": "scrive",
+     "data": "Mark of the first use",
+     "cite": "src/cmd/main.go:222",
+     "has": "os.WriteFile(file, nil"
+    },
+    {
+     "from": "Command line",
+     "to": "File manager model",
+     "kind": "chiama",
+     "data": "Create the model and run the program",
+     "cite": "src/cmd/main.go:164",
+     "has": "internal.InitialModel("
+    },
+    {
+     "from": "File manager model",
+     "to": "Configuration loader",
+     "kind": "chiama",
+     "data": "Load the settings, then hotkeys and theme",
+     "cite": "src/internal/config_function.go:42",
+     "has": "common.LoadConfigFile()"
+    },
+    {
+     "from": "Configuration files",
+     "to": "Configuration loader",
+     "kind": "legge",
+     "data": "Settings and hotkeys of the person",
+     "cite": "src/pkg/utils/file_utils.go:46",
+     "has": "os.ReadFile(filePath)"
+    },
+    {
+     "from": "Configuration files",
+     "to": "Configuration loader",
+     "kind": "legge",
+     "data": "Chosen theme, with the default theme as fallback",
+     "cite": "src/internal/common/load_config.go:220",
+     "has": "os.ReadFile(themeFile)"
+    },
+    {
+     "from": "Application data files",
+     "to": "File manager model",
+     "kind": "legge",
+     "data": "Kept choices for hidden files and footer",
+     "cite": "src/internal/config_function.go:91",
+     "has": "variable.ToggleDotFile"
+    },
+    {
+     "from": "File manager model",
+     "to": "Application data files",
+     "kind": "scrive",
+     "data": "Log of the run",
+     "cite": "src/internal/config_function.go:34",
+     "has": "variable.LogFile"
+    },
+    {
+     "from": "File manager model",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "First frame, with the introduction on the first use",
+     "cite": "src/internal/model.go:508",
+     "has": "tea.NewView(m.viewContent())"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Configuration files",
+     "what": "Holds the default files when they were missing."
+    },
+    {
+     "node": "Interactive terminal",
+     "what": "Shows the interface with the theme and hotkeys of the person."
+    }
+   ]
+  },
+  {
+   "name": "Override settings for one run",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Command line",
+    "Configuration loader",
+    "Configuration files",
+    "Interactive terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Runs spf with one or more --wco options."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Command line",
+     "kind": "attiva",
+     "data": "Settings written as key=value",
+     "cite": "website/src/content/docs/reference/cli.md:52",
+     "has": "spf --wco 'debug=true'"
+    },
+    {
+     "from": "Command line",
+     "to": "Configuration loader",
+     "kind": "trasferisce",
+     "data": "Overrides and file paths of the options",
+     "cite": "src/config/fixed_variable.go:120",
+     "has": "ConfigOverrides ="
+    },
+    {
+     "from": "Configuration files",
+     "to": "Configuration loader",
+     "kind": "legge",
+     "data": "Settings file",
+     "cite": "src/internal/common/load_config.go:28",
+     "has": "LoadTomlFile(variable.ConfigFile"
+    },
+    {
+     "from": "Configuration loader",
+     "to": "Configuration loader",
+     "kind": "trasforma",
+     "data": "Settings with the overrides on top",
+     "cite": "src/internal/common/load_config.go:51",
+     "has": "ApplyConfigOverrides("
+    },
+    {
+     "from": "Configuration loader",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Error and exit for an unknown or invalid value",
+     "cite": "src/internal/common/load_config.go:53",
+     "has": "utils.PrintfAndExitf("
+    }
+   ],
+   "effects": [
+    {
+     "node": "Configuration loader",
+     "what": "The run uses the changed values and the settings file stays as it is."
+    }
+   ]
+  },
+  {
+   "name": "Repair a settings file with missing fields",
+   "area": "dati dell'utente",
+   "types": [
+    "operativo",
+    "dati"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Command line",
+    "Configuration loader",
+    "Configuration files",
+    "Interactive terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Runs spf with --fix-config-file or --fix-hotkeys."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Command line",
+     "kind": "attiva",
+     "data": "Repair option",
+     "cite": "website/src/content/docs/reference/cli.md:33",
+     "has": "--fix-config-file"
+    },
+    {
+     "from": "Command line",
+     "to": "Configuration loader",
+     "kind": "trasferisce",
+     "data": "Request to repair",
+     "cite": "src/config/fixed_variable.go:118",
+     "has": "FixConfigFile ="
+    },
+    {
+     "from": "Configuration files",
+     "to": "Configuration loader",
+     "kind": "legge",
+     "data": "Current file",
+     "cite": "src/pkg/utils/file_utils.go:46",
+     "has": "os.ReadFile(filePath)"
+    },
+    {
+     "from": "Configuration loader",
+     "to": "Configuration files",
+     "kind": "scrive",
+     "data": "Backup copy",
+     "cite": "src/pkg/utils/file_utils.go:166",
+     "has": "io.Copy(backupFile, origFile)"
+    },
+    {
+     "from": "Configuration loader",
+     "to": "Configuration files",
+     "kind": "scrive",
+     "data": "File with every field",
+     "cite": "src/pkg/utils/file_utils.go:184",
+     "has": "origFile.WriteAt(tomlData"
+    },
+    {
+     "from": "Configuration loader",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Message with the path of the backup",
+     "cite": "src/internal/common/load_config.go:45",
+     "has": "fmt.Println(userMsg)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Configuration files",
+     "what": "Holds the completed file and a backup of the old one."
+    }
+   ]
+  },
+  {
+   "name": "Check for a newer release",
+   "area": "integrazioni esterne",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "Command line",
+    "Update check",
+    "Application data files",
+    "GitHub",
+    "Interactive terminal"
+   ],
+   "entries": [
+    {
+     "node": "Command line",
+     "kind": "avvio di un processo",
+     "what": "The interface has closed and auto_check_update is on."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Command line",
+     "to": "Update check",
+     "kind": "chiama",
+     "data": "Check after the interface",
+     "cite": "src/cmd/main.go:173",
+     "has": "CheckForUpdates()"
+    },
+    {
+     "from": "Application data files",
+     "to": "Update check",
+     "kind": "legge",
+     "data": "Time of the last check",
+     "cite": "src/cmd/main.go:267",
+     "has": "os.ReadFile(variable.LastCheckVersion)"
+    },
+    {
+     "from": "Update check",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "GET of the latest release, with a time limit",
+     "cite": "src/cmd/main.go:322",
+     "has": "(&http.Client{}).Do(req)"
+    },
+    {
+     "from": "GitHub",
+     "to": "Update check",
+     "kind": "trasferisce",
+     "data": "Tag of the latest release",
+     "cite": "src/cmd/main.go:296",
+     "has": "io.ReadAll(resp.Body)"
+    },
+    {
+     "from": "Update check",
+     "to": "Update check",
+     "kind": "trasforma",
+     "data": "Comparison of the two versions",
+     "cite": "src/cmd/main.go:312",
+     "has": "semver.Compare("
+    },
+    {
+     "from": "Update check",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Notice with the new version",
+     "cite": "src/cmd/main.go:313",
+     "has": "notifyUpdateAvailable("
+    },
+    {
+     "from": "Update check",
+     "to": "Application data files",
+     "kind": "scrive",
+     "data": "Time of this check",
+     "cite": "src/cmd/main.go:240",
+     "has": "variable.LastCheckVersion"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Tells the person that a newer version exists."
+    },
+    {
+     "node": "Application data files",
+     "what": "Holds the time of the last check, which stops another one for 24 hours."
+    }
+   ]
+  },
+  {
+   "name": "Filter a folder by name",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "File manager model",
+    "Directory panel",
+    "Local filesystem",
+    "Interactive terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the search key and types part of a name."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Search key",
+     "cite": "src/internal/key_function.go:245",
+     "has": "common.Hotkeys.SearchBar, msg"
+    },
+    {
+     "from": "File manager model",
+     "to": "Directory panel",
+     "kind": "attiva",
+     "data": "Focus on the search bar",
+     "cite": "src/internal/handle_panel_movement.go:153",
+     "has": "panel.SearchBar.Focus()"
+    },
+    {
+     "from": "Local filesystem",
+     "to": "Directory panel",
+     "kind": "legge",
+     "data": "Entries of the folder",
+     "cite": "src/internal/ui/filepanel/get_elements.go:40",
+     "has": "os.ReadDir(m.Location)"
+    },
+    {
+     "from": "Directory panel",
+     "to": "Directory panel",
+     "kind": "trasforma",
+     "data": "Fuzzy match, then the chosen order",
+     "cite": "src/internal/ui/filepanel/get_elements.go:66",
+     "has": "utils.FzfSearch("
+    },
+    {
+     "from": "Directory panel",
+     "to": "File manager model",
+     "kind": "trasferisce",
+     "data": "Filtered entries",
+     "cite": "src/internal/model.go:125",
+     "has": "m.fileModel.UpdateFilePanelsIfNeeded(false)"
+    },
+    {
+     "from": "File manager model",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Filtered panel",
+     "cite": "src/internal/model.go:600",
+     "has": "m.fileModel.Render()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Lists only the entries that match."
+    }
+   ]
+  },
+  {
+   "name": "Sort the entries of a folder",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "File manager model",
+    "Help and sort menus",
+    "Directory panel",
+    "Interactive terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens the sort menu and confirms an order, or reverses the order."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Sort key",
+     "cite": "src/internal/key_function.go:154",
+     "has": "common.Hotkeys.OpenSortOptionsMenu"
+    },
+    {
+     "from": "File manager model",
+     "to": "Help and sort menus",
+     "kind": "chiama",
+     "data": "Open the menu on the current order",
+     "cite": "src/internal/key_function.go:155",
+     "has": "m.sortModal.Open("
+    },
+    {
+     "from": "Help and sort menus",
+     "to": "Directory panel",
+     "kind": "trasferisce",
+     "data": "Chosen order",
+     "cite": "src/internal/handle_modal.go:157",
+     "has": "m.sortModal.GetSelectedKind()"
+    },
+    {
+     "from": "Directory panel",
+     "to": "Directory panel",
+     "kind": "trasforma",
+     "data": "Entries in the new order",
+     "cite": "src/internal/ui/filepanel/get_elements.go:34",
+     "has": "m.sortFileElements("
+    },
+    {
+     "from": "Directory panel",
+     "to": "File manager model",
+     "kind": "trasferisce",
+     "data": "Sorted entries",
+     "cite": "src/internal/model.go:125",
+     "has": "m.fileModel.UpdateFilePanelsIfNeeded(false)"
+    },
+    {
+     "from": "File manager model",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Sorted panel",
+     "cite": "src/internal/model.go:600",
+     "has": "m.fileModel.Render()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Lists the entries in the chosen order."
+    }
+   ]
+  },
+  {
+   "name": "Show the hotkeys",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "ui_ux"
+   ],
+   "nodes": [
+    "Terminal user",
+    "File manager model",
+    "Help and sort menus",
+    "Interactive terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the help key."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Help key",
+     "cite": "src/internal/key_function.go:151",
+     "has": "common.Hotkeys.OpenHelpMenu"
+    },
+    {
+     "from": "File manager model",
+     "to": "Help and sort menus",
+     "kind": "chiama",
+     "data": "Open the help",
+     "cite": "src/internal/key_function.go:152",
+     "has": "m.helpMenu.Open()"
+    },
+    {
+     "from": "Help and sort menus",
+     "to": "File manager model",
+     "kind": "trasferisce",
+     "data": "Drawn list of hotkeys",
+     "cite": "src/internal/model.go:547",
+     "has": "m.helpMenu.Render()"
+    },
+    {
+     "from": "File manager model",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Updated frame",
+     "cite": "src/internal/model.go:508",
+     "has": "tea.NewView(m.viewContent())"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Shows the hotkeys over the panels."
+    }
+   ]
+  },
+  {
+   "name": "Preview a text file or a folder",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "File manager model",
+    "File preview",
+    "Local filesystem",
+    "bat",
+    "Interactive terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Moves the cursor onto an item with the preview open."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Key press",
+     "cite": "src/internal/model.go:339",
+     "has": "m.mainKey(msg.String())"
+    },
+    {
+     "from": "File manager model",
+     "to": "File preview",
+     "kind": "chiama",
+     "data": "Preview of the item under the cursor",
+     "cite": "src/internal/model.go:106",
+     "has": "m.fileModel.GetFilePreviewCmd(false)"
+    },
+    {
+     "from": "Local filesystem",
+     "to": "File preview",
+     "kind": "legge",
+     "data": "First lines of the file",
+     "cite": "src/internal/ui/preview/render.go:110",
+     "has": "utils.ReadFileContent(itemPath"
+    },
+    {
+     "from": "File preview",
+     "to": "File preview",
+     "kind": "trasforma",
+     "data": "Highlighted code, with the built-in highlighter",
+     "cite": "src/internal/ui/preview/render.go:131",
+     "has": "ansichroma.HightlightString("
+    },
+    {
+     "from": "File preview",
+     "to": "bat",
+     "kind": "chiama",
+     "data": "Path and line range, when code_previewer is bat",
+     "cite": "src/internal/ui/preview/render_utils.go:31",
+     "has": "exec.CommandContext(ctx, batCmd"
+    },
+    {
+     "from": "bat",
+     "to": "File preview",
+     "kind": "trasferisce",
+     "data": "Highlighted lines",
+     "cite": "src/internal/ui/preview/render_utils.go:33",
+     "has": "cmd.Output()"
+    },
+    {
+     "from": "Local filesystem",
+     "to": "File preview",
+     "kind": "legge",
+     "data": "Entries, when the item is a folder",
+     "cite": "src/internal/ui/preview/render.go:201",
+     "has": "renderDirectoryPreview("
+    },
+    {
+     "from": "File preview",
+     "to": "File manager model",
+     "kind": "trasferisce",
+     "data": "Rendered preview, dropped when the cursor has moved",
+     "cite": "src/internal/ui/filemodel/update.go:81",
+     "has": "m.FilePreview.Apply(msg)"
+    },
+    {
+     "from": "File manager model",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Panel with the preview",
+     "cite": "src/internal/model.go:508",
+     "has": "tea.NewView(m.viewContent())"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Shows the first lines, highlighted when the language is known, or the content of the folder."
+    }
+   ]
+  },
+  {
+   "name": "Preview an image",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "File manager model",
+    "File preview",
+    "Preview and metadata cache",
+    "Local filesystem",
+    "Interactive terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Moves the cursor onto an image with show_image_preview on."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Key press",
+     "cite": "src/internal/model.go:339",
+     "has": "m.mainKey(msg.String())"
+    },
+    {
+     "from": "File manager model",
+     "to": "File preview",
+     "kind": "chiama",
+     "data": "Preview of the item under the cursor",
+     "cite": "src/internal/model.go:106",
+     "has": "m.fileModel.GetFilePreviewCmd(false)"
+    },
+    {
+     "from": "Preview and metadata cache",
+     "to": "File preview",
+     "kind": "legge",
+     "data": "Image already rendered at this size",
+     "cite": "src/pkg/file_preview/image_preview.go:83",
+     "has": "p.cache.Get(cacheKey)"
+    },
+    {
+     "from": "Local filesystem",
+     "to": "File preview",
+     "kind": "legge",
+     "data": "Image file, up to 100 MB",
+     "cite": "src/pkg/file_preview/image_preview.go:150",
+     "has": "os.ReadFile(path)"
+    },
+    {
+     "from": "File preview",
+     "to": "File preview",
+     "kind": "trasforma",
+     "data": "Coloured blocks, when Kitty is missing or fails",
+     "cite": "src/pkg/file_preview/image_preview.go:127",
+     "has": "RendererANSI"
+    },
+    {
+     "from": "File preview",
+     "to": "Preview and metadata cache",
+     "kind": "scrive",
+     "data": "Rendered image",
+     "cite": "src/pkg/file_preview/image_preview.go:102",
+     "has": "p.cache.Set(cacheKey, render)"
+    },
+    {
+     "from": "File preview",
+     "to": "File manager model",
+     "kind": "trasferisce",
+     "data": "Rendered preview, dropped when the cursor has moved",
+     "cite": "src/internal/ui/filemodel/update.go:81",
+     "has": "m.FilePreview.Apply(msg)"
+    },
+    {
+     "from": "File preview",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Image data of the Kitty protocol",
+     "cite": "src/internal/ui/filemodel/update.go:85",
+     "has": "tea.Raw(raw)"
+    },
+    {
+     "from": "File manager model",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Panel with the preview",
+     "cite": "src/internal/model.go:508",
+     "has": "tea.NewView(m.viewContent())"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Shows the image with the Kitty protocol, or as coloured blocks."
+    }
+   ]
+  },
+  {
+   "name": "Preview a video or a document",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Terminal user",
+    "File manager model",
+    "File preview",
+    "Thumbnail generator",
+    "FFmpeg",
+    "Poppler pdftoppm",
+    "Ghostscript",
+    "Thumbnail folder",
+    "Interactive terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Moves the cursor onto a video, a PDF or a PostScript file."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Key press",
+     "cite": "src/internal/model.go:339",
+     "has": "m.mainKey(msg.String())"
+    },
+    {
+     "from": "File manager model",
+     "to": "File preview",
+     "kind": "chiama",
+     "data": "Preview of the item under the cursor",
+     "cite": "src/internal/model.go:106",
+     "has": "m.fileModel.GetFilePreviewCmd(false)"
+    },
+    {
+     "from": "File preview",
+     "to": "Thumbnail generator",
+     "kind": "chiama",
+     "data": "Thumbnail of the file, made once per run",
+     "cite": "src/internal/ui/preview/render.go:205",
+     "has": "GetThumbnailOrGenerate(itemPath)"
+    },
+    {
+     "from": "Thumbnail generator",
+     "to": "FFmpeg",
+     "kind": "chiama",
+     "data": "Video, when ffmpeg is installed",
+     "cite": "src/pkg/file_preview/thumbnail_generator.go:59",
+     "has": "ffmpeg.Run()"
+    },
+    {
+     "from": "Thumbnail generator",
+     "to": "Poppler pdftoppm",
+     "kind": "chiama",
+     "data": "PDF, when pdftoppm is installed",
+     "cite": "src/pkg/file_preview/thumbnail_generator.go:94",
+     "has": "pdftoppm.Run()"
+    },
+    {
+     "from": "Thumbnail generator",
+     "to": "Ghostscript",
+     "kind": "chiama",
+     "data": "PS or EPS, when gs is installed",
+     "cite": "src/pkg/file_preview/thumbnail_generator.go:134",
+     "has": "gs.Run()"
+    },
+    {
+     "from": "FFmpeg",
+     "to": "Thumbnail folder",
+     "kind": "scrive",
+     "data": "One frame",
+     "cite": "src/pkg/file_preview/thumbnail_generator.go:56",
+     "has": "outputPath"
+    },
+    {
+     "from": "Poppler pdftoppm",
+     "to": "Thumbnail folder",
+     "kind": "scrive",
+     "data": "First page",
+     "cite": "src/pkg/file_preview/thumbnail_generator.go:91",
+     "has": "outputPathWithoutExt"
+    },
+    {
+     "from": "Ghostscript",
+     "to": "Thumbnail folder",
+     "kind": "scrive",
+     "data": "First page",
+     "cite": "src/pkg/file_preview/thumbnail_generator.go:130",
+     "has": "outputParam"
+    },
+    {
+     "from": "Thumbnail folder",
+     "to": "File preview",
+     "kind": "legge",
+     "data": "Thumbnail, shown as an image",
+     "cite": "src/pkg/file_preview/image_preview.go:150",
+     "has": "os.ReadFile(path)"
+    },
+    {
+     "from": "File preview",
+     "to": "File manager model",
+     "kind": "trasferisce",
+     "data": "Rendered preview, dropped when the cursor has moved",
+     "cite": "src/internal/ui/filemodel/update.go:81",
+     "has": "m.FilePreview.Apply(msg)"
+    },
+    {
+     "from": "File manager model",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Panel with the thumbnail",
+     "cite": "src/internal/model.go:508",
+     "has": "tea.NewView(m.viewContent())"
+    },
+    {
+     "from": "File manager model",
+     "to": "File preview",
+     "kind": "chiama",
+     "data": "Cleanup when superfile closes",
+     "cite": "src/internal/model.go:621",
+     "has": "FilePreview.CleanUp()"
+    },
+    {
+     "from": "Thumbnail generator",
+     "to": "Thumbnail folder",
+     "kind": "scrive",
+     "data": "Removal of the folder",
+     "cite": "src/pkg/file_preview/thumbnail_generator.go:255",
+     "has": "os.RemoveAll(g.tempDirectory)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Shows a frame of the video or the first page."
+    },
+    {
+     "node": "Thumbnail folder",
+     "what": "Is removed when superfile closes."
+    }
+   ]
+  },
+  {
+   "name": "Show the metadata of an item",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "File manager model",
+    "Metadata panel",
+    "Preview and metadata cache",
+    "Local filesystem",
+    "ExifTool",
+    "Interactive terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Moves the cursor onto an item."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Key press",
+     "cite": "src/internal/model.go:339",
+     "has": "m.mainKey(msg.String())"
+    },
+    {
+     "from": "File manager model",
+     "to": "Metadata panel",
+     "kind": "chiama",
+     "data": "Path under the cursor, read in the background",
+     "cite": "src/internal/model.go:178",
+     "has": "metadata.GetMetadata("
+    },
+    {
+     "from": "Preview and metadata cache",
+     "to": "Metadata panel",
+     "kind": "legge",
+     "data": "Metadata read a short time before",
+     "cite": "src/internal/ui/metadata/update.go:35",
+     "has": "m.cache.Get("
+    },
+    {
+     "from": "Local filesystem",
+     "to": "Metadata panel",
+     "kind": "legge",
+     "data": "Size, dates, permissions and owner",
+     "cite": "src/internal/ui/metadata/metadata.go:103",
+     "has": "os.Lstat(filePath)"
+    },
+    {
+     "from": "Metadata panel",
+     "to": "ExifTool",
+     "kind": "chiama",
+     "data": "File to read, when the metadata option is on",
+     "cite": "src/internal/ui/metadata/metadata.go:165",
+     "has": "et.ExtractMetadata(filePath)"
+    },
+    {
+     "from": "ExifTool",
+     "to": "Metadata panel",
+     "kind": "trasferisce",
+     "data": "Fields of the file",
+     "cite": "src/internal/ui/metadata/metadata.go:173",
+     "has": "fileInfo.Fields"
+    },
+    {
+     "from": "Metadata panel",
+     "to": "Metadata panel",
+     "kind": "trasforma",
+     "data": "MD5 checksum, when enable_md5_checksum is on",
+     "cite": "src/internal/ui/metadata/metadata.go:149",
+     "has": "calculateMD5Checksum(filePath)"
+    },
+    {
+     "from": "Metadata panel",
+     "to": "Preview and metadata cache",
+     "kind": "scrive",
+     "data": "Collected metadata",
+     "cite": "src/internal/ui/metadata/update.go:6",
+     "has": "m.cache.Set("
+    },
+    {
+     "from": "Metadata panel",
+     "to": "File manager model",
+     "kind": "trasferisce",
+     "data": "Drawn metadata",
+     "cite": "src/internal/model.go:608",
+     "has": "m.fileMetaData.Render("
+    },
+    {
+     "from": "File manager model",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Footer with the metadata",
+     "cite": "src/internal/model.go:508",
+     "has": "tea.NewView(m.viewContent())"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Lists the metadata in the footer."
+    }
+   ]
+  },
+  {
+   "name": "Copy or move items",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Terminal user",
+    "File manager model",
+    "Item clipboard",
+    "File operations",
+    "Confirmation dialogs",
+    "Local filesystem",
+    "Process bar",
+    "Interactive terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Marks items with copy or cut, goes to another folder and pastes them."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Copy or cut key",
+     "cite": "src/internal/key_function.go:239",
+     "has": "common.Hotkeys.CopyItems"
+    },
+    {
+     "from": "File manager model",
+     "to": "Item clipboard",
+     "kind": "scrive",
+     "data": "Paths of the items",
+     "cite": "src/internal/handle_file_operations.go:254",
+     "has": "m.clipboard.Add("
+    },
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Paste key",
+     "cite": "src/internal/key_function.go:116",
+     "has": "common.Hotkeys.PasteItems"
+    },
+    {
+     "from": "File manager model",
+     "to": "File operations",
+     "kind": "chiama",
+     "data": "Paste in the current folder",
+     "cite": "src/internal/key_function.go:118",
+     "has": "m.getPasteItemCmd()"
+    },
+    {
+     "from": "Item clipboard",
+     "to": "File operations",
+     "kind": "legge",
+     "data": "Paths that still exist",
+     "cite": "src/internal/handle_file_operations.go:271",
+     "has": "PruneInaccessibleItemsAndGet()"
+    },
+    {
+     "from": "File operations",
+     "to": "Confirmation dialogs",
+     "kind": "invia",
+     "data": "Refusal to paste an item into itself or a cut item in place",
+     "cite": "src/internal/handle_file_operations.go:284",
+     "has": "Invalid paste location"
+    },
+    {
+     "from": "File operations",
+     "to": "Local filesystem",
+     "kind": "scrive",
+     "data": "Rename, for a cut on the same partition",
+     "cite": "src/internal/file_operations.go:57",
+     "has": "os.Rename(src, dst)"
+    },
+    {
+     "from": "Local filesystem",
+     "to": "File operations",
+     "kind": "legge",
+     "data": "Content of each file",
+     "cite": "src/internal/file_operations.go:138",
+     "has": "os.Open(src)"
+    },
+    {
+     "from": "File operations",
+     "to": "Local filesystem",
+     "kind": "scrive",
+     "data": "Copied content",
+     "cite": "src/internal/file_operations.go:150",
+     "has": "io.Copy(dstFile, srcFile)"
+    },
+    {
+     "from": "File operations",
+     "to": "Local filesystem",
+     "kind": "scrive",
+     "data": "Removal of the source, after a move between partitions",
+     "cite": "src/internal/file_operations.go:193",
+     "has": "os.RemoveAll(src)"
+    },
+    {
+     "from": "File operations",
+     "to": "Process bar",
+     "kind": "invia",
+     "data": "New process and its progress",
+     "cite": "src/internal/handle_file_operations.go:374",
+     "has": "SendAddProcessMsg("
+    },
+    {
+     "from": "Process bar",
+     "to": "File manager model",
+     "kind": "trasferisce",
+     "data": "Progress of the operation",
+     "cite": "src/internal/model.go:56",
+     "has": "m.processBarModel.GetListenCmd()"
+    },
+    {
+     "from": "File manager model",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Process bar with the progress",
+     "cite": "src/internal/model.go:607",
+     "has": "m.processBarRender()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local filesystem",
+     "what": "Holds the copies, or the moved items without the originals."
+    }
+   ]
+  },
+  {
+   "name": "Move items to the trash",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Terminal user",
+    "File manager model",
+    "File operations",
+    "Confirmation dialogs",
+    "Trash adapter",
+    "System trash",
+    "Process bar",
+    "Interactive terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the delete key and confirms."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Delete key",
+     "cite": "src/internal/key_function.go:235",
+     "has": "common.Hotkeys.DeleteItems"
+    },
+    {
+     "from": "File manager model",
+     "to": "File operations",
+     "kind": "chiama",
+     "data": "Delete request",
+     "cite": "src/internal/key_function.go:236",
+     "has": "m.getDeleteTriggerCmd(false)"
+    },
+    {
+     "from": "File operations",
+     "to": "Confirmation dialogs",
+     "kind": "invia",
+     "data": "Question before the delete",
+     "cite": "src/internal/handle_file_operations.go:240",
+     "has": "NewNotifyModalMsg("
+    },
+    {
+     "from": "Confirmation dialogs",
+     "to": "File operations",
+     "kind": "attiva",
+     "data": "Confirmation of the person",
+     "cite": "src/internal/key_function.go:299",
+     "has": "m.getDeleteCmd(false)"
+    },
+    {
+     "from": "File operations",
+     "to": "Trash adapter",
+     "kind": "chiama",
+     "data": "Each item",
+     "cite": "src/internal/handle_file_operations.go:194",
+     "has": "trash.Move(item)"
+    },
+    {
+     "from": "Trash adapter",
+     "to": "System trash",
+     "kind": "scrive",
+     "data": "Note with the original path, on Linux",
+     "cite": "src/internal/trash/trash_linux.go:253",
+     "has": "file.WriteString(content)"
+    },
+    {
+     "from": "Trash adapter",
+     "to": "System trash",
+     "kind": "scrive",
+     "data": "Moved item, on Linux",
+     "cite": "src/internal/trash/trash_linux.go:73",
+     "has": "movePath(srcAbs, filesPath)"
+    },
+    {
+     "from": "Trash adapter",
+     "to": "System trash",
+     "kind": "scrive",
+     "data": "Moved item, on macOS",
+     "cite": "src/internal/trash/trash_darwin.go:42",
+     "has": "C.spf_trash_item("
+    },
+    {
+     "from": "Trash adapter",
+     "to": "System trash",
+     "kind": "scrive",
+     "data": "Moved item, on Windows",
+     "cite": "src/internal/trash/trash_windows.go:193",
+     "has": "fileOperation.call(21)"
+    },
+    {
+     "from": "File operations",
+     "to": "Process bar",
+     "kind": "invia",
+     "data": "Progress",
+     "cite": "src/internal/handle_file_operations.go:209",
+     "has": "TrySendingUpdateProcessMsg(process)"
+    },
+    {
+     "from": "Process bar",
+     "to": "File manager model",
+     "kind": "trasferisce",
+     "data": "Progress of the operation",
+     "cite": "src/internal/model.go:56",
+     "has": "m.processBarModel.GetListenCmd()"
+    },
+    {
+     "from": "File manager model",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Process bar with the progress",
+     "cite": "src/internal/model.go:607",
+     "has": "m.processBarRender()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "System trash",
+     "what": "Holds the items, which can be restored from there."
+    }
+   ]
+  },
+  {
+   "name": "Delete items permanently",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Terminal user",
+    "File manager model",
+    "File operations",
+    "Confirmation dialogs",
+    "Local filesystem",
+    "Process bar",
+    "Interactive terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the permanent delete key, or deletes where no trash is available, and confirms."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Permanent delete key",
+     "cite": "src/internal/key_function.go:237",
+     "has": "common.Hotkeys.PermanentlyDeleteItems"
+    },
+    {
+     "from": "File manager model",
+     "to": "File operations",
+     "kind": "chiama",
+     "data": "Delete request",
+     "cite": "src/internal/key_function.go:238",
+     "has": "m.getDeleteTriggerCmd(true)"
+    },
+    {
+     "from": "File operations",
+     "to": "Confirmation dialogs",
+     "kind": "invia",
+     "data": "Warning that the delete is permanent",
+     "cite": "src/internal/handle_file_operations.go:236",
+     "has": "common.PermanentDeleteWarnTitle"
+    },
+    {
+     "from": "Confirmation dialogs",
+     "to": "File operations",
+     "kind": "attiva",
+     "data": "Confirmation of the person",
+     "cite": "src/internal/key_function.go:301",
+     "has": "m.getDeleteCmd(true)"
+    },
+    {
+     "from": "File operations",
+     "to": "Local filesystem",
+     "kind": "scrive",
+     "data": "Removal of each item",
+     "cite": "src/internal/handle_file_operations.go:191",
+     "has": "os.RemoveAll"
+    },
+    {
+     "from": "File operations",
+     "to": "Process bar",
+     "kind": "invia",
+     "data": "Progress",
+     "cite": "src/internal/handle_file_operations.go:209",
+     "has": "TrySendingUpdateProcessMsg(process)"
+    },
+    {
+     "from": "Process bar",
+     "to": "File manager model",
+     "kind": "trasferisce",
+     "data": "Progress of the operation",
+     "cite": "src/internal/model.go:56",
+     "has": "m.processBarModel.GetListenCmd()"
+    },
+    {
+     "from": "File manager model",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Process bar with the progress",
+     "cite": "src/internal/model.go:607",
+     "has": "m.processBarRender()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local filesystem",
+     "what": "No longer holds the items."
+    }
+   ]
+  },
+  {
+   "name": "Skip or abort after a failed item",
+   "area": "funzioni principali",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "File operations",
+    "Confirmation dialogs",
+    "Interactive terminal",
+    "Terminal user"
+   ],
+   "entries": [
+    {
+     "node": "File operations",
+     "kind": "cambio di un dato",
+     "what": "An item of a create, paste or delete fails."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "File operations",
+     "to": "Confirmation dialogs",
+     "kind": "invia",
+     "data": "Error and the items that remain",
+     "cite": "src/internal/handle_file_operations.go:40",
+     "has": "spferror.New(true"
+    },
+    {
+     "from": "Confirmation dialogs",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Error with Skip and Abort",
+     "cite": "src/internal/model.go:540",
+     "has": "m.spfError.Render()"
+    },
+    {
+     "from": "Terminal user",
+     "to": "Confirmation dialogs",
+     "kind": "attiva",
+     "data": "Skip or abort key",
+     "cite": "src/internal/key_function.go:316",
+     "has": "spferror.KeySkip()"
+    },
+    {
+     "from": "Confirmation dialogs",
+     "to": "File operations",
+     "kind": "chiama",
+     "data": "Same operation without the failed item",
+     "cite": "src/internal/ui/spferror/model.go:26",
+     "has": "fles.fileList[1:]"
+    },
+    {
+     "from": "Confirmation dialogs",
+     "to": "File operations",
+     "kind": "chiama",
+     "data": "Same operation with no items, to close it",
+     "cite": "src/internal/ui/spferror/model.go:30",
+     "has": "[]string{}"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File operations",
+     "what": "Goes on with the other items, or stops."
+    }
+   ]
+  },
+  {
+   "name": "Create a file or a folder",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Terminal user",
+    "File manager model",
+    "File operations",
+    "Local filesystem",
+    "Process bar",
+    "Interactive terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the create key and types a name; a final separator makes a folder."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Create key",
+     "cite": "src/internal/key_function.go:121",
+     "has": "common.Hotkeys.FilePanelItemCreate"
+    },
+    {
+     "from": "File manager model",
+     "to": "File operations",
+     "kind": "chiama",
+     "data": "Typed name",
+     "cite": "src/internal/key_function.go:261",
+     "has": "m.getCreateCmd()"
+    },
+    {
+     "from": "File operations",
+     "to": "Local filesystem",
+     "kind": "scrive",
+     "data": "New file",
+     "cite": "src/internal/handle_modal.go:35",
+     "has": "os.Create(path)"
+    },
+    {
+     "from": "File operations",
+     "to": "Local filesystem",
+     "kind": "scrive",
+     "data": "New folder",
+     "cite": "src/internal/handle_modal.go:42",
+     "has": "os.MkdirAll(path"
+    },
+    {
+     "from": "File operations",
+     "to": "Process bar",
+     "kind": "invia",
+     "data": "New process",
+     "cite": "src/internal/handle_modal.go:76",
+     "has": "processbar.OpCreate"
+    },
+    {
+     "from": "Process bar",
+     "to": "File manager model",
+     "kind": "trasferisce",
+     "data": "Progress of the operation",
+     "cite": "src/internal/model.go:56",
+     "has": "m.processBarModel.GetListenCmd()"
+    },
+    {
+     "from": "File manager model",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Process bar with the progress",
+     "cite": "src/internal/model.go:607",
+     "has": "m.processBarRender()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local filesystem",
+     "what": "Holds the new file or folder."
+    }
+   ]
+  },
+  {
+   "name": "Rename an item",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Terminal user",
+    "File manager model",
+    "File operations",
+    "Confirmation dialogs",
+    "Local filesystem"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the rename key and types a new name."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Rename key",
+     "cite": "src/internal/key_function.go:243",
+     "has": "common.Hotkeys.FilePanelItemRename"
+    },
+    {
+     "from": "File manager model",
+     "to": "File operations",
+     "kind": "chiama",
+     "data": "New name",
+     "cite": "src/internal/key_function.go:361",
+     "has": "m.confirmRename()"
+    },
+    {
+     "from": "File operations",
+     "to": "Confirmation dialogs",
+     "kind": "invia",
+     "data": "Question, when the name is taken",
+     "cite": "src/internal/handle_file_operations.go:102",
+     "has": "notify.New(true"
+    },
+    {
+     "from": "Confirmation dialogs",
+     "to": "File operations",
+     "kind": "attiva",
+     "data": "Confirmation of the person",
+     "cite": "src/internal/key_function.go:303",
+     "has": "m.confirmRename()"
+    },
+    {
+     "from": "File operations",
+     "to": "Local filesystem",
+     "kind": "scrive",
+     "data": "New name",
+     "cite": "src/internal/handle_modal.go:145",
+     "has": "os.Rename(oldPath, newPath)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local filesystem",
+     "what": "Holds the item under the new name."
+    }
+   ]
+  },
+  {
+   "name": "Compress items into a zip",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Terminal user",
+    "File manager model",
+    "Archive operations",
+    "Confirmation dialogs",
+    "Local filesystem",
+    "Process bar",
+    "Interactive terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the compress key on the focused or selected items."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Compress key",
+     "cite": "src/internal/key_function.go:139",
+     "has": "common.Hotkeys.CompressFile"
+    },
+    {
+     "from": "File manager model",
+     "to": "Archive operations",
+     "kind": "chiama",
+     "data": "Items to compress",
+     "cite": "src/internal/key_function.go:141",
+     "has": "m.getCompressSelectedFilesCmd()"
+    },
+    {
+     "from": "Archive operations",
+     "to": "Confirmation dialogs",
+     "kind": "invia",
+     "data": "Refusal, when an item cannot be read",
+     "cite": "src/internal/file_operations_compress.go:75",
+     "has": "Invalid file/dir to compress"
+    },
+    {
+     "from": "Archive operations",
+     "to": "Local filesystem",
+     "kind": "scrive",
+     "data": "New archive",
+     "cite": "src/internal/file_operations_compress.go:105",
+     "has": "os.Create(target)"
+    },
+    {
+     "from": "Local filesystem",
+     "to": "Archive operations",
+     "kind": "legge",
+     "data": "Content of each file",
+     "cite": "src/internal/file_operations_compress.go:176",
+     "has": "os.Open(path)"
+    },
+    {
+     "from": "Archive operations",
+     "to": "Local filesystem",
+     "kind": "scrive",
+     "data": "Compressed content",
+     "cite": "src/internal/file_operations_compress.go:181",
+     "has": "io.Copy(headerWriter, file)"
+    },
+    {
+     "from": "Archive operations",
+     "to": "Process bar",
+     "kind": "invia",
+     "data": "Progress",
+     "cite": "src/internal/file_operations_compress.go:148",
+     "has": "TrySendingUpdateProcessMsg("
+    },
+    {
+     "from": "Process bar",
+     "to": "File manager model",
+     "kind": "trasferisce",
+     "data": "Progress of the operation",
+     "cite": "src/internal/model.go:56",
+     "has": "m.processBarModel.GetListenCmd()"
+    },
+    {
+     "from": "File manager model",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Process bar with the progress",
+     "cite": "src/internal/model.go:607",
+     "has": "m.processBarRender()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local filesystem",
+     "what": "Holds a zip in the current folder."
+    }
+   ]
+  },
+  {
+   "name": "Extract an archive",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Terminal user",
+    "File manager model",
+    "Archive operations",
+    "Local filesystem",
+    "Process bar",
+    "Interactive terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the extract key on an archive."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Extract key",
+     "cite": "src/internal/key_function.go:134",
+     "has": "common.Hotkeys.ExtractFile"
+    },
+    {
+     "from": "File manager model",
+     "to": "Archive operations",
+     "kind": "chiama",
+     "data": "Archive under the cursor",
+     "cite": "src/internal/key_function.go:136",
+     "has": "m.getExtractFileCmd()"
+    },
+    {
+     "from": "Archive operations",
+     "to": "Local filesystem",
+     "kind": "scrive",
+     "data": "New folder",
+     "cite": "src/internal/handle_file_operations.go:440",
+     "has": "os.MkdirAll("
+    },
+    {
+     "from": "Archive operations",
+     "to": "Local filesystem",
+     "kind": "scrive",
+     "data": "Extracted files",
+     "cite": "src/internal/file_operations_extract.go:30",
+     "has": "xtractr.ExtractFile(x)"
+    },
+    {
+     "from": "Archive operations",
+     "to": "Process bar",
+     "kind": "invia",
+     "data": "Result",
+     "cite": "src/internal/file_operations_extract.go:41",
+     "has": "SendUpdateProcessMsg(p, true)"
+    },
+    {
+     "from": "Process bar",
+     "to": "File manager model",
+     "kind": "trasferisce",
+     "data": "Progress of the operation",
+     "cite": "src/internal/model.go:56",
+     "has": "m.processBarModel.GetListenCmd()"
+    },
+    {
+     "from": "File manager model",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Process bar with the progress",
+     "cite": "src/internal/model.go:607",
+     "has": "m.processBarRender()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local filesystem",
+     "what": "Holds a new folder with the content."
+    }
+   ]
+  },
+  {
+   "name": "Open a file with its program",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "File manager model",
+    "File opener",
+    "Configuration loader",
+    "System opener"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Confirms on a file."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Confirm key",
+     "cite": "src/internal/key_function.go:231",
+     "has": "common.Hotkeys.Confirm"
+    },
+    {
+     "from": "File manager model",
+     "to": "File opener",
+     "kind": "chiama",
+     "data": "Item under the cursor",
+     "cite": "src/internal/key_function.go:232",
+     "has": "m.enterPanel()"
+    },
+    {
+     "from": "Configuration loader",
+     "to": "File opener",
+     "kind": "trasferisce",
+     "data": "Program set in open_with for the extension, on Linux and macOS",
+     "cite": "src/internal/handle_panel_movement.go:96",
+     "has": "common.Config.OpenWith[ext]"
+    },
+    {
+     "from": "File opener",
+     "to": "System opener",
+     "kind": "attiva",
+     "data": "Path of the file, on Linux and macOS",
+     "cite": "src/internal/handle_panel_movement.go:102",
+     "has": "cmd.Start()"
+    },
+    {
+     "from": "File opener",
+     "to": "System opener",
+     "kind": "attiva",
+     "data": "Path of the file, on Windows",
+     "cite": "src/internal/handle_panel_movement.go:85",
+     "has": "cmd.Start()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "System opener",
+     "what": "Opens the file outside superfile."
+    }
+   ]
+  },
+  {
+   "name": "Edit a file or a folder",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "File manager model",
+    "File opener",
+    "Configuration loader",
+    "Text editor"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the editor key for a file or for the folder."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Editor key",
+     "cite": "src/internal/key_function.go:160",
+     "has": "common.Hotkeys.OpenFileWithEditor"
+    },
+    {
+     "from": "File manager model",
+     "to": "File opener",
+     "kind": "chiama",
+     "data": "File under the cursor",
+     "cite": "src/internal/key_function.go:161",
+     "has": "m.openFileWithEditor()"
+    },
+    {
+     "from": "File manager model",
+     "to": "File opener",
+     "kind": "chiama",
+     "data": "Current folder",
+     "cite": "src/internal/key_function.go:164",
+     "has": "m.openDirectoryWithEditor()"
+    },
+    {
+     "from": "Configuration loader",
+     "to": "File opener",
+     "kind": "trasferisce",
+     "data": "Configured editor, before EDITOR and the defaults",
+     "cite": "src/internal/handle_file_operations.go:504",
+     "has": "common.Config.Editor"
+    },
+    {
+     "from": "File opener",
+     "to": "Text editor",
+     "kind": "attiva",
+     "data": "File",
+     "cite": "src/internal/handle_file_operations.go:527",
+     "has": "tea.ExecProcess("
+    },
+    {
+     "from": "File opener",
+     "to": "Text editor",
+     "kind": "attiva",
+     "data": "Folder",
+     "cite": "src/internal/handle_file_operations.go:563",
+     "has": "tea.ExecProcess("
+    }
+   ],
+   "effects": [
+    {
+     "node": "Text editor",
+     "what": "Takes over the terminal until it is closed."
+    }
+   ]
+  },
+  {
+   "name": "Pick files for another program",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Command line",
+    "File opener",
+    "File manager model",
+    "Local filesystem"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Another program or a script runs spf with --chooser-file."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Command line",
+     "kind": "attiva",
+     "data": "Path of the chooser file",
+     "cite": "website/src/content/docs/reference/cli.md:31",
+     "has": "--chooser-file"
+    },
+    {
+     "from": "Command line",
+     "to": "File opener",
+     "kind": "trasferisce",
+     "data": "Path of the chooser file",
+     "cite": "src/config/fixed_variable.go:115",
+     "has": "SetChooserFile("
+    },
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Confirm key on a file",
+     "cite": "src/internal/key_function.go:231",
+     "has": "common.Hotkeys.Confirm"
+    },
+    {
+     "from": "File manager model",
+     "to": "File opener",
+     "kind": "chiama",
+     "data": "Chosen items",
+     "cite": "src/internal/key_function.go:232",
+     "has": "m.enterPanel()"
+    },
+    {
+     "from": "File opener",
+     "to": "Local filesystem",
+     "kind": "scrive",
+     "data": "Paths of the chosen items",
+     "cite": "src/internal/handle_file_operations.go:478",
+     "has": "os.WriteFile(variable.ChooserFile"
+    },
+    {
+     "from": "File opener",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Request to quit",
+     "cite": "src/internal/handle_file_operations.go:482",
+     "has": "m.modelQuitState = quitInitiated"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local filesystem",
+     "what": "The chooser file holds the full paths, one per line."
+    }
+   ]
+  },
+  {
+   "name": "Move the shell to the last folder on quit",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale",
+    "tecnico"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Shell wrapper",
+    "Command line",
+    "File manager model",
+    "Application data files",
+    "Command shell"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Runs the spf shell function and quits with cd_on_quit on, or with the cd-quit key."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Shell wrapper",
+     "kind": "attiva",
+     "data": "spf function of the shell",
+     "cite": "cd_on_quit/cd_on_quit.sh:1",
+     "has": "spf()"
+    },
+    {
+     "from": "Shell wrapper",
+     "to": "Command line",
+     "kind": "chiama",
+     "data": "Path of the lastdir file",
+     "cite": "cd_on_quit/cd_on_quit.sh:6",
+     "has": "path-list --lastdir-file"
+    },
+    {
+     "from": "Shell wrapper",
+     "to": "Command line",
+     "kind": "attiva",
+     "data": "Program with the arguments",
+     "cite": "cd_on_quit/cd_on_quit.sh:12",
+     "has": "command spf \"$@\""
+    },
+    {
+     "from": "Command line",
+     "to": "File manager model",
+     "kind": "chiama",
+     "data": "Run of the interface",
+     "cite": "src/cmd/main.go:165",
+     "has": "p.Run()"
+    },
+    {
+     "from": "File manager model",
+     "to": "Application data files",
+     "kind": "scrive",
+     "data": "cd command with the current folder",
+     "cite": "src/internal/model.go:630",
+     "has": "variable.LastDirFile"
+    },
+    {
+     "from": "Application data files",
+     "to": "Shell wrapper",
+     "kind": "legge",
+     "data": "cd command",
+     "cite": "cd_on_quit/cd_on_quit.sh:15",
+     "has": ". \"$SPF_LAST_DIR\""
+    },
+    {
+     "from": "Shell wrapper",
+     "to": "Command shell",
+     "kind": "attiva",
+     "data": "cd command, run in the shell of the person",
+     "cite": "cd_on_quit/cd_on_quit.sh:15",
+     "has": ". \"$SPF_LAST_DIR\""
+    },
+    {
+     "from": "Shell wrapper",
+     "to": "Application data files",
+     "kind": "scrive",
+     "data": "Removal of the lastdir file",
+     "cite": "cd_on_quit/cd_on_quit.sh:16",
+     "has": "rm -f"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Command shell",
+     "what": "Is in the folder that superfile showed last."
+    }
+   ]
+  },
+  {
+   "name": "Print the last folder on exit",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Command line",
+    "File manager model",
+    "Interactive terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Runs spf with --print-last-dir."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Command line",
+     "kind": "attiva",
+     "data": "Print option",
+     "cite": "website/src/content/docs/reference/cli.md:32",
+     "has": "--print-last-dir"
+    },
+    {
+     "from": "Command line",
+     "to": "File manager model",
+     "kind": "chiama",
+     "data": "Run of the interface",
+     "cite": "src/cmd/main.go:165",
+     "has": "p.Run()"
+    },
+    {
+     "from": "File manager model",
+     "to": "Command line",
+     "kind": "trasferisce",
+     "data": "Folder open at the end",
+     "cite": "src/internal/model.go:625",
+     "has": "variable.SetLastDir("
+    },
+    {
+     "from": "Command line",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Folder",
+     "cite": "src/cmd/main.go:176",
+     "has": "fmt.Println(variable.LastDir)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Prints the folder that was open."
+    }
+   ]
+  },
+  {
+   "name": "Quit while files are being processed",
+   "area": "funzioni principali",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Terminal user",
+    "File manager model",
+    "Process bar",
+    "Confirmation dialogs",
+    "ExifTool",
+    "File preview"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the quit key during a file operation."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Quit key",
+     "cite": "src/internal/model.go:330",
+     "has": "common.Hotkeys.Quit"
+    },
+    {
+     "from": "Process bar",
+     "to": "File manager model",
+     "kind": "legge",
+     "data": "Running operations",
+     "cite": "src/internal/model.go:345",
+     "has": "HasRunningProcesses()"
+    },
+    {
+     "from": "File manager model",
+     "to": "Confirmation dialogs",
+     "kind": "chiama",
+     "data": "Question before quitting",
+     "cite": "src/internal/model.go:494",
+     "has": "Confirm to quit superfile"
+    },
+    {
+     "from": "Confirmation dialogs",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Confirmation of the person",
+     "cite": "src/internal/key_function.go:305",
+     "has": "quitConfirmationReceived"
+    },
+    {
+     "from": "File manager model",
+     "to": "ExifTool",
+     "kind": "chiama",
+     "data": "End of the process",
+     "cite": "src/internal/model.go:619",
+     "has": "et.Close()"
+    },
+    {
+     "from": "File manager model",
+     "to": "File preview",
+     "kind": "chiama",
+     "data": "Removal of the thumbnails",
+     "cite": "src/internal/model.go:621",
+     "has": "FilePreview.CleanUp()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "File manager model",
+     "what": "Closes only after a confirmation, and stops the helper programs."
+    }
+   ]
+  },
+  {
+   "name": "Run a shell command from the prompt",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "File manager model",
+    "Command prompt",
+    "Command shell",
+    "Interactive terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens the shell prompt and confirms a command."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Shell prompt key",
+     "cite": "src/internal/key_function.go:144",
+     "has": "common.Hotkeys.OpenCommandLine"
+    },
+    {
+     "from": "File manager model",
+     "to": "Command prompt",
+     "kind": "chiama",
+     "data": "Prompt in shell mode",
+     "cite": "src/internal/key_function.go:145",
+     "has": "m.promptModal.Open(true)"
+    },
+    {
+     "from": "Command prompt",
+     "to": "File manager model",
+     "kind": "trasferisce",
+     "data": "Command to run",
+     "cite": "src/internal/ui/prompt/utils.go:16",
+     "has": "common.ShellCommandAction{"
+    },
+    {
+     "from": "File manager model",
+     "to": "Command shell",
+     "kind": "chiama",
+     "data": "Command, in the current folder and with a time limit",
+     "cite": "src/internal/model.go:435",
+     "has": "utils.ExecuteCommandInShell("
+    },
+    {
+     "from": "Command shell",
+     "to": "Command prompt",
+     "kind": "trasferisce",
+     "data": "Exit status and output",
+     "cite": "src/internal/model.go:437",
+     "has": "HandleShellCommandResults(retCode, output)"
+    },
+    {
+     "from": "File manager model",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Prompt with the result",
+     "cite": "src/internal/model.go:554",
+     "has": "m.promptModalRender()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Shows the exit status and the output."
+    }
+   ]
+  },
+  {
+   "name": "Split, open or change panel from the prompt",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "File manager model",
+    "Command prompt",
+    "Command shell",
+    "Directory panel",
+    "Interactive terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens the superfile prompt and confirms split, cd or open."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Prompt key",
+     "cite": "src/internal/key_function.go:146",
+     "has": "common.Hotkeys.OpenSPFPrompt"
+    },
+    {
+     "from": "File manager model",
+     "to": "Command prompt",
+     "kind": "chiama",
+     "data": "Prompt in superfile mode",
+     "cite": "src/internal/key_function.go:147",
+     "has": "m.promptModal.Open(false)"
+    },
+    {
+     "from": "Command prompt",
+     "to": "Command shell",
+     "kind": "chiama",
+     "data": "Command written inside $( )",
+     "cite": "src/internal/ui/prompt/tokenize.go:74",
+     "has": "utils.ExecuteCommandInShell("
+    },
+    {
+     "from": "Command prompt",
+     "to": "File manager model",
+     "kind": "trasferisce",
+     "data": "Action with its folder",
+     "cite": "src/internal/model.go:389",
+     "has": "m.logAndExecuteAction(action)"
+    },
+    {
+     "from": "File manager model",
+     "to": "Directory panel",
+     "kind": "chiama",
+     "data": "New panel",
+     "cite": "src/internal/model.go:450",
+     "has": "m.fileModel.CreateNewFilePanel(location)"
+    },
+    {
+     "from": "File manager model",
+     "to": "Directory panel",
+     "kind": "chiama",
+     "data": "New folder of the panel",
+     "cite": "src/internal/model.go:470",
+     "has": "panel.UpdateCurrentFilePanelDir(path)"
+    },
+    {
+     "from": "File manager model",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Updated panels",
+     "cite": "src/internal/model.go:600",
+     "has": "m.fileModel.Render()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Shows the new panel or the new folder."
+    }
+   ]
+  },
+  {
+   "name": "Jump to a folder known to zoxide",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "File manager model",
+    "Zoxide jump",
+    "zoxide",
+    "Directory panel",
+    "Interactive terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the zoxide key, types some words and confirms a result."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Zoxide key",
+     "cite": "src/internal/key_function.go:148",
+     "has": "common.Hotkeys.OpenZoxide"
+    },
+    {
+     "from": "File manager model",
+     "to": "Zoxide jump",
+     "kind": "chiama",
+     "data": "Open the list",
+     "cite": "src/internal/key_function.go:149",
+     "has": "m.zoxideModal.Open()"
+    },
+    {
+     "from": "Zoxide jump",
+     "to": "zoxide",
+     "kind": "chiama",
+     "data": "Typed words",
+     "cite": "src/internal/ui/zoxide/model.go:121",
+     "has": "m.zClient.QueryAll("
+    },
+    {
+     "from": "zoxide",
+     "to": "Zoxide jump",
+     "kind": "trasferisce",
+     "data": "Folders with their score; an answer to old words is dropped",
+     "cite": "src/internal/ui/zoxide/model.go:142",
+     "has": "m.results = msg.results"
+    },
+    {
+     "from": "Zoxide jump",
+     "to": "File manager model",
+     "kind": "trasferisce",
+     "data": "Chosen folder",
+     "cite": "src/internal/ui/zoxide/model.go:94",
+     "has": "common.CDCurrentPanelAction{"
+    },
+    {
+     "from": "File manager model",
+     "to": "Directory panel",
+     "kind": "chiama",
+     "data": "New folder of the panel",
+     "cite": "src/internal/model.go:470",
+     "has": "panel.UpdateCurrentFilePanelDir(path)"
+    },
+    {
+     "from": "File manager model",
+     "to": "zoxide",
+     "kind": "invia",
+     "data": "Visited folder, at every change of folder",
+     "cite": "src/internal/model.go:484",
+     "has": "m.zClient.Add(path)"
+    },
+    {
+     "from": "File manager model",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Chosen folder",
+     "cite": "src/internal/model.go:600",
+     "has": "m.fileModel.Render()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Directory panel",
+     "what": "Shows the chosen folder."
+    },
+    {
+     "node": "zoxide",
+     "what": "Counts the visit."
+    }
+   ]
+  },
+  {
+   "name": "Resolve a missing start folder",
+   "area": "integrazioni esterne",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Command line",
+    "File manager model",
+    "Local filesystem",
+    "zoxide",
+    "Directory panel"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Runs spf with a path that does not exist."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Command line",
+     "kind": "attiva",
+     "data": "Name of a folder",
+     "cite": "website/src/content/docs/reference/cli.md:22",
+     "has": "A path that doesn't exist is looked up with zoxide"
+    },
+    {
+     "from": "Command line",
+     "to": "File manager model",
+     "kind": "chiama",
+     "data": "Start paths",
+     "cite": "src/cmd/main.go:164",
+     "has": "internal.InitialModel("
+    },
+    {
+     "from": "Local filesystem",
+     "to": "File manager model",
+     "kind": "legge",
+     "data": "Check that the path exists",
+     "cite": "src/internal/config_function.go:104",
+     "has": "os.Stat("
+    },
+    {
+     "from": "File manager model",
+     "to": "zoxide",
+     "kind": "chiama",
+     "data": "Name to look up, when zoxide_support is on",
+     "cite": "src/internal/config_function.go:124",
+     "has": "zClient.Query(originalPath)"
+    },
+    {
+     "from": "zoxide",
+     "to": "File manager model",
+     "kind": "trasferisce",
+     "data": "Best match",
+     "cite": "src/internal/config_function.go:114",
+     "has": "firstPanelPaths[i] = path"
+    },
+    {
+     "from": "File manager model",
+     "to": "Directory panel",
+     "kind": "chiama",
+     "data": "First panels",
+     "cite": "src/internal/default_config.go:39",
+     "has": "filemodel.New(firstPanelPaths"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Directory panel",
+     "what": "Opens the best match of zoxide, or the home folder."
+    }
+   ]
+  },
+  {
+   "name": "Open a folder from the sidebar",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Local filesystem",
+    "Sidebar",
+    "Application data files",
+    "Terminal user",
+    "File manager model",
+    "Directory panel",
+    "Interactive terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Moves to the sidebar and confirms a folder or a disk."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Local filesystem",
+     "to": "Sidebar",
+     "kind": "legge",
+     "data": "Mounted partitions",
+     "cite": "src/internal/ui/sidebar/disk_utils.go:18",
+     "has": "disk.Partitions(false)"
+    },
+    {
+     "from": "Application data files",
+     "to": "Sidebar",
+     "kind": "legge",
+     "data": "Pinned folders",
+     "cite": "src/internal/ui/sidebar/pinned.go:31",
+     "has": "os.ReadFile(mgr.filePath)"
+    },
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Search key and typed words",
+     "cite": "src/internal/key_function.go:198",
+     "has": "common.Hotkeys.SearchBar"
+    },
+    {
+     "from": "File manager model",
+     "to": "Sidebar",
+     "kind": "chiama",
+     "data": "Focus on the search field",
+     "cite": "src/internal/key_function.go:199",
+     "has": "m.sidebarSearchBarFocus()"
+    },
+    {
+     "from": "Sidebar",
+     "to": "Sidebar",
+     "kind": "trasforma",
+     "data": "Folders that match the words",
+     "cite": "src/internal/ui/sidebar/sidebar.go:92",
+     "has": "getFilteredDirectories("
+    },
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Confirm key",
+     "cite": "src/internal/key_function.go:192",
+     "has": "common.Hotkeys.Confirm"
+    },
+    {
+     "from": "Sidebar",
+     "to": "File manager model",
+     "kind": "trasferisce",
+     "data": "Location of the chosen entry",
+     "cite": "src/internal/handle_panel_movement.go:120",
+     "has": "m.sidebarModel.GetCurrentDirectoryLocation()"
+    },
+    {
+     "from": "File manager model",
+     "to": "Directory panel",
+     "kind": "chiama",
+     "data": "New folder of the panel",
+     "cite": "src/internal/model.go:470",
+     "has": "panel.UpdateCurrentFilePanelDir(path)"
+    },
+    {
+     "from": "File manager model",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Chosen folder",
+     "cite": "src/internal/model.go:600",
+     "has": "m.fileModel.Render()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Shows the folder in the panel."
+    }
+   ]
+  },
+  {
+   "name": "Pin or unpin a folder",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Terminal user",
+    "File manager model",
+    "Sidebar",
+    "Application data files"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the pin key in a folder."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Pin key",
+     "cite": "src/internal/key_function.go:125",
+     "has": "common.Hotkeys.PinnedDirectory"
+    },
+    {
+     "from": "File manager model",
+     "to": "Sidebar",
+     "kind": "chiama",
+     "data": "Current folder",
+     "cite": "src/internal/handle_panel_navigation.go:12",
+     "has": "TogglePinnedDirectory(panel.Location)"
+    },
+    {
+     "from": "Application data files",
+     "to": "Sidebar",
+     "kind": "legge",
+     "data": "Current list",
+     "cite": "src/internal/ui/sidebar/pinned.go:31",
+     "has": "os.ReadFile(mgr.filePath)"
+    },
+    {
+     "from": "Sidebar",
+     "to": "Application data files",
+     "kind": "scrive",
+     "data": "New list",
+     "cite": "src/internal/ui/sidebar/pinned.go:56",
+     "has": "os.WriteFile(mgr.filePath"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application data files",
+     "what": "pinned.json holds the new list, without folders that no longer exist."
+    }
+   ]
+  },
+  {
+   "name": "Rename a pinned folder",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Terminal user",
+    "File manager model",
+    "Sidebar",
+    "Application data files"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the rename key on a pinned folder of the sidebar."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Rename key",
+     "cite": "src/internal/key_function.go:195",
+     "has": "common.Hotkeys.FilePanelItemRename"
+    },
+    {
+     "from": "File manager model",
+     "to": "Sidebar",
+     "kind": "chiama",
+     "data": "Edit the label",
+     "cite": "src/internal/key_function.go:196",
+     "has": "PinnedItemRename()"
+    },
+    {
+     "from": "File manager model",
+     "to": "Sidebar",
+     "kind": "chiama",
+     "data": "Typed label",
+     "cite": "src/internal/key_function.go:372",
+     "has": "ConfirmSidebarRename()"
+    },
+    {
+     "from": "Sidebar",
+     "to": "Application data files",
+     "kind": "scrive",
+     "data": "List with the new label",
+     "cite": "src/internal/ui/sidebar/sidebar.go:54",
+     "has": "s.pinnedMgr.Save(pinnedDirs)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application data files",
+     "what": "pinned.json holds the new label. The folder keeps its name."
+    }
+   ]
+  },
+  {
+   "name": "Keep the choice for hidden files and footer",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale",
+    "dati"
+   ],
+   "nodes": [
+    "Terminal user",
+    "File manager model",
+    "Directory panel",
+    "Application data files"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the key for hidden files or for the footer."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Hidden files key",
+     "cite": "src/internal/key_function.go:128",
+     "has": "common.Hotkeys.ToggleDotFile"
+    },
+    {
+     "from": "File manager model",
+     "to": "Directory panel",
+     "kind": "chiama",
+     "data": "List again with or without hidden files",
+     "cite": "src/internal/handle_panel_movement.go:129",
+     "has": "m.fileModel.ToggleDotFile()"
+    },
+    {
+     "from": "File manager model",
+     "to": "Application data files",
+     "kind": "scrive",
+     "data": "Choice for hidden files",
+     "cite": "src/internal/handle_panel_movement.go:130",
+     "has": "variable.ToggleDotFile"
+    },
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Footer key",
+     "cite": "src/internal/key_function.go:131",
+     "has": "common.Hotkeys.ToggleFooter"
+    },
+    {
+     "from": "File manager model",
+     "to": "Application data files",
+     "kind": "scrive",
+     "data": "Choice for the footer",
+     "cite": "src/internal/handle_panel_movement.go:139",
+     "has": "variable.ToggleFooter"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Application data files",
+     "what": "Holds the choice for the next start."
+    }
+   ]
+  },
+  {
+   "name": "Copy a path to the system clipboard",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Terminal user",
+    "File manager model",
+    "File operations",
+    "System clipboard"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the key that copies the path of the items or of the folder."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "File manager model",
+     "kind": "attiva",
+     "data": "Copy path key",
+     "cite": "src/internal/key_function.go:247",
+     "has": "common.Hotkeys.CopyPath"
+    },
+    {
+     "from": "File manager model",
+     "to": "File operations",
+     "kind": "chiama",
+     "data": "Path of the items",
+     "cite": "src/internal/key_function.go:248",
+     "has": "m.copyPath()"
+    },
+    {
+     "from": "File manager model",
+     "to": "File operations",
+     "kind": "chiama",
+     "data": "Path of the folder",
+     "cite": "src/internal/key_function.go:250",
+     "has": "m.copyPWD()"
+    },
+    {
+     "from": "File operations",
+     "to": "System clipboard",
+     "kind": "scrive",
+     "data": "Path as text",
+     "cite": "src/internal/handle_file_operations.go:602",
+     "has": "m.clipboardWriter(text)"
+    }
+   ],
+   "effects": [
+    {
+     "node": "System clipboard",
+     "what": "Holds the path."
+    }
+   ]
+  },
+  {
+   "name": "Print a diagnostic report",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "tecnico"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Command line",
+    "Diagnostic report",
+    "FFmpeg",
+    "Poppler pdftoppm",
+    "ExifTool",
+    "bat",
+    "zoxide",
+    "Interactive terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Runs spf --debug-info."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Command line",
+     "kind": "attiva",
+     "data": "Report option",
+     "cite": "website/src/content/docs/reference/cli.md:35",
+     "has": "--debug-info"
+    },
+    {
+     "from": "Command line",
+     "to": "Diagnostic report",
+     "kind": "chiama",
+     "data": "Report",
+     "cite": "src/cmd/main.go:151",
+     "has": "printDebugInfo()"
+    },
+    {
+     "from": "Diagnostic report",
+     "to": "FFmpeg",
+     "kind": "chiama",
+     "data": "Version",
+     "cite": "src/cmd/debug_info.go:82",
+     "has": "ffmpeg"
+    },
+    {
+     "from": "Diagnostic report",
+     "to": "Poppler pdftoppm",
+     "kind": "chiama",
+     "data": "Version",
+     "cite": "src/cmd/debug_info.go:83",
+     "has": "pdftoppm"
+    },
+    {
+     "from": "Diagnostic report",
+     "to": "ExifTool",
+     "kind": "chiama",
+     "data": "Version",
+     "cite": "src/cmd/debug_info.go:84",
+     "has": "exiftool"
+    },
+    {
+     "from": "Diagnostic report",
+     "to": "bat",
+     "kind": "chiama",
+     "data": "Version",
+     "cite": "src/cmd/debug_info.go:85",
+     "has": "bat"
+    },
+    {
+     "from": "Diagnostic report",
+     "to": "zoxide",
+     "kind": "chiama",
+     "data": "Version",
+     "cite": "src/cmd/debug_info.go:86",
+     "has": "zoxide"
+    },
+    {
+     "from": "Diagnostic report",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Lines of the report",
+     "cite": "src/cmd/debug_info.go:155",
+     "has": "fmt.Printf("
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Lists versions, paths, environment and helper programs."
+    }
+   ]
+  },
+  {
+   "name": "Print the paths of the files",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Command line",
+    "Interactive terminal"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Runs spf path-list."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Command line",
+     "kind": "attiva",
+     "data": "path-list command",
+     "cite": "website/src/content/docs/reference/cli.md:61",
+     "has": "spf pl"
+    },
+    {
+     "from": "Command line",
+     "to": "Interactive terminal",
+     "kind": "scrive",
+     "data": "Paths",
+     "cite": "src/cmd/main.go:56",
+     "has": "variable.ConfigFile"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Interactive terminal",
+     "what": "Lists the settings, hotkeys, log and data paths."
+    }
+   ]
+  },
+  {
+   "name": "Install on Linux or macOS",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Install scripts",
+    "GitHub",
+    "Local filesystem"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Runs the install command of the documentation."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Install scripts",
+     "kind": "attiva",
+     "data": "Install command",
+     "cite": "website/src/content/docs/getting-started/installation.mdx:36",
+     "has": "superfile.dev/install.sh"
+    },
+    {
+     "from": "Install scripts",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Latest version, unless SPF_INSTALL_VERSION is set",
+     "cite": "website/public/install.sh:43",
+     "has": "releases/latest"
+    },
+    {
+     "from": "GitHub",
+     "to": "Install scripts",
+     "kind": "trasferisce",
+     "data": "Archive of the release",
+     "cite": "website/public/install.sh:89",
+     "has": "curl -sLO"
+    },
+    {
+     "from": "Install scripts",
+     "to": "Install scripts",
+     "kind": "trasforma",
+     "data": "Extracted archive",
+     "cite": "website/public/install.sh:96",
+     "has": "tar -xzf"
+    },
+    {
+     "from": "Install scripts",
+     "to": "Local filesystem",
+     "kind": "scrive",
+     "data": "Program",
+     "cite": "website/public/install.sh:102",
+     "has": "sudo mv ./spf /usr/local/bin/"
+    },
+    {
+     "from": "Install scripts",
+     "to": "Local filesystem",
+     "kind": "scrive",
+     "data": "Program, when sudo fails",
+     "cite": "website/public/install.sh:105",
+     "has": "mv ./spf ~/.local/bin/"
+    },
+    {
+     "from": "Install scripts",
+     "to": "Local filesystem",
+     "kind": "scrive",
+     "data": "PATH line in the profile of the shell",
+     "cite": "website/public/install.sh:112",
+     "has": "~/.bashrc"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local filesystem",
+     "what": "Holds spf in /usr/local/bin, or in ~/.local/bin without sudo."
+    }
+   ]
+  },
+  {
+   "name": "Install on Windows",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Install scripts",
+    "GitHub",
+    "Local filesystem"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Runs the PowerShell install command of the documentation."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Install scripts",
+     "kind": "attiva",
+     "data": "Install command",
+     "cite": "website/src/content/docs/getting-started/installation.mdx:70",
+     "has": "superfile.dev/install.ps1"
+    },
+    {
+     "from": "Install scripts",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Latest version, unless SPF_INSTALL_VERSION is set",
+     "cite": "website/public/install.ps1:26",
+     "has": "releases/latest"
+    },
+    {
+     "from": "GitHub",
+     "to": "Install scripts",
+     "kind": "trasferisce",
+     "data": "Archive of the release",
+     "cite": "website/public/install.ps1:133",
+     "has": "Invoke-WebRequest"
+    },
+    {
+     "from": "Install scripts",
+     "to": "Local filesystem",
+     "kind": "scrive",
+     "data": "Program folder",
+     "cite": "website/public/install.ps1:148",
+     "has": "Move-Item"
+    },
+    {
+     "from": "Install scripts",
+     "to": "Local filesystem",
+     "kind": "scrive",
+     "data": "User PATH",
+     "cite": "website/public/install.ps1:158",
+     "has": "SetEnvironmentVariable(\"PATH\""
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local filesystem",
+     "what": "Holds spf.exe in the programs of the user, and the user PATH names its folder."
+    }
+   ]
+  },
+  {
+   "name": "Uninstall superfile",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Install scripts",
+    "Local filesystem",
+    "Configuration files",
+    "Application data files"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Runs the uninstall command of the documentation."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Install scripts",
+     "kind": "attiva",
+     "data": "Uninstall command",
+     "cite": "website/src/content/docs/getting-started/installation.mdx:58",
+     "has": "superfile.dev/uninstall.sh"
+    },
+    {
+     "from": "Install scripts",
+     "to": "Local filesystem",
+     "kind": "scrive",
+     "data": "Removal of the program",
+     "cite": "website/public/uninstall.sh:52",
+     "has": "sudo rm /usr/local/bin/spf"
+    },
+    {
+     "from": "Install scripts",
+     "to": "Configuration files",
+     "kind": "scrive",
+     "data": "Removal of the settings",
+     "cite": "website/public/uninstall.sh:76",
+     "has": "$XDG_CONFIG_HOME/superfile"
+    },
+    {
+     "from": "Install scripts",
+     "to": "Application data files",
+     "kind": "scrive",
+     "data": "Removal of data and pinned folders",
+     "cite": "website/public/uninstall.sh:88",
+     "has": "$XDG_DATA_HOME/superfile"
+    },
+    {
+     "from": "Install scripts",
+     "to": "Application data files",
+     "kind": "scrive",
+     "data": "Removal of the state",
+     "cite": "website/public/uninstall.sh:112",
+     "has": "$XDG_STATE_HOME/superfile"
+    },
+    {
+     "from": "Install scripts",
+     "to": "Local filesystem",
+     "kind": "scrive",
+     "data": "Removal of the program folder, on Windows",
+     "cite": "website/public/uninstall.ps1:43",
+     "has": "Remove-Item"
+    },
+    {
+     "from": "Install scripts",
+     "to": "Local filesystem",
+     "kind": "scrive",
+     "data": "Removal of the folder from the user PATH, on Windows",
+     "cite": "website/public/uninstall.ps1:57",
+     "has": "SetEnvironmentVariable(\"PATH\""
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local filesystem",
+     "what": "No longer holds the program."
+    },
+    {
+     "node": "Configuration files",
+     "what": "Are removed on Linux and macOS; the Windows script leaves them."
+    }
+   ]
+  },
+  {
+   "name": "Build the website with the docs of every release",
+   "area": "esercizio",
+   "types": [
+    "devops",
+    "tecnico"
+   ],
+   "nodes": [
+    "Contributor",
+    "Documentation website",
+    "Released docs sync",
+    "GitHub",
+    "Git checkout",
+    "Documentation pages",
+    "Shipped defaults",
+    "Theme gallery",
+    "Home page",
+    "Built website"
+   ],
+   "entries": [
+    {
+     "node": "Contributor",
+     "kind": "comando",
+     "what": "Runs pnpm build in website/."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "Documentation website",
+     "kind": "attiva",
+     "data": "Build command",
+     "cite": "website/README.md:13",
+     "has": "pnpm build"
+    },
+    {
+     "from": "Documentation website",
+     "to": "Released docs sync",
+     "kind": "chiama",
+     "data": "Copy of the released docs",
+     "cite": "website/package.json:5",
+     "has": "node scripts/sync-versions.mjs"
+    },
+    {
+     "from": "Released docs sync",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Fetch of the tags, in a shallow clone",
+     "cite": "website/scripts/sync-versions.mjs:133",
+     "has": "\"fetch\", \"--depth=1\", \"--tags\""
+    },
+    {
+     "from": "Git checkout",
+     "to": "Released docs sync",
+     "kind": "legge",
+     "data": "Docs, images and embedded files of each tag",
+     "cite": "website/scripts/sync-versions.mjs:89",
+     "has": "readFromTag("
+    },
+    {
+     "from": "Released docs sync",
+     "to": "Documentation pages",
+     "kind": "trasferisce",
+     "data": "Pages of each version",
+     "cite": "website/scripts/sync-versions.mjs:116",
+     "has": "write(target, text)"
+    },
+    {
+     "from": "Shipped defaults",
+     "to": "Documentation pages",
+     "kind": "legge",
+     "data": "Files shown in the docs",
+     "cite": "website/src/components/code.astro:17",
+     "has": "fs.readFile("
+    },
+    {
+     "from": "Shipped defaults",
+     "to": "Theme gallery",
+     "kind": "legge",
+     "data": "Colours of the featured themes",
+     "cite": "website/src/lib/themes.ts:15",
+     "has": "fs.readFileSync("
+    },
+    {
+     "from": "Theme gallery",
+     "to": "Home page",
+     "kind": "trasferisce",
+     "data": "Previews of the themes",
+     "cite": "website/src/components/home/Themes.astro:21",
+     "has": "featuredThemes.map("
+    },
+    {
+     "from": "Documentation website",
+     "to": "Home page",
+     "kind": "chiama",
+     "data": "Rendering of the home page",
+     "cite": "website/package.json:5",
+     "has": "astro build"
+    },
+    {
+     "from": "Documentation website",
+     "to": "Built website",
+     "kind": "scrive",
+     "data": "Static pages",
+     "cite": "website/package.json:5",
+     "has": "astro build"
+    },
+    {
+     "from": "Documentation website",
+     "to": "Built website",
+     "kind": "scrive",
+     "data": "Search index",
+     "cite": "website/package.json:5",
+     "has": "pagefind --site dist"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Built website",
+     "what": "Holds the pages of the current and released docs and the search index."
+    }
+   ]
+  },
+  {
+   "name": "Search the documentation",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Website visitor",
+    "Site search",
+    "Built website"
+   ],
+   "entries": [
+    {
+     "node": "Website visitor",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens the search dialog and types some words."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Website visitor",
+     "to": "Site search",
+     "kind": "attiva",
+     "data": "Typed words",
+     "cite": "website/src/components/Search.astro:228",
+     "has": "addEventListener(\"input\", search)"
+    },
+    {
+     "from": "Built website",
+     "to": "Site search",
+     "kind": "legge",
+     "data": "Pagefind code and index",
+     "cite": "website/src/components/Search.astro:157",
+     "has": "import("
+    },
+    {
+     "from": "Site search",
+     "to": "Site search",
+     "kind": "trasforma",
+     "data": "Matches for the words",
+     "cite": "website/src/components/Search.astro:189",
+     "has": "engine.debouncedSearch("
+    },
+    {
+     "from": "Site search",
+     "to": "Website visitor",
+     "kind": "trasferisce",
+     "data": "Titles and excerpts, or a message",
+     "cite": "website/src/components/Search.astro:194",
+     "has": "show("
+    }
+   ],
+   "effects": [
+    {
+     "node": "Website visitor",
+     "what": "Reads up to eight results."
+    }
+   ]
+  },
+  {
+   "name": "Read the docs of a chosen version",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Website visitor",
+    "Documentation pages",
+    "Documentation website",
+    "Google Fonts"
+   ],
+   "entries": [
+    {
+     "node": "Website visitor",
+     "kind": "rotta",
+     "what": "Opens a documentation page and picks a version."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Website visitor",
+     "to": "Documentation pages",
+     "kind": "attiva",
+     "data": "Address of the page",
+     "cite": "website/src/pages/[...slug].astro:20",
+     "has": "params:"
+    },
+    {
+     "from": "Documentation pages",
+     "to": "Website visitor",
+     "kind": "trasferisce",
+     "data": "Page and list of the versions",
+     "cite": "website/src/components/docs/VersionSwitcher.astro:26",
+     "has": "groups.map("
+    },
+    {
+     "from": "Documentation website",
+     "to": "Documentation pages",
+     "kind": "chiama",
+     "data": "Rendering of each entry",
+     "cite": "website/src/pages/[...slug].astro:24",
+     "has": "render(entry)"
+    },
+    {
+     "from": "Documentation website",
+     "to": "Google Fonts",
+     "kind": "chiama",
+     "data": "Style sheet of the fonts",
+     "cite": "website/src/components/Head.astro:47",
+     "has": "fonts.googleapis.com/css2"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Website visitor",
+     "what": "Reads the page as it was in that release."
+    }
+   ]
+  },
+  {
+   "name": "Comment on a documentation page",
+   "area": "comunicazioni",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Website visitor",
+    "Documentation pages",
+    "Page comments",
+    "giscus",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Website visitor",
+     "kind": "controllo dell'interfaccia",
+     "what": "Scrolls to the comments of a page."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Website visitor",
+     "to": "Documentation pages",
+     "kind": "attiva",
+     "data": "Address of the page",
+     "cite": "website/src/pages/[...slug].astro:20",
+     "has": "params:"
+    },
+    {
+     "from": "Documentation pages",
+     "to": "Page comments",
+     "kind": "chiama",
+     "data": "Title and discussion number",
+     "cite": "website/src/layouts/Docs.astro:93",
+     "has": "<Giscus"
+    },
+    {
+     "from": "Page comments",
+     "to": "giscus",
+     "kind": "chiama",
+     "data": "Client with repository, category and thread",
+     "cite": "website/src/components/Giscus.astro:50",
+     "has": "thread.append(client)"
+    },
+    {
+     "from": "giscus",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Comment, in the discussion of the page",
+     "cite": "website/src/lib/comments.ts:1",
+     "has": "The GitHub discussion that holds the comments"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Holds the thread as a discussion of the repository."
+    }
+   ]
+  },
+  {
+   "name": "Show the numbers of the repository",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Website visitor",
+    "Home page",
+    "Repository numbers",
+    "Browser storage",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Website visitor",
+     "kind": "rotta",
+     "what": "Opens the home page."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Website visitor",
+     "to": "Home page",
+     "kind": "attiva",
+     "data": "Address of the home page",
+     "cite": "website/src/pages/index.astro:28",
+     "has": "<Base title="
+    },
+    {
+     "from": "Home page",
+     "to": "Repository numbers",
+     "kind": "chiama",
+     "data": "Numbers to show",
+     "cite": "website/src/components/home/Readme.astro:187",
+     "has": "getDownloads()"
+    },
+    {
+     "from": "Browser storage",
+     "to": "Repository numbers",
+     "kind": "legge",
+     "data": "Number stored less than an hour before",
+     "cite": "website/src/scripts/github-stats.ts:10",
+     "has": "localStorage.getItem(key)"
+    },
+    {
+     "from": "Repository numbers",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Repository, contributors and releases",
+     "cite": "website/src/scripts/github-stats.ts:21",
+     "has": "fetch(API + path)"
+    },
+    {
+     "from": "GitHub",
+     "to": "Repository numbers",
+     "kind": "trasferisce",
+     "data": "Number",
+     "cite": "website/src/scripts/github-stats.ts:26",
+     "has": "stargazers_count"
+    },
+    {
+     "from": "Repository numbers",
+     "to": "Browser storage",
+     "kind": "scrive",
+     "data": "Number with its time",
+     "cite": "website/src/scripts/github-stats.ts:13",
+     "has": "localStorage.setItem("
+    },
+    {
+     "from": "Repository numbers",
+     "to": "Website visitor",
+     "kind": "trasferisce",
+     "data": "Number on the page",
+     "cite": "website/src/components/home/Readme.astro:188",
+     "has": "fillStat(\"stars\""
+    }
+   ],
+   "effects": [
+    {
+     "node": "Website visitor",
+     "what": "Sees stars, contributors and downloads; a dash stays when GitHub cannot be reached."
+    }
+   ]
+  },
+  {
+   "name": "Copy a command from the website",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale",
+    "ui_ux"
+   ],
+   "nodes": [
+    "Website visitor",
+    "Home page",
+    "System clipboard"
+   ],
+   "entries": [
+    {
+     "node": "Website visitor",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens the home page and presses the copy button of an install command."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Website visitor",
+     "to": "Home page",
+     "kind": "attiva",
+     "data": "Address of the home page",
+     "cite": "website/src/pages/index.astro:28",
+     "has": "<Base title="
+    },
+    {
+     "from": "Home page",
+     "to": "Home page",
+     "kind": "trasforma",
+     "data": "First install command, chosen for the system of the visitor",
+     "cite": "website/src/components/home/Readme.astro:173",
+     "has": "textContent = method.cmd"
+    },
+    {
+     "from": "Website visitor",
+     "to": "Home page",
+     "kind": "attiva",
+     "data": "Click on the copy button",
+     "cite": "website/src/scripts/copy.ts:20",
+     "has": "addEventListener(\"click\""
+    },
+    {
+     "from": "Home page",
+     "to": "System clipboard",
+     "kind": "scrive",
+     "data": "Text of the command",
+     "cite": "website/src/scripts/copy.ts:26",
+     "has": "navigator.clipboard.writeText("
+    }
+   ],
+   "effects": [
+    {
+     "node": "System clipboard",
+     "what": "Holds the command. When the browser refuses, the page selects the text instead."
+    }
+   ]
+  },
+  {
+   "name": "Preview a theme on the home page",
+   "area": "funzioni principali",
+   "types": [
+    "ui_ux"
+   ],
+   "nodes": [
+    "Website visitor",
+    "Theme gallery"
+   ],
+   "entries": [
+    {
+     "node": "Website visitor",
+     "kind": "controllo dell'interfaccia",
+     "what": "Points at, focuses or clicks the name of a theme."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Website visitor",
+     "to": "Theme gallery",
+     "kind": "attiva",
+     "data": "Name of the theme",
+     "cite": "website/src/components/home/Themes.astro:185",
+     "has": "addEventListener(type, pickTheme)"
+    },
+    {
+     "from": "Theme gallery",
+     "to": "Theme gallery",
+     "kind": "trasforma",
+     "data": "Colours of the preview",
+     "cite": "website/src/components/home/Themes.astro:181",
+     "has": "preview.style.cssText"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Theme gallery",
+     "what": "Paints the preview with the colours of the theme and shows its name."
+    }
+   ]
+  },
+  {
+   "name": "Watch a video on the home page",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Website visitor",
+    "Home page",
+    "Youtube"
+   ],
+   "entries": [
+    {
+     "node": "Website visitor",
+     "kind": "controllo dell'interfaccia",
+     "what": "Opens the home page, then clicks a video card."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Website visitor",
+     "to": "Home page",
+     "kind": "attiva",
+     "data": "Address of the home page",
+     "cite": "website/src/pages/index.astro:28",
+     "has": "<Base title="
+    },
+    {
+     "from": "Home page",
+     "to": "Youtube",
+     "kind": "chiama",
+     "data": "Thumbnail of each card, when the page is read",
+     "cite": "website/src/components/home/Videos.astro:18",
+     "has": "videoThumbnail(video.id)"
+    },
+    {
+     "from": "Website visitor",
+     "to": "Home page",
+     "kind": "attiva",
+     "data": "Click on a card",
+     "cite": "website/src/components/home/Videos.astro:160",
+     "has": "addEventListener(\"click\""
+    },
+    {
+     "from": "Home page",
+     "to": "Youtube",
+     "kind": "chiama",
+     "data": "Player of the video",
+     "cite": "website/src/components/home/Videos.astro:166",
+     "has": "youtube-nocookie.com/embed/"
+    },
+    {
+     "from": "Youtube",
+     "to": "Website visitor",
+     "kind": "trasferisce",
+     "data": "Video",
+     "cite": "website/src/components/home/Videos.astro:170",
+     "has": "player.showModal()"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Website visitor",
+     "what": "Watches the video in a dialog."
+    }
+   ]
+  },
+  {
+   "name": "Show the contributors on the website",
+   "area": "integrazioni esterne",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Website visitor",
+    "Home page",
+    "Documentation pages",
+    "gthanks"
+   ],
+   "entries": [
+    {
+     "node": "Website visitor",
+     "kind": "rotta",
+     "what": "Opens the home page or the special thanks page."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Website visitor",
+     "to": "Home page",
+     "kind": "attiva",
+     "data": "Address of the home page",
+     "cite": "website/src/pages/index.astro:28",
+     "has": "<Base title="
+    },
+    {
+     "from": "Home page",
+     "to": "gthanks",
+     "kind": "chiama",
+     "data": "Image for the repository",
+     "cite": "website/src/components/home/Contributing.astro:21",
+     "has": "gthanks.yorukot.me/image"
+    },
+    {
+     "from": "Website visitor",
+     "to": "Documentation pages",
+     "kind": "attiva",
+     "data": "Address of the special thanks page",
+     "cite": "website/src/pages/[...slug].astro:20",
+     "has": "params:"
+    },
+    {
+     "from": "Documentation pages",
+     "to": "gthanks",
+     "kind": "chiama",
+     "data": "Image for the repository",
+     "cite": "website/src/content/docs/special-thanks.mdx:17",
+     "has": "gthanks.yorukot.me/image"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Website visitor",
+     "what": "Sees the avatars of the contributors."
+    }
+   ]
+  },
+  {
+   "name": "Switch the theme of the website",
+   "area": "dati dell'utente",
+   "types": [
+    "ui_ux",
+    "dati"
+   ],
+   "nodes": [
+    "Website visitor",
+    "Site theme switch",
+    "Browser storage",
+    "Page comments"
+   ],
+   "entries": [
+    {
+     "node": "Website visitor",
+     "kind": "controllo dell'interfaccia",
+     "what": "Presses the light or dark button."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Website visitor",
+     "to": "Site theme switch",
+     "kind": "attiva",
+     "data": "Chosen theme",
+     "cite": "website/src/components/ThemeToggle.astro:59",
+     "has": "addEventListener(\"click\""
+    },
+    {
+     "from": "Site theme switch",
+     "to": "Browser storage",
+     "kind": "scrive",
+     "data": "Chosen theme",
+     "cite": "website/src/components/ThemeToggle.astro:64",
+     "has": "localStorage.setItem("
+    },
+    {
+     "from": "Site theme switch",
+     "to": "Page comments",
+     "kind": "invia",
+     "data": "spf:theme event, which repaints the comments",
+     "cite": "website/src/components/ThemeToggle.astro:63",
+     "has": "spf:theme"
+    },
+    {
+     "from": "Browser storage",
+     "to": "Site theme switch",
+     "kind": "legge",
+     "data": "Kept theme, before the first paint",
+     "cite": "website/src/components/Head.astro:40",
+     "has": "localStorage.getItem(\"spf-theme\")"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser storage",
+     "what": "Holds the choice for the next visit."
+    }
+   ]
+  },
+  {
+   "name": "Count a visit of the website",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Website visitor",
+    "Documentation website",
+    "jsDelivr",
+    "Google Analytics",
+    "Umami"
+   ],
+   "entries": [
+    {
+     "node": "Website visitor",
+     "kind": "rotta",
+     "what": "Opens any page of the published site."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Website visitor",
+     "to": "Documentation website",
+     "kind": "attiva",
+     "data": "Address of a page",
+     "cite": "website/astro.config.mjs:18",
+     "has": "https://superfile.dev"
+    },
+    {
+     "from": "Documentation website",
+     "to": "jsDelivr",
+     "kind": "chiama",
+     "data": "Analytics script",
+     "cite": "website/src/components/Head.astro:54",
+     "has": "cdn.jsdelivr.net"
+    },
+    {
+     "from": "Documentation website",
+     "to": "Google Analytics",
+     "kind": "invia",
+     "data": "Page view, only on the domains of the site",
+     "cite": "website/src/components/Head.astro:52",
+     "has": "autoTrack: true"
+    },
+    {
+     "from": "Documentation website",
+     "to": "Umami",
+     "kind": "invia",
+     "data": "Page view, only on the domains of the site",
+     "cite": "website/src/components/Head.astro:55",
+     "has": "data-domains="
+    }
+   ],
+   "effects": [
+    {
+     "node": "Google Analytics",
+     "what": "Receives the page view."
+    },
+    {
+     "node": "Umami",
+     "what": "Receives the page view."
+    }
+   ]
+  },
+  {
+   "name": "Run the end-to-end testsuite",
+   "area": "esercizio",
+   "types": [
+    "devops",
+    "tecnico"
+   ],
+   "nodes": [
+    "GitHub",
+    "Github Actions",
+    "Testsuite job",
+    "Python testsuite",
+    "tmux",
+    "Shipped defaults",
+    "Local filesystem",
+    "Superfile TUI"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A push to main or a pull request targeting main or develop starts the workflow."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Push or pull request",
+     "cite": ".github/workflows/testsuite-run.yml:3",
+     "has": "on:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Testsuite job",
+     "kind": "attiva",
+     "data": "Build of the program",
+     "cite": ".github/workflows/testsuite-run.yml:27",
+     "has": "./build.sh"
+    },
+    {
+     "from": "Testsuite job",
+     "to": "Python testsuite",
+     "kind": "chiama",
+     "data": "Testsuite with debug log",
+     "cite": ".github/workflows/testsuite-run.yml:45",
+     "has": "python testsuite/main.py -d"
+    },
+    {
+     "from": "Shipped defaults",
+     "to": "Python testsuite",
+     "kind": "legge",
+     "data": "Settings and hotkeys of the tests",
+     "cite": "testsuite/core/test_constants.py:20",
+     "has": "config.toml"
+    },
+    {
+     "from": "Python testsuite",
+     "to": "Local filesystem",
+     "kind": "scrive",
+     "data": "Files of a test case",
+     "cite": "testsuite/core/base_test.py:88",
+     "has": "fs_mgr.create_file("
+    },
+    {
+     "from": "Python testsuite",
+     "to": "tmux",
+     "kind": "attiva",
+     "data": "Session for the program",
+     "cite": "testsuite/core/tmux_manager.py:53",
+     "has": "new_session("
+    },
+    {
+     "from": "tmux",
+     "to": "Superfile TUI",
+     "kind": "attiva",
+     "data": "Program as the command of the session",
+     "cite": "testsuite/core/tmux_manager.py:54",
+     "has": "window_command=spf_command"
+    },
+    {
+     "from": "Python testsuite",
+     "to": "tmux",
+     "kind": "invia",
+     "data": "Keys for the pane that runs the program",
+     "cite": "testsuite/core/tmux_manager.py:65",
+     "has": "send_keys("
+    },
+    {
+     "from": "Superfile TUI",
+     "to": "Local filesystem",
+     "kind": "scrive",
+     "data": "Effect of the keys",
+     "cite": "src/internal/file_operations.go:150",
+     "has": "io.Copy("
+    },
+    {
+     "from": "Local filesystem",
+     "to": "Python testsuite",
+     "kind": "legge",
+     "data": "Files that must exist, or not",
+     "cite": "testsuite/core/base_test.py:138",
+     "has": "fs_mgr.check_exists("
+    }
+   ],
+   "effects": [
+    {
+     "node": "Python testsuite",
+     "what": "Reports the test cases that passed, and stops at the first that fails."
+    }
+   ]
+  },
+  {
+   "name": "Check the website in CI",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Github Actions",
+    "Website checks",
+    "Documentation website",
+    "Built website"
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A push or a pull request changes the website or a file it embeds."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Push or pull request",
+     "cite": ".github/workflows/website-ci.yml:3",
+     "has": "on:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Website checks",
+     "kind": "attiva",
+     "data": "Install, format check and build",
+     "cite": ".github/workflows/website-ci.yml:57",
+     "has": "prettier --check"
+    },
+    {
+     "from": "Website checks",
+     "to": "Documentation website",
+     "kind": "chiama",
+     "data": "Build",
+     "cite": ".github/workflows/website-ci.yml:60",
+     "has": "pnpm build"
+    },
+    {
+     "from": "Documentation website",
+     "to": "Built website",
+     "kind": "scrive",
+     "data": "Static pages and index",
+     "cite": "website/package.json:5",
+     "has": "astro build"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Built website",
+     "what": "Is built and then dropped with the runner."
+    }
+   ]
+  },
+  {
+   "name": "Submit a release to WinGet",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Github Actions",
+    "WinGet publication",
+    "WinGet community repository"
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "A release of the repository is published."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Published release",
+     "cite": ".github/workflows/winget.yml:5",
+     "has": "types: [released]"
+    },
+    {
+     "from": "Github Actions",
+     "to": "WinGet publication",
+     "kind": "attiva",
+     "data": "Tag of the release",
+     "cite": ".github/workflows/winget.yml:18",
+     "has": "release-tag:"
+    },
+    {
+     "from": "GitHub",
+     "to": "WinGet publication",
+     "kind": "legge",
+     "data": "Installers of the release",
+     "cite": ".github/workflows/winget.yml:16",
+     "has": "installers-regex"
+    },
+    {
+     "from": "WinGet publication",
+     "to": "WinGet community repository",
+     "kind": "invia",
+     "data": "Package yorukot.superfile",
+     "cite": ".github/workflows/winget.yml:15",
+     "has": "yorukot.superfile"
+    }
+   ],
+   "effects": [
+    {
+     "node": "WinGet community repository",
+     "what": "Receives the package of the new version."
+    }
+   ]
+  },
+  {
+   "name": "Mirror the repository to Codeberg",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Github Actions",
+    "Codeberg mirror job",
+    "Codeberg"
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "Any push."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Push",
+     "cite": ".github/workflows/mirror.yml:5",
+     "has": "on: [push]"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Codeberg mirror job",
+     "kind": "attiva",
+     "data": "Full clone",
+     "cite": ".github/workflows/mirror.yml:17",
+     "has": "fetch-depth: 0"
+    },
+    {
+     "from": "Codeberg mirror job",
+     "to": "Codeberg",
+     "kind": "invia",
+     "data": "Every ref",
+     "cite": ".github/workflows/mirror.yml:24",
+     "has": "PUSH_ALL_REFS"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Codeberg",
+     "what": "Holds the same refs."
+    }
+   ]
+  },
+  {
+   "name": "Update the Nix lock of the Go modules",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Github Actions",
+    "gomod2nix update job",
+    "Nix flake"
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "A push changes go.mod or go.sum."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Push",
+     "cite": ".github/workflows/update-gomod2nix.yml:3",
+     "has": "push:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "gomod2nix update job",
+     "kind": "attiva",
+     "data": "Changed module files",
+     "cite": ".github/workflows/update-gomod2nix.yml:5",
+     "has": "go.mod"
+    },
+    {
+     "from": "gomod2nix update job",
+     "to": "Nix flake",
+     "kind": "scrive",
+     "data": "New gomod2nix.toml",
+     "cite": ".github/workflows/update-gomod2nix.yml:24",
+     "has": "nix develop"
+    },
+    {
+     "from": "gomod2nix update job",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Commit on the same branch",
+     "cite": ".github/workflows/update-gomod2nix.yml:31",
+     "has": "git push origin"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "The branch gets a commit with the new gomod2nix.toml."
+    }
+   ]
+  },
+  {
+   "name": "Install with Nix",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Terminal user",
+    "Nix flake",
+    "GitHub",
+    "Local filesystem"
+   ],
+   "entries": [
+    {
+     "node": "Terminal user",
+     "kind": "comando",
+     "what": "Installs the package from the flake."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Terminal user",
+     "to": "Nix flake",
+     "kind": "attiva",
+     "data": "Flake of the repository",
+     "cite": "website/src/content/docs/getting-started/installation.mdx:134",
+     "has": "nix profile install"
+    },
+    {
+     "from": "Nix flake",
+     "to": "GitHub",
+     "kind": "chiama",
+     "data": "Flake and source of the repository",
+     "cite": "website/src/content/docs/getting-started/installation.mdx:134",
+     "has": "github:yorukot/superfile"
+    },
+    {
+     "from": "Nix flake",
+     "to": "Nix flake",
+     "kind": "trasforma",
+     "data": "Program built from the source",
+     "cite": "flake.nix:31",
+     "has": "src = ./."
+    },
+    {
+     "from": "Nix flake",
+     "to": "Local filesystem",
+     "kind": "scrive",
+     "data": "Built package",
+     "cite": "flake.nix:28",
+     "has": "buildGoApplication"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local filesystem",
+     "what": "Holds the program in the Nix profile."
+    }
+   ]
+  },
+  {
+   "name": "Check the licences and the module files",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Github Actions",
+    "Licence and module checks",
+    "NOTICE generator",
+    "go-licenses",
+    "Git checkout"
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "A push to main or a pull request changes the Go modules."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Push or pull request",
+     "cite": ".github/workflows/notice.yml:3",
+     "has": "on:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Licence and module checks",
+     "kind": "attiva",
+     "data": "go mod tidy and comparison",
+     "cite": ".github/workflows/go-mod-tidy.yml:49",
+     "has": "go mod tidy"
+    },
+    {
+     "from": "Licence and module checks",
+     "to": "NOTICE generator",
+     "kind": "chiama",
+     "data": "New NOTICE.md",
+     "cite": ".github/workflows/notice.yml:59",
+     "has": "make notice"
+    },
+    {
+     "from": "NOTICE generator",
+     "to": "go-licenses",
+     "kind": "chiama",
+     "data": "System and architecture of a target",
+     "cite": "scripts/generate_notice.go:71",
+     "has": "exec.Command(\"go-licenses\""
+    },
+    {
+     "from": "go-licenses",
+     "to": "NOTICE generator",
+     "kind": "trasferisce",
+     "data": "Licence report of the target",
+     "cite": "scripts/generate_notice.go:75",
+     "has": "cmd.Output()"
+    },
+    {
+     "from": "NOTICE generator",
+     "to": "NOTICE generator",
+     "kind": "trasforma",
+     "data": "Licence report of six targets, merged",
+     "cite": "scripts/generate_notice.go:34",
+     "has": "runGoLicenses(target)"
+    },
+    {
+     "from": "NOTICE generator",
+     "to": "Git checkout",
+     "kind": "scrive",
+     "data": "NOTICE.md",
+     "cite": "scripts/generate_notice.go:64",
+     "has": "os.WriteFile(\"NOTICE.md\""
+    },
+    {
+     "from": "Git checkout",
+     "to": "Licence and module checks",
+     "kind": "legge",
+     "data": "Difference from the committed file",
+     "cite": ".github/workflows/notice.yml:65",
+     "has": "git diff --exit-code"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Licence and module checks",
+     "what": "Fails with the command that updates the file."
+    }
+   ]
+  },
+  {
+   "name": "Greet, label and check a pull request",
+   "area": "comunicazioni",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "GitHub",
+    "Github Actions",
+    "Pull request housekeeping"
+   ],
+   "entries": [
+    {
+     "node": "GitHub",
+     "kind": "evento del repository",
+     "what": "A pull request is opened or changed, or a first issue is opened."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "GitHub",
+     "to": "Github Actions",
+     "kind": "attiva",
+     "data": "Pull request or issue",
+     "cite": ".github/workflows/first-interaction.yml:3",
+     "has": "on:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Pull request housekeeping",
+     "kind": "attiva",
+     "data": "Title to check",
+     "cite": ".github/workflows/lint-pr-title.yml:19",
+     "has": "action-semantic-pull-request"
+    },
+    {
+     "from": "Pull request housekeeping",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Welcome message",
+     "cite": ".github/workflows/first-interaction.yml:17",
+     "has": "first-interaction"
+    },
+    {
+     "from": "Pull request housekeeping",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Labels by changed files",
+     "cite": ".github/workflows/labeler.yml:19",
+     "has": "labeler"
+    },
+    {
+     "from": "Pull request housekeeping",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Label awaiting pr review",
+     "cite": ".github/workflows/default-pr-labels.yml:23",
+     "has": "gh pr edit"
+    },
+    {
+     "from": "Pull request housekeeping",
+     "to": "GitHub",
+     "kind": "scrive",
+     "data": "Comment about the title, removed when it is right",
+     "cite": ".github/workflows/lint-pr-title.yml:36",
+     "has": "sticky-pull-request-comment"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "The pull request has labels and, for a wrong title, a comment."
+    }
+   ]
+  },
+  {
+   "name": "Update the dependencies with Renovate",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Renovate",
+    "GitHub"
+   ],
+   "entries": [
+    {
+     "node": "Renovate",
+     "kind": "evento del repository",
+     "what": "A dependency has a new version."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Renovate",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Update with tidied Go modules",
+     "cite": ".github/renovate.json:5",
+     "has": "gomodTidy"
+    },
+    {
+     "from": "Renovate",
+     "to": "GitHub",
+     "kind": "invia",
+     "data": "Automatic merge of small updates",
+     "cite": ".github/renovate.json:9",
+     "has": "\"automerge\": true"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "what": "Gets a pull request; minor and patch updates merge by themselves."
+    }
+   ]
+  },
+  {
+   "name": "Build the archives of a release",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Maintainer",
+    "Release build script",
+    "Superfile TUI",
+    "Release archives"
+   ],
+   "entries": [
+    {
+     "node": "Maintainer",
+     "kind": "comando",
+     "what": "Runs release/release.sh on macOS."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Maintainer",
+     "to": "Release build script",
+     "kind": "attiva",
+     "data": "Script run on macOS",
+     "cite": "release/release.sh:8",
+     "has": "go env GOHOSTOS"
+    },
+    {
+     "from": "Superfile TUI",
+     "to": "Release build script",
+     "kind": "legge",
+     "data": "Go source",
+     "cite": "release/release.sh:24",
+     "has": "go build -o \"$output\" main.go"
+    },
+    {
+     "from": "Release build script",
+     "to": "Release archives",
+     "kind": "scrive",
+     "data": "Zip for Windows",
+     "cite": "release/release.sh:38",
+     "has": "zip -r"
+    },
+    {
+     "from": "Release build script",
+     "to": "Release archives",
+     "kind": "scrive",
+     "data": "tar.gz for macOS and Linux",
+     "cite": "release/release.sh:47",
+     "has": "tar czf"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Release archives",
+     "what": "Holds six archives of the version."
+    }
+   ]
+  },
+  {
+   "name": "Check and build a local change",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Contributor",
+    "Development workflow",
+    "Git checkout",
+    "Python testsuite"
+   ],
+   "entries": [
+    {
+     "node": "Contributor",
+     "kind": "comando",
+     "what": "Runs make dev or make testsuite."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Contributor",
+     "to": "Development workflow",
+     "kind": "attiva",
+     "data": "make target",
+     "cite": "Makefile:8",
+     "has": "./dev.sh"
+    },
+    {
+     "from": "Development workflow",
+     "to": "Git checkout",
+     "kind": "scrive",
+     "data": "Tidied module files",
+     "cite": "dev.sh:178",
+     "has": "go mod tidy"
+    },
+    {
+     "from": "Development workflow",
+     "to": "Git checkout",
+     "kind": "scrive",
+     "data": "Formatted code",
+     "cite": "dev.sh:187",
+     "has": "go fmt ./..."
+    },
+    {
+     "from": "Git checkout",
+     "to": "Development workflow",
+     "kind": "legge",
+     "data": "Code for the linter and the Go tests",
+     "cite": "dev.sh:214",
+     "has": "go test ./..."
+    },
+    {
+     "from": "Development workflow",
+     "to": "Python testsuite",
+     "kind": "chiama",
+     "data": "Testsuite, with --testsuite",
+     "cite": "dev.sh:284",
+     "has": "python3 main.py"
+    },
+    {
+     "from": "Development workflow",
+     "to": "Git checkout",
+     "kind": "scrive",
+     "data": "Program",
+     "cite": "dev.sh:301",
+     "has": "go build -o ./bin/spf"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Git checkout",
+     "what": "Holds bin/spf."
     }
    ]
   }
@@ -282,15 +6333,15 @@
   },
   {
    "name": "dati dell'utente",
-   "present": false
+   "present": true
   },
   {
    "name": "integrazioni esterne",
-   "present": false
+   "present": true
   },
   {
    "name": "comunicazioni",
-   "present": false
+   "present": true
   },
   {
    "name": "amministrazione",
@@ -311,12 +6362,29 @@
    "name": "superfile-website",
    "path": "website",
    "manifest": "website/package.json"
+  },
+  {
+   "name": "testsuite",
+   "path": "testsuite",
+   "manifest": "testsuite/requirements.txt"
   }
  ],
  "gaps": [
   {
-   "what": "Representative local directory browsing",
-   "why": "File operations and optional preview tools are available through other handlers. The documentation site builds independently from the TUI."
+   "what": "Who hosts superfile.dev, and how it is deployed, is not declared.",
+   "why": "website-ci.yml ends with the build (line 60). The checkout has no netlify, vercel, wrangler or Pages file. website/public/_headers and _redirects are a format that more than one host reads. The changelog says that the site moved from superfile.netlify.app to superfile.dev (website/src/content/docs/changelog.md:360), which names an earlier address and not the present host."
+  },
+  {
+   "what": "How the archives reach a GitHub release is not declared.",
+   "why": "release/release.sh stops at the files in release/dist, and no workflow or script uploads them. winget.yml starts from a release that already exists."
+  },
+  {
+   "what": "The distributions named by the installation page are not in the map, except WinGet and Nix.",
+   "why": "For Scoop, pacman, Homebrew, pixi and x-cmd installation.mdx gives only the install command (lines 98, 112, 126, 167, 175). Their recipes are in other repositories, and nothing here publishes to them."
+  },
+  {
+   "what": "What the helper programs read and write beyond the given arguments is not known from the source.",
+   "why": "zoxide keeps its own database and the text editor its own files. The code only shows the calls (model.go:484, handle_file_operations.go:527)."
   }
  ]
 }

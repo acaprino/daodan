@@ -67,6 +67,21 @@
       ],
       "depends_on": [],
       "config": {}
+    },
+    {
+      "name": null,
+      "kind": "python-project",
+      "root": "testsuite",
+      "manifest": "testsuite/requirements.txt",
+      "source_roots": [
+        "testsuite"
+      ],
+      "depends_on": [],
+      "config": {
+        "entry_files": [
+          "testsuite/main.py"
+        ]
+      }
     }
   ],
   "workspace": null,
@@ -85,6 +100,16 @@
       "tool": "pnpm",
       "version": "10.34.9",
       "declared_in": "website/package.json#packageManager"
+    },
+    {
+      "tool": "golangci-lint",
+      "version": "v2.15.0",
+      "declared_in": ".github/workflows/superfile-build-test.yml#L69"
+    },
+    {
+      "tool": "python",
+      "version": "3.15",
+      "declared_in": ".github/workflows/testsuite-run.yml#L39"
     }
   ],
   "dependencies": [
@@ -249,6 +274,62 @@
       "declared_in": "go.mod"
     },
     {
+      "unit": "github.com/yorukot/superfile",
+      "name": "github.com/yorukot/ansichroma",
+      "declared": "v0.1.0",
+      "resolved": "v0.1.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/yorukot/superfile",
+      "name": "github.com/disintegration/imaging",
+      "declared": "v1.6.2",
+      "resolved": "v1.6.2",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/yorukot/superfile",
+      "name": "github.com/muesli/reflow",
+      "declared": "v0.3.0",
+      "resolved": "v0.3.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/yorukot/superfile",
+      "name": "github.com/pelletier/go-toml/v2",
+      "declared": "v2.4.3",
+      "resolved": "v2.4.3",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/yorukot/superfile",
+      "name": "github.com/rwcarlsen/goexif",
+      "declared": "v0.0.0-20190401172101-9e8deecbddbd",
+      "resolved": "v0.0.0-20190401172101-9e8deecbddbd",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/yorukot/superfile",
+      "name": "golang.org/x/sys",
+      "declared": "v0.50.0",
+      "resolved": "v0.50.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
+      "unit": "github.com/yorukot/superfile",
+      "name": "golang.org/x/text",
+      "declared": "v0.44.0",
+      "resolved": "v0.44.0",
+      "scope": "runtime",
+      "declared_in": "go.mod"
+    },
+    {
       "unit": "superfile-website",
       "name": "@astrojs/markdown-remark",
       "declared": "^7.3.10",
@@ -351,6 +432,38 @@
       "resolved": "3.1.0",
       "scope": "dev",
       "declared_in": "website/package.json"
+    },
+    {
+      "unit": null,
+      "name": "pyautogui",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "testsuite/requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "libtmux",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "testsuite/requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "pyperclip",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "testsuite/requirements.txt"
+    },
+    {
+      "unit": null,
+      "name": "assertpy",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "testsuite/requirements.txt"
     }
   ],
   "frameworks": [
@@ -368,11 +481,14 @@
   "services": [],
   "needs": {
     "container": false,
-    "reason": "The application uses a terminal and a local filesystem. The documentation website is a separate build."
+    "reason": "The program uses a terminal and the local filesystem. The website is a static build that also reads files of the repository root and its git tags."
   },
   "traps": [
     "go.sum records checksums, and is not a dependency lockfile.",
-    "The Python integration harness is invoked by the Go app development script.",
-    "The website uses its own package and pnpm lockfile, independently of the Go module."
+    "The testsuite in testsuite/ is a Python unit of its own. dev.sh runs it only with --testsuite, on the program already built in bin/.",
+    "The website has its own package and pnpm lockfile, but reads files outside its folder: src/superfile_config, cd_on_quit, NOTICE.md and SECURITY.md.",
+    "Seven Go modules required directly stand in the later require blocks of go.mod, among the indirect ones.",
+    "The pyautogui and libtmux requirements of the testsuite each apply to some systems only.",
+    "website/pnpm-workspace.yaml declares no packages."
   ]
 }
