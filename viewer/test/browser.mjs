@@ -81,7 +81,7 @@ try {
     await page.evaluate(() => document.fonts.ready);
     const beside = (await tab('Motore').boundingBox()).y;  // before there is a graph to count
     await line('Contesto pronto').waitFor();
-    const where = line('Analisi completata').getByText(`demo/shop · main · ${'1'.repeat(12)} · run demo`, { exact: true });
+    const where = line('Analisi completata').getByText('demo/shop', { exact: true });  // its branch and commit are on a wider window, and on the repository's step
     await where.waitFor();
     assert.ok(await selectable(where));
     const foot = page.getByRole('contentinfo');
@@ -450,8 +450,8 @@ try {
     await pathButton.click();
     assert.ok(await fits());
     await page.setViewportSize({ width: 390, height: 820 });
-    const drawer = page.getByRole('button', { name: 'Apri la barra laterale', exact: true });
-    const pick = async name => { await drawer.click(); await page.getByRole('dialog', { name: 'Viste' }).getByRole('button', { name: new RegExp(`^${name}`) }).click(); };
+    const menu = page.getByRole('button', { name: 'Apri il menu', exact: true });
+    const pick = async name => { await menu.click(); await page.getByRole('dialog', { name: 'Viste' }).getByRole('button', { name: new RegExp(`^${name}`) }).click(); };
     await pick('Motore');
     await screen('Motore');
     assert.ok(await fits());
