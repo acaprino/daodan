@@ -24,6 +24,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [python-semver](../../examples/python-semver/) | 10 | 7 | 0 | 13 → 13 | 26 → 27 | 2 → 2 | 26 → 26 | 23/12 12:12 |
 | [hexapod-simulator](../../examples/hexapod-simulator/) | 4 | 4 | 0 | 11 → 11 | 9 → 9 | 0 → 0 | 24 → 26 | 23/12 12:12 |
 | [git-tui](../../examples/git-tui/) | 1 | 7 | 0 | 6 → 6 | 12 → 12 | 2 → 2 | 8 → 8 | 23/12 12:12 |
+| [frogmouth](../../examples/frogmouth/) | 78 | 42 | 9 | 19 → 28 | 12 → 20 | 0 → 0 | 17 → 17 | 23/12 12:12 |
 | [flameshot](../../examples/flameshot/) | 141 | 49 | 16 | 17 → 24 | 37 → 98 | 2 → 3 | 26 → 30 | 23/12 12:12 |
 | [files-winui](../../examples/files-winui/) | 466 | 74 | 12 | 6 → 95 | 25 → 46 | 2 → 3 | 9 → 19 | 23/12 12:12 |
 | [fiber-go-template](../../examples/fiber-go-template/) | 48 | 70 | 8 | 21 → 24 | 25 → 29 | 0 → 0 | 40 → 47 | 23/12 12:12 |
@@ -171,7 +172,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [leptos-start-axum](../../examples/leptos-start-axum/) | 21 | 20 | 8 | 10 → 12 | 13 → 13 | 0 → 0 | 18 → 21 | 23/12 11:57 |
 | [k9s](../../examples/k9s/) | 597 | 45 | 7 | 5 → 72 | 12 → 48 | 1 → 3 | 6 → 22 | 23/12 11:57 |
 | [gorm](../../examples/gorm/) | 305 | 52 | 17 | 6 → 43 | 15 → 23 | 0 → 1 | 9 → 17 | 23/12 11:57 |
-| [frogmouth](../../examples/frogmouth/) | 78 | 42 | 9 | 19 → 28 | 12 → 20 | 0 → 0 | 17 → 17 | 23/12 11:57 |
 | [flutter-wonderous](../../examples/flutter-wonderous/) | 113 | 33 | 23 | 16 → 29 | 16 → 26 | 2 → 2 | 31 → 41 | 23/12 11:57 |
 | [fastapi-forge](../../examples/fastapi-forge/) | 65 | 37 | 22 | 12 → 15 | 24 → 27 | 1 → 1 | 26 → 24 | 23/12 11:57 |
 | [customtkinter-lib](../../examples/customtkinter-lib/) | 216 | 27 | 27 | 9 → 32 | 11 → 47 | 1 → 1 | 9 → 11 | 23/12 11:57 |
