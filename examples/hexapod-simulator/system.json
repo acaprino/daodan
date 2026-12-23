@@ -3,7 +3,7 @@
   "root": "hexapod-simulator",
   "scope": "sistema",
   "commit": "35d83a83880e633ce13489d14ab1b19048332f51",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "Hexapod Robot Simulator",
@@ -843,8 +843,8 @@
           "to": "Kinematics page",
           "data": "changes to any of the 18 leg joint angle controls",
           "kind": "attiva",
-          "cite": "pages/page_kinematics.py:70",
-          "has": "def update_poses("
+          "cite": "pages/page_kinematics.py:79",
+          "has": "json.dumps("
         },
         {
           "from": "Kinematics page",
@@ -859,8 +859,8 @@
           "to": "Kinematics page",
           "data": "dimensions JSON, poses JSON, previous figure, and 3D camera relayoutData",
           "kind": "legge",
-          "cite": "pages/page_kinematics.py:42",
-          "has": "def update_kinematics_page(dimensions_json, poses_json, relayout_data, figure):"
+          "cite": "pages/page_kinematics.py:44",
+          "has": "helpers.load_params"
         },
         {
           "from": "Kinematics page",
@@ -944,8 +944,8 @@
           "to": "Inverse Kinematics page",
           "data": "changes to stance, translation, or rotation DAQ sliders",
           "kind": "attiva",
-          "cite": "pages/page_inverse.py:69",
-          "has": "def update_ik_parameters("
+          "cite": "pages/page_inverse.py:73",
+          "has": "json.dumps("
         },
         {
           "from": "Inverse Kinematics page",
@@ -960,8 +960,8 @@
           "to": "Inverse Kinematics page",
           "data": "dimensions JSON, IK parameters JSON, previous figure, and 3D camera relayoutData",
           "kind": "legge",
-          "cite": "pages/page_inverse.py:38",
-          "has": "def update_inverse_page(dimensions_json, ik_parameters_json, relayout_data, figure):"
+          "cite": "pages/page_inverse.py:40",
+          "has": "helpers.load_params"
         },
         {
           "from": "Inverse Kinematics page",
@@ -981,11 +981,27 @@
         },
         {
           "from": "Inverse Kinematics page",
+          "to": "User",
+          "data": "keep the prior figure and display a solver error",
+          "kind": "trasferisce",
+          "cite": "pages/page_inverse.py:47",
+          "has": "helpers.make_alert_message(alert)"
+        },
+        {
+          "from": "Inverse Kinematics page",
           "to": "Inverse kinematics solver",
-          "data": "dimensions, IK parameters, and solved poses for ground-aligned recomputation when RECOMPUTE_HEXAPOD is true",
+          "data": "recompute the pose only if RECOMPUTE_HEXAPOD is enabled",
           "kind": "chiama",
           "cite": "pages/page_inverse.py:51",
           "has": "hexapod = recompute_hexapod(dimensions, ik_parameters, poses)"
+        },
+        {
+          "from": "Inverse Kinematics page",
+          "to": "User",
+          "data": "keep the prior figure if optional recomputation fails",
+          "kind": "trasferisce",
+          "cite": "pages/page_inverse.py:53",
+          "has": "helpers.make_alert_message(alert)"
         },
         {
           "from": "Inverse kinematics solver",
@@ -1068,8 +1084,8 @@
           "to": "Leg Patterns page",
           "data": "changes to shared alpha, beta, or gamma DAQ sliders",
           "kind": "attiva",
-          "cite": "pages/page_patterns.py:60",
-          "has": "def update_poses_alpha_beta_gamma(alpha, beta, gamma):"
+          "cite": "pages/page_patterns.py:61",
+          "has": "helpers.make_pose"
         },
         {
           "from": "Leg Patterns page",
@@ -1084,8 +1100,8 @@
           "to": "Leg Patterns page",
           "data": "dimensions JSON, uniform poses JSON, previous figure, and 3D camera relayoutData",
           "kind": "legge",
-          "cite": "pages/page_patterns.py:35",
-          "has": "def update_patterns_page(dimensions_json, poses_json, relayout_data, figure):"
+          "cite": "pages/page_patterns.py:37",
+          "has": "helpers.load_params"
         },
         {
           "from": "Leg Patterns page",
@@ -1409,10 +1425,10 @@
         {
           "from": "Test suite",
           "to": "Web simulator",
-          "data": "deployment settings assertions and pattern pose helper test",
+          "data": "Check that debug mode is disabled",
           "kind": "chiama",
-          "cite": "tests/test_misc.py:11",
-          "has": "def test_deploy_minimum():"
+          "cite": "tests/test_misc.py:12",
+          "has": "assert not DEBUG_MODE"
         },
         {
           "from": "Travis CI pipeline",
