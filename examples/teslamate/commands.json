@@ -4727,7 +4727,7 @@
         ".github/workflows/update-nix-hashes.yml:193"
       ],
       "required": true,
-      "default_in": ".github/workflows/update-nix-hashes.yml:32",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -4755,7 +4755,7 @@
         ".github/workflows/ghcr_build.yml:156"
       ],
       "required": true,
-      "default_in": ".github/workflows/buildx.yml:29",
+      "default_in": null,
       "set_in": [
         {
           "where": "ci",
@@ -5131,7 +5131,7 @@
       ],
       "read_in": "grafana/Dockerfile:13",
       "required": false,
-      "default_in": "grafana/Dockerfile:13",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
