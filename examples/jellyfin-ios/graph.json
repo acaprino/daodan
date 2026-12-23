@@ -1846,6 +1846,170 @@
       "reads": [
         "fastlane/Fastfile:58"
       ]
+    },
+    {
+      "key": "BUILD_CERTIFICATE_BASE64",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-beta.yml:47"
+      ],
+      "reads": [
+        ".github/workflows/publish-beta.yml:58"
+      ]
+    },
+    {
+      "key": "BUILD_PROVISION_PROFILE_BASE64",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-beta.yml:48"
+      ],
+      "reads": [
+        ".github/workflows/publish-beta.yml:59"
+      ]
+    },
+    {
+      "key": "KEYCHAIN_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-beta.yml:49"
+      ],
+      "reads": [
+        ".github/workflows/publish-beta.yml:62",
+        ".github/workflows/publish-beta.yml:64",
+        ".github/workflows/publish-beta.yml:68"
+      ]
+    },
+    {
+      "key": "P12_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-beta.yml:50"
+      ],
+      "reads": [
+        ".github/workflows/publish-beta.yml:67"
+      ]
+    },
+    {
+      "key": "APP_STORE_KEY_ID_EXPO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-beta.yml:84"
+      ],
+      "reads": [
+        ".github/workflows/publish-beta.yml:84"
+      ]
+    },
+    {
+      "key": "APP_STORE_ISSUER_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-beta.yml:85"
+      ],
+      "reads": [
+        ".github/workflows/publish-beta.yml:85"
+      ]
+    },
+    {
+      "key": "APP_STORE_KEY_CONTENTS_EXPO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-beta.yml:86"
+      ],
+      "reads": [
+        ".github/workflows/publish-beta.yml:86"
+      ]
+    },
+    {
+      "key": "BUILD_PROVISION_PROFILE_BASE64_EXPO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-beta.yml:48"
+      ],
+      "reads": [
+        ".github/workflows/publish-beta.yml:48"
+      ]
+    },
+    {
+      "key": "CODE_SIGN_64",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-beta.yml:79"
+      ],
+      "reads": [
+        ".github/workflows/publish-beta.yml:79"
+      ]
+    },
+    {
+      "key": "PROFILE_NAME_64_EXPO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-beta.yml:80"
+      ],
+      "reads": [
+        ".github/workflows/publish-beta.yml:80"
+      ]
+    },
+    {
+      "key": "JF_BOT_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/automation.yml:25",
+        ".github/workflows/bump-version.yml:61",
+        ".github/workflows/repo-stale.yaml:15",
+        ".github/workflows/sonarcloud.yml:36"
+      ],
+      "reads": [
+        ".github/workflows/automation.yml:25",
+        ".github/workflows/bump-version.yml:61",
+        ".github/workflows/repo-stale.yaml:15",
+        ".github/workflows/sonarcloud.yml:36"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/sonarcloud.yml:36",
+        ".github/workflows/bump-version.yml:61"
+      ],
+      "reads": [
+        ".github/workflows/sonarcloud.yml:31",
+        ".github/workflows/sonarcloud.yml:42"
+      ]
+    },
+    {
+      "key": "SONAR_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/sonarcloud.yml:37"
+      ],
+      "reads": [
+        ".github/workflows/sonarcloud.yml:37"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/bump-version.yml:40"
+      ],
+      "reads": [
+        ".github/workflows/bump-version.yml:40",
+        ".github/workflows/publish-beta.yml:79",
+        ".github/workflows/publish-beta.yml:80"
+      ]
+    },
+    {
+      "key": "RUNNER_TEMP",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-beta.yml:53"
+      ],
+      "reads": [
+        ".github/workflows/publish-beta.yml:53",
+        ".github/workflows/publish-beta.yml:54",
+        ".github/workflows/publish-beta.yml:55"
+      ]
     }
   ],
   "gaps": [
