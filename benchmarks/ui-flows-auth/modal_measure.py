@@ -10,6 +10,7 @@ gives back one row per project: the counts of `observed-controls.json` (`presses
 
     modal run benchmarks/ui-flows-auth/modal_measure.py
     modal run benchmarks/ui-flows-auth/modal_measure.py --only astro-paper,healthchecks --parallel 2
+    modal run benchmarks/ui-flows-auth/modal_measure.py --layout   # the trial of `layout.md`: its projects, twice
 
 Each run costs a VM per project (4 CPU, 16 GiB, at most two hours). Standard library plus modal.
 """
@@ -56,6 +57,16 @@ CASES = {
     "full-stack-fastapi": {"ui": False, "expected": ["login_not_passed"], "app": "frontend"},
     "umami": {"ui": False, "expected": ["secret_not_given"]},
     "auth0-go": {"ui": False, "expected": ["secret_not_given"]},
+    # For the trial of `layout.md` alone, never in the measure of this file: the first eight that `layout_corpus.py`
+    # gives, written on 23 December 2026 before any of them was run.
+    "fastapi-forge": {"ui": False, "layout": True, "expected": []},
+    "hexapod-simulator": {"ui": False, "layout": True, "expected": []},
+    "streamlit-uber-pickups": {"ui": False, "layout": True, "expected": []},
+    "leptos-start-axum": {"ui": False, "layout": True, "expected": []},
+    "tilt-example-microservices": {"ui": False, "layout": True, "expected": []},
+    "kotaemon": {"ui": False, "layout": True, "expected": []},
+    "radix-themes": {"ui": False, "layout": True, "expected": []},
+    "zustand": {"ui": False, "layout": True, "expected": []},
 }
 
 # README «Decision rule»: change both places together.
@@ -186,12 +197,30 @@ def mapped(run: Path) -> dict:
             "names": sorted(item["name"] for item in envelope["entities"] if item["type"] == "schermata")[:60]}
 
 
-def inside(case: str) -> dict:
-    """One project, in the sandbox only: the pipeline with the app's exploration, then its counts."""
+def answer_waiting(project: str, asked: list) -> None:
+    """Answers what the runs of the project ask now, as the App does (`egress.groups`: each analysis keeps its questions
+    apart), and adds the decisions to `asked`. AGENTS.md, «Approvazioni di rete nei test Kiri»: each public host is allowed
+    once, for this project's analysis only. The benchmark preapproves no host and opens no private network."""
+    from daodan.core import egress
+    for group in egress.groups([project]):
+        for host in dict.fromkeys(row["host"] for row in group["requests"]):
+            rows = [row for row in group["requests"] if row["host"] == host]
+            decision = "no" if any(row["network"] for row in rows) else "once"
+            egress.reply(project, [host], decision, analysis=group.get("analysis"))
+            asked.extend({"host": host, "port": row["port"], "tool": group["tool"], "reply": decision} for row in rows)
+
+
+def inside(case: str, layout: bool = False) -> dict:
+    """One project, in the sandbox only: the pipeline with the app's exploration, then its counts. With `layout` the
+    exploration carries the measure of `layout.md`, and its presses come back too."""
     if os.environ.get(MARKER) != "sandbox" or Path(__file__).resolve() != Path(DRIVER) or case not in CASES:
         raise SystemExit("the measure runs only inside the Modal VM Sandbox that modal_measure.py creates")
     from daodan.core import container, egress, observed_entries, pipeline, snapshot
     from daodan.core.dynamic import STEP
+    if layout:
+        import layout_driver
+        import layout_rule
+        layout_driver.use(WORK / "driver")
 
     started = time.monotonic()
     source = json.loads(Path(f"/repo/examples/{case}/source.json").read_text(encoding="utf-8"))
@@ -209,13 +238,7 @@ def inside(case: str) -> dict:
     def answer() -> None:
         while not stop.is_set():
             try:
-                rows = egress.pending(key)
-                # AGENTS.md, «Approvazioni di rete nei test Kiri»: each host Kiri asks for is allowed once, for this
-                # project's analysis only, and the decision is recorded; the benchmark preapproves no host.
-                if rows:
-                    egress.reply(key, list(dict.fromkeys(row["host"] for row in rows)), "once")
-                asked.extend({"host": row["host"], "port": row.get("port"), "tool": row.get("tool") or "",
-                              "reply": "once"} for row in rows)
+                answer_waiting(key, asked)
             except (OSError, ValueError) as error:  # a request answered meanwhile: asked again at the next turn
                 print("EGRESS", type(error).__name__, error, flush=True)
             stop.wait(0.3)
@@ -244,6 +267,8 @@ def inside(case: str) -> dict:
             "login_pages": [{"url": page["url"].split("?")[0], "login": page["login"]}  # read by hand: false positives
                             for one in observed.get("apps") or () for page in one.get("pages") or () if page.get("login")],
             "map": graph, "gaps": gaps, "asked": asked, "seconds": round(time.monotonic() - started, 1),
+            **({"run": max((layout_rule.run_of(one) for one in observed.get("apps") or ()),
+                           key=lambda run: len(run["presses"]), default={"watch_ms": 0, "presses": []})} if layout else {}),
             "evidence": evidence(manifest.parent)}
 
 
@@ -258,12 +283,14 @@ if modal is not None and __name__ != "__main__":
              .add_local_dir(REPO / "daodan", "/repo/daodan", copy=True,
                             ignore=["**/__pycache__/**", "**/node_modules/**", "**/.pytest_cache/**"])
              .add_local_file(Path(__file__).resolve(), DRIVER, copy=True))
+    for name in ("layout.cjs", "layout_driver.py", "layout_rule.py"):
+        image = image.add_local_file(HERE / name, f"/repo/benchmarks/ui-flows-auth/{name}", copy=True)
     for name in CASES:
         image = image.add_local_file(REPO / "examples" / name / "source.json", f"/repo/examples/{name}/source.json",
                                      copy=True)
     app = modal.App("daodan-ui-flows-auth", image=image)
 
-    def _measured(case: str) -> dict:
+    def _measured(case: str, layout: bool = False) -> dict:
         """One project in a VM of its own: the driver's `RESULT`, or the `error` that stopped it."""
         boxes = modal.App.lookup("daodan-ui-flows-auth-boxes", create_if_missing=True)
         # `runtime` is named outright: on Python 3.14 reading the signature of `modal.Sandbox.create` raises (1.7.0).
@@ -271,7 +298,7 @@ if modal is not None and __name__ != "__main__":
         result, pending, code, said = None, "", None, ""
         try:
             process = box.exec("env", "-u", "DAODAN_SHARED_DIR", "-u", "XDG_CACHE_HOME", "HOME=/root",
-                               "PYTHONPATH=/repo", f"{MARKER}=sandbox", "python", "-B", DRIVER, "inside", case,
+                               "PYTHONPATH=/repo", f"{MARKER}=sandbox", "python", "-B", DRIVER, "inside", case, *(["layout"] if layout else []),
                                workdir="/repo", timeout=7000)
             for chunk in process.stdout:
                 *lines, pending = (pending + chunk).split("\n")
@@ -291,12 +318,49 @@ if modal is not None and __name__ != "__main__":
         return {"sandbox": box.object_id, **result, "expected": expected,
                 "missing": [kind for kind in expected if kind not in kinds]}
 
+    def _layout(names: list[str], parallel: int, path: Path) -> None:
+        """The trial of `layout.md`: each project twice, in two VMs. A project that holds one run gets the other. One that
+        holds two gets two new ones, which take their place only when both are there."""
+        import layout_rule
+        held = json.loads(path.read_text(encoding="utf-8"))["projects"] if path.is_file() else {}
+        path.parent.mkdir(parents=True, exist_ok=True)
+        new = {name: layout_rule.begun(held, name) for name in names}
+        daodan = subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        with ThreadPoolExecutor(max(1, parallel)) as pool:
+            waiting = {pool.submit(_measured, name, True): name for name in names
+                       for _ in range(2 - len(new[name]["runs"]))}
+            for done in as_completed(waiting):
+                name = waiting[done]
+                try:
+                    row = done.result()
+                except Exception as error:  # noqa: BLE001 - one run's failure leaves the others running
+                    row = {"error": f"{type(error).__name__}: {error}"[:600]}
+                print("EVIDENCE", name, json.dumps(row.pop("evidence", None), ensure_ascii=False), flush=True)
+                run = row.pop("run", None)
+                if run is not None:
+                    new[name]["runs"].append(run)
+                new[name]["notes"].append({"date": time.strftime("%Y-%m-%d"), "daodan": daodan, **{
+                    key: row[key] for key in ("sandbox", "commit", "engine", "error", "presses", "gaps", "asked", "seconds") if key in row}})
+                print(name, json.dumps(row.get("presses") or row.get("error")), flush=True)
+                layout_rule.keep(held, name, new[name])
+                try:
+                    decision = layout_rule.decide(held)
+                except (KeyError, TypeError, ValueError) as error:  # the runs are paid: they are written all the same
+                    decision = {"error": f"{type(error).__name__}: {error}"}
+                # one press a line: the file is read by hand and in a diff
+                text = json.dumps({"decision": decision, "projects": held}, ensure_ascii=False)
+                path.write_text(text.replace('{"id": ', '\n{"id": ') + "\n", encoding="utf-8")
+        print("WROTE", path, flush=True)
+
     @app.local_entrypoint()
-    def main(only: str = "", parallel: int = 4, out: str = str(OUT)):
-        names = [name for name in only.split(",") if name] or list(CASES)
+    def main(only: str = "", parallel: int = 4, out: str = "", layout: bool = False):
+        names = [name for name in only.split(",") if name] or [
+            name for name, case in CASES.items() if (case["ui"] or "layout" in case if layout else "layout" not in case)]
         if unknown := sorted(set(names) - set(CASES)):
             raise SystemExit(f"not in the benchmark's projects: {', '.join(unknown)}")
-        path = Path(out)
+        path = Path(out) if out else HERE / "layout.json" if layout else OUT
+        if layout:
+            return _layout(names, parallel, path)
         path.parent.mkdir(parents=True, exist_ok=True)
         held = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
         rows = held.get("projects") or {}
@@ -322,4 +386,4 @@ if modal is not None and __name__ != "__main__":
 
 
 if __name__ == "__main__" and sys.argv[1:2] == ["inside"]:
-    print("RESULT " + json.dumps(inside(sys.argv[2]), ensure_ascii=False), flush=True)
+    print("RESULT " + json.dumps(inside(sys.argv[2], sys.argv[3:4] == ["layout"]), ensure_ascii=False), flush=True)

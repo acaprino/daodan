@@ -3231,6 +3231,16 @@ Su Full Stack FastAPI compaiono tre osservazioni, anche se la preparazione dell�
 Prima di modificare il prodotto occorre provare separatamente il lettore della pagina e la correzione
 per le funzioni trasferite al browser. I totali del pilota restano invariati.
 
+**Controllo del 23 dicembre, giro 104.** Ripetuto il [pilota automatico](../../../benchmarks/minimum-product/pilot.md#automatic-recheck-on-23-december-2026)
+su `da98aa101` con le stesse revisioni dei cinque progetti. Nessuna scelta manuale. Come prima,
+si aprono due finestre e rispondono due servizi. Solo Healthchecks risponde con stato `ready`,
+ma restituisce HTTP 400 e manca la suite Django. Paperless UI risponde HTTP 200, mentre
+Playwright si ferma perché manca `uv`. Manca l’avvio del backend. Il comando del server LLDAP
+esce con codice 2 senza il sottocomando. Restano due obiettivi di test superati su 15.
+Nella [prova attiva](../../../benchmarks/minimum-product/pilot.md#active-desktop-recheck)
+si registra una pressione su NormCap. Alacritty non espone controlli.
+Nessuna perdita o recupero. W3 resta aperta.
+
 **Obiettivo.** Dimostrare sul pilota che le correzioni di W3 recuperano avvii e non ne perdono.
 
 **File da avere davanti** (esistono su `develop`):
@@ -4656,6 +4666,12 @@ Nel [confronto successivo alla PR #194](../../../benchmarks/module-runtime/READM
 restano i 267 test superati di Alacritty e i cinque falliti di LLDAP. Due correzioni richieste,
 nessuna risposta completa. Su questi due progetti, 18,56 minuti in Kiri e 392.300 caratteri
 in ingresso. Resta da dimostrare un miglioramento dopo una correzione effettivamente eseguita.
+
+**Controllo del 23 dicembre, giro 104.** Nel [nuovo confronto](../../../benchmarks/minimum-product/pilot.md#assisted-recheck)
+Janura risponde a 14 richieste su 26. Le altre 12 raggiungono il limite prima di iniziare la risposta.
+Quattro visite usano il piano di base. Per LLDAP due correzioni vengono eseguite senza avviare il server.
+La terza richiesta resta senza risposta. Nessun obiettivo guadagnato o perso.
+Una sola coppia con piani incompleti lascia invariata la decisione di D19.3.
 
 **Scheda originale del foglio Jira.** Titolo: Confrontare piano nativo, piano IA e correzioni. Bloccata da: D19.1, D07.3, D07.2. Sblocca: D19.3.
 

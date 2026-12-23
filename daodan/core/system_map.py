@@ -491,7 +491,26 @@ def _reachable(starts, adjacent: dict) -> set:
     return reached
 
 
-def _effect_store_proved(effect_id: str, record: dict, arrows: list[dict], items: dict) -> bool:
+def _only_read_inputs(record: dict, arrows: list[dict], outside: set[str]) -> bool:
+    """A store can supply a reader on the path without being reached from the entry."""
+    entries, effects = set(record["entries"]), set(record["effects"])
+    if entries & effects or outside & (entries | effects):
+        return False
+    sources = set()
+    for raw, result in zip(record["arrows"], arrows):
+        if raw["to"] in outside:
+            return False
+        if raw["from"] in outside:
+            # Only the member-level link can establish this read. A proposed kind, a
+            # neighbouring function or a write/read pair between two callers cannot.
+            if (result["status"] != "proved" or result.get("precise") is False
+                    or result["asserts"] != ["legge"] or not result["via"]):
+                return False
+            sources.add(raw["from"])
+    return sources == outside
+
+
+def _effect_store_proved(effect_id: str, record: dict, arrows: list[dict], items: dict, inputs: set[str]) -> bool:
     item = items[effect_id]
     if item["report"].get("unlinked"):
         return False
@@ -500,7 +519,7 @@ def _effect_store_proved(effect_id: str, record: dict, arrows: list[dict], items
     if not stores:
         return not (node_rec["position"] == "internal" and node_rec["type"] in ("entità", "database"))
     proved_via = {v for raw, res in zip(record["arrows"], arrows)
-                  if res["status"] == "proved" and effect_id in (raw["from"], raw["to"])
+                  if res["status"] == "proved" and raw["from"] not in inputs and effect_id in (raw["from"], raw["to"])
                   for v in res.get("via", ())}
     return bool(stores & proved_via)
 
@@ -524,17 +543,20 @@ def _flow_verdict(record: dict, arrows: list[dict], items: dict) -> dict:
             first, second = arrow["from"], arrow["to"]
             forward[first].add(second)
             backward[second].add(first)
+    inputs = set()
     if endpoints:
         from_entries = _reachable(record["entries"], forward)
         to_effects = _reachable(record["effects"], backward)
-        missing = forward.keys() - (from_entries & to_effects)
-        if missing:
+        inputs = forward.keys() - (from_entries & to_effects)
+        if inputs and not _only_read_inputs(record, arrows, inputs):
             return {**out, "status": "incomplete",
-                    "reason": f"outside a directed path from an entry to an effect: {', '.join(named(missing))}"}
-        if all(_effect_store_proved(e, record, arrows, items) for e in record["effects"]):
+                    "reason": f"outside a directed path from an entry to an effect: {', '.join(named(inputs))}"}
+    # Two independent paths can read the same store. Only their own arrows may connect them.
+    joined = {i: (outs | backward[i]) - inputs for i, outs in forward.items() if i not in inputs}
+    disconnected = joined.keys() - _reachable([next(iter(joined))], joined)
+    if endpoints and not (inputs and disconnected):
+        if all(_effect_store_proved(e, record, arrows, items, inputs) for e in record["effects"]):
             out["reachability"] = "verified"
-    joined = {i: outs | backward[i] for i, outs in forward.items()}
-    disconnected = joined.keys() - _reachable(record["nodes"][:1], joined)
     if disconnected:
         return {**out, "status": "incomplete",
                 "reason": f"standing arrows leave disconnected nodes: {', '.join(named(disconnected))}"}

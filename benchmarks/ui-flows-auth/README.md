@@ -98,6 +98,8 @@ run costs one VM per project.
 
 The counts are tested without Modal: `python -m pytest benchmarks/ui-flows-auth/test_measure.py -q`.
 
+`--layout` is another trial on the same projects: [what a press moves, covers or replaces](layout.md).
+
 ## Decision rule
 
 The numbers are constants of `modal_measure.py` (`MIN_PRESSES`, `UI_EXPLORED`, `UI_SHARE`, `UI_PROJECTS`,

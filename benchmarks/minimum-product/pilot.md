@@ -817,3 +817,74 @@ Correction must add five points on each measure. Limit input to 135,000 characte
 module per round. Each model size must qualify independently. These five projects
 show no improvement on either measure and cannot establish the extended result.
 
+## Automatic recheck on 23 December 2026
+
+**Four of six targets showed a window or answered HTTP. Two of 15 test objectives passed.**
+The [base run](https://modal.com/apps/alfio-caprino/main/ap-NFgSxE3AffO260FXTJAUOo)
+at `da98aa101` used the [same five pins and objectives](../module-runtime/README.md#d071--base-pilot-targets-before-execution)
+as [the first pair at `703b03b39`](#d193-on-23-december-2026). All five projects ran in Kiri.
+The [new records](results/pilot-2026-12-23-recheck-base.jsonl) preserve the same planned commands,
+ready modules and passing suites. W3 stays open with zero of five
+projects meeting all requirements.
+
+**Example.** Cedar's server rejects a request with HTTP 400. The response proves the server is listening.
+If the plan missed the server's test suite, even a `ready` label leaves the user journey unchecked.
+
+| Target | Observed automatically | Required checks |
+| --- | --- | --- |
+| Healthchecks | HTTP 400 on port 8000, `ready` | No Django suite in the plan |
+| Paperless UI | HTTP 200 on port 4200, `not_verified` | Angular passed 1,785 tests twice, one objective. The Playwright setup could not find `uv` |
+| Paperless backend | The plan omitted command 40. No evidence of the consumer or workers | 3,994 passed, 143 failed, 13 skipped, one error |
+| Alacritty | Window opened, `ready` | Workspace passed 267 tests. The three other Linux suites are absent |
+| NormCap | Window opened, `not_verified` | 398 passed, three failed, 13 skipped |
+| LLDAP | The server command lacked a subcommand, printed usage and exited 2. The image build stopped at Dockerfile line 48 | Cargo passed 170 and failed five. No server check or LDAP query succeeded |
+
+Keep the [original counting rule](#d074--independent-comparison-of-the-saved-starts).
+The two HTTP responses meet the response criterion. Exploration was off, so neither window
+has interaction evidence from this run. Only Healthchecks combined a response with `ready`
+in one visit (1/6). Only the Paperless UI returned HTTP 200. Neither service demonstrates
+a complete working flow. The [selected commands](../module-runtime/README.md#one-approved-test-before-one-start)
+and temporary environments from earlier checks earn no automatic credit.
+
+### Active desktop recheck
+
+The [two additional visits](https://modal.com/apps/alfio-caprino/main/ap-Dasdb0jw5rHbdYX5wdXtL0)
+used the [desktop protocol](#supplementary-desktop-check) at the same revision.
+Both windows opened. The [records](results/pilot-2026-12-23-recheck-desktop.json) show one
+successful “Show Menu” press on NormCap with linked calls. Its test failures persisted.
+No assertion checked the menu contents. Alacritty exposed zero controls, so Daodan
+could not try a press. These visits took 652.0 seconds in Kiri and 677.5 seconds of VM time.
+Keep the single recorded interaction separate from the five-project totals.
+
+### Assisted recheck
+
+Both [Janura checks](https://modal.com/apps/alfio-caprino/main/ap-8FjbqtpbLQoUN8kG4HtWjM)
+passed before this [single pair](../module-runtime/README.md#d192--paired-diagnostic-with-janura).
+The [assisted run](https://modal.com/apps/alfio-caprino/main/ap-jtAqdDcv5rtWzJMd8hk4QB)
+returned [all five execution records](results/pilot-2026-12-23-recheck-janura.jsonl) then exited 1.
+Four plans failed, so Daodan used the base plan for Alacritty, Healthchecks, NormCap and Paperless.
+The fifth plan, for LLDAP, had partial evidence. This diagnostic leaves the three-pair decision in place.
+
+| Plan | Ready modules | Test commands with exit / reached tests | Passing objectives | Launches with a response and `ready` | Kiri minutes | Input characters |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Base | 2 | 7 / 6 | 2/15 | 1/6 | 54.67 | 0 |
+| Assisted, first | 2 | 7 / 6 | 2/15 | 1/6 | 54.26 | 559,858 |
+| Assisted, final | 2 | 7 / 6 | 2/15 | 1/6 | 59.33 | 768,146 |
+
+Every project retained exactly the same objectives. The Paperless backend varied by one test
+(3,995 passed, 142 failed, 13 skipped, one error in the assisted visit).
+Janura answered 11 of 19 initial requests and three of seven correction requests.
+The other 12 reached the 16,384-token output limit before an answer began.
+The largest module input in a round was 93,834 characters. Kiri ran two corrections for LLDAP.
+The server failed to start both times. The third request produced no runnable revision.
+
+Count the first and final plans as two views of one visit. The first Kiri total excludes
+the two correction intervals on the runner clock (151.5 and 152.6 seconds).
+Total VM time including waits was 3,372.6 seconds for the base and 7,916.1 for the assisted run.
+The base, assisted and desktop runs recorded 25, 32 and seven one-time public host approvals
+respectively. These durations exclude the separate Janura checks and do not establish a billed price.
+
+The [replay and related checks](https://modal.com/apps/alfio-caprino/main/ap-3s7Jr5T8hSkA9rCunloJl8)
+passed 119 tests. The [replay](test_pilot_comparison.py) compares starts and suites by project,
+checks the four fallbacks and keeps the separate desktop visit out of the passive totals.
+

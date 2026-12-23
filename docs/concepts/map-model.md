@@ -187,18 +187,24 @@ supports is **refused** with the reason. How links are found is in [flows-and-li
 
 ### What verified means
 
-Suppose “Place an order” names the web app as its entry and the orders database as its effect. A request
-that reaches the service only gets us part of the way. Daodan also needs evidence connecting the database
-to the flow through its store.
+**Example.** A scheduled job reads orders and updates the stock cache. Daodan keeps the read from
+orders to the job and the write from the job to the cache. With both links proved, the person sees a
+verified flow even though the job cannot reach orders by following the arrows forward.
+
+**Example.** The billing job also reads orders. A flow that combines these two jobs through their
+common input alone stays incomplete. A read attributed only to a neighbouring function in the same
+file also leaves the flow incomplete.
 
 Without declared entries and effects, `reachability` is `not_declared`. With endpoints declared, it starts
 as `unproved`. Once the nodes are accepted and at least one arrow stands, `system_map._flow_verdict`
 applies two checks.
 
-1. **Connectivity.** Every listed node must be reachable from some entry and able to reach some
-   effect in the direction of the arrows. Both `proved` and `declared` arrows count. Refused arrows are skipped.
+1. **Connectivity.** Follow `proved` and `declared` arrows from entries to effects. Every node must lie on
+   such a path except for [proved store inputs](../adr/2026-12-23-keep-store-reads-beside-the-directed-flow.md).
+   When entries and effects are disjoint, an input may have only precise, proved `legge` arrows into
+   these paths. Removing all such inputs must leave the paths connected.
 2. **Evidence for the effects.** Each effect must pass `_effect_store_proved`. An unlinked effect fails.
-   An effect with store members needs a proved arrow touching it through at least one of those stores.
+   An effect with store members needs a proved arrow on the paths through at least one of those stores.
    An internal database or entity without a store fails this check.
 
 Passing both checks gives `verified`. The flow's overall `status` is separate. For example, an extra refused

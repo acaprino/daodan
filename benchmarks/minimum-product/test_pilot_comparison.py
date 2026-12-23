@@ -192,3 +192,57 @@ def test_one_more_http_response_with_no_lost_ready_module_or_passing_suite(repea
     assert apps[ui]["port"] == 4200
     assert apps[ui]["state"] == "not_verified"
     assert any(t["state"] == "failed" and t["path"].endswith("#scripts.e2e") for t in apps[ui]["tests"])
+
+
+@pytest.mark.parametrize("arm", ["base", "janura"])
+def test_automatic_recheck_keeps_the_same_starts_and_suites_after_the_fixes(arm):
+    before = {row["case"]: row for row in records(f"2026-12-23-{arm}-1")}
+    after = records(f"2026-12-23-recheck-{arm}")
+    assert {row["daodan"][:9] for row in after} == {"da98aa101"}
+    for row in after:
+        old = before[row["case"]]
+        assert row["state"] == "ran"
+        assert row["planned"] == old["planned"]
+        assert outcomes(row["apps"]) == outcomes(old["apps"])
+        assert standalone(row) == standalone(old)
+
+    # A passive window receipt can be an empty object when the window has no dialog.
+    windows = [(row["case"], app) for row in after for app in row["apps"] if "window" in app]
+    assert sorted(case for case, _ in windows) == ["alacritty", "normcap"]
+    assert all(not app.get("explored") for _, app in windows)
+    replies = {(row["case"], app["root"]): (app["probe"]["status"], app["state"])
+               for row in after for app in row["apps"] if "probe" in app}
+    assert replies == {("healthchecks", "."): (400, "ready"),
+                       ("paperless-ngx", "src-ui"): (200, "not_verified")}
+
+
+def test_recheck_counts_only_executed_corrections_and_keeps_the_failed_requests():
+    rows = records("2026-12-23-recheck-janura")
+    assert all("argv" not in json.dumps(row) for row in rows)
+    assisted = [row for row in rows if not row["planner"]["fallback"]]
+    assert [row["case"] for row in assisted] == ["lldap"]
+    plan = assisted[0]["planner"]
+    initial, first, second, last = plan["rounds"]
+    assert outcomes(initial["apps"]) == outcomes(assisted[0]["apps"])
+    for turn in (first, second):
+        assert [app["state"] for app in turn["apps"] if app["root"] == "server"] == ["not_started"]
+    assert plan["end"] == "inference_failed" and "apps" not in last
+    usage = [row["planner"]["usage"] for row in rows] + [turn["usage"] for turn in (first, second, last)]
+    assert sum(m["answered"] for m in usage) == 14
+    assert sum(m["calls"] for m in usage) == 26
+    assert sum(m.get("output_limits", {}).get("before_answer", 0) for m in usage) == 12
+
+
+def test_active_desktop_recheck_keeps_the_press_in_its_own_visit():
+    panel = json.loads((HERE / "results" / "pilot-2026-12-23-recheck-desktop.json").read_bytes())
+    assert panel["explore"] and panel["verify"] and not panel["planner"]
+    pins = {row["case"]: row for row in records("2026-12-23-recheck-base")}
+    projects = panel["projects"]
+    for name, result in projects.items():
+        assert panel["base_commit"] == pins[name]["daodan"]
+        assert result["commit"] == pins[name]["commit"]
+    (terminal,) = projects["alacritty"]["apps"]
+    (capture,) = projects["normcap"]["apps"]
+    assert terminal["window"] and terminal["controls"] == 0 and not terminal.get("explored")
+    assert capture["window"] and capture["state"] == "not_verified"
+    assert capture["explored"]["pressed"] == projects["normcap"]["presses_with_links"] == 1
