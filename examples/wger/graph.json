@@ -192,7 +192,13 @@
    "used_by": [
     "settings/main.py:330",
     "settings/main.py:331",
-    "settings/main.py:232"
+    "settings/main.py:232",
+    "wger/core/mail.py:62",
+    "wger/nutrition/models/ingredient.py:446",
+    "wger/nutrition/tasks.py:159",
+    "wger/nutrition/management/commands/sync-ingredients-async.py:33",
+    "wger/measurements/dynamic/engine.py:131",
+    "wger/trophies/signals.py:63"
    ]
   },
   {
@@ -203,7 +209,9 @@
    ],
    "used_by": [
     "settings/main.py:168",
-    "wger/utils/mail.py::get_delivery_connection"
+    "wger/utils/mail.py::get_delivery_connection",
+    "wger/core/tasks.py:54",
+    "wger/core/mail.py:72"
    ]
   },
   {
@@ -261,7 +269,8 @@
    "used_by": [
     "wger/nutrition/models/ingredient.py::_fetch_off_product",
     "wger/nutrition/sync.py::fetch_image_from_off",
-    "wger/nutrition/management/commands/import-off-products.py"
+    "wger/nutrition/management/commands/import-off-products.py",
+    "wger/nutrition/management/commands/find-deleted-off-products.py:113"
    ]
   },
   {
@@ -4879,7 +4888,8 @@
    {
     "module": "wger",
     "symbol": "wger/__main__.py::main",
-    "how": "console script wger (pyproject.toml), an invoke program"
+    "how": "console script wger (pyproject.toml), an invoke program",
+    "at": "pyproject.toml:97"
    },
    {
     "module": "wger",
@@ -10528,6 +10538,148 @@
    ],
    "reads": [
     ".mcp.json"
+   ]
+  },
+  {
+   "key": "BUILD_COMMIT",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/docker.yml:114"
+   ],
+   "reads": [
+    "extras/docker/production/Dockerfile:76",
+    "extras/docker/production/Dockerfile:80"
+   ]
+  },
+  {
+   "key": "BUILD_DATE",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/docker.yml:113",
+    ".github/workflows/docker-base.yml:41"
+   ],
+   "reads": [
+    "extras/docker/production/Dockerfile:77",
+    "extras/docker/production/Dockerfile:81",
+    ".github/workflows/docker-base.yml:54"
+   ]
+  },
+  {
+   "key": "MONGO_INITDB_ROOT_USERNAME",
+   "kind": "environment",
+   "declared_in": [
+    "extras/open-food-facts/docker-compose.yml:9"
+   ],
+   "reads": [
+    "extras/open-food-facts/docker-compose.yml:9"
+   ]
+  },
+  {
+   "key": "MONGO_INITDB_ROOT_PASSWORD",
+   "kind": "environment",
+   "declared_in": [
+    "extras/open-food-facts/docker-compose.yml:10"
+   ],
+   "reads": [
+    "extras/open-food-facts/docker-compose.yml:10"
+   ]
+  },
+  {
+   "key": "ME_CONFIG_MONGODB_ADMINUSERNAME",
+   "kind": "environment",
+   "declared_in": [
+    "extras/open-food-facts/docker-compose.yml:18"
+   ],
+   "reads": [
+    "extras/open-food-facts/docker-compose.yml:18"
+   ]
+  },
+  {
+   "key": "ME_CONFIG_MONGODB_ADMINPASSWORD",
+   "kind": "environment",
+   "declared_in": [
+    "extras/open-food-facts/docker-compose.yml:19"
+   ],
+   "reads": [
+    "extras/open-food-facts/docker-compose.yml:19"
+   ]
+  },
+  {
+   "key": "ME_CONFIG_MONGODB_URL",
+   "kind": "environment",
+   "declared_in": [
+    "extras/open-food-facts/docker-compose.yml:20"
+   ],
+   "reads": [
+    "extras/open-food-facts/docker-compose.yml:20"
+   ]
+  },
+  {
+   "key": "DOCKERHUB_USERNAME",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/docker.yml:96"
+   ],
+   "reads": [
+    ".github/workflows/docker.yml:96",
+    ".github/workflows/docker-base.yml:37",
+    ".github/workflows/docker-demo.yml:39"
+   ]
+  },
+  {
+   "key": "DOCKERHUB_TOKEN",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/docker.yml:97"
+   ],
+   "reads": [
+    ".github/workflows/docker.yml:97",
+    ".github/workflows/docker-base.yml:38",
+    ".github/workflows/docker-demo.yml:40"
+   ]
+  },
+  {
+   "key": "REGISTRY_REPO",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/docker.yml:11"
+   ],
+   "reads": [
+    ".github/workflows/docker.yml:11",
+    ".github/workflows/docker-base.yml:53",
+    ".github/workflows/docker-demo.yml:49"
+   ]
+  },
+  {
+   "key": "GITHUB_ENV",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/docker-base.yml:41"
+   ],
+   "reads": [
+    ".github/workflows/docker-base.yml:41",
+    ".github/workflows/docker.yml:43",
+    ".github/workflows/docker.yml:100"
+   ]
+  },
+  {
+   "key": "GITHUB_OUTPUT",
+   "kind": "environment",
+   "declared_in": [
+    ".github/workflows/docker.yml:58"
+   ],
+   "reads": [
+    ".github/workflows/docker.yml:58"
+   ]
+  },
+  {
+   "key": "RECAPTCHA_TESTING",
+   "kind": "environment",
+   "declared_in": [
+    "wger/core/tests/base_testcase.py:161"
+   ],
+   "reads": [
+    "wger/core/tests/base_testcase.py:161"
    ]
   }
  ],

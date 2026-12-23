@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "wger",
   "commit": "d4cc7d7769e6d77354242510a08cac89e8704c69",
-  "made": "2026-11-29",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -3903,6 +3903,120 @@
       "default_in": ".mcp.json:11",
       "set_in": [],
       "what": "Address of the instance the editor's MCP server talks to."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/docker-base.yml:41",
+        ".github/workflows/docker.yml:43",
+        ".github/workflows/docker.yml:100"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "release"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "required": false,
+      "read_in": ".github/workflows/docker.yml:58",
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "release"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "RECAPTCHA_TESTING",
+      "secret": false,
+      "required": false,
+      "read_in": "wger/core/tests/base_testcase.py:161",
+      "default_in": null,
+      "what": "Environment setting for the test process.",
+      "used_for": [
+        "tests"
+      ],
+      "units": [],
+      "set_in": [
+        {
+          "at": "wger/core/tests/base_testcase.py:161",
+          "where": "script",
+          "how": "literal"
+        }
+      ]
+    },
+    {
+      "name": "REGISTRY_IMAGE",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/docker.yml:74",
+        ".github/workflows/docker.yml:111",
+        ".github/workflows/docker.yml:165",
+        ".github/workflows/docker.yml:177",
+        ".github/workflows/docker.yml:181"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Image name passed to the metadata, push and manifest steps.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker.yml:11",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "PLATFORM_PAIR",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/docker.yml:130"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Platform label used to name the digest artifact.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/docker.yml:43",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "required": false,
+      "read_in": "extras/docker/production/Dockerfile:79",
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds"
+      ],
+      "what": "Existing search path included when adding the local bin directory.",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "extras/docker/production/Dockerfile:79",
+          "how": "variable"
+        }
+      ]
     }
   ],
   "logins": [
@@ -4203,6 +4317,11 @@
       "unit": "wger",
       "what": "wger start",
       "why": "the task exists at wger/tasks.py:58 but make_program does not register it (wger/tasks.py:308), so it is not a command"
+    },
+    {
+      "what": "No declared debugger launch or attach command.",
+      "why": "The console script, manage.py, CI workflows and tracked editor configuration provide no debugger launcher. The debugpy command is a proposal.",
+      "class": "no_debug"
     }
   ]
 }
