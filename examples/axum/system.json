@@ -3,7 +3,7 @@
   "root": "axum",
   "scope": "sistema",
   "commit": "216d1aebdd00e94fcd0ca0af8561dcdc42a899de",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "nodes": [
     {
       "name": "axum",
@@ -667,18 +667,18 @@
         {
           "from": "Application developer",
           "to": "Router and method dispatch",
-          "data": "from_fn_with_state layer registration on Router",
+          "data": "Documented registration of the middleware layer with explicit state.",
           "kind": "chiama",
-          "cite": "axum/src/middleware/from_fn.rs:164",
-          "has": "pub fn from_fn_with_state<F, S, T>(state: S, f: F) -> FromFnLayer<F, S, T> {"
+          "cite": "axum/src/middleware/from_fn.rs:160",
+          "has": ".route_layer(middleware::from_fn_with_state"
         },
         {
           "from": "Router and method dispatch",
           "to": "Handlers and middleware",
-          "data": "incoming Request passed into FromFn Tower service",
+          "data": "Break the received request into parts and body before extraction.",
           "kind": "chiama",
-          "cite": "axum/src/middleware/from_fn.rs:283",
-          "has": "fn call(&mut self, req: Request) -> Self::Future {"
+          "cite": "axum/src/middleware/from_fn.rs:289",
+          "has": "req.into_parts()"
         },
         {
           "from": "Handlers and middleware",
@@ -695,6 +695,14 @@
           "kind": "chiama",
           "cite": "axum/src/middleware/from_fn.rs:295",
           "has": "Err(rejection) => return rejection.into_response(),"
+        },
+        {
+          "from": "Handlers and middleware",
+          "to": "Response conversion traits",
+          "data": "After successful extraction pass Next to the middleware, await it and convert its return value.",
+          "kind": "chiama",
+          "cite": "axum/src/middleware/from_fn.rs:309",
+          "has": "next).await.into_response()"
         }
       ]
     },
@@ -781,18 +789,18 @@
         {
           "from": "Application developer",
           "to": "Diagnostic and derive macro expanders",
-          "data": "struct annotated with #[derive(TypedPath)]",
+          "data": "Expand the derive input for a typed path.",
           "kind": "chiama",
-          "cite": "axum-macros/src/lib.rs:664",
-          "has": "pub fn derive_typed_path(input: TokenStream) -> TokenStream {"
+          "cite": "axum-macros/src/lib.rs:665",
+          "has": "typed_path::expand"
         },
         {
           "from": "Diagnostic and derive macro expanders",
           "to": "Typed routing and resource helpers",
-          "data": "generated TypedPath implementation",
+          "data": "Typed routing uses the path constant of the derived type.",
           "kind": "chiama",
-          "cite": "axum-extra/src/routing/mod.rs:295",
-          "has": "fn typed_get<H, T, P>(self, handler: H) -> Self"
+          "cite": "axum-extra/src/routing/mod.rs:301",
+          "has": "self.route(P::PATH"
         },
         {
           "from": "Typed routing and resource helpers",
@@ -805,18 +813,18 @@
         {
           "from": "Router and method dispatch",
           "to": "Cookies, typed headers, and extra extractors",
-          "data": "Cookie header extracted into CookieJar",
+          "data": "Construct a cookie jar from request headers when the handler asks for one.",
           "kind": "chiama",
-          "cite": "axum-extra/src/extract/cookie/mod.rs:104",
-          "has": "impl<S> FromRequestParts<S> for CookieJar"
+          "cite": "axum-extra/src/extract/cookie/mod.rs:111",
+          "has": "Self::from_headers"
         },
         {
           "from": "Cookies, typed headers, and extra extractors",
           "to": "Response conversion traits",
-          "data": "Set-Cookie response header updates",
+          "data": "Apply jar changes to outgoing headers when the jar is returned.",
           "kind": "chiama",
-          "cite": "axum-extra/src/extract/cookie/mod.rs:216",
-          "has": "impl IntoResponseParts for CookieJar {"
+          "cite": "axum-extra/src/extract/cookie/mod.rs:220",
+          "has": "set_cookies"
         }
       ]
     },
@@ -893,10 +901,10 @@
         {
           "from": "Application developer",
           "to": "Diagnostic and derive macro expanders",
-          "data": "handler item passed to #[debug_handler]",
+          "data": "Expand the diagnostic attribute only with debug assertions. Otherwise return the original input.",
           "kind": "chiama",
-          "cite": "axum-macros/src/lib.rs:576",
-          "has": "pub fn debug_handler(_attr: TokenStream, input: TokenStream) -> TokenStream {"
+          "cite": "axum-macros/src/lib.rs:581",
+          "has": "return expand_attr_with"
         },
         {
           "from": "Application developer",
@@ -909,10 +917,10 @@
         {
           "from": "Macro UI test suite",
           "to": "Diagnostic and derive macro expanders",
-          "data": "pass/fail UI test compilation via trybuild",
+          "data": "On nightly the unfiltered UI suite compiles expected failures and successes. AXUM_TEST_ONLY selects a specific case.",
           "kind": "chiama",
-          "cite": "axum-macros/src/lib.rs:800",
-          "has": "let t = trybuild::TestCases::new();"
+          "cite": "axum-macros/src/lib.rs:819",
+          "has": "t.compile_fail"
         }
       ]
     },
@@ -945,10 +953,10 @@
         {
           "from": "Application developer",
           "to": "Serve re-export and benchmark harness",
-          "data": "cargo bench execution",
+          "data": "Run the minimal router benchmark after installing or checking rewrk.",
           "kind": "attiva",
-          "cite": "axum/benches/benches.rs:15",
-          "has": "fn main() {"
+          "cite": "axum/benches/benches.rs:22",
+          "has": "benchmark(\"minimal\").run"
         },
         {
           "from": "Serve re-export and benchmark harness",
@@ -1089,6 +1097,80 @@
           "kind": "trasferisce",
           "cite": ".github/workflows/release-plz.yml:34",
           "has": "command: release"
+        }
+      ]
+    },
+    {
+      "name": "Exchange messages in the WebSocket chat example",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "HTTP client",
+        "Example applications"
+      ],
+      "entries": [
+        {
+          "node": "HTTP client",
+          "kind": "rotta",
+          "what": "Connect to the chat endpoint and submit a name."
+        }
+      ],
+      "effects": [
+        {
+          "node": "HTTP client",
+          "what": "Peers receive the message, or the login attempt ends if the name is taken."
+        }
+      ],
+      "arrows": [
+        {
+          "from": "HTTP client",
+          "to": "Example applications",
+          "kind": "chiama",
+          "data": "Upgrade the client connection.",
+          "cite": "examples/chat/src/main.rs:66",
+          "has": "ws.on_upgrade"
+        },
+        {
+          "from": "Example applications",
+          "to": "Example applications",
+          "kind": "trasforma",
+          "data": "Reserve an unused name.",
+          "cite": "examples/chat/src/main.rs:152",
+          "has": "user_set.insert"
+        },
+        {
+          "from": "Example applications",
+          "to": "HTTP client",
+          "kind": "trasferisce",
+          "data": "Reject a duplicate name.",
+          "cite": "examples/chat/src/main.rs:91",
+          "has": "Username already taken."
+        },
+        {
+          "from": "Example applications",
+          "to": "Example applications",
+          "kind": "trasforma",
+          "data": "Broadcast a message from an accepted participant.",
+          "cite": "examples/chat/src/main.rs:129",
+          "has": "tx.send"
+        },
+        {
+          "from": "Example applications",
+          "to": "HTTP client",
+          "kind": "trasferisce",
+          "data": "Forward the broadcast over the socket.",
+          "cite": "examples/chat/src/main.rs:114",
+          "has": "sender.send"
+        },
+        {
+          "from": "Example applications",
+          "to": "Example applications",
+          "kind": "trasforma",
+          "data": "Remove the name on disconnect.",
+          "cite": "examples/chat/src/main.rs:145",
+          "has": ".remove(&username)"
         }
       ]
     }
@@ -1435,8 +1517,8 @@
       "why": "Repository-level configuration, workspace manifest/lockfile, CI definitions, IDE snippet, and documentation sit under the root axum node rather than an application runtime subsystem."
     },
     {
-      "what": "Individual routes, HTML/JS assets, SQL migrations, and optional Postgres/Redis/MongoDB/OAuth demo integrations inside the 55 standalone crates under examples/",
-      "why": "examples/ is a separate demonstration workspace showing consumer usage of axum rather than production endpoints or required external services of the axum library itself; all 55 example crates are grouped under the Example applications node."
+      "what": "Individual example integrations outside the chat path.",
+      "why": "The example workspace contains 55 crates. Database, authentication and runtime integration choices differ per binary and are not dependencies of the framework itself."
     }
   ]
 }
