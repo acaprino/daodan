@@ -874,9 +874,9 @@
      "from": "Library consumer",
      "to": "Next.js integration",
      "kind": "attiva",
-     "data": "Next.js configuration and plugin options",
-     "cite": "packages/next/docs/getting-started.md:32",
-     "has": "withTailwindMerge"
+     "data": "The documented Next.js example wraps the existing configuration.",
+     "cite": "packages/next/docs/getting-started.md:39",
+     "has": "withTailwindMerge(nextConfig)"
     },
     {
      "from": "Next.js integration",
@@ -1421,9 +1421,9 @@
      "from": "Library consumer",
      "to": "Next.js integration",
      "kind": "attiva",
-     "data": "Next.js configuration and plugin options",
-     "cite": "packages/next/docs/getting-started.md:32",
-     "has": "withTailwindMerge"
+     "data": "The documented Next.js example wraps the existing configuration.",
+     "cite": "packages/next/docs/getting-started.md:39",
+     "has": "withTailwindMerge(nextConfig)"
     },
     {
      "from": "Vite integration",
@@ -1608,9 +1608,9 @@
      "from": "Library consumer",
      "to": "Next.js integration",
      "kind": "attiva",
-     "data": "Next.js configuration and plugin options",
-     "cite": "packages/next/docs/getting-started.md:32",
-     "has": "withTailwindMerge"
+     "data": "The documented Next.js example wraps the existing configuration.",
+     "cite": "packages/next/docs/getting-started.md:39",
+     "has": "withTailwindMerge(nextConfig)"
     },
     {
      "from": "Vite integration",

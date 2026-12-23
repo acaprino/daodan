@@ -20,6 +20,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [tailwind-merge](../../examples/tailwind-merge/) | 321 | 128 | 8 | 4 → 24 | 30 → 71 | 5 → 8 | 2 → 16 | 23/12 12:14 |
 | [symfony-demo](../../examples/symfony-demo/) | 64 | 62 | 17 | 30 → 32 | 20 → 20 | 0 → 0 | 57 → 49 | 23/12 12:14 |
 | [robot-shop](../../examples/robot-shop/) | 125 | 81 | 29 | 27 → 43 | 54 → 72 | 10 → 16 | 67 → 68 | 23/12 12:14 |
 | [rich](../../examples/rich/) | 170 | 56 | 16 | 24 → 45 | 25 → 58 | 0 → 1 | 26 → 26 | 23/12 12:14 |
@@ -200,7 +201,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [zustand](../../examples/zustand/) | 242 | 45 | 18 | 7 → 42 | 25 → 44 | 3 → 3 | 6 → 15 | 23/12 11:57 |
 | [yazi](../../examples/yazi/) | 270 | 318 | 38 | 14 → 56 | 40 → 58 | 7 → 11 | 38 → 43 | 23/12 11:57 |
 | [typer](../../examples/typer/) | 485 | 21 | 4 | 3 → 46 | 10 → 33 | 3 → 3 | 3 → 18 | 23/12 11:57 |
-| [tailwind-merge](../../examples/tailwind-merge/) | 321 | 128 | 8 | 4 → 24 | 30 → 71 | 5 → 8 | 2 → 16 | 23/12 11:57 |
 | [ora](../../examples/ora/) | 19 | 21 | 3 | 10 → 17 | 4 → 7 | 0 → 0 | 14 → 15 | 23/12 11:57 |
 | [leptos-start-axum](../../examples/leptos-start-axum/) | 21 | 20 | 8 | 10 → 12 | 13 → 13 | 0 → 0 | 18 → 21 | 23/12 11:57 |
 | [k9s](../../examples/k9s/) | 597 | 45 | 7 | 5 → 72 | 12 → 48 | 1 → 3 | 6 → 22 | 23/12 11:57 |
