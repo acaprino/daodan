@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 195 di 238** · in corso 43 · da iniziare 0 · terzo passaggio fatto su 95 · aggiornato il 23/12/2026 alle 11:57, ora italiana
+**Chiusi 195 di 238** · in corso 43 · da iniziare 0 · terzo passaggio fatto su 96 · aggiornato il 23/12/2026 alle 11:57, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 56564 voci aggiunte, 15633 corrette e 4036 rimosse. Una voce sostituita con una più precisa conta
+In tutto 56570 voci aggiunte, 15635 corrette e 4036 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -25,6 +25,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [openbudgeteer](../../examples/openbudgeteer/) | 60 | 80 | 18 | 67 → 70 | 31 → 35 | 5 → 5 | 46 → 44 | 23/12 11:57 |
 | [linkwarden](../../examples/linkwarden/) | 782 | 107 | 17 | 19 → 43 | 95 → 108 | 5 → 7 | 40 → 41 | 23/12 11:57 |
 | [k9s](../../examples/k9s/) | 597 | 45 | 7 | 5 → 72 | 12 → 48 | 1 → 3 | 6 → 22 | 23/12 11:57 |
+| [flutter-wonderous](../../examples/flutter-wonderous/) | 113 | 33 | 23 | 16 → 29 | 16 → 26 | 2 → 2 | 31 → 41 | 23/12 11:57 |
 | [docuseal](../../examples/docuseal/) | 285 | 69 | 14 | 72 → 94 | 36 → 40 | 1 → 1 | 48 → 56 | 23/12 11:57 |
 | [reflex-chat](../../examples/reflex-chat/) | 4 | 2 | 0 | 5 → 5 | 7 → 7 | 0 → 0 | 18 → 19 | 23/12 11:56 |
 | [python-semver](../../examples/python-semver/) | 10 | 7 | 0 | 13 → 13 | 26 → 27 | 2 → 2 | 26 → 26 | 23/12 11:56 |
@@ -212,7 +213,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [cjson](../../examples/cjson/) | 179 | 62 | 43 | 20 → 32 | 29 → 41 | 0 → 0 | 18 → 21 | 23/12 10:34 |
 | [notepad-next](../../examples/notepad-next/) | 118 | 51 | 11 | 20 → 51 | 26 → 45 | 6 → 11 | 26 → 33 | 23/12 10:29 |
 | [actual](../../examples/actual/) | 238 | 144 | 35 | 99 → 139 | 169 → 214 | 16 → 25 | 68 → 78 | 23/12 10:29 |
-| [flutter-wonderous](../../examples/flutter-wonderous/) | 107 | 31 | 23 | 16 → 29 | 16 → 26 | 2 → 2 | 31 → 41 | 23/12 10:27 |
 | [mantine](../../examples/mantine/) | 313 | 134 | 69 | 10 → 35 | 61 → 79 | 15 → 22 | 4 → 22 | 23/12 10:22 |
 | [dokploy](../../examples/dokploy/) | 1051 | 242 | 225 | 18 → 100 | 93 → 129 | 12 → 22 | 29 → 38 | 23/12 10:19 |
 

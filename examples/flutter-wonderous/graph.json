@@ -428,7 +428,9 @@
       ],
       "used_by": [
         "lib/ui/common/modals/fullscreen_maps_viewer.dart::FullscreenMapsViewer",
-        "lib/ui/screens/editorial/widgets/_scrolling_content.dart::_MapsThumbnail"
+        "lib/ui/screens/editorial/widgets/_scrolling_content.dart::_MapsThumbnail",
+        "web/index.html",
+        "ios/Runner/AppDelegate.swift"
       ]
     },
     {
@@ -1808,7 +1810,10 @@
         "ios/Podfile:5",
         "macos/Podfile:4"
       ],
-      "reads": []
+      "reads": [
+        "ios/Podfile:5",
+        "macos/Podfile:4"
+      ]
     },
     {
       "key": "BASE_HREF",
@@ -1888,6 +1893,75 @@
       ],
       "reads": [
         "android/settings.gradle.kts:5"
+      ]
+    },
+    {
+      "key": "FLUTTER_ROOT",
+      "kind": "environment variable",
+      "declared_in": [
+        "ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme:13"
+      ],
+      "reads": [
+        "ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme:13",
+        "ios/Runner.xcodeproj/project.pbxproj:406",
+        "ios/Runner.xcodeproj/project.pbxproj:421",
+        "macos/Runner.xcodeproj/project.pbxproj:293",
+        "macos/Runner.xcodeproj/project.pbxproj:330"
+      ]
+    },
+    {
+      "key": "PODS_ROOT",
+      "kind": "environment variable",
+      "declared_in": [
+        "ios/Runner.xcodeproj/project.pbxproj:389"
+      ],
+      "reads": [
+        "ios/Runner.xcodeproj/project.pbxproj:389",
+        "ios/Runner.xcodeproj/project.pbxproj:437",
+        "macos/Runner.xcodeproj/project.pbxproj:274",
+        "macos/Runner.xcodeproj/project.pbxproj:309"
+      ]
+    },
+    {
+      "key": "PODS_PODFILE_DIR_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "ios/Runner.xcodeproj/project.pbxproj:389"
+      ],
+      "reads": [
+        "ios/Runner.xcodeproj/project.pbxproj:389",
+        "macos/Runner.xcodeproj/project.pbxproj:274"
+      ]
+    },
+    {
+      "key": "SCRIPT_OUTPUT_FILE_0",
+      "kind": "environment variable",
+      "declared_in": [
+        "ios/Runner.xcodeproj/project.pbxproj:389"
+      ],
+      "reads": [
+        "ios/Runner.xcodeproj/project.pbxproj:389",
+        "macos/Runner.xcodeproj/project.pbxproj:274"
+      ]
+    },
+    {
+      "key": "PROJECT_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "macos/Runner.xcodeproj/project.pbxproj:293"
+      ],
+      "reads": [
+        "macos/Runner.xcodeproj/project.pbxproj:293"
+      ]
+    },
+    {
+      "key": "PRODUCT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "macos/Runner.xcodeproj/project.pbxproj:293"
+      ],
+      "reads": [
+        "macos/Runner.xcodeproj/project.pbxproj:293"
       ]
     }
   ],
