@@ -593,7 +593,8 @@
         "skills/heroui-react/scripts/get_styles.mjs:68",
         ".github/workflows/release.yml:63",
         ".github/workflows/trigger-mcp-extraction.yml:18",
-        ".github/workflows/trigger-mcp-extraction.yml:37"
+        ".github/workflows/trigger-mcp-extraction.yml:37",
+        "apps/docs/next.config.ts:113"
       ]
     },
     {
@@ -643,7 +644,8 @@
       ],
       "used_by": [
         "apps/docs/src/components/demo/avatar-group-demo.tsx:5",
-        "apps/docs/src/components/native/image-hero-view.tsx:33"
+        "apps/docs/src/components/native/image-hero-view.tsx:33",
+        "apps/docs/next.config.ts:103"
       ],
       "note": "243 files of src and content name images on heroui-assets.nyc3.cdn.digitaloceanspaces.com"
     },
@@ -656,7 +658,8 @@
       "used_by": [
         "apps/docs/src/demos/en/avatar/basic.tsx:7",
         "packages/react/src/components/avatar/avatar.stories.tsx:54",
-        "packages/storybook/.storybook/components/colors-demo/component-showcase.tsx:411"
+        "packages/storybook/.storybook/components/colors-demo/component-showcase.tsx:411",
+        "apps/docs/next.config.ts:108"
       ],
       "note": "img.heroui.chat/image/avatar, the sample avatars of the avatar, tooltip and popover demos and stories"
     },
@@ -2629,6 +2632,34 @@
         ".github/workflows/trigger-mcp-extraction.yml:37"
       ],
       "secret": true
+    },
+    {
+      "key": "HOME",
+      "declared_in": [],
+      "reads": [
+        "apps/docs/skills/install.sh:24",
+        "apps/docs/skills/install.sh:31",
+        "apps/docs/skills/install.sh:104"
+      ]
+    },
+    {
+      "key": "RUNNER_TEMP",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/release.yml:72",
+        ".github/workflows/release.yml:74",
+        ".github/workflows/release.yml:75",
+        ".github/workflows/release.yml:81",
+        ".github/workflows/release.yml:83",
+        ".github/workflows/release.yml:84"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/release.yml:58"
+      ]
     }
   ],
   "gaps": [

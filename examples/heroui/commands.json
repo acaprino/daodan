@@ -1956,6 +1956,27 @@
       ],
       "what": "Builds the libraries, then starts a release as version:bump does, with every changed file in the commit.",
       "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "@heroui/testing",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@heroui/testing",
+        "exec",
+        "playwright",
+        "install",
+        "--with-deps",
+        "chromium"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:40",
+      "has": "playwright install --with-deps chromium",
+      "what": "Install Chromium and its system dependencies before the release tests.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -2674,7 +2695,9 @@
         "at": null
       },
       "needed_for": [
-        "Docs agent conversation"
+        "Docs agent conversation",
+        "Search question to the docs agent",
+        "Docs agent site control"
       ],
       "what": "The chat of the docs asks the site for a token with an anonymous visitor id; no account is needed. The route accepts only the agent of the docs and ids of at most 200 characters."
     },
@@ -2693,7 +2716,9 @@
         "at": "apps/docs/src/app/api/heroui-agent/auth-token/route.ts:23"
       },
       "needed_for": [
-        "Docs agent conversation"
+        "Docs agent conversation",
+        "Search question to the docs agent",
+        "Docs agent site control"
       ],
       "what": "The site gives its agent key to the HeroUI Agent service to get the token of a visitor."
     },
