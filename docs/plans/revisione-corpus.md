@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 234 · aggiornato il 23/12/2026 alle 12:12, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 235 · aggiornato il 23/12/2026 alle 12:12, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -21,6 +21,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | [voting-app](../../examples/voting-app/) | 16 | 2 | 3 | 16 → 16 | 27 → 30 | 0 → 5 | 51 → 51 | 23/12 12:12 |
+| [hexapod-simulator](../../examples/hexapod-simulator/) | 4 | 4 | 0 | 11 → 11 | 9 → 9 | 0 → 0 | 24 → 26 | 23/12 12:12 |
 | [wger](../../examples/wger/) | 102 | 48 | 0 | 86 → 89 | 52 → 52 | 3 → 3 | 50 → 51 | 23/12 12:11 |
 | [supersonic](../../examples/supersonic/) | 18 | 6 | 1 | 24 → 24 | 55 → 56 | 1 → 1 | 22 → 23 | 23/12 12:11 |
 | [spring-boot-admin](../../examples/spring-boot-admin/) | 85 | 9 | 1 | 20 → 20 | 67 → 67 | 10 → 10 | 13 → 13 | 23/12 12:11 |
@@ -201,7 +202,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [codex-monitor](../../examples/codex-monitor/) | 482 | 330 | 281 | 31 → 58 | 40 → 56 | 1 → 2 | 17 → 29 | 23/12 11:54 |
 | [lazydocker](../../examples/lazydocker/) | 369 | 46 | 8 | 5 → 56 | 10 → 48 | 1 → 2 | 5 → 19 | 23/12 11:53 |
 | [kdash](../../examples/kdash/) | 319 | 94 | 9 | 27 → 48 | 33 → 93 | 5 → 19 | 11 → 12 | 23/12 11:53 |
-| [hexapod-simulator](../../examples/hexapod-simulator/) | 4 | 4 | 0 | 11 → 11 | 9 → 9 | 0 → 0 | 24 → 26 | 23/12 11:53 |
 | [geolibre](../../examples/geolibre/) | 1271 | 323 | 290 | 29 → 77 | 149 → 209 | 21 → 33 | 54 → 61 | 23/12 11:53 |
 | [auth0-go](../../examples/auth0-go/) | 2 | 5 | 0 | 18 → 18 | 38 → 38 | 0 → 0 | 33 → 35 | 23/12 11:53 |
 | [jasontaylor-cleanarchitecture](../../examples/jasontaylor-cleanarchitecture/) | 97 | 70 | 31 | 40 → 41 | 56 → 66 | 1 → 1 | 75 → 67 | 23/12 11:52 |
