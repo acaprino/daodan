@@ -1304,6 +1304,16 @@
       ],
       "reads": [],
       "note": "merged with the keys Xcode generates (GENERATE_INFOPLIST_FILE, line 318)"
+    },
+    {
+      "key": "PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "Ice.xcodeproj/project.pbxproj:167"
+      ],
+      "reads": [
+        "Ice.xcodeproj/project.pbxproj:167"
+      ]
     }
   ],
   "gaps": [
