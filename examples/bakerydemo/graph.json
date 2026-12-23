@@ -1560,7 +1560,9 @@
     "bakerydemo/base/templatetags/navigation_tags.py::top_menu",
     "bakerydemo/base/templatetags/navigation_tags.py::breadcrumbs",
     "bakerydemo/search/views.py::search",
-    "bakerydemo/api.py:16"
+    "bakerydemo/api.py:16",
+    "bakerydemo/base/management/commands/load_initial_data.py:37",
+    "bakerydemo/base/management/commands/load_initial_data.py:38"
    ]
   },
   "database/base_homepage": {
@@ -1900,7 +1902,9 @@
     "bakerydemo/base/tests/test_seo.py:25"
    ],
    "reads": [
-    "bakerydemo/base/templatetags/navigation_tags.py::get_site_root"
+    "bakerydemo/base/templatetags/navigation_tags.py::get_site_root",
+    "bakerydemo/base/management/commands/load_initial_data.py:35",
+    "bakerydemo/base/management/commands/load_initial_data.py:36"
    ]
   },
   "database/wagtailimages_image": {
@@ -2155,7 +2159,8 @@
     ".env.example:13"
    ],
    "reads": [
-    "bakerydemo/settings/base.py:301"
+    "bakerydemo/settings/base.py:301",
+    "bakerydemo/settings/base.py:302"
    ]
   },
   {
@@ -2164,7 +2169,8 @@
     ".env.example:14"
    ],
    "reads": [
-    "bakerydemo/settings/base.py:303"
+    "bakerydemo/settings/base.py:303",
+    "bakerydemo/settings/base.py:304"
    ]
   },
   {
@@ -2173,7 +2179,8 @@
     ".env.example:15"
    ],
    "reads": [
-    "bakerydemo/settings/base.py:305"
+    "bakerydemo/settings/base.py:305",
+    "bakerydemo/settings/base.py:306"
    ]
   },
   {
@@ -2182,28 +2189,32 @@
     ".env.example:16"
    ],
    "reads": [
-    "bakerydemo/settings/base.py:307"
+    "bakerydemo/settings/base.py:307",
+    "bakerydemo/settings/base.py:308"
    ]
   },
   {
    "key": "CSP_FONT_SRC",
    "declared_in": [],
    "reads": [
-    "bakerydemo/settings/base.py:309"
+    "bakerydemo/settings/base.py:309",
+    "bakerydemo/settings/base.py:310"
    ]
   },
   {
    "key": "CSP_BASE_URI",
    "declared_in": [],
    "reads": [
-    "bakerydemo/settings/base.py:311"
+    "bakerydemo/settings/base.py:311",
+    "bakerydemo/settings/base.py:312"
    ]
   },
   {
    "key": "CSP_OBJECT_SRC",
    "declared_in": [],
    "reads": [
-    "bakerydemo/settings/base.py:313"
+    "bakerydemo/settings/base.py:313",
+    "bakerydemo/settings/base.py:314"
    ]
   },
   {
@@ -2212,14 +2223,16 @@
     ".env.example:17"
    ],
    "reads": [
-    "bakerydemo/settings/base.py:315"
+    "bakerydemo/settings/base.py:315",
+    "bakerydemo/settings/base.py:316"
    ]
   },
   {
    "key": "CSP_REPORT_URI",
    "declared_in": [],
    "reads": [
-    "bakerydemo/settings/base.py:317"
+    "bakerydemo/settings/base.py:317",
+    "bakerydemo/settings/base.py:318"
    ]
   },
   {
@@ -2542,7 +2555,19 @@
     "vagrant/provision.sh:5"
    ],
    "reads": [
-    "vagrant/provision.sh:31"
+    "vagrant/provision.sh:31",
+    "vagrant/provision.sh:5",
+    "vagrant/provision.sh:24",
+    "vagrant/provision.sh:35",
+    "vagrant/provision.sh:38",
+    "vagrant/provision.sh:40",
+    "vagrant/provision.sh:56",
+    "vagrant/provision.sh:67",
+    "vagrant/provision.sh:68",
+    "vagrant/provision.sh:69",
+    "vagrant/provision.sh:90",
+    "vagrant/provision.sh:92",
+    "vagrant/provision.sh:97"
    ]
   },
   {
@@ -2552,7 +2577,18 @@
     "vagrant/provision.sh:6"
    ],
    "reads": [
-    "vagrant/provision.sh:7"
+    "vagrant/provision.sh:7",
+    "vagrant/provision.sh:6",
+    "vagrant/provision.sh:20",
+    "vagrant/provision.sh:24",
+    "vagrant/provision.sh:28",
+    "vagrant/provision.sh:31",
+    "vagrant/provision.sh:46",
+    "vagrant/provision.sh:51",
+    "vagrant/provision.sh:55",
+    "vagrant/provision.sh:67",
+    "vagrant/provision.sh:74",
+    "vagrant/provision.sh:89"
    ]
   },
   {
