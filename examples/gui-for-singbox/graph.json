@@ -170,7 +170,9 @@
       "used_by": [
         "frontend/src/stores/kernelApi.ts:276",
         "frontend/src/api/request.ts:63",
-        "frontend/src/api/websocket.ts:31"
+        "frontend/src/api/websocket.ts:31",
+        "frontend/src/api/kernel.ts",
+        "bridge/exec.go"
       ]
     },
     {
@@ -283,7 +285,8 @@
         "frontend/src/utils/helper.ts",
         "frontend/src/bridge/app.ts:86",
         "bridge/exec.go::Exec",
-        "bridge/bridge.go:304"
+        "bridge/bridge.go:304",
+        "frontend/src/stores/app.ts"
       ]
     },
     {
@@ -1490,6 +1493,172 @@
     {
       "at": "frontend/src/api/kernel.ts:72",
       "what": "Address of the Clash API, taken from the profile"
+    },
+    {
+      "key": "XDG_DATA_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "bridge/bridge.go:226"
+      ],
+      "reads": [
+        "bridge/bridge.go:226"
+      ]
+    },
+    {
+      "key": "XDG_CURRENT_DESKTOP",
+      "kind": "environment variable",
+      "declared_in": [
+        "bridge/system_proxy.go:608"
+      ],
+      "reads": [
+        "bridge/system_proxy.go:608"
+      ]
+    },
+    {
+      "key": "VITE_APP_TITLE",
+      "kind": "environment variable",
+      "declared_in": [
+        "frontend/.env:1"
+      ],
+      "reads": [
+        "frontend/src/utils/env.ts:1"
+      ]
+    },
+    {
+      "key": "VITE_APP_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "frontend/.env:2"
+      ],
+      "reads": [
+        "frontend/src/utils/env.ts:3"
+      ]
+    },
+    {
+      "key": "VITE_APP_PROJECT_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "frontend/.env:3"
+      ],
+      "reads": [
+        "frontend/src/utils/env.ts:9"
+      ]
+    },
+    {
+      "key": "VITE_APP_VERSION_API",
+      "kind": "environment variable",
+      "declared_in": [
+        "frontend/.env:4"
+      ],
+      "reads": [
+        "frontend/src/utils/env.ts:5"
+      ]
+    },
+    {
+      "key": "VITE_APP_LOCALES_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "frontend/.env:5"
+      ],
+      "reads": [
+        "frontend/src/utils/env.ts:7"
+      ]
+    },
+    {
+      "key": "VITE_APP_TG_GROUP",
+      "kind": "environment variable",
+      "declared_in": [
+        "frontend/.env:6"
+      ],
+      "reads": [
+        "frontend/src/utils/env.ts:11"
+      ]
+    },
+    {
+      "key": "VITE_APP_TG_CHANNEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "frontend/.env:7"
+      ],
+      "reads": [
+        "frontend/src/utils/env.ts:13"
+      ]
+    },
+    {
+      "key": "BASE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "frontend/src/router/index.ts:6"
+      ],
+      "reads": [
+        "frontend/src/router/index.ts:6"
+      ]
+    },
+    {
+      "key": "DEV",
+      "kind": "environment variable",
+      "declared_in": [
+        "frontend/src/utils/env.ts:15"
+      ],
+      "reads": [
+        "frontend/src/utils/env.ts:15"
+      ]
+    },
+    {
+      "key": "APP_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:42",
+        ".github/workflows/release.yml:84",
+        ".github/workflows/release.yml:133"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:107",
+        ".github/workflows/release.yml:110",
+        ".github/workflows/release.yml:156",
+        ".github/workflows/release.yml:159",
+        ".github/workflows/release.yml:160"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/rolling-release.yml:57"
+      ],
+      "reads": [
+        ".github/workflows/rolling-release.yml:57"
+      ]
+    },
+    {
+      "key": "WINGET_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/winget.yml:38"
+      ],
+      "reads": [
+        ".github/workflows/winget.yml:38"
+      ]
+    },
+    {
+      "key": "INPUT_TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/winget.yml:23"
+      ],
+      "reads": [
+        ".github/workflows/winget.yml:25"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/winget.yml:30"
+      ],
+      "reads": [
+        ".github/workflows/winget.yml:30"
+      ]
     }
   ],
   "gaps": [
