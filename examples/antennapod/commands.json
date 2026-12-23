@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "antennapod",
   "commit": "08d5fba29907fdbe2f39e27afaa5b7b5873604a9",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -25,8 +25,9 @@
         ".github/workflows/checks.yml:149",
         ".github/workflows/copilot-setup-steps.yml:36"
       ],
-      "what": "Enables Gradle parallel project execution in local.properties before running checks or builds.",
-      "in_daodan": "not measured"
+      "what": "Appends org.gradle.parallel=true to local.properties before the checks or builds, meant to enable parallel project execution.",
+      "in_daodan": "not measured",
+      "note": "Only a run can tell whether it has an effect: Gradle reads org.gradle.* settings from gradle.properties, not from local.properties."
     },
     {
       "kind": "prepares",
@@ -65,7 +66,7 @@
           }
         ]
       },
-      "what": "Generates a temporary signing keystore for release variant builds.",
+      "what": "Generates a temporary signing keystore in app/ for the unit test job, whose matrix also assembles the release variants.",
       "in_daodan": "not measured",
       "note": "Signing passwords are redacted. CI passes literals to keytool, independent of the Gradle properties."
     },
@@ -159,8 +160,9 @@
           }
         ]
       },
-      "what": "Assembles the PlayDebug, PlayRelease, and FreeRelease APKs and libraries across the Gradle workspace.",
-      "in_daodan": "not measured"
+      "what": "Assembles the PlayDebug, PlayRelease and FreeRelease variants of every flavored module, with the libraries they depend on. Nothing is published: the phone APK of PlayDebug is only kept as an artifact of the run.",
+      "in_daodan": "not measured",
+      "note": "The upload of app-play-debug.apk is at .github/workflows/checks.yml:99-103, for the PlayDebug row of the matrix alone."
     },
     {
       "kind": "tests",
@@ -239,12 +241,13 @@
           }
         ]
       },
-      "what": "Runs JUnit and Robolectric unit test suites across all flavored and unflavored Gradle modules in CI.",
-      "in_daodan": "not measured"
+      "what": "Runs the JUnit and Robolectric unit tests of every module in CI: the flavored modules for PlayDebug or PlayRelease, the unflavored ones for Debug or Release.",
+      "in_daodan": "not measured",
+      "note": "The matrix does not execute this step for FreeRelease (execute-tests: false at .github/workflows/checks.yml:72): that variant is only assembled. The release unit tests exist because gradle.properties:1 turns off the limit of unit tests to the tested build type."
     },
     {
       "kind": "builds",
-      "unit": ":app",
+      "unit": null,
       "root": ".",
       "argv": [
         "./gradlew",
@@ -269,7 +272,7 @@
           }
         ]
       },
-      "what": "Builds the debug Android instrumentation test APK for :app.",
+      "what": "Builds the debug instrumentation test APKs. The unqualified task runs in every module with the play flavor; only :app has sources in src/androidTest.",
       "in_daodan": "not measured",
       "before": [
         {
@@ -283,6 +286,10 @@
           "declared_in": ".github/workflows/checks.yml:149",
           "shell": true
         }
+      ],
+      "whole_system": true,
+      "targets": [
+        ":app"
       ]
     },
     {
@@ -312,7 +319,7 @@
           }
         ]
       },
-      "what": "Builds the release Android instrumentation test APK for :app.",
+      "what": "Builds the release instrumentation test APK for :app, the only module whose testBuildType follows the property (app/build.gradle:44).",
       "in_daodan": "not measured",
       "before": [
         {
@@ -353,6 +360,28 @@
       ]
     },
     {
+      "kind": "prepares",
+      "unit": ":app",
+      "root": ".",
+      "argv": [
+        "echo",
+        "'KERNEL==\"kvm\", GROUP=\"kvm\", MODE=\"0666\", OPTIONS+=\"static_node=kvm\"'",
+        "|",
+        "sudo",
+        "tee",
+        "/etc/udev/rules.d/99-kvm4all.rules"
+      ],
+      "shell": true,
+      "source": "ci",
+      "declared_in": ".github/workflows/checks.yml:161",
+      "has": "/etc/udev/rules.d/99-kvm4all.rules",
+      "platform": "linux",
+      "what": "Opens /dev/kvm to the CI user so that the emulator is hardware accelerated.",
+      "note": "The next two lines reload the udev rules and trigger the kvm device.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "tests",
       "unit": ":app",
       "interface": "Android app",
@@ -384,8 +413,77 @@
           }
         ]
       },
-      "what": "Runs the :app Espresso instrumented UI test suite on an Android emulator with retry logic.",
-      "in_daodan": "not measured"
+      "what": "Runs the :app Espresso instrumented UI test suite on an Android emulator, up to three attempts, in five combinations of API level and build type.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "echo",
+            "\"org.gradle.parallel=true\"",
+            ">>",
+            "local.properties"
+          ],
+          "declared_in": ".github/workflows/checks.yml:149",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
+            "keytool",
+            "-genkeypair",
+            "-dname",
+            "cn=AntennaPod CI, o=AntennaPod, c=DE",
+            "-alias",
+            "alias",
+            "-keystore",
+            "app/keystore",
+            "-storepass",
+            "[redacted]",
+            "-keypass",
+            "[redacted]",
+            "-keyalg",
+            "RSA",
+            "-keysize",
+            "2048",
+            "-validity",
+            "10000"
+          ],
+          "declared_in": ".github/workflows/checks.yml:152"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./gradlew",
+            "assemblePlayDebugAndroidTest",
+            "-PtestBuildType=debug"
+          ],
+          "declared_in": ".github/workflows/checks.yml:155"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./gradlew",
+            "assemblePlayReleaseAndroidTest",
+            "-PtestBuildType=release"
+          ],
+          "declared_in": ".github/workflows/checks.yml:158"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "echo",
+            "'KERNEL==\"kvm\", GROUP=\"kvm\", MODE=\"0666\", OPTIONS+=\"static_node=kvm\"'",
+            "|",
+            "sudo",
+            "tee",
+            "/etc/udev/rules.d/99-kvm4all.rules"
+          ],
+          "declared_in": ".github/workflows/checks.yml:161",
+          "shell": true
+        }
+      ],
+      "note": "The keystore and the release APK are made only for the release build type, the debug APK only for debug."
     },
     {
       "kind": "tests",
@@ -420,9 +518,12 @@
           }
         ]
       },
-      "what": "Runs Play debug instrumentation for the phone app and unflavored debug instrumentation across eligible modules on the Android emulator.",
+      "what": "Runs the debug instrumentation tests of the flavored and unflavored modules on a connected device. Only :app has tests in src/androidTest.",
       "in_daodan": "not measured",
-      "whole_system": true
+      "whole_system": true,
+      "targets": [
+        ":app"
+      ]
     },
     {
       "kind": "tests",
@@ -460,6 +561,128 @@
       "in_daodan": "not measured"
     },
     {
+      "kind": "tests",
+      "unit": ":app",
+      "interface": "Android app",
+      "surface": "android",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "Android Studio",
+        "type": "Android Instrumented Tests",
+        "action": "run"
+      },
+      "runner": "espresso",
+      "scope": "ui",
+      "source": "project",
+      "from_docs": true,
+      "declared_in": "CONTRIBUTING.md:79",
+      "has": "Create a configuration via `Run → Edit configurations...`",
+      "needs": {
+        "tools": [
+          {
+            "name": "Android Studio",
+            "at": "CONTRIBUTING.md:55"
+          },
+          {
+            "name": "Android device or emulator reachable via adb",
+            "at": "CONTRIBUTING.md:85"
+          }
+        ]
+      },
+      "what": "Runs the instrumented tests of the phone app from Android Studio, with a run configuration the person makes.",
+      "note": "The fields of the configuration are only in a picture that the page links (CONTRIBUTING.md:81-82), outside the checkout.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ":app",
+      "root": ".",
+      "argv": [
+        "$ANDROID_HOME/tools/bin/avdmanager",
+        "create",
+        "avd",
+        "--force",
+        "--name",
+        "AntennaPodScreenshots",
+        "--abi",
+        "google_apis/x86_64",
+        "--package",
+        "system-images;android-30;google_apis;x86_64"
+      ],
+      "shell": true,
+      "source": "project",
+      "declared_in": "scripts/createScreenshots.sh:5",
+      "has": "avdmanager create avd --force --name \"AntennaPodScreenshots\"",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "scripts/createScreenshots.sh:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Android SDK with the android-30 google_apis x86_64 system image",
+            "at": "scripts/createScreenshots.sh:5"
+          },
+          {
+            "name": "Java 8 for the old avdmanager",
+            "at": "scripts/createScreenshots.sh:4"
+          }
+        ]
+      },
+      "what": "Creates the Android 11 virtual device used to take the store screenshots.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ":app",
+      "root": ".",
+      "argv": [
+        "$ANDROID_HOME/emulator/emulator",
+        "-avd",
+        "AntennaPodScreenshots",
+        "-no-snapshot"
+      ],
+      "shell": true,
+      "source": "project",
+      "declared_in": "scripts/createScreenshots.sh:16",
+      "has": "$ANDROID_HOME/emulator/emulator -avd AntennaPodScreenshots",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "$ANDROID_HOME/tools/bin/avdmanager",
+            "create",
+            "avd",
+            "--force",
+            "--name",
+            "AntennaPodScreenshots",
+            "--abi",
+            "google_apis/x86_64",
+            "--package",
+            "system-images;android-30;google_apis;x86_64"
+          ],
+          "declared_in": "scripts/createScreenshots.sh:5",
+          "shell": true
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "scripts/createScreenshots.sh:5"
+          }
+        ]
+      },
+      "what": "Starts the screenshot emulator in the background; the script then waits for sys.boot_completed.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
       "kind": "builds",
       "unit": ":app",
       "root": ".",
@@ -486,6 +709,37 @@
         ]
       },
       "what": "Builds and installs the Play debug APK of the mobile app onto an attached Android device or emulator.",
+      "in_daodan": "not measured",
+      "note": "The script exports a Java 17 home first (scripts/createScreenshots.sh:25), while common.gradle:37 compiles for Java 21."
+    },
+    {
+      "kind": "builds",
+      "unit": ":app",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":app:assembleDebug"
+      ],
+      "source": "project",
+      "from_docs": true,
+      "declared_in": "AGENTS.md:16",
+      "has": "./gradlew :app:assembleDebug",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "scripts/createScreenshots.sh:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "JDK 21 and Android SDK 36",
+            "at": "common.gradle:37"
+          }
+        ]
+      },
+      "what": "Compiles the debug APKs of the phone app for both flavors, free and play.",
+      "grade": "dichiarato",
       "in_daodan": "not measured"
     },
     {
@@ -510,6 +764,17 @@
         {
           "root": ".",
           "argv": [
+            "$ANDROID_HOME/emulator/emulator",
+            "-avd",
+            "AntennaPodScreenshots",
+            "-no-snapshot"
+          ],
+          "declared_in": "scripts/createScreenshots.sh:16",
+          "shell": true
+        },
+        {
+          "root": ".",
+          "argv": [
             "./gradlew",
             ":app:installPlayDebug"
           ],
@@ -525,6 +790,119 @@
         ]
       },
       "what": "Launches the AntennaPod debug Android app MainActivity on a connected device or emulator.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ":app",
+      "interface": "Android app",
+      "surface": "android",
+      "root": ".",
+      "argv": [
+        "adb",
+        "shell",
+        "monkey",
+        "-p",
+        "de.danoeh.antennapod.debug",
+        "1"
+      ],
+      "source": "project",
+      "from_docs": true,
+      "declared_in": "AGENTS.md:28",
+      "has": "adb shell monkey -p de.danoeh.antennapod.debug 1",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./gradlew",
+            "--console=plain",
+            ":app:installPlayDebug"
+          ],
+          "declared_in": "AGENTS.md:28"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "scripts/createScreenshots.sh:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Android device or emulator reachable via adb",
+            "at": "AGENTS.md:30"
+          }
+        ]
+      },
+      "what": "Installs the Play debug app and opens its launcher activity with one monkey event; the documented way to run the application.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ":app",
+      "interface": "Android app",
+      "surface": "android",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "Android Studio",
+        "type": "Android App",
+        "action": "run"
+      },
+      "source": "project",
+      "from_docs": true,
+      "declared_in": "CONTRIBUTING.md:66",
+      "has": "Press the Play button",
+      "needs": {
+        "tools": [
+          {
+            "name": "Android Studio",
+            "at": "CONTRIBUTING.md:55"
+          }
+        ]
+      },
+      "what": "Builds, installs and starts the phone app from Android Studio with its Play button, after the project is imported and synchronized.",
+      "note": "No run configuration is committed: Android Studio makes one for each application module at the import, and the document does not say which one or which build variant to pick.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ":app",
+      "root": ".",
+      "argv": [
+        "adb",
+        "push",
+        "ScreenshotsDatabaseExport.db",
+        "/data/data/de.danoeh.antennapod.debug/databases/Antennapod.db"
+      ],
+      "source": "project",
+      "declared_in": "scripts/createScreenshots.sh:43",
+      "has": "adb push ScreenshotsDatabaseExport.db",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "wget",
+            "https://github.com/AntennaPod/Branding/raw/master/Screenshots/ScreenshotsDatabaseExport.db",
+            "-O",
+            "ScreenshotsDatabaseExport.db"
+          ],
+          "declared_in": "scripts/createScreenshots.sh:37"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Emulator with adb running as root",
+            "at": "scripts/createScreenshots.sh:26"
+          }
+        ]
+      },
+      "what": "Seeds the installed debug app with the sample database of the Branding repository before each screenshot.",
+      "grade": "dichiarato",
       "in_daodan": "not measured"
     },
     {
@@ -612,7 +990,7 @@
         "app/build.gradle:31",
         "scripts/createScreenshots.sh:30"
       ],
-      "why": "Android debug builds support starting the activity waiting for a JDWP debugger via am start -D so Android Studio or jdb can attach over adb.",
+      "why": "The tree holds no launch configuration (.idea has only the code style and an icon; there is no .run, .vscode or JDWP option) and no document gives a debug command. CONTRIBUTING.md:61-66 imports the project in Android Studio and presses Play, without a word on debugging. Android debug builds support starting the activity waiting for a JDWP debugger via am start -D so Android Studio or jdb can attach over adb.",
       "what": "Starts the AntennaPod debug app paused for JDWP debugger attachment.",
       "in_daodan": "not measured"
     },
@@ -637,7 +1015,7 @@
         "app-wearos/build.gradle:33",
         "app-wearos/src/main/AndroidManifest.xml:23"
       ],
-      "why": "Wear OS debug builds support JDWP attachment via am start -D on a connected Wear OS device or emulator.",
+      "why": "The tree holds no launch configuration (.idea has only the code style and an icon; there is no .run, .vscode or JDWP option) and no document gives a debug command. Wear OS debug builds support JDWP attachment via am start -D on a connected Wear OS device or emulator.",
       "what": "Starts the Wear OS companion debug app paused for JDWP debugger attachment.",
       "in_daodan": "not measured"
     },
@@ -668,10 +1046,47 @@
           }
         ]
       },
-      "what": "Runs the Play debug unit test task across eligible Gradle projects.",
+      "what": "Runs the unit tests of the Play debug variant in every module that has the play flavor.",
       "in_daodan": "not measured",
       "whole_system": true,
-      "runner": "junit"
+      "runner": "junit",
+      "from_docs": true,
+      "note": "The document says \"all projects\", but the seven unflavored modules with tests (:model, :net:sync:gpoddernet, :net:sync:wear-interface, :parser:feed, :parser:media, :parser:transcript, :ui:common) have no such task: theirs is testDebugUnitTest, which CI adds."
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "--console=plain",
+        ":<module>:test"
+      ],
+      "runner": "junit",
+      "scope": "unit",
+      "source": "project",
+      "from_docs": true,
+      "declared_in": "AGENTS.md:32",
+      "has": "use the task `:test` of the relevant module",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "scripts/createScreenshots.sh:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "JDK 21 and Android SDK 36",
+            "at": "common.gradle:37"
+          }
+        ]
+      },
+      "what": "Runs the unit tests of one module in all its variants; the documented way to test a change.",
+      "whole_system": true,
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "note": "<module> stands for the Gradle path of the changed module, such as :parser:feed. The document forbids filtering the output."
     },
     {
       "kind": "tests",
@@ -687,7 +1102,7 @@
       "grade": "dichiarato",
       "declared_in": "CONTRIBUTING.md:74",
       "has": "./gradlew :app:testPlayDebugUnitTest",
-      "evidence": "app/src/test/java/de/danoeh/antennapod/ui/cleaner/PlainTextLinksConverterTest.java:12",
+      "evidence": "app/src/test/java/de/danoeh/antennapod/ui/cleaner/ShownotesCleanerTest.java:24",
       "needs": {
         "env": [
           {
@@ -703,7 +1118,9 @@
         ]
       },
       "what": "Runs the Gradle unit test suite for :app.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "from_docs": true,
+      "note": "AGENTS.md:32 asks for the :test task of the changed module instead, listed apart."
     },
     {
       "kind": "tests",
@@ -751,7 +1168,7 @@
       "grade": "dichiarato",
       "declared_in": "net/common/build.gradle:2",
       "has": "alias(libs.plugins.android.library)",
-      "evidence": "net/common/src/test/java/de/danoeh/antennapod/net/common/UriUtilTest.java:13",
+      "evidence": "net/common/src/test/java/de/danoeh/antennapod/net/common/UrlCheckerTest.java:17",
       "needs": {
         "env": [
           {
@@ -815,7 +1232,7 @@
       "grade": "dichiarato",
       "declared_in": "net/download/service/build.gradle:2",
       "has": "alias(libs.plugins.android.library)",
-      "evidence": "net/download/service/src/test/java/de/danoeh/antennapod/net/download/service/episode/autodownload/APCleanupAlgorithmTest.java:12",
+      "evidence": "net/download/service/src/test/java/de/danoeh/antennapod/net/download/service/feed/local/LocalFeedUpdaterTest.java:55",
       "needs": {
         "env": [
           {
@@ -1230,7 +1647,21 @@
       "has": "include ':event'",
       "what": "Assembles the Android library; it has no tests and no start.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "scripts/createScreenshots.sh:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "JDK 21 and Android SDK 36",
+            "at": "common.gradle:37"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1245,7 +1676,21 @@
       "has": "include ':system'",
       "what": "Assembles the Android library; it has no tests and no start.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "scripts/createScreenshots.sh:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "JDK 21 and Android SDK 36",
+            "at": "common.gradle:37"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1260,7 +1705,21 @@
       "has": "include ':net:discovery'",
       "what": "Assembles the Android library; it has no tests and no start.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "scripts/createScreenshots.sh:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "JDK 21 and Android SDK 36",
+            "at": "common.gradle:37"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1275,7 +1734,21 @@
       "has": "include ':net:ssl'",
       "what": "Assembles the Android library; it has no tests and no start.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "scripts/createScreenshots.sh:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "JDK 21 and Android SDK 36",
+            "at": "common.gradle:37"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1290,7 +1763,21 @@
       "has": "include ':net:sync:service-interface'",
       "what": "Assembles the Android library; it has no tests and no start.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "scripts/createScreenshots.sh:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "JDK 21 and Android SDK 36",
+            "at": "common.gradle:37"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1305,7 +1792,21 @@
       "has": "include ':playback:cast'",
       "what": "Assembles the Android library; it has no tests and no start.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "scripts/createScreenshots.sh:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "JDK 21 and Android SDK 36",
+            "at": "common.gradle:37"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1320,7 +1821,21 @@
       "has": "include ':storage:database-maintenance-service'",
       "what": "Assembles the Android library; it has no tests and no start.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "scripts/createScreenshots.sh:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "JDK 21 and Android SDK 36",
+            "at": "common.gradle:37"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1335,7 +1850,21 @@
       "has": "include ':storage:preferences'",
       "what": "Assembles the Android library; it has no tests and no start.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "scripts/createScreenshots.sh:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "JDK 21 and Android SDK 36",
+            "at": "common.gradle:37"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1350,7 +1879,21 @@
       "has": "include ':ui:app-start-intent'",
       "what": "Assembles the Android library; it has no tests and no start.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "scripts/createScreenshots.sh:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "JDK 21 and Android SDK 36",
+            "at": "common.gradle:37"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1365,7 +1908,21 @@
       "has": "include ':ui:discovery'",
       "what": "Assembles the Android library; it has no tests and no start.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "scripts/createScreenshots.sh:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "JDK 21 and Android SDK 36",
+            "at": "common.gradle:37"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1380,7 +1937,21 @@
       "has": "include ':ui:echo'",
       "what": "Assembles the Android library; it has no tests and no start.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "scripts/createScreenshots.sh:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "JDK 21 and Android SDK 36",
+            "at": "common.gradle:37"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1395,7 +1966,21 @@
       "has": "include ':ui:episodes'",
       "what": "Assembles the Android library; it has no tests and no start.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "scripts/createScreenshots.sh:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "JDK 21 and Android SDK 36",
+            "at": "common.gradle:37"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1410,7 +1995,50 @@
       "has": "include ':ui:glide'",
       "what": "Assembles the Android library; it has no tests and no start.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "scripts/createScreenshots.sh:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "JDK 21 and Android SDK 36",
+            "at": "common.gradle:37"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "builds",
+      "unit": ":ui:i18n",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":ui:i18n:assemble"
+      ],
+      "source": "convention",
+      "declared_in": "settings.gradle:56",
+      "has": "include ':ui:i18n'",
+      "what": "Assembles the Android library of translated strings; it has no code, no tests and no start.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "scripts/createScreenshots.sh:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "JDK 21 and Android SDK 36",
+            "at": "common.gradle:37"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1425,7 +2053,21 @@
       "has": "include ':ui:notifications'",
       "what": "Assembles the Android library; it has no tests and no start.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "scripts/createScreenshots.sh:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "JDK 21 and Android SDK 36",
+            "at": "common.gradle:37"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1440,7 +2082,21 @@
       "has": "include ':ui:preferences'",
       "what": "Assembles the Android library; it has no tests and no start.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "scripts/createScreenshots.sh:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "JDK 21 and Android SDK 36",
+            "at": "common.gradle:37"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1455,7 +2111,21 @@
       "has": "include ':ui:statistics'",
       "what": "Assembles the Android library; it has no tests and no start.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "scripts/createScreenshots.sh:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "JDK 21 and Android SDK 36",
+            "at": "common.gradle:37"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1470,7 +2140,21 @@
       "has": "include ':ui:widget'",
       "what": "Assembles the Android library; it has no tests and no start.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "scripts/createScreenshots.sh:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "JDK 21 and Android SDK 36",
+            "at": "common.gradle:37"
+          }
+        ]
+      }
     },
     {
       "kind": "builds",
@@ -1485,7 +2169,21 @@
       "has": "include ':ui:transcript'",
       "what": "Assembles the Android library; it has no tests and no start.",
       "grade": "dichiarato",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "needs": {
+        "env": [
+          {
+            "name": "ANDROID_HOME",
+            "at": "scripts/createScreenshots.sh:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "JDK 21 and Android SDK 36",
+            "at": "common.gradle:37"
+          }
+        ]
+      }
     },
     {
       "kind": "prepares",
@@ -1527,6 +2225,72 @@
       "what": "Creates the temporary signing store for the release instrumentation tests.",
       "in_daodan": "not measured",
       "note": "Signing passwords are redacted. CI passes literals to keytool, independent of the Gradle properties."
+    },
+    {
+      "kind": "prepares",
+      "unit": ":",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "requests"
+      ],
+      "source": "ci",
+      "declared_in": ".github/workflows/create-changelog.yml:31",
+      "has": "pip install requests",
+      "needs": {
+        "tools": [
+          {
+            "name": "Python 3",
+            "at": ".github/workflows/create-changelog.yml:28"
+          }
+        ]
+      },
+      "what": "Installs the HTTP library of scripts/getChangelog.py before the changelog workflow runs it.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "deploys",
+      "unit": ":app",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "gradle",
+        "type": "com.github.triplet.play",
+        "conditional": true
+      },
+      "source": "project",
+      "declared_in": "app/build.gradle:146",
+      "has": "apply plugin: 'com.github.triplet.play'",
+      "needs": {
+        "env": [
+          {
+            "name": "antennaPodPlayPublisherCredentials",
+            "at": "app/build.gradle:145"
+          },
+          {
+            "name": "releaseStoreFile",
+            "at": "app/build.gradle:23"
+          },
+          {
+            "name": "releaseStorePassword",
+            "at": "app/build.gradle:24"
+          },
+          {
+            "name": "releaseKeyAlias",
+            "at": "app/build.gradle:25"
+          },
+          {
+            "name": "releaseKeyPassword",
+            "at": "app/build.gradle:26"
+          }
+        ]
+      },
+      "what": "Publishes the signed phone app to the beta track of Google Play as a staged rollout to 1 percent of the users.",
+      "note": "The Gradle Play Publisher plugin (gradle/libs.versions.toml:91) is applied only when the property antennaPodPlayPublisherCredentials is given, then adds its own publishing tasks. No workflow, script or document names the task the maintainers run; :app-wearos has no such configuration.",
+      "grade": "dichiarato",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
@@ -1538,6 +2302,7 @@
         ":app-wearos"
       ],
       "used_for": [
+        "prepares",
         "builds",
         "tests",
         "starts"
@@ -1547,10 +2312,10 @@
         "scripts/createScreenshots.sh:16",
         "scripts/createScreenshots.sh:125"
       ],
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Path to the Android SDK installation required by Android Gradle Plugin 9.0.1 and emulator scripts."
+      "what": "Android SDK folder. The Android Gradle Plugin takes it from here or from sdk.dir of the untracked local.properties (.gitignore:11), one of the two; scripts/createScreenshots.sh has no alternative to it."
     },
     {
       "name": "JAVA_HOME",
@@ -1603,7 +2368,7 @@
           "how": "reference"
         }
       ],
-      "what": "JDK installation directory (project requires JDK 21 in common.gradle and CI)."
+      "what": "JDK installation directory. The project compiles for Java 21 (common.gradle:37) and CI installs 21; scripts/createScreenshots.sh exports a Java 8 home for avdmanager and a Java 17 home for the build."
     },
     {
       "name": "GITHUB_API_TOKEN",
@@ -1615,7 +2380,7 @@
         "release"
       ],
       "read_in": "scripts/getChangelog.py:16",
-      "required": true,
+      "required": false,
       "default_in": null,
       "set_in": [
         {
@@ -1624,7 +2389,7 @@
           "how": "secret"
         }
       ],
-      "what": "GitHub token used by scripts/getChangelog.py to query pull requests for release notes."
+      "what": "GitHub token of scripts/getChangelog.py for the GraphQL queries. When it is not set the script asks for it on the terminal (scripts/getChangelog.py:49)."
     },
     {
       "name": "OWNER",
@@ -1687,7 +2452,7 @@
           "how": "variable"
         }
       ],
-      "what": "Base Git tag or ref for changelog generation."
+      "what": "Base tag or ref of the changelog. When it is empty the script asks for it on standard input and falls back to the latest GitHub release."
     },
     {
       "name": "HEAD",
@@ -1708,7 +2473,7 @@
           "how": "variable"
         }
       ],
-      "what": "Head Git tag or ref for changelog generation."
+      "what": "Head tag or ref of the changelog. When it is empty the script asks for it on standard input and falls back to master."
     },
     {
       "name": "NEED_REVIEW_REPLY_LABEL",
@@ -1728,7 +2493,9 @@
     {
       "name": "ANTENNAPOD_BOT_PAT",
       "secret": true,
-      "units": [],
+      "units": [
+        ":"
+      ],
       "used_for": [
         "release"
       ],
@@ -1810,7 +2577,7 @@
           "how": "secret"
         }
       ],
-      "what": "Personal access token used by GitHub Actions triage, milestone, and PR-convention workflows."
+      "what": "Personal access token of the bot, used by seven GitHub Actions workflows that label, comment on, close and assign milestones to issues and pull requests."
     },
     {
       "name": "JAVA_OPTS",
@@ -1944,17 +2711,209 @@
       "used_for": [
         "release"
       ],
-      "read_in": "scripts/getChangelog.py:436",
+      "read_in": [
+        "scripts/getChangelog.py:436",
+        ".github/workflows/assign-milestone.yml:33"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
-      "what": "Output file for the changelog workflow step."
+      "what": "Output file of a workflow step, set by the GitHub Actions runner: the changelog name and the milestone name."
+    },
+    {
+      "name": "releaseStoreFile",
+      "secret": false,
+      "units": [
+        ":app",
+        ":app-wearos"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "app/build.gradle:23",
+        "app-wearos/build.gradle:25"
+      ],
+      "required": false,
+      "feature": "release signing",
+      "default_in": [
+        "app/build.gradle:23",
+        "app-wearos/build.gradle:25"
+      ],
+      "set_in": [],
+      "what": "Gradle project property (-P, not a process variable): path of the signing keystore, by default the file keystore of the module, which CI generates."
+    },
+    {
+      "name": "releaseStorePassword",
+      "secret": true,
+      "units": [
+        ":app",
+        ":app-wearos"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "app/build.gradle:24",
+        "app-wearos/build.gradle:26"
+      ],
+      "required": false,
+      "feature": "release signing",
+      "default_in": [
+        "app/build.gradle:24",
+        "app-wearos/build.gradle:26"
+      ],
+      "set_in": [],
+      "what": "Gradle project property (-P, not a process variable): password of the signing keystore; the default is the dummy one CI also uses."
+    },
+    {
+      "name": "releaseKeyAlias",
+      "secret": false,
+      "units": [
+        ":app",
+        ":app-wearos"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "app/build.gradle:25",
+        "app-wearos/build.gradle:27"
+      ],
+      "required": false,
+      "feature": "release signing",
+      "default_in": [
+        "app/build.gradle:25",
+        "app-wearos/build.gradle:27"
+      ],
+      "set_in": [],
+      "what": "Gradle project property (-P, not a process variable): alias of the signing key."
+    },
+    {
+      "name": "releaseKeyPassword",
+      "secret": true,
+      "units": [
+        ":app",
+        ":app-wearos"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "app/build.gradle:26",
+        "app-wearos/build.gradle:28"
+      ],
+      "required": false,
+      "feature": "release signing",
+      "default_in": [
+        "app/build.gradle:26",
+        "app-wearos/build.gradle:28"
+      ],
+      "set_in": [],
+      "what": "Gradle project property (-P, not a process variable): password of the signing key; the default is the dummy one CI also uses."
+    },
+    {
+      "name": "antennaPodPlayPublisherCredentials",
+      "secret": false,
+      "units": [
+        ":app"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        "app/build.gradle:145",
+        "app/build.gradle:152"
+      ],
+      "required": false,
+      "feature": "Google Play publication",
+      "default_in": null,
+      "set_in": [],
+      "what": "Gradle project property (-P, not a process variable): path of the Google service account file; its presence applies the Play publishing plugin."
+    },
+    {
+      "name": "podcastindexApiKey",
+      "secret": true,
+      "units": [
+        ":net:discovery"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": [
+        "net/discovery/build.gradle:11",
+        "net/discovery/build.gradle:12"
+      ],
+      "required": false,
+      "feature": "Podcast Index search with an own key",
+      "default_in": "net/discovery/build.gradle:15",
+      "set_in": [],
+      "what": "Gradle project property (-P, not a process variable): Podcast Index API key compiled into BuildConfig; without it the literal of the source is used."
+    },
+    {
+      "name": "podcastindexApiSecret",
+      "secret": true,
+      "units": [
+        ":net:discovery"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "net/discovery/build.gradle:13",
+      "required": false,
+      "feature": "Podcast Index search with an own key",
+      "default_in": "net/discovery/build.gradle:16",
+      "set_in": [],
+      "what": "Gradle project property (-P, not a process variable): Podcast Index API secret. The build file tests only podcastindexApiKey: when that is given this one must be given too."
+    },
+    {
+      "name": "testBuildType",
+      "secret": false,
+      "units": [
+        ":app"
+      ],
+      "used_for": [
+        "builds",
+        "tests"
+      ],
+      "read_in": "app/build.gradle:44",
+      "required": false,
+      "default_in": "app/build.gradle:44",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/checks.yml:155",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/checks.yml:158",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": ".github/workflows/runEmulatorTests.sh:10",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": ".github/workflows/runEmulatorTests.sh:12",
+          "how": "literal"
+        }
+      ],
+      "what": "Gradle project property (-P, not a process variable): build type the instrumentation tests run against, debug or release."
     }
   ],
   "logins": [
     {
       "interface": "Settings and synchronization screen",
-      "unit": null,
+      "unit": ":ui:preferences",
       "external": "gPodder.net",
       "method": "basic",
       "at": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/GpodderAuthenticationFragment.java:152",
@@ -1973,7 +2932,7 @@
     },
     {
       "interface": "Settings and synchronization screen",
-      "unit": null,
+      "unit": ":ui:preferences",
       "external": "Nextcloud GPodder Sync",
       "method": "external provider",
       "at": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/synchronization/NextcloudAuthenticationFragment.java:46",
@@ -1992,35 +2951,146 @@
     },
     {
       "interface": "Podcast search and discovery screen",
-      "unit": null,
+      "unit": ":app",
       "external": "Podcast RSS and media servers",
       "method": "basic",
       "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/onlinefeedview/OnlineFeedViewActivity.java:503",
       "has": "class FeedViewAuthenticationDialog extends AuthenticationDialog",
-      "checked_at": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java:104",
+      "checked_at": "net/common/src/main/java/de/danoeh/antennapod/net/common/BasicAuthorizationInterceptor.java:69",
       "account": {
         "from": "external",
         "env": [],
         "at": null
       },
       "needed_for": [
+        "Private podcast sign-in"
+      ],
+      "what": "Optional HTTP Basic credentials of a password-protected feed, asked when its server answers 401 to the subscription and editable in the feed settings. Feed refresh, episode download and streaming send them again."
+    },
+    {
+      "interface": "Settings and synchronization screen",
+      "unit": ":ui:preferences",
+      "method": "form",
+      "at": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/ParentalControlDialog.java:42",
+      "has": "UserPreferences.verifyParentalControlPassword(entered)",
+      "checked_at": "storage/preferences/src/main/java/de/danoeh/antennapod/storage/preferences/UserPreferences.java:192",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "app/src/main/java/de/danoeh/antennapod/ui/screen/preferences/ParentalControlPreferencesFragment.java:80"
+      },
+      "needed_for": [
+        "Parental control",
+        "Podcast search and subscription",
+        "OPML import and export"
+      ],
+      "what": "Optional numeric parental control password, local to the device: once set it is asked to open its settings and, by default, to subscribe to a podcast or import an OPML file."
+    },
+    {
+      "interface": "Settings and synchronization screen",
+      "unit": ":ui:preferences",
+      "method": "basic",
+      "at": "ui/preferences/src/main/java/de/danoeh/antennapod/ui/preferences/screen/ProxyDialog.java:151",
+      "has": "new ProxyConfig(typeEnum, host, portValue, username, password)",
+      "checked_at": "net/common/src/main/java/de/danoeh/antennapod/net/common/AntennapodHttpClient.java:91",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": null
+      },
+      "needed_for": [
+        "Proxy and download settings change"
+      ],
+      "what": "Optional user name and password of the network proxy, sent as Proxy-Authorization by the shared HTTP client."
+    },
+    {
+      "interface": "Podcast search and discovery screen",
+      "unit": ":net:discovery",
+      "external": "PodcastIndex",
+      "method": "api key",
+      "at": "net/discovery/src/main/java/de/danoeh/antennapod/net/discovery/PodcastIndexPodcastSearcher.java:105",
+      "has": ".addHeader(\"X-Auth-Key\"",
+      "account": {
+        "from": "external",
+        "env": [
+          "podcastindexApiKey",
+          "podcastindexApiSecret"
+        ],
+        "at": "net/discovery/build.gradle:15"
+      },
+      "needed_for": [
         "Podcast search and subscription"
       ],
-      "what": "Optional HTTP Basic credentials dialog prompted when subscribing to password-protected private podcast RSS feeds."
+      "what": "The app signs each search with its own key and a SHA-1 of key, secret and time, both compiled into the build."
+    },
+    {
+      "interface": null,
+      "unit": ":",
+      "external": "GitHub",
+      "method": "token",
+      "at": "scripts/getChangelog.py:35",
+      "has": "\"Authorization\": \"Bearer \"",
+      "account": {
+        "from": "external",
+        "env": [
+          "GITHUB_API_TOKEN"
+        ],
+        "at": null
+      },
+      "needed_for": [
+        "Release changelog generation"
+      ],
+      "what": "The changelog script sends a GitHub token, from the environment or typed at the prompt; the workflow gives it the token of the job."
+    },
+    {
+      "interface": null,
+      "unit": ":",
+      "external": "GitHub",
+      "method": "token",
+      "at": ".github/workflows/issue-opened.yml:14",
+      "has": "github-token: ${{ secrets.ANTENNAPOD_BOT_PAT }}",
+      "account": {
+        "from": "external",
+        "env": [
+          "ANTENNAPOD_BOT_PAT"
+        ],
+        "at": null
+      },
+      "needed_for": [
+        "Issue triage",
+        "Closed issue cleanup",
+        "Pull request convention check",
+        "Milestone assignment after merge",
+        "Silent issue closing"
+      ],
+      "what": "The issue and pull request workflows act on GitHub as the project's bot, with its personal access token in place of the token of the job."
+    },
+    {
+      "interface": null,
+      "unit": ":app",
+      "external": "Google Play",
+      "method": "token",
+      "at": "app/build.gradle:152",
+      "has": "serviceAccountCredentials.set(file(antennaPodPlayPublisherCredentials))",
+      "account": {
+        "from": "external",
+        "env": [
+          "antennaPodPlayPublisherCredentials"
+        ],
+        "at": null
+      },
+      "needed_for": [
+        "Google Play publication"
+      ],
+      "what": "The Play publishing plugin signs in with a Google service account; the property gives the path of its credentials file, which is not in the repository."
     }
   ],
   "gaps": [
     {
-      "class": "no_ui_tests",
-      "unit": ":app-wearos",
-      "what": "Wear OS companion app has no UI or instrumented tests",
-      "why": "app-wearos/src has only src/main and no src/androidTest or Compose UI test suite."
-    },
-    {
       "class": "other_kind",
       "unit": ":",
-      "what": "Static analysis, formatting, diagram, translation, and changelog commands",
-      "why": "Declared outside the five command kinds: ./gradlew checkstyle lint (.github/workflows/checks.yml:46), android-xml-formatter.jar (.github/workflows/checks.yml:43), ktlintCheck (app-wearos/build.gradle:55), python scripts/getChangelog.py (.github/workflows/create-changelog.yml:41), python scripts/createContributors.py, scripts/generateModuleDiagram.sh, scripts/generateTranslationThreshold.sh, and conditional Google Play publishing via com.github.triplet.play (app/build.gradle:146)."
+      "what": "Static analysis, formatting, diagram, contributors, translation, screenshot, changelog and repository automation",
+      "why": "Commands with no kind of their own: ./gradlew checkstyle lint (.github/workflows/checks.yml:46, AGENTS.md:34; with spotbugsPlayDebug spotbugsDebug at CONTRIBUTING.md:45), android-xml-formatter.jar (.github/workflows/checks.yml:43), ktlintCheck (app-wearos/build.gradle:55), the wrapper validation action (.github/workflows/checks.yml:16), errorPrinter.py (.github/workflows/checks.yml:50), the removal of unused packages from the runner (.github/workflows/checks.yml:132), python scripts/getChangelog.py (.github/workflows/create-changelog.yml:41), scripts/createContributors.py (it needs pycountry and requests, which nothing installs), scripts/createScreenshots.sh as a whole, scripts/generateModuleDiagram.sh, scripts/generateTranslationThreshold.sh, and the adb commands that read the screen or the log (AGENTS.md:29-31). Seven more workflows only label, comment on or close issues and pull requests."
     },
     {
       "class": "secret_in_source",
@@ -2031,8 +3101,8 @@
     {
       "class": "external_account_required",
       "unit": ":net:sync:gpoddernet",
-      "what": "External accounts required for sync, private feeds, and Play Store publishing",
-      "why": "gPodder.net, Nextcloud GPodder Sync, and password-protected RSS feeds require external user credentials; Google Play publishing requires a service account credentials file passed via -PantennaPodPlayPublisherCredentials."
+      "what": "External accounts required for synchronization and private feeds",
+      "why": "gPodder.net, Nextcloud GPodder Sync and password-protected feeds need credentials of the user; the repository holds no test account for them. The instrumentation tests use a local HTTP server (app/src/androidTest/java/de/test/antennapod/util/service/download/HTTPBin.java:50)."
     },
     {
       "class": "not_established",
@@ -2043,8 +3113,20 @@
     {
       "class": "no_tests",
       "unit": ":app-wearos",
-      "what": "The Wear OS app has no tests.",
-      "why": "No src/test or src/androidTest folder under app-wearos; its sources are only in app-wearos/src/main."
+      "what": "The Wear OS app has no unit, UI or instrumented tests.",
+      "why": "No src/test or src/androidTest folder under app-wearos; its sources are only in app-wearos/src/main. The testImplementation of JUnit at app-wearos/build.gradle:79 has no test to serve."
+    },
+    {
+      "what": "The documented command of the integration tests names a missing script.",
+      "why": "CONTRIBUTING.md:86 says sh .github/workflows/runTests.sh, which is not in the tree at this commit. The script CI runs is .github/workflows/runEmulatorTests.sh (.github/workflows/checks.yml:174), listed here.",
+      "class": "not_established",
+      "unit": ":app"
+    },
+    {
+      "what": "The commands that publish the releases",
+      "why": "No workflow, script or document builds the published app or uploads it to Google Play, F-Droid or GitHub Releases: only app/build.gradle:145-153 configures Google Play. The store texts are in the separate StoreMetadata repository (.gitmodules:3) and the F-Droid recipe is not mentioned beyond a link (README.md:17).",
+      "class": "outside_repository",
+      "unit": ":app"
     }
   ]
 }
