@@ -401,7 +401,13 @@ def _check_nodes(manifest: Path, links: dict, records: list[dict], headers: dict
 
 def _owns(item: dict, endpoint: str) -> bool:
     if endpoint.startswith("store:"):
-        return endpoint in item["others"]
+        if endpoint in item["others"]:
+            return True
+        if endpoint.startswith("store:memory/"):
+            memory_key = endpoint.removeprefix("store:memory/")
+            return any(memory_key == f"{p}/{s}" or memory_key.startswith(f"{p}/{s}.")
+                       for p, s in item["symbols"])
+        return False
     if endpoint.startswith("module:"):
         return "module:" + modules.slug(endpoint[7:]) in item["others"]
     path, _, symbol = endpoint.partition("::")
@@ -529,12 +535,14 @@ def _effect_store_proved(effect_id: str, record: dict, arrows: list[dict], items
     if item["report"].get("unlinked"):
         return False
     node_rec = item["record"]
-    stores = {m[6:] for m in node_rec["members"] if m.startswith("store:")}
-    if not stores:
-        return not (node_rec["position"] == "internal" and node_rec["type"] in ("entità", "database"))
     proved_via = {v for raw, res in zip(record["arrows"], arrows)
                   if res["status"] == "proved" and raw["from"] not in inputs and effect_id in (raw["from"], raw["to"])
                   for v in res.get("via", ())}
+    stores = {m[6:] for m in node_rec["members"] if m.startswith("store:")}
+    stores |= {v for v in proved_via if v.startswith("memory/")
+               and any(v == f"memory/{p}/{s}" or v.startswith(f"memory/{p}/{s}.") for p, s in item["symbols"])}
+    if not stores:
+        return not (node_rec["position"] == "internal" and node_rec["type"] in ("entità", "database"))
     return bool(stores & proved_via)
 
 

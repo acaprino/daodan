@@ -255,10 +255,65 @@ def _store_answer(rows, target_kinds: dict, *, complete: bool = True) -> dict | 
     named = {(row.get("payload") or {}).get("binding_id") for row in values}  # the value's declaration, when one
     if len(named) == 1 and None not in named:
         answer["binding_id"] = named.pop()
+    if len(values) == len(sure):
+        declared = {(row.get("payload") or {}).get("value_id") or (row.get("payload") or {}).get("binding_id")
+                    for row in values}
+        if len(declared) == 1 and None not in declared:
+            answer["value_id"] = declared.pop()
+        else:
+            symbols = {row.get("symbol") for row in values}
+            if len(symbols) == 1 and None not in symbols:
+                answer["value_symbol"] = next(iter(symbols))
     kinds = {(row.get("payload") or {}).get("detail") for row in values}  # what the value is: a parameter, a variable
     if len(values) == len(sure) and len(kinds) == 1 and None not in kinds:
         answer["detail"] = next(iter(kinds))
     return answer
+
+
+def _value_symbol_lookup(sem_db):
+    """Lazy resolver mapping a non-local SCIP `project-value` symbol to its unique snapshot declaration ID."""
+    from pathlib import PurePosixPath
+    from daodan.core import code_graph
+
+    by_file_qname: dict[tuple[str, str], list[str]] = defaultdict(list)
+    by_qname: dict[str, list[tuple[str, str]]] = defaultdict(list)
+    scopes: dict[str, dict[str, dict]] = defaultdict(dict)
+    for file_rel, sid, blob in sem_db.execute("SELECT file, id, payload FROM sem_scopes"):
+        scopes[file_rel][sid] = _unpack(blob) or {}
+    for ident, file_rel, name, blob in sem_db.execute(
+            "SELECT id, file, name, payload FROM sem_declarations WHERE kind IN ('binding','property')"):
+        payload = _unpack(blob) or {}
+        cur = scopes[file_rel].get(str(payload.get("scope") or ""))
+        while cur is not None and cur.get("kind") not in ("function", "parameters"):
+            parent = cur.get("parent")
+            cur = scopes[file_rel].get(parent) if parent is not None else None
+        if cur is None:
+            qname = str(payload.get("qualified_name") or name)
+            by_file_qname[(file_rel, qname)].append(ident)
+            by_qname[qname].append((file_rel, ident))
+
+    def resolve(symbol: str, detail: str, file_rel: str) -> str | None:
+        if not code_graph.non_local_value_symbol(symbol, detail):
+            return None
+        parts = code_graph.split_symbol(code_graph._global(symbol))
+        chain = code_graph.descriptors(parts[4]) if parts else []
+        qname = ".".join(name for name, kind in chain if kind in ("type", "term"))
+        if not qname:
+            return None
+        if local := by_file_qname.get((file_rel, qname)):
+            return local[0]
+        candidates = by_qname.get(qname) or ()
+        if len(candidates) == 1:
+            return candidates[0][1]
+        ns = "/".join(name.replace(".", "/") for name, kind in chain if kind == "namespace")
+        if ns:
+            matched = [ident for rel, ident in candidates
+                       if PurePosixPath(rel).with_suffix("").as_posix().endswith(ns)]
+            if len(matched) == 1:
+                return matched[0]
+        return None
+
+    return resolve
 
 
 def load_edge_view(
@@ -294,6 +349,7 @@ def load_edge_view(
 
         sem_db = stack.enter_context(semantic_store.semantic_reader(store))
         target_kinds = _build_target_kinds(store, sem_db)
+        resolve_value_symbol = None
         edge_path = Path(engine_store) if engine_store is not None else resolve_edges.default_edge_store(store.path)
         gaps: list[str] = []
         engine_edges: list[dict] = []
@@ -473,6 +529,13 @@ def load_edge_view(
                                   confidence=None, provenance=[], target_kind=None, reason=answer["reason"])
                     if answer.get("binding_id"):
                         record["binding_id"] = answer["binding_id"]
+                    value_id = answer.get("value_id")
+                    if kind == "read" and not value_id and not answer.get("binding_id") and answer.get("value_symbol"):
+                        if resolve_value_symbol is None:
+                            resolve_value_symbol = _value_symbol_lookup(sem_db)
+                        value_id = resolve_value_symbol(answer["value_symbol"], answer.get("detail", ""), file_rel)
+                    if kind == "read" and value_id and value_id != answer.get("binding_id"):
+                        record["value_id"] = value_id
                     if answer.get("external"):
                         record["external"] = answer["external"]
                     if answer.get("external_symbols"):

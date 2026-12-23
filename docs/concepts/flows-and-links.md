@@ -168,16 +168,23 @@ each emitter to each listener of the same name on the other side of the bridge.
 ### How a link is assembled from two ends
 
 1. **The offering end.** Routes come from step 6's record (service `*`) and from `offre` rules. A store's writers come
-   from `scrive` rules.
+   from `scrive` rules and from deduced shared in-memory containers (`daodan/core/memory_stores.py`).
 2. **The asking end.** The call-resolution engine resolves a call down to a function listed in
    `daodan/data/http-clients.json` (`fetch`, the functions of `requests`, and so on); that table says which argument
    holds the URL and where the method is read. A project function that wraps such a client is *proven* a wrapper from
-   the engine's data, not from its name (`daodan/core/http_wrappers.py`), and its callers then ask too. `rotta` and
-   `legge` rules add the rest. See the
-   [ADR](../adr/2026-11-27-list-http-client-functions-in-a-data-table.md).
+   the engine's data, not from its name (`daodan/core/http_wrappers.py`), and its callers then ask too. Shared
+   in-memory containers whose non-local `project-value` symbol is both mutated and read across product callables add
+   `scrive` and `legge` links on `store:memory/<file>/<qualified_name>`. `rotta` and `legge` rules add the rest. See
+   the [ADR](../adr/2026-11-27-list-http-client-functions-in-a-data-table.md) and the
+   [shared in-memory store ADR](../adr/2026-12-23-deduce-shared-in-memory-stores-from-non-local-scip-project-values.md).
 3. **The join.** `link_types.join` finds the best matches for each request. One match gives a link. When several
    tie, deployment profiles can select one link per profile. An unresolved tie leaves a gap with `candidates`
    (`route ...: several handlers`). No match leaves a gap with the reason `route ...: no handler`.
+
+**Example.** In the shop's payments service, a module map or controller field `processedRequests` caches recent request
+IDs: `submitPayment` checks `processedRequests.get(requestId)` and later runs `processedRequests.put(requestId, reply)`.
+Daodan resolves both sites to the same non-local SCIP `project-value` symbol and links `submitPayment` to
+`store:memory/<file>/<qualified_name>` with `legge` and `scrive`, without naming the cache library or requiring a rule.
 
 The links are computed when step 8 assembles the graph, and cached beside the snapshot as `flow-links.json`. See
 [08 · Graph assembly](../architecture/steps/08-assemble-graph.md). Beside `edges` and `gaps`, `undecided` lists the

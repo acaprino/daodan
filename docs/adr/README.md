@@ -211,6 +211,7 @@ reasons live here.
 | 2026-12-22 | [Keep the reference registers separate from execution](2026-12-22-keep-reference-registers-separate-from-execution.md) | Accepted |
 | 2026-12-23 | [Keep store reads beside the directed flow](2026-12-23-keep-store-reads-beside-the-directed-flow.md) | Accepted |
 | 2026-12-23 | [Prove call-return arrows, unambiguous member scopes, interpolated strings and runtime wrappers](2026-12-23-prove-call-returns-unambiguous-scopes-and-runtime-wrappers.md) | Accepted |
+| 2026-12-23 | [Deduce shared in-memory stores from non-local SCIP project values](2026-12-23-deduce-shared-in-memory-stores-from-non-local-scip-project-values.md) | Accepted |
 
 ### Review
 
