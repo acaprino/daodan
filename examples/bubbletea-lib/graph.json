@@ -1093,6 +1093,294 @@
     {
       "at": ".github/workflows/lint-sync.yml",
       "what": "Weekly workflow delegating the lint settings sync to charmbracelet/meta"
+    },
+    {
+      "key": "TEA_TRACE",
+      "kind": "environment variable",
+      "declared_in": [
+        "tea.go:701"
+      ],
+      "reads": [
+        "tea.go:701"
+      ]
+    },
+    {
+      "key": "TEA_DEBUG",
+      "kind": "environment variable",
+      "declared_in": [
+        "tea.go:1495"
+      ],
+      "reads": [
+        "tea.go:1495",
+        "tea.go:1527"
+      ]
+    },
+    {
+      "key": "TERM",
+      "kind": "environment variable",
+      "declared_in": [
+        "cursed_renderer.go:52"
+      ],
+      "reads": [
+        "cursed_renderer.go:52",
+        "tea.go:1070",
+        "tty.go:77",
+        "tty.go:207"
+      ]
+    },
+    {
+      "key": "TERM_PROGRAM",
+      "kind": "environment variable",
+      "declared_in": [
+        "tea.go:1071"
+      ],
+      "reads": [
+        "tea.go:1071"
+      ]
+    },
+    {
+      "key": "SSH_TTY",
+      "kind": "environment variable",
+      "declared_in": [
+        "tea.go:1072"
+      ],
+      "reads": [
+        "tea.go:1072"
+      ]
+    },
+    {
+      "key": "WT_SESSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "tea.go:1073"
+      ],
+      "reads": [
+        "tea.go:1073"
+      ]
+    },
+    {
+      "key": "COLUMNS",
+      "kind": "environment variable",
+      "declared_in": [
+        "tty.go:244"
+      ],
+      "reads": [
+        "tty.go:244",
+        "tty.go:246"
+      ]
+    },
+    {
+      "key": "LINES",
+      "kind": "environment variable",
+      "declared_in": [
+        "tty.go:257"
+      ],
+      "reads": [
+        "tty.go:257",
+        "tty.go:259"
+      ]
+    },
+    {
+      "key": "OSC7577_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/program-resume/main.go:32"
+      ],
+      "reads": [
+        "examples/program-resume/main.go:32"
+      ]
+    },
+    {
+      "key": "BUBBLETEA_LOG",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/simple/main.go:17"
+      ],
+      "reads": [
+        "examples/simple/main.go:17"
+      ]
+    },
+    {
+      "key": "TEA_LOGFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/clickable/main.go:345"
+      ],
+      "reads": [
+        "examples/clickable/main.go:345"
+      ]
+    },
+    {
+      "key": "HELP_DEBUG",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/help/main.go:134"
+      ],
+      "reads": [
+        "examples/help/main.go:134"
+      ]
+    },
+    {
+      "key": "EDITOR",
+      "kind": "environment variable",
+      "declared_in": [
+        "examples/exec/main.go:15"
+      ],
+      "reads": [
+        "examples/exec/main.go:15"
+      ]
+    },
+    {
+      "key": "GITHUB_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:39"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:39"
+      ]
+    },
+    {
+      "key": "CODECOV_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/coverage.yml:29"
+      ],
+      "reads": [
+        ".github/workflows/coverage.yml:29"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:16"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:16"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:17"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:17"
+      ]
+    },
+    {
+      "key": "PERSONAL_ACCESS_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:18",
+        ".github/workflows/dependabot-sync.yml:17"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:18",
+        ".github/workflows/dependabot-sync.yml:17"
+      ]
+    },
+    {
+      "key": "GORELEASER_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:19"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:19"
+      ]
+    },
+    {
+      "key": "TWITTER_CONSUMER_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:20"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:20"
+      ]
+    },
+    {
+      "key": "TWITTER_CONSUMER_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:21"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:21"
+      ]
+    },
+    {
+      "key": "TWITTER_ACCESS_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:22"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:22"
+      ]
+    },
+    {
+      "key": "TWITTER_ACCESS_TOKEN_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:23"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:23"
+      ]
+    },
+    {
+      "key": "MASTODON_CLIENT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:24"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:24"
+      ]
+    },
+    {
+      "key": "MASTODON_CLIENT_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:25"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:25"
+      ]
+    },
+    {
+      "key": "MASTODON_ACCESS_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:26"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:26"
+      ]
+    },
+    {
+      "key": "DISCORD_WEBHOOK_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:27"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:27"
+      ]
+    },
+    {
+      "key": "DISCORD_WEBHOOK_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:28"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:28"
+      ]
     }
   ],
   "gaps": [
