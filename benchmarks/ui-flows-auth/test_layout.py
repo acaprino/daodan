@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import copy
+import json
 import sys
 from pathlib import Path
 
@@ -77,6 +78,11 @@ def test_too_few_explored_projects_decide_nothing():
     found = rule.decide(rows)
     assert found["explored"] == ["a", "b", "c"] and not found["valid"] and not found["enters"]
     assert not rule.decide({"a": {"runs": []}})["enters"]
+
+
+def test_the_kept_runs_give_the_kept_decision():
+    held = json.loads(Path(__file__).with_name("layout.json").read_text(encoding="utf-8"))
+    assert rule.decide(held["projects"]) == held["decision"]
 
 
 def test_a_press_that_loads_the_page_again_does_not_stay():

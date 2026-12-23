@@ -124,12 +124,41 @@ drawn again when it turns off, and the focus goes to the new one. It shows why t
   started before the corrections, is a rehearsal and is not in the figures. It pressed nothing: the harness no longer
   saw the network questions of an analysis, so the image of the app was never fetched. That is corrected too.
 
-### Projects without Sigrid (rules 2 to 5): not measured yet
+### Projects without Sigrid (rules 2 to 5): not decided
 
-The run costs money and waits for the owner. Until then the product stays as it is.
+Measured on 23 December 2026 on Daodan `4e791ef`, asked for by the owner: ten projects, twenty machines, 2.3 hours of
+machine. File: [`layout.json`](layout.json). **Three projects are explored and the rule needs four, so it decides nothing
+and the product stays as it is.**
+
+| Project | Presses, two runs | Stay on the page | In both runs | Same clues | With a clue | Cost | What stops it |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `astro-paper` | 263 | 52 and 53 | 52 | 100 % | 65 % | 2.2 % | |
+| `flower` | 219 | 82 and 83 | 29 | 100 % | 54 % | 3.6 % | |
+| `healthchecks` | 600 | 42 and 13 | 7 | 100 % | 7 % | 5.3 % | |
+| `sveltekit-realworld` | 32 | 6 and 6 | 6 | 100 % | 33 % | 6.1 % | its home answers 500 |
+| `saaskit-deno` | 100 | 3 and 3 | 3 | 100 % | 0 | 4.1 % | its links load another page |
+| `qwik-city-movies` | 36 | 0 | | | | 16.6 % | its links load another page |
+| `convertx` | 2 | 0 | | | | 9.8 % | the login, after one press |
+| `solid-hackernews`, `spring-petclinic`, `streamlit-llm-examples` | 0 | | | | | | no app to explore |
+
+- **What the three explored projects say of each rule**, which is not a decision:
+  - Rule 2: Playwright agrees on 10,463 boxes of 10,463 and refuses 72 covered controls of 72.
+  - Rule 3: every press made in both runs has the same clues.
+  - Rule 4 does not hold: two projects have a clue on 10 % of the presses, not three, and on both it is on more than
+    half of them.
+  - Rule 5: at most 5.3 % of the time, and no failure on 1,252 presses of the ten projects.
+- **Read by hand, the clues are true and mostly say what everybody expects.** In `flower` they are the three choices of
+  the theme menu that go away with the menu. In `healthchecks` they are the sign-up and password windows over the nine
+  controls of the login page. In `astro-paper` most are Astro's own development toolbar, which rises by 40 px and covers
+  what is below it: it belongs to the framework, not to the site. The one that a reviewer could use is there too: a link
+  to the page one is already on draws again all its 18 to 30 controls.
+- One more explored project does not settle rule 4 by itself: with four, it needs a clue on 10 % to 50 % of its presses.
 
 ## Limits
 
+- The controls of a framework's development toolbar count as the project's: the explorer presses them too.
+- A press is matched between the runs by its page and its name: a random name in the address (`flower` puts the
+  machine's) or in the control leaves it out of rule 3.
 - An event that follows no press of the exploration (a message from the server, a timer, typing, a window resized)
   gives no record.
 - The read comes once the page is still, at most one second after the explorer's own wait. What moves and comes back
