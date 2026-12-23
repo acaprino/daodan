@@ -1406,7 +1406,7 @@
     {
       "caller": ".github/workflows/publish-artifacts.yml:132",
       "to": "github",
-      "what": "opens automated PR in tconbeer/harlequin-web vendoring generated artifacts"
+      "what": "Open a vendoring PR in tconbeer/harlequin-web only if the commit step detected changes and no PR is already open for this branch."
     },
     {
       "caller": ".github/workflows/static.yml:79",
@@ -1461,7 +1461,7 @@
     {
       "caller": ".github/workflows/publish-artifacts.yml:81",
       "to": "pypi",
-      "what": "installs the locked dependencies before the generator scripts run"
+      "what": "Run the generator with uv run, which can resolve and synchronize missing project dependencies using the configured package indexes. This step does not enforce --locked."
     },
     {
       "caller": ".github/workflows/release.yml:56",
@@ -1945,7 +1945,7 @@
         ".github/workflows/publish-artifacts.yml:125"
       ],
       "reads": [
-        ".github/workflows/publish-artifacts.yml:125"
+        ".github/workflows/publish-artifacts.yml:127"
       ],
       "note": "Token passed to gh pr list (from SITE_TOKEN) when checking for an existing artifact PR on harlequin-web."
     },

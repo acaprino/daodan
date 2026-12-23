@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63466 voci aggiunte, 16936 corrette e 4240 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63467 voci aggiunte, 16940 corrette e 4240 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -23,6 +23,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [radicale](../../examples/radicale/) | 51 | 20 | 0 | 23 → 24 | 38 → 38 | 2 → 2 | 11 → 12 | 23/12 12:33 |
 | [linkding](../../examples/linkding/) | 81 | 46 | 1 | 26 → 28 | 81 → 81 | 12 → 12 | 23 → 25 | 23/12 12:33 |
 | [huginn](../../examples/huginn/) | 487 | 29 | 1 | 21 → 22 | 72 → 74 | 4 → 5 | 23 → 23 | 23/12 12:33 |
+| [harlequin](../../examples/harlequin/) | 296 | 56 | 18 | 20 → 50 | 30 → 66 | 3 → 3 | 20 → 21 | 23/12 12:33 |
 | [flutter-wonderous](../../examples/flutter-wonderous/) | 113 | 40 | 23 | 16 → 29 | 16 → 26 | 2 → 2 | 31 → 41 | 23/12 12:33 |
 | [wallabag](../../examples/wallabag/) | 287 | 98 | 22 | 106 → 138 | 67 → 99 | 2 → 4 | 47 → 40 | 23/12 12:32 |
 | [umami](../../examples/umami/) | 361 | 105 | 19 | 104 → 145 | 77 → 85 | 3 → 3 | 46 → 44 | 23/12 12:32 |
@@ -241,7 +242,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [microblog](../../examples/microblog/) | 18 | 59 | 13 | 46 → 47 | 18 → 18 | 0 → 0 | 48 → 43 | 23/12 11:50 |
 | [ladle](../../examples/ladle/) | 262 | 126 | 12 | 8 → 29 | 102 → 114 | 4 → 6 | 5 → 22 | 23/12 11:50 |
 | [ice-macos](../../examples/ice-macos/) | 81 | 24 | 9 | 15 → 24 | 5 → 6 | 0 → 0 | 18 → 26 | 23/12 11:50 |
-| [harlequin](../../examples/harlequin/) | 295 | 52 | 18 | 20 → 49 | 30 → 66 | 3 → 3 | 20 → 21 | 23/12 11:50 |
 | [czkawka](../../examples/czkawka/) | 394 | 62 | 24 | 22 → 75 | 63 → 169 | 8 → 8 | 22 → 34 | 23/12 11:50 |
 | [bandwhich](../../examples/bandwhich/) | 65 | 39 | 16 | 9 → 17 | 23 → 39 | 3 → 3 | 12 → 11 | 23/12 11:50 |
 | [sharex](../../examples/sharex/) | 588 | 98 | 29 | 8 → 71 | 15 → 22 | 2 → 2 | 10 → 18 | 23/12 11:49 |

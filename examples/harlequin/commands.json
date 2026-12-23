@@ -727,9 +727,6 @@
         "'harlequin[postgres,mysql,s3]'"
       ],
       "shell": true,
-      "also_in": [
-        "README.md:63"
-      ],
       "needs": {
         "tools": [
           {
@@ -744,7 +741,8 @@
       "has": "uv tool install 'harlequin[postgres,mysql,s3]'",
       "from_docs": true,
       "what": "Installs the published release with extras: the PostgreSQL and MySQL adapters of their own packages, and boto3 for the S3 catalog.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "README.md:63 shows the separate PostgreSQL-only variant."
     },
     {
       "kind": "prepares",
@@ -836,9 +834,6 @@
         "--with",
         "harlequin-mysql"
       ],
-      "also_in": [
-        "packaging/hsql/README.md:49"
-      ],
       "needs": {
         "tools": [
           {
@@ -853,7 +848,8 @@
       "has": "uv tool install hsql --with harlequin-postgres --with harlequin-mysql",
       "from_docs": true,
       "what": "Installs hsql together with adapter packages for other databases.",
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "packaging/hsql/README.md:49 shows the separate single-adapter installation."
     },
     {
       "kind": "prepares",
@@ -2037,17 +2033,13 @@
           "declared_in": "packaging/hsql/README.md:35"
         }
       ],
-      "also_in": [
-        "packaging/hsql/README.md:219",
-        "packaging/hsql/README.md:258"
-      ],
       "source": "project",
       "grade": "dichiarato",
       "declared_in": "packaging/hsql/README.md:209",
       "has": "hsql \"path/to/duck.db\" --catalog",
       "from_docs": true,
       "what": "Lists the first level of the catalog of a database without running SQL.",
-      "note": "--path goes one level down and --catalog-search TERM searches every level. The path is an example of the documentation.",
+      "note": "--path goes one level down and --catalog-search TERM searches every level. The path is an example of the documentation. The distinct --path and --catalog-search examples are in packaging/hsql/README.md:219 and :258.",
       "in_daodan": "not measured"
     },
     {
@@ -2323,7 +2315,8 @@
           }
         ]
       },
-      "in_daodan": "not measured"
+      "in_daodan": "not measured",
+      "note": "The publish job runs only for a merged release/v* pull request into main (.github/workflows/publish.yml:12 and :18)."
     },
     {
       "kind": "deploys",
@@ -2831,7 +2824,7 @@
           "how": "reference"
         }
       ],
-      "what": "GitHub Actions token used to create release PRs and site artifact PRs."
+      "what": "Step-level credential used by the PR action. The release PR receives the repository workflow credential. The site PR receives the separate site credential via SITE_TOKEN."
     },
     {
       "name": "SITE_REPO",
