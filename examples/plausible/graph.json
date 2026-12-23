@@ -459,7 +459,9 @@
         "lib/plausible/s3.ex::import_presign_upload",
         "lib/plausible/s3.ex::download_url",
         "lib/plausible/exports.ex::get_s3_export!",
-        "lib/plausible/exports.ex::delete_s3_export!"
+        "lib/plausible/exports.ex::delete_s3_export!",
+        "lib/plausible/imported/csv_importer.ex",
+        "assets/js/liveview/live_socket.js"
       ]
     },
     {
@@ -8282,7 +8284,9 @@
       ],
       "reads": [
         "tracker/compiler/index.js:39",
-        "mix.exs:12"
+        "mix.exs:12",
+        "Dockerfile:40",
+        "Dockerfile:79"
       ]
     },
     {
@@ -8433,6 +8437,892 @@
       ],
       "reads": [
         "config/runtime.exs:1144"
+      ]
+    },
+    {
+      "key": "CACHE_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/elixir.yml:17"
+      ],
+      "reads": [
+        ".github/workflows/elixir.yml:75"
+      ]
+    },
+    {
+      "key": "LOG_FORMAT",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:24"
+      ],
+      "reads": [
+        "config/runtime.exs:24"
+      ]
+    },
+    {
+      "key": "LOG_LEVEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/.env.dev:10",
+        "config/.env.load:10",
+        "config/.env.e2e_test:11",
+        "config/.env.test:7"
+      ],
+      "reads": [
+        "config/runtime.exs:30"
+      ]
+    },
+    {
+      "key": "ENVIRONMENT",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/.env.dev:8",
+        "config/.env.load:8",
+        "config/.env.e2e_test:9",
+        "config/.env.test:8"
+      ],
+      "reads": [
+        "config/runtime.exs:104"
+      ]
+    },
+    {
+      "key": "MAILER_EMAIL",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:106"
+      ],
+      "reads": [
+        "config/runtime.exs:106"
+      ]
+    },
+    {
+      "key": "MAILER_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:109"
+      ],
+      "reads": [
+        "config/runtime.exs:109"
+      ]
+    },
+    {
+      "key": "APP_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:115"
+      ],
+      "reads": [
+        "config/runtime.exs:115",
+        "mix.exs:10"
+      ]
+    },
+    {
+      "key": "CLICKHOUSE_FLUSH_INTERVAL_MS",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:134"
+      ],
+      "reads": [
+        "config/runtime.exs:134"
+      ]
+    },
+    {
+      "key": "CLICKHOUSE_MAX_BUFFER_SIZE",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:137"
+      ],
+      "reads": [
+        "config/runtime.exs:137"
+      ]
+    },
+    {
+      "key": "CLICKHOUSE_MAX_BUFFER_SIZE_BYTES",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/.env.dev:5",
+        "config/.env.load:5",
+        "config/.env.e2e_test:6"
+      ],
+      "reads": [
+        "config/runtime.exs:145"
+      ]
+    },
+    {
+      "key": "CLICKHOUSE_QUERY_TIMEOUT_MS",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:148"
+      ],
+      "reads": [
+        "config/runtime.exs:148"
+      ]
+    },
+    {
+      "key": "CLICKHOUSE_CACERTFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:655"
+      ],
+      "reads": [
+        "config/runtime.exs:655"
+      ]
+    },
+    {
+      "key": "CLICKHOUSE_DEFAULT_STORAGE_POLICY",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:712"
+      ],
+      "reads": [
+        "config/runtime.exs:712"
+      ]
+    },
+    {
+      "key": "PERSISTOR_COUNT",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:175"
+      ],
+      "reads": [
+        "config/runtime.exs:175"
+      ]
+    },
+    {
+      "key": "PERSISTOR_TIMEOUT_MS",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:177"
+      ],
+      "reads": [
+        "config/runtime.exs:177"
+      ]
+    },
+    {
+      "key": "BUILD_METADATA",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:70",
+        ".github/workflows/build-private-images-ghcr.yml:58",
+        ".github/workflows/build-public-images-ghcr.yml:63"
+      ],
+      "reads": [
+        "config/runtime.exs:231",
+        "Dockerfile:70"
+      ]
+    },
+    {
+      "key": "APP_HOST",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:252"
+      ],
+      "reads": [
+        "config/runtime.exs:252"
+      ]
+    },
+    {
+      "key": "SENTRY_DSN",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:264"
+      ],
+      "reads": [
+        "config/runtime.exs:264"
+      ]
+    },
+    {
+      "key": "SENTRY_FINCH_POOL_TIMEOUT",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:960"
+      ],
+      "reads": [
+        "config/runtime.exs:960"
+      ]
+    },
+    {
+      "key": "SENTRY_FINCH_RECEIVE_TIMEOUT",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:961"
+      ],
+      "reads": [
+        "config/runtime.exs:961"
+      ]
+    },
+    {
+      "key": "PADDLE_VENDOR_AUTH_CODE",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/.env.dev:15",
+        "config/.env.load:15",
+        "config/.env.e2e_test:16"
+      ],
+      "reads": [
+        "config/runtime.exs:265"
+      ]
+    },
+    {
+      "key": "PADDLE_VENDOR_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/.env.dev:16",
+        "config/.env.load:16",
+        "config/.env.e2e_test:17"
+      ],
+      "reads": [
+        "config/runtime.exs:266"
+      ]
+    },
+    {
+      "key": "PADDLE_BILLING_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/.env.dev:17",
+        "config/.env.load:17",
+        "config/.env.e2e_test:18",
+        "config/.env.test:24"
+      ],
+      "reads": [
+        "config/runtime.exs:267"
+      ]
+    },
+    {
+      "key": "GOOGLE_CLIENT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/.env.dev:20",
+        "config/.env.load:19",
+        "config/.env.e2e_test:21",
+        "config/.env.test:16"
+      ],
+      "reads": [
+        "config/runtime.exs:268"
+      ]
+    },
+    {
+      "key": "GOOGLE_CLIENT_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/.env.dev:21",
+        "config/.env.load:20",
+        "config/.env.e2e_test:22",
+        "config/.env.test:17"
+      ],
+      "reads": [
+        "config/runtime.exs:269"
+      ]
+    },
+    {
+      "key": "POSTMARK_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:270"
+      ],
+      "reads": [
+        "config/runtime.exs:270",
+        "config/runtime.exs:752"
+      ]
+    },
+    {
+      "key": "POSTMARK_WEBHOOK_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/.env.test:22"
+      ],
+      "reads": [
+        "config/runtime.exs:271"
+      ]
+    },
+    {
+      "key": "POSTMARK_WEBHOOK_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/.env.test:23"
+      ],
+      "reads": [
+        "config/runtime.exs:272"
+      ]
+    },
+    {
+      "key": "HELP_SCOUT_APP_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/.env.dev:34",
+        "config/.env.load:33",
+        "config/.env.e2e_test:35",
+        "config/.env.test:18"
+      ],
+      "reads": [
+        "config/runtime.exs:273"
+      ]
+    },
+    {
+      "key": "HELP_SCOUT_APP_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/.env.dev:35",
+        "config/.env.load:34",
+        "config/.env.e2e_test:36",
+        "config/.env.test:19"
+      ],
+      "reads": [
+        "config/runtime.exs:274"
+      ]
+    },
+    {
+      "key": "HELP_SCOUT_SIGNATURE_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/.env.dev:36",
+        "config/.env.load:35",
+        "config/.env.e2e_test:37",
+        "config/.env.test:20"
+      ],
+      "reads": [
+        "config/runtime.exs:275"
+      ]
+    },
+    {
+      "key": "HELP_SCOUT_VAULT_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/.env.dev:37",
+        "config/.env.load:36",
+        "config/.env.e2e_test:38",
+        "config/.env.test:21"
+      ],
+      "reads": [
+        "config/runtime.exs:276"
+      ]
+    },
+    {
+      "key": "BEAM_METRICS_INTERVAL_MS",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:1030"
+      ],
+      "reads": [
+        "config/runtime.exs:1030"
+      ]
+    },
+    {
+      "key": "GEONAMES_SOURCE_FILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:289"
+      ],
+      "reads": [
+        "config/runtime.exs:289"
+      ]
+    },
+    {
+      "key": "ENABLE_EMAIL_VERIFICATION",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/.env.test:10"
+      ],
+      "reads": [
+        "config/runtime.exs:307"
+      ]
+    },
+    {
+      "key": "FRIENDLY_CAPTCHA_SITEKEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/.env.test:12"
+      ],
+      "reads": [
+        "config/runtime.exs:328"
+      ]
+    },
+    {
+      "key": "FRIENDLY_CAPTCHA_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/.env.test:13"
+      ],
+      "reads": [
+        "config/runtime.exs:329"
+      ]
+    },
+    {
+      "key": "CUSTOM_SCRIPT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:333"
+      ],
+      "reads": [
+        "config/runtime.exs:333"
+      ]
+    },
+    {
+      "key": "LOG_FAILED_LOGIN_ATTEMPTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:338"
+      ],
+      "reads": [
+        "config/runtime.exs:338"
+      ]
+    },
+    {
+      "key": "SECURE_COOKIE",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/.env.dev:2",
+        "config/.env.load:2",
+        "config/.env.e2e_test:3"
+      ],
+      "reads": [
+        "config/runtime.exs:360"
+      ]
+    },
+    {
+      "key": "ECTO_IPV6",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:504"
+      ],
+      "reads": [
+        "config/runtime.exs:504"
+      ]
+    },
+    {
+      "key": "ECTO_CH_IPV6",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:647"
+      ],
+      "reads": [
+        "config/runtime.exs:647"
+      ]
+    },
+    {
+      "key": "DATABASE_SOCKET_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:523"
+      ],
+      "reads": [
+        "config/runtime.exs:523"
+      ]
+    },
+    {
+      "key": "DATABASE_CACERTFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:536"
+      ],
+      "reads": [
+        "config/runtime.exs:536"
+      ]
+    },
+    {
+      "key": "IMPORTED_MAX_BUFFER_SIZE",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:645"
+      ],
+      "reads": [
+        "config/runtime.exs:645"
+      ]
+    },
+    {
+      "key": "MAILGUN_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:758"
+      ],
+      "reads": [
+        "config/runtime.exs:758"
+      ]
+    },
+    {
+      "key": "MAILGUN_DOMAIN",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:759"
+      ],
+      "reads": [
+        "config/runtime.exs:759"
+      ]
+    },
+    {
+      "key": "MANDRILL_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:769"
+      ],
+      "reads": [
+        "config/runtime.exs:769"
+      ]
+    },
+    {
+      "key": "SENDGRID_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:775"
+      ],
+      "reads": [
+        "config/runtime.exs:775"
+      ]
+    },
+    {
+      "key": "SMTP_MIDDLEBOX_COMP_MODE",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:788"
+      ],
+      "reads": [
+        "config/runtime.exs:788"
+      ]
+    },
+    {
+      "key": "SMTP_HOST_SSL_ENABLED",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:794"
+      ],
+      "reads": [
+        "config/runtime.exs:794"
+      ]
+    },
+    {
+      "key": "SMTP_USER_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:806"
+      ],
+      "reads": [
+        "config/runtime.exs:806"
+      ]
+    },
+    {
+      "key": "SMTP_USER_PWD",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:807"
+      ],
+      "reads": [
+        "config/runtime.exs:807"
+      ]
+    },
+    {
+      "key": "NOLT_SSO_SECRET",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:955"
+      ],
+      "reads": [
+        "config/runtime.exs:955"
+      ]
+    },
+    {
+      "key": "BUNNY_PULLZONE_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:965"
+      ],
+      "reads": [
+        "config/runtime.exs:965"
+      ]
+    },
+    {
+      "key": "BUNNY_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:966"
+      ],
+      "reads": [
+        "config/runtime.exs:966"
+      ]
+    },
+    {
+      "key": "BROWSERLESS_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:1063"
+      ],
+      "reads": [
+        "config/runtime.exs:1063"
+      ]
+    },
+    {
+      "key": "SITE_DEFAULT_INGEST_THRESHOLD",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/.env.dev:24",
+        "config/.env.load:23",
+        "config/.env.e2e_test:25",
+        "config/.env.test:15"
+      ],
+      "reads": [
+        "config/runtime.exs:1068"
+      ]
+    },
+    {
+      "key": "ALLOW_RESERVED_IPS",
+      "kind": "environment variable",
+      "declared_in": [
+        "config/runtime.exs:1152"
+      ],
+      "reads": [
+        "config/runtime.exs:1152"
+      ]
+    },
+    {
+      "key": "CI",
+      "kind": "environment variable",
+      "declared_in": [
+        "lib/plausible/s3.ex:64"
+      ],
+      "reads": [
+        "lib/plausible/s3.ex:64",
+        "e2e/playwright.config.ts:4",
+        "tracker/playwright.config.ts:6"
+      ]
+    },
+    {
+      "key": "NUMERIC_IDS_MIGRATION_MAX_THREADS",
+      "kind": "environment variable",
+      "declared_in": [
+        "lib/plausible/data_migration/numeric_ids.ex:31"
+      ],
+      "reads": [
+        "lib/plausible/data_migration/numeric_ids.ex:31"
+      ]
+    },
+    {
+      "key": "NUMERIC_IDS_TABLE_SETTINGS",
+      "kind": "environment variable",
+      "declared_in": [
+        "lib/plausible/data_migration/numeric_ids.ex:34"
+      ],
+      "reads": [
+        "lib/plausible/data_migration/numeric_ids.ex:34"
+      ]
+    },
+    {
+      "key": "NUMERIC_IDS_PARTITION_START_FROM",
+      "kind": "environment variable",
+      "declared_in": [
+        "lib/plausible/data_migration/numeric_ids.ex:38"
+      ],
+      "reads": [
+        "lib/plausible/data_migration/numeric_ids.ex:38"
+      ]
+    },
+    {
+      "key": "NUMERIC_IDS_PARTITION_STOP_AT",
+      "kind": "environment variable",
+      "declared_in": [
+        "lib/plausible/data_migration/numeric_ids.ex:40"
+      ],
+      "reads": [
+        "lib/plausible/data_migration/numeric_ids.ex:40"
+      ]
+    },
+    {
+      "key": "ERL_FLAGS",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:21",
+        "Makefile:113"
+      ],
+      "reads": [
+        "Dockerfile:21"
+      ]
+    },
+    {
+      "key": "NODE_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:15"
+      ],
+      "reads": [
+        "tracker/compiler/index.js:45"
+      ]
+    },
+    {
+      "key": "GITHUB_WORKSPACE",
+      "kind": "environment variable",
+      "declared_in": [
+        "rel/prepare_release.sh:11"
+      ],
+      "reads": [
+        "rel/prepare_release.sh:11"
+      ]
+    },
+    {
+      "key": "GHCR_REPO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-public-images-ghcr.yml:16"
+      ],
+      "reads": [
+        ".github/workflows/build-public-images-ghcr.yml:41"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-public-images-ghcr.yml:51",
+        ".github/workflows/build-private-images-ghcr.yml:47",
+        ".github/workflows/publish-docs.yml:58",
+        ".github/workflows/build-public-images-ghcr.yml:108",
+        ".github/workflows/terraform-e2e.yml:68",
+        ".github/workflows/all-checks-pass.yml:16"
+      ],
+      "reads": [
+        ".github/workflows/build-public-images-ghcr.yml:51"
+      ]
+    },
+    {
+      "key": "PLAUSIBLE_BOT_GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/tracker-script-npm-release.yml:27",
+        ".github/workflows/tracker-script-update.yml:22",
+        ".github/workflows/tracker-script-npm-release.yml:62",
+        ".github/workflows/tracker-script-update.yml:79"
+      ],
+      "reads": [
+        ".github/workflows/tracker-script-npm-release.yml:27"
+      ]
+    },
+    {
+      "key": "BUILD_NOTIFICATION_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-public-images-ghcr.yml:86",
+        ".github/workflows/build-private-images-ghcr.yml:67",
+        ".github/workflows/iana-registry-check.yml:47",
+        ".github/workflows/tracker-script-npm-release.yml:70",
+        ".github/workflows/build-private-images-ghcr.yml:90",
+        ".github/workflows/iana-registry-check.yml:56",
+        ".github/workflows/tracker-script-npm-release.yml:79"
+      ],
+      "reads": [
+        ".github/workflows/build-public-images-ghcr.yml:86"
+      ]
+    },
+    {
+      "key": "TF_CLOUD_ORGANIZATION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/terraform-e2e.yml:30"
+      ],
+      "reads": [
+        ".github/workflows/terraform-e2e.yml:30"
+      ]
+    },
+    {
+      "key": "TF_CLOUD_CHECKLY_API_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/terraform-e2e.yml:43"
+      ],
+      "reads": [
+        ".github/workflows/terraform-e2e.yml:43"
+      ]
+    },
+    {
+      "key": "COMMIT_MSG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-private-images-ghcr.yml:76"
+      ],
+      "reads": [
+        ".github/workflows/build-private-images-ghcr.yml:79"
+      ]
+    },
+    {
+      "key": "PR_NUMBER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/comment-preview-url.yml:11"
+      ],
+      "reads": [
+        ".github/workflows/comment-preview-url.yml:26"
+      ]
+    },
+    {
+      "key": "HAS_BUILT_TRACKER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/elixir.yml:88",
+        ".github/workflows/elixir.yml:90",
+        ".github/workflows/elixir.yml:200",
+        ".github/workflows/elixir.yml:202"
+      ],
+      "reads": [
+        ".github/workflows/elixir.yml:93",
+        ".github/workflows/elixir.yml:205"
+      ]
+    },
+    {
+      "key": "DOCKER_METADATA_OUTPUT_JSON",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-public-images-ghcr.yml:124"
+      ],
+      "reads": [
+        ".github/workflows/build-public-images-ghcr.yml:124"
+      ]
+    },
+    {
+      "key": "PLATFORM_PAIR",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-public-images-ghcr.yml:35"
+      ],
+      "reads": [
+        ".github/workflows/build-public-images-ghcr.yml:77"
+      ]
+    },
+    {
+      "key": "PLAN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/terraform-e2e.yml:66"
+      ],
+      "reads": [
+        ".github/workflows/terraform-e2e.yml:78"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-private-images-ghcr.yml:84"
+      ],
+      "reads": [
+        ".github/workflows/build-private-images-ghcr.yml:84",
+        ".github/workflows/tracker-script-npm-release.yml:52",
+        ".github/workflows/tracker-script-update.yml:66",
+        ".github/workflows/tracker-script-update.yml:67",
+        ".github/workflows/tracker-script-update.yml:70",
+        ".github/workflows/tracker-script-update.yml:71",
+        ".github/workflows/tracker-script-update.yml:100",
+        ".github/workflows/tracker-script-update.yml:101",
+        ".github/workflows/tracker-script-update.yml:102"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build-public-images-ghcr.yml:35"
+      ],
+      "reads": [
+        ".github/workflows/build-public-images-ghcr.yml:35",
+        ".github/workflows/elixir.yml:88",
+        ".github/workflows/elixir.yml:90",
+        ".github/workflows/elixir.yml:200",
+        ".github/workflows/elixir.yml:202"
       ]
     }
   ],

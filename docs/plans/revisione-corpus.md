@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 200 di 238** · in corso 38 · da iniziare 0 · terzo passaggio fatto su 110 · aggiornato il 23/12/2026 alle 11:59, ora italiana
+**Chiusi 200 di 238** · in corso 38 · da iniziare 0 · terzo passaggio fatto su 111 · aggiornato il 23/12/2026 alle 11:59, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 57400 voci aggiunte, 15754 corrette e 4068 rimosse. Una voce sostituita con una più precisa conta
+In tutto 57483 voci aggiunte, 15756 corrette e 4068 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [plausible](../../examples/plausible/) | 377 | 147 | 27 | 131 → 147 | 101 → 135 | 4 → 6 | 49 → 46 | 23/12 11:59 |
 | [anything-llm](../../examples/anything-llm/) | 850 | 285 | 36 | 18 → 120 | 55 → 92 | 3 → 13 | 30 → 38 | 23/12 11:59 |
 | [polar](../../examples/polar/) | 2013 | 519 | 66 | 83 → 194 | 234 → 311 | 20 → 35 | 78 → 87 | 23/12 11:58 |
 | [pdfsam](../../examples/pdfsam/) | 41 | 3 | 11 | 20 → 20 | 40 → 40 | 1 → 1 | 25 → 26 | 23/12 11:58 |
@@ -213,7 +214,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [netnewswire](../../examples/netnewswire/) | 255 | 100 | 43 | 22 → 51 | 34 → 45 | 0 → 5 | 17 → 27 | 23/12 10:43 |
 | [mattermost-mobile](../../examples/mattermost-mobile/) | 438 | 251 | 62 | 91 → 139 | 104 → 152 | 5 → 14 | 59 → 70 | 23/12 10:43 |
 | [ctk-theme-builder](../../examples/ctk-theme-builder/) | 88 | 55 | 8 | 26 → 47 | 27 → 45 | 2 → 2 | 23 → 25 | 23/12 10:43 |
-| [plausible](../../examples/plausible/) | 294 | 145 | 27 | 131 → 147 | 101 → 135 | 4 → 6 | 49 → 46 | 23/12 10:38 |
 | [navidrome](../../examples/navidrome/) | 941 | 157 | 21 | 29 → 111 | 87 → 152 | 2 → 6 | 24 → 34 | 23/12 10:35 |
 | [fyne-lib](../../examples/fyne-lib/) | 355 | 34 | 6 | 4 → 46 | 15 → 39 | 0 → 0 | 4 → 19 | 23/12 10:35 |
 | [notepad-next](../../examples/notepad-next/) | 118 | 51 | 11 | 20 → 51 | 26 → 45 | 6 → 11 | 26 → 33 | 23/12 10:29 |

@@ -7648,6 +7648,44 @@
         }
       ],
       "what": "Output of terraform plan, for the comment on the pull request."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/build-private-images-ghcr.yml:84",
+        ".github/workflows/tracker-script-npm-release.yml:52",
+        ".github/workflows/tracker-script-update.yml:66",
+        ".github/workflows/tracker-script-update.yml:67",
+        ".github/workflows/tracker-script-update.yml:70",
+        ".github/workflows/tracker-script-update.yml:71",
+        ".github/workflows/tracker-script-update.yml:100",
+        ".github/workflows/tracker-script-update.yml:101",
+        ".github/workflows/tracker-script-update.yml:102"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/build-public-images-ghcr.yml:35",
+        ".github/workflows/elixir.yml:88",
+        ".github/workflows/elixir.yml:90",
+        ".github/workflows/elixir.yml:200",
+        ".github/workflows/elixir.yml:202"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [
