@@ -1736,6 +1736,110 @@
       ],
       "value": "http://localhost:8080/api/v1",
       "note": "rewritten to process.env.REACT_APP_BASE_URL by Vite define"
+    },
+    {
+      "key": "POSTGRES_USER",
+      "declared_in": [
+        "docker-compose.yml:26"
+      ],
+      "reads": [
+        "docker-compose.yml:26"
+      ]
+    },
+    {
+      "key": "POSTGRES_PASSWORD",
+      "declared_in": [
+        "docker-compose.yml:27"
+      ],
+      "reads": [
+        "docker-compose.yml:27"
+      ]
+    },
+    {
+      "key": "POSTGRES_DB",
+      "declared_in": [
+        "docker-compose.yml:28"
+      ],
+      "reads": [
+        "docker-compose.yml:28"
+      ]
+    },
+    {
+      "key": "JAVA_OPTS",
+      "declared_in": [
+        "helm/bootzooka/templates/configmap.yaml:6"
+      ],
+      "reads": [
+        "helm/bootzooka/templates/configmap.yaml:6"
+      ]
+    },
+    {
+      "key": "LOGBACK_JSON_ENCODE",
+      "declared_in": [
+        "helm/bootzooka/templates/configmap.yaml:24"
+      ],
+      "reads": [
+        "helm/bootzooka/templates/configmap.yaml:24"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_USERNAME",
+      "declared_in": [
+        ".github/workflows/bootzooka-ci.yml:85"
+      ],
+      "reads": [
+        ".github/workflows/bootzooka-ci.yml:85"
+      ]
+    },
+    {
+      "key": "DOCKERHUB_TOKEN",
+      "declared_in": [
+        ".github/workflows/bootzooka-ci.yml:86"
+      ],
+      "reads": [
+        ".github/workflows/bootzooka-ci.yml:86"
+      ]
+    },
+    {
+      "key": "SOFTWAREMILL_CI_PR_TOKEN",
+      "declared_in": [
+        ".github/workflows/bootzooka-ci.yml:108",
+        ".github/workflows/scala-steward.yml:17"
+      ],
+      "reads": [
+        ".github/workflows/bootzooka-ci.yml:108",
+        ".github/workflows/scala-steward.yml:17"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_ID",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/bootzooka-ci.yml:89"
+      ]
+    },
+    {
+      "key": "GITHUB_SHA",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/bootzooka-ci.yml:89"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/bootzooka-helm-ci.yaml:48",
+        ".github/workflows/bootzooka-helm-ci.yaml:98"
+      ]
+    },
+    {
+      "key": "REACT_APP_BASE_URL",
+      "declared_in": [],
+      "reads": [
+        "ui/src/api/apiFetcher.ts:5",
+        "ui/vite.config.ts:11"
+      ]
     }
   ],
   "gaps": [
