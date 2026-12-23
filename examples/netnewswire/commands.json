@@ -1808,7 +1808,9 @@
       ],
       "read_in": [
         ".github/workflows/ci.yml:50",
-        ".github/workflows/ci.yml:95"
+        ".github/workflows/ci.yml:95",
+        ".github/workflows/ci.yml:51",
+        ".github/workflows/ci.yml:96"
       ],
       "required": true,
       "default_in": null,

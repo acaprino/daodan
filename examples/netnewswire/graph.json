@@ -1609,7 +1609,8 @@
       ],
       "used_by": [
         "Modules/Account/Sources/Account/Feedly/FeedlyAPICaller.swift::FeedlyAPICaller",
-        "Modules/Account/Sources/Account/Feedly/FeedlyAccountDelegate.swift::FeedlyAccountDelegate"
+        "Modules/Account/Sources/Account/Feedly/FeedlyAccountDelegate.swift::FeedlyAccountDelegate",
+        "Modules/Account/Sources/Account/Feedly/OAuthAccountAuthorizationOperation.swift"
       ]
     },
     {
@@ -1661,7 +1662,12 @@
         "Shared/ArticleStyles/ArticleThemeDownloader.swift::ArticleThemeDownloader",
         "Modules/HTMLMetadata/Sources/HTMLMetadata/HTMLMetadataDownloader.swift::HTMLMetadataDownloader",
         "Modules/Account/Sources/Account/LocalAccount/InitialFeedDownloader.swift::InitialFeedDownloader",
-        "iOS/Article/WebViewController.swift::WebViewController"
+        "iOS/Article/WebViewController.swift::WebViewController",
+        "Modules/RSWeb/Sources/RSWeb/DownloadSession.swift",
+        "Modules/Account/Sources/Account/LocalAccount/LocalAccountDelegate.swift",
+        "Modules/Account/Sources/Account/CloudKit/CloudKitAccountDelegate.swift",
+        "Mac/MainWindow/Detail/DetailWebViewController.swift",
+        "iOS/Article/ArticlePreviewViewController.swift"
       ]
     },
     {
@@ -3311,7 +3317,9 @@
       ],
       "reads": [
         "NetNewsWire.xcodeproj/xcshareddata/xcschemes/NetNewsWire.xcscheme:13",
-        "buildscripts/updateSecrets.sh:5"
+        "buildscripts/updateSecrets.sh:5",
+        "NetNewsWire.xcodeproj/xcshareddata/xcschemes/NetNewsWire-iOS.xcscheme:13",
+        "NetNewsWire.xcodeproj/project.pbxproj:1148"
       ]
     },
     {
@@ -3472,6 +3480,110 @@
         "iOS/AppDelegate.swift:103",
         "iOS/AppDelegate.swift:181",
         "iOS/AppDelegate.swift:194"
+      ]
+    },
+    {
+      "key": "GITHUB_WORKSPACE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:40"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:40",
+        ".github/workflows/ci.yml:85"
+      ]
+    },
+    {
+      "key": "RUNNER_TEMP",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:50"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:50",
+        ".github/workflows/ci.yml:95",
+        ".github/workflows/ci.yml:51",
+        ".github/workflows/ci.yml:96"
+      ]
+    },
+    {
+      "key": "CONFIGURATION",
+      "kind": "environment variable",
+      "declared_in": [
+        "NetNewsWire.xcodeproj/project.pbxproj:1057"
+      ],
+      "reads": [
+        "NetNewsWire.xcodeproj/project.pbxproj:1057",
+        "NetNewsWire.xcodeproj/project.pbxproj:1095",
+        "NetNewsWire.xcodeproj/project.pbxproj:1114"
+      ]
+    },
+    {
+      "key": "TARGET_BUILD_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "NetNewsWire.xcodeproj/project.pbxproj:1057"
+      ],
+      "reads": [
+        "NetNewsWire.xcodeproj/project.pbxproj:1057",
+        "NetNewsWire.xcodeproj/project.pbxproj:1095",
+        "NetNewsWire.xcodeproj/project.pbxproj:1114"
+      ]
+    },
+    {
+      "key": "PLUGINS_FOLDER_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "NetNewsWire.xcodeproj/project.pbxproj:1095"
+      ],
+      "reads": [
+        "NetNewsWire.xcodeproj/project.pbxproj:1095"
+      ]
+    },
+    {
+      "key": "EXPANDED_CODE_SIGN_IDENTITY",
+      "kind": "environment variable",
+      "declared_in": [
+        "NetNewsWire.xcodeproj/project.pbxproj:1095"
+      ],
+      "reads": [
+        "NetNewsWire.xcodeproj/project.pbxproj:1095"
+      ]
+    },
+    {
+      "key": "PROJECT_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "NetNewsWire.xcodeproj/project.pbxproj:1148"
+      ],
+      "reads": [
+        "NetNewsWire.xcodeproj/project.pbxproj:1148"
+      ]
+    },
+    {
+      "key": "DEBUG",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/README_SYMBOLICATION.md:93"
+      ],
+      "reads": [
+        "scripts/symbolicate_crash.sh:29"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "buildscripts/build-local-test.sh:10"
+      ],
+      "reads": [
+        "buildscripts/build-local-test.sh:10",
+        "buildscripts/build-local-test-release-config.sh:11",
+        "buildscripts/copy_to_intel.sh:8",
+        "scripts/cleanPrefsAndData:52",
+        "scripts/symbolicate_crash.sh:152",
+        "scripts/symbolicate_crash_simple.sh:94",
+        "scripts/symbolicate_json_crash.sh:98"
       ]
     }
   ],
