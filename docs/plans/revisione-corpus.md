@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 200 · aggiornato il 23/12/2026 alle 12:09, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 201 · aggiornato il 23/12/2026 alle 12:10, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63291 voci aggiunte, 16422 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63291 voci aggiunte, 16424 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [ripgrep](../../examples/ripgrep/) | 38 | 3 | 1 | 9 → 9 | 36 → 57 | 5 → 5 | 9 → 9 | 23/12 12:10 |
 | [gin-vue-admin](../../examples/gin-vue-admin/) | 77 | 8 | 2 | 67 → 67 | 64 → 66 | 7 → 7 | 47 → 46 | 23/12 12:09 |
 | [eartrumpet](../../examples/eartrumpet/) | 255 | 35 | 11 | 6 → 46 | 12 → 33 | 1 → 3 | 7 → 21 | 23/12 12:09 |
 | [dokploy](../../examples/dokploy/) | 1097 | 265 | 226 | 18 → 102 | 93 → 129 | 12 → 22 | 29 → 38 | 23/12 12:09 |
@@ -97,7 +98,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [spotify-player](../../examples/spotify-player/) | 180 | 62 | 14 | 16 → 36 | 34 → 49 | 3 → 4 | 22 → 19 | 23/12 12:02 |
 | [semver](../../examples/semver/) | 31 | 27 | 15 | 12 → 19 | 14 → 18 | 0 → 0 | 24 → 18 | 23/12 12:02 |
 | [rn-template-obytes](../../examples/rn-template-obytes/) | 147 | 72 | 23 | 18 → 30 | 46 → 55 | 1 → 3 | 17 → 29 | 23/12 12:02 |
-| [ripgrep](../../examples/ripgrep/) | 38 | 1 | 1 | 9 → 9 | 36 → 57 | 5 → 5 | 9 → 9 | 23/12 12:02 |
 | [petclinic-microservices](../../examples/petclinic-microservices/) | 124 | 53 | 38 | 27 → 31 | 61 → 68 | 8 → 10 | 59 → 64 | 23/12 12:02 |
 | [nx-examples](../../examples/nx-examples/) | 78 | 60 | 21 | 11 → 14 | 40 → 43 | 3 → 3 | 18 → 33 | 23/12 12:02 |
 | [normcap](../../examples/normcap/) | 396 | 37 | 10 | 4 → 31 | 15 → 86 | 5 → 10 | 4 → 17 | 23/12 12:02 |

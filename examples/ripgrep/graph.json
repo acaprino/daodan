@@ -915,7 +915,8 @@
       ],
       "reads": [
         "crates/core/flags/hiargs.rs:351",
-        "crates/cli/src/wtr.rs:23"
+        "crates/cli/src/wtr.rs:23",
+        "crates/core/flags/defs.rs:727"
       ]
     },
     {
@@ -925,7 +926,8 @@
       ],
       "reads": [
         "crates/core/flags/hiargs.rs:351",
-        "crates/cli/src/wtr.rs:23"
+        "crates/cli/src/wtr.rs:23",
+        "crates/core/flags/defs.rs:724"
       ]
     },
     {
