@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 226 di 238** · in corso 12 · da iniziare 0 · terzo passaggio fatto su 162 · aggiornato il 23/12/2026 alle 12:04, ora italiana
+**Chiusi 226 di 238** · in corso 12 · da iniziare 0 · terzo passaggio fatto su 163 · aggiornato il 23/12/2026 alle 12:04, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,7 +15,7 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 61141 voci aggiunte, 16244 corrette e 4139 rimosse. Una voce sostituita con una più precisa conta
+In tutto 61212 voci aggiunte, 16245 corrette e 4139 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
@@ -29,6 +29,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [epic-stack](../../examples/epic-stack/) | 37 | 2 | 1 | 46 → 46 | 48 → 49 | 4 → 4 | 64 → 65 | 23/12 12:04 |
 | [electron-fiddle](../../examples/electron-fiddle/) | 297 | 5 | 5 | 4 → 8 | 17 → 41 | 2 → 4 | 7 → 5 | 23/12 12:04 |
 | [bruno](../../examples/bruno/) | 1168 | 138 | 13 | 10 → 33 | 94 → 207 | 0 → 6 | 16 → 22 | 23/12 12:04 |
+| [bluesky-social-app](../../examples/bluesky-social-app/) | 614 | 127 | 38 | 25 → 83 | 91 → 135 | 7 → 14 | 47 → 57 | 23/12 12:04 |
 | [supersonic](../../examples/supersonic/) | 18 | 6 | 1 | 24 → 24 | 55 → 56 | 1 → 1 | 22 → 23 | 23/12 12:03 |
 | [spring-petclinic](../../examples/spring-petclinic/) | 26 | 4 | 2 | 21 → 21 | 34 → 35 | 1 → 1 | 46 → 47 | 23/12 12:03 |
 | [spring-boot-admin](../../examples/spring-boot-admin/) | 85 | 8 | 1 | 20 → 20 | 67 → 67 | 10 → 10 | 13 → 13 | 23/12 12:03 |
@@ -227,7 +228,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [hexpm](../../examples/hexpm/) | 552 | 129 | 9 | 91 → 134 | 42 → 46 | 1 → 1 | 37 → 40 | 23/12 11:47 |
 | [gh-dash](../../examples/gh-dash/) | 301 | 30 | 9 | 6 → 35 | 37 → 43 | 1 → 2 | 8 → 17 | 23/12 11:47 |
 | [eshop-support](../../examples/eshop-support/) | 133 | 90 | 11 | 23 → 25 | 36 → 39 | 0 → 0 | 24 → 34 | 23/12 11:47 |
-| [bluesky-social-app](../../examples/bluesky-social-app/) | 543 | 126 | 38 | 25 → 83 | 91 → 135 | 7 → 14 | 47 → 57 | 23/12 11:47 |
 | [tinyxml2](../../examples/tinyxml2/) | 55 | 46 | 21 | 12 → 19 | 34 → 40 | 0 → 1 | 19 → 16 | 23/12 11:46 |
 | [seal-android](../../examples/seal-android/) | 93 | 45 | 13 | 22 → 40 | 11 → 11 | 1 → 0 | 13 → 19 | 23/12 11:46 |
 | [pot-desktop](../../examples/pot-desktop/) | 450 | 47 | 38 | 12 → 50 | 21 → 52 | 10 → 13 | 6 → 19 | 23/12 11:46 |

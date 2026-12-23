@@ -3429,6 +3429,32 @@
     "scripts/denisPublish.sh:34"
    ],
    "reads": []
+  },
+  "localStorage/welcomeModalShown": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    "src/components/hooks/useWelcomeModal.ts:28"
+   ],
+   "writes": [
+    "src/components/hooks/useWelcomeModal.ts:28"
+   ],
+   "reads": [
+    "src/components/hooks/useWelcomeModal.ts:24"
+   ]
+  },
+  "sessionStorage/lastSelectedHomeFeed": {
+   "node_type": "entità",
+   "kind": "Browser sessionStorage entry accessed under a literal key.",
+   "declared_in": [
+    "src/state/shell/selected-feed.tsx:54"
+   ],
+   "writes": [
+    "src/state/shell/selected-feed.tsx:54"
+   ],
+   "reads": [
+    "src/state/shell/selected-feed.tsx:27"
+   ]
   }
  },
  "config": [
@@ -3640,7 +3666,8 @@
     "Dockerfile:42"
    ],
    "reads": [
-    "app.config.js:48"
+    "app.config.js:48",
+    "scripts/post-web-build.js:172"
    ],
    "secret": true
   },
@@ -4110,7 +4137,8 @@
    ],
    "reads": [
     "plugins/starterPackAppClipExtension/withXcodeTarget.js:64",
-    "scripts/denisPublish.sh:39"
+    "scripts/denisPublish.sh:39",
+    "scripts/useBuildNumberEnv.sh:10"
    ],
    "default": "1"
   },
@@ -4120,7 +4148,8 @@
     "scripts/useBuildNumberEnv.sh:20"
    ],
    "reads": [
-    "scripts/denisPublish.sh:40"
+    "scripts/denisPublish.sh:40",
+    "scripts/useBuildNumberEnv.sh:15"
    ]
   },
   {
@@ -4160,6 +4189,824 @@
    "declared_in": [],
    "reads": [
     "scripts/denisPublish.sh:38"
+   ]
+  },
+  {
+   "key": "IOS_UDID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/nightly-e2e.yml:112"
+   ],
+   "reads": [
+    ".github/workflows/nightly-e2e.yml:145"
+   ]
+  },
+  {
+   "key": "DB_POSTGRES_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    "dev-env/package.json:14",
+    "dev-env/dev-infra/_common.sh:29",
+    "bskylink/tests/infra/_common.sh:33"
+   ],
+   "reads": [
+    "bskylink/tests/index.ts:17"
+   ]
+  },
+  {
+   "key": "PLATFORM",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/eas-local-build/action.yml:58"
+   ],
+   "reads": [
+    ".github/actions/eas-local-build/action.yml:70"
+   ]
+  },
+  {
+   "key": "PROFILE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/eas-local-build/action.yml:59"
+   ],
+   "reads": [
+    ".github/actions/eas-local-build/action.yml:71"
+   ]
+  },
+  {
+   "key": "OUTPUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/eas-local-build/action.yml:60"
+   ],
+   "reads": [
+    ".github/actions/eas-local-build/action.yml:73"
+   ]
+  },
+  {
+   "key": "EXPO_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/bundle-deploy-eas-update.yml:329"
+   ],
+   "reads": [
+    ".github/actions/setup-expo-project/action.yml:22"
+   ]
+  },
+  {
+   "key": "SENTRY_DSN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish-web-statics.yml:77",
+    ".github/workflows/bundle-deploy-eas-update.yml:331"
+   ],
+   "reads": [
+    ".github/actions/write-env/action.yml:60"
+   ]
+  },
+  {
+   "key": "ENV_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/bundle-deploy-eas-update.yml:330"
+   ],
+   "reads": [
+    ".github/actions/write-env/action.yml:50"
+   ]
+  },
+  {
+   "key": "BITDRIFT_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/bundle-deploy-eas-update.yml:332"
+   ],
+   "reads": [
+    ".github/actions/write-env/action.yml:61"
+   ]
+  },
+  {
+   "key": "GOOGLE_SERVICES_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/bundle-deploy-eas-update.yml:334"
+   ],
+   "reads": [
+    ".github/actions/write-env/action.yml:63"
+   ]
+  },
+  {
+   "key": "ASC_KEY_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build-submit-ios.yml:344"
+   ],
+   "reads": [
+    ".github/workflows/build-submit-ios.yml:357"
+   ]
+  },
+  {
+   "key": "ASC_ISSUER_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build-submit-ios.yml:345"
+   ],
+   "reads": [
+    ".github/workflows/build-submit-ios.yml:345"
+   ]
+  },
+  {
+   "key": "ASC_KEY_P8_BASE64",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build-submit-ios.yml:346"
+   ],
+   "reads": [
+    ".github/workflows/build-submit-ios.yml:346"
+   ]
+  },
+  {
+   "key": "ANDROID_KEYSTORE_BASE64",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build-submit-android.yml:298"
+   ],
+   "reads": [
+    ".github/workflows/build-submit-android.yml:298"
+   ]
+  },
+  {
+   "key": "ANDROID_KEYSTORE_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build-submit-android.yml:303"
+   ],
+   "reads": [
+    ".github/workflows/build-submit-android.yml:312"
+   ]
+  },
+  {
+   "key": "ANDROID_KEY_ALIAS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build-submit-android.yml:304"
+   ],
+   "reads": [
+    ".github/workflows/build-submit-android.yml:304"
+   ]
+  },
+  {
+   "key": "ANDROID_KEY_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build-submit-android.yml:305"
+   ],
+   "reads": [
+    ".github/workflows/build-submit-android.yml:305"
+   ]
+  },
+  {
+   "key": "CROWDIN_PERSONAL_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/nightly-update-source-languages.yaml:54"
+   ],
+   "reads": [
+    ".github/workflows/nightly-update-source-languages.yaml:54"
+   ]
+  },
+  {
+   "key": "SLACK_CLIENT_ALERT_WEBHOOK",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/bundle-deploy-eas-update.yml:339"
+   ],
+   "reads": [
+    ".github/workflows/bundle-deploy-eas-update.yml:339"
+   ]
+  },
+  {
+   "key": "DENIS_RELEASE_TAG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/bundle-deploy-eas-update.yml:36",
+    ".github/workflows/pull-request-commit.yml:24"
+   ],
+   "reads": [
+    ".github/workflows/bundle-deploy-eas-update.yml:253",
+    ".github/workflows/pull-request-commit.yml:408"
+   ]
+  },
+  {
+   "key": "RELEASE_TAG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/setup-denis/action.yml:36"
+   ],
+   "reads": [
+    ".github/actions/setup-denis/action.yml:41"
+   ]
+  },
+  {
+   "key": "GH_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build-submit-android.yml:395",
+    ".github/workflows/build-submit-android.yml:366",
+    ".github/workflows/prepare-cactus-release.yml:63",
+    ".github/workflows/bundle-deploy-eas-update.yml:138",
+    ".github/workflows/bundle-deploy-eas-update.yml:263",
+    ".github/workflows/pull-request-commit.yml:285",
+    ".github/workflows/pull-request-commit.yml:293",
+    ".github/workflows/nightly-changelog.yml:42",
+    ".github/workflows/nightly-e2e.yml:407",
+    ".github/workflows/claude-review.yml:30",
+    ".github/actions/setup-denis/action.yml:35"
+   ],
+   "reads": [
+    "scripts/release/check-github.mjs:238",
+    "scripts/release/plan.mjs:272"
+   ]
+  },
+  {
+   "key": "GH_REPO",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build-submit-android.yml:396",
+    ".github/workflows/claude-review.yml:31"
+   ],
+   "reads": [
+    "scripts/release/common.sh:6"
+   ]
+  },
+  {
+   "key": "TAG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build-submit-android.yml:397"
+   ],
+   "reads": [
+    ".github/workflows/build-submit-android.yml:400"
+   ]
+  },
+  {
+   "key": "APK",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build-submit-android.yml:398"
+   ],
+   "reads": [
+    ".github/workflows/build-submit-android.yml:400"
+   ]
+  },
+  {
+   "key": "RELEASE_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/prepare-cactus-release.yml:55"
+   ],
+   "reads": [
+    ".github/workflows/prepare-cactus-release.yml:60"
+   ]
+  },
+  {
+   "key": "RELEASE_REPOSITORY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/prepare-cactus-release.yml:64"
+   ],
+   "reads": [
+    ".github/workflows/prepare-cactus-release.yml:65"
+   ]
+  },
+  {
+   "key": "VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/release/run.sh:26"
+   ],
+   "reads": [
+    "scripts/release/run.sh:26",
+    "scripts/release/create.sh:30"
+   ]
+  },
+  {
+   "key": "BASE_SHA",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/release/create.sh:4"
+   ],
+   "reads": [
+    "scripts/release/common.sh:27",
+    "scripts/release/run.sh:6"
+   ]
+  },
+  {
+   "key": "PREPARED_SHA",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/release/create.sh:32"
+   ],
+   "reads": [
+    "scripts/release/run.sh:4",
+    "scripts/release/common.sh:50"
+   ]
+  },
+  {
+   "key": "TOOLING_SHA",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/release/common.sh:28"
+   ],
+   "reads": [
+    "scripts/release/common.sh:28"
+   ]
+  },
+  {
+   "key": "DRY_RUN",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/release/create.sh:19"
+   ],
+   "reads": [
+    "scripts/release/create.sh:19"
+   ]
+  },
+  {
+   "key": "START_BUILDS",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/release/run.sh:35"
+   ],
+   "reads": [
+    "scripts/release/run.sh:35"
+   ]
+  },
+  {
+   "key": "REQUIRE_TAG",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/release/run.sh:23"
+   ],
+   "reads": [
+    "scripts/release/common.sh:54"
+   ]
+  },
+  {
+   "key": "REQUIRE_DRAFT",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/release/run.sh:31"
+   ],
+   "reads": [
+    "scripts/release/common.sh:62"
+   ]
+  },
+  {
+   "key": "TESTFLIGHT_GROUP",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build-submit-ios.yml:342"
+   ],
+   "reads": [
+    ".github/workflows/build-submit-ios.yml:377"
+   ]
+  },
+  {
+   "key": "CHANGELOG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build-submit-ios.yml:343"
+   ],
+   "reads": [
+    ".github/workflows/build-submit-ios.yml:365"
+   ]
+  },
+  {
+   "key": "APP_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build-submit-ios.yml:347"
+   ],
+   "reads": [
+    ".github/workflows/build-submit-ios.yml:375"
+   ]
+  },
+  {
+   "key": "BUILD_NUMBER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build-submit-ios.yml:348",
+    ".github/workflows/build-submit-ios.yml:293"
+   ],
+   "reads": [
+    ".github/workflows/build-submit-ios.yml:376",
+    ".github/workflows/build-submit-ios.yml:297"
+   ]
+  },
+  {
+   "key": "BUMP_BUILD_NUMBER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/eas-local-build/action.yml:62"
+   ],
+   "reads": [
+    ".github/actions/eas-local-build/action.yml:79"
+   ]
+  },
+  {
+   "key": "LOG_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/eas-local-build/action.yml:61"
+   ],
+   "reads": [
+    ".github/actions/eas-local-build/action.yml:77"
+   ]
+  },
+  {
+   "key": "GCP_PROJECT_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/write-env/action.yml:46"
+   ],
+   "reads": [
+    ".github/actions/write-env/action.yml:62"
+   ]
+  },
+  {
+   "key": "DEST",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/publish-web-statics.yml:109"
+   ],
+   "reads": [
+    ".github/workflows/publish-web-statics.yml:111"
+   ]
+  },
+  {
+   "key": "PASEO_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "paseo.json:11"
+   ],
+   "reads": [
+    "paseo.json:11"
+   ]
+  },
+  {
+   "key": "BLUESKY_TEST_DID",
+   "kind": "environment variable",
+   "declared_in": [
+    "scripts/push-notification/README.md:51"
+   ],
+   "reads": [
+    "scripts/push-notification/send.sh:19"
+   ]
+  },
+  {
+   "key": "MAESTRO_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/nightly-e2e.yml:18"
+   ],
+   "reads": [
+    ".github/workflows/nightly-e2e.yml:72",
+    ".github/workflows/nightly-e2e.yml:210"
+   ]
+  },
+  {
+   "key": "ANDROID_HOME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/nightly-e2e.yml:240",
+    "docs/build.md:81"
+   ],
+   "reads": [
+    ".github/workflows/nightly-e2e.yml:221",
+    ".github/actions/eas-local-build/action.yml:49"
+   ]
+  },
+  {
+   "key": "ANDROID_SDK_ROOT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/nightly-e2e.yml:241"
+   ],
+   "reads": [
+    ".github/workflows/nightly-e2e.yml:221"
+   ]
+  },
+  {
+   "key": "ANDROID_AVD_HOME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/nightly-e2e.yml:252"
+   ],
+   "reads": [
+    ".github/workflows/nightly-e2e.yml:251"
+   ]
+  },
+  {
+   "key": "SERVICES",
+   "kind": "environment variable",
+   "declared_in": [
+    "dev-env/dev-infra/with-test-db.sh:9",
+    "dev-env/dev-infra/with-test-redis-and-db.sh:10",
+    "bskylink/tests/infra/with-test-db.sh:9"
+   ],
+   "reads": [
+    "dev-env/dev-infra/_common.sh:40",
+    "bskylink/tests/infra/_common.sh:92"
+   ]
+  },
+  {
+   "key": "SYNC_INTERNAL_PK",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/sync-internal.yaml:35"
+   ],
+   "reads": [
+    ".github/workflows/sync-internal.yaml:35",
+    ".github/workflows/bundle-deploy-eas-update.yml:255",
+    ".github/workflows/pull-request-commit.yml:410"
+   ]
+  },
+  {
+   "key": "TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/sync-internal.yaml:45"
+   ],
+   "reads": [
+    ".github/workflows/sync-internal.yaml:49"
+   ]
+  },
+  {
+   "key": "GH_ACTION_DEPLOY_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/nightly-update-source-languages.yaml:28"
+   ],
+   "reads": [
+    ".github/workflows/nightly-update-source-languages.yaml:28"
+   ]
+  },
+  {
+   "key": "NIGHTLY_BUILDS_SLACK_WEBHOOK",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/nightly-changelog.yml:104"
+   ],
+   "reads": [
+    ".github/workflows/nightly-changelog.yml:104"
+   ]
+  },
+  {
+   "key": "E2E_FAILURES_SLACK_BOT_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/nightly-e2e.yml:503"
+   ],
+   "reads": [
+    ".github/workflows/nightly-e2e.yml:503",
+    ".github/workflows/nightly-e2e.yml:534",
+    ".github/workflows/nightly-e2e.yml:547",
+    ".github/workflows/nightly-e2e.yml:584"
+   ]
+  },
+  {
+   "key": "AGENT_GATEWAY_CLAUDE_GH_REVIEW_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/claude-review.yml:65",
+    ".github/workflows/claude-mention.yml:29"
+   ],
+   "reads": [
+    ".github/workflows/claude-review.yml:65",
+    ".github/workflows/claude-mention.yml:29"
+   ]
+  },
+  {
+   "key": "JEST_WORKER_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    "src/lib/strings/embed-player.ts:9"
+   ],
+   "reads": [
+    "src/lib/strings/embed-player.ts:9"
+   ]
+  },
+  {
+   "key": "RUNNER_TEMP",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/eas-local-build/action.yml:49"
+   ],
+   "reads": [
+    ".github/actions/eas-local-build/action.yml:49",
+    ".github/actions/eas-local-build/action.yml:50",
+    ".github/actions/setup-denis/action.yml:38",
+    ".github/scripts/cleanup-nightly-e2e.sh:42",
+    ".github/scripts/run-nightly-e2e.sh:104",
+    ".github/scripts/run-nightly-e2e.sh:111",
+    ".github/scripts/run-nightly-e2e.sh:72",
+    ".github/scripts/run-nightly-e2e.sh:74",
+    ".github/scripts/run-nightly-e2e.sh:97",
+    ".github/scripts/run-nightly-e2e.sh:98",
+    ".github/workflows/nightly-e2e.yml:134",
+    ".github/workflows/nightly-e2e.yml:136",
+    ".github/workflows/nightly-e2e.yml:209",
+    ".github/workflows/nightly-e2e.yml:211",
+    ".github/workflows/nightly-e2e.yml:213",
+    ".github/workflows/nightly-e2e.yml:214",
+    ".github/workflows/nightly-e2e.yml:215",
+    ".github/workflows/nightly-e2e.yml:216",
+    ".github/workflows/nightly-e2e.yml:250",
+    ".github/workflows/nightly-e2e.yml:331",
+    ".github/workflows/nightly-e2e.yml:71",
+    ".github/workflows/nightly-e2e.yml:73",
+    ".github/workflows/nightly-e2e.yml:75",
+    ".github/workflows/nightly-e2e.yml:76",
+    ".github/workflows/nightly-e2e.yml:77",
+    ".github/workflows/nightly-e2e.yml:78",
+    ".github/workflows/pull-request-commit.yml:132",
+    ".github/workflows/pull-request-commit.yml:154"
+   ]
+  },
+  {
+   "key": "GITHUB_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/setup-denis/action.yml:50"
+   ],
+   "reads": [
+    ".github/actions/setup-denis/action.yml:50",
+    ".github/workflows/nightly-e2e.yml:214",
+    ".github/workflows/nightly-e2e.yml:242",
+    ".github/workflows/nightly-e2e.yml:243",
+    ".github/workflows/nightly-e2e.yml:76"
+   ]
+  },
+  {
+   "key": "GITHUB_OUTPUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/write-env/action.yml:56"
+   ],
+   "reads": [
+    ".github/actions/write-env/action.yml:56",
+    ".github/actions/write-env/action.yml:58",
+    ".github/workflows/build-and-push-bskyweb-aws.yaml:48",
+    ".github/workflows/build-and-push-bskyweb-aws.yaml:74",
+    ".github/workflows/build-and-push-bskyweb-aws.yaml:75",
+    ".github/workflows/build-submit-android.yml:113",
+    ".github/workflows/build-submit-android.yml:173",
+    ".github/workflows/build-submit-android.yml:324",
+    ".github/workflows/build-submit-android.yml:375",
+    ".github/workflows/build-submit-android.yml:378",
+    ".github/workflows/build-submit-android.yml:402",
+    ".github/workflows/build-submit-ios.yml:120",
+    ".github/workflows/build-submit-ios.yml:235",
+    ".github/workflows/bundle-deploy-eas-update.yml:123",
+    ".github/workflows/bundle-deploy-eas-update.yml:156",
+    ".github/workflows/bundle-deploy-eas-update.yml:294",
+    ".github/workflows/claude-review.yml:54",
+    ".github/workflows/nightly-changelog.yml:71",
+    ".github/workflows/nightly-changelog.yml:82",
+    ".github/workflows/nightly-changelog.yml:98",
+    ".github/workflows/nightly-e2e.yml:446",
+    ".github/workflows/publish-web-statics.yml:54",
+    ".github/workflows/publish-web-statics.yml:55",
+    ".github/workflows/pull-request-commit.yml:115"
+   ]
+  },
+  {
+   "key": "GITHUB_WORKSPACE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/scripts/cleanup-nightly-e2e.sh:7"
+   ],
+   "reads": [
+    ".github/scripts/cleanup-nightly-e2e.sh:7",
+    ".github/scripts/run-nightly-e2e.sh:13"
+   ]
+  },
+  {
+   "key": "GITHUB_STEP_SUMMARY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build-submit-android.yml:193"
+   ],
+   "reads": [
+    ".github/workflows/build-submit-android.yml:193",
+    ".github/workflows/build-submit-ios.yml:257",
+    ".github/workflows/nightly-e2e.yml:448",
+    ".github/workflows/prepare-cactus-release.yml:68"
+   ]
+  },
+  {
+   "key": "GITHUB_API_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build-submit-android.yml:372"
+   ],
+   "reads": [
+    ".github/workflows/build-submit-android.yml:372"
+   ]
+  },
+  {
+   "key": "GITHUB_REPOSITORY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build-submit-android.yml:372"
+   ],
+   "reads": [
+    ".github/workflows/build-submit-android.yml:372",
+    ".github/workflows/bundle-deploy-eas-update.yml:142",
+    ".github/workflows/bundle-deploy-eas-update.yml:271",
+    ".github/workflows/bundle-deploy-eas-update.yml:280",
+    ".github/workflows/nightly-changelog.yml:47",
+    ".github/workflows/nightly-e2e.yml:409",
+    ".github/workflows/nightly-e2e.yml:411",
+    ".github/workflows/nightly-e2e.yml:413",
+    ".github/workflows/nightly-e2e.yml:439",
+    ".github/workflows/nightly-e2e.yml:440",
+    ".github/workflows/nightly-e2e.yml:490",
+    ".github/workflows/nightly-e2e.yml:491",
+    ".github/workflows/nightly-e2e.yml:571",
+    ".github/workflows/nightly-e2e.yml:572"
+   ]
+  },
+  {
+   "key": "GITHUB_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/build-submit-ios.yml:206"
+   ],
+   "reads": [
+    ".github/workflows/build-submit-ios.yml:206",
+    ".github/workflows/nightly-e2e.yml:112",
+    ".github/workflows/nightly-e2e.yml:240",
+    ".github/workflows/nightly-e2e.yml:241",
+    ".github/workflows/nightly-e2e.yml:252"
+   ]
+  },
+  {
+   "key": "GITHUB_SHA",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/nightly-changelog.yml:112"
+   ],
+   "reads": [
+    ".github/workflows/nightly-changelog.yml:112",
+    ".github/workflows/nightly-e2e.yml:438",
+    ".github/workflows/nightly-e2e.yml:440",
+    ".github/workflows/nightly-e2e.yml:489",
+    ".github/workflows/nightly-e2e.yml:491",
+    ".github/workflows/nightly-e2e.yml:570",
+    ".github/workflows/nightly-e2e.yml:572"
+   ]
+  },
+  {
+   "key": "GITHUB_SERVER_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/nightly-e2e.yml:409"
+   ],
+   "reads": [
+    ".github/workflows/nightly-e2e.yml:409",
+    ".github/workflows/nightly-e2e.yml:413",
+    ".github/workflows/nightly-e2e.yml:439",
+    ".github/workflows/nightly-e2e.yml:440",
+    ".github/workflows/nightly-e2e.yml:490",
+    ".github/workflows/nightly-e2e.yml:491",
+    ".github/workflows/nightly-e2e.yml:571",
+    ".github/workflows/nightly-e2e.yml:572"
+   ]
+  },
+  {
+   "key": "GITHUB_RUN_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/nightly-e2e.yml:409"
+   ],
+   "reads": [
+    ".github/workflows/nightly-e2e.yml:409",
+    ".github/workflows/nightly-e2e.yml:411",
+    ".github/workflows/nightly-e2e.yml:413",
+    ".github/workflows/nightly-e2e.yml:439",
+    ".github/workflows/nightly-e2e.yml:490",
+    ".github/workflows/nightly-e2e.yml:571"
+   ]
+  },
+  {
+   "key": "GITHUB_EVENT_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/prepare-cactus-release.yml:57"
+   ],
+   "reads": [
+    ".github/workflows/prepare-cactus-release.yml:57"
    ]
   }
  ],
