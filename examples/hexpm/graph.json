@@ -69,7 +69,20 @@
         "oidcc",
         "prom_ex",
         "exunit",
-        "docker"
+        "docker",
+        "postgrex",
+        "finch",
+        "req",
+        "ex_aws",
+        "goth",
+        "sentry",
+        "libcluster",
+        "joken",
+        "geolix",
+        "mdex",
+        "plug_attack",
+        "hex_core",
+        "mox"
       ],
       "start": {
         "command": "mix phx.server",
@@ -108,7 +121,8 @@
       "type": "servizio o API",
       "declared_in": [
         "mix.exs:48",
-        "config/runtime.exs:66"
+        "lib/hexpm/store/store.ex:15",
+        "config/runtime.exs:124"
       ],
       "used_by": [
         "lib/hexpm/store/s3.ex::put_file"
@@ -131,7 +145,8 @@
       "registry": "gcp.gcs",
       "type": "servizio o API",
       "declared_in": [
-        "config/runtime.exs:235"
+        "config/runtime.exs:235",
+        "lib/hexpm/store/store.ex:16"
       ],
       "used_by": [
         "lib/hexpm/store/gcs.ex::put_file",
@@ -202,12 +217,16 @@
       "declared_in": [
         "lib/hexpm/github/secret_scanning.ex:14",
         "lib/hexpm/hexdocs/source_repo/github.ex:3",
-        "lib/hexpm/workload_identities/provider/github.ex:11"
+        "lib/hexpm/workload_identities/provider/github.ex:11",
+        "mix.exs:57",
+        "mix.exs:71",
+        "mix.exs:172"
       ],
       "used_by": [
         "lib/hexpm/github/secret_scanning.ex::fetch_public_keys",
         "lib/hexpm/hexdocs/source_repo/github.ex::versions",
-        "lib/hexpm/workload_identities/provider/github.ex::resolve_immutable_ids"
+        "lib/hexpm/workload_identities/provider/github.ex::resolve_immutable_ids",
+        ".github/workflows/main.yml:202"
       ]
     },
     {
@@ -227,7 +246,10 @@
       "declared_in": [
         ".github/workflows/codeql.yml:32"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/codeql.yml:32",
+        ".github/workflows/codeql.yml:37"
+      ]
     },
     {
       "registry": "google-container-registry",
@@ -235,7 +257,10 @@
       "declared_in": [
         ".github/workflows/main.yml:282"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/main.yml:279",
+        ".github/workflows/main.yml:287"
+      ]
     },
     {
       "name": "Identity provider",
@@ -307,7 +332,10 @@
       ],
       "used_by": [
         "lib/hexpm_web/captcha.ex::verify_token",
-        "assets/js/hooks/hcaptcha.js"
+        "assets/js/hooks/hcaptcha.js",
+        "lib/hexpm_web/templates/signup/show.html.heex",
+        "lib/hexpm_web/templates/password_reset/show.html.heex",
+        "lib/hexpm_web/templates/email_verification/show.html.heex"
       ]
     },
     {
@@ -365,7 +393,8 @@
         "lib/hexpm_web/router.ex:40"
       ],
       "used_by": [
-        "lib/hexpm_web/templates/dashboard/organization/components/billing_subscription.ex:313"
+        "lib/hexpm_web/templates/dashboard/organization/components/billing_subscription.ex:313",
+        "lib/hexpm_web/templates/dashboard/organization/components/billing_subscription.ex:314"
       ],
       "note": "only in the browser; the server side is in Hex billing"
     },
@@ -376,6 +405,7 @@
         "lib/hexpm_web/plugs/content_security_policy.ex:57"
       ],
       "used_by": [
+        "lib/hexpm_web/templates/layout/root.html.heex:68",
         "lib/hexpm_web/templates/layout/root.html.heex:73",
         "lib/hexpm/hexdocs/file_rewriter.ex:7"
       ]
@@ -384,7 +414,8 @@
       "registry": "gravatar",
       "type": "servizio o API",
       "declared_in": [
-        "lib/hexpm_web/router.ex:33"
+        "lib/hexpm_web/router.ex:33",
+        "lib/hexpm_web/views/view_helpers.ex:273"
       ],
       "used_by": [
         "lib/hexpm_web/views/view_helpers.ex::gravatar_url"
@@ -419,6 +450,56 @@
       ],
       "used_by": [
         "lib/mix/tasks/download_geoip.ex::run"
+      ]
+    },
+    {
+      "registry": "googlefonts",
+      "type": "servizio o API",
+      "url": "https://fonts.googleapis.com/css2",
+      "declared_in": [
+        "lib/hexpm_web/templates/layout/root.html.heex:53",
+        "lib/hexpm_web/router.ex:35"
+      ],
+      "used_by": [
+        "lib/hexpm_web/templates/layout/root.html.heex:53"
+      ]
+    },
+    {
+      "name": "asciinema",
+      "type": "servizio o API",
+      "url": "https://asciinema.org",
+      "declared_in": [
+        "lib/hexpm_web/router.ex:38"
+      ],
+      "used_by": [
+        "lib/hexpm_web/templates/blog/008-hex-v020-released.html.md:19"
+      ],
+      "note": "a recording inside one post of the blog, loaded by the browser"
+    },
+    {
+      "registry": "docker-hub",
+      "type": "altro",
+      "declared_in": [
+        "Dockerfile:5",
+        "Dockerfile:69",
+        "docker-compose.yaml:3",
+        ".github/workflows/main.yml:95"
+      ],
+      "used_by": [
+        "Dockerfile:5",
+        "Dockerfile:69"
+      ],
+      "note": "the base images of the release image and the database images"
+    },
+    {
+      "registry": "dependabot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/dependabot.yml:1"
+      ],
+      "used_by": [
+        ".github/dependabot.yml:3",
+        ".github/dependabot.yml:14"
       ]
     }
   ],
@@ -3577,6 +3658,15 @@
       },
       {
         "module": "hexpm",
+        "method": "WS",
+        "path": "/phoenix/live_reload/socket",
+        "kind": "live reload socket",
+        "only_in": "dev",
+        "handler": null,
+        "at": "lib/hexpm_web/endpoint.ex:48"
+      },
+      {
+        "module": "hexpm",
         "method": "GET",
         "path": "/metrics",
         "kind": "PromEx plug on its own listener, only where metrics_port is set",
@@ -3632,13 +3722,15 @@
         "module": "hexpm",
         "template": "lib/hexpm_web/templates/tfa_recovery/show.html.heex",
         "rendered_by": "lib/hexpm_web/controllers/tfa_recovery_controller.ex::show",
-        "route": "/tfa/recovery"
+        "route": "/tfa/recovery",
+        "title": "Recovery code"
       },
       {
         "module": "hexpm",
         "template": "lib/hexpm_web/templates/auth/complete_signup.html.heex",
         "rendered_by": "lib/hexpm_web/controllers/auth_controller.ex::show_username_form",
-        "route": "/auth/complete-signup"
+        "route": "/auth/complete-signup",
+        "title": "Complete your signup"
       },
       {
         "module": "hexpm",
@@ -3651,7 +3743,8 @@
         "module": "hexpm",
         "template": "lib/hexpm_web/templates/email_verification/show.html.heex",
         "rendered_by": "lib/hexpm_web/controllers/email_verification_controller.ex::show",
-        "route": "/email/verification"
+        "route": "/email/verification",
+        "title": "Verify email"
       },
       {
         "module": "hexpm",
@@ -3671,7 +3764,8 @@
         "module": "hexpm",
         "template": "lib/hexpm_web/templates/password/show.html.heex",
         "rendered_by": "lib/hexpm_web/controllers/password_controller.ex::show",
-        "route": "/password/new"
+        "route": "/password/new",
+        "title": "Choose a new password"
       },
       {
         "module": "hexpm",
@@ -3691,13 +3785,15 @@
         "module": "hexpm",
         "template": "lib/hexpm_web/templates/sso/link.html.heex",
         "rendered_by": "lib/hexpm_web/controllers/sso_controller.ex::link",
-        "route": "/sso/link"
+        "route": "/sso/link",
+        "title": "Connect organization SSO"
       },
       {
         "module": "hexpm",
         "template": "lib/hexpm_web/templates/sso/authorize.html.heex",
         "rendered_by": "lib/hexpm_web/controllers/sso_controller.ex::authorize",
-        "route": "/organizations/authorize"
+        "route": "/organizations/authorize",
+        "title": "Authenticate a session"
       },
       {
         "module": "hexpm",
@@ -3723,13 +3819,15 @@
         "module": "hexpm",
         "template": "lib/hexpm_web/templates/organization_invitation/show.html.heex",
         "rendered_by": "lib/hexpm_web/controllers/organization_invitation_controller.ex::show",
-        "route": "/invites"
+        "route": "/invites",
+        "title": "Organization invitation"
       },
       {
         "module": "hexpm",
         "template": "lib/hexpm_web/templates/organization_recovery/show.html.heex",
         "rendered_by": "lib/hexpm_web/controllers/organization_recovery_controller.ex::show",
-        "route": "/organization-recovery"
+        "route": "/organization-recovery",
+        "title": "Organization recovery"
       },
       {
         "module": "hexpm",
@@ -3748,7 +3846,8 @@
         "module": "hexpm",
         "template": "lib/hexpm_web/templates/staged_publishing/show.html.heex",
         "rendered_by": "lib/hexpm_web/controllers/staged_publishing_controller.ex::show",
-        "route": "/dashboard/orgs/:dashboard_org/staged-publishing"
+        "route": "/dashboard/orgs/:dashboard_org/staged-publishing",
+        "title": "Staged publishing"
       },
       {
         "module": "hexpm",
@@ -3780,20 +3879,23 @@
         "template": "lib/hexpm_web/templates/policy/tos.html.md",
         "rendered_by": "lib/hexpm_web/controllers/policy_controller.ex::tos",
         "route": "/policies/termsofservice",
-        "also": "8 Markdown pages of the same folder"
+        "also": "8 Markdown pages of the same folder",
+        "title": "Terms of Service"
       },
       {
         "module": "hexpm",
         "template": "lib/hexpm_web/templates/blog/index.html.eex",
         "rendered_by": "lib/hexpm_web/controllers/blog_controller.ex::index",
         "route": "/blog",
-        "also": "27 Markdown posts of the same folder under /blog/:slug"
+        "also": "27 Markdown posts of the same folder under /blog/:slug",
+        "title": "Blog"
       },
       {
         "module": "hexpm",
         "template": "lib/hexpm_web/live/package_live/index.ex",
         "rendered_by": "lib/hexpm_web/live/package_live/index.ex::render",
-        "route": "/packages"
+        "route": "/packages",
+        "title": "Packages"
       },
       {
         "module": "hexpm",
@@ -3805,19 +3907,22 @@
         "module": "hexpm",
         "template": "lib/hexpm_web/live/diff_live.html.heex",
         "rendered_by": "lib/hexpm_web/live/diff_live.ex::mount",
-        "route": "/diff/:package/:versions"
+        "route": "/diff/:package/:versions",
+        "title": "Package diff"
       },
       {
         "module": "hexpm",
         "template": "lib/hexpm_web/live/preview_live.html.heex",
         "rendered_by": "lib/hexpm_web/live/preview_live.ex::mount",
-        "route": "/packages/:package/:version/files"
+        "route": "/packages/:package/:version/files",
+        "title": "Package files"
       },
       {
         "module": "hexpm",
         "template": "lib/hexpm_web/templates/diff/index.html.heex",
         "rendered_by": "lib/hexpm_web/controllers/diff_controller.ex::index",
-        "route": "/diffs"
+        "route": "/diffs",
+        "title": "Package Diffs"
       },
       {
         "module": "hexpm",
@@ -3871,7 +3976,8 @@
         "module": "hexpm",
         "template": "lib/hexpm_web/templates/package_staged_publishing/show.html.heex",
         "rendered_by": "lib/hexpm_web/controllers/package_staged_publishing_controller.ex::show",
-        "route": "/packages/:name/staged-publishing"
+        "route": "/packages/:name/staged-publishing",
+        "title": "Staged publishing"
       },
       {
         "module": "hexpm",
@@ -3998,8 +4104,9 @@
       {
         "module": "hexpm",
         "template": "lib/hexpm_web/templates/dashboard/admin/lookup.html.heex",
-        "rendered_by": "lib/hexpm_web/controllers/dashboard/admin_controller.ex::lookup",
-        "route": "/dashboard/admin/users/:name"
+        "rendered_by": "lib/hexpm_web/controllers/dashboard/admin_controller.ex::render_lookup",
+        "route": "/dashboard/admin/users/:name",
+        "also": "the same template at /dashboard/admin/packages/:repository/:name and /dashboard/admin/organizations/:name"
       },
       {
         "module": "hexpm",
@@ -4007,6 +4114,18 @@
         "rendered_by": "lib/hexpm_web/controllers/dashboard/admin_controller.ex::audit_log",
         "route": "/dashboard/admin/audit-log",
         "title": "Admin audit log"
+      },
+      {
+        "module": "hexpm",
+        "template": "lib/hexpm_web/templates/readme/no_readme.html.heex",
+        "rendered_by": "lib/hexpm_web/controllers/readme_controller.ex::send_no_readme",
+        "route": "/:name/:version on the readme. host"
+      },
+      {
+        "module": "hexpm",
+        "template": "lib/hexpm_web/templates/error/all.html.heex",
+        "rendered_by": "lib/hexpm_web/views/error_view.ex",
+        "route": "any route that ends in an error"
       }
     ],
     "action": [
@@ -4216,6 +4335,24 @@
         "symbol": "lib/hexpm_web/live/init_assigns.ex::on_mount",
         "at": "lib/hexpm_web/router.ex:328",
         "runs": "on the mount of every LiveView of the two live sessions"
+      },
+      {
+        "module": "hexpm",
+        "symbol": "lib/hexpm_web/live/static_reload.ex::on_mount",
+        "at": "lib/hexpm_web/router.ex:328",
+        "runs": "on the mount of every LiveView of the two live sessions"
+      },
+      {
+        "module": "hexpm",
+        "symbol": "lib/hexpm_web/live/validate_params.ex::on_mount",
+        "at": "lib/hexpm_web/web.ex:100",
+        "runs": "on the mount of every LiveView"
+      },
+      {
+        "module": "hexpm",
+        "symbol": "lib/hexpm/application.ex::sentry_before_send",
+        "at": "config/prod.exs:32",
+        "runs": "before each event sent to Sentry"
       }
     ],
     "main": [
@@ -4362,13 +4499,66 @@
         "what": "pruning of finished jobs",
         "symbol": "lib/hexpm/oban/pruner.ex::prune_jobs",
         "at": "config/prod.exs:86",
-        "every": "the interval of the plugin"
+        "every": "30 seconds",
+        "note": "default of lib/hexpm/oban/pruner.ex:29"
       },
       {
         "what": "code scan of the workflows",
         "at": ".github/workflows/codeql.yml:8",
         "every": "29 8 * * 1",
         "runs_in": "Github Actions"
+      },
+      {
+        "module": "hexpm",
+        "what": "rescue of the jobs left running for more than 90 minutes, by the Lifeline plugin of Oban",
+        "at": "config/prod.exs:90",
+        "every": "60 seconds"
+      },
+      {
+        "module": "hexpm",
+        "what": "expiry of the marks of slow syntax highlighting",
+        "symbol": "lib/hexpm_web/syntax_highlight.ex::handle_info",
+        "at": "lib/hexpm_web/syntax_highlight.ex:158",
+        "every": "1 hour"
+      },
+      {
+        "module": "hexpm",
+        "what": "metric of the connected nodes",
+        "symbol": "lib/hexpm/prom_ex/plugins/hexpm.ex::execute_cluster_metrics",
+        "at": "lib/hexpm/prom_ex/plugins/hexpm.ex:235",
+        "every": "5 seconds"
+      },
+      {
+        "module": "hexpm",
+        "what": "metric of the organizations by billing state",
+        "symbol": "lib/hexpm/prom_ex/plugins/hexpm.ex::execute_organization_metrics",
+        "at": "lib/hexpm/prom_ex/plugins/hexpm.ex:249",
+        "every": "1 minute"
+      },
+      {
+        "module": "hexpm",
+        "what": "metric of the lengths of the Oban queues, on the nodes that run them",
+        "symbol": "lib/hexpm/prom_ex.ex::oban_plugins",
+        "at": "lib/hexpm/prom_ex.ex:41",
+        "every": "1 minute"
+      },
+      {
+        "module": "hexpm",
+        "what": "cleanup of the throttle counters, by the storage of PlugAttack",
+        "at": "lib/hexpm/application.ex:260",
+        "every": "1 minute"
+      },
+      {
+        "what": "Dependabot update of the GitHub Actions",
+        "at": ".github/dependabot.yml:6",
+        "every": "weekly",
+        "runs_in": "Dependabot"
+      },
+      {
+        "what": "Dependabot update of the Mix packages",
+        "at": ".github/dependabot.yml:17",
+        "every": "weekly",
+        "runs_in": "Dependabot"
       }
     ],
     "event": [
@@ -4547,6 +4737,18 @@
         "what": "Mix Dependency Submission, on a push to main or a pull request that touches the Mix files",
         "at": ".github/workflows/dependency-submission.yml:3",
         "runs_in": "Github Actions"
+      },
+      {
+        "module": "hexpm",
+        "what": "telemetry of each response of the web server",
+        "symbol": "lib/hexpm_web/bandit_telemetry.ex::handle_event",
+        "at": "lib/hexpm_web/bandit_telemetry.ex:25"
+      },
+      {
+        "module": "hexpm",
+        "what": "timer of the diff page: state of the job",
+        "symbol": "lib/hexpm_web/live/diff_live.ex::handle_info",
+        "at": "lib/hexpm_web/live/diff_live.ex:181"
       }
     ],
     "test": [
@@ -5691,6 +5893,131 @@
       "path": "/:name/:version",
       "handler": "lib/hexpm_web/controllers/readme_controller.ex::show",
       "how": "iframe on the readme. host"
+    },
+    {
+      "caller": "lib/hexpm_web/templates/dashboard/organization/components/create_organization_modal.ex:28",
+      "module": "hexpm",
+      "method": "POST",
+      "path": "/dashboard/orgs",
+      "handler": "lib/hexpm_web/controllers/dashboard/organization_controller.ex::create",
+      "how": "form"
+    },
+    {
+      "caller": "lib/hexpm_web/templates/staged_release/show.html.heex:135",
+      "module": "hexpm",
+      "method": "POST",
+      "path": "/dashboard/staged-releases/:repository/:name/:version/docs/approve",
+      "handler": "lib/hexpm_web/controllers/staged_release_controller.ex::approve",
+      "how": "form",
+      "built_at": "lib/hexpm_web/views/view_helpers.ex:237"
+    },
+    {
+      "caller": "lib/hexpm_web/templates/staged_release/show.html.heex:145",
+      "module": "hexpm",
+      "method": "POST",
+      "path": "/dashboard/staged-releases/:repository/:name/:version/docs/reject",
+      "handler": "lib/hexpm_web/controllers/staged_release_controller.ex::reject",
+      "how": "form",
+      "built_at": "lib/hexpm_web/views/view_helpers.ex:237"
+    },
+    {
+      "caller": "lib/hexpm_web/live/package_owner_live/add_owner.ex:172",
+      "module": "hexpm",
+      "method": "POST",
+      "path": "/packages/:repository/:name/owners",
+      "handler": "lib/hexpm_web/controllers/package_owner_controller.ex::create",
+      "how": "form",
+      "built_at": "lib/hexpm_web/views/view_helpers.ex:110"
+    },
+    {
+      "caller": "lib/hexpm_web/templates/package_owner/index.html.heex:87",
+      "module": "hexpm",
+      "method": "PUT",
+      "path": "/packages/:repository/:name/owners/:username",
+      "handler": "lib/hexpm_web/controllers/package_owner_controller.ex::update",
+      "how": "form",
+      "built_at": "lib/hexpm_web/views/view_helpers.ex:120"
+    },
+    {
+      "caller": "lib/hexpm_web/templates/package_owner/index.html.heex:204",
+      "module": "hexpm",
+      "method": "DELETE",
+      "path": "/packages/:repository/:name/owners/:username",
+      "handler": "lib/hexpm_web/controllers/package_owner_controller.ex::delete",
+      "how": "form",
+      "built_at": "lib/hexpm_web/views/view_helpers.ex:120"
+    },
+    {
+      "caller": "lib/hexpm_web/templates/package_staged_publishing/show.html.heex:56",
+      "module": "hexpm",
+      "method": "POST",
+      "path": "/packages/:repository/:name/staged-publishing/enable",
+      "handler": "lib/hexpm_web/controllers/package_staged_publishing_controller.ex::enable",
+      "how": "form",
+      "built_at": "lib/hexpm_web/views/view_helpers.ex:113"
+    },
+    {
+      "caller": "lib/hexpm_web/templates/package_staged_publishing/show.html.heex:104",
+      "module": "hexpm",
+      "method": "POST",
+      "path": "/packages/:repository/:name/staged-publishing/disable",
+      "handler": "lib/hexpm_web/controllers/package_staged_publishing_controller.ex::disable",
+      "how": "form",
+      "built_at": "lib/hexpm_web/views/view_helpers.ex:113"
+    },
+    {
+      "caller": "lib/hexpm_web/templates/package_workload_identity/index.html.heex:176",
+      "module": "hexpm",
+      "method": "PUT",
+      "path": "/packages/:repository/:name/workload-identities/:id",
+      "handler": "lib/hexpm_web/controllers/package_workload_identity_controller.ex::update",
+      "how": "form",
+      "built_at": "lib/hexpm_web/views/view_helpers.ex:167"
+    },
+    {
+      "caller": "lib/hexpm_web/templates/package_workload_identity/index.html.heex:177",
+      "module": "hexpm",
+      "method": "POST",
+      "path": "/packages/:repository/:name/workload-identities",
+      "handler": "lib/hexpm_web/controllers/package_workload_identity_controller.ex::create",
+      "how": "form",
+      "built_at": "lib/hexpm_web/views/view_helpers.ex:159"
+    },
+    {
+      "caller": "lib/hexpm_web/templates/package_workload_identity/index.html.heex:262",
+      "module": "hexpm",
+      "method": "DELETE",
+      "path": "/packages/:repository/:name/workload-identities/:id",
+      "handler": "lib/hexpm_web/controllers/package_workload_identity_controller.ex::delete",
+      "how": "form",
+      "built_at": "lib/hexpm_web/views/view_helpers.ex:167"
+    },
+    {
+      "caller": "lib/hexpm_web/templates/release_retirement/show.html.heex:35",
+      "module": "hexpm",
+      "method": "POST",
+      "path": "/packages/:repository/:name/:version/retire",
+      "handler": "lib/hexpm_web/controllers/release_retirement_controller.ex::create",
+      "how": "form",
+      "built_at": "lib/hexpm_web/views/view_helpers.ex:68"
+    },
+    {
+      "caller": "lib/hexpm_web/templates/release_retirement/show.html.heex:139",
+      "module": "hexpm",
+      "method": "DELETE",
+      "path": "/packages/:repository/:name/:version/retire",
+      "handler": "lib/hexpm_web/controllers/release_retirement_controller.ex::delete",
+      "how": "form",
+      "built_at": "lib/hexpm_web/views/view_helpers.ex:68"
+    },
+    {
+      "caller": "lib/hexpm_web/templates/release_retirement/show_all.html.heex:37",
+      "module": "hexpm",
+      "method": "POST",
+      "path": "/packages/:repository/:name/versions/retire",
+      "handler": "lib/hexpm_web/controllers/release_retirement_controller.ex::create_all",
+      "how": "form",
+      "built_at": "lib/hexpm_web/views/view_helpers.ex:60"
     }
   ],
   "external_calls": [
@@ -6046,7 +6373,7 @@
     {
       "caller": "lib/hexpm/accounts/users.ex:97",
       "to": "sendgrid",
-      "what": "a message sent at once (verification and other account mail), through Swoosh"
+      "what": "verification of the first address, a message sent at once, through Swoosh"
     },
     {
       "caller": "lib/hexpm/repository/typosquat_worker.ex:56",
@@ -6086,6 +6413,194 @@
       "to": "DB-IP",
       "method": "GET",
       "what": "the geolocation file, while the image is built"
+    },
+    {
+      "caller": "lib/hexpm/accounts/keys.ex:253",
+      "to": "sendgrid",
+      "what": "key generated or revoked, a message sent at once, through Swoosh"
+    },
+    {
+      "caller": "lib/hexpm/workload_identities.ex:748",
+      "to": "sendgrid",
+      "what": "workload identity added, changed or removed, a message sent at once, through Swoosh"
+    },
+    {
+      "caller": "lib/hexpm/repository/owners.ex:145",
+      "to": "sendgrid",
+      "what": "package owner added, a message sent at once, through Swoosh"
+    },
+    {
+      "caller": "lib/hexpm/repository/owners.ex:308",
+      "to": "sendgrid",
+      "what": "package owner removed, a message sent at once, through Swoosh"
+    },
+    {
+      "caller": "lib/hexpm/repository/releases.ex:723",
+      "to": "sendgrid",
+      "what": "release published, to the owners, a message sent at once, through Swoosh"
+    },
+    {
+      "caller": "lib/hexpm/admin_tasks.ex:1584",
+      "to": "sendgrid",
+      "what": "password reset for security, a message sent at once, through Swoosh"
+    },
+    {
+      "caller": "lib/hexpm/admin_tasks.ex:1815",
+      "to": "sendgrid",
+      "what": "notice of an administrative task, a message sent at once, through Swoosh"
+    },
+    {
+      "caller": "lib/hexpm_web/views/view_helpers.ex:281",
+      "to": "gravatar",
+      "method": "GET",
+      "path": "/avatar/:hash",
+      "what": "profile picture, loaded by the browser"
+    },
+    {
+      "caller": "lib/hexpm_web/templates/layout/root.html.heex:68",
+      "to": "plausible",
+      "method": "GET",
+      "path": "/js/script.js",
+      "what": "analytics script, loaded by the browser on the official domains"
+    },
+    {
+      "caller": "lib/hexpm_web/templates/layout/root.html.heex:53",
+      "to": "googlefonts",
+      "method": "GET",
+      "path": "/css2",
+      "what": "font style sheet, loaded by the browser"
+    },
+    {
+      "caller": "assets/js/hooks/hcaptcha.js:12",
+      "to": "hcaptcha",
+      "method": "GET",
+      "path": "/1/api.js",
+      "what": "challenge script, loaded by the browser"
+    },
+    {
+      "caller": "lib/hexpm_web/readme/url_rewriter.ex:146",
+      "to": "Image proxy",
+      "method": "GET",
+      "path": "/fetch/:hmac/:url",
+      "what": "picture of a README, loaded by the browser"
+    },
+    {
+      "caller": "config/prod.exs:43",
+      "to": "kubernetes",
+      "what": "addresses of the pods every 10 seconds, through libcluster in DNS mode, when HEXPM_CLUSTER is 1"
+    },
+    {
+      "caller": ".github/workflows/main.yml:287",
+      "to": "google-container-registry",
+      "what": "push of the image, from CI"
+    },
+    {
+      "caller": ".github/workflows/main.yml:202",
+      "to": "github",
+      "what": "clone of hexpm/hex, from CI"
+    },
+    {
+      "caller": "lib/hexpm_web/templates/signup/show.html.heex:53",
+      "to": "hcaptcha",
+      "method": "GET",
+      "path": "/1/api.js",
+      "what": "challenge script, loaded by the browser"
+    },
+    {
+      "caller": "lib/hexpm_web/templates/password_reset/show.html.heex:23",
+      "to": "hcaptcha",
+      "method": "GET",
+      "path": "/1/api.js",
+      "what": "challenge script, loaded by the browser"
+    },
+    {
+      "caller": "lib/hexpm_web/templates/email_verification/show.html.heex:37",
+      "to": "hcaptcha",
+      "method": "GET",
+      "path": "/1/api.js",
+      "what": "challenge script, loaded by the browser"
+    },
+    {
+      "caller": "lib/hexpm_web/templates/blog/008-hex-v020-released.html.md:19",
+      "to": "asciinema",
+      "method": "GET",
+      "path": "/a/249929.js",
+      "what": "player of a recording, loaded by the browser"
+    },
+    {
+      "caller": "lib/hexpm/accounts/users.ex:188",
+      "to": "sendgrid",
+      "what": "account deleted, a message sent at once, through Swoosh"
+    },
+    {
+      "caller": "lib/hexpm/accounts/users.ex:219",
+      "to": "sendgrid",
+      "what": "request of an account deletion, a message sent at once, through Swoosh"
+    },
+    {
+      "caller": "lib/hexpm/accounts/users.ex:269",
+      "to": "sendgrid",
+      "what": "verification of an address, asked again, a message sent at once, through Swoosh"
+    },
+    {
+      "caller": "lib/hexpm/accounts/users.ex:389",
+      "to": "sendgrid",
+      "what": "password changed, a message sent at once, through Swoosh"
+    },
+    {
+      "caller": "lib/hexpm/accounts/users.ex:417",
+      "to": "sendgrid",
+      "what": "second factor activated, a message sent at once, through Swoosh"
+    },
+    {
+      "caller": "lib/hexpm/accounts/users.ex:446",
+      "to": "sendgrid",
+      "what": "second factor deactivated, a message sent at once, through Swoosh"
+    },
+    {
+      "caller": "lib/hexpm/accounts/users.ex:469",
+      "to": "sendgrid",
+      "what": "recovery codes replaced, a message sent at once, through Swoosh"
+    },
+    {
+      "caller": "lib/hexpm/accounts/users.ex:502",
+      "to": "sendgrid",
+      "what": "link of a password reset, a message sent at once, through Swoosh"
+    },
+    {
+      "caller": "lib/hexpm/accounts/users.ex:574",
+      "to": "sendgrid",
+      "what": "verification of a new address, a message sent at once, through Swoosh"
+    },
+    {
+      "caller": "lib/hexpm/accounts/users.ex:577",
+      "to": "sendgrid",
+      "what": "address added, a message sent at once, through Swoosh"
+    },
+    {
+      "caller": "lib/hexpm/accounts/users.ex:630",
+      "to": "sendgrid",
+      "what": "primary address changed, a message sent at once, through Swoosh"
+    },
+    {
+      "caller": "lib/hexpm/accounts/users.ex:806",
+      "to": "sendgrid",
+      "what": "verification of the address of a GitHub sign-up, a message sent at once, through Swoosh"
+    },
+    {
+      "caller": "lib/hexpm/repository/owners.ex:160",
+      "to": "sendgrid",
+      "what": "package owner added, to those not reached yet, a message sent at once, through Swoosh"
+    },
+    {
+      "caller": "lib/hexpm/workload_identities.ex:626",
+      "to": "sendgrid",
+      "what": "workload identity of an organization added or removed, a message sent at once, through Swoosh"
+    },
+    {
+      "caller": "lib/hexpm/workload_identities.ex:664",
+      "to": "sendgrid",
+      "what": "workload identity of an organization changed, a message sent at once, through Swoosh"
     }
   ],
   "stores": {
@@ -6206,11 +6721,14 @@
         "lib/hexpm/oauth/client.ex:10"
       ],
       "writes": [
-        "priv/repo/seeds.exs"
+        "priv/repo/seeds.exs",
+        "lib/hexpm_web/controllers/test_controller.ex::oauth_client"
       ],
       "reads": [
-        "lib/hexpm/oauth/clients.ex::get"
-      ]
+        "lib/hexpm/oauth/clients.ex::get",
+        "lib/hexpm/oauth/clients.ex::load_cache"
+      ],
+      "note": "create, update and delete of lib/hexpm/oauth/clients.ex have no caller in lib"
     },
     "hexpm-db/authorization_codes": {
       "node_type": "entità",
@@ -6482,7 +7000,8 @@
         "lib/hexpm/repository/package_dependant.ex:4"
       ],
       "writes": [
-        "lib/hexpm/repository/package_dependants.ex::backfill"
+        "lib/hexpm/repository/package_dependants.ex::backfill",
+        "lib/hexpm/repository/package_dependants.ex::recompute_for_package"
       ],
       "reads": [
         "lib/hexpm/repository/packages.ex::dependants"
@@ -6742,7 +7261,7 @@
     },
     "buckets/repo_bucket": {
       "node_type": "entità",
-      "kind": "bucket: S3 in production, local folder in dev and hex, memory in test",
+      "kind": "bucket: S3 or Cloud Storage in production, by the prefix of the variable's value; local folder in dev and hex, memory in test",
       "declared_in": [
         "config/config.exs:11",
         "config/runtime.exs:66",
@@ -6752,13 +7271,27 @@
         "lib/hexpm/repository/assets.ex::push_release",
         "lib/hexpm/repository/assets.ex::push_docs",
         "lib/hexpm/repository/storage.ex::put_object",
-        "lib/hexpm/repository/staged_releases.ex::stage"
+        "lib/hexpm/repository/staged_releases.ex::store_artifact",
+        "lib/hexpm/repository/assets.ex::revert_release",
+        "lib/hexpm/repository/assets.ex::revert_docs",
+        "lib/hexpm/repository/storage.ex::delete_object",
+        "lib/hexpm/repository/registry_builder.ex::full",
+        "lib/hexpm/repository/staged_release_cleanup_worker.ex::perform",
+        "lib/hexpm/admin_tasks.ex::upload_installs",
+        "lib/hexpm_web/controllers/api/release_controller.ex::log_tarball",
+        "lib/hexpm_web/controllers/api/docs_controller.ex::log_tarball",
+        "lib/hexpm/accounts/organization_data_worker.ex::perform",
+        "lib/hexpm/orphaned_objects.ex::delete_collected"
       ],
       "reads": [
         "lib/hexpm/hexdocs/hexdocs.ex::download_and_unpack!",
         "lib/hexpm/preview/bucket.ex::get_tarball_to_file",
         "lib/hexpm/diff/generator.ex::download",
-        "lib/hexpm_web/controllers/test_controller.ex::names"
+        "lib/hexpm_web/controllers/test_controller.ex::names",
+        "lib/hexpm/hexdocs/hexdocs.ex::archive_state",
+        "lib/hexpm/repository/staged_releases.ex::download",
+        "lib/hexpm_web/controllers/staged_release_controller.ex::download",
+        "lib/hexpm/orphaned_objects.ex::collect"
       ]
     },
     "buckets/docs_bucket": {
@@ -6771,10 +7304,16 @@
       ],
       "writes": [
         "lib/hexpm/hexdocs/bucket.ex::upload_versioned",
-        "lib/hexpm/repository/org_names_publisher.ex::publish"
+        "lib/hexpm/repository/org_names_publisher.ex::publish",
+        "lib/hexpm/hexdocs/bucket.ex::upload_unversioned",
+        "lib/hexpm/hexdocs/bucket.ex::upload_docs_config",
+        "lib/hexpm/hexdocs/bucket.ex::upload_content",
+        "lib/hexpm/hexdocs/bucket.ex::delete",
+        "lib/hexpm/orphaned_objects.ex::delete_collected"
       ],
       "reads": [
-        "lib/hexpm/hexdocs/bucket.ex::delete"
+        "lib/hexpm/hexdocs/bucket.ex::list_package_docs",
+        "lib/hexpm/orphaned_objects.ex::collect"
       ]
     },
     "buckets/docs_private_bucket": {
@@ -6785,10 +7324,16 @@
         "config/runtime.exs:235"
       ],
       "writes": [
-        "lib/hexpm/hexdocs/bucket.ex::upload_versioned"
+        "lib/hexpm/hexdocs/bucket.ex::upload_versioned",
+        "lib/hexpm/hexdocs/bucket.ex::upload_unversioned",
+        "lib/hexpm/hexdocs/bucket.ex::upload_docs_config",
+        "lib/hexpm/hexdocs/bucket.ex::delete",
+        "lib/hexpm/accounts/organization_data_worker.ex::perform",
+        "lib/hexpm/orphaned_objects.ex::delete_collected"
       ],
       "reads": [
-        "lib/hexpm/hexdocs/bucket.ex::delete"
+        "lib/hexpm/hexdocs/bucket.ex::list_package_docs",
+        "lib/hexpm/orphaned_objects.ex::collect"
       ]
     },
     "buckets/preview_bucket": {
@@ -6799,11 +7344,19 @@
         "config/runtime.exs:73"
       ],
       "writes": [
-        "lib/hexpm/preview/bucket.ex::put_files"
+        "lib/hexpm/preview/bucket.ex::put_files",
+        "lib/hexpm/preview/bucket.ex::delete_files",
+        "lib/hexpm/preview/bucket.ex::update_latest_version",
+        "lib/hexpm/preview/bucket.ex::delete_latest_version",
+        "lib/hexpm/accounts/organization_data_worker.ex::perform",
+        "lib/hexpm/orphaned_objects.ex::delete_collected"
       ],
       "reads": [
         "lib/hexpm/preview/bucket.ex::get_file",
-        "lib/hexpm/preview/bucket.ex::get_file_list"
+        "lib/hexpm/preview/bucket.ex::get_file_list",
+        "lib/hexpm/preview/bucket.ex::file_size",
+        "lib/hexpm/preview/bucket.ex::get_latest_version",
+        "lib/hexpm/orphaned_objects.ex::collect"
       ]
     },
     "buckets/diff_bucket": {
@@ -6815,10 +7368,15 @@
       ],
       "writes": [
         "lib/hexpm/diff/cache.ex::put_metadata!",
-        "lib/hexpm/diff/cache.ex::put_piece!"
+        "lib/hexpm/diff/cache.ex::put_piece!",
+        "lib/hexpm/diff/cache.ex::delete_package",
+        "lib/hexpm/accounts/organization_data_worker.ex::perform",
+        "lib/hexpm/orphaned_objects.ex::delete_collected"
       ],
       "reads": [
-        "lib/hexpm/diff/cache.ex::fetch"
+        "lib/hexpm/diff/cache.ex::fetch",
+        "lib/hexpm/diff/cache.ex::fetch_piece",
+        "lib/hexpm/orphaned_objects.ex::collect"
       ]
     },
     "buckets/logs_bucket": {
@@ -6830,7 +7388,8 @@
       ],
       "writes": [],
       "reads": [
-        "lib/hexpm/repository/downloads_worker.ex::process_key"
+        "lib/hexpm/repository/downloads_worker.ex::process_key",
+        "lib/hexpm/repository/downloads_worker.ex::process_buckets"
       ]
     },
     "buckets/audit_bucket": {
@@ -6865,7 +7424,8 @@
         "config/runtime.exs:76"
       ],
       "writes": [
-        "lib/hexpm/accounts/private_access_logs_sweep.ex::run"
+        "lib/hexpm/accounts/private_access_logs_sweep.ex::run",
+        "lib/hexpm/accounts/organization_data_worker.ex::perform"
       ],
       "reads": [
         "lib/hexpm/accounts/private_access_logs_sweep.ex::run"
@@ -6895,7 +7455,7 @@
         "lib/hexpm_web/controllers/controller_helpers.ex::start_session_internal"
       ],
       "reads": [
-        "lib/hexpm_web/router.ex::fetch_session"
+        "lib/hexpm_web/plugs.ex::login"
       ]
     },
     "ets/cache": {
@@ -6947,6 +7507,307 @@
       "reads": [
         "lib/hexpm/billing/hexpm.ex::auth_headers"
       ]
+    },
+    "hexpm-db/organization_sso_identities": {
+      "node_type": "entità",
+      "kind": "postgres table",
+      "declared_in": [
+        "priv/repo/migrations/20260722120000_create_organization_sso_tables.exs:32",
+        "lib/hexpm/accounts/sso/identity.ex:6"
+      ],
+      "writes": [
+        "lib/hexpm/accounts/sso.ex::complete_link",
+        "lib/hexpm/accounts/sso.ex::unlink_identity",
+        "lib/hexpm/accounts/sso.ex::update_identity_email"
+      ],
+      "reads": [
+        "lib/hexpm/accounts/sso.ex::identities",
+        "lib/hexpm/accounts/sso.ex::complete_login!"
+      ]
+    },
+    "hexpm-db/organization_sso_transactions": {
+      "node_type": "entità",
+      "kind": "postgres table",
+      "declared_in": [
+        "priv/repo/migrations/20260722120000_create_organization_sso_tables.exs:67",
+        "lib/hexpm/accounts/sso/transaction.ex:6"
+      ],
+      "writes": [
+        "lib/hexpm/accounts/sso.ex::create_transaction",
+        "lib/hexpm/accounts/sso.ex::consume_transaction!",
+        "lib/hexpm/accounts/sso.ex::complete_link",
+        "lib/hexpm/accounts/sso.ex::cancel_link"
+      ],
+      "reads": [
+        "lib/hexpm/accounts/sso.ex::get_transaction_by_state",
+        "lib/hexpm/accounts/sso.ex::get_pending_link"
+      ]
+    },
+    "hexpm-db/organization_sso_failures": {
+      "node_type": "entità",
+      "kind": "postgres table",
+      "declared_in": [
+        "priv/repo/migrations/20260722120000_create_organization_sso_tables.exs:104",
+        "lib/hexpm/accounts/sso/failure.ex:6"
+      ],
+      "writes": [
+        "lib/hexpm/accounts/sso.ex::do_record_failure",
+        "lib/hexpm/accounts/sso.ex::keep_recent_failures"
+      ],
+      "reads": [
+        "lib/hexpm/accounts/sso.ex::failures"
+      ]
+    },
+    "hexpm-db/organization_sso_authorizations": {
+      "node_type": "entità",
+      "kind": "postgres table",
+      "declared_in": [
+        "priv/repo/migrations/20260802150000_add_organization_sso_authorizations.exs:22",
+        "lib/hexpm/accounts/sso/authorization.ex:15"
+      ],
+      "writes": [
+        "lib/hexpm/accounts/sso.ex::request_authorization",
+        "lib/hexpm/accounts/sso.ex::consume_authorization!"
+      ],
+      "reads": [
+        "lib/hexpm/accounts/sso.ex::get_authorization"
+      ]
+    },
+    "hexpm-db/organization_invitation_blocks": {
+      "node_type": "entità",
+      "kind": "postgres table",
+      "declared_in": [
+        "priv/repo/migrations/20261016140000_add_organization_invitation_blocks.exs:13",
+        "lib/hexpm/accounts/organization_invitation_block.ex:4"
+      ],
+      "writes": [
+        "lib/hexpm/accounts/organization_invitations.ex::block",
+        "lib/hexpm/accounts/organization_invitations.ex::unblock"
+      ],
+      "reads": [
+        "lib/hexpm/accounts/organization_invitations.ex::all_blocks_for_user",
+        "lib/hexpm/accounts/organization_invitations.ex::blocked?"
+      ]
+    },
+    "hexpm-db/organization_tfa_notifications": {
+      "node_type": "entità",
+      "kind": "postgres table",
+      "declared_in": [
+        "priv/repo/migrations/20260908120100_add_organization_tfa_notifications.exs:9",
+        "lib/hexpm/accounts/organization_tfa_notification.ex:4"
+      ],
+      "writes": [
+        "lib/hexpm/accounts/organization_tfa_notifications.ex::enqueue!"
+      ],
+      "reads": [
+        "lib/hexpm/accounts/organization_tfa_notifications.ex::enqueue!"
+      ],
+      "note": "the insert that finds the row already there sends no second message"
+    },
+    "hexpm-db/reserved_usernames": {
+      "node_type": "entità",
+      "kind": "postgres table",
+      "declared_in": [
+        "priv/repo/structure.sql:1036",
+        "lib/hexpm/accounts/reserved_username.ex:4"
+      ],
+      "writes": [
+        "lib/hexpm/accounts/users.ex::delete",
+        "lib/hexpm/accounts/organizations.ex::delete",
+        "lib/hexpm/admin_tasks.ex::do_rename_organization"
+      ],
+      "reads": [
+        "lib/hexpm/accounts/user.ex::validate_username_not_reserved",
+        "lib/hexpm/accounts/organization.ex::validate_name_not_reserved",
+        "lib/hexpm/admin_tasks.ex::check_name_available"
+      ]
+    },
+    "hexpm-db/reserved_packages": {
+      "node_type": "entità",
+      "kind": "postgres table",
+      "declared_in": [
+        "priv/repo/structure.sql:1004"
+      ],
+      "writes": [
+        "lib/hexpm/accounts/organizations.ex::delete_repository"
+      ],
+      "reads": [
+        "lib/hexpm/repository/releases.ex::reserved_packages"
+      ],
+      "note": "no line of the repository inserts a row"
+    },
+    "hexpm-db/blocked_email_domains": {
+      "node_type": "entità",
+      "kind": "postgres table",
+      "declared_in": [
+        "priv/repo/migrations/20260902120000_add_blocked_email_domains.exs:5",
+        "lib/hexpm/accounts/blocked_email_domain.ex:11"
+      ],
+      "writes": [
+        "lib/hexpm/admin_tasks.ex::block_email_domain",
+        "lib/hexpm/admin_tasks.ex::unblock_email_domain"
+      ],
+      "reads": [
+        "lib/hexpm/admin_tasks.ex::blocked_email_domains",
+        "lib/hexpm/accounts/email.ex::validate_domain_not_blocked"
+      ]
+    },
+    "hexpm-db/security_advisory_affected_versions": {
+      "node_type": "entità",
+      "kind": "postgres table",
+      "declared_in": [
+        "priv/repo/structure.sql:1113",
+        "lib/hexpm/security/advisory_affected_version.ex:6"
+      ],
+      "writes": [
+        "lib/hexpm/security/advisories.ex::sync_affected_versions"
+      ],
+      "reads": [
+        "lib/hexpm/security/advisories.ex::affected_versions_for_package_in_repo",
+        "lib/hexpm/security/advisories.ex::all"
+      ]
+    },
+    "hexpm-db/security_advisory_references": {
+      "node_type": "entità",
+      "kind": "postgres table",
+      "declared_in": [
+        "priv/repo/structure.sql:1144",
+        "lib/hexpm/security/advisory_reference.ex:4"
+      ],
+      "writes": [
+        "lib/hexpm/security/advisories.ex::sync_references"
+      ],
+      "reads": [
+        "lib/hexpm/security/advisories.ex::all"
+      ]
+    },
+    "hexpm-db/security_advisory_affected_packages": {
+      "node_type": "entità",
+      "kind": "postgres table, link between advisories and packages",
+      "declared_in": [
+        "priv/repo/structure.sql:1093",
+        "lib/hexpm/security/advisory.ex:26"
+      ],
+      "writes": [
+        "lib/hexpm/security/advisories.ex::sync_affected_packages"
+      ],
+      "reads": [
+        "lib/hexpm/repository/package.ex:26"
+      ]
+    },
+    "hexpm-db/security_advisory_affected_releases": {
+      "node_type": "entità",
+      "kind": "postgres table, link between advisories and releases",
+      "declared_in": [
+        "priv/repo/structure.sql:1103",
+        "lib/hexpm/security/advisory.ex:30"
+      ],
+      "writes": [
+        "lib/hexpm/security/advisories.ex::sync_affected_releases"
+      ],
+      "reads": [
+        "lib/hexpm/repository/release.ex::vulnerable_ids"
+      ]
+    },
+    "hexpm-db/short_url_targets": {
+      "node_type": "entità",
+      "kind": "postgres table",
+      "declared_in": [
+        "priv/repo/migrations/20260928120000_create_short_url_targets.exs:5",
+        "lib/hexpm/short_urls/target.ex:4"
+      ],
+      "writes": [
+        "lib/hexpm/short_urls/short_urls.ex::insert"
+      ],
+      "reads": [
+        "lib/hexpm/short_urls/short_urls.ex::insert",
+        "lib/hexpm/short_urls/short_urls.ex::get"
+      ]
+    },
+    "ets/blocked_addresses": {
+      "node_type": "entità",
+      "kind": "in-memory copy of the blocked and allowed addresses",
+      "declared_in": [
+        "lib/hexpm/block_address/block_address.ex:5"
+      ],
+      "writes": [
+        "lib/hexpm/block_address/block_address.ex::reload"
+      ],
+      "reads": [
+        "lib/hexpm/block_address/block_address.ex:42"
+      ]
+    },
+    "ets/downloads": {
+      "node_type": "entità",
+      "kind": "in-memory counters of one run of the download statistics",
+      "declared_in": [
+        "lib/hexpm/repository/downloads_worker.ex:79"
+      ],
+      "writes": [
+        "lib/hexpm/repository/downloads_worker.ex::count"
+      ],
+      "reads": [
+        "lib/hexpm/repository/downloads_worker.ex::ets_stream"
+      ]
+    },
+    "ets/oidc_refresh": {
+      "node_type": "entità",
+      "kind": "in-memory time of the last request of the keys of each issuer",
+      "declared_in": [
+        "lib/hexpm/workload_identities/oidc.ex:23"
+      ],
+      "writes": [
+        "lib/hexpm/workload_identities/oidc.ex::claim_refresh"
+      ],
+      "reads": [
+        "lib/hexpm/workload_identities/oidc.ex::claim_refresh"
+      ]
+    },
+    "ets/syntax_highlight": {
+      "node_type": "entità",
+      "kind": "in-memory marks of the files too slow to highlight and count of the running ones",
+      "declared_in": [
+        "lib/hexpm_web/syntax_highlight.ex:151"
+      ],
+      "writes": [
+        "lib/hexpm_web/syntax_highlight.ex::await",
+        "lib/hexpm_web/syntax_highlight.ex::acquire"
+      ],
+      "reads": [
+        "lib/hexpm_web/syntax_highlight.ex::slow?"
+      ]
+    },
+    "temporary folder": {
+      "node_type": "filesystem",
+      "kind": "folder of unpacked archives, removed when the process that asked for it ends",
+      "declared_in": [
+        "config/prod.exs:12",
+        "config/dev.exs:36",
+        "config/hex.exs:12",
+        "config/test.exs:26"
+      ],
+      "writes": [
+        "lib/hexpm/tmp_dir.ex::tmp_dir",
+        "lib/hexpm/tmp_dir.ex::tmp_file"
+      ],
+      "reads": [
+        "lib/hexpm/preview/preview.ex::download_and_unpack!",
+        "lib/hexpm/hexdocs/tar.ex::unpack_to_dir!",
+        "lib/hexpm/diff/generator.ex::unpack"
+      ]
+    },
+    "browser theme preference": {
+      "node_type": "entità",
+      "kind": "localStorage key hexpm-theme",
+      "declared_in": [
+        "assets/js/theme.js:1"
+      ],
+      "writes": [
+        "assets/js/theme.js:44"
+      ],
+      "reads": [
+        "assets/js/theme.js:5"
+      ]
     }
   },
   "config": [
@@ -6969,7 +7830,8 @@
     {
       "key": "HEXPM_REPO_BUCKET",
       "declared_in": [
-        "config/config.exs:11"
+        "config/config.exs:11",
+        "config/test.exs:5"
       ],
       "reads": [
         "config/runtime.exs:66"
@@ -6978,7 +7840,8 @@
     {
       "key": "HEXPM_DOCS_BUCKET",
       "declared_in": [
-        "config/config.exs:14"
+        "config/config.exs:14",
+        "config/test.exs:8"
       ],
       "reads": [
         "config/runtime.exs:72"
@@ -6987,7 +7850,8 @@
     {
       "key": "HEXPM_DOCS_PRIVATE_BUCKET",
       "declared_in": [
-        "config/config.exs:15"
+        "config/config.exs:15",
+        "config/test.exs:9"
       ],
       "reads": [
         "config/runtime.exs:235"
@@ -7040,7 +7904,9 @@
     {
       "key": "HEXPM_CDN_URL",
       "declared_in": [
-        "config/hex.exs:18"
+        "config/hex.exs:18",
+        "config/dev.exs:42",
+        "config/test.exs:29"
       ],
       "reads": [
         "config/runtime.exs:86"
@@ -7051,13 +7917,17 @@
       "declared_in": [],
       "reads": [
         "config/runtime.exs:94",
-        "config/runtime.exs:204"
+        "config/runtime.exs:204",
+        "config/runtime.exs:151",
+        "config/runtime.exs:207"
       ]
     },
     {
       "key": "HEXPM_PORT",
       "declared_in": [
-        "config/dev.exs:64"
+        "config/dev.exs:64",
+        "config/hex.exs:27",
+        "config/test.exs:58"
       ],
       "reads": [
         "config/runtime.exs:198"
@@ -7155,16 +8025,773 @@
       "reads": [
         "lib/hexpm/feature_flags.ex"
       ]
+    },
+    {
+      "key": "HEXPM_FORCE_STAGED_PUBLISHING",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:22"
+      ]
+    },
+    {
+      "key": "HEXPM_SSO_MODE",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:35"
+      ]
+    },
+    {
+      "key": "HEXPM_SSO_BETA_ORGANIZATIONS",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:36"
+      ]
+    },
+    {
+      "key": "HEXPM_ORGANIZATION_TFA_MODE",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:39"
+      ]
+    },
+    {
+      "key": "HEXPM_ORGANIZATION_TFA_BETA_ORGANIZATIONS",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:40"
+      ]
+    },
+    {
+      "key": "HEXPM_WORKLOAD_IDENTITY_MODE",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:43"
+      ]
+    },
+    {
+      "key": "HEXPM_WORKLOAD_IDENTITY_BETA_USERS",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:44"
+      ]
+    },
+    {
+      "key": "HEXPM_WORKLOAD_IDENTITY_BETA_ORGANIZATIONS",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:45"
+      ]
+    },
+    {
+      "key": "HEXPM_SSO_EXEMPT_ISSUER_HOSTS",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:51"
+      ]
+    },
+    {
+      "key": "HEXPM_SECRET",
+      "declared_in": [
+        "config/dev.exs:28",
+        "config/hex.exs:4",
+        "config/test.exs:17"
+      ],
+      "reads": [
+        "config/runtime.exs:64"
+      ]
+    },
+    {
+      "key": "HEXPM_SIGNING_KEY",
+      "declared_in": [
+        "config/dev.exs:39",
+        "config/hex.exs:13",
+        "config/test.exs:27"
+      ],
+      "reads": [
+        "config/runtime.exs:65"
+      ]
+    },
+    {
+      "key": "HEXPM_LOGS_BUCKET",
+      "declared_in": [
+        "config/config.exs:12",
+        "config/test.exs:6"
+      ],
+      "reads": [
+        "config/runtime.exs:67"
+      ]
+    },
+    {
+      "key": "HEXPM_ENV",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:70",
+        "config/runtime.exs:147"
+      ]
+    },
+    {
+      "key": "HEXPM_AUDIT_BUCKET",
+      "declared_in": [
+        "config/config.exs:13",
+        "config/test.exs:7"
+      ],
+      "reads": [
+        "config/runtime.exs:71"
+      ]
+    },
+    {
+      "key": "HEXPM_PREVIEW_BUCKET",
+      "declared_in": [
+        "config/config.exs:16",
+        "config/test.exs:10"
+      ],
+      "reads": [
+        "config/runtime.exs:73"
+      ]
+    },
+    {
+      "key": "HEXPM_DIFF_BUCKET",
+      "declared_in": [
+        "config/config.exs:17",
+        "config/test.exs:11"
+      ],
+      "reads": [
+        "config/runtime.exs:74"
+      ]
+    },
+    {
+      "key": "HEXPM_DELETIONS_BUCKET",
+      "declared_in": [
+        "config/config.exs:18",
+        "config/test.exs:12"
+      ],
+      "reads": [
+        "config/runtime.exs:75"
+      ]
+    },
+    {
+      "key": "HEXPM_ACCESS_LOGS_PRIVATE_BUCKET",
+      "declared_in": [
+        "config/config.exs:19",
+        "config/test.exs:13"
+      ],
+      "reads": [
+        "config/runtime.exs:76"
+      ]
+    },
+    {
+      "key": "HEXPM_SLACK_WEBHOOK_URL",
+      "declared_in": [
+        "config/config.exs:20"
+      ],
+      "reads": [
+        "config/runtime.exs:77"
+      ]
+    },
+    {
+      "key": "HEXPM_ORGANIZATION_DELETIONS",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:79"
+      ]
+    },
+    {
+      "key": "HEXPM_DIFF_CACHE_VERSION",
+      "declared_in": [
+        "config/config.exs:22",
+        "config/test.exs:15"
+      ],
+      "reads": [
+        "config/runtime.exs:85"
+      ]
+    },
+    {
+      "key": "HEXPM_DOCS_URL",
+      "declared_in": [
+        "config/dev.exs:40",
+        "config/hex.exs:16",
+        "config/test.exs:30"
+      ],
+      "reads": [
+        "config/runtime.exs:87"
+      ]
+    },
+    {
+      "key": "HEXPM_PRIVATE_DOCS_URL",
+      "declared_in": [
+        "config/dev.exs:41",
+        "config/hex.exs:17",
+        "config/test.exs:31"
+      ],
+      "reads": [
+        "config/runtime.exs:88"
+      ]
+    },
+    {
+      "key": "HEXPM_FASTLY_KEY",
+      "declared_in": [
+        "config/test.exs:39"
+      ],
+      "reads": [
+        "config/runtime.exs:89"
+      ]
+    },
+    {
+      "key": "HEXPM_FASTLY_HEXREPO",
+      "declared_in": [
+        "config/test.exs:36"
+      ],
+      "reads": [
+        "config/runtime.exs:90"
+      ]
+    },
+    {
+      "key": "HEXPM_JWT_SIGNING_KEY",
+      "declared_in": [
+        "config/dev.exs:29",
+        "config/hex.exs:5",
+        "config/test.exs:18"
+      ],
+      "reads": [
+        "config/runtime.exs:91"
+      ]
+    },
+    {
+      "key": "HEXPM_BILLING_TOKEN_PATH",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:92"
+      ]
+    },
+    {
+      "key": "HEXPM_DASHBOARD_USER",
+      "declared_in": [
+        "config/dev.exs:48"
+      ],
+      "reads": [
+        "config/runtime.exs:95"
+      ]
+    },
+    {
+      "key": "HEXPM_DASHBOARD_PASSWORD",
+      "declared_in": [
+        "config/dev.exs:49"
+      ],
+      "reads": [
+        "config/runtime.exs:96"
+      ]
+    },
+    {
+      "key": "HEXPM_IMG_URL",
+      "declared_in": [
+        "config/dev.exs:43",
+        "config/test.exs:32"
+      ],
+      "reads": [
+        "config/runtime.exs:97"
+      ]
+    },
+    {
+      "key": "HEXPM_IMG_PROXY_SECRET",
+      "declared_in": [
+        "config/dev.exs:44",
+        "config/test.exs:33"
+      ],
+      "reads": [
+        "config/runtime.exs:98"
+      ]
+    },
+    {
+      "key": "HEXPM_LOAD_BALANCER_SECRET",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:99"
+      ]
+    },
+    {
+      "key": "HEXPM_README_HOST",
+      "declared_in": [
+        "config/dev.exs:45",
+        "config/test.exs:34"
+      ],
+      "reads": [
+        "config/runtime.exs:100"
+      ]
+    },
+    {
+      "key": "HEXPM_README_URL",
+      "declared_in": [
+        "config/dev.exs:46",
+        "config/test.exs:35"
+      ],
+      "reads": [
+        "config/runtime.exs:101"
+      ]
+    },
+    {
+      "key": "HEXPM_SECRET_SCAN_NOTIFY",
+      "declared_in": [
+        "config/config.exs:53"
+      ],
+      "reads": [
+        "config/runtime.exs:102"
+      ]
+    },
+    {
+      "key": "HEXPM_VARSEL_JWT_AUDIENCE",
+      "declared_in": [
+        "config/config.exs:65"
+      ],
+      "reads": [
+        "config/runtime.exs:106"
+      ]
+    },
+    {
+      "key": "HEXPM_VARSEL_ERASURE_URL",
+      "declared_in": [
+        "config/config.exs:66"
+      ],
+      "reads": [
+        "config/runtime.exs:107"
+      ]
+    },
+    {
+      "key": "HEXPM_VARSEL_SIGNING_KEY",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:108"
+      ]
+    },
+    {
+      "key": "HEXPM_VARSEL_KEY_ID",
+      "declared_in": [
+        "config/dev.exs:122",
+        "config/test.exs:111"
+      ],
+      "reads": [
+        "config/runtime.exs:109"
+      ]
+    },
+    {
+      "key": "HEXPM_VARSEL_JWKS",
+      "declared_in": [
+        "config/dev.exs:123",
+        "config/test.exs:112"
+      ],
+      "reads": [
+        "config/runtime.exs:110"
+      ]
+    },
+    {
+      "key": "HEXPM_WORKLOAD_IDENTITY_AUDIENCE",
+      "declared_in": [
+        "config/config.exs:55"
+      ],
+      "reads": [
+        "config/runtime.exs:113"
+      ]
+    },
+    {
+      "key": "HEXPM_HCAPTCHA_SITEKEY",
+      "declared_in": [
+        "config/test.exs:103"
+      ],
+      "reads": [
+        "config/runtime.exs:116"
+      ]
+    },
+    {
+      "key": "HEXPM_HCAPTCHA_SECRET",
+      "declared_in": [
+        "config/test.exs:104"
+      ],
+      "reads": [
+        "config/runtime.exs:117"
+      ]
+    },
+    {
+      "key": "HEXPM_GITHUB_CLIENT_ID",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:120",
+        "config/dev.exs:130"
+      ]
+    },
+    {
+      "key": "HEXPM_GITHUB_CLIENT_SECRET",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:121",
+        "config/dev.exs:131"
+      ]
+    },
+    {
+      "key": "HEXPM_AWS_ACCESS_KEY_ID",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:124",
+        "config/runtime.exs:132"
+      ]
+    },
+    {
+      "key": "HEXPM_AWS_ACCESS_KEY_SECRET",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:125",
+        "config/runtime.exs:133"
+      ]
+    },
+    {
+      "key": "GIT_SHA",
+      "declared_in": [
+        "Dockerfile:98"
+      ],
+      "reads": [
+        "config/runtime.exs:140"
+      ]
+    },
+    {
+      "key": "HEXPM_SENTRY_DSN",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:146"
+      ]
+    },
+    {
+      "key": "HEXPM_EMAIL_HOST",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:152"
+      ]
+    },
+    {
+      "key": "HEXPM_LEVENSHTEIN_THRESHOLD",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:153"
+      ]
+    },
+    {
+      "key": "HEXPM_SENDGRID_API_KEY",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:155"
+      ]
+    },
+    {
+      "key": "HEXPM_GEOIP_COUNTRY_PATH",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:172"
+      ]
+    },
+    {
+      "key": "HEXPM_SECRET_KEY_BASE",
+      "declared_in": [
+        "config/dev.exs:70",
+        "config/hex.exs:29",
+        "config/test.exs:71"
+      ],
+      "reads": [
+        "config/runtime.exs:205"
+      ]
+    },
+    {
+      "key": "HEXPM_LIVE_VIEW_SIGNING_SALT",
+      "declared_in": [
+        "config/dev.exs:71",
+        "config/hex.exs:30",
+        "config/test.exs:72"
+      ],
+      "reads": [
+        "config/runtime.exs:206"
+      ]
+    },
+    {
+      "key": "BEAM_PORT",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:220",
+        "config/runtime.exs:221"
+      ]
+    },
+    {
+      "key": "HEXPM_OBAN_PERIODIC_CONCURRENCY",
+      "declared_in": [
+        "config/config.exs:74"
+      ],
+      "reads": [
+        "config/runtime.exs:227"
+      ]
+    },
+    {
+      "key": "HEXPM_OBAN_HEAVY_CONCURRENCY",
+      "declared_in": [
+        "config/config.exs:74"
+      ],
+      "reads": [
+        "config/runtime.exs:228"
+      ]
+    },
+    {
+      "key": "HEXPM_OBAN_REGISTRY_CONCURRENCY",
+      "declared_in": [
+        "config/config.exs:74"
+      ],
+      "reads": [
+        "config/runtime.exs:229"
+      ]
+    },
+    {
+      "key": "HEXPM_OBAN_PURGE_CONCURRENCY",
+      "declared_in": [
+        "config/config.exs:74"
+      ],
+      "reads": [
+        "config/runtime.exs:230"
+      ]
+    },
+    {
+      "key": "HEXPM_OBAN_EMAIL_CONCURRENCY",
+      "declared_in": [
+        "config/config.exs:74"
+      ],
+      "reads": [
+        "config/runtime.exs:231"
+      ]
+    },
+    {
+      "key": "HEXPM_DOCS_TYPESENSE_API_KEY",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:239"
+      ]
+    },
+    {
+      "key": "HEXPM_DOCS_TYPESENSE_COLLECTION",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:240"
+      ]
+    },
+    {
+      "key": "HEXPM_DOCS_GITHUB_USER",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:241"
+      ]
+    },
+    {
+      "key": "HEXPM_DOCS_GITHUB_TOKEN",
+      "declared_in": [],
+      "reads": [
+        "config/runtime.exs:242"
+      ]
+    },
+    {
+      "key": "HEXPM_FASTLY_DOCS_KEY",
+      "declared_in": [
+        "config/test.exs:40"
+      ],
+      "reads": [
+        "config/runtime.exs:243"
+      ]
+    },
+    {
+      "key": "HEXPM_FASTLY_DOCS",
+      "declared_in": [
+        "config/test.exs:37"
+      ],
+      "reads": [
+        "config/runtime.exs:244"
+      ]
+    },
+    {
+      "key": "HEXPM_FASTLY_PRIVATE_DOCS",
+      "declared_in": [
+        "config/test.exs:38"
+      ],
+      "reads": [
+        "config/runtime.exs:245"
+      ]
+    },
+    {
+      "key": "HEXPM_DEV_DEBUG_ERRORS",
+      "declared_in": [],
+      "reads": [
+        "config/dev.exs:4"
+      ]
+    },
+    {
+      "key": "HEXPM_DEV_LOG_LEVEL",
+      "declared_in": [],
+      "reads": [
+        "config/dev.exs:11"
+      ]
+    },
+    {
+      "key": "HEXPM_LOCAL_STORE_DIR",
+      "declared_in": [],
+      "reads": [
+        "config/dev.exs:38"
+      ]
+    },
+    {
+      "key": "HEX_CORE_PATH",
+      "declared_in": [],
+      "reads": [
+        "mix.exs:167"
+      ]
+    },
+    {
+      "key": "HEXPM_READ_ONLY_MODE",
+      "declared_in": [],
+      "reads": [
+        "lib/hexpm/application.ex:170"
+      ]
+    },
+    {
+      "key": "HEXPM_SETUP",
+      "declared_in": [],
+      "reads": [
+        "lib/hexpm/application.ex:183"
+      ]
+    },
+    {
+      "key": "HEXPM_CLUSTER",
+      "declared_in": [],
+      "reads": [
+        "lib/hexpm/application.ex:208"
+      ]
+    },
+    {
+      "key": "HEXPM_DATABASE_POOL_SIZE",
+      "declared_in": [],
+      "reads": [
+        "lib/hexpm/repo.ex:131"
+      ]
+    },
+    {
+      "key": "MIX_ENV",
+      "declared_in": [
+        "Dockerfile:24",
+        ".github/workflows/main.yml:91"
+      ],
+      "reads": [
+        "mix.exs:9"
+      ]
+    },
+    {
+      "key": "GEOIP_MONTH",
+      "declared_in": [
+        "Dockerfile:60"
+      ],
+      "reads": [
+        "Dockerfile:61"
+      ]
+    },
+    {
+      "key": "COOKIE",
+      "declared_in": [],
+      "reads": [
+        "rel/env.sh.eex:10"
+      ]
+    },
+    {
+      "key": "POD_IP",
+      "declared_in": [],
+      "reads": [
+        "rel/env.sh.eex:11"
+      ]
+    },
+    {
+      "key": "POD_NAMESPACE",
+      "declared_in": [],
+      "reads": [
+        "rel/env.sh.eex:13"
+      ]
+    },
+    {
+      "key": "pwned_impl",
+      "kind": "implementation of a behaviour, by environment",
+      "value": "Hexpm.Pwned.Local, Hexpm.Pwned.HaveIBeenPwned in production",
+      "declared_in": [
+        "config/config.exs:46",
+        "config/prod.exs:11",
+        "config/test.exs:48"
+      ],
+      "reads": [
+        "lib/hexpm/pwned/pwned.ex:9"
+      ]
+    },
+    {
+      "key": "geo_impl",
+      "kind": "implementation of a behaviour, by environment",
+      "value": "Hexpm.Geo.Local, Hexpm.Geo.Geolix in production",
+      "declared_in": [
+        "config/config.exs:47",
+        "config/prod.exs:6",
+        "config/test.exs:49"
+      ],
+      "reads": [
+        "lib/hexpm/geo/geo.ex:14"
+      ]
+    },
+    {
+      "key": "hexdocs_source_repo_impl",
+      "kind": "implementation of a behaviour, by environment",
+      "value": "Hexpm.Hexdocs.SourceRepo.GitHub",
+      "declared_in": [
+        "config/config.exs:28"
+      ],
+      "reads": [
+        "lib/hexpm/hexdocs/source_repo.ex:17"
+      ]
+    },
+    {
+      "key": "oidc_impl",
+      "kind": "implementation of a behaviour, by environment",
+      "value": "Hexpm.Accounts.SSO.OIDC.Oidcc, a mock in test",
+      "declared_in": [
+        "config/config.exs:59",
+        "config/test.exs:106"
+      ],
+      "reads": [
+        "lib/hexpm/accounts/sso/oidc.ex:22"
+      ]
+    },
+    {
+      "key": "varsel_impl",
+      "kind": "implementation of a behaviour, by environment",
+      "value": "Hexpm.PackageReports.Varsel.Client, a mock in test",
+      "declared_in": [
+        "config/config.exs:61",
+        "config/test.exs:108"
+      ],
+      "reads": [
+        "lib/hexpm/package_reports/varsel.ex:13"
+      ]
+    },
+    {
+      "key": "http_impl",
+      "kind": "implementation of a behaviour, by environment",
+      "value": "Hexpm.HTTP, a mock in test",
+      "declared_in": [
+        "config/test.exs:50"
+      ],
+      "reads": [
+        "lib/hexpm/http.ex:39"
+      ]
     }
   ],
   "gaps": [
     {
       "class": "joined_callers_not_enumerated",
-      "what": "683 occurrences of ~p\" in lib/hexpm_web and lib/hexpm: the 135 entries of `routes` hold every form, fetch and frame; the GET links of the pages and the redirects (174 lines) are not enumerated"
+      "what": "683 occurrences of ~p\" in lib/hexpm_web and lib/hexpm: the 149 entries of `routes` hold every form, fetch and frame; the GET links of the pages and the redirects (248 lines of lib/hexpm_web call redirect with `to:` or `external:`) are not enumerated"
     },
     {
       "class": "regular_entries_not_enumerated",
-      "what": "the 294 test files are given by folder with their counts; the Markdown pages of the documentation, of the policies and of the blog are one page entry per folder with their count; the LiveView events are the 19 that a handler of lib/hexpm_web/live names, not every phx- attribute (70 lines) that sends them"
+      "what": "the 294 test files are given by folder with their counts; the Markdown pages of the documentation, of the policies and of the blog are one page entry per folder with their count; the LiveView events are the 19 that a handler of lib/hexpm_web/live names, not every phx-click, phx-submit, phx-change or phx-keydown (117 lines of lib/hexpm_web, many of them handled in the browser alone); the 112 templates of the e-mail messages (56 messages, HTML and text) in lib/hexpm_web/templates/email are not pages and are only counted here"
     },
     {
       "class": "callers_outside_repository",
@@ -7195,8 +8822,8 @@
       "what": "the address of a fetch in a hook of the page is in a data attribute that the template builds: assets/js/hooks/override_list.js:197 reaches the package or the version suggestions, assets/js/hooks/policy_exception_list.js:160 the advisory ones; the same modal of a key serves the person's keys and the organization's, with the address the controller passes"
     },
     {
-      "class": "stores_not_enumerated",
-      "what": "the tables organization_sso_identities, organization_sso_transactions, organization_sso_failures, organization_sso_authorizations, organization_invitation_blocks, organization_tfa_notifications, reserved_usernames, reserved_packages, blocked_email_domains, security_advisory_affected_versions, security_advisory_references, short_url_targets and the old sessions table are not entries; the readers and writers of each store are the main ones, not every query"
+      "class": "store_users_not_enumerated",
+      "what": "the readers and writers of each table are the main ones, not every query: lib/hexpm holds the queries in its context modules"
     },
     {
       "class": "schema_dump_older_than_migrations",
@@ -7204,7 +8831,7 @@
     },
     {
       "class": "routes_of_a_dependency",
-      "what": "/dev/mailbox (Plug.Swoosh.MailboxPreview), /db (Phoenix LiveDashboard), Tidewave and the live reload socket add their own routes, which the repository does not write"
+      "what": "/dev/mailbox (Plug.Swoosh.MailboxPreview), /db (Phoenix LiveDashboard) and Tidewave add their own routes, which the repository does not write"
     },
     {
       "class": "version_from_branch",
