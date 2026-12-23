@@ -2014,6 +2014,133 @@
         "re.sonny.Workbench",
         "re.sonny.Workbench.Devel"
       ]
+    },
+    {
+      "key": "GNOME_NIGHTLY_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/deploy.yaml:32"
+      ],
+      "reads": [
+        ".github/workflows/deploy.yaml:32"
+      ]
+    },
+    {
+      "key": "XDG_RUNTIME_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/workbench:25"
+      ],
+      "reads": [
+        "src/workbench:25",
+        "src/meson.build:10"
+      ]
+    },
+    {
+      "key": "MESON_SOURCE_ROOT",
+      "kind": "environment variable",
+      "declared_in": [
+        "build-aux/library.js:36"
+      ],
+      "reads": [
+        "build-aux/library.js:36"
+      ]
+    },
+    {
+      "key": "FLATPAK_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/langs/python/python-previewer.py:53"
+      ],
+      "reads": [
+        "src/langs/python/python-previewer.py:53",
+        "src/workbench:25",
+        "src/meson.build:10"
+      ]
+    },
+    {
+      "key": "PKG_CONFIG_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/workbench:6"
+      ],
+      "reads": [
+        "src/workbench:6"
+      ]
+    },
+    {
+      "key": "PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/workbench:14",
+        "demos/README.typescript.md:36",
+        "demos/README.typescript.md:43"
+      ],
+      "reads": [
+        "src/workbench:14",
+        "demos/README.typescript.md:36",
+        "demos/README.typescript.md:43"
+      ]
+    },
+    {
+      "key": "LANG",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/workbench:23"
+      ],
+      "reads": [
+        "src/lib/postcss.js:4244"
+      ]
+    },
+    {
+      "key": "NODE_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/lib/postcss.js:3370"
+      ],
+      "reads": [
+        "src/lib/postcss.js:3370",
+        "src/lib/postcss.js:3584",
+        "src/lib/postcss.js:3793",
+        "src/lib/postcss.js:4012",
+        "src/lib/postcss.js:4114"
+      ]
+    },
+    {
+      "key": "FLATPAK_DEST",
+      "kind": "environment variable",
+      "declared_in": [
+        "build-aux/modules/python-python-lsp-server.json:5"
+      ],
+      "reads": [
+        "build-aux/modules/python-python-lsp-server.json:5",
+        "build-aux/modules/python-ruff.json:5",
+        "build-aux/modules/python-python-lsp-ruff.json:5"
+      ]
+    },
+    {
+      "key": "PWD",
+      "kind": "environment variable",
+      "declared_in": [
+        "build-aux/modules/python-python-lsp-server.json:5"
+      ],
+      "reads": [
+        "build-aux/modules/python-python-lsp-server.json:5",
+        "build-aux/modules/python-ruff.json:5",
+        "build-aux/modules/python-python-lsp-ruff.json:5",
+        "demos/CONTRIBUTING.md:59"
+      ]
+    },
+    {
+      "key": "YARN_GLOBAL_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "demos/README.typescript.md:42"
+      ],
+      "reads": [
+        "demos/README.typescript.md:43",
+        "demos/README.typescript.md:45"
+      ]
     }
   ],
   "gaps": [

@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 169 di 238** · in corso 69 · da iniziare 0 · terzo passaggio fatto su 17 · aggiornato il 23/12/2026 alle 11:47, ora italiana
+**Chiusi 169 di 238** · in corso 69 · da iniziare 0 · terzo passaggio fatto su 18 · aggiornato il 23/12/2026 alle 11:47, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 51111 voci aggiunte, 14575 corrette e 3878 rimosse. Una voce sostituita con una più precisa conta
+In tutto 51122 voci aggiunte, 14575 corrette e 3878 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [workbench-gtk](../../examples/workbench-gtk/) | 195 | 77 | 9 | 23 → 45 | 34 → 61 | 1 → 2 | 26 → 32 | 23/12 11:47 |
 | [umami](../../examples/umami/) | 351 | 88 | 17 | 104 → 143 | 77 → 85 | 3 → 3 | 46 → 44 | 23/12 11:47 |
 | [ratatui-lib](../../examples/ratatui-lib/) | 656 | 132 | 15 | 3 → 34 | 13 → 118 | 1 → 1 | 3 → 22 | 23/12 11:47 |
 | [primer-react](../../examples/primer-react/) | 429 | 82 | 17 | 6 → 37 | 68 → 100 | 8 → 8 | 5 → 31 | 23/12 11:47 |
@@ -180,7 +181,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [hexpm](../../examples/hexpm/) | 538 | 125 | 9 | 91 → 134 | 42 → 46 | 1 → 1 | 37 → 40 | 23/12 08:45 |
 | [paperless-ngx](../../examples/paperless-ngx/) | 462 | 192 | 26 | 91 → 129 | 89 → 126 | 2 → 7 | 45 → 35 | 23/12 08:44 |
 | [blueprint](../../examples/blueprint/) | 206 | 103 | 27 | 21 → 48 | 122 → 183 | 4 → 4 | 39 → 50 | 23/12 08:44 |
-| [workbench-gtk](../../examples/workbench-gtk/) | 184 | 77 | 9 | 23 → 45 | 34 → 61 | 1 → 2 | 26 → 32 | 23/12 08:43 |
 | [rich](../../examples/rich/) | 170 | 53 | 16 | 24 → 45 | 25 → 58 | 0 → 1 | 26 → 26 | 23/12 08:43 |
 | [iced-lib](../../examples/iced-lib/) | 327 | 192 | 11 | 4 → 46 | 27 → 67 | 1 → 1 | 5 → 20 | 23/12 08:43 |
 | [pyfa](../../examples/pyfa/) | 272 | 56 | 15 | 8 → 55 | 18 → 42 | 2 → 2 | 4 → 12 | 23/12 08:42 |
