@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "gorm",
   "commit": "ead4e04ba7c6a49654649131e587133b1d9f3eca",
-  "made": "2026-12-02",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -29,7 +29,7 @@
           }
         ]
       },
-      "note": "The command changes dependency selections and may write tests/go.mod or tests/go.sum."
+      "note": "The command changes dependency selections and may write tests/go.mod or tests/go.sum. tests/go.sum is not tracked (tests/.gitignore:1)."
     },
     {
       "kind": "prepares",
@@ -126,7 +126,7 @@
       "grade": "dichiarato",
       "declared_in": "tests/README.md:6",
       "has": "docker-compose up",
-      "what": "Starts the local integration database services described by the test guide.",
+      "what": "Starts the five local test databases of the Compose file, as the test guide asks before the suite.",
       "in_daodan": "not measured",
       "from_docs": true,
       "configured_in": "tests/compose.yml",
@@ -144,7 +144,34 @@
           }
         ]
       },
-      "note": "This guide command runs in the foreground. The suite script also starts a detached Compose stack outside CI."
+      "note": "Runs in the foreground. The guide does not set MSSQL_IMAGE, which the mssql service needs for its image name. The suite script starts the same stack detached outside CI.",
+      "ports": [
+        {
+          "service": "mysql",
+          "port": 9910,
+          "port_in": "tests/compose.yml:5"
+        },
+        {
+          "service": "postgres",
+          "port": 9920,
+          "port_in": "tests/compose.yml:14"
+        },
+        {
+          "service": "mssql",
+          "port": 9930,
+          "port_in": "tests/compose.yml:23"
+        },
+        {
+          "service": "tidb",
+          "port": 9940,
+          "port_in": "tests/compose.yml:31"
+        },
+        {
+          "service": "gaussdb",
+          "port": 9950,
+          "port_in": "tests/compose.yml:37"
+        }
+      ]
     },
     {
       "kind": "prepares",
@@ -161,7 +188,7 @@
       "grade": "dichiarato",
       "declared_in": "tests/tests_all.sh:32",
       "has": "docker compose up -d --wait",
-      "what": "Starts local database fixtures and waits for service readiness when the harness is outside CI.",
+      "what": "Starts the five local test databases detached, on machines that are not arm64, when the script runs outside CI.",
       "in_daodan": "not measured",
       "configured_in": "tests/compose.yml",
       "needs": {
@@ -172,10 +199,330 @@
           }
         ]
       },
-      "also_in": [
-        "tests/tests_all.sh:22"
+      "note": "Runs only when GITHUB_ACTION is empty (tests/tests_all.sh:19). No service has a health check, so --wait only waits for running containers. The gaussdb service creates its database gorm by itself (tests/compose.yml:51).",
+      "env": {
+        "MSSQL_IMAGE": "mcr.microsoft.com/mssql/server"
+      },
+      "before": [
+        {
+          "argv": [
+            "go",
+            "get",
+            "-u",
+            "-t",
+            "./..."
+          ],
+          "root": "tests",
+          "declared_in": "tests/tests_all.sh:12"
+        },
+        {
+          "argv": [
+            "go",
+            "mod",
+            "download"
+          ],
+          "root": "tests",
+          "declared_in": "tests/tests_all.sh:13"
+        },
+        {
+          "argv": [
+            "go",
+            "mod",
+            "tidy"
+          ],
+          "root": "tests",
+          "declared_in": "tests/tests_all.sh:14"
+        }
       ],
-      "note": "The script selects the SQL Server container image depending on the host architecture."
+      "ports": [
+        {
+          "service": "mysql",
+          "port": 9910,
+          "port_in": "tests/compose.yml:5"
+        },
+        {
+          "service": "postgres",
+          "port": 9920,
+          "port_in": "tests/compose.yml:14"
+        },
+        {
+          "service": "mssql",
+          "port": 9930,
+          "port_in": "tests/compose.yml:23"
+        },
+        {
+          "service": "tidb",
+          "port": 9940,
+          "port_in": "tests/compose.yml:31"
+        },
+        {
+          "service": "gaussdb",
+          "port": 9950,
+          "port_in": "tests/compose.yml:37"
+        }
+      ]
+    },
+    {
+      "kind": "prepares",
+      "unit": "gorm.io/gorm/tests",
+      "root": "tests",
+      "argv": [
+        "docker",
+        "compose",
+        "up",
+        "-d",
+        "--wait"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/tests_all.sh:22",
+      "has": "docker compose up -d --wait",
+      "what": "Starts the same five test databases on an arm64 machine, with Azure SQL Edge in place of SQL Server.",
+      "in_daodan": "not measured",
+      "env": {
+        "MSSQL_IMAGE": "mcr.microsoft.com/azure-sql-edge"
+      },
+      "configured_in": "tests/compose.yml",
+      "before": [
+        {
+          "argv": [
+            "go",
+            "get",
+            "-u",
+            "-t",
+            "./..."
+          ],
+          "root": "tests",
+          "declared_in": "tests/tests_all.sh:12"
+        },
+        {
+          "argv": [
+            "go",
+            "mod",
+            "download"
+          ],
+          "root": "tests",
+          "declared_in": "tests/tests_all.sh:13"
+        },
+        {
+          "argv": [
+            "go",
+            "mod",
+            "tidy"
+          ],
+          "root": "tests",
+          "declared_in": "tests/tests_all.sh:14"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker Compose",
+            "at": "tests/tests_all.sh:22"
+          }
+        ]
+      },
+      "ports": [
+        {
+          "service": "mysql",
+          "port": 9910,
+          "port_in": "tests/compose.yml:5"
+        },
+        {
+          "service": "postgres",
+          "port": 9920,
+          "port_in": "tests/compose.yml:14"
+        },
+        {
+          "service": "mssql",
+          "port": 9930,
+          "port_in": "tests/compose.yml:23"
+        },
+        {
+          "service": "tidb",
+          "port": 9940,
+          "port_in": "tests/compose.yml:31"
+        },
+        {
+          "service": "gaussdb",
+          "port": 9950,
+          "port_in": "tests/compose.yml:37"
+        }
+      ],
+      "note": "Runs only outside CI and when uname reports arm64 (tests/tests_all.sh:19 and 21)."
+    },
+    {
+      "kind": "prepares",
+      "unit": "gorm.io/gorm/tests",
+      "root": "tests",
+      "argv": [
+        "go",
+        "install",
+        "github.com/microsoft/go-sqlcmd/cmd/sqlcmd@latest"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/tests_all.sh:23",
+      "has": "go install github.com/microsoft/go-sqlcmd/cmd/sqlcmd@latest",
+      "what": "Installs the SQL Server command line client used to prepare the Azure SQL Edge fixture.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "docker",
+            "compose",
+            "up",
+            "-d",
+            "--wait"
+          ],
+          "root": "tests",
+          "declared_in": "tests/tests_all.sh:22"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Go toolchain compatible with the integration module",
+            "at": "tests/go.mod:3"
+          }
+        ]
+      },
+      "note": "arm64 machines only. A failure is ignored (|| true)."
+    },
+    {
+      "kind": "prepares",
+      "unit": "gorm.io/gorm/tests",
+      "root": "tests",
+      "argv": [
+        "sqlcmd",
+        "-U",
+        "sa",
+        "-S",
+        "localhost:9930",
+        "-Q",
+        "$query"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/tests_all.sh:29",
+      "has": "sqlcmd -U sa -S localhost:9930 -Q",
+      "what": "Creates the database gorm, the login gorm and its sysadmin user on the Azure SQL Edge fixture, one query at a time.",
+      "in_daodan": "not measured",
+      "before": [
+        {
+          "argv": [
+            "docker",
+            "compose",
+            "up",
+            "-d",
+            "--wait"
+          ],
+          "root": "tests",
+          "declared_in": "tests/tests_all.sh:22"
+        },
+        {
+          "argv": [
+            "go",
+            "install",
+            "github.com/microsoft/go-sqlcmd/cmd/sqlcmd@latest"
+          ],
+          "root": "tests",
+          "declared_in": "tests/tests_all.sh:23"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "sqlcmd",
+            "at": "tests/tests_all.sh:23"
+          }
+        ],
+        "env": [
+          {
+            "name": "SQLCMDPASSWORD",
+            "at": "tests/tests_all.sh:29"
+          }
+        ],
+        "services": [
+          {
+            "name": "Microsoft SQL Server test service",
+            "at": "tests/compose.yml:21"
+          }
+        ]
+      },
+      "also_in": [
+        "tests/tests_all.sh:25",
+        "tests/tests_all.sh:26",
+        "tests/tests_all.sh:27"
+      ],
+      "note": "arm64 machines only; output and failures are discarded. The default connection of the tests signs in as sa on the database master (tests/tests_test.go:26), not with this login."
+    },
+    {
+      "kind": "prepares",
+      "unit": "gorm.io/gorm/tests",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:221",
+      "has": "Icemap/tidb-action@main",
+      "what": "Starts the TiDB v6.5.0 server of the TiDB CI job, on port 9940 of the runner.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "Icemap/tidb-action@main",
+        "job": "tidb",
+        "step": 1
+      },
+      "platform": "linux",
+      "ports": [
+        {
+          "service": "tidb",
+          "port": 9940,
+          "port_in": ".github/workflows/tests.yml:223"
+        }
+      ],
+      "note": "The version comes from the matrix (line 214). The action follows the branch main of its repository. The other jobs start their database as a service container."
+    },
+    {
+      "kind": "prepares",
+      "unit": "gorm.io/gorm/tests",
+      "root": ".",
+      "argv": [
+        "docker",
+        "exec",
+        "-i",
+        "${container_name}",
+        "bash",
+        "-c",
+        "su - omm -c 'gsql -U omm -f ${sql_file}'"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/tests.yml:292",
+      "has": "gsql -U omm -f ${sql_file}",
+      "what": "Creates the PostgreSQL-compatible database gorm in the openGauss container of the CI job.",
+      "in_daodan": "not measured",
+      "platform": "linux",
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker",
+            "at": ".github/workflows/tests.yml:273"
+          }
+        ],
+        "services": [
+          {
+            "name": "openGauss test service",
+            "at": ".github/workflows/tests.yml:254"
+          }
+        ]
+      },
+      "also_in": [
+        ".github/workflows/tests.yml:290",
+        ".github/workflows/tests.yml:291"
+      ],
+      "note": "Runs once the container answers a query, tried up to 12 times 10 seconds apart. The step ends with exit 0 even when the database never answers (line 301)."
     },
     {
       "kind": "tests",
@@ -203,7 +550,8 @@
           }
         ]
       },
-      "scope": "unit"
+      "scope": "unit",
+      "note": "The script repeats it for each selected dialect, but no test of this module reads GORM_DIALECT. generics_withresult_test.go:17 opens an in-memory SQLite database; the other tests use no database."
     },
     {
       "kind": "tests",
@@ -253,6 +601,17 @@
           ],
           "root": "tests",
           "declared_in": "tests/tests_all.sh:14"
+        },
+        {
+          "argv": [
+            "docker",
+            "compose",
+            "up",
+            "-d",
+            "--wait"
+          ],
+          "root": "tests",
+          "declared_in": "tests/tests_all.sh:32"
         }
       ],
       "needs": {
@@ -263,10 +622,127 @@
           }
         ]
       },
-      "note": "The integration test initialization migrates a dedicated fixture database. Without a dialect selection it opens local SQLite.",
+      "note": "The test initialization drops and migrates the tables of the selected database (tests/tests_test.go:120). Without GORM_DIALECT it opens the SQLite file gorm.db in the temporary folder. The databases are started only outside CI.",
       "targets": [
         "gorm.io/gorm"
       ]
+    },
+    {
+      "kind": "tests",
+      "unit": "gorm.io/gorm",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "-v",
+        "./..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/tests_all.sh:53",
+      "has": "go test -race -count=1 -v ./...",
+      "what": "Runs the root Go module tests with the race detector and verbose output.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "unit",
+      "needs": {
+        "tools": [
+          {
+            "name": "Go toolchain",
+            "at": "go.mod:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "GORM_VERBOSE",
+            "at": "tests/tests_all.sh:43"
+          }
+        ]
+      },
+      "note": "The script takes this branch when GORM_VERBOSE is not empty."
+    },
+    {
+      "kind": "tests",
+      "unit": "gorm.io/gorm/tests",
+      "root": "tests",
+      "argv": [
+        "go",
+        "test",
+        "-race",
+        "-count=1",
+        "-v",
+        "./..."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/tests_all.sh:57",
+      "has": "go test -race -count=1 -v ./...",
+      "what": "Runs the integration module tests with the race detector and verbose output against the selected dialect.",
+      "in_daodan": "not measured",
+      "runner": "go test",
+      "scope": "integration",
+      "targets": [
+        "gorm.io/gorm"
+      ],
+      "before": [
+        {
+          "argv": [
+            "go",
+            "get",
+            "-u",
+            "-t",
+            "./..."
+          ],
+          "root": "tests",
+          "declared_in": "tests/tests_all.sh:12"
+        },
+        {
+          "argv": [
+            "go",
+            "mod",
+            "download"
+          ],
+          "root": "tests",
+          "declared_in": "tests/tests_all.sh:13"
+        },
+        {
+          "argv": [
+            "go",
+            "mod",
+            "tidy"
+          ],
+          "root": "tests",
+          "declared_in": "tests/tests_all.sh:14"
+        },
+        {
+          "argv": [
+            "docker",
+            "compose",
+            "up",
+            "-d",
+            "--wait"
+          ],
+          "root": "tests",
+          "declared_in": "tests/tests_all.sh:32"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Go toolchain compatible with the integration module",
+            "at": "tests/go.mod:3"
+          }
+        ],
+        "env": [
+          {
+            "name": "GORM_VERBOSE",
+            "at": "tests/tests_all.sh:43"
+          }
+        ]
+      },
+      "note": "The script takes this branch when GORM_VERBOSE is not empty."
     },
     {
       "kind": "tests",
@@ -279,7 +755,7 @@
       "grade": "dichiarato",
       "declared_in": "tests/README.md:9",
       "has": "./tests_all.sh",
-      "what": "Runs the documented local full suite from the tests directory of a conventional checkout named gorm.",
+      "what": "Runs both test modules against the six dialects of the script, or only the one GORM_DIALECT names.",
       "in_daodan": "not measured",
       "from_docs": true,
       "runner": "go test",
@@ -302,12 +778,20 @@
       },
       "configured_in": "tests/compose.yml",
       "also_in": [
-        "tests/tests_all.sh:38",
-        "tests/tests_all.sh:45",
-        "tests/tests_all.sh:49"
+        "tests/tests_all.sh:38"
       ],
-      "note": "Run the script from the repository root as in CI when a checkout uses a different directory name. Outside CI the script may start database fixtures and update test dependencies.",
-      "whole_system": true
+      "note": "Started in tests, the script goes back to the repository root only when the path holds gorm/tests (tests/tests_all.sh:5). In a checkout with another name it runs only the integration module, with no dependency update and no Compose start.",
+      "whole_system": true,
+      "before": [
+        {
+          "argv": [
+            "docker-compose",
+            "up"
+          ],
+          "root": "tests",
+          "declared_in": "tests/README.md:6"
+        }
+      ]
     },
     {
       "kind": "tests",
@@ -341,7 +825,7 @@
           }
         ]
       },
-      "note": "Uses a local temporary SQLite file. The job does not provision a database container.",
+      "note": "Uses the SQLite file gorm.db in the temporary folder; the job has no database container. Every job of this workflow runs on pushes and pull requests outside gh-pages, with the stable and oldstable Go releases (lines 3 to 9 and 19).",
       "whole_system": true
     },
     {
@@ -389,9 +873,6 @@
         ]
       },
       "note": "MySQL versions 9, 8 and 5.7. The CI-configured fixture service exposes runner port 9910.",
-      "also_in": [
-        ".github/workflows/tests.yml:51"
-      ],
       "whole_system": true
     },
     {
@@ -439,9 +920,6 @@
         ]
       },
       "note": "MariaDB latest through the MySQL driver. The CI-configured fixture service exposes runner port 9910.",
-      "also_in": [
-        ".github/workflows/tests.yml:94"
-      ],
       "whole_system": true
     },
     {
@@ -489,9 +967,6 @@
         ]
       },
       "note": "PostgreSQL latest, 15, 14 and 13. The CI-configured fixture service exposes runner port 9920.",
-      "also_in": [
-        ".github/workflows/tests.yml:137"
-      ],
       "whole_system": true
     },
     {
@@ -539,9 +1014,6 @@
         ]
       },
       "note": "SQL Server 2022. The CI-configured fixture service exposes runner port 9930.",
-      "also_in": [
-        ".github/workflows/tests.yml:179"
-      ],
       "whole_system": true
     },
     {
@@ -589,9 +1061,6 @@
         ]
       },
       "note": "TiDB v6.5.0 through the MySQL driver. The CI-configured fixture service exposes runner port 9940.",
-      "also_in": [
-        ".github/workflows/tests.yml:221"
-      ],
       "whole_system": true
     },
     {
@@ -638,12 +1107,51 @@
           }
         ]
       },
-      "note": "openGauss 7.0.0 RC image through the GaussDB driver. The CI-configured fixture service exposes runner port 9950.",
-      "also_in": [
-        ".github/workflows/tests.yml:254",
-        ".github/workflows/tests.yml:272"
-      ],
-      "whole_system": true
+      "note": "openGauss 7.0.0-RC1.B023 image through the GaussDB driver. The CI-configured fixture service exposes runner port 9950.",
+      "whole_system": true,
+      "before": [
+        {
+          "argv": [
+            "docker",
+            "exec",
+            "-i",
+            "${container_name}",
+            "bash",
+            "-c",
+            "su - omm -c 'gsql -U omm -f ${sql_file}'"
+          ],
+          "root": ".",
+          "declared_in": ".github/workflows/tests.yml:292"
+        }
+      ]
+    },
+    {
+      "kind": "deploys",
+      "unit": "gorm.io/gorm",
+      "root": ".",
+      "argv": [],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/create-release.yml:23",
+      "has": "release-drafter/release-drafter@v6",
+      "what": "Writes the release notes and publishes the GitHub release of a pushed version tag.",
+      "in_daodan": "not measured",
+      "launcher": {
+        "tool": "github-actions",
+        "type": "release-drafter/release-drafter@v6",
+        "job": "create_release",
+        "step": 2
+      },
+      "configured_in": ".github/release-drafter.yml:1",
+      "needs": {
+        "env": [
+          {
+            "name": "GITHUB_TOKEN",
+            "at": ".github/workflows/create-release.yml:31"
+          }
+        ]
+      },
+      "note": "Runs on tags v*.*.* (line 6) with publish true and prerelease false (lines 28 and 29). The workflow does not wait for the tests and attaches no file."
     }
   ],
   "environment": [
@@ -651,10 +1159,14 @@
       "name": "GORM_DIALECT",
       "read_in": [
         "tests/tests_all.sh:39",
-        "tests/tests_test.go:54"
+        "tests/tests_test.go:54",
+        "tests/connpool_test.go:86",
+        "tests/helper_test.go:277",
+        "tests/helper_test.go:281",
+        "tests/helper_test.go:318"
       ],
       "default_in": "tests/tests_test.go:99",
-      "what": "Selects a database driver. Without a filter the shell harness loops through its declared dialects, and direct Go tests default to SQLite.",
+      "what": "Selects the database driver: sqlite, mysql, postgres, gaussdb, sqlserver or tidb. When it is empty the script runs all six; a direct go test uses SQLite.",
       "units": [
         "gorm.io/gorm/tests"
       ],
@@ -698,6 +1210,26 @@
           "where": "ci",
           "how": "literal",
           "at": ".github/workflows/tests.yml:310"
+        },
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "tests/tests_all.sh:45"
+        },
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "tests/tests_all.sh:49"
+        },
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "tests/tests_all.sh:53"
+        },
+        {
+          "where": "script",
+          "how": "variable",
+          "at": "tests/tests_all.sh:57"
         }
       ]
     },
@@ -707,8 +1239,15 @@
         "tests/tests_test.go:53",
         "tests/connpool_test.go:91"
       ],
-      "default_in": null,
-      "what": "Optional connection string override for test fixtures. It may contain database credentials; CI supplies connection details for service-backed jobs.",
+      "default_in": [
+        "tests/tests_test.go:23",
+        "tests/tests_test.go:24",
+        "tests/tests_test.go:25",
+        "tests/tests_test.go:26",
+        "tests/tests_test.go:27",
+        "tests/connpool_test.go:93"
+      ],
+      "what": "Connection string of the test database, with its user and password. When it is empty the tests use a default in the code for each dialect; SQLite ignores it.",
       "units": [
         "gorm.io/gorm/tests"
       ],
@@ -720,32 +1259,32 @@
       "set_in": [
         {
           "where": "ci",
-          "how": "reference",
+          "how": "literal",
           "at": ".github/workflows/tests.yml:82"
         },
         {
           "where": "ci",
-          "how": "reference",
+          "how": "literal",
           "at": ".github/workflows/tests.yml:125"
         },
         {
           "where": "ci",
-          "how": "reference",
+          "how": "literal",
           "at": ".github/workflows/tests.yml:168"
         },
         {
           "where": "ci",
-          "how": "reference",
+          "how": "literal",
           "at": ".github/workflows/tests.yml:209"
         },
         {
           "where": "ci",
-          "how": "reference",
+          "how": "literal",
           "at": ".github/workflows/tests.yml:242"
         },
         {
           "where": "ci",
-          "how": "reference",
+          "how": "literal",
           "at": ".github/workflows/tests.yml:310"
         }
       ]
@@ -769,13 +1308,43 @@
           "where": "ci",
           "how": "literal",
           "at": ".github/workflows/tests.yml:39"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:82"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:125"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:168"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:209"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:242"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:310"
         }
       ]
     },
     {
       "name": "GORM_VERBOSE",
       "read_in": "tests/tests_all.sh:43",
-      "default_in": "tests/tests_all.sh:45",
+      "default_in": null,
       "what": "A nonempty value enables verbose Go test flags in both module runs.",
       "units": [
         "gorm.io/gorm/tests"
@@ -791,7 +1360,7 @@
       "name": "DEBUG",
       "read_in": "tests/tests_test.go:111",
       "default_in": null,
-      "what": "Selects informational or silent database logging for the test connection.",
+      "what": "Log level of the test connection: true logs every statement, false logs nothing, any other value keeps the default logger.",
       "units": [
         "gorm.io/gorm/tests"
       ],
@@ -806,7 +1375,7 @@
       "name": "MSSQL_IMAGE",
       "read_in": "tests/compose.yml:21",
       "default_in": null,
-      "what": "Sets the SQL Server image family for the local Compose fixture. The script selects a value for its platform.",
+      "what": "Name of the SQL Server image of the Compose file, completed there with the tag latest. The Compose file has no default: the script sets it, a person who follows the test guide must set it.",
       "units": [
         "gorm.io/gorm/tests"
       ],
@@ -815,7 +1384,7 @@
         "tests"
       ],
       "secret": false,
-      "required": false,
+      "required": true,
       "set_in": [
         {
           "where": "script",
@@ -828,27 +1397,679 @@
           "at": "tests/tests_all.sh:32"
         }
       ]
+    },
+    {
+      "name": "MYSQL_DATABASE",
+      "read_in": [
+        "tests/compose.yml:7",
+        ".github/workflows/tests.yml:53",
+        ".github/workflows/tests.yml:96"
+      ],
+      "default_in": null,
+      "what": "Database the MySQL and MariaDB containers create at their first start.",
+      "units": [
+        "gorm.io/gorm/tests"
+      ],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "secret": false,
+      "required": true,
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "tests/compose.yml:7"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:53"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:96"
+        }
+      ]
+    },
+    {
+      "name": "MYSQL_USER",
+      "read_in": [
+        "tests/compose.yml:8",
+        ".github/workflows/tests.yml:54",
+        ".github/workflows/tests.yml:97"
+      ],
+      "default_in": null,
+      "what": "User the MySQL and MariaDB containers create for the tests.",
+      "units": [
+        "gorm.io/gorm/tests"
+      ],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "secret": false,
+      "required": true,
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "tests/compose.yml:8"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:54"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:97"
+        }
+      ]
+    },
+    {
+      "name": "MYSQL_PASSWORD",
+      "read_in": [
+        "tests/compose.yml:9",
+        ".github/workflows/tests.yml:55",
+        ".github/workflows/tests.yml:98"
+      ],
+      "default_in": null,
+      "what": "Password of the test user of the MySQL and MariaDB containers.",
+      "units": [
+        "gorm.io/gorm/tests"
+      ],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "secret": true,
+      "required": true,
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "tests/compose.yml:9"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:55"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:98"
+        }
+      ]
+    },
+    {
+      "name": "MYSQL_RANDOM_ROOT_PASSWORD",
+      "read_in": [
+        "tests/compose.yml:10",
+        ".github/workflows/tests.yml:56",
+        ".github/workflows/tests.yml:99"
+      ],
+      "default_in": null,
+      "what": "Asks the MySQL and MariaDB containers for a random root password; a switch, not a password.",
+      "units": [
+        "gorm.io/gorm/tests"
+      ],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "secret": false,
+      "required": true,
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "tests/compose.yml:10"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:56"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:99"
+        }
+      ]
+    },
+    {
+      "name": "POSTGRES_DB",
+      "read_in": [
+        "tests/compose.yml:17",
+        ".github/workflows/tests.yml:141"
+      ],
+      "default_in": null,
+      "what": "Database the PostgreSQL container creates at its first start.",
+      "units": [
+        "gorm.io/gorm/tests"
+      ],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "secret": false,
+      "required": true,
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "tests/compose.yml:17"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:141"
+        }
+      ]
+    },
+    {
+      "name": "POSTGRES_USER",
+      "read_in": [
+        "tests/compose.yml:18",
+        ".github/workflows/tests.yml:140"
+      ],
+      "default_in": null,
+      "what": "User the PostgreSQL container creates for the tests.",
+      "units": [
+        "gorm.io/gorm/tests"
+      ],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "secret": false,
+      "required": true,
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "tests/compose.yml:18"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:140"
+        }
+      ]
+    },
+    {
+      "name": "POSTGRES_PASSWORD",
+      "read_in": [
+        "tests/compose.yml:19",
+        ".github/workflows/tests.yml:139"
+      ],
+      "default_in": null,
+      "what": "Password of the test user of the PostgreSQL container.",
+      "units": [
+        "gorm.io/gorm/tests"
+      ],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "secret": true,
+      "required": true,
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "tests/compose.yml:19"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:139"
+        }
+      ]
+    },
+    {
+      "name": "ACCEPT_EULA",
+      "read_in": [
+        "tests/compose.yml:26",
+        ".github/workflows/tests.yml:182"
+      ],
+      "default_in": null,
+      "what": "Accepts the licence of the SQL Server image.",
+      "units": [
+        "gorm.io/gorm/tests"
+      ],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "secret": false,
+      "required": true,
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "tests/compose.yml:26"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:182"
+        }
+      ]
+    },
+    {
+      "name": "MSSQL_SA_PASSWORD",
+      "read_in": [
+        "tests/compose.yml:27",
+        ".github/workflows/tests.yml:183",
+        ".github/workflows/tests.yml:187"
+      ],
+      "default_in": null,
+      "what": "Password of the sa user of the SQL Server container; the health check of the CI job reads it too.",
+      "units": [
+        "gorm.io/gorm/tests"
+      ],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "secret": true,
+      "required": true,
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "tests/compose.yml:27"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:183"
+        }
+      ]
+    },
+    {
+      "name": "GS_PASSWORD",
+      "read_in": [
+        "tests/compose.yml:40",
+        ".github/workflows/tests.yml:257"
+      ],
+      "default_in": null,
+      "what": "Password of the openGauss container; the tests sign in as gaussdb with it.",
+      "units": [
+        "gorm.io/gorm/tests"
+      ],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "secret": true,
+      "required": true,
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "tests/compose.yml:40"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:257"
+        }
+      ]
+    },
+    {
+      "name": "GS_CLUSTER_NAME",
+      "read_in": [
+        "tests/compose.yml:41"
+      ],
+      "default_in": null,
+      "what": "Cluster name given to the openGauss container.",
+      "units": [
+        "gorm.io/gorm/tests"
+      ],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "secret": false,
+      "required": false,
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "tests/compose.yml:41"
+        }
+      ]
+    },
+    {
+      "name": "PGDATA",
+      "read_in": [
+        "tests/compose.yml:42"
+      ],
+      "default_in": null,
+      "what": "Data folder of the openGauss container.",
+      "units": [
+        "gorm.io/gorm/tests"
+      ],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "secret": false,
+      "required": false,
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "tests/compose.yml:42"
+        }
+      ]
+    },
+    {
+      "name": "TZ",
+      "read_in": [
+        "tests/compose.yml:16",
+        "tests/compose.yml:25",
+        "tests/compose.yml:39",
+        ".github/workflows/tests.yml:142",
+        ".github/workflows/tests.yml:181",
+        ".github/workflows/tests.yml:258"
+      ],
+      "default_in": null,
+      "what": "Time zone of the PostgreSQL, SQL Server and openGauss containers.",
+      "units": [
+        "gorm.io/gorm/tests"
+      ],
+      "used_for": [
+        "prepares",
+        "tests"
+      ],
+      "secret": false,
+      "required": false,
+      "set_in": [
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "tests/compose.yml:16"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "tests/compose.yml:25"
+        },
+        {
+          "where": "compose",
+          "how": "literal",
+          "at": "tests/compose.yml:39"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:142"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:181"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/tests.yml:258"
+        }
+      ]
+    },
+    {
+      "name": "SQLCMDPASSWORD",
+      "read_in": "tests/tests_all.sh:29",
+      "default_in": null,
+      "what": "Password sqlcmd uses to sign in as sa when the script prepares the arm64 SQL Server fixture.",
+      "units": [
+        "gorm.io/gorm/tests"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "secret": true,
+      "required": false,
+      "set_in": [
+        {
+          "where": "script",
+          "how": "literal",
+          "at": "tests/tests_all.sh:29"
+        }
+      ]
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "read_in": ".github/workflows/create-release.yml:31",
+      "default_in": null,
+      "what": "Token of the workflow run. The release step reads it as a variable to publish the GitHub release; the label and stale-issue workflows get the same token as an input of their action.",
+      "units": [
+        "gorm.io/gorm"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "secret": true,
+      "required": true,
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/create-release.yml:31"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/labeler.yml:19"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/invalid_question.yml:21"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/missing_playground.yml:21"
+        },
+        {
+          "where": "ci",
+          "how": "secret",
+          "at": ".github/workflows/stale.yml:21"
+        }
+      ]
+    },
+    {
+      "name": "ACTIONS_STEP_DEBUG",
+      "read_in": [
+        ".github/workflows/invalid_question.yml:16",
+        ".github/workflows/missing_playground.yml:16",
+        ".github/workflows/stale.yml:16"
+      ],
+      "default_in": null,
+      "what": "Asks GitHub Actions for debug output in the three jobs that close stale issues.",
+      "units": [],
+      "used_for": [],
+      "secret": false,
+      "required": false,
+      "set_in": [
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/invalid_question.yml:16"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/missing_playground.yml:16"
+        },
+        {
+          "where": "ci",
+          "how": "literal",
+          "at": ".github/workflows/stale.yml:16"
+        }
+      ]
     }
   ],
-  "logins": [],
+  "logins": [
+    {
+      "interface": null,
+      "unit": "gorm.io/gorm/tests",
+      "method": "basic",
+      "at": "tests/tests_test.go:60",
+      "has": "mysql.Open(dbDSN)",
+      "account": {
+        "from": "fixture",
+        "env": [
+          "GORM_DSN",
+          "MYSQL_USER",
+          "MYSQL_PASSWORD"
+        ],
+        "at": "tests/compose.yml:8",
+        "user": "gorm"
+      },
+      "needed_for": [
+        "Test the database dialect matrix"
+      ],
+      "what": "The suite signs in to MySQL or MariaDB with the user the container creates."
+    },
+    {
+      "interface": null,
+      "unit": "gorm.io/gorm/tests",
+      "method": "basic",
+      "at": "tests/tests_test.go:66",
+      "has": "postgres.New(postgres.Config{",
+      "account": {
+        "from": "fixture",
+        "env": [
+          "GORM_DSN",
+          "POSTGRES_USER",
+          "POSTGRES_PASSWORD"
+        ],
+        "at": "tests/compose.yml:18",
+        "user": "gorm"
+      },
+      "needed_for": [
+        "Test the database dialect matrix"
+      ],
+      "what": "The suite signs in to PostgreSQL with the user the container creates."
+    },
+    {
+      "interface": null,
+      "unit": "gorm.io/gorm/tests",
+      "method": "basic",
+      "at": "tests/tests_test.go:75",
+      "has": "gaussdb.New(gaussdb.Config{",
+      "account": {
+        "from": "fixture",
+        "env": [
+          "GORM_DSN",
+          "GS_PASSWORD"
+        ],
+        "at": "tests/tests_test.go:25",
+        "user": "gaussdb"
+      },
+      "needed_for": [
+        "Test the database dialect matrix"
+      ],
+      "what": "The suite signs in to openGauss as gaussdb, with the password the container receives."
+    },
+    {
+      "interface": null,
+      "unit": "gorm.io/gorm/tests",
+      "method": "basic",
+      "at": "tests/tests_test.go:92",
+      "has": "sqlserver.Open(dbDSN)",
+      "account": {
+        "from": "fixture",
+        "env": [
+          "GORM_DSN",
+          "MSSQL_SA_PASSWORD"
+        ],
+        "at": "tests/compose.yml:27",
+        "user": "sa"
+      },
+      "needed_for": [
+        "Test the database dialect matrix"
+      ],
+      "what": "The suite signs in to SQL Server as the administrator sa, on the database master."
+    },
+    {
+      "interface": null,
+      "unit": "gorm.io/gorm/tests",
+      "method": "basic",
+      "at": "tests/tests_test.go:98",
+      "has": "mysql.Open(dbDSN)",
+      "account": {
+        "from": "fixture",
+        "env": [
+          "GORM_DSN"
+        ],
+        "at": "tests/tests_test.go:27",
+        "user": "root"
+      },
+      "needed_for": [
+        "Test the database dialect matrix"
+      ],
+      "what": "The suite signs in to TiDB as root, with an empty password."
+    }
+  ],
   "gaps": [
     {
       "class": "no_debug",
       "unit": null,
-      "what": "No dedicated debugger entry point is declared.",
-      "why": "The harness offers Go test verbosity and a database logger setting."
+      "what": "No debugger configuration or command is declared.",
+      "why": "Searched the workflows, tests/tests_all.sh, the two README files and the tracked files: no launch configuration, dlv command or debug port. .gitignore:5 and .gitignore:7 leave .idea and .vscode out of the repository. DEBUG only changes the SQL log of the tests."
     },
     {
       "class": "no_login",
-      "unit": null,
-      "what": "The library has no application login flow.",
-      "why": "Host applications furnish a connection configuration. Service-backed integration jobs use separate fixture credentials."
+      "unit": "gorm.io/gorm",
+      "what": "The library has no login of its own.",
+      "why": "No code of the root module reads credentials or an environment variable. The calling application gives the library a dialect that already holds the connection; the logins listed here are those of the test databases."
     },
     {
-      "class": "secret_in_source",
+      "class": "other_kind",
+      "unit": null,
+      "what": "Workflows that check code or manage issues are not commands here: golangci-lint v2.15.0 (.github/workflows/golangci-lint.yml:23), the issue labeler (.github/workflows/labeler.yml:17) and three scheduled jobs that close stale issues (invalid_question.yml:19, missing_playground.yml:19, stale.yml:19).",
+      "why": "Lint, labels and issue care have no kind in this register."
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "13 benchmark functions have no declared command: 2 in clause/benchmarks_test.go, 7 in tests/benchmark_test.go and 4 in tests/lru_test.go.",
+      "why": "No script, workflow or document passes -bench to go test, and the declared go test commands do not run benchmarks."
+    },
+    {
+      "class": "not_established",
       "unit": "gorm.io/gorm/tests",
-      "what": "Test fixture service settings and connection strings contain credential fields.",
-      "why": "The workflow and Compose configuration identify the service and its input names. This reference omits all credential values."
+      "what": "Whether the docker-compose up of the test guide works as written.",
+      "why": "tests/README.md:6 does not set MSSQL_IMAGE and tests/compose.yml:21 has no default, so the mssql image name would start with the tag separator. Only a run tells how the installed Compose version reacts."
+    },
+    {
+      "class": "not_established",
+      "unit": "gorm.io/gorm/tests",
+      "what": "Whether the tidb service of the Compose file starts with the options written there.",
+      "why": "tests/compose.yml:32 is a shell line with a redirection and a final &, but Compose hands it to the image without a shell, and the entry point of pingcap/tidb:v6.5.0 is not in the repository."
+    },
+    {
+      "class": "not_established",
+      "unit": "gorm.io/gorm/tests",
+      "what": "The dependency versions the suite is tested with.",
+      "why": "tests/tests_all.sh:12 updates every dependency before each run and tests/go.sum is not tracked (tests/.gitignore:1), so tests/go.mod gives only the starting versions. Several database images also follow the tag latest (tests/compose.yml:3, 12 and 21)."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "gorm.io/gorm",
+      "what": "No command publishes the Go module: a version is its git tag, pushed by a person.",
+      "why": "Searched the seven workflows, tests/tests_all.sh and the two README files. The only step on a tag is the GitHub release (.github/workflows/create-release.yml:4 to 6); no file declares the command that makes or pushes the tag."
     }
   ]
 }
