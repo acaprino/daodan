@@ -992,3 +992,20 @@ cover launch selection, image verification and CI prerequisites. The control als
 a [separate Compose reader error](../tool-coverage/task-runners-and-containers.md#compose-build-arguments).
 Its reproduction on Pocket ID concerns build declarations only. Both projects stay outside
 the five-project totals.
+
+### A ready service with no suite in the plan
+
+The [Flower control](results/pilot-2026-12-23-flower.json) on 23 December used Daodan
+`61bd6f20d` and the same settings with `--only flower --parallel 1`. Its
+[Kiri run](https://modal.com/apps/alfio-caprino/main/ap-vipVEpaKXxs4w64DlLROCO)
+took 219.1 VM seconds with four one-time host approvals. Of three declared starts,
+Kiri ran `docker-compose.yml#services.flower`. The service answered HTTP 200 at
+`/` on port 5555. The worker has a separate unsupported Compose setting.
+
+The [reference](../../examples/flower/commands.json) lists `python -m tests.unit`
+under both `.github/workflows/build.yml:60` and `tox.ini:25` for the same module.
+The automatic plan recorded zero declared tests and no separate test result.
+The service reached `ready` with an empty test list. Healthchecks has a required
+test marked `not_run`, so Flower does not reproduce the image runner gap.
+Track command discovery separately from the launch response. Flower stays outside
+the five-project totals.

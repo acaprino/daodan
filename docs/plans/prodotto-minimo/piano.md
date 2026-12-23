@@ -3270,6 +3270,14 @@ si riproduce su Full Stack FastAPI e Pocket ID. Con la libreria ufficiale di Com
 le fasi dei due Dockerfile anche se gli argomenti sono elencati in una lista. Un valore di `.env`
 resta simbolico. Nessun avvio aggiuntivo dimostrato. W3 resta aperta.
 
+**Controllo del 23 dicembre, giro 108.** Fuori dal pilota, [Flower](../../../benchmarks/minimum-product/pilot.md#a-ready-service-with-no-suite-in-the-plan)
+risponde HTTP 200 in Kiri. Nel piano manca il comando di test dichiarato in CI e in tox.
+Healthchecks ha il comando nel piano e lo lascia ineseguito. Manca una seconda conferma del limite
+delle immagini. Sul merge della PR #200 passano [288 controlli](https://modal.com/apps/alfio-caprino/main/ap-fZFwEfh5um5c5acATVg2jU),
+inclusi i riferimenti spostati e la lettura delle schede con risposte simulate.
+La [prova con Janura](https://modal.com/apps/alfio-caprino/main/ap-Va5jeeFzqh8TDmeRH4xzwG) conserva la suite
+di un progetto minimo. I conteggi dei cinque progetti restano quelli del giro 106.
+
 **Obiettivo.** Dimostrare sul pilota che le correzioni di W3 recuperano avvii e non ne perdono.
 
 **File da avere davanti** (esistono su `develop`):

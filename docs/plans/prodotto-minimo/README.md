@@ -7,7 +7,7 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
-**23 dicembre 2026 · giro 107.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
+**23 dicembre 2026 · giro 108.** Delle 60 attività principali del prodotto minimo, 54 sono chiuse.
 Le sette sotto-attività di D03.2 si contano a parte. Restano 4 attività in W0 e 2 in W5.
 
 Dopo [D03.2a](../../../benchmarks/stack-coverage/modules.md) nella PR #139,
@@ -95,6 +95,8 @@ Il [controllo sulle immagini](../../../benchmarks/minimum-product/pilot.md#when-
 distingue l’avvio di Healthchecks dalla preparazione della suite. Fuori dal pilota, il
 [lettore di Compose](../../../benchmarks/tool-coverage/task-runners-and-containers.md#compose-build-arguments)
 recupera gli argomenti di build di Full Stack FastAPI e Pocket ID. I conteggi degli avvii restano invariati.
+Su [Flower](../../../benchmarks/minimum-product/pilot.md#a-ready-service-with-no-suite-in-the-plan)
+l’immagine risponde HTTP 200. Nel piano manca la suite dichiarata in CI e in tox.
 
 D10.2 è completata con le [prove su Windows](../../../benchmarks/minimum-product/isolation.md#d102-results-on-windows).
 D07.4 si chiude con un [avvio recuperato ma non verificato](../../../benchmarks/minimum-product/pilot.md#the-recovered-start), l’interfaccia di Paperless, per decisione del proprietario. Il [confronto delle quattro prove](../../../benchmarks/minimum-product/pilot.md#d074--independent-comparison-of-the-saved-starts)

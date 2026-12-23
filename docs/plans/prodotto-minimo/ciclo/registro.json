@@ -3063,7 +3063,10 @@
     "benchmarks/tool-coverage/results/compose-build-args.json",
     "tests/test_real_native_task_tools.py",
     "tests/test_codebase_map_premap_dockerfile.py",
-    "daodan/core/premap/dockerfile_stages_test.go"
+    "daodan/core/premap/dockerfile_stages_test.go",
+    "benchmarks/minimum-product/results/pilot-2026-12-23-flower.json",
+    "examples/flower/commands.json",
+    "tests/test_ai_consolidation.py"
    ],
    "madre": null,
    "storia": [
@@ -3252,6 +3255,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Healthchecks avvia l’immagine senza test. Nella verifica separata salta l’installazione di coverage per la diversa versione di Ubuntu. Su Full Stack FastAPI e Pocket ID la lettura delle liste di argomenti Compose recupera le dichiarazioni di build. Nessun avvio in più. W3 resta aperta."
+    },
+    {
+     "giro": 108,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "Fuori dal pilota, Flower risponde HTTP 200 senza test nel piano. Il riferimento dichiara la suite in CI e in tox. Manca una seconda conferma del limite di Healthchecks, che ha il test nel piano ma non riesce a eseguirlo con l’immagine. W3 resta aperta."
     }
    ]
   },
@@ -7634,6 +7643,17 @@
    "n": 107,
    "data": "2026-12-23",
    "testa": "171abe9d9bdca3abb9e2ead720514d1e5372fb4f",
+   "eseguite": [
+    "D07.4"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 108,
+   "data": "2026-12-23",
+   "testa": "9316afb3d9076baeb8f95ca5952f2e8c750afb43",
    "eseguite": [
     "D07.4"
    ],
