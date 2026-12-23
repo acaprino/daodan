@@ -1063,6 +1063,175 @@
         "crowdin.yml:2"
       ],
       "reads": []
+    },
+    {
+      "key": "CROWDIN_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:19"
+      ],
+      "reads": [
+        "scripts/dump_crowdin_progress.py:11"
+      ]
+    },
+    {
+      "key": "CROWDIN_PROJECT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:20"
+      ],
+      "reads": [
+        "scripts/dump_crowdin_progress.py:53"
+      ]
+    },
+    {
+      "key": "PYFA_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:65",
+        ".github/workflows/build.yml:117",
+        ".github/workflows/build.yml:186"
+      ],
+      "reads": [
+        "scripts/dump_version.py:22",
+        "dist_assets/mac/pyfa.spec:16",
+        ".github/workflows/build.yml:79",
+        ".github/workflows/build.yml:227",
+        ".github/workflows/build.yml:232"
+      ]
+    },
+    {
+      "key": "APPIMAGE_TOOL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:28"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:69",
+        ".github/workflows/build.yml:74"
+      ]
+    },
+    {
+      "key": "MACOSX_DEPLOYMENT_TARGET",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:160"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:214",
+        ".github/workflows/build.yml:222"
+      ]
+    },
+    {
+      "key": "TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:252"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:255",
+        ".github/workflows/build.yml:261",
+        ".github/workflows/build.yml:263"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:255"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:255",
+        ".github/workflows/build.yml:261",
+        ".github/workflows/build.yml:263"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:65"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:65",
+        ".github/workflows/build.yml:186"
+      ]
+    },
+    {
+      "key": "PYTHONPATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "dist_assets/linux/AppImageBuilder.yml:50",
+        "dist_assets/linux/AppImageBuilder.yml:83"
+      ],
+      "reads": [
+        "dist_assets/linux/AppImageBuilder.yml:52",
+        "dist_assets/linux/AppImageBuilder.yml:53"
+      ]
+    },
+    {
+      "key": "APPDIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "dist_assets/linux/AppImageBuilder.yml:12"
+      ],
+      "reads": [
+        "dist_assets/linux/AppImageBuilder.yml:12",
+        "dist_assets/linux/AppImageBuilder.yml:82",
+        "dist_assets/linux/AppImageBuilder.yml:83",
+        "dist_assets/linux/AppImageBuilder.yml:84",
+        "dist_assets/linux/AppImageBuilder.yml:86"
+      ]
+    },
+    {
+      "key": "XDG_DATA_DIRS",
+      "kind": "environment variable",
+      "declared_in": [
+        "dist_assets/linux/AppImageBuilder.yml:86"
+      ],
+      "reads": [
+        "dist_assets/linux/AppImageBuilder.yml:86"
+      ]
+    },
+    {
+      "key": "MPLCONFIGDIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "config.py:168"
+      ],
+      "reads": [
+        "config.py:168"
+      ]
+    },
+    {
+      "key": "TRAVIS",
+      "kind": "environment variable",
+      "declared_in": [
+        "eos/config.py:7"
+      ],
+      "reads": [
+        "eos/config.py:7"
+      ]
+    },
+    {
+      "key": "GDK_BACKEND",
+      "kind": "environment variable",
+      "declared_in": [
+        "gui/utils/helpers_wxPython.py:16"
+      ],
+      "reads": [
+        "gui/utils/helpers_wxPython.py:16"
+      ]
+    },
+    {
+      "key": "WAYLAND_DISPLAY",
+      "kind": "environment variable",
+      "declared_in": [
+        "gui/utils/helpers_wxPython.py:19"
+      ],
+      "reads": [
+        "gui/utils/helpers_wxPython.py:19"
+      ]
     }
   ],
   "gaps": [
