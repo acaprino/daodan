@@ -3,7 +3,7 @@
   "case": "pot-desktop",
   "modules": [
     {
-      "name": "pot-webview",
+      "name": "pot",
       "root": ".",
       "manifest": "package.json",
       "tool": "pnpm",
@@ -23,18 +23,41 @@
         "postcss",
         "prettier",
         "tailwind",
-        "typescript"
+        "typescript",
+        "pnpm",
+        "nodejs",
+        "NextUI",
+        "jotai",
+        "reacticons",
+        "ollama"
       ],
       "runnable": true,
-      "description": "React and Vite front end of Pot, shown in the Tauri window.",
+      "description": "React and Vite front end of Pot, shown in the Tauri windows. Holds the translation, OCR, speech and vocabulary adapters, the settings pages and the scripts that write the updater manifests.",
       "category": "module",
       "kind": "app",
       "surfaces": [
         "webview"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "21",
+          "declared_in": ".node-version:1"
+        },
+        {
+          "tool": "node",
+          "version": "21",
+          "declared_in": ".github/workflows/package.yml:104"
+        },
+        {
+          "tool": "pnpm",
+          "version": "9",
+          "declared_in": ".github/workflows/package.yml:113"
+        }
       ]
     },
     {
-      "name": "pot-native",
+      "name": "pot",
       "root": "src-tauri",
       "manifest": "src-tauri/Cargo.toml",
       "tool": "cargo",
@@ -48,24 +71,177 @@
         "screenshots",
         "serde",
         "serde-json",
-        "reqwest"
+        "reqwest",
+        "rust",
+        "cargo",
+        "reqwest_dav",
+        "lingua",
+        "selection",
+        "zip",
+        "arboard"
       ],
       "runnable": true,
-      "description": "Tauri shell of Pot: the native window, its local HTTP server and screenshots.",
+      "description": "Tauri 1 host of Pot: windows, tray, global shortcuts, clipboard monitor, local HTTP server, screenshots, system OCR, backups and plugin installation.",
       "category": "module",
       "kind": "app",
       "surfaces": [
         "webview"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "stable",
+          "declared_in": ".github/workflows/package.yml:106"
+        }
       ]
+    },
+    {
+      "name": null,
+      "root": ".github/actions/build-for-linux",
+      "manifest": ".github/actions/build-for-linux/Dockerfile",
+      "tool": "docker",
+      "lockfile": null,
+      "languages": [
+        "dockerfile",
+        "shell"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "19.8.1",
+          "declared_in": ".github/actions/build-for-linux/entrypoint.sh:3"
+        }
+      ],
+      "technologies": [
+        "docker",
+        "rust",
+        "nodejs",
+        "pnpm"
+      ],
+      "runnable": false,
+      "description": "Docker action that cross-compiles the Linux packages of Pot (deb, rpm and AppImage) in the release workflow.",
+      "category": "support",
+      "kind": "tooling",
+      "surfaces": []
+    },
+    {
+      "name": null,
+      "root": ".scripts/popclip",
+      "manifest": ".scripts/popclip/Config.plist",
+      "tool": "popclip-extension",
+      "lockfile": null,
+      "languages": [
+        "shell"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "shell"
+      ],
+      "runnable": false,
+      "description": "PopClip extension for macOS: a shell script that sends the selected text to the local HTTP server of Pot, and starts Pot when the server does not answer.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
+    },
+    {
+      "name": null,
+      "root": ".scripts/snipdo",
+      "manifest": ".scripts/snipdo/pot.json",
+      "tool": "snipdo-extension",
+      "lockfile": null,
+      "languages": [
+        "powershell"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "powershell"
+      ],
+      "runnable": false,
+      "description": "SnipDo extension for Windows: a PowerShell script that sends the selected text to the local HTTP server of Pot.",
+      "category": "module",
+      "kind": "plugin",
+      "surfaces": []
     }
   ],
   "module_edges": [
     {
-      "from": "pot-native",
-      "to": "pot-webview",
+      "from": "pot@src-tauri",
+      "to": "pot@.",
       "kind": "assets",
       "at": "src-tauri/tauri.conf.json:6",
       "via": "bundles"
+    },
+    {
+      "from": "pot@.",
+      "to": "pot@src-tauri",
+      "kind": "ipc",
+      "at": "src/window/Screenshot/index.jsx:92",
+      "via": "invoke",
+      "what": "The windows call the Tauri commands registered at src-tauri/src/main.rs:130."
+    },
+    {
+      "from": "pot@.",
+      "to": "pot@src-tauri",
+      "kind": "http",
+      "at": "src/window/Recognize/ControlArea/index.jsx:168",
+      "via": "POST /translate",
+      "what": "The recognition window sends its text to the loopback server to open a translation."
+    },
+    {
+      "from": "pot@src-tauri",
+      "to": "pot@.",
+      "kind": "message",
+      "at": "src-tauri/src/window.rs:238",
+      "via": "Tauri events",
+      "what": "The host emits new_text, new_image and translate_auto_copy_changed to the windows."
+    },
+    {
+      "from": "pot@.",
+      "to": "pot@src-tauri",
+      "kind": "message",
+      "at": "src/window/Screenshot/index.jsx:93",
+      "via": "Tauri events",
+      "what": "The screenshot window emits success, which the host listens for at src-tauri/src/window.rs:362 and :396."
+    },
+    {
+      "from": "pot@.",
+      "to": "pot@src-tauri",
+      "kind": "shared-storage",
+      "at": "src/utils/store.js:10",
+      "via": "config.json",
+      "what": "Both sides read and write config.json and the plugin folder. The host writes the screenshots that the overlay window shows (src/window/Screenshot/index.jsx:26), and archives and restores history.db, which the windows write."
+    },
+    {
+      "from": ".github/actions/build-for-linux",
+      "to": "pot@src-tauri",
+      "kind": "launches",
+      "at": ".github/actions/build-for-linux/entrypoint.sh:44",
+      "via": "pnpm tauri build",
+      "what": "The container entry point runs the Tauri build of the application for the requested target."
+    },
+    {
+      "from": ".scripts/popclip",
+      "to": "pot@src-tauri",
+      "kind": "http",
+      "at": ".scripts/popclip/Pot.sh:1",
+      "via": "POST /",
+      "what": "Sends the selected text to the loopback server, and again to /translate at line 8 after a start."
+    },
+    {
+      "from": ".scripts/popclip",
+      "to": "pot@src-tauri",
+      "kind": "launches",
+      "at": ".scripts/popclip/Pot.sh:6",
+      "via": "open -g -a pot",
+      "what": "Starts the installed program when the first request fails."
+    },
+    {
+      "from": ".scripts/snipdo",
+      "to": "pot@src-tauri",
+      "kind": "http",
+      "at": ".scripts/snipdo/pot.ps1:7",
+      "via": "POST /translate",
+      "what": "Sends the selected text to the loopback server."
     }
   ],
   "externals": [
@@ -73,6 +249,10 @@
       "name": "Lingva translation",
       "type": "servizio o API",
       "used_by": [
+        "src/services/translate/lingva/index.jsx:6",
+        "src/services/tts/lingva/index.jsx:15"
+      ],
+      "declared_in": [
         "src/services/translate/lingva/index.jsx:6"
       ]
     },
@@ -80,7 +260,14 @@
       "name": "System OCR engine",
       "type": "servizio o API",
       "used_by": [
-        "src-tauri/src/system_ocr.rs:46"
+        "src-tauri/src/system_ocr.rs:46",
+        "src-tauri/src/system_ocr.rs:88",
+        "src-tauri/src/system_ocr.rs:117"
+      ],
+      "declared_in": [
+        "src-tauri/src/system_ocr.rs:46",
+        "src-tauri/src/system_ocr.rs:73",
+        "src-tauri/src/system_ocr.rs:117"
       ]
     },
     {
@@ -130,10 +317,16 @@
       "name": "Baidu Translate",
       "type": "servizio o API",
       "declared_in": [
-        "src/utils/lang_detect.js:32"
+        "src/utils/lang_detect.js:32",
+        "src/services/translate/baidu/index.jsx:10",
+        "src/services/translate/baidu_field/index.jsx:10",
+        "src/services/recognize/baidu_img/index.jsx:11"
       ],
       "used_by": [
-        "src/utils/lang_detect.js:32"
+        "src/utils/lang_detect.js:32",
+        "src/services/translate/baidu/index.jsx:20",
+        "src/services/translate/baidu_field/index.jsx:20",
+        "src/services/recognize/baidu_img/index.jsx:22"
       ]
     },
     {
@@ -150,30 +343,36 @@
       "name": "Google Translate",
       "type": "servizio o API",
       "declared_in": [
-        "src/utils/lang_detect.js:117"
+        "src/utils/lang_detect.js:117",
+        "src/services/translate/google/index.jsx:9"
       ],
       "used_by": [
-        "src/utils/lang_detect.js:117"
+        "src/utils/lang_detect.js:117",
+        "src/services/translate/google/index.jsx:15"
       ]
     },
     {
       "name": "NiuTrans",
       "type": "servizio o API",
       "declared_in": [
-        "src/utils/lang_detect.js:173"
+        "src/utils/lang_detect.js:173",
+        "src/services/translate/niutrans/index.jsx:8"
       ],
       "used_by": [
-        "src/utils/lang_detect.js:173"
+        "src/utils/lang_detect.js:173",
+        "src/services/translate/niutrans/index.jsx:10"
       ]
     },
     {
       "name": "Yandex Translate",
       "type": "servizio o API",
       "declared_in": [
-        "src/utils/lang_detect.js:215"
+        "src/utils/lang_detect.js:215",
+        "src/services/translate/yandex/index.jsx:5"
       ],
       "used_by": [
-        "src/utils/lang_detect.js:215"
+        "src/utils/lang_detect.js:215",
+        "src/services/translate/yandex/index.jsx:6"
       ]
     },
     {
@@ -193,38 +392,504 @@
         "src/window/Config/pages/Backup/utils/aliyun.jsx:213",
         "src/window/Config/pages/Backup/utils/aliyun.jsx:244",
         "src/window/Config/pages/Backup/utils/aliyun.jsx:278",
-        "src/window/Config/pages/Backup/utils/aliyun.jsx:306"
+        "src/window/Config/pages/Backup/utils/aliyun.jsx:306",
+        "src-tauri/src/backup.rs:183",
+        "src-tauri/src/backup.rs:190"
+      ]
+    },
+    {
+      "name": "OpenAI",
+      "registry": "openai",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/services/translate/openai/Config.jsx:33"
+      ],
+      "used_by": [
+        "src/services/translate/openai/index.jsx:64",
+        "src/services/translate/openai/index.jsx:121"
+      ]
+    },
+    {
+      "name": "Gemini AI",
+      "registry": "geminiai",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/services/translate/geminipro/index.jsx:9"
+      ],
+      "used_by": [
+        "src/services/translate/geminipro/index.jsx:62",
+        "src/services/translate/geminipro/index.jsx:104"
+      ]
+    },
+    {
+      "name": "Ollama",
+      "registry": "ollama",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/services/translate/ollama/Config.jsx:24"
+      ],
+      "used_by": [
+        "src/services/translate/ollama/index.jsx:28",
+        "src/services/translate/ollama/Config.jsx:47",
+        "src/services/translate/ollama/Config.jsx:57"
+      ]
+    },
+    {
+      "name": "DeepL",
+      "registry": "deepl",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/services/translate/deepl/index.jsx:19",
+        "src/services/translate/deepl/index.jsx:101",
+        "src/services/translate/deepl/index.jsx:105"
+      ],
+      "used_by": [
+        "src/services/translate/deepl/index.jsx:44",
+        "src/services/translate/deepl/index.jsx:107"
+      ]
+    },
+    {
+      "name": "DeepLX server",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/services/translate/deepl/index.jsx:66"
+      ],
+      "used_by": [
+        "src/services/translate/deepl/index.jsx:66"
+      ]
+    },
+    {
+      "name": "Microsoft Translator",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/services/translate/bing/index.jsx:16",
+        "src/utils/lang_detect.js:260",
+        "src/utils/lang_detect.js:271"
+      ],
+      "used_by": [
+        "src/services/translate/bing/index.jsx:6",
+        "src/services/translate/bing/index.jsx:18",
+        "src/utils/lang_detect.js:262",
+        "src/utils/lang_detect.js:273"
+      ]
+    },
+    {
+      "name": "Cambridge Dictionary",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/services/translate/cambridge_dict/index.jsx:43"
+      ],
+      "used_by": [
+        "src/services/translate/cambridge_dict/index.jsx:44",
+        "src/services/translate/cambridge_dict/index.jsx:91"
+      ]
+    },
+    {
+      "name": "Youdao",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/services/translate/youdao/index.jsx:11"
+      ],
+      "used_by": [
+        "src/services/translate/youdao/index.jsx:17"
+      ]
+    },
+    {
+      "name": "Alibaba Cloud Machine Translation",
+      "registry": "alibabacloud",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/services/translate/alibaba/index.jsx:20"
+      ],
+      "used_by": [
+        "src/services/translate/alibaba/index.jsx:43"
+      ]
+    },
+    {
+      "name": "Tencent Cloud",
+      "registry": "tencentcloud",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/services/translate/tencent/index.jsx:27",
+        "src/services/recognize/tencent/index.jsx:27",
+        "src/services/recognize/tencent_accurate/index.jsx:27",
+        "src/services/recognize/tencent_img/index.jsx:28"
+      ],
+      "used_by": [
+        "src/services/translate/tencent/index.jsx:95",
+        "src/services/recognize/tencent/index.jsx:93",
+        "src/services/recognize/tencent_accurate/index.jsx:92",
+        "src/services/recognize/tencent_img/index.jsx:98"
+      ]
+    },
+    {
+      "name": "Tencent TranSmart",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/services/translate/transmart/index.jsx:14"
+      ],
+      "used_by": [
+        "src/services/translate/transmart/index.jsx:16"
+      ]
+    },
+    {
+      "name": "Volcengine",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/services/translate/volcengine/index.jsx:11",
+        "src/services/recognize/volcengine/index.jsx:33",
+        "src/services/recognize/volcengine_multi_lang/index.jsx:33"
+      ],
+      "used_by": [
+        "src/services/translate/volcengine/index.jsx:109",
+        "src/services/recognize/volcengine/index.jsx:134",
+        "src/services/recognize/volcengine_multi_lang/index.jsx:134"
+      ]
+    },
+    {
+      "name": "Caiyun",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/services/translate/caiyun/index.jsx:8"
+      ],
+      "used_by": [
+        "src/services/translate/caiyun/index.jsx:26"
+      ]
+    },
+    {
+      "name": "Baidu AI Cloud OCR",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/services/recognize/baidu/index.jsx:8",
+        "src/services/recognize/baidu_accurate/index.jsx:8"
+      ],
+      "used_by": [
+        "src/services/recognize/baidu/index.jsx:27",
+        "src/services/recognize/baidu_accurate/index.jsx:27"
+      ]
+    },
+    {
+      "name": "iFlytek",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/services/recognize/iflytek/index.jsx:17",
+        "src/services/recognize/iflytek_intsig/index.jsx:18",
+        "src/services/recognize/iflytek_latex/index.jsx:11"
+      ],
+      "used_by": [
+        "src/services/recognize/iflytek/index.jsx:47",
+        "src/services/recognize/iflytek_intsig/index.jsx:48",
+        "src/services/recognize/iflytek_latex/index.jsx:41"
+      ]
+    },
+    {
+      "name": "SimpleTex",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/services/recognize/simple_latex/index.jsx:9"
+      ],
+      "used_by": [
+        "src/services/recognize/simple_latex/index.jsx:13"
+      ]
+    },
+    {
+      "name": "Cloudflare R2 bucket of Tesseract language data",
+      "registry": "cloudflare.r2",
+      "type": "database",
+      "declared_in": [
+        "src/services/recognize/tesseract/index.jsx:10"
+      ],
+      "used_by": [
+        "src/services/recognize/tesseract/index.jsx:7"
+      ]
+    },
+    {
+      "name": "AnkiConnect",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/services/collection/anki/index.jsx:14"
+      ],
+      "used_by": [
+        "src/services/collection/anki/index.jsx:14"
+      ]
+    },
+    {
+      "name": "WebDAV server",
+      "type": "servizio o API",
+      "declared_in": [
+        "src-tauri/src/backup.rs:20"
+      ],
+      "used_by": [
+        "src-tauri/src/backup.rs:23",
+        "src-tauri/src/backup.rs:30",
+        "src-tauri/src/backup.rs:35",
+        "src-tauri/src/backup.rs:91",
+        "src-tauri/src/backup.rs:101"
+      ]
+    },
+    {
+      "name": "Pot download mirror",
+      "type": "servizio o API",
+      "declared_in": [
+        "src-tauri/tauri.conf.json:127"
+      ],
+      "used_by": [
+        "src-tauri/src/updater.rs:15",
+        "src/window/Updater/index.jsx:29",
+        "src/window/Updater/index.jsx:159"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "src-tauri/tauri.conf.json:128",
+        "updater/updater.mjs:48",
+        "updater/updater-for-fix-runtime.mjs:36",
+        ".github/workflows/package.yml:387"
+      ],
+      "used_by": [
+        "src-tauri/src/updater.rs:15",
+        "updater/updater.mjs:64",
+        "updater/updater.mjs:48",
+        "updater/updater.mjs:82",
+        "updater/updater-for-fix-runtime.mjs:36",
+        ".github/workflows/package.yml:164",
+        ".github/workflows/package.yml:422",
+        ".github/workflows/package.yml:387",
+        ".github/workflows/package.yml:274"
+      ]
+    },
+    {
+      "name": "Docker Hub",
+      "registry": "docker-hub",
+      "type": "altro",
+      "declared_in": [
+        ".github/actions/build-for-linux/Dockerfile:1"
+      ],
+      "used_by": [
+        ".github/actions/build-for-linux/Dockerfile:1"
+      ]
+    },
+    {
+      "name": "Node.js downloads",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/actions/build-for-linux/entrypoint.sh:3"
+      ],
+      "used_by": [
+        ".github/actions/build-for-linux/entrypoint.sh:3"
+      ]
+    },
+    {
+      "name": "Homebrew tap",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/package.yml:456"
+      ],
+      "used_by": [
+        ".github/workflows/package.yml:458"
+      ]
+    },
+    {
+      "name": "WinGet repository",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/package.yml:480"
+      ],
+      "used_by": [
+        ".github/workflows/package.yml:480"
+      ]
+    },
+    {
+      "name": "System clipboard",
+      "type": "servizio o API",
+      "declared_in": [
+        "src-tauri/src/clipboard.rs:15"
+      ],
+      "used_by": [
+        "src-tauri/src/clipboard.rs:15",
+        "src-tauri/src/cmd.rs:94",
+        "src/window/Translate/components/TargetArea/index.jsx:285",
+        "src/window/Recognize/TextArea/index.jsx:110"
+      ]
+    },
+    {
+      "name": "Apple notary service",
+      "registry": "apple",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/package.yml:128"
+      ],
+      "used_by": [
+        ".github/workflows/package.yml:130"
       ]
     }
   ],
   "entry_points": {
     "main": [
       {
-        "module": "pot-native",
+        "module": "pot@src-tauri",
         "at": "src-tauri/src/main.rs:44",
         "name": "Native desktop host",
         "symbol": "src-tauri/src/main.rs::main"
       },
       {
-        "module": "pot-webview",
+        "module": "pot@.",
         "at": "src/main.jsx:20",
         "name": "React webview bootstrap"
       }
     ],
     "server": [
       {
-        "module": "pot-native",
+        "module": "pot@src-tauri",
         "at": "src-tauri/src/server.rs:17",
         "port": 60828,
         "name": "Configurable loopback HTTP API",
         "port_in": "src-tauri/src/server.rs:12"
       },
       {
-        "module": "pot-webview",
+        "module": "pot@.",
         "at": "vite.config.js:14",
         "port": 1420,
         "name": "Vite development assets",
         "port_in": "vite.config.js:14"
+      }
+    ],
+    "page": [
+      {
+        "module": "pot@.",
+        "at": "src/App.jsx:20",
+        "name": "Translation window",
+        "opened_by": "src-tauri/src/window.rs:125"
+      },
+      {
+        "module": "pot@.",
+        "at": "src/App.jsx:21",
+        "name": "Screenshot overlay",
+        "opened_by": "src-tauri/src/window.rs:316"
+      },
+      {
+        "module": "pot@.",
+        "at": "src/App.jsx:22",
+        "name": "Recognition window",
+        "opened_by": "src-tauri/src/window.rs:283"
+      },
+      {
+        "module": "pot@.",
+        "at": "src/App.jsx:23",
+        "name": "Settings window",
+        "opened_by": "src-tauri/src/window.rs:116"
+      },
+      {
+        "module": "pot@.",
+        "at": "src/App.jsx:24",
+        "name": "Update window",
+        "opened_by": "src-tauri/src/window.rs:404"
+      },
+      {
+        "module": "pot@.",
+        "at": "src-tauri/tauri.conf.json:115",
+        "name": "Hidden daemon window"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "pot@src-tauri",
+        "at": "src-tauri/src/clipboard.rs:30",
+        "name": "Clipboard monitor",
+        "every": "500 ms while clipboard_monitor is on"
+      },
+      {
+        "module": "pot@.",
+        "at": "src/window/Config/pages/Backup/index.jsx:118",
+        "name": "Aliyun sign-in poll",
+        "every": "2 s until the QR code is accepted"
+      }
+    ],
+    "event": [
+      {
+        "module": "pot@src-tauri",
+        "at": "src-tauri/src/main.rs:46",
+        "name": "Second start of the program",
+        "what": "The single-instance plugin gives the event to the running program, which shows a notification."
+      },
+      {
+        "module": "pot@src-tauri",
+        "at": "src-tauri/src/hotkey.rs:28",
+        "name": "Global shortcuts",
+        "what": "Selection translation, input translation, OCR and screenshot translation."
+      },
+      {
+        "module": "pot@src-tauri",
+        "at": "src-tauri/src/tray.rs:99",
+        "name": "System tray menu"
+      },
+      {
+        "module": "pot@.",
+        "at": "src/window/Translate/components/SourceArea/index.jsx:221",
+        "name": "new_text"
+      },
+      {
+        "module": "pot@.",
+        "at": "src/window/Recognize/ImageArea/index.jsx:40",
+        "name": "new_image"
+      },
+      {
+        "module": "pot@src-tauri",
+        "at": "src-tauri/src/window.rs:362",
+        "name": "success, after a screenshot for OCR"
+      },
+      {
+        "module": "pot@src-tauri",
+        "at": "src-tauri/src/window.rs:396",
+        "name": "success, after a screenshot for translation"
+      },
+      {
+        "module": "pot@.",
+        "at": "src/hooks/useConfig.jsx:49",
+        "name": "<setting>_changed"
+      },
+      {
+        "module": "pot@.",
+        "at": "src/window/Translate/index.jsx:195",
+        "name": "reload_plugin_list"
+      },
+      {
+        "module": "pot@.",
+        "at": "src/window/Config/pages/Service/index.jsx:54",
+        "name": "reload_plugin_list"
+      },
+      {
+        "module": "pot@.",
+        "at": "src/window/Updater/index.jsx:43",
+        "name": "tauri://update-download-progress"
+      },
+      {
+        "module": "pot@.",
+        "at": "src/utils/store.js:12",
+        "name": "change of config.json"
+      }
+    ],
+    "workflow": [
+      {
+        "module": "pot@.",
+        "at": ".github/workflows/package.yml:1",
+        "name": "Package",
+        "what": "Runs on a push to master and on tags. Publishes only on tags."
+      }
+    ],
+    "script": [
+      {
+        "module": "pot@.",
+        "at": "updater/updater.mjs:93",
+        "name": "Writer of update.json"
+      },
+      {
+        "module": "pot@.",
+        "at": "package.json:12",
+        "name": "Writer of update-fix-runtime.json"
       }
     ]
   },
@@ -233,7 +898,8 @@
       "method": "ANY",
       "path": "/",
       "at": "src-tauri/src/server.rs:37",
-      "handler": "src-tauri/src/server.rs:57"
+      "handler": "src-tauri/src/server.rs:57",
+      "caller": ".scripts/popclip/Pot.sh:1"
     },
     {
       "method": "ANY",
@@ -245,7 +911,12 @@
       "method": "ANY",
       "path": "/translate",
       "at": "src-tauri/src/server.rs:39",
-      "handler": "src-tauri/src/server.rs:57"
+      "handler": "src-tauri/src/server.rs:57",
+      "caller": [
+        "src/window/Recognize/ControlArea/index.jsx:168",
+        ".scripts/popclip/Pot.sh:8",
+        ".scripts/snipdo/pot.ps1:7"
+      ]
     },
     {
       "method": "ANY",
@@ -272,6 +943,30 @@
       "handler": "src-tauri/src/server.rs:83"
     },
     {
+      "method": "ANY",
+      "path": "/ocr_recognize?screenshot=false",
+      "at": "src-tauri/src/server.rs:44",
+      "handler": "src-tauri/src/server.rs:76"
+    },
+    {
+      "method": "ANY",
+      "path": "/ocr_translate?screenshot=false",
+      "at": "src-tauri/src/server.rs:45",
+      "handler": "src-tauri/src/server.rs:85"
+    },
+    {
+      "method": "ANY",
+      "path": "/ocr_recognize?screenshot=true",
+      "at": "src-tauri/src/server.rs:46",
+      "handler": "src-tauri/src/server.rs:78"
+    },
+    {
+      "method": "ANY",
+      "path": "/ocr_translate?screenshot=true",
+      "at": "src-tauri/src/server.rs:47",
+      "handler": "src-tauri/src/server.rs:87"
+    },
+    {
       "method": "INVOKE",
       "path": "cut_image",
       "at": "src-tauri/src/main.rs:133",
@@ -290,7 +985,197 @@
       "path": "system_ocr",
       "at": "src-tauri/src/main.rs:136",
       "handler": "src-tauri/src/system_ocr.rs:5",
-      "caller": "src/services/recognize/system/index.jsx:98"
+      "caller": [
+        "src/services/recognize/system/index.jsx:98",
+        "src/services/recognize/system/index.jsx:95",
+        "src/services/recognize/system/index.jsx:85"
+      ],
+      "note": "One implementation for each system: Windows at :5, macOS at :65, Linux at :108."
+    },
+    {
+      "method": "INVOKE",
+      "path": "reload_store",
+      "at": "src-tauri/src/main.rs:131",
+      "handler": "src-tauri/src/cmd.rs:17",
+      "caller": "src/utils/store.js:14"
+    },
+    {
+      "method": "INVOKE",
+      "path": "get_text",
+      "at": "src-tauri/src/main.rs:132",
+      "handler": "src-tauri/src/cmd.rs:12",
+      "caller": "src/window/Translate/components/SourceArea/index.jsx:246"
+    },
+    {
+      "method": "INVOKE",
+      "path": "get_base64",
+      "at": "src-tauri/src/main.rs:134",
+      "handler": "src-tauri/src/cmd.rs:53",
+      "caller": [
+        "src/window/Translate/components/SourceArea/index.jsx:69",
+        "src/window/Recognize/ImageArea/index.jsx:21"
+      ]
+    },
+    {
+      "method": "INVOKE",
+      "path": "copy_img",
+      "at": "src-tauri/src/main.rs:135",
+      "handler": "src-tauri/src/cmd.rs:78",
+      "caller": "src/window/Recognize/ImageArea/index.jsx:69"
+    },
+    {
+      "method": "INVOKE",
+      "path": "set_proxy",
+      "at": "src-tauri/src/main.rs:137",
+      "handler": "src-tauri/src/cmd.rs:99",
+      "note": "No window calls it. The host calls the function at start (src-tauri/src/main.rs:105)."
+    },
+    {
+      "method": "INVOKE",
+      "path": "unset_proxy",
+      "at": "src-tauri/src/main.rs:138",
+      "handler": "src-tauri/src/cmd.rs:122",
+      "note": "Registered, but nothing in the source calls it."
+    },
+    {
+      "method": "INVOKE",
+      "path": "run_binary",
+      "at": "src-tauri/src/main.rs:139",
+      "handler": "src-tauri/src/cmd.rs:179",
+      "caller": "src/utils/invoke_plugin.js:16"
+    },
+    {
+      "method": "INVOKE",
+      "path": "open_devtools",
+      "at": "src-tauri/src/main.rs:140",
+      "handler": "src-tauri/src/cmd.rs:219",
+      "caller": "src/App.jsx:49"
+    },
+    {
+      "method": "INVOKE",
+      "path": "register_shortcut_by_frontend",
+      "at": "src-tauri/src/main.rs:141",
+      "handler": "src-tauri/src/hotkey.rs:74",
+      "caller": "src/window/Config/pages/Hotkey/index.jsx:101"
+    },
+    {
+      "method": "INVOKE",
+      "path": "update_tray",
+      "at": "src-tauri/src/main.rs:142",
+      "handler": "src-tauri/src/tray.rs:18",
+      "caller": [
+        "src/window/Config/pages/General/index.jsx:170",
+        "src/window/Config/pages/Translate/index.jsx:146"
+      ]
+    },
+    {
+      "method": "INVOKE",
+      "path": "updater_window",
+      "at": "src-tauri/src/main.rs:143",
+      "handler": "src-tauri/src/window.rs:404",
+      "caller": "src/window/Config/pages/About/index.jsx:167"
+    },
+    {
+      "method": "INVOKE",
+      "path": "lang_detect",
+      "at": "src-tauri/src/main.rs:145",
+      "handler": "src-tauri/src/lang_detect.rs:32",
+      "caller": "src/utils/lang_detect.js:310"
+    },
+    {
+      "method": "INVOKE",
+      "path": "webdav",
+      "at": "src-tauri/src/main.rs:146",
+      "handler": "src-tauri/src/backup.rs:11",
+      "caller": [
+        "src/window/Config/pages/Backup/utils/webdav.jsx:4",
+        "src/window/Config/pages/Backup/utils/webdav.jsx:14",
+        "src/window/Config/pages/Backup/utils/webdav.jsx:30",
+        "src/window/Config/pages/Backup/utils/webdav.jsx:40"
+      ]
+    },
+    {
+      "method": "INVOKE",
+      "path": "local",
+      "at": "src-tauri/src/main.rs:147",
+      "handler": "src-tauri/src/backup.rs:116",
+      "caller": [
+        "src/window/Config/pages/Backup/utils/local.jsx:14",
+        "src/window/Config/pages/Backup/utils/local.jsx:36",
+        "src/window/Config/pages/Backup/utils/aliyun.jsx:8"
+      ]
+    },
+    {
+      "method": "INVOKE",
+      "path": "install_plugin",
+      "at": "src-tauri/src/main.rs:148",
+      "handler": "src-tauri/src/cmd.rs:131",
+      "caller": "src/window/Config/pages/Service/SelectPluginModal/index.jsx:113"
+    },
+    {
+      "method": "INVOKE",
+      "path": "font_list",
+      "at": "src-tauri/src/main.rs:149",
+      "handler": "src-tauri/src/cmd.rs:211",
+      "caller": "src/window/Config/pages/General/index.jsx:75"
+    },
+    {
+      "method": "INVOKE",
+      "path": "aliyun",
+      "at": "src-tauri/src/main.rs:150",
+      "handler": "src-tauri/src/backup.rs:179",
+      "caller": [
+        "src/window/Config/pages/Backup/utils/aliyun.jsx:15",
+        "src/window/Config/pages/Backup/utils/aliyun.jsx:67"
+      ]
+    },
+    {
+      "method": "NAVIGATE",
+      "path": "/general",
+      "at": "src/window/Config/routes/index.jsx:14",
+      "handler": "src/window/Config/pages/General/index.jsx:26"
+    },
+    {
+      "method": "NAVIGATE",
+      "path": "/translate",
+      "at": "src/window/Config/routes/index.jsx:18",
+      "handler": "src/window/Config/pages/Translate/index.jsx:16"
+    },
+    {
+      "method": "NAVIGATE",
+      "path": "/recognize",
+      "at": "src/window/Config/routes/index.jsx:22",
+      "handler": "src/window/Config/pages/Recognize/index.jsx:15"
+    },
+    {
+      "method": "NAVIGATE",
+      "path": "/hotkey",
+      "at": "src/window/Config/routes/index.jsx:26",
+      "handler": "src/window/Config/pages/Hotkey/index.jsx:48"
+    },
+    {
+      "method": "NAVIGATE",
+      "path": "/service",
+      "at": "src/window/Config/routes/index.jsx:30",
+      "handler": "src/window/Config/pages/Service/index.jsx:16"
+    },
+    {
+      "method": "NAVIGATE",
+      "path": "/history",
+      "at": "src/window/Config/routes/index.jsx:34",
+      "handler": "src/window/Config/pages/History/index.jsx:28"
+    },
+    {
+      "method": "NAVIGATE",
+      "path": "/backup",
+      "at": "src/window/Config/routes/index.jsx:38",
+      "handler": "src/window/Config/pages/Backup/index.jsx:27"
+    },
+    {
+      "method": "NAVIGATE",
+      "path": "/about",
+      "at": "src/window/Config/routes/index.jsx:42",
+      "handler": "src/window/Config/pages/About/index.jsx:13"
     }
   ],
   "external_calls": [
@@ -445,6 +1330,420 @@
       "to": "Aliyun Drive",
       "kind": "http",
       "what": "Get the download URL for a backup"
+    },
+    {
+      "caller": "src/services/translate/openai/index.jsx:64",
+      "to": "OpenAI",
+      "kind": "http",
+      "what": "Translate with a chat model and stream the answer. The address is configurable, so any compatible service or Azure can take its place."
+    },
+    {
+      "caller": "src/services/translate/openai/index.jsx:121",
+      "to": "OpenAI",
+      "kind": "http",
+      "what": "Translate with a chat model in one answer."
+    },
+    {
+      "caller": "src/services/translate/geminipro/index.jsx:62",
+      "to": "Gemini AI",
+      "kind": "http",
+      "what": "Translate with a Gemini model and stream the answer."
+    },
+    {
+      "caller": "src/services/translate/geminipro/index.jsx:104",
+      "to": "Gemini AI",
+      "kind": "http",
+      "what": "Translate with a Gemini model in one answer."
+    },
+    {
+      "caller": "src/services/translate/ollama/index.jsx:28",
+      "to": "Ollama",
+      "kind": "http",
+      "what": "Translate with a local model."
+    },
+    {
+      "caller": "src/services/translate/ollama/Config.jsx:47",
+      "to": "Ollama",
+      "kind": "http",
+      "what": "List the installed models in the service settings."
+    },
+    {
+      "caller": "src/services/translate/ollama/Config.jsx:57",
+      "to": "Ollama",
+      "kind": "http",
+      "what": "Download a missing model from the service settings."
+    },
+    {
+      "caller": "src/services/translate/deepl/index.jsx:44",
+      "to": "DeepL",
+      "kind": "http",
+      "what": "Translate through the web endpoint, without a key."
+    },
+    {
+      "caller": "src/services/translate/deepl/index.jsx:107",
+      "to": "DeepL",
+      "kind": "http",
+      "what": "Translate through the API with the key of the person. The key suffix chooses the free, the paid or the api.deepl-pro.com host."
+    },
+    {
+      "caller": "src/services/translate/deepl/index.jsx:66",
+      "to": "DeepLX server",
+      "kind": "http",
+      "what": "Translate through a DeepLX server whose address the person configures."
+    },
+    {
+      "caller": "src/services/translate/bing/index.jsx:6",
+      "to": "Microsoft Translator",
+      "kind": "http",
+      "what": "Get a short-lived token from the Edge service."
+    },
+    {
+      "caller": "src/services/translate/bing/index.jsx:18",
+      "to": "Microsoft Translator",
+      "kind": "http",
+      "what": "Translate the text."
+    },
+    {
+      "caller": "src/utils/lang_detect.js:262",
+      "to": "Microsoft Translator",
+      "kind": "http",
+      "what": "Get a short-lived token before language detection."
+    },
+    {
+      "caller": "src/utils/lang_detect.js:273",
+      "to": "Microsoft Translator",
+      "kind": "http",
+      "what": "Detect the source language before translation"
+    },
+    {
+      "caller": "src/services/translate/cambridge_dict/index.jsx:44",
+      "to": "Cambridge Dictionary",
+      "kind": "http",
+      "what": "Read the dictionary page of a word."
+    },
+    {
+      "caller": "src/services/translate/cambridge_dict/index.jsx:91",
+      "to": "Cambridge Dictionary",
+      "kind": "http",
+      "what": "Download the pronunciation audio."
+    },
+    {
+      "caller": "src/services/translate/youdao/index.jsx:17",
+      "to": "Youdao",
+      "kind": "http",
+      "what": "Translate the text with a signed request."
+    },
+    {
+      "caller": "src/services/translate/alibaba/index.jsx:43",
+      "to": "Alibaba Cloud Machine Translation",
+      "kind": "http",
+      "what": "Translate the text with a signed request over plain HTTP."
+    },
+    {
+      "caller": "src/services/translate/tencent/index.jsx:95",
+      "to": "Tencent Cloud",
+      "kind": "http",
+      "what": "Translate the text."
+    },
+    {
+      "caller": "src/services/recognize/tencent/index.jsx:93",
+      "to": "Tencent Cloud",
+      "kind": "http",
+      "what": "Recognize the text of an image."
+    },
+    {
+      "caller": "src/services/recognize/tencent_accurate/index.jsx:92",
+      "to": "Tencent Cloud",
+      "kind": "http",
+      "what": "Recognize the text of an image with the accurate model."
+    },
+    {
+      "caller": "src/services/recognize/tencent_img/index.jsx:98",
+      "to": "Tencent Cloud",
+      "kind": "http",
+      "what": "Recognize the text of an image through image translation."
+    },
+    {
+      "caller": "src/services/translate/transmart/index.jsx:16",
+      "to": "Tencent TranSmart",
+      "kind": "http",
+      "what": "Translate the text."
+    },
+    {
+      "caller": "src/services/translate/volcengine/index.jsx:109",
+      "to": "Volcengine",
+      "kind": "http",
+      "what": "Translate the text."
+    },
+    {
+      "caller": "src/services/recognize/volcengine/index.jsx:134",
+      "to": "Volcengine",
+      "kind": "http",
+      "what": "Recognize the text of an image."
+    },
+    {
+      "caller": "src/services/recognize/volcengine_multi_lang/index.jsx:134",
+      "to": "Volcengine",
+      "kind": "http",
+      "what": "Recognize the text of an image in several languages."
+    },
+    {
+      "caller": "src/services/translate/caiyun/index.jsx:26",
+      "to": "Caiyun",
+      "kind": "http",
+      "what": "Translate the text."
+    },
+    {
+      "caller": "src/services/translate/google/index.jsx:15",
+      "to": "Google Translate",
+      "kind": "http",
+      "what": "Translate the text. The address is configurable."
+    },
+    {
+      "caller": "src/services/translate/yandex/index.jsx:6",
+      "to": "Yandex Translate",
+      "kind": "http",
+      "what": "Translate the text."
+    },
+    {
+      "caller": "src/services/translate/niutrans/index.jsx:10",
+      "to": "NiuTrans",
+      "kind": "http",
+      "what": "Translate the text."
+    },
+    {
+      "caller": "src/services/translate/baidu/index.jsx:20",
+      "to": "Baidu Translate",
+      "kind": "http",
+      "what": "Translate the text with a signed request."
+    },
+    {
+      "caller": "src/services/translate/baidu_field/index.jsx:20",
+      "to": "Baidu Translate",
+      "kind": "http",
+      "what": "Translate the text of a chosen field."
+    },
+    {
+      "caller": "src/services/recognize/baidu_img/index.jsx:22",
+      "to": "Baidu Translate",
+      "kind": "http",
+      "what": "Recognize the text of an image through picture translation."
+    },
+    {
+      "caller": "src/services/tts/lingva/index.jsx:15",
+      "to": "Lingva translation",
+      "kind": "http",
+      "what": "Get the speech audio of a text."
+    },
+    {
+      "caller": "src/services/recognize/baidu/index.jsx:27",
+      "to": "Baidu AI Cloud OCR",
+      "kind": "http",
+      "what": "Recognize the text of an image, after an access token request."
+    },
+    {
+      "caller": "src/services/recognize/baidu_accurate/index.jsx:27",
+      "to": "Baidu AI Cloud OCR",
+      "kind": "http",
+      "what": "Recognize the text of an image with the accurate model."
+    },
+    {
+      "caller": "src/services/recognize/iflytek/index.jsx:47",
+      "to": "iFlytek",
+      "kind": "http",
+      "what": "Recognize the text of an image."
+    },
+    {
+      "caller": "src/services/recognize/iflytek_intsig/index.jsx:48",
+      "to": "iFlytek",
+      "kind": "http",
+      "what": "Recognize the text of a document image."
+    },
+    {
+      "caller": "src/services/recognize/iflytek_latex/index.jsx:41",
+      "to": "iFlytek",
+      "kind": "http",
+      "what": "Recognize a formula as LaTeX."
+    },
+    {
+      "caller": "src/services/recognize/simple_latex/index.jsx:13",
+      "to": "SimpleTex",
+      "kind": "http",
+      "what": "Recognize a formula as LaTeX."
+    },
+    {
+      "caller": "src/services/recognize/tesseract/index.jsx:7",
+      "to": "Cloudflare R2 bucket of Tesseract language data",
+      "kind": "http",
+      "what": "Tesseract.js downloads the language data from the public bucket set in langPath."
+    },
+    {
+      "caller": "src/services/collection/anki/index.jsx:14",
+      "to": "AnkiConnect",
+      "kind": "http",
+      "what": "Create the deck and the card model, then add the note, in the Anki program of the same machine (default port 8765)."
+    },
+    {
+      "caller": "src-tauri/src/backup.rs:23",
+      "to": "WebDAV server",
+      "kind": "WebDAV",
+      "what": "Create the pot-app folder, before each operation."
+    },
+    {
+      "caller": "src-tauri/src/backup.rs:30",
+      "to": "WebDAV server",
+      "kind": "WebDAV",
+      "what": "List the backup archives."
+    },
+    {
+      "caller": "src-tauri/src/backup.rs:35",
+      "to": "WebDAV server",
+      "kind": "WebDAV",
+      "what": "Download a backup archive."
+    },
+    {
+      "caller": "src-tauri/src/backup.rs:91",
+      "to": "WebDAV server",
+      "kind": "WebDAV",
+      "what": "Upload a backup archive."
+    },
+    {
+      "caller": "src-tauri/src/backup.rs:101",
+      "to": "WebDAV server",
+      "kind": "WebDAV",
+      "what": "Delete a backup archive."
+    },
+    {
+      "caller": "src-tauri/src/backup.rs:183",
+      "to": "Aliyun Drive",
+      "kind": "http",
+      "what": "Upload the archive to the address the drive returned"
+    },
+    {
+      "caller": "src-tauri/src/backup.rs:190",
+      "to": "Aliyun Drive",
+      "kind": "http",
+      "what": "Download the archive from the address the drive returned"
+    },
+    {
+      "caller": "src-tauri/src/updater.rs:15",
+      "to": "Pot download mirror",
+      "kind": "Tauri updater",
+      "what": "Check for a new version at start. The mirror is the first endpoint, GitHub the second."
+    },
+    {
+      "caller": "src/window/Updater/index.jsx:159",
+      "to": "Pot download mirror",
+      "kind": "Tauri updater",
+      "what": "Download the signed package of the new version."
+    },
+    {
+      "caller": "src-tauri/src/updater.rs:15",
+      "to": "GitHub",
+      "kind": "Tauri updater",
+      "what": "Read update.json of the updater release when the mirror does not answer."
+    },
+    {
+      "caller": "updater/updater.mjs:48",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Read the tag of the latest release."
+    },
+    {
+      "caller": "updater/updater.mjs:64",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Read the notes of the latest release."
+    },
+    {
+      "caller": "updater/updater.mjs:82",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Read the signature file of each package."
+    },
+    {
+      "caller": "updater/updater-for-fix-runtime.mjs:36",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Read the latest release for the manifest of the packages with a fixed WebView2 runtime."
+    },
+    {
+      "caller": ".github/workflows/package.yml:422",
+      "to": "GitHub",
+      "kind": "GitHub Action",
+      "what": "Publish the update manifests in the updater release."
+    },
+    {
+      "caller": ".github/workflows/package.yml:387",
+      "to": "GitHub",
+      "kind": "http",
+      "what": "Ask the pot-docs repository to rebuild the documentation."
+    },
+    {
+      "caller": ".github/workflows/package.yml:458",
+      "to": "Homebrew tap",
+      "kind": "command",
+      "what": "Open the pull request that raises the cask version."
+    },
+    {
+      "caller": ".github/workflows/package.yml:480",
+      "to": "WinGet repository",
+      "kind": "GitHub Action",
+      "what": "Submit the installers of the new version."
+    },
+    {
+      "caller": ".github/actions/build-for-linux/entrypoint.sh:3",
+      "to": "Node.js downloads",
+      "kind": "http",
+      "what": "Download Node.js for the build container."
+    },
+    {
+      "caller": ".github/actions/build-for-linux/Dockerfile:1",
+      "to": "Docker Hub",
+      "kind": "image pull",
+      "what": "Pull the base image of the build container."
+    },
+    {
+      "caller": "src-tauri/src/clipboard.rs:15",
+      "to": "System clipboard",
+      "kind": "native read",
+      "what": "Read the copied text every 500 ms while the monitor is on."
+    },
+    {
+      "caller": "src-tauri/src/cmd.rs:94",
+      "to": "System clipboard",
+      "kind": "native write",
+      "what": "Copy the captured image."
+    },
+    {
+      "caller": "src/window/Translate/components/TargetArea/index.jsx:285",
+      "to": "System clipboard",
+      "kind": "native write",
+      "what": "Copy the translation when automatic copy is on."
+    },
+    {
+      "caller": "src/window/Recognize/TextArea/index.jsx:110",
+      "to": "System clipboard",
+      "kind": "native write",
+      "what": "Copy the recognized text when automatic copy is on."
+    },
+    {
+      "caller": "src-tauri/src/system_ocr.rs:88",
+      "to": "System OCR engine",
+      "kind": "macOS bundled program",
+      "what": "Run the OCR program bundled for the processor on the captured image."
+    },
+    {
+      "caller": "src-tauri/src/system_ocr.rs:117",
+      "to": "System OCR engine",
+      "kind": "tesseract command",
+      "what": "Run the installed Tesseract on Linux on the captured image."
+    },
+    {
+      "caller": ".github/workflows/package.yml:130",
+      "to": "Apple notary service",
+      "kind": "Tauri bundler",
+      "what": "Notarize the macOS bundle with the Apple account that the job exports."
     }
   ],
   "stores": {
@@ -452,10 +1751,102 @@
       "kind": "JSON file",
       "declared_in": "src-tauri/src/config.rs:14",
       "reads": [
-        "src-tauri/src/config.rs:18"
+        "src-tauri/src/config.rs:18",
+        "src-tauri/src/config.rs:171",
+        "src-tauri/src/cmd.rs:20",
+        "src/hooks/useConfig.jsx:27",
+        "src-tauri/src/backup.rs:66"
       ],
       "writes": [
-        "src-tauri/src/config.rs:49"
+        "src-tauri/src/config.rs:181",
+        "src/hooks/useConfig.jsx:15",
+        "src/window/Translate/index.jsx:127",
+        "src/window/Translate/index.jsx:153",
+        "src-tauri/src/backup.rs:45",
+        "src-tauri/src/backup.rs:167",
+        "src-tauri/src/backup.rs:200"
+      ]
+    },
+    "history.db": {
+      "kind": "SQLite database, table history",
+      "declared_in": "src/window/Translate/components/TargetArea/index.jsx:141",
+      "reads": [
+        "src/window/Config/pages/History/index.jsx:49",
+        "src/window/Config/pages/History/index.jsx:56",
+        "src/window/Config/pages/History/index.jsx:62",
+        "src-tauri/src/backup.rs:69",
+        "src-tauri/src/backup.rs:138"
+      ],
+      "writes": [
+        "src/window/Translate/components/TargetArea/index.jsx:132",
+        "src/window/Config/pages/History/index.jsx:67",
+        "src/window/Config/pages/History/index.jsx:75",
+        "src-tauri/src/backup.rs:45",
+        "src-tauri/src/backup.rs:167",
+        "src-tauri/src/backup.rs:200"
+      ]
+    },
+    "Screenshot cache": {
+      "kind": "PNG files pot_screenshot.png and pot_screenshot_cut.png in the cache folder",
+      "declared_in": "src-tauri/src/screenshot.rs:22",
+      "reads": [
+        "src-tauri/src/cmd.rs:34",
+        "src-tauri/src/cmd.rs:64",
+        "src-tauri/src/cmd.rs:87",
+        "src/window/Screenshot/index.jsx:26",
+        "src-tauri/src/system_ocr.rs:89",
+        "src-tauri/src/system_ocr.rs:118"
+      ],
+      "writes": [
+        "src-tauri/src/screenshot.rs:26",
+        "src-tauri/src/cmd.rs:44",
+        "src-tauri/src/window.rs:352",
+        "src-tauri/src/window.rs:385"
+      ]
+    },
+    "Plugin folder": {
+      "kind": "folders plugins/<type>/<name> beside config.json, each with info.json and main.js",
+      "declared_in": "src-tauri/src/cmd.rs:167",
+      "reads": [
+        "src/utils/invoke_plugin.js:14",
+        "src-tauri/src/config.rs:150",
+        "src/window/Translate/index.jsx:171",
+        "src-tauri/src/backup.rs:82"
+      ],
+      "writes": [
+        "src-tauri/src/cmd.rs:171",
+        "src/window/Config/pages/Service/SelectPluginModal/index.jsx:72",
+        "src-tauri/src/config.rs:160",
+        "src-tauri/src/backup.rs:45",
+        "src-tauri/src/backup.rs:167",
+        "src-tauri/src/backup.rs:200"
+      ]
+    },
+    "Backup archive": {
+      "kind": "zip file with config.json, history.db and the plugins",
+      "declared_in": "src-tauri/src/backup.rs:56",
+      "reads": [
+        "src-tauri/src/backup.rs:43",
+        "src-tauri/src/backup.rs:91",
+        "src-tauri/src/backup.rs:165",
+        "src-tauri/src/backup.rs:184",
+        "src-tauri/src/backup.rs:198"
+      ],
+      "writes": [
+        "src-tauri/src/backup.rs:61",
+        "src-tauri/src/backup.rs:42",
+        "src-tauri/src/backup.rs:130",
+        "src-tauri/src/backup.rs:197"
+      ]
+    },
+    "Application log": {
+      "kind": "log files in the log folder",
+      "declared_in": "src-tauri/src/main.rs:56",
+      "reads": [
+        "src-tauri/src/tray.rs:194"
+      ],
+      "writes": [
+        "src-tauri/src/main.rs:56"
       ]
     }
   },
@@ -471,12 +1862,68 @@
     {
       "name": "Vite development port",
       "at": "vite.config.js:14"
+    },
+    {
+      "name": "Built front end embedded in the program (distDir)",
+      "at": "src-tauri/tauri.conf.json:6"
+    },
+    {
+      "name": "Endpoints of the updater",
+      "at": "src-tauri/tauri.conf.json:126"
+    },
+    {
+      "name": "Endpoint of the updater for the packages with a fixed WebView2 runtime",
+      "at": "src-tauri/webview.x64.json:33"
+    },
+    {
+      "name": "macOS bundle resources, with the OCR programs",
+      "at": "src-tauri/tauri.macos.conf.json:8"
+    },
+    {
+      "name": "Linux package dependencies, with tesseract-ocr",
+      "at": "src-tauri/tauri.conf.json:87"
+    },
+    {
+      "name": "HTTP proxy written to the environment of the process",
+      "at": "src-tauri/src/cmd.rs:114"
+    },
+    {
+      "name": "Language detection engine, baidu by default",
+      "at": "src/utils/lang_detect.js:314"
+    },
+    {
+      "name": "Translation services enabled by default",
+      "at": "src/window/Translate/index.jsx:71"
+    },
+    {
+      "name": "Recognition services enabled by default",
+      "at": "src/window/Translate/index.jsx:79"
+    },
+    {
+      "name": "Tag that publishes a release",
+      "at": ".github/workflows/package.yml:156"
+    },
+    {
+      "name": "Tray icon of the Linux packages",
+      "at": "src-tauri/tauri.linux.conf.json:4"
     }
   ],
   "gaps": [
     {
-      "what": "Native desktop prerequisites",
-      "why": "The Vite frontend is loaded by a Tauri webview. OCR availability, selection capture and system shortcut behavior depend on the platform."
+      "what": "The text that the macOS OCR returns.",
+      "why": "src-tauri/src/system_ocr.rs:88 runs the compiled programs src-tauri/resources/ocr-*-apple-darwin. Their source is not in the repository, so the engine inside them is unknown."
+    },
+    {
+      "what": "The code and the services of third-party plugins.",
+      "why": "src/utils/invoke_plugin.js:35 evaluates the main.js of an installed plugin, which can call any address, open a database or start a program (src-tauri/src/cmd.rs:202). Plugins are files the person installs, none is in the repository."
+    },
+    {
+      "what": "The server behind pot-app.com and dl.pot-app.com.",
+      "why": "The repository only calls them: ECDICT (src/services/translate/ecdict/index.jsx:4), the Aliyun token exchange (src/window/Config/pages/Backup/utils/aliyun.jsx:164) and the update mirror (src-tauri/tauri.conf.json:127)."
+    },
+    {
+      "what": "The setting keys of config.json, one by one.",
+      "why": "The source names 59 fixed keys in literal calls of useConfig, store.get and store.set (src) and of get and set (src-tauri/src), plus one key for each service instance the person adds. Only the file is listed as a store, with the settings that change an address, a port or a provider under config."
     }
   ]
 }
