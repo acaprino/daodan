@@ -20,6 +20,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [betterdiscord-installer](../../examples/betterdiscord-installer/) | 59 | 51 | 17 | 13 → 18 | 33 → 40 | 1 → 1 | 20 → 16 | 23/12 12:09 |
 | [beekeeper-studio](../../examples/beekeeper-studio/) | 571 | 148 | 39 | 13 → 47 | 88 → 128 | 12 → 17 | 17 → 26 | 23/12 12:09 |
 | [bank-of-anthos](../../examples/bank-of-anthos/) | 345 | 96 | 53 | 26 → 41 | 69 → 141 | 9 → 50 | 50 → 47 | 23/12 12:08 |
 | [auto-dark-mode](../../examples/auto-dark-mode/) | 89 | 74 | 13 | 19 → 50 | 29 → 37 | 0 → 0 | 32 → 34 | 23/12 12:08 |
@@ -121,7 +122,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [echo](../../examples/echo/) | 127 | 31 | 6 | 11 → 38 | 17 → 23 | 0 → 0 | 18 → 20 | 23/12 12:00 |
 | [dokploy](../../examples/dokploy/) | 1097 | 265 | 226 | 18 → 102 | 93 → 129 | 12 → 22 | 29 → 38 | 23/12 12:00 |
 | [btop](../../examples/btop/) | 148 | 59 | 15 | 11 → 31 | 22 → 76 | 0 → 0 | 18 → 21 | 23/12 12:00 |
-| [betterdiscord-installer](../../examples/betterdiscord-installer/) | 59 | 51 | 17 | 13 → 18 | 33 → 40 | 1 → 1 | 20 → 16 | 23/12 12:00 |
 | [zls](../../examples/zls/) | 132 | 33 | 22 | 15 → 29 | 17 → 28 | 1 → 2 | 19 → 15 | 23/12 11:59 |
 | [wallabag](../../examples/wallabag/) | 286 | 74 | 21 | 106 → 138 | 67 → 99 | 2 → 4 | 47 → 40 | 23/12 11:59 |
 | [vaultwarden](../../examples/vaultwarden/) | 289 | 325 | 16 | 26 → 63 | 30 → 75 | 1 → 4 | 26 → 24 | 23/12 11:59 |

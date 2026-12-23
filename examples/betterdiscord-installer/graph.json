@@ -270,7 +270,8 @@
         ".goreleaser.yaml:192"
       ],
       "used_by": [
-        ".github/workflows/release.yml:109"
+        ".github/workflows/release.yml:109",
+        ".goreleaser.yaml:174"
       ]
     },
     {
