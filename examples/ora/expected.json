@@ -50,7 +50,11 @@
  "frameworks": [
   {"name": "node:test", "unit": "ora", "evidence": "test.js#L9"}
  ],
- "services": [],
+ "services": [
+  {"name": "Github Actions", "kind": "ci", "evidence": ".github/workflows/main.yml#L8"},
+  {"name": "GitHub", "kind": "code-hosting", "evidence": ".github/workflows/main.yml#L16"},
+  {"name": "npm", "kind": "package registry", "evidence": ".github/workflows/main.yml#L20"}
+ ],
  "needs": {"container": false, "reason": ""},
  "traps": [
   "one npm package, ora 10.0.0, whose code sits at the repository root with no src folder: index.js and index.d.ts are the only published files (files in package.json), test.js and the three example-*.js scripts stay in the repository",

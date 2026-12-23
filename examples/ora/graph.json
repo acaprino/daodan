@@ -31,7 +31,7 @@
         }
       ],
       "technologies": [
-        "node",
+        "nodejs",
         "esm",
         "npm",
         "typescript declarations",
@@ -43,7 +43,7 @@
         "log-symbols",
         "stdin-discarder",
         "string-width",
-        "node:test",
+        "node-test",
         "xo",
         "get-stream",
         "@types/node",
@@ -80,8 +80,7 @@
       "name": "GitHub",
       "type": "servizio o API",
       "declared_in": [
-        "package.json:6",
-        "package.json:7"
+        "package.json:6"
       ],
       "used_by": [
         ".github/workflows/main.yml:16"
@@ -112,13 +111,19 @@
         "module": "ora",
         "symbol": "index.js::oraPromise",
         "at": "index.js:823",
-        "what": "Starts a spinner for a promise or promise-returning action and ends it with succeed or fail"
+        "what": "Starts a spinner for a promise or promise-returning action, ends it with a success or failure line and returns the result or throws the error again"
       },
       {
         "module": "ora",
         "symbol": "index.js::spinners",
         "at": "index.js:879",
         "what": "Re-export of the cli-spinners collection"
+      },
+      {
+        "module": "ora",
+        "symbol": "index.js::Ora",
+        "at": "index.js:124",
+        "what": "Class of the object ora() returns, not exported by name: start, stop, succeed, fail, warn, info, stopAndPersist, clear, render and frame, with the properties text, prefixText, suffixText, color, spinner, indent, isEnabled, isSilent and the read-only isSpinning and interval"
       },
       {
         "module": "ora",
@@ -193,6 +198,18 @@
       "note": "With NODE_ENV=test the Ora constructor defines the _stream, _isEnabled, _linesToClear, _frameIndex, _renderedFrame, _renderedColumns and _lineCount accessors the tests read."
     },
     {
+      "key": "TERM",
+      "kind": "environment variable",
+      "value": "linux",
+      "declared_in": [
+        "test.js:426"
+      ],
+      "reads": [
+        "test.js:425"
+      ],
+      "note": "Only a helper of the tests saves, overwrites and restores it, so that is-unicode-supported reports a terminal without Unicode."
+    },
+    {
       "key": "exports",
       "kind": "package.json entry points",
       "value": "types ./index.d.ts, default ./index.js",
@@ -247,7 +264,7 @@
     },
     {
       "class": "environment_read_by_dependencies",
-      "what": "is-interactive, is-unicode-supported and chalk read terminal, CI and color variables inside node_modules, outside the checkout; only NODE_ENV is read by the project's own code."
+      "what": "is-interactive, is-unicode-supported and chalk read terminal, CI and color variables inside node_modules, outside the checkout; the published code itself reads only NODE_ENV (index.js:186) and the tests touch only TERM (test.js:425-434). readme.md:121 says a CI environment turns the spinner off and readme.md:347 speaks of WT_SESSION, but no line here reads either."
     },
     {
       "class": "release_outside_repository",
