@@ -5186,32 +5186,32 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/frontend.yaml:68",
+          "at": "kubernetes-manifests/frontend.yaml:67",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/userservice.yaml:68",
+          "at": "kubernetes-manifests/userservice.yaml:67",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/contacts.yaml:68",
+          "at": "kubernetes-manifests/contacts.yaml:67",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/balance-reader.yaml:68",
+          "at": "kubernetes-manifests/balance-reader.yaml:67",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/ledger-writer.yaml:68",
+          "at": "kubernetes-manifests/ledger-writer.yaml:67",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/transaction-history.yaml:68",
+          "at": "kubernetes-manifests/transaction-history.yaml:67",
           "how": "literal"
         },
         {
@@ -5251,32 +5251,32 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/frontend.yaml:70",
+          "at": "kubernetes-manifests/frontend.yaml:69",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/userservice.yaml:70",
+          "at": "kubernetes-manifests/userservice.yaml:69",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/contacts.yaml:70",
+          "at": "kubernetes-manifests/contacts.yaml:69",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/balance-reader.yaml:70",
+          "at": "kubernetes-manifests/balance-reader.yaml:69",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/ledger-writer.yaml:70",
+          "at": "kubernetes-manifests/ledger-writer.yaml:69",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/transaction-history.yaml:70",
+          "at": "kubernetes-manifests/transaction-history.yaml:69",
           "how": "literal"
         },
         {
@@ -5398,7 +5398,7 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/userservice.yaml:76",
+          "at": "kubernetes-manifests/userservice.yaml:75",
           "how": "literal"
         }
       ],
@@ -5421,7 +5421,7 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/userservice.yaml:74",
+          "at": "kubernetes-manifests/userservice.yaml:73",
           "how": "literal"
         }
       ],
@@ -5880,32 +5880,32 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/frontend.yaml:72",
+          "at": "kubernetes-manifests/frontend.yaml:71",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/userservice.yaml:72",
+          "at": "kubernetes-manifests/userservice.yaml:71",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/contacts.yaml:72",
+          "at": "kubernetes-manifests/contacts.yaml:71",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/balance-reader.yaml:72",
+          "at": "kubernetes-manifests/balance-reader.yaml:71",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/ledger-writer.yaml:72",
+          "at": "kubernetes-manifests/ledger-writer.yaml:71",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/transaction-history.yaml:72",
+          "at": "kubernetes-manifests/transaction-history.yaml:71",
           "how": "literal"
         },
         {
@@ -5938,17 +5938,17 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/balance-reader.yaml:74",
+          "at": "kubernetes-manifests/balance-reader.yaml:73",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/ledger-writer.yaml:74",
+          "at": "kubernetes-manifests/ledger-writer.yaml:73",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/transaction-history.yaml:74",
+          "at": "kubernetes-manifests/transaction-history.yaml:73",
           "how": "literal"
         },
         {
@@ -5986,7 +5986,7 @@
         "src/ledgermonolith/src/main/resources/log4j2.xml:29"
       ],
       "required": false,
-      "default_in": "src/frontend/Dockerfile:40",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -6010,37 +6010,37 @@
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/frontend.yaml:76",
+          "at": "kubernetes-manifests/frontend.yaml:75",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/userservice.yaml:78",
+          "at": "kubernetes-manifests/userservice.yaml:77",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/contacts.yaml:74",
+          "at": "kubernetes-manifests/contacts.yaml:73",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/balance-reader.yaml:82",
+          "at": "kubernetes-manifests/balance-reader.yaml:81",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/ledger-writer.yaml:78",
+          "at": "kubernetes-manifests/ledger-writer.yaml:77",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/transaction-history.yaml:86",
+          "at": "kubernetes-manifests/transaction-history.yaml:85",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/loadgenerator.yaml:48",
+          "at": "kubernetes-manifests/loadgenerator.yaml:47",
           "how": "literal"
         }
       ],
@@ -6063,7 +6063,7 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/frontend.yaml:74",
+          "at": "kubernetes-manifests/frontend.yaml:73",
           "how": "literal"
         }
       ],
@@ -6184,7 +6184,7 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "extras/postgres-hpa/kubernetes-manifests/frontend.yaml:75",
+          "at": "extras/postgres-hpa/kubernetes-manifests/frontend.yaml:74",
           "how": "literal"
         }
       ],
@@ -6314,12 +6314,12 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/balance-reader.yaml:76",
+          "at": "kubernetes-manifests/balance-reader.yaml:75",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/transaction-history.yaml:76",
+          "at": "kubernetes-manifests/transaction-history.yaml:75",
           "how": "literal"
         }
       ],
@@ -6346,12 +6346,12 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/balance-reader.yaml:78",
+          "at": "kubernetes-manifests/balance-reader.yaml:77",
           "how": "literal"
         },
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/transaction-history.yaml:78",
+          "at": "kubernetes-manifests/transaction-history.yaml:77",
           "how": "literal"
         }
       ],
@@ -6376,7 +6376,7 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/transaction-history.yaml:80",
+          "at": "kubernetes-manifests/transaction-history.yaml:79",
           "how": "literal"
         }
       ],
@@ -6401,7 +6401,7 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/transaction-history.yaml:82",
+          "at": "kubernetes-manifests/transaction-history.yaml:81",
           "how": "literal"
         }
       ],
@@ -6520,7 +6520,7 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/loadgenerator.yaml:44",
+          "at": "kubernetes-manifests/loadgenerator.yaml:43",
           "how": "literal"
         }
       ],
@@ -6543,7 +6543,7 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "kubernetes-manifests/loadgenerator.yaml:46",
+          "at": "kubernetes-manifests/loadgenerator.yaml:45",
           "how": "literal"
         }
       ],

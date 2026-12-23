@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63285 voci aggiunte, 16398 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63285 voci aggiunte, 16410 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [bank-of-anthos](../../examples/bank-of-anthos/) | 345 | 96 | 53 | 26 → 41 | 69 → 141 | 9 → 50 | 50 → 47 | 23/12 12:08 |
 | [auto-dark-mode](../../examples/auto-dark-mode/) | 89 | 74 | 13 | 19 → 50 | 29 → 37 | 0 → 0 | 32 → 34 | 23/12 12:08 |
 | [ardalis-cleanarchitecture](../../examples/ardalis-cleanarchitecture/) | 136 | 156 | 20 | 52 → 56 | 61 → 96 | 3 → 4 | 52 → 59 | 23/12 12:08 |
 | [apache-answer](../../examples/apache-answer/) | 573 | 95 | 31 | 23 → 81 | 43 → 41 | 5 → 7 | 16 → 20 | 23/12 12:08 |
@@ -97,7 +98,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [gpg-tui](../../examples/gpg-tui/) | 316 | 34 | 8 | 3 → 40 | 18 → 59 | 3 → 4 | 5 → 8 | 23/12 12:02 |
 | [gotify](../../examples/gotify/) | 212 | 92 | 22 | 23 → 40 | 41 → 48 | 1 → 3 | 23 → 17 | 23/12 12:02 |
 | [elia](../../examples/elia/) | 48 | 14 | 6 | 16 → 22 | 8 → 17 | 0 → 0 | 22 → 25 | 23/12 12:02 |
-| [bank-of-anthos](../../examples/bank-of-anthos/) | 345 | 84 | 53 | 26 → 41 | 69 → 141 | 9 → 50 | 50 → 47 | 23/12 12:02 |
 | [zlib](../../examples/zlib/) | 217 | 70 | 12 | 24 → 40 | 55 → 110 | 0 → 0 | 33 → 44 | 23/12 12:01 |
 | [winui-gallery](../../examples/winui-gallery/) | 251 | 39 | 8 | 4 → 42 | 20 → 43 | 1 → 6 | 4 → 21 | 23/12 12:01 |
 | [posting](../../examples/posting/) | 533 | 53 | 19 | 18 → 59 | 41 → 67 | 2 → 2 | 26 → 27 | 23/12 12:01 |

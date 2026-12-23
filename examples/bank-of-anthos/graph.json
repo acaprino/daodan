@@ -991,7 +991,8 @@
         "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java::stackdriver",
         "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java::stackdriver",
         "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java::stackdriver",
-        "src/ledgermonolith/init/install-script.sh"
+        "src/ledgermonolith/init/install-script.sh",
+        "src/ledgermonolith/scripts/deploy-monolith.sh:60"
       ]
     },
     {
