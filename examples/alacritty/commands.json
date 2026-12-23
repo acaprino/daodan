@@ -64,39 +64,8 @@
       "grade": "dichiarato",
       "declared_in": ".github/workflows/release.yml:50",
       "has": "run: cargo test --release",
-      "also_in": [
-        ".github/workflows/release.yml:81"
-      ],
-      "before": [
-        {
-          "root": ".",
-          "argv": [
-            "sudo",
-            "apt",
-            "update"
-          ],
-          "declared_in": ".github/workflows/release.yml:77"
-        },
-        {
-          "root": ".",
-          "argv": [
-            "sudo",
-            "apt",
-            "install",
-            "cmake",
-            "pkg-config",
-            "libfreetype6-dev",
-            "libfontconfig1-dev",
-            "libxcb-xfixes0-dev",
-            "libxkbcommon-dev",
-            "python3",
-            "scdoc"
-          ],
-          "declared_in": ".github/workflows/release.yml:78"
-        }
-      ],
-      "what": "Runs the workspace tests in release mode before the Windows and Linux release builds.",
-      "note": "The apt step is the Linux job's (release.yml:77-79); the Windows job runs it with no preparation.",
+      "what": "Run workspace tests in release mode in the Windows job.",
+      "note": "The Windows job runs after checkout without Linux system packages.",
       "in_daodan": "not measured"
     },
     {
@@ -1132,6 +1101,54 @@
           }
         ]
       }
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "cargo",
+        "test",
+        "--release"
+      ],
+      "runner": "cargo test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:81",
+      "has": "run: cargo test --release",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt",
+            "update"
+          ],
+          "declared_in": ".github/workflows/release.yml:77"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt",
+            "install",
+            "cmake",
+            "pkg-config",
+            "libfreetype6-dev",
+            "libfontconfig1-dev",
+            "libxcb-xfixes0-dev",
+            "libxkbcommon-dev",
+            "python3",
+            "scdoc"
+          ],
+          "declared_in": ".github/workflows/release.yml:78"
+        }
+      ],
+      "what": "Run workspace tests in release mode in the Linux job.",
+      "note": "The Linux job installs the system packages before testing.",
+      "in_daodan": "not measured"
     }
   ],
   "environment": [
