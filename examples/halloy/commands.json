@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "halloy",
   "commit": "72450be0f53b91ba87ca2eba360539bd4b251ae4",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "tests",
@@ -1714,6 +1714,182 @@
         }
       ],
       "what": "GitHub CLI token used to delete temporary unsigned Windows release artifacts."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/nightly.yml:32",
+        ".github/workflows/nightly.yml:41",
+        ".github/workflows/nightly.yml:161",
+        ".github/workflows/nightly.yml:165",
+        ".github/workflows/nightly.yml:169",
+        ".github/workflows/release.yml:23",
+        ".github/workflows/release.yml:32",
+        ".github/workflows/release.yml:220",
+        ".github/workflows/release.yml:224",
+        ".github/workflows/release.yml:228"
+      ],
+      "default_in": null,
+      "what": "GitHub Actions runner variable used by workflow steps.",
+      "used_for": [
+        "prepares",
+        "builds",
+        "release"
+      ],
+      "units": [],
+      "set_in": []
+    },
+    {
+      "name": "GIT_HASH",
+      "secret": false,
+      "required": false,
+      "read_in": "data/src/environment.rs:5",
+      "default_in": null,
+      "what": "Build metadata supplied to the compiler.",
+      "used_for": [
+        "builds"
+      ],
+      "units": [
+        "data"
+      ],
+      "set_in": [
+        {
+          "at": "data/build.rs:13",
+          "where": "script",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "VERSION",
+      "secret": false,
+      "required": false,
+      "read_in": "data/src/environment.rs:4",
+      "default_in": null,
+      "what": "Build metadata supplied to the compiler.",
+      "used_for": [
+        "builds"
+      ],
+      "units": [
+        "data"
+      ],
+      "set_in": [
+        {
+          "at": "data/build.rs:10",
+          "where": "script",
+          "how": "reference"
+        }
+      ]
+    },
+    {
+      "name": "ARTIFACT_PATH",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/nightly.yml:118",
+        ".github/workflows/release.yml:187"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Output file name or path used by conditional artifact upload steps for the selected runner target.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:32",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:36",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:41",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:23",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:27",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:32",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "ARTIFACT_NAME",
+      "secret": false,
+      "required": false,
+      "read_in": [
+        ".github/workflows/nightly.yml:193",
+        ".github/workflows/release.yml:249"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "what": "Output file name or path used by conditional artifact upload steps for the selected runner target.",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:161",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:165",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/nightly.yml:169",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:220",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:224",
+          "how": "variable"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:228",
+          "how": "variable"
+        }
+      ]
+    },
+    {
+      "name": "CI",
+      "secret": false,
+      "required": false,
+      "read_in": "scripts/flatpak.sh:20",
+      "default_in": null,
+      "units": [
+        "halloy"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "what": "The specific value yes skips the local flatpak-builder installation branch."
     }
   ],
   "logins": [
