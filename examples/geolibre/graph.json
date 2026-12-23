@@ -8599,7 +8599,8 @@
         "docker/entrypoint.sh:13"
       ],
       "reads": [
-        "backend/geolibre_server/geolibre_server/app/main.py:56"
+        "backend/geolibre_server/geolibre_server/app/main.py:56",
+        "docker/entrypoint.sh:13"
       ]
     },
     {
@@ -8692,7 +8693,8 @@
         "workers/ai-proxy/wrangler.jsonc:17"
       ],
       "reads": [
-        "workers/ai-proxy/src/index.ts:104"
+        "workers/ai-proxy/src/index.ts:104",
+        "docker/entrypoint.sh:48"
       ]
     },
     {
@@ -8711,6 +8713,2290 @@
       ],
       "reads": [
         "python/src/geolibre/mcp/live.py:320"
+      ]
+    },
+    {
+      "key": "E2E_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        "playwright.config.ts:6"
+      ],
+      "reads": [
+        "playwright.config.ts:6"
+      ]
+    },
+    {
+      "key": "PREVIEW_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/pr-preview-deploy.yml:255"
+      ],
+      "reads": [
+        "e2e/preview/playwright.config.ts:19"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_SIDECAR_PROJECT_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/src-tauri/src/sidecar.rs:557"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/src-tauri/src/sidecar.rs:557"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_UV",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/src-tauri/src/sidecar.rs:259"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/src-tauri/src/sidecar.rs:623",
+        "backend/geolibre_server/geolibre_server/app/runtime.py:374"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_DUCKDB_SPATIAL_EXTENSION_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/src-tauri/src/native_duckdb.rs:559"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/src-tauri/src/native_duckdb.rs:559"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_DISABLE_SHUTDOWN",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:169"
+      ],
+      "reads": [
+        "backend/geolibre_server/geolibre_server/app/main.py:174"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_CONVERSION_PYTHON",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:166"
+      ],
+      "reads": [
+        "backend/geolibre_server/geolibre_server/app/conversion.py:378"
+      ]
+    },
+    {
+      "key": "WBW_EXTERNAL_PYTHON",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:167"
+      ],
+      "reads": [
+        "backend/geolibre_server/geolibre_server/app/whitebox.py:149"
+      ]
+    },
+    {
+      "key": "DUCKDB_EXTENSION_DIRECTORY",
+      "kind": "environment variable",
+      "declared_in": [
+        "Dockerfile:145"
+      ],
+      "reads": [
+        "backend/geolibre_server/geolibre_server/workers/conversion_vector.py:32"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_ML_SAMGEO_CMD",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/geolibre_server/geolibre_server/app/ml.py:62"
+      ],
+      "reads": [
+        "backend/geolibre_server/geolibre_server/app/ml.py:62"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_ML_DEFAULT_MODEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/geolibre_server/geolibre_server/app/ml.py:59"
+      ],
+      "reads": [
+        "backend/geolibre_server/geolibre_server/app/ml.py:59"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_TEST_MSSQL_SERVER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:539"
+      ],
+      "reads": [
+        "backend/geolibre_server/tests/test_mssql.py:30"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_TEST_MSSQL_DATABASE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:540"
+      ],
+      "reads": [
+        "backend/geolibre_server/tests/test_mssql.py:1061"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_TEST_MSSQL_USER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:541"
+      ],
+      "reads": [
+        "backend/geolibre_server/tests/test_mssql.py:1062"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_TEST_MSSQL_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:542"
+      ],
+      "reads": [
+        "backend/geolibre_server/tests/test_mssql.py:1063"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_TEST_MSSQL_REQUIRED",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:543"
+      ],
+      "reads": [
+        "backend/geolibre_server/tests/test_mssql.py:34"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_MULTI_TENANT",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/geolibre_server/geolibre_server/app/tenant.py:25"
+      ],
+      "reads": [
+        "backend/geolibre_server/geolibre_server/app/tenant.py:25"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_TENANT_WORKSPACES_ROOT",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/geolibre_server/geolibre_server/app/tenant.py:72"
+      ],
+      "reads": [
+        "backend/geolibre_server/geolibre_server/app/tenant.py:72"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_RUNTIME_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/src-tauri/src/sidecar.rs:261"
+      ],
+      "reads": [
+        "backend/geolibre_server/geolibre_server/app/runtime.py:145"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_S3_ENDPOINT",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/geolibre_server_api/geolibre_server_api/main.py:405"
+      ],
+      "reads": [
+        "backend/geolibre_server_api/geolibre_server_api/main.py:405"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_S3_REGION",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/geolibre_server_api/geolibre_server_api/main.py:405"
+      ],
+      "reads": [
+        "backend/geolibre_server_api/geolibre_server_api/main.py:405"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_PUBLIC_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:46",
+        ".github/workflows/e2e-full.yml:193"
+      ],
+      "reads": [
+        "backend/geolibre_server_api/geolibre_server_api/main.py:1025"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_VIEWER_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:47"
+      ],
+      "reads": [
+        "backend/geolibre_server_api/geolibre_server_api/main.py:1028"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_CORS_ORIGINS",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:48",
+        ".github/workflows/e2e-full.yml:193"
+      ],
+      "reads": [
+        "backend/geolibre_server_api/geolibre_server_api/main.py:1105"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_HOST",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/geolibre_server_api/geolibre_server_api/main.py:4312"
+      ],
+      "reads": [
+        "backend/geolibre_server_api/geolibre_server_api/main.py:4312"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/geolibre_server_api/geolibre_server_api/main.py:4313"
+      ],
+      "reads": [
+        "backend/geolibre_server_api/geolibre_server_api/main.py:4313"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_OAUTH_CLIENTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:49",
+        ".github/workflows/e2e-full.yml:195"
+      ],
+      "reads": [
+        "backend/geolibre_server_api/geolibre_server_api/auth.py:372"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_OIDC_CA_BUNDLE",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:57",
+        ".github/workflows/ci.yml:615",
+        ".github/workflows/e2e-full.yml:194"
+      ],
+      "reads": [
+        "backend/geolibre_server_api/geolibre_server_api/oidc.py:82"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_TRUSTED_PROXIES",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:53"
+      ],
+      "reads": [
+        "docker/entrypoint.sh:101"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_PROXY_AUTH",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:54"
+      ],
+      "reads": [
+        "backend/geolibre_server_api/geolibre_server_api/proxy_identity.py:52"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_PROXY_USER_HEADER",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:55"
+      ],
+      "reads": [
+        "backend/geolibre_server_api/geolibre_server_api/proxy_identity.py:54"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_PROXY_EMAIL_HEADER",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:56"
+      ],
+      "reads": [
+        "backend/geolibre_server_api/geolibre_server_api/proxy_identity.py:55"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_TEST_POSTGRES_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:588"
+      ],
+      "reads": [
+        "backend/geolibre_server_api/tests/conftest.py:128"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_TEST_OIDC_ISSUER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:614"
+      ],
+      "reads": [
+        "backend/geolibre_server_api/tests/test_oidc_interop.py:37"
+      ]
+    },
+    {
+      "key": "POSTGRES_USER",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:44",
+        ".github/workflows/ci.yml:560",
+        "docker-compose.yml:121"
+      ],
+      "reads": [
+        "docker-compose.yml:44"
+      ]
+    },
+    {
+      "key": "POSTGRES_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:44",
+        ".github/workflows/ci.yml:561",
+        "docker-compose.yml:124"
+      ],
+      "reads": [
+        "docker-compose.yml:44"
+      ]
+    },
+    {
+      "key": "POSTGRES_DB",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:44",
+        ".github/workflows/ci.yml:559",
+        "docker-compose.yml:125"
+      ],
+      "reads": [
+        "docker-compose.yml:44"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_WEB_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:10"
+      ],
+      "reads": [
+        "docker-compose.yml:10"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_SERVER_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:35"
+      ],
+      "reads": [
+        "docker-compose.yml:35"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_COLLAB_PORT",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:94"
+      ],
+      "reads": [
+        "docker-compose.yml:94"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_DISABLE_SIDECAR",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/sidecar_policy.py:70"
+      ],
+      "reads": [
+        "docker/sidecar_policy.py:70"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_SHARE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:14"
+      ],
+      "reads": [
+        "docker/entrypoint.sh:348"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_COLLAB_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:16"
+      ],
+      "reads": [
+        "docker/entrypoint.sh:377"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_CLERK_PUBLISHABLE_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:18"
+      ],
+      "reads": [
+        "docker/entrypoint.sh:222"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_AUTH0_DOMAIN",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:20"
+      ],
+      "reads": [
+        "docker/entrypoint.sh:265"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_AUTH0_CLIENT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:21"
+      ],
+      "reads": [
+        "docker/entrypoint.sh:266"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_AI_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/entrypoint.sh:48"
+      ],
+      "reads": [
+        "docker/entrypoint.sh:48"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_AI_PROXY_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/entrypoint.sh:48"
+      ],
+      "reads": [
+        "docker/entrypoint.sh:48"
+      ]
+    },
+    {
+      "key": "CLOUDFLARE_ACCOUNT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "workers/ai-proxy/wrangler.jsonc:16",
+        ".github/workflows/deploy-collab.yml:31",
+        ".github/workflows/deploy-tiles.yml:47",
+        ".github/workflows/deploy-viewer.yml:31",
+        ".github/workflows/pr-preview-deploy.yml:163",
+        ".github/workflows/web-dns-cutover.yml:28"
+      ],
+      "reads": [
+        "workers/ai-proxy/src/index.ts:435"
+      ]
+    },
+    {
+      "key": "SEARCH_MESSAGES_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "workers/ai-proxy/src/index.ts:670"
+      ],
+      "reads": [
+        "workers/ai-proxy/src/index.ts:670"
+      ]
+    },
+    {
+      "key": "SEARCH_MESSAGES_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "workers/ai-proxy/src/index.ts:671"
+      ],
+      "reads": [
+        "workers/ai-proxy/src/index.ts:671"
+      ]
+    },
+    {
+      "key": "SEARCH_MESSAGES_MODEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "workers/ai-proxy/src/index.ts:701"
+      ],
+      "reads": [
+        "workers/ai-proxy/src/index.ts:701"
+      ]
+    },
+    {
+      "key": "JEV_MODEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "workers/ai-proxy/src/index.ts:621"
+      ],
+      "reads": [
+        "workers/ai-proxy/src/index.ts:621"
+      ]
+    },
+    {
+      "key": "AI_GATEWAY_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "workers/ai-proxy/wrangler.jsonc:24"
+      ],
+      "reads": [
+        "workers/ai-proxy/src/index.ts:448"
+      ]
+    },
+    {
+      "key": "ALLOWED_ORIGINS",
+      "kind": "environment variable",
+      "declared_in": [
+        "workers/ai-proxy/wrangler.jsonc:21"
+      ],
+      "reads": [
+        "workers/ai-proxy/src/index.ts:94",
+        "workers/collab/src/index.ts:65",
+        "workers/collab-node/src/server.ts:969"
+      ]
+    },
+    {
+      "key": "HOST",
+      "kind": "environment variable",
+      "declared_in": [
+        "workers/collab-node/src/server.ts:1187"
+      ],
+      "reads": [
+        "workers/collab-node/src/server.ts:1187"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_FORCE_JS_BUILD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-python.yml:107"
+      ],
+      "reads": [
+        "python/hatch_build.py:177"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/android.yml:597",
+        ".github/workflows/ios.yml:671",
+        ".github/workflows/mas-store.yml:294",
+        ".github/workflows/release.yml:131",
+        ".github/workflows/release.yml:164",
+        ".github/workflows/release.yml:193",
+        ".github/workflows/release.yml:211",
+        ".github/workflows/release.yml:52",
+        ".github/workflows/claude-code-review.yml:175",
+        ".github/workflows/claude-code-review.yml:230",
+        ".github/workflows/claude-code-review.yml:274",
+        ".github/workflows/claude-code-review.yml:345",
+        ".github/workflows/claude-code-review.yml:409",
+        ".github/workflows/labels.yml:28",
+        ".github/workflows/publish-container.yml:45",
+        ".github/workflows/refresh-planetary-computer-collections.yml:34",
+        ".github/workflows/release-dry-run.yml:65",
+        ".github/workflows/release-dry-run.yml:114",
+        ".github/workflows/release.yml:242",
+        ".github/workflows/release.yml:313",
+        ".github/workflows/release.yml:365",
+        ".github/workflows/sync-download-mirror.yml:42"
+      ],
+      "reads": [
+        ".github/workflows/android.yml:597"
+      ]
+    },
+    {
+      "key": "CLOUDFLARE_API_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/deploy-collab.yml:30",
+        ".github/workflows/deploy-tiles.yml:46",
+        ".github/workflows/deploy-viewer.yml:30",
+        ".github/workflows/pr-preview-deploy.yml:162",
+        ".github/workflows/web-dns-cutover.yml:27"
+      ],
+      "reads": [
+        ".github/workflows/deploy-collab.yml:30"
+      ]
+    },
+    {
+      "key": "APPLE_CERTIFICATE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:140"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:140"
+      ]
+    },
+    {
+      "key": "APPLE_CERTIFICATE_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:141"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:141"
+      ]
+    },
+    {
+      "key": "APPLE_SIGNING_IDENTITY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:142",
+        ".github/workflows/mas-store.yml:230"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:142"
+      ]
+    },
+    {
+      "key": "APPLE_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:143"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:143"
+      ]
+    },
+    {
+      "key": "APPLE_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:144"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:144"
+      ]
+    },
+    {
+      "key": "APPLE_TEAM_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:145",
+        ".github/workflows/ios.yml:283",
+        ".github/workflows/ios.yml:463",
+        ".github/workflows/mas-store.yml:82",
+        ".github/workflows/mas-store.yml:220"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:145",
+        "scripts/render-mas-entitlements.sh:8"
+      ]
+    },
+    {
+      "key": "GOOGLE_MAPS_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/pages.yml:118",
+        ".github/workflows/pr-preview.yml:134",
+        ".github/workflows/web-deploy.yml:115"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/vite.config.ts:68"
+      ]
+    },
+    {
+      "key": "CESIUM_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/pages.yml:133",
+        ".github/workflows/pr-preview.yml:145",
+        ".github/workflows/studio-deploy.yml:123",
+        ".github/workflows/web-deploy.yml:126",
+        "playwright.config.ts:153",
+        "e2e/enterprise-sso/playwright.config.ts:76"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/vite.config.ts:82"
+      ]
+    },
+    {
+      "key": "MAPBOX_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/vite.config.ts:95"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/vite.config.ts:95"
+      ]
+    },
+    {
+      "key": "ARCGIS_API_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/vite.config.ts:107"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/vite.config.ts:107"
+      ]
+    },
+    {
+      "key": "GEE_OAUTH_CLIENT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/vite.config.ts:120"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/vite.config.ts:120"
+      ]
+    },
+    {
+      "key": "TAURI_ENV_PLATFORM",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/vite.config.ts:131"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/vite.config.ts:131"
+      ]
+    },
+    {
+      "key": "TAURI_DEBUG",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/vite.config.ts:651"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/vite.config.ts:651"
+      ]
+    },
+    {
+      "key": "NODE_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        "workers/collab-node/Dockerfile:47"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/vite.config.ts:44"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_EMBED",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/build-embed.mjs:42"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/vite.config.ts:187"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_DUCKDB_WASM_CDN",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/lite-build.mjs:57"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/vite.config.ts:420"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_PGLITE_CDN",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/vite.config.ts:179"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/vite.config.ts:179"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_CEREUS_CDN",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/vite.config.ts:511"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/vite.config.ts:511"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_GDAL_CDN",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/vite.config.ts:532"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/vite.config.ts:532"
+      ]
+    },
+    {
+      "key": "VITE_CROSS_ORIGIN_ISOLATION",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/vite.config.ts:196"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/vite.config.ts:196"
+      ]
+    },
+    {
+      "key": "CROSS_ORIGIN_ISOLATION",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/vite.config.ts:196"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/vite.config.ts:196"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_STRIP_CREDENTIALS",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/vite.config.ts:322"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/vite.config.ts:322"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_STORE_BUILD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/msix-store.yml:43",
+        "scripts/tauri-build.mjs:58"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/vite.config.ts:429"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_MAS_BUILD",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/tauri-build.mjs:59"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/vite.config.ts:435"
+      ]
+    },
+    {
+      "key": "VITE_GEOLIBRE_FAST_PATH_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/vite-fast-path-proxy.ts:85"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/vite-fast-path-proxy.ts:85"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_AI_MODEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/entrypoint.sh:185"
+      ],
+      "reads": [
+        "docker/entrypoint.sh:185"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_SERVICES_FILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/entrypoint.sh:189"
+      ],
+      "reads": [
+        "docker/entrypoint.sh:189"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_BUILTIN_SERVICES",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/entrypoint.sh:201"
+      ],
+      "reads": [
+        "docker/entrypoint.sh:201"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_DISABLE_REGIONAL_BASEMAPS",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/entrypoint.sh:209"
+      ],
+      "reads": [
+        "docker/entrypoint.sh:209"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_CLERK_WAITLIST",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:19"
+      ],
+      "reads": [
+        "docker/entrypoint.sh:247"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_EMBED_ORIGINS",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/entrypoint.sh:296"
+      ],
+      "reads": [
+        "docker/entrypoint.sh:296"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_NASA_OPERA_NEWS_PROXY_ENDPOINT",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/entrypoint.sh:311"
+      ],
+      "reads": [
+        "docker/entrypoint.sh:311"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_PROJECT_STORAGE",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:15"
+      ],
+      "reads": [
+        "docker/entrypoint.sh:354"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_APP_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/entrypoint.sh:372"
+      ],
+      "reads": [
+        "docker/entrypoint.sh:372"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_GEOLENS_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/entrypoint.sh:383"
+      ],
+      "reads": [
+        "docker/entrypoint.sh:383"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_CAPABILITIES",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/entrypoint.sh:401"
+      ],
+      "reads": [
+        "docker/entrypoint.sh:401"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_TRUSTED_TENANT_HEADER",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker/entrypoint.sh:579"
+      ],
+      "reads": [
+        "docker/entrypoint.sh:579"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_UV_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/geolibre_server/geolibre_server/app/runtime.py:157"
+      ],
+      "reads": [
+        "backend/geolibre_server/geolibre_server/app/runtime.py:157"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_UV_INSTALL_BASE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/geolibre_server/geolibre_server/app/runtime.py:69"
+      ],
+      "reads": [
+        "backend/geolibre_server/geolibre_server/app/runtime.py:69"
+      ]
+    },
+    {
+      "key": "LOCALAPPDATA",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/geolibre_server/geolibre_server/app/runtime.py:149"
+      ],
+      "reads": [
+        "backend/geolibre_server/geolibre_server/app/runtime.py:149"
+      ]
+    },
+    {
+      "key": "XDG_CACHE_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/geolibre_server/geolibre_server/app/runtime.py:151"
+      ],
+      "reads": [
+        "backend/geolibre_server/geolibre_server/app/runtime.py:151"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_CONVERSION_PYTHON_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/geolibre_server/geolibre_server/app/conversion.py:44"
+      ],
+      "reads": [
+        "backend/geolibre_server/geolibre_server/app/conversion.py:44"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_CONVERSION_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/geolibre_server/geolibre_server/app/conversion.py:264"
+      ],
+      "reads": [
+        "backend/geolibre_server/geolibre_server/app/conversion.py:264"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_WHITEBOX_PYTHON_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/geolibre_server/geolibre_server/app/whitebox.py:51"
+      ],
+      "reads": [
+        "backend/geolibre_server/geolibre_server/app/whitebox.py:51"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_WHITEBOX_RUN_TIMEOUT_SECS",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/geolibre_server/geolibre_server/app/whitebox.py:62"
+      ],
+      "reads": [
+        "backend/geolibre_server/geolibre_server/app/whitebox.py:62"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_WHITEBOX_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/geolibre_server/geolibre_server/app/whitebox.py:160"
+      ],
+      "reads": [
+        "backend/geolibre_server/geolibre_server/app/whitebox.py:160"
+      ]
+    },
+    {
+      "key": "WBW_PYTHON",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/geolibre_server/geolibre_server/app/whitebox.py:149"
+      ],
+      "reads": [
+        "backend/geolibre_server/geolibre_server/app/whitebox.py:149"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_ACTIVITY_RETENTION_DAYS",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/geolibre_server_api/geolibre_server_api/projects.py:22"
+      ],
+      "reads": [
+        "backend/geolibre_server_api/geolibre_server_api/projects.py:22"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_OAUTH_CODE_TTL_SECONDS",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:50"
+      ],
+      "reads": [
+        "backend/geolibre_server_api/geolibre_server_api/auth.py:379"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_DB_POOL_SIZE",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/geolibre_server_api/geolibre_server_api/main.py:184"
+      ],
+      "reads": [
+        "backend/geolibre_server_api/geolibre_server_api/main.py:184"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_DB_MAX_OVERFLOW",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/geolibre_server_api/geolibre_server_api/main.py:185"
+      ],
+      "reads": [
+        "backend/geolibre_server_api/geolibre_server_api/main.py:185"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_DB_POOL_RECYCLE",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/geolibre_server_api/geolibre_server_api/main.py:186"
+      ],
+      "reads": [
+        "backend/geolibre_server_api/geolibre_server_api/main.py:186"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_SKIP_DDL_CREATE_ALL",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/geolibre_server_api/geolibre_server_api/main.py:945"
+      ],
+      "reads": [
+        "backend/geolibre_server_api/geolibre_server_api/main.py:945"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_MAX_PROJECT_BYTES",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/geolibre_server_api/geolibre_server_api/main.py:1029"
+      ],
+      "reads": [
+        "backend/geolibre_server_api/geolibre_server_api/main.py:1029"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_MAX_THUMBNAIL_BYTES",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/geolibre_server_api/geolibre_server_api/main.py:1030"
+      ],
+      "reads": [
+        "backend/geolibre_server_api/geolibre_server_api/main.py:1030"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_MAX_REQUEST_BYTES",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:68"
+      ],
+      "reads": [
+        "backend/geolibre_server_api/geolibre_server_api/main.py:1087"
+      ]
+    },
+    {
+      "key": "COLLAB_MAX_SNAPSHOT_BYTES",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:98"
+      ],
+      "reads": [
+        "workers/collab-node/src/server.ts:177"
+      ]
+    },
+    {
+      "key": "COLLAB_MAX_DOC_BYTES",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:99"
+      ],
+      "reads": [
+        "workers/collab-node/src/server.ts:179"
+      ]
+    },
+    {
+      "key": "COLLAB_IDLE_TTL_MS",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-compose.yml:100"
+      ],
+      "reads": [
+        "workers/collab-node/src/server.ts:181"
+      ]
+    },
+    {
+      "key": "TRUST_PROXY",
+      "kind": "environment variable",
+      "declared_in": [
+        "workers/collab-node/src/server.ts:183"
+      ],
+      "reads": [
+        "workers/collab-node/src/server.ts:183"
+      ]
+    },
+    {
+      "key": "TRUST_PROXY_HOPS",
+      "kind": "environment variable",
+      "declared_in": [
+        "workers/collab-node/src/server.ts:186"
+      ],
+      "reads": [
+        "workers/collab-node/src/server.ts:186"
+      ]
+    },
+    {
+      "key": "ALLOWED_MODELS",
+      "kind": "environment variable",
+      "declared_in": [
+        "workers/ai-proxy/wrangler.jsonc:22"
+      ],
+      "reads": [
+        "workers/ai-proxy/src/index.ts:419"
+      ]
+    },
+    {
+      "key": "DEFAULT_MODEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "workers/ai-proxy/wrangler.jsonc:23"
+      ],
+      "reads": [
+        "workers/ai-proxy/src/index.ts:421"
+      ]
+    },
+    {
+      "key": "MAX_BODY_BYTES",
+      "kind": "environment variable",
+      "declared_in": [
+        "workers/ai-proxy/wrangler.jsonc:25"
+      ],
+      "reads": [
+        "workers/ai-proxy/src/index.ts:402"
+      ]
+    },
+    {
+      "key": "MAX_OUTPUT_TOKENS",
+      "kind": "environment variable",
+      "declared_in": [
+        "workers/ai-proxy/wrangler.jsonc:26"
+      ],
+      "reads": [
+        "workers/ai-proxy/src/index.ts:426"
+      ]
+    },
+    {
+      "key": "JUPYTER_RUNTIME_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "python/src/geolibre/mcp/live.py:393"
+      ],
+      "reads": [
+        "python/src/geolibre/mcp/live.py:393"
+      ]
+    },
+    {
+      "key": "JUPYTERHUB_SERVICE_PREFIX",
+      "kind": "environment variable",
+      "declared_in": [
+        "python/src/geolibre/geolibre.py:433"
+      ],
+      "reads": [
+        "python/src/geolibre/geolibre.py:433"
+      ]
+    },
+    {
+      "key": "AWS_CONFIG_FILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/src-tauri/src/aws_credentials.rs:111"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/src-tauri/src/aws_credentials.rs:111"
+      ]
+    },
+    {
+      "key": "AWS_SHARED_CREDENTIALS_FILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/src-tauri/src/aws_credentials.rs:112"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/src-tauri/src/aws_credentials.rs:112"
+      ]
+    },
+    {
+      "key": "AWS_PROFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/src-tauri/src/aws_credentials.rs:858"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/src-tauri/src/aws_credentials.rs:858"
+      ]
+    },
+    {
+      "key": "AWS_REGION",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/src-tauri/src/aws_credentials.rs:901"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/src-tauri/src/aws_credentials.rs:901"
+      ]
+    },
+    {
+      "key": "AWS_DEFAULT_REGION",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/src-tauri/src/aws_credentials.rs:902"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/src-tauri/src/aws_credentials.rs:902"
+      ]
+    },
+    {
+      "key": "WEBKIT_DISABLE_DMABUF_RENDERER",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/src-tauri/src/linux_webkit.rs:126"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/src-tauri/src/linux_webkit.rs:126"
+      ]
+    },
+    {
+      "key": "WEBKIT_DMABUF_RENDERER_FORCE_SHM",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/src-tauri/src/linux_webkit.rs:146"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/src-tauri/src/linux_webkit.rs:146"
+      ]
+    },
+    {
+      "key": "GTK_USE_PORTAL",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/src-tauri/src/linux_webkit.rs:199"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/src-tauri/src/linux_webkit.rs:199"
+      ]
+    },
+    {
+      "key": "FLATPAK_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/src-tauri/src/local_files.rs:314"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/src-tauri/src/local_files.rs:314"
+      ]
+    },
+    {
+      "key": "APPDIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/src-tauri/src/child_process.rs:192"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/src-tauri/src/child_process.rs:192"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_TEST_MACHINE_DEPLOYMENT_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/src-tauri/src/deployment.rs:52"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/src-tauri/src/deployment.rs:52"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_SKIP_DUCKDB_SPATIAL_TESTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/src-tauri/src/native_duckdb.rs:2525"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/src-tauri/src/native_duckdb.rs:2525"
+      ]
+    },
+    {
+      "key": "CI",
+      "kind": "environment variable",
+      "declared_in": [
+        "playwright.config.ts:88"
+      ],
+      "reads": [
+        "playwright.config.ts:88"
+      ]
+    },
+    {
+      "key": "ARCGIS_E2E",
+      "kind": "environment variable",
+      "declared_in": [
+        "e2e/arcgis-offline.spec.ts:8"
+      ],
+      "reads": [
+        "e2e/arcgis-offline.spec.ts:8"
+      ]
+    },
+    {
+      "key": "RUN_LIVE_TESTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/ign-lidar-hd.test.ts:178"
+      ],
+      "reads": [
+        "tests/ign-lidar-hd.test.ts:178"
+      ]
+    },
+    {
+      "key": "UPDATE_CALL_LOGS",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/layer-sync-call-log.test.ts:30"
+      ],
+      "reads": [
+        "tests/layer-sync-call-log.test.ts:30"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_REGEN_FIXTURES",
+      "kind": "environment variable",
+      "declared_in": [
+        "python/tests/test_authoring_parity.py:772"
+      ],
+      "reads": [
+        "python/tests/test_authoring_parity.py:772"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_TEST_POSTGIS_DSN",
+      "kind": "environment variable",
+      "declared_in": [
+        "backend/geolibre_server/tests/test_postgis.py:42"
+      ],
+      "reads": [
+        "backend/geolibre_server/tests/test_postgis.py:42"
+      ]
+    },
+    {
+      "key": "ANDROID_PLATFORM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/android.yml:33"
+      ],
+      "reads": [
+        "scripts/pin-android-sdk.mjs:5"
+      ]
+    },
+    {
+      "key": "DOWNLOAD_MIRROR_METADATA_ONLY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/sync-download-mirror.yml:109"
+      ],
+      "reads": [
+        "scripts/build-download-mirror.sh:8"
+      ]
+    },
+    {
+      "key": "VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:266",
+        ".github/workflows/release.yml:321",
+        ".github/workflows/release.yml:386",
+        ".github/workflows/release.yml:388"
+      ],
+      "reads": [
+        "scripts/render-homebrew-cask.sh:23"
+      ]
+    },
+    {
+      "key": "SHA256_ARM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:267"
+      ],
+      "reads": [
+        "scripts/render-homebrew-cask.sh:24"
+      ]
+    },
+    {
+      "key": "SHA256_INTEL",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:268"
+      ],
+      "reads": [
+        "scripts/render-homebrew-cask.sh:25"
+      ]
+    },
+    {
+      "key": "SHA256_AMD64",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:321"
+      ],
+      "reads": [
+        "scripts/render-aur-pkgbuild.sh:21"
+      ]
+    },
+    {
+      "key": "REPO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:165",
+        ".github/workflows/test-build.yml:162",
+        ".github/workflows/release.yml:321"
+      ],
+      "reads": [
+        "scripts/embed-appimage-update-info.sh:27"
+      ]
+    },
+    {
+      "key": "TAG",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:171",
+        ".github/workflows/release.yml:243",
+        ".github/workflows/release.yml:314",
+        ".github/workflows/release.yml:366",
+        ".github/workflows/test-build.yml:163"
+      ],
+      "reads": [
+        "scripts/embed-appimage-update-info.sh:28"
+      ]
+    },
+    {
+      "key": "WEB_DEPLOY_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/web-deploy.yml:156"
+      ],
+      "reads": [
+        ".github/workflows/web-deploy.yml:156"
+      ]
+    },
+    {
+      "key": "STUDIO_DEPLOY_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/studio-deploy.yml:176"
+      ],
+      "reads": [
+        ".github/workflows/studio-deploy.yml:176"
+      ]
+    },
+    {
+      "key": "PREVIEW_DEPLOY_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/pr-preview-deploy.yml:364",
+        ".github/workflows/pr-preview-deploy.yml:412",
+        ".github/workflows/pr-preview-deploy.yml:597"
+      ],
+      "reads": [
+        ".github/workflows/pr-preview-deploy.yml:364"
+      ]
+    },
+    {
+      "key": "HOMEBREW_TAP_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:260",
+        ".github/workflows/release.yml:269"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:260"
+      ]
+    },
+    {
+      "key": "AUR_SSH_PRIVATE_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:303"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:303"
+      ]
+    },
+    {
+      "key": "COPR_API_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:355"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:355"
+      ]
+    },
+    {
+      "key": "WINGET_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:426"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:426"
+      ]
+    },
+    {
+      "key": "DOWNLOADS_DEPLOY_KEY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/sync-download-mirror.yml:43"
+      ],
+      "reads": [
+        ".github/workflows/sync-download-mirror.yml:43"
+      ]
+    },
+    {
+      "key": "ANDROID_KEYSTORE_BASE64",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/android.yml:229",
+        ".github/workflows/android.yml:441"
+      ],
+      "reads": [
+        ".github/workflows/android.yml:229"
+      ]
+    },
+    {
+      "key": "ANDROID_KEYSTORE_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/android.yml:230",
+        ".github/workflows/android.yml:442"
+      ],
+      "reads": [
+        ".github/workflows/android.yml:230"
+      ]
+    },
+    {
+      "key": "ANDROID_KEY_ALIAS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/android.yml:231",
+        ".github/workflows/android.yml:443"
+      ],
+      "reads": [
+        ".github/workflows/android.yml:231"
+      ]
+    },
+    {
+      "key": "ANDROID_KEY_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/android.yml:444"
+      ],
+      "reads": [
+        ".github/workflows/android.yml:444"
+      ]
+    },
+    {
+      "key": "APPLE_MAS_CERTIFICATE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/mas-store.yml:77",
+        ".github/workflows/mas-store.yml:199"
+      ],
+      "reads": [
+        ".github/workflows/mas-store.yml:77"
+      ]
+    },
+    {
+      "key": "APPLE_MAS_CERTIFICATE_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/mas-store.yml:78",
+        ".github/workflows/mas-store.yml:200"
+      ],
+      "reads": [
+        ".github/workflows/mas-store.yml:78"
+      ]
+    },
+    {
+      "key": "APPLE_MAS_PROVISIONING_PROFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/mas-store.yml:79",
+        ".github/workflows/mas-store.yml:219"
+      ],
+      "reads": [
+        ".github/workflows/mas-store.yml:79"
+      ]
+    },
+    {
+      "key": "APPLE_MAS_SIGNING_IDENTITY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/mas-store.yml:80",
+        ".github/workflows/mas-store.yml:230"
+      ],
+      "reads": [
+        ".github/workflows/mas-store.yml:80"
+      ]
+    },
+    {
+      "key": "APPLE_MAS_INSTALLER_IDENTITY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/mas-store.yml:81",
+        ".github/workflows/mas-store.yml:236"
+      ],
+      "reads": [
+        ".github/workflows/mas-store.yml:81"
+      ]
+    },
+    {
+      "key": "APPLE_IOS_CERTIFICATE_BASE64",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ios.yml:281",
+        ".github/workflows/ios.yml:314"
+      ],
+      "reads": [
+        ".github/workflows/ios.yml:281"
+      ]
+    },
+    {
+      "key": "APPLE_IOS_CERTIFICATE_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ios.yml:315"
+      ],
+      "reads": [
+        ".github/workflows/ios.yml:315"
+      ]
+    },
+    {
+      "key": "APPLE_IOS_PROVISIONING_PROFILE_BASE64",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ios.yml:282",
+        ".github/workflows/ios.yml:316"
+      ],
+      "reads": [
+        ".github/workflows/ios.yml:282"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_GA_MEASUREMENT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/pages.yml:73",
+        ".github/workflows/pages.yml:154"
+      ],
+      "reads": [
+        ".github/workflows/pages.yml:73"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_WEB_GA_MEASUREMENT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/web-deploy.yml:76"
+      ],
+      "reads": [
+        ".github/workflows/web-deploy.yml:76"
+      ]
+    },
+    {
+      "key": "CLAUDE_CODE_OAUTH_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/claude-autofix.yml:372",
+        ".github/workflows/claude-autofix.yml:462",
+        ".github/workflows/claude-autofix.yml:610",
+        ".github/workflows/claude-code-review.yml:346",
+        ".github/workflows/claude.yml:92"
+      ],
+      "reads": [
+        ".github/workflows/claude.yml:92"
+      ]
+    },
+    {
+      "key": "AUTOFIX_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/claude-autofix.yml:89",
+        ".github/workflows/claude-autofix.yml:115",
+        ".github/workflows/claude-autofix.yml:660",
+        ".github/workflows/claude-autofix.yml:751"
+      ],
+      "reads": [
+        ".github/workflows/claude-autofix.yml:89"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/src-tauri/src/aws_credentials.rs:84"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/src-tauri/src/aws_credentials.rs:84"
+      ]
+    },
+    {
+      "key": "USERPROFILE",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/src-tauri/src/aws_credentials.rs:85"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/src-tauri/src/aws_credentials.rs:85"
+      ]
+    },
+    {
+      "key": "PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/src-tauri/src/sidecar.rs:656"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/src-tauri/src/sidecar.rs:656"
+      ]
+    },
+    {
+      "key": "DATE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:386",
+        ".github/workflows/release.yml:388"
+      ],
+      "reads": [
+        "scripts/render-copr-spec.sh:18"
+      ]
+    },
+    {
+      "key": "ANDROID_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs/android.md:77"
+      ],
+      "reads": [
+        ".github/workflows/android.yml:194"
+      ]
+    },
+    {
+      "key": "ANDROID_SDK_ROOT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/android.yml:99"
+      ],
+      "reads": [
+        ".github/workflows/android.yml:99"
+      ]
+    },
+    {
+      "key": "ANDROID_BUILD_TOOLS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/android.yml:34"
+      ],
+      "reads": [
+        ".github/workflows/android.yml:97"
+      ]
+    },
+    {
+      "key": "ANDROID_NDK_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/android.yml:36"
+      ],
+      "reads": [
+        ".github/workflows/android.yml:98"
+      ]
+    },
+    {
+      "key": "NDK_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/android.yml:99",
+        "docs/android.md:82"
+      ],
+      "reads": [
+        ".github/workflows/android.yml:318"
+      ]
+    },
+    {
+      "key": "JAVA_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "docs/android.md:74"
+      ],
+      "reads": [
+        ".github/workflows/android.yml:296"
+      ]
+    },
+    {
+      "key": "COPR_PROJECT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:367"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:408"
+      ]
+    },
+    {
+      "key": "PYTHONPATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish-python.yml:65",
+        "apps/geolibre-desktop/src-tauri/src/jupyter.rs:258"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/src-tauri/src/jupyter.rs:258"
+      ]
+    },
+    {
+      "key": "__NV_PRIME_RENDER_OFFLOAD",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/src-tauri/src/linux_webkit.rs:133"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/src-tauri/src/linux_webkit.rs:133"
+      ]
+    },
+    {
+      "key": "BEDROCK_MODEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/src/lib/assistant/provider.ts:480"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/src/lib/assistant/provider.ts:480"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_AI_PROXY_BASE_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/src/lib/assistant/provider.ts:388"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/src/lib/assistant/system-one.ts:139"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_AI_PROXY_OMIT_AUTHORIZATION",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/src/lib/assistant/provider.ts:389"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/src/lib/assistant/provider.ts:574"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_FAST_PATH_URL",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/src/lib/assistant/provider.ts:362"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/src/lib/assistant/system-one.ts:136"
+      ]
+    },
+    {
+      "key": "GEOLIBRE_WEB_SEARCH_PROVIDER",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/src/lib/assistant/web-search.ts:126"
+      ],
+      "reads": [
+        "apps/geolibre-desktop/src/lib/assistant/web-search.ts:126"
+      ]
+    },
+    {
+      "key": "VITE_GEOCODER_LOCATOR",
+      "kind": "environment variable",
+      "declared_in": [
+        "apps/geolibre-desktop/src/hooks/useRuntimeEnvironmentVariables.ts:73"
+      ],
+      "reads": [
+        "packages/core/src/geocoding.ts:1347"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/android.yml:99"
+      ],
+      "reads": [
+        ".github/workflows/android.yml:99",
+        ".github/workflows/ios.yml:259",
+        ".github/workflows/ios.yml:324",
+        ".github/workflows/ios.yml:359",
+        ".github/workflows/ios.yml:360",
+        ".github/workflows/ios.yml:457",
+        ".github/workflows/ios.yml:458",
+        ".github/workflows/ios.yml:508",
+        ".github/workflows/ios.yml:632",
+        ".github/workflows/mas-store.yml:215"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/android.yml:235"
+      ],
+      "reads": [
+        ".github/workflows/android.yml:235",
+        ".github/workflows/android.yml:237",
+        ".github/workflows/android.yml:563",
+        ".github/workflows/ci.yml:209",
+        ".github/workflows/claude-autofix.yml:107",
+        ".github/workflows/claude-autofix.yml:131",
+        ".github/workflows/claude-autofix.yml:251",
+        ".github/workflows/claude-autofix.yml:253",
+        ".github/workflows/claude-autofix.yml:263",
+        ".github/workflows/claude-autofix.yml:266",
+        ".github/workflows/claude-autofix.yml:272",
+        ".github/workflows/claude-autofix.yml:350",
+        ".github/workflows/claude-autofix.yml:448",
+        ".github/workflows/claude-autofix.yml:540",
+        ".github/workflows/claude-autofix.yml:551",
+        ".github/workflows/claude-autofix.yml:705",
+        ".github/workflows/claude-code-review.yml:184",
+        ".github/workflows/claude-code-review.yml:185",
+        ".github/workflows/claude.yml:47",
+        ".github/workflows/claude.yml:53",
+        ".github/workflows/e2e-full.yml:73",
+        ".github/workflows/e2e-full.yml:147",
+        ".github/workflows/ios.yml:291",
+        ".github/workflows/ios.yml:293",
+        ".github/workflows/ios.yml:296",
+        ".github/workflows/mas-store.yml:92",
+        ".github/workflows/mas-store.yml:95",
+        ".github/workflows/mas-store.yml:277",
+        ".github/workflows/pages.yml:103",
+        ".github/workflows/pr-preview-deploy.yml:106",
+        ".github/workflows/pr-preview-deploy.yml:115",
+        ".github/workflows/pr-preview-deploy.yml:116",
+        ".github/workflows/pr-preview-deploy.yml:120",
+        ".github/workflows/pr-preview-deploy.yml:122",
+        ".github/workflows/pr-preview-deploy.yml:233",
+        ".github/workflows/pr-preview-deploy.yml:349",
+        ".github/workflows/pr-preview-deploy.yml:418",
+        ".github/workflows/pr-preview-deploy.yml:420",
+        ".github/workflows/pr-preview-deploy.yml:421",
+        ".github/workflows/pr-preview-deploy.yml:508",
+        ".github/workflows/pr-preview-deploy.yml:509",
+        ".github/workflows/pr-preview-deploy.yml:514",
+        ".github/workflows/pr-preview-deploy.yml:515",
+        ".github/workflows/pr-preview-deploy.yml:516",
+        ".github/workflows/pr-preview-deploy.yml:525",
+        ".github/workflows/pr-preview-deploy.yml:526",
+        ".github/workflows/pr-preview-deploy.yml:532",
+        ".github/workflows/pr-preview-deploy.yml:533",
+        ".github/workflows/publish-container.yml:30",
+        ".github/workflows/publish-embed.yml:42",
+        ".github/workflows/publish-embed.yml:44",
+        ".github/workflows/publish-packages.yml:59",
+        ".github/workflows/publish-packages.yml:61",
+        ".github/workflows/release.yml:254",
+        ".github/workflows/studio-deploy.yml:57",
+        ".github/workflows/sync-download-mirror.yml:105",
+        ".github/workflows/sync-download-mirror.yml:125",
+        ".github/workflows/sync-download-mirror.yml:129",
+        ".github/workflows/test-build.yml:83",
+        ".github/workflows/test-build.yml:85",
+        ".github/workflows/web-deploy.yml:39",
+        ".github/workflows/web-deploy.yml:96"
+      ]
+    },
+    {
+      "key": "RUNNER_TEMP",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/android.yml:283"
+      ],
+      "reads": [
+        ".github/workflows/android.yml:283",
+        ".github/workflows/android.yml:448",
+        ".github/workflows/android.yml:449",
+        ".github/workflows/android.yml:464",
+        ".github/workflows/android.yml:465",
+        ".github/workflows/android.yml:473",
+        ".github/workflows/android.yml:482",
+        ".github/workflows/android.yml:488",
+        ".github/workflows/android.yml:523",
+        ".github/workflows/android.yml:599",
+        ".github/workflows/claude-autofix.yml:120",
+        ".github/workflows/claude-autofix.yml:125",
+        ".github/workflows/claude-autofix.yml:126",
+        ".github/workflows/claude-autofix.yml:130",
+        ".github/workflows/claude-autofix.yml:197",
+        ".github/workflows/claude-autofix.yml:207",
+        ".github/workflows/claude-autofix.yml:230",
+        ".github/workflows/claude-autofix.yml:232",
+        ".github/workflows/claude-autofix.yml:249",
+        ".github/workflows/claude-autofix.yml:276",
+        ".github/workflows/claude-autofix.yml:278",
+        ".github/workflows/claude-autofix.yml:294",
+        ".github/workflows/claude-autofix.yml:344",
+        ".github/workflows/claude-autofix.yml:345",
+        ".github/workflows/claude-autofix.yml:347",
+        ".github/workflows/claude-autofix.yml:348",
+        ".github/workflows/claude-autofix.yml:349",
+        ".github/workflows/claude-autofix.yml:418",
+        ".github/workflows/claude-autofix.yml:419",
+        ".github/workflows/claude-autofix.yml:422",
+        ".github/workflows/claude-autofix.yml:425",
+        ".github/workflows/claude-autofix.yml:431",
+        ".github/workflows/claude-autofix.yml:437",
+        ".github/workflows/claude-autofix.yml:447",
+        ".github/workflows/claude-autofix.yml:448",
+        ".github/workflows/claude-autofix.yml:516",
+        ".github/workflows/claude-autofix.yml:517",
+        ".github/workflows/claude-autofix.yml:576",
+        ".github/workflows/claude-autofix.yml:577",
+        ".github/workflows/claude-autofix.yml:696",
+        ".github/workflows/claude-autofix.yml:702",
+        ".github/workflows/claude-autofix.yml:720",
+        ".github/workflows/claude-autofix.yml:741",
+        ".github/workflows/claude-autofix.yml:759",
+        ".github/workflows/claude-autofix.yml:790",
+        ".github/workflows/claude-autofix.yml:791",
+        ".github/workflows/claude-autofix.yml:792",
+        ".github/workflows/claude-code-review.yml:284",
+        ".github/workflows/claude-code-review.yml:288",
+        ".github/workflows/claude-code-review.yml:298",
+        ".github/workflows/claude-code-review.yml:301",
+        ".github/workflows/claude-code-review.yml:302",
+        ".github/workflows/claude-code-review.yml:320",
+        ".github/workflows/claude-code-review.yml:321",
+        ".github/workflows/claude-code-review.yml:425",
+        ".github/workflows/claude-code-review.yml:442",
+        ".github/workflows/ios.yml:322",
+        ".github/workflows/ios.yml:331",
+        ".github/workflows/ios.yml:348",
+        ".github/workflows/ios.yml:354",
+        ".github/workflows/ios.yml:492",
+        ".github/workflows/ios.yml:679",
+        ".github/workflows/mas-store.yml:202",
+        ".github/workflows/mas-store.yml:207",
+        ".github/workflows/mas-store.yml:208",
+        ".github/workflows/mas-store.yml:211",
+        ".github/workflows/sync-download-mirror.yml:111",
+        ".github/workflows/sync-download-mirror.yml:135"
+      ]
+    },
+    {
+      "key": "GITHUB_STEP_SUMMARY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ci.yml:332"
+      ],
+      "reads": [
+        ".github/workflows/ci.yml:332",
+        ".github/workflows/claude-autofix.yml:791",
+        ".github/workflows/release-dry-run.yml:139",
+        ".github/workflows/release-dry-run.yml:154",
+        ".github/workflows/release.yml:402"
+      ]
+    },
+    {
+      "key": "GITHUB_REPOSITORY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/claude-autofix.yml:98"
+      ],
+      "reads": [
+        ".github/workflows/claude-autofix.yml:98",
+        ".github/workflows/claude-autofix.yml:119",
+        ".github/workflows/claude-autofix.yml:125",
+        ".github/workflows/claude-autofix.yml:209",
+        ".github/workflows/claude-autofix.yml:261",
+        ".github/workflows/claude-autofix.yml:292",
+        ".github/workflows/claude-autofix.yml:792",
+        ".github/workflows/claude-autofix.yml:810",
+        ".github/workflows/claude-autofix.yml:812",
+        ".github/workflows/claude-autofix.yml:815",
+        ".github/workflows/publish-container.yml:30",
+        ".github/workflows/release.yml:248",
+        ".github/workflows/release.yml:318",
+        ".github/workflows/release.yml:321",
+        ".github/workflows/release.yml:371",
+        ".github/workflows/release.yml:388",
+        ".github/workflows/release.yml:398",
+        ".github/workflows/studio-deploy.yml:184",
+        ".github/workflows/sync-download-mirror.yml:60",
+        ".github/workflows/sync-download-mirror.yml:103",
+        ".github/workflows/web-deploy.yml:181"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_NUMBER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ios.yml:442"
+      ],
+      "reads": [
+        ".github/workflows/ios.yml:442",
+        ".github/workflows/ios.yml:444"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_ATTEMPT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/ios.yml:443"
+      ],
+      "reads": [
+        ".github/workflows/ios.yml:443",
+        ".github/workflows/ios.yml:444"
+      ]
+    },
+    {
+      "key": "GITHUB_RUN_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/web-dns-cutover.yml:75"
+      ],
+      "reads": [
+        ".github/workflows/web-dns-cutover.yml:75"
       ]
     }
   ],
