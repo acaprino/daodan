@@ -23,7 +23,14 @@
       "description": "Shared Avalonia UI layer of ShareX: theming, controls, imaging and input helpers used by the other projects.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.x",
+          "declared_in": ".github/workflows/build.yml:56"
+        }
+      ]
     },
     {
       "name": "ShareX.HelpersLib",
@@ -39,14 +46,25 @@
         "dotnet",
         "nuget",
         "avalonia",
-        "json-net"
+        "skiasharp",
+        "json-net",
+        "win32",
+        "gdi",
+        "ffmpeg"
       ],
       "target_framework": "net11.0-windows",
       "runnable": false,
       "description": "General helpers of ShareX: file, native interop, settings and localization utilities.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.x",
+          "declared_in": ".github/workflows/build.yml:56"
+        }
+      ]
     },
     {
       "name": "ShareX.HistoryLib",
@@ -62,14 +80,23 @@
         "dotnet",
         "nuget",
         "sqlite",
-        "avalonia"
+        "avalonia",
+        "json-net",
+        "skiasharp"
       ],
       "target_framework": "net11.0-windows",
       "runnable": false,
       "description": "Capture and upload history of ShareX stored in SQLite, with its views.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.x",
+          "declared_in": ".github/workflows/build.yml:56"
+        }
+      ]
     },
     {
       "name": "ShareX.Icons",
@@ -91,7 +118,14 @@
       "description": "SVG icon packs of ShareX embedded as resources, with the catalog and Avalonia drawing code.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.x",
+          "declared_in": ".github/workflows/build.yml:56"
+        }
+      ]
     },
     {
       "name": "ShareX.ImageEditor.App",
@@ -106,14 +140,22 @@
       "technologies": [
         "dotnet",
         "nuget",
-        "avalonia"
+        "avalonia",
+        "skiasharp"
       ],
       "target_framework": "net11.0",
       "runnable": false,
       "description": "Standalone Avalonia host that opens the ShareX image editor on its own, outside the delivered application.",
       "category": "support",
       "kind": "example",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.x",
+          "declared_in": ".github/workflows/build.yml:56"
+        }
+      ]
     },
     {
       "name": "ShareX.ImageEditor",
@@ -130,14 +172,23 @@
         "nuget",
         "avalonia",
         "skiasharp",
-        "json-net"
+        "json-net",
+        "communitytoolkit-mvvm",
+        "direct2d"
       ],
       "target_framework": "net11.0",
       "runnable": false,
       "description": "Avalonia image editor of ShareX: annotation tools, image effects and the editor window.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.x",
+          "declared_in": ".github/workflows/build.yml:56"
+        }
+      ]
     },
     {
       "name": "ShareX.ImageEffectsLib",
@@ -153,14 +204,23 @@
         "dotnet",
         "nuget",
         "avalonia",
-        "json-net"
+        "skiasharp",
+        "json-net",
+        "communitytoolkit-mvvm"
       ],
       "target_framework": "net11.0-windows",
       "runnable": false,
       "description": "Image effects and effect presets of ShareX with their configuration UI.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.x",
+          "declared_in": ".github/workflows/build.yml:56"
+        }
+      ]
     },
     {
       "name": "ShareX.NativeMessagingHost",
@@ -181,7 +241,14 @@
       "description": "Native messaging host that receives data from the ShareX browser extension and passes it to ShareX.exe.",
       "category": "module",
       "kind": "cli",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.x",
+          "declared_in": ".github/workflows/build.yml:56"
+        }
+      ]
     },
     {
       "name": "ShareX.OCR",
@@ -201,10 +268,17 @@
       ],
       "target_framework": "net11.0",
       "runnable": false,
-      "description": "Offline OCR using PaddleOCR ONNX models.",
+      "description": "Offline OCR that runs the PaddleOCR PP-OCRv6 ONNX models shipped with the application.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.x",
+          "declared_in": ".github/workflows/build.yml:56"
+        }
+      ]
     },
     {
       "name": "ShareX.PhotoEditor",
@@ -227,7 +301,14 @@
       "description": "Avalonia photo editor of ShareX built on the image editor.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.x",
+          "declared_in": ".github/workflows/build.yml:56"
+        }
+      ]
     },
     {
       "name": "ShareX.PixelEditor",
@@ -243,14 +324,22 @@
         "dotnet",
         "nuget",
         "avalonia",
-        "skiasharp"
+        "skiasharp",
+        "json-net"
       ],
       "target_framework": "net11.0-windows",
       "runnable": false,
       "description": "Avalonia pixel art editor of ShareX built on the photo editor.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.x",
+          "declared_in": ".github/workflows/build.yml:56"
+        }
+      ]
     },
     {
       "name": "ShareX.ScreenCaptureLib",
@@ -265,15 +354,25 @@
       "technologies": [
         "dotnet",
         "nuget",
+        "avalonia",
+        "skiasharp",
         "direct3d11",
-        "gdi"
+        "gdi",
+        "ffmpeg"
       ],
       "target_framework": "net11.0-windows",
       "runnable": false,
       "description": "Screen and region capture of ShareX using Direct3D 11 and GDI.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.x",
+          "declared_in": ".github/workflows/build.yml:56"
+        }
+      ]
     },
     {
       "name": "ShareX.ScreenRecordingLib",
@@ -289,14 +388,22 @@
         "dotnet",
         "nuget",
         "mediafoundation",
-        "direct3d11"
+        "direct3d11",
+        "skiasharp"
       ],
       "target_framework": "net11.0-windows10.0.22621.0",
       "runnable": false,
       "description": "Windows-native GPU screen recording and WASAPI audio capture with Media Foundation.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.x",
+          "declared_in": ".github/workflows/build.yml:56"
+        }
+      ]
     },
     {
       "name": "ShareX.Setup",
@@ -311,14 +418,22 @@
       "technologies": [
         "dotnet",
         "nuget",
-        "inno setup"
+        "inno setup",
+        "makeappx"
       ],
       "target_framework": "net11.0-windows",
       "runnable": false,
       "description": "Release tool that packages ShareX into the installer, portable, Steam and Microsoft Store outputs.",
       "category": "support",
       "kind": "tooling",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.x",
+          "declared_in": ".github/workflows/build.yml:56"
+        }
+      ]
     },
     {
       "name": "ShareX.Steam",
@@ -333,14 +448,22 @@
       "technologies": [
         "dotnet",
         "nuget",
-        "net framework"
+        "net framework",
+        "steamworks"
       ],
       "target_framework": "net48",
       "runnable": true,
       "description": "Steam launcher of ShareX that installs updates from the Steam folder and starts ShareX.exe.",
       "category": "module",
       "kind": "cli",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.x",
+          "declared_in": ".github/workflows/build.yml:56"
+        }
+      ]
     },
     {
       "name": "ShareX.Tools",
@@ -355,14 +478,28 @@
       "technologies": [
         "dotnet",
         "nuget",
-        "avalonia"
+        "avalonia",
+        "communitytoolkit-mvvm",
+        "onnxruntime",
+        "skiasharp",
+        "direct3d11",
+        "mediafoundation",
+        "json-net",
+        "ffmpeg"
       ],
       "target_framework": "net11.0-windows",
       "runnable": false,
-      "description": "Utility tool windows of ShareX such as the color picker, window inspector, monitor test and remote storage browser.",
+      "description": "Utility tool windows of ShareX such as OCR, AI image analysis, background remover, video trimmer, color picker, monitor test and remote storage browser.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.x",
+          "declared_in": ".github/workflows/build.yml:56"
+        }
+      ]
     },
     {
       "name": "ShareX.UploadersLib",
@@ -381,14 +518,22 @@
         "fluentftp",
         "ssh.net",
         "avalonia",
-        "json-net"
+        "json-net",
+        "skiasharp"
       ],
       "target_framework": "net11.0-windows",
       "runnable": false,
-      "description": "Upload destinations of ShareX: HTTP, FTP, SFTP and custom uploaders.",
+      "description": "Upload destinations of ShareX (file, image, text hosts, FTP, SFTP, e-mail, custom uploaders), URL shorteners, sharing services and their account sign-in.",
       "category": "module",
       "kind": "library",
-      "surfaces": []
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.x",
+          "declared_in": ".github/workflows/build.yml:56"
+        }
+      ]
     },
     {
       "name": "ShareX",
@@ -406,7 +551,10 @@
         "avalonia",
         "skiasharp",
         "win32",
-        "json-net"
+        "json-net",
+        "zxing.net",
+        "ffmpeg",
+        "fluentftp"
       ],
       "target_framework": "net11.0-windows10.0.22621.0",
       "runnable": true,
@@ -415,6 +563,71 @@
       "kind": "app",
       "surfaces": [
         "desktop"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.x",
+          "declared_in": ".github/workflows/build.yml:56"
+        }
+      ]
+    },
+    {
+      "name": "ShareX.sln",
+      "root": ".",
+      "manifest": "ShareX.sln",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [
+        "xml",
+        "powershell",
+        "yaml"
+      ],
+      "technologies": [
+        "dotnet",
+        "nuget",
+        "powershell"
+      ],
+      "runnable": false,
+      "description": "Main solution that groups the eighteen projects of ShareX, with the central package versions, build properties, resource scripts and workflows of the root folder.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.x",
+          "declared_in": ".github/workflows/build.yml:56"
+        },
+        {
+          "tool": "powershell",
+          "version": "7.2",
+          "declared_in": "Scripts/Test-ResxTools.ps1:1"
+        }
+      ]
+    },
+    {
+      "name": "ShareX.ImageEditor.sln",
+      "root": ".",
+      "manifest": "ShareX.ImageEditor.sln",
+      "tool": "dotnet",
+      "lockfile": null,
+      "languages": [],
+      "technologies": [
+        "dotnet",
+        "nuget"
+      ],
+      "runnable": false,
+      "description": "Reduced solution that groups the image editor, its standalone host, the shared Avalonia layer and the icons.",
+      "category": "support",
+      "kind": "workspace",
+      "surfaces": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.x",
+          "declared_in": ".github/workflows/build.yml:56"
+        }
       ]
     }
   ],
@@ -423,229 +636,402 @@
       "from": "ShareX.Avalonia",
       "to": "ShareX.Icons",
       "kind": "project-reference",
-      "at": "ShareX.Avalonia/ShareX.Avalonia.csproj"
+      "at": "ShareX.Avalonia/ShareX.Avalonia.csproj:28"
     },
     {
       "from": "ShareX.HelpersLib",
       "to": "ShareX.Avalonia",
       "kind": "project-reference",
-      "at": "ShareX.HelpersLib/ShareX.HelpersLib.csproj"
+      "at": "ShareX.HelpersLib/ShareX.HelpersLib.csproj:17"
     },
     {
       "from": "ShareX.HistoryLib",
       "to": "ShareX.Avalonia",
       "kind": "project-reference",
-      "at": "ShareX.HistoryLib/ShareX.HistoryLib.csproj"
+      "at": "ShareX.HistoryLib/ShareX.HistoryLib.csproj:11"
     },
     {
       "from": "ShareX.HistoryLib",
       "to": "ShareX.HelpersLib",
       "kind": "project-reference",
-      "at": "ShareX.HistoryLib/ShareX.HistoryLib.csproj"
+      "at": "ShareX.HistoryLib/ShareX.HistoryLib.csproj:12"
     },
     {
       "from": "ShareX.ImageEditor.App",
       "to": "ShareX.Avalonia",
       "kind": "project-reference",
-      "at": "ShareX.ImageEditor.App/ShareX.ImageEditor.App.csproj"
+      "at": "ShareX.ImageEditor.App/ShareX.ImageEditor.App.csproj:20"
     },
     {
       "from": "ShareX.ImageEditor.App",
       "to": "ShareX.ImageEditor",
       "kind": "project-reference",
-      "at": "ShareX.ImageEditor.App/ShareX.ImageEditor.App.csproj"
+      "at": "ShareX.ImageEditor.App/ShareX.ImageEditor.App.csproj:21"
     },
     {
       "from": "ShareX.ImageEditor",
       "to": "ShareX.Avalonia",
       "kind": "project-reference",
-      "at": "ShareX.ImageEditor/ShareX.ImageEditor.csproj"
+      "at": "ShareX.ImageEditor/ShareX.ImageEditor.csproj:12"
     },
     {
       "from": "ShareX.ImageEffectsLib",
       "to": "ShareX.Avalonia",
       "kind": "project-reference",
-      "at": "ShareX.ImageEffectsLib/ShareX.ImageEffectsLib.csproj"
+      "at": "ShareX.ImageEffectsLib/ShareX.ImageEffectsLib.csproj:17"
     },
     {
       "from": "ShareX.ImageEffectsLib",
       "to": "ShareX.HelpersLib",
       "kind": "project-reference",
-      "at": "ShareX.ImageEffectsLib/ShareX.ImageEffectsLib.csproj"
+      "at": "ShareX.ImageEffectsLib/ShareX.ImageEffectsLib.csproj:18"
     },
     {
       "from": "ShareX.NativeMessagingHost",
       "to": "ShareX.HelpersLib",
       "kind": "project-reference",
-      "at": "ShareX.NativeMessagingHost/ShareX.NativeMessagingHost.csproj"
+      "at": "ShareX.NativeMessagingHost/ShareX.NativeMessagingHost.csproj:9"
     },
     {
       "from": "ShareX.PhotoEditor",
       "to": "ShareX.Avalonia",
       "kind": "project-reference",
-      "at": "ShareX.PhotoEditor/ShareX.PhotoEditor.csproj"
+      "at": "ShareX.PhotoEditor/ShareX.PhotoEditor.csproj:19"
     },
     {
       "from": "ShareX.PhotoEditor",
       "to": "ShareX.HelpersLib",
       "kind": "project-reference",
-      "at": "ShareX.PhotoEditor/ShareX.PhotoEditor.csproj"
+      "at": "ShareX.PhotoEditor/ShareX.PhotoEditor.csproj:20"
     },
     {
       "from": "ShareX.PhotoEditor",
       "to": "ShareX.ImageEditor",
       "kind": "project-reference",
-      "at": "ShareX.PhotoEditor/ShareX.PhotoEditor.csproj"
+      "at": "ShareX.PhotoEditor/ShareX.PhotoEditor.csproj:21"
     },
     {
       "from": "ShareX.PixelEditor",
       "to": "ShareX.Avalonia",
       "kind": "project-reference",
-      "at": "ShareX.PixelEditor/ShareX.PixelEditor.csproj"
+      "at": "ShareX.PixelEditor/ShareX.PixelEditor.csproj:18"
     },
     {
       "from": "ShareX.PixelEditor",
       "to": "ShareX.HelpersLib",
       "kind": "project-reference",
-      "at": "ShareX.PixelEditor/ShareX.PixelEditor.csproj"
+      "at": "ShareX.PixelEditor/ShareX.PixelEditor.csproj:19"
     },
     {
       "from": "ShareX.PixelEditor",
       "to": "ShareX.PhotoEditor",
       "kind": "project-reference",
-      "at": "ShareX.PixelEditor/ShareX.PixelEditor.csproj"
+      "at": "ShareX.PixelEditor/ShareX.PixelEditor.csproj:20"
     },
     {
       "from": "ShareX.ScreenCaptureLib",
       "to": "ShareX.Avalonia",
       "kind": "project-reference",
-      "at": "ShareX.ScreenCaptureLib/ShareX.ScreenCaptureLib.csproj"
+      "at": "ShareX.ScreenCaptureLib/ShareX.ScreenCaptureLib.csproj:11"
     },
     {
       "from": "ShareX.ScreenCaptureLib",
       "to": "ShareX.HelpersLib",
       "kind": "project-reference",
-      "at": "ShareX.ScreenCaptureLib/ShareX.ScreenCaptureLib.csproj"
+      "at": "ShareX.ScreenCaptureLib/ShareX.ScreenCaptureLib.csproj:12"
     },
     {
       "from": "ShareX.ScreenCaptureLib",
       "to": "ShareX.ImageEditor",
       "kind": "project-reference",
-      "at": "ShareX.ScreenCaptureLib/ShareX.ScreenCaptureLib.csproj"
+      "at": "ShareX.ScreenCaptureLib/ShareX.ScreenCaptureLib.csproj:13"
     },
     {
       "from": "ShareX.ScreenRecordingLib",
       "to": "ShareX.HelpersLib",
       "kind": "project-reference",
-      "at": "ShareX.ScreenRecordingLib/ShareX.ScreenRecordingLib.csproj"
+      "at": "ShareX.ScreenRecordingLib/ShareX.ScreenRecordingLib.csproj:16"
     },
     {
       "from": "ShareX.Setup",
       "to": "ShareX.HelpersLib",
       "kind": "project-reference",
-      "at": "ShareX.Setup/ShareX.Setup.csproj"
+      "at": "ShareX.Setup/ShareX.Setup.csproj:9"
     },
     {
       "from": "ShareX.Tools",
       "to": "ShareX.Avalonia",
       "kind": "project-reference",
-      "at": "ShareX.Tools/ShareX.Tools.csproj"
+      "at": "ShareX.Tools/ShareX.Tools.csproj:24"
     },
     {
       "from": "ShareX.Tools",
       "to": "ShareX.HelpersLib",
       "kind": "project-reference",
-      "at": "ShareX.Tools/ShareX.Tools.csproj"
+      "at": "ShareX.Tools/ShareX.Tools.csproj:25"
     },
     {
       "from": "ShareX.Tools",
       "to": "ShareX.OCR",
       "kind": "project-reference",
-      "at": "ShareX.Tools/ShareX.Tools.csproj"
+      "at": "ShareX.Tools/ShareX.Tools.csproj:26"
     },
     {
       "from": "ShareX.UploadersLib",
       "to": "ShareX.Avalonia",
       "kind": "project-reference",
-      "at": "ShareX.UploadersLib/ShareX.UploadersLib.csproj"
+      "at": "ShareX.UploadersLib/ShareX.UploadersLib.csproj:14"
     },
     {
       "from": "ShareX.UploadersLib",
       "to": "ShareX.HelpersLib",
       "kind": "project-reference",
-      "at": "ShareX.UploadersLib/ShareX.UploadersLib.csproj"
+      "at": "ShareX.UploadersLib/ShareX.UploadersLib.csproj:15"
     },
     {
       "from": "ShareX",
       "to": "ShareX.Avalonia",
       "kind": "project-reference",
-      "at": "ShareX/ShareX.csproj"
+      "at": "ShareX/ShareX.csproj:50"
     },
     {
       "from": "ShareX",
       "to": "ShareX.Tools",
       "kind": "project-reference",
-      "at": "ShareX/ShareX.csproj"
+      "at": "ShareX/ShareX.csproj:51"
     },
     {
       "from": "ShareX",
       "to": "ShareX.HistoryLib",
       "kind": "project-reference",
-      "at": "ShareX/ShareX.csproj"
+      "at": "ShareX/ShareX.csproj:52"
     },
     {
       "from": "ShareX",
       "to": "ShareX.ImageEditor",
       "kind": "project-reference",
-      "at": "ShareX/ShareX.csproj"
+      "at": "ShareX/ShareX.csproj:53"
     },
     {
       "from": "ShareX",
       "to": "ShareX.PhotoEditor",
       "kind": "project-reference",
-      "at": "ShareX/ShareX.csproj"
+      "at": "ShareX/ShareX.csproj:54"
     },
     {
       "from": "ShareX",
       "to": "ShareX.PixelEditor",
       "kind": "project-reference",
-      "at": "ShareX/ShareX.csproj"
+      "at": "ShareX/ShareX.csproj:55"
     },
     {
       "from": "ShareX",
       "to": "ShareX.ImageEffectsLib",
       "kind": "project-reference",
-      "at": "ShareX/ShareX.csproj"
+      "at": "ShareX/ShareX.csproj:56"
     },
     {
       "from": "ShareX",
       "to": "ShareX.NativeMessagingHost",
       "kind": "project-reference",
-      "at": "ShareX/ShareX.csproj"
+      "at": "ShareX/ShareX.csproj:57",
+      "note": "ReferenceOutputAssembly is false: the reference only builds the host next to ShareX.exe."
     },
     {
       "from": "ShareX",
       "to": "ShareX.ScreenCaptureLib",
       "kind": "project-reference",
-      "at": "ShareX/ShareX.csproj"
+      "at": "ShareX/ShareX.csproj:61"
     },
     {
       "from": "ShareX",
       "to": "ShareX.ScreenRecordingLib",
       "kind": "project-reference",
-      "at": "ShareX/ShareX.csproj"
+      "at": "ShareX/ShareX.csproj:62"
     },
     {
       "from": "ShareX",
       "to": "ShareX.HelpersLib",
       "kind": "project-reference",
-      "at": "ShareX/ShareX.csproj"
+      "at": "ShareX/ShareX.csproj:63"
     },
     {
       "from": "ShareX",
       "to": "ShareX.UploadersLib",
       "kind": "project-reference",
-      "at": "ShareX/ShareX.csproj"
+      "at": "ShareX/ShareX.csproj:64"
+    },
+    {
+      "from": "ShareX.NativeMessagingHost",
+      "to": "ShareX",
+      "kind": "launches",
+      "at": "ShareX.NativeMessagingHost/Program.cs:56",
+      "via": "process_spawn",
+      "note": "Starts ShareX.exe with -NativeMessagingInput and the path of a temporary JSON file."
+    },
+    {
+      "from": "ShareX.Steam",
+      "to": "ShareX",
+      "kind": "launches",
+      "at": "ShareX.Steam/Launcher.cs:217",
+      "via": "process_spawn",
+      "note": "Starts ShareX.exe through WMI, with WinExec, cmd and Process.Start as fallbacks, and with -uninstall when Steam removes the application."
+    },
+    {
+      "from": "ShareX",
+      "to": "ShareX.Steam",
+      "kind": "launches",
+      "at": "ShareX/StartupManager.cs:48",
+      "via": "startup_shortcut",
+      "note": "Only in the Steam build: the Windows startup shortcut opens the launcher instead of ShareX.exe."
+    },
+    {
+      "from": "ShareX.Setup",
+      "to": "ShareX",
+      "kind": "build-dependency",
+      "at": "ShareX.Setup/Program.cs:119",
+      "via": "file_copy",
+      "note": "Packages the build output of ShareX."
+    },
+    {
+      "from": "ShareX.Setup",
+      "to": "ShareX.Steam",
+      "kind": "build-dependency",
+      "at": "ShareX.Setup/Program.cs:334",
+      "via": "file_copy",
+      "note": "Copies the launcher and its Steam files into the Steam package."
+    },
+    {
+      "from": "ShareX.sln",
+      "to": "ShareX",
+      "kind": "workspace-member",
+      "at": "ShareX.sln:6"
+    },
+    {
+      "from": "ShareX.sln",
+      "to": "ShareX.HistoryLib",
+      "kind": "workspace-member",
+      "at": "ShareX.sln:11"
+    },
+    {
+      "from": "ShareX.sln",
+      "to": "ShareX.ScreenCaptureLib",
+      "kind": "workspace-member",
+      "at": "ShareX.sln:13"
+    },
+    {
+      "from": "ShareX.sln",
+      "to": "ShareX.HelpersLib",
+      "kind": "workspace-member",
+      "at": "ShareX.sln:15"
+    },
+    {
+      "from": "ShareX.sln",
+      "to": "ShareX.UploadersLib",
+      "kind": "workspace-member",
+      "at": "ShareX.sln:17"
+    },
+    {
+      "from": "ShareX.sln",
+      "to": "ShareX.ImageEffectsLib",
+      "kind": "workspace-member",
+      "at": "ShareX.sln:19"
+    },
+    {
+      "from": "ShareX.sln",
+      "to": "ShareX.Setup",
+      "kind": "workspace-member",
+      "at": "ShareX.sln:21"
+    },
+    {
+      "from": "ShareX.sln",
+      "to": "ShareX.Steam",
+      "kind": "workspace-member",
+      "at": "ShareX.sln:23"
+    },
+    {
+      "from": "ShareX.sln",
+      "to": "ShareX.NativeMessagingHost",
+      "kind": "workspace-member",
+      "at": "ShareX.sln:25"
+    },
+    {
+      "from": "ShareX.sln",
+      "to": "ShareX.ImageEditor",
+      "kind": "workspace-member",
+      "at": "ShareX.sln:37"
+    },
+    {
+      "from": "ShareX.sln",
+      "to": "ShareX.ImageEditor.App",
+      "kind": "workspace-member",
+      "at": "ShareX.sln:39"
+    },
+    {
+      "from": "ShareX.sln",
+      "to": "ShareX.Avalonia",
+      "kind": "workspace-member",
+      "at": "ShareX.sln:41"
+    },
+    {
+      "from": "ShareX.sln",
+      "to": "ShareX.Icons",
+      "kind": "workspace-member",
+      "at": "ShareX.sln:43"
+    },
+    {
+      "from": "ShareX.sln",
+      "to": "ShareX.Tools",
+      "kind": "workspace-member",
+      "at": "ShareX.sln:45"
+    },
+    {
+      "from": "ShareX.sln",
+      "to": "ShareX.ScreenRecordingLib",
+      "kind": "workspace-member",
+      "at": "ShareX.sln:47"
+    },
+    {
+      "from": "ShareX.sln",
+      "to": "ShareX.PhotoEditor",
+      "kind": "workspace-member",
+      "at": "ShareX.sln:49"
+    },
+    {
+      "from": "ShareX.sln",
+      "to": "ShareX.OCR",
+      "kind": "workspace-member",
+      "at": "ShareX.sln:51"
+    },
+    {
+      "from": "ShareX.sln",
+      "to": "ShareX.PixelEditor",
+      "kind": "workspace-member",
+      "at": "ShareX.sln:53"
+    },
+    {
+      "from": "ShareX.ImageEditor.sln",
+      "to": "ShareX.ImageEditor",
+      "kind": "workspace-member",
+      "at": "ShareX.ImageEditor.sln:6"
+    },
+    {
+      "from": "ShareX.ImageEditor.sln",
+      "to": "ShareX.ImageEditor.App",
+      "kind": "workspace-member",
+      "at": "ShareX.ImageEditor.sln:8"
+    },
+    {
+      "from": "ShareX.ImageEditor.sln",
+      "to": "ShareX.Avalonia",
+      "kind": "workspace-member",
+      "at": "ShareX.ImageEditor.sln:10"
+    },
+    {
+      "from": "ShareX.ImageEditor.sln",
+      "to": "ShareX.Icons",
+      "kind": "workspace-member",
+      "at": "ShareX.ImageEditor.sln:12"
     }
   ],
   "externals": [
@@ -656,8 +1042,7 @@
         "ShareX.UploadersLib/ImageUploaders/Imgur.cs:309",
         "ShareX.UploadersLib/ImageUploaders/Imgur.cs:111",
         "ShareX.UploadersLib/ImageUploaders/Imgur.cs:139",
-        "ShareX.UploadersLib/ImageUploaders/Imgur.cs:219",
-        "ShareX.UploadersLib/ImageUploaders/Imgur.cs:244"
+        "ShareX.UploadersLib/ImageUploaders/Imgur.cs:219"
       ],
       "declared_in": [
         "ShareX.UploadersLib/ImageUploaders/Imgur.cs:309"
@@ -669,7 +1054,8 @@
       "type": "servizio o API",
       "used_by": [
         ".github/workflows/build.yml:1",
-        ".github/workflows/pr.yml:1"
+        ".github/workflows/pr.yml:1",
+        ".github/workflows/stale.yml:1"
       ]
     },
     {
@@ -683,32 +1069,12 @@
         "ShareX.UploadersLib/FileUploaders/Box.cs:93",
         "ShareX.UploadersLib/FileUploaders/Box.cs:121",
         "ShareX.UploadersLib/FileUploaders/Box.cs:194",
-        "ShareX.UploadersLib/FileUploaders/Box.cs:226"
+        "ShareX.UploadersLib/FileUploaders/Box.cs:226",
+        "ShareX.UploadersLib/FileUploaders/Box.cs:180"
       ]
     },
     {
-      "name": "Drop.io",
-      "type": "servizio o API",
-      "declared_in": [
-        "ShareX.UploadersLib/FileUploaders/DropIO.cs:70"
-      ],
-      "used_by": [
-        "ShareX.UploadersLib/FileUploaders/DropIO.cs:70",
-        "ShareX.UploadersLib/FileUploaders/DropIO.cs:115"
-      ]
-    },
-    {
-      "name": "Filebin.ca",
-      "type": "servizio o API",
-      "declared_in": [
-        "ShareX.UploadersLib/FileUploaders/FileBin.cs:38"
-      ],
-      "used_by": [
-        "ShareX.UploadersLib/FileUploaders/FileBin.cs:38"
-      ]
-    },
-    {
-      "name": "Google Cloud Storage",
+      "name": "Cloud Storage (Google)",
       "registry": "gcp.gcs",
       "type": "database",
       "declared_in": [
@@ -723,12 +1089,11 @@
       "registry": "google.drive",
       "type": "servizio o API",
       "declared_in": [
-        "ShareX.UploadersLib/FileUploaders/GoogleDrive.cs:195"
+        "ShareX.UploadersLib/FileUploaders/GoogleDrive.cs:253"
       ],
       "used_by": [
-        "ShareX.UploadersLib/FileUploaders/GoogleDrive.cs:195",
-        "ShareX.UploadersLib/FileUploaders/GoogleDrive.cs:227",
-        "ShareX.UploadersLib/FileUploaders/GoogleDrive.cs:253"
+        "ShareX.UploadersLib/FileUploaders/GoogleDrive.cs:253",
+        "ShareX.UploadersLib/FileUploaders/GoogleDrive.cs:156"
       ]
     },
     {
@@ -761,17 +1126,10 @@
       ],
       "used_by": [
         "ShareX.UploadersLib/FileUploaders/OneDrive.cs:296",
-        "ShareX.UploadersLib/FileUploaders/OneDrive.cs:319"
-      ]
-    },
-    {
-      "name": "Share.cx",
-      "type": "servizio o API",
-      "declared_in": [
-        "ShareX.UploadersLib/FileUploaders/ShareCX.cs:35"
-      ],
-      "used_by": [
-        "ShareX.UploadersLib/FileUploaders/ShareCX.cs:35"
+        "ShareX.UploadersLib/FileUploaders/OneDrive.cs:319",
+        "ShareX.UploadersLib/FileUploaders/OneDrive.cs:212",
+        "ShareX.UploadersLib/FileUploaders/OneDrive.cs:236",
+        "ShareX.UploadersLib/FileUploaders/OneDrive.cs:245"
       ]
     },
     {
@@ -803,36 +1161,6 @@
       ],
       "used_by": [
         "ShareX.UploadersLib/FileUploaders/YouTube.cs:127"
-      ]
-    },
-    {
-      "name": "ImageBin",
-      "type": "servizio o API",
-      "declared_in": [
-        "ShareX.UploadersLib/ImageUploaders/ImageBin.cs:45"
-      ],
-      "used_by": [
-        "ShareX.UploadersLib/ImageUploaders/ImageBin.cs:45"
-      ]
-    },
-    {
-      "name": "imm.io",
-      "type": "servizio o API",
-      "declared_in": [
-        "ShareX.UploadersLib/ImageUploaders/ImmioUploader.cs:35"
-      ],
-      "used_by": [
-        "ShareX.UploadersLib/ImageUploaders/ImmioUploader.cs:35"
-      ]
-    },
-    {
-      "name": "UploadScreenshot",
-      "type": "servizio o API",
-      "declared_in": [
-        "ShareX.UploadersLib/ImageUploaders/UploadScreenshot.cs:49"
-      ],
-      "used_by": [
-        "ShareX.UploadersLib/ImageUploaders/UploadScreenshot.cs:49"
       ]
     },
     {
@@ -908,16 +1236,6 @@
       ]
     },
     {
-      "name": "nl.cm",
-      "type": "servizio o API",
-      "declared_in": [
-        "ShareX.UploadersLib/URLShorteners/NlcmURLShortener.cs:41"
-      ],
-      "used_by": [
-        "ShareX.UploadersLib/URLShorteners/NlcmURLShortener.cs:41"
-      ]
-    },
-    {
       "name": "TinyURL",
       "type": "servizio o API",
       "declared_in": [
@@ -935,6 +1253,799 @@
       ],
       "used_by": [
         "ShareX.UploadersLib/URLShorteners/TurlURLShortener.cs:53"
+      ]
+    },
+    {
+      "name": "Dropbox",
+      "registry": "dropbox",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/Dropbox.cs:62"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/Dropbox.cs:114",
+        "ShareX.UploadersLib/FileUploaders/Dropbox.cs:216",
+        "ShareX.UploadersLib/FileUploaders/Dropbox.cs:289",
+        "ShareX.UploadersLib/FileUploaders/Dropbox.cs:337"
+      ]
+    },
+    {
+      "name": "FTP server",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/FTP.cs:112"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/FTP.cs:210",
+        "ShareX/RemoteStorage/FTPRemoteStorageProvider.cs:104"
+      ],
+      "note": "Host set by the person in an FTP account."
+    },
+    {
+      "name": "SFTP server",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/SFTP.cs:220"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/SFTP.cs:105",
+        "ShareX/RemoteStorage/SFTPRemoteStorageProvider.cs:95"
+      ],
+      "note": "Host set by the person in an SFTP account."
+    },
+    {
+      "name": "Microsoft OAuth",
+      "registry": "microsoft.oauth",
+      "type": "autenticazione",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/OneDrive.cs:57"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/OneDrive.cs:106",
+        "ShareX.UploadersLib/FileUploaders/OneDrive.cs:134"
+      ]
+    },
+    {
+      "name": "Google OAuth",
+      "registry": "google.oauth",
+      "type": "autenticazione",
+      "declared_in": [
+        "ShareX.UploadersLib/OAuth/GoogleOAuth2.cs:37"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/OAuth/GoogleOAuth2.cs:74",
+        "ShareX.UploadersLib/OAuth/GoogleOAuth2.cs:102",
+        "ShareX.UploadersLib/OAuth/GoogleOAuth2.cs:151"
+      ],
+      "note": "Sign-in for Google Drive, Google Cloud Storage and YouTube."
+    },
+    {
+      "name": "puush",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/Puush.cs:49"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/Puush.cs:80",
+        "ShareX.UploadersLib/FileUploaders/Puush.cs:129"
+      ]
+    },
+    {
+      "name": "MEGA",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/Mega.cs:61"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/Mega.cs:423",
+        "ShareX.UploadersLib/FileUploaders/Mega.cs:134"
+      ]
+    },
+    {
+      "name": "AWS S3 (Amazon S3)",
+      "registry": "aws.s3",
+      "type": "database",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/AmazonS3.cs:130"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/AmazonS3.cs:560",
+        "ShareX.UploadersLib/FileUploaders/AmazonS3.cs:228",
+        "ShareX.UploadersLib/FileUploaders/AmazonS3.cs:268",
+        "ShareX.UploadersLib/FileUploaders/AmazonS3.cs:571"
+      ],
+      "note": "The endpoint list also offers DreamObjects, DigitalOcean Spaces and Wasabi, and any S3-compatible host can be typed."
+    },
+    {
+      "name": "Azure Storage",
+      "registry": "azure.storage",
+      "type": "database",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/AzureStorage.cs:197"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/AzureStorage.cs:117"
+      ]
+    },
+    {
+      "name": "Backblaze B2",
+      "registry": "backblaze",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/BackblazeB2.cs:71"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/BackblazeB2.cs:269",
+        "ShareX.UploadersLib/FileUploaders/BackblazeB2.cs:308",
+        "ShareX.UploadersLib/FileUploaders/BackblazeB2.cs:359",
+        "ShareX.UploadersLib/FileUploaders/BackblazeB2.cs:426"
+      ]
+    },
+    {
+      "name": "Nextcloud or ownCloud server",
+      "registry": "nextcloud",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/OwnCloud.cs:110"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/OwnCloud.cs:110",
+        "ShareX.UploadersLib/FileUploaders/OwnCloud.cs:168"
+      ]
+    },
+    {
+      "name": "Immich",
+      "registry": "immich",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/Immich.cs:87"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/Immich.cs:87",
+        "ShareX.UploadersLib/FileUploaders/Immich.cs:124"
+      ]
+    },
+    {
+      "name": "MediaFire",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/MediaFire.cs:61"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/MediaFire.cs:99",
+        "ShareX.UploadersLib/FileUploaders/MediaFire.cs:118",
+        "ShareX.UploadersLib/FileUploaders/MediaFire.cs:135"
+      ]
+    },
+    {
+      "name": "Pushbullet",
+      "registry": "pushbullet",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/Pushbullet.cs:63"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/Pushbullet.cs:76",
+        "ShareX.UploadersLib/FileUploaders/Pushbullet.cs:96",
+        "ShareX.UploadersLib/FileUploaders/Pushbullet.cs:107",
+        "ShareX.UploadersLib/FileUploaders/Pushbullet.cs:139",
+        "ShareX.UploadersLib/FileUploaders/Pushbullet.cs:175"
+      ]
+    },
+    {
+      "name": "SendSpace",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/SendSpace.cs:60"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/SendSpace.cs:293",
+        "ShareX.UploadersLib/FileUploaders/SendSpace.cs:328",
+        "ShareX.UploadersLib/FileUploaders/SendSpace.cs:418",
+        "ShareX.UploadersLib/FileUploaders/SendSpace.cs:448",
+        "ShareX.UploadersLib/FileUploaders/SendSpace.cs:512"
+      ]
+    },
+    {
+      "name": "Lambda",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/Lambda.cs:63"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/Lambda.cs:71"
+      ]
+    },
+    {
+      "name": "img.fish",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/ImgFish.cs:65"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/ImgFish.cs:90"
+      ]
+    },
+    {
+      "name": "Pomf-compatible host",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/Pomf.cs:59"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/Pomf.cs:59"
+      ]
+    },
+    {
+      "name": "Seafile",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/Seafile.cs:318"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/Seafile.cs:309",
+        "ShareX.UploadersLib/FileUploaders/Seafile.cs:318",
+        "ShareX.UploadersLib/FileUploaders/Seafile.cs:360"
+      ]
+    },
+    {
+      "name": "Streamable",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/Streamable.cs:53"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/Streamable.cs:75",
+        "ShareX.UploadersLib/FileUploaders/Streamable.cs:94"
+      ]
+    },
+    {
+      "name": "s-ul",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/Sul.cs:64"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/Sul.cs:67"
+      ]
+    },
+    {
+      "name": "Plik",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/Plik.cs:93"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/Plik.cs:93",
+        "ShareX.UploadersLib/FileUploaders/Plik.cs:98"
+      ]
+    },
+    {
+      "name": "SMTP mail server",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/Email.cs:116"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/Email.cs:135"
+      ],
+      "note": "smtp.gmail.com is the default host of the settings."
+    },
+    {
+      "name": "Custom uploader endpoint",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/FileUploaders/CustomFileUploader.cs:81"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/FileUploaders/CustomFileUploader.cs:81",
+        "ShareX.UploadersLib/ImageUploaders/CustomImageUploader.cs:81",
+        "ShareX.UploadersLib/TextUploaders/CustomTextUploader.cs:89",
+        "ShareX.UploadersLib/URLShorteners/CustomURLShortener.cs:85",
+        "ShareX.UploadersLib/SharingServices/CustomURLSharingService.cs:85"
+      ],
+      "note": "Request described by a custom uploader (.sxcu) of the person. Each caller line stands for the request forms of its file."
+    },
+    {
+      "name": "ImageShack",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/ImageUploaders/ImageShackUploader.cs:51"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/ImageUploaders/ImageShackUploader.cs:73",
+        "ShareX.UploadersLib/ImageUploaders/ImageShackUploader.cs:98"
+      ]
+    },
+    {
+      "name": "Flickr",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/ImageUploaders/FlickrUploader.cs:102"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/ImageUploaders/FlickrUploader.cs:71",
+        "ShareX.UploadersLib/ImageUploaders/FlickrUploader.cs:81",
+        "ShareX.UploadersLib/ImageUploaders/FlickrUploader.cs:95",
+        "ShareX.UploadersLib/ImageUploaders/FlickrUploader.cs:118"
+      ]
+    },
+    {
+      "name": "Photobucket",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/ImageUploaders/Photobucket.cs:118"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/ImageUploaders/Photobucket.cs:79",
+        "ShareX.UploadersLib/ImageUploaders/Photobucket.cs:122"
+      ]
+    },
+    {
+      "name": "Chevereto site",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/ImageUploaders/Chevereto.cs:71"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/ImageUploaders/Chevereto.cs:71"
+      ]
+    },
+    {
+      "name": "Slexy",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/TextUploaders/Slexy.cs:50"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/TextUploaders/Slexy.cs:83"
+      ]
+    },
+    {
+      "name": "uPaste",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/TextUploaders/Upaste.cs:50"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/TextUploaders/Upaste.cs:79"
+      ]
+    },
+    {
+      "name": "Hastebin",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/TextUploaders/Hastebin.cs:69"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/TextUploaders/Hastebin.cs:72"
+      ]
+    },
+    {
+      "name": "OneTimeSecret",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/TextUploaders/OneTimeSecret.cs:51"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/TextUploaders/OneTimeSecret.cs:72"
+      ]
+    },
+    {
+      "name": "PrivateBin",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/TextUploaders/PrivateBin.cs:292"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/TextUploaders/PrivateBin.cs:91"
+      ],
+      "note": "privatebin.net is the default, the person can set another instance."
+    },
+    {
+      "name": "Bitly",
+      "registry": "bitly",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/URLShorteners/BitlyURLShortener.cs:60"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/URLShorteners/BitlyURLShortener.cs:89",
+        "ShareX.UploadersLib/URLShorteners/BitlyURLShortener.cs:126"
+      ]
+    },
+    {
+      "name": "is.gd",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/URLShorteners/IsgdURLShortener.cs:45"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/URLShorteners/IsgdURLShortener.cs:57"
+      ]
+    },
+    {
+      "name": "v.gd",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/URLShorteners/VgdURLShortener.cs:42"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/URLShorteners/IsgdURLShortener.cs:57"
+      ]
+    },
+    {
+      "name": "YOURLS site",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/URLShorteners/YourlsURLShortener.cs:88"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/URLShorteners/YourlsURLShortener.cs:88"
+      ]
+    },
+    {
+      "name": "qr.net",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/URLShorteners/QRnetURLShortener.cs:45"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/URLShorteners/QRnetURLShortener.cs:54"
+      ]
+    },
+    {
+      "name": "vurl.com",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/URLShorteners/VURLShortener.cs:44"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/URLShorteners/VURLShortener.cs:53"
+      ]
+    },
+    {
+      "name": "2.gp",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/URLShorteners/TwoGPURLShortener.cs:45"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/URLShorteners/TwoGPURLShortener.cs:54"
+      ]
+    },
+    {
+      "name": "Polr site",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/URLShorteners/PolrURLShortener.cs:91"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/URLShorteners/PolrURLShortener.cs:91"
+      ]
+    },
+    {
+      "name": "Kutt",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/URLShorteners/KuttURLShortener.cs:67"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/URLShorteners/KuttURLShortener.cs:90"
+      ],
+      "note": "kutt.it is the default, the person can set another host."
+    },
+    {
+      "name": "Zero Width Shortener",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/URLShorteners/ZeroWidthURLShortener.cs:76"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/URLShorteners/ZeroWidthURLShortener.cs:81"
+      ]
+    },
+    {
+      "name": "Facebook",
+      "registry": "facebook",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/SharingServices/FacebookSharingService.cs:32"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/SharingServices/SimpleURLSharingService.cs:58"
+      ],
+      "note": "Opened in the browser: ShareX sends no request of its own."
+    },
+    {
+      "name": "Reddit",
+      "registry": "reddit",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/SharingServices/RedditSharingService.cs:32"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/SharingServices/SimpleURLSharingService.cs:58"
+      ],
+      "note": "Opened in the browser: ShareX sends no request of its own."
+    },
+    {
+      "name": "Pinterest",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/SharingServices/PinterestSharingService.cs:32"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/SharingServices/SimpleURLSharingService.cs:58"
+      ],
+      "note": "Opened in the browser: ShareX sends no request of its own."
+    },
+    {
+      "name": "Tumblr",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/SharingServices/TumblrSharingService.cs:32"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/SharingServices/SimpleURLSharingService.cs:58"
+      ],
+      "note": "Opened in the browser: ShareX sends no request of its own."
+    },
+    {
+      "name": "LinkedIn",
+      "registry": "linkedin",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/SharingServices/LinkedInSharingService.cs:32"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/SharingServices/SimpleURLSharingService.cs:58"
+      ],
+      "note": "Opened in the browser: ShareX sends no request of its own."
+    },
+    {
+      "name": "StumbleUpon",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/SharingServices/StumbleUponSharingService.cs:32"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/SharingServices/SimpleURLSharingService.cs:58"
+      ],
+      "note": "Opened in the browser: ShareX sends no request of its own."
+    },
+    {
+      "name": "Delicious",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/SharingServices/DeliciousSharingService.cs:32"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/SharingServices/SimpleURLSharingService.cs:58"
+      ],
+      "note": "Opened in the browser: ShareX sends no request of its own."
+    },
+    {
+      "name": "VK",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/SharingServices/VkSharingService.cs:32"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/SharingServices/SimpleURLSharingService.cs:58"
+      ],
+      "note": "Opened in the browser: ShareX sends no request of its own."
+    },
+    {
+      "name": "Google Lens",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/SharingServices/GoogleLensSharingService.cs:32"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/SharingServices/SimpleURLSharingService.cs:58"
+      ],
+      "note": "Opened in the browser: ShareX sends no request of its own."
+    },
+    {
+      "name": "Bing Visual Search",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.UploadersLib/SharingServices/BingVisualSearchSharingService.cs:32"
+      ],
+      "used_by": [
+        "ShareX.UploadersLib/SharingServices/SimpleURLSharingService.cs:58"
+      ],
+      "note": "Opened in the browser: ShareX sends no request of its own."
+    },
+    {
+      "name": "Google Search and Translate pages",
+      "registry": "google",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.Tools/Tools/OCR/OCROptions.cs:47"
+      ],
+      "used_by": [
+        "ShareX.Tools/Tools/OCR/OCRViewModel.cs:243"
+      ],
+      "note": "Default OCR service link, opened in the browser: ShareX sends no request of its own."
+    },
+    {
+      "name": "Bing Search",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.Tools/Tools/OCR/OCROptions.cs:49"
+      ],
+      "used_by": [
+        "ShareX.Tools/Tools/OCR/OCRViewModel.cs:243"
+      ],
+      "note": "Default OCR service link, opened in the browser: ShareX sends no request of its own."
+    },
+    {
+      "name": "DuckDuckGo",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.Tools/Tools/OCR/OCROptions.cs:50"
+      ],
+      "used_by": [
+        "ShareX.Tools/Tools/OCR/OCRViewModel.cs:243"
+      ],
+      "note": "Default OCR service link, opened in the browser: ShareX sends no request of its own."
+    },
+    {
+      "name": "DeepL",
+      "registry": "deepl",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.Tools/Tools/OCR/OCROptions.cs:51"
+      ],
+      "used_by": [
+        "ShareX.Tools/Tools/OCR/OCRViewModel.cs:243"
+      ],
+      "note": "Default OCR service link, opened in the browser: ShareX sends no request of its own."
+    },
+    {
+      "name": "Openai",
+      "registry": "openai",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.Tools/Tools/AnalyzeImage/OpenAIProvider.cs:200"
+      ],
+      "used_by": [
+        "ShareX.Tools/Tools/AnalyzeImage/OpenAIProvider.cs:210",
+        "ShareX.Tools/Tools/AnalyzeImage/OpenAILegacyProvider.cs:174",
+        "ShareX.Tools/Tools/AnalyzeImage/AnalyzeImageService.cs:62",
+        "ShareX.Tools/Tools/AnalyzeImage/AnalyzeImageService.cs:93"
+      ],
+      "note": "The person can set another OpenAI-compatible URL."
+    },
+    {
+      "name": "Gemini AI",
+      "registry": "geminiai",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.Tools/Tools/AnalyzeImage/GeminiProvider.cs:80"
+      ],
+      "used_by": [
+        "ShareX.Tools/Tools/AnalyzeImage/GeminiProvider.cs:82",
+        "ShareX.Tools/Tools/AnalyzeImage/AnalyzeImageService.cs:62"
+      ]
+    },
+    {
+      "name": "OpenRouter",
+      "registry": "openrouter",
+      "type": "gateway",
+      "declared_in": [
+        "ShareX.Tools/Tools/AnalyzeImage/OpenRouterProvider.cs:86"
+      ],
+      "used_by": [
+        "ShareX.Tools/Tools/AnalyzeImage/OpenRouterProvider.cs:88",
+        "ShareX.Tools/Tools/AnalyzeImage/AnalyzeImageService.cs:62"
+      ]
+    },
+    {
+      "name": "GitHub",
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.HelpersLib/UpdateChecker/GitHubUpdateChecker.cs:41"
+      ],
+      "used_by": [
+        "ShareX.HelpersLib/UpdateChecker/GitHubUpdateChecker.cs:95",
+        "ShareX.HelpersLib/UpdateChecker/GitHubUpdateChecker.cs:114",
+        "ShareX.HelpersLib/FileDownloader.cs:108",
+        "ShareX.UploadersLib/TextUploaders/GitHubGist.cs:141",
+        ".github/workflows/build.yml:121",
+        ".github/workflows/build.yml:408",
+        ".github/workflows/build.yml:433"
+      ]
+    },
+    {
+      "name": "FFmpeg",
+      "registry": "ffmpeg",
+      "type": "altro",
+      "declared_in": [
+        ".github/workflows/build.yml:44"
+      ],
+      "used_by": [
+        "ShareX.HelpersLib/CLI/ExternalCLIManager.cs:68",
+        "ShareX.Tools/Tools/VideoTrimmer/VideoTrimmerService.cs:112"
+      ],
+      "note": "ffmpeg.exe is packaged beside ShareX.exe."
+    },
+    {
+      "name": "Steam client",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.Steam/SteamAPI.cs:37"
+      ],
+      "used_by": [
+        "ShareX.Steam/Launcher.cs:64",
+        "ShareX.Steam/Launcher.cs:75"
+      ]
+    },
+    {
+      "name": "ShareX browser extension",
+      "type": "applicazione",
+      "declared_in": [
+        "ShareX/IntegrationHelpers.cs:366"
+      ],
+      "used_by": [
+        "ShareX.NativeMessagingHost/Program.cs:46",
+        "ShareX.NativeMessagingHost/Program.cs:50"
+      ],
+      "note": "Its code is in another repository. The host is registered for Chrome and Firefox."
+    },
+    {
+      "name": "User-supplied URL",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX/WorkerTask.cs:1079"
+      ],
+      "used_by": [
+        "ShareX/WorkerTask.cs:1079",
+        "ShareX.ImageEditor/Presentation/Views/EditorView.axaml.cs:2193",
+        "ShareX/WorkerTask.cs:1056",
+        "ShareX/TaskHelpers.cs:2767",
+        "ShareX/Presentation/AfterUpload/AfterUploadWindow.axaml.cs:238",
+        "ShareX.HistoryLib/Views/HistoryWindow.axaml.cs:462"
+      ]
+    },
+    {
+      "name": "Monitored network hosts",
+      "type": "servizio o API",
+      "declared_in": [
+        "ShareX.Tools/Tools/NetworkMonitor/NetworkMonitorProbe.cs:85"
+      ],
+      "used_by": [
+        "ShareX.Tools/Tools/NetworkMonitor/NetworkMonitorProbe.cs:85"
+      ]
+    },
+    {
+      "name": "NuGet",
+      "registry": "nuget",
+      "type": "servizio o API",
+      "declared_in": [
+        "Directory.Packages.props:3"
+      ],
+      "used_by": [
+        ".github/workflows/build.yml:101",
+        ".github/workflows/pr.yml:53"
+      ]
+    },
+    {
+      "name": "Azure Artifact Signing",
+      "registry": "azure",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build.yml:146"
+      ],
+      "used_by": [
+        ".github/workflows/build.yml:135",
+        ".github/workflows/build.yml:146",
+        ".github/workflows/build.yml:161",
+        ".github/workflows/build.yml:174",
+        ".github/workflows/build.yml:199"
       ]
     }
   ],
@@ -957,17 +2068,226 @@
         "at": "ShareX.Setup/Program.cs:95",
         "name": "Packaging helper",
         "symbol": "ShareX.Setup/Program.cs::Main"
+      },
+      {
+        "module": "ShareX.NativeMessagingHost",
+        "at": "ShareX.NativeMessagingHost/Program.cs:39",
+        "name": "Native messaging host",
+        "symbol": "ShareX.NativeMessagingHost/Program.cs::Main"
+      },
+      {
+        "module": "ShareX.Steam",
+        "at": "ShareX.Steam/Program.cs:30",
+        "name": "Steam launcher",
+        "symbol": "ShareX.Steam/Program.cs::Main"
       }
     ],
     "test": [
       {
-        "module": "ShareX",
-        "at": "Scripts/Test-ResxTools.ps1:15",
+        "module": "ShareX.sln",
+        "at": "Scripts/Test-ResxTools.ps1:1",
         "name": "Resource tooling tests"
+      }
+    ],
+    "cli": [
+      {
+        "module": "ShareX",
+        "name": "<file or URL>",
+        "at": "ShareX/ShareXCLIManager.cs:72",
+        "what": "Upload a file, or download a URL and upload it"
+      },
+      {
+        "module": "ShareX",
+        "name": "-task",
+        "at": "ShareX/ShareXCLIManager.cs:82",
+        "what": "Use the task settings of a named hotkey for the files and URLs"
+      },
+      {
+        "module": "ShareX",
+        "name": "-<HotkeyType>",
+        "at": "ShareX/ShareXCLIManager.cs:133",
+        "what": "Run the job of a hotkey type, with an optional file"
+      },
+      {
+        "module": "ShareX",
+        "name": "-workflow",
+        "at": "ShareX/ShareXCLIManager.cs:176",
+        "what": "Run a configured workflow by its name"
+      },
+      {
+        "module": "ShareX",
+        "name": "-CustomUploader",
+        "at": "ShareX/ShareXCLIManager.cs:101",
+        "what": "Import a custom uploader (.sxcu)"
+      },
+      {
+        "module": "ShareX",
+        "name": "-ImageEffect",
+        "at": "ShareX/ShareXCLIManager.cs:116",
+        "what": "Import an image effect package (.sxie)"
+      },
+      {
+        "module": "ShareX",
+        "name": "-NativeMessagingInput",
+        "at": "ShareX/ShareXCLIManager.cs:197",
+        "what": "Handle a message of the browser extension from a JSON file"
+      },
+      {
+        "module": "ShareX",
+        "name": "-multi, -m",
+        "at": "ShareX/Program.cs:65",
+        "what": "Allow another instance"
+      },
+      {
+        "module": "ShareX",
+        "name": "-silent, -s",
+        "at": "ShareX/Program.cs:96",
+        "what": "Start in the tray without the main window"
+      },
+      {
+        "module": "ShareX",
+        "name": "-NoHotkeys",
+        "at": "ShareX/Program.cs:100",
+        "what": "Hide the warning about hotkeys that could not be registered"
+      },
+      {
+        "module": "ShareX",
+        "name": "-portable, -p",
+        "at": "ShareX/Infrastructure/PersonalPathManager.cs:64",
+        "what": "Keep the personal folder beside the executable"
+      },
+      {
+        "module": "ShareX",
+        "name": "-sandbox",
+        "at": "ShareX/Infrastructure/PersonalPathManager.cs:58",
+        "what": "Run without reading or writing settings and history"
+      },
+      {
+        "module": "ShareX",
+        "name": "-AutoClose",
+        "at": "ShareX/Infrastructure/ApplicationCommandLine.cs:44",
+        "what": "Close ShareX when the tasks of the command line end"
+      },
+      {
+        "module": "ShareX",
+        "name": "-uninstall",
+        "at": "ShareX/Infrastructure/ApplicationCommandLine.cs:51",
+        "what": "Remove the shell integration, called by the Steam launcher"
+      },
+      {
+        "module": "ShareX.Steam",
+        "name": "-silent",
+        "at": "ShareX.Steam/Launcher.cs:55",
+        "what": "Start ShareX as at the Windows startup"
+      },
+      {
+        "module": "ShareX.Steam",
+        "name": "-uninstall",
+        "at": "ShareX.Steam/Launcher.cs:49",
+        "what": "Uninstall ShareX for Steam"
+      },
+      {
+        "module": "ShareX.Setup",
+        "name": "-silent",
+        "at": "ShareX.Setup/Program.cs:171",
+        "what": "Package without opening the output folder"
+      },
+      {
+        "module": "ShareX.Setup",
+        "name": "-job",
+        "at": "ShareX.Setup/Program.cs:178",
+        "what": "Choose the packages to create"
+      },
+      {
+        "module": "ShareX.Setup",
+        "name": "-platform",
+        "at": "ShareX.Setup/Program.cs:196",
+        "what": "Choose x64 or arm64"
+      }
+    ],
+    "ipc": [
+      {
+        "module": "ShareX",
+        "transport": "named pipe <machine>-<user>-ShareX",
+        "name": "Command line of a second instance",
+        "at": "ShareX.HelpersLib/SingleInstanceManager.cs:103",
+        "caller": "ShareX.HelpersLib/SingleInstanceManager.cs:148",
+        "handler": "ShareX/Infrastructure/SingleInstanceCommandRouter.cs::ArgumentsReceived",
+        "what": "The second instance sends its arguments to the first and exits"
+      },
+      {
+        "module": "ShareX.NativeMessagingHost",
+        "transport": "browser native messaging on stdin and stdout",
+        "name": "Message of the browser extension",
+        "at": "ShareX.HelpersLib/NativeMessagingHost.cs:38",
+        "handler": "ShareX/TaskHelpers.cs::HandleNativeMessagingInput",
+        "what": "The message goes to ShareX.exe through a temporary JSON file"
+      }
+    ],
+    "event": [
+      {
+        "module": "ShareX",
+        "name": "Global hotkey",
+        "at": "ShareX/HotkeyManager.cs:53",
+        "what": "Run the workflow registered for the key combination"
+      },
+      {
+        "module": "ShareX",
+        "name": "File created in a watched folder",
+        "at": "ShareX/WatchFolder.cs:61",
+        "what": "Upload the new file with the task settings of the folder"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "ShareX",
+        "name": "Update check",
+        "at": "ShareX.HelpersLib/UpdateChecker/GitHubUpdateManager.cs:66",
+        "schedule": "at start, then every hour",
+        "what": "Read the latest release when automatic updates are enabled"
+      },
+      {
+        "module": "ShareX",
+        "name": "Auto capture",
+        "at": "ShareX/Presentation/AutoCapture/AutoCaptureWindow.axaml.cs:67",
+        "schedule": "interval chosen by the person",
+        "what": "Capture the screen or a region repeatedly while auto capture runs"
+      },
+      {
+        "module": "ShareX.sln",
+        "name": "Close stale issues and pull requests",
+        "at": ".github/workflows/stale.yml:5",
+        "schedule": "30 1 * * *",
+        "what": "GitHub workflow that runs actions/stale"
+      }
+    ],
+    "workflow": [
+      {
+        "module": "ShareX.sln",
+        "name": "Build ShareX",
+        "at": ".github/workflows/build.yml:3",
+        "what": "Push to any branch or version tag: build, sign, package and release"
+      },
+      {
+        "module": "ShareX.sln",
+        "name": "Build ShareX (PR)",
+        "at": ".github/workflows/pr.yml:3",
+        "what": "Pull request: build the configuration matrix"
       }
     ]
   },
-  "routes": [],
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "literal": "http://{ip}:{port}/",
+      "module": "ShareX.UploadersLib",
+      "handler": "ShareX.UploadersLib/OAuth/OAuthListener.cs::ConnectAsync",
+      "at": "ShareX.UploadersLib/OAuth/OAuthListener.cs:61",
+      "caller": null,
+      "what": "OAuth redirect on a random loopback port. The browser calls it after the Google sign-in, and the listener stops after one request."
+    }
+  ],
   "external_calls": [
     {
       "caller": "ShareX.UploadersLib/ImageUploaders/Imgur.cs:309",
@@ -1000,40 +2320,10 @@
       "what": "Upload the selected file"
     },
     {
-      "caller": "ShareX.UploadersLib/FileUploaders/DropIO.cs:70",
-      "to": "Drop.io",
-      "kind": "HTTPS",
-      "what": "Upload the selected file"
-    },
-    {
-      "caller": "ShareX.UploadersLib/FileUploaders/DropIO.cs:115",
-      "to": "Drop.io",
-      "kind": "HTTPS",
-      "what": "Create a drop for a file"
-    },
-    {
-      "caller": "ShareX.UploadersLib/FileUploaders/FileBin.cs:38",
-      "to": "Filebin.ca",
-      "kind": "HTTPS",
-      "what": "Upload the selected file"
-    },
-    {
       "caller": "ShareX.UploadersLib/FileUploaders/GoogleCloudStorage.cs:123",
-      "to": "Google Cloud Storage",
+      "to": "Cloud Storage (Google)",
       "kind": "HTTPS",
       "what": "Upload the selected file"
-    },
-    {
-      "caller": "ShareX.UploadersLib/FileUploaders/GoogleDrive.cs:195",
-      "to": "Google Drive",
-      "kind": "HTTPS",
-      "what": "List folders"
-    },
-    {
-      "caller": "ShareX.UploadersLib/FileUploaders/GoogleDrive.cs:227",
-      "to": "Google Drive",
-      "kind": "HTTPS",
-      "what": "List drives"
     },
     {
       "caller": "ShareX.UploadersLib/FileUploaders/GoogleDrive.cs:253",
@@ -1072,12 +2362,6 @@
       "what": "Read remote path information"
     },
     {
-      "caller": "ShareX.UploadersLib/FileUploaders/ShareCX.cs:35",
-      "to": "Share.cx",
-      "kind": "HTTPS",
-      "what": "Upload the selected file"
-    },
-    {
       "caller": "ShareX.UploadersLib/FileUploaders/Transfersh.cs:46",
       "to": "transfer.sh",
       "kind": "HTTPS",
@@ -1092,12 +2376,6 @@
     {
       "caller": "ShareX.UploadersLib/FileUploaders/YouTube.cs:127",
       "to": "YouTube",
-      "kind": "HTTPS",
-      "what": "Upload the selected file"
-    },
-    {
-      "caller": "ShareX.UploadersLib/ImageUploaders/ImageBin.cs:45",
-      "to": "ImageBin",
       "kind": "HTTPS",
       "what": "Upload the selected file"
     },
@@ -1118,24 +2396,6 @@
       "to": "Imgur",
       "kind": "HTTPS",
       "what": "List albums"
-    },
-    {
-      "caller": "ShareX.UploadersLib/ImageUploaders/Imgur.cs:244",
-      "to": "Imgur",
-      "kind": "HTTPS",
-      "what": "List images in an album"
-    },
-    {
-      "caller": "ShareX.UploadersLib/ImageUploaders/ImmioUploader.cs:35",
-      "to": "imm.io",
-      "kind": "HTTPS",
-      "what": "Upload the selected file"
-    },
-    {
-      "caller": "ShareX.UploadersLib/ImageUploaders/UploadScreenshot.cs:49",
-      "to": "UploadScreenshot",
-      "kind": "HTTPS",
-      "what": "Upload the selected file"
     },
     {
       "caller": "ShareX.UploadersLib/ImageUploaders/VgymeUploader.cs:56",
@@ -1176,7 +2436,7 @@
     {
       "caller": "ShareX.UploadersLib/TextUploaders/Pastie.cs:60",
       "to": "Pastie",
-      "kind": "HTTPS",
+      "kind": "HTTP",
       "what": "Publish the selected text"
     },
     {
@@ -1186,31 +2446,862 @@
       "what": "Shorten a URL"
     },
     {
-      "caller": "ShareX.UploadersLib/URLShorteners/NlcmURLShortener.cs:41",
-      "to": "nl.cm",
-      "kind": "HTTPS",
-      "what": "Shorten a URL"
-    },
-    {
       "caller": "ShareX.UploadersLib/URLShorteners/TinyURLShortener.cs:53",
       "to": "TinyURL",
-      "kind": "HTTPS",
+      "kind": "HTTP",
       "what": "Shorten a URL"
     },
     {
       "caller": "ShareX.UploadersLib/URLShorteners/TurlURLShortener.cs:53",
       "to": "turl.ca",
+      "kind": "HTTP",
+      "what": "Shorten a URL"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Box.cs:180",
+      "to": "Box",
+      "kind": "HTTPS",
+      "what": "List folders"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/GoogleDrive.cs:156",
+      "to": "Google Drive",
+      "kind": "HTTPS",
+      "what": "Make the uploaded file readable by link"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/OneDrive.cs:212",
+      "to": "OneDrive",
+      "kind": "HTTPS",
+      "what": "Create an upload session"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/OneDrive.cs:236",
+      "to": "OneDrive",
+      "kind": "HTTPS",
+      "what": "Upload a segment of the file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/OneDrive.cs:245",
+      "to": "OneDrive",
+      "kind": "HTTPS",
+      "what": "Cancel the upload session"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Dropbox.cs:114",
+      "to": "Dropbox",
+      "kind": "HTTPS",
+      "what": "Request an access token"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Dropbox.cs:216",
+      "to": "Dropbox",
+      "kind": "HTTPS",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Dropbox.cs:289",
+      "to": "Dropbox",
+      "kind": "HTTPS",
+      "what": "Create a sharing link"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Dropbox.cs:337",
+      "to": "Dropbox",
+      "kind": "HTTPS",
+      "what": "Read an existing sharing link"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/FTP.cs:210",
+      "to": "FTP server",
+      "kind": "FTP or FTPS",
+      "what": "Connect to the account server before an upload"
+    },
+    {
+      "caller": "ShareX/RemoteStorage/FTPRemoteStorageProvider.cs:104",
+      "to": "FTP server",
+      "kind": "FTP or FTPS",
+      "what": "Browse the account server in the remote storage browser"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/SFTP.cs:105",
+      "to": "SFTP server",
+      "kind": "SFTP",
+      "what": "Connect to the account server before an upload"
+    },
+    {
+      "caller": "ShareX/RemoteStorage/SFTPRemoteStorageProvider.cs:95",
+      "to": "SFTP server",
+      "kind": "SFTP",
+      "what": "Browse the account server in the remote storage browser"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/OneDrive.cs:106",
+      "to": "Microsoft OAuth",
+      "kind": "HTTPS",
+      "what": "Request an access token"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/OneDrive.cs:134",
+      "to": "Microsoft OAuth",
+      "kind": "HTTPS",
+      "what": "Refresh the access token"
+    },
+    {
+      "caller": "ShareX.UploadersLib/OAuth/GoogleOAuth2.cs:74",
+      "to": "Google OAuth",
+      "kind": "HTTPS",
+      "what": "Request an access token"
+    },
+    {
+      "caller": "ShareX.UploadersLib/OAuth/GoogleOAuth2.cs:102",
+      "to": "Google OAuth",
+      "kind": "HTTPS",
+      "what": "Refresh the access token"
+    },
+    {
+      "caller": "ShareX.UploadersLib/OAuth/GoogleOAuth2.cs:151",
+      "to": "Google OAuth",
+      "kind": "HTTPS",
+      "what": "Read the account profile"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Puush.cs:80",
+      "to": "puush",
+      "kind": "HTTPS",
+      "what": "Sign in and read the API key"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Puush.cs:129",
+      "to": "puush",
+      "kind": "HTTPS",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Mega.cs:423",
+      "to": "MEGA",
+      "kind": "HTTPS",
+      "what": "Send an API command: sign in, list folders, request an upload URL, create the node"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Mega.cs:134",
+      "to": "MEGA",
+      "kind": "HTTPS",
+      "what": "Upload an encrypted chunk of the file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/AmazonS3.cs:560",
+      "to": "AWS S3 (Amazon S3)",
+      "kind": "HTTPS",
+      "what": "Upload an object in one request, start and complete an upload in parts, copy and delete objects"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/AmazonS3.cs:571",
+      "to": "AWS S3 (Amazon S3)",
+      "kind": "HTTPS",
+      "what": "Send one part of an upload in parts"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/AmazonS3.cs:228",
+      "to": "AWS S3 (Amazon S3)",
+      "kind": "HTTPS",
+      "what": "List objects for the remote storage browser"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/AmazonS3.cs:268",
+      "to": "AWS S3 (Amazon S3)",
+      "kind": "HTTPS",
+      "what": "Download an object for the remote storage browser"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/AzureStorage.cs:117",
+      "to": "Azure Storage",
+      "kind": "HTTPS",
+      "what": "Upload the selected file as a blob"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/BackblazeB2.cs:269",
+      "to": "Backblaze B2",
+      "kind": "HTTPS",
+      "what": "Authorize the account"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/BackblazeB2.cs:308",
+      "to": "Backblaze B2",
+      "kind": "HTTPS",
+      "what": "Read the bucket id"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/BackblazeB2.cs:359",
+      "to": "Backblaze B2",
+      "kind": "HTTPS",
+      "what": "Request an upload URL"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/BackblazeB2.cs:426",
+      "to": "Backblaze B2",
+      "kind": "HTTPS",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/OwnCloud.cs:110",
+      "to": "Nextcloud or ownCloud server",
+      "kind": "HTTP to a user-configured host",
+      "what": "Upload the selected file over WebDAV"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/OwnCloud.cs:168",
+      "to": "Nextcloud or ownCloud server",
+      "kind": "HTTP to a user-configured host",
+      "what": "Create a public share"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Immich.cs:87",
+      "to": "Immich",
+      "kind": "HTTP to a user-configured host",
+      "what": "Upload the selected asset"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Immich.cs:124",
+      "to": "Immich",
+      "kind": "HTTP to a user-configured host",
+      "what": "Create a shared link"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/MediaFire.cs:99",
+      "to": "MediaFire",
+      "kind": "HTTPS",
+      "what": "Request a session token"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/MediaFire.cs:118",
+      "to": "MediaFire",
+      "kind": "HTTPS",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/MediaFire.cs:135",
+      "to": "MediaFire",
+      "kind": "HTTPS",
+      "what": "Poll the state of the upload"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Pushbullet.cs:76",
+      "to": "Pushbullet",
+      "kind": "HTTPS",
+      "what": "Request an upload URL"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Pushbullet.cs:96",
+      "to": "Pushbullet",
+      "kind": "HTTPS",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Pushbullet.cs:107",
+      "to": "Pushbullet",
+      "kind": "HTTPS",
+      "what": "Push the uploaded file to a device"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Pushbullet.cs:139",
+      "to": "Pushbullet",
+      "kind": "HTTPS",
+      "what": "Push a link to a device"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Pushbullet.cs:175",
+      "to": "Pushbullet",
+      "kind": "HTTPS",
+      "what": "List devices"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/SendSpace.cs:293",
+      "to": "SendSpace",
+      "kind": "HTTP",
+      "what": "Create a session token"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/SendSpace.cs:328",
+      "to": "SendSpace",
+      "kind": "HTTP",
+      "what": "Sign in"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/SendSpace.cs:418",
+      "to": "SendSpace",
+      "kind": "HTTP",
+      "what": "Read the upload address of an account"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/SendSpace.cs:448",
+      "to": "SendSpace",
+      "kind": "HTTP",
+      "what": "Read the upload address of an anonymous upload"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/SendSpace.cs:512",
+      "to": "SendSpace",
+      "kind": "HTTP",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Lambda.cs:71",
+      "to": "Lambda",
+      "kind": "HTTPS",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/ImgFish.cs:90",
+      "to": "img.fish",
+      "kind": "HTTPS",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Pomf.cs:59",
+      "to": "Pomf-compatible host",
+      "kind": "HTTP to a user-configured host",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Seafile.cs:309",
+      "to": "Seafile",
+      "kind": "HTTP to a user-configured host",
+      "what": "Request an upload URL"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Seafile.cs:318",
+      "to": "Seafile",
+      "kind": "HTTP to a user-configured host",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Seafile.cs:360",
+      "to": "Seafile",
+      "kind": "HTTP to a user-configured host",
+      "what": "Create a share link"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Streamable.cs:75",
+      "to": "Streamable",
+      "kind": "HTTPS",
+      "what": "Upload the selected video"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Streamable.cs:94",
+      "to": "Streamable",
+      "kind": "HTTPS",
+      "what": "Poll the transcoding of the video"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Sul.cs:67",
+      "to": "s-ul",
+      "kind": "HTTPS",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Plik.cs:93",
+      "to": "Plik",
+      "kind": "HTTP to a user-configured host",
+      "what": "Create an upload"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Plik.cs:98",
+      "to": "Plik",
+      "kind": "HTTP to a user-configured host",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/Email.cs:135",
+      "to": "SMTP mail server",
+      "kind": "SMTP",
+      "what": "Send the file or the link by e-mail"
+    },
+    {
+      "caller": "ShareX.UploadersLib/FileUploaders/CustomFileUploader.cs:81",
+      "to": "Custom uploader endpoint",
+      "kind": "HTTP to a user-configured host",
+      "what": "Upload the selected file"
+    },
+    {
+      "caller": "ShareX.UploadersLib/ImageUploaders/CustomImageUploader.cs:81",
+      "to": "Custom uploader endpoint",
+      "kind": "HTTP to a user-configured host",
+      "what": "Upload the selected image"
+    },
+    {
+      "caller": "ShareX.UploadersLib/TextUploaders/CustomTextUploader.cs:89",
+      "to": "Custom uploader endpoint",
+      "kind": "HTTP to a user-configured host",
+      "what": "Publish the selected text"
+    },
+    {
+      "caller": "ShareX.UploadersLib/URLShorteners/CustomURLShortener.cs:85",
+      "to": "Custom uploader endpoint",
+      "kind": "HTTP to a user-configured host",
+      "what": "Shorten a URL"
+    },
+    {
+      "caller": "ShareX.UploadersLib/SharingServices/CustomURLSharingService.cs:85",
+      "to": "Custom uploader endpoint",
+      "kind": "HTTP to a user-configured host",
+      "what": "Share a URL"
+    },
+    {
+      "caller": "ShareX.UploadersLib/ImageUploaders/ImageShackUploader.cs:73",
+      "to": "ImageShack",
+      "kind": "HTTPS",
+      "what": "Request an access token"
+    },
+    {
+      "caller": "ShareX.UploadersLib/ImageUploaders/ImageShackUploader.cs:98",
+      "to": "ImageShack",
+      "kind": "HTTPS",
+      "what": "Upload the selected image"
+    },
+    {
+      "caller": "ShareX.UploadersLib/ImageUploaders/FlickrUploader.cs:71",
+      "to": "Flickr",
+      "kind": "HTTPS",
+      "what": "Request an OAuth 1.0a request token"
+    },
+    {
+      "caller": "ShareX.UploadersLib/ImageUploaders/FlickrUploader.cs:81",
+      "to": "Flickr",
+      "kind": "HTTPS",
+      "what": "Request an access token"
+    },
+    {
+      "caller": "ShareX.UploadersLib/ImageUploaders/FlickrUploader.cs:95",
+      "to": "Flickr",
+      "kind": "HTTPS",
+      "what": "Read the sizes of the uploaded photo"
+    },
+    {
+      "caller": "ShareX.UploadersLib/ImageUploaders/FlickrUploader.cs:118",
+      "to": "Flickr",
+      "kind": "HTTPS",
+      "what": "Upload the selected image"
+    },
+    {
+      "caller": "ShareX.UploadersLib/ImageUploaders/Photobucket.cs:79",
+      "to": "Photobucket",
+      "kind": "HTTP",
+      "what": "Request an access token"
+    },
+    {
+      "caller": "ShareX.UploadersLib/ImageUploaders/Photobucket.cs:122",
+      "to": "Photobucket",
+      "kind": "HTTP",
+      "what": "Upload the selected image"
+    },
+    {
+      "caller": "ShareX.UploadersLib/ImageUploaders/Chevereto.cs:71",
+      "to": "Chevereto site",
+      "kind": "HTTP to a user-configured host",
+      "what": "Upload the selected image"
+    },
+    {
+      "caller": "ShareX.UploadersLib/TextUploaders/Slexy.cs:83",
+      "to": "Slexy",
+      "kind": "HTTP",
+      "what": "Publish the selected text"
+    },
+    {
+      "caller": "ShareX.UploadersLib/TextUploaders/Upaste.cs:79",
+      "to": "uPaste",
+      "kind": "HTTPS",
+      "what": "Publish the selected text"
+    },
+    {
+      "caller": "ShareX.UploadersLib/TextUploaders/Hastebin.cs:72",
+      "to": "Hastebin",
+      "kind": "HTTPS",
+      "what": "Publish the selected text"
+    },
+    {
+      "caller": "ShareX.UploadersLib/TextUploaders/OneTimeSecret.cs:72",
+      "to": "OneTimeSecret",
+      "kind": "HTTPS",
+      "what": "Publish the selected text as a one-time secret"
+    },
+    {
+      "caller": "ShareX.UploadersLib/TextUploaders/PrivateBin.cs:91",
+      "to": "PrivateBin",
+      "kind": "HTTPS",
+      "what": "Publish the encrypted text"
+    },
+    {
+      "caller": "ShareX.UploadersLib/URLShorteners/BitlyURLShortener.cs:89",
+      "to": "Bitly",
+      "kind": "HTTPS",
+      "what": "Request an access token"
+    },
+    {
+      "caller": "ShareX.UploadersLib/URLShorteners/BitlyURLShortener.cs:126",
+      "to": "Bitly",
       "kind": "HTTPS",
       "what": "Shorten a URL"
+    },
+    {
+      "caller": "ShareX.UploadersLib/URLShorteners/IsgdURLShortener.cs:57",
+      "to": "is.gd",
+      "kind": "HTTP",
+      "what": "Shorten a URL"
+    },
+    {
+      "caller": "ShareX.UploadersLib/URLShorteners/IsgdURLShortener.cs:57",
+      "to": "v.gd",
+      "kind": "HTTP",
+      "what": "Shorten a URL through the request inherited from the is.gd class"
+    },
+    {
+      "caller": "ShareX.UploadersLib/URLShorteners/YourlsURLShortener.cs:88",
+      "to": "YOURLS site",
+      "kind": "HTTP to a user-configured host",
+      "what": "Shorten a URL"
+    },
+    {
+      "caller": "ShareX.UploadersLib/URLShorteners/QRnetURLShortener.cs:54",
+      "to": "qr.net",
+      "kind": "HTTP",
+      "what": "Shorten a URL"
+    },
+    {
+      "caller": "ShareX.UploadersLib/URLShorteners/VURLShortener.cs:53",
+      "to": "vurl.com",
+      "kind": "HTTP",
+      "what": "Shorten a URL"
+    },
+    {
+      "caller": "ShareX.UploadersLib/URLShorteners/TwoGPURLShortener.cs:54",
+      "to": "2.gp",
+      "kind": "HTTP",
+      "what": "Shorten a URL"
+    },
+    {
+      "caller": "ShareX.UploadersLib/URLShorteners/PolrURLShortener.cs:91",
+      "to": "Polr site",
+      "kind": "HTTP to a user-configured host",
+      "what": "Shorten a URL"
+    },
+    {
+      "caller": "ShareX.UploadersLib/URLShorteners/KuttURLShortener.cs:90",
+      "to": "Kutt",
+      "kind": "HTTPS",
+      "what": "Shorten a URL"
+    },
+    {
+      "caller": "ShareX.UploadersLib/URLShorteners/ZeroWidthURLShortener.cs:81",
+      "to": "Zero Width Shortener",
+      "kind": "HTTPS",
+      "what": "Shorten a URL"
+    },
+    {
+      "caller": "ShareX.UploadersLib/SharingServices/SimpleURLSharingService.cs:58",
+      "to": "Facebook",
+      "kind": "browser page",
+      "what": "Open the sharing page with the uploaded URL in the default browser"
+    },
+    {
+      "caller": "ShareX.UploadersLib/SharingServices/SimpleURLSharingService.cs:58",
+      "to": "Reddit",
+      "kind": "browser page",
+      "what": "Open the sharing page with the uploaded URL in the default browser"
+    },
+    {
+      "caller": "ShareX.UploadersLib/SharingServices/SimpleURLSharingService.cs:58",
+      "to": "Pinterest",
+      "kind": "browser page",
+      "what": "Open the sharing page with the uploaded URL in the default browser"
+    },
+    {
+      "caller": "ShareX.UploadersLib/SharingServices/SimpleURLSharingService.cs:58",
+      "to": "Tumblr",
+      "kind": "browser page",
+      "what": "Open the sharing page with the uploaded URL in the default browser"
+    },
+    {
+      "caller": "ShareX.UploadersLib/SharingServices/SimpleURLSharingService.cs:58",
+      "to": "LinkedIn",
+      "kind": "browser page",
+      "what": "Open the sharing page with the uploaded URL in the default browser"
+    },
+    {
+      "caller": "ShareX.UploadersLib/SharingServices/SimpleURLSharingService.cs:58",
+      "to": "StumbleUpon",
+      "kind": "browser page",
+      "what": "Open the sharing page with the uploaded URL in the default browser"
+    },
+    {
+      "caller": "ShareX.UploadersLib/SharingServices/SimpleURLSharingService.cs:58",
+      "to": "Delicious",
+      "kind": "browser page",
+      "what": "Open the sharing page with the uploaded URL in the default browser"
+    },
+    {
+      "caller": "ShareX.UploadersLib/SharingServices/SimpleURLSharingService.cs:58",
+      "to": "VK",
+      "kind": "browser page",
+      "what": "Open the sharing page with the uploaded URL in the default browser"
+    },
+    {
+      "caller": "ShareX.UploadersLib/SharingServices/SimpleURLSharingService.cs:58",
+      "to": "Google Lens",
+      "kind": "browser page",
+      "what": "Open the sharing page with the uploaded URL in the default browser"
+    },
+    {
+      "caller": "ShareX.UploadersLib/SharingServices/SimpleURLSharingService.cs:58",
+      "to": "Bing Visual Search",
+      "kind": "browser page",
+      "what": "Open the sharing page with the uploaded URL in the default browser"
+    },
+    {
+      "caller": "ShareX.Tools/Tools/OCR/OCRViewModel.cs:243",
+      "to": "Google Search and Translate pages",
+      "kind": "browser page",
+      "what": "Open the recognized text in the chosen service link"
+    },
+    {
+      "caller": "ShareX.Tools/Tools/OCR/OCRViewModel.cs:243",
+      "to": "Bing Search",
+      "kind": "browser page",
+      "what": "Open the recognized text in the chosen service link"
+    },
+    {
+      "caller": "ShareX.Tools/Tools/OCR/OCRViewModel.cs:243",
+      "to": "DuckDuckGo",
+      "kind": "browser page",
+      "what": "Open the recognized text in the chosen service link"
+    },
+    {
+      "caller": "ShareX.Tools/Tools/OCR/OCRViewModel.cs:243",
+      "to": "DeepL",
+      "kind": "browser page",
+      "what": "Open the recognized text in the chosen service link"
+    },
+    {
+      "caller": "ShareX.Tools/Tools/AnalyzeImage/OpenAIProvider.cs:210",
+      "to": "Openai",
+      "kind": "HTTPS",
+      "what": "Analyze an image"
+    },
+    {
+      "caller": "ShareX.Tools/Tools/AnalyzeImage/OpenAILegacyProvider.cs:174",
+      "to": "Openai",
+      "kind": "HTTPS",
+      "what": "Analyze an image through the chat completions API"
+    },
+    {
+      "caller": "ShareX.Tools/Tools/AnalyzeImage/AnalyzeImageService.cs:62",
+      "to": "Openai",
+      "kind": "HTTPS",
+      "what": "Test the address and key of the chosen provider"
+    },
+    {
+      "caller": "ShareX.Tools/Tools/AnalyzeImage/AnalyzeImageService.cs:93",
+      "to": "Openai",
+      "kind": "HTTPS",
+      "what": "List the models of the account"
+    },
+    {
+      "caller": "ShareX.Tools/Tools/AnalyzeImage/GeminiProvider.cs:82",
+      "to": "Gemini AI",
+      "kind": "HTTPS",
+      "what": "Analyze an image"
+    },
+    {
+      "caller": "ShareX.Tools/Tools/AnalyzeImage/AnalyzeImageService.cs:62",
+      "to": "Gemini AI",
+      "kind": "HTTPS",
+      "what": "Test the address and key of the chosen provider"
+    },
+    {
+      "caller": "ShareX.Tools/Tools/AnalyzeImage/OpenRouterProvider.cs:88",
+      "to": "OpenRouter",
+      "kind": "HTTPS",
+      "what": "Analyze an image"
+    },
+    {
+      "caller": "ShareX.Tools/Tools/AnalyzeImage/AnalyzeImageService.cs:62",
+      "to": "OpenRouter",
+      "kind": "HTTPS",
+      "what": "Test the address and key of the chosen provider"
+    },
+    {
+      "caller": "ShareX.HelpersLib/UpdateChecker/GitHubUpdateChecker.cs:95",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "what": "Read the releases when pre-releases are enabled"
+    },
+    {
+      "caller": "ShareX.HelpersLib/UpdateChecker/GitHubUpdateChecker.cs:114",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "what": "Read the latest release for the update check"
+    },
+    {
+      "caller": "ShareX.HelpersLib/FileDownloader.cs:108",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "what": "Download the installer of the update"
+    },
+    {
+      "caller": "ShareX.UploadersLib/TextUploaders/GitHubGist.cs:141",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "what": "Create a gist with the selected text"
+    },
+    {
+      "caller": ".github/workflows/build.yml:121",
+      "to": "GitHub",
+      "kind": "HTTPS",
+      "what": "Download the FFmpeg build of BtbN/FFmpeg-Builds that is packaged with ShareX"
+    },
+    {
+      "caller": ".github/workflows/build.yml:408",
+      "to": "GitHub",
+      "kind": "GitHub Releases",
+      "what": "Publish the development build in the DevBuilds repository"
+    },
+    {
+      "caller": ".github/workflows/build.yml:433",
+      "to": "GitHub",
+      "kind": "GitHub Releases",
+      "what": "Create the draft of a stable release"
+    },
+    {
+      "caller": "ShareX.HelpersLib/CLI/ExternalCLIManager.cs:68",
+      "to": "FFmpeg",
+      "kind": "process",
+      "what": "Run ffmpeg.exe for recordings, conversions and thumbnails"
+    },
+    {
+      "caller": "ShareX.Tools/Tools/VideoTrimmer/VideoTrimmerService.cs:112",
+      "to": "FFmpeg",
+      "kind": "process",
+      "what": "Run ffmpeg.exe to trim a video"
+    },
+    {
+      "caller": "ShareX.Steam/Launcher.cs:64",
+      "to": "Steam client",
+      "kind": "native library",
+      "what": "Wait for the running Steam client"
+    },
+    {
+      "caller": "ShareX.Steam/Launcher.cs:75",
+      "to": "Steam client",
+      "kind": "native library",
+      "what": "Open the Steamworks session of the launcher"
+    },
+    {
+      "caller": "ShareX.NativeMessagingHost/Program.cs:46",
+      "to": "ShareX browser extension",
+      "kind": "native messaging",
+      "what": "Receive the page, image or text chosen in the browser"
+    },
+    {
+      "caller": "ShareX.NativeMessagingHost/Program.cs:50",
+      "to": "ShareX browser extension",
+      "kind": "native messaging",
+      "what": "Echo the received message to the extension"
+    },
+    {
+      "caller": "ShareX/WorkerTask.cs:1079",
+      "to": "User-supplied URL",
+      "kind": "HTTP to a user-configured host",
+      "what": "Download a file to save or upload it"
+    },
+    {
+      "caller": "ShareX/WorkerTask.cs:1056",
+      "to": "User-supplied URL",
+      "kind": "HTTP to a user-configured host",
+      "what": "Ask the server for the name of the file"
+    },
+    {
+      "caller": "ShareX/TaskHelpers.cs:2767",
+      "to": "User-supplied URL",
+      "kind": "HTTP to a user-configured host",
+      "what": "Download the image chosen in the browser extension"
+    },
+    {
+      "caller": "ShareX/Presentation/AfterUpload/AfterUploadWindow.axaml.cs:238",
+      "to": "User-supplied URL",
+      "kind": "HTTP to a user-configured host",
+      "what": "Show a preview of the uploaded image"
+    },
+    {
+      "caller": "ShareX.HistoryLib/Views/HistoryWindow.axaml.cs:462",
+      "to": "User-supplied URL",
+      "kind": "HTTP to a user-configured host",
+      "what": "Show a preview of a history item that has only its address"
+    },
+    {
+      "caller": "ShareX.ImageEditor/Presentation/Views/EditorView.axaml.cs:2193",
+      "to": "User-supplied URL",
+      "kind": "HTTP to a user-configured host",
+      "what": "Load an image into the editor"
+    },
+    {
+      "caller": "ShareX.Tools/Tools/NetworkMonitor/NetworkMonitorProbe.cs:85",
+      "to": "Monitored network hosts",
+      "kind": "ICMP",
+      "what": "Ping the hosts of the network monitor"
+    },
+    {
+      "caller": ".github/workflows/build.yml:101",
+      "to": "NuGet",
+      "kind": "HTTPS",
+      "what": "Restore the packages of the solution"
+    },
+    {
+      "caller": ".github/workflows/pr.yml:53",
+      "to": "NuGet",
+      "kind": "HTTPS",
+      "what": "Restore the packages of the solution"
+    },
+    {
+      "caller": ".github/workflows/build.yml:135",
+      "to": "Azure Artifact Signing",
+      "kind": "GitHub Action",
+      "what": "Sign in with OpenID Connect"
+    },
+    {
+      "caller": ".github/workflows/build.yml:146",
+      "to": "Azure Artifact Signing",
+      "kind": "GitHub Action",
+      "what": "Sign the ShareX binaries"
+    },
+    {
+      "caller": ".github/workflows/build.yml:161",
+      "to": "Azure Artifact Signing",
+      "kind": "GitHub Action",
+      "what": "Sign the Avalonia binaries"
+    },
+    {
+      "caller": ".github/workflows/build.yml:174",
+      "to": "Azure Artifact Signing",
+      "kind": "GitHub Action",
+      "what": "Sign the Steam launcher"
+    },
+    {
+      "caller": ".github/workflows/build.yml:199",
+      "to": "Azure Artifact Signing",
+      "kind": "GitHub Action",
+      "what": "Sign the installer"
     }
   ],
   "stores": {
     "Screenshot files": {
       "kind": "local images",
       "declared_in": "ShareX/Infrastructure/AppPaths.cs:96",
-      "reads": [],
+      "reads": [
+        "ShareX/WorkerTask.cs:1120"
+      ],
       "writes": [
-        "ShareX/WorkerTask.cs:646"
+        "ShareX/WorkerTask.cs:646",
+        "ShareX/WorkerTask.cs:805"
       ]
     },
     "Task history": {
@@ -1221,20 +3312,151 @@
       ],
       "writes": [
         "ShareX/TaskManager.cs:444",
-        "ShareX.HistoryLib/Managers/HistoryManagerSQLite.cs:145"
-      ]
+        "ShareX.HistoryLib/Managers/HistoryManagerSQLite.cs:127",
+        "ShareX.HistoryLib/Managers/HistoryManagerSQLite.cs:157",
+        "ShareX.HistoryLib/Managers/HistoryManagerSQLite.cs:193"
+      ],
+      "holds": "Table History of History.db. An old History.json is migrated into it and moved to the backup folder."
     },
     "Application settings": {
       "kind": "local JSON",
-      "declared_in": "ShareX/SettingManager.cs:150",
+      "declared_in": "ShareX/SettingManager.cs:46",
       "reads": [
         "ShareX/SettingManager.cs:150",
         "ShareX/SettingManager.cs:189"
       ],
       "writes": [
         "ShareX/SettingManager.cs:368",
-        "ShareX/SettingManager.cs:379"
-      ]
+        "ShareX/SettingManager.cs:379",
+        "ShareX/SettingManager.cs:387",
+        "ShareX/SettingManager.cs:404"
+      ],
+      "holds": "ApplicationConfig.json and HotkeysConfig.json in the personal folder."
+    },
+    "Uploader accounts and destinations": {
+      "kind": "local JSON",
+      "declared_in": "ShareX/SettingManager.cs:58",
+      "reads": [
+        "ShareX/SettingManager.cs:180"
+      ],
+      "writes": [
+        "ShareX/SettingManager.cs:373",
+        "ShareX/SettingManager.cs:395"
+      ],
+      "holds": "UploadersConfig.json: destination settings, account credentials (encrypted with Windows DPAPI) and custom uploaders."
+    },
+    "Settings backups": {
+      "kind": "local JSON copies",
+      "declared_in": "ShareX/SettingManager.cs:108",
+      "reads": [
+        "ShareX.HelpersLib/Settings/SettingsBase.cs::LoadInternal"
+      ],
+      "writes": [
+        "ShareX.HelpersLib/Settings/SettingsBase.cs:159",
+        "ShareX.HelpersLib/Settings/SettingsBase.cs:168"
+      ],
+      "holds": "Previous and weekly copies of the settings files."
+    },
+    "Personal path file": {
+      "kind": "local text file",
+      "declared_in": "ShareX/Infrastructure/PersonalPathManager.cs:39",
+      "reads": [
+        "ShareX/Infrastructure/PersonalPathManager.cs:110"
+      ],
+      "writes": [
+        "ShareX/Infrastructure/PersonalPathManager.cs:126"
+      ],
+      "holds": "PersonalPath.cfg: the folder chosen for settings, history and screenshots."
+    },
+    "Application log": {
+      "kind": "local text files",
+      "declared_in": "ShareX/Infrastructure/AppPaths.cs:63",
+      "reads": [],
+      "writes": [
+        "ShareX.HelpersLib/Logger.cs:91"
+      ],
+      "holds": "One log file a month in the Logs folder."
+    },
+    "Network monitor event log": {
+      "kind": "local text file",
+      "declared_in": "ShareX/TaskHelpers.cs:1790",
+      "reads": [],
+      "writes": [
+        "ShareX.Tools/Tools/NetworkMonitor/NetworkMonitorEventLog.cs:54"
+      ],
+      "holds": "NetworkMonitor.log in the Logs folder: changes of state of the monitored hosts."
+    },
+    "Photo editor settings": {
+      "kind": "local JSON",
+      "declared_in": "ShareX/TaskHelpers.cs:1614",
+      "reads": [
+        "ShareX.PhotoEditor/UI/EditorSettings.cs:125"
+      ],
+      "writes": [
+        "ShareX.PhotoEditor/UI/EditorSettings.cs:166"
+      ],
+      "holds": "PhotoEditor.json: preferences of the photo editor."
+    },
+    "Pixel editor settings": {
+      "kind": "local JSON",
+      "declared_in": "ShareX/TaskHelpers.cs:1641",
+      "reads": [
+        "ShareX.PixelEditor/UI/EditorSettings.cs:196"
+      ],
+      "writes": [
+        "ShareX.PixelEditor/UI/EditorSettings.cs:249"
+      ],
+      "holds": "PixelEditor.json: preferences of the pixel editor."
+    },
+    "Pixel editor recovery copies": {
+      "kind": "local files",
+      "declared_in": "ShareX.PixelEditor/UI/Recovery.cs:68",
+      "reads": [
+        "ShareX.PixelEditor/UI/Recovery.cs:146"
+      ],
+      "writes": [
+        "ShareX.PixelEditor/UI/Recovery.cs:111",
+        "ShareX.PixelEditor/UI/Recovery.cs:113"
+      ],
+      "holds": "Unsaved sprites (.sxpixel) with a JSON description, offered again after a crash."
+    },
+    "Background removal models": {
+      "kind": "local ONNX files",
+      "declared_in": "ShareX/Infrastructure/AppPaths.cs:101",
+      "reads": [
+        "ShareX.Tools/Tools/BackgroundRemover/BackgroundRemoverViewModel.cs:147"
+      ],
+      "writes": [],
+      "holds": "Models that the person puts in the Models folder."
+    },
+    "Image effect packages": {
+      "kind": "local images",
+      "declared_in": "ShareX/Infrastructure/AppPaths.cs:100",
+      "reads": [],
+      "writes": [
+        "ShareX/TaskHelpers.cs:2699",
+        "ShareX.ImageEffectsLib/Presentation/ImageEffectsWindow.axaml.cs:215"
+      ],
+      "holds": "Images unpacked from the .sxie effect packages. The effects configuration of a package goes into the task settings."
+    },
+    "Windows registry": {
+      "kind": "Windows registry",
+      "declared_in": "ShareX/SystemOptions.cs:34",
+      "reads": [
+        "ShareX/SystemOptions.cs:51",
+        "ShareX/SystemOptions.cs:82"
+      ],
+      "writes": [
+        "ShareX/IntegrationHelpers.cs:124",
+        "ShareX/IntegrationHelpers.cs:175",
+        "ShareX/IntegrationHelpers.cs:218",
+        "ShareX/IntegrationHelpers.cs:265",
+        "ShareX/IntegrationHelpers.cs:316",
+        "ShareX/IntegrationHelpers.cs:366",
+        "ShareX/IntegrationHelpers.cs:410",
+        "ShareX.Setup/InnoSetup/ShareX-setup.iss:152"
+      ],
+      "holds": "Read: administrator options of SOFTWARE\\ShareX. Written: context menus, .sxcu and .sxie associations and the browser native messaging hosts. The installer writes the same Explorer and browser entries."
     }
   },
   "config": [
@@ -1244,7 +3466,7 @@
     },
     {
       "name": "Supported Windows runtime architecture mappings",
-      "at": "Directory.build.props:13"
+      "at": "Directory.build.props:15"
     },
     {
       "name": "Personal data path selection",
@@ -1252,7 +3474,7 @@
     },
     {
       "name": "After-capture task selection",
-      "at": "ShareX/Presentation/AfterCapture/AfterCaptureGoals.cs:107"
+      "at": "ShareX/TaskSettings.cs:56"
     },
     {
       "name": "Optional upload confirmation",
@@ -1271,16 +3493,137 @@
       "keys": [
         "projectPath"
       ]
+    },
+    {
+      "name": "Build configurations and platforms",
+      "at": "Directory.build.props:11",
+      "keys": [
+        "Configurations",
+        "Platforms"
+      ],
+      "note": "Steam and MicrosoftStore define the compile constants STEAM and MicrosoftStore."
+    },
+    {
+      "name": "Administrator options in the Windows registry",
+      "at": "ShareX/SystemOptions.cs:43",
+      "keys": [
+        "DisableUpdateCheck",
+        "DisableUpload",
+        "DisableLogging",
+        "PersonalPath"
+      ],
+      "note": "Read from SOFTWARE\\ShareX, local machine before current user."
+    },
+    {
+      "name": "Uploader settings folder",
+      "at": "ShareX/SettingManager.cs:72",
+      "keys": [
+        "CustomUploadersConfigPath"
+      ]
+    },
+    {
+      "name": "Hotkey settings folder",
+      "at": "ShareX/SettingManager.cs:97",
+      "keys": [
+        "CustomHotkeysConfigPath"
+      ]
+    },
+    {
+      "name": "HTTP proxy",
+      "at": "ShareX/ApplicationConfig.cs:169",
+      "reads": [
+        "ShareX.HelpersLib/HttpClientFactory.cs:69"
+      ]
+    },
+    {
+      "name": "API keys of the upload services",
+      "at": "ShareX.UploadersLib/APIKeys/APIKeys.cs:28",
+      "note": "Empty in the repository. The release workflow writes APIKeysLocal.cs from a secret (.github/workflows/build.yml:96)."
+    },
+    {
+      "name": "Development build flag",
+      "at": "ShareX/Infrastructure/ApplicationInfo.cs:53",
+      "note": "The workflow sets it to false for a version tag."
+    },
+    {
+      "name": "Linux desktop detection for the wallpaper action",
+      "at": "ShareX.ImageEditor/Integration/LinuxDesktopWallpaperService.cs:125",
+      "keys": [
+        "XDG_CURRENT_DESKTOP",
+        "KDE_FULL_SESSION",
+        "DESKTOP_SESSION",
+        "PATH"
+      ],
+      "reads": [
+        "ShareX.ImageEditor/Integration/LinuxDesktopWallpaperService.cs:125",
+        "ShareX.ImageEditor/Integration/LinuxDesktopWallpaperService.cs:161",
+        "ShareX.ImageEditor/Integration/LinuxDesktopWallpaperService.cs:166",
+        "ShareX.ImageEditor/Integration/LinuxDesktopWallpaperService.cs:1020"
+      ]
+    },
+    {
+      "name": "Session facts of the display diagnostics report",
+      "at": "ShareX/Presentation/DisplayDiagnostics/DisplayDiagnosticsCollector.cs:792",
+      "keys": [
+        "XDG_SESSION_TYPE",
+        "XDG_CURRENT_DESKTOP"
+      ],
+      "reads": [
+        "ShareX/Presentation/DisplayDiagnostics/DisplayDiagnosticsCollector.cs:792",
+        "ShareX/Presentation/DisplayDiagnostics/DisplayDiagnosticsCollector.cs:793"
+      ]
+    },
+    {
+      "name": "Release workflow variables",
+      "at": ".github/workflows/build.yml:42",
+      "keys": [
+        "SOLUTION_FILE_PATH",
+        "ASSEMBLY_INFO_PATH",
+        "FFMPEG_VERSION"
+      ]
+    },
+    {
+      "name": "Signing account of the release workflow",
+      "at": ".github/workflows/build.yml:148",
+      "keys": [
+        "SIGNING_ENDPOINT",
+        "SIGNING_ACCOUNT_NAME",
+        "CERTIFICATE_PROFILE_NAME"
+      ]
+    },
+    {
+      "name": "Installer definition",
+      "at": "ShareX.Setup/InnoSetup/ShareX-setup.iss:1"
+    },
+    {
+      "name": "Microsoft Store package manifest",
+      "at": "ShareX.Setup/MicrosoftStore/AppxManifest.xml:3"
+    },
+    {
+      "name": "Avalonia documentation MCP server for the editor",
+      "at": ".vscode/mcp.json:3"
     }
   ],
   "gaps": [
     {
       "what": "No public application HTTP routes",
-      "why": "ShareX is a GUI capture client. Optional desktop IPC and outbound destination integrations are separate from an application server."
+      "why": "ShareX is a desktop client. The only HTTP listener is the one-shot OAuth redirect on the loopback address, listed in routes. The named pipe and the browser native messaging are in entry_points.ipc."
     },
     {
       "what": "Availability of optional upload and URL shortening destinations",
-      "why": "The adapters declare the requests. A destination must be selected by the user, and the repository cannot establish which providers still accept the requests."
+      "why": "Every destination of ImageDestination, TextDestination, FileDestination, UrlShortenerType and URLSharingServices (ShareX.UploadersLib/Enums.cs:32-198) is listed. Whether a provider still accepts the requests can only be seen by calling it."
+    },
+    {
+      "what": "Windows and screens are not listed as entry points",
+      "why": "The repository holds 128 .axaml files, many of them controls or styles. The entry points keep the programs, the command line, the inter-process channels, the timers, the events and the workflows."
+    },
+    {
+      "what": "Requests of the custom uploaders",
+      "why": "Address, method and body come from the .sxcu file of the person. The graph cites one caller line for each of the five custom uploader classes."
+    },
+    {
+      "what": "Publication to Steam, Microsoft Store and WinGet",
+      "why": "The workflow builds the Steam folder and the .appx and attaches them to a GitHub release. No step of .github/workflows uploads them to a store, and ShareX.Setup/WinGet holds manifest templates only."
     }
   ]
 }
