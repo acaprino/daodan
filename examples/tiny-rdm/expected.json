@@ -128,6 +128,9 @@
   {"name": "Google Analytics", "kind": "analytics", "evidence": "backend/services/ga_service.go#L73"},
   {"name": "Umami", "kind": "analytics", "evidence": "frontend/src/utils/analytics.js#L12"},
   {"name": "Nginx", "kind": "proxy", "evidence": "Dockerfile#L35"},
+  {"name": "Go module proxies goproxy.cn and goproxy.io", "kind": "package registry", "evidence": "Dockerfile#L21"},
+  {"name": "Tiny RDM website", "kind": "update server", "evidence": "backend/services/preferences_service.go#L243"},
+  {"name": "SSH server", "kind": "tunnel", "evidence": "backend/services/connection_service.go#L203"},
   {"name": "GitHub", "kind": "release hosting", "evidence": ".github/workflows/release-linux.yaml#L172"},
   {"name": "GitHub Container Registry", "kind": "container registry", "evidence": ".github/workflows/docker-publish.yml#L15"},
   {"name": "Github Actions", "kind": "ci", "evidence": ".github/workflows/release-linux.yaml#L1"}
@@ -153,7 +156,10 @@
   {"kind": "event", "key": "cmd:input:<server> and cmd:output:<server>", "provided_by": ["tinyrdm"], "used_by": ["frontend"], "evidence": ["backend/services/cli_service.go", "frontend/src/components/content_value/ContentCli.vue"]},
   {"kind": "event", "key": "monitor:<time>", "provided_by": ["tinyrdm"], "used_by": ["frontend"], "evidence": ["backend/services/monitor_service.go", "frontend/src/components/content_value/ContentMonitor.vue"]},
   {"kind": "event", "key": "sub:<time>", "provided_by": ["tinyrdm"], "used_by": ["frontend"], "evidence": ["backend/services/pubsub_service.go", "frontend/src/components/content_value/ContentPubsub.vue"]},
-  {"kind": "event", "key": "window_changed", "provided_by": ["tinyrdm"], "used_by": ["frontend"], "evidence": ["backend/services/system_service.go", "frontend/src/AppContent.vue"]}
+  {"kind": "event", "key": "window_changed", "provided_by": ["tinyrdm"], "used_by": ["frontend"], "evidence": ["backend/services/system_service.go", "frontend/src/AppContent.vue"]},
+  {"kind": "event", "key": "exporting:<path> and export:stop:<path>", "provided_by": ["tinyrdm"], "used_by": ["frontend"], "evidence": ["backend/services/browser_service.go", "frontend/src/stores/browser.js"]},
+  {"kind": "event", "key": "importing:<path> and import:stop:<path>", "provided_by": ["tinyrdm"], "used_by": ["frontend"], "evidence": ["backend/services/browser_service.go", "frontend/src/stores/browser.js"]},
+  {"kind": "event", "key": "delete:stop:<serial>", "provided_by": ["tinyrdm"], "used_by": ["frontend"], "evidence": ["backend/services/browser_service.go", "frontend/src/stores/browser.js"]}
  ],
  "traps": [
   "the root Go module builds two different programs by build tag: main.go (//go:build !web) is the Wails desktop app and main_web.go (//go:build web) is a Gin HTTP server; backend/api, backend/services/platform_web.go, backend/services/connection_service_web.go and backend/consts/app_name_web.go compile only with -tags web, their desktop twins only without it",
@@ -165,6 +171,8 @@
   "build/dmg/fix-app and build/dmg/fix-app_zh are Bash scripts without extension, recognisable only by their #! line",
   "the Docker image exposes 8086 (nginx, docker/nginx.conf) while the Go server listens on PORT 8088 behind it; docker-compose.yml only pulls the published image from ghcr.io and builds nothing",
   "docs/index.html is only a redirect to the GitHub repository",
+  "backend/services/browser_service.go and frontend/src/stores/browser.js name the events ttling:<serial> and ttling:stop:<serial> only in commented lines: they are not connections",
+  "backend/api/auth.go names static.cloudflareinsights.com only in the Content-Security-Policy header: the app does not use Cloudflare Insights",
   "there are no tests and no CI workflow that builds on push: every workflow runs on a published release or by hand"
  ],
  "cases": [

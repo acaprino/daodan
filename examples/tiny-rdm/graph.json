@@ -55,6 +55,8 @@
         "sysfont",
         "userdir",
         "uuid",
+        "python",
+        "php",
         "google-analytics-measurement-protocol",
         "docker",
         "docker-compose",
@@ -71,7 +73,8 @@
       "category": "module",
       "kind": "app",
       "surfaces": [
-        "webview"
+        "webview",
+        "web"
       ]
     },
     {
@@ -130,7 +133,8 @@
       "category": "module",
       "kind": "app",
       "surfaces": [
-        "webview"
+        "webview",
+        "web"
       ]
     }
   ],
@@ -153,7 +157,7 @@
       "kind": "http",
       "declared_in": [
         "frontend/vite.config.js:33",
-        "frontend/src/utils/api.js:6",
+        "frontend/src/utils/api.js:9",
         "backend/api/router.go:66",
         "docker/nginx.conf:14"
       ],
@@ -163,15 +167,27 @@
     {
       "from": "frontend",
       "to": "tinyrdm",
-      "kind": "ipc",
+      "kind": "message",
       "declared_in": [
         "frontend/vite.config.js:35",
-        "frontend/src/utils/websocket.js:21",
+        "frontend/src/utils/websocket.js:29",
         "backend/api/router.go:63",
         "main_web.go:22"
       ],
       "note": "Web build: the Wails runtime events are replaced by a WebSocket on /ws; main_web.go wires services.EmitEventFunc to the hub.",
       "via": "websocket-events"
+    },
+    {
+      "from": "frontend",
+      "to": "tinyrdm",
+      "kind": "codegen",
+      "declared_in": [
+        "main.go:104",
+        ".gitignore:4",
+        "frontend/src/stores/browser.js:40"
+      ],
+      "note": "Wails generates the JavaScript bindings in frontend/wailsjs from the exported methods of the seven structs bound in main.go; the folder is git-ignored and the front end imports it.",
+      "via": "wails-generated-bindings"
     },
     {
       "from": "tinyrdm",
@@ -222,7 +238,7 @@
         "backend/services/connection_service.go:112"
       ],
       "used_by": [
-        "backend/services/connection_service.go::createRedisClient"
+        "backend/services/connection_service.go::buildOption"
       ]
     },
     {
@@ -233,7 +249,21 @@
         "backend/services/connection_service.go:80"
       ],
       "used_by": [
-        "backend/services/connection_service.go::createRedisClient"
+        "backend/services/connection_service.go::buildOption",
+        "backend/utils/proxy/http.go"
+      ]
+    },
+    {
+      "name": "Decoder commands",
+      "type": "altro",
+      "declared_in": [
+        "backend/utils/convert/pickle_convert.go:61",
+        "backend/utils/convert/php_convert.go:49",
+        "backend/services/preferences_service.go:208"
+      ],
+      "used_by": [
+        "backend/utils/convert/common_nonwindows.go::runCommand",
+        "backend/utils/convert/common_windows.go::runCommand"
       ]
     },
     {
@@ -254,12 +284,12 @@
       "type": "servizio o API",
       "url": "https://analytics.tinycraft.cc",
       "declared_in": [
-        "frontend/src/utils/analytics.js:12",
-        "backend/api/auth.go:228"
+        "frontend/src/utils/analytics.js:12"
       ],
       "used_by": [
         "frontend/src/utils/analytics.js::loadModule",
-        "frontend/src/utils/analytics.js::trackEvent"
+        "frontend/src/utils/analytics.js::trackEvent",
+        "frontend/src/App.vue:107"
       ]
     },
     {
@@ -286,14 +316,51 @@
       "declared_in": [
         "frontend/src/components/dialogs/AboutDialog.vue:13",
         "frontend/src/components/sidebar/Ribbon.vue:112",
-        ".github/workflows/release-linux.yaml:172",
-        ".github/workflows/docker-publish.yml:15",
-        "docker-compose.yml:3"
+        ".github/workflows/release-macos.yaml:98",
+        ".github/workflows/release-linux.yaml:151"
       ],
       "used_by": [
         "frontend/src/components/dialogs/AboutDialog.vue:13",
+        "frontend/src/components/sidebar/Ribbon.vue:112",
         "frontend/src/components/sidebar/Ribbon.vue:139",
+        ".github/workflows/release-macos.yaml:98",
+        ".github/workflows/release-linux.yaml:151"
+      ]
+    },
+    {
+      "registry": "github",
+      "name": "GitHub Releases",
+      "type": "servizio o API",
+      "declared_in": [
         ".github/workflows/release-linux.yaml:172",
+        ".github/workflows/release-linux-webkit2-41.yaml:131",
+        ".github/workflows/release-macos.yaml:129",
+        ".github/workflows/release-windows.yaml:95",
+        ".github/workflows/release-windows.yaml:122",
+        ".github/workflows/release-linux.yaml:127",
+        ".github/workflows/release-linux.yaml:156"
+      ],
+      "used_by": [
+        ".github/workflows/release-linux.yaml:172",
+        ".github/workflows/release-linux-webkit2-41.yaml:131",
+        ".github/workflows/release-macos.yaml:129",
+        ".github/workflows/release-windows.yaml:95",
+        ".github/workflows/release-windows.yaml:122",
+        ".github/workflows/release-linux.yaml:127",
+        ".github/workflows/release-linux.yaml:156"
+      ]
+    },
+    {
+      "registry": "github",
+      "name": "GitHub Container Registry",
+      "type": "servizio o API",
+      "url": "https://ghcr.io",
+      "declared_in": [
+        ".github/workflows/docker-publish.yml:15",
+        ".github/workflows/docker-publish.yml:30",
+        "docker-compose.yml:3"
+      ],
+      "used_by": [
         ".github/workflows/docker-publish.yml:62",
         "docker-compose.yml:3"
       ]
@@ -322,17 +389,6 @@
       ],
       "used_by": [
         "Dockerfile:22"
-      ]
-    },
-    {
-      "name": "X (Twitter)",
-      "type": "servizio o API",
-      "url": "https://twitter.com/LykinHuang",
-      "declared_in": [
-        "frontend/src/components/sidebar/Ribbon.vue:134"
-      ],
-      "used_by": [
-        "frontend/src/components/sidebar/Ribbon.vue:134"
       ]
     }
   ],
@@ -412,13 +468,43 @@
         "module": "tinyrdm",
         "name": "export:stop:<path>",
         "direction": "frontend to backend",
-        "at": "backend/services/browser_service.go:2422"
+        "at": "backend/services/browser_service.go:2422",
+        "emitted_at": "frontend/src/stores/browser.js:1884"
       },
       {
         "module": "tinyrdm",
+        "name": "import:stop:<path>",
+        "direction": "frontend to backend",
+        "at": "backend/services/browser_service.go:2497",
+        "emitted_at": "frontend/src/stores/browser.js:1944"
+      },
+      {
+        "module": "tinyrdm",
+        "name": "delete:stop:<serial>",
+        "direction": "frontend to backend",
+        "at": "backend/services/browser_service.go:2275",
+        "emitted_at": "frontend/src/stores/browser.js:1751"
+      },
+      {
+        "module": "frontend",
+        "name": "exporting:<path>",
+        "direction": "backend to frontend",
+        "at": "frontend/src/stores/browser.js:1875",
+        "emitted_at": "backend/services/browser_service.go:2438"
+      },
+      {
+        "module": "frontend",
+        "name": "importing:<path>",
+        "direction": "backend to frontend",
+        "at": "frontend/src/stores/browser.js:1935",
+        "emitted_at": "backend/services/browser_service.go:2566"
+      },
+      {
+        "module": "frontend",
         "name": "rdm:unauthorized",
         "direction": "frontend window event",
-        "at": "frontend/src/utils/api.js:16"
+        "at": "frontend/src/App.vue:186",
+        "emitted_at": "frontend/src/utils/api.js:16"
       }
     ],
     "route": [
@@ -2817,16 +2903,16 @@
       "what": "resolves the master of a sentinel connection"
     },
     {
-      "caller": "backend/services/connection_service.go:339",
+      "caller": "backend/services/connection_service.go:343",
       "to": "redis",
       "method": "SENTINEL masters",
       "what": "lists the masters of a sentinel for the connection dialog"
     },
     {
-      "caller": "backend/services/connection_service.go:318",
+      "caller": "backend/services/connection_service.go:279",
       "to": "redis",
-      "method": "CLUSTER",
-      "what": "cluster client built from CLUSTER SLOTS"
+      "method": "CLUSTER SLOTS",
+      "what": "reads the slots of a cluster to build the cluster client"
     },
     {
       "caller": "backend/services/browser_service.go:160",
@@ -2877,10 +2963,364 @@
       "what": "flush of a database"
     },
     {
-      "caller": "backend/services/browser_service.go:2702",
+      "caller": "backend/services/browser_service.go:2710",
       "to": "redis",
       "method": "SLOWLOG GET",
       "what": "slow log"
+    },
+    {
+      "caller": "backend/services/browser_service.go:121",
+      "to": "redis",
+      "method": "CONFIG GET databases",
+      "what": "number of databases of an opened server"
+    },
+    {
+      "caller": "backend/services/browser_service.go:135",
+      "to": "redis",
+      "method": "DBSIZE",
+      "what": "key count of each cluster master"
+    },
+    {
+      "caller": "backend/services/browser_service.go:229",
+      "to": "redis",
+      "method": "INFO server",
+      "what": "version of an opened server"
+    },
+    {
+      "caller": "backend/services/browser_service.go:285",
+      "to": "redis",
+      "method": "CLIENT SETNAME",
+      "what": "names the connection after the saved connection"
+    },
+    {
+      "caller": "backend/services/browser_service.go:300",
+      "to": "redis",
+      "method": "PING",
+      "what": "check of a new client"
+    },
+    {
+      "caller": "backend/services/browser_service.go:383",
+      "to": "redis",
+      "method": "DBSIZE",
+      "what": "key count of the selected database"
+    },
+    {
+      "caller": "backend/services/browser_service.go:490",
+      "to": "redis",
+      "method": "SCAN TYPE",
+      "what": "key loading filtered by type"
+    },
+    {
+      "caller": "backend/services/browser_service.go:546",
+      "to": "redis",
+      "method": "EXISTS",
+      "what": "exact key search"
+    },
+    {
+      "caller": "backend/services/browser_service.go:688",
+      "to": "redis",
+      "method": "TYPE",
+      "what": "type of a key"
+    },
+    {
+      "caller": "backend/services/browser_service.go:725",
+      "to": "redis",
+      "method": "TTL",
+      "what": "expiry of the opened key"
+    },
+    {
+      "caller": "backend/services/browser_service.go:736",
+      "to": "redis",
+      "method": "MEMORY USAGE",
+      "what": "size of the opened key"
+    },
+    {
+      "caller": "backend/services/browser_service.go:758",
+      "to": "redis",
+      "method": "STRLEN",
+      "what": "length of a string"
+    },
+    {
+      "caller": "backend/services/browser_service.go:760",
+      "to": "redis",
+      "method": "LLEN",
+      "what": "length of a list"
+    },
+    {
+      "caller": "backend/services/browser_service.go:762",
+      "to": "redis",
+      "method": "HLEN",
+      "what": "number of fields of a hash"
+    },
+    {
+      "caller": "backend/services/browser_service.go:764",
+      "to": "redis",
+      "method": "SCARD",
+      "what": "number of members of a set"
+    },
+    {
+      "caller": "backend/services/browser_service.go:766",
+      "to": "redis",
+      "method": "ZCARD",
+      "what": "number of members of a sorted set"
+    },
+    {
+      "caller": "backend/services/browser_service.go:768",
+      "to": "redis",
+      "method": "XLEN",
+      "what": "number of entries of a stream"
+    },
+    {
+      "caller": "backend/services/browser_service.go:863",
+      "to": "redis",
+      "method": "GET",
+      "what": "string value read"
+    },
+    {
+      "caller": "backend/services/browser_service.go:877",
+      "to": "redis",
+      "method": "LRANGE",
+      "what": "list value read"
+    },
+    {
+      "caller": "backend/services/browser_service.go:965",
+      "to": "redis",
+      "method": "HSCAN",
+      "what": "hash value read"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1035",
+      "to": "redis",
+      "method": "SSCAN",
+      "what": "set value read"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1076",
+      "to": "redis",
+      "method": "ZSCAN",
+      "what": "sorted set read with a filter"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1105",
+      "to": "redis",
+      "method": "ZRANGE WITHSCORES",
+      "what": "sorted set read page by page"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1155",
+      "to": "redis",
+      "method": "XREVRANGE",
+      "what": "stream value read"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1222",
+      "to": "redis",
+      "method": "JSON.GET",
+      "what": "JSON value read"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1262",
+      "to": "redis",
+      "method": "PTTL",
+      "what": "expiry kept while a value is replaced"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1297",
+      "to": "redis",
+      "method": "LPUSH",
+      "what": "list written as a whole"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1311",
+      "to": "redis",
+      "method": "HSET",
+      "what": "hash written as a whole"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1326",
+      "to": "redis",
+      "method": "SADD",
+      "what": "set written as a whole"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1346",
+      "to": "redis",
+      "method": "ZADD",
+      "what": "sorted set written as a whole"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1358",
+      "to": "redis",
+      "method": "XADD",
+      "what": "stream written as a whole"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1369",
+      "to": "redis",
+      "method": "JSON.SET",
+      "what": "JSON value change"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1402",
+      "to": "redis",
+      "method": "HGET",
+      "what": "one hash field read"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1456",
+      "to": "redis",
+      "method": "HDEL",
+      "what": "hash field removal"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1461",
+      "to": "redis",
+      "method": "HSET",
+      "what": "hash field change"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1542",
+      "to": "redis",
+      "method": "HSETNX",
+      "what": "hash fields added without overwriting"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1603",
+      "to": "redis",
+      "method": "LPUSH",
+      "what": "list items added at the head"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1612",
+      "to": "redis",
+      "method": "RPUSH",
+      "what": "list items added at the tail"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1651",
+      "to": "redis",
+      "method": "LSET",
+      "what": "marks a list item to remove"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1657",
+      "to": "redis",
+      "method": "LREM",
+      "what": "removes the marked list item"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1673",
+      "to": "redis",
+      "method": "LSET",
+      "what": "list item change"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1714",
+      "to": "redis",
+      "method": "SREM",
+      "what": "set member removal"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1722",
+      "to": "redis",
+      "method": "SADD",
+      "what": "set member added"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1820",
+      "to": "redis",
+      "method": "ZREM",
+      "what": "sorted set member removal"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1834",
+      "to": "redis",
+      "method": "ZADD",
+      "what": "sorted set member change"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1924",
+      "to": "redis",
+      "method": "ZADD NX",
+      "what": "sorted set members added without overwriting"
+    },
+    {
+      "caller": "backend/services/browser_service.go:1977",
+      "to": "redis",
+      "method": "XADD",
+      "what": "stream entry added"
+    },
+    {
+      "caller": "backend/services/browser_service.go:2021",
+      "to": "redis",
+      "method": "XDEL",
+      "what": "stream entries removal"
+    },
+    {
+      "caller": "backend/services/browser_service.go:2047",
+      "to": "redis",
+      "method": "PERSIST",
+      "what": "expiry removed from a key"
+    },
+    {
+      "caller": "backend/services/browser_service.go:2053",
+      "to": "redis",
+      "method": "EXPIRE",
+      "what": "expiry set on a key"
+    },
+    {
+      "caller": "backend/services/browser_service.go:2105",
+      "to": "redis",
+      "method": "EXPIREAT",
+      "what": "expiry set on many keys"
+    },
+    {
+      "caller": "backend/services/browser_service.go:2163",
+      "to": "redis",
+      "method": "UNLINK",
+      "what": "deletion of the keys of a prefix"
+    },
+    {
+      "caller": "backend/services/browser_service.go:2219",
+      "to": "redis",
+      "method": "DEL",
+      "what": "deletion of one key"
+    },
+    {
+      "caller": "backend/services/browser_service.go:2359",
+      "to": "redis",
+      "method": "DEL",
+      "what": "deletion of the keys of a pattern, in pipelines"
+    },
+    {
+      "caller": "backend/services/browser_service.go:2449",
+      "to": "redis",
+      "method": "PTTL",
+      "what": "expiry written in the CSV export"
+    },
+    {
+      "caller": "backend/services/browser_service.go:2543",
+      "to": "redis",
+      "method": "RESTORE",
+      "what": "CSV import that keeps existing keys"
+    },
+    {
+      "caller": "backend/services/browser_service.go:2600",
+      "to": "redis",
+      "method": "FLUSHDB",
+      "what": "synchronous flush of a database"
+    },
+    {
+      "caller": "backend/services/browser_service.go:2648",
+      "to": "redis",
+      "method": "RENAMENX",
+      "what": "key rename"
+    },
+    {
+      "caller": "backend/services/browser_service.go:2785",
+      "to": "redis",
+      "method": "CLIENT LIST",
+      "what": "clients connected to the server"
     },
     {
       "caller": "backend/services/cli_service.go:51",
@@ -2913,10 +3353,34 @@
       "what": "SSH tunnel login"
     },
     {
-      "caller": "backend/services/connection_service.go:80",
+      "caller": "backend/services/connection_service.go:192",
       "to": "Network proxy",
       "method": "PROXY",
-      "what": "dialer through the proxy of a connection"
+      "what": "dials the SSH host through the proxy of the connection"
+    },
+    {
+      "caller": "backend/services/connection_service.go:212",
+      "to": "Network proxy",
+      "method": "PROXY",
+      "what": "dials the Redis server through the proxy of the connection"
+    },
+    {
+      "caller": "backend/utils/convert/pickle_convert.go:78",
+      "to": "Decoder commands",
+      "method": "EXEC",
+      "what": "starts python3 or python at start-up to check that pickle can be imported"
+    },
+    {
+      "caller": "backend/utils/convert/common_nonwindows.go:10",
+      "to": "Decoder commands",
+      "method": "EXEC",
+      "what": "runs the Python, PHP or user-defined program that encodes or decodes a value (Linux and macOS)"
+    },
+    {
+      "caller": "backend/utils/convert/common_windows.go:11",
+      "to": "Decoder commands",
+      "method": "EXEC",
+      "what": "the same on Windows"
     },
     {
       "caller": "backend/services/ga_service.go:84",
@@ -2960,11 +3424,6 @@
       "what": "opens the user guide"
     },
     {
-      "caller": "frontend/src/components/sidebar/Ribbon.vue:134",
-      "to": "X (Twitter)",
-      "what": "opens the author's profile"
-    },
-    {
       "caller": ".github/workflows/release-linux.yaml:172",
       "to": "GitHub Releases",
       "what": "uploads the deb and AppImage to the release"
@@ -3000,6 +3459,16 @@
       "what": "downloads linuxdeploy from its releases"
     },
     {
+      "caller": ".github/workflows/release-linux.yaml:151",
+      "to": "GitHub",
+      "what": "downloads linuxdeploy-plugin-gtk.sh from raw.githubusercontent.com"
+    },
+    {
+      "caller": ".github/workflows/release-linux.yaml:156",
+      "to": "GitHub Releases",
+      "what": "downloads the AppRun of AppImageKit from its releases"
+    },
+    {
       "caller": ".github/workflows/release-macos.yaml:98",
       "to": "GitHub",
       "what": "checks out create-dmg/create-dmg"
@@ -3020,7 +3489,8 @@
       ],
       "writes": [
         "backend/storage/connections.go:132",
-        "backend/services/connection_service.go:605"
+        "backend/services/connection_service.go:605",
+        "backend/services/connection_service_web.go:81"
       ],
       "reads": [
         "backend/storage/connections.go:52",
@@ -3043,7 +3513,7 @@
     },
     "file/device.txt": {
       "node_type": "filesystem",
-      "kind": "random device identifier for analytics",
+      "kind": "random device identifier for analytics; the web build creates it too and sends nothing",
       "declared_in": [
         "backend/services/ga_service.go:39"
       ],
@@ -3052,6 +3522,20 @@
       ],
       "reads": [
         "backend/services/ga_service.go:40"
+      ]
+    },
+    "folder/decoder": {
+      "node_type": "filesystem",
+      "kind": "helper scripts pickle_decoder.py and php_decoder.php, written at start-up when Python or PHP is installed",
+      "declared_in": [
+        "backend/utils/convert/common.go:12"
+      ],
+      "writes": [
+        "backend/utils/convert/common.go:14"
+      ],
+      "reads": [
+        "backend/utils/convert/pickle_convert.go:85",
+        "backend/utils/convert/php_convert.go:62"
       ]
     },
     "memory/cmdHistory": {
@@ -3068,9 +3552,22 @@
         "backend/services/browser_service.go:2663"
       ]
     },
+    "memory/login-attempts": {
+      "node_type": "entità",
+      "kind": "login attempts of each client address, kept in memory for the rate limit of the web build",
+      "declared_in": [
+        "backend/api/auth.go:33"
+      ],
+      "writes": [
+        "backend/api/auth.go:95"
+      ],
+      "reads": [
+        "backend/api/auth.go:82"
+      ]
+    },
     "files/user-chosen": {
       "node_type": "filesystem",
-      "kind": "files chosen in a native dialog (desktop) or the temporary folder (web)",
+      "kind": "files chosen in a native dialog (desktop); in the web build the temporary upload of an import, or a server path typed by hand for a key export",
       "declared_in": [
         "backend/services/system_service.go:81",
         "backend/services/system_service.go:108"
@@ -3180,6 +3677,9 @@
       ],
       "reads": [
         "frontend/src/AppContent.vue:47"
+      ],
+      "writes": [
+        "frontend/src/stores/browser.js:403"
       ]
     },
     "pinia/dialog": {
@@ -3287,6 +3787,60 @@
       "note": "read by golang.org/x/net/proxy.FromEnvironment when a connection uses the system proxy"
     },
     {
+      "key": "HTTPS_PROXY / NO_PROXY",
+      "declared_in": [
+        "backend/services/preferences_service.go:243",
+        "backend/services/ga_service.go:84"
+      ],
+      "reads": [
+        "backend/services/preferences_service.go:243",
+        "backend/services/ga_service.go:84"
+      ],
+      "note": "read by Go's default HTTP client for the update check and the startup report"
+    },
+    {
+      "key": "SSH_AUTH_SOCK",
+      "declared_in": [
+        "backend/services/connection_service.go:112"
+      ],
+      "reads": [
+        "backend/services/connection_service.go:112"
+      ],
+      "note": "read by the ssh-agent package when an SSH tunnel uses the keys of the agent"
+    },
+    {
+      "key": "NODE_OPTIONS",
+      "declared_in": [
+        "Dockerfile:10"
+      ],
+      "value": "--max-old-space-size=4096",
+      "note": "read by Node during the Vite build of the image"
+    },
+    {
+      "key": "GOPROXY",
+      "declared_in": [
+        "Dockerfile:21"
+      ],
+      "value": "https://goproxy.cn,https://goproxy.io,direct",
+      "note": "read by the go command during the image build"
+    },
+    {
+      "key": "APP_VERSION",
+      "declared_in": [
+        "Dockerfile:27",
+        ".github/workflows/docker-publish.yml:72"
+      ],
+      "value": "1.0.0",
+      "note": "build argument of the image, written into main.version; the value is the default of the Dockerfile"
+    },
+    {
+      "key": "LANG",
+      "declared_in": [
+        "backend/services/preferences_service.go:271"
+      ],
+      "note": "set by the app itself (zh_CN.UTF-8 for Chinese, removed otherwise), never read from the environment"
+    },
+    {
       "key": "main.version",
       "declared_in": [
         "main.go:30",
@@ -3333,12 +3887,16 @@
       "class": "build_variant"
     },
     {
-      "what": "readers and writers of the Pinia stores are not enumerated: one write and one read each are cited",
+      "what": "readers and writers of the five Pinia stores are not enumerated: one write and one read each are cited, because nearly every component of frontend/src reads them",
       "class": "not_enumerated"
     },
     {
-      "what": "only one Redis command per service function is cited; the hash, list, set, sorted set and stream editing functions issue further commands that are not listed",
+      "what": "Redis commands are listed once per command and purpose of a service function; the repeated call lines are left out (cluster and single-server branches, the EXPIRE calls that restore an expiry after a write, paged variants of the same read)",
       "class": "not_enumerated"
+    },
+    {
+      "what": "actions of the web build that the source shows cannot end: the Monitor log export calls os.Create with an empty path because SaveFileDialog of backend/services/platform_web.go:92 returns an empty string, and the CSV export and import call the undefined result of EventsOn (frontend/src/utils/wails_runtime.js:13) after the answer; the effect on the screen needs a run",
+      "class": "not_observed"
     }
   ]
 }
