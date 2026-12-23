@@ -6207,6 +6207,16 @@
       "reads": [
         ".github/workflows/component-build-images.yml:233"
       ]
+    },
+    {
+      "key": "GITHUB_WORKSPACE_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/checks.yml:157"
+      ],
+      "reads": [
+        ".github/workflows/checks.yml:163"
+      ]
     }
   ],
   "gaps": [
