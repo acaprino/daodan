@@ -183,8 +183,7 @@
         "libtool",
         "pkg-config",
         "win32-api",
-        "zlib",
-        "bzip2-optional"
+        "zlib"
       ],
       "targets": [
         "miniunz",
@@ -201,10 +200,10 @@
         "declared_in": "contrib/minizip/Makefile:18",
         "runner": "make"
       },
-      "runnable": false,
-      "description": "Contributed zip and unzip library on top of zlib (libminizip), with the minizip and miniunz demo programs.",
+      "runnable": true,
+      "description": "Contributed ZIP and ZIP64 archive programs, minizip and miniunz, with the C library they use (libminizip).",
       "category": "module",
-      "kind": "library",
+      "kind": "cli",
       "surfaces": []
     },
     {
@@ -331,10 +330,10 @@
         "command": "make",
         "declared_in": "contrib/untgz/Makefile:4"
       },
-      "runnable": false,
-      "description": "Contributed sample program that lists and extracts gzip'd tar files using zlib.",
-      "category": "support",
-      "kind": "example",
+      "runnable": true,
+      "description": "Contributed command-line program that lists and extracts gzip'd tar files using zlib.",
+      "category": "module",
+      "kind": "cli",
       "surfaces": []
     },
     {
@@ -465,7 +464,43 @@
         "contrib/vstudio/vc10/zlibvc.sln",
         "contrib/vstudio/vc11/zlibvc.sln",
         "contrib/vstudio/vc12/zlibvc.sln",
-        "contrib/vstudio/vc14/zlibvc.sln"
+        "contrib/vstudio/vc14/zlibvc.sln",
+        "contrib/vstudio/vc9/miniunz.vcproj",
+        "contrib/vstudio/vc9/minizip.vcproj",
+        "contrib/vstudio/vc9/testzlib.vcproj",
+        "contrib/vstudio/vc9/testzlibdll.vcproj",
+        "contrib/vstudio/vc9/zlibstat.vcproj",
+        "contrib/vstudio/vc9/zlibvc.vcproj",
+        "contrib/vstudio/vc10/miniunz.vcxproj",
+        "contrib/vstudio/vc10/minizip.vcxproj",
+        "contrib/vstudio/vc10/testzlib.vcxproj",
+        "contrib/vstudio/vc10/testzlibdll.vcxproj",
+        "contrib/vstudio/vc10/zlibstat.vcxproj",
+        "contrib/vstudio/vc10/zlibvc.vcxproj",
+        "contrib/vstudio/vc11/miniunz.vcxproj",
+        "contrib/vstudio/vc11/minizip.vcxproj",
+        "contrib/vstudio/vc11/testzlib.vcxproj",
+        "contrib/vstudio/vc11/testzlibdll.vcxproj",
+        "contrib/vstudio/vc11/zlibstat.vcxproj",
+        "contrib/vstudio/vc11/zlibvc.vcxproj",
+        "contrib/vstudio/vc12/miniunz.vcxproj",
+        "contrib/vstudio/vc12/minizip.vcxproj",
+        "contrib/vstudio/vc12/testzlib.vcxproj",
+        "contrib/vstudio/vc12/testzlibdll.vcxproj",
+        "contrib/vstudio/vc12/zlibstat.vcxproj",
+        "contrib/vstudio/vc12/zlibvc.vcxproj",
+        "contrib/vstudio/vc14/miniunz.vcxproj",
+        "contrib/vstudio/vc14/minizip.vcxproj",
+        "contrib/vstudio/vc14/testzlib.vcxproj",
+        "contrib/vstudio/vc14/testzlibdll.vcxproj",
+        "contrib/vstudio/vc14/zlibstat.vcxproj",
+        "contrib/vstudio/vc14/zlibvc.vcxproj",
+        "contrib/vstudio/vc17/miniunz.vcxproj",
+        "contrib/vstudio/vc17/minizip.vcxproj",
+        "contrib/vstudio/vc17/testzlib.vcxproj",
+        "contrib/vstudio/vc17/testzlibdll.vcxproj",
+        "contrib/vstudio/vc17/zlibstat.vcxproj",
+        "contrib/vstudio/vc17/zlibvc.vcxproj"
       ],
       "lockfile": null,
       "languages": [
@@ -522,7 +557,7 @@
     {
       "from": "DotZLib",
       "to": "zlib",
-      "kind": "ipc",
+      "kind": "dependency",
       "declared_in": "contrib/dotzlib/DotZLib/Deflater.cs:21",
       "note": "P/Invoke bindings against ZLIB1.dll across Deflater.cs, Inflater.cs, GZipStream.cs, ChecksumImpl.cs, and DotZLib.cs",
       "via": "ffi"
@@ -566,6 +601,14 @@
       "declared_in": "contrib/nuget/nuget.csproj:34",
       "note": "Packages prebuilt Linux libz.so and macOS libz.dylib binaries into madler.zlib.redist",
       "via": "packages"
+    },
+    {
+      "from": "zlib",
+      "to": "minizip",
+      "kind": "tests",
+      "declared_in": "Makefile.in:363",
+      "note": "Root target minizip-test builds libz.a, then runs make test in contrib/minizip",
+      "via": "make"
     }
   ],
   "externals": [
@@ -1041,6 +1084,294 @@
         "what": "maps zlib status code to human-readable message"
       },
       {
+        "module": "zlib",
+        "symbol": "deflate.c::deflateGetDictionary",
+        "at": "deflate.c:616",
+        "what": "returns the sliding window dictionary of a deflate stream"
+      },
+      {
+        "module": "zlib",
+        "symbol": "deflate.c::deflateCopy",
+        "at": "deflate.c:1282",
+        "what": "duplicates a deflate stream with its state"
+      },
+      {
+        "module": "zlib",
+        "symbol": "deflate.c::deflateTune",
+        "at": "deflate.c:797",
+        "what": "sets the internal match search parameters of deflate"
+      },
+      {
+        "module": "zlib",
+        "symbol": "deflate.c::deflateBound",
+        "at": "deflate.c:834",
+        "what": "upper bound on deflate output size for a given stream"
+      },
+      {
+        "module": "zlib",
+        "symbol": "deflate.c::deflatePending",
+        "at": "deflate.c:713",
+        "what": "returns the bytes and bits generated but not yet output"
+      },
+      {
+        "module": "zlib",
+        "symbol": "deflate.c::deflatePrime",
+        "at": "deflate.c:723",
+        "what": "inserts bits in the deflate output stream"
+      },
+      {
+        "module": "zlib",
+        "symbol": "inflate.c::inflateGetDictionary",
+        "at": "inflate.c:1278",
+        "what": "returns the sliding window dictionary of an inflate stream"
+      },
+      {
+        "module": "zlib",
+        "symbol": "inflate.c::inflateCopy",
+        "at": "inflate.c:1439",
+        "what": "duplicates an inflate stream with its state"
+      },
+      {
+        "module": "zlib",
+        "symbol": "inflate.c::inflateReset2",
+        "at": "inflate.c:141",
+        "what": "resets inflate state and changes the wrapper and window size"
+      },
+      {
+        "module": "zlib",
+        "symbol": "inflate.c::inflatePrime",
+        "at": "inflate.c:223",
+        "what": "inserts bits in the inflate input stream"
+      },
+      {
+        "module": "zlib",
+        "symbol": "inflate.c::inflateMark",
+        "at": "inflate.c:1510",
+        "what": "returns the decoder position used to build random access points"
+      },
+      {
+        "module": "zlib",
+        "symbol": "inflate.c::inflateGetHeader",
+        "at": "inflate.c:1330",
+        "what": "asks inflate to store the gzip header it reads"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzwrite.c::gzsetparams",
+        "at": "gzwrite.c:557",
+        "what": "changes compression level and strategy of a gzFile"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzwrite.c::gzputs",
+        "at": "gzwrite.c:332",
+        "what": "compresses and writes a string to a gzFile"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzwrite.c::gzputc",
+        "at": "gzwrite.c:287",
+        "what": "compresses and writes one byte to a gzFile"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzread.c::gzgetc",
+        "at": "gzread.c:408",
+        "what": "reads one decompressed byte from a gzFile"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzread.c::gzungetc",
+        "at": "gzread.c:438",
+        "what": "pushes one byte back to a gzFile being read"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzwrite.c::gzflush",
+        "at": "gzwrite.c:528",
+        "what": "flushes pending output of a gzFile"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzlib.c::gzseek",
+        "at": "gzlib.c:412",
+        "what": "moves to an uncompressed offset in a gzFile"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzlib.c::gzrewind",
+        "at": "gzlib.c:318",
+        "what": "restarts reading a gzFile from the beginning"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzlib.c::gztell",
+        "at": "gzlib.c:435",
+        "what": "returns the uncompressed position in a gzFile"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzlib.c::gzoffset",
+        "at": "gzlib.c:464",
+        "what": "returns the compressed position in the file of a gzFile"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzlib.c::gzeof",
+        "at": "gzlib.c:472",
+        "what": "tells whether a read passed the end of a gzFile"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzread.c::gzdirect",
+        "at": "gzread.c:559",
+        "what": "tells whether a gzFile is copied without compression"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzread.c::gzclose_r",
+        "at": "gzread.c:577",
+        "what": "closes a gzFile opened for reading"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzwrite.c::gzclose_w",
+        "at": "gzwrite.c:595",
+        "what": "finishes and closes a gzFile opened for writing"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzlib.c::gzerror",
+        "at": "gzlib.c:487",
+        "what": "returns the last error message and code of a gzFile"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzlib.c::gzclearerr",
+        "at": "gzlib.c:505",
+        "what": "clears the error and end-of-file state of a gzFile"
+      },
+      {
+        "module": "zlib",
+        "symbol": "adler32.c::adler32_z",
+        "at": "adler32.c:61",
+        "what": "computes Adler-32 with a size_t length"
+      },
+      {
+        "module": "zlib",
+        "symbol": "crc32.c::crc32_z",
+        "at": "crc32.c:694",
+        "what": "computes CRC-32 with a size_t length"
+      },
+      {
+        "module": "zlib",
+        "symbol": "crc32.c::crc32_combine_gen",
+        "at": "crc32.c:1042",
+        "what": "builds the operator that combines CRC-32 values for a given length"
+      },
+      {
+        "module": "zlib",
+        "symbol": "crc32.c::crc32_combine_op",
+        "at": "crc32.c:1047",
+        "what": "combines two CRC-32 values with a prepared operator"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzread.c::gzgetc_",
+        "at": "gzread.c:433",
+        "what": "function behind the gzgetc macro, kept for binary compatibility"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzlib.c::gzseek64",
+        "at": "gzlib.c:339",
+        "what": "64-bit-offset variant of gzseek"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzlib.c::gztell64",
+        "at": "gzlib.c:420",
+        "what": "64-bit-offset variant of gztell"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzlib.c::gzoffset64",
+        "at": "gzlib.c:443",
+        "what": "64-bit-offset variant of gzoffset"
+      },
+      {
+        "module": "zlib",
+        "symbol": "adler32.c::adler32_combine64",
+        "at": "adler32.c:162",
+        "what": "64-bit-length variant of adler32_combine"
+      },
+      {
+        "module": "zlib",
+        "symbol": "crc32.c::crc32_combine64",
+        "at": "crc32.c:1021",
+        "what": "64-bit-length variant of crc32_combine"
+      },
+      {
+        "module": "zlib",
+        "symbol": "crc32.c::crc32_combine_gen64",
+        "at": "crc32.c:1034",
+        "what": "64-bit-length variant of crc32_combine_gen"
+      },
+      {
+        "module": "zlib",
+        "symbol": "inflate.c::inflateSyncPoint",
+        "at": "inflate.c:1431",
+        "what": "undocumented: tells whether inflate stopped at a full flush point"
+      },
+      {
+        "module": "zlib",
+        "symbol": "crc32.c::get_crc_table",
+        "at": "crc32.c:549",
+        "what": "returns the CRC-32 table"
+      },
+      {
+        "module": "zlib",
+        "symbol": "inflate.c::inflateUndermine",
+        "at": "inflate.c:1483",
+        "what": "undocumented: allows invalid distances when compiled in"
+      },
+      {
+        "module": "zlib",
+        "symbol": "inflate.c::inflateValidate",
+        "at": "inflate.c:1498",
+        "what": "undocumented: turns check value verification on or off"
+      },
+      {
+        "module": "zlib",
+        "symbol": "inflate.c::inflateCodesUsed",
+        "at": "inflate.c:1521",
+        "what": "undocumented: returns the number of table codes used"
+      },
+      {
+        "module": "zlib",
+        "symbol": "inflate.c::inflateResetKeep",
+        "at": "inflate.c:106",
+        "what": "undocumented: resets inflate state and keeps the window"
+      },
+      {
+        "module": "zlib",
+        "symbol": "deflate.c::deflateResetKeep",
+        "at": "deflate.c:635",
+        "what": "undocumented: resets deflate state and keeps the window"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzlib.c::gzopen_w",
+        "at": "gzlib.c:288",
+        "what": "Windows only: opens a gzip file with a wide character path"
+      },
+      {
+        "module": "zlib",
+        "symbol": "gzwrite.c::gzvprintf",
+        "at": "gzwrite.c:359",
+        "what": "formatted write to a gzFile with a va_list"
+      },
+      {
         "module": "minizip",
         "symbol": "contrib/minizip/zip.c::zipOpen2_64",
         "at": "contrib/minizip/zip.c:897",
@@ -1089,6 +1420,12 @@
         "what": "closes ZIP archive opened for reading"
       },
       {
+        "module": "minizip",
+        "symbol": "contrib/minizip/mztools.c::unzRepair",
+        "at": "contrib/minizip/mztools.c:30",
+        "what": "rebuilds the central directory of a damaged ZIP archive in a new file"
+      },
+      {
         "module": "blast",
         "symbol": "contrib/blast/blast.c::blast",
         "at": "contrib/blast/blast.c:383",
@@ -1117,6 +1454,18 @@
         "symbol": "examples/gzlog.c::gzlog_write",
         "at": "examples/gzlog.c:997",
         "what": "appends an entry to a crash-safe gzip log"
+      },
+      {
+        "module": null,
+        "symbol": "examples/gzlog.c::gzlog_compress",
+        "at": "examples/gzlog.c:910",
+        "what": "compresses the entries stored uncompressed at the end of a gzip log"
+      },
+      {
+        "module": null,
+        "symbol": "examples/gzlog.c::gzlog_close",
+        "at": "examples/gzlog.c:1044",
+        "what": "closes a gzip log and releases its lock"
       },
       {
         "module": null,
@@ -1306,7 +1655,9 @@
         "contrib/iostream3/zfstream.cc::gzfilebuf::open",
         "examples/gzappend.c::main",
         "examples/gzlog.c::gzlog_write",
-        "examples/gun.c::gunzip"
+        "examples/gun.c::gunzip",
+        "contrib/iostream/zfstream.cpp::gzfilebuf::open",
+        "contrib/iostream2/zstream.h::ozstream"
       ],
       "reads": [
         "gzread.c::gz_load",
@@ -1320,7 +1671,9 @@
         "examples/gzappend.c::gzscan",
         "examples/gzjoin.c::gzcopy",
         "examples/gzlog.c::log_open",
-        "examples/zran.c::main"
+        "examples/zran.c::main",
+        "contrib/iostream/zfstream.cpp::gzfilebuf::open",
+        "contrib/iostream2/zstream.h::izstream"
       ]
     },
     "files/zip": {
@@ -1335,13 +1688,15 @@
         "contrib/minizip/zip.c::zipWriteInFileInZip",
         "contrib/minizip/zip.c::zipClose",
         "contrib/minizip/ioapi.c::fopen64_file_func",
-        "contrib/minizip/iowin32.c::win32_open64_file_funcA"
+        "contrib/minizip/iowin32.c::win32_open64_file_funcA",
+        "contrib/minizip/mztools.c::unzRepair"
       ],
       "reads": [
         "contrib/minizip/unzip.c::unzOpenInternal",
         "contrib/minizip/unzip.c::unzReadCurrentFile",
         "contrib/minizip/ioapi.c::fopen64_file_func",
-        "contrib/minizip/iowin32.c::win32_open64_file_funcA"
+        "contrib/minizip/iowin32.c::win32_open64_file_funcA",
+        "contrib/minizip/mztools.c::unzRepair"
       ]
     },
     "files/plain": {
@@ -1362,7 +1717,8 @@
         "test/minigzip.c::file_compress",
         "contrib/minizip/minizip.c::main",
         "contrib/puff/pufftest.c::load",
-        "contrib/testzlib/testzlib.c::ReadFileMemory"
+        "contrib/testzlib/testzlib.c::ReadFileMemory",
+        "examples/gzappend.c::gztack"
       ]
     },
     "files/generated_build": {
@@ -1386,6 +1742,27 @@
         "zlib.h:34",
         "crc32.c:145"
       ]
+    },
+    "files/installed": {
+      "node_type": "filesystem",
+      "kind": "Install folders under the prefix that receive the libraries, headers, zlib.3 man page and zlib.pc",
+      "declared_in": [
+        "Makefile.in:302",
+        "Makefile.in:332",
+        "CMakeLists.txt:182"
+      ],
+      "writes": [
+        "Makefile.in:309",
+        "Makefile.in:314",
+        "Makefile.in:324",
+        "Makefile.in:327",
+        "Makefile.in:335",
+        "CMakeLists.txt:182",
+        "CMakeLists.txt:188",
+        "CMakeLists.txt:191",
+        "CMakeLists.txt:194"
+      ],
+      "reads": []
     }
   },
   "config": [
@@ -1760,7 +2137,7 @@
       "reads": [
         "zconf.h.in:243",
         "deflate.c:394",
-        "inflate.c:190",
+        "inflate.c:189",
         "test/example.c:37",
         "test/minigzip.c:145"
       ]
@@ -1863,6 +2240,540 @@
       "reads": [
         "contrib/dotzlib/DotZLib/UnitTests.cs:14"
       ]
+    },
+    {
+      "key": "INSTALL_BIN_DIR",
+      "kind": "CMake cache variable: install folder of the DLLs",
+      "declared_in": [
+        "CMakeLists.txt:10"
+      ],
+      "reads": [
+        "CMakeLists.txt:183"
+      ]
+    },
+    {
+      "key": "INSTALL_LIB_DIR",
+      "kind": "CMake cache variable: install folder of the libraries",
+      "declared_in": [
+        "CMakeLists.txt:11"
+      ],
+      "reads": [
+        "CMakeLists.txt:184"
+      ]
+    },
+    {
+      "key": "INSTALL_INC_DIR",
+      "kind": "CMake cache variable: install folder of the headers",
+      "declared_in": [
+        "CMakeLists.txt:12"
+      ],
+      "reads": [
+        "CMakeLists.txt:188"
+      ]
+    },
+    {
+      "key": "INSTALL_MAN_DIR",
+      "kind": "CMake cache variable: install folder of the man page",
+      "declared_in": [
+        "CMakeLists.txt:13"
+      ],
+      "reads": [
+        "CMakeLists.txt:191"
+      ]
+    },
+    {
+      "key": "INSTALL_PKGCONFIG_DIR",
+      "kind": "CMake cache variable: install folder of zlib.pc",
+      "declared_in": [
+        "CMakeLists.txt:14"
+      ],
+      "reads": [
+        "CMakeLists.txt:194"
+      ]
+    },
+    {
+      "key": "SKIP_INSTALL_ALL",
+      "kind": "CMake variable that skips install rules",
+      "declared_in": [
+        "CMakeLists.txt:181"
+      ],
+      "reads": [
+        "CMakeLists.txt:181",
+        "CMakeLists.txt:187",
+        "CMakeLists.txt:190",
+        "CMakeLists.txt:193"
+      ]
+    },
+    {
+      "key": "SKIP_INSTALL_LIBRARIES",
+      "kind": "CMake variable that skips install rules",
+      "declared_in": [
+        "CMakeLists.txt:181"
+      ],
+      "reads": [
+        "CMakeLists.txt:181"
+      ]
+    },
+    {
+      "key": "SKIP_INSTALL_HEADERS",
+      "kind": "CMake variable that skips install rules",
+      "declared_in": [
+        "CMakeLists.txt:187"
+      ],
+      "reads": [
+        "CMakeLists.txt:187"
+      ]
+    },
+    {
+      "key": "SKIP_INSTALL_FILES",
+      "kind": "CMake variable that skips install rules",
+      "declared_in": [
+        "CMakeLists.txt:190"
+      ],
+      "reads": [
+        "CMakeLists.txt:190",
+        "CMakeLists.txt:193"
+      ]
+    },
+    {
+      "key": "NO_GZIP",
+      "kind": "compile-time macro removing gzip header and trailer support from deflate and inflate",
+      "declared_in": [
+        "deflate.h:22"
+      ],
+      "reads": [
+        "deflate.h:22",
+        "inflate.h:15",
+        "zutil.c:79"
+      ]
+    },
+    {
+      "key": "FASTEST",
+      "kind": "compile-time macro keeping only the fastest deflate strategy",
+      "declared_in": [
+        "deflate.c:75"
+      ],
+      "reads": [
+        "deflate.c:75",
+        "deflate.c:408"
+      ]
+    },
+    {
+      "key": "DYNAMIC_CRC_TABLE",
+      "kind": "compile-time macro building the CRC tables at run time instead of including crc32.h",
+      "declared_in": [
+        "crc32.c:134"
+      ],
+      "reads": [
+        "crc32.c:134",
+        "crc32.c:550"
+      ]
+    },
+    {
+      "key": "MAKECRCH",
+      "kind": "compile-time macro turning crc32.c into the generator of crc32.h",
+      "declared_in": [
+        "crc32.c:23"
+      ],
+      "reads": [
+        "crc32.c:23",
+        "crc32.c:336",
+        "crc32.c:471"
+      ]
+    },
+    {
+      "key": "BUILDFIXED",
+      "kind": "compile-time macro building the fixed inflate tables at run time",
+      "declared_in": [
+        "infback.c:77"
+      ],
+      "reads": [
+        "infback.c:77",
+        "inflate.c:253",
+        "zutil.c:70"
+      ]
+    },
+    {
+      "key": "MAKEFIXED",
+      "kind": "compile-time macro adding the generator of inffixed.h to inflate.c",
+      "declared_in": [
+        "inflate.c:88"
+      ],
+      "reads": [
+        "inflate.c:88",
+        "inflate.c:293"
+      ]
+    },
+    {
+      "key": "GEN_TREES_H",
+      "kind": "compile-time macro making trees.c write trees.h",
+      "declared_in": [
+        "trees.c:233"
+      ],
+      "reads": [
+        "trees.c:233",
+        "trees.c:378"
+      ]
+    },
+    {
+      "key": "LIT_MEM",
+      "kind": "compile-time macro using separate buffers for literals and distances in deflate",
+      "declared_in": [
+        "deflate.h:224"
+      ],
+      "reads": [
+        "deflate.h:224",
+        "deflate.c:506",
+        "trees.c:907"
+      ]
+    },
+    {
+      "key": "NOCRYPT",
+      "kind": "compile-time macro removing ZIP password encryption from MiniZip",
+      "declared_in": [
+        "contrib/minizip/zip.c:154"
+      ],
+      "reads": [
+        "contrib/minizip/zip.c:154",
+        "contrib/minizip/zip.c:1332"
+      ]
+    },
+    {
+      "key": "NOUNCRYPT",
+      "kind": "compile-time macro removing ZIP password decryption from MiniZip",
+      "declared_in": [
+        "contrib/minizip/unzip.c:71"
+      ],
+      "reads": [
+        "contrib/minizip/unzip.c:71",
+        "contrib/minizip/unzip.c:1487"
+      ]
+    },
+    {
+      "key": "MAX_WBITS",
+      "kind": "compile-time macro lowering the largest LZ77 window, 15 by default",
+      "declared_in": [
+        "zconf.h.in:276",
+        "Makefile.in:18"
+      ],
+      "reads": [
+        "deflate.c:373",
+        "gzwrite.c:37"
+      ]
+    },
+    {
+      "key": "MAX_MEM_LEVEL",
+      "kind": "compile-time macro lowering the largest memLevel of deflate, 9 by default",
+      "declared_in": [
+        "zconf.h.in:263",
+        "Makefile.in:18"
+      ],
+      "reads": [
+        "deflate.c:426",
+        "gzguts.h:147"
+      ]
+    },
+    {
+      "key": "DEF_WBITS",
+      "kind": "compile-time macro for the default window of inflateInit, MAX_WBITS when unset",
+      "declared_in": [
+        "zutil.h:67"
+      ],
+      "reads": [
+        "inflate.c:220"
+      ]
+    },
+    {
+      "key": "TOO_FAR",
+      "kind": "compile-time macro for the distance over which deflate drops matches of length 3, 4096 by default",
+      "declared_in": [
+        "deflate.c:88"
+      ],
+      "reads": [
+        "deflate.c:1954"
+      ]
+    },
+    {
+      "key": "_LARGEFILE64_SOURCE",
+      "kind": "compile-time macro that configure and CMake set when off64_t exists, for the 64-bit file functions",
+      "declared_in": [
+        "CMakeLists.txt:44",
+        "configure:526"
+      ],
+      "reads": [
+        "gzguts.h:6",
+        "gzlib.c:11"
+      ]
+    },
+    {
+      "key": "Z_HAVE_UNISTD_H",
+      "kind": "compile-time macro that CMake writes in zconf.h when unistd.h exists",
+      "declared_in": [
+        "CMakeLists.txt:59",
+        "zconf.h.cmakein:11"
+      ],
+      "reads": [
+        "zconf.h.in:483",
+        "test/minigzip.c:60"
+      ]
+    },
+    {
+      "key": "NO_SIZE_T",
+      "kind": "compile-time macro that configure sets to a pointer-size integer type when size_t is missing",
+      "declared_in": [
+        "configure:511"
+      ],
+      "reads": [
+        "zconf.h.in:251"
+      ]
+    },
+    {
+      "key": "NO_STRERROR",
+      "kind": "compile-time macro that configure sets when strerror() is missing",
+      "declared_in": [
+        "configure:562"
+      ],
+      "reads": [
+        "gzguts.h:130"
+      ]
+    },
+    {
+      "key": "NO_vsnprintf",
+      "kind": "compile-time macro that configure sets when vsnprintf() is missing",
+      "declared_in": [
+        "configure:700"
+      ],
+      "reads": [
+        "gzguts.h:85",
+        "gzlib.c:203"
+      ]
+    },
+    {
+      "key": "NO_FSEEKO",
+      "kind": "compile-time macro that configure and CMake set when fseeko() is missing; no source file tests it",
+      "declared_in": [
+        "CMakeLists.txt:53",
+        "configure:545"
+      ],
+      "reads": []
+    },
+    {
+      "key": "HAVE_HIDDEN",
+      "kind": "compile-time macro that configure sets when the compiler can hide internal symbols",
+      "declared_in": [
+        "configure:830"
+      ],
+      "reads": [
+        "gzguts.h:14",
+        "zutil.h:16"
+      ]
+    },
+    {
+      "key": "NO_DIVIDE",
+      "kind": "compile-time macro for processors without hardware division in Adler-32",
+      "declared_in": [
+        "adler32.c:22"
+      ],
+      "reads": [
+        "adler32.c:22"
+      ]
+    },
+    {
+      "key": "PKZIP_BUG_WORKAROUND",
+      "kind": "compile-time macro making inflate accept more codes than the format allows",
+      "declared_in": [
+        "inflate.c:906"
+      ],
+      "reads": [
+        "inflate.c:906",
+        "infback.c:354",
+        "zutil.c:82"
+      ]
+    },
+    {
+      "key": "INFLATE_STRICT",
+      "kind": "compile-time macro making inflate check distances against the window of the zlib header",
+      "declared_in": [
+        "inflate.c:1122"
+      ],
+      "reads": [
+        "inflate.c:1122",
+        "inffast.c:57"
+      ]
+    },
+    {
+      "key": "INFLATE_ALLOW_INVALID_DISTANCE_TOOFAR_ARRR",
+      "kind": "compile-time macro letting inflate and puff write zeros for distances that are too far back",
+      "declared_in": [
+        "inflate.c:1143"
+      ],
+      "reads": [
+        "inflate.c:1143",
+        "inffast.c:176",
+        "contrib/puff/puff.c:484"
+      ]
+    },
+    {
+      "key": "USE_MMAP",
+      "kind": "compile-time macro making minigzip read its input with mmap()",
+      "declared_in": [
+        "test/minigzip.c:26"
+      ],
+      "reads": [
+        "test/minigzip.c:303",
+        "test/minigzip.c:346"
+      ]
+    },
+    {
+      "key": "USE_FILE32API",
+      "kind": "compile-time macro making MiniZip use the 32-bit stdio functions",
+      "declared_in": [
+        "contrib/minizip/ioapi.h:48"
+      ],
+      "reads": [
+        "contrib/minizip/ioapi.h:48"
+      ]
+    },
+    {
+      "key": "CPP",
+      "kind": "build environment variable",
+      "declared_in": [
+        "Makefile.in:27"
+      ],
+      "reads": [
+        "configure:877"
+      ]
+    },
+    {
+      "key": "LOC",
+      "kind": "extra compiler flags for the Windows makefiles",
+      "declared_in": [
+        "win32/Makefile.msc:13"
+      ],
+      "reads": [
+        "win32/Makefile.msc:25",
+        "win32/Makefile.gcc:41",
+        "win32/Makefile.gcc:44",
+        "win32/Makefile.gcc:47"
+      ]
+    },
+    {
+      "key": "PREFIX",
+      "kind": "prefix of the cross tools in the MinGW makefile",
+      "declared_in": [
+        "win32/Makefile.gcc:39"
+      ],
+      "reads": [
+        "win32/Makefile.gcc:40",
+        "win32/Makefile.gcc:49",
+        "win32/Makefile.gcc:52",
+        "win32/Makefile.gcc:55"
+      ]
+    },
+    {
+      "key": "EXE",
+      "kind": "suffix of the programs that configure writes in the Makefile",
+      "declared_in": [
+        "configure:240",
+        "Makefile.in:42"
+      ],
+      "reads": [
+        "configure:887",
+        "Makefile.in:74"
+      ]
+    },
+    {
+      "key": "uname",
+      "kind": "build environment variable",
+      "declared_in": [
+        "configure:227"
+      ],
+      "reads": [
+        "configure:226",
+        "configure:284"
+      ]
+    },
+    {
+      "key": "SHAREDLIB",
+      "kind": "build environment variable",
+      "declared_in": [
+        "configure:375"
+      ],
+      "reads": [
+        "configure:375"
+      ]
+    },
+    {
+      "key": "SHAREDLIBV",
+      "kind": "build environment variable",
+      "declared_in": [
+        "configure:376"
+      ],
+      "reads": [
+        "configure:376"
+      ]
+    },
+    {
+      "key": "SHAREDLIBM",
+      "kind": "build environment variable",
+      "declared_in": [
+        "configure:377"
+      ],
+      "reads": [
+        "configure:377"
+      ]
+    },
+    {
+      "key": "LD_LIBRARY_PATH",
+      "kind": "shared library search path that make testshared extends",
+      "declared_in": [
+        "Makefile.in:94"
+      ],
+      "reads": [
+        "Makefile.in:94"
+      ]
+    },
+    {
+      "key": "LD_LIBRARYN32_PATH",
+      "kind": "shared library search path that make testshared extends",
+      "declared_in": [
+        "Makefile.in:95"
+      ],
+      "reads": [
+        "Makefile.in:95"
+      ]
+    },
+    {
+      "key": "DYLD_LIBRARY_PATH",
+      "kind": "shared library search path that make testshared extends",
+      "declared_in": [
+        "Makefile.in:96"
+      ],
+      "reads": [
+        "Makefile.in:96"
+      ]
+    },
+    {
+      "key": "SHLIB_PATH",
+      "kind": "shared library search path that make testshared extends",
+      "declared_in": [
+        "Makefile.in:97"
+      ],
+      "reads": [
+        "Makefile.in:97"
+      ]
+    },
+    {
+      "key": "BUTT",
+      "kind": "build environment variable",
+      "declared_in": [
+        "msdos/Makefile.dj2:33"
+      ],
+      "reads": [
+        "msdos/Makefile.dj2:33",
+        "msdos/Makefile.emx:15",
+        "old/Makefile.emx:15"
+      ]
     }
   ],
   "gaps": [
@@ -1879,7 +2790,7 @@
       "class": "build_generates_code"
     },
     {
-      "what": "contrib/vstudio contains six parallel Visual Studio toolset directories (vc9, vc10, vc11, vc12, vc14, vc17) with 6 projects each (36 project files total: zlibvc, zlibstat, testzlib, testzlibdll, minizip, miniunz); they are grouped under one contrib/vstudio module pointing at vc17/zlibvc.sln with vc9..vc14 listed in also_manifests.",
+      "what": "contrib/vstudio contains six parallel Visual Studio toolset directories (vc9, vc10, vc11, vc12, vc14, vc17) with 6 projects each (36 project files total: zlibvc, zlibstat, testzlib, testzlibdll, minizip, miniunz); they are grouped under one contrib/vstudio module pointing at vc17/zlibvc.sln with the vc9..vc14 solutions and the 36 project files listed in also_manifests.",
       "class": "build_variants"
     },
     {
@@ -1891,7 +2802,11 @@
       "class": "no_manifest"
     },
     {
-      "what": "entry_points.library_api lists the 56 principal exported C API functions across zlib, minizip, blast, puff, infback9, gzlog, and zran; ~30 additional minor 64-bit, keep, tune, and low-level convenience variants declared in zlib.h and zlib.map (e.g. gzputc, gzgetc_, deflateResetKeep, inflateResetKeep, deflateTune, crc32_combine_gen/op) are omitted to avoid redundancy.",
+      "what": "entry_points.library_api lists every function zlib.h declares and a root source file defines (89), but only the main ones of the other modules: 9 of the functions declared in contrib/minizip/zip.h, unzip.h and mztools.h, and the entry points of blast, puff, infback9, gzlog and zran. The public classes of DotZLib and the Ada, Pascal, Delphi and C++ wrappers are not listed; the macros deflateInit, deflateInit2, inflateInit, inflateInit2 and inflateBackInit are represented by the functions they call.",
+      "class": "not_enumerated"
+    },
+    {
+      "what": "config lists the compile-time macros that a build script sets, that a comment or zlibCompileFlags presents as an option, or that choose a feature. Left out: the results of configure probes for sprintf (HAS_vsnprintf_void, HAS_vsprintf_void, HAS_snprintf_void and the like), the macros that the headers derive from the compiler and the system (STDC, SYS16BIT, UNALIGNED_OK, MAXSEG_64K, Z_LARGE64, Z_LFS64, HAVE_MEMCPY), the switches for assembly code that is not in the tree (ASMV, ASMINF), the test switches of crc32.c (Z_TESTN, Z_TESTW) and the buffer sizes of MiniZip.",
       "class": "not_enumerated"
     },
     {
@@ -1904,6 +2819,14 @@
     },
     {
       "what": "nintendods/Makefile assumes it resides in contrib/nds (SOURCES := ../../), so running it from nintendods/ fails to locate the root C sources unless copied or adjusted.",
+      "class": "note"
+    },
+    {
+      "what": "win32/Makefile.msc has rules for assembly sources in contrib/masmx64 and contrib/masmx86 (lines 78-85 and 120-129) and Makefile.in has rules for match.S (lines 130-140), but neither the two folders nor match.S exist in the repository. The rules are used only when OBJA is set by hand; it is empty by default (win32/Makefile.msc:34, Makefile.in:65).",
+      "class": "missing_file"
+    },
+    {
+      "what": "contrib/vstudio/readme.txt:46 and .gitignore:30-33 name the Visual Studio 2022 folder contrib/vstudio/vc143, but the solution is in contrib/vstudio/vc17.",
       "class": "note"
     }
   ]
