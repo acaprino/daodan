@@ -170,5 +170,5 @@ test('the starts are named once every step says what follows it', () => {
 });
 
 test('a flow with no declared succession says nothing about it', () => {
-  assert.ok(stepRows(SAMPLE_FLOW).every(row => row.path === null && row.followers.length === 0));
+  assert.ok(stepRows(SAMPLE_FLOW).every(row => !row.declared && row.path === null && row.followers.length === 0));
 });

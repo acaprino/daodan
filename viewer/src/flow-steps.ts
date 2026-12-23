@@ -19,6 +19,7 @@ export type StepRow = {
   profile: string | null;
   relationSource: string;
   relationTarget: string;
+  declared: boolean;  // the flow says what follows its steps
   followers: { to: number; text: string; proof: string }[];
   path: string | null;  // where the step stands in a flow whose succession was read: a start, an end or still to verify
 };
@@ -85,6 +86,7 @@ export function stepRowOf(step: FlowStep, declared = false, started = false): St
     profile: profile || null,
     relationSource: relation.source,
     relationTarget: relation.target,
+    declared,
     followers: (step.next ?? []).map(item => ({
       to: item.to, text: followerText(item), proof: [item.site, item.gap].filter(Boolean).join(' · '),
     })),

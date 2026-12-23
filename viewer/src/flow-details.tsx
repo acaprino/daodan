@@ -34,7 +34,6 @@ function stepFacts(row: StepRow): ItemFact[] | undefined {
   if (row.condition) facts.push({ text: `se ${row.condition}`, tone: 'strong' });
   if (row.profile) facts.push({ text: `profilo ${row.profile}` });
   if (row.path) facts.push({ text: row.path });
-  for (const follower of row.followers) facts.push({ text: follower.text });
   if (!row.edge && row.edgeReason) facts.push({ text: row.edgeReason });
   return facts.length > 0 ? facts : undefined;
 }
@@ -81,13 +80,21 @@ export function FlowDetailsContent({
     const meta = stepMetaText(row);
     const proofExpanded = openProof === row.n;
     const isCurrent = highlighted.has(row.n) || activeStep === row.n;
+    // In a flow whose succession was read, what a step does and where it leads are sentences, never cut.
+    const told = row.declared && (row.label || row.followers.length > 0);
     return (
       <ItemRow
         key={row.n}
-        title={`${row.n}. ${nameOf(row.source)} ${row.verb} ${nameOf(row.target)}${row.label ? ` · ${row.label}` : ''}`}
+        title={`${row.n}. ${nameOf(row.source)} ${row.verb} ${nameOf(row.target)}${row.label && !told ? ` · ${row.label}` : ''}`}
         wrapTitle
         description={meta ? <Text variant="note" pre data-selectable="">{meta}</Text> : undefined}
         facts={stepFacts(row)}
+        below={told && (
+          <Column gap="xs">
+            {row.label && <Text as="p">{row.label}</Text>}
+            {row.followers.map(follower => <Text key={`${follower.to}:${follower.text}`} as="p" variant="note">{follower.text}</Text>)}
+          </Column>
+        )}
         current={isCurrent}
         onClick={() => chooseStep(row)}
         controlSide="end"
