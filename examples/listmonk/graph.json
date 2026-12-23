@@ -4926,6 +4926,26 @@
       "reads": [
         "internal/subimporter/importer_test.go:257"
       ]
+    },
+    {
+      "key": "CI",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/playwright.config.js:11"
+      ],
+      "reads": [
+        "tests/playwright.config.js:11"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "listmonk@.service:13"
+      ],
+      "reads": [
+        "listmonk@.service:13"
+      ]
     }
   ],
   "gaps": [

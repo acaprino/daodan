@@ -4409,6 +4409,14 @@
      "has": "run: make dist"
     },
     {
+     "from": "Nightly release workflow",
+     "to": "Nightly release workflow",
+     "kind": "trasforma",
+     "data": "Build a snapshot using the nightly configuration before publishing the artifacts.",
+     "cite": ".github/workflows/nightly.yml:103",
+     "has": "release --snapshot"
+    },
+    {
      "from": "CI and release workflows",
      "to": "Docker Hub",
      "data": "multi-arch listmonk/listmonk image push",

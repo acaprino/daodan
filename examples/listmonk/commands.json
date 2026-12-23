@@ -1600,6 +1600,25 @@
           }
         ]
       }
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/knadh/listmonk",
+      "root": ".",
+      "argv": [],
+      "launcher": {
+        "tool": "github-actions",
+        "type": "goreleaser/goreleaser-action@v6"
+      },
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/nightly.yml:100",
+      "has": "goreleaser/goreleaser-action@v6",
+      "what": "Build the nightly snapshot with .goreleaser-nightly.yml. Separate later steps push container images and create the release.",
+      "in_daodan": "not measured",
+      "configured_in": [
+        ".github/workflows/nightly.yml:103"
+      ]
     }
   ],
   "environment": [
