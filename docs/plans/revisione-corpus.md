@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 220 · aggiornato il 23/12/2026 alle 12:11, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 221 · aggiornato il 23/12/2026 alle 12:11, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -24,6 +24,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [spring-boot-admin](../../examples/spring-boot-admin/) | 85 | 9 | 1 | 20 → 20 | 67 → 67 | 10 → 10 | 13 → 13 | 23/12 12:11 |
 | [screentogif](../../examples/screentogif/) | 54 | 28 | 10 | 21 → 24 | 13 → 23 | 0 → 0 | 27 → 29 | 23/12 12:11 |
 | [openfga](../../examples/openfga/) | 234 | 8 | 1 | 26 → 27 | 38 → 38 | 4 → 4 | 22 → 22 | 23/12 12:11 |
+| [got](../../examples/got/) | 285 | 4 | 3 | 19 → 21 | 8 → 9 | 1 → 1 | 17 → 15 | 23/12 12:11 |
 | [chakra-ui](../../examples/chakra-ui/) | 74 | 42 | 19 | 28 → 28 | 95 → 121 | 3 → 4 | 52 → 61 | 23/12 12:11 |
 | [sveltekit-realworld](../../examples/sveltekit-realworld/) | 3 | 8 | 0 | 22 → 22 | 5 → 5 | 0 → 0 | 26 → 28 | 23/12 12:10 |
 | [spring-petclinic](../../examples/spring-petclinic/) | 26 | 4 | 2 | 21 → 21 | 34 → 35 | 1 → 1 | 46 → 47 | 23/12 12:10 |
@@ -169,7 +170,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [mealie](../../examples/mealie/) | 378 | 100 | 14 | 126 → 152 | 71 → 108 | 5 → 10 | 39 → 45 | 23/12 11:56 |
 | [jellyfin](../../examples/jellyfin/) | 249 | 207 | 23 | 91 → 138 | 63 → 68 | 2 → 5 | 42 → 53 | 23/12 11:56 |
 | [ionic-react-conference](../../examples/ionic-react-conference/) | 9 | 3 | 0 | 4 → 5 | 23 → 23 | 0 → 0 | 7 → 9 | 23/12 11:56 |
-| [got](../../examples/got/) | 285 | 4 | 3 | 19 → 21 | 8 → 9 | 1 → 1 | 17 → 15 | 23/12 11:56 |
 | [gin](../../examples/gin/) | 26 | 4 | 2 | 17 → 17 | 7 → 8 | 1 → 1 | 22 → 21 | 23/12 11:56 |
 | [files-winui](../../examples/files-winui/) | 466 | 74 | 12 | 6 → 95 | 25 → 46 | 2 → 3 | 9 → 19 | 23/12 11:56 |
 | [dex](../../examples/dex/) | 786 | 71 | 15 | 28 → 40 | 53 → 97 | 1 → 5 | 26 → 27 | 23/12 11:56 |
