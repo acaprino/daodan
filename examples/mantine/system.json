@@ -1221,9 +1221,9 @@
           "from": "Generated props data",
           "to": "Mantine documentation",
           "kind": "legge",
-          "data": "Show the generated props of the component",
-          "cite": "apps/mantine.dev/src/components/PropsTable/PropsTable.tsx:3",
-          "has": "@/.docgen/docgen.json"
+          "data": "The props table takes its component metadata from the generated dataset.",
+          "cite": "apps/mantine.dev/src/components/PropsTable/PropsTable.tsx:26",
+          "has": "= docgenData as any"
         },
         {
           "from": "Mantine documentation",
