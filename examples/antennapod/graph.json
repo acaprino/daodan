@@ -5704,6 +5704,162 @@
       "name": "Checkstyle and SpotBugs rules",
       "at": "config/checkstyle/checkstyle.xml:1",
       "note": "Checkstyle rules with suppressions.xml and SpotBugs excludeFilter config/spotbugs/exclude.xml"
+    },
+    {
+      "key": "ANDROID_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/createScreenshots.sh:5"
+      ],
+      "reads": [
+        "scripts/createScreenshots.sh:5",
+        "scripts/createScreenshots.sh:16",
+        "scripts/createScreenshots.sh:125"
+      ]
+    },
+    {
+      "key": "JAVA_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/createScreenshots.sh:4",
+        "scripts/createScreenshots.sh:25"
+      ],
+      "reads": [
+        "gradlew:121"
+      ]
+    },
+    {
+      "key": "GITHUB_API_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/create-changelog.yml:38"
+      ],
+      "reads": [
+        "scripts/getChangelog.py:16"
+      ]
+    },
+    {
+      "key": "OWNER",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/create-changelog.yml:36"
+      ],
+      "reads": [
+        "scripts/getChangelog.py:14"
+      ]
+    },
+    {
+      "key": "REPO",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/create-changelog.yml:37"
+      ],
+      "reads": [
+        "scripts/getChangelog.py:15"
+      ]
+    },
+    {
+      "key": "BASE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/create-changelog.yml:39"
+      ],
+      "reads": [
+        "scripts/getChangelog.py:17"
+      ]
+    },
+    {
+      "key": "HEAD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/create-changelog.yml:40"
+      ],
+      "reads": [
+        "scripts/getChangelog.py:18"
+      ]
+    },
+    {
+      "key": "NEED_REVIEW_REPLY_LABEL",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/getChangelog.py:19"
+      ],
+      "reads": [
+        "scripts/getChangelog.py:19"
+      ]
+    },
+    {
+      "key": "ANTENNAPOD_BOT_PAT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/assign-milestone.yml:39",
+        ".github/workflows/assign-milestone.yml:62",
+        ".github/workflows/assign-milestone.yml:74",
+        ".github/workflows/close-if-no-reply.yml:17",
+        ".github/workflows/issue-closed.yml:16",
+        ".github/workflows/issue-closed.yml:58",
+        ".github/workflows/issue-comment.yml:14",
+        ".github/workflows/issue-opened.yml:14",
+        ".github/workflows/pr-conventions.yml:17",
+        ".github/workflows/pr-conventions.yml:61",
+        ".github/workflows/pr-conventions.yml:97",
+        ".github/workflows/review-link-label.yml:18"
+      ],
+      "reads": [
+        ".github/workflows/assign-milestone.yml:39",
+        ".github/workflows/assign-milestone.yml:62",
+        ".github/workflows/assign-milestone.yml:74",
+        ".github/workflows/close-if-no-reply.yml:17",
+        ".github/workflows/issue-closed.yml:16",
+        ".github/workflows/issue-closed.yml:58",
+        ".github/workflows/issue-comment.yml:14",
+        ".github/workflows/issue-opened.yml:14",
+        ".github/workflows/pr-conventions.yml:17",
+        ".github/workflows/pr-conventions.yml:61",
+        ".github/workflows/pr-conventions.yml:97",
+        ".github/workflows/review-link-label.yml:18"
+      ]
+    },
+    {
+      "key": "JAVA_OPTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "gradlew:245"
+      ],
+      "reads": [
+        "gradlew:245"
+      ]
+    },
+    {
+      "key": "GRADLE_OPTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "gradlew:245"
+      ],
+      "reads": [
+        "gradlew:245"
+      ]
+    },
+    {
+      "key": "HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/createScreenshots.sh:15"
+      ],
+      "reads": [
+        "scripts/createScreenshots.sh:15"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        "scripts/getChangelog.py:436"
+      ],
+      "reads": [
+        "scripts/getChangelog.py:436",
+        ".github/workflows/assign-milestone.yml:33"
+      ]
     }
   ],
   "gaps": [

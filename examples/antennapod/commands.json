@@ -3127,6 +3127,12 @@
       "why": "No workflow, script or document builds the published app or uploads it to Google Play, F-Droid or GitHub Releases: only app/build.gradle:145-153 configures Google Play. The store texts are in the separate StoreMetadata repository (.gitmodules:3) and the F-Droid recipe is not mentioned beyond a link (README.md:17).",
       "class": "outside_repository",
       "unit": ":app"
+    },
+    {
+      "unit": null,
+      "class": "no_debug",
+      "what": "An explicit debugger launch or attach command.",
+      "why": "The review included app-wearos/build.gradle, the tracked IDE configurations, scripts and workflow steps. No debugger profile or invocation was confirmed. The suggested command remains a proposal."
     }
   ]
 }
