@@ -930,7 +930,15 @@
    "source_roots": [
     "clients/apps/web"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@polar-sh/checkout",
+    "@polar-sh/client",
+    "@polar-sh/currency",
+    "@polar-sh/i18n",
+    "@polar-sh/orbit",
+    "@polar-sh/ui",
+    "@polar-sh/typescript-config"
+   ]
   },
   {
    "name": "@polar-sh/app",
@@ -940,7 +948,10 @@
    "source_roots": [
     "clients/apps/app"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@polar-sh/client",
+    "@polar-sh/currency"
+   ]
   },
   {
    "name": "mcp",
@@ -960,7 +971,11 @@
    "source_roots": [
     "clients/apps/orbit"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@polar-sh/orbit",
+    "@polar-sh/ui",
+    "@polar-sh/typescript-config"
+   ]
   },
   {
    "name": "demo-app",
@@ -970,7 +985,9 @@
    "source_roots": [
     "clients/apps/demo-app"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@polar-sh/polar"
+   ]
   },
   {
    "name": "@polar-sh/checkout",
@@ -980,7 +997,13 @@
    "source_roots": [
     "clients/packages/checkout"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@polar-sh/currency",
+    "@polar-sh/client",
+    "@polar-sh/i18n",
+    "@polar-sh/ui",
+    "@polar-sh/typescript-config"
+   ]
   },
   {
    "name": "@polar-sh/cli",
@@ -990,7 +1013,10 @@
    "source_roots": [
     "clients/packages/cli"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@polar-sh/cli-commands",
+    "@polar-sh/polar"
+   ]
   },
   {
    "name": "@polar-sh/client",
@@ -1000,7 +1026,9 @@
    "source_roots": [
     "clients/packages/client"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@polar-sh/typescript-config"
+   ]
   },
   {
    "name": "@polar-sh/currency",
@@ -1010,7 +1038,9 @@
    "source_roots": [
     "clients/packages/currency"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@polar-sh/typescript-config"
+   ]
   },
   {
    "name": "@polar-sh/i18n",
@@ -1020,7 +1050,9 @@
    "source_roots": [
     "clients/packages/i18n"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@polar-sh/typescript-config"
+   ]
   },
   {
    "name": "@polar-sh/orbit",
@@ -1030,7 +1062,9 @@
    "source_roots": [
     "clients/packages/orbit"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@polar-sh/typescript-config"
+   ]
   },
   {
    "name": "@polar-sh/oxlint-config",
@@ -1050,7 +1084,9 @@
    "source_roots": [
     "clients/packages/polar"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@polar-sh/typescript-config"
+   ]
   },
   {
    "name": "@polar-sh/typescript-config",
@@ -1070,7 +1106,11 @@
    "source_roots": [
     "clients/packages/ui"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@polar-sh/currency",
+    "@polar-sh/orbit",
+    "@polar-sh/typescript-config"
+   ]
   },
   {
    "name": "@polar-sh/adapter-utils",
@@ -1080,7 +1120,9 @@
    "source_roots": [
     "clients/adapters/adapter-utils"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@polar-sh/typescript-config"
+   ]
   },
   {
    "name": "@polar-sh/better-auth",
@@ -1090,7 +1132,11 @@
    "source_roots": [
     "clients/adapters/better-auth"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@polar-sh/adapter-utils",
+    "@polar-sh/checkout",
+    "@polar-sh/typescript-config"
+   ]
   },
   {
    "name": "example",
@@ -1100,7 +1146,9 @@
    "source_roots": [
     "clients/adapters/better-auth/example"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@polar-sh/better-auth"
+   ]
   },
   {
    "name": "@polar-sh/nextjs",
@@ -1110,7 +1158,10 @@
    "source_roots": [
     "clients/adapters/nextjs"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@polar-sh/adapter-utils",
+    "@polar-sh/typescript-config"
+   ]
   },
   {
    "name": "@polar-sh/nuxt",
@@ -1120,7 +1171,9 @@
    "source_roots": [
     "clients/adapters/nuxt"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@polar-sh/adapter-utils"
+   ]
   },
   {
    "name": "polar-nuxt-playground",
@@ -1140,7 +1193,10 @@
    "source_roots": [
     "clients/adapters/tanstack-start"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@polar-sh/adapter-utils",
+    "@polar-sh/typescript-config"
+   ]
   },
   {
    "name": "@polar-sh/box-codemod",
@@ -1210,7 +1266,9 @@
    "source_roots": [
     "sdk/e2e"
    ],
-   "depends_on": []
+   "depends_on": [
+    "@polar-sh/sdk"
+   ]
   },
   {
    "name": "polar-sdk-e2e",
@@ -1220,7 +1278,9 @@
    "source_roots": [
     "sdk/e2e"
    ],
-   "depends_on": []
+   "depends_on": [
+    "polar-sdk"
+   ]
   },
   {
    "name": "generator",

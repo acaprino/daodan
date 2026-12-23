@@ -4143,7 +4143,8 @@
     "server/polar/config.py:368"
    ],
    "used_by": [
-    "server/polar/integrations/tinybird/client.py:120"
+    "server/polar/integrations/tinybird/client.py:120",
+    "server/polar/metrics/queries_tinybird.py"
    ]
   },
   {
@@ -4163,7 +4164,9 @@
     "server/docker-compose.yml:94"
    ],
    "used_by": [
-    "server/polar/observability/slo_report/client.py:44"
+    "server/polar/observability/slo_report/client.py:44",
+    "server/polar/observability/remote_write.py",
+    "terraform/modules/planetscale_metrics/main.tf"
    ]
   },
   {
@@ -4186,7 +4189,9 @@
    ],
    "used_by": [
     "server/polar/integrations/stripe/service.py:62",
-    "clients/packages/checkout/src/components/CheckoutForm.tsx:871"
+    "clients/packages/checkout/src/components/CheckoutForm.tsx:871",
+    "server/polar/merchant_migration/adapters/stripe.py",
+    "clients/apps/web/src/app/(embed)/embed/payment-method/PaymentMethodForm.tsx"
    ]
   },
   {
@@ -4240,7 +4245,10 @@
     "server/polar/integrations/github/client.py:65",
     "server/polar/integrations/github_repository_benefit/service.py:85",
     "clients/packages/cli/src/services/github-releases.ts:37",
-    "clients/packages/cli/src/services/agent-setup/skills.ts:63"
+    "clients/packages/cli/src/services/agent-setup/skills.ts:63",
+    "server/polar/benefit/strategies/github_repository/service.py",
+    "server/polar/integrations/github/service/secret_scanning.py",
+    "clients/packages/cli/src/services/pull-request-comment.ts"
    ]
   },
   {
@@ -4294,7 +4302,9 @@
    "used_by": [
     "server/polar/integrations/slack/client.py:13",
     "terraform/modules/inspector/notify.py:16",
-    ".github/scripts/deploy-notify/slack.mjs:10"
+    ".github/scripts/deploy-notify/slack.mjs:10",
+    "server/polar/benefit/strategies/slack_shared_channel/service.py",
+    "server/polar/observability/slo_report/tasks.py"
    ]
   },
   {
@@ -4368,7 +4378,9 @@
     "server/polar/organization_review/analyzer.py:718",
     "clients/apps/web/src/app/(main)/onboarding/validate-description/route.ts:18",
     "clients/packages/i18n/scripts/translate.ts:49",
-    ".github/workflows/agentic-review.yml:65"
+    ".github/workflows/agentic-review.yml:65",
+    "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/products/new/ai/chat/route.ts",
+    "clients/apps/web/src/app/(main)/feedback/question/route.ts"
    ]
   },
   {
@@ -4479,7 +4491,9 @@
     "lambda/image-resizer/handler.py:25",
     "server/polar/integrations/aws/s3/service.py:78",
     "server/polar/observability/s3_span_exporter.py:89",
-    "server/polar/observability/memory_profile.py:120"
+    "server/polar/observability/memory_profile.py:120",
+    "clients/apps/web/src/components/FileUpload/Upload.ts",
+    "clients/apps/web/src/components/Products/duplicateMedia.ts"
    ]
   },
   {
@@ -16805,6 +16819,44 @@
    "reads": [
     "sdk/python/polar/outpost/client.py:756"
    ]
+  },
+  "localStorage/userConfig": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    ".agents/skills/vercel-react-best-practices/AGENTS.md:1280"
+   ],
+   "writes": [
+    ".agents/skills/vercel-react-best-practices/AGENTS.md:1280",
+    ".agents/skills/vercel-react-best-practices/rules/client-localstorage-schema.md:16"
+   ],
+   "reads": [
+    ".agents/skills/vercel-react-best-practices/AGENTS.md:1281",
+    ".agents/skills/vercel-react-best-practices/rules/client-localstorage-schema.md:17"
+   ]
+  },
+  "localStorage/theme": {
+   "node_type": "entità",
+   "kind": "Browser localStorage entry accessed under a literal key.",
+   "declared_in": [
+    "clients/apps/web/src/components/Settings/GeneralSettings.tsx:29"
+   ],
+   "writes": [
+    "clients/apps/web/src/components/Settings/GeneralSettings.tsx:29",
+    "clients/apps/web/src/components/Settings/GeneralSettings.tsx:39",
+    "clients/apps/web/src/components/Settings/GeneralSettings.tsx:43"
+   ],
+   "reads": [
+    ".agents/skills/vercel-react-best-practices/AGENTS.md:2210",
+    ".agents/skills/vercel-react-best-practices/AGENTS.md:2226",
+    ".agents/skills/vercel-react-best-practices/AGENTS.md:2250",
+    ".agents/skills/vercel-react-best-practices/AGENTS.md:2794",
+    ".agents/skills/vercel-react-best-practices/rules/js-cache-storage.md:16",
+    ".agents/skills/vercel-react-best-practices/rules/rendering-hydration-no-flicker.md:17",
+    ".agents/skills/vercel-react-best-practices/rules/rendering-hydration-no-flicker.md:33",
+    ".agents/skills/vercel-react-best-practices/rules/rendering-hydration-no-flicker.md:57",
+    "clients/apps/web/src/components/Settings/GeneralSettings.tsx:21"
+   ]
   }
  },
  "config": [
@@ -16826,7 +16878,8 @@
     "dev/docker/docker-compose.dev.yml:16"
    ],
    "reads": [
-    "server/polar/config.py:85"
+    "server/polar/config.py:85",
+    "server/polar/config.py:74"
    ]
   },
   {
@@ -16935,7 +16988,8 @@
     "clients/turbo.json:13"
    ],
    "reads": [
-    "clients/apps/web/src/utils/client/index.ts:44"
+    "clients/apps/web/src/utils/client/index.ts:44",
+    "clients/apps/web/src/utils/config.ts:9"
    ]
   },
   {
@@ -16977,6 +17031,2053 @@
    ],
    "reads": [
     "clients/pnpm-workspace.yaml:46"
+   ]
+  },
+  {
+   "key": "POLAR_TEST_DATABASE_TEMPLATE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/test_server.yaml:397"
+   ],
+   "reads": [
+    "server/tests/fixtures/database.py:33"
+   ]
+  },
+  {
+   "key": "POLAR_WORKER_SECRETS_ARN",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/modules/aws_task_worker/main.tf:214"
+   ],
+   "reads": [
+    "server/docker/export_lambda_secrets.py:8"
+   ]
+  },
+  {
+   "key": "POLAR_WORKER_SECRETS_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/modules/aws_task_worker/main.tf:215"
+   ],
+   "reads": [
+    "server/docker/export_lambda_secrets.py:9"
+   ]
+  },
+  {
+   "key": "RELEASE_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/Dockerfile:111",
+    ".github/workflows/deploy.yml:261",
+    ".github/workflows/deploy.yml:335",
+    ".github/workflows/sdk-release.yml:160",
+    ".github/workflows/sdk-release.yml:165",
+    ".github/workflows/sdk-release.yml:187",
+    ".github/workflows/sdk-release.yml:234",
+    "server/Dockerfile:179"
+   ],
+   "reads": [
+    "server/polar/logfire.py:213"
+   ]
+  },
+  {
+   "key": "PROMETHEUS_MULTIPROC_DIR",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/polar/observability/checkout_metrics.py:20"
+   ],
+   "reads": [
+    "server/polar/observability/checkout_metrics.py:20"
+   ]
+  },
+  {
+   "key": "RENDER_INSTANCE_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/polar/logfire.py:171"
+   ],
+   "reads": [
+    "server/polar/logfire.py:171"
+   ]
+  },
+  {
+   "key": "RENDER_GIT_COMMIT",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/polar/observability/memory_profile.py:23"
+   ],
+   "reads": [
+    "server/polar/observability/memory_profile.py:23"
+   ]
+  },
+  {
+   "key": "RENDER_CPU_COUNT",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/polar/worker/_memory.py:25"
+   ],
+   "reads": [
+    "server/polar/worker/_memory.py:25"
+   ]
+  },
+  {
+   "key": "HOSTNAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/polar/observability/memory_profile.py:20"
+   ],
+   "reads": [
+    "server/polar/observability/memory_profile.py:20"
+   ]
+  },
+  {
+   "key": "VERCEL",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/polar/config.py:57"
+   ],
+   "reads": [
+    "server/polar/config.py:57"
+   ]
+  },
+  {
+   "key": "VERCEL_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/polar/config.py:695"
+   ],
+   "reads": [
+    "server/polar/config.py:695"
+   ]
+  },
+  {
+   "key": "VERCEL_PROJECT_PRODUCTION_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/polar/config.py:701"
+   ],
+   "reads": [
+    "server/polar/config.py:701"
+   ]
+  },
+  {
+   "key": "VERCEL_BRANCH_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/polar/config.py:713"
+   ],
+   "reads": [
+    "server/polar/config.py:713"
+   ]
+  },
+  {
+   "key": "VERCEL_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/test_client.yaml:53",
+    ".github/workflows/test_client.yaml:83",
+    ".github/workflows/test_client.yaml:104",
+    ".github/workflows/test_client.yaml:150"
+   ],
+   "reads": [
+    "server/polar/config.py:704"
+   ]
+  },
+  {
+   "key": "OPENAI_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/polar/organization_review/eval/optimize.py:287"
+   ],
+   "reads": [
+    "server/polar/organization_review/eval/optimize.py:287"
+   ]
+  },
+  {
+   "key": "LOAD_TEST_API_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/load_tests/README.md:114",
+    "server/load_tests/README.md:125",
+    "server/load_tests/README.md:146"
+   ],
+   "reads": [
+    "server/scripts/loadtest_setup.py:152"
+   ]
+  },
+  {
+   "key": "LOAD_TEST_EVENT_EXTERNAL_CUSTOMER_IDS",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/load_tests/README.md:115",
+    "server/load_tests/README.md:124"
+   ],
+   "reads": [
+    "server/load_tests/config.py:18"
+   ]
+  },
+  {
+   "key": "LOAD_TEST_EVENT_BATCH_SIZE",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/load_tests/README.md:116"
+   ],
+   "reads": [
+    "server/load_tests/config.py:41"
+   ]
+  },
+  {
+   "key": "LOAD_TEST_CHECKOUT_CREATE_THRESHOLD",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/load_tests/config.py:45"
+   ],
+   "reads": [
+    "server/load_tests/config.py:45"
+   ]
+  },
+  {
+   "key": "LOAD_TEST_CHECKOUT_CONFIRM_THRESHOLD",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/load_tests/config.py:48"
+   ],
+   "reads": [
+    "server/load_tests/config.py:48"
+   ]
+  },
+  {
+   "key": "LOAD_TEST_LIST_THRESHOLD",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/load_tests/config.py:50"
+   ],
+   "reads": [
+    "server/load_tests/config.py:50"
+   ]
+  },
+  {
+   "key": "LOAD_TEST_EVENT_INGEST_THRESHOLD",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/load_tests/config.py:52"
+   ],
+   "reads": [
+    "server/load_tests/config.py:52"
+   ]
+  },
+  {
+   "key": "MINIO_API_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/docker-compose.yml:45"
+   ],
+   "reads": [
+    "server/docker-compose.yml:45"
+   ]
+  },
+  {
+   "key": "MINIO_CONSOLE_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/docker-compose.yml:46"
+   ],
+   "reads": [
+    "server/docker-compose.yml:46"
+   ]
+  },
+  {
+   "key": "PROMETHEUS_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/docker-compose.yml:80"
+   ],
+   "reads": [
+    "server/docker-compose.yml:80"
+   ]
+  },
+  {
+   "key": "GRAFANA_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/docker-compose.yml:96"
+   ],
+   "reads": [
+    "server/docker-compose.yml:96"
+   ]
+  },
+  {
+   "key": "TINYBIRD_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/docker-compose.yml:113"
+   ],
+   "reads": [
+    "server/docker-compose.yml:113"
+   ]
+  },
+  {
+   "key": "TINYBIRD_ADMIN_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/docker-compose.yml:114"
+   ],
+   "reads": [
+    "server/docker-compose.yml:114"
+   ]
+  },
+  {
+   "key": "LOCALSTACK_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/docker-compose.yml:133"
+   ],
+   "reads": [
+    "server/docker-compose.yml:133"
+   ]
+  },
+  {
+   "key": "LOCALSTACK_DEBUG",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/docker-compose.yml:136"
+   ],
+   "reads": [
+    "server/docker-compose.yml:136"
+   ]
+  },
+  {
+   "key": "LAMBDA_DOCKER_NETWORK",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/docker-compose.yml:141"
+   ],
+   "reads": [
+    "server/docker-compose.yml:141"
+   ]
+  },
+  {
+   "key": "LAMBDA_KEEPALIVE_MS",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/docker-compose.yml:142"
+   ],
+   "reads": [
+    "server/docker-compose.yml:142"
+   ]
+  },
+  {
+   "key": "POLAR_DOCKER_INSTANCE",
+   "kind": "environment variable",
+   "declared_in": [
+    "dev/docker/.env.docker.template:9"
+   ],
+   "reads": [
+    "dev/docker/docker-compose.dev.yml:27"
+   ]
+  },
+  {
+   "key": "API_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "dev/docker/docker-compose.dev.yml:98"
+   ],
+   "reads": [
+    "dev/docker/docker-compose.dev.yml:98"
+   ]
+  },
+  {
+   "key": "WEB_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "dev/docker/docker-compose.dev.yml:168"
+   ],
+   "reads": [
+    "dev/docker/docker-compose.dev.yml:168"
+   ]
+  },
+  {
+   "key": "POLAR_PROMETHEUS_REMOTE_WRITE_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    "dev/docker/.env.docker.template:39",
+    "dev/docker/docker-compose.dev.yml:72"
+   ],
+   "reads": [
+    "dev/docker/docker-compose.dev.yml:72"
+   ]
+  },
+  {
+   "key": "DEV_CLI_NO_ANALYTICS",
+   "kind": "environment variable",
+   "declared_in": [
+    "dev/cli/README.md:26"
+   ],
+   "reads": [
+    "dev/cli/analytics.py:39"
+   ]
+  },
+  {
+   "key": "DEV_CLI_ANALYTICS_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    "dev/cli/analytics.py:44"
+   ],
+   "reads": [
+    "dev/cli/analytics.py:44"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_FRONTEND_BASE_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/apps/web/.env.template:2",
+    "dev/docker/docker-compose.dev.yml:145",
+    "terraform/production/vercel.tf:89",
+    "terraform/sandbox/vercel.tf:53",
+    "terraform/test/vercel.tf:50"
+   ],
+   "reads": [
+    "clients/apps/web/src/utils/config.ts:8"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_SANDBOX_FRONTEND_BASE_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/production/vercel.tf:90",
+    "terraform/test/vercel-services.tf:25"
+   ],
+   "reads": [
+    "clients/apps/web/src/utils/config.ts:20"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_BACKOFFICE_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/apps/web/.env.template:3",
+    "dev/docker/docker-compose.dev.yml:146",
+    "terraform/modules/vercel/main.tf:48",
+    "terraform/test/vercel-services.tf:21"
+   ],
+   "reads": [
+    "clients/apps/web/src/components/Impersonation/ImpersonationBanner.tsx:35"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_ENVIRONMENT",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/sandbox/vercel.tf:54",
+    "terraform/test/vercel-services.tf:17",
+    "terraform/test/vercel.tf:51"
+   ],
+   "reads": [
+    "clients/apps/web/src/utils/config.ts:3"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_VERCEL_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/apps/web/src/utils/config.ts:5"
+   ],
+   "reads": [
+    "clients/apps/web/src/utils/config.ts:5"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/apps/web/src/utils/client/index.ts:37"
+   ],
+   "reads": [
+    "clients/apps/web/src/utils/client/index.ts:37"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_POLAR_VERCEL_SERVICES_ENABLED",
+   "kind": "environment variable",
+   "declared_in": [
+    "vercel.toml:105"
+   ],
+   "reads": [
+    "clients/apps/web/next.config.mjs:12"
+   ]
+  },
+  {
+   "key": "NEXT_IMAGE_UNOPTIMIZED",
+   "kind": "environment variable",
+   "declared_in": [
+    "vercel.toml:108"
+   ],
+   "reads": [
+    "clients/apps/web/next.config.mjs:64"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_STRIPE_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/apps/web/.env.template:4",
+    "server/.env.template:51",
+    "terraform/production/vercel.tf:96",
+    "terraform/sandbox/vercel.tf:57",
+    "terraform/sandbox/vercel.tf:58",
+    "terraform/test/vercel-services.tf:54",
+    "terraform/test/vercel-services.tf:60",
+    "terraform/test/vercel.tf:54",
+    "terraform/test/vercel.tf:55"
+   ],
+   "reads": [
+    "clients/apps/web/src/app/(embed)/embed/payment-method/PaymentMethodForm.tsx:96"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_TURNSTILE_SITE_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/apps/web/.env.template:6",
+    "server/.env.template:53",
+    "dev/docker/docker-compose.dev.yml:147",
+    "terraform/test/vercel-services.tf:49"
+   ],
+   "reads": [
+    "clients/apps/web/src/hooks/useTurnstile.ts:35"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_APPLE_DOMAIN_ASSOCIATION",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/apps/web/.env.template:7",
+    "terraform/modules/vercel/main.tf:51",
+    "terraform/test/vercel-services.tf:37"
+   ],
+   "reads": [
+    "clients/apps/web/src/utils/config.ts:17"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_GOOGLE_ANALYTICS_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/production/vercel.tf:94"
+   ],
+   "reads": [
+    "clients/apps/web/src/utils/config.ts:13"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_SENTRY_DSN",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/modules/vercel/main.tf:49",
+    "terraform/test/vercel-services.tf:29"
+   ],
+   "reads": [
+    "clients/apps/web/src/utils/config.ts:14"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_POSTHOG_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/modules/vercel/main.tf:50",
+    "terraform/test/vercel-services.tf:33"
+   ],
+   "reads": [
+    "clients/apps/web/src/utils/config.ts:15"
+   ]
+  },
+  {
+   "key": "NEXT_PUBLIC_CHECKOUT_EMBED_SCRIPT_SRC",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/modules/vercel/main.tf:52",
+    "terraform/test/vercel-services.tf:41"
+   ],
+   "reads": [
+    "clients/apps/web/src/utils/config.ts:23"
+   ]
+  },
+  {
+   "key": "POLAR_AUTH_COOKIE_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/modules/backend_environment/main.tf:85",
+    "terraform/sandbox/vercel.tf:55",
+    "terraform/test/vercel-services.tf:131",
+    "terraform/test/vercel.tf:52"
+   ],
+   "reads": [
+    "clients/apps/web/src/utils/config.ts:10"
+   ]
+  },
+  {
+   "key": "POLAR_AUTH_MCP_COOKIE_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/apps/web/src/utils/config.ts:12"
+   ],
+   "reads": [
+    "clients/apps/web/src/utils/config.ts:12"
+   ]
+  },
+  {
+   "key": "S3_PUBLIC_IMAGES_BUCKET_PROTOCOL",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/apps/web/.env.template:8",
+    "dev/docker/docker-compose.dev.yml:156",
+    "terraform/modules/vercel/main.tf:54",
+    "terraform/test/vercel-services.tf:65"
+   ],
+   "reads": [
+    "clients/apps/web/next.config.mjs:69"
+   ]
+  },
+  {
+   "key": "S3_PUBLIC_IMAGES_BUCKET_HOSTNAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/apps/web/.env.template:9",
+    "dev/docker/docker-compose.dev.yml:157",
+    "terraform/modules/vercel/main.tf:55",
+    "terraform/test/vercel-services.tf:69"
+   ],
+   "reads": [
+    "clients/apps/web/next.config.mjs:70"
+   ]
+  },
+  {
+   "key": "S3_PUBLIC_IMAGES_BUCKET_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/apps/web/.env.template:10",
+    "dev/docker/docker-compose.dev.yml:158",
+    "terraform/modules/vercel/main.tf:56"
+   ],
+   "reads": [
+    "clients/apps/web/next.config.mjs:71"
+   ]
+  },
+  {
+   "key": "S3_PUBLIC_IMAGES_BUCKET_PATHNAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/apps/web/.env.template:11",
+    "dev/docker/docker-compose.dev.yml:159",
+    "terraform/modules/vercel/main.tf:57",
+    "terraform/test/vercel-services.tf:73"
+   ],
+   "reads": [
+    "clients/apps/web/next.config.mjs:72"
+   ]
+  },
+  {
+   "key": "S3_UPLOAD_ORIGINS",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/apps/web/.env.template:12",
+    "dev/docker/docker-compose.dev.yml:160",
+    "terraform/modules/vercel/main.tf:58",
+    "terraform/test/vercel-services.tf:77"
+   ],
+   "reads": [
+    "clients/apps/web/src/csp.mjs:14"
+   ]
+  },
+  {
+   "key": "PYDANTIC_AI_GATEWAY_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/packages/i18n/.env.template:4",
+    ".github/workflows/i18n_translate.yml:47",
+    ".github/workflows/agentic-review.yml:67",
+    "terraform/modules/vercel/main.tf:65",
+    "terraform/test/vercel-services.tf:89"
+   ],
+   "reads": [
+    "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/products/new/ai/page.tsx:16"
+   ]
+  },
+  {
+   "key": "GRAM_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/modules/vercel/main.tf:67",
+    "terraform/test/vercel-services.tf:95"
+   ],
+   "reads": [
+    "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/products/new/ai/page.tsx:15"
+   ]
+  },
+  {
+   "key": "GRAM_API_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/products/new/ai/chat/route.ts:284"
+   ],
+   "reads": [
+    "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/products/new/ai/chat/route.ts:284"
+   ]
+  },
+  {
+   "key": "MCP_OAUTH2_CLIENT_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/production/vercel.tf:97",
+    "terraform/sandbox/vercel.tf:59",
+    "terraform/test/vercel-services.tf:101",
+    "terraform/test/vercel.tf:56"
+   ],
+   "reads": [
+    "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/products/new/ai/page.tsx:13"
+   ]
+  },
+  {
+   "key": "MCP_OAUTH2_CLIENT_SECRET",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/production/vercel.tf:98",
+    "terraform/sandbox/vercel.tf:60",
+    "terraform/test/vercel-services.tf:104",
+    "terraform/test/vercel.tf:57"
+   ],
+   "reads": [
+    "clients/apps/web/src/app/(main)/dashboard/[organization]/(header)/products/new/ai/page.tsx:14"
+   ]
+  },
+  {
+   "key": "MINTLIFY_ASSISTANT_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/modules/vercel/main.tf:66",
+    "terraform/test/vercel-services.tf:92"
+   ],
+   "reads": [
+    "clients/apps/web/src/app/(main)/feedback/question/route.ts:112"
+   ]
+  },
+  {
+   "key": "ATTIO_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/production/vercel.tf:99"
+   ],
+   "reads": [
+    "clients/apps/web/src/app/api/design-partner/route.ts:96"
+   ]
+  },
+  {
+   "key": "ATTIO_DESIGN_PARTNER_LIST_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/production/vercel.tf:101"
+   ],
+   "reads": [
+    "clients/apps/web/src/app/api/design-partner/route.ts:105"
+   ]
+  },
+  {
+   "key": "ATTIO_STARTUP_LIST_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/production/vercel.tf:100"
+   ],
+   "reads": [
+    "clients/apps/web/src/app/api/startup-program/route.ts:105"
+   ]
+  },
+  {
+   "key": "E2E_API_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/test_e2e.yaml:24"
+   ],
+   "reads": [
+    "clients/apps/web/e2e/utils/constants.ts:2"
+   ]
+  },
+  {
+   "key": "E2E_ORG_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/apps/web/.env.template:13",
+    "dev/secrets.env.template:36",
+    ".github/workflows/test_e2e.yaml:27"
+   ],
+   "reads": [
+    "clients/apps/web/e2e/utils/constants.ts:5"
+   ]
+  },
+  {
+   "key": "E2E_HEADED",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/apps/web/package.json:16"
+   ],
+   "reads": [
+    "clients/apps/web/e2e/utils/constants.ts:19"
+   ]
+  },
+  {
+   "key": "CI",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/apps/web/vitest.e2e.config.ts:17"
+   ],
+   "reads": [
+    "clients/apps/web/vitest.e2e.config.ts:17"
+   ]
+  },
+  {
+   "key": "TURBO_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/test_client.yaml:51",
+    ".github/workflows/demo_config_plan.yaml:26",
+    ".github/workflows/test_client.yaml:81",
+    ".github/workflows/test_client.yaml:102",
+    ".github/workflows/test_client.yaml:148"
+   ],
+   "reads": [
+    ".github/workflows/test_client.yaml:51"
+   ]
+  },
+  {
+   "key": "EXPO_WIDGET_BUILD",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/apps/app/package.json:23"
+   ],
+   "reads": [
+    "clients/apps/app/app.config.js:1"
+   ]
+  },
+  {
+   "key": "POLAR_LOCAL_API_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/apps/mcp/cloudflare.config.ts:10"
+   ],
+   "reads": [
+    "clients/apps/mcp/cloudflare.config.ts:10"
+   ]
+  },
+  {
+   "key": "POSTHOG_PROJECT_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/apps/mcp/cloudflare.config.ts:25"
+   ],
+   "reads": [
+    "clients/apps/mcp/cloudflare.config.ts:25"
+   ]
+  },
+  {
+   "key": "POLAR_CHECKOUT_EMBED_SCRIPT_ALLOWED_ORIGINS",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release_packages.yml:54",
+    "terraform/modules/vercel/main.tf:59",
+    "terraform/test/vercel-services.tf:81"
+   ],
+   "reads": [
+    "clients/packages/checkout/tsdown.config.ts:4"
+   ]
+  },
+  {
+   "key": "POLAR_SKIP_DTS",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/packages/client/tsdown.config.ts:8"
+   ],
+   "reads": [
+    "clients/packages/client/tsdown.config.ts:8"
+   ]
+  },
+  {
+   "key": "POLAR_ACCESS_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/adapters/better-auth/example/.env.template:3",
+    ".github/workflows/demo_config_plan.yaml:56",
+    "clients/apps/demo-app/.github/workflows/polar.yml:28",
+    "clients/apps/demo-app/.github/workflows/polar.yml:46"
+   ],
+   "reads": [
+    "clients/packages/cli/src/services/auth.ts:44"
+   ]
+  },
+  {
+   "key": "POLAR_PREVIEW",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/demo_config_plan.yaml:54",
+    "clients/apps/demo-app/.github/workflows/polar.yml:11"
+   ],
+   "reads": [
+    "clients/packages/cli/src/cli.ts:29"
+   ]
+  },
+  {
+   "key": "POLAR_WEBHOOK_SECRET",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/adapters/better-auth/example/.env.template:4"
+   ],
+   "reads": [
+    "clients/adapters/better-auth/example/src/lib/auth.ts:51"
+   ]
+  },
+  {
+   "key": "E2E_REDIS_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/test_sdk.yaml:45"
+   ],
+   "reads": [
+    "sdk/e2e/harness.py:238"
+   ]
+  },
+  {
+   "key": "REDIS_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    "sdk/generator/python/template/polar/metering/__init__.py:454"
+   ],
+   "reads": [
+    "sdk/generator/python/template/polar/metering/__init__.py:454"
+   ]
+  },
+  {
+   "key": "SERVICE_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/modules/render_service/main.tf:259",
+    "terraform/modules/render_service/backoffice.tf:91",
+    "terraform/modules/render_service/main.tf:219",
+    "terraform/modules/render_service/main.tf:290"
+   ],
+   "reads": [
+    "server/polar/logfire.py:164"
+   ]
+  },
+  {
+   "key": "RENDER",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/polar/logfire.py:155"
+   ],
+   "reads": [
+    "server/polar/logfire.py:155"
+   ]
+  },
+  {
+   "key": "RENDER_SERVICE_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/modules/tailscale_router/main.tf:20"
+   ],
+   "reads": [
+    "server/polar/logfire.py:155"
+   ]
+  },
+  {
+   "key": "TS_AUTHKEY",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/modules/render_service/backoffice.tf:98"
+   ],
+   "reads": [
+    "server/docker/run_private_backoffice.sh:6"
+   ]
+  },
+  {
+   "key": "CLOUDFLARE_API_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/modules/render_service/backoffice.tf:107",
+    ".github/workflows/deploy.yml:543",
+    ".github/workflows/disable_maintenance_mode.yml:22",
+    ".github/workflows/disable_maintenance_mode.yml:32",
+    ".github/workflows/enable_maintenance_mode.yml:22",
+    ".github/workflows/enable_maintenance_mode.yml:32",
+    "server/docker/run_private_backoffice.sh:39",
+    "terraform/global/credentials.tf:9"
+   ],
+   "reads": [
+    "server/docker/run_private_backoffice.sh:7"
+   ]
+  },
+  {
+   "key": "RENDER_API_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/deploy-environment.yml:104",
+    ".github/workflows/deploy.yml:458",
+    ".github/workflows/deploy.yml:482",
+    ".github/workflows/deploy.yml:503"
+   ],
+   "reads": [
+    ".github/workflows/deploy-environment.yml:104"
+   ]
+  },
+  {
+   "key": "VERCEL_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/deploy-environment.yml:135",
+    ".github/actions/vercel-build/action.yml:28",
+    ".github/workflows/deploy-environment.yml:77",
+    ".github/workflows/deploy.yml:437",
+    ".github/workflows/deploy.yml:459",
+    ".github/workflows/deploy.yml:483",
+    ".github/workflows/deploy.yml:504"
+   ],
+   "reads": [
+    ".github/workflows/deploy-environment.yml:135"
+   ]
+  },
+  {
+   "key": "VERCEL_ORG_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/deploy-environment.yml:136",
+    ".github/actions/vercel-build/action.yml:29",
+    ".github/workflows/deploy-environment.yml:78",
+    ".github/workflows/deploy.yml:438",
+    ".github/workflows/deploy.yml:460",
+    ".github/workflows/deploy.yml:484",
+    ".github/workflows/deploy.yml:505"
+   ],
+   "reads": [
+    ".github/workflows/deploy-environment.yml:136"
+   ]
+  },
+  {
+   "key": "VERCEL_PROJECT_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/deploy-environment.yml:137",
+    ".github/actions/vercel-build/action.yml:30",
+    ".github/workflows/deploy-environment.yml:79",
+    ".github/workflows/deploy.yml:439",
+    ".github/workflows/deploy.yml:461",
+    ".github/workflows/deploy.yml:485",
+    ".github/workflows/deploy.yml:506"
+   ],
+   "reads": [
+    ".github/workflows/deploy-environment.yml:137"
+   ]
+  },
+  {
+   "key": "MACOS_CERTIFICATE_P12_BASE64",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release_cli.yml:125",
+    ".github/workflows/release_cli.yml:143"
+   ],
+   "reads": [
+    ".github/workflows/release_cli.yml:125"
+   ]
+  },
+  {
+   "key": "MACOS_CERTIFICATE_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release_cli.yml:126",
+    ".github/workflows/release_cli.yml:144"
+   ],
+   "reads": [
+    ".github/workflows/release_cli.yml:126"
+   ]
+  },
+  {
+   "key": "MACOS_SIGNING_IDENTITY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release_cli.yml:127",
+    ".github/workflows/release_cli.yml:153"
+   ],
+   "reads": [
+    ".github/workflows/release_cli.yml:127"
+   ]
+  },
+  {
+   "key": "APP_STORE_CONNECT_API_KEY_P8",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release_cli.yml:128",
+    ".github/workflows/release_cli.yml:165"
+   ],
+   "reads": [
+    ".github/workflows/release_cli.yml:128"
+   ]
+  },
+  {
+   "key": "APP_STORE_CONNECT_API_KEY_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release_cli.yml:129",
+    ".github/workflows/release_cli.yml:166",
+    ".github/workflows/release_cli.yml:200"
+   ],
+   "reads": [
+    ".github/workflows/release_cli.yml:129"
+   ]
+  },
+  {
+   "key": "APP_STORE_CONNECT_ISSUER_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release_cli.yml:130",
+    ".github/workflows/release_cli.yml:201"
+   ],
+   "reads": [
+    ".github/workflows/release_cli.yml:130"
+   ]
+  },
+  {
+   "key": "MCP_CLOUDFLARE_API_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/deploy.yml:543"
+   ],
+   "reads": [
+    ".github/workflows/deploy.yml:543"
+   ]
+  },
+  {
+   "key": "MCP_CLOUDFLARE_ACCOUNT_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/deploy.yml:544"
+   ],
+   "reads": [
+    ".github/workflows/deploy.yml:544"
+   ]
+  },
+  {
+   "key": "MCP_MINTLIFY_SEARCH_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/deploy.yml:545"
+   ],
+   "reads": [
+    ".github/workflows/deploy.yml:545"
+   ]
+  },
+  {
+   "key": "MCP_ANALYTICS_SECRET",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/deploy.yml:546"
+   ],
+   "reads": [
+    "clients/apps/mcp/src/analytics.ts:20"
+   ]
+  },
+  {
+   "key": "GITHUB_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release_packages.yml:53",
+    ".github/workflows/build_infra_images.yml:67",
+    ".github/workflows/compress_images.yaml:24",
+    ".github/workflows/demo_config_plan.yaml:57",
+    ".github/workflows/deploy.yml:232",
+    ".github/workflows/i18n_translate.yml:29",
+    "clients/apps/demo-app/.github/workflows/polar.yml:29"
+   ],
+   "reads": [
+    ".github/workflows/release_packages.yml:53"
+   ]
+  },
+  {
+   "key": "LOAD_TEST_HOST",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/load_tests/README.md:145"
+   ],
+   "reads": [
+    "server/load_tests/config.py:29"
+   ]
+  },
+  {
+   "key": "LOAD_TEST_PRODUCT_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/load_tests/README.md:147"
+   ],
+   "reads": [
+    "server/load_tests/config.py:31"
+   ]
+  },
+  {
+   "key": "POLAR_TEST_RECORD",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/tests/notifications/test_email.py:29"
+   ],
+   "reads": [
+    "server/tests/notifications/test_email.py:29"
+   ]
+  },
+  {
+   "key": "PYTHONTZPATH",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/scripts/generate_openapi.py:8"
+   ],
+   "reads": [
+    "server/scripts/generate_openapi.py:8"
+   ]
+  },
+  {
+   "key": "PYTHON_BASIC_REPL",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/scripts/shell.py:58"
+   ],
+   "reads": [
+    "server/scripts/shell.py:58"
+   ]
+  },
+  {
+   "key": "AWS_LAMBDA_FUNCTION_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "server/polar/logfire.py:153"
+   ],
+   "reads": [
+    "server/polar/logfire.py:153"
+   ]
+  },
+  {
+   "key": "RETRY_MAX",
+   "kind": "environment variable",
+   "declared_in": [
+    "dev/docker/scripts/startup.sh:17"
+   ],
+   "reads": [
+    "dev/docker/scripts/startup.sh:17"
+   ]
+  },
+  {
+   "key": "IPINFO_ACCESS_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/deploy.yml:264",
+    ".github/workflows/deploy.yml:338"
+   ],
+   "reads": [
+    ".github/workflows/deploy.yml:264"
+   ]
+  },
+  {
+   "key": "POLAR_READ_USER",
+   "kind": "environment variable",
+   "declared_in": [
+    "dev/docker/docker-compose.shared.yml:19",
+    "server/docker-compose.yml:20"
+   ],
+   "reads": [
+    "server/init-readonly-user.sql:5"
+   ]
+  },
+  {
+   "key": "POLAR_READ_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    "dev/docker/docker-compose.shared.yml:20",
+    "server/docker-compose.yml:21"
+   ],
+   "reads": [
+    "server/init-readonly-user.sql:6"
+   ]
+  },
+  {
+   "key": "MINIO_HOST",
+   "kind": "environment variable",
+   "declared_in": [
+    "dev/docker/docker-compose.shared.yml:78",
+    "server/docker-compose.yml:66"
+   ],
+   "reads": [
+    "server/.minio/configure.sh:3"
+   ]
+  },
+  {
+   "key": "BUCKET_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "dev/docker/docker-compose.shared.yml:81",
+    "server/docker-compose.yml:69"
+   ],
+   "reads": [
+    "server/.minio/configure.sh:11"
+   ]
+  },
+  {
+   "key": "PUBLIC_BUCKET_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "dev/docker/docker-compose.shared.yml:82",
+    "server/docker-compose.yml:70"
+   ],
+   "reads": [
+    "server/.minio/configure.sh:13"
+   ]
+  },
+  {
+   "key": "POLICY_FILE",
+   "kind": "environment variable",
+   "declared_in": [
+    "dev/docker/docker-compose.shared.yml:83",
+    "server/docker-compose.yml:71"
+   ],
+   "reads": [
+    "server/.minio/configure.sh:7"
+   ]
+  },
+  {
+   "key": "ACCESS_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    "dev/docker/docker-compose.shared.yml:84",
+    "server/docker-compose.yml:72"
+   ],
+   "reads": [
+    "server/.minio/configure.sh:6"
+   ]
+  },
+  {
+   "key": "SECRET_ACCESS_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    "dev/docker/docker-compose.shared.yml:85",
+    "server/docker-compose.yml:73"
+   ],
+   "reads": [
+    "server/.minio/configure.sh:6"
+   ]
+  },
+  {
+   "key": "DEVELOPER_DIR",
+   "kind": "environment variable",
+   "declared_in": [
+    "dev/cli/shared.py:283"
+   ],
+   "reads": [
+    "dev/cli/up_steps/01_check_prerequisites.py:154"
+   ]
+  },
+  {
+   "key": "TMUX_PANE",
+   "kind": "environment variable",
+   "declared_in": [
+    "dev/cli/commands/switch.py:96"
+   ],
+   "reads": [
+    "dev/cli/commands/switch.py:96"
+   ]
+  },
+  {
+   "key": "NODE_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/apps/web/src/proxy.ts:436"
+   ],
+   "reads": [
+    "clients/apps/web/src/proxy.ts:436"
+   ]
+  },
+  {
+   "key": "NEXT_RUNTIME",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/apps/web/src/instrumentation.ts:4"
+   ],
+   "reads": [
+    "clients/apps/web/src/instrumentation.ts:4"
+   ]
+  },
+  {
+   "key": "NEXT_PHASE",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/apps/web/src/app/layout.tsx:40"
+   ],
+   "reads": [
+    "clients/apps/web/src/app/layout.tsx:40"
+   ]
+  },
+  {
+   "key": "APPDATA",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/packages/cli/src/services/config.ts:34"
+   ],
+   "reads": [
+    "clients/packages/cli/src/services/config.ts:34"
+   ]
+  },
+  {
+   "key": "XDG_CONFIG_HOME",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/packages/cli/src/services/config.ts:35"
+   ],
+   "reads": [
+    "clients/packages/cli/src/services/config.ts:35"
+   ]
+  },
+  {
+   "key": "GITHUB_REPOSITORY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/agentic-review.yml:58"
+   ],
+   "reads": [
+    ".github/workflows/agentic-review.yml:58",
+    ".github/workflows/deploy-environment.yml:179",
+    ".github/workflows/deploy-environment.yml:180",
+    ".github/workflows/deploy-environment.yml:196",
+    ".github/workflows/deploy-environment.yml:197"
+   ]
+  },
+  {
+   "key": "GITHUB_RUN_ATTEMPT",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/packages/cli/scripts/release.js:38"
+   ],
+   "reads": [
+    "clients/packages/cli/scripts/release.js:38"
+   ]
+  },
+  {
+   "key": "INIT_CWD",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/scripts/box-codemod/src/cli.ts:35"
+   ],
+   "reads": [
+    "clients/scripts/box-codemod/src/cli.ts:35"
+   ]
+  },
+  {
+   "key": "APP_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/packages/polar/examples/webhooks/polar.config.ts:18"
+   ],
+   "reads": [
+    "clients/packages/polar/examples/webhooks/polar.config.ts:18"
+   ]
+  },
+  {
+   "key": "SLACK_SALES_WEBHOOK_URL",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/packages/polar/examples/webhooks/polar.config.ts:28"
+   ],
+   "reads": [
+    "clients/packages/polar/examples/webhooks/polar.config.ts:28"
+   ]
+  },
+  {
+   "key": "LOADER",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/apps/mcp/cloudflare.config.ts:20"
+   ],
+   "reads": [
+    "clients/apps/mcp/src/index.ts:47"
+   ]
+  },
+  {
+   "key": "MINTLIFY_SEARCH_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/deploy.yml:545"
+   ],
+   "reads": [
+    "clients/apps/mcp/src/index.ts:48"
+   ]
+  },
+  {
+   "key": "ADVERTISE_EXIT_NODE",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/modules/tailscale_router/main.tf:19"
+   ],
+   "reads": [
+    "infra/tailscale/run-tailscale.sh:8"
+   ]
+  },
+  {
+   "key": "TS_HOSTNAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/modules/render_service/backoffice.tf:99"
+   ],
+   "reads": [
+    "terraform/modules/render_service/backoffice.tf:99"
+   ]
+  },
+  {
+   "key": "TS_EXTRA_ARGS",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/modules/render_service/backoffice.tf:103"
+   ],
+   "reads": [
+    "terraform/modules/render_service/backoffice.tf:103"
+   ]
+  },
+  {
+   "key": "BACKOFFICE_ACME_CA",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/modules/render_service/backoffice.tf:59"
+   ],
+   "reads": [
+    "terraform/modules/render_service/backoffice.tf:59"
+   ]
+  },
+  {
+   "key": "BACKOFFICE_STATE_DIR",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/modules/render_service/backoffice.tf:60"
+   ],
+   "reads": [
+    "terraform/modules/render_service/backoffice.tf:60"
+   ]
+  },
+  {
+   "key": "ALLOY_CONFIG",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/modules/planetscale_metrics/main.tf:94"
+   ],
+   "reads": [
+    "terraform/modules/planetscale_metrics/main.tf:87"
+   ]
+  },
+  {
+   "key": "PLANETSCALE_METRICS_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/modules/planetscale_metrics/main.tf:103"
+   ],
+   "reads": [
+    "terraform/modules/planetscale_metrics/main.tf:11"
+   ]
+  },
+  {
+   "key": "GRAFANA_CLOUD_PROMETHEUS_PASSWORD",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/modules/planetscale_metrics/main.tf:104"
+   ],
+   "reads": [
+    "terraform/modules/planetscale_metrics/main.tf:41"
+   ]
+  },
+  {
+   "key": "REDIS_HOST",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/modules/redis_private_link/main.tf:148"
+   ],
+   "reads": [
+    "terraform/modules/redis_private_link/refresh.py:24"
+   ]
+  },
+  {
+   "key": "REDIS_PORT",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/modules/redis_private_link/main.tf:149"
+   ],
+   "reads": [
+    "terraform/modules/redis_private_link/refresh.py:25"
+   ]
+  },
+  {
+   "key": "TARGET_GROUP_ARN",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/modules/redis_private_link/main.tf:147"
+   ],
+   "reads": [
+    "terraform/modules/redis_private_link/refresh.py:23"
+   ]
+  },
+  {
+   "key": "TABLE_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/modules/inspector/main.tf:150"
+   ],
+   "reads": [
+    "terraform/modules/inspector/notify.py:8"
+   ]
+  },
+  {
+   "key": "SLACK_CHANNEL",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/emergency_merge.yml:284",
+    ".github/workflows/emergency_merge_test_failure_alert.yml:32",
+    ".github/workflows/unapproved_merges_report.yml:90",
+    "terraform/modules/inspector/main.tf:151"
+   ],
+   "reads": [
+    "terraform/modules/inspector/notify.py:17"
+   ]
+  },
+  {
+   "key": "SLACK_BOT_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/deploy-notify.yml:32",
+    ".github/workflows/emergency_merge.yml:283",
+    ".github/workflows/emergency_merge_test_failure_alert.yml:31",
+    ".github/workflows/unapproved_merges_report.yml:89",
+    "terraform/modules/inspector/main.tf:152"
+   ],
+   "reads": [
+    "terraform/modules/inspector/notify.py:20"
+   ]
+  },
+  {
+   "key": "TFE_HOST",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/scripts/plan-diff.sh:25"
+   ],
+   "reads": [
+    "terraform/scripts/plan-diff.sh:25"
+   ]
+  },
+  {
+   "key": "TFE_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    "terraform/scripts/plan-diff.sh:32"
+   ],
+   "reads": [
+    "terraform/scripts/plan-diff.sh:32"
+   ]
+  },
+  {
+   "key": "TEST_AWS_ROLE_ARN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/deploy.yml:290",
+    ".github/workflows/deploy.yml:352"
+   ],
+   "reads": [
+    ".github/workflows/deploy.yml:290"
+   ]
+  },
+  {
+   "key": "SANDBOX_AWS_ROLE_ARN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/deploy.yml:301",
+    ".github/workflows/deploy.yml:378"
+   ],
+   "reads": [
+    ".github/workflows/deploy.yml:301"
+   ]
+  },
+  {
+   "key": "PRODUCTION_AWS_ROLE_ARN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/deploy.yml:311",
+    ".github/workflows/deploy.yml:404"
+   ],
+   "reads": [
+    ".github/workflows/deploy.yml:311"
+   ]
+  },
+  {
+   "key": "EXPO_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/expo.yml:23",
+    ".github/workflows/expo.yml:44"
+   ],
+   "reads": [
+    ".github/workflows/expo.yml:44"
+   ]
+  },
+  {
+   "key": "DEMO_POLAR_ACCESS_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/demo_config_plan.yaml:56"
+   ],
+   "reads": [
+    ".github/workflows/demo_config_plan.yaml:56"
+   ]
+  },
+  {
+   "key": "E2E_SLACK_BOT_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/backoffice_reachability.yml:53",
+    ".github/workflows/deploy.yml:584",
+    ".github/workflows/terraform_drift.yaml:107",
+    ".github/workflows/test_e2e.yaml:130",
+    ".github/workflows/test_e2e.yaml:140",
+    ".github/workflows/test_e2e.yaml:155",
+    ".github/workflows/test_e2e.yaml:170",
+    ".github/workflows/test_e2e.yaml:202",
+    ".github/workflows/unapproved_merges_report.yml:163"
+   ],
+   "reads": [
+    ".github/workflows/deploy.yml:584"
+   ]
+  },
+  {
+   "key": "E2E_SLACK_CHANNEL_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/test_e2e.yaml:26"
+   ],
+   "reads": [
+    ".github/workflows/test_e2e.yaml:26"
+   ]
+  },
+  {
+   "key": "DEPLOY_SLACK_CHANNEL_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/deploy-notify.yml:31"
+   ],
+   "reads": [
+    ".github/scripts/deploy-notify/slack.mjs:57"
+   ]
+  },
+  {
+   "key": "SLACK_USERS_JSON",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/deploy-notify.yml:33"
+   ],
+   "reads": [
+    ".github/scripts/deploy-notify/slack.mjs:44"
+   ]
+  },
+  {
+   "key": "EMERGENCY_MERGE_APP_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/deploy-lock.yml:21",
+    ".github/workflows/deploy-unlock.yml:16",
+    ".github/workflows/emergency_merge.yml:53",
+    ".github/workflows/migrations-lock.yml:21",
+    ".github/workflows/migrations-unlock.yml:16"
+   ],
+   "reads": [
+    ".github/workflows/deploy-lock.yml:21"
+   ]
+  },
+  {
+   "key": "EMERGENCY_MERGE_APP_PRIVATE_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/deploy-lock.yml:22",
+    ".github/workflows/deploy-unlock.yml:17",
+    ".github/workflows/emergency_merge.yml:54",
+    ".github/workflows/migrations-lock.yml:22",
+    ".github/workflows/migrations-unlock.yml:17"
+   ],
+   "reads": [
+    ".github/workflows/deploy-lock.yml:22"
+   ]
+  },
+  {
+   "key": "CLOUDFLARE_ZONE_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/disable_maintenance_mode.yml:23",
+    ".github/workflows/disable_maintenance_mode.yml:33",
+    ".github/workflows/enable_maintenance_mode.yml:23",
+    ".github/workflows/enable_maintenance_mode.yml:33"
+   ],
+   "reads": [
+    ".github/workflows/enable_maintenance_mode.yml:23"
+   ]
+  },
+  {
+   "key": "CLOUDFLARE_RULESET_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/disable_maintenance_mode.yml:24",
+    ".github/workflows/disable_maintenance_mode.yml:34",
+    ".github/workflows/enable_maintenance_mode.yml:24",
+    ".github/workflows/enable_maintenance_mode.yml:34"
+   ],
+   "reads": [
+    ".github/workflows/enable_maintenance_mode.yml:24"
+   ]
+  },
+  {
+   "key": "FRONTEND_MAINTENANCE_RULE_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/disable_maintenance_mode.yml:25",
+    ".github/workflows/enable_maintenance_mode.yml:25"
+   ],
+   "reads": [
+    ".github/workflows/enable_maintenance_mode.yml:25"
+   ]
+  },
+  {
+   "key": "API_MAINTENANCE_RULE_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/disable_maintenance_mode.yml:35",
+    ".github/workflows/enable_maintenance_mode.yml:35"
+   ],
+   "reads": [
+    ".github/workflows/enable_maintenance_mode.yml:35"
+   ]
+  },
+  {
+   "key": "TF_API_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/terraform_drift.yaml:19"
+   ],
+   "reads": [
+    ".github/workflows/terraform_drift.yaml:19"
+   ]
+  },
+  {
+   "key": "POSTHOG_AGENTIC_REVIEW_API_KEY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/agentic-review.yml:37"
+   ],
+   "reads": [
+    ".github/workflows/agentic-review.yml:37"
+   ]
+  },
+  {
+   "key": "POSTHOG_PROJECT_ID",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/agentic-review.yml:13"
+   ],
+   "reads": [
+    ".github/workflows/agentic-review.yml:40"
+   ]
+  },
+  {
+   "key": "POLAR_READ_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/apps/demo-app/.github/workflows/polar.yml:28"
+   ],
+   "reads": [
+    "clients/apps/demo-app/.github/workflows/polar.yml:28"
+   ]
+  },
+  {
+   "key": "POLAR_WRITE_TOKEN",
+   "kind": "environment variable",
+   "declared_in": [
+    "clients/apps/demo-app/.github/workflows/polar.yml:46"
+   ],
+   "reads": [
+    "clients/apps/demo-app/.github/workflows/polar.yml:46"
+   ]
+  },
+  {
+   "key": "CLAUDE_CODE_REMOTE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".claude/hooks/session-start.sh:8"
+   ],
+   "reads": [
+    ".claude/hooks/session-start.sh:8"
+   ]
+  },
+  {
+   "key": "CLAUDE_PROJECT_DIR",
+   "kind": "environment variable",
+   "declared_in": [
+    ".claude/hooks/session-start.sh:12"
+   ],
+   "reads": [
+    ".claude/hooks/session-start.sh:12"
+   ]
+  },
+  {
+   "key": "CLAUDE_ENV_FILE",
+   "kind": "environment variable",
+   "declared_in": [
+    ".claude/hooks/session-start.sh:222"
+   ],
+   "reads": [
+    ".claude/hooks/session-start.sh:222"
+   ]
+  },
+  {
+   "key": "RELEASE_TAG",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/release_cli.yml:237",
+    ".github/workflows/release_cli.yml:280",
+    ".github/workflows/release_cli.yml:327"
+   ],
+   "reads": [
+    ".github/workflows/release_cli.yml:281"
+   ]
+  },
+  {
+   "key": "GITHUB_ENV",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/maintenance-mode/action.yml:30"
+   ],
+   "reads": [
+    ".github/actions/maintenance-mode/action.yml:30",
+    ".github/actions/maintenance-mode/action.yml:31",
+    ".github/actions/maintenance-mode/action.yml:32",
+    ".github/actions/maintenance-mode/action.yml:34",
+    ".github/actions/maintenance-mode/action.yml:35",
+    ".github/actions/maintenance-mode/action.yml:36",
+    ".github/workflows/release_cli.yml:171",
+    ".github/workflows/test_server.yaml:502"
+   ]
+  },
+  {
+   "key": "GITHUB_OUTPUT",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/actions/vercel-build/action.yml:33"
+   ],
+   "reads": [
+    ".github/actions/vercel-build/action.yml:33",
+    ".github/workflows/agentic-review.yml:132",
+    ".github/workflows/build_infra_images.yml:41",
+    ".github/workflows/deploy-environment.yml:94",
+    ".github/workflows/deploy.yml:122",
+    ".github/workflows/deploy.yml:134",
+    ".github/workflows/openapi-generate-check.yml:132",
+    ".github/workflows/openapi-generate-check.yml:179",
+    ".github/workflows/sdk-release.yml:27",
+    ".github/workflows/sdk-release.yml:29",
+    ".github/workflows/sdk-release.yml:38",
+    ".github/workflows/sdk-release.yml:125",
+    ".github/workflows/terraform_drift.yaml:80",
+    ".github/workflows/terraform_drift.yaml:85",
+    ".github/workflows/terraform_drift.yaml:101",
+    ".github/workflows/test_e2e.yaml:118",
+    ".github/workflows/test_e2e.yaml:121",
+    ".github/workflows/test_server.yaml:211",
+    ".github/workflows/test_server.yaml:213",
+    ".github/workflows/test_server.yaml:214",
+    ".github/workflows/test_server.yaml:215",
+    ".github/workflows/test_server.yaml:217",
+    ".github/workflows/test_server.yaml:285",
+    ".github/workflows/test_server.yaml:287",
+    ".github/workflows/test_server.yaml:288",
+    ".github/workflows/test_server.yaml:289",
+    ".github/workflows/test_server.yaml:290"
+   ]
+  },
+  {
+   "key": "GITHUB_STEP_SUMMARY",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/agentic-review.yml:129"
+   ],
+   "reads": [
+    ".github/workflows/agentic-review.yml:129",
+    ".github/workflows/release_packages.yml:65",
+    ".github/workflows/terraform_drift.yaml:75",
+    ".github/workflows/terraform_drift.yaml:78",
+    ".github/workflows/terraform_drift.yaml:84",
+    ".github/workflows/test_server.yaml:300"
+   ]
+  },
+  {
+   "key": "GITHUB_RUN_NUMBER",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/agentic-review.yml:170"
+   ],
+   "reads": [
+    ".github/workflows/agentic-review.yml:170"
+   ]
+  },
+  {
+   "key": "GITHUB_SHA",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/deploy-environment.yml:94"
+   ],
+   "reads": [
+    ".github/workflows/deploy-environment.yml:94",
+    ".github/workflows/deploy-environment.yml:179",
+    ".github/workflows/deploy-environment.yml:180",
+    ".github/workflows/deploy-environment.yml:196",
+    ".github/workflows/deploy-environment.yml:197",
+    ".github/workflows/deploy.yml:552",
+    ".github/workflows/deploy.yml:565"
+   ]
+  },
+  {
+   "key": "RUNNER_TEMP",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/deploy.yml:550"
+   ],
+   "reads": [
+    ".github/workflows/deploy.yml:550",
+    ".github/workflows/deploy_image_resizer.yml:64",
+    ".github/workflows/deploy_image_resizer.yml:67",
+    ".github/workflows/deploy_image_resizer.yml:69",
+    ".github/workflows/deploy_image_resizer.yml:70",
+    ".github/workflows/release_cli.yml:168",
+    ".github/workflows/sdk-release.yml:209",
+    ".github/workflows/sdk-release.yml:235"
+   ]
+  },
+  {
+   "key": "GITHUB_EVENT_NAME",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/test_e2e.yaml:94"
+   ],
+   "reads": [
+    ".github/workflows/test_e2e.yaml:94"
+   ]
+  },
+  {
+   "key": "GITHUB_PATH",
+   "kind": "environment variable",
+   "declared_in": [
+    ".github/workflows/test_server.yaml:155"
+   ],
+   "reads": [
+    ".github/workflows/test_server.yaml:155",
+    ".github/workflows/test_server.yaml:495"
    ]
   }
  ],

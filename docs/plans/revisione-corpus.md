@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 200 di 238** · in corso 38 · da iniziare 0 · terzo passaggio fatto su 107 · aggiornato il 23/12/2026 alle 11:58, ora italiana
+**Chiusi 200 di 238** · in corso 38 · da iniziare 0 · terzo passaggio fatto su 108 · aggiornato il 23/12/2026 alle 11:58, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 56798 voci aggiunte, 15726 corrette e 4068 rimosse. Una voce sostituita con una più precisa conta
+In tutto 56991 voci aggiunte, 15749 corrette e 4068 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [polar](../../examples/polar/) | 2013 | 519 | 66 | 83 → 194 | 234 → 311 | 20 → 35 | 78 → 87 | 23/12 11:58 |
 | [pdfsam](../../examples/pdfsam/) | 41 | 3 | 11 | 20 → 20 | 40 → 40 | 1 → 1 | 25 → 26 | 23/12 11:58 |
 | [nowinandroid](../../examples/nowinandroid/) | 16 | 38 | 0 | 23 → 23 | 37 → 37 | 2 → 2 | 27 → 28 | 23/12 11:58 |
 | [chakra-ui](../../examples/chakra-ui/) | 74 | 38 | 19 | 28 → 28 | 95 → 121 | 3 → 4 | 52 → 61 | 23/12 11:58 |
@@ -203,7 +204,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [auto-dark-mode](../../examples/auto-dark-mode/) | 88 | 73 | 13 | 19 → 50 | 29 → 37 | 0 → 0 | 32 → 34 | 23/12 10:49 |
 | [healthchecks](../../examples/healthchecks/) | 195 | 70 | 7 | 115 → 123 | 38 → 55 | 1 → 1 | 39 → 39 | 23/12 10:47 |
 | [uptime-kuma](../../examples/uptime-kuma/) | 666 | 165 | 17 | 23 → 52 | 58 → 96 | 11 → 17 | 13 → 18 | 23/12 10:46 |
-| [polar](../../examples/polar/) | 1820 | 496 | 66 | 83 → 194 | 234 → 311 | 20 → 35 | 78 → 87 | 23/12 10:46 |
 | [mitmproxy](../../examples/mitmproxy/) | 525 | 117 | 28 | 11 → 51 | 33 → 86 | 2 → 17 | 25 → 36 | 23/12 10:46 |
 | [zlib](../../examples/zlib/) | 217 | 67 | 12 | 24 → 40 | 55 → 110 | 0 → 0 | 33 → 44 | 23/12 10:44 |
 | [winui-gallery](../../examples/winui-gallery/) | 251 | 39 | 8 | 4 → 42 | 20 → 43 | 1 → 6 | 4 → 21 | 23/12 10:44 |

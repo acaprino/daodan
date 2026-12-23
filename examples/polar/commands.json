@@ -9056,7 +9056,7 @@
       "set_in": [
         {
           "where": "deployment",
-          "at": "terraform/modules/render_service/main.tf:141",
+          "at": "terraform/modules/render_service/main.tf:143",
           "how": "reference"
         },
         {
@@ -18430,7 +18430,14 @@
       "used_for": [
         "starts"
       ],
-      "read_in": "clients/packages/cli/src/services/pull-request-comment.ts:25",
+      "read_in": [
+        "clients/packages/cli/src/services/pull-request-comment.ts:25",
+        ".github/workflows/agentic-review.yml:58",
+        ".github/workflows/deploy-environment.yml:179",
+        ".github/workflows/deploy-environment.yml:180",
+        ".github/workflows/deploy-environment.yml:196",
+        ".github/workflows/deploy-environment.yml:197"
+      ],
       "required": false,
       "default_in": null,
       "set_in": [],
@@ -20300,6 +20307,171 @@
         }
       ],
       "what": "Tag of the CLI release, worked out by the first job of the workflow."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/actions/maintenance-mode/action.yml:30",
+        ".github/actions/maintenance-mode/action.yml:31",
+        ".github/actions/maintenance-mode/action.yml:32",
+        ".github/actions/maintenance-mode/action.yml:34",
+        ".github/actions/maintenance-mode/action.yml:35",
+        ".github/actions/maintenance-mode/action.yml:36",
+        ".github/workflows/release_cli.yml:171",
+        ".github/workflows/test_server.yaml:502"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/actions/vercel-build/action.yml:33",
+        ".github/workflows/agentic-review.yml:132",
+        ".github/workflows/build_infra_images.yml:41",
+        ".github/workflows/deploy-environment.yml:94",
+        ".github/workflows/deploy.yml:122",
+        ".github/workflows/deploy.yml:134",
+        ".github/workflows/openapi-generate-check.yml:132",
+        ".github/workflows/openapi-generate-check.yml:179",
+        ".github/workflows/sdk-release.yml:27",
+        ".github/workflows/sdk-release.yml:29",
+        ".github/workflows/sdk-release.yml:38",
+        ".github/workflows/sdk-release.yml:125",
+        ".github/workflows/terraform_drift.yaml:80",
+        ".github/workflows/terraform_drift.yaml:85",
+        ".github/workflows/terraform_drift.yaml:101",
+        ".github/workflows/test_e2e.yaml:118",
+        ".github/workflows/test_e2e.yaml:121",
+        ".github/workflows/test_server.yaml:211",
+        ".github/workflows/test_server.yaml:213",
+        ".github/workflows/test_server.yaml:214",
+        ".github/workflows/test_server.yaml:215",
+        ".github/workflows/test_server.yaml:217",
+        ".github/workflows/test_server.yaml:285",
+        ".github/workflows/test_server.yaml:287",
+        ".github/workflows/test_server.yaml:288",
+        ".github/workflows/test_server.yaml:289",
+        ".github/workflows/test_server.yaml:290"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_STEP_SUMMARY",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/agentic-review.yml:129",
+        ".github/workflows/release_packages.yml:65",
+        ".github/workflows/terraform_drift.yaml:75",
+        ".github/workflows/terraform_drift.yaml:78",
+        ".github/workflows/terraform_drift.yaml:84",
+        ".github/workflows/test_server.yaml:300"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to write the job summary on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_RUN_NUMBER",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/agentic-review.yml:170",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_RUN_NUMBER provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_SHA",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/deploy-environment.yml:94",
+        ".github/workflows/deploy-environment.yml:179",
+        ".github/workflows/deploy-environment.yml:180",
+        ".github/workflows/deploy-environment.yml:196",
+        ".github/workflows/deploy-environment.yml:197",
+        ".github/workflows/deploy.yml:552",
+        ".github/workflows/deploy.yml:565"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_SHA provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "RUNNER_TEMP",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/deploy.yml:550",
+        ".github/workflows/deploy_image_resizer.yml:64",
+        ".github/workflows/deploy_image_resizer.yml:67",
+        ".github/workflows/deploy_image_resizer.yml:69",
+        ".github/workflows/deploy_image_resizer.yml:70",
+        ".github/workflows/release_cli.yml:168",
+        ".github/workflows/sdk-release.yml:209",
+        ".github/workflows/sdk-release.yml:235"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the temporary directory of the runner on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_EVENT_NAME",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": ".github/workflows/test_e2e.yaml:94",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_EVENT_NAME provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_PATH",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/test_server.yaml:155",
+        ".github/workflows/test_server.yaml:495"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to extend the executable search path on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        "dev/cli/up_steps/02_setup_node.py:83"
+      ],
+      "required": false,
+      "default_in": "dev/cli/up_steps/02_setup_node.py:83",
+      "set_in": [],
+      "what": "Python reads this optional setting through the process environment. The lookup itself tolerates an absent key."
     }
   ],
   "logins": [
