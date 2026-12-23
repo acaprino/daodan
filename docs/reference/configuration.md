@@ -17,7 +17,8 @@ process may have no effect. If it reads only the process environment, changing t
 | Both | Both fields above | Both inputs. The project's loader decides which wins. |
 
 The table shows the fields to add to a command choice. The App's graphical selector edits process variables
-only. The local App API accepts `file_env` on a start or test in `choices` at `/api/app/run`.
+only. The local App API accepts `file_env` on a start or test in `choices` at `/api/app/run`, and at `/api/app/foresee`,
+which says what each start lacks with those choices and keeps nothing.
 With `enabled: true`, submit the complete selection, keeping each chosen command's identity and arguments.
 The [project file](../specs/project-file.md#command_choice) stores the selection. A copied project needs
 local confirmation.

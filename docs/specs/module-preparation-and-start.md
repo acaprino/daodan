@@ -166,7 +166,7 @@ a verified listener whose HTTP probe returned an error, or a window that could n
 The HTTP record keeps the status and path of the probe. A failed required check still leaves a start
 `not_verified`. The result of a start remains separate from its observation coverage.
 
-- The address is the declared port, else the URL the process printed. For a verified web module with neither, it is the
+- The address is the port the person gave, else the declared one, else the URL the process printed. For a verified web module with none of them, it is the
   one TCP port in the listen state on loopback or on every interface that belongs to the started processes
   (`port_source: process`). Two such ports select none.
 - For a verified web process, the driver checks ownership before each HTTP probe and after
@@ -248,7 +248,7 @@ that a CI job sets only for its tests is offered to a start and never preselecte
 | Part of the recipe | Holds | Comes from |
 | --- | --- | --- |
 | `command` | the way of starting and the technology that prepares it (`family`); the Dockerfile, context and target of an image; never the words of the command | the `starts` entry |
-| `port` | number, or none | the `starts` entry |
+| `port` | number, or none | the port the person gave for that start, else the `starts` entry |
 | `variables` | names, each with its source (none where nothing chose one) and whether it has a value | Compose, `dynamic.variables_of` |
 | `files` | paths, each with what asks for it | Compose binds, the environment files the start takes |
 | `services` | names, each with the file that declares it | `dynamic.service_plans`, the Compose entry |
@@ -298,6 +298,42 @@ variable is required. A variable the person left out in the App is their decisio
 **Ready.** Every applicable check passed and nothing above applies. It does not promise success: Daodan holds no list of
 the variables a program reads, so a missing one that no source names cannot be flagged.
 
+### Before the approval
+
+The App shows the state of each start in the list of commands, before the person runs it. `recipe.foreseen` describes
+every start offered as if it were the one approved in its folder, with the settings saved there. The
+[pipeline plan](pipeline-contract.md) carries the state and the reasons in `alternatives[].readiness`. If the
+description fails, the list stays the same and shows no state.
+
+| Badge | State | What the person can do in the list |
+| --- | --- | --- |
+| Pronto | `ready` | run it |
+| Da verificare | `to_verify` | run it as it is, or settle the doubt: type the port, choose the source of a variable, write its value or choose «Non impostata» |
+| Incompleto | `incomplete` | write the missing value or the build command, or turn off the CI's steps. The other causes need a change to the project or a start Daodan does not support yet |
+
+The state never disables the run button. A line beside the button counts the starts in each state.
+
+**One set of rules.** Only the engine decides a state. When the person picks a command, chooses a source or types, the
+App asks `POST /api/app/foresee` with the same `choices` the button would send and the names of the values typed
+(`plan.foresee`). The values stay in the page, and nothing is kept or run. The App puts the answer into words
+(`viewer/app/readiness.ts`). While the analysis runs, or when the answer fails, a start the person changed shows no state.
+
+**Example.** The shop's Dockerfile starts beside a step of the CI, and `LABEL` does not reach the image. The person writes
+a value for `LABEL`. An image with a private value cannot start beside the CI's steps, so the badge becomes «Incompleto»
+and says to turn them off. The person turns them off and the badge becomes «Pronto».
+
+**The port of a start.** Each start with an address has the field «Porta», images included. `choices[].port` keeps it
+(`commands._choice`) and it wins over the declared port, in the plan and in the run. It belongs to that start: another
+start of the same folder does not take it. Emptying the field takes it away.
+
+**Example.** The shop's Dockerfile has no `EXPOSE`. The App shows «Da verificare» and says that Daodan will look for the
+port in the built image. The person types 8080 in «Porta», the badge becomes «Pronto», and the run waits for the app on
+8080 even when the image exposes nothing.
+
+**Example.** The Compose file in the shop's `api` folder reads `DB_PASSWORD` from `api/.env`, and nothing selects it for
+the API's own start. The App shows «Da scegliere» beside the name. If the person runs it anyway, the start goes without
+the variable and the doubt stays. If the person chooses «Non impostata», the doubt goes and the choice is kept.
+
 ### The record of the attempts
 
 `dynamic-runs/app/attempts.jsonl`, one JSON object per line, only added to. Each attempt has two rows with the same
@@ -323,7 +359,7 @@ the variables a program reads, so a missing one that no source names cannot be f
   A start the person leaves out is no attempt.
 - No row holds a value, a hash of a value, a command argument, the text of a gap or the output of a process. An argument
   can carry a secret that no detector recognises.
-- A failure to describe or to write is logged and changes no run. The recipe enters neither the plan nor the key of the
+- A failure to describe or to write is logged and changes no run. The recipe enters neither the run's plan (`app.plan`) nor the key of the
   kept result, and starts nothing a second time.
 
 [`benchmarks/start-recipe`](../../benchmarks/start-recipe/README.md) reads the records as a matrix of prediction and

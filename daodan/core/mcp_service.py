@@ -589,6 +589,13 @@ class MapService:
             planned = not check and self._offer(Path(manifest.path))
             return {"run_id": run_id, "offered": dynamic.offered_of(Path(manifest.path)), "planned": planned}
 
+    def foresee(self, run_id, project, choices, typed):
+        """What the starts of the run lack with `choices` not kept yet (`plan.foresee`)."""
+        from daodan.core.pipeline import plan as planning
+        with self._operation():
+            _, _, manifest, _ = self._bound_run(run_id)
+            return planning.foresee(Path(manifest.path), project, choices, typed)
+
     def _offer(self, manifest):
         """Plan the alternatives of `manifest`'s commands again (`offer`); False where a pass runs or none can."""
         from daodan.core import dynamic

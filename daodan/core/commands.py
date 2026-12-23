@@ -101,9 +101,7 @@ def entry(project: str, given: dict, by: str) -> dict:
     if not _words(argv):
         raise ValueError("argv must be a nonempty list of nonempty strings")
     from daodan.core.registry_build import SURFACES
-    port, surface = given.get("port"), given.get("surface")
-    if port is not None and (type(port) is not int or not 0 < port < 65536):
-        raise ValueError(f"port must be a number from 1 to 65535: {port!r}")
+    port, surface = _port(given), given.get("surface")
     if surface is not None and surface not in SURFACES:
         raise ValueError(f"surface must be one of {', '.join(SURFACES)}: {surface!r}")
     kept = {"kind": kind, "root": _root(project, given.get("root", ".")), "argv": list(argv), "by": by,
@@ -251,10 +249,17 @@ def remove(project: str, kind: str, root: str, runner: str | None = None) -> lis
     return _add(project, decide)
 
 
+def _port(given: dict) -> int | None:
+    port = given.get("port")
+    if port is not None and (type(port) is not int or not 0 < port < 65536):
+        raise ValueError(f"port must be a number from 1 to 65535: {port!r}")
+    return port
+
+
 def _choice(project: str, given: dict) -> dict:
     """The choice `given` as it is kept, checked: a ValueError names what is wrong. Optional `env_profile`, `env`
-    (variable name -> source id or null, never a secret value) and `ci_steps` (list of `declared_in` paths) are kept
-    when given."""
+    (variable name -> source id or null, never a secret value), `ci_steps` (list of `declared_in` paths) and, for a
+    start, the `port` the app answers on are kept when given."""
     from daodan.core.dynamic import SOURCES, private_choice
     from daodan.core.dynamic.runner import STAGE_RUNNER
     if not isinstance(given, dict):
@@ -276,6 +281,10 @@ def _choice(project: str, given: dict) -> dict:
         raise ValueError("passive_scan requires an explicit start command and a boolean choice")
     if passive:
         out["passive_scan"] = True  # part of the locally approved fingerprint of the entire choice
+    if (port := _port(given)) is not None:
+        if kind != "starts":
+            raise ValueError("only a start has a port")
+        out["port"] = port
     if "env_profile" in given:
         profile = given["env_profile"]
         if profile is not None and profile not in ENV_PROFILES:

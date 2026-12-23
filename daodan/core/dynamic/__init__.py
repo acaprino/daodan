@@ -460,10 +460,11 @@ def unplanned(picks: list[dict], planned: dict) -> list[dict]:
 
 
 def all_commands(offered: dict, overrides: list[dict]) -> list[dict]:
-    """Complete an explicit Yes with every eligible slot. Never extend a saved approval on replay."""
+    """Complete an explicit Yes with every eligible slot. Never extend a saved approval on replay. The port a start
+    declares is not one the person gave: only an override has it."""
     alternatives = [one for group in offered.values() for one in group]
     slots = list(command_slots(alternatives))
-    chosen = _defaults(slots)
+    chosen = {key: {name: value for name, value in one.items() if name != "port"} for key, one in _defaults(slots).items()}
     for choice in overrides:
         key = next((key for key, one in slots if _same(choice, one)), None)
         if key is None:
@@ -1113,6 +1114,14 @@ def example_store(project: Path | str) -> str:
     return f"command-examples-{compose.VERSION}-{key}.json"
 
 
+def tracked_environment(project: Path) -> dict:
+    """The environment files among those Git tracks (`container.tracked`), to read them for many slots at one cost."""
+    from daodan import secrets
+    from daodan.core import container
+    modes = container.tracked(project)
+    return {path: modes[path] for path, _ in secrets.filter_env_paths(modes)}
+
+
 def _resolved_example(values) -> bool:
     return isinstance(values, dict) and all(isinstance(k, str) and isinstance(v, str) for k, v in values.items())
 
@@ -1426,6 +1435,8 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
             if all(one["id"] != option["id"] for one in options):
                 options.append(option)
     chosen_map = here.choice.get("env") or {}
+    for name in (name for name, source_id in chosen_map.items() if source_id is None):
+        by_var.setdefault(name, [])  # a name no source gives, as one the CI computes, that the person left out
     file_keys = {name for names in (here.choice.get("file_env") or {}).values() for name in names}
     test_variables = {f"ci:{item['declared_in']}" for item in here.steps if item.get("test")}
 
@@ -1473,7 +1484,9 @@ def variables_of(record: dict, project: Path | str | None, kind: str, root: str,
         else:
             picked_id = prof_id
         clean_opts = [{k: v for k, v in o.items() if k != "_own"} for o in opts]
-        items.append({"name": name, "preselected": pre_id, "chosen": picked_id, "options": clean_opts})
+        left_out = name in chosen_map and chosen_map[name] is None  # said by the person, not only without a choice
+        items.append({"name": name, "preselected": pre_id, "chosen": picked_id, "options": clean_opts,
+                      **({"left_out": True} if left_out else {})})
 
     return {"kind": kind, "root": norm, "runner": runner if kind == "tests" else None, "profiles": profiles,
             **({"file_env": choice["file_env"]} if choice and choice.get("file_env") else {}),

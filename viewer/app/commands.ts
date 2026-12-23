@@ -3,8 +3,10 @@
 // commands the analysis found (`run.plan`'s alternatives), grouped by the module that holds them, with what the person picks and what
 // `/api/app/run` is sent (`app.run`). It draws nothing.
 import type { BadgeTone } from '@acaprino/sigrid/primitives';
+import { portError, startPort, startState } from './readiness.ts';
+import type { StartPort, StartState } from './readiness.ts';
 import type {
-  Alternative, AppState, CiStepOption, Command, CommandKind, CommandSource, EnvOption, EnvProfile, Plan, SlotVariables,
+  Alternative, AppState, CiStepOption, Command, CommandKind, CommandSource, EnvOption, EnvProfile, EnvVariable, Foreseen, Plan, Readiness, SlotVariables,
 } from './server.ts';
 
 // The three kinds (`commands.KINDS`), in the order the form offers them, with their words.
@@ -53,17 +55,16 @@ export function draftOf(kind: CommandKind, root: string, commands: readonly Comm
 // and does not fit: it drops a word written again in any case (`-p`, `-p`) and splits at a comma.
 export const argvOf = (words: string) => words.split('\n').map(word => word.trim()).filter(Boolean);
 
-// A port is figures alone: text with no grammar, read with a pattern. Only a start has one.
-const FIGURES = /^\d+$/;
+// Only a start has a port.
 const portOf = (draft: CommandDraft) => (draft.kind === 'starts' ? draft.port.trim() : '');
 
 export type DraftErrors = Partial<Record<'root' | 'words' | 'port', string>>;
 // What is wrong in the form, by field; nothing when it can be sent. The server checks the rest: a folder outside the project.
 export function draftErrors(draft: CommandDraft): DraftErrors {
-  const errors: DraftErrors = {}, port = portOf(draft);
+  const errors: DraftErrors = {}, port = portError(portOf(draft));
   if (!draft.root.trim()) errors.root = 'Scrivi la cartella: «.» è la radice del progetto.';
   if (!argvOf(draft.words).length) errors.words = 'Scrivi almeno una parola del comando.';
-  if (port && !(FIGURES.test(port) && Number(port) >= 1 && Number(port) <= 65535)) errors.port = 'La porta è un numero da 1 a 65535.';
+  if (port) errors.port = port;
   return errors;
 }
 export const isReady = (draft: CommandDraft) => Object.keys(draftErrors(draft)).length === 0;
@@ -127,15 +128,18 @@ export type EnvDraft = {
   customValues?: Readonly<Record<string, string>>;
   added?: readonly string[];
   ciSteps?: Readonly<Record<string, boolean>>;
+  port?: string;  // of a start, as typed; empty takes away the one given before
 };
 export type EnvDrafts = Readonly<Record<string, EnvDraft>>;
 export type ResolvedEnvItem = {
   name: string; pick: string; preselected: string | null;
   options: { value: string; label: string }[];
   hidden: boolean; hasValue: boolean; otherFolder: boolean; note: string;
+  leftOut: boolean;  // «Non impostata» said by the person, now or before
 };
 export type ResolvedSlotEnv = {
   profiles: EnvProfile[]; profile: EnvProfile | null;
+  profileAsked: boolean;  // the person chose the profile, now or before: the default one goes unsaid
   items: ResolvedEnvItem[];
   ciSteps: (CiStepOption & { active: boolean })[];
 };
@@ -173,7 +177,7 @@ export function resolveSlotEnv(bundle: SlotVariables | undefined, draft: EnvDraf
   if (!bundle && !added.length) return null;
   const profiles = bundle?.profiles ?? [];
   const profile = draft && 'profile' in draft ? (draft.profile ?? null) : (bundle?.profile ?? null);
-  const byName = new Map<string, { preselected: string | null; chosen: string | null; options: EnvOption[] }>();
+  const byName = new Map<string, Omit<EnvVariable, 'name'>>();
   for (const item of bundle?.items ?? []) byName.set(item.name, item);
   for (const name of added) {
     if (!byName.has(name)) byName.set(name, { preselected: null, chosen: ENV_USER, options: [] });
@@ -207,6 +211,7 @@ export function resolveSlotEnv(bundle: SlotVariables | undefined, draft: EnvDraf
         hidden: pick === ENV_USER || Boolean(chosenOpt?.hidden),
         hasValue,
         otherFolder: Boolean(chosenOpt?.other_folder),
+        leftOut: pick === ENV_NONE && (draft?.vars && name in draft.vars ? true : !(draft && 'profile' in draft) && Boolean(item.left_out)),
         note,
       };
     });
@@ -214,7 +219,8 @@ export function resolveSlotEnv(bundle: SlotVariables | undefined, draft: EnvDraf
     ...step,
     active: draft?.ciSteps && step.declared_in in draft.ciSteps ? draft.ciSteps[step.declared_in] : step.chosen,
   }));
-  return { profiles, profile, items, ciSteps };
+  const profileAsked = Boolean(draft && 'profile' in draft) || profile !== (bundle?.default_profile ?? null);
+  return { profiles, profile, profileAsked, items, ciSteps };
 }
 
 export function envNameError(name: string): string {
@@ -228,13 +234,17 @@ export type Choice = { value: string; label: string; about: string; alternative:
 export type Slot = {
   key: string; kind: 'tests' | 'starts'; root: string; runner: string | null; title: string;
   choices: Choice[]; pick: string; variables: ResolvedSlotEnv | null;
+  port: StartPort | null; start: StartState | null;  // of the start picked (`readiness.ts`)
 };
 export type Group = { key: string; title: string; slots: Slot[] };
 // What the person picked in the slots, by slot, before it is sent.
 export type Picks = Readonly<Record<string, string>>;
+// What the server said of the starts with what the person picked and typed and did not send, by slot: of the command `pick`, null where
+// it could not say. Without one, the state is the plan's, of what is kept.
+export type Unsent = Readonly<Record<string, { pick: string; readiness: Readiness | null }>>;
 
 // Each eligible slot has one command. A proposal alone needs explicit approval.
-export function commandList(plan: Plan | null | undefined, picked: Picks = {}, envDrafts: EnvDrafts = {}): Group[] {
+export function commandList(plan: Plan | null | undefined, picked: Picks = {}, envDrafts: EnvDrafts = {}, unsent: Unsent = {}): Group[] {
   const slots = new Map<string, { one: Alternative; all: Map<string, Alternative> }>();
   const varsBySlot = new Map<string, SlotVariables>();
   for (const action of plan?.actions ?? []) {
@@ -253,10 +263,13 @@ export function commandList(plan: Plan | null | undefined, picked: Picks = {}, e
     const arrives = [...all].find(([, other]) => other.chosen) ?? eligible;
     if (!eligible) choices.push({ value: NONE, label: 'Non approvare la proposta', about: '', alternative: null });
     const runner = one.kind === 'tests' ? one.runner ?? null : null;
+    const pick = choices.some(choice => choice.value === picked[key]) ? picked[key] : arrives?.[0] ?? NONE;
+    const variables = resolveSlotEnv(varsBySlot.get(key), envDrafts[key]);
+    const start = one.kind === 'starts' ? all.get(pick) ?? null : null;
+    const readiness = unsent[key]?.pick === pick ? unsent[key].readiness : start?.readiness ?? null;
     const slot: Slot = {
       key, kind: one.kind, root: one.root, runner, title: [titleOf(one), runner].filter(Boolean).join(': '), choices,
-      pick: choices.some(choice => choice.value === picked[key]) ? picked[key] : arrives?.[0] ?? NONE,
-      variables: resolveSlotEnv(varsBySlot.get(key), envDrafts[key]),
+      pick, variables, port: start && startPort(start, envDrafts[key], readiness), start: startState(readiness, variables),
     };
     const group = one.unit ? `unit:${one.unit.id}` : `root:${one.root}`;
     const title = one.unit?.name ?? (one.root === '.' ? 'Radice del progetto' : one.root);
@@ -272,7 +285,7 @@ export const FEW_PICKS = 5;
 
 // Send one alternative for every eligible slot. When the person
 // changed a slot's variable profile, individual variable source or CI pre-steps, only source ids go into `choices` (`.daodan`),
-// while typed custom values go into `env_values` (kept only on this PC).
+// while typed custom values go into `env_values` (kept only on this PC). A start's port goes with its choice.
 export function runBody(groups: readonly Group[], envDrafts: EnvDrafts = {}) {
   const envValues: { kind: 'tests' | 'starts'; root: string; runner: string | null; suite?: string; values: Record<string, string> }[] = [];
   const choices = groups.flatMap(group => group.slots.filter(slot => slot.pick !== NONE).map(slot => {
@@ -283,18 +296,20 @@ export function runBody(groups: readonly Group[], envDrafts: EnvDrafts = {}) {
       || Object.keys(draft.ciSteps ?? {}).length > 0
     ));
     const hasNonDefault = Boolean(slot.variables && (
-      slot.variables.items.some(item => (item.pick === ENV_NONE ? null : item.pick) !== item.preselected)
+      slot.variables.items.some(item => item.leftOut || (item.pick === ENV_NONE ? null : item.pick) !== item.preselected)
       || slot.variables.ciSteps.some(step => step.active !== step.preselected)
     ));
     const base: Record<string, unknown> = {
       kind: slot.kind, root: slot.root, runner: slot.runner, source: one?.source ?? null,
-      declared_in: one?.declared_in ?? null, argv: one?.argv ?? null,
+      declared_in: one?.declared_in ?? null, argv: one?.argv ?? null, ...(slot.port?.send && { port: slot.port.send }),
     };
     if (one && slot.variables && (hasEnvEdit || hasNonDefault)) {
-      base.env_profile = slot.variables.profile;
+      if (slot.variables.profileAsked) base.env_profile = slot.variables.profile;
       const env: Record<string, string | null> = {};
       const custom: Record<string, string> = {};
       for (const item of slot.variables.items) {
+        // Of a start, null says that the person wants none: a variable nobody chose goes unsaid, and stays a doubt.
+        if (slot.kind === 'starts' && item.pick === ENV_NONE && !item.leftOut) continue;
         env[item.name] = item.pick === ENV_NONE ? null : item.pick;
         if (item.pick === ENV_USER && draft?.customValues && item.name in draft.customValues && draft.customValues[item.name] !== '') {
           custom[item.name] = draft.customValues[item.name];
@@ -312,6 +327,16 @@ export function runBody(groups: readonly Group[], envDrafts: EnvDrafts = {}) {
   }));
   return { enabled: true, choices, ...(envValues.length ? { env_values: envValues } : {}) };
 }
+// What `/api/app/foresee` is asked: the choices as the button would send them and, of the values typed, the names alone.
+export function foreseeBody(groups: readonly Group[], envDrafts: EnvDrafts = {}) {
+  const { choices, env_values = [] } = runBody(groups, envDrafts);
+  return { choices, typed: env_values.filter(({ kind }) => kind === 'starts').map(({ root, values }) => ({ root, names: Object.keys(values) })) };
+}
+// Its answer, by slot, for the starts the person changed (`edited`, by slot): of the others the plan says it.
+export const unsentOf = (groups: readonly Group[], edited: object, answer: Foreseen | null): Unsent =>
+  Object.fromEntries(groups.flatMap(({ slots }) => slots).filter(({ kind, pick, key }) => kind === 'starts' && pick !== NONE && key in edited)
+    .map(({ key, root, pick }) => [key, { pick, readiness: answer?.starts.find(one => one.root === root) ?? null }]));
+
 // The memory of the project's containers (`policy.memory_gb`), as its field shows it and as the button sends it. `draft` is what the
 // person typed, null while they typed nothing: then the field shows what is kept and nothing is sent. An empty field asks for the
 // default again (`send` null); a whole number of GB from 1 is sent as it is; anything else is an error and nothing starts.

@@ -7,8 +7,8 @@ import { reconcileProfile } from '../src/profiles.ts';
 import { blockGroupOf, parseFlowDetail, parseFlowList } from '../src/projection.ts';
 import { FAILURE } from '../src/words.ts';
 import {
-  commandList, confirmBody, confirmedWords, draftOf, ENV_NAME_RE, ENV_NONE, ENV_USER, isReady, memoryField, removeBody, removedWords, runBody,
-  runOff, runWords, setBody, setWords, withMemory, workOf,
+  commandList, confirmBody, confirmedWords, draftOf, ENV_NAME_RE, ENV_NONE, ENV_USER, foreseeBody, isReady, memoryField, removeBody, removedWords, runBody,
+  runOff, runWords, setBody, setWords, unsentOf, withMemory, workOf,
 } from './commands.ts';
 import type { Changes } from './changes.ts';
 import type { CommandDraft, EnvDraft } from './commands.ts';
@@ -25,7 +25,7 @@ import type { Conflict, Field, FieldEntry, Keep, ObjectHistory, NetworkAnswer, P
 import type { Findings } from './problems.ts';
 import type { SecurityReport } from './security.ts';
 import { createServer } from './server.ts';
-import type { AppState, Checked, Command, CommandKind, Cursors, DialoguePage, Engine, EnvProfile, EventsFrame, HarnessCatalog, Host, HostGroup, ModelCatalog, RunEvent } from './server.ts';
+import type { AppState, Checked, Command, CommandKind, Cursors, DialoguePage, Engine, EnvProfile, EventsFrame, Foreseen, HarnessCatalog, Host, HostGroup, ModelCatalog, RunEvent } from './server.ts';
 import { ctx, isOpenedFile, ORPHAN_WRITES, slug, viewingPaths } from './snapshot.ts';
 import type { Asked, EngineDraft, EngineWork, Entry, PathPage, PathResult, PremapFound, Snapshot, Source, Symbols, Unlinked } from './snapshot.ts';
 import { readKept, STORAGE } from './storage.ts';
@@ -33,6 +33,7 @@ import type { CodeMode, Kept, Place, Stage } from './storage.ts';
 
 const RECONNECT_MS = 4000;  // a stream that said nothing is opened again after this
 const ANSWER_MS = 700;
+const FORESEE_MS = 300;  // after the last change of a command's choices, its starts are asked about
 const MAX_EVENTS = 1000;
 
 function parseJson<T>(raw: unknown): T | undefined {
@@ -64,7 +65,7 @@ export function createModel(host: Host) {
     changes: null, changesError: '', changesLoading: false, changeBase: '', changeFile: '', changeReviewed: [], events: [],
     engineDraft: null, engineSaid: '', engineSaidAt: 0, engineTone: '', engineBusy: [], analysisProfile: '', harnesses: null, models: null, question: '', asked: [],
     hostsReplying: null, dialogue: NO_DIALOGUE, dialogueBusy: '', project: null, projectError: '', fieldHistories: {}, objectHistories: {}, records: null, recordsError: '', recordKind: 'card', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
-    commandPicks: {}, envDrafts: {}, memoryDraft: null,
+    commandPicks: {}, envDrafts: {}, unsentStarts: {}, memoryDraft: null,
   };
   const listeners = new Set<() => void>();
   // What no screen draws: which run and groups the last answers are of, the question whose answer is awaited, the check and the
@@ -79,6 +80,7 @@ export function createModel(host: Host) {
   let activeSource: EventSource | null = null;
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   let observing = false;
+  let foreseeTimer: ReturnType<typeof setTimeout> | undefined, foreseeAsked = 0;
 
   function save() { try { host.storage().setItem(STORAGE, JSON.stringify(now.kept)); } catch { storageAvailable = false; } }
   function set(patch: Partial<Snapshot>) {
@@ -181,6 +183,7 @@ export function createModel(host: Host) {
     const recorded = before !== null && found.project?.state === 'done' && found.project.rev !== before.project?.rev;  // a new analysis
     if (kept !== now.kept) patch.kept = kept;
     set(patch);
+    if (runOff(before) && !runOff(found) && Object.keys({ ...now.commandPicks, ...now.envDrafts }).length) foreseeSoon();  // the list is of another plan
     void loadDialogue();
     if (ready && c) say(`Contesto pronto: ${slug(c)} · ${c.branch}`);
     if (grown) {
@@ -271,10 +274,11 @@ export function createModel(host: Host) {
     flowsAsked += 1;
     flowDetailAsked += 1;
     recordsAsked = '';
+    foreseeAsked += 1;
     return { premap: null, premapError: '', entries: null, entriesError: '', unlinked: null, unlinkedError: '', graph: null, graphError: '',
       graphLoading: false, flows: [], flowsLoading: false, flowsError: '', activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null,
       flowWanted: false, planGraph: false, symbols: null, source: null, findings: null, findingsError: '', security: null, securityError: '', problem: '',
-      changes: null, changesError: '', changesLoading: false, changeBase: '', changeFile: '', changeReviewed: [], asked: [], project: null, projectError: '', fieldHistories: {}, objectHistories: {}, records: null, recordsError: '', commandPicks: {}, envDrafts: {}, memoryDraft: null };
+      changes: null, changesError: '', changesLoading: false, changeBase: '', changeFile: '', changeReviewed: [], asked: [], project: null, projectError: '', fieldHistories: {}, objectHistories: {}, records: null, recordsError: '', commandPicks: {}, envDrafts: {}, unsentStarts: {}, memoryDraft: null };
   }
 
   // What the page of a step reads of the run, once; read again when a step of it ends, and what is in sight stays meanwhile.
@@ -1107,9 +1111,28 @@ export function createModel(host: Host) {
   // The list of the commands to run: «Avvia» keeps the picks on the server and starts the analysis again (`app.run`); they stay in
   // view, since the state marks the command chosen in a slot but not a slot chosen empty. The preselection is sent as the server knows
   // it, and the picks go. Nothing is sent while the analysis runs.
-  const pickCommand = (slot: string, value: string) => set({ commandPicks: { ...now.commandPicks, [slot]: value } });
-  const editEnvDraft = (slot: string, update: (current: EnvDraft) => EnvDraft) =>
+  const pickCommand = (slot: string, value: string) => {
+    const { port: _drop, ...rest } = now.envDrafts[slot] ?? {};  // the port typed is of the start it was typed for
+    set({ commandPicks: { ...now.commandPicks, [slot]: value }, envDrafts: { ...now.envDrafts, ...(slot in now.envDrafts && { [slot]: rest }) } });
+    foreseeSoon();
+  };
+  const editEnvDraft = (slot: string, update: (current: EnvDraft) => EnvDraft) => {
     set({ envDrafts: { ...now.envDrafts, [slot]: update(now.envDrafts[slot] ?? {}) } });
+    foreseeSoon();
+  };
+  // Whether the starts have all they need with what the person picked and typed and did not send: the server says it, once they pause, and only the
+  // names of the values leave the page. Where it cannot answer, the starts they changed show no state.
+  function foreseeSoon() {
+    clearTimeout(foreseeTimer);
+    const mine = ++foreseeAsked;
+    foreseeTimer = setTimeout(async () => {
+      if (mine !== foreseeAsked) return;
+      const groups = listed(), edited = { ...now.commandPicks, ...now.envDrafts };
+      const answer = runOff(now.server) ? null : await post<Foreseen>('/api/app/foresee', foreseeBody(groups, now.envDrafts)).catch(() => null);
+      if (mine === foreseeAsked) set({ unsentStarts: unsentOf(groups, edited, answer) });
+    }, FORESEE_MS);
+  }
+  const listed = () => commandList(now.server?.run?.plan, now.commandPicks, now.envDrafts);
   const pickEnvProfile = (slot: string, profile: EnvProfile) =>
     editEnvDraft(slot, current => ({ ...current, profile, vars: {} }));
   const pickEnvVar = (slot: string, name: string, value: string) =>
@@ -1130,6 +1153,7 @@ export function createModel(host: Host) {
       customValues: { ...current.customValues, [name]: value },
     }));
   };
+  const editPort = (slot: string, port: string) => editEnvDraft(slot, current => ({ ...current, port }));
   const toggleCiStep = (slot: string, declaredIn: string, active: boolean) =>
     editEnvDraft(slot, current => ({ ...current, ciSteps: { ...current.ciSteps, [declaredIn]: active } }));
   const editMemory = (text: string) => set({ memoryDraft: text });
@@ -1137,10 +1161,15 @@ export function createModel(host: Host) {
     if (runOff(now.server)) return;
     const memory = memoryField(now.server?.run?.plan, now.memoryDraft);
     if (memory.error) return;  // the field says what is wrong: nothing starts
-    const body = enabled ? runBody(commandList(now.server?.run?.plan, now.commandPicks, now.envDrafts), now.envDrafts) : { enabled: false };
+    const groups = listed();
+    if (enabled && groups.some(group => group.slots.some(slot => slot.port?.error))) return;  // the same
+    const body = enabled ? runBody(groups, now.envDrafts) : { enabled: false };
     const done = await commandWork(enabled ? 'run' : 'skip', withMemory(body, memory), runWords(enabled), '/api/app/run');
     if (done) set({ memoryDraft: null });
-    if (done && !enabled) set({ commandPicks: {}, envDrafts: {} });
+    if (done && !enabled) {
+      foreseeAsked += 1;
+      set({ commandPicks: {}, envDrafts: {}, unsentStarts: {} });
+    }
     else if (done) {
       // Clear typed custom values from memory once accepted by the server; keep source selections visible.
       const kept = Object.fromEntries(Object.entries(now.envDrafts).map(([key, draft]) => {
@@ -1218,7 +1247,7 @@ export function createModel(host: Host) {
     editEngine, saveEngine, startNewProfile, selectEngineProfile, deleteEngineProfile, probeEngine, forgetKey, loadHarnesses, loadModels, setQuestion: (question: string) => set({ question }), ask, stopAsk,
     replyHosts, tellExplorer,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,
-    pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, toggleCiStep, editMemory, runCommands,
+    pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, editPort, toggleCiStep, editMemory, runCommands,
     changeNode, releaseNode, confirmNode, editRecord, releaseRecord, confirmRecord, confirmFact, loadRecords, pickRecordKind, loadProjectLogs, loadFieldHistory, loadObjectHistory, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
   };
 }

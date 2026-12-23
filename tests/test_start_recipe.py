@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from daodan.core import commands, container, dynamic, preparation  # noqa: E402
 from daodan.core.dynamic import app, recipe  # noqa: E402
-from test_codebase_map_dynamic_app import image_start, start, tracked_project  # noqa: E402
+from test_codebase_map_dynamic_app import ELECTRON, TAURI, image_start, start, tracked_project  # noqa: E402
 from test_codebase_map_dynamic_javascript import Played, write  # noqa: E402
 
 WEB = {**start(".", "start"), "surface": "web"}
@@ -126,6 +126,93 @@ def test_of_two_images_one_step_builds_the_one_with_a_port_starts():
                    for name, port in (("worker.Dockerfile", None), ("web.Dockerfile", 8080)))
     [only] = app.chosen({"starts": [worker, web]}).values()
     assert only is web
+
+
+# --- before the approval --------------------------------------------------------------------------------------------
+
+def foreseen(record: dict, choices: list[dict] | None = None, project: Path | None = None) -> list[tuple]:
+    offered = dynamic.offered(None, record)
+    said = recipe.foreseen(record, offered, choices, project=project, held={"examples": {}})
+    return [(one["state"], reasons(one)) for one in (said[id(each)] for each in offered)]
+
+
+def test_every_start_the_person_can_approve_says_what_it_lacks():
+    image = image_start(port=None)
+    record = {"starts": [start(".", "start", port=3000), image, start("api", "dev", needs_build=True)]}
+    assert foreseen(record) == [
+        ("ready", []), ("to_verify", [("image_port", "port")]),
+        ("incomplete", [("build_command_missing", None)])]
+
+
+@pytest.mark.parametrize("pilot", [ELECTRON, TAURI], ids=lambda one: one["pilot"])
+def test_a_window_a_pilot_opens_has_no_port_to_look_for(pilot):
+    assert foreseen({"starts": [pilot]}) == [("ready", [])]
+
+
+def test_the_port_is_of_the_start_it_was_given_for(tmp_path):
+    record = {"starts": [start(".", "start", port=None), start(".", "dev", port=None)]}
+    [asked] = commands.choose(str(tmp_path), [{**dynamic.offered(None, record)[0], "port": 4173}])
+    assert foreseen(record, [asked]) == [("ready", []), ("to_verify", [("served_address", "port")])]
+
+
+@pytest.mark.parametrize("declared", [0, 3000, 99999])
+def test_a_yes_to_every_command_keeps_no_declared_port_as_given(tmp_path, declared):
+    offered = {dynamic.APP: dynamic.offered(None, {"starts": [start(".", "start", port=declared)]})}
+    [kept] = commands.choose(str(tmp_path), dynamic.all_commands(offered, []))
+    assert "port" not in kept
+    [kept] = commands.choose(str(tmp_path), dynamic.all_commands(offered, [{**kept, "port": 4173}]))
+    assert kept["port"] == 4173
+
+
+def test_a_name_no_source_gives_stays_in_the_list_once_the_person_leaves_it_out(tmp_path):
+    [item] = dynamic.variables_of({}, tmp_path, "starts", ".", choice={"kind": "starts", "root": ".", "env": {"SHA": None}})["items"]
+    assert item == {"name": "SHA", "preselected": None, "chosen": None, "options": [], "left_out": True}
+
+
+def test_a_port_the_person_gives_reaches_the_image_and_settles_its_doubt(tmp_path):
+    image = image_start(port=None)
+    record = {"starts": [image]}
+    choice = {"kind": "starts", "root": ".", "source": "project", "declared_in": image["declared_in"], "argv": None}
+    [asked] = commands.choose(str(tmp_path), [{**choice, "port": 8080}])
+    assert foreseen(record, [asked]) == [("ready", [])]
+    planned = app.plan(record, picked=dynamic.offered(None, record), choices=[asked])
+    assert planned["apps"][0]["port"] == 8080 and record["starts"][0]["port"] is None
+    explored(tmp_path, record, built={"state": "built", "image": "app:1", "exposed_ports": []},
+             picked=dynamic.offered(None, record), choices=[asked])
+    predicted, ended = pair(tmp_path)
+    assert predicted["recipe"]["port"] == 8080 and "image_port_missing" not in ended["causes"]
+
+
+def test_the_settings_saved_in_a_folder_are_said_of_each_of_its_starts(tmp_path, monkeypatch):
+    record = {"starts": [start(".", "start", port=3000), start(".", "dev", port=3000)]}
+    choice = {"kind": "starts", "root": ".", "source": "project", "declared_in": "package.json#scripts.start",
+              "argv": record["starts"][0]["argv"], "env": {"DB_PASSWORD": "user"}}
+    assert foreseen(record, [choice], tmp_path) == [("incomplete", [("value_missing", "DB_PASSWORD")])] * 2
+    commands.set_env_values(str(tmp_path), [{"kind": "starts", "root": ".", "values": {"DB_PASSWORD": SECRET}}])
+    assert foreseen(record, [choice], tmp_path) == [("ready", [])] * 2
+
+
+def test_the_project_is_read_once_for_all_the_starts_and_walked_only_for_a_file_git_does_not_track(tmp_path):
+    folders = ("api", "web", "shop")
+    project = tracked_project(tmp_path, {".gitignore": "shop/.env\n", **{f"{folder}/.env.example": "LABEL=x\n" for folder in folders}})
+    record = {"starts": [start(folder, mode, port=3000) for folder in folders for mode in ("start", "dev")]}
+    dynamic.prepare_examples(str(project))
+    examples = commands._read_store(dynamic.example_store(str(project)))
+    private = [{"kind": "starts", "root": "shop", "source": "project", "declared_in": "shop/package.json#scripts.start",
+                "argv": None, "env": {}, "file_env": {"shop/.env": ["TOKEN"]}}]
+    write(project, {"shop/.env": "TOKEN=x\n"})
+    for choices, walks in ((None, 0), (private, 1)):
+        with (mock.patch.object(container, "tracked", wraps=container.tracked) as tracked,
+              mock.patch.object(container, "carried", wraps=container.carried) as carried):
+            said = recipe.foreseen(record, dynamic.offered(None, record), choices, project=project, held={"examples": examples})
+        assert len(said) == 6 and carried.call_count == walks and tracked.call_count == 1 + walks  # the walk asks Git again
+
+
+def test_a_description_that_fails_leaves_the_list_of_the_commands(caplog):
+    record = {"starts": [WEB]}
+    with mock.patch.object(app, "plan", side_effect=RuntimeError(SECRET)):
+        assert recipe.foreseen(record, dynamic.offered(None, record), None) == {}
+    assert "RuntimeError" in caplog.text and SECRET not in caplog.text
 
 
 # --- the three states ---------------------------------------------------------------------------------------------
@@ -339,6 +426,9 @@ def test_an_image_that_cannot_take_its_private_settings_is_incomplete_and_the_ru
     stopped = Played(result={"state": "gap", "cause": container.not_isolated("daodan-app-0"), "remedy": "x"})
     explored(tmp_path, record, stopped, built=built, project=project, choices=beside_steps)
     assert ends(pair(tmp_path)[1]) == ("not_started", "preparation", ["private_settings_unavailable"], False)
+
+    alone = described(record, project, choices=chosen_image(entry, env={"TOKEN": "user"}, ci_steps=[]))
+    assert alone["state"] == "ready"  # the steps turned off, as the App suggests
 
     del record["ci_steps"]
     of_file = chosen_image(entry, env={"TOKEN": None}, file_env={".env": ["DB_PASSWORD"]})
