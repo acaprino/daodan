@@ -1062,7 +1062,8 @@
       ],
       "used_by": [
         "scripts/pushImages.sh:2",
-        "docker-compose.yml:3"
+        "docker-compose.yml:3",
+        "docker/Dockerfile:1"
       ]
     },
     {

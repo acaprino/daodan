@@ -15,11 +15,12 @@ Dopo la chiusura ogni progetto riceve un terzo passaggio, sui punti deboli che u
 
 ## Chiusi
 
-In tutto 63377 voci aggiunte, 16769 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
+In tutto 63377 voci aggiunte, 16770 corrette e 4226 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [petclinic-microservices](../../examples/petclinic-microservices/) | 124 | 54 | 38 | 27 → 31 | 61 → 68 | 8 → 10 | 59 → 64 | 23/12 12:14 |
 | [paperless-ngx](../../examples/paperless-ngx/) | 624 | 213 | 26 | 91 → 129 | 89 → 126 | 2 → 7 | 45 → 35 | 23/12 12:14 |
 | [pake](../../examples/pake/) | 320 | 78 | 19 | 22 → 48 | 40 → 74 | 6 → 10 | 21 → 22 | 23/12 12:14 |
 | [otel-demo](../../examples/otel-demo/) | 300 | 323 | 24 | 36 → 46 | 153 → 224 | 3 → 8 | 71 → 74 | 23/12 12:14 |
@@ -163,7 +164,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [spotify-player](../../examples/spotify-player/) | 180 | 62 | 14 | 16 → 36 | 34 → 49 | 3 → 4 | 22 → 19 | 23/12 12:02 |
 | [semver](../../examples/semver/) | 31 | 27 | 15 | 12 → 19 | 14 → 18 | 0 → 0 | 24 → 18 | 23/12 12:02 |
 | [rn-template-obytes](../../examples/rn-template-obytes/) | 147 | 72 | 23 | 18 → 30 | 46 → 55 | 1 → 3 | 17 → 29 | 23/12 12:02 |
-| [petclinic-microservices](../../examples/petclinic-microservices/) | 124 | 53 | 38 | 27 → 31 | 61 → 68 | 8 → 10 | 59 → 64 | 23/12 12:02 |
 | [nx-examples](../../examples/nx-examples/) | 78 | 60 | 21 | 11 → 14 | 40 → 43 | 3 → 3 | 18 → 33 | 23/12 12:02 |
 | [normcap](../../examples/normcap/) | 396 | 37 | 10 | 4 → 31 | 15 → 86 | 5 → 10 | 4 → 17 | 23/12 12:02 |
 | [lipgloss-lib](../../examples/lipgloss-lib/) | 241 | 24 | 8 | 3 → 24 | 6 → 47 | 1 → 1 | 3 → 21 | 23/12 12:02 |
