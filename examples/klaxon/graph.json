@@ -302,7 +302,8 @@
       ],
       "used_by": [
         "gradlew",
-        "gradlew.bat"
+        "gradlew.bat",
+        "gradle/wrapper/gradle-wrapper.properties:5"
       ]
     },
     {
@@ -1192,6 +1193,13 @@
       "reads": [
         "gradle/publishing-jcenter.gradle:13",
         "gradle/publishing-jcenter.gradle:14"
+      ]
+    },
+    {
+      "key": "HOME",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/publish-maven-central.yml:31"
       ]
     }
   ],
