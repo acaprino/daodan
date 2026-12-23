@@ -387,7 +387,9 @@
         "sonar-project.properties:8",
         "pom.xml:841"
       ],
-      "used_by": []
+      "used_by": [
+        "sonar-project.properties"
+      ]
     },
     {
       "registry": "github.actions",
@@ -431,7 +433,9 @@
       "declared_in": [
         ".mvn/wrapper/maven-wrapper.properties:2"
       ],
-      "used_by": [],
+      "used_by": [
+        ".mvn/wrapper/maven-wrapper.properties"
+      ],
       "note": "mvnw downloads the Maven 3.9.16 distribution from repo.maven.apache.org; the dependencies of pom.xml come from the same repository, Maven's default"
     },
     {
@@ -446,7 +450,8 @@
         "src/main/docker/sonar.yml:6"
       ],
       "used_by": [
-        "src/test/java/io/github/jhipster/sample/config/DatabaseTestcontainer.java::DatabaseTestcontainer"
+        "src/test/java/io/github/jhipster/sample/config/DatabaseTestcontainer.java::DatabaseTestcontainer",
+        "pom.xml"
       ],
       "note": "no image name carries another host: Docker and Jib resolve it to Docker Hub; nothing is pushed there"
     }
@@ -4243,6 +4248,158 @@
       ],
       "reads": [],
       "note": "loaded into the Maven build by properties-maven-plugin and read by sonar-maven-plugin"
+    },
+    {
+      "key": "JHIPSTER_SLEEP",
+      "kind": "environment variable",
+      "declared_in": [
+        "pom.xml:653"
+      ],
+      "reads": [
+        "src/main/docker/jib/entrypoint.sh:3"
+      ]
+    },
+    {
+      "key": "JAVA_OPTS",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/main/docker/jib/entrypoint.sh:40"
+      ],
+      "reads": [
+        "src/main/docker/jib/entrypoint.sh:40"
+      ]
+    },
+    {
+      "key": "POSTGRES_USER",
+      "kind": "environment variable",
+      "declared_in": [
+        "src/main/docker/postgresql.yml:9"
+      ],
+      "reads": [
+        "src/main/docker/postgresql.yml:12"
+      ]
+    },
+    {
+      "key": "JAVA_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:47"
+      ],
+      "reads": [
+        "mvnw:47"
+      ]
+    },
+    {
+      "key": "MAVEN_USER_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:145"
+      ],
+      "reads": [
+        "mvnw:145"
+      ]
+    },
+    {
+      "key": "MVNW_REPOURL",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:141"
+      ],
+      "reads": [
+        "mvnw:141"
+      ]
+    },
+    {
+      "key": "MVNW_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:191"
+      ],
+      "reads": [
+        "mvnw:191"
+      ]
+    },
+    {
+      "key": "MVNW_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:189"
+      ],
+      "reads": [
+        "mvnw:189"
+      ]
+    },
+    {
+      "key": "MVNW_VERBOSE",
+      "kind": "environment variable",
+      "declared_in": [
+        "mvnw:33"
+      ],
+      "reads": [
+        "mvnw:33",
+        "mvnw:93"
+      ]
+    },
+    {
+      "key": "VARIANT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".devcontainer/devcontainer.json:11"
+      ],
+      "reads": [
+        ".devcontainer/Dockerfile:5"
+      ]
+    },
+    {
+      "key": "NODE_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".devcontainer/devcontainer.json:16",
+        ".github/workflows/github-actions.yml:10"
+      ],
+      "reads": [
+        ".devcontainer/Dockerfile:18"
+      ]
+    },
+    {
+      "key": "INSTALL_MAVEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".devcontainer/Dockerfile:13"
+      ],
+      "reads": [
+        ".devcontainer/Dockerfile:13"
+      ]
+    },
+    {
+      "key": "MAVEN_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".devcontainer/Dockerfile:13"
+      ],
+      "reads": [
+        ".devcontainer/Dockerfile:13"
+      ]
+    },
+    {
+      "key": "INSTALL_GRADLE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".devcontainer/Dockerfile:14"
+      ],
+      "reads": [
+        ".devcontainer/Dockerfile:14"
+      ]
+    },
+    {
+      "key": "GRADLE_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".devcontainer/Dockerfile:14"
+      ],
+      "reads": [
+        ".devcontainer/Dockerfile:14"
+      ]
     }
   ],
   "gaps": [
