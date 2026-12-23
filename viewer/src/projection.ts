@@ -81,12 +81,15 @@ export type FlowRelation = {
   grades?: string[]; generators?: string[];
   profile?: string; condition?: string; profile_site?: string;
 };
+// What follows a step, where the source was read: always, `when` a condition holds (null: not known, see `gap`) or `else`.
+export type FlowFollower = { to: number; when?: string | null; else?: true; gap?: string; site: string };
 export type FlowStep = {
   n: number; parent: number | null; source: string; target: string;
   relation: FlowRelation; proof: Evidence[];
   edge?: string | null;
   edge_reason?: string;
   profile?: string; condition?: string;
+  next?: FlowFollower[];  // empty: the flow ends here; absent: nobody verified what follows
 };
 export type FlowGroup = {
   id: string; name: string;

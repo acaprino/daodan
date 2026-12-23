@@ -318,13 +318,15 @@ def test_selected_suites_recover_a_call_without_changing_the_full_panel():
     for row in rows:
         name, number = row["case"], row["number"]
         commands = json.loads((native.REPO / "examples" / name / "commands.json").read_bytes())
-        source = commands["commands"][number - 1]
+        # `number` is the command's position on the day of the run. A review of the reference moves it.
+        source, = [c for c in commands["commands"] if c["kind"] == "tests" and c["root"] == row["root"]
+                   and c.get("declared_in") == row["declared_in"]]
         assert commands["commit"] == row["commit"] == baseline[name]["commit"]
-        assert source["kind"] == "tests" and source["grade"] == "dichiarato"
+        assert source["grade"] == "dichiarato"
         assert row["selected"] == row["matched"] == 1 and not row["preselected"]
         assert row["test_seconds"] == 900 and row["state"] == "ran"
         run, = row["runs"]
-        assert source["root"] == row["root"] == run["root"] and row["declared_in"] == source["declared_in"]
+        assert row["root"] == run["root"]
         for old, site in zip(baseline[name]["calls"], row["calls"], strict=True):
             assert all(site[k] == old[k] for k in ("language", "file", "line", "scenario", "call"))
             if not site["traces"]:

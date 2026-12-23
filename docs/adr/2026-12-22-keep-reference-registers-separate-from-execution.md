@@ -27,7 +27,7 @@ Layer 1 compares their contents and checks for execution choices. A reference re
 
 ## Evidence
 
-[Reference checks and scope](../reference/reference-corpus.md#the-four-layers-verify_corpuspy) and
+[Reference checks and scope](../reference/reference-corpus.md#the-layers-verify_corpuspy) and
 [writer tests](../../tests/references/test_project_files.py).
 
 ## Related

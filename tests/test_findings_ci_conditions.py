@@ -125,11 +125,28 @@ def test_pinned_matrix_labels_retain_the_previous_ci_declarations(evaluate, monk
     labels = {(case, sha): commands for case, sha, commands in cases()}
     samples = records("ci-matrix.jsonl")
     assert len(samples) == 19 and len({s["case"] for s in samples}) == 14
-    conditional = {(s["case"], index) for s in samples
-                   for index in matches(s, labels[s["case"], s["commit"]], evaluate, renovate)}
-    expected = {"dokploy": [0, 1, 4], "indicatif": [0, 1, 2], "mitmproxy": [3, 4, 5, 6],
-                "python-semver": [0], "ratatui-lib": [2, 3, 4, 5]}
-    assert conditional == {(case, index) for case, indices in expected.items() for index in indices}
+    found = {(s["case"], " ".join(labels[s["case"], s["commit"]][index]["argv"])) for s in samples
+             for index in matches(s, labels[s["case"], s["commit"]], evaluate, renovate)}
+    # The recorded results name a command by its position on the day of the run. A review of a reference moves it.
+    recorded = {
+        ("dokploy", "pnpm test"): 0,
+        ("dokploy", "pnpm test:real"): 1,
+        ("dokploy", "pnpm build"): 4,
+        ("indicatif", "cargo test --all-features"): 0,
+        ("indicatif", "cargo test"): 1,
+        ("indicatif", "cargo test --no-default-features"): 2,
+        ("mitmproxy", "tox -e test-offline"): 3,
+        ("mitmproxy", "tox -e old-dependencies"): 4,
+        ("mitmproxy", "tox -e individual_coverage"): 5,
+        ("mitmproxy", "tox -e filename_matching"): 6,
+        ("python-semver", "uv python install 3.10"): 0,
+        ("ratatui-lib", "cargo xtask test-backend crossterm"): 2,
+        ("ratatui-lib", "cargo xtask test-backend termion"): 3,
+        ("ratatui-lib", "cargo xtask test-backend termina"): 4,
+        ("ratatui-lib", "cargo xtask test-backend termwiz"): 5,
+    }
+    assert found == set(recorded)
+    conditional = {(case, index) for (case, _), index in recorded.items()}
     old = {(r["case"], i) for r in records("ci-before.jsonl") for i in r.get("matched", [])}
     strict = {(r["case"], i) for r in records("ci-after.jsonl") for i in r.get("matched", []) + r.get("sites", [])}
     assert len(old) == 197 and len(strict) == 1303

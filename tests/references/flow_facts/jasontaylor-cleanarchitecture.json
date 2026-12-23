@@ -1,0 +1,436 @@
+{
+ "flow": "Theme switch",
+ "commit": "57c9d5d4a61aa44bdc6471bac9c7ddb03b4497d8",
+ "facts": [
+  {
+   "id": "ng_click",
+   "kind": "entry",
+   "what": "Angular client: the user clicks the single theme button in the navigation menu, which calls cycle(). There is no list to choose from, and the button is shown to signed-in and anonymous users alike (no login or role check).",
+   "critical": true,
+   "at": "src/Web/ClientApp/src/app/theme-toggle/theme-toggle.component.html:1",
+   "has": "(click)=\"cycle()\"",
+   "under": [],
+   "after": []
+  },
+  {
+   "id": "ng_next",
+   "kind": "destination",
+   "what": "ThemeToggleComponent works out the next theme from the current one in the fixed cycle auto -> light -> dark -> auto (map on line 30) and passes it to ThemeService.setTheme.",
+   "critical": true,
+   "at": "src/Web/ClientApp/src/app/theme-toggle/theme-toggle.component.ts:31",
+   "has": "this.themeService.setTheme(next[this.themeService.theme()]);",
+   "under": [],
+   "after": [
+    "ng_click"
+   ]
+  },
+  {
+   "id": "ng_state",
+   "kind": "outcome",
+   "what": "ThemeService sets its in-memory theme signal to the new theme.",
+   "critical": true,
+   "at": "src/Web/ClientApp/src/app/theme.service.ts:19",
+   "has": "this.theme.set(value);",
+   "under": [],
+   "after": [
+    "ng_next"
+   ],
+   "left_out": "finer than the map: the value the client keeps in memory, on its way to the store and to the page"
+  },
+  {
+   "id": "ng_store",
+   "kind": "outcome",
+   "what": "The choice is saved in the browser's localStorage under the key 'picoColorScheme' ('auto' is stored as a value too). It is written before the page attribute changes, and nothing is sent to the server.",
+   "critical": true,
+   "at": "src/Web/ClientApp/src/app/theme.service.ts:20",
+   "has": "localStorage.setItem(this.STORAGE_KEY, value);",
+   "under": [],
+   "after": [
+    "ng_state"
+   ]
+  },
+  {
+   "id": "ng_dom_auto",
+   "kind": "outcome",
+   "what": "When the new theme is auto, the data-theme attribute is removed from the <html> element, so the page follows the system preference.",
+   "critical": true,
+   "at": "src/Web/ClientApp/src/app/theme.service.ts:26",
+   "has": "document.documentElement.removeAttribute('data-theme');",
+   "under": [
+    {
+     "when": "the new theme is auto",
+     "at": "src/Web/ClientApp/src/app/theme.service.ts:25",
+     "has": "if (theme === 'auto') {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "ng_store"
+   ]
+  },
+  {
+   "id": "ng_dom_set",
+   "kind": "outcome",
+   "what": "When the new theme is light or dark, data-theme on the <html> element is set to that value.",
+   "critical": true,
+   "at": "src/Web/ClientApp/src/app/theme.service.ts:28",
+   "has": "document.documentElement.setAttribute('data-theme', theme);",
+   "under": [
+    {
+     "when": "the new theme is not auto (light or dark)",
+     "at": "src/Web/ClientApp/src/app/theme.service.ts:25",
+     "has": "if (theme === 'auto') {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "ng_store"
+   ]
+  },
+  {
+   "id": "ng_icon",
+   "kind": "outcome",
+   "what": "The Angular button shows the icon of the current theme (sun for light, moon for dark, laptop for auto), computed from the service's signal.",
+   "critical": false,
+   "at": "src/Web/ClientApp/src/app/theme-toggle/theme-toggle.component.html:2",
+   "has": "[name]=\"icon()\"",
+   "under": [],
+   "after": [
+    "ng_dom_auto",
+    "ng_dom_set",
+    "ng_load_dom_auto",
+    "ng_load_dom_set"
+   ]
+  },
+  {
+   "id": "ng_load",
+   "kind": "entry",
+   "what": "Angular client, next load of the page: an inline script in the head of index.html, which runs before the app starts, reads 'picoColorScheme' from localStorage.",
+   "critical": true,
+   "at": "src/Web/ClientApp/src/index.html:14",
+   "has": "var theme = localStorage.getItem('picoColorScheme');",
+   "under": [],
+   "after": []
+  },
+  {
+   "id": "ng_load_early",
+   "kind": "outcome",
+   "what": "The inline script sets data-theme on <html> to the stored value before Angular starts. With no stored value, or with auto, it leaves the attribute unset.",
+   "critical": true,
+   "at": "src/Web/ClientApp/src/index.html:16",
+   "has": "document.documentElement.setAttribute('data-theme', theme);",
+   "under": [
+    {
+     "when": "a theme is stored and it is not auto",
+     "at": "src/Web/ClientApp/src/index.html:15",
+     "has": "if (theme && theme !== 'auto') {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "ng_load"
+   ]
+  },
+  {
+   "id": "ng_load_read",
+   "kind": "destination",
+   "what": "When Angular creates ThemeService (injected by the toggle in the navigation menu), its constructor reads the same localStorage key again. It falls back to auto when nothing is stored.",
+   "critical": true,
+   "at": "src/Web/ClientApp/src/app/theme.service.ts:12",
+   "has": "const stored = localStorage.getItem(this.STORAGE_KEY) as Theme | null;",
+   "under": [],
+   "after": [
+    "ng_load",
+    "ng_load_early"
+   ]
+  },
+  {
+   "id": "ng_load_state",
+   "kind": "outcome",
+   "what": "The service's theme signal starts from the stored theme, or auto if there is none. This load path does not write to localStorage.",
+   "critical": true,
+   "at": "src/Web/ClientApp/src/app/theme.service.ts:14",
+   "has": "this.theme.set(initial);",
+   "under": [],
+   "after": [
+    "ng_load_read"
+   ],
+   "left_out": "finer than the map: the value the client keeps in memory, on its way to the store and to the page"
+  },
+  {
+   "id": "ng_load_dom_auto",
+   "kind": "outcome",
+   "what": "At load, when the initial theme is auto, the service removes data-theme from <html>.",
+   "critical": false,
+   "at": "src/Web/ClientApp/src/app/theme.service.ts:26",
+   "has": "document.documentElement.removeAttribute('data-theme');",
+   "under": [
+    {
+     "when": "the initial theme is auto (stored as auto, or nothing stored)",
+     "at": "src/Web/ClientApp/src/app/theme.service.ts:25",
+     "has": "if (theme === 'auto') {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "ng_load_state"
+   ]
+  },
+  {
+   "id": "ng_load_dom_set",
+   "kind": "outcome",
+   "what": "At load, when the initial theme is light or dark, the service sets data-theme on <html> again to that value.",
+   "critical": false,
+   "at": "src/Web/ClientApp/src/app/theme.service.ts:28",
+   "has": "document.documentElement.setAttribute('data-theme', theme);",
+   "under": [
+    {
+     "when": "the initial theme is not auto",
+     "at": "src/Web/ClientApp/src/app/theme.service.ts:25",
+     "has": "if (theme === 'auto') {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "ng_load_state"
+   ]
+  },
+  {
+   "id": "ng_css_auto",
+   "kind": "outcome",
+   "what": "Angular client's own stylesheet: without data-theme=\"light\", a system preference for dark applies the dark variant of the danger colour. This is how auto follows the operating system in the project's own styles.",
+   "critical": false,
+   "at": "src/Web/ClientApp/src/styles.scss:99",
+   "has": "--pico-del-color: #f05050;",
+   "under": [
+    {
+     "when": "the system prefers a dark colour scheme",
+     "at": "src/Web/ClientApp/src/styles.scss:97",
+     "has": "@media (prefers-color-scheme: dark) {",
+     "holds": true
+    },
+    {
+     "when": "data-theme on the root is not light",
+     "at": "src/Web/ClientApp/src/styles.scss:98",
+     "has": ":root:not([data-theme=\"light\"]) {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "ng_dom_auto",
+    "ng_dom_set",
+    "ng_load_dom_auto",
+    "ng_load_dom_set"
+   ],
+   "unverifiable": "The rest of the light and dark palette comes from the @picocss/pico package, which is not in the checkout. That it reacts to data-theme and the system preference in the same way cannot be read here."
+  },
+  {
+   "id": "re_click",
+   "kind": "entry",
+   "what": "React client: the user clicks the single theme button in the navigation menu. There is no list to choose from, and the button is shown to signed-in and anonymous users alike (no login or role check).",
+   "critical": true,
+   "at": "src/Web/ClientApp-React/src/components/ThemeToggle.jsx:18",
+   "has": "onClick={() => setTheme(next[theme])}",
+   "under": [],
+   "after": []
+  },
+  {
+   "id": "re_state",
+   "kind": "outcome",
+   "what": "The click sets the theme state held by ThemeProvider (reached through the React context) to the next theme in the fixed cycle auto -> light -> dark -> auto (map on line 10). The handler itself writes neither the page attribute nor localStorage: an effect does so after the re-render.",
+   "critical": true,
+   "at": "src/Web/ClientApp-React/src/components/ThemeToggle.jsx:18",
+   "has": "setTheme(next[theme])",
+   "under": [],
+   "after": [
+    "re_click"
+   ]
+  },
+  {
+   "id": "re_icon",
+   "kind": "outcome",
+   "what": "The React button renders the icon of the current theme (sun for light, moon for dark, laptop for auto).",
+   "critical": false,
+   "at": "src/Web/ClientApp-React/src/components/ThemeToggle.jsx:21",
+   "has": "{icons[theme]}",
+   "under": [],
+   "after": [
+    "re_state",
+    "re_load_state"
+   ]
+  },
+  {
+   "id": "re_dom_auto",
+   "kind": "outcome",
+   "what": "After the re-render, ThemeProvider's effect on [theme] removes data-theme from <html> when the new theme is auto, so the page follows the system preference.",
+   "critical": true,
+   "at": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:18",
+   "has": "document.documentElement.removeAttribute('data-theme');",
+   "under": [
+    {
+     "when": "the new theme is auto",
+     "at": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:17",
+     "has": "if (theme === 'auto') {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "re_icon"
+   ]
+  },
+  {
+   "id": "re_dom_set",
+   "kind": "outcome",
+   "what": "After the re-render, ThemeProvider's effect sets data-theme on <html> to the new theme when it is light or dark.",
+   "critical": true,
+   "at": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:20",
+   "has": "document.documentElement.setAttribute('data-theme', theme);",
+   "under": [
+    {
+     "when": "the new theme is not auto (light or dark)",
+     "at": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:17",
+     "has": "if (theme === 'auto') {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "re_icon"
+   ]
+  },
+  {
+   "id": "re_store",
+   "kind": "outcome",
+   "what": "The same effect then saves the theme in the browser's localStorage under the key 'picoColorScheme', auto included. It is written after the page attribute changes (the opposite order to Angular), and nothing is sent to the server.",
+   "critical": true,
+   "at": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:22",
+   "has": "localStorage.setItem(STORAGE_KEY, theme);",
+   "under": [],
+   "after": [
+    "re_dom_auto",
+    "re_dom_set"
+   ]
+  },
+  {
+   "id": "re_load",
+   "kind": "entry",
+   "what": "React client, next load of the page: an inline script in the head of index.html, which runs before the app starts, reads 'picoColorScheme' from localStorage.",
+   "critical": true,
+   "at": "src/Web/ClientApp-React/index.html:16",
+   "has": "var theme = localStorage.getItem('picoColorScheme');",
+   "under": [],
+   "after": []
+  },
+  {
+   "id": "re_load_early",
+   "kind": "outcome",
+   "what": "The inline script sets data-theme on <html> to the stored value before React starts. With no stored value, or with auto, it leaves the attribute unset.",
+   "critical": true,
+   "at": "src/Web/ClientApp-React/index.html:18",
+   "has": "document.documentElement.setAttribute('data-theme', theme);",
+   "under": [
+    {
+     "when": "a theme is stored and it is not auto",
+     "at": "src/Web/ClientApp-React/index.html:17",
+     "has": "if (theme && theme !== 'auto') {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "re_load"
+   ]
+  },
+  {
+   "id": "re_load_state",
+   "kind": "outcome",
+   "what": "When ThemeProvider mounts, it reads the same localStorage key again and uses the value as its initial theme state, or auto if nothing is stored.",
+   "critical": true,
+   "at": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:13",
+   "has": "() => localStorage.getItem(STORAGE_KEY) || 'auto'",
+   "under": [],
+   "after": [
+    "re_load",
+    "re_load_early"
+   ]
+  },
+  {
+   "id": "re_load_dom_auto",
+   "kind": "outcome",
+   "what": "After the first render, the effect removes data-theme from <html> when the initial theme is auto.",
+   "critical": false,
+   "at": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:18",
+   "has": "document.documentElement.removeAttribute('data-theme');",
+   "under": [
+    {
+     "when": "the initial theme is auto (stored as auto, or nothing stored)",
+     "at": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:17",
+     "has": "if (theme === 'auto') {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "re_icon"
+   ]
+  },
+  {
+   "id": "re_load_dom_set",
+   "kind": "outcome",
+   "what": "After the first render, the effect sets data-theme on <html> again when the initial theme is light or dark.",
+   "critical": false,
+   "at": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:20",
+   "has": "document.documentElement.setAttribute('data-theme', theme);",
+   "under": [
+    {
+     "when": "the initial theme is not auto",
+     "at": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:17",
+     "has": "if (theme === 'auto') {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "re_icon"
+   ]
+  },
+  {
+   "id": "re_load_store",
+   "kind": "outcome",
+   "what": "The effect also runs when the provider mounts, so every React page load writes the theme back to localStorage. On a first visit it stores 'auto' without any click, which Angular does not do.",
+   "critical": false,
+   "at": "src/Web/ClientApp-React/src/components/ThemeContext.jsx:22",
+   "has": "localStorage.setItem(STORAGE_KEY, theme);",
+   "under": [],
+   "after": [
+    "re_load_dom_auto",
+    "re_load_dom_set"
+   ]
+  },
+  {
+   "id": "re_css_auto",
+   "kind": "outcome",
+   "what": "React client's own stylesheet: without data-theme=\"light\", a system preference for dark applies the dark variant of the danger colour. This is how auto follows the operating system in the project's own styles.",
+   "critical": false,
+   "at": "src/Web/ClientApp-React/src/styles.scss:93",
+   "has": "--pico-del-color: #f05050;",
+   "under": [
+    {
+     "when": "the system prefers a dark colour scheme",
+     "at": "src/Web/ClientApp-React/src/styles.scss:91",
+     "has": "@media (prefers-color-scheme: dark) {",
+     "holds": true
+    },
+    {
+     "when": "data-theme on the root is not light",
+     "at": "src/Web/ClientApp-React/src/styles.scss:92",
+     "has": ":root:not([data-theme=\"light\"]) {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "re_dom_auto",
+    "re_dom_set",
+    "re_load_dom_auto",
+    "re_load_dom_set"
+   ],
+   "unverifiable": "The rest of the light and dark palette comes from the @picocss/pico package, which is not in the checkout. That it reacts to data-theme and the system preference in the same way cannot be read here."
+  }
+ ]
+}

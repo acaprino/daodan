@@ -16,7 +16,7 @@ A case is one folder, `examples/<case>/`. A folder counts as a case when it hold
 | File | Holds | Schema or shape |
 | --- | --- | --- |
 | `source.json` | Where the project is: `repo`, `commit` (40 characters), `licence`, `why` (what the case proves) | exactly these four fields |
-| `system.json` | The system map with its flows: `case`, `root`, `commit`, `scope`, `made`, `nodes`, `flows`, `areas`, `packages`, `gaps` | the fields of `daodan/system-map/v1` plus `inside`, `what`, `proof`, `routes`, `registry`, `family`, `role` and `mode` on a node, `entries` and `effects` on a flow, and `has` on a proof and on an arrow |
+| `system.json` | The system map with its flows: `case`, `root`, `commit`, `scope`, `made`, `nodes`, `flows`, `areas`, `packages`, `gaps` | the fields of `daodan/system-map/v1` plus `inside`, `what`, `proof`, `routes`, `registry`, `family`, `role` and `mode` on a node, `entries` and `effects` on a flow, `has` on a proof and on an arrow, and `id`, `when` and `next` on an arrow ([what follows a step](#what-follows-a-step)) |
 | `graph.json` | What the steps should give below the map: `modules`, `module_edges`, `externals`, `entry_points`, `routes`, `external_calls`, `stores`, `config`, `gaps` | `daodan/real-graph-expected/v1`, exactly these fields with `schema` and `case` |
 | `commands.json` | What tests, starts, builds, prepares, debugs or deploys each module: `commands`, `environment`, `logins`, `gaps` | `daodan/real-commands-expected/v1`, exactly these fields with `schema`, `case`, `commit` and `made` |
 | `expected.json` | The expectation for the pre-map. Every case has `units`, `frameworks`, `services` and `traps`; a case may also have `languages`, `excluded`, `workspace`, `toolchains`, `dependencies`, `needs`, `cases`, `unknown` and `connections` | no schema field; the checkers require the file and its `units` |
@@ -42,7 +42,8 @@ All are under `tests/references/`. None runs code of a project.
 | `real_references.py` | `python tests/references/real_references.py CASE CHECKOUT` | Also checks every path, line and symbol the case cites, in a checkout at the commit of `source.json` |
 | `real_references.py` | `python tests/references/real_references.py registry [OUT]` | Prints, or writes to `OUT`, the register of the commands of the corpus, from every `commands.json` |
 | `project_files.py` | `python tests/references/project_files.py [--strict] [--from-cache DIR \| --from-existing] [CASE ...]` | Writes `<case>.daodan` with Daodan's own writer (`daodan/core/project_file.py`) |
-| `verify_corpus.py` | `python tests/references/verify_corpus.py (--all \| --cases C1,C2) [--layers 1,2,3,4] [--cache DIR] [--json OUT]` | The read-only verifier in four layers, below |
+| `verify_corpus.py` | `python tests/references/verify_corpus.py (--all \| --cases C1,C2) [--layers 1,2,3,4,5] [--cache DIR] [--json OUT]` | The read-only verifier in five layers, below |
+| `flow_facts.py` | used by layer 5 | Compares what the App answers of a flow with the case's sheet of facts |
 | `case_pages.py` | `python tests/references/case_pages.py [--out DIR]` | Writes the index of the corpus, or one page per case |
 
 ## Authoring a case
@@ -86,6 +87,31 @@ the status `dedotto` (deduced), or `incompleto` (incomplete) for an unseen node,
   file; a text given as `has` needs a line, is within 3 lines of it (`NEAR`), and the line is not empty. A file of
   secrets is never cited: the code that reads it is. A template such as `.env.example` may be cited.
 - A package's `manifest` is a file.
+
+#### What follows a step
+
+The order of the arrows is only the order they are read in. What runs after a step is written in the source, so a flow
+can say it: an arrow that others name has an `id`, unique in its flow, and `next` lists the steps that follow it.
+
+| In `next` | It says |
+| --- | --- |
+| `{"to", "cite", "has"}` | The step `to` always follows. Several of them all follow, in no declared order |
+| the same with `"when": "<condition>"` | It follows when the condition holds. Two conditions of one step can hold together |
+| the same with `"else": true` | It follows when no `when` of the same step holds. A step has one at most |
+| the same with `"when": null` and `"gap": "<what>"` | The destination is read in the source and its condition is not: `gap` is the `what` of a gap of the map |
+| an empty list | Read in the source: the flow ends here |
+| no `next` | Not verified yet. The App says so on the step |
+
+`cite` and `has` are the line that decides the passage: with `when` or `else` the line of the condition, otherwise the
+call or statement that leads on. They are checked and pinned like those of an arrow. A step no `next` names is a start of the flow. `when` on the arrow itself is
+the condition the step exists under, such as a build option. An arrow `stessa informazione` is no step: it has no
+`next` and none names it. A flow with no `next` at all keeps the list of its steps, and the App says nothing of what
+follows what.
+
+**Example.** In the example shop the order handler asks the fraud check, then saves the order as paid when the check
+passes and as held otherwise. The step «ask the fraud check» has two `next`: one to «save as paid» with
+`"when": "the check passes"`, one to «save as held» with `"else": true`. The App shows both branches under that step.
+Without them it would list «save as paid» and «save as held» one after the other, as if both happened.
 
 ### The graph (`real_references.strict_shape`)
 
@@ -142,7 +168,7 @@ the status `dedotto` (deduced), or `incompleto` (incomplete) for an unseen node,
 - In a checkout (`secrets_cited`): the place exists, its line holds the `key`, and no text of the register holds
   what is to the right of the key when that is 12 characters or more.
 
-### The four layers (`verify_corpus.py`)
+### The layers (`verify_corpus.py`)
 
 | Layer | Checks | Needs |
 | --- | --- | --- |
@@ -150,9 +176,24 @@ the status `dedotto` (deduced), or `incompleto` (incomplete) for an unseen node,
 | 2 | Coherence across the files: the shape rules above, no reference dropped silently by the generator, stores and externals that agree, species that agree with the service registry, one root, and a navigable view | the files |
 | 3 | Completeness against the repository's tree: every `manifest` is a file, every `root` exists, a workspace manifest at the root is covered by a module or named in a gap, no alias left, the unit roots of `expected.json` equal to those of the graph | the file tree of the commit, from GitHub or from `--cache` |
 | 4 | Veracity against the commit: every cited path, line, `has`, symbol and route literal | the files of the commit, from GitHub |
+| 5 | What the App answers of a flow: every critical fact of the case's sheet has its step or is the line of a passage, and the steps lead from one to another as the source does, under the same conditions. A case without a sheet has nothing to compare | the files |
 
 The default is layers 1, 2 and 3, so a default run reads the file tree from GitHub or from `--cache`. The exit code
 is 1 when any selected layer finds an error; `--json` writes the full report.
+
+#### The sheet of facts of a flow
+
+`tests/references/flow_facts/<case>.json` holds what a person has to learn from one flow of the case: its `flow`, the
+`commit` and the `facts`, each with its line (`at`, `has`), the conditions it is `under` and the facts it comes right
+`after`. It is written from the source by someone who has not read the case's `system.json`: a sheet copied from the
+reference would only confirm its mistakes. The two meet on the lines, never on the words, and the order the steps are
+listed in does not count. Where the map cites the other end of the same call, `same` lists that line. `left_out` gives
+the reason a fact has no step, and `beyond` the lines of true steps the sheet does not have. These, with `conditions` and
+`unsaid`, are added when the sheet is compared with the map, each verified in the source; `flow_facts.py` defines them.
+
+**Example.** In the shop, the sheet says that `pay()` calls the bank only when the order has a total above zero. If the
+reference loses that condition, or swaps the two ways out of the check, layer 5 names the fact and the condition. If the
+steps are only listed in another order, it says nothing.
 
 ## Generated pages
 
@@ -175,7 +216,7 @@ In Verify, `test_real_references.py` requires the five cases of its `COMPLETE` t
 case of `examples/` on the files alone: `source.json` has its four
 fields and a 40-character commit, `system.json` names the same case and commit, `expected.json` is there, and the
 graph, the commands and the secrets have no shape problem. The other tests exercise the tools on small projects they write
-themselves. Verify does not run `verify_corpus.py` on the corpus and reads nothing from GitHub: layers 3 and 4 are
-run by hand.
+themselves. `test_verify_corpus.py` also runs layer 5 on the cases that have a sheet of facts. Verify does not run the other layers on the
+corpus and reads nothing from GitHub: layers 3 and 4 are run by hand.
 
 See [Development](../development.md) for the checks of the repository as a whole.

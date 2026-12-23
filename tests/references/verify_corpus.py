@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Official 4-layer read-only verifier for the Daodan reference corpus (`examples/<case>/`).
+"""Official 5-layer read-only verifier for the Daodan reference corpus (`examples/<case>/`).
 
-    python tests/references/verify_corpus.py [--cases C1,C2 | --all] [--layers 1,2,3,4] [--cache DIR] [--json OUT]
+    python tests/references/verify_corpus.py [--cases C1,C2 | --all] [--layers 1,2,3,4,5] [--cache DIR] [--json OUT]
 
 Layers (see `docs/architecture/steps/08-assemble-graph.md`):
 - L1: SQLite `.daodan` integrity (`project_file.open_project`, `check`, `to_envelope`, source metadata, sync vs generator).
@@ -11,6 +11,8 @@ Layers (see `docs/architecture/steps/08-assemble-graph.md`):
       no unresolved `TECH_ALIASES`; `expected.json` units aligned).
 - L4: Source veracity against immutable GitHub commits (GraphQL batched blobs + automatic raw fallback when
       `len(text.encode("utf-8")) < byteSize` for blobs > 512 KB; zero empty/out-of-range lines, symbols, `has`, or route literals).
+- L5: What the App answers of a flow (`app_view.flow` on the `.daodan`) against the facts read apart in the source
+      (`flow_facts.py`), for the cases that have a sheet.
 
 Strictly read-only: never executes any code of an analyzed project.
 """
@@ -32,6 +34,7 @@ from typing import Protocol
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1]), str(HERE.parents[1] / "daodan/core")]
 import app_view  # noqa: E402
+import flow_facts  # noqa: E402
 import module_taxonomy  # noqa: E402
 import project_file  # noqa: E402
 import project_files  # noqa: E402
@@ -601,6 +604,8 @@ def _collect_veracity_checks(system: dict, graph: dict, commands: dict | None) -
         for idx, arrow in enumerate(fl.get("arrows", [])):
             if arrow.get("cite"):
                 citations.append((f"flow {fl.get('name')}[{idx}]", arrow["cite"], arrow.get("has")))
+            for item in arrow.get("next", ()):
+                citations.append((f"flow {fl.get('name')}[{idx}] -> {item.get('to')}", item.get("cite", ""), item.get("has")))
 
     graph_places_fields = real_references.PLACES - {"used_by"}
     for place in real_references._places(graph, None, graph_places_fields):
@@ -740,15 +745,34 @@ def check_l4_veracity(
     return errors
 
 
+# ------------------------------------------------------------------ L5: The App's answer
+
+
+def check_l5_answer(case: str, *, fixtures: Path = real_references.FIXTURES) -> list[str]:
+    """L5: the App tells the flow of the case's sheet of facts as the source does; no sheet, nothing to compare."""
+    sheet = flow_facts.sheet_of(case)
+    if sheet is None:
+        return []
+    source = _load_json(fixtures / case, "source.json") or {}
+    if sheet["commit"] != source.get("commit"):
+        return [f"{case} [L5]: the sheet of facts is of another commit"]
+    try:
+        with closing(project_file.open_project(fixtures / case / f"{case}.daodan")) as db:
+            answer = app_view.flow(project_rows.to_envelope(db), f"flow:{sheet['flow']}")
+    except ValueError as error:
+        return [f"{case} [L5]: {error}"]
+    return [f"{case} [L5]: {problem}" for problem in flow_facts.problems(answer, sheet)]
+
+
 # ------------------------------------------------------------------ CLI
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="4-layer read-only verifier for the Daodan reference corpus.")
+    parser = argparse.ArgumentParser(description="5-layer read-only verifier for the Daodan reference corpus.")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--all", action="store_true", help="Verify all cases in examples/.")
     group.add_argument("--cases", help="Comma-separated case names.")
-    parser.add_argument("--layers", default="1,2,3", help="Comma-separated subset of 1,2,3,4 (default: 1,2,3).")
+    parser.add_argument("--layers", default="1,2,3", help="Comma-separated subset of 1,2,3,4,5 (default: 1,2,3).")
     parser.add_argument("--cache", type=Path, help="Directory of cached GitHub tree JSONs (<dir>/<case>.json).")
     parser.add_argument("--json", type=Path, dest="out_json", help="Write full report JSON to this path.")
     args = parser.parse_args(argv)
@@ -758,7 +782,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     fetcher = GitHubBlobFetcher(cache_dir=args.cache) if (3 in layers or 4 in layers) else None
 
     report: dict[str, dict[str, list[str]]] = {}
-    totals = {1: 0, 2: 0, 3: 0, 4: 0}
+    totals = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
     for case in selected:
         case_errs: dict[str, list[str]] = {}
         tree_blobs: set[str] | None = None
@@ -789,6 +813,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             totals[4] += len(e4)
             if e4:
                 case_errs["L4"] = e4
+        if 5 in layers:
+            e5 = check_l5_answer(case)
+            totals[5] += len(e5)
+            if e5:
+                case_errs["L5"] = e5
         if case_errs:
             report[case] = case_errs
 

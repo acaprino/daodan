@@ -846,7 +846,8 @@ def to_envelope(db) -> dict:
                 grouped[key] = refs
             gaps.append({"refs": refs, **item})
 
-    def _variant_steps(variant_row: dict) -> list[dict]:
+    def _variant_steps(variant_row: dict, places: dict[int, int] | None = None) -> list[dict]:
+        """The steps the envelope can show; `places` takes the place, from 1, of each step's `display_order`."""
         out_steps: list[dict] = []
         ordered = sorted(steps_by_variant.get(variant_row["id"], ()), key=lambda s: s["fields"]["display_order"])
         for step in ordered:
@@ -874,7 +875,27 @@ def to_envelope(db) -> dict:
                 if extra in eattrs:
                     item[extra] = eattrs[extra]
             out_steps.append(item)
+            if places is not None:
+                places[step["fields"]["display_order"]] = len(out_steps)
         return out_steps
+
+    def _succession(declared: object, places: dict[int, int]) -> list[dict]:
+        """The declared succession by place; a step that leads to one the envelope lacks is again to verify."""
+        out = []
+        try:
+            for item in declared:
+                if item["step"] not in places:
+                    continue
+                here = {"step": places[item["step"]]}
+                followers = item.get("next")
+                if followers is not None and all(follower["to"] in places for follower in followers):
+                    here["next"] = [{"to": places[follower["to"]],
+                                     **{key: follower[key] for key in ("when", "else", "gap") if key in follower},
+                                     "site": follower["cite"]} for follower in followers]
+                out.append(here)
+        except (AttributeError, KeyError, TypeError):
+            return []  # another program's attribute of the same name declares nothing here
+        return out
 
     from daodan.core import profile_flows
     flows: list[dict] = []
@@ -897,6 +918,7 @@ def to_envelope(db) -> dict:
                     entry_ref = ref_of[ep["node_id"]]
                     break
         rebuilt_variants: list[dict] = []
+        places: dict[int, int] = {}
         if profile_variants:
             flow_steps = []
             seen_step_keys: set[tuple] = set()
@@ -925,7 +947,7 @@ def to_envelope(db) -> dict:
                     "steps": v_steps,
                 })
         else:
-            flow_steps = _variant_steps(default_variant) if default_variant is not None else []
+            flow_steps = _variant_steps(default_variant, places) if default_variant is not None else []
         if entry_ref is None and flow_steps:
             entry_ref = flow_steps[0]["source"]
         if entry_ref is None or entry_ref not in known:
@@ -936,6 +958,8 @@ def to_envelope(db) -> dict:
                 if end not in nodes_seen:
                     nodes_seen.append(end)
         divs = profile_flows.divergences(flow_steps) if rebuilt_variants else []
+        # Only a flow whose succession was read in the source says it: the transitions of an analysis are its order.
+        succession = _succession(attrs["succession"], places) if attrs.get("succession") else []
         flow_dict: dict = {
             "ref": ref,
             "provenance": row["provenance"],
@@ -947,6 +971,7 @@ def to_envelope(db) -> dict:
             "steps": flow_steps,
             **({"variants": rebuilt_variants} if rebuilt_variants else {}),
             **({"divergences": divs} if divs else {}),
+            **({"succession": succession} if succession else {}),
             "gaps": flow_gaps.get(oid, []),
         }
         for extra in ("site", "column", "event", "shape"):

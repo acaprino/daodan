@@ -1,0 +1,3972 @@
+{
+ "flow": "Question publication",
+ "commit": "9e6ca4a01d2462491323dbe04cd14ec34303e503",
+ "conditions": {
+  "internal/repo/limit/limit.go:51": {
+   "why": "the controller and the middleware test the answer of this line",
+   "when": [
+    {
+     "at": "internal/repo/limit/limit.go:51",
+     "holds": true
+    },
+    {
+     "at": "internal/controller/question_controller.go:414",
+     "holds": true
+    },
+    {
+     "at": "internal/base/middleware/rate_limit.go:59",
+     "holds": false
+    }
+   ],
+   "else": [
+    {
+     "at": "internal/repo/limit/limit.go:51",
+     "holds": false
+    },
+    {
+     "at": "internal/controller/question_controller.go:414",
+     "holds": false
+    },
+    {
+     "at": "internal/base/middleware/rate_limit.go:59",
+     "holds": true
+    }
+   ]
+  },
+  "plugin/plugin.go:158": {
+   "why": "the code tests the opposite; without a plugin the verdict stays approved (review_service.go:210)",
+   "when": [
+    {
+     "at": "plugin/plugin.go:158",
+     "holds": false
+    }
+   ],
+   "else": [
+    {
+     "at": "plugin/plugin.go:158",
+     "holds": true
+    },
+    {
+     "at": "internal/service/review/review_service.go:128",
+     "holds": true
+    }
+   ]
+  },
+  "internal/service/review/review_service.go:237": {
+   "why": "both lines test the verdict need_review",
+   "when": [
+    {
+     "at": "internal/service/review/review_service.go:237",
+     "holds": true
+    },
+    {
+     "at": "internal/service/review/review_service.go:130",
+     "holds": true
+    }
+   ]
+  },
+  "internal/service/review/review_service.go:128": {
+   "why": "the way left when the plugin asks for nothing is the approved case",
+   "else": [
+    {
+     "at": "internal/service/review/review_service.go:128",
+     "holds": true
+    }
+   ]
+  },
+  "internal/repo/question/question_repo.go:591": {
+   "why": "the code tests the opposite",
+   "when": [
+    {
+     "at": "internal/repo/question/question_repo.go:591",
+     "holds": false
+    }
+   ],
+   "else": [
+    {
+     "at": "internal/repo/question/question_repo.go:591",
+     "holds": true
+    }
+   ]
+  },
+  "internal/base/middleware/auth.go:158": {
+   "why": "the tests run one after the other, each returns",
+   "when": [
+    {
+     "at": "internal/base/middleware/auth.go:153",
+     "holds": false
+    },
+    {
+     "at": "internal/base/middleware/auth.go:158",
+     "holds": true
+    }
+   ]
+  },
+  "internal/base/middleware/auth.go:164": {
+   "why": "the tests run one after the other, each returns",
+   "when": [
+    {
+     "at": "internal/base/middleware/auth.go:153",
+     "holds": false
+    },
+    {
+     "at": "internal/base/middleware/auth.go:158",
+     "holds": false
+    },
+    {
+     "at": "internal/base/middleware/auth.go:164",
+     "holds": true
+    }
+   ]
+  },
+  "internal/base/middleware/auth.go:170": {
+   "why": "the tests run one after the other, each returns",
+   "when": [
+    {
+     "at": "internal/base/middleware/auth.go:153",
+     "holds": false
+    },
+    {
+     "at": "internal/base/middleware/auth.go:158",
+     "holds": false
+    },
+    {
+     "at": "internal/base/middleware/auth.go:164",
+     "holds": false
+    },
+    {
+     "at": "internal/base/middleware/auth.go:170",
+     "holds": true
+    }
+   ],
+   "else": [
+    {
+     "at": "internal/base/middleware/auth.go:153",
+     "holds": false
+    },
+    {
+     "at": "internal/base/middleware/auth.go:158",
+     "holds": false
+    },
+    {
+     "at": "internal/base/middleware/auth.go:164",
+     "holds": false
+    },
+    {
+     "at": "internal/base/middleware/auth.go:170",
+     "holds": false
+    }
+   ]
+  },
+  "internal/controller/question_controller.go:460": {
+   "why": "tested once the captcha is passed or not needed",
+   "when": [
+    {
+     "at": "internal/controller/question_controller.go:443",
+     "holds": false
+    },
+    {
+     "at": "internal/controller/question_controller.go:460",
+     "holds": true
+    }
+   ],
+   "else": [
+    {
+     "at": "internal/controller/question_controller.go:443",
+     "holds": false
+    },
+    {
+     "at": "internal/controller/question_controller.go:460",
+     "holds": false
+    }
+   ]
+  }
+ },
+ "unsaid": {
+  "ui/src/pages/Questions/Ask/index.tsx:577": "a gap of the map says that posting with one's own answer is not in the flow",
+  "ui/src/pages/Questions/Ask/index.tsx:342": "a gap of the map says that posting with one's own answer is not in the flow",
+  "internal/service/action/captcha_strategy.go:37": "finer than the map: without a captcha plugin the check passes at once",
+  "internal/controller/question_controller.go:419": "implied by the refusals that lead there",
+  "internal/controller/question_controller.go:502": "finer than the map: the service runs the rules of the form again and gives the same refusal",
+  "internal/service/review/review_service.go:226": "finer than the map: with several reviewer plugins the first refusal ends the review",
+  "internal/repo/tag_common/tag_common_repo.go:250": "finer than the map: a deleted tag with the same name is restored and not inserted",
+  "internal/service/tag_common/tag_common.go:848": "finer than the map: true whenever the question has a tag",
+  "ui/src/pages/Questions/Ask/index.tsx:393": "the flow starts from the form of a new question, not from its edit mode"
+ },
+ "beyond": {
+  "ui/src/pages/Questions/Ask/index.tsx:358": "saveQuestion(params) is the caller of the request at common.ts:195. The sheet has only the inner line (fact post), so this is the outer half of the same act and not a new one."
+ },
+ "facts": [
+  {
+   "id": "ui_redirect",
+   "kind": "outcome",
+   "what": "/questions/ask never shows the form itself: its route guard redirects to /questions/add (same query string), which mounts the same Ask page",
+   "critical": false,
+   "at": "ui/src/utils/guard.ts:402",
+   "has": "redirect: `/questions/add${queryString}`,",
+   "under": [],
+   "after": []
+  },
+  {
+   "id": "ui_login",
+   "kind": "access",
+   "what": "The form route (/questions/add) is guarded: a visitor who is not logged in is redirected to the login page",
+   "critical": true,
+   "at": "ui/src/utils/guard.ts:159",
+   "has": "gr.redirect = RouteAlias.login;",
+   "under": [
+    {
+     "when": "the visitor has no access token in the client store",
+     "at": "ui/src/utils/guard.ts:157",
+     "has": "if (!us.isLogged) {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "ui_redirect"
+   ],
+   "left_out": "Outside the flow, before it starts: the first arrow is the submit of a form that is already open."
+  },
+  {
+   "id": "ui_inactive",
+   "kind": "access",
+   "what": "A logged-in user whose email is not verified is redirected to the inactive page instead of the form",
+   "critical": true,
+   "at": "ui/src/utils/guard.ts:199",
+   "has": "gr.redirect = RouteAlias.inactive;",
+   "under": [
+    {
+     "when": "the logged-in user is not activated",
+     "at": "ui/src/utils/guard.ts:197",
+     "has": "if (us.isNotActivated) {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "ui_redirect"
+   ],
+   "left_out": "Outside the flow, before it starts."
+  },
+  {
+   "id": "entry",
+   "kind": "entry",
+   "what": "The logged-in member clicks the post-question submit button of the ask form; the submit runs handleSubmit with title, content and tags",
+   "critical": true,
+   "at": "ui/src/pages/Questions/Ask/index.tsx:579",
+   "has": "<Button type=\"submit\" className=\"me-2\">",
+   "under": [
+    {
+     "when": "the answer-your-own-question switch is off",
+     "at": "ui/src/pages/Questions/Ask/index.tsx:577",
+     "has": "{!checked && (",
+     "holds": true
+    }
+   ],
+   "after": [
+    "ui_redirect"
+   ],
+   "same": [
+    "ui/src/pages/Questions/Ask/index.tsx:448"
+   ]
+  },
+  {
+   "id": "ui_captcha",
+   "kind": "protection",
+   "what": "When a captcha plugin is active in the client, its hook runs first: check() either asks for the code or calls the submit, and the code and its id are added to the request; without a plugin the submit is called directly",
+   "critical": false,
+   "at": "ui/src/pages/Questions/Ask/index.tsx:404",
+   "has": "saveCaptcha?.check(async () => {",
+   "under": [
+    {
+     "when": "the form is not in edit mode",
+     "at": "ui/src/pages/Questions/Ask/index.tsx:393",
+     "has": "if (isEdit) {",
+     "holds": false
+    },
+    {
+     "when": "an active captcha plugin offers a client hook",
+     "at": "ui/src/pages/Questions/Ask/index.tsx:400",
+     "has": "if (!saveCaptcha) {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "entry"
+   ],
+   "unverifiable": "What check() does is in the captcha plugin, which is not in this repository (resolved by useCaptchaPlugin)"
+  },
+  {
+   "id": "post",
+   "kind": "destination",
+   "what": "The web client sends POST /answer/api/v1/question with title, content, tags (and captcha fields); the axios client puts the stored access token in the Authorization header",
+   "critical": true,
+   "at": "ui/src/services/common.ts:195",
+   "has": "return request.post('/answer/api/v1/question', params);",
+   "under": [
+    {
+     "when": "the form is not in edit mode",
+     "at": "ui/src/pages/Questions/Ask/index.tsx:393",
+     "has": "if (isEdit) {",
+     "holds": false
+    },
+    {
+     "when": "the answer-your-own-question switch is off",
+     "at": "ui/src/pages/Questions/Ask/index.tsx:342",
+     "has": "if (checked) {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "entry",
+    "ui_captcha"
+   ]
+  },
+  {
+   "id": "route",
+   "kind": "destination",
+   "what": "The request passes the checks of the group protected by MustAuthAndAccountAvailable (internal/base/server/http.go:101) and reaches QuestionController.AddQuestion",
+   "critical": true,
+   "at": "internal/router/answer_api_router.go:269",
+   "has": "r.POST(\"/question\", a.questionController.AddQuestion)",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "auth_session",
+    "auth_session_refresh",
+    "auth_usercenter"
+   ]
+  },
+  {
+   "id": "auth_token",
+   "kind": "access",
+   "what": "Refused with 401 when the request has no access token",
+   "critical": true,
+   "at": "internal/base/middleware/auth.go:144",
+   "has": "handler.HandleResponse(ctx, errors.Unauthorized(reason.UnauthorizedErr",
+   "under": [
+    {
+     "when": "the request carries no token",
+     "at": "internal/base/middleware/auth.go:143",
+     "has": "if len(token) == 0 {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "post"
+   ],
+   "left_out": "Finer than the map: refuse-signed-out covers «no valid session» in one step and cites only the no-session branch (153-154)."
+  },
+  {
+   "id": "auth_apikey",
+   "kind": "access",
+   "what": "A token starting with sk_ (an API key, not what the web form sends) that is unknown or read-only is refused with 403",
+   "critical": false,
+   "at": "internal/base/middleware/auth.go:250",
+   "has": "handler.HandleResponse(ctx, errors.Forbidden(reason.ForbiddenError), n",
+   "under": [
+    {
+     "when": "the request carries a token",
+     "at": "internal/base/middleware/auth.go:143",
+     "has": "if len(token) == 0 {",
+     "holds": false
+    },
+    {
+     "when": "the token starts with sk_",
+     "at": "internal/base/middleware/auth.go:239",
+     "has": "if !strings.HasPrefix(accessToken, \"sk_\") {",
+     "holds": false
+    },
+    {
+     "when": "the API key is unknown or read-only for a write",
+     "at": "internal/base/middleware/auth.go:249",
+     "has": "if !pass {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "post"
+   ]
+  },
+  {
+   "id": "auth_session",
+   "kind": "destination",
+   "what": "The session of the access token is read from the cache (user id, role, email and user status)",
+   "critical": true,
+   "at": "internal/repo/auth/auth.go:50",
+   "has": "userInfoCache, exist, err := ar.data.Cache.GetString(ctx, constant.Use",
+   "under": [
+    {
+     "when": "the request carries a token",
+     "at": "internal/base/middleware/auth.go:143",
+     "has": "if len(token) == 0 {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "post"
+   ],
+   "left_out": "Told by the flow «Session and role check of an API request», which cites internal/repo/auth/auth.go:50 and which post-question names."
+  },
+  {
+   "id": "auth_session_refresh",
+   "kind": "destination",
+   "what": "When a changed status of the user is found in the cache, the session is updated with it and written back to the cache",
+   "critical": false,
+   "at": "internal/service/auth/auth.go:76",
+   "has": "err := as.authRepo.SetUserCacheInfo(ctx, accessToken, userCacheInfo.Vi",
+   "under": [
+    {
+     "when": "the request carries a token",
+     "at": "internal/base/middleware/auth.go:143",
+     "has": "if len(token) == 0 {",
+     "holds": false
+    },
+    {
+     "when": "a changed-status record of the user is in the cache",
+     "at": "internal/service/auth/auth.go:71",
+     "has": "if cacheInfo != nil {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "auth_session"
+   ]
+  },
+  {
+   "id": "auth_usercenter",
+   "kind": "destination",
+   "what": "If a user-center plugin is active and the user is external, the plugin is asked for the user status, which can override the one of the session",
+   "critical": false,
+   "at": "internal/service/auth/auth.go:85",
+   "has": "if userStatus := uc.UserStatus(userCacheInfo.ExternalID); userStatus !",
+   "under": [
+    {
+     "when": "the request carries a token",
+     "at": "internal/base/middleware/auth.go:143",
+     "has": "if len(token) == 0 {",
+     "holds": false
+    },
+    {
+     "when": "a user-center plugin exists and the user has an external id",
+     "at": "internal/service/auth/auth.go:84",
+     "has": "if ok && len(userCacheInfo.ExternalID) > 0 {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "auth_session",
+    "auth_session_refresh"
+   ]
+  },
+  {
+   "id": "auth_nosession",
+   "kind": "access",
+   "what": "Refused with 401 when no session is found for the token (not logged in or expired)",
+   "critical": true,
+   "at": "internal/base/middleware/auth.go:154",
+   "has": "handler.HandleResponse(ctx, errors.Unauthorized(reason.UnauthorizedErr",
+   "under": [
+    {
+     "when": "no session exists for the token",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "auth_session"
+   ]
+  },
+  {
+   "id": "auth_email",
+   "kind": "access",
+   "what": "Refused with 403 (type inactive) when the email address of the user is not verified",
+   "critical": true,
+   "at": "internal/base/middleware/auth.go:159",
+   "has": "handler.HandleResponse(ctx, errors.Forbidden(reason.EmailNeedToBeVerif",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is not verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "auth_session",
+    "auth_session_refresh",
+    "auth_usercenter"
+   ]
+  },
+  {
+   "id": "auth_suspended",
+   "kind": "access",
+   "what": "Refused with 403 (type suspended) when the user is suspended",
+   "critical": true,
+   "at": "internal/base/middleware/auth.go:165",
+   "has": "handler.HandleResponse(ctx, errors.Forbidden(reason.UserSuspended),",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "auth_session",
+    "auth_session_refresh",
+    "auth_usercenter"
+   ]
+  },
+  {
+   "id": "auth_deleted",
+   "kind": "access",
+   "what": "Refused with 401 when the user is deleted",
+   "critical": true,
+   "at": "internal/base/middleware/auth.go:171",
+   "has": "handler.HandleResponse(ctx, errors.Unauthorized(reason.UnauthorizedErr",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "auth_session",
+    "auth_session_refresh",
+    "auth_usercenter"
+   ]
+  },
+  {
+   "id": "dup_check",
+   "kind": "protection",
+   "what": "The record of the same request (hash of user, route and body) is read from the cache",
+   "critical": true,
+   "at": "internal/repo/limit/limit.go:47",
+   "has": "_, exist, err := lr.data.Cache.GetString(ctx, constant.RateLimitCacheKeyPrefix+key)",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "route"
+   ]
+  },
+  {
+   "id": "dup_reject",
+   "kind": "protection",
+   "what": "Duplicate protection: the same user sending the same content to the same route again is refused with 400 (duplicate request) while the earlier record is in the cache",
+   "critical": true,
+   "at": "internal/base/middleware/rate_limit.go:63",
+   "has": "handler.HandleResponse(ctx, errors.BadRequest(reason.DuplicateRequestE",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "a record of the same user, route and body is in the cache",
+     "at": "internal/repo/limit/limit.go:51",
+     "has": "if exist {",
+     "holds": true
+    },
+    {
+     "when": "the request is a duplicate",
+     "at": "internal/base/middleware/rate_limit.go:59",
+     "has": "if !reject {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "dup_check"
+   ]
+  },
+  {
+   "id": "dup_record",
+   "kind": "destination",
+   "what": "A record of this request (hash of user, route and body) is written in the cache for 5 minutes",
+   "critical": true,
+   "at": "internal/repo/limit/limit.go:54",
+   "has": "err = lr.data.Cache.SetString(ctx, constant.RateLimitCacheKeyPrefix+ke",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "no record of the same request is in the cache",
+     "at": "internal/repo/limit/limit.go:51",
+     "has": "if exist {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "dup_check"
+   ],
+   "left_out": "Not a step of its own: the map says it in the words of check-duplicate («without one, this question is recorded») and in the effect on the Cache store."
+  },
+  {
+   "id": "perm",
+   "kind": "access",
+   "what": "The rights of the user are computed: for each action (add question, use reserved tags, add new tags, link url limit, ...) either the role grants it or the reputation reaches the configured minimum; read from the database",
+   "critical": true,
+   "at": "internal/controller/question_controller.go:425",
+   "has": "canList, requireRanks, err := qc.rankService.CheckOperationPermissions",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "dup_record"
+   ],
+   "same": [
+    "internal/service/rank/rank_service.go:133"
+   ]
+  },
+  {
+   "id": "cap_check",
+   "kind": "protection",
+   "what": "The server decides whether a captcha is needed by reading from the cache the counter of recent questions of the user; without an enabled captcha plugin it passes at once",
+   "critical": true,
+   "at": "internal/service/action/captcha_strategy.go:40",
+   "has": "info, err := cs.captchaRepo.GetActionType(ctx, unit, actionType)",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the user is not an admin/moderator, or lacks the link-url-limit right",
+     "at": "internal/controller/question_controller.go:441",
+     "has": "if !isAdmin || !linkUrlLimitUser {",
+     "holds": true
+    },
+    {
+     "when": "a captcha plugin is enabled",
+     "at": "internal/service/action/captcha_strategy.go:37",
+     "has": "if !plugin.CaptchaEnabled() {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "perm"
+   ],
+   "same": [
+    "internal/repo/captcha/captcha.go:68"
+   ]
+  },
+  {
+   "id": "cap_needed",
+   "kind": "protection",
+   "what": "A captcha is required when the previous question was at most 5 seconds ago or the counter is 10 or more; otherwise the request passes without one",
+   "critical": true,
+   "at": "internal/service/action/captcha_strategy.go:124",
+   "has": "return false",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the user is not an admin/moderator, or lacks the link-url-limit right",
+     "at": "internal/controller/question_controller.go:441",
+     "has": "if !isAdmin || !linkUrlLimitUser {",
+     "holds": true
+    },
+    {
+     "when": "a captcha plugin is enabled",
+     "at": "internal/service/action/captcha_strategy.go:37",
+     "has": "if !plugin.CaptchaEnabled() {",
+     "holds": false
+    },
+    {
+     "when": "a recent record of questions by this user exists",
+     "at": "internal/service/action/captcha_strategy.go:117",
+     "has": "if actionInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the last question was at most 5 seconds ago, or 10 or more were counted",
+     "at": "internal/service/action/captcha_strategy.go:123",
+     "has": "if now-actionInfo.LastTime <= setTime || actionInfo.Num >= setNum {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "cap_check"
+   ],
+   "left_out": "Finer than the map: check-captcha says that the recent questions decide if a captcha is due, without the thresholds (5 seconds, 10 questions)."
+  },
+  {
+   "id": "cap_verify",
+   "kind": "destination",
+   "what": "The enabled captcha plugin verifies the submitted code against the one read from the cache with the captcha id",
+   "critical": true,
+   "at": "internal/service/action/captcha_service.go:156",
+   "has": "isCorrect = fn.Verify(realCaptcha, captcha)",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the user is not an admin/moderator, or lacks the link-url-limit right",
+     "at": "internal/controller/question_controller.go:441",
+     "has": "if !isAdmin || !linkUrlLimitUser {",
+     "holds": true
+    },
+    {
+     "when": "a captcha is needed",
+     "at": "internal/service/action/captcha_service.go:99",
+     "has": "if verificationResult {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "cap_needed"
+   ],
+   "left_out": "Finer than this flow. «Captcha check of a frequent action» tells the read of the expected answer (captcha.go:101), not the call to the plugin that compares it."
+  },
+  {
+   "id": "cap_del",
+   "kind": "destination",
+   "what": "The stored captcha code is deleted from the cache, whether the answer was right or not",
+   "critical": false,
+   "at": "internal/service/action/captcha_service.go:160",
+   "has": "_ = cs.captchaRepo.DelCaptcha(ctx, key)",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the user is not an admin/moderator, or lacks the link-url-limit right",
+     "at": "internal/controller/question_controller.go:441",
+     "has": "if !isAdmin || !linkUrlLimitUser {",
+     "holds": true
+    },
+    {
+     "when": "a captcha is needed",
+     "at": "internal/service/action/captcha_service.go:99",
+     "has": "if verificationResult {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "cap_verify"
+   ]
+  },
+  {
+   "id": "cap_refuse",
+   "kind": "outcome",
+   "what": "Refused with 400 and an error on captcha_code when the captcha is required and missing or wrong; no question is stored",
+   "critical": true,
+   "at": "internal/controller/question_controller.go:448",
+   "has": "handler.HandleResponse(ctx, errors.BadRequest(reason.CaptchaVerificati",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the user is not an admin/moderator, or lacks the link-url-limit right",
+     "at": "internal/controller/question_controller.go:441",
+     "has": "if !isAdmin || !linkUrlLimitUser {",
+     "holds": true
+    },
+    {
+     "when": "the captcha check did not pass",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "cap_del"
+   ]
+  },
+  {
+   "id": "rank_refuse",
+   "kind": "access",
+   "what": "Refused with 403 when neither the role nor the reputation of the user allows adding a question",
+   "critical": true,
+   "at": "internal/controller/question_controller.go:461",
+   "has": "handler.HandleResponse(ctx, errors.Forbidden(reason.RankFailToMeetTheC",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may not add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "perm",
+    "cap_check",
+    "cap_del"
+   ]
+  },
+  {
+   "id": "newtag_check",
+   "kind": "destination",
+   "what": "The submitted tags are looked up in the database to see whether any of them does not exist yet",
+   "critical": false,
+   "at": "internal/controller/question_controller.go:466",
+   "has": "hasNewTag, err := qc.questionService.HasNewTag(ctx, req.Tags)",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "perm",
+    "cap_check",
+    "cap_del"
+   ],
+   "same": [
+    "internal/service/tag_common/tag_common.go:264"
+   ]
+  },
+  {
+   "id": "newtag_refuse",
+   "kind": "access",
+   "what": "Refused with 403 when a submitted tag does not exist and the user has not the right (role or reputation) to create tags",
+   "critical": true,
+   "at": "internal/controller/question_controller.go:474",
+   "has": "handler.HandleResponse(ctx, errors.Forbidden(reason.NoEnoughRankToOper",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "the user may not add tags and there is a new tag",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "newtag_check"
+   ]
+  },
+  {
+   "id": "rules",
+   "kind": "access",
+   "what": "The rules of the site for a question are read, starting from the minimum number of tags",
+   "critical": true,
+   "at": "internal/service/tag_common/tag_common.go:298",
+   "has": "siteInfo, err := ts.siteInfoService.GetSiteQuestion(ctx)",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "newtag_check"
+   ]
+  },
+  {
+   "id": "min_tags",
+   "kind": "protection",
+   "what": "The question must have at least the minimum number of tags of the site settings, or it is refused as a form error",
+   "critical": false,
+   "at": "internal/service/content/question_service.go:247",
+   "has": "return errorlist, err",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are fewer tags than the minimum",
+     "at": "internal/service/content/question_service.go:240",
+     "has": "if len(req.Tags) < minimumTags {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "rules"
+   ]
+  },
+  {
+   "id": "min_content",
+   "kind": "protection",
+   "what": "The body must reach the minimum length of the site settings, or it is refused as a form error",
+   "critical": false,
+   "at": "internal/service/content/question_service.go:260",
+   "has": "return errorlist, err",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are at least the minimum number of tags",
+     "at": "internal/service/content/question_service.go:240",
+     "has": "if len(req.Tags) < minimumTags {",
+     "holds": false
+    },
+    {
+     "when": "the body is shorter than the minimum",
+     "at": "internal/service/content/question_service.go:253",
+     "has": "if len(req.Content) < minimumContentLength {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "rules"
+   ]
+  },
+  {
+   "id": "recommend",
+   "kind": "protection",
+   "what": "When the site requires a recommended tag and has some, at least one submitted tag must be recommended, or it is refused as a form error",
+   "critical": false,
+   "at": "internal/service/content/question_service.go:273",
+   "has": "return errorlist, err",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are at least the minimum number of tags",
+     "at": "internal/service/content/question_service.go:240",
+     "has": "if len(req.Tags) < minimumTags {",
+     "holds": false
+    },
+    {
+     "when": "the body reaches the minimum length",
+     "at": "internal/service/content/question_service.go:253",
+     "has": "if len(req.Content) < minimumContentLength {",
+     "holds": false
+    },
+    {
+     "when": "a required recommended tag is missing",
+     "at": "internal/service/content/question_service.go:266",
+     "has": "if !recommendExist {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "rules"
+   ]
+  },
+  {
+   "id": "reserved",
+   "kind": "access",
+   "what": "A reserved tag is refused (form error on tags) when the user has not the right to use reserved tags",
+   "critical": true,
+   "at": "internal/service/content/question_service.go:295",
+   "has": "return errorlist, err",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are at least the minimum number of tags",
+     "at": "internal/service/content/question_service.go:240",
+     "has": "if len(req.Tags) < minimumTags {",
+     "holds": false
+    },
+    {
+     "when": "the body reaches the minimum length",
+     "at": "internal/service/content/question_service.go:253",
+     "has": "if len(req.Content) < minimumContentLength {",
+     "holds": false
+    },
+    {
+     "when": "a recommended tag is present or not required",
+     "at": "internal/service/content/question_service.go:266",
+     "has": "if !recommendExist {",
+     "holds": false
+    },
+    {
+     "when": "the user may not use reserved tags",
+     "at": "internal/service/content/question_service.go:284",
+     "has": "if !req.CanUseReservedTag {",
+     "holds": true
+    },
+    {
+     "when": "at least one submitted tag is reserved",
+     "at": "internal/service/content/question_service.go:230",
+     "has": "if len(list) > 0 {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "rules"
+   ],
+   "left_out": "Finer than the map as a step: one of the rules folded into show-form-errors."
+  },
+  {
+   "id": "form_refuse",
+   "kind": "outcome",
+   "what": "Refused with 400 and the list of field errors (title/content/tags validation, minimum tags, minimum content, recommended tag, reserved tag); no question is stored. The service repeats the tag and content checks before storing",
+   "critical": true,
+   "at": "internal/controller/question_controller.go:487",
+   "has": "handler.HandleResponse(ctx, errors.BadRequest(reason.RequestFormatErro",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there is at least one field error",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "rules",
+    "min_tags",
+    "min_content",
+    "recommend",
+    "reserved"
+   ]
+  },
+  {
+   "id": "dup_clear",
+   "kind": "destination",
+   "what": "When the response is not 200, the duplicate-request record is deleted from the cache so that the user can send the same question again",
+   "critical": true,
+   "at": "internal/controller/question_controller.go:420",
+   "has": "qc.rateLimitMiddleware.DuplicateRequestClear(ctx, rejectKey)",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the response status is not 200",
+     "at": "internal/controller/question_controller.go:419",
+     "has": "if ctx.Writer.Status() != http.StatusOK {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "cap_refuse",
+    "rank_refuse",
+    "newtag_refuse",
+    "form_refuse"
+   ],
+   "same": [
+    "internal/repo/limit/limit.go:64"
+   ]
+  },
+  {
+   "id": "q_pending",
+   "kind": "outcome",
+   "what": "The question is first stored with status Pending (11), before any review",
+   "critical": true,
+   "at": "internal/service/content/question_service.go:382",
+   "has": "question.Status = entity.QuestionStatusPending",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are no field errors",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "rules"
+   ],
+   "left_out": "Not a step of its own: the map says it in the words of save-question («new question row, with the pending status»)."
+  },
+  {
+   "id": "uniq",
+   "kind": "destination",
+   "what": "A row is inserted in the uniqid table to generate the question id",
+   "critical": false,
+   "at": "internal/repo/unique/uniqid_repo.go:51",
+   "has": "_, err = ur.data.DB.Context(ctx).Insert(bean)",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are no field errors",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "q_pending"
+   ]
+  },
+  {
+   "id": "q_insert",
+   "kind": "destination",
+   "what": "The question row is inserted in the question table of the database",
+   "critical": true,
+   "at": "internal/repo/question/question_repo.go:71",
+   "has": "_, err = qr.data.DB.Context(ctx).Insert(question)",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are no field errors",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "uniq"
+   ],
+   "same": [
+    "internal/service/content/question_service.go:389"
+   ]
+  },
+  {
+   "id": "rv_call",
+   "kind": "destination",
+   "what": "Each enabled reviewer plugin is asked to review title, content, tags, author, language, IP and user agent, in turn, until one does not approve; the call is synchronous, inside the request",
+   "critical": true,
+   "at": "internal/service/review/review_service.go:229",
+   "has": "if result := reviewer.Review(reviewContent); !result.Approved {",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are no field errors",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    },
+    {
+     "when": "the reviewer plugin is enabled",
+     "at": "plugin/plugin.go:158",
+     "has": "if !super && !StatusManager.IsEnabled(p.Info().SlugName) {",
+     "holds": false
+    },
+    {
+     "when": "no earlier reviewer plugin refused the question",
+     "at": "internal/service/review/review_service.go:226",
+     "has": "if reviewStatus != plugin.ReviewStatusApproved {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "q_insert"
+   ],
+   "unverifiable": "What makes a plugin approve or not is in the external plugin, not in this repository"
+  },
+  {
+   "id": "rv_row",
+   "kind": "destination",
+   "what": "A pending review row, with the reason and the plugin name, is inserted in the review table for the moderators (a failure is only logged)",
+   "critical": true,
+   "at": "internal/service/review/review_service.go:238",
+   "has": "if err := cs.reviewRepo.AddReview(ctx, r); err != nil {",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are no field errors",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    },
+    {
+     "when": "the reviewer plugin is enabled",
+     "at": "plugin/plugin.go:158",
+     "has": "if !super && !StatusManager.IsEnabled(p.Info().SlugName) {",
+     "holds": false
+    },
+    {
+     "when": "the reviewer plugin did not approve the question",
+     "at": "internal/service/review/review_service.go:229",
+     "has": "if result := reviewer.Review(reviewContent); !result.Approved {",
+     "holds": true
+    },
+    {
+     "when": "the verdict is need_review",
+     "at": "internal/service/review/review_service.go:237",
+     "has": "if reviewStatus == plugin.ReviewStatusNeedReview {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "rv_call"
+   ]
+  },
+  {
+   "id": "st_available",
+   "kind": "outcome",
+   "what": "Approved, or no reviewer plugin enabled (approved is the default): the question becomes Available (1) and is public. A refusal with an unknown status value also ends as Available",
+   "critical": true,
+   "at": "internal/service/review/review_service.go:129",
+   "has": "questionStatus = entity.QuestionStatusAvailable",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are no field errors",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    },
+    {
+     "when": "the review status is approved",
+     "at": "internal/service/review/review_service.go:128",
+     "has": "case plugin.ReviewStatusApproved:",
+     "holds": true
+    }
+   ],
+   "after": [
+    "q_insert",
+    "rv_call"
+   ]
+  },
+  {
+   "id": "st_pending",
+   "kind": "outcome",
+   "what": "The plugin asks for a human review: the question stays Pending (11)",
+   "critical": true,
+   "at": "internal/service/review/review_service.go:131",
+   "has": "questionStatus = entity.QuestionStatusPending",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are no field errors",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    },
+    {
+     "when": "the reviewer plugin is enabled",
+     "at": "plugin/plugin.go:158",
+     "has": "if !super && !StatusManager.IsEnabled(p.Info().SlugName) {",
+     "holds": false
+    },
+    {
+     "when": "the review status is need_review",
+     "at": "internal/service/review/review_service.go:130",
+     "has": "case plugin.ReviewStatusNeedReview:",
+     "holds": true
+    }
+   ],
+   "after": [
+    "rv_row"
+   ]
+  },
+  {
+   "id": "st_deleted",
+   "kind": "outcome",
+   "what": "The plugin says delete directly: the question becomes Deleted (10); no review row is written, and the request still goes on",
+   "critical": true,
+   "at": "internal/service/review/review_service.go:133",
+   "has": "questionStatus = entity.QuestionStatusDeleted",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are no field errors",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    },
+    {
+     "when": "the reviewer plugin is enabled",
+     "at": "plugin/plugin.go:158",
+     "has": "if !super && !StatusManager.IsEnabled(p.Info().SlugName) {",
+     "holds": false
+    },
+    {
+     "when": "the review status is delete_directly",
+     "at": "internal/service/review/review_service.go:132",
+     "has": "case plugin.ReviewStatusDeleteDirectly:",
+     "holds": true
+    }
+   ],
+   "after": [
+    "rv_call"
+   ]
+  },
+  {
+   "id": "q_status",
+   "kind": "destination",
+   "what": "The status decided by the review is written on the question row",
+   "critical": true,
+   "at": "internal/repo/question/question_repo.go:152",
+   "has": "_, err = qr.data.DB.Context(ctx).ID(questionID).Cols(\"status\").Update(",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are no field errors",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "st_available",
+    "st_pending",
+    "st_deleted"
+   ],
+   "left_out": "The map does say the write, as the arrows to Question mark-available, mark-pending and mark-deleted, cited where the status is decided instead of where it is written."
+  },
+  {
+   "id": "links_insert",
+   "kind": "destination",
+   "what": "The references to other questions or answers found in the body are inserted in the question_link table. Before it, links already starting from this question are marked deleted (none exist for a new one)",
+   "critical": true,
+   "at": "internal/repo/question/question_repo.go:734",
+   "has": "_, err = qr.data.DB.Context(ctx).Insert(insertLinks)",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are no field errors",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    },
+    {
+     "when": "the question status is Available",
+     "at": "internal/service/content/question_service.go:397",
+     "has": "if question.Status == entity.QuestionStatusAvailable {",
+     "holds": true
+    },
+    {
+     "when": "the body refers to other questions or answers",
+     "at": "internal/service/question_common/question.go:724",
+     "has": "if len(links) == 0 {",
+     "holds": false
+    },
+    {
+     "when": "at least one link points to an existing other question",
+     "at": "internal/service/question_common/question.go:810",
+     "has": "if len(validLinks) > 0 {",
+     "holds": true
+    },
+    {
+     "when": "there are links not yet stored",
+     "at": "internal/repo/question/question_repo.go:733",
+     "has": "if len(insertLinks) > 0 {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "q_status"
+   ],
+   "left_out": "Not a step of its own: the map says it in the words of mark-available («its links to other questions and answers are saved») and in the effect on Question."
+  },
+  {
+   "id": "links_count",
+   "kind": "destination",
+   "what": "linked_count of each question that is linked is recomputed and updated on its row",
+   "critical": false,
+   "at": "internal/repo/question/question_repo.go:755",
+   "has": "_, err = qr.data.DB.Context(ctx).ID(questionID).",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are no field errors",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    },
+    {
+     "when": "the question status is Available",
+     "at": "internal/service/content/question_service.go:397",
+     "has": "if question.Status == entity.QuestionStatusAvailable {",
+     "holds": true
+    },
+    {
+     "when": "the body refers to other questions or answers",
+     "at": "internal/service/question_common/question.go:724",
+     "has": "if len(links) == 0 {",
+     "holds": false
+    },
+    {
+     "when": "at least one link points to an existing other question",
+     "at": "internal/service/question_common/question.go:810",
+     "has": "if len(validLinks) > 0 {",
+     "holds": true
+    },
+    {
+     "when": "the link has a target question",
+     "at": "internal/service/question_common/question.go:819",
+     "has": "if len(link.ToQuestionID) == 0 {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "links_insert"
+   ]
+  },
+  {
+   "id": "q_parsed",
+   "kind": "destination",
+   "what": "The rendered text of the question, with the references turned into links, is updated on the question row",
+   "critical": false,
+   "at": "internal/repo/question/question_repo.go:94",
+   "has": "_, err = qr.data.DB.Context(ctx).Where(\"id =?\", question.ID).Cols(cols",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are no field errors",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    },
+    {
+     "when": "the question status is Available",
+     "at": "internal/service/content/question_service.go:397",
+     "has": "if question.Status == entity.QuestionStatusAvailable {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "q_status",
+    "links_count"
+   ]
+  },
+  {
+   "id": "tag_insert",
+   "kind": "destination",
+   "what": "Tags that do not exist yet are created in the tag table (status available, owned by the user), each with an id from the uniqid table; a tag that exists as deleted is made available again instead of being inserted",
+   "critical": true,
+   "at": "internal/repo/tag_common/tag_common_repo.go:253",
+   "has": "_, err = tr.data.DB.Context(ctx).Insert(addTags)",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are no field errors",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    },
+    {
+     "when": "the tag does not exist among the available ones",
+     "at": "internal/service/tag_common/tag_common.go:696",
+     "has": "if ok {",
+     "holds": false
+    },
+    {
+     "when": "there is at least one new tag",
+     "at": "internal/service/tag_common/tag_common.go:709",
+     "has": "if len(addTagList) > 0 {",
+     "holds": true
+    },
+    {
+     "when": "at least one tag is not a deleted one being restored",
+     "at": "internal/repo/tag_common/tag_common_repo.go:250",
+     "has": "if len(addTags) == 0 {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "q_status",
+    "q_parsed"
+   ],
+   "same": [
+    "internal/service/tag_common/tag_common.go:710"
+   ]
+  },
+  {
+   "id": "tag_revision",
+   "kind": "destination",
+   "what": "A first revision of each new tag is inserted in the revision table and set on the tag",
+   "critical": false,
+   "at": "internal/service/tag_common/tag_common.go:723",
+   "has": "revisionID, err := ts.revisionService.AddRevision(ctx, revisionDTO, tr",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are no field errors",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    },
+    {
+     "when": "the tag does not exist among the available ones",
+     "at": "internal/service/tag_common/tag_common.go:696",
+     "has": "if ok {",
+     "holds": false
+    },
+    {
+     "when": "there is at least one new tag",
+     "at": "internal/service/tag_common/tag_common.go:709",
+     "has": "if len(addTagList) > 0 {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "tag_insert"
+   ]
+  },
+  {
+   "id": "tag_activity",
+   "kind": "destination",
+   "what": "A tag-created message is sent to the activity queue for each new tag",
+   "critical": true,
+   "at": "internal/service/tag_common/tag_common.go:727",
+   "has": "ts.activityQueueService.Send(ctx, &schema.ActivityMsg{",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are no field errors",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    },
+    {
+     "when": "the tag does not exist among the available ones",
+     "at": "internal/service/tag_common/tag_common.go:696",
+     "has": "if ok {",
+     "holds": false
+    },
+    {
+     "when": "there is at least one new tag",
+     "at": "internal/service/tag_common/tag_common.go:709",
+     "has": "if len(addTagList) > 0 {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "tag_revision"
+   ],
+   "left_out": "Not a step of its own: the map says it in the words of create-tags («its tag-created activity event») and in the effect on Activity queue."
+  },
+  {
+   "id": "tag_rel",
+   "kind": "destination",
+   "what": "The relations between the question and its tags are inserted in the tag_rel table (hidden when the question was deleted by the reviewer, available otherwise, also when pending)",
+   "critical": true,
+   "at": "internal/repo/tag/tag_rel_repo.go:56",
+   "has": "_, err = tr.data.DB.Context(ctx).Insert(tagList)",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are no field errors",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    },
+    {
+     "when": "there are relations to add",
+     "at": "internal/service/tag_common/tag_common.go:848",
+     "has": "if len(addTagRelList) > 0 {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "q_status",
+    "q_parsed",
+    "tag_activity"
+   ],
+   "same": [
+    "internal/service/tag_common/tag_common.go:737"
+   ]
+  },
+  {
+   "id": "tag_count",
+   "kind": "destination",
+   "what": "question_count of each tag of the question is recomputed and updated in the tag table (a failure is only logged)",
+   "critical": false,
+   "at": "internal/repo/tag_common/tag_common_repo.go:281",
+   "has": "_, err = tr.data.DB.Context(ctx).Where(builder.Eq{\"id\": tagID}).MustCo",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are no field errors",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "tag_rel"
+   ],
+   "same": [
+    "internal/service/tag_common/tag_common.go:737"
+   ]
+  },
+  {
+   "id": "search",
+   "kind": "destination",
+   "what": "The question with its status and tags is sent to the search plugin, if one is enabled. The same update also runs after the status write and after the rendered text write; errors are ignored",
+   "critical": true,
+   "at": "internal/repo/question/question_repo.go:633",
+   "has": "err = s.UpdateContent(ctx, content)",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are no field errors",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    },
+    {
+     "when": "a search plugin is enabled",
+     "at": "internal/repo/question/question_repo.go:591",
+     "has": "if s == nil {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "tag_count"
+   ]
+  },
+  {
+   "id": "q_revision",
+   "kind": "destination",
+   "what": "The first revision of the question, with its tags, is inserted in the revision table; in the same transaction revision_id is set on the question row",
+   "critical": true,
+   "at": "internal/repo/revision/revision_repo.go:69",
+   "has": "_, err = session.Insert(revision)",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are no field errors",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "tag_count",
+    "search"
+   ],
+   "same": [
+    "internal/service/content/question_service.go:426"
+   ]
+  },
+  {
+   "id": "user_count",
+   "kind": "destination",
+   "what": "question_count of the author is recomputed (pending and deleted questions are not counted) and updated in the user table; a failure is only logged",
+   "critical": true,
+   "at": "internal/repo/user/user_repo.go:96",
+   "has": "_, err = ur.data.DB.Context(ctx).Where(\"id = ?\", userID).Cols(\"questio",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are no field errors",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "q_revision"
+   ],
+   "same": [
+    "internal/service/content/question_service.go:436"
+   ]
+  },
+  {
+   "id": "mq_activity",
+   "kind": "destination",
+   "what": "A question-asked message with the revision id is sent to the activity queue, whatever the status of the question",
+   "critical": true,
+   "at": "internal/service/content/question_service.go:442",
+   "has": "qs.activityQueueService.Send(ctx, &schema.ActivityMsg{",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are no field errors",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "user_count"
+   ]
+  },
+  {
+   "id": "mq_external",
+   "kind": "destination",
+   "what": "A new-question message is sent to the external notification queue, only for an Available question (nothing for pending and deleted ones); if the tags cannot be reloaded it is sent with the tags read earlier",
+   "critical": true,
+   "at": "internal/service/content/question_service.go:457",
+   "has": "qs.externalNotificationQueueService.Send(ctx,",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are no field errors",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    },
+    {
+     "when": "the question status is Available",
+     "at": "internal/service/content/question_service.go:450",
+     "has": "if question.Status == entity.QuestionStatusAvailable {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "mq_activity"
+   ]
+  },
+  {
+   "id": "mq_event",
+   "kind": "destination",
+   "what": "A question-create event is sent to the event queue, whatever the status of the question",
+   "critical": true,
+   "at": "internal/service/content/question_service.go:461",
+   "has": "qs.eventQueueService.Send(ctx, schema.NewEvent(constant.EventQuestionC",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are no field errors",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "mq_activity",
+    "mq_external"
+   ]
+  },
+  {
+   "id": "mq_vector",
+   "kind": "destination",
+   "what": "An upsert task for the question is sent to the vector sync queue, only for an Available question",
+   "critical": true,
+   "at": "internal/service/content/question_service.go:464",
+   "has": "qs.vectorSyncService.Send(ctx, &vector_sync.Task{Action: vector_sync.A",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are no field errors",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    },
+    {
+     "when": "the question status is Available",
+     "at": "internal/service/content/question_service.go:463",
+     "has": "if question.Status == entity.QuestionStatusAvailable {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "mq_event"
+   ]
+  },
+  {
+   "id": "cap_count",
+   "kind": "destination",
+   "what": "The counter of recent questions of the user is increased in the cache with the current time (kept 6 minutes): it decides whether the next question needs a captcha. It is written also when no captcha plugin is enabled",
+   "critical": true,
+   "at": "internal/repo/captcha/captcha.go:58",
+   "has": "err = cr.data.Cache.SetString(ctx, cacheKey, string(valueStr), 6*time.",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are no field errors",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    },
+    {
+     "when": "the service returned no field errors",
+     "at": "internal/controller/question_controller.go:502",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    },
+    {
+     "when": "the user is not an admin/moderator, or lacks the link-url-limit right",
+     "at": "internal/controller/question_controller.go:506",
+     "has": "if !isAdmin || !linkUrlLimitUser {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "mq_event",
+    "mq_vector"
+   ],
+   "same": [
+    "internal/controller/question_controller.go:507"
+   ]
+  },
+  {
+   "id": "resp",
+   "kind": "outcome",
+   "what": "The request answers 200 with the question read back from the database (id, url title, status), also when the reviewer left it Pending or Deleted; the author can see it",
+   "critical": true,
+   "at": "internal/controller/question_controller.go:509",
+   "has": "handler.HandleResponse(ctx, err, resp)",
+   "under": [
+    {
+     "when": "a session exists",
+     "at": "internal/base/middleware/auth.go:153",
+     "has": "if err != nil || userInfo == nil {",
+     "holds": false
+    },
+    {
+     "when": "the email is verified",
+     "at": "internal/base/middleware/auth.go:158",
+     "has": "if userInfo.EmailStatus != entity.EmailStatusAvailable {",
+     "holds": false
+    },
+    {
+     "when": "the user is not suspended",
+     "at": "internal/base/middleware/auth.go:164",
+     "has": "if userInfo.UserStatus == entity.UserStatusSuspended {",
+     "holds": false
+    },
+    {
+     "when": "the user is not deleted",
+     "at": "internal/base/middleware/auth.go:170",
+     "has": "if userInfo.UserStatus == entity.UserStatusDeleted {",
+     "holds": false
+    },
+    {
+     "when": "the request is not a duplicate",
+     "at": "internal/controller/question_controller.go:414",
+     "has": "if reject {",
+     "holds": false
+    },
+    {
+     "when": "the captcha was passed or not needed",
+     "at": "internal/controller/question_controller.go:443",
+     "has": "if !captchaPass {",
+     "holds": false
+    },
+    {
+     "when": "the user may add a question",
+     "at": "internal/controller/question_controller.go:460",
+     "has": "if !req.CanAdd {",
+     "holds": false
+    },
+    {
+     "when": "all tags exist, or the user may add tags",
+     "at": "internal/controller/question_controller.go:471",
+     "has": "if !req.CanAddTag && hasNewTag {",
+     "holds": false
+    },
+    {
+     "when": "there are no field errors",
+     "at": "internal/controller/question_controller.go:486",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    },
+    {
+     "when": "the service returned no field errors",
+     "at": "internal/controller/question_controller.go:502",
+     "has": "if len(errFields) > 0 {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "mq_event",
+    "mq_vector",
+    "cap_count"
+   ]
+  },
+  {
+   "id": "ui_go",
+   "kind": "outcome",
+   "what": "The client opens the page of the new question",
+   "critical": true,
+   "at": "ui/src/pages/Questions/Ask/index.tsx:377",
+   "has": "navigate(pathFactory.questionLanding(id, res?.url_title));",
+   "under": [
+    {
+     "when": "the form is not in edit mode",
+     "at": "ui/src/pages/Questions/Ask/index.tsx:393",
+     "has": "if (isEdit) {",
+     "holds": false
+    },
+    {
+     "when": "the response holds the id of a question",
+     "at": "ui/src/pages/Questions/Ask/index.tsx:372",
+     "has": "if (id) {",
+     "holds": true
+    },
+    {
+     "when": "the answer-your-own-question switch is off",
+     "at": "ui/src/pages/Questions/Ask/index.tsx:374",
+     "has": "if (checked) {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "resp"
+   ],
+   "left_out": "Not a step of its own: the map says it in the words of open-question («whose page the screen opens for its author»)."
+  },
+  {
+   "id": "ui_captcha_err",
+   "kind": "outcome",
+   "what": "On a refusal with field errors the client hands them to the captcha plugin hook, which can ask for the code when captcha_code is among them",
+   "critical": false,
+   "at": "ui/src/pages/Questions/Ask/index.tsx:360",
+   "has": "const captchaErr = saveCaptcha?.handleCaptchaError(err.list);",
+   "under": [
+    {
+     "when": "the form is not in edit mode",
+     "at": "ui/src/pages/Questions/Ask/index.tsx:393",
+     "has": "if (isEdit) {",
+     "holds": false
+    },
+    {
+     "when": "the answer-your-own-question switch is off",
+     "at": "ui/src/pages/Questions/Ask/index.tsx:342",
+     "has": "if (checked) {",
+     "holds": false
+    },
+    {
+     "when": "the refusal carries field errors",
+     "at": "ui/src/pages/Questions/Ask/index.tsx:359",
+     "has": "if (err.isError) {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "cap_refuse",
+    "form_refuse",
+    "dup_clear"
+   ],
+   "unverifiable": "How the captcha is shown is in the external captcha plugin"
+  },
+  {
+   "id": "ui_form_err",
+   "kind": "outcome",
+   "what": "The client shows the field errors beside the fields and stays on the form",
+   "critical": false,
+   "at": "ui/src/pages/Questions/Ask/index.tsx:363",
+   "has": "setFormData({ ...data });",
+   "under": [
+    {
+     "when": "the form is not in edit mode",
+     "at": "ui/src/pages/Questions/Ask/index.tsx:393",
+     "has": "if (isEdit) {",
+     "holds": false
+    },
+    {
+     "when": "the answer-your-own-question switch is off",
+     "at": "ui/src/pages/Questions/Ask/index.tsx:342",
+     "has": "if (checked) {",
+     "holds": false
+    },
+    {
+     "when": "the refusal carries field errors",
+     "at": "ui/src/pages/Questions/Ask/index.tsx:359",
+     "has": "if (err.isError) {",
+     "holds": true
+    },
+    {
+     "when": "captcha is not the only error",
+     "at": "ui/src/pages/Questions/Ask/index.tsx:361",
+     "has": "if (!(captchaErr && err.list.length === 1)) {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "ui_captcha_err"
+   ]
+  },
+  {
+   "id": "ui_modal400",
+   "kind": "outcome",
+   "what": "The client shows the message of a refusal without field errors, such as a duplicate request, in a modal, and stays on the form",
+   "critical": false,
+   "at": "ui/src/utils/request.ts:141",
+   "has": "Modal.confirm({",
+   "under": [
+    {
+     "when": "the response carries no data",
+     "at": "ui/src/utils/request.ts:139",
+     "has": "if (!data || Object.keys(data).length <= 0) {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "dup_reject"
+   ]
+  },
+  {
+   "id": "ui_401",
+   "kind": "outcome",
+   "what": "On a 401 the client clears the user and goes to the login page",
+   "critical": false,
+   "at": "ui/src/utils/request.ts:154",
+   "has": "floppyNavigation.navigateToLogin();",
+   "under": [
+    {
+     "when": "the response status is 401",
+     "at": "ui/src/utils/request.ts:150",
+     "has": "if (status === 401) {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "auth_token",
+    "auth_nosession",
+    "auth_deleted"
+   ]
+  },
+  {
+   "id": "ui_inactive403",
+   "kind": "outcome",
+   "what": "On a 403 for an unverified email the client goes to the inactive page",
+   "critical": false,
+   "at": "ui/src/utils/request.ts:169",
+   "has": "floppyNavigation.navigate(RouteAlias.inactive);",
+   "under": [
+    {
+     "when": "the response status is 403",
+     "at": "ui/src/utils/request.ts:158",
+     "has": "if (status === 403) {",
+     "holds": true
+    },
+    {
+     "when": "the reason is inactive",
+     "at": "ui/src/utils/request.ts:167",
+     "has": "if (data?.type === 'inactive') {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "auth_email"
+   ]
+  },
+  {
+   "id": "ui_suspended403",
+   "kind": "outcome",
+   "what": "On a 403 for a suspended user the client clears the user and goes to the suspended page",
+   "critical": false,
+   "at": "ui/src/utils/request.ts:175",
+   "has": "floppyNavigation.navigate(RouteAlias.suspended, {",
+   "under": [
+    {
+     "when": "the response status is 403",
+     "at": "ui/src/utils/request.ts:158",
+     "has": "if (status === 403) {",
+     "holds": true
+    },
+    {
+     "when": "the reason is suspended",
+     "at": "ui/src/utils/request.ts:173",
+     "has": "if (data?.type === 'suspended') {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "auth_suspended"
+   ]
+  },
+  {
+   "id": "ui_toast403",
+   "kind": "outcome",
+   "what": "On a 403 for missing rights the client shows the message in a toast and stays on the form",
+   "critical": false,
+   "at": "ui/src/utils/request.ts:190",
+   "has": "toastStore.getState().show({",
+   "under": [
+    {
+     "when": "the response status is 403",
+     "at": "ui/src/utils/request.ts:158",
+     "has": "if (status === 403) {",
+     "holds": true
+    },
+    {
+     "when": "the response has a message",
+     "at": "ui/src/utils/request.ts:189",
+     "has": "if (msg) {",
+     "holds": true
+    }
+   ],
+   "after": [
+    "rank_refuse",
+    "newtag_refuse",
+    "dup_clear"
+   ]
+  },
+  {
+   "id": "ui_draft",
+   "kind": "destination",
+   "what": "The draft of the question is removed from the local storage of the browser, after a success and also after a refusal",
+   "critical": false,
+   "at": "ui/src/utils/saveDraft.ts:85",
+   "has": "storage.remove(DRAFT_QUESTION_STORAGE_KEY, () => {",
+   "under": [
+    {
+     "when": "the form is not in edit mode",
+     "at": "ui/src/pages/Questions/Ask/index.tsx:393",
+     "has": "if (isEdit) {",
+     "holds": false
+    }
+   ],
+   "after": [
+    "ui_go",
+    "ui_modal400",
+    "ui_captcha_err",
+    "ui_form_err",
+    "ui_401",
+    "ui_inactive403",
+    "ui_suspended403",
+    "ui_toast403"
+   ]
+  }
+ ]
+}

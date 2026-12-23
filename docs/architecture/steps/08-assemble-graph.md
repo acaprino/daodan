@@ -123,12 +123,12 @@ The flow traces are breadth-first searches (`flows._bfs_trace`, `flow_paths._bfs
 [Graph algorithms](../README.md#graph-algorithms). The envelope (`visual.build_envelope`) reads the same links from
 their cache; its fields are in [`visual-envelope.md`](../../specs/visual-envelope.md).
 
-### Reference corpus `.daodan` generation and L1–L4 verification
+### Reference corpus `.daodan` generation and L1–L5 verification
 
 The step takes no part in the reference corpus: a case's `<case>.daodan` is written from the case's JSON files by
-`tests/references/project_files.py`, never by a run of the pipeline, and checked in four layers (L1 to L4) by
+`tests/references/project_files.py`, never by a run of the pipeline, and checked in five layers (L1 to L5) by
 `tests/references/verify_corpus.py`. The cases, the tools, the rules and the layers are in
-[Reference corpus](../../reference/reference-corpus.md#the-four-layers-verify_corpuspy); the file format is in
+[Reference corpus](../../reference/reference-corpus.md#the-layers-verify_corpuspy); the file format is in
 [`project-file.md`](../../specs/project-file.md).
 
 ## Gaps
