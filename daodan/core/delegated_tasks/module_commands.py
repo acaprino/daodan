@@ -29,13 +29,13 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path, PurePosixPath
 
-from daodan.core import delegated_tasks, preparation, versions
+from daodan.core import delegated_tasks, preparation
 from daodan.core.delegated_tasks import commands, module_graph
 from daodan.core.preparation import system_packages
 from daodan.core.premap.command_nodes import entry_file, ownership_file
 from daodan.formats import detection
 
-VERSION = 16  # A launch file with no room is listed by the id an item cites; an unanswered unit is asked again.
+VERSION = 17  # Only preparation resolves runtime versions. Older plans allowed a toolchain action.
 VARIANT = "module_commands"
 COMMAND_FIELDS = ("root", "argv", "declared_in", "runner", "mode", "port", "surface", "needs_build")
 ROW_ONLY = ("id", "unit", "entries", "starts", "commands")  # of a `runnable` row, not in a unit's META line
@@ -203,33 +203,6 @@ EVIDENCE = {
 }
 
 
-def _toolchain(item: dict, context: dict) -> str | None:
-    """Each name `tool@version`, as mise takes it, that preparation's own request check takes with no gap
-    (`preparation._requests`), a range one its tool's own parser reads (`versions.requirement`), as its resolver
-    (`preparation.RESOLVERS`) is given it as written; a cited one has its version whole in the quote."""
-    stated = []
-    for name in item["names"]:
-        tool, at, version = name.partition("@")
-        bare = " ".join(version.removeprefix("v").split())
-        if not (tool and at and bare):
-            return f"{name!r} is no tool@version"
-        # a quote has no grammar Daodan reads (a line of any file): the version stands in it with no letter, digit or
-        # dot of a longer one beside it, a `v` before it or not
-        if item["has"] is not None and not re.search(rf"(?<![\w.])v?{re.escape(bare)}(?![\w.])",
-                                                      " ".join(item["has"].split())):
-            return f"{item['has']!r} does not hold {version!r}"
-        stated.append({"tool": tool, "version": version, "declared_in": item["declared_in"]})
-    if gaps := preparation._requests(stated)[2]:
-        return gaps[0]["detail"]
-    for one in stated:
-        if one["tool"] in preparation.RESOLVERS and versions.tool_request(one["version"]) == "range":
-            try:
-                versions.requirement(one["tool"], one["version"])
-            except (ValueError, TypeError, OverflowError):  # as `versions.admits`
-                return f"{one['tool']} {one['version']}: no range {one['tool']} reads"
-    return None
-
-
 def _packages(item: dict, context: dict) -> str | None:
     """APT names (`system_packages._package_name`); a cited item's are those of an installation its quote writes
     (`system_packages.literal`, as the per-unit task reads a quoted installation)."""
@@ -296,7 +269,6 @@ def _command(item: dict, context: dict) -> str | None:
 # and its rule.
 FIELDS = ("argv", "names", "runner", "surface", "port")
 TYPES = {
-    "toolchain": (("names",), None, _toolchain),
     "packages": (("names",), "prepares", _packages),
     "restore": (("names",), None, _restore),
     "ci_step": (("has",), None, _ci_step),
@@ -353,7 +325,7 @@ CONTROL = (
     "SKELETON lists entries, MANIFESTS build files, FILES other scripts, configs and container files. "
     "Check each test’s CI links and config? before adding services.\n"
     "plan: ordered items, each with root (project-relative folder), action and exactly one source. "
-    "For action choose only its type's fields. toolchain names tool@version for mise, packages names APT packages, "
+    "Daodan resolves tool versions. Never seek, propose or override them. packages names APT packages, "
     "restore names one of " + ", ".join(sorted(preparation.RESTORES)) + ", service names from SERVICES, env names "
     "variables without values. ci_step names its step in source. command is a setup or build argv, test adds its "
     "runner, start adds surface and port where known. Use null for unknowns. One start per interface. For a CLI, "
@@ -1317,6 +1289,8 @@ def _kept(unit: dict, one: dict, context: dict) -> tuple[dict, str | None]:
     not have, a node that is no node of its type (`_resolved`) or a base line of another type (`_based`), a citation or
     grounds that do not hold (`_grounded`), a folder that is neither one the unit holds nor one above it (of the unit
     "", the root or one no module holds: `roots`), and its type's rule (`TYPES`)."""
+    if one["type"] not in TYPES:
+        return one, "unsupported plan action"
     fields, _kind, rule = TYPES[one["type"]]
     if stray := next((field for field in FIELDS if field not in fields and one[field] not in (None, [])), None):
         return one, f"{one['type']} has no {stray}"
@@ -1418,9 +1392,8 @@ def merged(record: dict, task_record: dict | None, base: dict | None) -> dict:
     `declared_in` of the record's build of the same words, else of the one added; none where the person set the
     folder's build or that `declared_in` names another build of the folder too (the project file's), and
     `app.builds_of` gives it. `app.plan` runs the build a chosen start names; a start with no command before it names
-    none and needs what the record's start of its words in its folder needs (`commands._proposed`), else no build. A
-    toolchain, a restore, a CI step, a service and an env have no entry: Kiri reads them from the plan (F4 of
-    `docs/plans/avvio-guidato-dal-modello.md`)."""
+    none and needs what the record's start of its words in its folder needs (`commands._proposed`), else no build.
+    Restores, CI steps, services and environment names add no entries. Toolchains come from the project."""
     output = task_record.get("output") if isinstance(task_record, dict) and task_record.get("state") == "ran" else None
     revision = output.get("base") if isinstance(output, dict) else None
     if revision is None or not isinstance(base, dict) or base.get("revision") != revision:
@@ -1431,6 +1404,8 @@ def merged(record: dict, task_record: dict | None, base: dict | None) -> dict:
     for _name, planned in sorted((output.get("modules") or {}).items()):
         built: dict[str, tuple[str, str | None]] = {}  # by folder, the unit's nearest command and the build it names
         for one in planned.get("plan") or ():
+            if one["type"] not in TYPES:  # an older plan supplied directly, outside recorded()
+                continue
             kind, root, named = TYPES[one["type"]][1], one["root"], f"{commands.FILE}#{one['id']}"
             if kind == "prepares":
                 if one["id"] not in based:

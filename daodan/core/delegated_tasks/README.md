@@ -143,7 +143,7 @@ setting) it writes a stub and calls nothing; with no question it makes no call. 
 ## The `commands` task
 
 For each module, how the dynamic step prepares, starts and tests it
-([ADR](../../../docs/adr/2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md)). The
+([ADR](../../../docs/adr/2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md)). The
 pre-map reports commands and prerequisites from build tools and CI. The model validates or corrects them and
 can construct a missing installation from project evidence. `VERSION` is 11 and the record is `commands-box.json`.
 
@@ -258,7 +258,9 @@ accepted as another name of the command, and `daodan.core.boxes` as another impo
 ## Other modules, tests and limits
 
 - The default `commands` planner `module_commands` (active whenever an engine is configured, unless `variant: "commands"` is set) plans each unit selected by `runnable` and the system unit, and revises failed modules once from Kiri's masked failure report (`module_commands.revise`), keeping every item `proposto` for human confirmation.
-  Version 11 distinguishes prerequisites, invocations and textual mentions. It links tests to matching CI steps,
+  Runtime versions are inputs for diagnosis. Preparation resolves them. The planner cannot submit a
+  `toolchain` action in either a plan or a correction. The same rule applies after a file read.
+  The planner distinguishes prerequisites, invocations and textual mentions. It links tests to matching CI steps,
   services and candidate runner configuration files. Optional guidance uses the remaining input budget: the method and the
   [planner cards](../../../docs/reference/planner-cards.md) of the unit's technologies, at most 2,000 characters.
   A card that does not fit is named under `left`.

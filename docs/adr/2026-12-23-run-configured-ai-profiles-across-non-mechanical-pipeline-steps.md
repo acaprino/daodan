@@ -38,7 +38,7 @@ human execution approval must remain strictly deterministic and free of model gu
   description, technology scopes, challenged declarations, suggested cataloged technologies (`status: "inferred"`,
   `provenance: "model"`) and UI targets while leaving `technologies.json` untouched on disk.
 - **Step 7 (`run_and_observe`) indexes every non-source operational file for bounded reading**
-  (`daodan/core/delegated_tasks/module_commands.py`, `VERSION = 16`, `_operational_files`). `FILES:` lists unparsed
+  (`daodan/core/delegated_tasks/module_commands.py`, `_operational_files`). `FILES:` lists unparsed
   scripts (`.bat`, `.cmd`, `.ps1`, extensionless launchers), editor launch/task configs (`.vscode/tasks.json`,
   `launch.json`), `.devcontainer/*`, `Dockerfile*`, `*.service`, `.builds/*.yml` and sibling operational files not
   already covered by `README`, `PROSE`, `CI`, `NODES` or `MANIFESTS`, and marks them whole-file readable in a second

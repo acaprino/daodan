@@ -1,7 +1,7 @@
-# Let the model plan each module's environment and start, and correct the plan from Kiri's report
+# Plan module commands with the model and resolve tool versions in preparation
 
 - **Status:** Accepted
-- **Date:** 2026-12-18
+- **Date:** 2026-12-23
 
 ## Context
 
@@ -68,7 +68,15 @@ Three invariants hold over every part below (the owner, 13 December 2026):
 - The model cannot redefine what success means.
 - Every revision can be compared with the previous one and with the baseline plan.
 
-1. **Code gathers and reports. It does not decide.**
+1. **Code gathers evidence and owns tool versions.**
+   - **Example.** The shop pins Node `20.11.1-rc.2`. A build fails and the model suggests how to run it.
+     The pin remains in force even if the answer includes a different version.
+   - Tool versions are read-only context. The model never looks them up, selects them or changes them during
+     a correction. The closed action schema has no `toolchain` action. An obsolete action is rejected separately
+     so a valid test or start in the same reply survives. A prior planner record is stale.
+   - [Preparation](2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md) owns resolution.
+     Respect the project's declarations and use the newest stable release for an unconstrained runtime.
+     A failed read or an unavailable pin is a gap. The preparation decision lists the remaining bundled defaults.
    - The CI is a primary source of prerequisites. `premap.renovate` reads GitHub Actions and GitLab CI: the steps a
      job runs before a suite, with their working directory, variables, services and setup, each with its source
      (`ci_steps`, `services`), and Daodan's verdict on each job (`ci_jobs`): for a workflow, that of GitHub's
@@ -110,8 +118,8 @@ Three invariants hold over every part below (the owner, 13 December 2026):
      offers is the gap `box_read_dropped`.
 2. **The model plans.**
    - `run_and_observe` asks the pipeline's `commands` task before it runs anything (`RunAndObserve.discover_commands`,
-     `script_discovery.assist`). Until F5 promotes the planner, the per-unit task (`commands.VERSION` 10,
-     `commands.ensure`) is the default, and no selection stands before it: its input holds every module a file can
+     `script_discovery.assist`). With an engine configured the default is `module_commands`.
+     The explicit `variant: "commands"` selects `commands.ensure`. Its input holds every module a file can
      belong to (`commands._physical`), and `commands.asked` asks for each unit that holds a file of its index
      (`commands._evidence`) and for the whole system (`""`) on the files no module holds, reading them as
      [Let the commands model choose from an index of files what it reads](2026-12-04-let-the-commands-model-choose-from-an-index-what-it-reads.md)
@@ -141,8 +149,8 @@ Three invariants hold over every part below (the owner, 13 December 2026):
      with the same model, the selection keeps at least 90% of the labelled modules of interest, lets through at least
      25% fewer of the others, no project loses a start, and every record ran (`selection_gate` in
      `benchmarks/box-context/score.py`).
-   - For each unit the planner answers an ordered plan in a closed schema (`TYPES`, `OUTPUT`): a toolchain through
-     mise, system packages by name, a restore by a preparation specialist, a CI step the input lists, a command with
+   - The ordered plan for a unit uses a closed schema (`TYPES`, `OUTPUT`). It can include system packages by name,
+     a restore by a preparation specialist, a CI step the input lists, a command with
      folder and argv, environment names, services, tests and starts, one start per interface. Whatever the model sets
      aside stays in its answer, with the reason (`set_aside`).
    - An item names a node (a FOUND fact, a base line or a command node), cites a line (`declared_in`, `has`) or rests
@@ -159,7 +167,7 @@ Three invariants hold over every part below (the owner, 13 December 2026):
      may need.
    - With the plan the person approves, for each module, the **goals**: the suites and starts to reach, taken from the
      baseline plan and from what the model adds. They also approve the **perimeter**: the precise list of changes a
-     correction may make alone. That list holds the versions allowed for each toolchain, APT packages by name from the
+     correction may make alone. That list holds APT packages by name from the
      Ubuntu archive, restores by specialist and folder, and the items of the approved plan.
    - Being written in the repository is not being authorised. An evidence entry the person did not approve is outside
      the perimeter.
@@ -176,7 +184,7 @@ Three invariants hold over every part below (the owner, 13 December 2026):
      | Benchmark | the model's plan | one batch, confirmed only by an explicit flag, recorded `by: flag` |
 
    - Until F3, the plan's commands, tests, starts and packages reach the App as proposals (`module_commands.merged`),
-     each `proposto` and chosen one at a time like any proposal. Its toolchains, restores, CI steps, services and
+     each `proposto` and chosen one at a time like any proposal. Its restores, CI steps, services and
      environment names offer nothing and run nothing. `preselected`, the mode of MCP and the command line, runs none
      of them.
 4. **Kiri reports each module voice by voice**, with or without a model (`runner.module_voices`,

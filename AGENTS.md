@@ -15,6 +15,10 @@ Per ogni framework, libreria o strumento che il progetto analizzato usa, Daodan 
 Il modello può interpretarli alla luce del contesto. In review valuta quali risultati in più
 si riescono a verificare e quali si sono persi.
 
+Le versioni degli strumenti le determina Daodan. Rispetta le dichiarazioni del progetto e, in assenza
+di vincoli, usa l’ultima stabile disponibile. L’IA può usare le versioni rilevate per la diagnosi.
+Non delegarle mai la ricerca o la scelta di versioni, neanche in un giro di correzione.
+
 È normale che senza IA Daodan trovi meno comandi di build, test e avvio. Non aggiungere euristiche,
 eccezioni per progetto o nuovi livelli di analisi per pareggiare i conteggi. Se il motore smette di leggere
 una dichiarazione dalle [fonti previste](docs/adr/2026-12-18-take-programmatic-commands-from-four-sources.md),

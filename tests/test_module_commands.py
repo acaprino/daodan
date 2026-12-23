@@ -227,7 +227,7 @@ def test_the_instruction_and_schema_keep_within_the_budget_of_rule_m():
         assert branch["required"] == list(branch["properties"]) and branch["additionalProperties"] is False
     assert {kind: set(branch["properties"]) - {"type"} for branch in actions
             for kind in branch["properties"]["type"]["enum"]} == {
-        "toolchain": {"names"}, "packages": {"names"}, "restore": {"names"}, "ci_step": set(),
+        "packages": {"names"}, "restore": {"names"}, "ci_step": set(),
         "service": {"names"}, "env": {"names"}, "command": {"argv"}, "test": {"argv", "runner"},
         "start": {"argv", "surface", "port"}}
     assert [set(s["properties"]) for s in sources] == [{"node", "args"}, {"declared_in", "has"}, {"rests_on", "why"}]
@@ -252,6 +252,38 @@ def test_planner_rejects_mixed_fields_before_grounding_and_keeps_valid_siblings(
     assert [gap["kind"] for gap in record["gaps"]] == ["box_item_malformed"] * len(malformed)
 
 
+def test_tool_versions_are_read_only_in_plans_and_corrections(tmp_path):
+    """Even a correct quote cannot turn a runtime version into an action. Keep the adjacent test."""
+    given, _ = _given(tmp_path, "web")
+    write(tmp_path, {".nvmrc": "20.11.1-rc.2\n"})
+    project = commands.project(tmp_path)
+    quoted = {"root": ".", "action": {"type": "toolchain", "names": ["node@20.11.1"]},
+              "source": {"declared_in": ".nvmrc:1", "has": "20.11.1-rc.2"}}
+    inferred = {"root": ".", "action": {"type": "toolchain", "names": ["python@3.12"]},
+                "source": {"rests_on": ["Makefile"], "why": "use a recent release"}}
+    valid = {"root": ".", "action": {"type": "test", "argv": None, "runner": None},
+             "source": {"node": "tests:0", "args": None}}
+    for report in ("", "REPORT: build failed"):
+        given["modules"]["web"]["report"] = report
+        engine = Said(json.dumps(answer(quoted, inferred, valid)))
+        result = delegated_tasks.run(module_commands.TASK, given, engine, project)
+        [kept] = result["output"]["modules"]["web"]["plan"]
+        assert kept["argv"] == ["vitest", "run"]
+        assert [gap["kind"] for gap in result["gaps"]] == ["box_item_malformed"] * 2
+
+
+def test_a_previous_planner_cannot_supply_a_version_even_when_replayed(tmp_path):
+    raw = _ran(web=[{"type": "toolchain", "root": ".", "names": ["node@20.11.1"], "id": "previous"}])
+    raw.update(schema=delegated_tasks.SCHEMA, box=commands.NAME, version=16)
+    manifest = tmp_path / "manifest.sqlite"
+    module_commands.path(manifest).write_text(json.dumps(raw), encoding="utf-8")
+    assert module_commands.recorded(manifest)["state"] == "missing"
+    for project in ({}, {"toolchains": [{"tool": "node", "version": "20.11.1-rc.2", "declared_in": ".nvmrc"}]}):
+        before = json.loads(json.dumps(project))
+        assert module_commands.merged(project, raw, {"revision": "r1"}) == before
+        assert project == before
+
+
 def test_a_node_gives_an_item_its_folder_words_and_place_and_one_call_asks_a_unit(tmp_path):
     given, project = _given(tmp_path, "web", "api")
     start = _item(node="Makefile:start", root="apps/web", argv=["npm", "start"], surface="web")
@@ -261,7 +293,7 @@ def test_a_node_gives_an_item_its_folder_words_and_place_and_one_call_asks_a_uni
     record = delegated_tasks.run(module_commands.TASK, given, engine, project)
     assert sorted(task["prompt"] for task in engine.tasks) == ["UNIT: api", "UNIT: web"]  # one call a unit, its text
     assert not any("FILES:" in task["prompt"] or "LAST" in task["prompt"] for task in engine.tasks)
-    assert list(record["output"]["modules"]) == ["api", "web"] and record["version"] == module_commands.VERSION == 16
+    assert list(record["output"]["modules"]) == ["api", "web"] and record["version"] == module_commands.VERSION == 17
     web = record["output"]["modules"]["web"]
     assert web["root"] == "apps/web" and web["set_aside"] == [{"what": "Makefile:build", "why": "a release build"}]
     packages, run, tests, made = web["plan"]
@@ -321,9 +353,9 @@ INSTALLATIONS = (
 
 
 def test_each_type_keeps_an_item_that_holds_and_drops_one_that_does_not(tmp_path):
-    """One kept item of each of the nine types and, for each, those dropped, with the why of each."""
+    """One kept item of each type and, for each, those dropped, with the why of each."""
     given, project = _given(tmp_path, "web")
-    write(tmp_path, {".nvmrc": "20.11.1\n", "scripts/setup.sh": "#!/bin/sh\napt-get install -y libpq-dev\n",
+    write(tmp_path, {"scripts/setup.sh": "#!/bin/sh\napt-get install -y libpq-dev\n",
                      ".github/workflows/ci.yml": "jobs:\n  test:\n    steps:\n      - run: make build\n",
                      ".env.example": "# the port it serves on\nPORT=\n", "ops/deploy.sh": "true\n"})
     project = commands.project(tmp_path)
@@ -331,7 +363,6 @@ def test_each_type_keeps_an_item_that_holds_and_drops_one_that_does_not(tmp_path
     given = {**given, "services": [{"name": "db"}], "ci_steps": [{"declared_in": step}]}
     rests = {"rests_on": ["Makefile"], "why": "the Makefile needs it"}
     kept = [
-        _item(type="toolchain", names=["node@20.11.1"], declared_in=".nvmrc:1", has="20.11.1"),
         _item(type="packages", names=["libpq-dev"], declared_in="scripts/setup.sh:2",
               has="apt-get install -y libpq-dev"),
         _item(type="restore", root="apps/web", names=["npm"], **rests),
@@ -342,13 +373,7 @@ def test_each_type_keeps_an_item_that_holds_and_drops_one_that_does_not(tmp_path
         _item(type="test", node="tests:0"),
         _item(root=".", argv=["./manage.py", "runserver"], declared_in="README.md:5", has="./manage.py runserver",
               surface="web")]
-    nvmrc = {"declared_in": ".nvmrc:1", "has": "20.11.1"}
     dropped = [
-        (_item(type="toolchain", names=["nodejs@20"], **rests), "nodejs 20: no installer for this tool"),
-        # a cited version stands whole in its quote, and a range is one its tool reads
-        (_item(type="toolchain", names=["node@1"], **nvmrc), "'20.11.1' does not hold '1'"),
-        (_item(type="toolchain", names=["node@20.11"], **nvmrc), "'20.11.1' does not hold '20.11'"),
-        (_item(type="toolchain", names=["node@18; rm -rf /"], **rests), "node 18; rm -rf /: no range node reads"),
         (_item(type="packages", names=["--index-url", "x"], **rests), "'--index-url' is no APT package name"),
         (_item(type="packages", names=["libpq-dev", "evil"], declared_in="scripts/setup.sh:2",
                has="apt-get install -y libpq-dev"), "the quoted command does not show this installation"),
@@ -373,13 +398,13 @@ def test_each_type_keeps_an_item_that_holds_and_drops_one_that_does_not(tmp_path
     assert [one["type"] for one in plan] == list(module_commands.TYPES) and not gaps
     result = delegated_tasks.run(module_commands.TASK, given, Said(json.dumps(_reply(*kept))), project)
     assert not result["gaps"] and result["output"]["modules"]["web"]["plan"] == plan
-    assert plan[0]["names"] == ["node@20.11.1"] and plan[2]["root"] == "apps/web"
+    assert plan[0]["names"] == ["libpq-dev"] and plan[1]["root"] == "apps/web"
     assert {item["type"] for item, _ in dropped} == set(module_commands.TYPES)
     for item, why in dropped:
         assert _plan(given, project, item) == ([], [f"web: {why}"]), item
     # until the input lists them, no service and no CI step can be named
     bare = {key: value for key, value in given.items() if key not in ("services", "ci_steps")}
-    assert _plan(bare, project, kept[3], kept[4])[1] == ["web: no CI step is listed for a ci_step to cite",
+    assert _plan(bare, project, kept[2], kept[3])[1] == ["web: no CI step is listed for a ci_step to cite",
                                                        "web: no service is listed for a service to name"]
     # an item's id is its content, its folder among it; one that cites nothing keeps no quote
     here, there = _plan(given, project, _item(type="command", argv=["make"], has="made up", **rests),
@@ -402,7 +427,7 @@ def test_an_item_that_cites_holds_its_quote_near_its_line_and_one_that_rests_say
     assert gaps == ["web: 'README.md:1' does not hold './manage.py runserver'",
                     "web: 'README.md:5' does not write './manage.py flush --noinput'",
                     "web: an item that cites nothing rests on places of the project and says why",
-                    "web: it rests on 'nowhere.md', no place of the project", "web: '# Shop' does not hold '22'",
+                    "web: it rests on 'nowhere.md', no place of the project", "web: unsupported plan action",
                     "web: the same as an earlier item", "web: args are the words a node leaves open",
                     "web: command needs argv"]
 
@@ -987,8 +1012,8 @@ def test_a_base_item_one_the_record_holds_and_one_of_a_folder_the_person_set_add
 
 def test_a_start_a_test_a_command_and_packages_are_offered_as_proposals_named_by_their_content():
     """Each in the record's form, `proposto` and at `commands-box.json#<id>`; packages as the v8 task's installation
-    proposed there (`system_packages.option`), one the record installs not again. A toolchain, a restore, a CI step, a
-    service and an env add nothing: Kiri reads them from the plan (F4)."""
+    proposed there (`system_packages.option`), one the record installs not again. A restore, CI step, service and
+    environment name add no commands."""
     from daodan.core.preparation import system_packages
     item, grade = module_commands.item, {"by": "assistant", "grade": "proposto", "proposed_by": commands.PROPOSED_BY}
     cited = {"declared_in": "README.md:7", "has": "see it"}
@@ -996,7 +1021,7 @@ def test_a_start_a_test_a_command_and_packages_are_offered_as_proposals_named_by
     test = item("test", "web", argv=["npx", "vitest", "run"], runner=None, **cited)
     build = item("command", "web", argv=["npm", "run", "build:prod"], **cited)
     graphviz = item("packages", ".", names=["graphviz"], why="the docs draw graphs", **cited)
-    plan = [item("toolchain", ".", names=["node@20"], **cited), item("restore", "web", names=["npm"]),
+    plan = [item("restore", "web", names=["npm"]),
             item("ci_step", ".", declared_in=".github/workflows/ci.yml#jobs.test.steps.0", has="make"),
             item("service", ".", names=["db"]), item("env", "web", names=["API_URL"]),
             item("packages", ".", names=["jq"], **cited), graphviz, start, test, build]

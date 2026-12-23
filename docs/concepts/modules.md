@@ -280,7 +280,7 @@ command runs in the container ([safety model](../overview/safety-model.md)).
 `commands` is asked for every module, unless its setting selects the per-module planner, which plans only the
 modules `runnable` keeps. `runnable` judges each module; selecting among the commands the per-unit task gathered by
 that judgement is not applied yet
-([ADR](../adr/2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md)).
+([ADR](../adr/2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md)).
 
 ## Edges between modules
 

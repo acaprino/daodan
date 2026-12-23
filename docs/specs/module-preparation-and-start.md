@@ -68,7 +68,7 @@ profile for a cart test. The app start and the other tests receive no such setti
   Keep CI prerequisites attached to their own suites and use the service
   lifecycle for selected Compose services.
 
-- [CI prerequisites](../adr/2026-12-18-let-the-model-plan-each-modules-environment-and-start-and-correct-it-from-kiris-report.md) come from
+- [CI prerequisites](../adr/2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md) come from
   GitHub Actions and GitLab CI. A linked setup step follows its test. Unlinked installations and model proposals
   require selection for the module. Kiri [checks each literal Ubuntu installation](../adr/2026-12-22-verify-apt-installs-within-their-ci-job.md)
   with `dpkg-query` before the restore. An incompatible release or a preceding shell command

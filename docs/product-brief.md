@@ -17,6 +17,15 @@ Per esempio, Daodan può trovare uno script di avvio. Solo il README spiega qual
 passargli per avviare il servizio che ti interessa. L’IA può proporti il comando completo
 citando quel passaggio. Tu scegli se eseguirlo in Kiri e puoi verificare se il servizio risponde.
 
+**Le versioni degli strumenti le determina Daodan.** Il modello può usare le versioni già rilevate
+per spiegare un errore. La ricerca e la scelta spettano agli strumenti di preparazione, anche dopo
+un errore. Vale il vincolo del progetto. In assenza di vincoli la regola è usare l’ultima stabile
+disponibile. [La preparazione](adr/2026-12-12-install-the-most-specific-declared-toolchain-version-with-mise.md)
+documenta dove si usa ancora la versione inclusa in Daodan.
+
+**Esempio.** Il negozio richiede Node 22. Daodan cerca la versione più recente di quella serie.
+Se la build fallisce, l’IA può suggerire un comando diverso. La serie resta 22.
+
 **È normale che senza IA Daodan trovi meno comandi.** Il valore della collaborazione si misura
 su ciò che riesci a verificare nel progetto. Se tre comandi avviano tutti lo stesso servizio,
 hai verificato un solo obiettivo.
