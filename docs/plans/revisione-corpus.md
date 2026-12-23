@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 232 di 238** · in corso 6 · da iniziare 0 · terzo passaggio fatto su 178 · aggiornato il 23/12/2026 alle 12:06, ora italiana
+**Chiusi 232 di 238** · in corso 6 · da iniziare 0 · terzo passaggio fatto su 179 · aggiornato il 23/12/2026 alle 12:06, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -22,6 +22,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | [youtube-downloader](../../examples/youtube-downloader/) | 14 | 0 | 1 | 16 → 16 | 10 → 11 | 2 → 2 | 16 → 16 | 23/12 12:06 |
 | [saaskit-deno](../../examples/saaskit-deno/) | 7 | 4 | 0 | 25 → 26 | 18 → 18 | 1 → 1 | 24 → 25 | 23/12 12:06 |
+| [nicegui-fastapi-template](../../examples/nicegui-fastapi-template/) | 14 | 9 | 0 | 9 → 10 | 6 → 6 | 0 → 0 | 4 → 5 | 23/12 12:06 |
 | [caprine](../../examples/caprine/) | 6 | 4 | 1 | 23 → 23 | 21 → 24 | 1 → 1 | 27 → 28 | 23/12 12:06 |
 | [sqlmodel](../../examples/sqlmodel/) | 147 | 8 | 3 | 4 → 8 | 15 → 29 | 3 → 3 | 2 → 4 | 23/12 12:05 |
 | [ratatui-lib](../../examples/ratatui-lib/) | 656 | 132 | 15 | 3 → 34 | 13 → 118 | 1 → 1 | 3 → 22 | 23/12 12:05 |
@@ -188,7 +189,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [jasontaylor-cleanarchitecture](../../examples/jasontaylor-cleanarchitecture/) | 97 | 70 | 31 | 40 → 41 | 56 → 66 | 1 → 1 | 75 → 67 | 23/12 11:52 |
 | [graphiql](../../examples/graphiql/) | 273 | 184 | 20 | 21 → 67 | 148 → 158 | 5 → 7 | 54 → 69 | 23/12 11:52 |
 | [voting-app](../../examples/voting-app/) | 16 | 2 | 3 | 16 → 16 | 27 → 30 | 0 → 5 | 51 → 51 | 23/12 11:51 |
-| [nicegui-fastapi-template](../../examples/nicegui-fastapi-template/) | 14 | 9 | 0 | 9 → 10 | 6 → 6 | 0 → 0 | 4 → 5 | 23/12 11:51 |
 | [next-subscriptions](../../examples/next-subscriptions/) | 11 | 4 | 1 | 41 → 41 | 19 → 21 | 1 → 1 | 46 → 47 | 23/12 11:51 |
 | [klaxon](../../examples/klaxon/) | 6 | 4 | 1 | 12 → 12 | 17 → 19 | 2 → 2 | 25 → 26 | 23/12 11:51 |
 | [jjui](../../examples/jjui/) | 21 | 1 | 0 | 19 → 19 | 27 → 31 | 1 → 1 | 19 → 20 | 23/12 11:51 |
