@@ -3602,6 +3602,203 @@
     {
       "name": "Avalonia documentation MCP server for the editor",
       "at": ".vscode/mcp.json:3"
+    },
+    {
+      "key": "SOLUTION_FILE_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/pr.yml:34",
+        ".github/workflows/build.yml:42"
+      ],
+      "reads": [
+        ".github/workflows/pr.yml:53",
+        ".github/workflows/pr.yml:60",
+        ".github/workflows/build.yml:101",
+        ".github/workflows/build.yml:108"
+      ]
+    },
+    {
+      "key": "RUNTIME_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/pr.yml:49",
+        ".github/workflows/build.yml:62"
+      ],
+      "reads": [
+        ".github/workflows/pr.yml:53",
+        ".github/workflows/build.yml:101",
+        ".github/workflows/build.yml:113",
+        ".github/workflows/build.yml:127",
+        ".github/workflows/build.yml:151",
+        ".github/workflows/build.yml:166"
+      ]
+    },
+    {
+      "key": "CUSTOM_GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:406"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:407",
+        ".github/workflows/build.yml:411"
+      ]
+    },
+    {
+      "key": "API_KEYS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:92"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:93"
+      ]
+    },
+    {
+      "key": "AZURE_CLIENT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:137"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:137"
+      ]
+    },
+    {
+      "key": "AZURE_TENANT_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:138"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:138"
+      ]
+    },
+    {
+      "key": "AZURE_SUBSCRIPTION_ID",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:139"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:139"
+      ]
+    },
+    {
+      "key": "FFMPEG_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:44"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:120"
+      ]
+    },
+    {
+      "key": "ASSEMBLY_INFO_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:43"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:66",
+        ".github/workflows/build.yml:73"
+      ]
+    },
+    {
+      "key": "PLATFORM",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:61",
+        ".github/workflows/pr.yml:48"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:204",
+        ".github/workflows/build.yml:214",
+        ".github/workflows/build.yml:221",
+        ".github/workflows/build.yml:228",
+        ".github/workflows/build.yml:235",
+        ".github/workflows/build.yml:242",
+        ".github/workflows/build.yml:249",
+        ".github/workflows/build.yml:256",
+        ".github/workflows/build.yml:263",
+        ".github/workflows/build.yml:270",
+        ".github/workflows/build.yml:277",
+        ".github/workflows/build.yml:284",
+        ".github/workflows/build.yml:291"
+      ]
+    },
+    {
+      "key": "APP_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:76",
+        ".github/workflows/build.yml:305"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:47",
+        ".github/workflows/build.yml:204",
+        ".github/workflows/build.yml:214",
+        ".github/workflows/build.yml:221",
+        ".github/workflows/build.yml:228",
+        ".github/workflows/build.yml:235",
+        ".github/workflows/build.yml:242",
+        ".github/workflows/build.yml:249",
+        ".github/workflows/build.yml:256",
+        ".github/workflows/build.yml:263",
+        ".github/workflows/build.yml:270",
+        ".github/workflows/build.yml:277",
+        ".github/workflows/build.yml:284",
+        ".github/workflows/build.yml:291",
+        ".github/workflows/build.yml:412",
+        ".github/workflows/build.yml:413",
+        ".github/workflows/build.yml:418",
+        ".github/workflows/build.yml:420",
+        ".github/workflows/build.yml:422",
+        ".github/workflows/build.yml:423",
+        ".github/workflows/build.yml:424",
+        ".github/workflows/build.yml:426",
+        ".github/workflows/build.yml:427",
+        ".github/workflows/build.yml:428",
+        ".github/workflows/build.yml:429",
+        ".github/workflows/build.yml:438",
+        ".github/workflows/build.yml:443",
+        ".github/workflows/build.yml:445"
+      ]
+    },
+    {
+      "key": "REPO_DEV_BUILDS",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:303"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:407",
+        ".github/workflows/build.yml:410"
+      ]
+    },
+    {
+      "key": "RELEASE_BODY_PATH",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:304"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:402",
+        ".github/workflows/build.yml:414",
+        ".github/workflows/build.yml:439"
+      ]
+    },
+    {
+      "key": "GITHUB_WORKSPACE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/build.yml:94"
+      ],
+      "reads": [
+        ".github/workflows/build.yml:94",
+        ".github/workflows/build.yml:191"
+      ]
     }
   ],
   "gaps": [
