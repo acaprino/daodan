@@ -2182,6 +2182,13 @@ try {
   assert.match(await flowPanel.getByRole('list', { name: 'Confini dei gruppi chiusi', exact: true }).innerText(), /entra in Pagamenti da a\.py · charge \(passo 1\)[\s\S]*esce da Pagamenti da b\.py · record \(passo 2\)/);
   await flowPanel.getByText(/da dimostrare: nessun arco dentro Pagamenti lega a\.py · charge a b\.py · record/).waitFor();
   await flowPanel.getByRole('list', { name: 'Dove si ferma la prova' }).getByText('call to refund is unresolved').waitFor();
+  // Only a flow whose succession was read says what follows each step, and its proof says where.
+  assert.match(await steps.nth(0).innerText(), /inizio[\s\S]*se the order is unpaid → passo 2/);
+  assert.match(await steps.nth(1).innerText(), /fine del percorso/);
+  await flowPanel.getByRole('button', { name: 'Prova del passo 1', exact: true }).click();
+  const nextProof = flowPanel.getByRole('region', { name: 'Prova del passo 1', exact: true });
+  await nextProof.getByText('Verso il passo 2', { exact: true }).waitFor();
+  await nextProof.getByText('server/jobs.ts:7', { exact: true }).waitFor();
   const long = row(/^Flusso lungo\b.*\b4\s*3\s*passi$/);  // Count can space the animated digits in the accessible name.
   await long.click();
   await flowPanel.getByRole('heading', { name: 'Flusso lungo', exact: true }).waitFor();

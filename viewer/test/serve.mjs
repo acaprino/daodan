@@ -337,6 +337,11 @@ function mapFlowDetail(id, openIds, profile = null) {
     },
   ].filter(step => !profile || step.profile === profile) : [];
   const steps = [...baseSteps, ...profileSteps].map((step, index) => ({ ...step, n: index + 1 }));
+  // One flow whose succession was read: its first step leads to the second only when an order is unpaid.
+  if (reconcile) {
+    steps[0].next = [{ to: 2, when: 'the order is unpaid', site: 'server/jobs.ts:7' }];
+    steps[1].next = [];
+  }
   return {
     flow: found.ref,
     entry: seen(found.entry),

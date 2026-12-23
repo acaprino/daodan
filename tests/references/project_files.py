@@ -201,6 +201,24 @@ class Rows:
                          identity={"path": path}, evidence=[path])
 
 
+def _succession(arrows: list[dict], where: str) -> list[dict]:
+    """What the reference declares about what follows each step, by the step's order; empty when it declares nothing."""
+    if not any("next" in arrow for arrow in arrows):
+        return []
+    order = {arrow["id"]: index for index, arrow in enumerate(arrows) if "id" in arrow}
+    if missing := {item["to"] for arrow in arrows for item in arrow.get("next", ())} - set(order):
+        raise ValueError(f"{where}: next names no step: {sorted(missing)}")
+    return [{"step": index, **({"next": [{**item, "to": order[item["to"]]} for item in arrow["next"]]} if "next" in arrow else {})}
+            for index, arrow in enumerate(arrows)]
+
+
+def _condition(follower: dict) -> str | None:
+    """A transition's condition as the table holds it; None is a step that always follows."""
+    if follower.get("else"):
+        return "else"
+    return follower["when"] or f"unknown: {follower['gap']}" if "when" in follower else None
+
+
 def _system(rows: Rows, system: dict, stores: dict, folders: frozenset, *, strict: bool = False) -> dict[str, str]:
     """The nodes and flows of the system map; returns `system_map.key(name) -> node_key`."""
     reg_counts = Counter(node["registry"] for node in system["nodes"]
@@ -256,6 +274,10 @@ def _system(rows: Rows, system: dict, stores: dict, folders: frozenset, *, stric
         rest = {key: value for key, value in flow.items() if key not in ("name", "arrows")}
         if flow.get("entries"):
             rest["entry_kind"] = flow["entries"][0].get("kind")
+        # `stessa informazione` stays an edge of the map, never the verb of a step.
+        arrows = [arrow for arrow in flow["arrows"] if arrow["kind"] != "stessa informazione"]
+        if succession := _succession(arrows, ref):
+            rest["succession"] = succession
         rows.add(ref, "flow", {"name": flow["name"], "feature_id": None, "attributes": {"identity": {"producer": PROVENANCE,
                                                                                                   "key": ref}, **rest}})
         endpoints = []
@@ -271,11 +293,10 @@ def _system(rows: Rows, system: dict, stores: dict, folders: frozenset, *, stric
         rows.add(f"{ref}#variant", "variant", {"flow_id": ref, "name": "predefinita", "profile": None, "condition": None},
                  endpoints=endpoints)
         edges = [rows.edge(keys[system_map.key(arrow["from"])], keys[system_map.key(arrow["to"])], arrow["kind"],
-                           at=[arrow["cite"]], attributes={"data": arrow["data"], "has": arrow["has"]},
+                           at=[arrow["cite"]], attributes={"data": arrow["data"], "has": arrow["has"],
+                                                           **({"condition": arrow["when"]} if arrow.get("when") else {})},
                            tag=f"{arrow['cite']}:{arrow['data']}") for arrow in flow["arrows"]]
-        # `stessa informazione` stays an edge of the map, never the verb of a step.
         walked = [(arrow, edge) for arrow, edge in zip(flow["arrows"], edges) if arrow["kind"] != "stessa informazione"]
-        arrows = [arrow for arrow, _ in walked]
         starts = [keys[system_map.key(arrow["from"])] for arrow in arrows]
         ends = [keys[system_map.key(arrow["to"])] for arrow in arrows]
         for order, (arrow, edge) in enumerate(walked):
@@ -291,7 +312,12 @@ def _system(rows: Rows, system: dict, stores: dict, folders: frozenset, *, stric
             if entry not in trans:
                 trans.append(entry)
 
-        for order, arrow in enumerate(arrows):
+        for item in succession:
+            connected.update(follower["to"] for follower in item.get("next", ()))
+            rows.rows[f"{ref}#step:{item['step']}"]["transitions"] = [
+                {"to_step_id": f"{ref}#step:{follower['to']}", "condition": _condition(follower)}
+                for follower in item.get("next", ())]
+        for order, arrow in enumerate(() if succession else arrows):
             start, end = starts[order], ends[order]
             if arrow["kind"] == "legge":
                 # A read may itself feed another read (storage -> cache -> reader). Independent inputs
@@ -331,7 +357,7 @@ def _system(rows: Rows, system: dict, stores: dict, folders: frozenset, *, stric
         # The declared functional entries above remain the only ones in the flow attributes.
         declared = {ep["node_id"] for ep in endpoints if ep["role"] == "entry"}
         for order, arrow in enumerate(arrows):
-            if len(arrows) == 1 or order in connected or starts[order] in declared:
+            if len(arrows) == 1 or order in connected or starts[order] in declared or (succession and ends[order] in declared):
                 continue
             endpoints.append({"role": "entry", "node_id": starts[order],
                               "description": "Independent step, trigger unknown"})

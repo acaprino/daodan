@@ -33,6 +33,8 @@ function stepFacts(row: StepRow): ItemFact[] | undefined {
   const facts: ItemFact[] = [];
   if (row.condition) facts.push({ text: `se ${row.condition}`, tone: 'strong' });
   if (row.profile) facts.push({ text: `profilo ${row.profile}` });
+  if (row.path) facts.push({ text: row.path });
+  for (const follower of row.followers) facts.push({ text: follower.text });
   if (!row.edge && row.edgeReason) facts.push({ text: row.edgeReason });
   return facts.length > 0 ? facts : undefined;
 }
@@ -200,6 +202,7 @@ export function FlowDetailsContent({
             proofRow.proofNote ? { name: 'Stato', value: proofRow.proofNote } : null,
             proofRow.condition ? { name: 'Condizione', value: proofRow.condition } : null,
             proofRow.profile ? { name: 'Profilo', value: proofRow.profile } : null,
+            ...proofRow.followers.map(follower => ({ name: `Verso il passo ${follower.to}`, value: follower.proof, code: true })),
             proofRow.edgeReason ? { name: 'Freccia', value: proofRow.edgeReason } : null,
           ]} />
           <Cluster>

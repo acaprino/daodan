@@ -1,5 +1,5 @@
 // Pure flow step projection and bidirectional step <-> edge selection shared by the map and the App.
-import type { Evidence, FlowDetail, FlowEdge, FlowStep } from './projection.ts';
+import type { Evidence, FlowDetail, FlowEdge, FlowFollower, FlowStep } from './projection.ts';
 import { LINK_LABEL, stepProofLabel } from './words.ts';
 
 export type StepRow = {
@@ -19,6 +19,8 @@ export type StepRow = {
   profile: string | null;
   relationSource: string;
   relationTarget: string;
+  followers: { to: number; text: string; proof: string }[];
+  path: string | null;  // where the step stands in a flow whose succession was read: a start, an end or still to verify
 };
 
 export type CrossingLine = {
@@ -57,7 +59,12 @@ export function stepProofSites(step: FlowStep): string[] {
   return step.relation.site ? [step.relation.site] : [];
 }
 
-export function stepRowOf(step: FlowStep): StepRow {
+function followerText(item: FlowFollower): string {
+  const way = item.else ? 'altrimenti' : item.when ? `se ${item.when}` : item.when === null ? 'condizione da verificare' : 'poi';
+  return `${way} → passo ${item.to}`;
+}
+
+export function stepRowOf(step: FlowStep, declared = false, started = false): StepRow {
   const { relation } = step;
   const condition = step.condition ?? relation.condition ?? null;
   const profile = step.profile ?? relation.profile ?? null;
@@ -78,11 +85,22 @@ export function stepRowOf(step: FlowStep): StepRow {
     profile: profile || null,
     relationSource: relation.source,
     relationTarget: relation.target,
+    followers: (step.next ?? []).map(item => ({
+      to: item.to, text: followerText(item), proof: [item.site, item.gap].filter(Boolean).join(' · '),
+    })),
+    path: !declared ? null : [
+      started && step.parent === null && 'inizio',
+      !step.next ? 'successione da verificare' : step.next.length === 0 && 'fine del percorso',
+    ].filter(Boolean).join(' · ') || null,
   };
 }
 
 export function stepRows(flow: FlowDetail | null): StepRow[] {
-  return flow ? flow.steps.map(stepRowOf) : [];
+  if (!flow) return [];
+  const declared = flow.steps.some(step => step.next);
+  // A step nothing leads to is a start only when what follows every other step is known.
+  const started = flow.steps.every(step => step.next);
+  return flow.steps.map(step => stepRowOf(step, declared, started));
 }
 
 export function stepMetaText(row: StepRow): string {

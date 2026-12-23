@@ -424,7 +424,7 @@ A flow is a path across the map, in three levels.
 |---|---|---|
 | `flows` | `name` | the flow's name; the App writes the envelope flow's `label`, else the name of its entry |
 | | `feature_id` | → `objects`, optional: the feature node it belongs to |
-| | `attributes_json` | `identity` and, when available, `entry_kind`, `site`, `column`, `event`, `shape`, `complete` and `generators`. The producer of `entry_kind` is a row of `version_fields` |
+| | `attributes_json` | `identity` and, when available, `entry_kind`, `site`, `column`, `event`, `shape`, `complete` and `generators`; `succession` in a reference whose flow declares it. The producer of `entry_kind` is a row of `version_fields` |
 | `variants` | `flow_id` | → `objects`: its flow |
 | | `name`, `profile`, `condition` | one way of walking the flow; `profile` and `condition` optional |
 | `variant_endpoints` | `variant_version` | → `variants(version_id)` |
@@ -440,6 +440,13 @@ A flow is a path across the map, in three levels.
 
 `display_order` is presentation, `step_transitions` is causality: they are distinct, so branches, joins and cycles can
 be read. Two steps may cite the same edge.
+
+Only a flow with the attribute `succession` has transitions read in the source
+([ADR](../adr/2026-12-23-show-a-flows-branches-only-where-their-succession-was-read.md)): one item per step, `{step, next}`,
+with `step` and `to` as `display_order` and each follower's `when`, `else`, `gap`, `cite` and `has`
+([what they mean](../reference/reference-corpus.md#what-follows-a-step)). Its `step_transitions` say the same: `condition`
+is the `when`, `else`, or `unknown: <gap>`. In every other file the transitions are the order of the steps, and the App
+does not show them.
 
 In the App's files a flow without profile variants has one variant named `predefinita` (default), with no profile;
 a flow whose envelope carries variants has one per entry, keyed `<flow>#variant:<profile>`. Each variant has one
@@ -864,7 +871,7 @@ trigger. Display order alone creates no transition.
 The stated-command and execution-choice logs stay empty.
 
 How the corpus files are generated and verified is in [08 ·
-`assemble_graph`](../architecture/steps/08-assemble-graph.md#reference-corpus-daodan-generation-and-l1l4-verification).
+`assemble_graph`](../architecture/steps/08-assemble-graph.md#reference-corpus-daodan-generation-and-l1l5-verification).
 
 ## Reading recipes
 

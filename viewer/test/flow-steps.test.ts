@@ -141,3 +141,34 @@ test('flowPathProjection marks resolved view edges directly, skips explicit unma
   assert.equal(fallback.fallbackEdges.length, 1);
   assert.equal(fallback.fallbackEdges[0].id, 'flow:group:web->group:pay');
 });
+
+test('a step says what follows it only where the source was read', () => {
+  const flow = structuredClone(SAMPLE_FLOW);
+  flow.steps[0].next = [
+    { to: 2, when: 'the card is accepted', site: 'pay/a.py:30' }, { to: 3, else: true, site: 'pay/a.py:30' },
+    { to: 4, when: null, gap: 'who decides', site: 'pay/a.py:32' }, { to: 4, site: 'pay/a.py:40' },
+  ];
+  flow.steps[1].next = [];
+  flow.steps[1].parent = 1;
+  const rows = stepRows(flow);
+  assert.deepEqual(rows[0].followers.map(item => item.text), [
+    'se the card is accepted → passo 2', 'altrimenti → passo 3', 'condizione da verificare → passo 4', 'poi → passo 4',
+  ]);
+  assert.deepEqual(rows[0].followers.map(item => item.proof), [
+    'pay/a.py:30', 'pay/a.py:30', 'pay/a.py:32 · who decides', 'pay/a.py:40',
+  ]);
+  assert.deepEqual(rows.map(row => row.path), [null, 'fine del percorso', 'successione da verificare', 'successione da verificare']);
+});
+
+test('the starts are named once every step says what follows it', () => {
+  const flow = structuredClone(SAMPLE_FLOW);
+  flow.steps.forEach((step, index) => { step.next = []; step.parent = index === 1 ? 1 : null; });
+  flow.steps[0].next = [{ to: 2, site: 'web/ui.ts:12' }];
+  assert.deepEqual(stepRows(flow).map(row => row.path), [
+    'inizio', 'fine del percorso', 'inizio · fine del percorso', 'inizio · fine del percorso',
+  ]);
+});
+
+test('a flow with no declared succession says nothing about it', () => {
+  assert.ok(stepRows(SAMPLE_FLOW).every(row => row.path === null && row.followers.length === 0));
+});

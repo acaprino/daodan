@@ -210,3 +210,78 @@ def test_cited_and_member_reject_invalid_symbols_lines_dir_symbols_and_secret_ze
     assert any("not in the project" in e for e in proj.member("api/app.py:9999", "t"))
     assert proj.member("api/app.py::orders", "t") == []
     assert proj.member("api", "t") == []
+
+
+def _branching(value: dict) -> dict:
+    """The order handler asks the check, then saves the order when it passes and holds it otherwise."""
+    flow = value["flows"][0]
+    write = flow["arrows"][0]
+    at = {"cite": "api/app.py:2", "has": "open("}
+    flow["arrows"] = [{**write, "id": "check", "next": [{"to": "paid", "when": "the check passes", **at},
+                                                        {"to": "held", "else": True, **at}]},
+                      {**write, "id": "paid", "data": "paid", "next": []}, {**write, "id": "held", "data": "held"}]
+    return flow
+
+
+def test_a_declared_succession_whose_citations_hold_has_no_problem(tmp_path):
+    assert problems(tmp_path, _branching) == []
+
+
+def test_each_wrong_succession_is_named(tmp_path):
+    root = project(tmp_path)
+
+    def step(value, **more):
+        _branching(value)["arrows"][0]["next"][0].update(more)
+
+    def drop(value, key):
+        del _branching(value)["arrows"][0]["next"][0][key]
+
+    def same(value):
+        flow = _branching(value)
+        flow["arrows"].append({**flow["arrows"][2], "id": "copy", "kind": "stessa informazione"})
+        flow["arrows"][0]["next"][0]["to"] = "copy"
+
+    cases = {
+        "names no step": lambda v: step(v, to="refund"),
+        "'copy' names no step": same,
+        "id 'paid' is used twice": lambda v: _branching(v)["arrows"][2].__setitem__("id", "paid"),
+        "no cite": lambda v: drop(v, "cite"),
+        "no has": lambda v: drop(v, "has"),
+        "is not within": lambda v: step(v, has="requests.post"),
+        "has a when and an else": lambda v: step(v, **{"else": True}),
+        "a when is a text or null": lambda v: step(v, when=" "),
+        "names no gap of the map": lambda v: step(v, when=None),
+        "a gap goes with an unknown when": lambda v: step(v, gap="x"),
+        "more than one else": lambda v: _branching(v)["arrows"][0]["next"].append(
+            {"to": "paid", "else": True, "cite": "api/app.py:2", "has": "open("}),
+        "an else with no when": lambda v: _branching(v)["arrows"][0]["next"].pop(0),
+        "unknown fields ['if']": lambda v: step(v, **{"if": "x"}),
+        "next is a list": lambda v: _branching(v)["arrows"][1].__setitem__("next", {"to": "held"}),
+    }
+    for expected, change in cases.items():
+        value = copy.deepcopy(GOOD)
+        change(value)
+        found = reference.check(value, root)["problems"]
+        assert any(expected in problem for problem in found), (expected, found)
+
+
+def test_an_unknown_condition_names_its_gap(tmp_path):
+    def unknown(value):
+        _branching(value)["arrows"][0]["next"][0].update(when=None, gap="who decides")
+        del value["flows"][0]["arrows"][0]["next"][1]
+        value["gaps"] = [{"what": "who decides", "why": "a plugin outside the repository"}]
+    assert problems(tmp_path, unknown) == []
+
+
+def test_pinning_moves_the_citation_of_a_succession(tmp_path):
+    root = project(tmp_path)
+    value = copy.deepcopy(GOOD)
+    _branching(value)
+    git = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-C", str(root)]
+    (root / "api" / "app.py").write_text("\n" * 9 + 'def orders():\n    open("orders.json", "a")\n', encoding="utf-8")
+    subprocess.run([*git, "init", "-q"], check=True)
+    subprocess.run([*git, "add", "."], check=True)
+    subprocess.run([*git, "commit", "-qm", "x"], check=True)
+    commit = subprocess.run([*git, "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+    reference.pin(value, root, commit)
+    assert [item["cite"] for item in value["flows"][0]["arrows"][0]["next"]] == ["api/app.py:11"] * 2

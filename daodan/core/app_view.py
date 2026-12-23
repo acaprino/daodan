@@ -678,7 +678,10 @@ def flow(
     now (a symbol's file, a file's closed group; the same node at both ends is a step inside it), names the step that
     reached its source (`parent`, none from the entry), and keeps the arc it was (`relation`: ends, type, origin,
     site) and its site (`proof`, plus any profile configuration site). A step carries `profile` and `condition` only
-    where a profile source establishes them; common steps omit both keys. With `profile`, selects the matching profile
+    where a profile source establishes them; common steps omit both keys. In a flow whose succession was read in the
+    source, `next` lists what follows a step (`to`, `site`, and `when`, `else` or the `gap` of an unknown condition),
+    is empty where the flow ends and absent where nobody verified it, and `parent` is the first step that leads to it.
+    With `profile`, selects the matching profile
     variant (or filters steps to common + `profile`); without `profile`, returns all profiles' steps together with any
     `variants` and `divergences`. With `natures` and `mode="hide"`, `step["edge"]` resolves onto the projected `via`
     arrow of the hidden-node view. Each closed node the flow crosses (`groups`) lists where it enters (`entries`) and
@@ -761,6 +764,16 @@ def flow(
                 if end in nodes and end != held:
                     crossed.setdefault(end, {"id": end, "name": nodes[end]["name"], "entries": [], "exits": []})[side].append(
                         {"step": n, "end": held})
+    # A profile that leaves steps out renumbers them: the declared succession holds only for the whole flow.
+    if found.get("succession") and len(raw_steps) == len(found["steps"]):
+        first: dict[int, int] = {}
+        for item in found["succession"]:
+            if "next" in item:
+                steps[item["step"] - 1]["next"] = item["next"]
+            for follower in item.get("next", ()):
+                first.setdefault(follower["to"], item["step"])
+        for step in steps:
+            step["parent"] = first.get(step["n"])
     pool = list({(item["source"], item["target"], item["type"], item["site"], item.get("profile")): item
                  for other in envelope.get("flows", []) for item in other["steps"]
                  if (profile is None or item.get("profile") in (None, profile)) and not edge_view.uncertainty(item)}.values())

@@ -214,6 +214,7 @@ reasons live here.
 | 2026-12-23 | [Deduce shared in-memory stores from non-local SCIP project values](2026-12-23-deduce-shared-in-memory-stores-from-non-local-scip-project-values.md) | Accepted |
 | 2026-12-23 | [Link standard protocol boundaries from HTML5 forms, SQL ASTs and standard-library SCIP tables](2026-12-23-link-standard-protocol-boundaries-from-html-sql-and-stdlib-scip-tables.md) | Accepted |
 | 2026-12-23 | [Observe standard runtime protocol frontiers in existing recorders](2026-12-23-observe-standard-runtime-protocol-frontiers-in-existing-recorders.md) | Accepted |
+| 2026-12-23 | [Show a flow's branches only where their succession was read](2026-12-23-show-a-flows-branches-only-where-their-succession-was-read.md) | Accepted |
 
 ### Review
 
