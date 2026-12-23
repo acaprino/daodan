@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections import Counter
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -84,7 +85,9 @@ def observe(manifest, project, record, labels, out):
                     if event := match(graph, label, adapter, batch, sites):
                         findings.append(event)
 
-        suites = observer_suites.uncovered_tests(project, record, [], out, languages=languages, collect=collect)
+        seconds = int(os.environ.get("KIRI_OBSERVED_TEST_SECONDS", "0"))
+        suites = observer_suites.uncovered_tests(project, record, [], out, languages=languages, collect=collect,
+                                                 test_seconds=seconds)
     receipts = []
     for suite in suites:
         batch = suite.get("batch")
@@ -96,7 +99,7 @@ def observe(manifest, project, record, labels, out):
             receipt["error"] = suite["cause"].partition(":")[0]
         receipts.append(receipt)
     rows = [summarize(label, findings, receipts) for label, findings in zip(labels, evidence, strict=True)]
-    return {"state": "ran", "suites": receipts, "calls": rows}
+    return {"state": "ran", "suites": receipts, "calls": rows, **({"test_seconds": seconds} if seconds else {})}
 
 
 def measure(source):

@@ -3117,6 +3117,14 @@ CTk supera 24 test e NormCap 340. Il test di NormCap che simula l’assenza di T
 trova il programma e fallisce. Entrambe le finestre si aprono. I test prima dell’avvio
 non danno prove di chiamate registrate dall’osservatore autonomo.
 
+**Esempio.** Un test del negozio Cedar si blocca dopo aver aperto il carrello.
+Se la macchina si spegne prima del registratore, si perde anche la traccia del carrello.
+
+**Controllo del 23 dicembre, giro 88.** La macchina può terminare prima della singola suite.
+Una [prova separata](../../../benchmarks/module-runtime/README.md#leaving-time-to-collect-a-partial-run)
+limita ogni suite a 900 secondi per poter raccogliere l’esito parziale. Le soglie del prodotto
+e i risultati della prova completa restano invariati.
+
 **Obiettivo.** Dimostrare sul pilota che le correzioni di W3 recuperano avvii e non ne perdono.
 
 **File da avere davanti** (esistono su `develop`):

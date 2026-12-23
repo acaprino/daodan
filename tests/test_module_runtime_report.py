@@ -12,6 +12,25 @@ SUMMARY = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/m
 PILOT = runpy.run_path(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime/pilot_evidence.py"))
 
 
+def test_an_early_suite_timeout_leaves_the_normal_observer_unchanged_even_on_failure(monkeypatch):
+    from daodan.core.dynamic import javascript, python, rust
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"))
+    from observer_suites import suite_limit
+
+    for observer in (javascript, python, rust):
+        limit = observer.LIMIT
+        with suite_limit(observer, 0):
+            assert observer.LIMIT == limit
+        with pytest.raises(TimeoutError), suite_limit(observer, 900):
+            assert observer.LIMIT == 900
+            raise TimeoutError
+        assert observer.LIMIT == limit
+        for seconds in (-1, limit, limit + 1):
+            with pytest.raises(ValueError):
+                suite_limit(observer, seconds)
+
+
 def test_selected_suite_requires_the_exact_pin_and_never_substitutes_a_workspace_run(tmp_path, monkeypatch):
     from daodan.core import dynamic
     from daodan.core.dynamic import rust

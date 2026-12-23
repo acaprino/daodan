@@ -1,8 +1,19 @@
 """Run the suites of a pinned checkout with Daodan's recorders inside a benchmark VM."""
 from __future__ import annotations
 
+from contextlib import nullcontext
 from itertools import groupby
 from pathlib import Path
+from unittest.mock import patch
+
+
+def suite_limit(adapter, seconds):
+    """A separate control in a single-project VM. Shorten only the observer's own suite timer."""
+    if not seconds:
+        return nullcontext()
+    if not 0 < seconds < adapter.LIMIT:
+        raise ValueError("a control can only shorten a suite's time limit")
+    return patch.object(adapter, "LIMIT", seconds)
 
 
 def flag_choice(record: dict, kind: str, entry: dict) -> dict:
@@ -34,7 +45,7 @@ def source_reader(project: Path):
 
 
 def uncovered_tests(project: Path, record: dict, apps: list[dict], folder: Path,
-                    choices: list[dict] | None = None, *, languages=None, collect=None) -> list[dict]:
+                    choices: list[dict] | None = None, *, languages=None, collect=None, test_seconds=0) -> list[dict]:
     """Run the same declared/conventional suites as the observers for modules without an app verification."""
     from daodan.core import container, dynamic, preparation
     from daodan.core.analysis_services import checked_plan
@@ -70,8 +81,9 @@ def uncovered_tests(project: Path, record: dict, apps: list[dict], folder: Path,
                 services = by_root[roots[indices[0]]]
                 batch = {**planned, "runs": [runs[i] for i in indices]}
                 output = folder / adapter.NAME / f"batch-{indices[0]}"
-                result, said = dynamic._observe_tests(adapter, project, str(project), batch, services["services"],
-                                                       context, output, None)
+                with suite_limit(adapter, test_seconds):
+                    result, said = dynamic._observe_tests(adapter, project, str(project), batch, services["services"],
+                                                           context, output, None)
                 gaps = [*services["gaps"], *(gap for i in indices for gap in contexts[i][1]),
                         *result.get("gaps", ()), *dynamic._step_gaps(said.ci_steps)]
                 receipt = {key: value for key, value in result.items() if key in ("state", "cause", "runs")}

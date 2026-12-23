@@ -23,9 +23,11 @@ app = modal.App("daodan-w1", image=image)
 
 
 @app.local_entrypoint()
-def main(out: str, only: str = "", edited: bool = False, observed: bool = False):
+def main(out: str, only: str = "", edited: bool = False, observed: bool = False, test_seconds: int = 0):
     if edited and observed:
         raise SystemExit("choose one measurement at a time")
+    if test_seconds and (not observed or not 0 < test_seconds < 1800):
+        raise SystemExit("use --test-seconds with --observed and less than the shortest suite timeout (1800)")
     mode = "observed" if observed else "edited" if edited else ""
     cases = [item for item in native.plan(only) if not mode or item["calls"]]
     if not cases:
@@ -36,13 +38,14 @@ def main(out: str, only: str = "", edited: bool = False, observed: bool = False)
     revision = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True).strip()
     folder = Path(out) / revision
     if mode:
-        folder /= mode
+        folder /= f"{mode}-{test_seconds}s" if test_seconds else mode
         # Start the longest W1 jobs first. Keep each project's one hour inclusive of VM shutdown.
         baseline = (HERE / "results/native.jsonl").read_bytes().splitlines()
         seconds = {row["case"]: row["vm_seconds"] for row in map(json.loads, baseline)}
         cases.sort(key=lambda item: -seconds[item["case"]])
     folder.mkdir(parents=True, exist_ok=True)
     boxes = modal.App.lookup("daodan-w1-vms", create_if_missing=True)
+    mounted = image.env({"KIRI_OBSERVED_TEST_SECONDS": str(test_seconds)}) if test_seconds else image
 
     def run(case):
         target = folder / (case["case"] + ".json")
@@ -55,7 +58,7 @@ def main(out: str, only: str = "", edited: bool = False, observed: bool = False)
                 print(case["case"], "already started", flush=True)
                 return
         driver = f"{mode}_calls.py" if mode else "native.py"
-        result = modal_discovery._run(boxes, case, vm_image=image, driver=f"{REMOTE}/{driver}",
+        result = modal_discovery._run(boxes, case, vm_image=mounted, driver=f"{REMOTE}/{driver}",
                                       limit=3480 if mode else modal_discovery.LIMIT)
         record = {"case": case["case"], "commit": case["commit"], "daodan": revision, **result}
         target.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")

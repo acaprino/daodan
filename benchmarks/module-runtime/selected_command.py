@@ -13,7 +13,7 @@ from daodan.core import commands, container, container_runner, dynamic, egress
 from daodan.core import node_preparation, pipeline, preparation, snapshot, stack_recognition
 from daodan.core.analysis_services import checked_plan
 from daodan.core.dynamic import python as python_observer, rust
-from observer_suites import flag_choice, source_reader
+from observer_suites import flag_choice, source_reader, suite_limit
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -204,9 +204,13 @@ def main():
     parser.add_argument("--check", type=int, metavar="NUMBER", help="test reference to verify during one selected start")
     parser.add_argument("--fresh", action="append", default=[], metavar="VARIABLE")
     parser.add_argument("--cargo-control", choices=("plain", "parent"))
+    parser.add_argument("--test-seconds", type=int, default=0, help="shorter timeout for one recorded suite")
     parser.add_argument("--environment", choices=("inspect", "user", "ci"))
     args = parser.parse_args()
     starts = args.observer == dynamic.APP
+    if args.test_seconds and (starts or args.cargo_control or not args.execute or len(args.numbers) != 1
+                              or not 0 < args.test_seconds < observers[args.observer].LIMIT):
+        parser.error("--test-seconds requires one recorded test with --execute and a shorter limit")
     if (args.explore or args.fresh) and not starts or args.environment and starts:
         parser.error("--explore and --fresh require app, --environment requires a test observer")
     if args.fresh and (not args.execute or len(args.numbers) != 1):
@@ -224,6 +228,8 @@ def main():
             parser.error("this environment is for another suite or checkout")
     section = "starts" if starts else "suites"
     report = {"case": args.case, "commit": source["commit"], "observer": args.observer, section: {}}
+    if args.test_seconds:
+        report["test_seconds"] = args.test_seconds
     check = None
     if args.check is not None:
         _, suites = references(args.case, [args.check])
@@ -245,8 +251,10 @@ def main():
                     measured = cargo_control(project, target, record, entry, args.cargo_control)
                     report["control"] = args.cargo_control
                 else:
-                    measured = measure(project, target, record, observers[args.observer], entry, args.execute,
-                                       control, args.environment)
+                    observer = observers[args.observer]
+                    with suite_limit(observer, args.test_seconds):
+                        measured = measure(project, target, record, observer, entry, args.execute,
+                                           control, args.environment)
                 report[section][number] = measured
                 if not args.fresh:
                     measured["logs"] = {p.relative_to(target).as_posix(): tail(p)

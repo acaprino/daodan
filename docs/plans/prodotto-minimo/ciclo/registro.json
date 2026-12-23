@@ -2946,7 +2946,9 @@
     "docs/adr/2026-12-23-keep-cargos-recorder-setting-out-of-test-processes.md",
     "tests/test_codebase_map_dynamic_rust.py",
     "tests/test_module_runtime_report.py",
-    "benchmarks/minimum-product/results/pilot-2026-12-23-desktop.json"
+    "benchmarks/minimum-product/results/pilot-2026-12-23-desktop.json",
+    "benchmarks/module-runtime/observer_suites.py",
+    "benchmarks/minimum-product/modal_gate.py"
    ],
    "madre": null,
    "storia": [
@@ -3039,6 +3041,12 @@
      "data": "2026-12-23",
      "stato": "fatta",
      "riga": "Scelte isolate nella preparazione desktop. CTk supera 24 prove, NormCap 340 con un fallimento. Restano fuori dal punteggio del pilota."
+    },
+    {
+     "giro": 88,
+     "data": "2026-12-23",
+     "stato": "fatta",
+     "riga": "La prova separata limita il tempo della singola suite per conservare la traccia parziale prima della scadenza del driver. Sono fissati i controlli sulle suite e sulle chiamate prima della misura."
     }
    ]
   },
@@ -7150,6 +7158,17 @@
     "D07.2",
     "D07.4",
     "D19.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": ""
+  },
+  {
+   "n": 88,
+   "data": "2026-12-23",
+   "testa": "61b68b9ef8885b5a1679e41066fdedc711842857",
+   "eseguite": [
+    "D07.4"
    ],
    "chiuse": [],
    "riparazione": false,

@@ -1468,3 +1468,38 @@ passed 431 tests with 30 skips. To verify child recording on the pinned assert_c
 modal run tests/modal_engine_pytest.py --smoke CARGO_RUNNER \
   --args "tests/test_codebase_map_dynamic_rust.py::test_the_cargo_runner_stays_out_of_a_real_suites_child_commands -q"
 ```
+
+### Leaving time to collect a partial run
+
+**Example.** A test in Cedar's order system stalls after visiting the cart. If the VM stops
+first, the recorder loses its chance to report the cart call. A shorter test can leave a
+trace and an explicit timeout. The complete suite still has no passing result.
+
+**Supplementary protocol, 23 December 2026.** The standalone driver has 3,300 seconds.
+The call panel driver has 3,480. Rust, Python and JavaScript each allow 3,600 for one suite,
+before accounting for setup, other suites or collecting the results. Use `--test-seconds 900`
+only for a separate control. The flag shortens each observer's own timer during execution
+and receipt collection. It cannot extend the VM limit or guarantee that the driver finishes.
+The default trials and product settings stay unchanged.
+
+For [one selected test](#checking-an-explicit-suite-selection) add the flag to these arguments.
+
+- `alacritty dynamic-callgrind-rust 5 --execute` must retain the 82 passing tests.
+- `axum dynamic-callgrind-rust 15 --execute` and `pywebview-lib dynamic-record-python 7 --execute`
+  must report their own runner outcomes to count as saved receipts.
+
+Use the original call sites and a new output directory for the second control.
+
+```sh
+modal run benchmarks/minimum-product/modal_gate.py --observed --only atuin,geolibre,chi \
+  --test-seconds 900 --out runs/short-tests
+```
+
+Require both recorded destinations on chi. Keep the control only if at least two previously
+lost results return with the suite state. Record incomplete coverage separately. Only a
+matching trace from that run can support an observed call. Never replace a full-run result.
+
+The [observer and benchmark tests](https://modal.com/apps/alfio-caprino/main/ap-thM5CHaof3kuVTWE3z9iYM)
+passed 318 cases with 14 skips. The [Alacritty control](https://modal.com/apps/alfio-caprino/main/ap-eFuj7SAhG7H5mnN9304I8C)
+passed all 82 tests in 16 seconds and recorded 1,272 locations. An earlier upload stopped
+before a VM started because the documentation changed during packaging.
