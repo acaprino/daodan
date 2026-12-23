@@ -3,7 +3,7 @@
  "root": "pocket-id",
  "scope": "sistema",
  "commit": "6f00a50bc603812d68d9e44ceed7ccd17fae9028",
- "made": "2026-12-02",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "Pocket ID",
@@ -677,8 +677,8 @@
    "what": "Renders the embedded HTML and text templates and sends them over SMTP.",
    "proof": [
     {
-     "at": "backend/internal/email/module.go:228",
-     "has": "smtpConnString(dbConfig)"
+     "at": "backend/internal/email/module.go:208",
+     "has": "emailerService.SendEmail("
     },
     {
      "at": "backend/internal/email/module.go:324",
@@ -768,7 +768,7 @@
     "backend/internal/usergroups/tools.go",
     "backend/internal/oidc/client_tools.go"
    ],
-   "what": "Model Context Protocol endpoint at /mcp exposing administration tools and documentation search.",
+   "what": "Model Context Protocol endpoint at /api/admin/mcp exposing administration tools and documentation search.",
    "proof": [
     {
      "at": "backend/internal/mcp/module.go:64",
@@ -1355,11 +1355,15 @@
    "members": [
     "backend/internal/common/env_config.go::CachePath"
    ],
-   "what": "Local folder (CACHE_PATH, default cache) that holds the GeoLite2 City database.",
+   "what": "Local folder (CACHE_PATH, default cache) that holds the GeoLite2 City database and the generated default profile pictures.",
    "proof": [
     {
      "at": "backend/internal/bootstrap/bootstrap.go:90",
      "has": "storage.NewFilesystemStorage(common.EnvConfig.CachePath)"
+    },
+    {
+     "at": "backend/internal/users/service.go:163",
+     "has": "s.cacheStorage.Save("
     }
    ]
   },
@@ -1577,7 +1581,7 @@
    "evidence": [
     "backend/internal/mcp/module.go:64"
    ],
-   "what": "AI assistant or tool that calls the MCP endpoint with an OAuth access token.",
+   "what": "AI assistant or tool that calls the MCP endpoint with an OAuth access token or an API key.",
    "proof": [
     {
      "at": "backend/internal/mcp/module.go:66",
@@ -1717,6 +1721,7 @@
    "role": "outgoing mail relay",
    "mode": "SMTP connection built from the SMTP_* settings",
    "evidence": [
+    "backend/internal/email/module.go:208",
     "backend/internal/email/module.go:248",
     "backend/internal/appconfig/model.go:44"
    ],
@@ -1806,9 +1811,10 @@
    ]
   },
   {
-   "name": "selfh.st icon library",
+   "name": "jsDelivr (selfh.st icon library)",
    "type": "servizio o API",
    "position": "external",
+   "registry": "jsdelivr",
    "family": "provider",
    "role": "logo preset index",
    "mode": "HTTPS GET of index.json through jsDelivr (ICON_LIBRARY_URL)",
@@ -1825,16 +1831,36 @@
    ]
   },
   {
+   "name": "Host of a client logo or an LDAP picture",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "source of a picture given by its address",
+   "mode": "HTTP or HTTPS GET of the picture, limited to 2 MB and to the hosts the outbound settings allow",
+   "evidence": [
+    "backend/internal/oidc/client_service.go:1083",
+    "backend/internal/ldapsync/service.go:820"
+   ],
+   "what": "Web host an administrator names for a client logo, or the LDAP attribute of a user for the profile picture.",
+   "proof": [
+    {
+     "at": "backend/internal/oidc/client_service.go:1076",
+     "has": "http.NewRequestWithContext(ctx, http.MethodGet, raw, nil)"
+    }
+   ]
+  },
+  {
    "name": "GitHub",
    "type": "servizio o API",
    "position": "external",
    "registry": "github",
    "family": "provider",
-   "role": "source of the latest release and of the upgrade tool",
-   "mode": "HTTPS GET of the releases API and of release downloads",
+   "role": "source of the latest release and of the upgrade tool, host of the published releases",
+   "mode": "HTTPS GET of the releases API and of release downloads, release creation from the workflow",
    "evidence": [
     "backend/internal/environment/service.go:24",
-    "backend/internal/bootstrap/upgrade_tool_bootstrap.go:66"
+    "backend/internal/bootstrap/upgrade_tool_bootstrap.go:66",
+    ".github/workflows/release.yml:213"
    ],
    "what": "GitHub releases API queried by the version check, and release downloads of the upgrade tool.",
    "proof": [
@@ -1986,15 +2012,133 @@
    "position": "external",
    "family": "provider",
    "role": "secondary published image registry",
-   "mode": "image push by GoReleaser",
+   "mode": "image push by GoReleaser, OCI push of the Helm chart",
    "evidence": [
-    ".goreleaser.yaml:124"
+    ".goreleaser.yaml:124",
+    ".github/workflows/release.yml:360"
    ],
-   "what": "Hosts ghcr.io copies of the release images.",
+   "what": "Hosts ghcr.io copies of the release images and the Helm chart.",
    "proof": [
     {
      "at": ".goreleaser.yaml:124",
      "has": "ghcr.io/"
+    }
+   ]
+  },
+  {
+   "name": "npm",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "npm",
+   "family": "provider",
+   "role": "package registry of the UI library",
+   "mode": "npm publish with trusted publishing from the release workflow",
+   "evidence": [
+    ".github/workflows/release.yml:335"
+   ],
+   "what": "Public registry where @pocket-id/ui is published.",
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:335",
+     "has": "npm publish"
+    }
+   ]
+  },
+  {
+   "name": "Depot.dev",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "depotdev",
+   "family": "provider",
+   "role": "runners of the CI and release jobs",
+   "mode": "runs-on labels of the workflows and the Depot CLI set up before GoReleaser",
+   "evidence": [
+    "depot.json:1",
+    ".github/workflows/release.yml:38",
+    ".github/workflows/release.yml:235"
+   ],
+   "what": "Hosted runners and image builders used by the workflows.",
+   "proof": [
+    {
+     "at": ".github/workflows/release.yml:38",
+     "has": "depot-ubuntu-latest"
+    }
+   ]
+  },
+  {
+   "name": "Discord",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "discord",
+   "family": "provider",
+   "role": "release announcement channel",
+   "mode": "webhook message sent by GoReleaser",
+   "evidence": [
+    ".goreleaser.yaml:251",
+    ".github/workflows/release.yml:266"
+   ],
+   "what": "Channel that receives the message of each release.",
+   "proof": [
+    {
+     "at": ".goreleaser.yaml:251",
+     "has": "discord:"
+    }
+   ]
+  },
+  {
+   "name": "Apple notary service",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "apple",
+   "family": "provider",
+   "role": "notarization of the macOS binaries",
+   "mode": "notarization request of GoReleaser when the signing certificate is set",
+   "evidence": [
+    ".goreleaser.yaml:240"
+   ],
+   "what": "Apple service that notarizes the signed macOS binaries of a release.",
+   "proof": [
+    {
+     "at": ".goreleaser.yaml:240",
+     "has": "notarize:"
+    }
+   ]
+  },
+  {
+   "name": "Dependabot",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "dependabot",
+   "family": "provider",
+   "role": "weekly dependency update pull requests",
+   "mode": "configuration file read by GitHub",
+   "evidence": [
+    ".github/dependabot.yml:3"
+   ],
+   "what": "GitHub service that proposes updates of the actions, the Go modules and the npm packages.",
+   "proof": [
+    {
+     "at": ".github/dependabot.yml:6",
+     "has": "interval: \"weekly\""
+    }
+   ]
+  },
+  {
+   "name": "Federated client identity issuer",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "signer of the assertions a client authenticates with",
+   "mode": "HTTPS GET of its JWKS, from the address set on the client or from the issuer",
+   "evidence": [
+    "backend/internal/oidc/federated_client_auth.go:259",
+    "backend/internal/oidc/federated_client_auth.go:277"
+   ],
+   "what": "Identity issuer of a workload whose signed assertion replaces the client secret.",
+   "proof": [
+    {
+     "at": "backend/internal/oidc/federated_client_auth.go:259",
+     "has": "/.well-known/jwks.json"
     }
    ]
   }
@@ -2210,6 +2354,14 @@
      "has": "webauthnService.finishRegistration(response)"
     },
     {
+     "from": "WebAuthn challenges",
+     "to": "Passkey authentication",
+     "data": "registration challenge, consumed once",
+     "kind": "legge",
+     "cite": "backend/internal/webauthn/service.go:215",
+     "has": "Delete(&storedSession, \"id = ?\", sessionID)"
+    },
+    {
      "from": "Passkey authentication",
      "to": "Passkey credentials",
      "data": "new public key credential",
@@ -2250,7 +2402,8 @@
     "Authorization interactions",
     "Authorization interaction screen",
     "Passkey authentication",
-    "OAuth2 sessions"
+    "OAuth2 sessions",
+    "OIDC clients"
    ],
    "arrows": [
     {
@@ -2303,11 +2456,19 @@
     },
     {
      "from": "OpenID Connect provider",
+     "to": "OIDC clients",
+     "data": "consent of the user for the client",
+     "kind": "scrive",
+     "cite": "backend/internal/oidc/authorization_service.go:899",
+     "has": "Create(&model.UserAuthorizedOidcClient{"
+    },
+    {
+     "from": "OpenID Connect provider",
      "to": "OAuth2 sessions",
      "data": "authorization code session",
      "kind": "scrive",
-     "cite": "backend/internal/oidc/store.go:351",
-     "has": "func (s *Store) CreateAuthorizeCodeSession("
+     "cite": "backend/internal/oidc/store.go:959",
+     "has": "Create(&session)"
     },
     {
      "from": "OpenID Connect provider",
@@ -2343,7 +2504,8 @@
    "nodes": [
     "Relying party application",
     "OpenID Connect provider",
-    "OAuth2 sessions"
+    "OAuth2 sessions",
+    "Users"
    ],
    "arrows": [
     {
@@ -2359,16 +2521,24 @@
      "to": "OpenID Connect provider",
      "data": "stored authorization code session",
      "kind": "legge",
-     "cite": "backend/internal/oidc/store.go:355",
-     "has": "func (s *Store) GetAuthorizeCodeSession("
+     "cite": "backend/internal/oidc/store.go:1003",
+     "has": "First(&session)"
+    },
+    {
+     "from": "Users",
+     "to": "OpenID Connect provider",
+     "data": "user behind the grant, still enabled and allowed",
+     "kind": "legge",
+     "cite": "backend/internal/oidc/token_handler.go:53",
+     "has": "h.claimsService.loadGrantClaimsSource("
     },
     {
      "from": "OpenID Connect provider",
      "to": "OAuth2 sessions",
      "data": "access and refresh token sessions",
      "kind": "scrive",
-     "cite": "backend/internal/oidc/store.go:377",
-     "has": "func (s *Store) CreateAccessTokenSession("
+     "cite": "backend/internal/oidc/store.go:959",
+     "has": "Create(&session)"
     },
     {
      "from": "OpenID Connect provider",
@@ -2428,7 +2598,8 @@
     "Relying party application",
     "OpenID Connect provider",
     "User",
-    "Device code approval screen"
+    "Device code approval screen",
+    "OAuth2 sessions"
    ],
    "arrows": [
     {
@@ -2438,6 +2609,14 @@
      "kind": "chiama",
      "cite": "backend/internal/oidc/module.go:275",
      "has": "/oidc/device/authorize"
+    },
+    {
+     "from": "OpenID Connect provider",
+     "to": "OAuth2 sessions",
+     "data": "device code and user code",
+     "kind": "scrive",
+     "cite": "backend/internal/oidc/store.go:794",
+     "has": "s.storeSession(ctx, sessionKindDeviceCode"
     },
     {
      "from": "User",
@@ -2456,12 +2635,36 @@
      "has": "oidcService.verifyDeviceCode(normalizedUserCode, selectedScopes)"
     },
     {
+     "from": "OpenID Connect provider",
+     "to": "OAuth2 sessions",
+     "data": "approval of the user on the device code",
+     "kind": "scrive",
+     "cite": "backend/internal/oidc/device_service.go:175",
+     "has": "s.store.AcceptDeviceCodeSessionByUserCodeSignature("
+    },
+    {
      "from": "Relying party application",
      "to": "OpenID Connect provider",
      "data": "device code polled at the token endpoint",
      "kind": "chiama",
      "cite": "backend/internal/oidc/token_handler.go:106",
      "has": "fosite.GrantTypeDeviceCode"
+    },
+    {
+     "from": "OAuth2 sessions",
+     "to": "OpenID Connect provider",
+     "data": "device code presented by the application",
+     "kind": "legge",
+     "cite": "backend/internal/oidc/store.go:801",
+     "has": "s.getDeviceRequesterSession(ctx, sessionKindDeviceCode"
+    },
+    {
+     "from": "OpenID Connect provider",
+     "to": "Relying party application",
+     "data": "tokens of the approved device",
+     "kind": "trasferisce",
+     "cite": "backend/internal/oidc/token_handler.go:125",
+     "has": "h.provider.NewAccessResponse("
     }
    ],
    "entries": [
@@ -2551,7 +2754,15 @@
      "data": "token valid for one hour",
      "kind": "scrive",
      "cite": "backend/internal/cmds/one_time_access_token.go:118",
-     "has": "time.Hour"
+     "has": "onetimeaccess.StoreToken("
+    },
+    {
+     "from": "One-time access codes",
+     "to": "One-time access tokens",
+     "data": "state of the new code with its expiry",
+     "kind": "scrive",
+     "cite": "backend/internal/onetimeaccess/service.go:294",
+     "has": "store.SetState("
     },
     {
      "from": "One-time access codes",
@@ -2566,8 +2777,8 @@
      "to": "SMTP server",
      "data": "one-time access email",
      "kind": "trasferisce",
-     "cite": "backend/internal/email/module.go:228",
-     "has": "smtpConnString(dbConfig)"
+     "cite": "backend/internal/email/module.go:208",
+     "has": "emailerService.SendEmail("
     },
     {
      "from": "User",
@@ -2774,6 +2985,14 @@
      "has": "/signup-tokens"
     },
     {
+     "from": "User sign-up",
+     "to": "Signup tokens",
+     "data": "new signup token with its expiry, usage limit and groups",
+     "kind": "scrive",
+     "cite": "backend/internal/usersignup/actor.go:197",
+     "has": "a.client.SetState(ctx, state"
+    },
+    {
      "from": "User",
      "to": "Sign-up screens",
      "data": "name, username, email and optional token",
@@ -2928,8 +3147,8 @@
      "to": "SMTP server",
      "data": "verification email",
      "kind": "trasferisce",
-     "cite": "backend/internal/email/module.go:228",
-     "has": "smtpConnString(dbConfig)"
+     "cite": "backend/internal/email/module.go:208",
+     "has": "emailerService.SendEmail("
     },
     {
      "from": "User",
@@ -3014,7 +3233,8 @@
     "Session management",
     "User sessions",
     "Passkey authentication",
-    "OpenID Connect provider"
+    "OpenID Connect provider",
+    "Audit log"
    ],
    "arrows": [
     {
@@ -3082,6 +3302,14 @@
      "has": "/webauthn/logout"
     },
     {
+     "from": "Passkey authentication",
+     "to": "Session management",
+     "data": "end of the current session",
+     "kind": "chiama",
+     "cite": "backend/internal/webauthn/handler.go:190",
+     "has": "h.service.sessions.Revoke("
+    },
+    {
      "from": "Relying party application",
      "to": "OpenID Connect provider",
      "data": "RP-initiated logout (GET /api/oidc/end-session)",
@@ -3090,12 +3318,36 @@
      "has": "/oidc/end-session"
     },
     {
+     "from": "OpenID Connect provider",
+     "to": "End-session screen",
+     "data": "redirect to the page that asks for confirmation",
+     "kind": "chiama",
+     "cite": "backend/internal/oidc/end_session_handler.go:56",
+     "has": "/end-session?"
+    },
+    {
      "from": "End-session screen",
      "to": "OpenID Connect provider",
      "data": "logout confirmation (POST /api/oidc/end-session/confirm)",
      "kind": "chiama",
      "cite": "frontend/src/routes/end-session/+page.svelte:26",
      "has": "oidcService.confirmEndSession(data.params)"
+    },
+    {
+     "from": "OpenID Connect provider",
+     "to": "Session management",
+     "data": "end of the session named by the request",
+     "kind": "chiama",
+     "cite": "backend/internal/oidc/end_session_handler.go:121",
+     "has": "h.sessions.Revoke("
+    },
+    {
+     "from": "Session management",
+     "to": "Audit log",
+     "data": "sign-out or revocation event",
+     "kind": "chiama",
+     "cite": "backend/internal/session/service.go:200",
+     "has": "s.auditLog.Record("
     }
    ],
    "entries": [
@@ -3134,7 +3386,11 @@
     "OpenID Connect provider",
     "LDAP synchronization",
     "Back-channel logout",
-    "Relying party application"
+    "Relying party application",
+    "Session management",
+    "OAuth2 sessions",
+    "OIDC clients",
+    "Actor runtime"
    ],
    "arrows": [
     {
@@ -3162,12 +3418,44 @@
      "has": "PrepareUserNotifications"
     },
     {
+     "from": "Session management",
+     "to": "Back-channel logout",
+     "data": "sessions the user ended",
+     "kind": "chiama",
+     "cite": "backend/internal/session/service.go:197",
+     "has": "s.endNotifier.SessionsEnded("
+    },
+    {
+     "from": "Back-channel logout",
+     "to": "OAuth2 sessions",
+     "data": "grants of the ended session revoked",
+     "kind": "scrive",
+     "cite": "backend/internal/backchannellogout/service.go:266",
+     "has": "oidc.EndBrowserSession("
+    },
+    {
+     "from": "OIDC clients",
+     "to": "Back-channel logout",
+     "data": "clients with a back-channel logout address",
+     "kind": "legge",
+     "cite": "backend/internal/backchannellogout/service.go:154",
+     "has": "query.Scan(&authorizations)"
+    },
+    {
+     "from": "Back-channel logout",
+     "to": "Actor runtime",
+     "data": "delivery job, retried on failure",
+     "kind": "invia",
+     "cite": "backend/internal/backchannellogout/service.go:326",
+     "has": "s.actors.Dispatch("
+    },
+    {
      "from": "Back-channel logout",
      "to": "Relying party application",
      "data": "signed logout token posted to the client's back-channel logout URL",
      "kind": "trasferisce",
-     "cite": "backend/internal/backchannellogout/service.go:347",
-     "has": "http.MethodPost, t.LogoutURL"
+     "cite": "backend/internal/backchannellogout/service.go:353",
+     "has": "s.httpClient.Do(req)"
     }
    ],
    "entries": [
@@ -3175,6 +3463,11 @@
      "node": "User group management",
      "kind": "cambio di un dato",
      "what": "group membership or client access removed"
+    },
+    {
+     "node": "Session management",
+     "kind": "cambio di un dato",
+     "what": "session revoked or signed out"
     }
    ],
    "effects": [
@@ -3276,10 +3569,10 @@
     {
      "from": "Administrator",
      "to": "User administration screens",
-     "data": "new or edited user",
+     "data": "new user form",
      "kind": "attiva",
-     "cite": "frontend/src/routes/settings/admin/users/user-form.svelte:61",
-     "has": "userService.update(user.id, data)"
+     "cite": "frontend/src/routes/settings/admin/users/user-create-sheet.svelte:79",
+     "has": "userService.create({"
     },
     {
      "from": "User administration screens",
@@ -3376,9 +3669,10 @@
     "OIDC clients",
     "File storage",
     "Application assets",
-    "selfh.st icon library",
+    "jsDelivr (selfh.st icon library)",
     "Protected API management",
-    "Protected APIs"
+    "Protected APIs",
+    "Host of a client logo or an LDAP picture"
    ],
    "arrows": [
     {
@@ -3414,6 +3708,14 @@
      "has": "oidcService.createClientSecret(client.id"
     },
     {
+     "from": "OpenID Connect provider",
+     "to": "OIDC clients",
+     "data": "hash of the new client secret",
+     "kind": "scrive",
+     "cite": "backend/internal/oidc/client_service.go:524",
+     "has": "Select(\"Credentials\")"
+    },
+    {
      "from": "OIDC client administration screens",
      "to": "OpenID Connect provider",
      "data": "client logo upload",
@@ -3430,6 +3732,14 @@
      "has": "s.fileStorage.Save(ctx, imagePath, strippedReader)"
     },
     {
+     "from": "Host of a client logo or an LDAP picture",
+     "to": "OpenID Connect provider",
+     "data": "logo downloaded from the address the administrator gives",
+     "kind": "legge",
+     "cite": "backend/internal/oidc/client_service.go:1083",
+     "has": "client.Do(req)"
+    },
+    {
      "from": "OIDC client administration screens",
      "to": "Application assets",
      "data": "logo preset search",
@@ -3438,7 +3748,7 @@
      "has": "oidcService.searchLogoPresets(query, signal)"
     },
     {
-     "from": "selfh.st icon library",
+     "from": "jsDelivr (selfh.st icon library)",
      "to": "Application assets",
      "data": "icon index.json, cached",
      "kind": "legge",
@@ -3543,6 +3853,14 @@
      "has": "cronjob.WithCron(\"0 0 * * *\")"
     },
     {
+     "from": "API keys",
+     "to": "API key expiry job",
+     "data": "keys about to expire and not notified yet",
+     "kind": "legge",
+     "cite": "backend/internal/apikey/service.go:304",
+     "has": "Find(&keys)"
+    },
+    {
      "from": "API key expiry job",
      "to": "Email delivery",
      "data": "expiring key name and date",
@@ -3555,8 +3873,16 @@
      "to": "SMTP server",
      "data": "API key expiring soon email",
      "kind": "trasferisce",
-     "cite": "backend/internal/email/module.go:228",
-     "has": "smtpConnString(dbConfig)"
+     "cite": "backend/internal/email/module.go:208",
+     "has": "emailerService.SendEmail("
+    },
+    {
+     "from": "API key expiry job",
+     "to": "API keys",
+     "data": "notice marked as sent",
+     "kind": "scrive",
+     "cite": "backend/internal/apikey/service.go:318",
+     "has": "Update(\"expiration_email_sent\", true)"
     }
    ],
    "entries": [
@@ -3581,6 +3907,126 @@
      "node": "SMTP server",
      "kind": "message",
      "what": "expiry notice"
+    }
+   ]
+  },
+  {
+   "name": "Request authentication",
+   "area": "accesso e identità",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Web interface",
+    "Pocket ID server",
+    "Actor runtime",
+    "Session management",
+    "User sessions",
+    "API key management",
+    "API keys",
+    "OpenID Connect provider",
+    "OAuth2 sessions",
+    "User management"
+   ],
+   "arrows": [
+    {
+     "from": "Web interface",
+     "to": "Pocket ID server",
+     "data": "API request with the session cookie",
+     "kind": "chiama",
+     "cite": "frontend/src/lib/services/api-service.ts:13",
+     "has": "axios.create({ baseURL: '/api' })"
+    },
+    {
+     "from": "Pocket ID server",
+     "to": "Actor runtime",
+     "data": "rate limit of the client address",
+     "kind": "chiama",
+     "cite": "backend/internal/middleware/rate_limit.go:103",
+     "has": "svc.Allow("
+    },
+    {
+     "from": "Pocket ID server",
+     "to": "Session management",
+     "data": "session cookie to validate",
+     "kind": "chiama",
+     "cite": "backend/internal/middleware/authenticator.go:84",
+     "has": "a.sessions.Validate("
+    },
+    {
+     "from": "User sessions",
+     "to": "Session management",
+     "data": "session of the cookie",
+     "kind": "legge",
+     "cite": "backend/internal/session/service.go:104",
+     "has": "s.actorService.Peek(ctx, ActorType, userID, methodValidate"
+    },
+    {
+     "from": "Session management",
+     "to": "User sessions",
+     "data": "time of the last activity",
+     "kind": "scrive",
+     "cite": "backend/internal/session/service.go:122",
+     "has": "methodTouch"
+    },
+    {
+     "from": "Pocket ID server",
+     "to": "API key management",
+     "data": "X-API-Key header",
+     "kind": "chiama",
+     "cite": "backend/internal/middleware/authenticator.go:140",
+     "has": "a.apiKeyModule.ValidateApiKey("
+    },
+    {
+     "from": "API key management",
+     "to": "API keys",
+     "data": "time of the last use, with the key and its owner returned",
+     "kind": "scrive",
+     "cite": "backend/internal/apikey/service.go:271",
+     "has": "Updates(&ApiKey{"
+    },
+    {
+     "from": "Pocket ID server",
+     "to": "OpenID Connect provider",
+     "data": "bearer access token issued for the Pocket ID API",
+     "kind": "chiama",
+     "cite": "backend/internal/middleware/authenticator.go:204",
+     "has": "a.verifier.VerifyAccessToken("
+    },
+    {
+     "from": "OAuth2 sessions",
+     "to": "OpenID Connect provider",
+     "data": "session and scopes of the access token",
+     "kind": "legge",
+     "cite": "backend/internal/oidc/store.go:384",
+     "has": "s.getRequesterSession(ctx, sessionKindAccessToken"
+    },
+    {
+     "from": "Pocket ID server",
+     "to": "User management",
+     "data": "account of the session, to refuse a disabled user",
+     "kind": "chiama",
+     "cite": "backend/internal/middleware/authenticator.go:96",
+     "has": "a.users.GetUser(c, userID)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Pocket ID server",
+     "kind": "rotta",
+     "what": "every route that needs a signed-in user, an API key or an access token"
+    }
+   ],
+   "effects": [
+    {
+     "node": "API keys",
+     "kind": "state change",
+     "what": "time of the last use"
+    },
+    {
+     "node": "User sessions",
+     "kind": "state change",
+     "what": "time of the last activity"
     }
    ]
   },
@@ -3689,6 +4135,30 @@
      "kind": "scrive",
      "cite": "backend/internal/api/service.go:126",
      "has": "Create(&api)"
+    },
+    {
+     "from": "Administrator",
+     "to": "API administration screens",
+     "data": "permissions of an API",
+     "kind": "attiva",
+     "cite": "frontend/src/routes/settings/admin/apis/[id]/+page.svelte:76",
+     "has": "apisService.updatePermissions("
+    },
+    {
+     "from": "API administration screens",
+     "to": "Protected API management",
+     "data": "full set of permissions (PUT /api/admin/apis/:id/permissions)",
+     "kind": "chiama",
+     "cite": "backend/internal/api/module.go:151",
+     "has": "/:id/permissions"
+    },
+    {
+     "from": "Protected API management",
+     "to": "Protected APIs",
+     "data": "new permission rows, others changed or removed",
+     "kind": "scrive",
+     "cite": "backend/internal/api/service.go:287",
+     "has": "Create(&newPermission)"
     }
    ],
    "entries": [
@@ -3719,7 +4189,9 @@
     "Application settings",
     "Application assets",
     "File storage",
-    "Email delivery"
+    "Email delivery",
+    "SMTP server",
+    "AWS S3 or compatible object storage"
    ],
    "arrows": [
     {
@@ -3775,8 +4247,24 @@
      "to": "Email delivery",
      "data": "test email to the administrator",
      "kind": "chiama",
-     "cite": "backend/internal/email/module.go:77",
-     "has": "func (m *Module) SendTestEmail("
+     "cite": "backend/internal/appconfig/handler.go:148",
+     "has": "acc.emailSender.SendTestEmail("
+    },
+    {
+     "from": "Email delivery",
+     "to": "SMTP server",
+     "data": "test email",
+     "kind": "trasferisce",
+     "cite": "backend/internal/email/module.go:208",
+     "has": "emailerService.SendEmail("
+    },
+    {
+     "from": "File storage",
+     "to": "AWS S3 or compatible object storage",
+     "data": "uploaded file when FILE_BACKEND is s3",
+     "kind": "trasferisce",
+     "cite": "backend/internal/storage/s3.go:79",
+     "has": "s.client.PutObject("
     }
    ],
    "entries": [
@@ -3809,7 +4297,9 @@
     "User management",
     "Users",
     "User group management",
-    "User groups"
+    "User groups",
+    "Host of a client logo or an LDAP picture",
+    "File storage"
    ],
    "arrows": [
     {
@@ -3817,8 +4307,8 @@
      "to": "LDAP synchronization",
      "data": "hourly alarm",
      "kind": "attiva",
-     "cite": "backend/internal/ldapsync/actor.go:128",
-     "has": "func (a *syncActor) Alarm("
+     "cite": "backend/internal/ldapsync/actor.go:101",
+     "has": "a.client.SetAlarm(ctx, alarmSync"
     },
     {
      "from": "Administrator",
@@ -3883,6 +4373,30 @@
      "kind": "scrive",
      "cite": "backend/internal/users/service.go:372",
      "has": "Create(&user)"
+    },
+    {
+     "from": "Host of a client logo or an LDAP picture",
+     "to": "LDAP synchronization",
+     "data": "profile picture when the LDAP attribute holds an address",
+     "kind": "legge",
+     "cite": "backend/internal/ldapsync/service.go:820",
+     "has": "s.httpClient.Do(req)"
+    },
+    {
+     "from": "LDAP synchronization",
+     "to": "User management",
+     "data": "profile picture of the user",
+     "kind": "chiama",
+     "cite": "backend/internal/ldapsync/service.go:848",
+     "has": "s.users.UpdateProfilePicture("
+    },
+    {
+     "from": "User management",
+     "to": "File storage",
+     "data": "resized profile picture",
+     "kind": "scrive",
+     "cite": "backend/internal/users/service.go:224",
+     "has": "s.fileStorage.Save(ctx, profilePicturePath"
     }
    ],
    "entries": [
@@ -3918,7 +4432,11 @@
     "SCIM provisioning",
     "SCIM service providers",
     "OIDC clients",
-    "SCIM service provider"
+    "SCIM service provider",
+    "User management",
+    "User group management",
+    "Users",
+    "User groups"
    ],
    "arrows": [
     {
@@ -3962,6 +4480,30 @@
      "has": "Interval: recurringSyncInterval"
     },
     {
+     "from": "User management",
+     "to": "SCIM provisioning",
+     "data": "change of a user",
+     "kind": "chiama",
+     "cite": "backend/internal/users/service.go:576",
+     "has": "s.scimSyncScheduler.ScheduleSync(ctx)"
+    },
+    {
+     "from": "User group management",
+     "to": "SCIM provisioning",
+     "data": "change of a group or of its members",
+     "kind": "chiama",
+     "cite": "backend/internal/usergroups/service.go:322",
+     "has": "s.scimSyncScheduler.ScheduleSync(ctx)"
+    },
+    {
+     "from": "SCIM provisioning",
+     "to": "Actor runtime",
+     "data": "sync scheduled five minutes after the last change",
+     "kind": "chiama",
+     "cite": "backend/internal/scimsync/actor.go:149",
+     "has": "a.client.SetAlarm(ctx, alarmScheduledSync"
+    },
+    {
      "from": "OIDC clients",
      "to": "SCIM provisioning",
      "data": "client with its allowed user groups",
@@ -3970,12 +4512,36 @@
      "has": "Preload(\"OidcClient.AllowedUserGroups\")"
     },
     {
+     "from": "Users",
+     "to": "SCIM provisioning",
+     "data": "users allowed to use the client",
+     "kind": "legge",
+     "cite": "backend/internal/scimsync/service.go:703",
+     "has": "query.Find(&users)"
+    },
+    {
+     "from": "User groups",
+     "to": "SCIM provisioning",
+     "data": "groups of the client and their members",
+     "kind": "legge",
+     "cite": "backend/internal/scimsync/service.go:681",
+     "has": "query.Find(&groups)"
+    },
+    {
      "from": "SCIM provisioning",
      "to": "SCIM service provider",
      "data": "users and groups listed, created, updated or deleted",
      "kind": "trasferisce",
-     "cite": "backend/internal/scimsync/service.go:293",
-     "has": "s.syncUsers("
+     "cite": "backend/internal/scimsync/service.go:897",
+     "has": "client.Do(req)"
+    },
+    {
+     "from": "SCIM provisioning",
+     "to": "SCIM service providers",
+     "data": "time of the last sync",
+     "kind": "scrive",
+     "cite": "backend/internal/scimsync/service.go:324",
+     "has": "Update(\"last_synced_at\""
     }
    ],
    "entries": [
@@ -3988,6 +4554,16 @@
      "node": "OIDC client administration screens",
      "kind": "controllo dell'interfaccia",
      "what": "SCIM section of a client"
+    },
+    {
+     "node": "User management",
+     "kind": "cambio di un dato",
+     "what": "a user changed"
+    },
+    {
+     "node": "User group management",
+     "kind": "cambio di un dato",
+     "what": "a group or its members changed"
     }
    ],
    "effects": [
@@ -4070,8 +4646,8 @@
      "to": "SMTP server",
      "data": "new sign-in email",
      "kind": "trasferisce",
-     "cite": "backend/internal/email/module.go:228",
-     "has": "smtpConnString(dbConfig)"
+     "cite": "backend/internal/email/module.go:208",
+     "has": "emailerService.SendEmail("
     },
     {
      "from": "User",
@@ -4218,7 +4794,9 @@
     "Embedded resources",
     "Actor runtime",
     "Actor state store",
-    "Standalone Francis runtime"
+    "Standalone Francis runtime",
+    "SQLite",
+    "Postgres"
    ],
    "arrows": [
     {
@@ -4236,6 +4814,30 @@
      "kind": "chiama",
      "cite": "backend/internal/bootstrap/bootstrap.go:57",
      "has": "NewDatabase(ctx)"
+    },
+    {
+     "from": "Database",
+     "to": "SQLite",
+     "data": "database file pocket-id.db opened, the default when DB_CONNECTION_STRING is not a Postgres address",
+     "kind": "usa",
+     "cite": "backend/internal/bootstrap/db_bootstrap.go:117",
+     "has": "sqliteinstrument.Open("
+    },
+    {
+     "from": "Database",
+     "to": "Postgres",
+     "data": "connection pool when DB_CONNECTION_STRING is a Postgres address",
+     "kind": "usa",
+     "cite": "backend/internal/bootstrap/db_bootstrap.go:137",
+     "has": "pgxpool.NewWithConfig("
+    },
+    {
+     "from": "Pocket ID server",
+     "to": "Database",
+     "data": "schema migrations of this version",
+     "kind": "scrive",
+     "cite": "backend/internal/bootstrap/db_bootstrap.go:78",
+     "has": "utils.MigrateDatabase("
     },
     {
      "from": "Embedded resources",
@@ -4276,6 +4878,14 @@
      "kind": "chiama",
      "cite": "backend/internal/bootstrap/actors_bootstrap.go:54",
      "has": "Connecting to a standalone Francis runtime"
+    },
+    {
+     "from": "Pocket ID server",
+     "to": "Pocket ID server",
+     "data": "TLS certificate loaded again when its files change",
+     "kind": "trasforma",
+     "cite": "backend/internal/bootstrap/router_bootstrap.go:449",
+     "has": "certProvider.StartWatching("
     }
    ],
    "entries": [
@@ -4451,6 +5061,14 @@
     },
     {
      "from": "OIDC cleanup job",
+     "to": "OAuth2 sessions",
+     "data": "expired identifiers of client assertions removed",
+     "kind": "scrive",
+     "cite": "backend/internal/oidc/cleanup.go:27",
+     "has": "Delete(&clientAssertionJTI{}, \"expires_at < ?\""
+    },
+    {
+     "from": "OIDC cleanup job",
      "to": "Authorization interactions",
      "data": "old interactions deleted",
      "kind": "scrive",
@@ -4494,8 +5112,16 @@
      "to": "WebAuthn challenges",
      "data": "expired challenges and re-authentication tokens deleted",
      "kind": "scrive",
-     "cite": "backend/internal/webauthn/cleanup_job.go:62",
-     "has": "clearWebauthnSessions"
+     "cite": "backend/internal/webauthn/cleanup.go:17",
+     "has": "Delete(&WebauthnSession{}, \"expires_at < ?\""
+    },
+    {
+     "from": "WebAuthn cleanup job",
+     "to": "WebAuthn challenges",
+     "data": "expired re-authentication tokens removed",
+     "kind": "scrive",
+     "cite": "backend/internal/webauthn/cleanup.go:26",
+     "has": "Delete(&ReauthenticationToken{}"
     },
     {
      "from": "Actor runtime",
@@ -4546,7 +5172,7 @@
    ]
   },
   {
-   "name": "Release check and usage heartbeat",
+   "name": "Release check",
    "area": "esercizio",
    "types": [
     "operativo"
@@ -4554,11 +5180,8 @@
    "nodes": [
     "Administrator",
     "Version check",
-    "GitHub",
     "Key-value records",
-    "Actor runtime",
-    "Analytics heartbeat job",
-    "Pocket ID analytics service"
+    "GitHub"
    ],
    "arrows": [
     {
@@ -4568,6 +5191,14 @@
      "kind": "chiama",
      "cite": "backend/internal/environment/module.go:38",
      "has": "/version/latest"
+    },
+    {
+     "from": "Key-value records",
+     "to": "Version check",
+     "data": "release found by an earlier check",
+     "kind": "legge",
+     "cite": "backend/internal/environment/service.go:70",
+     "has": "Where(\"key = ?\", latestVersionKey)"
     },
     {
      "from": "GitHub",
@@ -4586,6 +5217,42 @@
      "has": "Create(&model.KV{Key: latestVersionKey"
     },
     {
+     "from": "Version check",
+     "to": "Administrator",
+     "data": "latest version shown next to the running one",
+     "kind": "trasferisce",
+     "cite": "backend/internal/environment/service.go:107",
+     "has": "return version.(string), err"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Version check",
+     "kind": "rotta",
+     "what": "GET /api/version/latest"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Key-value records",
+     "kind": "state change",
+     "what": "latest release stored for all replicas, fresh for 15 minutes"
+    }
+   ]
+  },
+  {
+   "name": "Usage heartbeat",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Actor runtime",
+    "Analytics heartbeat job",
+    "Pocket ID analytics service"
+   ],
+   "arrows": [
+    {
      "from": "Actor runtime",
      "to": "Analytics heartbeat job",
      "data": "daily trigger",
@@ -4603,11 +5270,6 @@
     }
    ],
    "entries": [
-    {
-     "node": "Version check",
-     "kind": "rotta",
-     "what": "GET /api/version/latest"
-    },
     {
      "node": "Analytics heartbeat job",
      "kind": "orario",
@@ -4731,9 +5393,19 @@
     "Web interface",
     "UI component library",
     "End-to-end tests",
-    "Helm chart"
+    "Helm chart",
+    "CI and release workflows",
+    "Depot.dev"
    ],
    "arrows": [
+    {
+     "from": "CI and release workflows",
+     "to": "Github Actions",
+     "data": "push and pull request on main or a version branch",
+     "kind": "attiva",
+     "cite": ".github/workflows/ci.yml:6",
+     "has": "pull_request:"
+    },
     {
      "from": "Github Actions",
      "to": "Pocket ID server",
@@ -4781,6 +5453,22 @@
      "kind": "chiama",
      "cite": ".github/workflows/ci.yml:261",
      "has": "helm lint charts/pocket-id --strict"
+    },
+    {
+     "from": "End-to-end tests",
+     "to": "Helm chart",
+     "data": "chart installed in a kind cluster",
+     "kind": "usa",
+     "cite": "packages/tests/setup/kubernetes/up.sh:27",
+     "has": "helm upgrade --install"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Depot.dev",
+     "data": "runners of the test jobs",
+     "kind": "usa",
+     "cite": ".github/workflows/ci.yml:535",
+     "has": "depot-ubuntu-24.04-32"
     }
    ],
    "entries": [
@@ -4811,7 +5499,14 @@
     "Container images",
     "Web interface",
     "Docker Hub",
-    "GitHub Container Registry"
+    "GitHub Container Registry",
+    "GitHub",
+    "Apple notary service",
+    "Discord",
+    "npm",
+    "UI component library",
+    "Helm chart",
+    "Depot.dev"
    ],
    "arrows": [
     {
@@ -4829,6 +5524,14 @@
      "kind": "chiama",
      "cite": ".github/workflows/release.yml:30",
      "has": "./.github/workflows/crowdin-download.yml"
+    },
+    {
+     "from": "Github Actions",
+     "to": "GitHub",
+     "data": "draft release of the tag, published at the end",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/release.yml:213",
+     "has": "gh release create"
     },
     {
      "from": "Github Actions",
@@ -4861,6 +5564,62 @@
      "kind": "trasferisce",
      "cite": ".goreleaser.yaml:124",
      "has": "ghcr.io/"
+    },
+    {
+     "from": "Container images",
+     "to": "Apple notary service",
+     "data": "signed macOS binaries",
+     "kind": "trasferisce",
+     "cite": ".goreleaser.yaml:240",
+     "has": "notarize:"
+    },
+    {
+     "from": "Container images",
+     "to": "Discord",
+     "data": "announcement of the release",
+     "kind": "trasferisce",
+     "cite": ".goreleaser.yaml:251",
+     "has": "discord:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "npm",
+     "data": "package @pocket-id/ui when its version changed",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/release.yml:335",
+     "has": "npm publish"
+    },
+    {
+     "from": "Github Actions",
+     "to": "UI component library",
+     "data": "package archive of the library",
+     "kind": "chiama",
+     "cite": ".github/workflows/release.yml:332",
+     "has": "vp pm pack"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Helm chart",
+     "data": "chart packaged with the release version",
+     "kind": "chiama",
+     "cite": ".github/workflows/release.yml:358",
+     "has": "helm package charts/pocket-id"
+    },
+    {
+     "from": "Helm chart",
+     "to": "GitHub Container Registry",
+     "data": "chart as an OCI artifact",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/release.yml:360",
+     "has": "helm push"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Depot.dev",
+     "data": "runners of the release jobs",
+     "kind": "usa",
+     "cite": ".github/workflows/release.yml:38",
+     "has": "depot-ubuntu-latest"
     }
    ],
    "entries": [
@@ -4875,6 +5634,26 @@
      "node": "Docker Hub",
      "kind": "state change",
      "what": "new image tags"
+    },
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "release published with its binaries"
+    },
+    {
+     "node": "npm",
+     "kind": "state change",
+     "what": "new version of @pocket-id/ui"
+    },
+    {
+     "node": "GitHub Container Registry",
+     "kind": "state change",
+     "what": "new image tags and chart version"
+    },
+    {
+     "node": "Discord",
+     "kind": "message",
+     "what": "release announcement"
     }
    ]
   },
@@ -4922,14 +5701,14 @@
      "what": "Mondays at 03:00 UTC"
     },
     {
-      "node": "Github Actions",
-      "kind": "evento del repository",
-      "what": "A push to main changes either English message file or crowdin.yml."
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "A push to main changes either English message file or crowdin.yml."
     },
     {
-      "node": "Github Actions",
-      "kind": "comando",
-      "what": "Upload or download translations by manual dispatch, or call the download workflow from another workflow."
+     "node": "Github Actions",
+     "kind": "comando",
+     "what": "Upload or download translations by manual dispatch, or call the download workflow from another workflow."
     }
    ],
    "effects": [
@@ -4937,6 +5716,1697 @@
      "node": "Translations",
      "kind": "state change",
      "what": "updated locale files"
+    }
+   ]
+  },
+  {
+   "name": "Identity confirmation before a sensitive change",
+   "area": "accesso e identità",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "Web interface",
+    "Passkey authentication",
+    "WebAuthn challenges",
+    "Passkey credentials",
+    "Session management",
+    "User sessions"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "Web interface",
+     "data": "confirmation asked again",
+     "kind": "attiva",
+     "cite": "frontend/src/lib/components/sudo-dialog.svelte:74",
+     "has": "onclick={confirm}"
+    },
+    {
+     "from": "Web interface",
+     "to": "Passkey authentication",
+     "data": "signed assertion",
+     "kind": "chiama",
+     "cite": "backend/internal/webauthn/module.go:115",
+     "has": "/webauthn/reauthenticate"
+    },
+    {
+     "from": "WebAuthn challenges",
+     "to": "Passkey authentication",
+     "data": "challenge, consumed once",
+     "kind": "legge",
+     "cite": "backend/internal/webauthn/service.go:581",
+     "has": "Delete(&storedSession, \"id = ? AND expires_at > ?\""
+    },
+    {
+     "from": "Passkey credentials",
+     "to": "Passkey authentication",
+     "data": "public keys of the user",
+     "kind": "legge",
+     "cite": "backend/internal/webauthn/service.go:665",
+     "has": "Find(&user.credentials"
+    },
+    {
+     "from": "Passkey authentication",
+     "to": "WebAuthn challenges",
+     "data": "re-authentication token valid for three minutes",
+     "kind": "scrive",
+     "cite": "backend/internal/webauthn/service.go:736",
+     "has": "Create(&reauthToken)"
+    },
+    {
+     "from": "Passkey authentication",
+     "to": "Session management",
+     "data": "start of sudo mode",
+     "kind": "chiama",
+     "cite": "backend/internal/webauthn/service.go:638",
+     "has": "s.sessions.StartSudo("
+    },
+    {
+     "from": "Session management",
+     "to": "User sessions",
+     "data": "sudo mode of the session",
+     "kind": "scrive",
+     "cite": "backend/internal/session/service.go:262",
+     "has": "methodSudo"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Web interface",
+     "kind": "controllo dell'interfaccia",
+     "what": "confirm button of the dialog shown when a request answers sudo_required"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User sessions",
+     "kind": "state change",
+     "what": "the session enters sudo mode"
+    }
+   ]
+  },
+  {
+   "name": "Session binding to the browser",
+   "area": "accesso e identità",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Session management",
+    "Browser",
+    "User sessions"
+   ],
+   "arrows": [
+    {
+     "from": "Session management",
+     "to": "Browser",
+     "data": "invitation to bind the session, ignored by browsers without DBSC",
+     "kind": "trasferisce",
+     "cite": "backend/internal/session/binding.go:43",
+     "has": "Secure-Session-Registration"
+    },
+    {
+     "from": "Browser",
+     "to": "Session management",
+     "data": "public key of the browser with its proof",
+     "kind": "chiama",
+     "cite": "backend/internal/session/module.go:84",
+     "has": "/sessions/current/binding"
+    },
+    {
+     "from": "Session management",
+     "to": "User sessions",
+     "data": "key bound to the session",
+     "kind": "scrive",
+     "cite": "backend/internal/session/service.go:286",
+     "has": "methodBind"
+    },
+    {
+     "from": "Browser",
+     "to": "Session management",
+     "data": "proof over the current challenge",
+     "kind": "chiama",
+     "cite": "backend/internal/session/module.go:85",
+     "has": "/sessions/binding/refresh"
+    },
+    {
+     "from": "User sessions",
+     "to": "Session management",
+     "data": "key and challenge of the session",
+     "kind": "legge",
+     "cite": "backend/internal/session/binding.go:137",
+     "has": "h.service.find("
+    },
+    {
+     "from": "Session management",
+     "to": "User sessions",
+     "data": "next challenge",
+     "kind": "scrive",
+     "cite": "backend/internal/session/service.go:310",
+     "has": "methodRefreshBinding"
+    },
+    {
+     "from": "Session management",
+     "to": "Browser",
+     "data": "renewed binding cookie",
+     "kind": "trasferisce",
+     "cite": "backend/internal/session/binding.go:176",
+     "has": "cookie.AddSessionBindingCookie("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Session management",
+     "kind": "rotta",
+     "what": "POST /api/sessions/current/binding and POST /api/sessions/binding/refresh"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User sessions",
+     "kind": "state change",
+     "what": "device key and current challenge of the session"
+    },
+    {
+     "node": "Browser",
+     "kind": "state change",
+     "what": "short-lived binding cookie"
+    }
+   ]
+  },
+  {
+   "name": "Session expiry",
+   "area": "accesso e identità",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Session management",
+    "Actor runtime",
+    "User sessions",
+    "Back-channel logout",
+    "OAuth2 sessions"
+   ],
+   "arrows": [
+    {
+     "from": "Session management",
+     "to": "Actor runtime",
+     "data": "alarm at the expiry of the session",
+     "kind": "invia",
+     "cite": "backend/internal/session/actor.go:268",
+     "has": "a.client.SetAlarm(ctx, session.ID"
+    },
+    {
+     "from": "Actor runtime",
+     "to": "Session management",
+     "data": "alarm of the session",
+     "kind": "attiva",
+     "cite": "backend/internal/session/actor.go:238",
+     "has": "Alarm(ctx context.Context, sessionID string"
+    },
+    {
+     "from": "Session management",
+     "to": "User sessions",
+     "data": "session removed",
+     "kind": "scrive",
+     "cite": "backend/internal/session/actor.go:250",
+     "has": "delete(state.Sessions, sessionID)"
+    },
+    {
+     "from": "Session management",
+     "to": "Back-channel logout",
+     "data": "expired sessions",
+     "kind": "chiama",
+     "cite": "backend/internal/session/actor.go:258",
+     "has": "a.endNotifier.SessionsExpired("
+    },
+    {
+     "from": "Back-channel logout",
+     "to": "OAuth2 sessions",
+     "data": "grants of the session, revoked without telling the clients",
+     "kind": "scrive",
+     "cite": "backend/internal/backchannellogout/service.go:300",
+     "has": "oidc.EndBrowserSession("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Actor runtime",
+     "kind": "orario",
+     "what": "alarm set at the end of each session"
+    }
+   ],
+   "effects": [
+    {
+     "node": "User sessions",
+     "kind": "state change",
+     "what": "expired session removed"
+    },
+    {
+     "node": "OAuth2 sessions",
+     "kind": "state change",
+     "what": "grants of the session revoked"
+    }
+   ]
+  },
+  {
+   "name": "My apps and authorization revocation",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "User",
+    "My apps screen",
+    "OpenID Connect provider",
+    "OIDC clients",
+    "OAuth2 sessions",
+    "Back-channel logout"
+   ],
+   "arrows": [
+    {
+     "from": "User",
+     "to": "My apps screen",
+     "data": "revocation of an app",
+     "kind": "attiva",
+     "cite": "frontend/src/routes/settings/apps/+page.svelte:253",
+     "has": "oidcService.revokeOwnAuthorizedClient("
+    },
+    {
+     "from": "My apps screen",
+     "to": "OpenID Connect provider",
+     "data": "apps the user can open",
+     "kind": "chiama",
+     "cite": "backend/internal/oidc/module.go:417",
+     "has": "/oidc/users/me/clients"
+    },
+    {
+     "from": "My apps screen",
+     "to": "OpenID Connect provider",
+     "data": "apps the user authorized",
+     "kind": "chiama",
+     "cite": "backend/internal/oidc/module.go:392",
+     "has": "/oidc/users/me/authorized-clients"
+    },
+    {
+     "from": "OIDC clients",
+     "to": "OpenID Connect provider",
+     "data": "authorizations of the user",
+     "kind": "legge",
+     "cite": "backend/internal/oidc/client_service.go:854",
+     "has": "utils.PaginateFilterAndSort("
+    },
+    {
+     "from": "My apps screen",
+     "to": "OpenID Connect provider",
+     "data": "authorization to revoke",
+     "kind": "chiama",
+     "cite": "backend/internal/oidc/module.go:410",
+     "has": "/oidc/users/me/authorized-clients/:clientId"
+    },
+    {
+     "from": "OpenID Connect provider",
+     "to": "OIDC clients",
+     "data": "authorization deleted",
+     "kind": "scrive",
+     "cite": "backend/internal/oidc/client_service.go:888",
+     "has": "Delete(&authorizedClient)"
+    },
+    {
+     "from": "OpenID Connect provider",
+     "to": "OAuth2 sessions",
+     "data": "tokens of the app revoked",
+     "kind": "scrive",
+     "cite": "backend/internal/oidc/client_service.go:893",
+     "has": "RevokeUserClientSessions("
+    },
+    {
+     "from": "OpenID Connect provider",
+     "to": "Back-channel logout",
+     "data": "logout notice for the client",
+     "kind": "chiama",
+     "cite": "backend/internal/oidc/client_service.go:881",
+     "has": "PrepareAuthorizationNotification"
+    }
+   ],
+   "entries": [
+    {
+     "node": "My apps screen",
+     "kind": "controllo dell'interfaccia",
+     "what": "app list, search and revoke command"
+    }
+   ],
+   "effects": [
+    {
+     "node": "My apps screen",
+     "kind": "shown value",
+     "what": "apps the user can open"
+    },
+    {
+     "node": "OIDC clients",
+     "kind": "state change",
+     "what": "authorization removed"
+    }
+   ]
+  },
+  {
+   "name": "Discovery and key publication",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Relying party application",
+    "OpenID Connect provider",
+    "Claim mapping policies and scopes"
+   ],
+   "arrows": [
+    {
+     "from": "Relying party application",
+     "to": "OpenID Connect provider",
+     "data": "request of the server metadata",
+     "kind": "chiama",
+     "cite": "backend/internal/oidc/module.go:233",
+     "has": "/.well-known/openid-configuration"
+    },
+    {
+     "from": "Claim mapping policies and scopes",
+     "to": "OpenID Connect provider",
+     "data": "custom scopes listed as supported",
+     "kind": "legge",
+     "cite": "backend/internal/oidc/discovery_handler.go:61",
+     "has": "claimmappingpolicy.CustomScopesByKey("
+    },
+    {
+     "from": "OpenID Connect provider",
+     "to": "Relying party application",
+     "data": "endpoints and capabilities",
+     "kind": "trasferisce",
+     "cite": "backend/internal/oidc/discovery_handler.go:48",
+     "has": "application/json; charset=utf-8"
+    },
+    {
+     "from": "OpenID Connect provider",
+     "to": "Relying party application",
+     "data": "public signing keys",
+     "kind": "trasferisce",
+     "cite": "backend/internal/oidc/discovery_handler.go:31",
+     "has": "h.keys.PublicJWKS()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "OpenID Connect provider",
+     "kind": "rotta",
+     "what": "GET /.well-known/openid-configuration, /.well-known/oauth-authorization-server and /.well-known/jwks.json"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Relying party application",
+     "kind": "shown value",
+     "what": "server metadata and public keys"
+    }
+   ]
+  },
+  {
+   "name": "Pushed authorization request",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Relying party application",
+    "OpenID Connect provider",
+    "OAuth2 sessions"
+   ],
+   "arrows": [
+    {
+     "from": "Relying party application",
+     "to": "OpenID Connect provider",
+     "data": "authorization parameters",
+     "kind": "chiama",
+     "cite": "backend/internal/oidc/module.go:250",
+     "has": "/oidc/par"
+    },
+    {
+     "from": "OpenID Connect provider",
+     "to": "OAuth2 sessions",
+     "data": "pushed request",
+     "kind": "scrive",
+     "cite": "backend/internal/oidc/store.go:748",
+     "has": "sessionKindPAR"
+    },
+    {
+     "from": "OpenID Connect provider",
+     "to": "Relying party application",
+     "data": "request_uri",
+     "kind": "trasferisce",
+     "cite": "backend/internal/oidc/par_handler.go:37",
+     "has": "h.provider.WritePushedAuthorizeResponse("
+    },
+    {
+     "from": "OAuth2 sessions",
+     "to": "OpenID Connect provider",
+     "data": "pushed request, used once by /authorize",
+     "kind": "legge",
+     "cite": "backend/internal/oidc/store.go:752",
+     "has": "s.getSession(ctx, sessionKindPAR"
+    }
+   ],
+   "entries": [
+    {
+     "node": "OpenID Connect provider",
+     "kind": "rotta",
+     "what": "POST /api/oidc/par"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Relying party application",
+     "kind": "shown value",
+     "what": "request_uri to use on /authorize"
+    }
+   ]
+  },
+  {
+   "name": "Token introspection",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Relying party application",
+    "OpenID Connect provider",
+    "OAuth2 sessions",
+    "Users"
+   ],
+   "arrows": [
+    {
+     "from": "Relying party application",
+     "to": "OpenID Connect provider",
+     "data": "access to check",
+     "kind": "chiama",
+     "cite": "backend/internal/oidc/module.go:262",
+     "has": "/oidc/introspect"
+    },
+    {
+     "from": "OAuth2 sessions",
+     "to": "OpenID Connect provider",
+     "data": "session behind it",
+     "kind": "legge",
+     "cite": "backend/internal/oidc/store.go:1003",
+     "has": "First(&session)"
+    },
+    {
+     "from": "Users",
+     "to": "OpenID Connect provider",
+     "data": "user behind it, still enabled and allowed",
+     "kind": "legge",
+     "cite": "backend/internal/oidc/introspection_handler.go:110",
+     "has": "h.claimsService.loadGrantClaimsSource("
+    },
+    {
+     "from": "OpenID Connect provider",
+     "to": "Relying party application",
+     "data": "introspection response",
+     "kind": "trasferisce",
+     "cite": "backend/internal/oidc/introspection_handler.go:123",
+     "has": "h.provider.WriteIntrospectionResponse("
+    }
+   ],
+   "entries": [
+    {
+     "node": "OpenID Connect provider",
+     "kind": "rotta",
+     "what": "POST /api/oidc/introspect"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Relying party application",
+     "kind": "shown value",
+     "what": "whether the presented access is still active"
+    }
+   ]
+  },
+  {
+   "name": "Client authentication with a federated identity",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Relying party application",
+    "OpenID Connect provider",
+    "OIDC clients",
+    "Federated client identity issuer",
+    "OAuth2 sessions"
+   ],
+   "arrows": [
+    {
+     "from": "Relying party application",
+     "to": "OpenID Connect provider",
+     "data": "signed assertion instead of a secret",
+     "kind": "chiama",
+     "cite": "backend/internal/oidc/federated_client_auth.go:99",
+     "has": "authenticator.authenticateForm("
+    },
+    {
+     "from": "OIDC clients",
+     "to": "OpenID Connect provider",
+     "data": "federated identities of the client",
+     "kind": "legge",
+     "cite": "backend/internal/oidc/federated_client_auth.go:173",
+     "has": "a.clients.GetClient("
+    },
+    {
+     "from": "Federated client identity issuer",
+     "to": "OpenID Connect provider",
+     "data": "JWKS of the issuer, cached",
+     "kind": "legge",
+     "cite": "backend/internal/oidc/federated_client_auth.go:277",
+     "has": "a.jwksCache.Register("
+    },
+    {
+     "from": "OpenID Connect provider",
+     "to": "OAuth2 sessions",
+     "data": "identifier of the assertion, against replay",
+     "kind": "scrive",
+     "cite": "backend/internal/oidc/federated_client_auth.go:237",
+     "has": "a.clients.SetClientAssertionJWT("
+    }
+   ],
+   "entries": [
+    {
+     "node": "OpenID Connect provider",
+     "kind": "rotta",
+     "what": "client_assertion parameter of the protocol endpoints"
+    }
+   ],
+   "effects": [
+    {
+     "node": "OAuth2 sessions",
+     "kind": "state change",
+     "what": "identifier of the assertion kept until it expires"
+    }
+   ]
+  },
+  {
+   "name": "Client resolution from a metadata document",
+   "area": "integrazioni esterne",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Relying party application",
+    "OpenID Connect provider",
+    "OIDC clients",
+    "OAuth2 sessions"
+   ],
+   "arrows": [
+    {
+     "from": "Relying party application",
+     "to": "OpenID Connect provider",
+     "data": "client_id that is a URL",
+     "kind": "attiva",
+     "cite": "backend/internal/oidc/module.go:224",
+     "has": "authorize.GET(\"/authorize\""
+    },
+    {
+     "from": "Relying party application",
+     "to": "OpenID Connect provider",
+     "data": "client metadata document",
+     "kind": "legge",
+     "cite": "backend/internal/oidc/cimd.go:85",
+     "has": "r.resolver.ResolveClient("
+    },
+    {
+     "from": "OpenID Connect provider",
+     "to": "OIDC clients",
+     "data": "client of the document",
+     "kind": "scrive",
+     "cite": "backend/internal/oidc/store.go:300",
+     "has": "Create(client)"
+    },
+    {
+     "from": "OpenID Connect provider",
+     "to": "OAuth2 sessions",
+     "data": "grants revoked when the document names another client",
+     "kind": "scrive",
+     "cite": "backend/internal/oidc/cimd.go:99",
+     "has": "r.store.revokeClientGrants("
+    }
+   ],
+   "entries": [
+    {
+     "node": "OpenID Connect provider",
+     "kind": "rotta",
+     "what": "GET or POST /authorize with a client_id that is a URL"
+    }
+   ],
+   "effects": [
+    {
+     "node": "OIDC clients",
+     "kind": "state change",
+     "what": "client created or refreshed from its document"
+    }
+   ]
+  },
+  {
+   "name": "Custom scope administration",
+   "area": "amministrazione",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Administrator",
+    "Claim mapping screens",
+    "Claim mapping and custom claims",
+    "Claim mapping policies and scopes"
+   ],
+   "arrows": [
+    {
+     "from": "Administrator",
+     "to": "Claim mapping screens",
+     "data": "name and key of the scope",
+     "kind": "attiva",
+     "cite": "frontend/src/routes/settings/admin/claim-mappings/custom-scope-sheet.svelte:69",
+     "has": "policyService.createCustomScope("
+    },
+    {
+     "from": "Claim mapping screens",
+     "to": "Claim mapping and custom claims",
+     "data": "custom scope",
+     "kind": "chiama",
+     "cite": "backend/internal/claimmappingpolicy/module.go:110",
+     "has": "m.handler.createCustomScope"
+    },
+    {
+     "from": "Claim mapping and custom claims",
+     "to": "Claim mapping policies and scopes",
+     "data": "custom scope",
+     "kind": "scrive",
+     "cite": "backend/internal/claimmappingpolicy/custom_scope.go:91",
+     "has": "db.Create(&scope)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Claim mapping screens",
+     "kind": "controllo dell'interfaccia",
+     "what": "custom scope form"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Claim mapping policies and scopes",
+     "kind": "state change",
+     "what": "scope stored"
+    }
+   ]
+  },
+  {
+   "name": "Web interface delivery",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Web interface",
+    "Pocket ID server",
+    "Browser",
+    "Application configuration"
+   ],
+   "arrows": [
+    {
+     "from": "Web interface",
+     "to": "Pocket ID server",
+     "data": "static build compiled into the binary",
+     "kind": "legge",
+     "cite": "backend/frontend/frontend_included.go:25",
+     "has": "//go:embed all:dist/*"
+    },
+    {
+     "from": "Browser",
+     "to": "Pocket ID server",
+     "data": "page address",
+     "kind": "chiama",
+     "cite": "backend/frontend/frontend_included.go:131",
+     "has": "router.NoRoute(handler)"
+    },
+    {
+     "from": "Pocket ID server",
+     "to": "Browser",
+     "data": "index page with its nonce",
+     "kind": "trasferisce",
+     "cite": "backend/frontend/frontend_included.go:119",
+     "has": "writeIndexFn(c.Writer, nonce)"
+    },
+    {
+     "from": "Web interface",
+     "to": "Application configuration",
+     "data": "public settings of the instance",
+     "kind": "chiama",
+     "cite": "frontend/src/routes/+layout.ts:22",
+     "has": "appConfigService.list()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Pocket ID server",
+     "kind": "rotta",
+     "what": "every path no other route answers"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "shown value",
+     "what": "the single-page app"
+    }
+   ]
+  },
+  {
+   "name": "Image and profile picture delivery",
+   "area": "dati dell'utente",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Browser",
+    "Application assets",
+    "File storage",
+    "User management",
+    "Cache folder"
+   ],
+   "arrows": [
+    {
+     "from": "Browser",
+     "to": "Application assets",
+     "data": "image or font of the instance",
+     "kind": "chiama",
+     "cite": "backend/internal/appassets/module.go:62",
+     "has": "/application-assets/background"
+    },
+    {
+     "from": "File storage",
+     "to": "Application assets",
+     "data": "stored asset",
+     "kind": "legge",
+     "cite": "backend/internal/appassets/service.go:45",
+     "has": "s.storage.Open("
+    },
+    {
+     "from": "Browser",
+     "to": "User management",
+     "data": "picture of a user",
+     "kind": "chiama",
+     "cite": "backend/internal/users/module.go:167",
+     "has": "/users/:id/profile-picture.png"
+    },
+    {
+     "from": "File storage",
+     "to": "User management",
+     "data": "picture uploaded by the user",
+     "kind": "legge",
+     "cite": "backend/internal/users/service.go:125",
+     "has": "s.fileStorage.Open("
+    },
+    {
+     "from": "Cache folder",
+     "to": "User management",
+     "data": "default picture made earlier",
+     "kind": "legge",
+     "cite": "backend/internal/users/service.go:144",
+     "has": "s.cacheStorage.Open("
+    },
+    {
+     "from": "User management",
+     "to": "Cache folder",
+     "data": "default picture",
+     "kind": "scrive",
+     "cite": "backend/internal/users/service.go:163",
+     "has": "s.cacheStorage.Save("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Application assets",
+     "kind": "rotta",
+     "what": "GET /api/application-assets/*"
+    },
+    {
+     "node": "User management",
+     "kind": "rotta",
+     "what": "GET /api/users/:id/profile-picture.png"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Browser",
+     "kind": "shown value",
+     "what": "logo, background, font or profile picture"
+    },
+    {
+     "node": "Cache folder",
+     "kind": "state change",
+     "what": "default picture made from the initials"
+    }
+   ]
+  },
+  {
+   "name": "Upgrade of a database of an earlier major version",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "dati"
+   ],
+   "nodes": [
+    "Database",
+    "Pocket ID server",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "Database",
+     "to": "Pocket ID server",
+     "data": "version table left by an earlier major version",
+     "kind": "legge",
+     "cite": "backend/internal/bootstrap/upgrade_tool_bootstrap.go:56",
+     "has": "utils.TableExists("
+    },
+    {
+     "from": "GitHub",
+     "to": "Pocket ID server",
+     "data": "upgrade tool, unless a copy is next to the binary",
+     "kind": "legge",
+     "cite": "backend/internal/bootstrap/upgrade_tool_bootstrap.go:145",
+     "has": "client.Do(req)"
+    },
+    {
+     "from": "Pocket ID server",
+     "to": "Database",
+     "data": "data converted by the upgrade tool run as a child process",
+     "kind": "scrive",
+     "cite": "backend/internal/bootstrap/upgrade_tool_bootstrap.go:125",
+     "has": "cmd.Run()"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Pocket ID server",
+     "kind": "avvio di un processo",
+     "what": "start on a database last used by version 1 or 2"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Database",
+     "kind": "state change",
+     "what": "schema and data brought to version 3"
+    }
+   ]
+  },
+  {
+   "name": "Server telemetry export",
+   "area": "esercizio",
+   "types": [
+    "tecnico"
+   ],
+   "nodes": [
+    "Pocket ID server",
+    "OpenTelemetry Collector"
+   ],
+   "arrows": [
+    {
+     "from": "Pocket ID server",
+     "to": "OpenTelemetry Collector",
+     "data": "logs",
+     "kind": "trasferisce",
+     "cite": "backend/internal/bootstrap/observability_boostrap.go:88",
+     "has": "autoexport.NewLogExporter("
+    },
+    {
+     "from": "Pocket ID server",
+     "to": "OpenTelemetry Collector",
+     "data": "spans",
+     "kind": "trasferisce",
+     "cite": "backend/internal/bootstrap/observability_boostrap.go:150",
+     "has": "autoexport.NewSpanExporter("
+    },
+    {
+     "from": "Pocket ID server",
+     "to": "OpenTelemetry Collector",
+     "data": "metrics",
+     "kind": "trasferisce",
+     "cite": "backend/internal/bootstrap/observability_boostrap.go:194",
+     "has": "autoexport.NewMetricReader("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Pocket ID server",
+     "kind": "avvio di un processo",
+     "what": "OTEL_LOGS_EXPORTER, OTEL_TRACES_EXPORTER or OTEL_METRICS_EXPORTER set"
+    }
+   ],
+   "effects": [
+    {
+     "node": "OpenTelemetry Collector",
+     "kind": "message",
+     "what": "logs, spans and metrics of the server"
+    }
+   ]
+  },
+  {
+   "name": "Health check",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Container images",
+    "Admin command line",
+    "Pocket ID server",
+    "Helm chart"
+   ],
+   "arrows": [
+    {
+     "from": "Container images",
+     "to": "Admin command line",
+     "data": "health check of the container",
+     "kind": "attiva",
+     "cite": "docker/Dockerfile:65",
+     "has": "\"healthcheck\""
+    },
+    {
+     "from": "Admin command line",
+     "to": "Pocket ID server",
+     "data": "GET /healthz over TCP or the UNIX socket",
+     "kind": "chiama",
+     "cite": "backend/internal/cmds/healthcheck.go:116",
+     "has": "client.Do(req)"
+    },
+    {
+     "from": "Helm chart",
+     "to": "Pocket ID server",
+     "data": "readiness and liveness probes",
+     "kind": "chiama",
+     "cite": "charts/pocket-id/templates/deployment.yaml:106",
+     "has": "path: /healthz"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Admin command line",
+     "kind": "comando",
+     "what": "pocket-id healthcheck"
+    },
+    {
+     "node": "Pocket ID server",
+     "kind": "rotta",
+     "what": "GET /healthz and GET /livez"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Admin command line",
+     "kind": "shown value",
+     "what": "exit status"
+    }
+   ]
+  },
+  {
+   "name": "Backup export",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "dati"
+   ],
+   "nodes": [
+    "Operator",
+    "Admin command line",
+    "Database",
+    "Actor state store",
+    "File storage"
+   ],
+   "arrows": [
+    {
+     "from": "Operator",
+     "to": "Admin command line",
+     "data": "path of the archive",
+     "kind": "attiva",
+     "cite": "backend/internal/cmds/export.go:24",
+     "has": "\"export\""
+    },
+    {
+     "from": "Database",
+     "to": "Admin command line",
+     "data": "every table",
+     "kind": "legge",
+     "cite": "backend/internal/backup/export.go:127",
+     "has": "SELECT * FROM"
+    },
+    {
+     "from": "Actor state store",
+     "to": "Admin command line",
+     "data": "actor state, with the embedded runtime",
+     "kind": "legge",
+     "cite": "backend/internal/backup/export.go:254",
+     "has": "s.actors.Backup(ctx, w)"
+    },
+    {
+     "from": "File storage",
+     "to": "Admin command line",
+     "data": "uploaded files",
+     "kind": "legge",
+     "cite": "backend/internal/backup/export.go:277",
+     "has": "s.storage.Open(ctx, p.Path)"
+    },
+    {
+     "from": "Admin command line",
+     "to": "Operator",
+     "data": "archive",
+     "kind": "trasferisce",
+     "cite": "backend/internal/cmds/export.go:107",
+     "has": "os.Rename(file.Name(), flags.Path)"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Admin command line",
+     "kind": "comando",
+     "what": "pocket-id export"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Operator",
+     "kind": "shown value",
+     "what": "ZIP archive with the data of the instance"
+    }
+   ]
+  },
+  {
+   "name": "Backup import",
+   "area": "esercizio",
+   "types": [
+    "operativo",
+    "dati"
+   ],
+   "nodes": [
+    "Operator",
+    "Admin command line",
+    "Actor state store",
+    "Database",
+    "File storage"
+   ],
+   "arrows": [
+    {
+     "from": "Operator",
+     "to": "Admin command line",
+     "data": "archive to import",
+     "kind": "attiva",
+     "cite": "backend/internal/cmds/import.go:30",
+     "has": "\"import\""
+    },
+    {
+     "from": "Admin command line",
+     "to": "Actor state store",
+     "data": "actor state",
+     "kind": "scrive",
+     "cite": "backend/internal/backup/import.go:108",
+     "has": "s.actors.Restore(ctx, rc)"
+    },
+    {
+     "from": "Admin command line",
+     "to": "Database",
+     "data": "rows of every table",
+     "kind": "scrive",
+     "cite": "backend/internal/backup/import.go:342",
+     "has": "tx.Table(table).Create(row)"
+    },
+    {
+     "from": "Admin command line",
+     "to": "File storage",
+     "data": "uploaded files",
+     "kind": "scrive",
+     "cite": "backend/internal/backup/import.go:191",
+     "has": "s.storage.Save(ctx, targetPath"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Admin command line",
+     "kind": "comando",
+     "what": "pocket-id import"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Database",
+     "kind": "state change",
+     "what": "existing data replaced by the archive"
+    },
+    {
+     "node": "Actor state store",
+     "kind": "state change",
+     "what": "actor state restored"
+    },
+    {
+     "node": "File storage",
+     "kind": "state change",
+     "what": "uploaded files restored"
+    }
+   ]
+  },
+  {
+   "name": "Signing key rotation",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Operator",
+    "Admin command line",
+    "Key-value records"
+   ],
+   "arrows": [
+    {
+     "from": "Operator",
+     "to": "Admin command line",
+     "data": "algorithm of the new key, or the session key option",
+     "kind": "attiva",
+     "cite": "backend/internal/cmds/key_rotate.go:32",
+     "has": "\"key-rotate\""
+    },
+    {
+     "from": "Admin command line",
+     "to": "Key-value records",
+     "data": "new key, encrypted",
+     "kind": "scrive",
+     "cite": "backend/internal/cmds/key_rotate.go:143",
+     "has": "keyProvider.ReplaceKey("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Admin command line",
+     "kind": "comando",
+     "what": "pocket-id key-rotate"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Key-value records",
+     "kind": "state change",
+     "what": "new encrypted key, loaded at the next start"
+    }
+   ]
+  },
+  {
+   "name": "Encryption key rotation",
+   "area": "esercizio",
+   "types": [
+    "operativo"
+   ],
+   "nodes": [
+    "Operator",
+    "Admin command line",
+    "Application settings",
+    "Key-value records",
+    "SCIM service providers"
+   ],
+   "arrows": [
+    {
+     "from": "Operator",
+     "to": "Admin command line",
+     "data": "new encryption key",
+     "kind": "attiva",
+     "cite": "backend/internal/cmds/encryption_key_rotate.go:32",
+     "has": "\"encryption-key-rotate\""
+    },
+    {
+     "from": "Application settings",
+     "to": "Admin command line",
+     "data": "secret settings",
+     "kind": "legge",
+     "cite": "backend/internal/cmds/encryption_key_rotate.go:118",
+     "has": "appconfig.ReencryptSecrets("
+    },
+    {
+     "from": "Key-value records",
+     "to": "Admin command line",
+     "data": "signing and session keys",
+     "kind": "legge",
+     "cite": "backend/internal/cmds/encryption_key_rotate.go:169",
+     "has": "oldProvider.LoadKey("
+    },
+    {
+     "from": "Admin command line",
+     "to": "Key-value records",
+     "data": "the same keys, encrypted with the new one",
+     "kind": "scrive",
+     "cite": "backend/internal/cmds/encryption_key_rotate.go:187",
+     "has": "newProvider.ReplaceKey("
+    },
+    {
+     "from": "Admin command line",
+     "to": "SCIM service providers",
+     "data": "credentials of the providers",
+     "kind": "scrive",
+     "cite": "backend/internal/cmds/encryption_key_rotate.go:224",
+     "has": "db.Model(&scimsync.ServiceProvider{})"
+    },
+    {
+     "from": "Admin command line",
+     "to": "Application settings",
+     "data": "secret settings",
+     "kind": "scrive",
+     "cite": "backend/internal/cmds/encryption_key_rotate.go:146",
+     "has": "actorStore.SetState("
+    }
+   ],
+   "entries": [
+    {
+     "node": "Admin command line",
+     "kind": "comando",
+     "what": "pocket-id encryption-key-rotate"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Key-value records",
+     "kind": "state change",
+     "what": "keys encrypted again"
+    },
+    {
+     "node": "SCIM service providers",
+     "kind": "state change",
+     "what": "credentials encrypted again"
+    },
+    {
+     "node": "Application settings",
+     "kind": "state change",
+     "what": "secret settings encrypted again"
+    }
+   ]
+  },
+  {
+   "name": "Docker Compose deployment",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Operator",
+    "Container images",
+    "Docker Hub",
+    "Pocket ID server"
+   ],
+   "arrows": [
+    {
+     "from": "Operator",
+     "to": "Container images",
+     "data": "compose file with its .env",
+     "kind": "attiva",
+     "cite": "docker-compose.yml:5",
+     "has": "env_file: .env"
+    },
+    {
+     "from": "Docker Hub",
+     "to": "Container images",
+     "data": "published image",
+     "kind": "trasferisce",
+     "cite": "docker-compose.yml:3",
+     "has": "pocketid/pocket-id:v3"
+    },
+    {
+     "from": "Container images",
+     "to": "Pocket ID server",
+     "data": "container command",
+     "kind": "attiva",
+     "cite": "docker/Dockerfile:67",
+     "has": "/app/pocket-id"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Container images",
+     "kind": "comando",
+     "what": "docker compose up on docker-compose.yml"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Pocket ID server",
+     "kind": "state change",
+     "what": "server started on port 1411"
+    }
+   ]
+  },
+  {
+   "name": "Helm chart deployment",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Operator",
+    "Helm chart",
+    "GitHub Container Registry",
+    "Pocket ID server"
+   ],
+   "arrows": [
+    {
+     "from": "Operator",
+     "to": "Helm chart",
+     "data": "required address of the instance and values",
+     "kind": "attiva",
+     "cite": "charts/pocket-id/templates/deployment.yaml:64",
+     "has": "appUrl is required"
+    },
+    {
+     "from": "GitHub Container Registry",
+     "to": "Helm chart",
+     "data": "published image",
+     "kind": "trasferisce",
+     "cite": "charts/pocket-id/values.yaml:37",
+     "has": "ghcr.io/pocket-id/pocket-id"
+    },
+    {
+     "from": "Helm chart",
+     "to": "Pocket ID server",
+     "data": "container of the deployment",
+     "kind": "attiva",
+     "cite": "charts/pocket-id/templates/deployment.yaml:58",
+     "has": ".Values.image.repository"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Helm chart",
+     "kind": "comando",
+     "what": "helm install of the chart"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Pocket ID server",
+     "kind": "state change",
+     "what": "replicas running with HA_ENABLED"
+    }
+   ]
+  },
+  {
+   "name": "Next image publishing",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "CI and release workflows",
+    "Github Actions",
+    "Container images",
+    "Docker Hub",
+    "GitHub Container Registry",
+    "Depot.dev"
+   ],
+   "arrows": [
+    {
+     "from": "CI and release workflows",
+     "to": "Github Actions",
+     "data": "push to main or to a version branch",
+     "kind": "attiva",
+     "cite": ".github/workflows/build-next.yml:4",
+     "has": "push:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Container images",
+     "data": "GoReleaser with BUILD_NEXT and no release",
+     "kind": "chiama",
+     "cite": ".github/workflows/build-next.yml:77",
+     "has": "args: release --clean --skip=announce,validate"
+    },
+    {
+     "from": "Container images",
+     "to": "Docker Hub",
+     "data": "next image",
+     "kind": "trasferisce",
+     "cite": ".goreleaser.yaml:183",
+     "has": "pocketid/pocket-id"
+    },
+    {
+     "from": "Container images",
+     "to": "GitHub Container Registry",
+     "data": "next image",
+     "kind": "trasferisce",
+     "cite": ".goreleaser.yaml:184",
+     "has": "ghcr.io/"
+    },
+    {
+     "from": "Github Actions",
+     "to": "Depot.dev",
+     "data": "runner of the job",
+     "kind": "usa",
+     "cite": ".github/workflows/build-next.yml:23",
+     "has": "depot-ubuntu-latest"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "push to main or to a version branch"
+    },
+    {
+     "node": "Github Actions",
+     "kind": "comando",
+     "what": "manual dispatch of the workflow"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Docker Hub",
+     "kind": "state change",
+     "what": "next image tags"
+    },
+    {
+     "node": "GitHub Container Registry",
+     "kind": "state change",
+     "what": "next image tags"
+    }
+   ]
+  },
+  {
+   "name": "Development image publishing",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Developer environment",
+    "Container images",
+    "Docker Hub",
+    "GitHub Container Registry"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Developer environment",
+     "data": "script run by hand",
+     "kind": "attiva",
+     "cite": "scripts/development/deploy-development-image.sh:3",
+     "has": "docker buildx build --push"
+    },
+    {
+     "from": "Developer environment",
+     "to": "Container images",
+     "data": "build of the production Dockerfile",
+     "kind": "chiama",
+     "cite": "scripts/development/deploy-development-image.sh:3",
+     "has": "--file docker/Dockerfile"
+    },
+    {
+     "from": "Developer environment",
+     "to": "Docker Hub",
+     "data": "development image",
+     "kind": "trasferisce",
+     "cite": "scripts/development/deploy-development-image.sh:3",
+     "has": "--tag pocketid/pocket-id:development"
+    },
+    {
+     "from": "Developer environment",
+     "to": "GitHub Container Registry",
+     "data": "development image",
+     "kind": "trasferisce",
+     "cite": "scripts/development/deploy-development-image.sh:3",
+     "has": "--tag ghcr.io/pocket-id/pocket-id:development"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer environment",
+     "kind": "comando",
+     "what": "scripts/development/deploy-development-image.sh"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Docker Hub",
+     "kind": "state change",
+     "what": "development image tag"
+    },
+    {
+     "node": "GitHub Container Registry",
+     "kind": "state change",
+     "what": "development image tag"
+    }
+   ]
+  },
+  {
+   "name": "Local development of the interface",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "Developer",
+    "Developer environment",
+    "Web interface",
+    "Pocket ID server"
+   ],
+   "arrows": [
+    {
+     "from": "Developer",
+     "to": "Developer environment",
+     "data": "dev script",
+     "kind": "attiva",
+     "cite": "package.json:7",
+     "has": "vp -C frontend run dev"
+    },
+    {
+     "from": "Developer environment",
+     "to": "Web interface",
+     "data": "dev server of the frontend",
+     "kind": "chiama",
+     "cite": "package.json:7",
+     "has": "vp -C frontend run dev"
+    },
+    {
+     "from": "Web interface",
+     "to": "Pocket ID server",
+     "data": "API requests proxied to a running server",
+     "kind": "chiama",
+     "cite": "frontend/vite.config.ts:51",
+     "has": "'/api'"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Developer environment",
+     "kind": "comando",
+     "what": "dev script of the workspace root"
+    }
+   ],
+   "effects": [
+    {
+     "node": "Web interface",
+     "kind": "shown value",
+     "what": "interface served by the dev server"
+    }
+   ]
+  },
+  {
+   "name": "Dependency update proposals",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "CI and release workflows",
+    "Dependabot",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "CI and release workflows",
+     "to": "Dependabot",
+     "data": "weekly schedule",
+     "kind": "attiva",
+     "cite": ".github/dependabot.yml:5",
+     "has": "schedule:"
+    },
+    {
+     "from": "Dependabot",
+     "to": "GitHub",
+     "data": "grouped pull request",
+     "kind": "trasferisce",
+     "cite": ".github/dependabot.yml:12",
+     "has": "open-pull-requests-limit: 2"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Dependabot",
+     "kind": "orario",
+     "what": "Fridays at 17:00, Europe/Zurich"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "at most two open pull requests"
+    }
+   ]
+  },
+  {
+   "name": "Pull request quality screening",
+   "area": "esercizio",
+   "types": [
+    "devops"
+   ],
+   "nodes": [
+    "CI and release workflows",
+    "Github Actions",
+    "GitHub"
+   ],
+   "arrows": [
+    {
+     "from": "CI and release workflows",
+     "to": "Github Actions",
+     "data": "pull request opened or reopened",
+     "kind": "attiva",
+     "cite": ".github/workflows/pr-quality.yml:6",
+     "has": "pull_request_target:"
+    },
+    {
+     "from": "Github Actions",
+     "to": "GitHub",
+     "data": "verdict of the checks: label, message and closing of a rejected pull request",
+     "kind": "trasferisce",
+     "cite": ".github/workflows/pr-quality.yml:117",
+     "has": "close-pr: true"
+    }
+   ],
+   "entries": [
+    {
+     "node": "Github Actions",
+     "kind": "evento del repository",
+     "what": "pull request opened or reopened"
+    }
+   ],
+   "effects": [
+    {
+     "node": "GitHub",
+     "kind": "state change",
+     "what": "pull request labelled quality/verified, or labelled quality/rejected and closed"
     }
    ]
   }
@@ -5015,7 +7485,7 @@
  "gaps": [
   {
    "what": "Top-level folder .oss-scanner/ and the files AGENTS.md, README.md, LICENSE",
-   "why": "Scanner threat model, agent instructions and documentation: not part of the running system."
+   "why": "Threat model and Dockerfile for an external code scanner that nothing in the repository builds or runs, agent instructions and documentation: not part of the running system."
   },
   {
    "what": "End-to-end test routes /api/test/* and /api/externalidp/* (backend/internal/e2etest)",
@@ -5024,6 +7494,10 @@
   {
    "what": "Reverse proxy or platform in front of the server (CLOUDFLARE_LOCATION_HEADERS, TRUSTED_PLATFORM)",
    "why": "Optional deployment component that only supplies request headers: the client IP header (backend/internal/bootstrap/router_bootstrap.go:133) and Cloudflare location headers that replace the GeoLite resolver (backend/internal/bootstrap/services_bootstrap.go:389-390); no file of the repository declares the proxy, so no external node is drawn."
+  },
+  {
+   "what": "Page /preview/sign-in-again (frontend/src/routes/preview/sign-in-again/+page.svelte)",
+   "why": "Page to try the sign-in-again dialog by hand: no screen links to it, so it has no node; it is listed among the pages of graph.json."
   }
  ]
 }
