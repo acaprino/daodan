@@ -807,7 +807,8 @@
     "shipping/src/main/java/com/instana/robotshop/shipping/ShippingServiceApplication.java::ShippingServiceApplication.InstanaDatacenterTagInterceptor",
     "ratings/html/src/EventListener/InstanaDataCenterListener.php::InstanaDataCenterListener",
     "web/default.conf.template:2",
-    "web/Dockerfile"
+    "web/Dockerfile",
+    "Swarm/instana-agent.sh:12"
    ]
   },
   {
@@ -1009,7 +1010,8 @@
    "used_by": [
     "pullbaseimages.sh:9",
     "load-gen/build.sh:14",
-    "fluentd/build.sh:10"
+    "fluentd/build.sh:10",
+    "README.md:42"
    ]
   },
   {

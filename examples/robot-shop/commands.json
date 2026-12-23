@@ -3796,7 +3796,7 @@
         "load-gen/entrypoint.sh:43"
       ],
       "required": true,
-      "default_in": "load-gen/Dockerfile:4",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -4185,7 +4185,7 @@
       "read_in": "web/Dockerfile:11",
       "required": false,
       "feature": "request tracing in nginx",
-      "default_in": "web/Dockerfile:8",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
@@ -4244,7 +4244,7 @@
       ],
       "read_in": "mysql/Dockerfile:5",
       "required": true,
-      "default_in": "mysql/Dockerfile:5",
+      "default_in": null,
       "set_in": [
         {
           "where": "dockerfile",
