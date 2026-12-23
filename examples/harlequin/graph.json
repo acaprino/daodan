@@ -1922,7 +1922,10 @@
         ".github/workflows/publish-artifacts.yml:40"
       ],
       "reads": [
-        ".github/workflows/publish-artifacts.yml:95"
+        ".github/workflows/publish-artifacts.yml:95",
+        ".github/workflows/publish-artifacts.yml:50",
+        ".github/workflows/publish-artifacts.yml:125",
+        ".github/workflows/publish-artifacts.yml:134"
       ],
       "note": "CI secret PAT (from secrets.HARLEQUIN_WEB_TOKEN) scoped to tconbeer/harlequin-web for artifact vendoring PRs."
     },
@@ -1964,7 +1967,9 @@
         ".github/workflows/publish-artifacts.yml:41"
       ],
       "reads": [
-        ".github/workflows/publish-artifacts.yml:94"
+        ".github/workflows/publish-artifacts.yml:94",
+        ".github/workflows/publish-artifacts.yml:127",
+        ".github/workflows/publish-artifacts.yml:136"
       ],
       "note": "Target site repository (tconbeer/harlequin-web) receiving vendored artifacts."
     },
@@ -1974,7 +1979,8 @@
         ".github/workflows/publish-artifacts.yml:42"
       ],
       "reads": [
-        ".github/workflows/publish-artifacts.yml:102"
+        ".github/workflows/publish-artifacts.yml:102",
+        ".github/workflows/publish-artifacts.yml:111"
       ],
       "note": "Destination directory inside harlequin-web (static/artifacts) where artifacts are vendored."
     },
@@ -1984,9 +1990,154 @@
         ".github/workflows/publish-artifacts.yml:43"
       ],
       "reads": [
-        ".github/workflows/publish-artifacts.yml:89"
+        ".github/workflows/publish-artifacts.yml:89",
+        ".github/workflows/publish-artifacts.yml:104"
       ],
       "note": "Staging directory path passed to scripts/publish_artifacts.py --output in CI."
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/publish.yml:42"
+      ],
+      "reads": [
+        ".github/workflows/publish.yml:42",
+        ".github/workflows/publish-artifacts.yml:74",
+        ".github/workflows/publish-artifacts.yml:75",
+        ".github/workflows/publish-artifacts.yml:128"
+      ]
+    },
+    {
+      "key": "GITHUB_STEP_SUMMARY",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/static.yml:52"
+      ],
+      "reads": [
+        ".github/workflows/static.yml:52"
+      ]
+    },
+    {
+      "key": "FAKE_SSH_ARGV",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/unit_tests/test_ssh.py:738"
+      ],
+      "reads": [
+        "tests/data/unit_tests/ssh/ssh:82"
+      ]
+    },
+    {
+      "key": "FAKE_SSH_FORWARD",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/unit_tests/test_ssh.py:282"
+      ],
+      "reads": [
+        "tests/data/unit_tests/ssh/ssh:92"
+      ]
+    },
+    {
+      "key": "FAKE_SSH_STDERR",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/functional_tests/test_ssh_recovery.py:224"
+      ],
+      "reads": [
+        "tests/data/unit_tests/ssh/ssh:100",
+        "tests/data/unit_tests/ssh/ssh:117"
+      ]
+    },
+    {
+      "key": "FAKE_SSH_STDERR_PARTIAL",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/unit_tests/test_ssh.py:463"
+      ],
+      "reads": [
+        "tests/data/unit_tests/ssh/ssh:123"
+      ]
+    },
+    {
+      "key": "FAKE_SSH_STDOUT",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/unit_tests/test_ssh.py:448"
+      ],
+      "reads": [
+        "tests/data/unit_tests/ssh/ssh:120"
+      ]
+    },
+    {
+      "key": "FAKE_SSH_EXIT",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/functional_tests/test_ssh_recovery.py:225"
+      ],
+      "reads": [
+        "tests/data/unit_tests/ssh/ssh:128"
+      ]
+    },
+    {
+      "key": "FAKE_SSH_HANG",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/unit_tests/test_ssh.py:355"
+      ],
+      "reads": [
+        "tests/data/unit_tests/ssh/ssh:134"
+      ]
+    },
+    {
+      "key": "FAKE_SSH_DELAY",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/unit_tests/test_ssh.py:344"
+      ],
+      "reads": [
+        "tests/data/unit_tests/ssh/ssh:132"
+      ]
+    },
+    {
+      "key": "FAKE_SSH_DROP_WHEN",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/conftest.py:167"
+      ],
+      "reads": [
+        "tests/data/unit_tests/ssh/ssh:147"
+      ]
+    },
+    {
+      "key": "FAKE_SSH_PROBE_EXIT",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/unit_tests/test_ssh.py:261"
+      ],
+      "reads": [
+        "tests/data/unit_tests/ssh/ssh:97"
+      ]
+    },
+    {
+      "key": "FAKE_SSH_PROBE_TEXT",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/unit_tests/test_ssh.py:322"
+      ],
+      "reads": [
+        "tests/data/unit_tests/ssh/ssh:104"
+      ]
+    },
+    {
+      "key": "FAKE_SSH_ALIVE_INTERVAL",
+      "kind": "environment variable",
+      "declared_in": [
+        "tests/unit_tests/test_ssh.py:608"
+      ],
+      "reads": [
+        "tests/data/unit_tests/ssh/ssh:111"
+      ]
     }
   ],
   "gaps": [
