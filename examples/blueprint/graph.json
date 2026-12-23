@@ -13,7 +13,8 @@
     "tsx",
     "javascript",
     "shell",
-    "yaml"
+    "yaml",
+    "css"
    ],
    "toolchains": [
     {
@@ -2800,7 +2801,8 @@
     "packages/icons/scripts/generate-icon-fonts.mjs:58",
     "packages/icons/scripts/generate-icon-components.mjs:63",
     "packages/icons/scripts/generate-icon-components.mjs:74",
-    "packages/icons/scripts/generate-icon-components.mjs:82"
+    "packages/icons/scripts/generate-icon-components.mjs:82",
+    "packages/icons/scripts/generate-icon-name-map.mjs:50"
    ],
    "reads": [
     "packages/icons/src/allPaths.ts:19",
@@ -2857,7 +2859,9 @@
    "writes": [
     "packages/node-build-scripts/src/sass/sassCompileFile.mjs:32",
     "packages/node-build-scripts/generate-css-variables.mjs:39",
-    "packages/node-build-scripts/generate-css-variables.mjs:43"
+    "packages/node-build-scripts/generate-css-variables.mjs:43",
+    "packages/core/package.json:30",
+    "packages/node-build-scripts/css-dist.mjs:71"
    ],
    "reads": [
     "packages/core/src/blueprint.scss:11",
@@ -2913,6 +2917,19 @@
     "package.json:17",
     ".circleci/config.yml:236"
    ]
+  },
+  "fs/packages/icons/icons.json": {
+   "node_type": "filesystem",
+   "kind": "Source manifest of icon definitions.",
+   "declared_in": [
+    "packages/icons/scripts/add-icons.mjs:63"
+   ],
+   "writes": [
+    "packages/icons/scripts/add-icons.mjs:128"
+   ],
+   "reads": [
+    "packages/icons/scripts/add-icons.mjs:63"
+   ]
   }
  },
  "config": [
@@ -2922,7 +2939,8 @@
     "packages/webpack-build-scripts/webpack.config.base.mjs:37"
    ],
    "reads": [
-    "packages/webpack-build-scripts/webpack.config.base.mjs:143"
+    "packages/webpack-build-scripts/webpack.config.base.mjs:143",
+    "packages/webpack-build-scripts/webpack.config.base.mjs:37"
    ],
    "default": "9001",
    "note": "demo-app sets PORT=9002 in its dev script"
@@ -2946,7 +2964,8 @@
     "packages/node-build-scripts/src/utils.mjs:28"
    ],
    "reads": [
-    "packages/node-build-scripts/src/utils.mjs:38"
+    "packages/node-build-scripts/src/utils.mjs:38",
+    "packages/node-build-scripts/src/utils.mjs:28"
    ],
    "default": null,
    "note": "set to reports in CircleCI jobs: es-lint and sass-lint write JUnit XML there; the test reports come from the --reporter=junit flags of the CI commands instead"
@@ -3037,10 +3056,18 @@
   {
    "key": "GH_TOKEN",
    "declared_in": [
-    ".github/workflows/preview-comment.yml:22"
+    ".github/workflows/preview-comment.yml:22",
+    ".github/workflows/preview-comment.yml:118"
    ],
    "reads": [
-    ".github/workflows/preview-comment.yml:90"
+    ".github/workflows/preview-comment.yml:90",
+    ".github/workflows/preview-comment.yml:106",
+    ".github/workflows/preview-comment.yml:108",
+    ".github/workflows/preview-comment.yml:110",
+    ".github/workflows/preview-comment.yml:128",
+    ".github/workflows/preview-comment.yml:141",
+    ".github/workflows/preview-comment.yml:143",
+    ".github/workflows/preview-comment.yml:145"
    ],
    "default": null,
    "note": "the workflow's github.token"
@@ -3150,11 +3177,16 @@
   {
    "key": "SHA",
    "declared_in": [
-    ".github/workflows/preview-comment.yml:23"
+    ".github/workflows/preview-comment.yml:23",
+    ".github/workflows/preview-comment.yml:119"
    ],
    "reads": [
     ".github/workflows/preview-comment.yml:90",
-    ".github/workflows/preview-comment.yml:100"
+    ".github/workflows/preview-comment.yml:100",
+    ".github/workflows/preview-comment.yml:33",
+    ".github/workflows/preview-comment.yml:125",
+    ".github/workflows/preview-comment.yml:62",
+    ".github/workflows/preview-comment.yml:128"
    ],
    "default": null,
    "note": "commit of the status event, from github.event.sha"
@@ -3209,7 +3241,7 @@
    "class": "generated_not_in_checkout"
   },
   {
-   "what": "the hyperlinks of the docs header and footer to npmjs.com, GitHub and blueprintjs.com/docs/versions are links a reader follows, not calls of the program",
+   "what": "the hyperlinks of the docs banner, header, navigation menu and page actions to npmjs.com, GitHub and blueprintjs.com/docs/versions are links a reader follows, not calls of the program",
    "class": "not_a_call"
   },
   {

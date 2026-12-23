@@ -112,11 +112,10 @@
       "has": "pnpm add @blueprintjs/core react react-dom",
       "from_docs": true,
       "also_in": [
-        "packages/docs-app/src/blueprint.mdx:29",
-        "packages/core/README.md:12"
+        "packages/docs-app/src/blueprint.mdx:29"
       ],
       "what": "Installs the published core package and its React peers in an application that uses Blueprint.",
-      "note": "run in the application's folder, not here; the READMEs of the other published libraries and lint plugins give the same command with their own package name, such as packages/datetime/README.md:15 and packages/eslint-plugin/README.md:16",
+      "note": "Run in the consuming application. Library READMEs use their own package names.",
       "in_daodan": "not measured"
     },
     {
@@ -4703,7 +4702,10 @@
       "used_for": [
         "release"
       ],
-      "read_in": ".circleci/config.yml:268",
+      "read_in": [
+        "scripts/circle-publish-npm:26",
+        "scripts/circle-publish-npm:28"
+      ],
       "required": true,
       "default_in": null,
       "set_in": [
@@ -4796,7 +4798,7 @@
         "release"
       ],
       "read_in": ".github/workflows/preview-comment.yml:136",
-      "required": false,
+      "required": true,
       "default_in": null,
       "set_in": [
         {
