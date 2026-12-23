@@ -7,7 +7,7 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e la scansione delle credenziali censite non segnala valori esposti. La verifica è statica e
 le lacune documentano i punti che restano aperti.
 
-**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 227 · aggiornato il 23/12/2026 alle 12:11, ora italiana
+**Chiusi 238 di 238** · in corso 0 · da iniziare 0 · terzo passaggio fatto su 228 · aggiornato il 23/12/2026 alle 12:11, ora italiana
 
 Per riprendere il lavoro in un’altra sessione: [guida](revisione-corpus/RIPRENDI.md).
 
@@ -21,6 +21,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
 | [wger](../../examples/wger/) | 102 | 48 | 0 | 86 → 89 | 52 → 52 | 3 → 3 | 50 → 51 | 23/12 12:11 |
+| [supersonic](../../examples/supersonic/) | 18 | 6 | 1 | 24 → 24 | 55 → 56 | 1 → 1 | 22 → 23 | 23/12 12:11 |
 | [spring-boot-admin](../../examples/spring-boot-admin/) | 85 | 9 | 1 | 20 → 20 | 67 → 67 | 10 → 10 | 13 → 13 | 23/12 12:11 |
 | [screentogif](../../examples/screentogif/) | 54 | 28 | 10 | 21 → 24 | 13 → 23 | 0 → 0 | 27 → 29 | 23/12 12:11 |
 | [pdfsam](../../examples/pdfsam/) | 41 | 3 | 11 | 20 → 20 | 40 → 40 | 1 → 1 | 25 → 26 | 23/12 12:11 |
@@ -102,7 +103,6 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 | [bruno](../../examples/bruno/) | 1168 | 138 | 13 | 10 → 33 | 94 → 207 | 0 → 6 | 16 → 22 | 23/12 12:04 |
 | [bluesky-social-app](../../examples/bluesky-social-app/) | 614 | 127 | 38 | 25 → 83 | 91 → 135 | 7 → 14 | 47 → 57 | 23/12 12:04 |
 | [atuin](../../examples/atuin/) | 392 | 85 | 20 | 68 → 75 | 90 → 126 | 6 → 15 | 43 → 46 | 23/12 12:04 |
-| [supersonic](../../examples/supersonic/) | 18 | 6 | 1 | 24 → 24 | 55 → 56 | 1 → 1 | 22 → 23 | 23/12 12:03 |
 | [full-stack-fastapi](../../examples/full-stack-fastapi/) | 27 | 10 | 1 | 45 → 45 | 53 → 53 | 2 → 2 | 51 → 51 | 23/12 12:03 |
 | [whisper-webui](../../examples/whisper-webui/) | 126 | 41 | 13 | 20 → 25 | 28 → 41 | 2 → 4 | 28 → 34 | 23/12 12:02 |
 | [vaadin-crm](../../examples/vaadin-crm/) | 81 | 30 | 5 | 12 → 14 | 9 → 11 | 0 → 0 | 11 → 18 | 23/12 12:02 |
