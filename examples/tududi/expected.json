@@ -219,6 +219,11 @@
       "tool": "node",
       "version": "22",
       "declared_in": ".github/workflows/ci.yml"
+    },
+    {
+      "tool": "npm",
+      "version": "11.6.4",
+      "declared_in": "Dockerfile"
     }
   ],
   "dependencies": [
@@ -1278,6 +1283,61 @@
       "name": "Apprise",
       "kind": "notifications",
       "evidence": "backend/modules/apprise/service.js"
+    },
+    {
+      "name": "Cloudflare Turnstile",
+      "kind": "security",
+      "evidence": "backend/middleware/captcha.js"
+    },
+    {
+      "name": "Remote CalDAV servers",
+      "kind": "sync",
+      "evidence": "backend/modules/caldav/sync/pull-phase.js"
+    },
+    {
+      "name": "External calendar feeds",
+      "kind": "sync",
+      "evidence": "backend/modules/calendar-feeds/fetcher.js"
+    },
+    {
+      "name": "Templates marketplace",
+      "kind": "api",
+      "evidence": "backend/modules/templates/service.js"
+    },
+    {
+      "name": "Jina Reader",
+      "kind": "api",
+      "evidence": "backend/modules/url/service.js"
+    },
+    {
+      "name": "Google Analytics",
+      "kind": "analytics",
+      "evidence": "backend/modules/landing/views/partials/head-assets.ejs"
+    },
+    {
+      "name": "Dyneteq analytics",
+      "kind": "analytics",
+      "evidence": "backend/modules/landing/views/partials/head-assets.ejs"
+    },
+    {
+      "name": "YouTube",
+      "kind": "api",
+      "evidence": "frontend/components/Onboarding/Welcome.tsx"
+    },
+    {
+      "name": "GitHub",
+      "kind": "api",
+      "evidence": "backend/modules/landing/stats.js"
+    },
+    {
+      "name": "Docker Hub",
+      "kind": "registry",
+      "evidence": ".github/workflows/docker-publish.yml"
+    },
+    {
+      "name": "Discord",
+      "kind": "notifications",
+      "evidence": ".github/workflows/docker-publish.yml"
     }
   ],
   "needs": {
@@ -1287,7 +1347,7 @@
   "traps": [
     "one npm package at the root (tududi, version v2.0.0) holds the React frontend, the Express backend and the Playwright tests: frontend/, backend/ and e2e/ have no package.json of their own, and there is no workspace",
     "tsconfig.json includes only frontend/**/* and excludes backend: the backend is plain CommonJS JavaScript outside the TypeScript program, e2e/ is TypeScript that only Playwright compiles",
-    "the alias @/* -> frontend/* exists only in jest.config.js moduleNameMapper: neither tsconfig.json nor webpack.config.js declares it",
+    "the alias @/* -> frontend/* exists only in jest.config.js moduleNameMapper: neither tsconfig.json nor webpack.config.js declares it, and no source file imports through it",
     "webpack's entry is ./frontend/index.tsx with public/index.html as the HTML template; the backend starts from backend/app.js (nodemon app.js, scripts/docker-entrypoint.sh in the image)",
     "react, react-dom, react-router-dom, i18next and the other browser libraries are devDependencies because webpack bundles them; @playwright/test and sequelize-cli are dependencies: scope is as declared",
     "package.json has an overrides block that forces versions of transitive packages (tar, ws, qs, js-yaml under eslint and swagger-jsdoc, ...): they are not direct dependencies; resolved comes from package-lock.json (lockfileVersion 3)",

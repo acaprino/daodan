@@ -49,7 +49,7 @@
         "bcrypt",
         "caldav",
         "chrono-node",
-        "cloudflare-turnstile",
+        "cloudflare.turnstile",
         "codemirror",
         "compression",
         "compromise",
@@ -73,7 +73,7 @@
         "fast-xml-parser",
         "fontawesome",
         "github.actions",
-        "google-analytics",
+        "google.analytics",
         "helmet",
         "heroicons",
         "highlight.js",
@@ -131,7 +131,6 @@
         "telegram",
         "testing-library-react",
         "ts-jest",
-        "tsx",
         "typescript",
         "umzug",
         "use-debounce",
@@ -254,7 +253,7 @@
       "type": "autenticazione",
       "declared_in": [
         "package.json:173",
-        "backend/modules/oidc/service.js:1"
+        "backend/modules/oidc/service.js:32"
       ],
       "used_by": [
         "backend/modules/oidc/service.js::discoverProvider",
@@ -279,7 +278,7 @@
       "type": "servizio o API",
       "declared_in": [
         "package.json:188",
-        "backend/modules/push/service.js:22"
+        "backend/modules/push/service.js:189"
       ],
       "used_by": [
         "backend/modules/push/service.js::PushService.sendToUser"
@@ -299,11 +298,14 @@
       "name": "Remote CalDAV servers",
       "type": "servizio o API",
       "declared_in": [
-        "backend/modules/caldav/services/safe-request.js:1"
+        "backend/modules/caldav/sync/pull-phase.js:97",
+        "backend/modules/caldav/sync/push-phase.js:193",
+        "backend/modules/caldav/api/remote-calendar-controller.js:316"
       ],
       "used_by": [
         "backend/modules/caldav/sync/pull-phase.js",
-        "backend/modules/caldav/sync/push-phase.js"
+        "backend/modules/caldav/sync/push-phase.js",
+        "backend/modules/caldav/api/remote-calendar-controller.js"
       ]
     },
     {
@@ -336,6 +338,16 @@
       "used_by": [
         "backend/modules/templates/service.js::TemplatesService.fetchMarketplaceTemplates",
         "backend/modules/templates/service.js::TemplatesService.installMarketplaceTemplate"
+      ]
+    },
+    {
+      "name": "Web pages linked by users",
+      "type": "servizio o API",
+      "declared_in": [
+        "backend/modules/url/service.js:241"
+      ],
+      "used_by": [
+        "backend/modules/url/service.js"
       ]
     },
     {
@@ -425,6 +437,20 @@
       ]
     },
     {
+      "name": "npm registry",
+      "registry": "npm",
+      "type": "altro",
+      "declared_in": [
+        "package-lock.json:139",
+        "Dockerfile:25",
+        ".github/workflows/ci.yml:45"
+      ],
+      "used_by": [
+        "Dockerfile",
+        ".github/workflows/ci.yml"
+      ]
+    },
+    {
       "registry": "discord",
       "type": "servizio o API",
       "declared_in": [
@@ -463,7 +489,7 @@
         "method": "GET",
         "path": "/api-docs/swagger.json",
         "literal": "/api-docs/swagger.json",
-        "at": "backend/app.js:460",
+        "at": "backend/app.js:465",
         "auth": "session/bearer",
         "note": "enabled when SWAGGER_ENABLED !== 'false'"
       },
@@ -528,7 +554,7 @@
         "method": "GET",
         "path": "/api/admin/ai-usage",
         "at": "backend/modules/admin-ai-usage/routes.js:17",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance administrator",
         "group": "admin-ai-usage",
         "literal": "/admin/ai-usage",
         "prefix_at": "backend/app.js:568",
@@ -539,7 +565,7 @@
         "method": "POST",
         "path": "/api/admin/set-admin-role",
         "at": "backend/modules/admin/routes.js:16",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance administrator (any signed-in user while no role exists)",
         "group": "admin",
         "literal": "/admin/set-admin-role",
         "prefix_at": "backend/app.js:547",
@@ -550,7 +576,7 @@
         "method": "GET",
         "path": "/api/admin/overview",
         "at": "backend/modules/admin/routes.js:17",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance administrator",
         "group": "admin",
         "literal": "/admin/overview",
         "prefix_at": "backend/app.js:547",
@@ -561,7 +587,7 @@
         "method": "GET",
         "path": "/api/admin/overview/users",
         "at": "backend/modules/admin/routes.js:18",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance administrator",
         "group": "admin",
         "literal": "/admin/overview/users",
         "prefix_at": "backend/app.js:547",
@@ -572,7 +598,7 @@
         "method": "GET",
         "path": "/api/admin/users/:id/emails",
         "at": "backend/modules/admin/routes.js:19",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance administrator",
         "group": "admin",
         "literal": "/admin/users/:id/emails",
         "prefix_at": "backend/app.js:547",
@@ -583,7 +609,7 @@
         "method": "GET",
         "path": "/api/admin/users/:id/emails/:key/preview",
         "at": "backend/modules/admin/routes.js:21",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance administrator",
         "group": "admin",
         "literal": "/admin/users/:id/emails/:key/preview",
         "prefix_at": "backend/app.js:547",
@@ -594,7 +620,7 @@
         "method": "POST",
         "path": "/api/admin/users/:id/emails/:key/send",
         "at": "backend/modules/admin/routes.js:24",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance administrator",
         "group": "admin",
         "literal": "/admin/users/:id/emails/:key/send",
         "prefix_at": "backend/app.js:547",
@@ -605,7 +631,7 @@
         "method": "GET",
         "path": "/api/admin/waitlist",
         "at": "backend/modules/admin/routes.js:25",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance administrator",
         "group": "admin",
         "literal": "/admin/waitlist",
         "prefix_at": "backend/app.js:547",
@@ -616,7 +642,7 @@
         "method": "GET",
         "path": "/api/admin/waitlist/export",
         "at": "backend/modules/admin/routes.js:26",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance administrator",
         "group": "admin",
         "literal": "/admin/waitlist/export",
         "prefix_at": "backend/app.js:547",
@@ -627,7 +653,7 @@
         "method": "DELETE",
         "path": "/api/admin/waitlist/:id",
         "at": "backend/modules/admin/routes.js:27",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance administrator",
         "group": "admin",
         "literal": "/admin/waitlist/:id",
         "prefix_at": "backend/app.js:547",
@@ -638,7 +664,7 @@
         "method": "GET",
         "path": "/api/admin/roles",
         "at": "backend/modules/admin/routes.js:28",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance or account administrator",
         "group": "admin",
         "literal": "/admin/roles",
         "prefix_at": "backend/app.js:547",
@@ -649,7 +675,7 @@
         "method": "GET",
         "path": "/api/admin/users",
         "at": "backend/modules/admin/routes.js:29",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance or account administrator",
         "group": "admin",
         "literal": "/admin/users",
         "prefix_at": "backend/app.js:547",
@@ -660,7 +686,7 @@
         "method": "POST",
         "path": "/api/admin/users",
         "at": "backend/modules/admin/routes.js:30",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance or account administrator",
         "group": "admin",
         "literal": "/admin/users",
         "prefix_at": "backend/app.js:547",
@@ -671,7 +697,7 @@
         "method": "PUT",
         "path": "/api/admin/users/:id",
         "at": "backend/modules/admin/routes.js:31",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance or account administrator",
         "group": "admin",
         "literal": "/admin/users/:id",
         "prefix_at": "backend/app.js:547",
@@ -682,7 +708,7 @@
         "method": "DELETE",
         "path": "/api/admin/users/:id",
         "at": "backend/modules/admin/routes.js:32",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance or account administrator",
         "group": "admin",
         "literal": "/admin/users/:id",
         "prefix_at": "backend/app.js:547",
@@ -693,7 +719,7 @@
         "method": "POST",
         "path": "/api/admin/users/:id/mfa/reset",
         "at": "backend/modules/admin/routes.js:33",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance or account administrator",
         "group": "admin",
         "literal": "/admin/users/:id/mfa/reset",
         "prefix_at": "backend/app.js:547",
@@ -704,7 +730,7 @@
         "method": "POST",
         "path": "/api/admin/toggle-registration",
         "at": "backend/modules/admin/routes.js:34",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance administrator",
         "group": "admin",
         "literal": "/admin/toggle-registration",
         "prefix_at": "backend/app.js:547",
@@ -715,7 +741,7 @@
         "method": "GET",
         "path": "/api/admin/oidc-config",
         "at": "backend/modules/admin/routes.js:35",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance administrator",
         "group": "admin",
         "literal": "/admin/oidc-config",
         "prefix_at": "backend/app.js:547",
@@ -726,7 +752,7 @@
         "method": "PUT",
         "path": "/api/admin/oidc-config",
         "at": "backend/modules/admin/routes.js:36",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance administrator",
         "group": "admin",
         "literal": "/admin/oidc-config",
         "prefix_at": "backend/app.js:547",
@@ -737,7 +763,7 @@
         "method": "GET",
         "path": "/api/admin/blog",
         "at": "backend/modules/admin/routes.js:37",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance administrator",
         "group": "admin",
         "literal": "/admin/blog",
         "prefix_at": "backend/app.js:547",
@@ -748,7 +774,7 @@
         "method": "PUT",
         "path": "/api/admin/blog",
         "at": "backend/modules/admin/routes.js:38",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance administrator",
         "group": "admin",
         "literal": "/admin/blog",
         "prefix_at": "backend/app.js:547",
@@ -1276,7 +1302,7 @@
         "method": "GET",
         "path": "/api/admin/billing",
         "at": "backend/modules/billing/routes.js:25",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance administrator",
         "group": "billing",
         "literal": "/admin/billing",
         "prefix_at": "backend/app.js:562",
@@ -1287,7 +1313,7 @@
         "method": "GET",
         "path": "/api/admin/billing/:userId",
         "at": "backend/modules/billing/routes.js:26",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance administrator",
         "group": "billing",
         "literal": "/admin/billing/:userId",
         "prefix_at": "backend/app.js:562",
@@ -1298,7 +1324,7 @@
         "method": "PUT",
         "path": "/api/admin/billing/:userId/override",
         "at": "backend/modules/billing/routes.js:27",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance administrator",
         "group": "billing",
         "literal": "/admin/billing/:userId/override",
         "prefix_at": "backend/app.js:562",
@@ -1309,7 +1335,7 @@
         "method": "DELETE",
         "path": "/api/admin/billing/:userId/override",
         "at": "backend/modules/billing/routes.js:28",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance administrator",
         "group": "billing",
         "literal": "/admin/billing/:userId/override",
         "prefix_at": "backend/app.js:562",
@@ -1320,7 +1346,7 @@
         "method": "POST",
         "path": "/api/admin/billing/:userId/sync",
         "at": "backend/modules/billing/routes.js:29",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance administrator",
         "group": "billing",
         "literal": "/admin/billing/:userId/sync",
         "prefix_at": "backend/app.js:562",
@@ -1534,7 +1560,8 @@
         "path": "/.well-known/caldav",
         "at": "backend/modules/caldav/routes.js:33",
         "auth": "caldav_auth",
-        "group": "caldav"
+        "group": "caldav",
+        "note": "GET redirects to the CalDAV root without authentication, PROPFIND answers the root discovery behind caldav_auth, other methods fall through"
       },
       {
         "module": "tududi",
@@ -1542,7 +1569,8 @@
         "path": "/",
         "at": "backend/modules/caldav/routes.js:44",
         "auth": "caldav_auth",
-        "group": "caldav"
+        "group": "caldav",
+        "note": "answers PROPFIND only, other methods fall through"
       },
       {
         "module": "tududi",
@@ -1550,7 +1578,8 @@
         "path": "/principals/",
         "at": "backend/modules/caldav/routes.js:51",
         "auth": "caldav_auth",
-        "group": "caldav"
+        "group": "caldav",
+        "note": "answers PROPFIND only, other methods fall through"
       },
       {
         "module": "tududi",
@@ -1606,7 +1635,8 @@
         "path": "/caldav/:username/projects/",
         "at": "backend/modules/caldav/routes.js:133",
         "auth": "caldav_auth",
-        "group": "caldav"
+        "group": "caldav",
+        "note": "answers MKCOL only, with 405"
       },
       {
         "module": "tududi",
@@ -1614,7 +1644,8 @@
         "path": "/caldav/:username/projects/:projectUid/",
         "at": "backend/modules/caldav/routes.js:143",
         "auth": "caldav_auth",
-        "group": "caldav"
+        "group": "caldav",
+        "note": "answers MKCOL only, with 405"
       },
       {
         "module": "tududi",
@@ -1622,7 +1653,8 @@
         "path": "/caldav/:username/tasks/",
         "at": "backend/modules/caldav/routes.js:155",
         "auth": "caldav_auth",
-        "group": "caldav"
+        "group": "caldav",
+        "note": "answers MKCOL only, with 405"
       },
       {
         "module": "tududi",
@@ -1630,7 +1662,8 @@
         "path": "/caldav/:username/tasks/:uid",
         "at": "backend/modules/caldav/routes.js:168",
         "auth": "caldav_auth",
-        "group": "caldav"
+        "group": "caldav",
+        "note": "answers MKCOL only, with 409"
       },
       {
         "module": "tududi",
@@ -2114,7 +2147,7 @@
         "method": "GET",
         "path": "/api/admin/feedback",
         "at": "backend/modules/feedback/routes.js:11",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance administrator",
         "group": "feedback",
         "literal": "/admin/feedback",
         "prefix_at": "backend/app.js:575",
@@ -2125,7 +2158,7 @@
         "method": "PATCH",
         "path": "/api/admin/feedback/:id",
         "at": "backend/modules/feedback/routes.js:12",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance administrator",
         "group": "feedback",
         "literal": "/admin/feedback/:id",
         "prefix_at": "backend/app.js:575",
@@ -2136,7 +2169,7 @@
         "method": "DELETE",
         "path": "/api/admin/feedback/:id",
         "at": "backend/modules/feedback/routes.js:13",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance administrator",
         "group": "feedback",
         "literal": "/admin/feedback/:id",
         "prefix_at": "backend/app.js:575",
@@ -2235,7 +2268,7 @@
         "method": "GET",
         "path": "/api/admin/groups",
         "at": "backend/modules/groups/routes.js:10",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance or account administrator",
         "group": "groups",
         "literal": "/admin/groups",
         "prefix_at": "backend/app.js:574",
@@ -2246,7 +2279,7 @@
         "method": "POST",
         "path": "/api/admin/groups",
         "at": "backend/modules/groups/routes.js:11",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance or account administrator",
         "group": "groups",
         "literal": "/admin/groups",
         "prefix_at": "backend/app.js:574",
@@ -2257,7 +2290,7 @@
         "method": "GET",
         "path": "/api/admin/groups/:uid",
         "at": "backend/modules/groups/routes.js:12",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance or account administrator",
         "group": "groups",
         "literal": "/admin/groups/:uid",
         "prefix_at": "backend/app.js:574",
@@ -2268,7 +2301,7 @@
         "method": "PATCH",
         "path": "/api/admin/groups/:uid",
         "at": "backend/modules/groups/routes.js:13",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance or account administrator",
         "group": "groups",
         "literal": "/admin/groups/:uid",
         "prefix_at": "backend/app.js:574",
@@ -2279,7 +2312,7 @@
         "method": "DELETE",
         "path": "/api/admin/groups/:uid",
         "at": "backend/modules/groups/routes.js:14",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance or account administrator",
         "group": "groups",
         "literal": "/admin/groups/:uid",
         "prefix_at": "backend/app.js:574",
@@ -2290,7 +2323,7 @@
         "method": "POST",
         "path": "/api/admin/groups/:uid/members",
         "at": "backend/modules/groups/routes.js:15",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance or account administrator",
         "group": "groups",
         "literal": "/admin/groups/:uid/members",
         "prefix_at": "backend/app.js:574",
@@ -2301,7 +2334,7 @@
         "method": "DELETE",
         "path": "/api/admin/groups/:uid/members/:userId",
         "at": "backend/modules/groups/routes.js:17",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance or account administrator",
         "group": "groups",
         "literal": "/admin/groups/:uid/members/:userId",
         "prefix_at": "backend/app.js:574",
@@ -2556,14 +2589,6 @@
         "method": "GET",
         "path": "/en/cloud",
         "at": "backend/modules/landing/routes.js:535",
-        "auth": "public",
-        "group": "landing"
-      },
-      {
-        "module": "tududi",
-        "method": "GET",
-        "path": "/${doc.slug}",
-        "at": "backend/modules/landing/routes.js:543",
         "auth": "public",
         "group": "landing"
       },
@@ -3039,7 +3064,8 @@
         "auth": "public",
         "group": "oidc",
         "literal": "/providers",
-        "prefix_at": "backend/app.js:533"
+        "prefix_at": "backend/app.js:533",
+        "also": "/api/v1/oidc/providers"
       },
       {
         "module": "tududi",
@@ -3049,7 +3075,8 @@
         "auth": "public",
         "group": "oidc",
         "literal": "/auth/:slug",
-        "prefix_at": "backend/app.js:533"
+        "prefix_at": "backend/app.js:533",
+        "also": "/api/v1/oidc/auth/:slug"
       },
       {
         "module": "tududi",
@@ -3059,7 +3086,8 @@
         "auth": "public",
         "group": "oidc",
         "literal": "/callback/:slug",
-        "prefix_at": "backend/app.js:533"
+        "prefix_at": "backend/app.js:533",
+        "also": "/api/v1/oidc/callback/:slug"
       },
       {
         "module": "tududi",
@@ -3069,7 +3097,8 @@
         "auth": "session/bearer",
         "group": "oidc",
         "literal": "/link/:slug",
-        "prefix_at": "backend/app.js:533"
+        "prefix_at": "backend/app.js:533",
+        "also": "/api/v1/oidc/link/:slug"
       },
       {
         "module": "tududi",
@@ -3079,7 +3108,8 @@
         "auth": "session/bearer",
         "group": "oidc",
         "literal": "/unlink/:identityId",
-        "prefix_at": "backend/app.js:533"
+        "prefix_at": "backend/app.js:533",
+        "also": "/api/v1/oidc/unlink/:identityId"
       },
       {
         "module": "tududi",
@@ -3089,7 +3119,8 @@
         "auth": "session/bearer",
         "group": "oidc",
         "literal": "/identities",
-        "prefix_at": "backend/app.js:533"
+        "prefix_at": "backend/app.js:533",
+        "also": "/api/v1/oidc/identities"
       },
       {
         "module": "tududi",
@@ -4075,7 +4106,7 @@
         "method": "GET",
         "path": "/api/users",
         "at": "backend/modules/users/routes.js:53",
-        "auth": "session/bearer",
+        "auth": "session/bearer + instance administrator",
         "group": "users",
         "literal": "/users",
         "prefix_at": "backend/app.js:556",
@@ -4508,6 +4539,16 @@
         "method": "GET",
         "path": "/robots.txt",
         "literal": "/robots.txt",
+        "at": "backend/modules/landing/appHostRobots.js:25",
+        "auth": "public",
+        "group": "landing",
+        "note": "served on the host of FRONTEND_URL when TUDUDI_LANDING_HOSTS is set"
+      },
+      {
+        "module": "tududi",
+        "method": "GET",
+        "path": "/robots.txt",
+        "literal": "/robots.txt",
         "at": "backend/modules/blog/hostSwitch.js:239",
         "auth": "public",
         "group": "blog",
@@ -4560,7 +4601,7 @@
         "method": "GET",
         "path": "/api/inbox/:uid/attachments/:attachmentUid/download",
         "literal": "/:attachmentUid/download",
-        "at": "backend/services/entityAttachments.js:302",
+        "at": "backend/services/entityAttachments.js:356",
         "prefix_at": "backend/modules/inbox/attachmentRoutes.js:26",
         "auth": "session/bearer",
         "group": "inbox",
@@ -4615,7 +4656,7 @@
         "method": "GET",
         "path": "/api/project/:uid/attachments/:attachmentUid/download",
         "literal": "/:attachmentUid/download",
-        "at": "backend/services/entityAttachments.js:302",
+        "at": "backend/services/entityAttachments.js:356",
         "prefix_at": "backend/modules/projects/attachmentRoutes.js:17",
         "auth": "session/bearer",
         "group": "projects",
@@ -4670,7 +4711,7 @@
         "method": "GET",
         "path": "/api/note/:uid/attachments/:attachmentUid/download",
         "literal": "/:attachmentUid/download",
-        "at": "backend/services/entityAttachments.js:302",
+        "at": "backend/services/entityAttachments.js:356",
         "prefix_at": "backend/modules/notes/attachmentRoutes.js:17",
         "auth": "session/bearer",
         "group": "notes",
@@ -4720,6 +4761,18 @@
       },
       {
         "module": "tududi",
+        "route": "/blog",
+        "component": "BlogIndexPage",
+        "at": "frontend/components/Blog/BlogApp.tsx:53"
+      },
+      {
+        "module": "tududi",
+        "route": "/blog/:slug",
+        "component": "BlogPostPage",
+        "at": "frontend/components/Blog/BlogApp.tsx:54"
+      },
+      {
+        "module": "tududi",
         "route": "/subscription/new",
         "component": "SubscriptionRequired",
         "at": "frontend/App.tsx:398"
@@ -4750,6 +4803,13 @@
       },
       {
         "module": "tududi",
+        "route": "/today_legacy",
+        "component": "Navigate",
+        "note": "redirects to /today",
+        "at": "frontend/App.tsx:456"
+      },
+      {
+        "module": "tududi",
         "route": "/today/plan",
         "component": "PlanMyDay",
         "at": "frontend/App.tsx:460"
@@ -4777,6 +4837,20 @@
         "route": "/tasks",
         "component": "Tasks",
         "at": "frontend/App.tsx:502"
+      },
+      {
+        "module": "tududi",
+        "route": "/eisenhower",
+        "component": "Navigate",
+        "note": "redirects to /boards/eisenhower",
+        "at": "frontend/App.tsx:519"
+      },
+      {
+        "module": "tududi",
+        "route": "/kanban",
+        "component": "Navigate",
+        "note": "redirects to /boards/kanban",
+        "at": "frontend/App.tsx:525"
       },
       {
         "module": "tududi",
@@ -4819,6 +4893,13 @@
         "route": "/habits",
         "component": "Habits",
         "at": "frontend/App.tsx:552"
+      },
+      {
+        "module": "tududi",
+        "route": "/habit/new",
+        "component": "Navigate",
+        "note": "redirects to /habits",
+        "at": "frontend/App.tsx:553"
       },
       {
         "module": "tududi",
@@ -4879,6 +4960,13 @@
         "route": "/goals",
         "component": "Goals",
         "at": "frontend/App.tsx:581"
+      },
+      {
+        "module": "tududi",
+        "route": "/goal/new",
+        "component": "Navigate",
+        "note": "redirects to /goals",
+        "at": "frontend/App.tsx:582"
       },
       {
         "module": "tududi",
@@ -5002,6 +5090,13 @@
       },
       {
         "module": "tududi",
+        "route": "/admin/groups",
+        "component": "Navigate",
+        "note": "redirects to /admin/users?tab=groups",
+        "at": "frontend/App.tsx:800"
+      },
+      {
+        "module": "tududi",
         "route": "*",
         "component": "NotFound",
         "at": "frontend/App.tsx:809"
@@ -5041,6 +5136,13 @@
         "route": "/auth/callback/:provider",
         "component": "OIDCCallback",
         "at": "frontend/App.tsx:825"
+      },
+      {
+        "module": "tududi",
+        "route": "/",
+        "component": "Navigate",
+        "note": "redirects to /login when signed out",
+        "at": "frontend/App.tsx:829"
       },
       {
         "module": "tududi",
@@ -5650,6 +5752,12 @@
       },
       {
         "module": "tududi",
+        "symbol": "e2e/bin/run-single-test.sh",
+        "at": "e2e/bin/run-single-test.sh:136",
+        "how": "Starts its own database, backend and frontend and runs one Playwright test by name"
+      },
+      {
+        "module": "tududi",
         "symbol": "e2e/bin/reset-e2e-db.js",
         "at": "e2e/bin/reset-e2e-db.js:14",
         "how": "Drops/creates tududi_e2e PostgreSQL database"
@@ -5829,6 +5937,13 @@
         "every": "30000 ms",
         "what": "Polls Telegram polling status in React context",
         "at": "frontend/contexts/TelegramStatusContext.tsx:89"
+      },
+      {
+        "module": "tududi",
+        "name": "browser_inbox_poll",
+        "every": "15000 ms",
+        "what": "Reloads the inbox list while the Inbox page is open",
+        "at": "frontend/components/Inbox/InboxItems.tsx:157"
       }
     ],
     "event": [
@@ -5851,6 +5966,26 @@
         "module": "tududi",
         "what": "User.afterCreate: seed system tags for new user",
         "at": "backend/models/index.js:611"
+      },
+      {
+        "module": "tududi",
+        "what": "User.beforeValidate: lowercase the email and hash a new password",
+        "at": "backend/models/user.js:350"
+      },
+      {
+        "module": "tududi",
+        "what": "User.beforeSave: keep email_canonical in step with the email",
+        "at": "backend/models/user.js:363"
+      },
+      {
+        "module": "tududi",
+        "what": "User.afterCreate: create the role row, admin for the first user of a self-hosted instance",
+        "at": "backend/models/user.js:373"
+      },
+      {
+        "module": "tududi",
+        "what": "Project.beforeSave: set or clear completed_at with the status",
+        "at": "backend/models/project.js:186"
       },
       {
         "module": "tududi",
@@ -5921,6 +6056,81 @@
         "module": "tududi",
         "what": "Browser window custom event collaboratorsChanged",
         "at": "frontend/App.tsx:247"
+      },
+      {
+        "module": "tududi",
+        "what": "Browser window custom event tududi:plan-limit",
+        "at": "frontend/components/Billing/UpgradeModal.tsx:31"
+      },
+      {
+        "module": "tududi",
+        "what": "Browser window custom event forceInboxReload",
+        "at": "frontend/components/Inbox/InboxItems.tsx:163"
+      },
+      {
+        "module": "tududi",
+        "what": "Browser window custom event inboxItemsUpdated",
+        "at": "frontend/components/Inbox/InboxItems.tsx:165"
+      },
+      {
+        "module": "tududi",
+        "what": "Browser window custom event openUniversalSearch",
+        "at": "frontend/components/Navbar.tsx:86"
+      },
+      {
+        "module": "tududi",
+        "what": "Browser window custom event closeMobileSearch",
+        "at": "frontend/components/Navbar.tsx:97"
+      },
+      {
+        "module": "tududi",
+        "what": "Browser window custom event pomodoroSettingChanged",
+        "at": "frontend/components/Navbar.tsx:157"
+      },
+      {
+        "module": "tududi",
+        "what": "Browser window custom event app-language-changed",
+        "at": "frontend/components/Profile/ProfileSettings.tsx:749"
+      },
+      {
+        "module": "tududi",
+        "what": "Browser window custom event viewUpdated",
+        "at": "frontend/components/Sidebar/SidebarViews.tsx:135"
+      },
+      {
+        "module": "tududi",
+        "what": "Browser window custom event taskRelationsChanged",
+        "at": "frontend/components/Task/TaskRow/index.tsx:153"
+      },
+      {
+        "module": "tududi",
+        "what": "Browser window custom event taskPanelSaved",
+        "at": "frontend/components/Task/TaskRow/index.tsx:176"
+      },
+      {
+        "module": "tududi",
+        "what": "Browser window custom event taskCreated",
+        "at": "frontend/components/Tasks.tsx:366"
+      },
+      {
+        "module": "tududi",
+        "what": "Browser window custom event mobileSearchToggle",
+        "at": "frontend/components/UniversalSearch/UniversalSearch.tsx:26"
+      },
+      {
+        "module": "tududi",
+        "what": "Browser window custom event telegramStatusChanged",
+        "at": "frontend/contexts/TelegramStatusContext.tsx:104"
+      },
+      {
+        "module": "tududi",
+        "what": "Browser message from the service worker (SYNC_COMPLETE) revalidates the cached data",
+        "at": "frontend/index.tsx:63"
+      },
+      {
+        "module": "tududi",
+        "what": "PWA share target: the system share sheet opens GET /inbox with title, text, and url",
+        "at": "public/manifest.json:13"
       }
     ],
     "hook": [
@@ -5951,6 +6161,16 @@
       },
       {
         "module": "tududi",
+        "what": "JSON body parser (skipped for CalDAV paths)",
+        "at": "backend/app.js:188"
+      },
+      {
+        "module": "tududi",
+        "what": "URL-encoded body parser (skipped for CalDAV paths)",
+        "at": "backend/app.js:200"
+      },
+      {
+        "module": "tududi",
         "what": "express-session PostgreSQL store middleware",
         "at": "backend/app.js:257"
       },
@@ -5973,6 +6193,11 @@
         "module": "tududi",
         "what": "Blog hostSwitch SSR shell wrapper",
         "at": "backend/app.js:301"
+      },
+      {
+        "module": "tududi",
+        "what": "Uploads access control: requireAuth, uploadsLimiter and uploadsAccessControl before the static upload files",
+        "at": "backend/app.js:371"
       },
       {
         "module": "tududi",
@@ -6174,6 +6399,13 @@
       "handler": "backend/modules/auth/routes.js:42"
     },
     {
+      "caller": "frontend/App.tsx:287",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/locales/*",
+      "handler": "backend/app.js:337"
+    },
+    {
       "caller": "frontend/Layout.tsx:87",
       "module": "tududi",
       "method": "GET",
@@ -6284,6 +6516,13 @@
       "method": "GET",
       "path": "/api/projects",
       "handler": "backend/modules/projects/routes.js:58"
+    },
+    {
+      "caller": "frontend/components/DailyPlan/useDailyQuote.ts:7",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/locales/*",
+      "handler": "backend/app.js:337"
     },
     {
       "caller": "frontend/components/DemoEntry.tsx:15",
@@ -6405,6 +6644,13 @@
       "handler": "backend/modules/auth/routes.js:65"
     },
     {
+      "caller": "frontend/components/Navbar.tsx:280",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/uploads/*",
+      "handler": "backend/app.js:372"
+    },
+    {
       "caller": "frontend/components/Note/NoteSidePanel.tsx:68",
       "module": "tududi",
       "method": "GET",
@@ -6445,6 +6691,20 @@
       "method": "DELETE",
       "path": "/api/notifications/:uid",
       "handler": "backend/modules/notifications/routes.js:18"
+    },
+    {
+      "caller": "frontend/components/People/PersonDetails.tsx:78",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/tasks",
+      "handler": "backend/modules/tasks/routes.js:180"
+    },
+    {
+      "caller": "frontend/components/Profile/ProfileSettings.tsx:345",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/locales/*",
+      "handler": "backend/app.js:337"
     },
     {
       "caller": "frontend/components/Profile/ProfileSettings.tsx:533",
@@ -6552,6 +6812,13 @@
       "handler": "backend/modules/users/routes.js:139"
     },
     {
+      "caller": "frontend/components/Profile/tabs/GeneralTab.tsx:67",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/uploads/*",
+      "handler": "backend/app.js:372"
+    },
+    {
       "caller": "frontend/components/Profile/tabs/McpTab.tsx:46",
       "module": "tududi",
       "method": "GET",
@@ -6592,6 +6859,20 @@
       "method": "PATCH",
       "path": "/api/task/:uid",
       "handler": "backend/modules/tasks/routes.js:616"
+    },
+    {
+      "caller": "frontend/components/Project/ProjectItem.tsx:483",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/uploads/*",
+      "handler": "backend/app.js:372"
+    },
+    {
+      "caller": "frontend/components/Project/ProjectOverviewRail.tsx:296",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/uploads/*",
+      "handler": "backend/app.js:372"
     },
     {
       "caller": "frontend/components/PublicNote/PublicNotePage.tsx:51",
@@ -6664,6 +6945,20 @@
       "handler": "backend/modules/users/routes.js:136"
     },
     {
+      "caller": "frontend/components/Tag/TagDetails.tsx:239",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/tasks",
+      "handler": "backend/modules/tasks/routes.js:180"
+    },
+    {
+      "caller": "frontend/components/Tag/TagDetails.tsx:244",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/notes",
+      "handler": "backend/modules/notes/routes.js:13"
+    },
+    {
       "caller": "frontend/components/Tag/TagDetails.tsx:301",
       "module": "tududi",
       "method": "PATCH",
@@ -6683,6 +6978,13 @@
       "method": "GET",
       "path": "/api/task/:uid",
       "handler": "backend/modules/tasks/routes.js:593"
+    },
+    {
+      "caller": "frontend/components/Tasks.tsx:236",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/tasks",
+      "handler": "backend/modules/tasks/routes.js:180"
     },
     {
       "caller": "frontend/components/Tasks.tsx:418",
@@ -6788,6 +7090,27 @@
       "method": "GET",
       "path": "/api/telegram/polling-status",
       "handler": "backend/modules/telegram/routes.js:23"
+    },
+    {
+      "caller": "frontend/i18n.ts:101",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/locales/*",
+      "handler": "backend/app.js:337"
+    },
+    {
+      "caller": "frontend/i18n.ts:126",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/locales/*",
+      "handler": "backend/app.js:337"
+    },
+    {
+      "caller": "frontend/i18n.ts:182",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/locales/*",
+      "handler": "backend/app.js:337"
     },
     {
       "caller": "frontend/utils/adminAiUsageService.ts:26",
@@ -7070,6 +7393,111 @@
       "handler": "backend/modules/tasks/attachments.js:278"
     },
     {
+      "caller": "frontend/utils/attachmentsService.ts:212",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/inbox/:uid/attachments",
+      "handler": "backend/services/entityAttachments.js:332"
+    },
+    {
+      "caller": "frontend/utils/attachmentsService.ts:212",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/project/:uid/attachments",
+      "handler": "backend/services/entityAttachments.js:332"
+    },
+    {
+      "caller": "frontend/utils/attachmentsService.ts:212",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/note/:uid/attachments",
+      "handler": "backend/services/entityAttachments.js:332"
+    },
+    {
+      "caller": "frontend/utils/attachmentsService.ts:223",
+      "module": "tududi",
+      "method": "POST",
+      "path": "/api/inbox/:uid/attachments",
+      "handler": "backend/services/entityAttachments.js:341"
+    },
+    {
+      "caller": "frontend/utils/attachmentsService.ts:223",
+      "module": "tududi",
+      "method": "POST",
+      "path": "/api/project/:uid/attachments",
+      "handler": "backend/services/entityAttachments.js:341"
+    },
+    {
+      "caller": "frontend/utils/attachmentsService.ts:223",
+      "module": "tududi",
+      "method": "POST",
+      "path": "/api/note/:uid/attachments",
+      "handler": "backend/services/entityAttachments.js:341"
+    },
+    {
+      "caller": "frontend/utils/attachmentsService.ts:236",
+      "module": "tududi",
+      "method": "DELETE",
+      "path": "/api/inbox/:uid/attachments/:attachmentUid",
+      "handler": "backend/services/entityAttachments.js:388"
+    },
+    {
+      "caller": "frontend/utils/attachmentsService.ts:236",
+      "module": "tududi",
+      "method": "DELETE",
+      "path": "/api/project/:uid/attachments/:attachmentUid",
+      "handler": "backend/services/entityAttachments.js:388"
+    },
+    {
+      "caller": "frontend/utils/attachmentsService.ts:236",
+      "module": "tududi",
+      "method": "DELETE",
+      "path": "/api/note/:uid/attachments/:attachmentUid",
+      "handler": "backend/services/entityAttachments.js:388"
+    },
+    {
+      "caller": "frontend/utils/attachmentsService.ts:248",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/inbox/:uid/attachments/:attachmentUid/download",
+      "handler": "backend/services/entityAttachments.js:356"
+    },
+    {
+      "caller": "frontend/utils/attachmentsService.ts:248",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/project/:uid/attachments/:attachmentUid/download",
+      "handler": "backend/services/entityAttachments.js:356"
+    },
+    {
+      "caller": "frontend/utils/attachmentsService.ts:248",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/note/:uid/attachments/:attachmentUid/download",
+      "handler": "backend/services/entityAttachments.js:356"
+    },
+    {
+      "caller": "frontend/utils/attachmentsService.ts:251",
+      "module": "tududi",
+      "method": "PATCH",
+      "path": "/api/inbox/:uid/attachments/:attachmentUid",
+      "handler": "backend/services/entityAttachments.js:372"
+    },
+    {
+      "caller": "frontend/utils/attachmentsService.ts:251",
+      "module": "tududi",
+      "method": "PATCH",
+      "path": "/api/project/:uid/attachments/:attachmentUid",
+      "handler": "backend/services/entityAttachments.js:372"
+    },
+    {
+      "caller": "frontend/utils/attachmentsService.ts:251",
+      "module": "tududi",
+      "method": "PATCH",
+      "path": "/api/note/:uid/attachments/:attachmentUid",
+      "handler": "backend/services/entityAttachments.js:372"
+    },
+    {
       "caller": "frontend/utils/backupService.ts:94",
       "module": "tududi",
       "method": "POST",
@@ -7159,6 +7587,20 @@
       "method": "POST",
       "path": "/api/billing/sync",
       "handler": "backend/modules/billing/routes.js:23"
+    },
+    {
+      "caller": "frontend/utils/blogService.ts:73",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/public/blog",
+      "handler": "backend/modules/blog/routes.js:13"
+    },
+    {
+      "caller": "frontend/utils/blogService.ts:76",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/public/blog/posts/:slug",
+      "handler": "backend/modules/blog/routes.js:23"
     },
     {
       "caller": "frontend/utils/blogService.ts:92",
@@ -7385,6 +7827,20 @@
       "handler": "backend/modules/auth/routes.js:26"
     },
     {
+      "caller": "frontend/utils/dailyPlanService.ts:156",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/daily-plan",
+      "handler": "backend/modules/daily-plan/routes.js:8"
+    },
+    {
+      "caller": "frontend/utils/dailyPlanService.ts:174",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/daily-plan/candidates",
+      "handler": "backend/modules/daily-plan/routes.js:9"
+    },
+    {
       "caller": "frontend/utils/dailyPlanService.ts:193",
       "module": "tududi",
       "method": "GET",
@@ -7525,6 +7981,13 @@
       "handler": "backend/modules/feedback/routes.js:13"
     },
     {
+      "caller": "frontend/utils/goalsService.ts:8",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/goals",
+      "handler": "backend/modules/goals/routes.js:8"
+    },
+    {
       "caller": "frontend/utils/goalsService.ts:18",
       "module": "tududi",
       "method": "GET",
@@ -7630,6 +8093,13 @@
       "handler": "backend/modules/admin/routes.js:29"
     },
     {
+      "caller": "frontend/utils/habitsService.ts:49",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/habits",
+      "handler": "backend/modules/habits/routes.js:9"
+    },
+    {
       "caller": "frontend/utils/habitsService.ts:58",
       "module": "tududi",
       "method": "GET",
@@ -7637,11 +8107,60 @@
       "handler": "backend/modules/habits/routes.js:40"
     },
     {
+      "caller": "frontend/utils/habitsService.ts:70",
+      "module": "tududi",
+      "method": "POST",
+      "path": "/api/habits/:uid/skip",
+      "handler": "backend/modules/habits/routes.js:21"
+    },
+    {
+      "caller": "frontend/utils/habitsService.ts:81",
+      "module": "tududi",
+      "method": "PATCH",
+      "path": "/api/habits/:uid/completions/:completionId",
+      "handler": "backend/modules/habits/routes.js:28"
+    },
+    {
+      "caller": "frontend/utils/habitsService.ts:92",
+      "module": "tududi",
+      "method": "POST",
+      "path": "/api/habits/:uid/archive",
+      "handler": "backend/modules/habits/routes.js:38"
+    },
+    {
+      "caller": "frontend/utils/habitsService.ts:92",
+      "module": "tududi",
+      "method": "POST",
+      "path": "/api/habits/:uid/unarchive",
+      "handler": "backend/modules/habits/routes.js:39"
+    },
+    {
+      "caller": "frontend/utils/habitsService.ts:99",
+      "module": "tududi",
+      "method": "POST",
+      "path": "/api/habits",
+      "handler": "backend/modules/habits/routes.js:11"
+    },
+    {
+      "caller": "frontend/utils/habitsService.ts:108",
+      "module": "tududi",
+      "method": "POST",
+      "path": "/api/habits/:uid/complete",
+      "handler": "backend/modules/habits/routes.js:17"
+    },
+    {
       "caller": "frontend/utils/habitsService.ts:124",
       "module": "tududi",
       "method": "GET",
       "path": "/api/habits/:uid/stats",
       "handler": "backend/modules/habits/routes.js:37"
+    },
+    {
+      "caller": "frontend/utils/habitsService.ts:137",
+      "module": "tududi",
+      "method": "PUT",
+      "path": "/api/habits/:uid",
+      "handler": "backend/modules/habits/routes.js:41"
     },
     {
       "caller": "frontend/utils/habitsService.ts:142",
@@ -7718,7 +8237,7 @@
       "module": "tududi",
       "method": "GET",
       "path": "/api/inbox/:uid/attachments/:attachmentUid/download",
-      "handler": "backend/services/entityAttachments.js:302"
+      "handler": "backend/services/entityAttachments.js:356"
     },
     {
       "caller": "frontend/utils/membersService.ts:37",
@@ -7782,6 +8301,41 @@
       "method": "GET",
       "path": "/api/profile/mfa",
       "handler": "backend/modules/mfa/routes.js:19"
+    },
+    {
+      "caller": "frontend/utils/mfaService.ts:65",
+      "module": "tududi",
+      "method": "POST",
+      "path": "/api/profile/mfa/setup",
+      "handler": "backend/modules/mfa/routes.js:21"
+    },
+    {
+      "caller": "frontend/utils/mfaService.ts:68",
+      "module": "tududi",
+      "method": "POST",
+      "path": "/api/profile/mfa/enable",
+      "handler": "backend/modules/mfa/routes.js:27"
+    },
+    {
+      "caller": "frontend/utils/mfaService.ts:73",
+      "module": "tududi",
+      "method": "POST",
+      "path": "/api/profile/mfa/disable",
+      "handler": "backend/modules/mfa/routes.js:32"
+    },
+    {
+      "caller": "frontend/utils/mfaService.ts:76",
+      "module": "tududi",
+      "method": "POST",
+      "path": "/api/profile/mfa/recovery-codes",
+      "handler": "backend/modules/mfa/routes.js:34"
+    },
+    {
+      "caller": "frontend/utils/mfaService.ts:82",
+      "module": "tududi",
+      "method": "POST",
+      "path": "/api/auth/reverify",
+      "handler": "backend/modules/mfa/routes.js:39"
     },
     {
       "caller": "frontend/utils/notesService.ts:11",
@@ -7861,11 +8415,25 @@
       "handler": "backend/modules/onboarding/routes.js:10"
     },
     {
+      "caller": "frontend/utils/peopleService.ts:19",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/people",
+      "handler": "backend/modules/people/routes.js:28"
+    },
+    {
       "caller": "frontend/utils/peopleService.ts:31",
       "module": "tududi",
       "method": "GET",
       "path": "/api/people/assignable",
       "handler": "backend/modules/people/routes.js:26"
+    },
+    {
+      "caller": "frontend/utils/peopleService.ts:57",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/projects/:uidSlug/assignable-people",
+      "handler": "backend/modules/people/routes.js:14"
     },
     {
       "caller": "frontend/utils/peopleService.ts:67",
@@ -7980,6 +8548,20 @@
       "handler": "backend/modules/users/routes.js:64"
     },
     {
+      "caller": "frontend/utils/projectsService.ts:18",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/projects",
+      "handler": "backend/modules/projects/routes.js:58"
+    },
+    {
+      "caller": "frontend/utils/projectsService.ts:41",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/projects",
+      "handler": "backend/modules/projects/routes.js:58"
+    },
+    {
       "caller": "frontend/utils/projectsService.ts:53",
       "module": "tududi",
       "method": "GET",
@@ -8029,11 +8611,39 @@
       "handler": "backend/modules/projects/routes.js:65"
     },
     {
-      "caller": "frontend/utils/publicNotesService.ts:42",
+      "caller": "frontend/utils/publicNotesService.ts:64",
       "module": "tududi",
       "method": "GET",
       "path": "/api/note/:uid/public-share",
       "handler": "backend/modules/notes/routes.js:58"
+    },
+    {
+      "caller": "frontend/utils/publicNotesService.ts:77",
+      "module": "tududi",
+      "method": "POST",
+      "path": "/api/note/:uid/public-share",
+      "handler": "backend/modules/notes/routes.js:66"
+    },
+    {
+      "caller": "frontend/utils/publicNotesService.ts:91",
+      "module": "tududi",
+      "method": "POST",
+      "path": "/api/note/:uid/public-share/rotate",
+      "handler": "backend/modules/notes/routes.js:84"
+    },
+    {
+      "caller": "frontend/utils/publicNotesService.ts:104",
+      "module": "tududi",
+      "method": "PATCH",
+      "path": "/api/note/:uid/public-share",
+      "handler": "backend/modules/notes/routes.js:75"
+    },
+    {
+      "caller": "frontend/utils/publicNotesService.ts:117",
+      "module": "tududi",
+      "method": "DELETE",
+      "path": "/api/note/:uid/public-share",
+      "handler": "backend/modules/notes/routes.js:93"
     },
     {
       "caller": "frontend/utils/publicNotesService.ts:131",
@@ -8127,6 +8737,20 @@
       "handler": "backend/modules/shares/routes.js:13"
     },
     {
+      "caller": "frontend/utils/sharesService.ts:219",
+      "module": "tududi",
+      "method": "POST",
+      "path": "/api/shares/invitations/:id/accept",
+      "handler": "backend/modules/shares/routes.js:15"
+    },
+    {
+      "caller": "frontend/utils/sharesService.ts:219",
+      "module": "tududi",
+      "method": "POST",
+      "path": "/api/shares/invitations/:id/decline",
+      "handler": "backend/modules/shares/routes.js:19"
+    },
+    {
       "caller": "frontend/utils/sidebarSettingsService.ts:7",
       "module": "tududi",
       "method": "PUT",
@@ -8134,11 +8758,74 @@
       "handler": "backend/modules/users/routes.js:136"
     },
     {
+      "caller": "frontend/utils/spreadsheetService.ts:280",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/export/tasks",
+      "handler": "backend/modules/spreadsheets/routes.js:70"
+    },
+    {
+      "caller": "frontend/utils/spreadsheetService.ts:285",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/export/template",
+      "handler": "backend/modules/spreadsheets/routes.js:80"
+    },
+    {
       "caller": "frontend/utils/spreadsheetService.ts:296",
       "module": "tududi",
       "method": "POST",
       "path": "/api/imports",
       "handler": "backend/modules/spreadsheets/routes.js:97"
+    },
+    {
+      "caller": "frontend/utils/spreadsheetService.ts:314",
+      "module": "tududi",
+      "method": "POST",
+      "path": "/api/imports/:uid/columns",
+      "handler": "backend/modules/spreadsheets/routes.js:115"
+    },
+    {
+      "caller": "frontend/utils/spreadsheetService.ts:322",
+      "module": "tududi",
+      "method": "POST",
+      "path": "/api/imports/:uid/preview",
+      "handler": "backend/modules/spreadsheets/routes.js:128"
+    },
+    {
+      "caller": "frontend/utils/spreadsheetService.ts:330",
+      "module": "tududi",
+      "method": "POST",
+      "path": "/api/imports/:uid/commit",
+      "handler": "backend/modules/spreadsheets/routes.js:141"
+    },
+    {
+      "caller": "frontend/utils/spreadsheetService.ts:338",
+      "module": "tududi",
+      "method": "POST",
+      "path": "/api/imports/:uid/undo",
+      "handler": "backend/modules/spreadsheets/routes.js:154"
+    },
+    {
+      "caller": "frontend/utils/spreadsheetService.ts:344",
+      "module": "tududi",
+      "method": "DELETE",
+      "path": "/api/imports/:uid",
+      "handler": "backend/modules/spreadsheets/routes.js:161"
+    },
+    {
+      "caller": "frontend/utils/spreadsheetService.ts:347",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/imports",
+      "handler": "backend/modules/spreadsheets/routes.js:90"
+    },
+    {
+      "caller": "frontend/utils/tagsService.ts:39",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/tags",
+      "handler": "backend/modules/tags/routes.js:9"
     },
     {
       "caller": "frontend/utils/tagsService.ts:58",
@@ -8167,6 +8854,48 @@
       "method": "GET",
       "path": "/api/tag",
       "handler": "backend/modules/tags/routes.js:10"
+    },
+    {
+      "caller": "frontend/utils/taskEventService.ts:17",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/task/:uid/timeline",
+      "handler": "backend/modules/tasks/events.js:18"
+    },
+    {
+      "caller": "frontend/utils/taskEventService.ts:37",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/task/:uid/completion-time",
+      "handler": "backend/modules/tasks/events.js:54"
+    },
+    {
+      "caller": "frontend/utils/taskEventService.ts:69",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/user/productivity-metrics",
+      "handler": "backend/modules/tasks/events.js:96"
+    },
+    {
+      "caller": "frontend/utils/taskEventService.ts:97",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/user/activity-summary",
+      "handler": "backend/modules/tasks/events.js:114"
+    },
+    {
+      "caller": "frontend/utils/taskEventService.ts:129",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/tasks/completion-analytics",
+      "handler": "backend/modules/tasks/events.js:138"
+    },
+    {
+      "caller": "frontend/utils/tasksService.ts:44",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/tasks",
+      "handler": "backend/modules/tasks/routes.js:180"
     },
     {
       "caller": "frontend/utils/tasksService.ts:48",
@@ -8260,6 +8989,13 @@
       "handler": "backend/modules/tasks/relations/routes.js:50"
     },
     {
+      "caller": "frontend/utils/tasksService.ts:353",
+      "module": "tududi",
+      "method": "DELETE",
+      "path": "/api/task/:uid/relations/:relationUid",
+      "handler": "backend/modules/tasks/relations/routes.js:71"
+    },
+    {
       "caller": "frontend/utils/templatesService.ts:8",
       "module": "tududi",
       "method": "GET",
@@ -8309,6 +9045,13 @@
       "handler": "backend/modules/templates/routes.js:105"
     },
     {
+      "caller": "frontend/utils/templatesService.ts:95",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/marketplace/templates",
+      "handler": "backend/modules/templates/routes.js:164"
+    },
+    {
       "caller": "frontend/utils/templatesService.ts:105",
       "module": "tududi",
       "method": "GET",
@@ -8351,6 +9094,13 @@
       "handler": "backend/modules/push/routes.js:8"
     },
     {
+      "caller": "public/sw.js:429",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/csrf-token",
+      "handler": "backend/modules/auth/routes.js:26"
+    },
+    {
       "caller": "public/sw.js:435",
       "module": "tududi",
       "method": "POST",
@@ -8369,7 +9119,7 @@
       "module": "tududi",
       "method": "POST",
       "path": "/contact",
-      "handler": "backend/modules/landing/routes.js:578"
+      "handler": "backend/modules/landing/routes.js:607"
     },
     {
       "caller": "frontend/components/Auth/OIDCProviderButtons.tsx:49",
@@ -8377,6 +9127,62 @@
       "method": "GET",
       "path": "/api/oidc/auth/:slug",
       "handler": "backend/modules/oidc/routes.js:12"
+    },
+    {
+      "caller": "frontend/utils/webhooksService.ts:103",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/webhooks",
+      "handler": "backend/modules/webhooks/routes.js:13"
+    },
+    {
+      "caller": "frontend/utils/webhooksService.ts:106",
+      "module": "tududi",
+      "method": "POST",
+      "path": "/api/webhooks",
+      "handler": "backend/modules/webhooks/routes.js:15"
+    },
+    {
+      "caller": "frontend/utils/webhooksService.ts:110",
+      "module": "tududi",
+      "method": "PATCH",
+      "path": "/api/webhooks/:uid",
+      "handler": "backend/modules/webhooks/routes.js:20"
+    },
+    {
+      "caller": "frontend/utils/webhooksService.ts:118",
+      "module": "tududi",
+      "method": "DELETE",
+      "path": "/api/webhooks/:uid",
+      "handler": "backend/modules/webhooks/routes.js:21"
+    },
+    {
+      "caller": "frontend/utils/webhooksService.ts:125",
+      "module": "tududi",
+      "method": "POST",
+      "path": "/api/webhooks/:uid/secret",
+      "handler": "backend/modules/webhooks/routes.js:23"
+    },
+    {
+      "caller": "frontend/utils/webhooksService.ts:132",
+      "module": "tududi",
+      "method": "POST",
+      "path": "/api/webhooks/:uid/test",
+      "handler": "backend/modules/webhooks/routes.js:30"
+    },
+    {
+      "caller": "frontend/utils/webhooksService.ts:139",
+      "module": "tududi",
+      "method": "GET",
+      "path": "/api/webhooks/:uid/deliveries",
+      "handler": "backend/modules/webhooks/routes.js:28"
+    },
+    {
+      "caller": "backend/modules/landing/views/partials/footer.ejs:47",
+      "module": "tududi",
+      "method": "POST",
+      "path": "/waitlist",
+      "handler": "backend/modules/landing/routes.js:483"
     }
   ],
   "external_calls": [
@@ -8391,25 +9197,32 @@
       "what": "Sends transactional, lifecycle, and contact emails via Nodemailer"
     },
     {
-      "caller": "backend/modules/telegram/telegramApi.js:4",
+      "caller": "backend/modules/telegram/telegramApi.js:13",
       "to": "telegram",
       "method": "GET",
       "path": "/bot<token>/getMe",
       "what": "Validates Telegram bot token"
     },
     {
-      "caller": "backend/modules/telegram/telegramPoller.js:215",
+      "caller": "backend/modules/telegram/telegramPoller.js:220",
       "to": "telegram",
       "method": "GET",
       "path": "/bot<token>/getUpdates",
       "what": "Polls incoming Telegram messages for configured users"
     },
     {
-      "caller": "backend/modules/telegram/service.js:22",
+      "caller": "backend/modules/telegram/service.js:32",
       "to": "telegram",
       "method": "POST",
       "path": "/bot<token>/sendMessage",
-      "what": "Sends Telegram welcome, alert, and summary messages"
+      "what": "Sends the Telegram welcome message"
+    },
+    {
+      "caller": "backend/modules/telegram/telegramPoller.js:259",
+      "to": "telegram",
+      "method": "POST",
+      "path": "/bot<token>/sendMessage",
+      "what": "Sends bot replies, notifications and task summaries"
     },
     {
       "caller": "backend/modules/ai-assistant/service.js:254",
@@ -8431,7 +9244,7 @@
     {
       "caller": "backend/modules/billing/providers/stripe.js:60",
       "to": "stripe",
-      "what": "Creates Stripe customer, Checkout session, Billing Portal session, and syncs subscriptions"
+      "what": "Creates the Stripe Checkout session; the same file also creates customers and Billing Portal sessions and reads, cancels and deletes subscriptions and customers"
     },
     {
       "caller": "backend/modules/billing/providers/paddle.js:70",
@@ -8456,7 +9269,18 @@
     {
       "caller": "backend/modules/oidc/service.js:32",
       "to": "OpenID Connect provider",
-      "what": "Discovers OIDC issuer metadata, exchanges PKCE authorization code, and fetches JWKS keys"
+      "what": "Discovers the OIDC issuer metadata"
+    },
+    {
+      "caller": "backend/modules/oidc/service.js:121",
+      "to": "OpenID Connect provider",
+      "what": "Exchanges the authorization code (PKCE) for tokens at the provider"
+    },
+    {
+      "caller": "backend/modules/oidc/service.js:210",
+      "to": "OpenID Connect provider",
+      "method": "GET",
+      "what": "Fetches the signing keys (JWKS) that verify bearer access tokens"
     },
     {
       "caller": "backend/middleware/captcha.js:38",
@@ -8476,7 +9300,7 @@
       "what": "Sends VAPID-authenticated Web Push notifications to FCM, Apple, Mozilla, and Windows endpoints"
     },
     {
-      "caller": "backend/modules/apprise/service.js:144",
+      "caller": "backend/modules/apprise/service.js:142",
       "to": "Apprise server",
       "method": "POST",
       "path": "/notify/:key",
@@ -8489,6 +9313,12 @@
       "what": "Pulls remote VTODO tasks from user-configured CalDAV server"
     },
     {
+      "caller": "backend/modules/caldav/sync/pull-phase.js:310",
+      "to": "Remote CalDAV servers",
+      "method": "GET",
+      "what": "Fetches one changed VTODO by its address"
+    },
+    {
       "caller": "backend/modules/caldav/sync/push-phase.js:193",
       "to": "Remote CalDAV servers",
       "method": "PUT",
@@ -8499,6 +9329,12 @@
       "to": "Remote CalDAV servers",
       "method": "DELETE",
       "what": "Deletes removed tasks from user-configured CalDAV server"
+    },
+    {
+      "caller": "backend/modules/caldav/api/remote-calendar-controller.js:316",
+      "to": "Remote CalDAV servers",
+      "method": "OPTIONS",
+      "what": "Tests the connection to a remote calendar before it is saved"
     },
     {
       "caller": "backend/modules/calendar-feeds/fetcher.js:98",
@@ -8517,10 +9353,30 @@
       "to": "Templates marketplace",
       "method": "GET",
       "path": "/api/marketplace/templates",
-      "what": "Browses and downloads project templates from MARKETPLACE_URL"
+      "what": "Lists the project templates of the marketplace at MARKETPLACE_URL"
     },
     {
-      "caller": "backend/modules/url/service.js:339",
+      "caller": "backend/modules/templates/service.js:524",
+      "to": "Templates marketplace",
+      "method": "GET",
+      "path": "/api/marketplace/templates/:uid",
+      "what": "Reads one marketplace template"
+    },
+    {
+      "caller": "backend/modules/templates/service.js:557",
+      "to": "Templates marketplace",
+      "method": "GET",
+      "path": "/api/marketplace/templates/:uid/install-data",
+      "what": "Downloads the content of a template to install"
+    },
+    {
+      "caller": "backend/modules/url/service.js:241",
+      "to": "Web pages linked by users",
+      "method": "GET",
+      "what": "Reads the title, description and image of a page whose address the user pasted"
+    },
+    {
+      "caller": "backend/modules/url/service.js:341",
       "to": "jina-reader",
       "method": "GET",
       "what": "Fetches HTML metadata via https://r.jina.ai fallback proxy"
@@ -8577,6 +9433,16 @@
       "what": "Pulls postgres:16-alpine service image in CI"
     },
     {
+      "caller": ".github/workflows/ci.yml:45",
+      "to": "npm registry",
+      "what": "Installs the packages in CI"
+    },
+    {
+      "caller": "Dockerfile:25",
+      "to": "npm registry",
+      "what": "Installs the packages in the builder stage; Dockerfile:83 installs the production ones"
+    },
+    {
       "caller": ".github/workflows/docker-publish.yml:137",
       "to": "docker-hub",
       "what": "Pushes multi-platform chrisvel/tududi digests and tags"
@@ -8590,6 +9456,11 @@
       "caller": ".github/workflows/docker-publish.yml:274",
       "to": "github",
       "what": "Creates or updates GitHub Release via gh CLI"
+    },
+    {
+      "caller": ".github/workflows/release.yml:92",
+      "to": "github",
+      "what": "Pushes the version commit and its tag to the repository"
     },
     {
       "caller": ".github/workflows/docker-publish.yml:302",
@@ -8681,7 +9552,14 @@
         "backend/modules/spreadsheets/analyze.js",
         "backend/modules/spreadsheets/exportService.js",
         "backend/modules/spreadsheets/importService.js",
-        "backend/modules/tasks/utils/validation.js"
+        "backend/modules/tasks/utils/validation.js",
+        "backend/services/accountErasureService.js",
+        "backend/services/containerShareSync.js",
+        "backend/services/permissionsCalculators.js",
+        "backend/services/permissionsService.js",
+        "backend/services/scopeService.js",
+        "backend/services/userDataTransfer.js",
+        "backend/services/workspaceMembers.js"
       ]
     },
     "database/auth_audit_log": {
@@ -9055,10 +9933,16 @@
         "backend/models/inbox_item_attachment.js:5"
       ],
       "writes": [
-        "backend/services/accountErasureService.js"
+        "backend/services/accountErasureService.js",
+        "backend/services/entityAttachments.js",
+        "backend/services/userDataTransfer.js"
       ],
       "reads": [
-        "backend/middleware/uploadsAccess.js"
+        "backend/middleware/uploadsAccess.js",
+        "backend/services/accountErasureService.js",
+        "backend/services/entitlementsService.js",
+        "backend/services/entityAttachments.js",
+        "backend/services/userDataTransfer.js"
       ]
     },
     "database/member_sign_in_links": {
@@ -9114,11 +9998,17 @@
         "backend/models/note_attachment.js:5"
       ],
       "writes": [
-        "backend/services/accountErasureService.js"
+        "backend/services/accountErasureService.js",
+        "backend/services/entityAttachments.js",
+        "backend/services/userDataTransfer.js"
       ],
       "reads": [
         "backend/middleware/uploadsAccess.js",
-        "backend/modules/notes/repository.js"
+        "backend/modules/notes/repository.js",
+        "backend/services/accountErasureService.js",
+        "backend/services/entitlementsService.js",
+        "backend/services/entityAttachments.js",
+        "backend/services/userDataTransfer.js"
       ]
     },
     "database/notifications": {
@@ -9129,10 +10019,12 @@
         "backend/models/notification.js:5"
       ],
       "writes": [
+        "backend/models/notification.js",
         "backend/modules/notifications/repository.js",
         "backend/services/accountErasureService.js"
       ],
       "reads": [
+        "backend/models/notification.js",
         "backend/modules/notifications/repository.js",
         "backend/modules/projects/dueProjectService.js",
         "backend/modules/tasks/deferredTaskService.js",
@@ -9203,6 +10095,7 @@
         "backend/models/person.js:5"
       ],
       "writes": [
+        "backend/models/index.js",
         "backend/modules/demo/service.js",
         "backend/modules/members/service.js",
         "backend/modules/people/repository.js",
@@ -9210,6 +10103,7 @@
         "backend/services/userDataTransfer.js"
       ],
       "reads": [
+        "backend/models/index.js",
         "backend/modules/comments/service.js",
         "backend/modules/members/service.js",
         "backend/modules/people/repository.js",
@@ -9252,7 +10146,33 @@
         "backend/modules/goals/repository.js",
         "backend/modules/inbox/repository.js",
         "backend/modules/mcp/tools/miscTools.js",
-        "backend/modules/mcp/tools/projectTools.js"
+        "backend/modules/mcp/tools/projectTools.js",
+        "backend/modules/members/service.js",
+        "backend/modules/notes/service.js",
+        "backend/modules/onboarding/service.js",
+        "backend/modules/people/repository.js",
+        "backend/modules/projects/attachmentRoutes.js",
+        "backend/modules/projects/dueProjectService.js",
+        "backend/modules/projects/repository.js",
+        "backend/modules/reports/service.js",
+        "backend/modules/search/repository.js",
+        "backend/modules/spreadsheets/analyze.js",
+        "backend/modules/spreadsheets/exportService.js",
+        "backend/modules/spreadsheets/importService.js",
+        "backend/modules/tasks/events.js",
+        "backend/modules/tasks/order/service.js",
+        "backend/modules/tasks/routes.js",
+        "backend/modules/tasks/utils/validation.js",
+        "backend/modules/templates/repository.js",
+        "backend/services/accountErasureService.js",
+        "backend/services/assignmentCleanup.js",
+        "backend/services/containerShareSync.js",
+        "backend/services/entitlementsService.js",
+        "backend/services/permissionsCalculators.js",
+        "backend/services/permissionsService.js",
+        "backend/services/scopeService.js",
+        "backend/services/userDataTransfer.js",
+        "backend/services/workspaceMembers.js"
       ]
     },
     "database/project_attachments": {
@@ -9263,10 +10183,16 @@
         "backend/models/project_attachment.js:5"
       ],
       "writes": [
-        "backend/services/accountErasureService.js"
+        "backend/services/accountErasureService.js",
+        "backend/services/entityAttachments.js",
+        "backend/services/userDataTransfer.js"
       ],
       "reads": [
-        "backend/middleware/uploadsAccess.js"
+        "backend/middleware/uploadsAccess.js",
+        "backend/services/accountErasureService.js",
+        "backend/services/entitlementsService.js",
+        "backend/services/entityAttachments.js",
+        "backend/services/userDataTransfer.js"
       ]
     },
     "database/push_subscriptions": {
@@ -9327,6 +10253,7 @@
         "backend/models/role.js:4"
       ],
       "writes": [
+        "backend/models/user.js",
         "backend/modules/admin/repository.js",
         "backend/modules/demo/service.js",
         "backend/modules/oidc/provisioningService.js",
@@ -9338,6 +10265,7 @@
         "backend/services/userDataTransfer.js"
       ],
       "reads": [
+        "backend/models/user.js",
         "backend/modules/admin/repository.js",
         "backend/modules/admin/service.js",
         "backend/modules/demo/service.js",
@@ -9349,7 +10277,11 @@
         "backend/modules/users/repository.js",
         "backend/modules/users/service.js",
         "backend/scripts/user-create.js",
-        "backend/seeders/dev-seeder.js"
+        "backend/seeders/dev-seeder.js",
+        "backend/services/accountErasureService.js",
+        "backend/services/accountsService.js",
+        "backend/services/rolesService.js",
+        "backend/services/userDataTransfer.js"
       ]
     },
     "database/settings": {
@@ -9409,7 +10341,8 @@
         "backend/modules/tags/systemTags.js",
         "backend/modules/tasks/operations/tags.js",
         "backend/modules/templates/repository.js",
-        "backend/seeders/dev-seeder.js"
+        "backend/seeders/dev-seeder.js",
+        "backend/services/accountErasureService.js"
       ],
       "reads": [
         "backend/modules/mcp/tools/tagResolver.js",
@@ -9423,7 +10356,8 @@
         "backend/modules/tags/systemTags.js",
         "backend/modules/tasks/operations/tags.js",
         "backend/modules/templates/repository.js",
-        "backend/services/accountErasureService.js"
+        "backend/services/accountErasureService.js",
+        "backend/services/userDataTransfer.js"
       ]
     },
     "database/tasks": {
@@ -9445,7 +10379,8 @@
         "backend/modules/spreadsheets/importService.js",
         "backend/modules/templates/service.js",
         "backend/modules/webhooks/taskEvents.js",
-        "backend/seeders/dev-seeder.js"
+        "backend/seeders/dev-seeder.js",
+        "backend/services/accountErasureService.js"
       ],
       "reads": [
         "backend/middleware/uploadsAccess.js",
@@ -9459,7 +10394,44 @@
         "backend/modules/daily-plan/ai.js",
         "backend/modules/daily-plan/repository.js",
         "backend/modules/daily-plan/service.js",
-        "backend/modules/demo/service.js"
+        "backend/modules/demo/service.js",
+        "backend/modules/everyone/service.js",
+        "backend/modules/goals/repository.js",
+        "backend/modules/habits/habitReminderService.js",
+        "backend/modules/habits/repository.js",
+        "backend/modules/mcp/tools/miscTools.js",
+        "backend/modules/members/service.js",
+        "backend/modules/onboarding/service.js",
+        "backend/modules/people/repository.js",
+        "backend/modules/projects/repository.js",
+        "backend/modules/reports/service.js",
+        "backend/modules/search/repository.js",
+        "backend/modules/spreadsheets/analyze.js",
+        "backend/modules/spreadsheets/exportService.js",
+        "backend/modules/spreadsheets/importService.js",
+        "backend/modules/tasks/attachments.js",
+        "backend/modules/tasks/core/serializers.js",
+        "backend/modules/tasks/deferredTaskService.js",
+        "backend/modules/tasks/dueTaskService.js",
+        "backend/modules/tasks/events.js",
+        "backend/modules/tasks/operations/list.js",
+        "backend/modules/tasks/order/service.js",
+        "backend/modules/tasks/queries/metrics-computation.js",
+        "backend/modules/tasks/queries/metrics-queries.js",
+        "backend/modules/tasks/queries/query-builders.js",
+        "backend/modules/tasks/relations/routes.js",
+        "backend/modules/tasks/relations/service.js",
+        "backend/modules/tasks/taskReminderService.js",
+        "backend/modules/tasks/taskSummaryService.js",
+        "backend/modules/tasks/utils/validation.js",
+        "backend/modules/webhooks/summary.js",
+        "backend/services/accountErasureService.js",
+        "backend/services/assignmentCleanup.js",
+        "backend/services/containerShareSync.js",
+        "backend/services/entitlementsService.js",
+        "backend/services/permissionsCalculators.js",
+        "backend/services/permissionsService.js",
+        "backend/services/userDataTransfer.js"
       ]
     },
     "database/task_attachments": {
@@ -9491,12 +10463,14 @@
         "backend/models/task_event.js:4"
       ],
       "writes": [
+        "backend/models/task_event.js",
         "backend/modules/tasks/operations/deletion.js",
         "backend/modules/tasks/taskEventService.js",
         "backend/services/accountErasureService.js",
         "backend/services/userDataTransfer.js"
       ],
       "reads": [
+        "backend/models/task_event.js",
         "backend/modules/tasks/taskEventService.js",
         "backend/services/userDataTransfer.js"
       ]
@@ -9541,6 +10515,7 @@
         "backend/models/user.js:6"
       ],
       "writes": [
+        "backend/models/index.js",
         "backend/modules/admin/repository.js",
         "backend/modules/ai-assistant/service.js",
         "backend/modules/apprise/service.js",
@@ -9552,11 +10527,15 @@
         "backend/modules/telegram/telegramPoller.js",
         "backend/modules/users/repository.js",
         "backend/modules/users/userService.js",
-        "backend/seeders/dev-seeder.js"
+        "backend/seeders/dev-seeder.js",
+        "backend/services/accountErasureService.js",
+        "backend/services/accountsService.js",
+        "backend/services/userDataTransfer.js"
       ],
       "reads": [
         "backend/middleware/auth.js",
         "backend/middleware/uploadsAccess.js",
+        "backend/models/index.js",
         "backend/modules/admin-ai-usage/repository.js",
         "backend/modules/admin/repository.js",
         "backend/modules/admin/service.js",
@@ -9566,7 +10545,51 @@
         "backend/modules/auth/passwordResetService.js",
         "backend/modules/auth/registrationService.js",
         "backend/modules/auth/service.js",
-        "backend/modules/billing/repository.js"
+        "backend/modules/billing/repository.js",
+        "backend/modules/caldav/middleware/caldav-auth.js",
+        "backend/modules/caldav/utils/user-timezone.js",
+        "backend/modules/comments/service.js",
+        "backend/modules/daily-plan/ai.js",
+        "backend/modules/daily-plan/repository.js",
+        "backend/modules/demo/service.js",
+        "backend/modules/feedback/service.js",
+        "backend/modules/groups/repository.js",
+        "backend/modules/habits/habitService.js",
+        "backend/modules/mcp/server.js",
+        "backend/modules/members/service.js",
+        "backend/modules/members/signInLinkService.js",
+        "backend/modules/mfa/controller.js",
+        "backend/modules/mfa/service.js",
+        "backend/modules/mfa/session.js",
+        "backend/modules/notifications/service.js",
+        "backend/modules/oidc/controller.js",
+        "backend/modules/oidc/oidcIdentityService.js",
+        "backend/modules/oidc/provisioningService.js",
+        "backend/modules/onboarding/service.js",
+        "backend/modules/people/repository.js",
+        "backend/modules/shares/repository.js",
+        "backend/modules/spreadsheets/analyze.js",
+        "backend/modules/tasks/operations/assignment.js",
+        "backend/modules/tasks/taskScheduler.js",
+        "backend/modules/tasks/taskSummaryService.js",
+        "backend/modules/telegram/service.js",
+        "backend/modules/telegram/telegramInitializer.js",
+        "backend/modules/telegram/telegramPoller.js",
+        "backend/modules/users/repository.js",
+        "backend/modules/users/userService.js",
+        "backend/scripts/user-create.js",
+        "backend/seeders/dev-seeder.js",
+        "backend/services/accountErasureService.js",
+        "backend/services/accountsService.js",
+        "backend/services/assignmentCleanup.js",
+        "backend/services/engagementEmailService.js",
+        "backend/services/entitlementsService.js",
+        "backend/services/groupSharing.js",
+        "backend/services/permissionsService.js",
+        "backend/services/rolesService.js",
+        "backend/services/trialLifecycleService.js",
+        "backend/services/userDataTransfer.js",
+        "backend/services/workspaceMembers.js"
       ]
     },
     "database/user_groups": {
@@ -9797,12 +10820,24 @@
         "backend/models/index.js:206"
       ],
       "writes": [
+        "backend/modules/demo/seed.js",
+        "backend/modules/mcp/tools/taskTools.js",
+        "backend/modules/onboarding/service.js",
+        "backend/modules/spreadsheets/importService.js",
+        "backend/modules/tags/repository.js",
+        "backend/modules/tasks/operations/deletion.js",
         "backend/modules/tasks/operations/tags.js",
-        "backend/modules/tasks/routes.js"
+        "backend/modules/templates/service.js",
+        "backend/seeders/dev-seeder.js",
+        "backend/services/accountErasureService.js",
+        "backend/services/userDataTransfer.js"
       ],
       "reads": [
-        "backend/modules/tasks/operations/list.js",
-        "backend/modules/tags/repository.js"
+        "backend/modules/search/repository.js",
+        "backend/modules/search/service.js",
+        "backend/modules/tags/repository.js",
+        "backend/modules/tasks/queries/metrics-queries.js",
+        "backend/modules/tasks/queries/query-builders.js"
       ]
     },
     "database/notes_tags": {
@@ -9812,10 +10847,14 @@
         "backend/models/index.js:217"
       ],
       "writes": [
-        "backend/modules/notes/service.js"
+        "backend/modules/demo/seed.js",
+        "backend/modules/notes/service.js",
+        "backend/modules/tags/repository.js",
+        "backend/services/userDataTransfer.js"
       ],
       "reads": [
         "backend/modules/notes/repository.js",
+        "backend/modules/search/repository.js",
         "backend/modules/tags/repository.js"
       ]
     },
@@ -9826,12 +10865,18 @@
         "backend/models/index.js:228"
       ],
       "writes": [
+        "backend/modules/mcp/tools/projectTools.js",
         "backend/modules/projects/service.js",
-        "backend/modules/templates/service.js"
+        "backend/modules/tags/repository.js",
+        "backend/modules/templates/service.js",
+        "backend/services/userDataTransfer.js"
       ],
       "reads": [
         "backend/modules/projects/repository.js",
-        "backend/modules/tags/repository.js"
+        "backend/modules/search/repository.js",
+        "backend/modules/search/service.js",
+        "backend/modules/tags/repository.js",
+        "backend/modules/tasks/queries/metrics-queries.js"
       ]
     },
     "database/Sessions": {
@@ -9842,15 +10887,34 @@
       ],
       "writes": [
         "backend/app.js",
+        "backend/middleware/auth.js",
         "backend/modules/auth/controller.js",
         "backend/modules/auth/service.js",
         "backend/modules/demo/routes.js",
-        "backend/modules/oidc/controller.js"
+        "backend/modules/mfa/session.js",
+        "backend/modules/users/controller.js",
+        "backend/services/sessionService.js"
       ],
       "reads": [
         "backend/app.js",
         "backend/middleware/auth.js",
         "backend/modules/auth/service.js"
+      ]
+    },
+    "database/SequelizeMeta": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table of applied migrations (sequelize-cli, Umzug)",
+      "declared_in": [
+        "backend/scripts/db-prepare.js:23"
+      ],
+      "writes": [
+        "backend/scripts/db-migrate.js",
+        "backend/scripts/db-prepare.js"
+      ],
+      "reads": [
+        "backend/scripts/db-migrate.js",
+        "backend/scripts/db-prepare.js",
+        "backend/services/healthService.js"
       ]
     },
     "files/uploads": {
@@ -9865,7 +10929,8 @@
         "backend/modules/projects/routes.js",
         "backend/modules/tasks/attachments.js",
         "backend/services/entityAttachments.js",
-        "backend/services/accountErasureService.js"
+        "backend/services/accountErasureService.js",
+        "backend/services/userDataTransfer.js"
       ],
       "reads": [
         "backend/app.js",
@@ -9899,11 +10964,25 @@
       "writes": [
         "backend/app.js",
         "backend/modules/auth/controller.js",
-        "backend/modules/demo/routes.js"
+        "backend/modules/demo/routes.js",
+        "backend/modules/mfa/session.js"
       ],
       "reads": [
         "backend/app.js",
         "backend/middleware/auth.js"
+      ]
+    },
+    "cookies/oidc_binding": {
+      "node_type": "entità",
+      "kind": "HTTP-only cookie that ties an OIDC callback to the browser that started the sign-in",
+      "declared_in": [
+        "backend/modules/oidc/controller.js:16"
+      ],
+      "writes": [
+        "backend/modules/oidc/controller.js"
+      ],
+      "reads": [
+        "backend/modules/oidc/controller.js"
       ]
     },
     "cookies/tududi_lang": {
@@ -9950,20 +11029,96 @@
     },
     "localstorage/preferences": {
       "node_type": "entità",
-      "kind": "Browser localStorage keys (isDarkMode, tududi_analytics, view settings)",
+      "kind": "Browser localStorage keys (theme, language, current user, sort orders, filters, view settings, Pomodoro state, tududi_analytics)",
       "declared_in": [
         "frontend/App.tsx:310",
         "backend/modules/landing/views/partials/head-assets.ejs:30"
       ],
       "writes": [
+        "backend/modules/landing/views/partials/consent.ejs",
         "frontend/App.tsx",
-        "frontend/utils/userUtils.ts",
-        "backend/modules/landing/views/partials/consent.ejs"
+        "frontend/components/Areas.tsx",
+        "frontend/components/Blog/BlogApp.tsx",
+        "frontend/components/DailyPlan/PlanMyDay.tsx",
+        "frontend/components/Everyone/EveryoneDashboard.tsx",
+        "frontend/components/Everyone/EveryoneTimeline.tsx",
+        "frontend/components/Goals.tsx",
+        "frontend/components/Kanban/KanbanBoard.tsx",
+        "frontend/components/Project/ProjectDetails.tsx",
+        "frontend/components/Project/ProjectHistory.tsx",
+        "frontend/components/Project/Timeline/ProjectTimeline.tsx",
+        "frontend/components/Projects.tsx",
+        "frontend/components/Shared/PomodoroTimer.tsx",
+        "frontend/components/Sidebar/SidebarBoards.tsx",
+        "frontend/components/Sidebar/SidebarBookmarks.tsx",
+        "frontend/components/Sidebar/SidebarInsights.tsx",
+        "frontend/components/Tag/TagDetails.tsx",
+        "frontend/components/Tasks.tsx",
+        "frontend/components/ViewDetail.tsx",
+        "frontend/hooks/useNotesTreeExpansion.ts",
+        "frontend/hooks/useSidebarSectionExpanded.ts",
+        "frontend/i18n.ts",
+        "frontend/utils/captureSettings.ts",
+        "frontend/utils/pushService.ts",
+        "frontend/utils/userUtils.ts"
       ],
       "reads": [
+        "backend/modules/landing/views/partials/consent.ejs",
+        "backend/modules/landing/views/partials/head-assets.ejs",
         "frontend/App.tsx",
+        "frontend/components/Areas.tsx",
+        "frontend/components/Auth/AuthPageShell.tsx",
+        "frontend/components/Auth/OIDCCallback.tsx",
+        "frontend/components/Blog/BlogApp.tsx",
+        "frontend/components/DailyPlan/PlanMyDay.tsx",
+        "frontend/components/Everyone/EveryoneDashboard.tsx",
+        "frontend/components/Everyone/EveryoneTimeline.tsx",
+        "frontend/components/Goals.tsx",
+        "frontend/components/Kanban/KanbanBoard.tsx",
+        "frontend/components/Login.tsx",
+        "frontend/components/Project/ProjectDetails.tsx",
+        "frontend/components/Project/ProjectHistory.tsx",
+        "frontend/components/Project/Timeline/ProjectTimeline.tsx",
+        "frontend/components/Projects.tsx",
+        "frontend/components/Register.tsx",
+        "frontend/components/Shared/PomodoroTimer.tsx",
+        "frontend/components/Sidebar/SidebarBoards.tsx",
+        "frontend/components/Sidebar/SidebarBookmarks.tsx",
+        "frontend/components/Sidebar/SidebarInsights.tsx",
+        "frontend/components/Tag/TagDetails.tsx",
+        "frontend/components/Tasks.tsx",
+        "frontend/hooks/useNotesTreeExpansion.ts",
+        "frontend/hooks/useSidebarSectionExpanded.ts",
         "frontend/index.tsx",
-        "backend/modules/landing/views/partials/head-assets.ejs"
+        "frontend/utils/captureSettings.ts",
+        "frontend/utils/pushService.ts",
+        "frontend/utils/userUtils.ts"
+      ]
+    },
+    "sessionstorage/project-modal-state": {
+      "node_type": "entità",
+      "kind": "Browser sessionStorage key that restores an open project modal",
+      "declared_in": [
+        "frontend/hooks/usePersistedModal.ts:9"
+      ],
+      "writes": [
+        "frontend/hooks/usePersistedModal.ts"
+      ],
+      "reads": [
+        "frontend/hooks/usePersistedModal.ts"
+      ]
+    },
+    "sessionstorage/pending-share": {
+      "node_type": "entità",
+      "kind": "Browser sessionStorage key that holds the text shared to the installed PWA until the inbox composer takes it",
+      "declared_in": [
+        "frontend/utils/shareTargetService.ts:10"
+      ],
+      "writes": [
+        "frontend/utils/shareTargetService.ts"
+      ],
+      "reads": [
+        "frontend/utils/shareTargetService.ts"
       ]
     }
   },
@@ -9998,11 +11153,11 @@
       "declared_in": [
         "backend/config/config.js:159",
         "backend/config/config.js:178",
-        "backend/.env.example:52"
+        "backend/.env.example:66"
       ],
       "reads": [
         "backend/config/hostedConfig.js:9",
-        "backend/services/entitlementsService.js"
+        "backend/services/entitlementsService.js:32"
       ]
     },
     {
@@ -10024,7 +11179,7 @@
       "key": "ENABLE_EMAIL / EMAIL_SMTP_* / EMAIL_FROM_*",
       "declared_in": [
         "backend/config/config.js:80",
-        ".env.example:95"
+        ".env.example:93"
       ],
       "reads": [
         "backend/services/emailService.js:9",
@@ -10036,7 +11191,8 @@
       "declared_in": [
         "backend/modules/oidc/providerConfig.js:29",
         "backend/shared/crypto/secretCipher.js:21",
-        ".env.example:137"
+        ".env.example:133",
+        ".env.example:139"
       ],
       "reads": [
         "backend/middleware/auth.js:20",
@@ -10045,10 +11201,11 @@
       ]
     },
     {
-      "key": "LLM_API_KEY / OPENAI_API_KEY / LLM_BASE_URL / LLM_MODEL / LLM_MAX_TOKENS_*",
+      "key": "LLM_API_KEY / OPENAI_API_KEY / LLM_BASE_URL / LLM_MODEL / LLM_MAX_TOKENS_* / LLM_DISABLE_THINKING",
       "declared_in": [
         "backend/modules/ai-assistant/service.js:57",
         "backend/modules/ai-assistant/service.js:133",
+        "backend/modules/ai-assistant/service.js:146",
         ".env.example:201"
       ],
       "reads": [
@@ -10163,6 +11320,220 @@
       ]
     },
     {
+      "key": "FRONTEND_URL / BACKEND_URL / BASE_URL",
+      "declared_in": [
+        "backend/config/config.js:310",
+        "backend/config/config.js:318",
+        ".env.example:55"
+      ],
+      "reads": [
+        "backend/modules/auth/passwordResetService.js:92",
+        "backend/modules/auth/registrationService.js:287",
+        "backend/modules/oidc/service.js:45"
+      ]
+    },
+    {
+      "key": "HOST / PORT / API_VERSION",
+      "declared_in": [
+        "backend/config/config.js:324",
+        "backend/config/config.js:326",
+        "backend/app.js:21"
+      ],
+      "reads": [
+        "backend/app.js:673"
+      ]
+    },
+    {
+      "key": "TUDUDI_ALLOWED_ORIGINS / TUDUDI_TRUST_PROXY / COOKIE_SECURE / DISABLE_HSTS / UPGRADE_INSECURE_REQUESTS",
+      "declared_in": [
+        "backend/config/config.js:126",
+        "backend/config/config.js:367",
+        "backend/app.js:228",
+        ".env.example:29"
+      ],
+      "reads": [
+        "backend/app.js:26",
+        "backend/app.js:91",
+        "backend/app.js:97",
+        "backend/app.js:150"
+      ]
+    },
+    {
+      "key": "RATE_LIMITING_ENABLED / RATE_LIMIT_*",
+      "declared_in": [
+        "backend/config/config.js:423",
+        ".env.example:233"
+      ],
+      "reads": [
+        "backend/middleware/rateLimiter.js:8"
+      ]
+    },
+    {
+      "key": "DISABLE_SCHEDULER",
+      "declared_in": [
+        "backend/config/config.js:145",
+        ".env.example:111"
+      ],
+      "reads": [
+        "backend/modules/tasks/taskScheduler.js:15",
+        "backend/app.js:637"
+      ]
+    },
+    {
+      "key": "CALDAV_ALLOW_PRIVATE_HOSTS / CALDAV_DEFAULT_SYNC_INTERVAL / CALDAV_REQUEST_TIMEOUT / CALDAV_PROJECTS_AS_CALENDARS",
+      "declared_in": [
+        "backend/config/config.js:417",
+        "backend/modules/caldav/services/sync-scheduler.js:23",
+        "backend/modules/caldav/webdav/projects.js:40",
+        ".env.example:180"
+      ],
+      "reads": [
+        "backend/modules/caldav/services/safe-request.js:26",
+        "backend/modules/caldav/sync/pull-phase.js:110"
+      ]
+    },
+    {
+      "key": "ENCRYPTION_KEY / SECRET_KEY",
+      "declared_in": [
+        "backend/config/config.js:406",
+        "backend/config/config.js:409",
+        ".env.example:175"
+      ],
+      "reads": [
+        "backend/modules/caldav/services/encryption-service.js:10"
+      ]
+    },
+    {
+      "key": "PROJECT_TEMPLATES_ENABLED / MAX_TEMPLATES_PER_USER / MARKETPLACE_URL / MARKETPLACE_API_KEY",
+      "declared_in": [
+        "backend/config/config.js:398",
+        "backend/config/config.js:400",
+        "backend/config/config.js:401",
+        ".env.example:217"
+      ],
+      "reads": [
+        "backend/modules/templates/routes.js:20",
+        "backend/modules/templates/service.js:157",
+        "backend/modules/templates/service.js:492"
+      ]
+    },
+    {
+      "key": "PASSWORD_AUTH_ENABLED",
+      "declared_in": [
+        "backend/config/authConfig.js:4",
+        ".env.example:142"
+      ],
+      "reads": [
+        "backend/modules/auth/service.js:52"
+      ]
+    },
+    {
+      "key": "REGISTRATION_TOKEN_EXPIRY_HOURS / PASSWORD_RESET_TOKEN_EXPIRY_MINUTES / INVITE_TOKEN_EXPIRY_HOURS / MEMBER_SIGN_IN_LINK_EXPIRY_HOURS / REGISTRATION_MX_CHECK / WAITLIST_MX_CHECK",
+      "declared_in": [
+        "backend/config/config.js:99",
+        "backend/config/config.js:111",
+        "backend/config/config.js:116",
+        "backend/config/config.js:121",
+        "backend/config/config.js:105",
+        "backend/config/config.js:234",
+        "backend/.env.example:40"
+      ],
+      "reads": [
+        "backend/modules/auth/registrationService.js:44",
+        "backend/modules/auth/registrationService.js:66",
+        "backend/modules/auth/passwordResetService.js:22",
+        "backend/modules/auth/passwordResetService.js:43",
+        "backend/modules/members/signInLinkService.js:98",
+        "backend/services/waitlistService.js:48"
+      ]
+    },
+    {
+      "key": "TUDUDI_TRIAL_DAYS / TUDUDI_TRIAL_READ_ONLY_DAYS / TUDUDI_DELETE_EXPIRED_TRIALS / TUDUDI_PAST_DUE_GRACE_DAYS / TUDUDI_HOSTED_EXEMPT_ADMINS",
+      "declared_in": [
+        "backend/config/config.js:160",
+        "backend/config/config.js:165",
+        "backend/config/config.js:169",
+        "backend/config/config.js:170",
+        "backend/config/config.js:173",
+        "backend/.env.example:68"
+      ],
+      "reads": [
+        "backend/modules/auth/registrationService.js:292",
+        "backend/services/trialLifecycleService.js:26",
+        "backend/services/trialLifecycleService.js:82"
+      ]
+    },
+    {
+      "key": "TUDUDI_PRICING_JSON / TUDUDI_LANDING_URL / TUDUDI_BLOG_URL / TUDUDI_VISIT_TRACKING",
+      "declared_in": [
+        "backend/config/config.js:48",
+        "backend/config/config.js:269",
+        "backend/config/config.js:56",
+        "backend/config/config.js:294",
+        "backend/.env.example:114"
+      ],
+      "reads": [
+        "backend/modules/landing/routes.js:268",
+        "backend/modules/blog/service.js:184",
+        "backend/services/visitService.js:93"
+      ]
+    },
+    {
+      "key": "SWAGGER_ENABLED",
+      "declared_in": [
+        "backend/config/config.js:363",
+        ".env.example:227"
+      ],
+      "reads": [
+        "backend/app.js:451"
+      ]
+    },
+    {
+      "key": "LOG_LEVEL / LOG_FORMAT",
+      "declared_in": [
+        "backend/.env.example:52",
+        "backend/.env.example:53"
+      ],
+      "reads": [
+        "backend/services/logService.js:9",
+        "backend/services/logService.js:12"
+      ]
+    },
+    {
+      "key": "TUDUDI_USER_EMAIL / TUDUDI_USER_PASSWORD",
+      "declared_in": [
+        "Dockerfile:130",
+        ".env.example:18"
+      ],
+      "reads": [
+        "backend/cmd/start.sh:28"
+      ]
+    },
+    {
+      "key": "PUID / PGID / BACKUP_KEEP_DAYS",
+      "declared_in": [
+        ".env.example:66",
+        ".env.example:67",
+        ".env.example:81"
+      ],
+      "reads": [
+        "scripts/docker-entrypoint.sh:8",
+        "scripts/docker-entrypoint.sh:9",
+        "scripts/pg-backup.sh:14"
+      ]
+    },
+    {
+      "key": "DB_FILE / TUDUDI_ALLOW_DIALECT_SWITCH",
+      "declared_in": [
+        "backend/config/config.js:140",
+        "backend/config/legacySqlite.js:26"
+      ],
+      "reads": [
+        "backend/scripts/db-prepare.js:111",
+        "backend/scripts/with-db-lock.js:43"
+      ]
+    },
+    {
       "key": "linguaisync.config.js",
       "declared_in": [
         "linguaisync.config.js:3"
@@ -10183,15 +11554,11 @@
   "gaps": [
     {
       "class": "prefix_elsewhere",
-      "what": "All API modules in backend/app.js:528-589 are mounted twice under both /api and /api/v1 (via API_VERSION), and oidc/caldav APIs add /oidc and /caldav sub-prefixes. Routes in entry_points.route record the primary /api path with also pointing at /api/v1."
-    },
-    {
-      "class": "dynamic_dispatch",
-      "what": "Inbox, project, and note attachment endpoints (15 routes total) are generated at runtime by createAttachmentRouter() in backend/services/entityAttachments.js:332-400 rather than written as separate static route handlers."
+      "what": "The second API prefix comes from the variable API_VERSION (backend/app.js:21, default v1): the routes give the /api path and, in also, the default /api/v1 path, and an instance that sets another version answers on that prefix instead."
     },
     {
       "class": "dynamic_url",
-      "what": "Frontend API requests build URLs dynamically through getApiPath() in frontend/config/paths.ts:82 (honoring TUDUDI_BASE_PATH and Home Assistant /api/hassio_ingress/<token> prefixes) and template literals; 6 dynamic or helper-constructed frontend fetch call sites did not statically match a single route template."
+      "what": "Addresses the browser takes from data have no route of their own: attachment previews and images load the file_url of the API answer (frontend/components/Shared/AttachmentPreview.tsx:26, AttachmentCard.tsx:49, AttachmentViewer.tsx:217), and the service worker replays queued requests to the address they had (public/sw.js:330). getApiPath() (frontend/config/paths.ts:82) also adds TUDUDI_BASE_PATH or the Home Assistant ingress prefix, known only at run time."
     },
     {
       "class": "not_enumerated",
@@ -10199,7 +11566,7 @@
     },
     {
       "class": "not_enumerated",
-      "what": "UI interactive controls (actions) across the 473 React component files under frontend/components/ are not individually enumerated; page routes and joined frontend-to-backend API callers are enumerated instead."
+      "what": "UI interactive controls (actions) across the 327 React component files (.tsx, tests excluded) under frontend/components/ are not individually enumerated; page routes and joined frontend-to-backend API callers are enumerated instead."
     },
     {
       "class": "host_switch",
@@ -10207,11 +11574,11 @@
     },
     {
       "class": "no_caller_in_repository",
-      "what": "CalDAV WebDAV routes (/caldav/*, /.well-known/caldav), payment webhooks (POST /api/billing/webhook), RFC 9728 metadata (GET /.well-known/oauth-protected-resource), health probes (/api/health, /api/health/ready), Swagger (/api-docs), and POST /api/mcp are called by external clients, probes, or payment gateways outside this repository."
+      "what": "Routes no code of the repository calls, each path searched in frontend/, public/, backend/ and the scripts. Called from outside: CalDAV WebDAV routes (/caldav/*, /.well-known/caldav), POST /api/billing/webhook, GET /billing/pay (Paddle's payment link), GET /api/oidc/callback/:slug (redirect of the provider), GET /.well-known/oauth-protected-resource, POST /api/mcp, /api/health/ready the /api-docs pages, and the pages of the marketing and blog hosts, which visitors open; /api/health is called only by the Docker HEALTHCHECK (Dockerfile:140) and the test scripts (e2e/bin/run-e2e.sh:10, e2e/bin/run-single-test.sh:22, scripts/test-docker-build.sh:35). Opened from a link the backend writes: GET /api/verify-email (backend/modules/auth/registrationService.js:287) and GET /api/public/notes/:token/files/:filename (backend/modules/notes/publicSharing.js:162). With no caller at all: POST /api/admin/set-admin-role, POST /api/admin/toggle-registration, GET /api/admin/billing/:userId, POST /api/apprise/test, GET /api/areas/:uid, GET /api/caldav/remote-calendars/:id, GET /api/caldav/sync/scheduler/status, GET /api/caldav/conflicts/:taskId, GET /api/demo/status, GET /api/inbox/:uid, GET /api/mcp/status, POST /api/notifications/:uid/unread, GET and DELETE /api/onboarding/examples, GET /api/quotes, GET /api/quotes/random, GET /api/imports/:uid, GET /api/users, POST /api/profile/change-password and PUT /api/profile/today-settings: only API clients or tests can reach them."
     },
     {
       "class": "dead_or_unused_config",
-      "what": "GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and GOOGLE_REDIRECT_URI are loaded in backend/config/config.js:18-26 but never read elsewhere; CALDAV_ENABLED is documented in .env.example and backend/.env.example without being read in code; SEQUELIZE_LOGGING is exported by e2e/bin/run-e2e.sh:49 without being read by backend/config/db.js."
+      "what": "GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and GOOGLE_REDIRECT_URI are loaded in backend/config/config.js:18-26 but never read elsewhere; CALDAV_ENABLED is documented in .env.example and backend/.env.example without being read in code; SEQUELIZE_LOGGING is exported by e2e/bin/run-e2e.sh:49 and e2e/bin/run-single-test.sh:65 without being read by backend/config/db.js."
     },
     {
       "class": "note",
@@ -10223,7 +11590,19 @@
     },
     {
       "class": "runtime_target",
-      "what": "Outbound HTTP requests in backend/modules/url/service.js (direct page fetch), webhooks, Apprise, remote CalDAV sync, external calendar feeds, templates marketplace, OIDC providers, and custom OpenAI-compatible LLM endpoints resolve their hostnames at runtime from user or operator configuration."
+      "what": "Outbound requests in backend/modules/url/service.js:241 (page previews, the address is what the user pastes), webhooks, Apprise, remote CalDAV sync, external calendar feeds, templates marketplace, OIDC providers and custom OpenAI-compatible LLM endpoints resolve their hostnames at runtime from user or operator configuration. The same holds for the MX lookups of sign-up addresses (backend/services/emailDomainService.js:75)."
+    },
+    {
+      "class": "no_handler_in_repository",
+      "what": "frontend/utils/profileService.ts:217 posts to /api/telegram/test/:userId, and no backend file registers that path (backend/modules/telegram/routes.js has start-polling, stop-polling, polling-status, setup and send-welcome): the call gets the 404 of the API."
+    },
+    {
+      "class": "store_without_reader",
+      "what": "No code reads the tables actions, billing_events, calendar_tokens and caldav_occurrence_overrides: actions is only written by backend/services/execAction.js, billing_events only takes the insert that refuses a repeated webhook (backend/modules/billing/repository.js:42), the other two are only emptied by backend/services/accountErasureService.js:343-350."
+    },
+    {
+      "class": "event_without_sender",
+      "what": "The web app listens to the window event forceInboxReload (frontend/components/Inbox/InboxItems.tsx:163), and no file dispatches it."
     }
   ]
 }
