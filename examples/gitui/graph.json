@@ -402,6 +402,24 @@
         "src/keys/key_config.rs:41"
       ],
       "writes": []
+    },
+    "git_stashes": {
+      "node_type": "entità",
+      "kind": "Local Git stash entries, addressed by index or commit ID.",
+      "declared_in": [
+        "asyncgit/src/sync/stash.rs:13"
+      ],
+      "writes": [
+        "asyncgit/src/sync/stash.rs:37",
+        "asyncgit/src/sync/stash.rs:53",
+        "asyncgit/src/sync/stash.rs:122"
+      ],
+      "reads": [
+        "asyncgit/src/sync/stash.rs:18",
+        "asyncgit/src/sync/stash.rs:53",
+        "asyncgit/src/sync/stash.rs:75",
+        "asyncgit/src/sync/stash.rs:86"
+      ]
     }
   },
   "config": [

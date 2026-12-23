@@ -26,7 +26,8 @@
     "src/main.rs",
     "src/gitui.rs",
     "src/app.rs",
-    "src/components"
+    "src/components",
+    "src/popups/stashmsg.rs"
    ],
    "what": "Initializes the TTY and renders tabs for Git state and actions.",
    "proof": [
@@ -41,7 +42,8 @@
    "name": "Asynchronous Git operations",
    "type": "funzionalità",
    "members": [
-    "asyncgit/src"
+    "asyncgit/src",
+    "asyncgit/src/sync/stash.rs"
    ],
    "what": "Reads repository status and applies Git index updates outside the UI presentation code.",
    "proof": [
@@ -532,6 +534,58 @@
      "data": "Queue a message if the push failed.",
      "cite": "src/popups/push_tags.rs:133",
      "has": "InternalEvent::ShowErrorMsg"
+    }
+   ]
+  },
+  {
+   "name": "Save uncommitted changes in a stash",
+   "area": "funzioni principali",
+   "types": [
+    "funzionale"
+   ],
+   "nodes": [
+    "Repository user",
+    "GitUI terminal app",
+    "Asynchronous Git operations",
+    "Local Git repository"
+   ],
+   "entries": [
+    {
+     "node": "Repository user",
+     "kind": "controllo dell'interfaccia",
+     "what": "Press Enter in the stash dialog."
+    }
+   ],
+   "arrows": [
+    {
+     "from": "Repository user",
+     "to": "GitUI terminal app",
+     "kind": "attiva",
+     "data": "Confirm the stash options and optional message.",
+     "cite": "src/popups/stashmsg.rs:61",
+     "has": "self.key_config.keys.enter"
+    },
+    {
+     "from": "GitUI terminal app",
+     "to": "Asynchronous Git operations",
+     "kind": "chiama",
+     "data": "Save the changes using the include-untracked option from the dialog.",
+     "cite": "src/popups/stashmsg.rs:62",
+     "has": "sync::stash_save("
+    },
+    {
+     "from": "Asynchronous Git operations",
+     "to": "Local Git repository",
+     "kind": "scrive",
+     "data": "Create the stash entry with the selected options.",
+     "cite": "asyncgit/src/sync/stash.rs:122",
+     "has": "repo.stash_save2("
+    }
+   ],
+   "effects": [
+    {
+     "node": "Local Git repository",
+     "what": "A successful save creates a stash entry. The include-untracked flag determines whether untracked files are included."
     }
    ]
   }
