@@ -77,7 +77,6 @@
         "android",
         "jetpack-compose",
         "material3",
-        "androidx-navigation-compose",
         "androidx-lifecycle",
         "glance",
         "remote-compose",
@@ -86,6 +85,7 @@
         "koin",
         "coil",
         "ktor",
+        "kermit",
         "junit",
         "robolectric",
         "maestro",
@@ -136,11 +136,12 @@
         "wear-tiles",
         "protolayout",
         "horologist",
+        "androidx-lifecycle",
         "osmdroid",
         "koin",
         "coil",
         "ktor",
-        "okhttp",
+        "kermit",
         "junit",
         "robolectric",
         "gradle"
@@ -183,7 +184,7 @@
       },
       "test": null,
       "runnable": true,
-      "description": "Compose Multiplatform desktop app that shows the people in space and the ISS position.",
+      "description": "Compose Multiplatform desktop app that shows the people in space.",
       "category": "module",
       "kind": "app",
       "surfaces": [
@@ -330,7 +331,7 @@
       "start": null,
       "test": null,
       "runnable": false,
-      "description": "Kotlin Multiplatform SQLDelight database module that caches the people and positions on each platform.",
+      "description": "Kotlin Multiplatform SQLDelight database module that caches the people on each platform.",
       "category": "module",
       "kind": "library",
       "surfaces": []
@@ -392,6 +393,7 @@
         "swagger",
         "openapi",
         "logback",
+        "slf4j",
         "shadow",
         "kotlin-test",
         "gradle"
@@ -445,7 +447,7 @@
       },
       "test": null,
       "runnable": true,
-      "description": "Model Context Protocol server that exposes the people in space and the ISS position to AI clients over stdio or SSE.",
+      "description": "Model Context Protocol server that gives the names of the people in space to AI clients over stdio or SSE.",
       "category": "module",
       "kind": "service",
       "surfaces": []
@@ -509,6 +511,11 @@
           "tool": "dotnet",
           "version": "net10.0-windows10.0.19041.0",
           "declared_in": "windows/WinUiApp/PeopleInSpace.Windows.WinUiApp.csproj"
+        },
+        {
+          "tool": "windows app sdk",
+          "version": "2.6.5",
+          "declared_in": "windows/WinUiApp/PeopleInSpace.Windows.WinUiApp.csproj"
         }
       ],
       "technologies": [
@@ -523,7 +530,7 @@
       },
       "test": null,
       "runnable": true,
-      "description": "WinUI 3 Windows app that shows the people in space through the shared Kotlin code packed as a native NuGet package.",
+      "description": "WinUI 3 Windows app that shows the people in space and the coordinates of the ISS through the shared Kotlin code packed as a native NuGet package.",
       "category": "module",
       "kind": "app",
       "surfaces": [
@@ -626,6 +633,69 @@
       "declared_in": [
         "common/src/commonMain/kotlin/dev/johnoreilly/common/remote/PeopleInSpaceApi.kt:27"
       ]
+    },
+    {
+      "from": "PeopleInSpace",
+      "to": ":app",
+      "kind": "workspace-member",
+      "at": "settings.gradle.kts:24",
+      "via": "include(\":app\")"
+    },
+    {
+      "from": "PeopleInSpace",
+      "to": ":wearApp",
+      "kind": "workspace-member",
+      "at": "settings.gradle.kts:25",
+      "via": "include(\":wearApp\")"
+    },
+    {
+      "from": "PeopleInSpace",
+      "to": ":compose-desktop",
+      "kind": "workspace-member",
+      "at": "settings.gradle.kts:26",
+      "via": "include(\":compose-desktop\")"
+    },
+    {
+      "from": "PeopleInSpace",
+      "to": ":compose-web",
+      "kind": "workspace-member",
+      "at": "settings.gradle.kts:27",
+      "via": "include(\":compose-web\")"
+    },
+    {
+      "from": "PeopleInSpace",
+      "to": ":common",
+      "kind": "workspace-member",
+      "at": "settings.gradle.kts:28",
+      "via": "include(\":common\")"
+    },
+    {
+      "from": "PeopleInSpace",
+      "to": ":db",
+      "kind": "workspace-member",
+      "at": "settings.gradle.kts:29",
+      "via": "include(\":db\")"
+    },
+    {
+      "from": "PeopleInSpace",
+      "to": ":ios-export",
+      "kind": "workspace-member",
+      "at": "settings.gradle.kts:30",
+      "via": "include(\":ios-export\")"
+    },
+    {
+      "from": "PeopleInSpace",
+      "to": ":backend",
+      "kind": "workspace-member",
+      "at": "settings.gradle.kts:31",
+      "via": "include(\":backend\")"
+    },
+    {
+      "from": "PeopleInSpace",
+      "to": ":mcp-server",
+      "kind": "workspace-member",
+      "at": "settings.gradle.kts:32",
+      "via": "include(\":mcp-server\")"
     }
   ],
   "externals": [
@@ -668,11 +738,10 @@
       "name": "OpenStreetMap",
       "type": "servizio o API",
       "declared_in": [
-        "gradle/libs.versions.toml:13",
-        "gradle/libs.versions.toml:14",
-        "app/build.gradle.kts:56",
-        "wearApp/build.gradle.kts:65",
-        "common/build.gradle.kts:128"
+        "common/src/androidMain/kotlin/dev/johnoreilly/common/ui/ISSMapView.android.kt:42",
+        "wearApp/src/main/java/dev/johnoreilly/peopleinspace/peopleinspace/map/IssMap.kt:63",
+        "app/src/main/java/dev/johnoreilly/peopleinspace/peopleinspace/glance/Fetch.kt:47",
+        "app/src/main/java/dev/johnoreilly/peopleinspace/peopleinspace/remotecompose/util/GeoUtils.kt:126"
       ],
       "used_by": [
         "common/src/androidMain/kotlin/dev/johnoreilly/common/ui/ISSMapView.android.kt::ISSMapView",
@@ -686,7 +755,7 @@
       "name": "Apple Maps",
       "type": "servizio o API",
       "declared_in": [
-        "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI/NativeISSMapView.swift:3"
+        "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI/NativeISSMapView.swift:19"
       ],
       "used_by": [
         "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI/NativeISSMapView.swift::NativeISSMapView"
@@ -700,7 +769,9 @@
         "backend/src/jvmMain/appengine/app.yaml:2",
         "README.md:137"
       ],
-      "used_by": []
+      "used_by": [
+        "README.md:137"
+      ]
     },
     {
       "registry": "github.actions",
@@ -715,7 +786,15 @@
         ".github/workflows/compose-ui-tests.yml",
         ".github/workflows/build-and-publish-web.yml"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/android.yml",
+        ".github/workflows/wearos.yml",
+        ".github/workflows/ios.yml",
+        ".github/workflows/web.yml",
+        ".github/workflows/windows.yml",
+        ".github/workflows/compose-ui-tests.yml",
+        ".github/workflows/build-and-publish-web.yml"
+      ]
     },
     {
       "registry": "github.pages",
@@ -724,7 +803,9 @@
       "declared_in": [
         ".github/workflows/build-and-publish-web.yml:38"
       ],
-      "used_by": []
+      "used_by": [
+        ".github/workflows/build-and-publish-web.yml:38"
+      ]
     },
     {
       "registry": "renovate",
@@ -739,11 +820,108 @@
       "name": "MCP client",
       "type": "servizio o API",
       "declared_in": [
+        "mcp-server/src/main/kotlin/server.kt:64",
+        "mcp-server/src/main/kotlin/server.kt:88",
         "README.md:183"
       ],
       "used_by": [
         "mcp-server/src/main/kotlin/server.kt:39"
       ]
+    },
+    {
+      "registry": "github",
+      "name": "GitHub Releases",
+      "type": "servizio o API",
+      "url": "https://github.com/mobile-dev-inc/maestro/releases",
+      "declared_in": [
+        ".github/workflows/android.yml:70",
+        ".github/workflows/ios.yml:60"
+      ],
+      "used_by": [
+        ".github/workflows/android.yml",
+        ".github/workflows/ios.yml"
+      ],
+      "note": "the archive of the Maestro command line, version 2.11.0"
+    },
+    {
+      "name": "Google Maven",
+      "type": "servizio o API",
+      "declared_in": [
+        "settings.gradle.kts:4"
+      ],
+      "used_by": [
+        "settings.gradle.kts"
+      ]
+    },
+    {
+      "registry": "maven-central",
+      "name": "Maven Central",
+      "type": "servizio o API",
+      "declared_in": [
+        "settings.gradle.kts:5"
+      ],
+      "used_by": [
+        "settings.gradle.kts"
+      ]
+    },
+    {
+      "name": "Gradle plugin portal and distributions",
+      "type": "servizio o API",
+      "declared_in": [
+        "settings.gradle.kts:6",
+        "gradle/wrapper/gradle-wrapper.properties:3"
+      ],
+      "used_by": [
+        "settings.gradle.kts",
+        "gradle/wrapper/gradle-wrapper.properties"
+      ]
+    },
+    {
+      "name": "androidx.dev snapshots",
+      "type": "servizio o API",
+      "url": "https://androidx.dev/snapshots/builds/14637376/artifacts/repository",
+      "declared_in": [
+        "settings.gradle.kts:8"
+      ],
+      "used_by": [
+        "settings.gradle.kts"
+      ]
+    },
+    {
+      "registry": "nuget",
+      "name": "NuGet gallery",
+      "type": "servizio o API",
+      "url": "https://api.nuget.org/v3/index.json",
+      "declared_in": [
+        "windows/NuGet.config:5"
+      ],
+      "used_by": [
+        "windows/WinUiApp/PeopleInSpace.Windows.WinUiApp.csproj:16",
+        "windows/WinUiApp/PeopleInSpace.Windows.WinUiApp.csproj:17"
+      ]
+    },
+    {
+      "name": "Yarn package registry",
+      "type": "servizio o API",
+      "url": "https://registry.yarnpkg.com",
+      "declared_in": [
+        "kotlin-js-store/wasm/yarn.lock:7"
+      ],
+      "used_by": [
+        "db/build.gradle.kts:47",
+        "compose-web/build.gradle.kts:42"
+      ]
+    },
+    {
+      "name": "MSYS2 package repository",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/windows.yml:39"
+      ],
+      "used_by": [
+        ".github/workflows/windows.yml:39"
+      ],
+      "note": "the static SQLite library linked in the Windows DLL"
     }
   ],
   "entry_points": {
@@ -1736,6 +1914,41 @@
       "reads": [
         "app/src/main/AndroidManifest.xml:60"
       ]
+    },
+    {
+      "key": "NUGET_PACKAGES",
+      "kind": "environment variable of the Windows CI job",
+      "value": "windows\\obj\\packages in the checkout",
+      "declared_in": [
+        ".github/workflows/windows.yml:23"
+      ],
+      "reads": [
+        ".github/workflows/windows.yml:69"
+      ]
+    },
+    {
+      "key": "MAESTRO_VERSION",
+      "kind": "environment variable of a CI step",
+      "value": "2.11.0",
+      "declared_in": [
+        ".github/workflows/android.yml:77",
+        ".github/workflows/ios.yml:67"
+      ],
+      "reads": [
+        ".github/workflows/android.yml:70",
+        ".github/workflows/ios.yml:60"
+      ]
+    },
+    {
+      "key": "MAESTRO_DRIVER_STARTUP_TIMEOUT",
+      "kind": "environment variable of a CI step, read by the maestro command",
+      "value": "300000 ms",
+      "declared_in": [
+        ".github/workflows/ios.yml:72"
+      ],
+      "reads": [
+        ".github/workflows/ios.yml:78"
+      ]
     }
   ],
   "gaps": [
@@ -1793,15 +2006,23 @@
     },
     {
       "class": "unused_file",
-      "what": "no line of code uses compose-web/src/wasmJsMain/resources/sqljs.worker.js and common/common.podspec; the two files of app glance/util are commented out"
+      "what": "no line of code uses compose-web/src/wasmJsMain/resources/sqljs.worker.js and common/common.podspec; the two files of app glance/util are commented out; the property xcodeproj=./ios/PeopleInSpaceSwiftUI of gradle.properties:9 names a folder that does not exist (the project is in PeopleInSpaceSwiftUI) and no build file reads it"
     },
     {
       "class": "partial_target",
       "what": "the Xcode target PeopleInSpaceMac compiles only ISSPositionScreen.swift and its own folder is not in the checkout: it is not a module here"
     },
     {
-      "class": "package_registries",
-      "what": "the registries the builds download from (Google, Maven Central, the Gradle plugin portal, androidx.dev snapshots, nuget.org, the yarn registry) are not listed as externals"
+      "class": "declared_unused",
+      "what": "libraries declared in a build file that no source of the module imports are not among its technologies: androidx.navigation:navigation-compose (app/build.gradle.kts:72, where the navigation is the adaptive navigation suite), wear remote-material3 (:91) and preference-ktx (:92) in :app; metrics-performance (wearApp/build.gradle.kts:69), the Wear compose-material of the first generation (:72, the sources use material3), OkHttp with its logging interceptor (:96 and 97) and androidx.tracing (:106) in :wearApp"
+    },
+    {
+      "class": "plugin_without_use",
+      "what": "the kotlinx.serialization plugin is applied in :app, :compose-web and :mcp-server, so it is listed there, but no class of the three modules is @Serializable: the serialized classes are in :common and :backend"
+    },
+    {
+      "class": "version_contradiction",
+      "what": "the documents name other versions than the build files, which are followed here: the Windows project asks for Microsoft.WindowsAppSDK 2.6.5 (PeopleInSpace.Windows.WinUiApp.csproj:16) while windows/README.md:15 and windows/LIMITATIONS.md:57 ask for the 1.8 runtime; gradle/libs.versions.toml has Kotlin 2.5.0-Beta2 (line 2) and kotlin-native-nuget 0.10.0 (line 3) while windows/LIMITATIONS.md:3 was verified with 2.4.10 and 0.4.0, the comment of build.gradle.kts:2 speaks of the plugin 0.8.0 and the badge of README.md:3 says Kotlin 2.4.0"
     }
   ]
 }

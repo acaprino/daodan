@@ -43,7 +43,7 @@
   {
    "name": "Jetpack Compose",
    "unit": ":wearApp",
-   "evidence": "wearApp/build.gradle.kts#L100"
+   "evidence": "wearApp/build.gradle.kts#L77"
   },
   {
    "name": "Horologist",
@@ -220,12 +220,22 @@
   {
    "name": "OpenStreetMap",
    "kind": "api",
-   "evidence": "gradle/libs.versions.toml#L13"
+   "evidence": "wearApp/src/main/java/dev/johnoreilly/peopleinspace/peopleinspace/map/IssMap.kt#L63"
   },
   {
    "name": "Apple Maps",
    "kind": "api",
-   "evidence": "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI/NativeISSMapView.swift#L3"
+   "evidence": "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI/NativeISSMapView.swift#L19"
+  },
+  {
+   "name": "Github Actions",
+   "kind": "ci",
+   "evidence": ".github/workflows/android.yml#L1"
+  },
+  {
+   "name": "Github Pages",
+   "kind": "hosting",
+   "evidence": ".github/workflows/build-and-publish-web.yml#L38"
   }
  ],
  "unknown": [

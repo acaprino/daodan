@@ -7,15 +7,16 @@ Un progetto è chiuso quando un secondo revisore ha ricontrollato il primo passa
 livelli di verifica passano e nessun valore di segreto compare nei file. Chiuso non vuol dire completo al 100%:
 ciò che resta non accertato è tra le lacune del progetto.
 
-**Chiusi 54 di 238** · in corso 31 · da iniziare 153 · aggiornato il 23/12/2026 alle 09:03, ora italiana
+**Chiusi 55 di 238** · in corso 30 · da iniziare 153 · aggiornato il 23/12/2026 alle 09:03, ora italiana
 
 ## Chiusi
 
-In tutto 17077 voci aggiunte, 4748 corrette e 1472 rimosse. Una voce sostituita con una più precisa conta
+In tutto 17132 voci aggiunte, 4787 corrette e 1475 rimosse. Una voce sostituita con una più precisa conta
 come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lacune possono aumentare: una mancanza prima taciuta ora è dichiarata.
 
 | Progetto | Aggiunte | Corrette | Rimosse | Flussi | Comandi | Deploy | Lacune | Chiuso |
 |---|--:|--:|--:|--:|--:|--:|--:|---|
+| [peopleinspace](../../examples/peopleinspace/) | 55 | 39 | 3 | 21 → 23 | 44 → 54 | 2 → 2 | 62 → 70 | 23/12 09:03 |
 | [nestjs-boilerplate](../../examples/nestjs-boilerplate/) | 65 | 17 | 3 | 44 → 48 | 79 → 93 | 1 → 1 | 52 → 53 | 23/12 09:03 |
 | [tinyxml2](../../examples/tinyxml2/) | 55 | 46 | 21 | 12 → 19 | 34 → 40 | 0 → 1 | 19 → 16 | 23/12 09:02 |
 | [opengist](../../examples/opengist/) | 150 | 73 | 13 | 89 → 96 | 60 → 74 | 3 → 5 | 46 → 45 | 23/12 09:02 |
@@ -73,7 +74,7 @@ come una rimossa e una aggiunta. Le coppie di numeri sono prima → dopo. Le lac
 
 ## In corso
 
-[antennapod](../../examples/antennapod/), [bandwhich](../../examples/bandwhich/), [chalk](../../examples/chalk/), [czkawka](../../examples/czkawka/), [dialect](../../examples/dialect/), [dokploy](../../examples/dokploy/), [fiber-go-template](../../examples/fiber-go-template/), [glances](../../examples/glances/), [glow](../../examples/glow/), [graphiql](../../examples/graphiql/), [harlequin](../../examples/harlequin/), [ice-macos](../../examples/ice-macos/), [icecubesapp](../../examples/icecubesapp/), [jasontaylor-cleanarchitecture](../../examples/jasontaylor-cleanarchitecture/), [jellyfin](../../examples/jellyfin/), [kdash](../../examples/kdash/), [koa](../../examples/koa/), [ladle](../../examples/ladle/), [microblog](../../examples/microblog/), [monitorcontrol](../../examples/monitorcontrol/), [opengym](../../examples/opengym/), [otel-demo](../../examples/otel-demo/), [peopleinspace](../../examples/peopleinspace/), [pocket-id](../../examples/pocket-id/), [postal](../../examples/postal/), [postgrest](../../examples/postgrest/), [qwik-city-movies](../../examples/qwik-city-movies/), [responsively-app](../../examples/responsively-app/), [subtitleedit](../../examples/subtitleedit/), [teslamate](../../examples/teslamate/), [wikipedia-ios](../../examples/wikipedia-ios/)
+[antennapod](../../examples/antennapod/), [bandwhich](../../examples/bandwhich/), [chalk](../../examples/chalk/), [czkawka](../../examples/czkawka/), [dialect](../../examples/dialect/), [dokploy](../../examples/dokploy/), [fiber-go-template](../../examples/fiber-go-template/), [glances](../../examples/glances/), [glow](../../examples/glow/), [graphiql](../../examples/graphiql/), [harlequin](../../examples/harlequin/), [ice-macos](../../examples/ice-macos/), [icecubesapp](../../examples/icecubesapp/), [jasontaylor-cleanarchitecture](../../examples/jasontaylor-cleanarchitecture/), [jellyfin](../../examples/jellyfin/), [kdash](../../examples/kdash/), [koa](../../examples/koa/), [ladle](../../examples/ladle/), [microblog](../../examples/microblog/), [monitorcontrol](../../examples/monitorcontrol/), [opengym](../../examples/opengym/), [otel-demo](../../examples/otel-demo/), [pocket-id](../../examples/pocket-id/), [postal](../../examples/postal/), [postgrest](../../examples/postgrest/), [qwik-city-movies](../../examples/qwik-city-movies/), [responsively-app](../../examples/responsively-app/), [subtitleedit](../../examples/subtitleedit/), [teslamate](../../examples/teslamate/), [wikipedia-ios](../../examples/wikipedia-ios/)
 
 ## Da iniziare
 
