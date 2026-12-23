@@ -2083,7 +2083,8 @@
         "src/pages/user.tsx:79",
         "src/pages/user.tsx:229",
         "src/pages/user.tsx:286",
-        "src/pages/root.tsx:140"
+        "src/pages/root.tsx:140",
+        "src/helpers/env.ts:2"
       ],
       "value": false
     },
@@ -2097,7 +2098,8 @@
         "src/pages/user.tsx:329",
         "src/pages/user.tsx:392",
         "src/pages/root.tsx:76",
-        "src/pages/root.tsx:127"
+        "src/pages/root.tsx:127",
+        "src/helpers/env.ts:4"
       ],
       "value": false
     },
@@ -2113,7 +2115,8 @@
         "src/pages/user.tsx:40",
         "src/pages/history.tsx:48",
         "src/pages/results.tsx:187",
-        "src/pages/listConverters.tsx:17"
+        "src/pages/listConverters.tsx:17",
+        "src/helpers/env.ts:7"
       ],
       "value": false
     },
@@ -2125,7 +2128,8 @@
       ],
       "reads": [
         "src/index.tsx:96",
-        "src/index.tsx:123"
+        "src/index.tsx:123",
+        "src/helpers/env.ts:9"
       ],
       "value": 24
     },
@@ -2138,7 +2142,8 @@
       "reads": [
         "src/pages/history.tsx:22",
         "src/pages/root.tsx:142",
-        "src/pages/user.tsx:41"
+        "src/pages/user.tsx:41",
+        "src/helpers/env.ts:13"
       ],
       "value": false
     },
@@ -2152,7 +2157,8 @@
         "src/pages/user.tsx:38",
         "src/pages/history.tsx:47",
         "src/pages/results.tsx:189",
-        "src/pages/listConverters.tsx:18"
+        "src/pages/listConverters.tsx:18",
+        "src/helpers/env.ts:15"
       ],
       "value": "ConvertX"
     },
@@ -2174,7 +2180,8 @@
         "src/pages/history.tsx:23",
         "src/pages/deleteJob.tsx:24",
         "src/pages/deleteFile.tsx:16",
-        "src/pages/listConverters.tsx:13"
+        "src/pages/listConverters.tsx:13",
+        "src/helpers/env.ts:17"
       ],
       "value": ""
     },
@@ -2184,7 +2191,8 @@
         "src/helpers/env.ts:19"
       ],
       "reads": [
-        "src/pages/history.tsx:180"
+        "src/pages/history.tsx:180",
+        "src/helpers/env.ts:19"
       ],
       "value": "en"
     },
@@ -2194,7 +2202,8 @@
         "src/helpers/env.ts:21"
       ],
       "reads": [
-        "src/converters/main.ts:182"
+        "src/converters/main.ts:182",
+        "src/helpers/env.ts:22"
       ],
       "value": 0
     },
@@ -2205,7 +2214,8 @@
         "compose.yaml:24"
       ],
       "reads": [
-        "src/pages/root.tsx:61"
+        "src/pages/root.tsx:61",
+        "src/helpers/env.ts:27"
       ],
       "value": false
     },
@@ -2217,7 +2227,8 @@
         "tests/preload.ts:34"
       ],
       "reads": [
-        "src/pages/history.tsx:181"
+        "src/pages/history.tsx:181",
+        "src/helpers/env.ts:29"
       ]
     },
     {
