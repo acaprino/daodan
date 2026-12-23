@@ -2,7 +2,7 @@
   "schema": "daodan/real-commands-expected/v1",
   "case": "pdfsam",
   "commit": "a47cd53637eb8e7cfecd4b86a6e755b5fbad4a88",
-  "made": "2026-12-01",
+  "made": "2026-12-23",
   "commands": [
     {
       "kind": "prepares",
@@ -1951,6 +1951,55 @@
       "default_in": null,
       "set_in": [],
       "what": "SHA-1 code signing certificate fingerprint unconditionally invoked by AddLine.csproj PostBuildEvent via signtool.exe."
+    },
+    {
+      "name": "RUNNER_TEMP",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/release.yml:81",
+        ".github/workflows/release.yml:82"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "release"
+      ],
+      "what": "GitHub Actions supplies the temporary directory on the runner to the cited steps."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "required": true,
+      "read_in": [
+        ".github/workflows/release.yml:82",
+        ".github/workflows/release.yml:75"
+      ],
+      "default_in": null,
+      "units": [],
+      "used_for": [
+        "builds",
+        "prepares",
+        "release"
+      ],
+      "what": "GitHub Actions supplies the file used to export variables to later steps to the cited steps."
+    },
+    {
+      "name": "GITHUB_PATH",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/release.yml:64"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Destination for adding the tool directory to the path in the Windows release job."
     }
   ],
   "logins": [],
@@ -2014,6 +2063,12 @@
       "unit": "org.pdfsam:pdfsam-basic",
       "what": "No Maven dev-run command (e.g. javafx:run or exec:java) is declared in the repository, and AddLine.csproj PostBuildEvent hardcodes C:\\repos\\pdfsam\\... paths",
       "why": "Only assembled launcher scripts (pdfsam.sh, pdfsam.bat) and jpackage release profiles are declared, so the local checkout start and JDWP debug commands are proposed."
+    },
+    {
+      "what": "No declared debugger invocation for this checkout.",
+      "why": "Checked tracked editor profiles, task definitions, workflows and setup instructions. Debug builds or logging alone do not declare how to attach a debugger.",
+      "class": "no_debug",
+      "unit": "org.pdfsam:pdfsam-parent"
     }
   ]
 }

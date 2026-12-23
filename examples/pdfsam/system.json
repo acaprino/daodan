@@ -3,7 +3,7 @@
  "root": "pdfsam-a47cd536-git",
  "scope": "sistema",
  "commit": "a47cd53637eb8e7cfecd4b86a6e755b5fbad4a88",
- "made": "2026-12-01",
+ "made": "2026-12-23",
  "nodes": [
   {
    "name": "PDFsam Basic",
@@ -2880,10 +2880,18 @@
     {
      "from": "CI build workflow",
      "to": "Github Actions",
-     "data": "Liberica JDK 25+FX setup and gettext installation",
+     "data": "install the configured JDK and JavaFX distribution",
      "kind": "chiama",
-     "cite": ".github/workflows/build.yml:24",
-     "has": "distribution: 'liberica'"
+     "cite": ".github/workflows/build.yml:21",
+     "has": "actions/setup-java@"
+    },
+    {
+     "from": "CI build workflow",
+     "to": "Github Actions",
+     "data": "install gettext on the Ubuntu runner",
+     "kind": "chiama",
+     "cite": ".github/workflows/build.yml:31",
+     "has": "apt-get install -y gettext"
     },
     {
      "from": "CI build workflow",
