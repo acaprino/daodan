@@ -372,7 +372,10 @@
         "lapce-app/src/app/grammars.rs::find_grammar_release",
         "lapce-app/src/proxy/remote.rs::download_remote",
         ".github/workflows/release.yml:358",
-        ".github/workflows/release.yml:373"
+        ".github/workflows/release.yml:373",
+        "extra/proxy.sh",
+        "extra/proxy.ps1",
+        ".github/workflows/ci.yml"
       ]
     },
     {
@@ -423,7 +426,8 @@
         "lapce-app/src/proxy/ssh.rs:32"
       ],
       "used_by": [
-        "lapce-app/src/proxy/remote.rs::start_remote"
+        "lapce-app/src/proxy/remote.rs::start_remote",
+        "lapce-app/src/proxy/ssh.rs"
       ]
     },
     {
@@ -435,7 +439,8 @@
       ],
       "used_by": [
         "lapce-app/src/proxy/remote.rs::start_remote",
-        "lapce-app/src/palette.rs::get_wsl_hosts"
+        "lapce-app/src/palette.rs::get_wsl_hosts",
+        "lapce-app/src/proxy/wsl.rs"
       ]
     },
     {
@@ -523,7 +528,8 @@
       ],
       "used_by": [
         "docker-bake.hcl:161",
-        ".github/workflows/release.yml:211"
+        ".github/workflows/release.yml:211",
+        "extra/linux/docker/fedora/Dockerfile"
       ]
     },
     {
@@ -3038,7 +3044,10 @@
         ".github/workflows/release.yml:57"
       ],
       "reads": [
-        "lapce-core/build.rs:52"
+        "lapce-core/build.rs:52",
+        "extra/linux/docker/ubuntu/Dockerfile:172",
+        "extra/linux/docker/debian/Dockerfile:136",
+        "extra/linux/docker/fedora/Dockerfile:105"
       ]
     },
     {
@@ -3121,6 +3130,256 @@
       ],
       "reads": [
         "lapce-app/src/app.rs:3800"
+      ]
+    },
+    {
+      "key": "OUT_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "lapce-core/build.rs:23"
+      ],
+      "reads": [
+        "lapce-core/build.rs:23"
+      ]
+    },
+    {
+      "key": "CARGO_MANIFEST_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "lapce-core/build.rs:83"
+      ],
+      "reads": [
+        "lapce-core/build.rs:83"
+      ]
+    },
+    {
+      "key": "PACKAGE_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-bake.hcl:20",
+        "extra/linux/docker/alpine/Dockerfile:65",
+        "extra/linux/docker/debian/Dockerfile:64",
+        "extra/linux/docker/fedora/Dockerfile:81"
+      ],
+      "reads": [
+        "extra/linux/docker/ubuntu/Dockerfile:166",
+        "extra/linux/docker/debian/Dockerfile:130",
+        "extra/linux/docker/fedora/Dockerfile:124"
+      ]
+    },
+    {
+      "key": "RUST_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-bake.hcl:22"
+      ],
+      "reads": [
+        "extra/linux/docker/alpine/Dockerfile:8",
+        "extra/linux/docker/debian/Dockerfile:8"
+      ]
+    },
+    {
+      "key": "XX_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-bake.hcl:23",
+        "docker-bake.hcl:166"
+      ],
+      "reads": [
+        "extra/linux/docker/alpine/Dockerfile:7",
+        "extra/linux/docker/debian/Dockerfile:7",
+        "extra/linux/docker/fedora/Dockerfile:7",
+        "extra/linux/docker/ubuntu/Dockerfile:7"
+      ]
+    },
+    {
+      "key": "DISTRIBUTION_VERSION",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-bake.hcl:102",
+        "docker-bake.hcl:125",
+        "docker-bake.hcl:169",
+        "docker-bake.hcl:220"
+      ],
+      "reads": [
+        "extra/linux/docker/alpine/Dockerfile:8",
+        "extra/linux/docker/debian/Dockerfile:8",
+        "extra/linux/docker/fedora/Dockerfile:8",
+        "extra/linux/docker/ubuntu/Dockerfile:8"
+      ]
+    },
+    {
+      "key": "DISTRIBUTION_PACKAGES",
+      "kind": "environment variable",
+      "declared_in": [
+        "docker-bake.hcl:103",
+        "docker-bake.hcl:126",
+        "docker-bake.hcl:170",
+        "docker-bake.hcl:221"
+      ],
+      "reads": [
+        "extra/linux/docker/alpine/Dockerfile:24",
+        "extra/linux/docker/debian/Dockerfile:25",
+        "extra/linux/docker/fedora/Dockerfile:75",
+        "extra/linux/docker/ubuntu/Dockerfile:37"
+      ]
+    },
+    {
+      "key": "OUTPUT_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "extra/linux/docker/alpine/Dockerfile:68",
+        "extra/linux/docker/debian/Dockerfile:67"
+      ],
+      "reads": [
+        "extra/linux/docker/ubuntu/Dockerfile:206",
+        "extra/linux/docker/debian/Dockerfile:170"
+      ]
+    },
+    {
+      "key": "CARGO_TARGET_DIR",
+      "kind": "environment variable",
+      "declared_in": [
+        "extra/linux/docker/alpine/Dockerfile:35",
+        "extra/linux/docker/alpine/Dockerfile:71",
+        "extra/linux/docker/debian/Dockerfile:34",
+        "extra/linux/docker/debian/Dockerfile:73",
+        "extra/linux/docker/fedora/Dockerfile:45",
+        "extra/linux/docker/ubuntu/Dockerfile:58"
+      ],
+      "reads": [
+        "extra/linux/docker/alpine/Dockerfile:111",
+        "extra/linux/docker/debian/Dockerfile:106",
+        "extra/linux/docker/fedora/Dockerfile:144",
+        "extra/linux/docker/ubuntu/Dockerfile:131"
+      ]
+    },
+    {
+      "key": "CARGO_HOME",
+      "kind": "environment variable",
+      "declared_in": [
+        "extra/linux/docker/fedora/Dockerfile:27",
+        "extra/linux/docker/ubuntu/Dockerfile:40"
+      ],
+      "reads": [
+        "extra/linux/docker/fedora/Dockerfile:38",
+        "extra/linux/docker/ubuntu/Dockerfile:51"
+      ]
+    },
+    {
+      "key": "GITHUB_TOKEN",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:24"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:24"
+      ]
+    },
+    {
+      "key": "TAG_NAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:40",
+        ".github/workflows/release.yml:43",
+        ".github/workflows/release.yml:48",
+        ".github/workflows/release.yml:338",
+        ".github/workflows/release.yml:341",
+        ".github/workflows/release.yml:346"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:51",
+        ".github/workflows/release.yml:373"
+      ]
+    },
+    {
+      "key": "PRERELEASE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:352",
+        ".github/workflows/release.yml:365"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:373"
+      ]
+    },
+    {
+      "key": "NOTARIZE_USERNAME",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:262"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:297"
+      ]
+    },
+    {
+      "key": "NOTARIZE_PASSWORD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:263"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:298"
+      ]
+    },
+    {
+      "key": "MACOS_CERTIFICATE",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:275"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:275"
+      ]
+    },
+    {
+      "key": "MACOS_CERTIFICATE_PWD",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:276"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:276"
+      ]
+    },
+    {
+      "key": "GITHUB_SHA",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:37"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:37",
+        ".github/workflows/release.yml:373"
+      ]
+    },
+    {
+      "key": "GITHUB_OUTPUT",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:37"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:37",
+        ".github/workflows/release.yml:51"
+      ]
+    },
+    {
+      "key": "GITHUB_ENV",
+      "kind": "environment variable",
+      "declared_in": [
+        ".github/workflows/release.yml:40"
+      ],
+      "reads": [
+        ".github/workflows/release.yml:40",
+        ".github/workflows/release.yml:43",
+        ".github/workflows/release.yml:48",
+        ".github/workflows/release.yml:338",
+        ".github/workflows/release.yml:341",
+        ".github/workflows/release.yml:346",
+        ".github/workflows/release.yml:353",
+        ".github/workflows/release.yml:366"
       ]
     }
   ],

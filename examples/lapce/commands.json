@@ -766,11 +766,7 @@
         "buildx",
         "bake",
         "--pull",
-        "${{",
-        "matrix.os-name",
-        "}}-${{",
-        "matrix.os-version",
-        "}}"
+        "${{ matrix.os-name }}-${{ matrix.os-version }}"
       ],
       "shell": true,
       "source": "ci",
@@ -4445,6 +4441,54 @@
         }
       ],
       "what": "Password of the macOS signing certificate."
+    },
+    {
+      "name": "GITHUB_SHA",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/release.yml:37",
+        ".github/workflows/release.yml:373"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the value of GITHUB_SHA provided to the job on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_OUTPUT",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/release.yml:37",
+        ".github/workflows/release.yml:51"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass step outputs on GitHub Actions. Local execution does not require the runner context."
+    },
+    {
+      "name": "GITHUB_ENV",
+      "secret": false,
+      "units": [],
+      "used_for": [],
+      "read_in": [
+        ".github/workflows/release.yml:40",
+        ".github/workflows/release.yml:43",
+        ".github/workflows/release.yml:48",
+        ".github/workflows/release.yml:338",
+        ".github/workflows/release.yml:341",
+        ".github/workflows/release.yml:346",
+        ".github/workflows/release.yml:353",
+        ".github/workflows/release.yml:366"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The workflow shell reads the file used to pass environment settings to later steps on GitHub Actions. Local execution does not require the runner context."
     }
   ],
   "logins": [
